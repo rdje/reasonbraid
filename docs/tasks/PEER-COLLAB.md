@@ -7608,7 +7608,7 @@ silently promoted.
                                         pending3.3.4.1/3.3.4. Fresh grant coupling.3.3.3
                                         follows current host prerequisite, no activation.
 
-- ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.4`
+                              - ID: `PEER-COLLAB.4.3.2.2.2.3.3.3.2.3.3.2.2.2.4`
                                 Status: `done`
                                 Goal: P1 adopt explicit public-command pending
                                   cleanup at existing diagnostic work-scope callers
@@ -18753,6 +18753,974 @@ silently promoted.
                   external access blocker explicitly; a timing report alone does
                   not close the repair.
 
+              - ID: `PEER-COLLAB.4.3.2.2.2.3.34`
+                Status: `pending`
+                Priority: P2 after the current P1 caller-lifetime/binding repairs,
+                  before subsequent non-defect tooling; owner repo-local workflow.
+                Goal: qualify and repair caller target-id errors that reach the
+                  inbox-prune storage-error path. Deduplicate relevant earlier
+                  owners/precedents first; do not count source hits as defects.
+                Source finding2026-10-24: PruneInboxRequest.node_id is String;
+                  after eligible admission, AdministrativeTargetId::new failure
+                  maps to GuardError::Storage(sqlx::Error::Protocol). The HTTP
+                  SQLx conversion maps Protocol to500 dependency_unavailable.
+                  Core authority/effect.rs bounds caller target ids as nonblank,
+                  at most256 UTF-8 bytes and no control characters. This is input
+                  validation routed through a storage classification; exact HTTP,
+                  receipt and rollback behavior still needs native qualification.
+                Reproduce: eligible human tenant administrator POST
+                  /v1/nodes/inbox/prune with own tenant_id, node_id="" and
+                  min_age_seconds=0. Include whitespace,257-byte/control-character
+                  cases and valid absent targets; freeze matched source/fixtures
+                  and require exact responses/readbacks, not any generic failure.
+                Impact: deterministic malformed requests may be reported as
+                  dependency availability failures. No unauthorized mutation or
+                  leak is established by this source review.
+                Scope: census relevant administrative target constructors and
+                  classify reachable caller input versus corrupt stored evidence;
+                  preserve true storage failures, target privacy, caller lifetime
+                  and valid opaque identifiers. Do not mutate frozen R0758.
+                Acceptance: matched original reproduction, controlled typed input
+                  refusal with explicit admission/effect policy, valid-target/
+                  storage-fault regressions, strict/library/fmt/relevant native
+                  checks, book/live/canonical sync and clean per-leaf commit.
+                Additional source premise2026-10-25 from adjudication startup:
+                  its String node_id/attempt_id constructors share this same
+                  Protocol/storage classification after eligible admission and
+                  valid verdict/reason checks (node_admin adjudication writer).
+                  Extend this existing census to both caller-supplied fields;
+                  actual HTTP/receipt/rollback outcomes remain unqualified.
+                  Priority remains after P1; no pivot or target-id fix in DOC0305.
+                Verification: pending; source premise only, no native outcome.
+                Commit: pending.
+
+              - ID: `PEER-COLLAB.4.3.2.2.2.3.35`
+                Status: `done`
+                Work unit: REASONBRAID-DOC-0306.
+                Priority: next clean boundary after R0759, before adjudication
+                  adjacent/reference .20.6.4.5.3; timed maintenance, no dirty pivot.
+                Goal: perform the daily same-volume artifact cleanup due since
+                  2026-10-25T09:22:33Z under the published cleanup protocol
+                  SIGNOFF-REPAIR.11.4.3.1.10 and public cluster census/retirement
+                  interface. Inspect logs/.bin/strays and Rust release/incremental/
+                  deps conventions; remove only provably safe owned artifacts.
+                  Preserve every cited current/historical witness, including
+                  R0759 original/repair/Rust/failed preparation/ledger proof and
+                  the complete archived API/book. No cargo clean, manual cluster/
+                  cache deletion, off-volume writes or foreign-repository writes.
+                Acceptance: qualified inventories/controls, actual public tool
+                  outcomes and exact protected before/after identities; latest
+                  one-entry ARTIFACT_CLEANUP record/live/book/task sync and clean
+                  per-leaf commit before adjacent/reference activation.
+                Startup: clean42f4523c/main ahead296 relative to local origin;
+                  R0759 normal26 hooks0, brief0/untracked and native handoff27419
+                  consumed0/3683ba (six inherited-cwd/zero-handle advisories).
+                  Prior sweep2026-10-24T09:22:33Z; due since25th09:22:33Z.
+                  Public census/retirement contract, compiler disposition,
+                  prior24th observers and book periodic-cleanup section reviewed.
+                Plan: copy only the read-only daily observers into a new25th
+                  namespace, preserve old producers/proof unchanged, use current
+                  prior24th protected pins/FIFO metadata without content reads.
+                  Public dry census before action; independently freeze main/
+                  own-worktree populations/receipts/counts/bytes/citations, and
+                  preserve full current adjudication proof plus old complete
+                  API/book content. Nonempty eligibility requires explicit audit
+                  before the public guarded act. Compare actual after-census,
+                  all frozen identities and meaningful copied faults. Inventory
+                  .bin/.log via independent rg/scandir; delete nothing without
+                  a qualified safe disposition. Own new population.py,
+                  cache_inventory.py, protection.py, verify.py and README under
+                  docs/tasks/artifacts/peer-collab/cleanup_2026_10_25/ with output
+                  target/cleanup_2026-10-25/. Latest one-entry record/live/book/
+                  task/map sync and normal per-leaf commit follow verified sweep.
+                Verification: preparation522bea0 copies three prior observers
+                  into new25th namespace without changing old source/proof.
+                  AST/preservationd93d110 verifies four Python files, population/
+                  cache date/prior/owner-only specialization and byte-exact old
+                  residue predicate. New protection/completion predicates have
+                  four/two copied faults alongside five old residue faults.
+                  Public guard self-testf228c60 fires seven refusal/six stray/
+                  seven worktree arms and both citation directions. Actual dry
+                  census launches next; no cleanup result/removal yet claimed.
+                  Dry81961 consumes0/2ec6c8:303 kept/zero eligible, no strays
+                  within depth2 target/owned-worktree reach. Independent freeze
+                  13303 consumes0/88dbdd, exact303/legacy6/FIFO metadata; protection
+                  before3ea6cb0 captures2472 identities. Cache34467 consumes0/
+                  e80202; rg/scandir populations agree. Guarded act69873 consumes0/
+                  8f0112: residue verified303 remain/zero bytes removed. Public
+                  after27472 consumes0/9355c4 and independent residue80036
+                  consumes0/d5dceb preserve every cluster/receipt/count/byte bank.
+                  Protection after7420ef0 preserves2472 identities/2201 hashes.
+                  Actual nine consumed tool results joined by verifiere1b9250:
+                  303=256 reduced+47 whole cited; five residue/four protection/
+                  two completion faults refuse. New cited clusters run-dn7oxh5n
+                  and run-kel08sp4 are retained, all prior301 remain. Cache10777
+                  .bin/63965457302 logical bytes, zero cache logs;2608 top-level
+                  logs retained. Verified at2026-10-25T11:27:57.052443Z; latest
+                  record overwritten only after actual qualification. No Rust
+                  change, deletion/space-recovery or broader stray-reach claim.
+                Final checks: book9b25280/renderer1c61ca0 has701 headings/zero
+                  missing anchors; spelling0dd9040/linksd1314d0/paths07fa620 and
+                  runway5f44ff0 pass. Custody16f4890 rechecks all2472 protected
+                  identities after docs and exact928B identical own entries;
+                  removing only each entry restores all three42f4523c ledgers,
+                  including the byte-exact permanent14-status section. No rotation
+                  or threshold change; existing derived runway gate passes.
+                Acceptance checklist:
+                - [x] ROOT CAUSE: prior record read0e01580 names24th09:22:33Z;
+                  due assertionae56290 rc=0 on25th after09:22:33Z establishes
+                  the timed maintenance trigger. Public dry81961 rc=0/2ec6c8
+                  independently reports303 kept/zero eligible/no depth2 strays.
+                - [x] FIX: public census_pg_test_clusters.py --retire --confirm
+                  rc=0/8f0112 reports residue verified303 remain/0 bytes removed.
+                  Latest one-entry record now carries verified_at25th11:27:57Z;
+                  unqualified compiler/log deletion is not introduced.
+                - [x] NO REGRESSION: population.py residue rc=0/d5dceb and
+                  protection.py after rc=0/7420ef preserve every frozen cluster/
+                  receipt/count/byte bank, legacy6/FIFO metadata and2472 protected
+                  entries/2201 file hashes. Custody16f4890 rc=0 repeats protected
+                  equality after docs, restores all three parent ledgers exactly
+                  after subtracting only928B entries and preserves14 statuses.
+                - [x] SCRIPT CONTROLS: public --self-test rc=0/f228c6 fires
+                  seven refusal/six stray/seven worktree arms plus citation
+                  directions. verify.py rc=0/e1b925 rejects five residue/four
+                  protection/two completion faults using actual nine consumed
+                  tool results. AST/preservationd93d110 rc=0 authenticates four
+                  observer sources and unchanged copied residue predicate.
+                - [x] LOCKSTEP: record/three live ledgers/MEMORY/task/index/
+                  book/observer guide align. make book rc=0/9b2528 and renderer
+                  rc=0/1c61ca retain701 headings/zero missing anchors; spelling/
+                  links/paths/runway rc=0. No product or Rust source changes.
+                promotion: declined — this is a dated operational sweep under
+                  existing compiler-disposition canonical/public guard protocol;
+                  the latest record, this leaf and tracked observers retain its
+                  bounded evidence. No new cross-cutting decision or map route.
+                Commit: REASONBRAID-DOC-0306; exact commit through Git.
+
+
+              - ID: `PEER-COLLAB.4.3.2.2.2.3.36`
+                Status: `pending`
+                Priority: P2 after current P1 caller writers and malformed-ID .34,
+                  before optional xtask migrations; bounded workflow reliability.
+                Goal: retain durable native completion evidence when the dispatcher
+                  restarts and drops a live tool-session record; preserve actual
+                  gate exits without relabeling missing metadata as success.
+                Reproduction: DOC0308 launch7541a9/session35241 survives the daemon
+                  restart as driver54043/make54049, while write_stdin reports
+                  Unknown process id35241; native085b2b0 confirms the same starts.
+                  No original outer exit is available to the restarted consumer.
+                Impact: a valid long-running gate can finish with its transient
+                  outer receipt lost, requiring preserved custody and a fresh
+                  confirmation under the existing qualification contract.
+                Fix scope: repository-owned supervised native runner records its
+                  observed child's actual wait status/source/command/identity before
+                  consumer handoff; fresh consumer joins completed durable receipt
+                  to raw/artifacts and refuses incomplete, missing or mismatched
+                  evidence. No dependency on private harness implementation.
+                Acceptance: matched native zero/nonzero/termination positives,
+                  simulated consumer restart/fresh-process recovery, copied stale/
+                  malformed/wrong-command/wrong-identity/unconsumed faults, source
+                  and artifact pinning, native closure and full docs/commit sync.
+                  Do not amend the daemon or any other Git repository.
+                Owner: repo-local; scheduled, not fixed by the DOC0308 replay.
+
+
+
+              - ID: `PEER-COLLAB.4.3.2.2.2.3.37`
+                Status: `done`
+                Priority: next clean checkpoint after DOC0309, before profile .20.7
+                  or a new heavy CI/build; director disk-note instruction2026-10-25.
+                Goal: safely act on the director-authorized Desktop disk-notes
+                  index/project inputs, dated2026-10-21, using current allocated
+                  measurements and repository-native evidence/worktree safeguards.
+                Inputs: 00-index.md and reasonbraid.md, read-only external inputs
+                  explicitly authorized by the director. Input byte identities:
+                  index4637B SHA256 bd277eea396fb35f593fa6073354d5eb2a4a66872e0af33eb03a34125b78d8e8;
+                  project3662B SHA256 b1aaaca0c54ccc1d210bba6f19a2cac027e4c76f3b1eec03a692c6ad47a3bf6a.
+                  Public Git worktree census6ecb0a rc=0 confirms target/mutants-wt
+                  is registered/detached at0720201972e0eecfbc96c62b97ec804e44143949;
+                  no removal/status qualification has yet occurred. Capture project-only input
+                  provenance/copies on the repo volume; project code never depends
+                  on their external location. Do not publish unrelated host projects.
+                Issue: the project note calls all target output regenerable and
+                  recommends cargo clean/rm mutants-wt. Actual target contains cited
+                  native raw, immutable source banks, complete artifacts and failed
+                  preparations. Ignored status alone is not deletion authority.
+                Plan: from clean native handoff, recover compiler-disposition/
+                  artifact-retirement contracts, current worktree metadata and source
+                  citations. Measure project/target candidate allocated sizes and
+                  volume free space. Qualify any exact obsolete owned units under
+                  published locking/census/identity/protection protocols before
+                  retirement. Preserve all retained/cited/unknown/live/shared data.
+                Acceptance: current per-item before/after allocated counts and
+                  observed volume totals, safe actions/reclaimed bytes or explicit
+                  retained classification, full residue/protection/native controls,
+                  updated latest cleanup record if a cleanup occurs, task/book/live
+                  sync and per-leaf commit. No other repository is amended, no
+                  blanket target cleanup or manual managed-worktree deletion.
+                Owner: repo-local / next bounded disk-review unit; activate only
+                  after DOC0309 commits and the repository is handoff-ready.
+
+                Activation: clean59ce6ce0/DOC0309, all26 hooks/brief0/untracked,
+                  native handoff5676 consumed0/29e1e0. No build/gate/PG job remains.
+                Authorization recovered: SIGNOFF-REPAIR.11.4.3.1.8 records the
+                  director's accepted cold-build cost and scoped whole target/debug
+                  retirement, foreclosing a cost-only refusal. .11.4.3.1.11 repeats
+                  the authority with quiescence/citation/frozen-manifest/residue
+                  conditions; whole cargo clean stays prohibited. Re-verify all
+                  current conditions before any action, preserve evidence/worktree.
+                Dispatcher restart during read-only audit: original census31295
+                  has no complete saved output and original outer status is unknown.
+                  Freeze69832 session is unavailable, but native7acf12/ec9a99
+                  observes Python74079/parent74077 still alive/orphaned, writing
+                  only manifest evidence; original outer status stays unknown.
+                  No retire intent exists. Freeze now terminates with the intended
+                  incremental-hardlink assertion (6f2e4b readback); both native IDs
+                  absent7c44f6 rc=1/no rows. Complete partial gzip/source/raw retained
+                  in freeze_attempt1; outer exit remains unknown. Current sample
+                  9d0827 rc=0 finds deps .o link counts11–312, explaining why independent
+                  subtree sums cannot represent a disjoint space budget. Verify a
+                  cross-root same-inode pair before attributing the overlap.
+                  Narrow the real removal population to deps only. Keep the whole
+                  incremental root and all hardlinked deps files; do not weaken the
+                  incremental refusal or resurrect selective-session deletion here.
+                  A fresh explicit one-root freeze/validation replaces this attempt.
+                  Original sequential census report later appears complete; fresh
+                  readback0ca068 rc=0 matches raw JSON/all stored child exits0,
+                  original outer status still unknown. Its separate roots overlap
+                  and must not be summed. First new before replay a1ee94 rc=1
+                  correctly refuses overwriting that newly appeared report;
+                  source/raw retained, fresh before_confirm single-traversal census
+                  owns its own raw/launch/native child wait result. No deletion yet.
+                  Preserve all partial/raw custody; obtain
+                  a fresh complete census and fresh validating child result before
+                  selecting/performing deletion. Existing P2 .36 owns this repeated
+                  dispatcher-completion limitation; no fabricated zero or duplicate
+                  concurrent freeze. Controls v2 actual32a56e rc=0,14 pass.
+                Current citation finding: the R0752 worker proof still pins the exact
+                  target/debug/reasonbraid-extract (11636456 bytes, SHA256
+                  fb66d4901b21177d27d1d08ed784a9d56de4dfbb949ca05d4eb855e6c156fc1c),
+                  and current bytes match. Whole debug removal is therefore narrowed
+                  further: qualify only the complete deps/incremental cache roots;
+                  retain top-level binaries, build/fingerprint trees, all cited evidence,
+                  all other target roots and the managed worktree. Two historical
+                  exact deps executable citations are already absent; do not claim
+                  the older no-evidence census still applies unchanged today.
+                  Current tracked-citation census33b940 rc=0 also finds the exact
+                  mapped libasn1_rs_derive-5b39009ea2780f94.dylib still present in
+                  deps (historical native compiler diagnosis). Preserve its exact
+                  bytes/mode in this checkpoint's retained_diagnostic/ namespace,
+                  verify source/copy hashes and add the copy to protection before
+                  cache retirement. Record the historical-to-retained location map;
+                  the old diagnostic remains historical, with no new root-cause claim.
+                Instrument ownership before implementation: a checkpoint-specific
+                  disk_review_2026_10_25 observer/retirer under docs/tasks/artifacts/
+                  peer-collab owns frozen no-follow identity manifests, complete
+                  pre-unlink validation, immediate native inactivity/handle checks,
+                  conservative special/foreign/shared-link refusal, retained proof
+                  hashes, synchronized receipts and exact residue. Exercise real
+                  small same-volume fixtures and refusal controls before any real
+                  deletion. Preserve hardlinked deps files and all directory
+                  ancestors; refuse incremental retirement as a whole if any hardlink
+                  or special/link/foreign entry is present. Whole-cache authority
+                  permits cold rebuild of newest cache too; this is not the old
+                  selective obsolete-session algorithm and makes no lock claim.
+                  Initial native handle check4953d4 rc=1 correctly refuses
+                  three debug-directory handles owned by du/gdu39409, parent38897
+                  (this task's read-only census), native23b70e rc=0. Wait for the
+                  census to finish; do not loosen the in-use predicate.
+                  Retire only after the current size/citation/protection
+                  census qualifies; no automatic reusable cleanup API is introduced.
+
+
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.37.1`
+                  Status: `done`
+                  Goal: qualify the current disk-note audit, retained evidence and
+                    bounded deps-only retirement instruments before the guarded act.
+                  Owner: current .37 activity; all instrument changes were owned by
+                    that activity before implementation. No deletion in this child.
+                  Scope: authorized inputs, current allocation/citation/worktree audit,
+                    exact diagnostic-library copy, actual hardlink refusal/overlap,
+                    fixture controls and fresh deps identity snapshot/validation.
+                  Verification: independent allocation10485 consumed0/e0943f;
+                    one traversal313133160 KiB project/310068932 target/233731928
+                    debug/156637808 attributed deps/76375092 incremental. Do not
+                    sum the original separately measured roots. Native same-inode
+                    pair9ff27a rc=0 proves overlap; reader93c85c rc=0. Exact diagnostic
+                    copy2637c0 rc=0/reader cad485 rc=0. Managed worktree status0 clean;
+                    registered detached pin retained. Controls finalb27162 rc=0,
+                    fourteen pass/0.029s, readback46e1b9 rc=0; initial12 and v2
+                    fourteen/source/raw retained. Six sources parse5d89fd rc=0.
+                    Fresh deps snapshot66110 consumed0/130f50,
+                    3076204 regular rows/2903536 retained paths, gzip31682811B
+                    SHA4ef90d1950cce9d5e166ddb2e6599b7aaa86226642c9e0701b99a647f2d4ff68;
+                    producer SHA12fa94f4f6dba9bd24e4a7e54f0f0f689329bc88a45d9180cdf73d8e91c3ce3d.
+                    Fresh whole-manifest validation84658 consumed0/1a51ed,
+                    all3076205 entries exact; deletion is not run.
+                  - [x] ROOT CAUSE — native current citations33b940 rc=0/worker
+                    a9d443 rc=0 and real shared inode9ff27a rc=0 disprove blanket
+                    regenerability/disjoint-root premises. First freeze's intended
+                    hardlink refusal and lost outer statuses retained, not credited0.
+                  - [x] FIX — exact mapped library copy2637c0 rc=0/reader cad485
+                    rc=0, bounded deps-only manifest66110 consumed0/130f50 and
+                    current source pin; shared files retained, nonregular/foreign data refused.
+                  - [x] NO REGRESSION — cache.py validate84658 consumed0/1a51ed,
+                    all3076205 live entries exact. make book b69100 rc=0; pages97821
+                    consumed0/fbcc96, links334aee rc=0/docpaths d0ca9c rc=0;
+                    source-shape census67510 consumed0/ff2b09 (DOC0311 corrects
+                    the original renderer label; it was not an anchor check);
+                    actual rendered make book0 above. Runway85694 consumed0/1e047d.
+                    Complete API owner remains582fd7 rc=0. No retirement in this leaf.
+                  - [x] SCRIPT-CONTROLS — controls.py b27162 rc=0,14 real same-volume
+                    controls pass, including actual removal/native find residue and
+                    thirteen refusal/retention conditions; full raw46e1b9 rc=0.
+                    Six current Python ASTs5d89fd rc=0. Prior12/v2 proofs preserved.
+                  - [x] LOCKSTEP — db69d8 rc=0 independently consumes gzip hash,
+                    producer pin and all3076205 validation; all3 own ledger entries
+                    exact and permanent14-row snapshot byte-identical. Canonical,
+                    book, live docs and current/next ownership agree. No new Rust,
+                    application, full-CI or completed-retirement claim.
+                  Completion: REASONBRAID-DOC-0310; exact commit resolves through
+                    Git. Commit prep with normal hooks before activating .37.2.
+
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.37.2`
+                  Status: `done`
+                  Priority: immediately after clean .37.1; then profile20.7.
+                  Activation: clean68523115/DOC0310, all26 hooks0/actual75897
+                    consumed0/85c06e, brief0/untracked b59991 rc=0, native handoff
+                    41162 consumed0/77509c with5 zero-handle inherited-cwd advisories.
+                  Instrument ownership before implementation: add a read-only
+                    final qualifier beside the existing checkpoint tools. It joins
+                    actual consumed operation/protection/residue/size receipts to
+                    the original frozen manifest, independently derives selected
+                    logical counts, checks retained allocations and records volume
+                    observations without exclusive attribution. Use synthetic and
+                    copied-fault refusal controls, not extra native application tests.
+                  Instrument control defect owned/fixed here: the first qualifier's
+                    synthetic allocation fixture omitted target, so its positional
+                    retained-size fault mutated deps in the actual row order and
+                    could miss. Original actual49ca84 rc=0 is synthetic-only, not
+                    credited against native data. The same unchanged qualifier with
+                    the actual row order reproduces its missed-fault assertion;
+                    preserve source/raw before correcting to named-path mutation
+                    and including the actual schema in its fixture. No operation yet.
+                  Wrapper defect owned here: first actual4d781c rc=1, traceback
+                    cae691 rc=0 identifies command[6] as retire rather than the
+                    cache source; checksum was evaluated after Popen. No launch/
+                    child-result/intent existed. Initial native lookup352a7b rc=1
+                    found no child and sent no signal; full native f0a3a0 rc=0/
+                    readback7f1348 rc=0 confirms no cleanup/driver remains. No
+                    removal occurred (intent precedes every unlink in frozen source).
+                    Preserve exact driver/raw/empty child log/first protection in
+                    retire_attempt1, including original unknown child exit. Correct
+                    with a named source path and all preflight before Popen; track
+                    run_retirement.py and native zero/nonzero/pre-spawn controls
+                    before retrying. Re-freeze protection to include the final driver.
+                    Corrected tracked driver5f910a rc=0: native0 and7 wait statuses
+                    exact, missing source/wrong hash/existing output all refuse
+                    before the child/log starts. First qualifier actual-row-order
+                    red427b23 rc=1 and fixed thirteen controls e4df47 rc=0 retained.
+                    Fresh protection25723 consumes0/d5e744:128407 identities,
+                    119588 hashes/3856 sibling roots/clean worktree. Final source
+                    includes the named-path wait driver and final qualifier.
+                    The Python fence below is the FAILED original invocation,
+                    retained for root-cause evidence; do not replay it.
+                  Native invocation custody: protection98901 consumed0/80617a,
+                    128406 identities/119587 hashes/3856 sibling roots/clean worktree.
+                    Wrap the unchanged cache command in this exact native-child wait
+                    driver. Its child result is distinct from the outer tool receipt;
+                    keep any lost outer status unknown. Driver/source/raw are saved
+                    before invocation, on the repository volume.
+
+                  ```python
+                  from pathlib import Path
+                  from datetime import datetime, timezone
+                  import subprocess, json, os, sys, hashlib
+                  out = Path('target/disk_review_2026-10-25')
+                  command = ['python3', '-B', 'scripts/project_env.py', 'python3', '-B', 'docs/tasks/artifacts/peer-collab/disk_review_2026_10_25/cache.py', 'retire', '--confirm']
+                  def save(name, data):
+                      with (out / name).open('x') as stream:
+                          json.dump(data, stream, indent=2)
+                          stream.flush()
+                          os.fsync(stream.fileno())
+                  with (out / 'retire.log').open('xb') as log:
+                      child = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT)
+                      launch = dict(command=command, driver_pid=os.getpid(), child_pid=child.pid, started_at=datetime.now(timezone.utc).isoformat(), cache_sha256=hashlib.sha256(Path(command[6]).read_bytes()).hexdigest())
+                      save('retire_launch.json', launch)
+                      status = child.wait()
+                      log.flush()
+                      os.fsync(log.fileno())
+                  result = dict(**launch, finished_at=datetime.now(timezone.utc).isoformat(), native_child_exit=status)
+                  save('retire_child_result.json', result)
+                  print(json.dumps(result, indent=2))
+                  sys.exit(status)
+                  ```
+
+                  Actual operation:61450 consumed0/d71716; native child74735
+                    wait0 persisted by driver74727. Full3076205 identities qualify
+                    before first unlink. Native visibility positive/0 compilers/0 debug
+                    handles at2026-10-25T16:21:23.265637Z; intent follows, operation
+                    ends16:23:10.029841Z. Removed172669 files/124117564844 logical
+                    bytes/0 directories;2903536 manifest entries retained. Actual
+                    residue/protection/allocated-after qualification is still pending.
+                    No inferred physical/exclusive-volume recovery claim yet.
+                  Documentation-mode qualification: additional published API check
+                    230750 rc=1 wrongly expected1891 files after standalone make
+                    book. Independent98642c rc=0 finds expected2/actual2, no missing
+                    or extra against the cleanup protection snapshot. Public Annex
+                    contract b00c36 rc=0 and actual dispatcher1e0092 rc=0 confirm
+                    standalone rendering intentionally publishes build instructions;
+                    this is a diagnostic premise error, not cache-loss evidence.
+                    Preserve failed raw. Own a fresh current-book composition here:
+                    use unchanged archived complete API with source/protection pins,
+                    exclusive existing writer lock and index-last publication,
+                    fresh full graph/local-target check and source/API preservation.
+                    No old checkpoint main is rerun and no fresh rustdoc result is
+                    claimed. Existing qualified composition procedure b20f1f rc=0
+                    is a reference only; add a newly scoped tracked producer before
+                    running it. All cleanup native/protection/size evidence stays
+                    immutable; fresh publication has its own custody and proof.
+                  Goal: perform only the qualified single-link deps retirement,
+                    preserve worker/shared incremental/evidence/worktree, verify
+                    exact residue and protection plus post-operation allocations,
+                    update latest cleanup/book/live records and commit.
+                  Acceptance: pre/post full named proof hashes, immediately fresh
+                    native visibility/compilers/handles, actual retirement/receipt
+                    and residue, observed allocated and volume deltas separately,
+                    full source/manifest custody, focused book/doctrine checks and
+                    clean native handoff. No blanket Cargo clean/worktree removal;
+                    no heavy build until the operation is closed. Full local CI
+                    still precedes push; .36's generic completion gap stays owned.
+
+                  - [x] ROOT CAUSE — authorized note/citation/shared-inode census
+                    faf73f/33b940/9ff27a rc=0 establishes preservation and checkpoint
+                    premises. Real qualifier order red427b23 rc=1 and wrapper
+                    4d781c rc=1/trace cae691 rc=0 identify local instrument defects;
+                    failed source/raw/native absence f0a3a0 rc=0 preserved. No
+                    deletion occurred in the failed wrapper; no lost exit becomes0.
+                  - [x] ADDRESSED — final retirement61450 consumed0/d71716 and
+                    native child0:3076205 validated entries/172669 files/124117564844
+                    logical bytes removed after positive native visibility and0
+                    compilers/debug handles. Named-path driver preflights source
+                    before spawning; actual child result saved separately. Final
+                    qualify10176 consumed0/f0a6d0 joins all7 actual native receipts.
+                  - [x] NO REGRESSION — residue49499 consumed0/60e0cc:all2903536
+                    retained entries exact/all selected absent. Protection50823
+                    consumed0/151bb0:128407 identities/119588 hashes/3856 sibling
+                    roots/worktree exact; diagnostic3496b1/shared pair565700 rc=0.
+                    Both observed driver/child absent11ef3c rc=0; CLI f97dc7 rc=0.
+                    One-pass allocated46018 consumed0/1e5560:debug233731928 to
+                    112177540 KiB, all7 retained roots equal; volume-oracle9913aa
+                    rc=0/native manual e9c2ef rc=0 supports named accounting bases.
+                  - [x] SCRIPT-CONTROLS — unchanged core's prior filesystem14
+                    b27162 rc=0 plus final driver5 native controls5f910a rc=0,
+                    corrected qualifier13 synthetic e4df47 rc=0/13 actual f0a6d0
+                    rc=0. Fresh publication5999 consumed0/41eeab has4 copied
+                    API/source/navigation faults; all521 runtime inputs and1891
+                    API bytes unchanged. No old checkpoint main is rerun.
+                  - [x] LOCKSTEP — final c8e034 rc=0:all3 identical1247B entries,
+                    SHA93a58b36b62ccef6c471fb625f400d16f8eb0c1fd5507335b244ac22511cfab1;
+                    all14 permanent status rows unchanged and current49 publication
+                    sources exact. make book43cb51 rc=0 follows page generation
+                    e62d2b rc=0; actual renderer abd7a7 rc=0:701 headings/0 missing,
+                    pages check f3e5ba rc=0/links3aa0ea rc=0/spelling90e5a4 rc=0/
+                    final paths393c0c rc=0/runway367100 rc=0. Standalone two-file
+                    API diagnostic230750 rc=1 is corrected by documented mode,
+                    not a cache-loss claim; fresh composed book1971/API1891/9 roots/
+                    29867 local targets/0 missing, archive exact and lock released
+                    6e4adb rc=0. Latest cleanup/book/canonical/live records agree.
+                  Completion: REASONBRAID-DOC-0311. All .37 work is exhausted;
+                    source/native/failed/unknown custody stays immutable. P1 .38.1
+                    follows clean normal-hook commit/native handoff, before full
+                    local CI/push and then profile20.7. No runtime/release promotion.
+
+              - ID: `PEER-COLLAB.4.3.2.2.2.3.38`
+                Status: `active`
+                Priority: P1 immediately after clean .37.2, before the due full
+                  local-CI/pre-push milestone and then profile20.7. No dirty pivot.
+                Goal: repair and qualify local checkpoint currency before using
+                  it as the director-required full local CI and consuming the
+                  next push's remote results.
+                Finding: public unchanged run_checkpoint.py --list faf73f rc=0/
+                  bdf92d rc=0 ends08-book: make book, while current rust.yml book
+                  body6316b1 rc=0 runs cargo xtask docs and retains full API/book.
+                  DEV-TOOLING.3 already qualifies the CI migration; checkpoint
+                  parity was not included. Its04-pg-demo directly calls bash
+                  run_pg_tests.sh --demo, unlike CI's required ci_browser launcher.
+                  Browser contract96329d/f6e314 rc=0 explicitly returns an
+                  unqualified skip without R3_BROWSER_BIN; project_env/PG runner
+                  do not set it. Source-level missing required launcher is confirmed;
+                  no claim is made about counts skipped in any historical run.
+                  Current override-presence and exact eight input hashes are in
+                  target/disk_review_2026-10-25/checkpoint_currency_finding.json.
+                Ownership: repo-local; newly discovered checkpoint drift is owned
+                  and scheduled here, not repaired during dirty disk verification.
+                  Keep the fast standalone book command and pre-Cargo launchers;
+                  this is checkpoint parity, not an unrequested xtask migration.
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.38.1`
+                  Status: `done`
+                  Activation: cleanb7709ada/DOC0311, all26 hooks0/4724 consumed0,
+                    brief0/untracked/current1971-book exact c03b91 rc=0. All owned
+                    jobs are finished. No exit/pause/session handoff occurs here.
+                    The conservative native checker remains1 due external DiskWatch
+                    45142, not an owned gate: native d9d41c rc=0 observes only root
+                    directory fd19/access r. External app is not signaled/modified.
+                    Continue lightweight PNT in the same tree from a clean Git unit;
+                    do not claim handoff OK. .39 owns observer/handoff qualification.
+                  Instrument ownership before implementation: a checkpoint-specific
+                    public-list/Make-dry-run/actual-CI wiring baseline producer under
+                    docs/tasks/artifacts/peer-collab/checkpoint_2026_10_25. Freeze
+                    relevant source and focused history; identify desired failures
+                    from actual published commands and independent workflow bodies.
+                    Use counterfactual copies only for classifier falsification;
+                    do not execute Cargo, a PostgreSQL suite or the full checkpoint.
+                  Publication ownership before edits: update only the book's
+                    checkpoint limitation note; compose unchanged prior API after
+                    standalone rendering with a new namespace-only derivative of
+                    DOC0311 publish_reference.py. Preserve both producers/banks,
+                    verify the exact namespace/owner inverse, current521 runtime
+                    source pins, complete graph, four faults and writer closure.
+                    This is cached reference composition, not fresh rustdoc or CI.
+                  Goal: recover exact current CI/checkpoint contracts and focused
+                    change history; cheap public/stand-in baseline reproduces
+                    omitted reference and browser requirements without a new
+                    compiler/PG job. Freeze inputs and concrete bounded parity plan.
+                  Acceptance: current source/list evidence, real intended falsifiers,
+                    preserved scope/old outcomes, book/live/canonical sync and commit.
+                  - [x] ROOT CAUSE — actual baseline1f613a rc=0/public/CI/Make
+                    captures identify complete_reference/required_pg_browser false,
+                    seven existing wiring checks true. Native focused history62168c
+                    rc=0 proves unchanged driver since7d5a3bb5/Oct2; actual CI then
+                    already wraps PG. Workflow03e12dfd/Oct24 adds complete docs.
+                    No historical skipped-test count or runtime failure is inferred.
+                  - [x] ADDRESSED — the twelve-input frozen original/public list,
+                    parsed CI, actual Make dry-runs and three focused histories are
+                    retained under target/checkpoint_currency_2026-10-25. All4
+                    inspection commands0; desired assertions fail as intended.
+                    Counterfactual complete plan passes all9 requirements but is
+                    explicitly not an implementation. Repair .38.2 stays pending.
+                  - [x] NO REGRESSION — d24bd1 rc=0 independently checks original
+                    twelve source/copy/Git pins, raw command digests and actual Step
+                    AST against public plan; gate/PG child names/identities unchanged.
+                    make book8dffaf rc=0 after pages0e156d rc=0; pages_check9a33bc
+                    rc=0/links b76338 rc=0/paths2e2742 rc=0/runway6b1098 rc=0;
+                    actual renderer93573a rc=0:701 headings/0 missing. No compiler,
+                    PostgreSQL collection, browser or full checkpoint executes.
+                  - [x] SCRIPT-CONTROLS — baseline1f613a rc=0 catches three
+                    copied plan faults and duplicate/missing/malformed list copies;
+                    future-plan positive is separately scoped. Fresh publication71098
+                    consumed0/11e2f5 catches4 API/source/navigation faults and both
+                    native local-target checks0. Exact owner/namespace inverse
+                    against qualified prior producer8ffa7c rc=0; no old main rerun.
+                  - [x] LOCKSTEP — d24bd1 rc=0 verifies identical1030B own entries
+                    SHA68eb1f9c7c058eef13c6b60f3639010ed01b12fe4af95cee6b0a363917880949,
+                    fourteen permanent status rows byte-identical; canonical/INDEX,
+                    book limitation and current/next ownership agree. Complete
+                    cached book1971/API1891/9 roots/29867 local targets, zero missing;
+                    runtime521/API bytes/archive exact and writer lock absent.
+                    New source work stays in this repository. .39 tracks the last
+                    external read-only directory-watch handoff refusal; no app is
+                    signaled and no green session-handoff verdict is claimed.
+                  Completion: REASONBRAID-DOC-0312; exact commit through Git.
+                    Bounded checkpoint repair .38.2 is next after the clean commit;
+                    full local CI/push/remote results remain separate .38.3/.38.4.
+
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.38.2`
+                  Status: `done`
+                  Activation: clean5f1ab812/DOC0312, all26 hooks0/actual81009
+                    consumed0/4add98, brief0/untracked/current1971 book exact38dbb3
+                    rc=0. No owned background result is pending. This is ongoing
+                    same-tree PNT, not a session handoff; last external read-only
+                    watch refusal stays recorded under .39 without an exclusion.
+                  Implementation ownership before edits: preserve the original
+                    public eight-step plan as a tracked fixture derived from the
+                    frozen baseline. Add ordinary test_run_checkpoint controls
+                    executing actual configured PG/docs steps and the actual Make
+                    recipe against local environment/browser/PG/Cargo/renderer spies;
+                    test required preflight failures stop before PG/later commands.
+                    Observe intended original-source failures before changing the
+                    two configured commands; preserve every other step/name/unset
+                    and runner function contract. Dynamic current-CI requirements
+                    must fail closed on unsupported extraction, not silently drift.
+                    Use explicit same-volume fixtures without another maintained
+                    repository. Run focused related wrapper controls and existing
+                    driver self-test; source/Rust/PG/browser processes remain unrun.
+                    Update full-local-CI instructions per director §16 and book,
+                    keep baseline code/bank immutable, qualify current publication
+                    under separate custody, then normal-hook commit before full CI.
+                  Current result: five new actual configured-command controls
+                    pass593388 rc=0, same test bytes as original failures; 26a9bc
+                    rc=0 proves all module AST outside STEPS unchanged and public
+                    identifiers preserved. Existing driver self-test7 c83b2f rc=0;
+                    related browser17 aaec02 rc=0, environment5 37539b rc=0 and
+                    reference7 97fcda rc=0 pass. These are component controls, not
+                    a native full checkpoint. Additional doc ownership before edits:
+                    align COMMIT.md push instructions and docs/ci.md with director
+                    startup §16 (full local CI before every push), keeping ordinary
+                    focused checks, ~300 cadence and consumed remote evidence.
+                    The remote-red cadence exception does not waive local CI.
+                  Publication ownership before implementation: create a namespace/owner
+                    derivative of qualified DOC0312 publish_reference.py under
+                    checkpoint_repair_2026_10_25, with separate ignored output.
+                    Verify the exact inverse, unchanged521 runtime pins/archive,
+                    writer lock/index-last publication, complete graph and four
+                    copied faults after current narrative rendering. Preserve all
+                    old producers/banks; no fresh rustdoc claim.
+                  Original controls:0470f8 consumed1/readback50a7ed rc=0,
+                    five tests/four exact desired assertion failures/one unchanged
+                    compatibility pass, zero errors. The real configured steps and
+                    actual Make recipes execute only local published-boundary spies.
+                    Old04 enters PG without environment/browser admission and
+                    ignores the controlled37; old08 runs standalone renderer and
+                    ignores complete-reference refusal43. Retained failed fixtures
+                    and exact test/source copies precede any production edit.
+                  Goal: bounded checkpoint command/docs/controls repair, preserving
+                    clean-revision binding, command logs, stop-first-failure,
+                    native exit receipts and explicit resumed/dirty qualifications.
+                  Acceptance: public argument/list and actual command-wiring controls,
+                    original-source falsification, relevant ordinary script controls,
+                    full-CI definition/documentation parity and clean commit.
+                  Final-reader correction/ownership: inline8d81aa rc=1 before
+                    output creation because its AST filter handled Assign but the
+                    producer declares annotated STEPS (AnnAssign). Production diff
+                    is still only two argv changes; original qualified identity is
+                    unchanged. Preserve this failed diagnostic and add tracked
+                    verify_repair.py, deriving the single STEPS node from actual AST,
+                    requiring every other node exact, with a copied non-step fault.
+                    Verify original fixture/Git/test pins, three live entries,
+                    permanent status and full current publication/lock identity.
+                  - [x] ROOT CAUSE — original public/CI/Make baseline DOC0312
+                    isolates omitted required browser admission and complete docs.
+                    Same five actual-command tests before production edits consume
+                    exit1/four intended failures/one compatibility pass/zero errors.
+                  - [x] ADDRESSED — only04/08 configured argv change; actual public
+                    list26a9bc rc=0 matches required browser/demo and make docs.
+                    Five unchanged controls593388 rc=0 include exact browser37 and
+                    reference43 refusal/stop behavior. All AST outside STEPS and
+                    eight identifiers/unsets/six other commands remain unchanged.
+                  - [x] NO REGRESSION — existing driver7 c83b2f rc=0; browser17
+                    aaec02/environment5 37539b/reference7 97fcda all0. Staged
+                    SCRIPT-CONTROLS45972 consumed0/89c7ee asks new module/pass.
+                    No compiler/PG/browser/full checkpoint executes in this slice.
+                  - [x] LOCKSTEP — COMMIT/docsCI honor full-local-before-each-push;
+                    book/canonical/INDEX/three live records and next ownership agree.
+                    Pages62195 consumed0/20d4a0, make book16705c rc=0, pages check
+                    48646 consumed0/585951, renderer183254 rc=0:701 headings/0 missing;
+                    links4054b8/paths95022e/spelling c8250f/runway25409 consumed0/
+                    57beb5 all0. Namespace/owner inverse ba5d09 rc=0 preserves
+                    prior publisher. Fresh cached composition85158 consumed0/
+                    3141d2 gives1971 book/API1891/9 roots/29867 valid local targets,
+                    four faults,521 runtime pins/API/archive exact and lock released.
+                    Final tracked reader010cd8 rc=0 checks original source/Git/fixture,
+                    same tests, AST/non-step fault, identical1093B live entry SHA
+                    e7edd12b9c6a1ef5d024465d8a6600392cad486441ebbf34584aac6b7cb817ed,
+                    unchanged14-status section and current complete book manifest.
+                    No fresh rustdoc/native CI/remote qualification follows.
+                  Completion: REASONBRAID-REPAIR-0760; normal-hook commit then
+                    full clean current local CI .38.3, push/remote .38.4, profile20.7.
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.38.3`
+                  Status: `pending`
+                  Goal: consume complete current local CI on the clean repaired
+                    revision with actual required browser/reference qualification,
+                    source/raw/native custody and no skipped-step success claim.
+                  Acceptance: all current required local steps pass with actual
+                    receipts; own any failure, fix in bounded committed slices,
+                    distinguish local platform and remote-only evidence, commit
+                    result before any push. Director-requested deferral is recorded
+                    separately below; it does not qualify a broad pass.
+                  Director override2026-10-25: feature completeness and speed now
+                    take priority; one small focused check per feature, full
+                    verification in a separately scheduled later batch. The current
+                    clean8e201395 checkpoint is explicitly deferred, not a failed
+                    product test. Native owned group53413 interrupted normally0e6e49
+                    rc=0; outer exit1/65588c,01-build actual receipt-2 after4714.8s;
+                    no later gate started. Native090c0b rc=0 proves group absent.
+                    Logs/cache remain target/full_checkpoint_2026-10-25 and the
+                    named target/checkpoint run. No broad pass or push is claimed.
+                  - ID: `PEER-COLLAB.4.3.2.2.2.3.38.3.1`
+                    Status: `done`
+                    Goal: record the accepted feature-first workflow and deferred
+                      checkpoint; allow a focused Rust test/check at commit time
+                      instead of mandatory per-feature strict clippy. Keep later
+                      full verification and pre-push/remote evidence, normal hooks,
+                      ownership and code/book sync. No new audit framework.
+                    Ownership before edits: COMMIT/doctrine guide/docsCI/book/live/canonical and
+                      conditional_evidence config; two small default-policy controls
+                      in test_task_acceptance.py. Remove stale live inventory counts
+                      from the book in favor of public discovery. Keep existing API
+                      bytes while rendering changed prose; no fresh API reproof.
+                    Focused test failure owned here: first module8733ca exit1,
+                      15 tests/14 failures all at the fixture empty-scratch assertion.
+                      Native98d4b2 rc=0 proves xcrun_db already exists before checker,
+                      stays the same name afterwards and checker itself returns0.
+                      Snapshot pre-existing fixture names before the invocation;
+                      still reject any new scratch entry. No cache-name allowlist
+                      or checker weakening; retry only the affected module.
+                    Acceptance: one affected acceptance-control module, a book build,
+                      normal hooks and clean commit; then resume20.7.1, with broader
+                      engine/adjacent/lint/replay work postponed to the later batch.
+                    - [x] ROOT CAUSE — current strict-clippy conditional contradicts
+                      the director-approved one-small-check feature workflow;
+                      source/config review2b3a2b rc=0 identifies the guide copy too.
+                    - [x] ADDRESSED — config accepts focused Rust test/check/clippy
+                      evidence; default-policy positive/refusal are included in
+                      the affected module96623 consumed0/af5bd8,15 pass/3.700s.
+                    - [x] NO REGRESSION — all existing acceptance controls pass in
+                      that same run; fixture cache-baseline correction addresses
+                      the observed14 failures without allowing new scratch names.
+                      make book904cf5 rc=0; qualified unchanged API reused13277c
+                      rc=0 without another Rustdoc or artifact-audit protocol.
+                    - [x] LOCKSTEP — COMMIT/doctrine guide/docsCI/book, canonical,
+                      live summaries and feature frontier agree. No full-CI pass
+                      is claimed; later gate/rehearsal owners remain scheduled.
+                    Completion: REASONBRAID-DOC-0313; normal hooks/brief0/clean,
+                      then feature20.7.2. No broad verification until the later batch.
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.38.4`
+                  Status: `pending`
+                  Goal: after full local CI/clean final workflow, perform the due
+                    batch push and consume remote CI/artifacts; own any failure.
+                  Acceptance: exact pushed revision, consumed required remote jobs
+                    and honest platform/artifact limits, clean committed handoff;
+                    then resume profile20.7.1. No public/release/G6/G7 promotion.
+
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.38.5`
+                  Status: `done` — REPAIR-1062; preservation/focused controls,
+                    native verification remains38.3
+                  Priority: before the later batch's release rehearsal; does not
+                    block profile feature delivery.
+                  Goal: preserve earlier output/worktree custody in release reruns.
+                  Reproduction: scripts/rehearse_release.py main reuses fixed
+                    WORKTREE and previous-prefix binary directory, and timestamp-
+                    only receipt names. Actual earlier ad1c5b97 binaries/receipt
+                    exist. Local-spy controls reproduce overwrite, existing-worktree
+                    removal and same-second collisions; native rehearsal not run.
+                    Exploratory controls and isolated namespace/storage-guard proposal
+                    remain target/full_checkpoint_2026-10-25; production unchanged.
+                  Owner: REASONBRAID-REPAIR-1062 after cleana37c3ccb/brief0.
+                    Own exclusive run storage, existing data/worktree preservation,
+                    same-volume guards and focused actual configured-command spies;
+                    no native rehearsal/full checkpoint in this repair.
+                  Acceptance: exclusive per-run namespace, preserve existing data,
+                    focused control of those cases, then native rehearsal at batch
+                    verification under38.3. Do not delete retained historical evidence.
+                  Result: per-run exclusive namespace and sibling receipt, shared
+                    symlink/same-volume guard, relative Git worktree links; original
+                    fixed worktree/previous binaries remain untouched. Failed setup
+                    preserves own worktree, cleanup error stays nonzero with receipt.
+                    Twelve focused controls pass plus four unchanged policy cases;
+                    no native build/rollback or remote qualification claimed.
+
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.38.6`
+                  Status: `pending`
+                  Priority: P2 after agreed mailbox implementation, before full
+                    checkpoint38.3; not a reason to interrupt feature slices.
+                  Goal: diagnose and contain generated mdBook search-index growth
+                    while preserving maintained content, exact history retrieval
+                    and useful search coverage. No warning suppression/deletion
+                    or arbitrary cap increase without a reviewed contract.
+                  Owner: engineering; discovered/registered by REPAIR-1067.
+                  Reproduction: make book in target/mailbox_limits_data_2026-10-30/
+                    book-1.log exits0 but warns search index10004901 bytes. Current
+                    JS artifact10027091 bytes; executed own generated JSON wrapper
+                    in an isolated Node context and measured909 indexed sections,
+                    document payload2062796 bytes (JSON compact index9682239).
+                    Largest document-payload group adapter-boundary.html640936B/
+                    205 sections, then authority153734B/32; recent-changes80548B/22.
+                    Ordinary maintained corpus growth crossed the renderer size
+                    warning, not a malformed mailbox schema or failed book build.
+                  Impact: newly visible search download/parse-size pressure;
+                    actual browser/search latency and functional failure unmeasured.
+                  Acceptance: recover local containment policy/canonical adoption
+                    and current published mdBook search configuration. Measure
+                    actual search use/size contribution, select a safe bounded
+                    projection or semantic partition if warranted, preserve links/
+                    visibility/retrieval, meaningful focused search controls, book/
+                    normal commit. No global documentation migration during a
+                    feature leaf; further task decomposition before code.
+
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.38.7`
+                  Status: `pending`
+                  Priority: P1 after mailbox implementation, before full clean
+                    checkpoint38.3; own instrument coverage calibration.
+                  Owner: engineering; discovered and scheduled by REPAIR-1086.
+                  Goal: qualify registry write census coverage of qualified child
+                    function re-exports and partial-walk/module-reach interaction.
+                  Reproduction: explicit braced child re-export named by a
+                    qualified call is not followed by tables_written, even though
+                    Rust reaches that child's actual writes. A diagnostic draft
+                    resolving these paths changes unrelated site-registry rows
+                    from module-reach to partial walk, so updating baseline counts
+                    without statement-level calibration would lose its meaning.
+                    Retained R1086 commit1/census-self1/2 and diagnose_census.py
+                    show the limitation and breadth, not new authorization leaks.
+                  Impact: source refactoring can hide write reach or change which
+                    census arm is reported; normal baseline gate caught the new
+                    messaging movement. R1086 explicit private call restores the
+                    original messaging row without changing the baseline.
+                  Acceptance: decompose before edits, preserve API admission graph
+                    scope, derive exact lexical child paths and missing/ambiguous
+                    refusal controls, calibrate affected route statements against
+                    actual producers. Distinguish partial reach from complete
+                    statement coverage/module over-approximation; revise baseline
+                    and restatements only for adjudicated changes. Focused RED/
+                    GREEN and normal hooks, no count-only or route whitelist fix.
+
+                - ID: `PEER-COLLAB.4.3.2.2.2.3.38.8`
+                  Status: `pending`
+                  Priority: P2 after agreed mailbox implementation, before full
+                    checkpoint38.3; no interruption of ordinary feature slices.
+                  Owner: engineering; discovered/scheduled by CLEANUP-0004.
+                  Goal: repair bounded current-review visibility across mixed
+                    work-unit prefixes without inventing historical timestamps.
+                  Reproduction: build_change_views.py collect sorts(day,unit)
+                    descending; on2026-10-30 cleanup0004 ranks43 of208 records,
+                    outside the20-record render, despite completing after R1087.
+                    Book derive208 records/book0 succeeds with recent view
+                    unchanged. Cleanup is visible in current maintenance prose;
+                    no canonical change record or safety evidence was lost.
+                    Initial query wrapper discarded native session metadata;
+                    materialized recent-order.json consumed, original query exit
+                    unconfirmed. Use source/actual output, no invented query pass.
+                  Root/scope: same-date unit-string tiebreaker at collect return,
+                    not an intended explicit maintenance filter. Original source
+                    history d9c1a29e/25766d52 inspected; no source changes here.
+                  Acceptance: qualify intended bounded recency/maintenance
+                    discovery with existing workflow policy; meaningful same-day
+                    mixed-prefix RED/GREEN, stable legacy compatibility/no fake
+                    chronology, accurate book prose and normal controls/commit.
+                    Preserve live-view size containment, never include unbounded
+                    same-day history merely to make the missing record appear.
+
+              - ID: `PEER-COLLAB.4.3.2.2.2.3.39`
+                Status: `pending`
+                Priority: P2 after the due checkpoint activity, or before an actual
+                  session handoff if an external directory watch still blocks it.
+                Goal: qualify the handoff check's treatment of an externally owned
+                  directory observer without hiding needed project jobs.
+                Reproduction: completed cleanb7709ada/all agent jobs consumed;
+                  three actual native handoff snapshots exit1, last a62799 identifies
+                  DiskWatch45142. Native d9d41c rc=0 observes only repository-root
+                  directory fd19/access r. The checker intentionally treats every
+                  non-cwd handle as project work, including directory watches.
+                  This is an ownership/continuity qualification question, not an
+                  implementation mismatch or a proven writer. No external process
+                  is killed, no app/other repo is edited and no green is fabricated.
+                Impact: a user app's persistent read-only root watch prevents the
+                  mechanical handoff verdict after our committed work finishes.
+                Acceptance: inspect native descriptor/event flags and launch
+                  ownership using public OS interfaces; distinguish required owned
+                  readers/writers from external observers with real positive and
+                  refusal controls. Do not add app-name allowlists or exempt all
+                  read-only handles. Preserve the current conservative verdict until
+                  a justified policy/implementation or explicit director authority
+                  qualifies the exact outcome. A necessary user-app action requires
+                  authority; source-only work in this repo remains authorized.
+
+              - ID: `PEER-COLLAB.4.3.2.2.2.3.40`
+                Status: `done`
+                Priority: next clean boundary after R0817, roughly24h after
+                 2026-10-25T16:23:10Z; then resume durable completion resolution.
+                Goal: daily safe same-volume artifact cleanup under published
+                  SIGNOFF-REPAIR.11.4.3.1.10/public cluster retirement interface.
+                  Inspect .log/.bin/strays and Rust release/incremental/deps;
+                  delete only fully proven safe owned material. Preserve cited
+                  native/code/publication evidence, active work, caches and
+                  every other repository. No cargo clean or manual PG/worktree
+                  deletion. A no-safe-candidate inspection may remove nothing.
+                Activation:bb54f1c9/R0817 hooksb84ad7 exit0;00a29d
+                  clean/brief0/untracked before selection.7062f3 last cleanup
+                 2026-10-25T16:23:10Z; published guard helpd75bf1 and full
+                  protocola8ca80 reviewed, no deletion without guarded proof.
+                Plan before operations: public PG --retire dry report captured,
+                  and rg one-filesystem .bin/.log inventory in named Rust roots
+                  plus top-level target strays. Only metadata/census reads;
+                  preserve caches/cited logs. If candidates eligible, freeze and
+                  independently audit exact safe set before guarded act. If
+                  none, run documented guarded no-op and retain native outcome.
+                  No blind extension-based deletion, new broad verification,
+                  source-copy manifest or other-repository write.
+                Scope: focused public census and metadata dispositions, no broad
+                  feature/CI/evidence-copy audit. Any deletion needs its existing
+                  public guard and exact ownership/protection evidence first.
+                  Latest-only ARTIFACT_CLEANUP date/one-line summary, book/live/
+                  task/pointer align and normal clean commit before feature flow.
+
+                - [x] REPRODUCE / ROOT CAUSE —7062f3 last cleanup
+                 2026-10-25T16:23:10Z, current daily window due. Protocol
+                  a8ca80/public helpd75bf1 read, cleanbb54f1c9/00a29d
+                  precedes selection; no initial cleanup mutation.
+                - [x] ADDRESSED / FOCUSED CHECK —public documented
+                  python3 -B scripts/project_env.py python3 -B
+                  scripts/census_pg_test_clusters.py --retire --confirm:
+                  d03f65 exit=0/full retained log,304remain/0bytes removed.
+                  Dryd80918 exit=0,0eligible/304kept; no strata outside
+                  modelled populations within declared depth2/main+worktree.
+                - [x] NO REGRESSION —bfeac1 exit=0 freezes empty set/
+                 304directory identities,0age-related keeps. Independent
+                  d856b4 exit=0 verifies all304same device/inode directories
+                  after act. No byte-content hash claim. Metadata7e01a7
+                  exit=0 via rg --one-file-system names roots only:10044
+                  incremental .bin/56526097233 logical bytes,0logs; release/
+                  deps0bin/0log;2610top-level candidates kept. No source,
+                  cache/evidence/foreign-repo deletion or cargo clean.
+                - [x] FIX / LOCKSTEP —docs/ARTIFACT_CLEANUP.md overwritten
+                  latest-only2026-10-26T16:29:21.913841Z/one-line result;
+                  book/about, CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/
+                  MEMORY.md/tree/frontier/index sync. No product behavior,
+                  API/schema/macros/README objective/layout/commands change.
+                  Pagesc51991/bookb98f85/cached API562e6e exit=0;
+                  no feature tests or fresh Rustdoc.
+                promotion: declined; routine guarded maintenance uses existing
+                  published protocol and latest-only record, no new lesson.
+                Commit attempt4205cc exit1: LIVE_STATUS runway395B below
+                  next-entry p90 852B. Own public lossless live-status rotation
+                  under this leaf, preserving permanent macro snapshot exactly;
+                  no threshold/code/gate or cleanup result changes.
+                  Public f41680 exit=0 performs45th rotation:10retired/
+                 54kept,46278B/head8722B above8520B derived target;
+                  permanent Current status snapshot preserved exactly.
+                Completion: REASONBRAID-DOC-0310 done; evidence under
+                  target/cleanup_2026-10-26. Original durable completion
+                  resolution.3.3.3.2.4.2.2 next after clean normal commit.
+
+              - ID: `PEER-COLLAB.4.3.2.2.2.3.41`
+                Status: `done`
+                Goal: due daily safe same-volume artifact cleanup for 2026-10-27,
+                  under the published cluster guard and current §8. Inspect named
+                  Rust release/incremental/deps roots and target log/bin strays;
+                  preserve caches, cited evidence, active input files and other
+                  Git repositories. Remove only fully proven owned disposable
+                  artifacts; no cargo clean or manual cluster deletion.
+                Activation: clean f0713a7e/R0892, brief empty/untracked. Last
+                  cleanup 2026-10-26T16:29:21.913841Z is over24h old.
+                Plan: capture public --retire dry report, freeze/audit its exact
+                  safe set and retained identities before any guarded act. Preserve
+                  all material lacking individual deletion qualification. Inspect
+                  only own known-empty FIFO probe directories for optional rmdir;
+                  no recursive deletion. Record native act/residue and overwrite
+                  latest-only cleanup entry, derive book review and normal commit.
+                Owner: REASONBRAID-CLEANUP-0001; source startup resumes at
+                  PEER-COLLAB.4.3.2.2.2.4.3.4.4.4.3.2 after clean commit.
+
+              - ID: `PEER-COLLAB.4.3.2.2.2.3.42`
+                Status: `done`
+                Goal: near-daily safe same-volume artifact cleanup for2026-10-28
+                  under current startup §8 and published cluster guard; preserve
+                  cited evidence, caches, active inputs and other repositories.
+                Activation: clean681ecb69/R0933, brief empty/untracked. Last
+                  cleanup2026-10-27T16:53:17Z approaches24h; run at this clean
+                  boundary before longer original raw Node integration2.3.2.
+                Plan: public --retire dry report; freeze exact eligible set and
+                  retained directory identities, audit guard reasons and native
+                  process/same-volume facts before public --retire --confirm.
+                  Independently verify exact residue/kept identities. Inspect
+                  named Rust release/incremental/deps and top-level target
+                  log/bin roots; keep material lacking qualified deletion.
+                  No cargo clean, manual cluster deletion, other-repo/submodule
+                  access/write or copied prior counts. Overwrite latest cleanup
+                  entry with actual UTC date/outcome, derive/build book, normal
+                  commit, clear brief/clean then resume2.3.2. No feature pivot.
+                Owner: REASONBRAID-CLEANUP-0002.
             - ID: `PEER-COLLAB.4.3.2.2.2.4`
               Status: `done`
               Goal: implement/qualify the trusted bounded private guest launcher
@@ -34137,7 +35105,7 @@ silently promoted.
                                         all Child/thread/socket/FD cleanup; no
                                         Node/accounting/production9 permission.
             - ID: `PEER-COLLAB.4.4.6.2.3.3`
-              Status: `pending`
+              Status: `active`
               Goal: actual mailbox request-file/Call binding and fixed startup/
                 Ready/frame/source checks through original host custody, retaining
                 first cut/cancel/FD/child/native joins and spent claims.
@@ -34723,7 +35691,21 @@ silently promoted.
             Resume blocked native cause7.2.2; no qualification or push waiver.
 
       - ID: `PEER-COLLAB.4.4.12`
-        Status: `active`
+        Status: `done`
+        Work unit: REASONBRAID-REPAIR-1306 before placement edits.
+        Additional owned P1 defect before edit: destination's existing child
+          .4.3.2.2.2.3.3.3.2.3.3.2.2.2.4 lost its30-space header indentation in
+          1be30824;6bce79cb introduced it correctly. Canonical reader confirms
+          real unfenced list node, not an example. Reproduce by physical-parent
+          stack: parent None rather than declared immediate parent, prematurely
+          ending the destination branch. Restore only header indentation before
+          computing destination boundary; preserve all fields/IDs/status/evidence.
+        Scoped plan: audit all14 structural introduction/extension commits for
+          maintenance34–42 and exact current block boundaries. Preserve entire
+          detached block byte-for-byte, IDs/status/evidence and other source
+          order; move it before the expected parent's next actual sibling.
+          Before/after physical-parent and byte-integrity checks, derived record
+          continuity and complete linked book render; no runtime/code audit.
         Priority: P1 after bounded firmware repair/native repeat completes,
           before original Node/source integration resumes; no dirty pivot.
         Owner: repo-local engineering; discovered during R1190 explicit
@@ -38243,980 +39225,12 @@ silently promoted.
       acknowledge, no route shows the exchange again — the mailbox lists only
       unacknowledged messages and the sender's view carries no body.
 
-              - ID: `PEER-COLLAB.4.3.2.2.2.3.34`
-                Status: `pending`
-                Priority: P2 after the current P1 caller-lifetime/binding repairs,
-                  before subsequent non-defect tooling; owner repo-local workflow.
-                Goal: qualify and repair caller target-id errors that reach the
-                  inbox-prune storage-error path. Deduplicate relevant earlier
-                  owners/precedents first; do not count source hits as defects.
-                Source finding2026-10-24: PruneInboxRequest.node_id is String;
-                  after eligible admission, AdministrativeTargetId::new failure
-                  maps to GuardError::Storage(sqlx::Error::Protocol). The HTTP
-                  SQLx conversion maps Protocol to500 dependency_unavailable.
-                  Core authority/effect.rs bounds caller target ids as nonblank,
-                  at most256 UTF-8 bytes and no control characters. This is input
-                  validation routed through a storage classification; exact HTTP,
-                  receipt and rollback behavior still needs native qualification.
-                Reproduce: eligible human tenant administrator POST
-                  /v1/nodes/inbox/prune with own tenant_id, node_id="" and
-                  min_age_seconds=0. Include whitespace,257-byte/control-character
-                  cases and valid absent targets; freeze matched source/fixtures
-                  and require exact responses/readbacks, not any generic failure.
-                Impact: deterministic malformed requests may be reported as
-                  dependency availability failures. No unauthorized mutation or
-                  leak is established by this source review.
-                Scope: census relevant administrative target constructors and
-                  classify reachable caller input versus corrupt stored evidence;
-                  preserve true storage failures, target privacy, caller lifetime
-                  and valid opaque identifiers. Do not mutate frozen R0758.
-                Acceptance: matched original reproduction, controlled typed input
-                  refusal with explicit admission/effect policy, valid-target/
-                  storage-fault regressions, strict/library/fmt/relevant native
-                  checks, book/live/canonical sync and clean per-leaf commit.
-                Additional source premise2026-10-25 from adjudication startup:
-                  its String node_id/attempt_id constructors share this same
-                  Protocol/storage classification after eligible admission and
-                  valid verdict/reason checks (node_admin adjudication writer).
-                  Extend this existing census to both caller-supplied fields;
-                  actual HTTP/receipt/rollback outcomes remain unqualified.
-                  Priority remains after P1; no pivot or target-id fix in DOC0305.
-                Verification: pending; source premise only, no native outcome.
-                Commit: pending.
-
-              - ID: `PEER-COLLAB.4.3.2.2.2.3.35`
-                Status: `done`
-                Work unit: REASONBRAID-DOC-0306.
-                Priority: next clean boundary after R0759, before adjudication
-                  adjacent/reference .20.6.4.5.3; timed maintenance, no dirty pivot.
-                Goal: perform the daily same-volume artifact cleanup due since
-                  2026-10-25T09:22:33Z under the published cleanup protocol
-                  SIGNOFF-REPAIR.11.4.3.1.10 and public cluster census/retirement
-                  interface. Inspect logs/.bin/strays and Rust release/incremental/
-                  deps conventions; remove only provably safe owned artifacts.
-                  Preserve every cited current/historical witness, including
-                  R0759 original/repair/Rust/failed preparation/ledger proof and
-                  the complete archived API/book. No cargo clean, manual cluster/
-                  cache deletion, off-volume writes or foreign-repository writes.
-                Acceptance: qualified inventories/controls, actual public tool
-                  outcomes and exact protected before/after identities; latest
-                  one-entry ARTIFACT_CLEANUP record/live/book/task sync and clean
-                  per-leaf commit before adjacent/reference activation.
-                Startup: clean42f4523c/main ahead296 relative to local origin;
-                  R0759 normal26 hooks0, brief0/untracked and native handoff27419
-                  consumed0/3683ba (six inherited-cwd/zero-handle advisories).
-                  Prior sweep2026-10-24T09:22:33Z; due since25th09:22:33Z.
-                  Public census/retirement contract, compiler disposition,
-                  prior24th observers and book periodic-cleanup section reviewed.
-                Plan: copy only the read-only daily observers into a new25th
-                  namespace, preserve old producers/proof unchanged, use current
-                  prior24th protected pins/FIFO metadata without content reads.
-                  Public dry census before action; independently freeze main/
-                  own-worktree populations/receipts/counts/bytes/citations, and
-                  preserve full current adjudication proof plus old complete
-                  API/book content. Nonempty eligibility requires explicit audit
-                  before the public guarded act. Compare actual after-census,
-                  all frozen identities and meaningful copied faults. Inventory
-                  .bin/.log via independent rg/scandir; delete nothing without
-                  a qualified safe disposition. Own new population.py,
-                  cache_inventory.py, protection.py, verify.py and README under
-                  docs/tasks/artifacts/peer-collab/cleanup_2026_10_25/ with output
-                  target/cleanup_2026-10-25/. Latest one-entry record/live/book/
-                  task/map sync and normal per-leaf commit follow verified sweep.
-                Verification: preparation522bea0 copies three prior observers
-                  into new25th namespace without changing old source/proof.
-                  AST/preservationd93d110 verifies four Python files, population/
-                  cache date/prior/owner-only specialization and byte-exact old
-                  residue predicate. New protection/completion predicates have
-                  four/two copied faults alongside five old residue faults.
-                  Public guard self-testf228c60 fires seven refusal/six stray/
-                  seven worktree arms and both citation directions. Actual dry
-                  census launches next; no cleanup result/removal yet claimed.
-                  Dry81961 consumes0/2ec6c8:303 kept/zero eligible, no strays
-                  within depth2 target/owned-worktree reach. Independent freeze
-                  13303 consumes0/88dbdd, exact303/legacy6/FIFO metadata; protection
-                  before3ea6cb0 captures2472 identities. Cache34467 consumes0/
-                  e80202; rg/scandir populations agree. Guarded act69873 consumes0/
-                  8f0112: residue verified303 remain/zero bytes removed. Public
-                  after27472 consumes0/9355c4 and independent residue80036
-                  consumes0/d5dceb preserve every cluster/receipt/count/byte bank.
-                  Protection after7420ef0 preserves2472 identities/2201 hashes.
-                  Actual nine consumed tool results joined by verifiere1b9250:
-                  303=256 reduced+47 whole cited; five residue/four protection/
-                  two completion faults refuse. New cited clusters run-dn7oxh5n
-                  and run-kel08sp4 are retained, all prior301 remain. Cache10777
-                  .bin/63965457302 logical bytes, zero cache logs;2608 top-level
-                  logs retained. Verified at2026-10-25T11:27:57.052443Z; latest
-                  record overwritten only after actual qualification. No Rust
-                  change, deletion/space-recovery or broader stray-reach claim.
-                Final checks: book9b25280/renderer1c61ca0 has701 headings/zero
-                  missing anchors; spelling0dd9040/linksd1314d0/paths07fa620 and
-                  runway5f44ff0 pass. Custody16f4890 rechecks all2472 protected
-                  identities after docs and exact928B identical own entries;
-                  removing only each entry restores all three42f4523c ledgers,
-                  including the byte-exact permanent14-status section. No rotation
-                  or threshold change; existing derived runway gate passes.
-                Acceptance checklist:
-                - [x] ROOT CAUSE: prior record read0e01580 names24th09:22:33Z;
-                  due assertionae56290 rc=0 on25th after09:22:33Z establishes
-                  the timed maintenance trigger. Public dry81961 rc=0/2ec6c8
-                  independently reports303 kept/zero eligible/no depth2 strays.
-                - [x] FIX: public census_pg_test_clusters.py --retire --confirm
-                  rc=0/8f0112 reports residue verified303 remain/0 bytes removed.
-                  Latest one-entry record now carries verified_at25th11:27:57Z;
-                  unqualified compiler/log deletion is not introduced.
-                - [x] NO REGRESSION: population.py residue rc=0/d5dceb and
-                  protection.py after rc=0/7420ef preserve every frozen cluster/
-                  receipt/count/byte bank, legacy6/FIFO metadata and2472 protected
-                  entries/2201 file hashes. Custody16f4890 rc=0 repeats protected
-                  equality after docs, restores all three parent ledgers exactly
-                  after subtracting only928B entries and preserves14 statuses.
-                - [x] SCRIPT CONTROLS: public --self-test rc=0/f228c6 fires
-                  seven refusal/six stray/seven worktree arms plus citation
-                  directions. verify.py rc=0/e1b925 rejects five residue/four
-                  protection/two completion faults using actual nine consumed
-                  tool results. AST/preservationd93d110 rc=0 authenticates four
-                  observer sources and unchanged copied residue predicate.
-                - [x] LOCKSTEP: record/three live ledgers/MEMORY/task/index/
-                  book/observer guide align. make book rc=0/9b2528 and renderer
-                  rc=0/1c61ca retain701 headings/zero missing anchors; spelling/
-                  links/paths/runway rc=0. No product or Rust source changes.
-                promotion: declined — this is a dated operational sweep under
-                  existing compiler-disposition canonical/public guard protocol;
-                  the latest record, this leaf and tracked observers retain its
-                  bounded evidence. No new cross-cutting decision or map route.
-                Commit: REASONBRAID-DOC-0306; exact commit through Git.
-
-
-              - ID: `PEER-COLLAB.4.3.2.2.2.3.36`
-                Status: `pending`
-                Priority: P2 after current P1 caller writers and malformed-ID .34,
-                  before optional xtask migrations; bounded workflow reliability.
-                Goal: retain durable native completion evidence when the dispatcher
-                  restarts and drops a live tool-session record; preserve actual
-                  gate exits without relabeling missing metadata as success.
-                Reproduction: DOC0308 launch7541a9/session35241 survives the daemon
-                  restart as driver54043/make54049, while write_stdin reports
-                  Unknown process id35241; native085b2b0 confirms the same starts.
-                  No original outer exit is available to the restarted consumer.
-                Impact: a valid long-running gate can finish with its transient
-                  outer receipt lost, requiring preserved custody and a fresh
-                  confirmation under the existing qualification contract.
-                Fix scope: repository-owned supervised native runner records its
-                  observed child's actual wait status/source/command/identity before
-                  consumer handoff; fresh consumer joins completed durable receipt
-                  to raw/artifacts and refuses incomplete, missing or mismatched
-                  evidence. No dependency on private harness implementation.
-                Acceptance: matched native zero/nonzero/termination positives,
-                  simulated consumer restart/fresh-process recovery, copied stale/
-                  malformed/wrong-command/wrong-identity/unconsumed faults, source
-                  and artifact pinning, native closure and full docs/commit sync.
-                  Do not amend the daemon or any other Git repository.
-                Owner: repo-local; scheduled, not fixed by the DOC0308 replay.
-
-
-
-              - ID: `PEER-COLLAB.4.3.2.2.2.3.37`
-                Status: `done`
-                Priority: next clean checkpoint after DOC0309, before profile .20.7
-                  or a new heavy CI/build; director disk-note instruction2026-10-25.
-                Goal: safely act on the director-authorized Desktop disk-notes
-                  index/project inputs, dated2026-10-21, using current allocated
-                  measurements and repository-native evidence/worktree safeguards.
-                Inputs: 00-index.md and reasonbraid.md, read-only external inputs
-                  explicitly authorized by the director. Input byte identities:
-                  index4637B SHA256 bd277eea396fb35f593fa6073354d5eb2a4a66872e0af33eb03a34125b78d8e8;
-                  project3662B SHA256 b1aaaca0c54ccc1d210bba6f19a2cac027e4c76f3b1eec03a692c6ad47a3bf6a.
-                  Public Git worktree census6ecb0a rc=0 confirms target/mutants-wt
-                  is registered/detached at0720201972e0eecfbc96c62b97ec804e44143949;
-                  no removal/status qualification has yet occurred. Capture project-only input
-                  provenance/copies on the repo volume; project code never depends
-                  on their external location. Do not publish unrelated host projects.
-                Issue: the project note calls all target output regenerable and
-                  recommends cargo clean/rm mutants-wt. Actual target contains cited
-                  native raw, immutable source banks, complete artifacts and failed
-                  preparations. Ignored status alone is not deletion authority.
-                Plan: from clean native handoff, recover compiler-disposition/
-                  artifact-retirement contracts, current worktree metadata and source
-                  citations. Measure project/target candidate allocated sizes and
-                  volume free space. Qualify any exact obsolete owned units under
-                  published locking/census/identity/protection protocols before
-                  retirement. Preserve all retained/cited/unknown/live/shared data.
-                Acceptance: current per-item before/after allocated counts and
-                  observed volume totals, safe actions/reclaimed bytes or explicit
-                  retained classification, full residue/protection/native controls,
-                  updated latest cleanup record if a cleanup occurs, task/book/live
-                  sync and per-leaf commit. No other repository is amended, no
-                  blanket target cleanup or manual managed-worktree deletion.
-                Owner: repo-local / next bounded disk-review unit; activate only
-                  after DOC0309 commits and the repository is handoff-ready.
-
-                Activation: clean59ce6ce0/DOC0309, all26 hooks/brief0/untracked,
-                  native handoff5676 consumed0/29e1e0. No build/gate/PG job remains.
-                Authorization recovered: SIGNOFF-REPAIR.11.4.3.1.8 records the
-                  director's accepted cold-build cost and scoped whole target/debug
-                  retirement, foreclosing a cost-only refusal. .11.4.3.1.11 repeats
-                  the authority with quiescence/citation/frozen-manifest/residue
-                  conditions; whole cargo clean stays prohibited. Re-verify all
-                  current conditions before any action, preserve evidence/worktree.
-                Dispatcher restart during read-only audit: original census31295
-                  has no complete saved output and original outer status is unknown.
-                  Freeze69832 session is unavailable, but native7acf12/ec9a99
-                  observes Python74079/parent74077 still alive/orphaned, writing
-                  only manifest evidence; original outer status stays unknown.
-                  No retire intent exists. Freeze now terminates with the intended
-                  incremental-hardlink assertion (6f2e4b readback); both native IDs
-                  absent7c44f6 rc=1/no rows. Complete partial gzip/source/raw retained
-                  in freeze_attempt1; outer exit remains unknown. Current sample
-                  9d0827 rc=0 finds deps .o link counts11–312, explaining why independent
-                  subtree sums cannot represent a disjoint space budget. Verify a
-                  cross-root same-inode pair before attributing the overlap.
-                  Narrow the real removal population to deps only. Keep the whole
-                  incremental root and all hardlinked deps files; do not weaken the
-                  incremental refusal or resurrect selective-session deletion here.
-                  A fresh explicit one-root freeze/validation replaces this attempt.
-                  Original sequential census report later appears complete; fresh
-                  readback0ca068 rc=0 matches raw JSON/all stored child exits0,
-                  original outer status still unknown. Its separate roots overlap
-                  and must not be summed. First new before replay a1ee94 rc=1
-                  correctly refuses overwriting that newly appeared report;
-                  source/raw retained, fresh before_confirm single-traversal census
-                  owns its own raw/launch/native child wait result. No deletion yet.
-                  Preserve all partial/raw custody; obtain
-                  a fresh complete census and fresh validating child result before
-                  selecting/performing deletion. Existing P2 .36 owns this repeated
-                  dispatcher-completion limitation; no fabricated zero or duplicate
-                  concurrent freeze. Controls v2 actual32a56e rc=0,14 pass.
-                Current citation finding: the R0752 worker proof still pins the exact
-                  target/debug/reasonbraid-extract (11636456 bytes, SHA256
-                  fb66d4901b21177d27d1d08ed784a9d56de4dfbb949ca05d4eb855e6c156fc1c),
-                  and current bytes match. Whole debug removal is therefore narrowed
-                  further: qualify only the complete deps/incremental cache roots;
-                  retain top-level binaries, build/fingerprint trees, all cited evidence,
-                  all other target roots and the managed worktree. Two historical
-                  exact deps executable citations are already absent; do not claim
-                  the older no-evidence census still applies unchanged today.
-                  Current tracked-citation census33b940 rc=0 also finds the exact
-                  mapped libasn1_rs_derive-5b39009ea2780f94.dylib still present in
-                  deps (historical native compiler diagnosis). Preserve its exact
-                  bytes/mode in this checkpoint's retained_diagnostic/ namespace,
-                  verify source/copy hashes and add the copy to protection before
-                  cache retirement. Record the historical-to-retained location map;
-                  the old diagnostic remains historical, with no new root-cause claim.
-                Instrument ownership before implementation: a checkpoint-specific
-                  disk_review_2026_10_25 observer/retirer under docs/tasks/artifacts/
-                  peer-collab owns frozen no-follow identity manifests, complete
-                  pre-unlink validation, immediate native inactivity/handle checks,
-                  conservative special/foreign/shared-link refusal, retained proof
-                  hashes, synchronized receipts and exact residue. Exercise real
-                  small same-volume fixtures and refusal controls before any real
-                  deletion. Preserve hardlinked deps files and all directory
-                  ancestors; refuse incremental retirement as a whole if any hardlink
-                  or special/link/foreign entry is present. Whole-cache authority
-                  permits cold rebuild of newest cache too; this is not the old
-                  selective obsolete-session algorithm and makes no lock claim.
-                  Initial native handle check4953d4 rc=1 correctly refuses
-                  three debug-directory handles owned by du/gdu39409, parent38897
-                  (this task's read-only census), native23b70e rc=0. Wait for the
-                  census to finish; do not loosen the in-use predicate.
-                  Retire only after the current size/citation/protection
-                  census qualifies; no automatic reusable cleanup API is introduced.
-
-
-                - ID: `PEER-COLLAB.4.3.2.2.2.3.37.1`
-                  Status: `done`
-                  Goal: qualify the current disk-note audit, retained evidence and
-                    bounded deps-only retirement instruments before the guarded act.
-                  Owner: current .37 activity; all instrument changes were owned by
-                    that activity before implementation. No deletion in this child.
-                  Scope: authorized inputs, current allocation/citation/worktree audit,
-                    exact diagnostic-library copy, actual hardlink refusal/overlap,
-                    fixture controls and fresh deps identity snapshot/validation.
-                  Verification: independent allocation10485 consumed0/e0943f;
-                    one traversal313133160 KiB project/310068932 target/233731928
-                    debug/156637808 attributed deps/76375092 incremental. Do not
-                    sum the original separately measured roots. Native same-inode
-                    pair9ff27a rc=0 proves overlap; reader93c85c rc=0. Exact diagnostic
-                    copy2637c0 rc=0/reader cad485 rc=0. Managed worktree status0 clean;
-                    registered detached pin retained. Controls finalb27162 rc=0,
-                    fourteen pass/0.029s, readback46e1b9 rc=0; initial12 and v2
-                    fourteen/source/raw retained. Six sources parse5d89fd rc=0.
-                    Fresh deps snapshot66110 consumed0/130f50,
-                    3076204 regular rows/2903536 retained paths, gzip31682811B
-                    SHA4ef90d1950cce9d5e166ddb2e6599b7aaa86226642c9e0701b99a647f2d4ff68;
-                    producer SHA12fa94f4f6dba9bd24e4a7e54f0f0f689329bc88a45d9180cdf73d8e91c3ce3d.
-                    Fresh whole-manifest validation84658 consumed0/1a51ed,
-                    all3076205 entries exact; deletion is not run.
-                  - [x] ROOT CAUSE — native current citations33b940 rc=0/worker
-                    a9d443 rc=0 and real shared inode9ff27a rc=0 disprove blanket
-                    regenerability/disjoint-root premises. First freeze's intended
-                    hardlink refusal and lost outer statuses retained, not credited0.
-                  - [x] FIX — exact mapped library copy2637c0 rc=0/reader cad485
-                    rc=0, bounded deps-only manifest66110 consumed0/130f50 and
-                    current source pin; shared files retained, nonregular/foreign data refused.
-                  - [x] NO REGRESSION — cache.py validate84658 consumed0/1a51ed,
-                    all3076205 live entries exact. make book b69100 rc=0; pages97821
-                    consumed0/fbcc96, links334aee rc=0/docpaths d0ca9c rc=0;
-                    source-shape census67510 consumed0/ff2b09 (DOC0311 corrects
-                    the original renderer label; it was not an anchor check);
-                    actual rendered make book0 above. Runway85694 consumed0/1e047d.
-                    Complete API owner remains582fd7 rc=0. No retirement in this leaf.
-                  - [x] SCRIPT-CONTROLS — controls.py b27162 rc=0,14 real same-volume
-                    controls pass, including actual removal/native find residue and
-                    thirteen refusal/retention conditions; full raw46e1b9 rc=0.
-                    Six current Python ASTs5d89fd rc=0. Prior12/v2 proofs preserved.
-                  - [x] LOCKSTEP — db69d8 rc=0 independently consumes gzip hash,
-                    producer pin and all3076205 validation; all3 own ledger entries
-                    exact and permanent14-row snapshot byte-identical. Canonical,
-                    book, live docs and current/next ownership agree. No new Rust,
-                    application, full-CI or completed-retirement claim.
-                  Completion: REASONBRAID-DOC-0310; exact commit resolves through
-                    Git. Commit prep with normal hooks before activating .37.2.
-
-                - ID: `PEER-COLLAB.4.3.2.2.2.3.37.2`
-                  Status: `done`
-                  Priority: immediately after clean .37.1; then profile20.7.
-                  Activation: clean68523115/DOC0310, all26 hooks0/actual75897
-                    consumed0/85c06e, brief0/untracked b59991 rc=0, native handoff
-                    41162 consumed0/77509c with5 zero-handle inherited-cwd advisories.
-                  Instrument ownership before implementation: add a read-only
-                    final qualifier beside the existing checkpoint tools. It joins
-                    actual consumed operation/protection/residue/size receipts to
-                    the original frozen manifest, independently derives selected
-                    logical counts, checks retained allocations and records volume
-                    observations without exclusive attribution. Use synthetic and
-                    copied-fault refusal controls, not extra native application tests.
-                  Instrument control defect owned/fixed here: the first qualifier's
-                    synthetic allocation fixture omitted target, so its positional
-                    retained-size fault mutated deps in the actual row order and
-                    could miss. Original actual49ca84 rc=0 is synthetic-only, not
-                    credited against native data. The same unchanged qualifier with
-                    the actual row order reproduces its missed-fault assertion;
-                    preserve source/raw before correcting to named-path mutation
-                    and including the actual schema in its fixture. No operation yet.
-                  Wrapper defect owned here: first actual4d781c rc=1, traceback
-                    cae691 rc=0 identifies command[6] as retire rather than the
-                    cache source; checksum was evaluated after Popen. No launch/
-                    child-result/intent existed. Initial native lookup352a7b rc=1
-                    found no child and sent no signal; full native f0a3a0 rc=0/
-                    readback7f1348 rc=0 confirms no cleanup/driver remains. No
-                    removal occurred (intent precedes every unlink in frozen source).
-                    Preserve exact driver/raw/empty child log/first protection in
-                    retire_attempt1, including original unknown child exit. Correct
-                    with a named source path and all preflight before Popen; track
-                    run_retirement.py and native zero/nonzero/pre-spawn controls
-                    before retrying. Re-freeze protection to include the final driver.
-                    Corrected tracked driver5f910a rc=0: native0 and7 wait statuses
-                    exact, missing source/wrong hash/existing output all refuse
-                    before the child/log starts. First qualifier actual-row-order
-                    red427b23 rc=1 and fixed thirteen controls e4df47 rc=0 retained.
-                    Fresh protection25723 consumes0/d5e744:128407 identities,
-                    119588 hashes/3856 sibling roots/clean worktree. Final source
-                    includes the named-path wait driver and final qualifier.
-                    The Python fence below is the FAILED original invocation,
-                    retained for root-cause evidence; do not replay it.
-                  Native invocation custody: protection98901 consumed0/80617a,
-                    128406 identities/119587 hashes/3856 sibling roots/clean worktree.
-                    Wrap the unchanged cache command in this exact native-child wait
-                    driver. Its child result is distinct from the outer tool receipt;
-                    keep any lost outer status unknown. Driver/source/raw are saved
-                    before invocation, on the repository volume.
-
-                  ```python
-                  from pathlib import Path
-                  from datetime import datetime, timezone
-                  import subprocess, json, os, sys, hashlib
-                  out = Path('target/disk_review_2026-10-25')
-                  command = ['python3', '-B', 'scripts/project_env.py', 'python3', '-B', 'docs/tasks/artifacts/peer-collab/disk_review_2026_10_25/cache.py', 'retire', '--confirm']
-                  def save(name, data):
-                      with (out / name).open('x') as stream:
-                          json.dump(data, stream, indent=2)
-                          stream.flush()
-                          os.fsync(stream.fileno())
-                  with (out / 'retire.log').open('xb') as log:
-                      child = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT)
-                      launch = dict(command=command, driver_pid=os.getpid(), child_pid=child.pid, started_at=datetime.now(timezone.utc).isoformat(), cache_sha256=hashlib.sha256(Path(command[6]).read_bytes()).hexdigest())
-                      save('retire_launch.json', launch)
-                      status = child.wait()
-                      log.flush()
-                      os.fsync(log.fileno())
-                  result = dict(**launch, finished_at=datetime.now(timezone.utc).isoformat(), native_child_exit=status)
-                  save('retire_child_result.json', result)
-                  print(json.dumps(result, indent=2))
-                  sys.exit(status)
-                  ```
-
-                  Actual operation:61450 consumed0/d71716; native child74735
-                    wait0 persisted by driver74727. Full3076205 identities qualify
-                    before first unlink. Native visibility positive/0 compilers/0 debug
-                    handles at2026-10-25T16:21:23.265637Z; intent follows, operation
-                    ends16:23:10.029841Z. Removed172669 files/124117564844 logical
-                    bytes/0 directories;2903536 manifest entries retained. Actual
-                    residue/protection/allocated-after qualification is still pending.
-                    No inferred physical/exclusive-volume recovery claim yet.
-                  Documentation-mode qualification: additional published API check
-                    230750 rc=1 wrongly expected1891 files after standalone make
-                    book. Independent98642c rc=0 finds expected2/actual2, no missing
-                    or extra against the cleanup protection snapshot. Public Annex
-                    contract b00c36 rc=0 and actual dispatcher1e0092 rc=0 confirm
-                    standalone rendering intentionally publishes build instructions;
-                    this is a diagnostic premise error, not cache-loss evidence.
-                    Preserve failed raw. Own a fresh current-book composition here:
-                    use unchanged archived complete API with source/protection pins,
-                    exclusive existing writer lock and index-last publication,
-                    fresh full graph/local-target check and source/API preservation.
-                    No old checkpoint main is rerun and no fresh rustdoc result is
-                    claimed. Existing qualified composition procedure b20f1f rc=0
-                    is a reference only; add a newly scoped tracked producer before
-                    running it. All cleanup native/protection/size evidence stays
-                    immutable; fresh publication has its own custody and proof.
-                  Goal: perform only the qualified single-link deps retirement,
-                    preserve worker/shared incremental/evidence/worktree, verify
-                    exact residue and protection plus post-operation allocations,
-                    update latest cleanup/book/live records and commit.
-                  Acceptance: pre/post full named proof hashes, immediately fresh
-                    native visibility/compilers/handles, actual retirement/receipt
-                    and residue, observed allocated and volume deltas separately,
-                    full source/manifest custody, focused book/doctrine checks and
-                    clean native handoff. No blanket Cargo clean/worktree removal;
-                    no heavy build until the operation is closed. Full local CI
-                    still precedes push; .36's generic completion gap stays owned.
-
-                  - [x] ROOT CAUSE — authorized note/citation/shared-inode census
-                    faf73f/33b940/9ff27a rc=0 establishes preservation and checkpoint
-                    premises. Real qualifier order red427b23 rc=1 and wrapper
-                    4d781c rc=1/trace cae691 rc=0 identify local instrument defects;
-                    failed source/raw/native absence f0a3a0 rc=0 preserved. No
-                    deletion occurred in the failed wrapper; no lost exit becomes0.
-                  - [x] ADDRESSED — final retirement61450 consumed0/d71716 and
-                    native child0:3076205 validated entries/172669 files/124117564844
-                    logical bytes removed after positive native visibility and0
-                    compilers/debug handles. Named-path driver preflights source
-                    before spawning; actual child result saved separately. Final
-                    qualify10176 consumed0/f0a6d0 joins all7 actual native receipts.
-                  - [x] NO REGRESSION — residue49499 consumed0/60e0cc:all2903536
-                    retained entries exact/all selected absent. Protection50823
-                    consumed0/151bb0:128407 identities/119588 hashes/3856 sibling
-                    roots/worktree exact; diagnostic3496b1/shared pair565700 rc=0.
-                    Both observed driver/child absent11ef3c rc=0; CLI f97dc7 rc=0.
-                    One-pass allocated46018 consumed0/1e5560:debug233731928 to
-                    112177540 KiB, all7 retained roots equal; volume-oracle9913aa
-                    rc=0/native manual e9c2ef rc=0 supports named accounting bases.
-                  - [x] SCRIPT-CONTROLS — unchanged core's prior filesystem14
-                    b27162 rc=0 plus final driver5 native controls5f910a rc=0,
-                    corrected qualifier13 synthetic e4df47 rc=0/13 actual f0a6d0
-                    rc=0. Fresh publication5999 consumed0/41eeab has4 copied
-                    API/source/navigation faults; all521 runtime inputs and1891
-                    API bytes unchanged. No old checkpoint main is rerun.
-                  - [x] LOCKSTEP — final c8e034 rc=0:all3 identical1247B entries,
-                    SHA93a58b36b62ccef6c471fb625f400d16f8eb0c1fd5507335b244ac22511cfab1;
-                    all14 permanent status rows unchanged and current49 publication
-                    sources exact. make book43cb51 rc=0 follows page generation
-                    e62d2b rc=0; actual renderer abd7a7 rc=0:701 headings/0 missing,
-                    pages check f3e5ba rc=0/links3aa0ea rc=0/spelling90e5a4 rc=0/
-                    final paths393c0c rc=0/runway367100 rc=0. Standalone two-file
-                    API diagnostic230750 rc=1 is corrected by documented mode,
-                    not a cache-loss claim; fresh composed book1971/API1891/9 roots/
-                    29867 local targets/0 missing, archive exact and lock released
-                    6e4adb rc=0. Latest cleanup/book/canonical/live records agree.
-                  Completion: REASONBRAID-DOC-0311. All .37 work is exhausted;
-                    source/native/failed/unknown custody stays immutable. P1 .38.1
-                    follows clean normal-hook commit/native handoff, before full
-                    local CI/push and then profile20.7. No runtime/release promotion.
-
-              - ID: `PEER-COLLAB.4.3.2.2.2.3.38`
-                Status: `active`
-                Priority: P1 immediately after clean .37.2, before the due full
-                  local-CI/pre-push milestone and then profile20.7. No dirty pivot.
-                Goal: repair and qualify local checkpoint currency before using
-                  it as the director-required full local CI and consuming the
-                  next push's remote results.
-                Finding: public unchanged run_checkpoint.py --list faf73f rc=0/
-                  bdf92d rc=0 ends08-book: make book, while current rust.yml book
-                  body6316b1 rc=0 runs cargo xtask docs and retains full API/book.
-                  DEV-TOOLING.3 already qualifies the CI migration; checkpoint
-                  parity was not included. Its04-pg-demo directly calls bash
-                  run_pg_tests.sh --demo, unlike CI's required ci_browser launcher.
-                  Browser contract96329d/f6e314 rc=0 explicitly returns an
-                  unqualified skip without R3_BROWSER_BIN; project_env/PG runner
-                  do not set it. Source-level missing required launcher is confirmed;
-                  no claim is made about counts skipped in any historical run.
-                  Current override-presence and exact eight input hashes are in
-                  target/disk_review_2026-10-25/checkpoint_currency_finding.json.
-                Ownership: repo-local; newly discovered checkpoint drift is owned
-                  and scheduled here, not repaired during dirty disk verification.
-                  Keep the fast standalone book command and pre-Cargo launchers;
-                  this is checkpoint parity, not an unrequested xtask migration.
-                - ID: `PEER-COLLAB.4.3.2.2.2.3.38.1`
-                  Status: `done`
-                  Activation: cleanb7709ada/DOC0311, all26 hooks0/4724 consumed0,
-                    brief0/untracked/current1971-book exact c03b91 rc=0. All owned
-                    jobs are finished. No exit/pause/session handoff occurs here.
-                    The conservative native checker remains1 due external DiskWatch
-                    45142, not an owned gate: native d9d41c rc=0 observes only root
-                    directory fd19/access r. External app is not signaled/modified.
-                    Continue lightweight PNT in the same tree from a clean Git unit;
-                    do not claim handoff OK. .39 owns observer/handoff qualification.
-                  Instrument ownership before implementation: a checkpoint-specific
-                    public-list/Make-dry-run/actual-CI wiring baseline producer under
-                    docs/tasks/artifacts/peer-collab/checkpoint_2026_10_25. Freeze
-                    relevant source and focused history; identify desired failures
-                    from actual published commands and independent workflow bodies.
-                    Use counterfactual copies only for classifier falsification;
-                    do not execute Cargo, a PostgreSQL suite or the full checkpoint.
-                  Publication ownership before edits: update only the book's
-                    checkpoint limitation note; compose unchanged prior API after
-                    standalone rendering with a new namespace-only derivative of
-                    DOC0311 publish_reference.py. Preserve both producers/banks,
-                    verify the exact namespace/owner inverse, current521 runtime
-                    source pins, complete graph, four faults and writer closure.
-                    This is cached reference composition, not fresh rustdoc or CI.
-                  Goal: recover exact current CI/checkpoint contracts and focused
-                    change history; cheap public/stand-in baseline reproduces
-                    omitted reference and browser requirements without a new
-                    compiler/PG job. Freeze inputs and concrete bounded parity plan.
-                  Acceptance: current source/list evidence, real intended falsifiers,
-                    preserved scope/old outcomes, book/live/canonical sync and commit.
-                  - [x] ROOT CAUSE — actual baseline1f613a rc=0/public/CI/Make
-                    captures identify complete_reference/required_pg_browser false,
-                    seven existing wiring checks true. Native focused history62168c
-                    rc=0 proves unchanged driver since7d5a3bb5/Oct2; actual CI then
-                    already wraps PG. Workflow03e12dfd/Oct24 adds complete docs.
-                    No historical skipped-test count or runtime failure is inferred.
-                  - [x] ADDRESSED — the twelve-input frozen original/public list,
-                    parsed CI, actual Make dry-runs and three focused histories are
-                    retained under target/checkpoint_currency_2026-10-25. All4
-                    inspection commands0; desired assertions fail as intended.
-                    Counterfactual complete plan passes all9 requirements but is
-                    explicitly not an implementation. Repair .38.2 stays pending.
-                  - [x] NO REGRESSION — d24bd1 rc=0 independently checks original
-                    twelve source/copy/Git pins, raw command digests and actual Step
-                    AST against public plan; gate/PG child names/identities unchanged.
-                    make book8dffaf rc=0 after pages0e156d rc=0; pages_check9a33bc
-                    rc=0/links b76338 rc=0/paths2e2742 rc=0/runway6b1098 rc=0;
-                    actual renderer93573a rc=0:701 headings/0 missing. No compiler,
-                    PostgreSQL collection, browser or full checkpoint executes.
-                  - [x] SCRIPT-CONTROLS — baseline1f613a rc=0 catches three
-                    copied plan faults and duplicate/missing/malformed list copies;
-                    future-plan positive is separately scoped. Fresh publication71098
-                    consumed0/11e2f5 catches4 API/source/navigation faults and both
-                    native local-target checks0. Exact owner/namespace inverse
-                    against qualified prior producer8ffa7c rc=0; no old main rerun.
-                  - [x] LOCKSTEP — d24bd1 rc=0 verifies identical1030B own entries
-                    SHA68eb1f9c7c058eef13c6b60f3639010ed01b12fe4af95cee6b0a363917880949,
-                    fourteen permanent status rows byte-identical; canonical/INDEX,
-                    book limitation and current/next ownership agree. Complete
-                    cached book1971/API1891/9 roots/29867 local targets, zero missing;
-                    runtime521/API bytes/archive exact and writer lock absent.
-                    New source work stays in this repository. .39 tracks the last
-                    external read-only directory-watch handoff refusal; no app is
-                    signaled and no green session-handoff verdict is claimed.
-                  Completion: REASONBRAID-DOC-0312; exact commit through Git.
-                    Bounded checkpoint repair .38.2 is next after the clean commit;
-                    full local CI/push/remote results remain separate .38.3/.38.4.
-
-                - ID: `PEER-COLLAB.4.3.2.2.2.3.38.2`
-                  Status: `done`
-                  Activation: clean5f1ab812/DOC0312, all26 hooks0/actual81009
-                    consumed0/4add98, brief0/untracked/current1971 book exact38dbb3
-                    rc=0. No owned background result is pending. This is ongoing
-                    same-tree PNT, not a session handoff; last external read-only
-                    watch refusal stays recorded under .39 without an exclusion.
-                  Implementation ownership before edits: preserve the original
-                    public eight-step plan as a tracked fixture derived from the
-                    frozen baseline. Add ordinary test_run_checkpoint controls
-                    executing actual configured PG/docs steps and the actual Make
-                    recipe against local environment/browser/PG/Cargo/renderer spies;
-                    test required preflight failures stop before PG/later commands.
-                    Observe intended original-source failures before changing the
-                    two configured commands; preserve every other step/name/unset
-                    and runner function contract. Dynamic current-CI requirements
-                    must fail closed on unsupported extraction, not silently drift.
-                    Use explicit same-volume fixtures without another maintained
-                    repository. Run focused related wrapper controls and existing
-                    driver self-test; source/Rust/PG/browser processes remain unrun.
-                    Update full-local-CI instructions per director §16 and book,
-                    keep baseline code/bank immutable, qualify current publication
-                    under separate custody, then normal-hook commit before full CI.
-                  Current result: five new actual configured-command controls
-                    pass593388 rc=0, same test bytes as original failures; 26a9bc
-                    rc=0 proves all module AST outside STEPS unchanged and public
-                    identifiers preserved. Existing driver self-test7 c83b2f rc=0;
-                    related browser17 aaec02 rc=0, environment5 37539b rc=0 and
-                    reference7 97fcda rc=0 pass. These are component controls, not
-                    a native full checkpoint. Additional doc ownership before edits:
-                    align COMMIT.md push instructions and docs/ci.md with director
-                    startup §16 (full local CI before every push), keeping ordinary
-                    focused checks, ~300 cadence and consumed remote evidence.
-                    The remote-red cadence exception does not waive local CI.
-                  Publication ownership before implementation: create a namespace/owner
-                    derivative of qualified DOC0312 publish_reference.py under
-                    checkpoint_repair_2026_10_25, with separate ignored output.
-                    Verify the exact inverse, unchanged521 runtime pins/archive,
-                    writer lock/index-last publication, complete graph and four
-                    copied faults after current narrative rendering. Preserve all
-                    old producers/banks; no fresh rustdoc claim.
-                  Original controls:0470f8 consumed1/readback50a7ed rc=0,
-                    five tests/four exact desired assertion failures/one unchanged
-                    compatibility pass, zero errors. The real configured steps and
-                    actual Make recipes execute only local published-boundary spies.
-                    Old04 enters PG without environment/browser admission and
-                    ignores the controlled37; old08 runs standalone renderer and
-                    ignores complete-reference refusal43. Retained failed fixtures
-                    and exact test/source copies precede any production edit.
-                  Goal: bounded checkpoint command/docs/controls repair, preserving
-                    clean-revision binding, command logs, stop-first-failure,
-                    native exit receipts and explicit resumed/dirty qualifications.
-                  Acceptance: public argument/list and actual command-wiring controls,
-                    original-source falsification, relevant ordinary script controls,
-                    full-CI definition/documentation parity and clean commit.
-                  Final-reader correction/ownership: inline8d81aa rc=1 before
-                    output creation because its AST filter handled Assign but the
-                    producer declares annotated STEPS (AnnAssign). Production diff
-                    is still only two argv changes; original qualified identity is
-                    unchanged. Preserve this failed diagnostic and add tracked
-                    verify_repair.py, deriving the single STEPS node from actual AST,
-                    requiring every other node exact, with a copied non-step fault.
-                    Verify original fixture/Git/test pins, three live entries,
-                    permanent status and full current publication/lock identity.
-                  - [x] ROOT CAUSE — original public/CI/Make baseline DOC0312
-                    isolates omitted required browser admission and complete docs.
-                    Same five actual-command tests before production edits consume
-                    exit1/four intended failures/one compatibility pass/zero errors.
-                  - [x] ADDRESSED — only04/08 configured argv change; actual public
-                    list26a9bc rc=0 matches required browser/demo and make docs.
-                    Five unchanged controls593388 rc=0 include exact browser37 and
-                    reference43 refusal/stop behavior. All AST outside STEPS and
-                    eight identifiers/unsets/six other commands remain unchanged.
-                  - [x] NO REGRESSION — existing driver7 c83b2f rc=0; browser17
-                    aaec02/environment5 37539b/reference7 97fcda all0. Staged
-                    SCRIPT-CONTROLS45972 consumed0/89c7ee asks new module/pass.
-                    No compiler/PG/browser/full checkpoint executes in this slice.
-                  - [x] LOCKSTEP — COMMIT/docsCI honor full-local-before-each-push;
-                    book/canonical/INDEX/three live records and next ownership agree.
-                    Pages62195 consumed0/20d4a0, make book16705c rc=0, pages check
-                    48646 consumed0/585951, renderer183254 rc=0:701 headings/0 missing;
-                    links4054b8/paths95022e/spelling c8250f/runway25409 consumed0/
-                    57beb5 all0. Namespace/owner inverse ba5d09 rc=0 preserves
-                    prior publisher. Fresh cached composition85158 consumed0/
-                    3141d2 gives1971 book/API1891/9 roots/29867 valid local targets,
-                    four faults,521 runtime pins/API/archive exact and lock released.
-                    Final tracked reader010cd8 rc=0 checks original source/Git/fixture,
-                    same tests, AST/non-step fault, identical1093B live entry SHA
-                    e7edd12b9c6a1ef5d024465d8a6600392cad486441ebbf34584aac6b7cb817ed,
-                    unchanged14-status section and current complete book manifest.
-                    No fresh rustdoc/native CI/remote qualification follows.
-                  Completion: REASONBRAID-REPAIR-0760; normal-hook commit then
-                    full clean current local CI .38.3, push/remote .38.4, profile20.7.
-                - ID: `PEER-COLLAB.4.3.2.2.2.3.38.3`
-                  Status: `pending`
-                  Goal: consume complete current local CI on the clean repaired
-                    revision with actual required browser/reference qualification,
-                    source/raw/native custody and no skipped-step success claim.
-                  Acceptance: all current required local steps pass with actual
-                    receipts; own any failure, fix in bounded committed slices,
-                    distinguish local platform and remote-only evidence, commit
-                    result before any push. Director-requested deferral is recorded
-                    separately below; it does not qualify a broad pass.
-                  Director override2026-10-25: feature completeness and speed now
-                    take priority; one small focused check per feature, full
-                    verification in a separately scheduled later batch. The current
-                    clean8e201395 checkpoint is explicitly deferred, not a failed
-                    product test. Native owned group53413 interrupted normally0e6e49
-                    rc=0; outer exit1/65588c,01-build actual receipt-2 after4714.8s;
-                    no later gate started. Native090c0b rc=0 proves group absent.
-                    Logs/cache remain target/full_checkpoint_2026-10-25 and the
-                    named target/checkpoint run. No broad pass or push is claimed.
-                  - ID: `PEER-COLLAB.4.3.2.2.2.3.38.3.1`
-                    Status: `done`
-                    Goal: record the accepted feature-first workflow and deferred
-                      checkpoint; allow a focused Rust test/check at commit time
-                      instead of mandatory per-feature strict clippy. Keep later
-                      full verification and pre-push/remote evidence, normal hooks,
-                      ownership and code/book sync. No new audit framework.
-                    Ownership before edits: COMMIT/doctrine guide/docsCI/book/live/canonical and
-                      conditional_evidence config; two small default-policy controls
-                      in test_task_acceptance.py. Remove stale live inventory counts
-                      from the book in favor of public discovery. Keep existing API
-                      bytes while rendering changed prose; no fresh API reproof.
-                    Focused test failure owned here: first module8733ca exit1,
-                      15 tests/14 failures all at the fixture empty-scratch assertion.
-                      Native98d4b2 rc=0 proves xcrun_db already exists before checker,
-                      stays the same name afterwards and checker itself returns0.
-                      Snapshot pre-existing fixture names before the invocation;
-                      still reject any new scratch entry. No cache-name allowlist
-                      or checker weakening; retry only the affected module.
-                    Acceptance: one affected acceptance-control module, a book build,
-                      normal hooks and clean commit; then resume20.7.1, with broader
-                      engine/adjacent/lint/replay work postponed to the later batch.
-                    - [x] ROOT CAUSE — current strict-clippy conditional contradicts
-                      the director-approved one-small-check feature workflow;
-                      source/config review2b3a2b rc=0 identifies the guide copy too.
-                    - [x] ADDRESSED — config accepts focused Rust test/check/clippy
-                      evidence; default-policy positive/refusal are included in
-                      the affected module96623 consumed0/af5bd8,15 pass/3.700s.
-                    - [x] NO REGRESSION — all existing acceptance controls pass in
-                      that same run; fixture cache-baseline correction addresses
-                      the observed14 failures without allowing new scratch names.
-                      make book904cf5 rc=0; qualified unchanged API reused13277c
-                      rc=0 without another Rustdoc or artifact-audit protocol.
-                    - [x] LOCKSTEP — COMMIT/doctrine guide/docsCI/book, canonical,
-                      live summaries and feature frontier agree. No full-CI pass
-                      is claimed; later gate/rehearsal owners remain scheduled.
-                    Completion: REASONBRAID-DOC-0313; normal hooks/brief0/clean,
-                      then feature20.7.2. No broad verification until the later batch.
-                - ID: `PEER-COLLAB.4.3.2.2.2.3.38.4`
-                  Status: `pending`
-                  Goal: after full local CI/clean final workflow, perform the due
-                    batch push and consume remote CI/artifacts; own any failure.
-                  Acceptance: exact pushed revision, consumed required remote jobs
-                    and honest platform/artifact limits, clean committed handoff;
-                    then resume profile20.7.1. No public/release/G6/G7 promotion.
-
-                - ID: `PEER-COLLAB.4.3.2.2.2.3.38.5`
-                  Status: `done` — REPAIR-1062; preservation/focused controls,
-                    native verification remains38.3
-                  Priority: before the later batch's release rehearsal; does not
-                    block profile feature delivery.
-                  Goal: preserve earlier output/worktree custody in release reruns.
-                  Reproduction: scripts/rehearse_release.py main reuses fixed
-                    WORKTREE and previous-prefix binary directory, and timestamp-
-                    only receipt names. Actual earlier ad1c5b97 binaries/receipt
-                    exist. Local-spy controls reproduce overwrite, existing-worktree
-                    removal and same-second collisions; native rehearsal not run.
-                    Exploratory controls and isolated namespace/storage-guard proposal
-                    remain target/full_checkpoint_2026-10-25; production unchanged.
-                  Owner: REASONBRAID-REPAIR-1062 after cleana37c3ccb/brief0.
-                    Own exclusive run storage, existing data/worktree preservation,
-                    same-volume guards and focused actual configured-command spies;
-                    no native rehearsal/full checkpoint in this repair.
-                  Acceptance: exclusive per-run namespace, preserve existing data,
-                    focused control of those cases, then native rehearsal at batch
-                    verification under38.3. Do not delete retained historical evidence.
-                  Result: per-run exclusive namespace and sibling receipt, shared
-                    symlink/same-volume guard, relative Git worktree links; original
-                    fixed worktree/previous binaries remain untouched. Failed setup
-                    preserves own worktree, cleanup error stays nonzero with receipt.
-                    Twelve focused controls pass plus four unchanged policy cases;
-                    no native build/rollback or remote qualification claimed.
-
-                - ID: `PEER-COLLAB.4.3.2.2.2.3.38.6`
-                  Status: `pending`
-                  Priority: P2 after agreed mailbox implementation, before full
-                    checkpoint38.3; not a reason to interrupt feature slices.
-                  Goal: diagnose and contain generated mdBook search-index growth
-                    while preserving maintained content, exact history retrieval
-                    and useful search coverage. No warning suppression/deletion
-                    or arbitrary cap increase without a reviewed contract.
-                  Owner: engineering; discovered/registered by REPAIR-1067.
-                  Reproduction: make book in target/mailbox_limits_data_2026-10-30/
-                    book-1.log exits0 but warns search index10004901 bytes. Current
-                    JS artifact10027091 bytes; executed own generated JSON wrapper
-                    in an isolated Node context and measured909 indexed sections,
-                    document payload2062796 bytes (JSON compact index9682239).
-                    Largest document-payload group adapter-boundary.html640936B/
-                    205 sections, then authority153734B/32; recent-changes80548B/22.
-                    Ordinary maintained corpus growth crossed the renderer size
-                    warning, not a malformed mailbox schema or failed book build.
-                  Impact: newly visible search download/parse-size pressure;
-                    actual browser/search latency and functional failure unmeasured.
-                  Acceptance: recover local containment policy/canonical adoption
-                    and current published mdBook search configuration. Measure
-                    actual search use/size contribution, select a safe bounded
-                    projection or semantic partition if warranted, preserve links/
-                    visibility/retrieval, meaningful focused search controls, book/
-                    normal commit. No global documentation migration during a
-                    feature leaf; further task decomposition before code.
-
-                - ID: `PEER-COLLAB.4.3.2.2.2.3.38.7`
-                  Status: `pending`
-                  Priority: P1 after mailbox implementation, before full clean
-                    checkpoint38.3; own instrument coverage calibration.
-                  Owner: engineering; discovered and scheduled by REPAIR-1086.
-                  Goal: qualify registry write census coverage of qualified child
-                    function re-exports and partial-walk/module-reach interaction.
-                  Reproduction: explicit braced child re-export named by a
-                    qualified call is not followed by tables_written, even though
-                    Rust reaches that child's actual writes. A diagnostic draft
-                    resolving these paths changes unrelated site-registry rows
-                    from module-reach to partial walk, so updating baseline counts
-                    without statement-level calibration would lose its meaning.
-                    Retained R1086 commit1/census-self1/2 and diagnose_census.py
-                    show the limitation and breadth, not new authorization leaks.
-                  Impact: source refactoring can hide write reach or change which
-                    census arm is reported; normal baseline gate caught the new
-                    messaging movement. R1086 explicit private call restores the
-                    original messaging row without changing the baseline.
-                  Acceptance: decompose before edits, preserve API admission graph
-                    scope, derive exact lexical child paths and missing/ambiguous
-                    refusal controls, calibrate affected route statements against
-                    actual producers. Distinguish partial reach from complete
-                    statement coverage/module over-approximation; revise baseline
-                    and restatements only for adjudicated changes. Focused RED/
-                    GREEN and normal hooks, no count-only or route whitelist fix.
-
-                - ID: `PEER-COLLAB.4.3.2.2.2.3.38.8`
-                  Status: `pending`
-                  Priority: P2 after agreed mailbox implementation, before full
-                    checkpoint38.3; no interruption of ordinary feature slices.
-                  Owner: engineering; discovered/scheduled by CLEANUP-0004.
-                  Goal: repair bounded current-review visibility across mixed
-                    work-unit prefixes without inventing historical timestamps.
-                  Reproduction: build_change_views.py collect sorts(day,unit)
-                    descending; on2026-10-30 cleanup0004 ranks43 of208 records,
-                    outside the20-record render, despite completing after R1087.
-                    Book derive208 records/book0 succeeds with recent view
-                    unchanged. Cleanup is visible in current maintenance prose;
-                    no canonical change record or safety evidence was lost.
-                    Initial query wrapper discarded native session metadata;
-                    materialized recent-order.json consumed, original query exit
-                    unconfirmed. Use source/actual output, no invented query pass.
-                  Root/scope: same-date unit-string tiebreaker at collect return,
-                    not an intended explicit maintenance filter. Original source
-                    history d9c1a29e/25766d52 inspected; no source changes here.
-                  Acceptance: qualify intended bounded recency/maintenance
-                    discovery with existing workflow policy; meaningful same-day
-                    mixed-prefix RED/GREEN, stable legacy compatibility/no fake
-                    chronology, accurate book prose and normal controls/commit.
-                    Preserve live-view size containment, never include unbounded
-                    same-day history merely to make the missing record appear.
-
-              - ID: `PEER-COLLAB.4.3.2.2.2.3.39`
-                Status: `pending`
-                Priority: P2 after the due checkpoint activity, or before an actual
-                  session handoff if an external directory watch still blocks it.
-                Goal: qualify the handoff check's treatment of an externally owned
-                  directory observer without hiding needed project jobs.
-                Reproduction: completed cleanb7709ada/all agent jobs consumed;
-                  three actual native handoff snapshots exit1, last a62799 identifies
-                  DiskWatch45142. Native d9d41c rc=0 observes only repository-root
-                  directory fd19/access r. The checker intentionally treats every
-                  non-cwd handle as project work, including directory watches.
-                  This is an ownership/continuity qualification question, not an
-                  implementation mismatch or a proven writer. No external process
-                  is killed, no app/other repo is edited and no green is fabricated.
-                Impact: a user app's persistent read-only root watch prevents the
-                  mechanical handoff verdict after our committed work finishes.
-                Acceptance: inspect native descriptor/event flags and launch
-                  ownership using public OS interfaces; distinguish required owned
-                  readers/writers from external observers with real positive and
-                  refusal controls. Do not add app-name allowlists or exempt all
-                  read-only handles. Preserve the current conservative verdict until
-                  a justified policy/implementation or explicit director authority
-                  qualifies the exact outcome. A necessary user-app action requires
-                  authority; source-only work in this repo remains authorized.
-
-              - ID: `PEER-COLLAB.4.3.2.2.2.3.40`
-                Status: `done`
-                Priority: next clean boundary after R0817, roughly24h after
-                 2026-10-25T16:23:10Z; then resume durable completion resolution.
-                Goal: daily safe same-volume artifact cleanup under published
-                  SIGNOFF-REPAIR.11.4.3.1.10/public cluster retirement interface.
-                  Inspect .log/.bin/strays and Rust release/incremental/deps;
-                  delete only fully proven safe owned material. Preserve cited
-                  native/code/publication evidence, active work, caches and
-                  every other repository. No cargo clean or manual PG/worktree
-                  deletion. A no-safe-candidate inspection may remove nothing.
-                Activation:bb54f1c9/R0817 hooksb84ad7 exit0;00a29d
-                  clean/brief0/untracked before selection.7062f3 last cleanup
-                 2026-10-25T16:23:10Z; published guard helpd75bf1 and full
-                  protocola8ca80 reviewed, no deletion without guarded proof.
-                Plan before operations: public PG --retire dry report captured,
-                  and rg one-filesystem .bin/.log inventory in named Rust roots
-                  plus top-level target strays. Only metadata/census reads;
-                  preserve caches/cited logs. If candidates eligible, freeze and
-                  independently audit exact safe set before guarded act. If
-                  none, run documented guarded no-op and retain native outcome.
-                  No blind extension-based deletion, new broad verification,
-                  source-copy manifest or other-repository write.
-                Scope: focused public census and metadata dispositions, no broad
-                  feature/CI/evidence-copy audit. Any deletion needs its existing
-                  public guard and exact ownership/protection evidence first.
-                  Latest-only ARTIFACT_CLEANUP date/one-line summary, book/live/
-                  task/pointer align and normal clean commit before feature flow.
-
-                - [x] REPRODUCE / ROOT CAUSE —7062f3 last cleanup
-                 2026-10-25T16:23:10Z, current daily window due. Protocol
-                  a8ca80/public helpd75bf1 read, cleanbb54f1c9/00a29d
-                  precedes selection; no initial cleanup mutation.
-                - [x] ADDRESSED / FOCUSED CHECK —public documented
-                  python3 -B scripts/project_env.py python3 -B
-                  scripts/census_pg_test_clusters.py --retire --confirm:
-                  d03f65 exit=0/full retained log,304remain/0bytes removed.
-                  Dryd80918 exit=0,0eligible/304kept; no strata outside
-                  modelled populations within declared depth2/main+worktree.
-                - [x] NO REGRESSION —bfeac1 exit=0 freezes empty set/
-                 304directory identities,0age-related keeps. Independent
-                  d856b4 exit=0 verifies all304same device/inode directories
-                  after act. No byte-content hash claim. Metadata7e01a7
-                  exit=0 via rg --one-file-system names roots only:10044
-                  incremental .bin/56526097233 logical bytes,0logs; release/
-                  deps0bin/0log;2610top-level candidates kept. No source,
-                  cache/evidence/foreign-repo deletion or cargo clean.
-                - [x] FIX / LOCKSTEP —docs/ARTIFACT_CLEANUP.md overwritten
-                  latest-only2026-10-26T16:29:21.913841Z/one-line result;
-                  book/about, CHANGELOG.md/DEV_NOTES.md/LIVE_STATUS.md/
-                  MEMORY.md/tree/frontier/index sync. No product behavior,
-                  API/schema/macros/README objective/layout/commands change.
-                  Pagesc51991/bookb98f85/cached API562e6e exit=0;
-                  no feature tests or fresh Rustdoc.
-                promotion: declined; routine guarded maintenance uses existing
-                  published protocol and latest-only record, no new lesson.
-                Commit attempt4205cc exit1: LIVE_STATUS runway395B below
-                  next-entry p90 852B. Own public lossless live-status rotation
-                  under this leaf, preserving permanent macro snapshot exactly;
-                  no threshold/code/gate or cleanup result changes.
-                  Public f41680 exit=0 performs45th rotation:10retired/
-                 54kept,46278B/head8722B above8520B derived target;
-                  permanent Current status snapshot preserved exactly.
-                Completion: REASONBRAID-DOC-0310 done; evidence under
-                  target/cleanup_2026-10-26. Original durable completion
-                  resolution.3.3.3.2.4.2.2 next after clean normal commit.
-
-              - ID: `PEER-COLLAB.4.3.2.2.2.3.41`
-                Status: `done`
-                Goal: due daily safe same-volume artifact cleanup for 2026-10-27,
-                  under the published cluster guard and current §8. Inspect named
-                  Rust release/incremental/deps roots and target log/bin strays;
-                  preserve caches, cited evidence, active input files and other
-                  Git repositories. Remove only fully proven owned disposable
-                  artifacts; no cargo clean or manual cluster deletion.
-                Activation: clean f0713a7e/R0892, brief empty/untracked. Last
-                  cleanup 2026-10-26T16:29:21.913841Z is over24h old.
-                Plan: capture public --retire dry report, freeze/audit its exact
-                  safe set and retained identities before any guarded act. Preserve
-                  all material lacking individual deletion qualification. Inspect
-                  only own known-empty FIFO probe directories for optional rmdir;
-                  no recursive deletion. Record native act/residue and overwrite
-                  latest-only cleanup entry, derive book review and normal commit.
-                Owner: REASONBRAID-CLEANUP-0001; source startup resumes at
-                  PEER-COLLAB.4.3.2.2.2.4.3.4.4.4.3.2 after clean commit.
-
-              - ID: `PEER-COLLAB.4.3.2.2.2.3.42`
-                Status: `done`
-                Goal: near-daily safe same-volume artifact cleanup for2026-10-28
-                  under current startup §8 and published cluster guard; preserve
-                  cited evidence, caches, active inputs and other repositories.
-                Activation: clean681ecb69/R0933, brief empty/untracked. Last
-                  cleanup2026-10-27T16:53:17Z approaches24h; run at this clean
-                  boundary before longer original raw Node integration2.3.2.
-                Plan: public --retire dry report; freeze exact eligible set and
-                  retained directory identities, audit guard reasons and native
-                  process/same-volume facts before public --retire --confirm.
-                  Independently verify exact residue/kept identities. Inspect
-                  named Rust release/incremental/deps and top-level target
-                  log/bin roots; keep material lacking qualified deletion.
-                  No cargo clean, manual cluster deletion, other-repo/submodule
-                  access/write or copied prior counts. Overwrite latest cleanup
-                  entry with actual UTC date/outcome, derive/build book, normal
-                  commit, clear brief/clean then resume2.3.2. No feature pivot.
-                Owner: REASONBRAID-CLEANUP-0002.
 
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.12` | `active` | Actual full firmware-v2 opaque input/answer/cleanup diagnostic now passes under original guards. Repair physical placement of appended maintenance34–42 after exact relevant history/block audit; preserve IDs/status/evidence before Node/source integration |
+| 1 | `PEER-COLLAB.4.4.6.2.3.3` | `active` | Full opaque native proof and scoped placement/history repair complete. Read/decompose concrete original request-file/Call/profile startup binding with existing host3.2.4; preserve first cut/current gates/joins, no DATA or generic-root producer |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -66882,3 +66896,69 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   complete relevant history still required), then original source binding.
   Derive pages, normal commit/hooks/brief0 before task switch; no push now.
 - Commit: REASONBRAID-REPAIR-1305 (leaf PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.2.3.3).
+
+
+## Change record — PEER-COLLAB.4.4.12
+
+- Change record: 2026-11-08 | REASONBRAID-REPAIR-1306 | Restore actual task-tree parents while preserving maintenance evidence
+- Behavior: move the intact maintenance34–42 block under its declared existing
+  parent PEER-COLLAB.4.3.2.2.2.3 instead of proposed5. Restore one earlier task
+  header's lost30-space indentation so the destination branch is structurally
+  intact. Declared IDs, statuses, goals, evidence and runtime behavior unchanged;
+  only this work unit's lifecycle/frontier advances outside the repaired block.
+- Checks: canonical-reader physical parents for all20 block definitions now
+  match their declared immediate parents. All document main IDs/statuses compare
+  equal before/after the placement operation, before closing this unit. Exactly
+  74234 moved bytes, SHA2566196bd26bf91b770e28ab3406b96ebec25ef93c4dbaf02bb6c6084792893d32f,
+  remain byte-identical; removal of that block from each side leaves identical
+  text apart from the separately verified30-space header restoration.
+  Destination/adjacent sibling/proposed5/header parent checks pass, diff --check0.
+  Public cargo xtask docs native0,9 strict libraries and both reference checks
+  OK, actual rendered messages includes the current full-native qualification.
+- Evidence: target/task-tree-placement_2026-11-08/review-_e2n99v2/ retains
+  before-block.md, audit.json, all14 complete structural-history patches,
+  after.json and native linked-doc log/admission/receipt. Review default diff
+  alignment with --diff-algorithm=histogram or --minimal; before acceptance
+  metadata these agree on1952 changed lines, matching the intact block move.
+  A larger default display is not evidence of rewritten task bodies.
+- Limits: scoped structural history/Markdown repair, not historical code audit,
+  new general parentage gate, task-status reclassification, runtime activation
+  or source/producer qualification. Existing book search-size P2 remains owned.
+  Published source and native/production/terminal/full-CI limits unchanged.
+- Documentation: current
+- [x] **ISSUE / OWNERSHIP** — R1190 witness pins maintenance34 actual parent5
+  versus declared3. Current audit extends the exact affected contiguous block
+  through42,20 definitions. Task12/R1306 owns the move before edits. Destination
+  audit additionally finds a real unfenced root-level task header prematurely
+  ending the expected parent. Log/own this P1 blocker here before immediate fix.
+- [x] **ROOT CAUSE / RELEVANT HISTORY** — audit all14 commits changing definition
+  lines for this block with before/after parent snapshots and complete patches.
+  Every top sibling was introduced already under5; no IDs were removed. Nine
+  introductions:34=5ee04ff3,35=42f4523c,36=6aabf3f3,37=59ce6ce0,38=b7709ada,
+  39=5f1ab812,40=bb54f1c9,41=261b20de,42=d6a2d8c2. Structural extensions:
+  68523115 adds37.1/.2;93b36724 adds38.3.1/.5;1d1bf129 adds38.6;996f84c1
+  adds38.7;1174eeed adds38.8. This reviews structural introduction/extension,
+  not unrelated implementation history, whose code and evidence are unchanged.
+- [x] **DESTINATION ROOT CAUSE / FIX** — canonical leaf reader confirms existing
+  .4.3.2.2.2.3.3.3.2.3.3.2.2.2.4 is a real list node, not a fenced example.
+  6bce79cb introduces its header with30 spaces;1be30824 strips them while its
+  fields stay indented32. Restore that one header to30; actual parent changes
+  from None to its declared immediate parent. Compute destination boundary only
+  afterward; next proper sibling is .4.3.2.2.2.4, not the malformed deep node.
+- [x] **ADDRESSED** — move original block intact before that proper sibling;
+  no reindent/content/status rewrite inside it. All20 physical parents correct,
+  both ordinary destination and adjacent/proposed branch parents correct.
+  Full moved bytes/hash and all main IDs/status snapshots agree. Source-level
+  next work remains original Node source binding, no ownership minted by labels.
+- [x] **NO REGRESSION / REVIEW** — unchanged438 derived records after operation,
+  normal source-book derivation and diff checks pass. Complete linked renderer
+  succeeds, including R1305 native result/publication correction and all9
+  library references. First resource admissions launch no child; final warm
+  unchanged-source2GiB forecast/4.5GiB minimum leaves expected2.5GiB host margin,
+  actually admitted above7GiB/normal pressure. Native command completes0/reaps,
+  no memory stop; known search warning retained rather than suppressed.
+- [x] **LOCKSTEP** — original roadmap scope/IDs/evidence remain, physical
+  hierarchy and current index/pointer now agree. Record completed repair once,
+  derive review, normal hooks/commit/brief0 before original source-file/Call/
+  profile binding2.3.3 coordinated with host3.2.4. No push or full CI here.
+- Commit: REASONBRAID-REPAIR-1306 (leaf PEER-COLLAB.4.4.12).

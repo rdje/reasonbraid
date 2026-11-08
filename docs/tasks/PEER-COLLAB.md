@@ -37321,7 +37321,7 @@ silently promoted.
                                         reviewed; fixture repair13.3.3.4.3.2.1,
                                         actual Linux acceptance13.3.3.4.3.2.2.
                                       - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.1`
-                                        Status: `active`
+                                        Status: `done`
                                         Owner: repo-local engineering after R1278.
                                         Goal: full clean unchanged eight-command
                                           checkpoint for repaired source after fresh
@@ -37344,7 +37344,7 @@ silently promoted.
                                             no heavy start/unconfirmed extension;
                                             durable execution child2 and normal commit.
                                         - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.1.2`
-                                          Status: `active`
+                                          Status: `done`
                                           Owner: engineering; November8 Try again
                                             confirms09:43:33Z–10:43:33Z quiet hour.
                                             Fresh native admission9.802–9.840GiB
@@ -37360,7 +37360,7 @@ silently promoted.
                                               full8 unchanged command plan, normal
                                               book/commit/brief0 then fresh launch.
                                           - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.1.2.2`
-                                            Status: `active`
+                                            Status: `done`
                                             Owner: engineering after R1280.
                                             Goal: complete unchanged full clean
                                               eight-command checkpoint during
@@ -37390,7 +37390,7 @@ silently promoted.
                                                 stated sampling limits, precise
                                                 next plan/book/normal commit.
                                             - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.1.2.2.2`
-                                              Status: `active`
+                                              Status: `done`
                                               Owner: engineering after R1281.
                                               Goal: full clean unchanged eight
                                                 commands with one Cargo/test
@@ -37412,7 +37412,7 @@ silently promoted.
                                                   actual native readings and
                                                   clean committed handoff.
                                               - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.1.2.2.2.2`
-                                                Status: `pending`
+                                                Status: `done`
                                                 Owner: engineering after actual
                                                   external resource relief.
                                                 Goal: fresh stable>=6GiB free/
@@ -37447,13 +37447,33 @@ silently promoted.
                                             skip/resume/dirty override; otherwise
                                             retain exact failure and owned cleanup.
                                       - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.2`
-                                        Status: `pending`
+                                        Status: `active`
                                         Goal: normal qualified repair push; consume
                                           actual new Linux bridge/PG/demo and all
                                           workflows/artifact/rollback outcomes.
                                         Acceptance: exact pushed/remote revision,
                                           normal hooks/full-local qualification,
                                           no guessed Linux pass or feature pivot.
+                                        - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.2.1`
+                                          Status: `active`
+                                          Owner: engineering after R1283 result.
+                                          Goal: reviewed Markdown-only handoff
+                                            from fully tested131d9f6f, final
+                                            linked artifact refresh, normal main
+                                            repair push and actual remote HEAD.
+                                          Acceptance: exact qualified/pushed
+                                            revisions, normal pre-push/no force/
+                                            tags/submodule publication, receipt
+                                            commit before long remote CI wait.
+                                        - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.2.2`
+                                          Status: `pending`
+                                          Goal: consume exact new remote all-job
+                                            results/logs/artifacts/rollback and
+                                            actual repaired Linux bridge/full
+                                            PG/demo acceptance before features.
+                                          Acceptance: actual native evidence,
+                                            own red failures before more work;
+                                            no unknown-cause/runtime closure.
                                 - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.4`
                                   Status: `done`
                                   Owner: REASONBRAID-REPAIR-1265 before test edits.
@@ -38643,7 +38663,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.1.2.2.2.2` | `pending` | No heavy command started; second admission below6GiB, then host84–85% used/3.6–3.8GiB free. Await external resource relief/fresh stable admission before unchanged full checkpoint and actual Linux qualification |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.2.1` | `active` | Full clean131d9f6f all8 exits0 consumed; normal qualified repair push after Markdown-only handoff/final artifact refresh, then exact Linux/PG/demo and all remote outcomes |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -65071,3 +65091,59 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   empty untracked brief, clean tree and consumed native no-background census
   before handoff. All work remains owned; no feature pivot.
 - Commit: REASONBRAID-REPAIR-1282 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.1.2.2.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.1.2.2.2.2
+
+- Change record: 2026-11-08 | REASONBRAID-REPAIR-1283 | Complete repaired-source clean qualification and release the quiet window
+- Behavior: unchanged full eight-step checkpoint passes on clean131d9f6f with
+  no skips/resume/dirty option, including source-bridge fixture repair68aa9a0e.
+  Consume all original receipts/full logs and native cleanup; release the quiet
+  window at10:34:08Z. Next is qualified source repair publication and actual
+  Linux/full PG/demo acceptance, before features.
+- Limits: this qualifies exactly131d9f6f locally, not a later source change,
+  remote runner/upload, activation, release or unknown-cause closure. This
+  result commit changes Markdown only. Published8695f5b8 remains historical
+  remote red at the fixture; new actual Linux acceptance stays13.3.3.4.3.2.2.
+  Four separate historical causes retain P1 affected-runtime production gates.
+  Existing book search-size warning remains P2 owner38.6, not a failure/latency
+  claim. Native RSS/host totals establish no allocation or hostile-tree bound.
+- Documentation: current
+- [x] **ADMISSION / ACTUAL EXECUTION** — original Try again hour remains
+  09:43:33Z–10:43:33Z. After both preserved pre-launch refusals, native headroom
+  recovers6.192/6.366/6.339GiB; fresh actual launch6.611/6.628/6.221GiB meets
+  the recorded plan without further user action. No extra response is needed
+  for the earlier resource question. Source stays clean/brief0/untracked.
+  Actual checkpoint target/checkpoint/20261108T100251Z-131d9f6f-1s7vyapl/ starts
+  10:02:51Z, ends10:34:07Z: clean_tree=true/skipped=[]/result=passed.
+- [x] **FULL RECEIPTS / LOGS** — all8 actual rc0: build24.5s; check622.2s;
+  Python224.9s; PG/demo711.5s; full gate252.3s; deny0.9s; secrets7.4s;
+  complete linked book/API32.3s. Original command/log identities and hashes,
+  structured records and every native verdict are reviewed in
+  target/checkpoint-repair_2026-11-08/cycle-fyk4b0gz/recovered-p4uko6l1/
+  consumed-review.json. Rust131 summaries total1961passed/0failed/113ignored;
+  Python Ran1201/OK, including actual repaired bridge control; PG60 summaries
+  total864passed/0failed/0ignored, all34 demo acceptance checks PASS.
+- [x] **STRUCTURED / NEGATIVE EVIDENCE** — Python133 JSON records plus one
+  native rights-observation Python-literal record parse; PG21 JSON records
+  parse. Initial review assumed every brace-starting line was JSON; it correctly
+  refuses the existing single-quoted Python repr, then classifies it explicitly
+  with ast.literal_eval. No product/qualification change or ignored malformed
+  record. All4 selected mailbox wrappers have native_exit0/qualifiedTrue and
+  their original result.json consumed. Intentional missing-policy500 diagnostic
+  is paired with its passing negative-case witness, not a runtime success claim.
+- [x] **CUSTODY / WINDOW RELEASE** — guard completed/child98542 reaped0,
+  no cooperative stop. Both browser receipts mac-arm64-0n_2xrty/n268x3so show
+  every download/version/command child reaped0 and payload_retired=true.
+  PG runner stops/removes owned target/pg-tests/run-d6fvlirj; path is absent.
+  Native no-background census exits0/handoff: OK; five inherited-cwd/no-handle
+  sessions advisory only. Native1844 memory samples span66.2493–81.3707% host
+  usage;374 basename-only process snapshots/no errors, no attribution/bound.
+  Guard ends10:34:08Z and quiet hour is released immediately in commentary.
+- [x] **LOCKSTEP / PUBLICATION** — live qualification/book/CI now select this
+  exact full pass, retain original8695f5b8 red remote result and require actual
+  repaired Linux acceptance. Correct stale current8e201395 prose as historical.
+  Tree/index/pointer advance to publication2.1; reviewed later delta Markdown
+  only, complete final linked-doc refresh/normal pre-push/remote HEAD required.
+  Normal result commit/brief0/clean precede push; receipt commit precedes wait.
+- Commit: REASONBRAID-REPAIR-1283 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.1.2.2.2.2).

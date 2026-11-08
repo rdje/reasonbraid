@@ -10,52 +10,30 @@ ReasonBraid; it is for someone changing it. The operator's view is
 
 ## Repository-local development and verification
 
-The complete clean checkpoint on `4d825676` passes all eight commands without
-skips, resume or dirty allowance: Rust1,961 passed/0failed/113ignored,
-Python1,201/OK, PostgreSQL864 passed/0failed/0ignored and all34 local demo
-acceptance checks. Full doctrines, dependency/advisory checks, secret history
-and the complete linked book/API reference pass. Actual receipts/full logs are
-consumed; browser children are reaped and payloads retired, the successful PG
-workspace is removed, and native handoff passes. The quiet resource window is
-released at23:52:37Z November7. Earlier RAM-stopped attempts retain their failed
-results; the new complete run includes the diagnostic/readiness/stop repairs.
+The complete clean checkpoint on131d9f6f passes all eight unchanged commands
+without skips, resume or dirty allowance. Rust:1,961 passed/0failed/113ignored;
+Python:1,201/OK; PostgreSQL:864 passed/0failed/0ignored; all34 demo acceptance
+checks PASS. Full doctrines, dependency/advisory checks, secret history and the
+complete linked book/API reference pass. Original receipts/full logs and the
+four selected mailbox wrapper results are consumed. Both browser runtimes reap
+all children0 and retire payloads; owned PG workspace is removed and native
+no-background census passes. The quiet hour is released10:34:08Z November8.
 
-This is local evidence for exactly that revision. Subsequent handoff commits
-change Markdown and leading pre-push commentary only; the reviewed hook’s
-executable lines, shebang and mode are unchanged. The due safe artifact review is
-complete with all material retained. Normal main publication8695f5b8 is accepted
-and its exact remote HEAD is confirmed. Actual remote doctrines, supply-chain,
-Rust check, linked book/upload and rollback rehearsal pass. The Python bank
-fails one bridge fixture on Linux with reset104 before PG/demo runs; overall
-remote CI remains red. The fixture now consumes its complete readiness reply
-before deliberate EOF, with native queue diagnosis and eight affected controls
-passing. This later source repair requires a new full clean local checkpoint and
-actual repaired Linux/full PG/demo run; earlier local success cannot qualify it.
-The downloaded documentation archive includes its book/API entrypoints and
-hidden Rustdoc lock; the actual rollback receipt has restore/server/node all
-required exits0 and successful owned worktree cleanup. Four historical
-causes remain open/P1 before affected experimental runtime production
-qualification; this pass neither reconstructs them nor activates a runtime.
-Engineering owns diagnosis and technical decisions. The existing search-index
-size warning remains owned by task38.6, with latency/function still unmeasured.
-The earlier repaired-source resource hold at5.2GiB free is superseded by the
-November8 retry: a fresh quiet hour09:43:33Z–10:43:33Z is confirmed, and native
-admission is stable at9.8GiB free/59% host usage. The first final launch check later straddles the temporary7GiB target and
-refuses before starting any heavy command. Reviewing the prior run's native
-process samples gives2.03GiB maximum sampled descendant aggregate RSS; this
-is not a physical peak or allocation bound. The refined one-worker plan uses an
-expected3GiB workload and fresh stable>=6GiB free/<=80% host use, leaving3GiB
-headroom at that estimated rise. Native total-memory monitoring and cooperative
-stop for a sustained rising-above90% trend remain unchanged. Admission is not a
-pass; actual clean full-run and later Linux results remain required. The new launch also refuses before any heavy command:5.74–5.78GiB free is
-below the recorded6GiB planning minimum. Subsequent native observations show
-only3.62–3.75GiB free/84–85% host use, so full verification remains resource-held.
-Engineering has requested other heavy work pause within the current window;
-actual stable admission is required before starting. An expired quiet hour
-requires a new confirmation. No checkpoint command has run on the repaired
-source, and no new full pass is implied. Release the window on completion/stop.
-Earlier stopped-run descriptions below are historical; current qualification is
-above and the resume action is in `MEMORY.md`.
+This qualifies exactly131d9f6f locally, including the readiness-before-EOF
+fixture repair. Subsequent result/handoff edits are Markdown only and require
+review plus final linked-artifact refresh before normal publication. Historical
+published8695f5b8 passes doctrines/supply-chain and Rust check/book/rollback,
+but its Python bridge reset104 stops PG/demo. Actual repaired Linux/full PG/demo
+and all new remote outcomes remain due after this qualified repair push; local
+success is not substituted for them. Four separate historical causes remain
+open/P1 before affected experimental runtime production qualification. No
+activation, release or unknown-cause closure follows from this pass.
+
+Earlier resource holds and refused pre-launch admissions are retained. During
+the successful run,1,844 native samples span66.25–81.37% host usage;374 process
+snapshots have no errors. These are observations, not allocation or containment
+bounds. The existing book search-index warning remains P2 owner38.6; no search
+failure or latency is inferred. Current resume action is in MEMORY.md.
 
 The hosted workflows use checkout v5 and upload-artifact v6 on Node24, requiring
 Actions runner2.327.1+. Their version update preserves all existing workflow

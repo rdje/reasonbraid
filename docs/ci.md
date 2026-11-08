@@ -124,37 +124,30 @@ refuses before fixture writes. See
 
 ## Scheduled pre-push checkpoint
 
-The complete clean checkpoint on4d825676 passes all eight commands without
-skips, resume or dirty allowance: Rust1961/0/113ignored, Python1201/OK,
-PostgreSQL864/0/0 and all34 demo acceptance checks. Full doctrines, dependency/
-advisory checks, secret history and complete linked book/API build pass. Actual
-receipts/full logs and native custody are consumed under task16.3.2.2.2.2.2.
-Both browser runtimes retire their payloads after reaping all children; the
-successful PG workspace is removed and native handoff passes. The quiet window
-is released at2026-11-07T23:52:37Z. Earlier RAM-stopped attempts remain historical.
+The complete clean checkpoint on131d9f6f passes all eight unchanged commands
+without skips, resume or dirty allowance. Rust:1,961 passed/0failed/113ignored;
+Python:1,201/OK; PostgreSQL:864 passed/0failed/0ignored; all34 demo acceptance
+checks PASS. Full doctrines, dependency/advisory checks, secret history and the
+complete linked book/API reference pass. Original receipts/full logs and the
+four selected mailbox wrapper results are consumed. Both browser runtimes reap
+all children0 and retire payloads; owned PG workspace is removed and native
+no-background census passes. The quiet hour is released10:34:08Z November8.
 
-This qualifies exactly4d825676 locally. Subsequent handoff changes are Markdown
-and a leading pre-push comment correction; that reviewed hook’s executable
-lines, shebang and mode are unchanged. Distinguish this documentary delta at
-publication. Due safe
-artifact cleanup16.8 is complete. Normal main publication8695f5b8 is accepted
-at2026-11-08T00:36:01Z with actual remote HEAD confirmed; exact new remote
-CI16.3.3.3 is consumed: doctrines/supply-chain and Rust check/book/rollback
-pass; pg-tests fails one Python bridge control with actual reset104, then stops
-before PG/demo. Its synthetic parent closed with74 unread readiness bytes.
-R1278 receives and checks that real frame before EOF; the same native queue
-probe now finds0 unread bytes and all8 affected controls pass. Actual repaired
-Linux/full PG/demo acceptance still requires full clean local CI and a new
-qualified push; the earlier4d825676 pass does not qualify this source edit.
-All three downloaded artifacts pass ZIP CRC; the complete book has2824 entries
-including book/API indexes and hidden api/.lock. Browser setup has all children
-reaped0/payload retired. The rollback receipt binds previous7e64a44f to8695f5b8,
-with all three required paths exit0/heldtrue and owned worktree cleanup0.
-Four historical causes remain open/P1 before affected experimental runtime
-production qualification under the November6 incident disposition. Current
-remote CI, other hosts, release and activation remain separate. The known mdBook
-search-size warning remains owned by PEER-COLLAB.4.3.2.2.2.3.38.6; no search
-latency or failure is inferred from the warning. Current resume is MEMORY.md.
+This qualifies exactly131d9f6f locally, including the readiness-before-EOF
+fixture repair. Subsequent result/handoff edits are Markdown only and require
+review plus final linked-artifact refresh before normal publication. Historical
+published8695f5b8 passes doctrines/supply-chain and Rust check/book/rollback,
+but its Python bridge reset104 stops PG/demo. Actual repaired Linux/full PG/demo
+and all new remote outcomes remain due after this qualified repair push; local
+success is not substituted for them. Four separate historical causes remain
+open/P1 before affected experimental runtime production qualification. No
+activation, release or unknown-cause closure follows from this pass.
+
+Earlier resource holds and refused pre-launch admissions are retained. During
+the successful run,1,844 native samples span66.25–81.37% host usage;374 process
+snapshots have no errors. These are observations, not allocation or containment
+bounds. The existing book search-index warning remains P2 owner38.6; no search
+failure or latency is inferred. Current resume action is in MEMORY.md.
 
 ### Required local and remote evidence
 
@@ -162,9 +155,10 @@ The director's 2026-10-25 feature-first instruction sets the execution order:
 implement features with one small relevant check each, then run broad verification
 in a separately scheduled later batch. Ordinary features do not trigger full
 workspace/PG/browser/strict-lint collections or repeated artifact/source audits.
-The current clean8e201395 checkpoint was deliberately interrupted during its
-workspace build; its logs/cache remain, and no full pass is claimed. The next
-feature work proceeds before the deferred verification/push batch. A fast
+The clean8e201395 run was deliberately interrupted during its workspace build;
+its logs/cache remain as historical evidence, not a full pass. Current full
+qualification and the outstanding repair publication are recorded above.
+Feature work resumes after actual repaired remote CI is consumed. A fast
 Rust syntax/format check is sufficient for an explicitly implementation-only
 local slice; compilation and runtime validation remain pending for the later
 batch. This is not a behavioural qualification. Public behaviour stays current

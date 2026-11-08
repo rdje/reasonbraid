@@ -34236,7 +34236,7 @@ silently promoted.
                       fresh stable identity evidence for old binary, no revision
                       inferred from mtime, no live enrollment/provider claim.
             - ID: `PEER-COLLAB.4.4.6.3.2.3`
-              Status: `active`
+              Status: `done`
               Goal: sealed live once-start/per-call owners retained by the one
                 actual mailbox host; record irreversible intent before awaits,
                 preserve first cut and uncertainty on cancellation/unknown commit.
@@ -34282,7 +34282,7 @@ silently promoted.
                   Prepared control extends actual alias/full-hold/SQL-cancel test;
                   formatter only until heavy compilation is explicitly resumed.
               - ID: `PEER-COLLAB.4.4.6.3.2.3.3`
-                Status: `active`
+                Status: `done`
                 Goal: actual focused new local-intent/attachment and later call-
                   owner Rust controls in the suitable resource window.
                 Acceptance: consume native concurrent alias, SQL wait/cancel,
@@ -34312,7 +34312,14 @@ silently promoted.
                     final wait was reached. Format/source checks only now; actual
                     RED/GREEN native control remains next child when RAM permits.
                 - ID: `PEER-COLLAB.4.4.6.3.2.3.3.2`
-                  Status: `active`
+                  Status: `done`
+                  Owner: REASONBRAID-REPAIR-1299 before native controls or repairs.
+                  Resume: 2026-11-08 director requests retry on quieter host;
+                    three native readings7.607/7.605/7.606GiB available, normal
+                    pressure, one build worker. Controlled removal of final
+                    post-state cut/runtime checks must fail at expiry assertion;
+                    restore exact source in finally, then require focused GREEN.
+                    Any exposed compile/runtime defect is owned here before fix.
                   Goal: actual changed host/call lifecycle/cancel/no-cycle and
                     delayed-final-state cut regression Rust checks; first prove
                     cut control RED against missing tail check, then restored
@@ -39096,8 +39103,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.3.3.2` | `active` | Light host/call source and deterministic delayed-state cut control prepared with formatting only. Native RED/GREEN and lifecycle/cancel/handle-loss checks await suitable headroom before source/producer integration |
-| 1r | `PEER-COLLAB.4.4.6.3.2.2.3.2.2` | `active` | Exact6bde89fd mailbox Rust and schema17/durability controls pass; Core ID/CLI/old-writer/old-binary and changed local-intent runtime remain deferred to confirmed headroom |
+| 1 | `PEER-COLLAB.4.4.6.3.2.2.3.2.2` | `active` | Quieter-host retry proves delayed-state cut RED/restored GREEN and actual host/call/DATA focused controls. Next Core ID/CLI/old-writer/retained-old-binary compatibility before source integration |
 | 1r | `PEER-COLLAB.4.4.13.5.2` | `active` | ZIP implementation/formatting saved; actual focused Rust tests await headroom and linked artifacts are deferred at director request; later full/remote owned separately |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -66390,3 +66396,59 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   linked artifact/full/native/terminal verification remains separately owned.
   Derive review pages, normal hooks/commit, brief0 before further work.
 - Commit: REASONBRAID-REPAIR-1298 (leaf PEER-COLLAB.4.4.6.3.2.3.3.1).
+
+
+## Change record — PEER-COLLAB.4.4.6.3.2.3.3.2
+
+- Change record: 2026-11-08 | REASONBRAID-REPAIR-1299 | Prove original lifecycle and final-state expiry regression on the quieter host
+- Behavior: actual changed local host/call ownership and shared maximum helpers
+  now compile and pass focused native controls. Removing only final post-state
+  cut/runtime checks reproduces the expiry assertion failure; exact restored
+  source passes. No production source changes remain from the negative control.
+- Checks: source c7c9c922, CARGO_BUILD_JOBS=1/RUST_TEST_THREADS=1, exact original
+  preparation/host control RED native101 (0 passed/1 failed/0 ignored) at
+  matches!(checking.await, Err(MailboxHostError::Expired)); restored GREEN
+  native0 (1/0/0,178 filtered). Directly affected original DATA/maxima test from
+  the just-built restored binary native0 (1/0/0,178 filtered). Full logs,
+  commands, source/mutant/binary identities, guard receipts and consumed verdict:
+  target/mailbox-lifecycle_2026-11-08/focus-_bepo248/.
+- Limits: controlled lease7/state/HTTP/SQLite and +5000ms server offset. No
+  actual issuer, VM/opaque carrier, source/credential/producer, terminal proof,
+  accounting, complete feature/full CI or remote qualification follows. Core
+  ID/CLI/old-writer/retained-old-binary2.2, ZIP and linked rebuild remain next.
+  Original missing-tail issue was local as-of observation, not paid permission.
+- Documentation: current
+- [x] **ISSUE / OWNERSHIP** — R1296–1298 saved source/controls with formatting
+  only while director deferred builds. This leaf owns actual type/runtime proof
+  before source integration and exact final-state-wait regression falsification.
+  Director requests quieter-host retry; stable native RAM admission passes.
+- [x] **ROOT CAUSE (WHY + WHERE)** — controlled checkpoint positively reaches
+  the actual final state read after budget/pre-cut checks, holds its writer
+  across a tightened as-of cut, then releases. With final cut/runtime checks
+  removed, actual native assertion fails at host.rs expiry expectation. Restored
+  source returns Expired; control keeps original deadline unchanged and creates
+  no Host/intent/producer owner. Source restored byte-for-byte in finally.
+- [x] **FIX / ADDRESSED** — actual cargo test --locked -p reasonbraid-node
+  --lib node::mailbox::preparation::tests::preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reconstructing_rows
+  -- --exact --nocapture passes after restoring the already committed repair.
+  Positive original aliases yield one intent/marker; oversized allocation makes
+  no slot, competing allocations yield one consuming call intent. Canceled
+  host intent/allocation retain claim/slot/full hold and refuse replacement;
+  call may have zero DATA rows without losing its retained capacity.
+- [x] **NO REGRESSION** — actual same lifecycle control retains original
+  foreign/Offline/revoked-policy/missing-hold/duplicate/reopened-row refusal,
+  unchanged local/server/monotonic cut, no ledger credit and Weak registry
+  release despite retained handles. Host/local-intent/call-intent checks refuse
+  runtime loss. Actual DATA test passes from restored-source binary, confirming
+  strict original binding, serialized full maxima and no extra root debit after
+  shared pure helper extraction. Full/native source qualification stays open.
+- [x] **RESOURCE / CUSTODY** — one native child at a time, one Rust worker;
+  guard receipts reason=completed with RED101/GREEN0/DATA0 and no cooperative
+  memory stop. Every child result consumed/reaped. Earlier stopped resource
+  admission is not recast as a run; fresh proof names its actual source/binary.
+- [x] **LOCKSTEP** — book replaces formatting-only scope with actual focused
+  RED/GREEN and lifecycle/DATA evidence while retaining opt-in limits. Close
+  completed local owner parents, advance tree/index/MEMORY to required Core/
+  CLI/older-writer/binary compatibility. Derive pages, normal hooks/commit and
+  clear brief before changing tasks. No push or full checkpoint in this slice.
+- Commit: REASONBRAID-REPAIR-1299 (leaf PEER-COLLAB.4.4.6.3.2.3.3.2).

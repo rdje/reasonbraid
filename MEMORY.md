@@ -2,8 +2,8 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-1298` (resolve exact with git log -1).
-- active_work_unit: `PEER-COLLAB` → frontier `.4.4.6.3.2.3.3.2` (`active`).
-- next_action: Execute changed host/call lifecycle controls, including deterministic final-state-wait expiry RED/GREEN, when the director resumes the resource window and native headroom is sufficient. Only source/format preparation is complete. Do not integrate source/producer before actual runtime and opaque-carrier proof.
-- in_flight_uncommitted: None after1298; no required runtime job after hooks. Director says keep waiting/continue light work; heavy compilation and linked rebuild remain deferred. Core ID/CLI/old-writer/retained-old-binary2.2, ZIP13.5.2 and later full/remote checks remain owned in the frontier. No push now.
-- blockers: Resource window deferred by director; no new input question pending. Resume committed state alone; preparation is not runtime qualification.
+- latest_commit: `REASONBRAID-REPAIR-1299` (resolve exact with git log -1).
+- active_work_unit: `PEER-COLLAB` → frontier `.4.4.6.3.2.2.3.2.2` (`active`).
+- next_action: Continue the quieter-host retry with serial one-worker Core ID, journal CLI, old-writer compatibility and retained-old-binary schema17-open controls; then ZIP13.5.2 and deferred linked docs under fresh native RAM admission. Local host/call lifecycle and delayed-state cut RED/restored GREEN now pass on c7c9c922; source/opaque-carrier/producer/full qualification remains separate.
+- in_flight_uncommitted: None after1299; all owned native children consumed/reaped. Evidence target/mailbox-lifecycle_2026-11-08/focus-_bepo248/. No push now.
+- blockers: Recheck native RAM before each heavy job; director authorized retry on quieter host. No question pending.

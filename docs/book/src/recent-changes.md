@@ -14,6 +14,23 @@ must already be accurate. Product qualification is reported separately in
 Twenty recent dated records and every pending documentation record are
 shown. Earlier records remain in their named task trees and Git history.
 
+## 2026-11-08 — Prove original lifecycle and final-state expiry regression on the quieter host
+
+`REASONBRAID-REPAIR-1299` · `PEER-COLLAB.4.4.6.3.2.3.3.2` · source: `docs/tasks/PEER-COLLAB.md`
+
+actual changed local host/call ownership and shared maximum helpers now compile and pass focused native controls. Removing only final post-state cut/runtime checks reproduces the expiry assertion failure; exact restored source passes. No production source changes remain from the negative control.
+
+**Limits:** controlled lease7/state/HTTP/SQLite and +5000ms server offset. No actual issuer, VM/opaque carrier, source/credential/producer, terminal proof, accounting, complete feature/full CI or remote qualification follows. Core ID/CLI/old-writer/retained-old-binary2.2, ZIP and linked rebuild remain next. Original missing-tail issue was local as-of observation, not paid permission.
+
+**Documentation:** current
+
+- [x] **ISSUE / OWNERSHIP** — R1296–1298 saved source/controls with formatting only while director deferred builds. This leaf owns actual type/runtime proof before source integration and exact final-state-wait regression falsification. Director requests quieter-host retry; stable native RAM admission passes.
+- [x] **ROOT CAUSE (WHY + WHERE)** — controlled checkpoint positively reaches the actual final state read after budget/pre-cut checks, holds its writer across a tightened as-of cut, then releases. With final cut/runtime checks removed, actual native assertion fails at host.rs expiry expectation. Restored source returns Expired; control keeps original deadline unchanged and creates no Host/intent/producer owner. Source restored byte-for-byte in finally.
+- [x] **FIX / ADDRESSED** — actual cargo test --locked -p reasonbraid-node --lib node::mailbox::preparation::tests::preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reconstructing_rows -- --exact --nocapture passes after restoring the already committed repair. Positive original aliases yield one intent/marker; oversized allocation makes no slot, competing allocations yield one consuming call intent. Canceled host intent/allocation retain claim/slot/full hold and refuse replacement; call may have zero DATA rows without losing its retained capacity.
+- [x] **NO REGRESSION** — actual same lifecycle control retains original foreign/Offline/revoked-policy/missing-hold/duplicate/reopened-row refusal, unchanged local/server/monotonic cut, no ledger credit and Weak registry release despite retained handles. Host/local-intent/call-intent checks refuse runtime loss. Actual DATA test passes from restored-source binary, confirming strict original binding, serialized full maxima and no extra root debit after shared pure helper extraction. Full/native source qualification stays open.
+- [x] **RESOURCE / CUSTODY** — one native child at a time, one Rust worker; guard receipts reason=completed with RED101/GREEN0/DATA0 and no cooperative memory stop. Every child result consumed/reaped. Earlier stopped resource admission is not recast as a run; fresh proof names its actual source/binary.
+- [x] **LOCKSTEP** — book replaces formatting-only scope with actual focused RED/GREEN and lifecycle/DATA evidence while retaining opt-in limits. Close completed local owner parents, advance tree/index/MEMORY to required Core/ CLI/older-writer/binary compatibility. Derive pages, normal hooks/commit and clear brief before changing tasks. No push or full checkpoint in this slice.
+
 ## 2026-11-08 — Prepare deterministic expiry control across the final state wait
 
 `REASONBRAID-REPAIR-1298` · `PEER-COLLAB.4.4.6.3.2.3.3.1` · source: `docs/tasks/PEER-COLLAB.md`
@@ -323,18 +340,3 @@ director Try again confirms a new quiet hour09:43:33Z–10:43:33Z November8 (10:
 - [x] **ACTUAL ADMISSION / OWNERSHIP** — native meminfo/sysctl observations in target/checkpoint-repair_2026-11-08/cycle-fyk4b0gz/admission.jsonl exceed the current>=7GiB/<=80% conservative admission target. Native census exits0, handoff: OK, no owned background job; five inherited-cwd/no-handle sessions advisory only. main is clean at3da8d7f3, ahead3 of origin/main; brief0 remains untracked. Existing task execution2 owns launch/results before any work.
 - [x] **SCOPE / CHECKS** — read full README and current leaf/book/CI contracts; required checkpoint remains build/check/Python/PG-demo/full gate/deny/history secrets/complete linked docs. No --from/--allow-dirty, command waiver or submodule implementation access. Shared README/claim/containment policy source hashes remain unchanged from earlier adoption checks; cleanup00:03:51Z today is under24hours. No adoption or artifact deletion is due.
 - [x] **LOCKSTEP / RESUME** — tree/index/pointer and book replace the current resource hold with confirmed admissible retry, preserving historical hold. Derive review, normal hooks/commit/empty brief/clean check precede actual launch. Guard monitors total host memory and cooperatively stops owned work for a sustained rising-above90% trend; no hostile-tree or attribution proof.
-
-## 2026-11-08 — Preserve the completed fixture repair and explicit resource hold
-
-`REASONBRAID-REPAIR-1279` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.1.1` · source: `docs/tasks/PEER-COLLAB.md`
-
-source repair68aa9a0e is committed with all normal gates passing. Post-commit native admission has insufficient headroom for the required new complete local checkpoint. Request a concrete quiet hour and own its clean execution as child2. Do not extend the earlier released window, start a heavy bank unconfirmed or request technical diagnostics/credentials from the director.
-
-**Limits:** this is resource planning, not a checkpoint pass. Earlier4d825676 full local evidence qualifies earlier source only. Published8695f5b8 remains remote red at its Python bridge control; R1278 has focused native checks only until new full local and actual repaired Linux/PG/demo acceptance. Other historical incident and runtime/activation/release gates remain unchanged.
-
-**Documentation:** current
-
-- [x] **ACTUAL ADMISSION** — after committed R1278, native meminfo/sysctl three readings show5.208/5.250/5.253GiB available and78.30/78.12/78.11% used, pressure1. Earlier fresh readings likewise5.469–5.550GiB. Full original native evidence: target/publication_2026-11-08/qualified-ofbcnht8/bridge-repair/ headroom-aftercommit.jsonl and headroom-postfix.jsonl. No heavy bank started.
-- [x] **HEADROOM PLAN** — consumed prior complete run's scope/events show admission16.200317GiB host used and max20.131729GiB, an observed whole-host rise3.931412GiB. This is neither checkpoint allocation nor causal attribution to another project. Allow conservatively4GiB possible rise plus room below 90%: request stable>=7GiB free/<=80% before the new one-worker run. Current 5.2GiB would put the same observed rise above90%. No source gate, timeout, worker logic or rising-above90 monitoring rule changes.
-- [x] **REQUEST / RESUME** — November8 local resource question proposes 01:05Z–02:05Z (02:05–03:05 Paris), one hour to pause other heavy builds/apps. Engineering will recheck actual headroom, run one Cargo/test worker, observe total memory and release the window immediately after completion/stop. No confirmation has arrived as of this record preparation; time passing grants none. Execution child2 requires explicit confirmation and fresh stable admission, with actual confirmed interval recorded before launch. This is required by the director's RAM policy; no technical design decision is asked.
-- [x] **COMMIT / LOCKSTEP** — R1278 normal hooks exit0, all26 doctrine checks green; staged bridge control fresh0.76s. git status clean and message brief0/ untracked are verified before resource handoff. Pointer/frontier/index/book distinguish implemented/focused checks from pending full verification. Commit this completed preparation and clear brief; native no-background census consumed before stopping or starting any later bank.

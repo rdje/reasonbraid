@@ -1584,14 +1584,13 @@ attachment cannot reset it or renew the first cut. Even a known local refusal
 has no implicit retry/refund in this interface. Separate original lifecycle
 resolution under PEER-COLLAB.4.4.6.3.3 must establish the relevant proof.
 
-The pre-change attachment control passes on compiled6bde89fd. The expanded
-concurrent-alias/canceled-SQL-wait control and this changed local-intent source
-have formatting checks only. A deterministic test-only checkpoint now holds
-that actual final state lock, releases it after a tightened as-of cut, and
-expects Expired without changing the original deadline or creating an owner.
-That prepared control has not executed: native missing-check RED, restored
-GREEN and lifecycle proof remain PEER-COLLAB.4.4.6.3.2.3.3.2. These source checks
-establish no runtime or opt-in qualification.
+The expanded original HTTP/SQLite control passes on compiled c7c9c922,
+including competing aliases, canceled SQL waits, retained full holds and runtime
+loss. Its deterministic checkpoint holds that actual final state lock across a
+tightened as-of cut. Removing the final post-wait checks fails the expiry
+assertion; exact restored source passes without changing the original deadline
+or creating an owner. This is focused local lifecycle proof, not issuer,
+provider, VM/source, completion, full-feature or opt-in qualification.
 
 ### Retain an original call before its data write
 
@@ -1627,10 +1626,12 @@ original known-unused/completion proof must resolve it. Actual source/profile/
 credential/current server checks, native producer/Child/join, usage and accounting
 remain separate gates before opt-in.
 
-This source and the expanded competing-allocation/canceled-SQL-wait controls
-have formatting checks only. Required actual lifecycle and delayed-state-lock
-cut verification remain PEER-COLLAB.4.4.6.3.2.3.3; the earlier compiled6bde89fd
-DATA/attachment results do not qualify these changed interfaces.
+The changed source compiles and its original lifecycle control passes:
+competing allocations produce one call, known oversized requests create no slot,
+and canceled allocation retains capacity despite zero DATA rows. The directly
+affected original DATA/maxima control also passes from that restored-source
+binary. Core/CLI/older-writer compatibility and actual source/opaque-carrier/
+producer proof remain separate requirements before integration or opt-in.
 
 ### Close an actual original before dispatch
 

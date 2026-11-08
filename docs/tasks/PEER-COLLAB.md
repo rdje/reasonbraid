@@ -34107,13 +34107,73 @@ silently promoted.
               check and private slot assignment; no continuing source permission.
               Actor phases/start/producer/joins and per-call accounting remain2/3/4.
           - ID: `PEER-COLLAB.4.4.6.3.2`
-            Status: `pending`
+            Status: `active`
             Goal: actual original mailbox per-call/root budget and source custody,
               once-start/possible-dispatch phases before awaits, first clocks and
               uncertainty, no generic supervisor reserve or data-only producer.
             Acceptance: decompose concrete attachment/profile interfaces before
               source; focused actual ownership/current-gate/cancel/fault/known-
               source/full-held controls. Source setup/profile2.3 coordinates here.
+            Light-work scheduling2026-11-08: director explicitly says continue
+              light work/defer rebuild and use a later quiet window. ZIP13.5.2
+              and original full native firmware proof remain pending resources;
+              no launch/production gate is waived. Preparation below can proceed
+              independently on the clean63447c4b state; no VM or Rust build.
+            Children and coverage of the original goal:
+
+            | Original mechanism | Implementation owner | Required evidence |
+            | --- | --- | --- |
+            | Concrete attachment/profile interfaces before source | `.4.4.6.3.2.1` | Read exact owned interfaces and existing schema contracts; bounded source-backed decomposition, no runtime claim |
+            | Finite original per-call/root budget, no second root | `.4.4.6.3.2.2` | Dedicated mailbox data binding/atomic aggregate holds; actual constraint, exhaustion, overflow and original-row controls |
+            | Once-start/possible-dispatch before awaits; first cut/uncertainty | `.4.4.6.3.2.3` | Private original live owners; concurrent aliases, commit/cancel/fault and stale-current gates retain original custody/full holds |
+            | Source custody/current gates, no data-only producer | `.4.4.6.3.2.4` | Exact held source/profile/Call binding through private original lifecycle; coordinate existing profile2.3.3; no generic runtime substitution |
+            | Completed feature full verification | `.4.4.6.3.2.5` | Focused checks per implementation first; full coherent milestone with actual native carrier proof before execution4/5 |
+
+            - ID: `PEER-COLLAB.4.4.6.3.2.1`
+              Status: `done`
+              Owner: REASONBRAID-REPAIR-1291 before contract/docs edits.
+              Goal: decompose the original mailbox call/budget lifecycle against
+                actual attachment, local ledger, profile/source DATA and generic
+                public owned interfaces; preserve native/producer/terminal gates.
+              Acceptance: source-backed binding/clock/ownership/failure map and
+                implementation-sized children; focused book links, no new runtime
+                or migration/API implementation claim. Record director deferral.
+            - ID: `PEER-COLLAB.4.4.6.3.2.2`
+              Status: `active`
+              Goal: dedicated durable per-call budget data under the existing
+                mailbox local hold, never a fabricated generic attempts/commands
+                row or second root reservation. Re-read migration/rollback and
+                local ledger contracts before choosing minimal schema/code slice.
+              Acceptance: exact original command/attempt/full-hold identity;
+                atomic finite call/token/time and private byte bounds, no overflow,
+                duplicate or partial history accepted. Every unresolved call
+                retains maximum charge; no completion/refund authority here.
+            - ID: `PEER-COLLAB.4.4.6.3.2.3`
+              Status: `pending`
+              Goal: sealed live once-start/per-call owners retained by the one
+                actual mailbox host; record irreversible intent before awaits,
+                preserve first cut and uncertainty on cancellation/unknown commit.
+              Acceptance: concurrent aliases cannot launch twice; each fresh
+                boundary checks current original state/policy/cut after waits;
+                failure/handle loss preserves actual owner/full hold. No owner
+                reconstructed from rows/labels, no receipt as producer permission.
+            - ID: `PEER-COLLAB.4.4.6.3.2.4`
+              Status: `pending`
+              Dependency: `.4.4.6.3.2.3`, profile/source `.4.4.6.2.3.3` and full
+                opaque firmware native proof before actual producer integration.
+              Goal: original held request/Call/profile/credential/source identity
+                through current startup and actual cleanup, coordinating existing
+                source owner rather than creating a second generic reservation.
+              Acceptance: positive original and foreign/changed-name/SQL-wait/
+                revoked/canceled/expired controls; no renewed clocks, no detached
+                native/Child/thread/FD owner, no accounting proof from data.
+            - ID: `PEER-COLLAB.4.4.6.3.2.5`
+              Status: `pending`
+              Goal: coherent completed mailbox call/source feature verification;
+                retain focused-only status until full/native evidence is consumed.
+              Acceptance: source and actually measured full opaque carrier, current
+                boundary, cancellation/fault and cleanup checks; known-unused/
+                completion/accounting proof remains original sibling3.3, not waived.
           - ID: `PEER-COLLAB.4.4.6.3.3`
             Status: `pending`
             Goal: original retained proof for known unused/actual joined source
@@ -38874,7 +38934,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.5.2` | `active` | ZIP public-metadata source/control preparation and formatting complete; actual focused runtime plus linked-doc refresh await shared-host headroom. Later full/remote deferred; no submodule implementation or pin changes |
+| 1 | `PEER-COLLAB.4.4.6.3.2.2` | `active` | Director selects continued light work and later quiet window. Prepare original mailbox per-call data under existing hold; no generic second reservation or producer activation; focused low-memory checks only |
+| 1r | `PEER-COLLAB.4.4.13.5.2` | `active` | ZIP implementation/formatting saved; actual focused Rust tests await headroom and linked artifacts are deferred at director request; later full/remote owned separately |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -65696,3 +65757,66 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   brief and clean state precede resource wait. Original R1289 book links pass;
   full renderer is explicitly deferred, not silently counted as completed.
 - Commit: REASONBRAID-REPAIR-1290 (leaf PEER-COLLAB.4.4.13.5.1).
+
+
+## Change record — PEER-COLLAB.4.4.6.3.2.1
+
+- Change record: 2026-11-08 | REASONBRAID-REPAIR-1291 | Decompose original mailbox call custody against existing interfaces
+- Behavior: source-backed implementation plan only. Split durable bounded call
+  data, sealed live start/call ownership, original source integration and later
+  full verification. Original full root hold is reused; current attachment,
+  profile and source DATA do not become paid-launch or completion permission.
+- Limits: no executable/schema/API behavior changes, new reservation, native
+  source/VM/provider starts or qualification. Full opaque native carrier proof
+  remains original owner before producer integration; known-unused/terminal
+  completion/accounting proof remains3.3. Existing generic host APIs stay intact.
+- Documentation: current
+- [x] **ISSUE / OWNERSHIP** — original3.2 explicitly required decomposition
+  against concrete attachment/profile seams. Clean63447c4b retains ZIP source
+  with formatting only. Director replies use a later quiet window and continue
+  light work/defer rebuild; this contract preparation is independent of the
+  resource-gated ZIP execution/linked-artifact work, which retains13.5.2.
+- [x] **SOURCE CONTRACTS** — own node/mailbox/host.rs keeps one Context with
+  receive Arc, Weak runtime, Journal/state, original MailboxLocalHold, policy
+  path, run and first monotonic cut. MailboxHostAttachment has alias-only lookup
+  and as-of local Prepared checking; it has no start/call owner. Preparation
+  state records binding/hold/closure/host; existing aliases cannot close around
+  attached host custody. Profile/source files expose protected DATA and final
+  exact user-input association, not held credential/request or dispatch proof.
+- [x] **LEDGER BOUNDARY** — journal/mailbox/budget.rs and budget/boundary.rs
+  already enforce original full root/attempt, current protected policy and
+  post-lock time. record_mailbox_budget_dispatch is strict Prepared-to-Dispatched
+  DATA; check_mailbox_budget_startup rechecks after that marker. New call data
+  must bind exact command/attempt/full immutable hold and retain unresolved
+  maxima; no second mailbox root debit or generic root scope is allowed.
+  MailboxResources meters calls/input/output tokens/wall time. Private finite
+  request/response/capture bounds come from the dedicated source/profile
+  contract; they cannot be invented as new public metered dimensions.
+- [x] **WHY GENERIC OWNERS CANNOT BE SUBSTITUTED** — owned generic host_budget
+  scope.rs joins ordinary attempts/operations/commands and decodes thread
+  ReservationReference; migration0006 references ordinary attempts. Its call
+  admission requires that original scope/Dispatched attempt. Mailbox holds and
+  attempts are distinct tables (migrations0012/0015). A fabricated ordinary
+  row or second generic supervisor reservation would change identity/accounting.
+  Reuse a pure finite arithmetic value/helper only after its full contract is
+  checked; do not route mailbox through generic persisted scope/start owners.
+- [x] **CLOCK / FAILURE CONTRACT** — preserve first server/local/monotonic cuts
+  and current policy/runtime state through every waited boundary. Once-only
+  private intent precedes irreversible awaits; cancellation/uncertain durable
+  commit must retain original live custody/full hold and cannot authorize retry.
+  Durable rows/receipts/SDK matches never reconstruct actual process ownership.
+  No local as-of check becomes server CheckStart or source/producer permission.
+- [x] **COVERAGE / CHECKS** — parent's mechanism-to-child table covers original
+  finite root/call bounds, once-start/possible dispatch, source/current gates,
+  clocks/uncertainty and original custody. Child2 must re-read migration/open/
+  rollback contracts before minimal schema selection. Journal::open uses embedded
+  additive migrations with reviewed older-writer tolerance; schema assertion is
+  currently16, not the older15 in historical attachment evidence. Book links
+  and git diff --check pass; normal mandatory docs hooks remain enabled. This is
+  source/interface review and planning, not runtime behavior verification.
+- [x] **LOCKSTEP** — messages book distinguishes future call ownership from
+  current attachment; tree/index/pointer select child2 as light preparation and
+  preserve deferred13.5.2/full verification. Original native/public/terminal
+  gates and submodule implementation/pin boundaries are unchanged. Normal
+  commit/brief0/clean before next source slice.
+- Commit: REASONBRAID-REPAIR-1291 (leaf PEER-COLLAB.4.4.6.3.2.1).

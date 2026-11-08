@@ -1540,6 +1540,17 @@ server/issuer/VM/source/host execution or full feature qualification follows.
 Per-call budgets, producer/source/Child/join, actual known-unused/completion proof
 and accounting remain separate work before opt-in; all current holds stay full.
 
+The next mailbox implementation keeps the original root reservation and separates
+its durable per-call maxima from the sealed live start/call owner. The generic
+thread host scope is tied to ordinary thread attempts and cannot stand in for a
+mailbox attempt. Preparation, dispatch intent, actual source start and joined
+completion remain distinct facts. A canceled wait or an uncertain commit keeps
+the original owner and unresolved maximum; a lookup or journal reopen cannot
+create a replacement execution owner. This is the plan under
+PEER-COLLAB.4.4.6.3.2.1, with durable call data, live lifecycle and source binding
+owned by its following children. None of those next interfaces is implemented by
+this planning step. Actual known-unused/completion proof remains sibling3.3.
+
 ### Close an actual original before dispatch
 
 `Node::close_mailbox_original_before_dispatch` freezes a local named refusal on

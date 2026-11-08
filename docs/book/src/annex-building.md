@@ -21,8 +21,9 @@ released at23:52:37Z November7. Earlier RAM-stopped attempts retain their failed
 results; the new complete run includes the diagnostic/readiness/stop repairs.
 
 This is local evidence for exactly that revision. Subsequent result/cleanup
-handoff commits change documentation only. Due safe artifact cleanup precedes
-normal source publication and actual remote CI consumption. Four historical
+handoff commits change documentation only. The due safe artifact review is
+complete with all material retained. Normal source publication and actual
+remote CI consumption remain next. Four historical
 causes remain open/P1 before affected experimental runtime production
 qualification; this pass neither reconstructs them nor activates a runtime.
 Engineering owns diagnosis and technical decisions. The existing search-index

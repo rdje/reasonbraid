@@ -48,8 +48,9 @@ payloads retired, the successful PG workspace is removed and native handoff
 passes. The resource window is released at23:52:37Z November7. Earlier stopped
 e3d83370/9a3ac40a attempts retain their failed outcomes in the task records.
 
-This result qualifies exactly4d825676 locally. Due safe daily artifact cleanup
-is next, followed by normal source publication and actual remote CI consumption.
+This result qualifies exactly4d825676 locally. The due safe daily artifact
+review is complete with all material retained. Normal source publication and
+actual remote CI consumption remain next.
 Later handoff commits contain documentation only and are distinguished from the
 tested revision. Remote CI, other hosts, paid providers, physical hosts, release
 and activation remain separate. The known search-index size warning remains

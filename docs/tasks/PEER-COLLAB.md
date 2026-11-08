@@ -37370,7 +37370,7 @@ silently promoted.
                                     local/remote qualification stays pending.
 
                                 - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.8`
-                                  Status: `pending`
+                                  Status: `done`
                                   Owner: repo-local engineering this session.
                                   Priority: P2 after memory-intensive checkpoint,
                                     before publication or final handoff.
@@ -38447,9 +38447,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.8` | `pending` | Complete clean4d825676 checkpoint passes all eight; perform due safe daily artifact cleanup before qualified source publication |
-| 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3` | `pending` | Full local evidence complete; after cleanup, normal qualified push and consume actual remote CI; later docs-only handoff delta distinguished |
-| 1b | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3` | `pending` | Complete clean4d825676 local evidence and due safe cleanup done; verify documentation-only handoff delta, normal source push and consume actual remote CI |
+| 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
 | 4 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.2` | `blocked` | Original malformed-flags timeout still lacks a stalled-child stack; full pass does not close it |
@@ -64517,3 +64516,44 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   Commit this verified unit before due cleanup or any longer publication job;
   normal hooks, empty/untracked brief and clean state remain required.
 - Commit: REASONBRAID-REPAIR-1275 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.2.2.2.2.2).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.8
+
+- Change record: 2026-11-08 | REASONBRAID-CLEANUP-0012 | Complete the due safe artifact review and retain protected material
+- Behavior: run the unchanged tracked read-only daily-review producer with only
+  its output-directory binding configured to a fresh exclusive repository-local
+  namespace. Current public censuses/listings complete; no disposal is qualified,
+  so all material stays. Overwrite the latest cleanup date and advance to16.3.3.
+- Limits: zero paths/bytes removed. Name listings do not establish obsolescence
+  or payload integrity. Protected, reduced, ambiguous, cited and current compiler
+  data remain. No cargo clean, manual PG retirement, other-repository write or
+  executable-source change. The complete clean4d825676 checkpoint remains the
+  local source qualification; this handoff delta is documentation only.
+- Documentation: current
+- [x] **CURRENT PUBLIC CENSUSES** — fresh capture is
+  target/cleanup_2026-11-08/review-a3a0u5b6/capture. Native process visibility
+  probe succeeds. census_pg_test_clusters.py exits0/21.06s, retirable0/kept386;
+  no stray within its declared depth-two target/worktree bases. Public browser/
+  console census exits0/0.08s:22+18 fixtures,2199124 retained bytes,0 reproducible
+  payload and0 reducible fixtures. All guard refusals/kept evidence are retained.
+- [x] **REQUIRED ROOTS / ENUMERATION** — real same-volume checks cover
+  target/release, target/debug/incremental, target/debug/deps and current
+  target/cargo-build/debug/incremental/deps; target/cargo-build/release is
+  explicitly absent. NUL-delimited rg listings exit0:2235 cache bin records and
+  2610 root/target-level records (2609log/1bin). Independent lexical distinct
+  counts agree with both enumerations. All four native receipts are0 with empty
+  stderr; byte lengths/SHA256 and listing termination rechecked against outputs.
+  No inference of safe deletion is made from these names alone.
+- [x] **REPRODUCIBILITY / SAFETY** — source driver
+  docs/tasks/artifacts/peer-collab/cleanup_2026_11_06/review.py is unchanged;
+  import it under project_env, configure only OUT below a fresh guarded parent,
+  then invoke its existing read-only main. Current revision96c93890, source hash
+  and exact output are retained in scope.json. No retirement flag or deletion
+  command is invoked. README recipe and raw native receipts preserve rerun path.
+- [x] **LOCKSTEP** — docs/ARTIFACT_CLEANUP.md contains only the latest dated
+  entry,2026-11-08T00:03:51Z, with zero removed. Dated README explains current
+  scope/limits and unchanged producer; live pointer/frontier/index and book/CI
+  qualification advance to publication. Derive review and normal commit, clear
+  brief/untracked and verify clean state before normal push/actual remote CI.
+- Commit: REASONBRAID-CLEANUP-0012 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.8).

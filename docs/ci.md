@@ -133,7 +133,8 @@ is released at2026-11-07T23:52:37Z. Earlier RAM-stopped attempts remain historic
 
 This qualifies exactly4d825676 locally. Subsequent result/cleanup handoff changes
 are documentation only and must be distinguished at publication. Due safe
-artifact cleanup16.8 precedes the normal source push and actual remote CI16.3.3.
+artifact cleanup16.8 is complete; the normal source push and actual remote
+CI16.3.3 remain next.
 Four historical causes remain open/P1 before affected experimental runtime
 production qualification under the November6 incident disposition. Current
 remote CI, other hosts, release and activation remain separate. The known mdBook

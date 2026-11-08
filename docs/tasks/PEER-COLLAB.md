@@ -37333,6 +37333,37 @@ silently promoted.
                                           host headroom/trend; request confirmed
                                           quiet window only if needed, never infer
                                           permission from elapsed time.
+                                        - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.1.1`
+                                          Status: `done`
+                                          Owner: REASONBRAID-REPAIR-1279.
+                                          Goal: consume fresh post-repair admission,
+                                            record insufficient host headroom and
+                                            request concrete new quiet window.
+                                          Acceptance: committed repair/empty brief,
+                                            actual native readings/old-run context,
+                                            no heavy start/unconfirmed extension;
+                                            durable execution child2 and normal commit.
+                                        - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.1.2`
+                                          Status: `pending`
+                                          Owner: engineering; awaiting director's
+                                            quiet-window confirmation, then fresh
+                                            stable native admission before start.
+                                          Goal: full clean checkpoint after R1278
+                                            and documentary resource handoff, one
+                                            Cargo worker/test thread; actual logs/
+                                            receipts/guard/native cleanup consumed.
+                                          Window requested, NOT confirmed as of
+                                            R1279 preparation: November8 01:05Z–
+                                            02:05Z (02:05–03:05 Paris). No elapsed
+                                            time is confirmation. If window changes,
+                                            record actual confirmation/interval.
+                                          Admission target: >=7GiB available/<=80%
+                                            and stable; conservative temporary plan
+                                            based on prior full-run host rise, not
+                                            a new product/checkpoint/guard threshold.
+                                          Acceptance: all8 actual exits0 without
+                                            skip/resume/dirty override; otherwise
+                                            retain exact failure and owned cleanup.
                                       - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.2`
                                         Status: `pending`
                                         Goal: normal qualified repair push; consume
@@ -38530,7 +38561,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.1` | `active` | R1278 fixes measured unread-readiness fixture; fresh resource admission/full clean checkpoint before qualified repair push and actual Linux/PG/demo acceptance |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.1.2` | `pending` | R1278 committed/focused checks pass; host headroom insufficient. Await confirmed new quiet window and fresh stable admission before full clean checkpoint/repair publication/actual Linux qualification |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -64800,3 +64831,46 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   repaired Linux/PG/demo measurement before feature work. Derive book review;
   normal hooks/commit, then empty brief and clean-tree check.
 - Commit: REASONBRAID-REPAIR-1278 (leaf PEER-COLLAB.4.4.13.3.3.4.3.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.1.1
+
+- Change record: 2026-11-08 | REASONBRAID-REPAIR-1279 | Preserve the completed fixture repair and explicit resource hold
+- Behavior: source repair68aa9a0e is committed with all normal gates passing.
+  Post-commit native admission has insufficient headroom for the required new
+  complete local checkpoint. Request a concrete quiet hour and own its clean
+  execution as child2. Do not extend the earlier released window, start a heavy
+  bank unconfirmed or request technical diagnostics/credentials from the director.
+- Limits: this is resource planning, not a checkpoint pass. Earlier4d825676 full
+  local evidence qualifies earlier source only. Published8695f5b8 remains remote
+  red at its Python bridge control; R1278 has focused native checks only until
+  new full local and actual repaired Linux/PG/demo acceptance. Other historical
+  incident and runtime/activation/release gates remain unchanged.
+- Documentation: current
+- [x] **ACTUAL ADMISSION** — after committed R1278, native meminfo/sysctl three
+  readings show5.208/5.250/5.253GiB available and78.30/78.12/78.11% used, pressure1.
+  Earlier fresh readings likewise5.469–5.550GiB. Full original native evidence:
+  target/publication_2026-11-08/qualified-ofbcnht8/bridge-repair/
+  headroom-aftercommit.jsonl and headroom-postfix.jsonl. No heavy bank started.
+- [x] **HEADROOM PLAN** — consumed prior complete run's scope/events show
+  admission16.200317GiB host used and max20.131729GiB, an observed whole-host
+  rise3.931412GiB. This is neither checkpoint allocation nor causal attribution
+  to another project. Allow conservatively4GiB possible rise plus room below
+  90%: request stable>=7GiB free/<=80% before the new one-worker run. Current
+  5.2GiB would put the same observed rise above90%. No source gate, timeout,
+  worker logic or rising-above90 monitoring rule changes.
+- [x] **REQUEST / RESUME** — November8 local resource question proposes
+  01:05Z–02:05Z (02:05–03:05 Paris), one hour to pause other heavy builds/apps.
+  Engineering will recheck actual headroom, run one Cargo/test worker, observe
+  total memory and release the window immediately after completion/stop.
+  No confirmation has arrived as of this record preparation; time passing
+  grants none. Execution child2 requires explicit confirmation and fresh stable
+  admission, with actual confirmed interval recorded before launch. This is
+  required by the director's RAM policy; no technical design decision is asked.
+- [x] **COMMIT / LOCKSTEP** — R1278 normal hooks exit0, all26 doctrine checks
+  green; staged bridge control fresh0.76s. git status clean and message brief0/
+  untracked are verified before resource handoff. Pointer/frontier/index/book
+  distinguish implemented/focused checks from pending full verification.
+  Commit this completed preparation and clear brief; native no-background
+  census consumed before stopping or starting any later bank.
+- Commit: REASONBRAID-REPAIR-1279 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.1.1).

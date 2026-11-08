@@ -14,6 +14,21 @@ must already be accurate. Product qualification is reported separately in
 Twenty recent dated records and every pending documentation record are
 shown. Earlier records remain in their named task trees and Git history.
 
+## 2026-11-08 — Preserve the completed fixture repair and explicit resource hold
+
+`REASONBRAID-REPAIR-1279` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.1.1` · source: `docs/tasks/PEER-COLLAB.md`
+
+source repair68aa9a0e is committed with all normal gates passing. Post-commit native admission has insufficient headroom for the required new complete local checkpoint. Request a concrete quiet hour and own its clean execution as child2. Do not extend the earlier released window, start a heavy bank unconfirmed or request technical diagnostics/credentials from the director.
+
+**Limits:** this is resource planning, not a checkpoint pass. Earlier4d825676 full local evidence qualifies earlier source only. Published8695f5b8 remains remote red at its Python bridge control; R1278 has focused native checks only until new full local and actual repaired Linux/PG/demo acceptance. Other historical incident and runtime/activation/release gates remain unchanged.
+
+**Documentation:** current
+
+- [x] **ACTUAL ADMISSION** — after committed R1278, native meminfo/sysctl three readings show5.208/5.250/5.253GiB available and78.30/78.12/78.11% used, pressure1. Earlier fresh readings likewise5.469–5.550GiB. Full original native evidence: target/publication_2026-11-08/qualified-ofbcnht8/bridge-repair/ headroom-aftercommit.jsonl and headroom-postfix.jsonl. No heavy bank started.
+- [x] **HEADROOM PLAN** — consumed prior complete run's scope/events show admission16.200317GiB host used and max20.131729GiB, an observed whole-host rise3.931412GiB. This is neither checkpoint allocation nor causal attribution to another project. Allow conservatively4GiB possible rise plus room below 90%: request stable>=7GiB free/<=80% before the new one-worker run. Current 5.2GiB would put the same observed rise above90%. No source gate, timeout, worker logic or rising-above90 monitoring rule changes.
+- [x] **REQUEST / RESUME** — November8 local resource question proposes 01:05Z–02:05Z (02:05–03:05 Paris), one hour to pause other heavy builds/apps. Engineering will recheck actual headroom, run one Cargo/test worker, observe total memory and release the window immediately after completion/stop. No confirmation has arrived as of this record preparation; time passing grants none. Execution child2 requires explicit confirmation and fresh stable admission, with actual confirmed interval recorded before launch. This is required by the director's RAM policy; no technical design decision is asked.
+- [x] **COMMIT / LOCKSTEP** — R1278 normal hooks exit0, all26 doctrine checks green; staged bridge control fresh0.76s. git status clean and message brief0/ untracked are verified before resource handoff. Pointer/frontier/index/book distinguish implemented/focused checks from pending full verification. Commit this completed preparation and clear brief; native no-background census consumed before stopping or starting any later bank.
+
 ## 2026-11-08 — Receive actual broker readiness before fixture EOF
 
 `REASONBRAID-REPAIR-1278` · `PEER-COLLAB.4.4.13.3.3.4.3.2.1` · source: `docs/tasks/PEER-COLLAB.md`
@@ -302,19 +317,3 @@ complete cleanfead0ded checkpoint passes build/strict lint/Rust, then Python1187
 - [x] **PINPOINT / ACTUAL FIRST-CAUSE FACTS** — mailbox execution test line92 calls owner.execute; monitor._run raises owned cleanup Refused. The printed signal_evidence preserves PID73550: TERM errno1/confirmedFalse, Darwin census leader_exitedFalse; KILL errno1/confirmedTrue, census count1/errno0/leader exited/ PIDs[73550,0]. kill_and_reap latches TERM failure across its existing grace and final strict confirmation. New3.15 owns fresh strict final-census repair before PID release, preserving every initial fact and unknown-group refusal.
 - [x] **RESOURCE / NO REGRESSION** — initial launch refuses83.6991%/3.912GiB before a child starts. One short settle then fresh three65.42/65.54/64.91% samples with8.27–8.42GiB permits the run. Native960 samples47.00730641682943– 88.54738871256511%, no trend stop. Browser mac-arm64-maulwx_q verifies pin/ version, reaps all children0/retires payload. No PG launches; native census rc0/handoff: OK and every tool wait consumed. Source stays fixed throughout.
 - [x] **LOCKSTEP / NEXT** — frontier/index, MEMORY.md, blocker/building and adapter book, CI/artifact notes expose actual signal facts and missing gates. Normal result commit/brief0/clean precede3.15 edits. Existing complete-cycle grant persists; cause12.3 and three older causes/publication remain open.
-
-## 2026-11-06 — Reserve fresh validated demo workspaces without crossing storage or Git boundaries
-
-`REASONBRAID-REPAIR-1260` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.14` · source: `docs/tasks/PEER-COLLAB.md`
-
-demo run ids are single ASCII components starting with a letter/digit, followed by letters/digits/dot/underscore/hyphen. A dedicated directory-handle helper checks each existing prefix before creating its next child and atomically reserves a new private run. Links, volume changes, Git markers and reused ids refuse; existing evidence is never reused/removed. Demo result paths are relative.
-
-**Limits:** trusted-host directory custody, not confinement against a hostile filesystem owner. Default/local-node demo qualifies; remote physical hosts and paid providers remain outside this slice. Full3.6.3.8 pending after commit and fresh headroom; cleanup cause12.3/three older causes/publication stay open.
-
-**Documentation:** current
-
-- [x] **ROOT CAUSE (WHY + WHERE)** — source at e86e60f7 assigns unvalidated RUN_ID to target/demo and mkdir-p reuses the final path. Pure no-write Path witness rc=0: ../../../../reasonbraid-demo-escape resolves outside ROOT. Old literal join/mkdir-p are confirmed from Git; no outside write is attempted. Same actual input now raises explicit validation refusal. Evidence target/demo-workspace-repair_2026-11-06/path-witness.json.
-- [x] **FIX** — demo_workspace.py validates before mutation, opens prefix directories with no-follow/close-on-exec handles, checks device/Git markers before child creation and reserves final directory with exclusive mkdir0700. All handles close; failure leaves existing or ambiguous paths untouched. Public shell calls the helper before generated run data and exclusively creates evidence. Env/final result labels are root-relative; runtime paths derive ROOT.
-- [x] **ADDRESSED (verified)** — focused workspace unittest rc=0, Ran9/0.510s/OK. Traversal/absolute/separator/control/non-ASCII ids refuse before directories; final/parent links, Git directory/file/bare markers and synthetic device changes refuse without modifying destinations. Prior evidence bytes survive collision; two actual concurrent reservations yield exactly one owner. Private copied public shell rejects traversal before target data, with no server/node/network launch. All fixtures live inside this project; no other Git repo is created or amended.
-- [x] **NO REGRESSION** — native run_pg_tests.py cli_end_to_end --demo rc=0: test result: ok. 7 passed; 0 failed; 0 ignored; 0 filtered out/22.75s; all demo acceptance succeeds (34 explicit PASS/0FAIL). Actual workspace0700/same-volume and printed evidence/result paths relative. Evidence target/demo-workspace- repair_2026-11-06/focused-4m2k9o1c/consumed-review.json and target/demo/20261106-185840/evidence/. Native guard completes0; successful run-blfc3zou removed by runner. Native census rc=0/handoff: OK, waits consumed; bash -n0. No server, assertion, timeout, allowance or protected-profile edit.
-- [x] **LOCKSTEP / NEXT** — task/frontier/index, MEMORY.md, TOOLBOX/Knowledge Map, two-host/blockers/building book and CI/artifact records state fresh-run custody and invocation examples. Derive review pages; normal commit/brief0/ clean precede next already-authorized complete clean3.6.3.8 after fresh native headroom. Preserve guard/one-worker limits and all open causal obligations.

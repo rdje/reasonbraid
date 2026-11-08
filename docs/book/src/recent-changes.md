@@ -14,6 +14,20 @@ must already be accurate. Product qualification is reported separately in
 Twenty recent dated records and every pending documentation record are
 shown. Earlier records remain in their named task trees and Git history.
 
+## 2026-11-08 — Admit the confirmed repair checkpoint retry
+
+`REASONBRAID-REPAIR-1280` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.1.2.1` · source: `docs/tasks/PEER-COLLAB.md`
+
+director Try again confirms a new quiet hour09:43:33Z–10:43:33Z November8 (10:43:33–11:43:33 Paris). Fresh native samples show9.839/9.840/ 9.802GiB free,59.00/59.00/59.16% host used, pressure1. Run the unchanged full eight-command checkpoint on the next clean committed revision, one Cargo worker/test thread, with native memory guard and five-second basename-only process snapshots. Release the window immediately after completion/stop.
+
+**Limits:** admission/preparation only, no full/remote pass. The repaired fixture has eight focused native controls and normal hooks passing in68aa9a0e. Published8695f5b8 remains red until new actual Linux/full PG/demo acceptance; earlier4d825676 full local success qualifies earlier source. Four historical causes and runtime/activation/release qualification limits remain unchanged.
+
+**Documentation:** current
+
+- [x] **ACTUAL ADMISSION / OWNERSHIP** — native meminfo/sysctl observations in target/checkpoint-repair_2026-11-08/cycle-fyk4b0gz/admission.jsonl exceed the current>=7GiB/<=80% conservative admission target. Native census exits0, handoff: OK, no owned background job; five inherited-cwd/no-handle sessions advisory only. main is clean at3da8d7f3, ahead3 of origin/main; brief0 remains untracked. Existing task execution2 owns launch/results before any work.
+- [x] **SCOPE / CHECKS** — read full README and current leaf/book/CI contracts; required checkpoint remains build/check/Python/PG-demo/full gate/deny/history secrets/complete linked docs. No --from/--allow-dirty, command waiver or submodule implementation access. Shared README/claim/containment policy source hashes remain unchanged from earlier adoption checks; cleanup00:03:51Z today is under24hours. No adoption or artifact deletion is due.
+- [x] **LOCKSTEP / RESUME** — tree/index/pointer and book replace the current resource hold with confirmed admissible retry, preserving historical hold. Derive review, normal hooks/commit/empty brief/clean check precede actual launch. Guard monitors total host memory and cooperatively stops owned work for a sustained rising-above90% trend; no hostile-tree or attribution proof.
+
 ## 2026-11-08 — Preserve the completed fixture repair and explicit resource hold
 
 `REASONBRAID-REPAIR-1279` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.1.1` · source: `docs/tasks/PEER-COLLAB.md`
@@ -302,18 +316,3 @@ only initial TERM EPERM with unseen exit followed by final KILL's exact held-zom
 - [x] **NO REGRESSION** — directly affected owned-child/file-monitor/worker/ mailbox51/5.088s pass, rc=0. Fresh-census five negative variants plus actual extra-member, completed-child, interruption and error-retention cases pass. Four existing native task_worker_ lifecycle/success controls pass0failed/ 0ignored/5.39s with published explicit5aff2e1d image, serially. Source changed, so this is the planned new scoped check, not another unchanged20-case bank.
 - [x] **SCOPED REVIEW / CLEANUP** — reviewed helper SHA256 ef073dfb79085b78a9bfb3ae04eaa7a6c9c5fe219517470050cedaad14b28afe replaces only its previous98befb4f pin;406 other sources, roots and labels unchanged. Static407 premise checker and its negative self-test pass, granting no profile permit. Actual full focused logs/receipts and hashes consumed in target/cleanup-visibility-repair_2026-11-06/consumed-review.json. Native census rc0/handoff: OK; no owned job remains. Also remove the encountered duplicated .4.4.13.5 node marker in this task document, restoring one readable ID line.
 - [x] **LOCKSTEP / NEXT** — tree/frontier/index, MEMORY, adapter/blockers/ building book and CI/artifact notes state fresh-proof behavior and limits. Derive review pages; normal commit/brief0/clean precede already-authorized full3.6.3.9 after fresh headroom. No old-cause closure or publication waiver.
-
-## 2026-11-06 — Capture the attributed TERM visibility transition behind a native cleanup refusal
-
-`REASONBRAID-REPAIR-1261` · `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.6.3.8` · source: `docs/tasks/PEER-COLLAB.md`
-
-complete cleanfead0ded checkpoint passes build/strict lint/Rust, then Python1187/errors1 stops03. Retained diagnostic evidence identifies initial TERM EPERM while exit is unseen and final KILL exact held-zombie confirmation; earlier false TERM state stays latched. Own narrow causal repair3.15.
-
-**Limits:** failed full checkpoint,04–08 unrun. This is a distinct original mailbox execution control; no retrospective root assigned to historical partial-output cause12.3 or three older untraced causes. No publication or profile permit.
-
-**Documentation:** current
-
-- [x] **ACTUAL RECEIPTS / REPRODUCE** — cleanfead0ded/skipped0;01 rc0/1.2s, 02 rc0/676.8s,03 rc1/309.8s. Rust131 summaries1961passed/0failed/113ignored; Python1187tests/308.528s/FAILED(errors=1). Native guard completed/child_exit1, no RAM stop. All three full logs/receipts consumed with lengths/SHA256 in target/checkpoint/20261106T181430Z-fead0ded-4mz6ma9l/ and target/checkpoint-retry_2026-11-06/cycle-77qw63nk/consumed-review.json.
-- [x] **PINPOINT / ACTUAL FIRST-CAUSE FACTS** — mailbox execution test line92 calls owner.execute; monitor._run raises owned cleanup Refused. The printed signal_evidence preserves PID73550: TERM errno1/confirmedFalse, Darwin census leader_exitedFalse; KILL errno1/confirmedTrue, census count1/errno0/leader exited/ PIDs[73550,0]. kill_and_reap latches TERM failure across its existing grace and final strict confirmation. New3.15 owns fresh strict final-census repair before PID release, preserving every initial fact and unknown-group refusal.
-- [x] **RESOURCE / NO REGRESSION** — initial launch refuses83.6991%/3.912GiB before a child starts. One short settle then fresh three65.42/65.54/64.91% samples with8.27–8.42GiB permits the run. Native960 samples47.00730641682943– 88.54738871256511%, no trend stop. Browser mac-arm64-maulwx_q verifies pin/ version, reaps all children0/retires payload. No PG launches; native census rc0/handoff: OK and every tool wait consumed. Source stays fixed throughout.
-- [x] **LOCKSTEP / NEXT** — frontier/index, MEMORY.md, blocker/building and adapter book, CI/artifact notes expose actual signal facts and missing gates. Normal result commit/brief0/clean precede3.15 edits. Existing complete-cycle grant persists; cause12.3 and three older causes/publication remain open.

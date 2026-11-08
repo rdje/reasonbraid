@@ -38,11 +38,12 @@ causes remain open/P1 before affected experimental runtime production
 qualification; this pass neither reconstructs them nor activates a runtime.
 Engineering owns diagnosis and technical decisions. The existing search-index
 size warning remains owned by task38.6, with latency/function still unmeasured.
-The repaired-source full checkpoint is currently resource-held: post-commit
-native headroom is5.2GiB, while the prior complete run's whole-host rise was
-3.93GiB (not attributed allocation). A new quiet hour is requested; engineering
-will confirm stable headroom, use one worker and monitor total memory before
-and during execution. The earlier released hour cannot authorize a new run.
+The earlier repaired-source resource hold at5.2GiB free is superseded by the
+November8 retry: a fresh quiet hour09:43:33Z–10:43:33Z is confirmed, and native
+admission is stable at9.8GiB free/59% host usage. The new full checkpoint will
+use one Cargo worker/test thread with total-memory monitoring and owned cleanup.
+Admission is not a pass; actual clean full-run and later Linux results remain
+required. The window is released immediately after completion or stop.
 Earlier stopped-run descriptions below are historical; current qualification is
 above and the resume action is in `MEMORY.md`.
 

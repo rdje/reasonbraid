@@ -37344,10 +37344,40 @@ silently promoted.
                                             no heavy start/unconfirmed extension;
                                             durable execution child2 and normal commit.
                                         - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.1.2`
-                                          Status: `pending`
-                                          Owner: engineering; awaiting director's
-                                            quiet-window confirmation, then fresh
-                                            stable native admission before start.
+                                          Status: `active`
+                                          Owner: engineering; November8 Try again
+                                            confirms09:43:33Z–10:43:33Z quiet hour.
+                                            Fresh native admission9.802–9.840GiB
+                                            available/58.999–59.159% used, pressure1.
+                                          Children: preparation1, clean execution2.
+                                          - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.1.2.1`
+                                            Status: `done`
+                                            Owner: REASONBRAID-REPAIR-1280.
+                                            Goal: confirm retry/clean state/fresh
+                                              stable headroom and commit exact
+                                              window/scope before full execution.
+                                            Acceptance: native admission/census,
+                                              full8 unchanged command plan, normal
+                                              book/commit/brief0 then fresh launch.
+                                          - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.1.2.2`
+                                            Status: `active`
+                                            Owner: engineering after R1280.
+                                            Goal: complete unchanged full clean
+                                              eight-command checkpoint during
+                                              confirmed hour with one Cargo/test
+                                              worker, native total-memory guard.
+                                            Acceptance: actual all8 receipts/full
+                                              logs, no resume/skip/dirty override;
+                                              native child/browser/PG cleanup and
+                                              result commit, then repair publication.
+                                            Window:09:43:33Z–10:43:33Z November8;
+                                              release immediately on completion/
+                                              stop. Fresh stable admission before
+                                              launch; >=7GiB free/<=80% target.
+                                            Capture: native PID/PPID/RSS/name every
+                                              five seconds, no argv/credentials;
+                                              parent-link observation only, no
+                                              whole-tree confinement/attribution.
                                           Goal: full clean checkpoint after R1278
                                             and documentary resource handoff, one
                                             Cargo worker/test thread; actual logs/
@@ -38561,7 +38591,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.1.2` | `pending` | R1278 committed/focused checks pass; host headroom insufficient. Await confirmed new quiet window and fresh stable admission before full clean checkpoint/repair publication/actual Linux qualification |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.1.2.2` | `active` | November8 retry confirms09:43:33Z–10:43:33Z quiet hour; stable9.8GiB free, clean main/no jobs. Full clean checkpoint on committed preparation, then qualified repair push/actual Linux PG/demo |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -64874,3 +64904,38 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   Commit this completed preparation and clear brief; native no-background
   census consumed before stopping or starting any later bank.
 - Commit: REASONBRAID-REPAIR-1279 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.1.1).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.1.2.1
+
+- Change record: 2026-11-08 | REASONBRAID-REPAIR-1280 | Admit the confirmed repair checkpoint retry
+- Behavior: director Try again confirms a new quiet hour09:43:33Z–10:43:33Z
+  November8 (10:43:33–11:43:33 Paris). Fresh native samples show9.839/9.840/
+  9.802GiB free,59.00/59.00/59.16% host used, pressure1. Run the unchanged full
+  eight-command checkpoint on the next clean committed revision, one Cargo
+  worker/test thread, with native memory guard and five-second basename-only
+  process snapshots. Release the window immediately after completion/stop.
+- Limits: admission/preparation only, no full/remote pass. The repaired fixture
+  has eight focused native controls and normal hooks passing in68aa9a0e.
+  Published8695f5b8 remains red until new actual Linux/full PG/demo acceptance;
+  earlier4d825676 full local success qualifies earlier source. Four historical
+  causes and runtime/activation/release qualification limits remain unchanged.
+- Documentation: current
+- [x] **ACTUAL ADMISSION / OWNERSHIP** — native meminfo/sysctl observations in
+  target/checkpoint-repair_2026-11-08/cycle-fyk4b0gz/admission.jsonl exceed the
+  current>=7GiB/<=80% conservative admission target. Native census exits0,
+  handoff: OK, no owned background job; five inherited-cwd/no-handle sessions
+  advisory only. main is clean at3da8d7f3, ahead3 of origin/main; brief0 remains
+  untracked. Existing task execution2 owns launch/results before any work.
+- [x] **SCOPE / CHECKS** — read full README and current leaf/book/CI contracts;
+  required checkpoint remains build/check/Python/PG-demo/full gate/deny/history
+  secrets/complete linked docs. No --from/--allow-dirty, command waiver or
+  submodule implementation access. Shared README/claim/containment policy source
+  hashes remain unchanged from earlier adoption checks; cleanup00:03:51Z today
+  is under24hours. No adoption or artifact deletion is due.
+- [x] **LOCKSTEP / RESUME** — tree/index/pointer and book replace the current
+  resource hold with confirmed admissible retry, preserving historical hold.
+  Derive review, normal hooks/commit/empty brief/clean check precede actual
+  launch. Guard monitors total host memory and cooperatively stops owned work
+  for a sustained rising-above90% trend; no hostile-tree or attribution proof.
+- Commit: REASONBRAID-REPAIR-1280 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.1.2.1).

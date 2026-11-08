@@ -8499,11 +8499,18 @@ qualifies the selected composition separately from these preparation controls. A
 alone supplies no Node/peer origin. Details:
 `docs/decisions/2026-10-27_fixed-source-bridge-broker-bootstrap.md`.
 
-The synthetic preparation/cleanup control now displays the isolated reader’s
-bounded status and error records if it fails, while retaining the original
-exception and failing honestly. The observed Linux failure remains unresolved
-until those actual records are consumed; native macOS success is not a Linux
-repair or remote qualification.
+The synthetic preparation/cleanup control displays the isolated reader’s bounded
+status and ordered native error records if it fails, retaining the exception.
+Exact published8695f5b8 reports Linux ConnectionResetError104. Its test parent
+closed with the readiness reply unread: a native non-consuming queue observer
+measures74 bytes still queued. The fixture now receives the complete bounded
+protocol2 readiness frame and checks the original scope before deliberate EOF.
+Its same queue diagnostic reports no unread reply, and all eight directly
+affected native macOS controls pass. Bridge noninheritability, input cleanup,
+watcher join and caller-owned physical close assertions remain intact. Product
+readers still refuse and retain native resets; this is a fixture repair. Actual
+repaired Linux and full PG/demo qualification remain due after the next complete
+clean checkpoint and qualified push (task13.3.3.4.3.2.2).
 
 ### Node-created source bridge and explicit launch family
 

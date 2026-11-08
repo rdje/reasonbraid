@@ -24,8 +24,16 @@ This is local evidence for exactly that revision. Subsequent handoff commits
 change Markdown and leading pre-push commentary only; the reviewed hook’s
 executable lines, shebang and mode are unchanged. The due safe artifact review is
 complete with all material retained. Normal main publication8695f5b8 is accepted
-and its exact remote HEAD is confirmed. Its remote CI outcomes remain under
-consumption; a local result is not substituted for them. Four historical
+and its exact remote HEAD is confirmed. Actual remote doctrines, supply-chain,
+Rust check, linked book/upload and rollback rehearsal pass. The Python bank
+fails one bridge fixture on Linux with reset104 before PG/demo runs; overall
+remote CI remains red. The fixture now consumes its complete readiness reply
+before deliberate EOF, with native queue diagnosis and eight affected controls
+passing. This later source repair requires a new full clean local checkpoint and
+actual repaired Linux/full PG/demo run; earlier local success cannot qualify it.
+The downloaded documentation archive includes its book/API entrypoints and
+hidden Rustdoc lock; the actual rollback receipt has restore/server/node all
+required exits0 and successful owned worktree cleanup. Four historical
 causes remain open/P1 before affected experimental runtime production
 qualification; this pass neither reconstructs them nor activates a runtime.
 Engineering owns diagnosis and technical decisions. The existing search-index

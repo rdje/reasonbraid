@@ -35285,17 +35285,40 @@ silently promoted.
                   Acceptance: injected diagnostic failure remains red and retains
                     actual records; unchanged native original bridge suite passes.
                 - ID: `PEER-COLLAB.4.4.13.3.3.4.3.2`
-                  Status: `pending`
+                  Status: `active`
+                  Owner: repo-local engineering; P1 exact8695f5b8 remote failure.
+                  Current evidence: Rust42430480585/pg-tests128578059826 records
+                    actual ConnectionResetError104/status3/completeTrue during
+                    this fixture's close after unread readiness. Native product
+                    preserves the error; no reset-to-EOF normalization permitted.
+                  Children: child1 owns tool-backed fixture diagnosis/repair and
+                    focused native controls; child2 owns actual Linux rerun via
+                    qualified publication16.3.3.3 after full clean local CI.
+                  - ID: `PEER-COLLAB.4.4.13.3.3.4.3.2.1`
+                    Status: `done`
+                    Owner: REASONBRAID-REPAIR-1278 before fixture edits.
+                    Goal: diagnose unread readiness versus deliberate EOF,
+                      consume the real frame before fixture close, preserve
+                      native errors and original custody/clock assertions.
+                    Acceptance: actual remote error, diagnostic queue evidence,
+                      discriminating focused controls, book and normal commit;
+                      actual Linux repair qualification remains child2.
+                  - ID: `PEER-COLLAB.4.4.13.3.3.4.3.2.2`
+                    Status: `pending`
+                    Owner: same engineering repair; before feature resumption.
+                    Goal: actual Linux pass of original repaired bridge control
+                      and complete remote PG/demo bank after full clean local CI.
+                    Acceptance: exact run/jobs/logs, no waived reset or check.
                   Owner: repo-local engineering; P1 next actual remote run.
                   Goal: consume actual Linux helper error records and fix the
                     demonstrated source-bridge cause, preserving custody checks.
                   Acceptance: exact remote cause retained; discriminating focused
                     reproduction/fix and actual remote pass, no guessed waiver.
-                  Measurement: local3.14 original passes; macOS3.12 lacks required
-                    waitid API and stops before the remote boundary. No Linux
-                    container runtime is installed; current remote traceback
-                    omits private helper records. Child1 adds their test display;
-                    actual rerun follows rollback repairs/full local checkpoint.
+                  Historical measurement before8695f5b8: local3.14 original
+                    passes; macOS3.12 lacks required waitid API. No Linux runtime
+                    installed; earlier remote traceback omitted helper records.
+                    R1209 adds display; current exact run now exposes reset104.
+                    Local queue diagnosis/repair is child1; Linux pass is child2.
                 Owner: repo-local engineering; P1.
                 Goal: diagnose source-bridge preparation control RawReadFailure
                   on Linux, reproduce exact isolated reader cause and repair.
@@ -37291,6 +37314,33 @@ silently promoted.
                                       Acceptance: actual remote evidence, scoped
                                         repair if needed, normal result commit;
                                         no runtime/unknown-cause closure.
+                                      Exact8695f5b8 consumption: supply-chain and
+                                        doctrines success; Rust check/book/rollback
+                                        success, pg-tests failure in Python before
+                                        PG/demo. All full logs and three artifacts
+                                        reviewed; fixture repair13.3.3.4.3.2.1,
+                                        actual Linux acceptance13.3.3.4.3.2.2.
+                                      - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.1`
+                                        Status: `active`
+                                        Owner: repo-local engineering after R1278.
+                                        Goal: full clean unchanged eight-command
+                                          checkpoint for repaired source after fresh
+                                          native resource admission, one worker.
+                                        Acceptance: actual full receipts/logs, no
+                                          resume/dirty/skip; native cleanup/result
+                                          commit before qualified repair publication.
+                                        Resource: prior quiet hour released. Recheck
+                                          host headroom/trend; request confirmed
+                                          quiet window only if needed, never infer
+                                          permission from elapsed time.
+                                      - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.2`
+                                        Status: `pending`
+                                        Goal: normal qualified repair push; consume
+                                          actual new Linux bridge/PG/demo and all
+                                          workflows/artifact/rollback outcomes.
+                                        Acceptance: exact pushed/remote revision,
+                                          normal hooks/full-local qualification,
+                                          no guessed Linux pass or feature pivot.
                                 - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.4`
                                   Status: `done`
                                   Owner: REASONBRAID-REPAIR-1265 before test edits.
@@ -38480,7 +38530,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3` | `active` | Normal push8695f5b8 accepted/remote confirmed; consume exact Actions42430480585/42430480676/42430480659, all actual job/artifact/rollback outcomes before further feature work |
+| 1 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.3.1` | `active` | R1278 fixes measured unread-readiness fixture; fresh resource admission/full clean checkpoint before qualified repair push and actual Linux/PG/demo acceptance |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -64682,3 +64732,71 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   live qualification and book/CI distinguish local, pushed and later handoff
   revisions. Normal commit/brief0/clean before continuing remote monitoring.
 - Commit: REASONBRAID-REPAIR-1277 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.3.3.2).
+
+
+## Change record — PEER-COLLAB.4.4.13.3.3.4.3.2.1
+
+- Change record: 2026-11-08 | REASONBRAID-REPAIR-1278 | Receive actual broker readiness before fixture EOF
+- Behavior: the original bridge custody control receives and checks the complete
+  bounded protocol2 readiness frame, including original scope, before deliberately
+  closing its parent socket. This exercises EOF without discarding unread reply
+  bytes. Original noninheritability/before-and-after-cleanup/open-bridge assertions,
+  joined watcher and raw native failure reporting remain intact. Product sources,
+  lifetime, retry and reset handling are unchanged.
+- Limits: native macOS queue diagnosis and eight affected controls pass. Actual
+  Linux reset is observed in published8695f5b8; the repaired Linux path and full
+  PG/demo collection still require clean checkpoint/new publication under
+  16.3.3.3.1–2 and acceptance13.3.3.4.3.2.2. No local success substitutes for them.
+  Four separate historical unknown causes remain open/P1; no activation/release.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — exact Rust42430480585 for8695f5b8 has only the
+  pg-tests job red: Python Ran1201/FAILED(failures=1,skipped=7). Original bridge
+  test raises RawReadFailure status3/completeTrue with actual ordered record
+  builtins.ConnectionResetError104, Connection reset by peer. Bash -e stops
+  before PG/demo; mailbox/console evidence globs have no files, not successes.
+  Full job/workflow/API evidence is retained unchanged in
+  target/publication_2026-11-08/qualified-ofbcnht8/.
+- [x] **ROOT CAUSE (WHY + WHERE)** — native queue_probe.py wraps socket.close
+  with non-consuming MSG_PEEK|MSG_DONTWAIT and records readiness frames. On the
+  unchanged original fixture it exits1: the unittest itself passes on macOS,
+  but the parent closes with74 unread bytes, framing70-byte protocol2
+  guest_broker_ready/original-scope. _announce sends this frame; the fixture
+  previously never read it before close. Official Linux7.0 unix_release_sock
+  checks the closing receive queue and sets peer ECONNRESET for queued data:
+  https://github.com/torvalds/linux/blob/v7.0/net/unix/af_unix.c#L669.
+  This separates native fixture misuse from a raw-reader suppression proposal.
+  It is not a local Linux kernel reproduction; the exact runner reset is the
+  remote observation, and its repaired result remains separately owned.
+- [x] **FIX / ADDRESSED (verified)** — reuse existing exact-read test helper,
+  finite two-second parent receive timeout, positive MAX_FRAME_BYTES extent
+  and exact protocol/kind/original scope assertions before parent.close.
+  Same queue observer changes native exit1/unread74 to exit0/unread[] and
+  READINESS-DRAIN: OK. queue-red.log and queue-green.log retain both outputs.
+  An initial local edit used the parsed offer's nested key on the wire dict;
+  it raises KeyError('guest'), is corrected to original top-level scope_id,
+  and the completed native checks pass. No product error is reclassified as EOF.
+- [x] **NO REGRESSION** — PYTHONPATH=scripts/tests through project_env,
+  scripts/run_python_tests.py test_harness_guest_source_bridge
+  test_harness_guest_source_broker_worker -v exits0: Ran8tests in1.827s, OK.
+  Actual socket/child/alias/thread/earliest-clock/cleanup assertions pass;
+  no VM/provider or Linux qualification. Retained bridge-repair/focused.log.
+- [x] **REMOTE EVIDENCE CONSUMED** — all seven exact8695f5b8 jobs and full
+  three workflow logs reviewed. Doctrines42430480676 and supply-chain42430480659
+  success; Rust check/book/rollback success, pg-tests failure above. Rust check's
+  131 native summaries total1952passed/0failed/14ignored, not a PG pass. Pinned
+  linux64 browser archive/download/version/test children all reaped0, payload
+  retired. All three remote artifact ZIPs pass CRC: browser setup2entries,
+  complete documentation2824entries with index.html/api/index.html/api/.lock,
+  rollback1receipt. Actual receipt binds previous7e64a44f/current8695f5b8,
+  restore/server/node all required exits0/heldtrue/worktree_cleanup_exit0.
+  Node fixture's expected post-journal connection-refused exit1 is retained
+  as data, not a live Node enrollment claim. No Node20-deprecation text in full
+  logs; no separate annotation-census claim. consumed-remote-review.json and
+  artifact-review.json retain exact metadata/hashes/native receipt contents.
+- [x] **LOCKSTEP** — CI/book/live qualification now records actual remote red
+  scope and separately successful rollback/artifact evidence. Correct the old
+  diagnostic-only paragraph without changing historical source records.
+  Tree/index/pointer select clean checkpoint resource admission, then actual
+  repaired Linux/PG/demo measurement before feature work. Derive book review;
+  normal hooks/commit, then empty brief and clean-tree check.
+- Commit: REASONBRAID-REPAIR-1278 (leaf PEER-COLLAB.4.4.13.3.3.4.3.2.1).

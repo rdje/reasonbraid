@@ -18,6 +18,7 @@ from harness_raw_read_attempt import RawReadFailure
 from test_harness_guest_broker import offer
 from test_harness_guest_broker_inputs import sources
 from test_harness_guest_input_capsule import pair
+from test_harness_worker_control import read
 
 
 class GuestSourceBridgeControls(unittest.TestCase):
@@ -84,7 +85,17 @@ print('stdio-only')
                         observations.append(('after_cleanup', os.get_inheritable(self.fd)))
             def announce(*args):
                 original_announce(*args)
-                parent.close()  # actual EOF after ready, without a prelude thread
+                # Consume readiness before deliberate EOF. Closing with unread
+                # reply bytes resets the peer on Linux instead of testing EOF.
+                parent.settimeout(2)
+                size = int.from_bytes(read(parent, 4), 'big')
+                self.assertGreater(size, 0)
+                self.assertLessEqual(size, broker.MAX_FRAME_BYTES)
+                self.assertEqual(json.loads(read(parent, size)), {
+                    'protocol': 2, 'kind': 'guest_broker_ready',
+                    'scope_id': value['scope_id'],
+                })
+                parent.close()  # actual EOF after receiving ready; no prelude thread
             with patch.object(broker, 'GuestBrokerInputs', Inputs), \
                     patch.object(broker, '_announce', side_effect=announce):
                 try:

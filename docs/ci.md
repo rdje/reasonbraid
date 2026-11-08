@@ -12,7 +12,7 @@ Three GitHub Actions workflows fire on every push and pull request:
 | --- | --- | --- |
 | `rust` (job `check`) | local pinned compiler, required Chrome, strict format/lint, locked workspace worker build and tests; database suites skip here and run live in pg-tests | worker build + `make check` |
 | `rust` (job `pg-tests`) | all Python controls, then the full owned PostgreSQL 16 collection and required crash/reconnect demonstration, run through the pinned-browser launcher so the console's browser controls (`console_browser`, which need both) run rather than skip | Python unittest discovery + `python3 -B scripts/ci_browser.py -- bash scripts/run_pg_tests.sh --demo` |
-| `rust` (job `rollback-rehearsal`, on push only) | the release this push replaced (`github.event.before`) built in a worktree and rehearsed against this one: the restore path always, and rollback by binary for the server and the node whenever that release has the rollback window and nothing was contracted since (`PHASE-8.6.6.5`); the first exact7e64a44f run failed cold-cache setup; focused repairs are implemented, actual rerun remains pending | `python3 -B scripts/project_env.py python3 -B scripts/rehearse_release.py [--previous REV]` |
+| `rust` (job `rollback-rehearsal`, on push only) | the release this push replaced (`github.event.before`) built in a worktree and rehearsed against this one: the restore path always, and rollback by binary for the server and the node whenever that release has the rollback window and nothing was contracted since (`PHASE-8.6.6.5`); the first exact7e64a44f run failed cold-cache setup; exact8695f5b8 now passes all required restore/server/node rehearsals and owned worktree cleanup | `python3 -B scripts/project_env.py python3 -B scripts/rehearse_release.py [--previous REV]` |
 | `rust` (job `book`) | pinned local mdBook 0.5.4 plus strict workspace library reference and rendered local-file checks; complete linked documentation artifact | `make docs` with the matching installed renderer |
 | `doctrines` | the full doctrine registry; the local pre-commit hook selects its conservative fast schedule | `make gate` |
 | `supply-chain` | `cargo deny` (advisories/bans/licenses/sources) + `gitleaks` secret scan | `make deny` / `make secret-scan` |
@@ -33,8 +33,10 @@ stage/native status and complete captured diagnostics (raw bytes use base64).
 Each revision uses its own local Cargo build/cache path with normal online
 fallback. Git must support `worktree add --relative-paths`.
 Cleanup failure records its native status and returns2 with `held: false`.
-The preservation repair has focused local controls, with native rehearsal and
-remote runner qualification still pending. See the book's migration section.
+The preservation repair has focused local controls. Actual8695f5b8 remote
+rehearsal and downloaded receipt now pass all three required paths with
+held=true and worktree_cleanup_exit=0; local focused spies remain separate
+from this runner evidence. See the book's migration section.
 
 The `book` job enters `scripts/ci_env.py --rust` before Cargo, installs the
 pinned renderer under `.project-data/cargo`, then runs `cargo xtask docs`.
@@ -137,7 +139,17 @@ lines, shebang and mode are unchanged. Distinguish this documentary delta at
 publication. Due safe
 artifact cleanup16.8 is complete. Normal main publication8695f5b8 is accepted
 at2026-11-08T00:36:01Z with actual remote HEAD confirmed; exact new remote
-CI16.3.3.3 remains under consumption.
+CI16.3.3.3 is consumed: doctrines/supply-chain and Rust check/book/rollback
+pass; pg-tests fails one Python bridge control with actual reset104, then stops
+before PG/demo. Its synthetic parent closed with74 unread readiness bytes.
+R1278 receives and checks that real frame before EOF; the same native queue
+probe now finds0 unread bytes and all8 affected controls pass. Actual repaired
+Linux/full PG/demo acceptance still requires full clean local CI and a new
+qualified push; the earlier4d825676 pass does not qualify this source edit.
+All three downloaded artifacts pass ZIP CRC; the complete book has2824 entries
+including book/API indexes and hidden api/.lock. Browser setup has all children
+reaped0/payload retired. The rollback receipt binds previous7e64a44f to8695f5b8,
+with all three required paths exit0/heldtrue and owned worktree cleanup0.
 Four historical causes remain open/P1 before affected experimental runtime
 production qualification under the November6 incident disposition. Current
 remote CI, other hosts, release and activation remain separate. The known mdBook

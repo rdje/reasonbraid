@@ -1243,9 +1243,12 @@ the existing reservation.
 Focused in-memory SQLite controls check fresh/upgrade storage, original-pair
 foreign keys, exact maxima, immutable/replacement guards and transactional
 rollback. The current source also implements the original-bound aggregate data
-operations below. They have formatting checks only; actual Rust type/runtime
-checks, SQLx opening, CLI and older-binary qualification remain pending
-PEER-COLLAB.4.4.6.3.2.2.3 while heavy builds are deferred. The schema17
+operations below. On exact6bde89fd, the actual Rust mailbox control passes,
+including concurrent exhaustion, current policy/original refusal, once-only
+intent and unchanged full root. A separate current Node control opens schema17
+and verifies the durability profile. Core ID unit, actual CLI/older-writer and
+older-binary checks remain pending PEER-COLLAB.4.4.6.3.2.2.3.2.2; the next
+compile is held after shared-host headroom fell. The schema17
 CLI example below is the expected output from rebuilt current source; it is not
 a fresh runtime observation of that source. No provider or default worker is
 enabled by the schema expansion.
@@ -1276,8 +1279,10 @@ intent does not supply usage or credit. Repeated or foreign intent refuses.
 Cancellation or an uncertain commit preserves conservative accounting rather
 than creating a new root or claiming unused work. A returned call snapshot or
 timestamp cannot create actual host/Call/source/Child custody or permit later
-I/O. Those live interfaces remain separate work. The prepared Rust control and
-ID checks have not run yet; the example is source-level API documentation.
+I/O. Those live interfaces remain separate work. The focused mailbox Rust control
+passes; the ID unit bank and actual CLI/compatibility checks remain pending.
+This is focused data-ledger evidence, not full feature or runtime activation
+qualification.
 
 The read-only `rb-journal` CLI inspects a journal without opening SQLite by
 hand (it opens the file with SQLite's read-only flag, so inspection can never

@@ -1537,8 +1537,11 @@ Policy revocation refuses without credit; reopened rows produce no host and the
 weak registry releases while a host handle remains. The directly affected closure
 control also refuses host attachment after actual local closure. No current
 server/issuer/VM/source/host execution or full feature qualification follows.
-Per-call budgets, producer/source/Child/join, actual known-unused/completion proof
-and accounting remain separate work before opt-in; all current holds stay full.
+Live per-call ownership, producer/source/Child/join, actual known-unused/completion
+proof and accounting remain separate before opt-in; all current root holds stay
+full. The separate [per-call ledger DATA API](node-journal.md) now has a passing
+focused Rust control and current Node schema17/durability check. Core ID unit,
+CLI/older-writer and actual older-binary checks remain pending.
 
 The next mailbox implementation keeps the original root reservation and separates
 its durable per-call maxima from the sealed live start/call owner. The generic

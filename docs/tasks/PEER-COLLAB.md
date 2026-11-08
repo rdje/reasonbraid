@@ -34214,6 +34214,27 @@ silently promoted.
                     open/CLI/older-writer checks in the later resource window.
                   Acceptance: native outcomes consumed, failures fixed and truthful
                     runtime status/book committed before actual producer work.
+                  Split on actual2026-11-08 resumed evidence: child1 records
+                    passing new mailbox Rust control and prebuilt current Node
+                    schema/durability control immediately; child2 retains Core ID,
+                    actual CLI/old-writer/retained older-binary checks before source
+                    integration. Host headroom dropped10.9-to3GiB after first job;
+                    subsequent compile admission refused before launching child.
+                  - ID: `PEER-COLLAB.4.4.6.3.2.2.3.2.1`
+                    Status: `done`
+                    Owner: REASONBRAID-REPAIR-1295, actual focused evidence.
+                    Goal: consume actual source6bde89fd Rust mailbox control and
+                      current Node schema17/durability result, update book and
+                      commit immediately before waiting on further resource work.
+                    Acceptance: native exits/verdicts and RAM guard cleanup read;
+                      no broader qualification or provider/root authority claimed.
+                  - ID: `PEER-COLLAB.4.4.6.3.2.2.3.2.2`
+                    Status: `active`
+                    Goal: remaining Core ID unit, current CLI, old-writer DATA
+                      compatibility and retained old-binary schema17-open checks.
+                    Acceptance: actual native outcomes under suitable headroom;
+                      fresh stable identity evidence for old binary, no revision
+                      inferred from mtime, no live enrollment/provider claim.
             - ID: `PEER-COLLAB.4.4.6.3.2.3`
               Status: `pending`
               Goal: sealed live once-start/per-call owners retained by the one
@@ -39000,7 +39021,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.2.3.2` | `active` | Missing Core call-ID export corrected by source checks; actual Rust/SQLx/core ID/migration controls remain the next required dependency in a later resource window. Nine structural SQLite controls pass; no live/source/producer authority |
+| 1 | `PEER-COLLAB.4.4.6.3.2.2.3.2.2` | `active` | Source6bde89fd actual mailbox Rust control and current schema17/durability check pass; Core ID/CLI/old-writer/old-binary remain. Next compile held after host free RAM10.9→3GiB; no live/source/producer authority |
 | 1r | `PEER-COLLAB.4.4.13.5.2` | `active` | ZIP implementation/formatting saved; actual focused Rust tests await headroom and linked artifacts are deferred at director request; later full/remote owned separately |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -66055,3 +66076,56 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   fingerprint/qualification label is renewed for this re-export. Normal
   hooks/book/commit, brief0 and native handoff census before stopping.
 - Commit: REASONBRAID-REPAIR-1294 (leaf PEER-COLLAB.4.4.6.3.2.2.3.1).
+
+
+## Change record — PEER-COLLAB.4.4.6.3.2.2.3.2.1
+
+- Change record: 2026-11-08 | REASONBRAID-REPAIR-1295 | Qualify focused mailbox call behavior and Node schema opening
+- Behavior: no source change. Exact clean6bde89fd now compiles Core/Node/adapter
+  for the selected mailbox control and passes it. Current prebuilt Node test
+  also opens schema17 and verifies the existing durability profile. Replace
+  formatting-only book statements for these two measured scopes only.
+- Limits: Core ID unit bank, actual rb-journal CLI, older-writer integration
+  and retained old-binary rehearsal remain2.2. No full checkpoint, strict lint,
+  native source/VM/host/producer/accounting or remote pass. Published source
+  remains521c9c30; current local code does not inherit its qualification.
+- Documentation: current
+- [x] **OWNERSHIP / ADMISSION** — director says try again/host quieter. Clean
+  main6bde89fd ahead11; native initial10.76GiB free/55.16% used/pressure1.
+  Fresh three-sample admission10.912/10.913/10.938GiB passes conservative
+  expected3GiB/minimum6GiB/at-most80% gate. One worker/test thread, one heavy
+  job, original above90/rising guard unchanged. Cleanup record same day/not due.
+- [x] **ACTUAL RUST CONTROL** — project_env cargo test --locked -p
+  reasonbraid-node --lib mailbox_calls_bind_original -- --nocapture native0.
+  Actual compiled test journal::mailbox::budget::tests::calls::
+  mailbox_calls_bind_original_and_serialize_full_maxima_without_another_root
+  passes:1passed/0failed/0ignored/178filtered. This executes Prepared refusal,
+  finite maxima, concurrent exhaustion, original/policy change, strict intent,
+  no credit and unchanged full root/ordinary/generic ledger assertions.
+  No Rust compiler warnings/failures in complete retained output. Guard child
+  reaped0/completed/no stop; actual13:30:45-to13:31:10Z, not a benchmark claim.
+- [x] **CURRENT NODE OPEN** — same newly built current test binary, SHA256
+  e4cefe72017b4c7403797cc2889e95a5d2c40a3452856e26d36f33f3d8d09237,
+  runs exact journal::tests::open_applies_and_records_the_durability_profile
+  through project_env: native0,1passed/0failed/0ignored/178filtered.
+  Prebuilt command needs no compilation; declared256MiB estimate with3.05GiB
+  free is admitted independently of the requested heavy-job window. This is
+  schema/durability behavior, not a CLI or actual older-binary observation.
+- [x] **CAPACITY HOLD** — first following Core-job admission refuses before
+  any child starts. Native three samples then3.058/3.028/2.987GiB available,
+  87.26/87.39/87.55% used/pressure1. No causal allocation attribution made.
+  Request five-minute window/minimum6GiB for remaining serial focused checks;
+  director answers keep waiting/continue light work. Heavy compilation/rebuild
+  stays deferred; no window confirmation inferred. Save completed evidence now.
+- [x] **EVIDENCE / LIMITS** — receipts, full logs and consumed-node-focus.json
+  under target/mailbox-call-qualification_2026-11-08/focus-jfxmcxo0/. Before any
+  binary-target rebuild, copy/size/hash-verify existing rb-node/rb-journal into
+  same directory; retained-binaries.json records exact bytes/hash and explicitly
+  does not infer source revision from mtime. Do not promote them into exact-tag
+  evidence. Native/CLI/older-writer/old-binary claims require remaining actual
+  controls. No extra whole-library/full suite between implementation slices.
+- [x] **LOCKSTEP** — book points to actual focused data-ledger and schema proof,
+  preserves unrun ID/CLI/old-binary/ZIP/linked-artifact/full scopes. Tree/index/
+  MEMORY select remaining2.2, distinguish complete job from admission hold,
+  normal hooks/book/commit/brief0 before any wait. No source/activation/push.
+- Commit: REASONBRAID-REPAIR-1295 (leaf PEER-COLLAB.4.4.6.3.2.2.3.2.1).

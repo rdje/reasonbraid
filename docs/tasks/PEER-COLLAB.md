@@ -35110,7 +35110,8 @@ silently promoted.
                 the next clean checkpoint after e8e0c60b/R1306. Full native and
                 placement work complete/committed. Only read-only interface
                 recovery followed; no source-binding implementation began.
-                Stop PNT and await explicit resume. Next task remains this
+                Historical stop resumed by director full PNT on2026-11-10.
+                Next task remains this
                 original request-file/Call/profile binding with host3.2.4.
               Goal: actual mailbox request-file/Call binding and fixed startup/
                 Ready/frame/source checks through original host custody, retaining
@@ -39068,6 +39069,20 @@ silently promoted.
                                   Acceptance: compare consumed native evidence,
                                     preserve historical limits/no new full pass,
                                     normal book/links/hooks/commit, then ZIP13.5.
+                                - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.12`
+                                  Status: `done`
+                                  Owner: REASONBRAID-CLEANUP-0013 before census
+                                    or generated-output/doc changes.
+                                  Goal: due daily safe artifact review at clean
+                                    10e7a833; last cleanup2026-11-08T00:03:51Z.
+                                  Acceptance: public PG/fixture censuses, current
+                                    and legacy Rust bin/log listings, preserve
+                                    ambiguous/cited evidence; delete only proven
+                                    safe payload. Record exact results and latest
+                                    date, book/pointer and normal clean commit.
+                                  Scope: existing tracked November6 driver with
+                                    fresh same-volume output; no cargo clean,
+                                    manual PG removal or other-repository write.
         - ID: `PEER-COLLAB.4.4.13.5`
           Status: `active`
           Owner: repo-local engineering; P2 after publication/browser repair.
@@ -66968,3 +66983,36 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   derive review, normal hooks/commit/brief0 before original source-file/Call/
   profile binding2.3.3 coordinated with host3.2.4. No push or full CI here.
 - Commit: REASONBRAID-REPAIR-1306 (leaf PEER-COLLAB.4.4.12).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.12
+
+- Change record: 2026-11-10 | REASONBRAID-CLEANUP-0013 | Complete due safe artifact review
+- Behavior: repeated the tracked daily review with fresh same-volume custody;
+  all generated evidence retained because no payload was proven safe to remove.
+- Limits: scoped read-only maintenance, no full-volume or payload-integrity
+  audit, compiler retirement, runtime qualification or source publication.
+- Documentation: current
+- [x] **ISSUE / OWNERSHIP** — startup8 review due at clean10e7a833; latest
+  cleanup2026-11-08T00:03:51Z. Leaf owned before census/output changes. README
+  policy neutral body and claim policy match authorized donors; containment
+  guide SHA2568f77fa39c9bcb9cfc43166259a627a6ced64682030088400b727dccc5d674a53
+  matches prior local adoption. Other repositories were read-only.
+- [x] **FIX / VERIFIED** — existing November6 review.py driver run through
+  project_env with only a fresh output binding. Native process visibility is
+  required: sandbox attempt refused ps before census; native rerun exits0.
+  Four actual command receipts exit0/empty stderr; all output lengths/SHA256
+  rechecked. Public PG census:386 kept/0 retirable, no stray within printed
+  depth2 bases. Browser/console:40 retained/0 reducible. Cache listing2274 paths
+  and top-level listing2610 paths reviewed as names, not deletion authority.
+- [x] **NO REGRESSION** — removed0 paths/0 bytes; no retirement flag, cargo clean,
+  manual PG deletion, FIFO reads or submodule implementation/pin changes.
+  Present legacy/current roots and absent current release recorded explicitly.
+  Fresh custody: target/cleanup_2026-11-10/review-i47hqgbz/capture/. The earlier
+  failed ps attempt is not census evidence. Published/full feature gates stay
+  separately owned; formatting or these readbacks prove no runtime behavior.
+- [x] **LOCKSTEP** — latest cleanup record overwritten, book periodic review
+  current, pointer records director resume and original next source-binding
+  leaf. Derived book views and focused book links pass; normal mandatory hook
+  checks remain enabled. Empty untracked brief/clean commit before next slice.
+- Commit: REASONBRAID-CLEANUP-0013 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.12).

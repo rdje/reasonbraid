@@ -3111,6 +3111,81 @@ library with no original Node/Call consumer, source lease/key binding, Ready,
 fresh grant, VM/provider use, accounting or full feature qualification. Matched
 bounded header material and fixed transport remain the next owned slices.
 
+#### Prepare matched anonymous header custody
+
+After actual source preparation and quiescent reception of the eight-FD input
+capsule, the same startup offers one material-preparation factory:
+
+```python
+credential = startup.prepare_credential(
+    capsule, profile=profile, work=work, body=body,
+    certificate=certificate, request=request)
+credential.check()
+same = startup.retained_credential()  # Complete actual state only.
+same.check()
+# Retain startup, capsule and all opened sources through later consumer cleanup.
+```
+
+The arguments are actual protected owners. No call labels, material bytes,
+key/header descriptor, command, path or replacement deadline can be supplied to
+this factory. It derives Call/profile labels and the original cut from its own
+received preparation. Before **any** header read, it compares the actual capsule,
+protected profile/work/raw request/certificate and all eight source identities
+using the mailbox matcher. The opened profile name must also equal the actual
+received profile label. Matching and live cut checks repeat around each wait and
+read and after material validation. Wrong sources, changed names, closed leases
+or expiry refuse without consuming any header bytes.
+
+Only the already adopted private header pipe is read. Its entire extent, including
+EOF, must fit the one fixed header syntax used by the original Rust key loan:
+
+```text
+header = "Authorization: Bearer <validated ASCII key>"
+```
+
+Exactly one final newline is required. The key is8–512 ASCII letters, digits or
+`_ . + = / -`. Short/long values, quotes, NUL, CRLF, incomplete syntax, a wrong
+prefix or any trailing curl option refuse. The implementation validates bytes
+rather than forwarding arbitrary curl configuration. A raw request that hides a
+reflected key in JSON escapes is rejected against the existing canonical request
+shadow. The exact original raw request remains the future transport body.
+No credential file is opened or reopened by this operation.
+
+The material read stays within the original startup+5s preparation cut and the
+original overall cut. The attempt claims once before matching or I/O. A refused,
+interrupted or expired attempt cannot reissue the header. Original incomplete
+state is registered before matching/reading, so cleanup can find it even if no
+public handle is returned. A blocked header read uses the existing active-I/O
+scope: finish retains its original control/header FDs and returns pending until
+the caller ends and joins that read.
+
+The sealed `MailboxSourceCredential` exposes public checks only. It has no key,
+header or descriptor getter, copy/serialization support or constructor from
+DATA. Complete aliases share the actual original state; losing an alias does not
+lose cleanup ownership. `retained_credential()` can return that completed state
+after later cleanup, but its check then refuses. Original root cleanup clears the
+private material reference before retiring imported descriptors, without claiming
+memory zeroization. State keeps a weak root reference; returned aliases retain
+the root. Cleanup serializes independently and releases the root lock before
+waiting for the state lock, so current checks can unwind through a stopped root.
+
+Twenty-two native isolated cases pass, including8/512-byte keys, actual
+three-byte header reads, full raw mailbox/source matching, zero reads on wrong
+profile/request/closed capsule/name replacement/expiry, strict syntax/EOF and
+escaped reflection refusal, duplicate/alias loss, late capsule close, blocked
+read cleanup and concurrent current-check/final-cleanup joins. All original
+imports are consumed and no key file is opened by preparation. The13-case source
+preparation and21-case bootstrap regressions also pass.
+
+This is physical anonymous-header custody, not an authenticated original key
+file, Node, per-call source grant or provider permission. The actual original
+Node must retain/check its real key loan, source pair and tighter Call cut through
+consumer joins. The fixed mailbox transport for this new credential family is
+still pending; it does not impersonate a legacy `CredentialLease`. No command,
+VM, TLS exchange or provider dispatch is introduced by header preparation. The
+fixed source main and original factory/grant/producer/composed/full verification
+remain separately owned before activation.
+
 #### Retain the original per-call source endpoint
 
 The validated original source-input owner adds a separate once-only factory:

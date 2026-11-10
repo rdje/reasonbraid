@@ -45,7 +45,7 @@ def refused(action):
 
 
 @contextmanager
-def boot():
+def boot(*, header_bytes=None, keep_header_writer=False):
     saved = os.dup(0)
     sender, bootstrap = socket.socketpair()
     incoming, node_write = os.pipe()
@@ -53,8 +53,11 @@ def boot():
     header, header_write = os.pipe()
     originals = [incoming, node_write, node_read, outgoing, header]
     for fd in originals[:4]: os.set_blocking(fd, False)
-    expected = b'header = "Authorization: Bearer synthetic-source-only"\n'
-    os.write(header_write, expected); os.close(header_write)
+    expected = (b'header = "Authorization: Bearer synthetic-source-only"\n'
+                if header_bytes is None else header_bytes)
+    if expected: os.write(header_write, expected)
+    if keep_header_writer: originals.append(header_write)
+    else: os.close(header_write)
     startup = None
     try:
         os.dup2(bootstrap.fileno(), 0, inheritable=True)

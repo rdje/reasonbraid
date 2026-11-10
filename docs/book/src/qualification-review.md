@@ -198,7 +198,12 @@ Original source clock/preparation now passes three focused controls, including13
 isolated native I/O cases, and the21-case bootstrap regression. The lifetime is
 anchored before bootstrap; delays, once claims and pending read/write custody
 are checked. This reads no header and supplies no Ready/grant or original Call
-proof. Matched header material and fixed transport remain pending.
+proof. Matched anonymous header preparation now passes22 isolated native cases,
+with zero material reads on wrong sources/expiry, exact syntax/EOF/reflection,
+once/alias lifetime, blocked I/O and concurrent cleanup checks. The13-case
+preparation and21-case bootstrap regressions pass. No key file is opened, and no
+legacy key lease is reconstructed. Fixed transport for this new family, source
+main and actual original consumer/grant remain pending.
 Ownership and the
 retained diagnostic are under `docs/tasks/PEER-COLLAB.md` and
 `docs/tasks/artifacts/peer-collab/mailbox_bytecode_2026_11_10/README.md`.

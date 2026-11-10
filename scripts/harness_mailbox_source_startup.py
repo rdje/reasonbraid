@@ -52,7 +52,8 @@ class MailboxSourceStartup(_PrivateOwner):
     __slots__ = ('_pending', '_control', '_header', '_header_pin', '_lock',
                  '_started', '_stopped', '_finished', '_errors', '_deadline',
                  '_clock_attempted', '_clock_sent', '_preparation_attempted',
-                 '_active', '_offer', '_failure')
+                 '_active', '_offer', '_failure', '_credential_attempted',
+                 '_credential_state', '_finish_lock', '__weakref__')
 
     def __init__(self):
         raise TypeError('fixed mailbox source startup required')
@@ -81,7 +82,9 @@ class MailboxSourceStartup(_PrivateOwner):
                             ('_finished', False), ('_errors', []), ('_deadline', started+5),
                             ('_clock_attempted', False), ('_clock_sent', False),
                             ('_preparation_attempted', False), ('_active', None),
-                            ('_offer', None), ('_failure', None)):
+                            ('_offer', None), ('_failure', None),
+                            ('_credential_attempted', False), ('_credential_state', None),
+                            ('_finish_lock', threading.RLock())):
             object.__setattr__(owner, name, value)
         channel = saved = None
         received_eof = False
@@ -217,6 +220,19 @@ class MailboxSourceStartup(_PrivateOwner):
             raise store.Refused('complete original mailbox source preparation required')
         self._guard()
 
+    def prepare_credential(self, capsule, *, profile, work, body, certificate, request):
+        """Once match actual sources, then read this original header under its cut."""
+        from harness_mailbox_source_credential import _prepare
+        return _prepare(self, capsule, profile=profile, work=work, body=body,
+                        certificate=certificate, request=request)
+
+    def retained_credential(self):
+        """Alias actual complete state only, including after later cleanup."""
+        from harness_mailbox_source_credential import _alias
+        with self._lock:
+            state = self._credential_state
+            return _alias(self, state) if state is not None and state._complete else None
+
     def check(self):
         with self._lock:
             if (self._stopped or self._finished or self._errors or self._pending
@@ -238,31 +254,41 @@ class MailboxSourceStartup(_PrivateOwner):
 
     def finish(self):
         """Only at the fixed caller's exclusive joined cleanup boundary."""
-        with self._lock:
-            if self._finished:
-                _raise_cleanup(self._errors)
-                return
-            object.__setattr__(self, '_stopped', True)
-            if self._active is not None:
-                failures = []
+        with self._finish_lock:
+            with self._lock:
+                if self._finished:
+                    _raise_cleanup(self._errors)
+                    return
+                object.__setattr__(self, '_stopped', True)
+                if self._active is not None:
+                    failures = []
+                    try:
+                        self.close()
+                    except BaseException as error:
+                        failures.append(error)
+                    raise MailboxSourceCleanupPending(self, failures)
+                state = self._credential_state
+            # Never hold root -> header-state locks: independent current checks
+            # hold header-state -> root. Serialize complete cleanup separately.
+            if state is not None:
                 try:
-                    self.close()
-                except BaseException as error:
-                    failures.append(error)
-                raise MailboxSourceCleanupPending(self, failures)
-            object.__setattr__(self, '_finished', True)
-            descriptors = [fd for fd in self._pending if fd >= 0]
-            self._pending.clear()
-            if self._header >= 0:
-                descriptors.append(self._header)
-                object.__setattr__(self, '_header', -1)
-            self._errors.extend(_drain(descriptors))
-            if self._control is not None:
-                try:
-                    self._control.finish()
+                    state.close()
                 except BaseException as error:
                     self._errors.append(error)
-            _raise_cleanup(self._errors)
+            with self._lock:
+                object.__setattr__(self, '_finished', True)
+                descriptors = [fd for fd in self._pending if fd >= 0]
+                self._pending.clear()
+                if self._header >= 0:
+                    descriptors.append(self._header)
+                    object.__setattr__(self, '_header', -1)
+                self._errors.extend(_drain(descriptors))
+                if self._control is not None:
+                    try:
+                        self._control.finish()
+                    except BaseException as error:
+                        self._errors.append(error)
+                _raise_cleanup(self._errors)
 
     def __repr__(self):
         return '<MailboxSourceStartup private original pipes; header redacted>'

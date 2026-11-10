@@ -36873,7 +36873,21 @@ silently promoted.
                             bootstrap21 regression passes. No header read or
                             original consumer/Call/Node/grant, evidence below.
                         - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.2.2`
-                          Status: `pending`
+                          Status: `done`
+                          Owner: REASONBRAID-REPAIR-1350 before code, clean778e42f1.
+                          Plan: original startup stores actual incomplete header
+                            state before matches/read; sealed returned alias holds
+                            root, terminal state weakly references it. Actual8-FD
+                            capsule/profile/work/request/CA and received Call/
+                            profile label checked before and after read/waits.
+                            Exact bounded fixed header/EOF and8..512 ASCII key,
+                            canonical request reflection refuses. No key reopen,
+                            material/FD/deadline getter or legacy lease forgery.
+                            Header scope uses same actual active-I/O custody and
+                            original start+5s/global cut; final cleanup clears
+                            material outside root lock before FD retirement to
+                            avoid lock inversion with independent current checks.
+
                           Goal: after actual source preparation/capsule/file
                             matching, read one bounded exact header/EOF, validate
                             key alphabet/extent and request reflection, preserve
@@ -36881,6 +36895,10 @@ silently promoted.
                             preparation; no key reopen or caller material/FD cut.
                           Acceptance: maximal/unsafe/reflected/wrong-source/
                             blocked/cancel/expired/once/native header cleanup.
+                          Completion: R1350 all22 native header/FD/reflection/
+                            once/cut/pending/concurrent cleanup cases pass; source
+                            preparation13/bootstrap21 regressions pass. No key
+                            reopen/legacy lease reconstruction/consumer/grant.
                         - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.2.3`
                           Status: `pending`
                           Goal: fixed mailbox source transport/response consumes
@@ -40836,7 +40854,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.2.2` | `pending` | R1349 source clock/preparation13 actual native cases plus bootstrap21 pass; next matched bounded header material, fixed mailbox transport3 follows |
+| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.2.3` | `pending` | R1350 actual matched header22 native/preparation13/bootstrap21 pass; next fixed transport/response/native cleanup for new credential, no legacy lease impersonation |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -71967,3 +71985,93 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   Freeze record/derive views, normal hooks/commit/brief0/clean before header2.
   No other repo/submodule writes or push; full/coherent verification later.
 - Commit: REASONBRAID-REPAIR-1349 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.2.1).
+
+## Change record — PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.2.2
+
+- Change record: 2026-11-10 | REASONBRAID-REPAIR-1350 | Prepare one anonymous header only after actual mailbox source matching
+- Behavior: original source startup registers incomplete material state, matches
+  actual received capsule/profile/work/raw request/CA/Call and original cut,
+  then reads exact bounded header/EOF once. Strict8..512 ASCII key and canonical
+  request reflection checks. Sealed public checks-only aliases retain actual
+  root/state; root cleanup clears material before FD retirement and preserves
+  active-read custody, without root/state lock inversion or numeric close retry.
+- Limits: physical anonymous material/source custody only; no actual key-file
+  provenance/current check, Node/grant/Ready/consumer/VM/provider/paid/accounting
+  or memory zeroization. New type is not a legacy CredentialLease. Fixed transport
+  3, source main2.3, actual original factory/pair/key/cut/jobs/joins4.3 and fresh
+  grant2.3 remain; actual Call positive after producer4.4.6.4/composed/full later.
+  Known Darwin shape limit and four historical P1 scopes unchanged.
+- Documentation: current
+- [x] **ROOT CAUSE / ISSUE** — clean778e42f1 before ownership; read actual QPP/
+  mailbox matcher/capsule/request-shadow, original source clock/preparation/
+  active-I/O/header pipe and cleanup, fixed legacy stdin/lease/transport/response
+  families, relevant book and roadmap14.3/14.6/17.4. Missing anonymous header
+  preparation must use actual original source/cut, never caller FD/material/cut
+  or a forged legacy private-key lease. Incomplete state must survive no alias.
+- [x] **FIX** — prepare_credential accepts only actual protected owners,
+  capsule/profile/work/body/CA/request owners, derives original received Call/
+  profile/cut, claims once in same active scope before matching/I/O. Register
+  actual terminal HeaderState on root before matches. Actual mailbox8-FD matcher
+  precedes every material read; profile path also matches received original
+  label, checks repeat around waits/reads/after parse. Fixed original start+5s/
+  overall cut, complete bounded header and EOF. Exact syntax/one newline and
+  allowed ASCII8..512; additional curl directives refused, canonical request
+  shadow catches escaped reflection. No key-file open/reopen. State retains
+  validated value before final current checks/complete mark, no replay/reset.
+- [x] **FIX / LIFETIME** — sealed MailboxSourceCredential public checks only,
+  no key/header/FD getter, copy/serde or public constructor. Complete-only root
+  alias preserves same actual state after caller alias loss; closed alias grants
+  nothing. State weakly references root, aliases retain root, actual inputs
+  retained on incomplete state. Existing header read active token makes finish
+  pending while selector borrowed. Final cleanup uses separate finish lock,
+  stops under root lock, releases it before state close, then claims/drains FDs
+  under root lock. State checks can unwind through stopped root while cleanup
+  waits, no root->state/state->root inversion. Material reference cleared, not
+  zeroized. Real future consumers still must join before this cleanup boundary.
+- [x] **ADDRESSED / FOCUSED** — canonical project_env python3 -B
+  scripts/check_script_controls.py --run test_harness_mailbox_source_credential.py
+  exits0 in11.346574s,1 unittest bank/22 isolated native cases passes/10.715s.
+  Actual3-right stdio source clock/preparation and separate8-right capsule/full
+  protected raw request/CA/profile fixture. Valid8/512-byte keys, actual3-byte
+  header reads (22 calls), full original raw request retained, current/alias loss/
+  duplicate/no-copy/redacted handle. Wrong profile/request/closed capsule/same-
+  byte request-name replacement/original1s expiry cause zero header reads and no
+  complete alias/retry. Short/long/empty/partial/CRLF/NUL/quote/extra curl option/
+  prefix refuse. Actual raw request hides synthetic key through JSON escaping;
+  source FDs match, bounded header read completes, canonical shadow refuses.
+  Trace confirms no api-key.json open; ordinary fixtures keep key path absent.
+- [x] **ADDRESSED / CLEANUP** — same bank pauses actual header selector after
+  state registration/source matching but before material. Duplicate leaves first
+  scope live; finish returns same pending owner, control/header readers stay
+  valid. Release makes original read refuse stop, actual thread joins, no alias,
+  original retained incomplete state closes with valueNone. Concurrent complete
+  current-check thread pauses holding state lock; cleanup thread marks root
+  stopped and waits without root lock, independent root check refuses promptly.
+  Release lets checker refuse closed root and cleanup finish; both actual threads
+  joined, materialNone/Closed and real imports drained. Late capsule close makes
+  alias check refuse. Root cleanup also clears failed/complete state, aliases
+  remain observations only. Fixture verifies zero residual imports, original
+  held identities/signals, private empty same-volume cache per isolated child.
+- [x] **NO REGRESSION** — same canonical selected command for
+  test_harness_mailbox_source_channel.py exits0 in10.154501s,3 tests/13 native
+  cases9.534s; source bootstrap test_harness_mailbox_source_startup.py exits0
+  in12.247315s,1 test/21 cases11.628s. Actual once/original cuts/fragmented frame/
+  clock/pending read/write/strict rights/sticky close errors/reused FD/Darwin
+  feedback witness remain. Evidence final/channel/bootstrap.log and each actual
+  receipt under target/mailbox-source-credential_2026-11-10. First focused bank
+  exits1/11.318235s on changed-name test setup: full request replacement omitted
+  explicit2MiB create_file maximum, before new assertion/product call. Correct
+  test fixture maximum; retain original log/receipt and automatic
+  target/script-controls-failures/failure-dix4qwv7. Other21 cases already pass,
+  final22 and directly affected banks pass.
+  No broad/full CI. Sequential small children/actual joins, no intensive job.
+- [x] **LOCKSTEP / PREMISES** — exact new credential/test staged before required
+  tracked-source collection. Review new module, actual root lifecycle change and
+  test-only boot helper accepting controlled header/held-writer fixtures. Fixed
+  mailbox83 sources/771496 bytes unchanged; namespace284->285 adds one unselected
+  module. Selected459/profile/program/eight record unchanged, no qualification
+  from static review. Book documents actual matching-before-material/syntax/
+  reflection/once/retained cleanup/lock order and explicit physical-only scope.
+  Freeze record/derive book, normal hooks/commit/brief0/clean before fixed new-
+  family transport3. No other repository/submodule writes or push, full later.
+- Commit: REASONBRAID-REPAIR-1350 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.2.2).

@@ -2958,6 +2958,72 @@ current source endpoint, key lease, cut, grant or native consumer. Those binding
 remain separately owned before any original source use. The fixed mailbox main
 still uses the EOF-only path, and the new matcher is not imported by it.
 
+#### Adopt the separate mailbox source bootstrap
+
+The unselected `harness_mailbox_source_startup.MailboxSourceStartup` library has
+one no-argument `from_stdio()` factory. It must run on the sole main thread,
+before watchers, runtime execution or any other descriptor actor. Its closed
+slot0 protocol is `RB-MAILBOX-SOURCE-PIPES-1` followed by a newline and EOF.
+Exactly three actual rights belong on the first byte, in fixed order:
+
+| Position | Physical role |
+| --- | --- |
+| 1 | Nonblocking control read pipe |
+| 2 | Nonblocking control write pipe |
+| 3 | Anonymous read-only key-header pipe |
+
+The native startup ledger owns every actual import before ancillary labels or
+roles are interpreted. Missing, extra, truncated, later or wrong-role rights and
+partial/trailing input refuse and drain those imports. The fixed five-second
+receipt cut starts before waiting. The once claim is shared with the existing
+serial and one-call startup factories; a refused family cannot retry through
+another factory. Signal masks and borrowed physical stdin are restored/detached
+on completion or failure. The factory retires stdin's socket directions; active
+control uses the actual pipe owner, with no later rights receipt on slot0.
+
+Adoption validates actual pipe access, owner and noninheritance. It makes only
+the adopted header reader nonblocking and retains exact pins. It reads no key
+material, parses no curl configuration and starts no native command. A caller
+cannot supply bytes, descriptor roles, command, path or replacement cut. The
+owner exposes original startup time as DATA, checks and the typed control owner;
+it has no public key/header descriptor getter, copying or serialization path.
+
+```python
+from harness_mailbox_source_startup import MailboxSourceStartup
+
+startup = MailboxSourceStartup.from_stdio()  # Before any watcher or runtime.
+try:
+    startup.check()
+    original_origin = startup.startup_started  # Observation, not a fresh grant.
+finally:
+    try:
+        startup.close()  # Stops I/O and control writes, retaining both readers.
+    finally:
+        startup.finish()  # This example started no reader/consumer borrows.
+```
+
+A real source main must end and join **every** reader, selector and consumer
+borrow before calling `finish()`. That exclusive boundary is the fixed caller's
+contract; this library does not infer a join from metadata or Python actor state.
+`close()` preserves both readers while their selectors remain alive. `finish()`
+claims all closes once, retains errors and never retries an ambiguously released
+numeric descriptor, even if another file reuses it. Repeated cleanup returns the
+retained failure. The original Node must retain the actual key loan through the
+consumer's join before retiring key storage.
+
+Twenty-one isolated native cases pass, including exact untouched512-byte-key
+header bytes/EOF, actual control traffic, shared once refusal, malformed rights,
+five-second timeout, import/post-transfer/mask-restoration interruption, selector
+join and sticky close-error/descriptor-reuse cleanup. The existing pipe-control
+bank also passes. This is physical bootstrap custody only. Known same-end aliases
+refuse; on Darwin opposite pipe ends can have different pins. An actual feedback
+witness passes local shape checks, confirming that shape cannot establish
+independent pairs or original key provenance. The original Rust constructor and
+retained consumer binding still own that proof before any use. Header validation/
+fixed mailbox transport, the isolated source main/clock/Ready/grant loop, original
+consumer jobs and full verification remain separately tracked. The existing
+EOF-only mailbox main does not import this library and remains unselected.
+
 #### Retain the original per-call source endpoint
 
 The validated original source-input owner adds a separate once-only factory:

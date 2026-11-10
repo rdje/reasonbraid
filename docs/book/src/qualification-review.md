@@ -187,6 +187,13 @@ anonymous stdin preparation exposes no public key/FD getter and grants no
 consumer use. Original fixed consumer/job registration, source coupling and
 join-before-key-retirement remain separately owned before activation. Refusal/cancellation
 sends none and closes with exit0. Broader qualification stays pending.
+The separate mailbox source bootstrap now passes21 isolated native ownership/
+refusal/cleanup cases and the existing pipe-control regression. It adopts exact
+control read/write/key-header read roles under the shared once claim and actual
+startup import ledger, reads no material and remains unselected. A measured
+Darwin feedback witness confirms that different pipe pins do not prove independent
+pairs or key provenance. Original launcher/key/cut binding, header validation,
+fixed source main, consumer jobs/joins and fresh grant remain later owners.
 Ownership and the
 retained diagnostic are under `docs/tasks/PEER-COLLAB.md` and
 `docs/tasks/artifacts/peer-collab/mailbox_bytecode_2026_11_10/README.md`.

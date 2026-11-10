@@ -36808,7 +36808,7 @@ silently promoted.
                         panic/expiry verified; native consumer/Node stays later.
                         Source/custody decision recorded; evidence below.
                     - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2`
-                      Status: `pending`
+                      Status: `active`
                       Goal: fixed isolated mailbox source bootstrap and program
                         with actual original data pipes/key-stdin/source pair,
                         mailbox FD matching before material use, clock/cut/Ready/
@@ -36816,6 +36816,48 @@ silently promoted.
                       Acceptance: selected actual fixed stdio/full request/TLS/
                         misuse/cancel/cleanup controls; no caller-selected command,
                         descriptor roles, renewed cut or Node owner from DATA.
+                      Decomposition: closed three-role startup adoption1, bounded
+                        header material/fixed mailbox transport2, then isolated
+                        source main/clock/offer/Ready/grant/cancel and cleanup3.
+                      - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.1`
+                        Status: `done`
+                        Owner: REASONBRAID-REPAIR-1348 before code, cleanedc166de.
+                        Goal: no-argument mailbox-only slot0 factory adopts exact
+                          control read/write/key-header read pipes under actual
+                          quiescent native rights ledger and shared once claim.
+                          Retain all imports before interpretation, no material
+                          read, command/path/FD/cut selector or grant. Convert only
+                          adopted key-reader to nonblocking, check actual fixed
+                          roles/pins/known aliases; stop keeps read custody until
+                          explicit exclusive joined finish, sticky close errors.
+                        Acceptance: actual isolated stdio/SCM_RIGHTS positive and
+                          wrong/missing/extra/truncated/later/aliased/partial roles,
+                          interruption/mark failure/once/close reuse/reader join;
+                          native FDs consumed, originals/signals unchanged, legacy
+                          control bootstrap regression. Shape proves no original
+                          Node/pair/key/cut/grant; later owners remain mandatory.
+                        Completion: R1348 one control/21 native cases and legacy
+                          one control/15 cases pass. All imports drained/signals
+                          restored, actual readers joined; known Darwin feedback
+                          shape witness retained, original provenance remains4.3.
+                      - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.2`
+                        Status: `pending`
+                        Goal: bounded fixed header adoption only after actual
+                          mailbox source/file matching; original profile/request/
+                          CA/runtime and closed mailbox transport, one use/cut,
+                          cancel and every actual native handle/reader cleanup.
+                        Acceptance: full request/TLS/reflection/unsafe header/
+                          delayed/current/cancel/cut/close controls with actual
+                          fixed stdio component; Node factory/grant still later.
+                      - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3`
+                        Status: `pending`
+                        Goal: isolated no-argument mailbox source main combines
+                          actual bootstrap/source lease reception/FD matching,
+                          anchored source clock/offer/Ready/grant/cancel loop,
+                          private reply and all actual child/thread/FD joins.
+                        Acceptance: original fixed stdio positive/refusal/EOF/
+                          cancel/expiry/native cleanup, no caller-selected task/
+                          command/FD roles, Node actor or renewed deadline DATA.
                     - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3`
                       Status: `pending`
                       Goal: original credential/endpoint/Call native consumer
@@ -40746,7 +40788,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2` | `pending` | R1347 private checked key-stdin loan and current-check liveness repair pass8+1; next fixed source bootstrap/program with exact fd roles/clock/cut/Ready/grant/cancel/cleanup, original job/factory remains3 |
+| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.2` | `pending` | R1348 exact three-role startup21 native cases/legacy15 pass; next bounded header material after FD matching and fixed mailbox transport; original consumer provenance remains4.3 |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -71708,3 +71750,87 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   before source coupling and producer/composed positives. Freeze record/derive
   book, normal hooks/commit/brief0/clean; no other repo/submodule writes or push.
 - Commit: REASONBRAID-REPAIR-1347 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.1).
+
+## Change record — PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.1
+
+- Change record: 2026-11-10 | REASONBRAID-REPAIR-1348 | Adopt fixed mailbox source pipes before material use
+- Behavior: separate unselected no-argument mailbox source startup adopts exact
+  control read/write/anonymous key-header read roles under shared once claim and
+  actual quiescent native import ledger. No material read or task/command/path/
+  FD-role/cut selector. Stop retains both readers; explicit joined finish claims
+  every close once with sticky errors and no numeric descriptor retry.
+- Limits: physical native stdio/rights custody only. Known Darwin opposite pipe
+  ends can have different pins: actual feedback witness accepts shape, proving
+  no independent-pair/key/Node provenance. Original retained consumer4.3 owns
+  actual constructor/key/cut association before use. Header validation/fixed
+  mailbox transport2 and isolated source main/clock/Ready/grant/cancel3 remain,
+  original Call positive after producer4.4.6.4 and fresh grant2.3 later. Existing
+  EOF-only main does not import new library, no native consumer/VM/provider/paid/
+  accounting/known-unused or full verification claim. Historical P1 holds stay.
+- Documentation: current
+- [x] **ROOT CAUSE / ISSUE** — clean edc166de before ownership. Read fixed
+  data-control/serial startup, actual rights ledger, generic source worker/input
+  capsule, mailbox FD matcher/startup/key stdin, tests/book and roadmap14.3/14.6/
+  17.4. Generic source worker uses32KiB request family; mailbox native consumer
+  has no fixed bootstrap for retained R1347 header pipe. Own separate closed
+  three-role family before material/transport, not a generic descriptor selector
+  or Node constructed from DATA. Existing two-role and serial protocols unchanged.
+- [x] **FIX** — MailboxSourceStartup.from_stdio shares existing claim before
+  startup work, original monotonic origin before waits and fixed5s receipt cut.
+  Exact literal prefix/EOF and3 actual first-byte rights; all native imports
+  claimed before labels/role checks. Signal-blocked quiescent receipt/adoption,
+  borrowed stdin shutdown/detach, failed transfer drains before restoring mask;
+  restoration/post-cut failures also drain actual retained owners. Actual FIFO/
+  uid/access/CLOEXEC, nonblocking control and known identity aliases checked;
+  only adopted valid readonly header reader made nonblocking, no bytes consumed.
+  Actual control typed owner retained before moving ledger entries, private
+  header stays owned through explicit exclusive joined finish. No public header
+  FD/key getter, copy/serde, caller bytes/path/command/role/cut or renewed lifetime.
+- [x] **ADDRESSED / FOCUSED** — canonical project_env python3 -B
+  scripts/check_script_controls.py --run test_harness_mailbox_source_startup.py
+  exits0 in12.292344s, unittest1 pass/11.677s,21 actual isolated native cases.
+  Exact512-byte-key header remains untouched and reads complete/EOF only in test;
+  control actual pipe traffic, all3 imported FDs noninheritable/no exec exposure,
+  blocking/nonblocking header acceptance, original origin, duplicate/family once
+  refusal and no copying. Missing/extra/truncated/later/swapped/wrong key role/
+  regular key/same-end alias/blocking control/wrong prefix/partial/trailing input
+  refuse. Original5s deadline refuses at5.002279s. Actual import mark, complete
+  transfer check and restored signal mask interruptions drain every FD. Each
+  case verifies zero leftover imports, unchanged original identities and restored
+  signals; intended shared header O_NONBLOCK/stdio noninheritance are not claimed
+  unchanged. Private empty same-volume per-child -X pycache_prefix under -I/-B/-S
+  ensures new source is loaded. Log/actual receipt final.log/final-receipt.json
+  under target/mailbox-source-startup_2026-11-10; first20-case focused pass retained.
+- [x] **ADDRESSED / CLEANUP AND LIMIT** — same final bank keeps actual control
+  and header selectors live across stop, sees write EOF while both read FDs stay
+  valid, then joins real watcher before finish. Native released-close errors for
+  all3 imports remain visible through repeat finish/close; actual reused header
+  number names test canary and is never closed again. Watchers and subprocesses
+  consumed. Native Darwin opposite-end feedback case returns accepted shape,
+  writes8 bytes through control and reads same8 through header, then drains all3.
+  This is the already documented kernel identity limit, not origin proof or an
+  attributed historical cause. Actual constructor/key/current/cut association
+  remains explicitly scheduled4.3/coupling3.2.2.2 before activation.
+- [x] **NO REGRESSION** — same canonical command selects
+  test_harness_data_control.py, exits0 in7.130022s, unittest1 pass/15 native cases.
+  Legacy two-role exact receipt/misuse/alias witness/timeout/import mark/close-
+  errors/reuse and selector join remain green; source log legacy.log/receipt.
+  No shared product code changed, full CI/broad verification not run. New tests
+  launch at most one small isolated child at a time and join each; no memory-
+  intensive job or surviving native job introduced.
+- [x] **LOCKSTEP / PREMISES** — reviewed new module and exact new test, stage
+  before mandatory tracked-source collection. Fixed mailbox83 sources/771496
+  bytes unchanged; only namespace281->282 adds this unselected module. Selected
+  459/profile/program/eight records unchanged. First review helper assertion
+  compared manifest to collector's bare hash map; corrected to existing manifest
+  wrapper and verifies exact equality, no source/map change or bypass from that
+  helper error. First normal hook blocks test's multiline TemporaryDirectory:
+  its lexical locality check expects dir= on the call line, although actual
+  dir is ROOT/target. Put dir= on that line; old/new test ASTs are identical,
+  no off-volume write or policy/exception change. First refusal commit.log
+  retained; required normal hooks/affected bank rerun on corrected source.
+  No existing runtime qualification promoted. Book adds protocol/
+  roles/usage/custody/cleanup and explicit Darwin/origin limits; qualification
+  review current. Freeze this record before derived book, normal hooks/commit/
+  brief0/clean before header transport2. No other repo/submodule writes or push.
+- Commit: REASONBRAID-REPAIR-1348 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.1).

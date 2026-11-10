@@ -36605,7 +36605,7 @@ silently promoted.
                           answer positive, once/refusal/joins/current facts;
                           original source worker/factory/grant stays later.
                   - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.3`
-                    Status: `pending`
+                    Status: `active`
                     Goal: fixed isolated mailbox source main with actual paired
                       endpoint/source FD matching, key pin/cut/current and once
                       preparation/Ready/grant loop; null/private diagnostics and
@@ -36613,6 +36613,47 @@ silently promoted.
                     Acceptance: focused actual native fixed stdio/preparation/
                       grant/cancel/join controls; no caller-selected executable,
                       FD role, path or deadline creates original Node custody.
+                    Decomposition: original control read1 precedes actual source
+                      endpoint/Call association2, then fixed main integration3.
+                      Preserve EOF-only selected main until dependencies exist;
+                      no Python DATA makes Node or spending authority.
+                    - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.3.1`
+                      Status: `done`
+                      Owner: REASONBRAID-REPAIR-1344 before code, cleanbcf62a64.
+                      Goal: once receive execution publication on this actual
+                        retained startup control endpoint after actual Ready,
+                        check fixed bounded frame/scope/full original input SHA,
+                        original absolute cut/source liveness and cancellation;
+                        no caller bytes/channel/deadline or slot/VM/provider use.
+                      Plan: share original control-reader claim with EOF wait,
+                        retain imports through active read and terminal failures,
+                        expose immutable matched DATA only. Existing fixed main
+                        stays EOF-only; later original factory uses retained
+                        association, not returned labels as permission.
+                      Acceptance: focused isolated actual FD full-input/Ready/
+                        valid/EOF/foreign/malformed/repeat/cut/cancel/active cleanup
+                        controls; update fixed source count only after exact
+                        static import review, book/main scope unchanged. No broad
+                        verification or native runtime/Node grant claim.
+                      Completion: R1344 five focused controls/18 isolated native
+                        cases pass; original Rust source/host custody control0
+                        with reviewed83-file closure. Fixed main remains EOF-only;
+                        no slot/VM/Call/provider use. Evidence/limits below.
+                    - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.3.2`
+                      Status: `pending`
+                      Goal: actual original sequence/source endpoint and received
+                        Call association with original request/source scopes,
+                        once claims/current/cut and retained failure cleanup.
+                      Acceptance: focused actual original/foreign/replay/current/
+                        canceled/expiry/FD custody controls; no actor from DATA.
+                    - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.3.3`
+                      Status: `pending`
+                      Goal: integrate fixed isolated main with once actual
+                        execution/source preparation/Ready/grant loop after
+                        consumer/producer interfaces exist; null/private output
+                        and all source/child/thread joins through first failures.
+                      Acceptance: actual fixed native stdio/loop/cancel/join;
+                        original Node grant/producer/composed owners not waived.
                   - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4`
                     Status: `pending`
                     Goal: actual original credential/Call native consumer factory,
@@ -40534,7 +40575,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.3` | `pending` | Exact host and actual full mailbox native TLS proof pass R1342/R1343; next fixed source-main original endpoint/FD/once preparation/grant integration, decompose before changes |
+| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.3.2` | `pending` | R1344 original once execution receive passes focused actual controls; next original sequence/source endpoint and Call association, read producer/consumer interfaces before decomposition |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -71176,3 +71217,80 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   changes in this leaf, no other repository write, full verification after
   agreed feature/publication and historical causal owners remain separate.
 - Commit: REASONBRAID-REPAIR-1343 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.2.2.2).
+
+## Change record — PEER-COLLAB.4.4.6.3.2.4.2.2.3.1
+
+- Change record: 2026-11-10 | REASONBRAID-REPAIR-1344 | Receive one original mailbox execution publication with retained pipe custody
+- Behavior: actual MailboxStartup can receive one post-Ready execution record
+  through its retained original control pipe. Shared once reader claim excludes
+  the EOF wait and duplicate/concurrent attempts without canceling the original
+  reader. Fragmented bounded protocol5 data must match the original scope and
+  entire immutable raw input SHA, first cut and live source checks. Parent EOF
+  returns None; matched immutable DATA remains inspectable after cleanup.
+- Limits: explicit library API only, fixed main still EOF-only/unselected and
+  rejects execution bytes. No slot claim, VM/provider/native runtime/Call/source
+  origin/Node grant/spending/accounting authority from received DATA. Controlled
+  small asset/boot/disk fixtures exercise actual native pipes/threads; no full
+  feature/remote or historical incident qualification is inferred.
+- Documentation: current
+- [x] **ROOT CAUSE / ISSUE** — cleanbcf62a64 completes exact-host/full physical
+  TLS prerequisites but startup offers only EOF wait after Ready; no bounded
+  receive from that actual endpoint compares original execution publication.
+  Own R1344 child before changes. Read roadmap14.3/14.6/17.4, existing original
+  Startup/SerialStartup/FixedDataControl/slot/source/current/cut/close contracts,
+  execute codec and actual channel controls plus relevant messages/review book.
+  Decompose source-main parent into receive1, source association2 and eventual
+  fixed-main integration3 after actual consumer/producer interfaces; no hidden
+  activation or fabricated original owner to fill those later dependencies.
+- [x] **FIX** — no-argument receive_execution uses existing _operation with the
+  same _wait_attempted reader claim, actual _receiving token and source-state
+  preconditions. Bounded exact four-byte prefix and1..4096 payload; selector
+  waits <=50ms, actual original pipe recv handles partial/blocked/interrupted
+  reads. Current original root/source checks before/after waits/reads and original
+  absolute deadline; fixed parse checks protocol/schema/duplicates. Exact scope/
+  full original bytes SHA required, no normalization or replacement timer. Retain
+  matched frozen data on original startup under its lock after final guard; public
+  read-only execution_data is observations only. Partial EOF/malformed/mismatch/
+  actual read failure stops that startup; duplicate/concurrent attempts never
+  enter that reader's failure scope and cannot cancel it. Active receiving marker
+  retains all imports until the original operation returns; no new I/O thread
+  is started by the API and caller-owned threads require actual join.
+- [x] **ADDRESSED / FOCUSED** — canonical project_env Python
+  check_script_controls.py --run test_harness_mailbox_startup_channel.py exits0:
+  5 tests6.683s,18 isolated native child cases. Complete413136-byte raw input
+  including10 trailing spaces, actual clock/Ready/original pipe, actual reads
+  limited to at most3 bytes with observed read counts (no fabricated bytes), matching return/retained after cleanup and EOF; repeated
+  and concurrent execution/EOF waits refuse without canceling original reader.
+  Otherwise equivalent trimmed-input digest and foreign scope refuse; zero/
+  oversized/truncated frames, pre-Ready phase, original cut and changed actual
+  protected profile bytes refuse. API caller-byte argument rejects before reader
+  claim. Existing preparation EOF/extra-byte/duplicate/incomplete/cut controls
+  remain. Controlled active clock/read/execution selectors show finish refuses
+  while same four imported descriptors remain, then actual reader threads return/
+  join and cleanup consumes original imports. Every census0 leftovers, original
+  source slot remains unclaimed and prepared VM unused. No key or Call created.
+- [x] **NO REGRESSION / ORIGINAL RUST** — explicit static import review adds only
+  existing pure harness_mailbox_execute_wire.py to fixed closure82→83. Startup/
+  channel changes reviewed; namespace280 and metadata unchanged. Fixed bytes
+  766226→771496. Update only three source/environment expected-count assertions,
+  retaining source alias/current/SQL/cancel/cut/hold/native-thread/cleanup checks.
+  Canonical cargo test --locked -j1 -p reasonbraid-node --lib
+  preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reconstructing_rows
+  -- --nocapture --test-threads=1 exits0:1 passed/224 filtered, test6.00s,
+  compile12.02s, total18.794436s. Actual83 compiled-snapshot source FDs and root/
+  script directories retained through original startup/current/cleanup witness;
+  complete original control passes with unchanged full held budgets and cuts.
+  This is no successful runtime/Call/VM proof. Evidence target/
+  mailbox-execution-receive_2026-11-10/original.log and original-receipt.json.
+- [x] **LOCKSTEP / PREMISES** — selected457 membership unchanged; explicitly
+  reviewed only two Rust golden-assertion source hashes. Selected profile/program/
+  eight qualification fields unchanged, no permit from static map updates.
+  Fresh native RAM admission at17:12:10Z pressure75% available/load4.38 on12
+  CPUs before single -j1/test-thread job; no concurrent owned intensive work,
+  peak/idle-host claim or surviving job. No submodule/other-repository writes.
+  Messages book documents optional original receive/example/limits and83-file
+  closure; review distinguishes library controls from unchanged EOF-only main.
+  Bounded memory/frontier next original source association2 after normal commit/
+  brief0/clean. Freeze record/derive review; focused-only feature status and
+  separate full verification/publication/historical causal gates remain intact.
+- Commit: REASONBRAID-REPAIR-1344 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.3.1).

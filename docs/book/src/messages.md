@@ -1856,7 +1856,7 @@ separate gates.
 
 #### Publish original mailbox preparation data
 
-The actual `MailboxStartup` adds three once-only operations:
+The preparation path of the actual `MailboxStartup` uses three once-only operations:
 `announce_clock()`, `announce_readiness()` and `wait_preparation_end()`.
 They use its original imported control pipes and accept no supplied frame,
 source, scope, deadline or descriptor number.
@@ -1911,6 +1911,50 @@ existing native input cases also pass. Small boot/assets/disk fixtures and
 controlled wait boundaries establish this I/O ownership contract only; fixed
 isolated main, Rust interpreter/source custody, actual Node channel/Call and
 native runtime/producer/full qualification remain separately owned work.
+
+#### Receive the original execution publication
+
+A separate `startup.receive_execution()` API can replace the EOF-only wait in
+an explicitly owned integration. It accepts no bytes, descriptor, callback,
+scope or replacement deadline. After this startup has published actual Ready,
+it claims the same sole reader as `wait_preparation_end()` before waiting on
+the original retained control pipe. Choosing either path consumes that shared
+claim; a duplicate or concurrent call refuses without stopping the original read.
+
+```python
+# After the same actual startup/input/source preparation and Ready publication:
+publication = startup.receive_execution()
+if publication is None:
+    pass  # Original parent EOF; no execution record received.
+else:
+    assert publication is startup.execution_data  # Immutable received DATA only.
+    # Future source/consumer integration must use the retained original owners.
+```
+
+The reader handles fragmented four-byte length prefixes and payloads. It
+refuses zero or more than4096 payload bytes before allocating that payload,
+partial EOF, malformed protocol5 execution data, a different scope or a digest
+that does not match the entire immutable input received by this startup. Even
+otherwise equivalent JSON with different trailing whitespace does not match.
+The original absolute startup cut and current source checks apply before and
+after each readiness wait/read; no incoming frame extends that cut.
+
+Only the claimed reader cancels its startup on a payload/read failure. An active
+read retains all imported descriptors through cancellation and attempted cleanup;
+`finish()` still waits for that actual operation to return. A caller-owned reader
+thread must be joined. Successfully received immutable labels remain inspectable
+through `execution_data` after cleanup, with no current-use permission.
+
+Five focused controls now exercise18 isolated native cases for this shared
+channel: full413136-byte input, Ready, fragmented publication, EOF, duplicate/
+concurrent claims, changed raw-input digest/scope, malformed bounds/truncation,
+original cut, replaced profile bytes and active-read cancellation/cleanup. All
+original imports and threads are consumed with no leftovers; source slots stay
+unclaimed and the prepared VM remains unused. The actual fixed main below still
+uses the EOF-only path and rejects execution bytes. This receiver grants no
+original Node/source origin, Call, VM/provider execution, spending or accounting
+authority. Actual source association, consumer/grant and producer integration
+remain separately owned.
 
 #### Fixed isolated mailbox preparation main
 
@@ -2664,9 +2708,9 @@ held maxima. Focused original Rust → Python → Rust controls check that agree
 original comparisons and canceled current SQL checks, alongside Python bounds/
 duplicate/type/path/pre-encoding refusal controls.
 
-The fixed worker still prepares files and waits for EOF. Its reviewed 82-file
-closure now includes this codec and the physical mailbox request validator
-through the credential module's closed optional branch. That main does not use
+The fixed worker still prepares files and waits for EOF. Its reviewed83-file
+closure includes this Call codec, the execution-publication codec and the physical
+mailbox request validator through the credential module's closed optional branch. That main does not use
 them to receive or publish a Call. Successful actual Call/consumer/VM/grant and
 usage-accounting qualification remain separate work; these DATA controls do not
 establish them.

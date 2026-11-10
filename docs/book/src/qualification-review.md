@@ -165,7 +165,13 @@ channel/token/epoch fence and original cut/frame/native write custody. Focused
 actual publication, foreign Node, concurrent/alias/current/canceled SQL,
 post-server revocation and joined direct-cleanup controls pass. The unchanged
 EOF-only worker rejects published execution bytes with exit1, so this establishes
-no worker acceptance, VM/Call/source/paid/accounting proof. Refusal/cancellation
+no worker acceptance, VM/Call/source/paid/accounting proof. A separate original
+startup receiver now checks one actual post-Ready publication against its held
+scope/full raw input, first cut and live source files. Five focused controls/
+18 isolated native cases pass; the shared reader claim, active cancellation/
+FD retention and no slot/VM use are checked. Original Rust source/host custody
+also passes with reviewed83-file closure. This API is not activated by the fixed
+main; actual source association and consumer/grant/producer remain pending. Refusal/cancellation
 sends none and closes with exit0. Broader qualification stays pending.
 Ownership and the
 retained diagnostic are under `docs/tasks/PEER-COLLAB.md` and

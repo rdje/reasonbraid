@@ -1,5 +1,6 @@
 """Actual original mailbox preparation I/O, files and retained pipe borrows."""
 import json
+import hashlib
 import os
 from pathlib import Path
 import select
@@ -16,6 +17,7 @@ sys.path.insert(0, str(ROOT / 'scripts'))
 sys.path.insert(0, str(ROOT / 'scripts/tests'))
 import harness_mailbox_startup_channel as channel
 import harness_mailbox_input_wire as wire
+from harness_mailbox_execute_wire import execution_frame
 from harness_mailbox_sources import MailboxProfileSources
 from harness_mailbox_startup import MailboxStartup, MailboxStartupCleanupPending
 import harness_private_store as store
@@ -106,7 +108,9 @@ def after_input_without_clock():
     def inspect(startup, _work):
         refused(startup.announce_clock)
         refused(startup.announce_readiness)
+        refused(startup.receive_execution)
         refused(startup.wait_preparation_end)
+        assert startup.execution_data is None
         assert not startup._clock_sent and not startup._ready_sent
         assert not startup._publishing and not startup._receiving
         assert startup._sources is None
@@ -115,10 +119,39 @@ def after_input_without_clock():
     return {'case': 'phase', 'joined': True, 'leftovers': result['leftovers']}
 
 
+def concurrent_execution(startup, publication_release):
+    native = channel.selectors.DefaultSelector
+    entered = threading.Event()
+    values, errors = [], []
+    class ObservedSelector(native):
+        def select(self, timeout=None):
+            entered.set()
+            return super().select(timeout)
+    def receive():
+        try:
+            values.append(startup.receive_execution())
+        except BaseException as error:
+            errors.append(error)
+    with patch.object(channel.selectors, 'DefaultSelector', ObservedSelector):
+        consumer = threading.Thread(target=receive)
+        consumer.start()
+        try:
+            assert entered.wait(2)
+            refused(startup.receive_execution)
+            refused(startup.wait_preparation_end)
+            assert not startup.is_set() and consumer.is_alive()
+        finally:
+            publication_release.set()
+            consumer.join(4)
+    assert not consumer.is_alive() and not errors and len(values) == 1, errors
+    return values[0]
+
+
 def flow(case):
     saved = os.dup(0)
     startup = source = controller = None
     stop, errors, notices = threading.Event(), [], []
+    publication_release = threading.Event()
     try:
         with roles() as (bootstrap, node_write, node_read, _producer, _reply, publish), \
                 tempfile.TemporaryDirectory(dir=ROOT / 'target', prefix='mailbox-channel-control-') as temporary:
@@ -159,8 +192,33 @@ def flow(case):
                     notices.append(json.loads(exact(node_read, size, cut)))
                     if case == 'extra':
                         assert node_write.write(b'x') == 1
-                    elif case in ('cut', 'pending-read'):
+                    elif case in ('cut', 'pending-read', 'execute-cut', 'execute-pending'):
                         assert stop.wait(4), 'original preparation wait did not finish'
+                    elif case.startswith('execute-') and case != 'execute-eof':
+                        if case == 'execute-concurrent':
+                            assert publication_release.wait(3)
+                        value = {'protocol': 5, 'kind': 'guest_mailbox_execute',
+                                 'scope_id': settings['scope_id'],
+                                 'input_sha256': hashlib.sha256(data).hexdigest()}
+                        if case == 'execute-foreign-scope':
+                            value['scope_id'] += '_foreign'
+                        elif case == 'execute-foreign-digest':
+                            value['input_sha256'] = hashlib.sha256(data[:-10]).hexdigest()
+                        payload = execution_frame(value)
+                        if case == 'execute-zero':
+                            payload = b'\0' * 4
+                        elif case == 'execute-oversized':
+                            payload = (wire.MAX_FRAME_BYTES + 1).to_bytes(4, 'big')
+                        elif case == 'execute-truncated':
+                            payload = payload[:-1]
+                        offset = 0
+                        while offset < len(payload):
+                            assert select.select([], [node_write], [], 1)[1]
+                            try:
+                                offset += os.write(node_write.fileno(), payload[offset:offset+3])
+                            except BlockingIOError:
+                                continue
+
                 except BaseException as error:
                     errors.append(error)
                 finally:
@@ -182,9 +240,57 @@ def flow(case):
                     startup.announce_readiness()
                     refused(startup.announce_readiness)
                     assert startup._ready_sent
-                    if case == 'pending-read':
-                        pending_io(startup, startup.wait_preparation_end, before_finish=source.close)
+                    if case in ('pending-read', 'execute-pending'):
+                        action = startup.receive_execution if case == 'execute-pending' else startup.wait_preparation_end
+                        pending_io(startup, action, before_finish=source.close)
                         assert source._state.finished
+                    elif case.startswith('execute-'):
+                        original_cut = startup.deadline
+                        self_argument_refused = False
+                        try:
+                            startup.receive_execution(b'caller bytes')
+                        except TypeError:
+                            self_argument_refused = True
+                        assert self_argument_refused and not startup._wait_attempted
+                        if case == 'execute-concurrent':
+                            result = concurrent_execution(startup, publication_release)
+                        elif case == 'execute-cut':
+                            with patch.object(channel.time, 'monotonic', return_value=original_cut + 1):
+                                refused(startup.receive_execution)
+                            result = None
+                        elif case == 'execute-source-changed':
+                            path = parent / 'provider.json'
+                            path.write_bytes(path.read_bytes() + b'\n')
+                            refused(startup.receive_execution)
+                            result = None
+                        elif case == 'execute-valid':
+                            native_recv = type(startup._control).recv
+                            received = []
+                            def fragmented(control, count):
+                                chunk = native_recv(control, min(count, 3))
+                                if chunk:
+                                    received.append(len(chunk))
+                                return chunk
+                            with patch.object(type(startup._control), 'recv', fragmented):
+                                result = startup.receive_execution()
+                            assert len(received) > 2 and all(0 < size <= 3 for size in received)
+                        elif case == 'execute-eof':
+                            result = startup.receive_execution()
+                        else:
+                            refused(startup.receive_execution)
+                            result = None
+                        assert startup.deadline == original_cut
+                        if case in ('execute-valid', 'execute-concurrent'):
+                            assert result is startup.execution_data
+                            assert result.scope_id == settings['scope_id']
+                            assert result.input_sha256 == hashlib.sha256(data).hexdigest()
+                            assert not startup.is_set()
+                        else:
+                            assert startup.execution_data is None and result is None
+                        refused(startup.receive_execution)
+                        refused(startup.wait_preparation_end)
+                        if case in ('execute-valid', 'execute-concurrent', 'execute-eof'):
+                            assert not startup.is_set(), 'duplicate read canceled original startup'
                     elif case == 'cut':
                         with patch.object(channel.time, 'monotonic', return_value=startup.deadline + 1):
                             refused(startup.wait_preparation_end)
@@ -197,6 +303,8 @@ def flow(case):
                     assert not source._state.vm._used
                     source.close()
                 startup.finish()
+                if case in ('execute-valid', 'execute-concurrent'):
+                    assert startup.execution_data is result  # Retained DATA after cleanup.
                 stop.set()
                 controller.join(3)
                 assert not controller.is_alive() and not errors, errors
@@ -242,8 +350,17 @@ class MailboxStartupChannelControls(unittest.TestCase):
         for case in ('phase', 'incomplete', 'extra', 'cut'):
             with self.subTest(case=case): self.child(case)
 
+    def test_original_execution_receive_matches_complete_raw_input_and_shared_once_claim(self):
+        for case in ('execute-valid', 'execute-eof', 'execute-concurrent'):
+            with self.subTest(case=case): self.child(case)
+
+    def test_execution_foreign_raw_digest_scope_bounds_and_partial_eof_refuse(self):
+        for case in ('execute-foreign-scope', 'execute-foreign-digest', 'execute-zero',
+                     'execute-oversized', 'execute-truncated', 'execute-cut', 'execute-source-changed'):
+            with self.subTest(case=case): self.child(case)
+
     def test_active_publish_and_read_keep_imports_until_actual_return(self):
-        for case in ('clock-pending', 'pending-read'):
+        for case in ('clock-pending', 'pending-read', 'execute-pending'):
             with self.subTest(case=case): self.child(case)
 
 

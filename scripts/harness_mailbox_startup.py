@@ -39,6 +39,7 @@ class MailboxStartup(_PrivateOwner):
                  '_stopped', '_finished', '_offer', '_input', '_deadline',
                  '_sources', '_cleanup_errors', '_publishing', '_clock_attempted',
                  '_clock_sent', '_ready_attempted', '_ready_sent', '_wait_attempted',
+                 '_execution',
                  '__weakref__')
 
     def __init__(self):
@@ -57,7 +58,8 @@ class MailboxStartup(_PrivateOwner):
                             ('_finished', False), ('_offer', None), ('_input', None),
                             ('_deadline', None), ('_sources', None), ('_cleanup_errors', []),
                             ('_publishing', False), ('_clock_attempted', False), ('_clock_sent', False),
-                            ('_ready_attempted', False), ('_ready_sent', False), ('_wait_attempted', False)):
+                            ('_ready_attempted', False), ('_ready_sent', False), ('_wait_attempted', False),
+                            ('_execution', None)):
             object.__setattr__(owner, name, value)
         root = SerialStartup.from_stdio()
         object.__setattr__(owner, '_root', root)
@@ -184,6 +186,21 @@ class MailboxStartup(_PrivateOwner):
         """Once wait for parent EOF; any further data refuses execution."""
         from harness_mailbox_startup_channel import _wait_preparation_end
         return _wait_preparation_end(self)
+
+    def receive_execution(self):
+        """Once read the original post-Ready publication, or return None on EOF.
+
+        This shares the sole reader claim with the EOF-only preparation wait.
+        Matched immutable labels remain DATA, never Node/source/spend permission.
+        No supplied bytes, channel, replacement cut or callback is accepted.
+        """
+        from harness_mailbox_startup_channel import _receive_execution
+        return _receive_execution(self)
+
+    @property
+    def execution_data(self):
+        """Retained matched DATA, including after close; no current-use proof."""
+        return self._execution
 
     def is_set(self):
         """Logical cancellation observation only, never new-use permission."""

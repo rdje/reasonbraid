@@ -3,6 +3,8 @@ use super::{
     failure, input_alias, open, wait, Job, MailboxHostError, NativeJob, PreparedMailboxHostInput,
 };
 use crate::MailboxStartupReadyData;
+#[cfg(unix)]
+pub use mailbox_call_receive::{MailboxHostRequestSourcesPhase, PreparedMailboxHostRequestSources};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Instant;

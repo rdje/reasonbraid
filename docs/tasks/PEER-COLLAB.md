@@ -35871,13 +35871,44 @@ silently promoted.
                       source/request/credential/producer/full remain separate.
                     Commit: REASONBRAID-REPAIR-1332; exact hash through Git.
                   - ID: `PEER-COLLAB.4.4.6.2.3.3.3.3.2`
-                    Status: `pending`
+                    Status: `done`
+                    Owner: REASONBRAID-REPAIR-1333 before code, cleana60d0851.
                     Goal: actual received Call/work association and retained
                       private request FD/bytes/extent/digest/full original run;
                       use actual held provider attempts namespace before open.
                     Acceptance: reuse physical task request reader mechanics,
                       actual file/name/binding/fault checks; no generic/task root
                       substitution or DATA-only Call becomes original custody.
+                    Scope: share physical request-file FD/read/hash/name/mode
+                      mechanics with existing task wrapper, preserving task
+                      identity diagnostics used by native task regression. New
+                      mailbox physical holder retains repository/provider attempts/
+                      work directories and request.json, checks actual directory
+                      identities/names/no nested repo and exact whole original run.
+                      Public preparation accepts only actual received Call plus
+                      same-original operator holder; once slot before awaits,
+                      retain physical/operator guards before final current waits,
+                      lifecycle+child close gates, complete-only aliases/no root
+                      backreference. No supplied work/body/cut or key access.
+                    Focused checks: actual private file/namespace/request/run
+                      positives/refusals and existing task-file controls, source/
+                      format/type compile. Positive actual original Call/request
+                      factory, complete alias/current/cancel corpus requires
+                      producer4/composed4/full9; no fake receipt ctor for tests.
+                    Owned fixture correction: first compile requires native
+                      MetadataExt import (mailbox-files.log101); next source
+                      compiles but all five controls stop in shared setup because
+                      mailbox body disallows U+0000 (mailbox-files-final.log101).
+                      Task fixture text had been reused across a stricter mailbox
+                      DATA contract; fix only NUL to literal backslash-zero, keep
+                      Unicode/CRLF/shell-like text, no production relaxation or
+                      file-guard classification from unreachable assertions.
+                    Verification: attached R1333 record; five actual physical
+                      mailbox namespace/request controls and four existing task
+                      controls pass. Original factory compiles; no successful
+                      native Call/request factory is claimed. Composed4/producer/
+                      full9 own its positive/foreign/current/alias/cancel checks.
+                    Commit: REASONBRAID-REPAIR-1333; exact hash through Git.
                   - ID: `PEER-COLLAB.4.4.6.2.3.3.3.3.3`
                     Status: `pending`
                     Goal: retained private credential/provider/source inputs
@@ -35895,6 +35926,11 @@ silently promoted.
                 Acceptance: actual focused receipts, exact positive/refusal/
                   cancel/current cut and cleanup checks, no inherited native or
                   full feature/production qualification.
+                Include successful native request-source factory, complete
+                  aliases/handle loss, foreign operator/root refusal, initial/
+                  final SQL cancellation/current mutation/cut and retained guards.
+                  R1333 compiles that factory and passes physical mailbox/task FD
+                  controls only; no copied DATA creates a Call owner for tests.
                 Include operator-source first/final factory SQL cancellation,
                   source-name/mode changes during SQL, expiry and foreign-profile
                   refusal. R1332 proves original complete aliases/canceled current
@@ -40099,7 +40135,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.2.3.3.3.3.2` | `pending` | Bind actual received Call work/request to held provider attempts namespace, private request FD/bytes/extent/hash/full original run. Operator-file custody passes focused; credential/source/producer/composed/full remain separate |
+| 1 | `PEER-COLLAB.4.4.6.2.3.3.3.3.3` | `pending` | Bind retained request/provider/credential inputs to actual received Call and same original budget call, preserving current gates/cleanup with no Host cycle. Request physical checks pass; native factory/producer/composed/full scope remains unqualified |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -69852,3 +69888,82 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   mailbox80-file/275-namespace snapshot unchanged. Freeze record before derived
   pages, normal hooks/commit, brief0/clean boundary before following Call work.
 - Commit: REASONBRAID-REPAIR-1332 (leaf PEER-COLLAB.4.4.6.2.3.3.3.3.1).
+
+
+## Change record — PEER-COLLAB.4.4.6.2.3.3.3.3.2
+
+- Change record: 2026-11-10 | REASONBRAID-REPAIR-1333 | Hold mailbox request under its original provider namespace
+- Behavior: implemented sealed actual-Call/same-original-operator request factory
+  retains private namespace/work/request guards, exact extent/hash/full input and
+  model/output declaration. Shared physical request reader preserves typed task
+  binding/diagnostics. Once claims/current/close gates and complete aliases retain
+  original resources without copied-data owner or new root/reservation.
+- Limits: five physical mailbox FD/data controls and four task-file controls pass;
+  original request factory compiles but cannot receive a successful native Call
+  from current EOF-only worker. Its positive/foreign/alias/current/cancel tests
+  remain producer/composed4/full9, explicitly unqualified. No credential/cert/
+  asset read, source/paid/known-unused/completion/accounting permission; actual
+  credential/original call association3 and host3.2.4 remain pending/unselected.
+- Documentation: current
+- [x] **ROOT CAUSE / ISSUE** — cleana60d0851 has original Call receiver and held
+  operator files, but no protected request/work association. A canonical work
+  label/digest alone can point outside trusted namespace or match another run.
+  Read actual protected staging work/request public contract, source directory/
+  file guards and task diagnostics used by native task_source regression, whole
+  mailbox source matcher, current/close/actual Call/operator ownership and book/
+  roadmap14.3/14.6/17.4 before edits. No positive native receipt exists yet; own
+  physical proof now and actual factory/producer verification separately.
+- [x] **FIX** — split physical RequestFile from typed TaskRequest wrapper. Fixed
+  request.json/read-only no-follow/private uid/mode/ACL/same-volume/nlink1/2MiB/
+  exact extent/hash/named-held stamp/repeatable read mechanics are shared; task
+  still matches its own GuestTaskRun. Diagnostic family labels no runtime/root
+  selector, all old task messages retained (including native identity prefix).
+  MailboxRequestFiles holds actual root/provider-attempts/work directories and
+  body, reopens exact names and compares original directory identities, refuses
+  unsafe/cross-namespace paths/no nested repo traversal, checks full original
+  mailbox envelope, model from held operator settings and actual received output
+  declaration. High-level prepare_request_sources accepts only actual received
+  Call plus same-original operator holder, derives every I/O name/run/cap/cut,
+  claims before waits and stores guards before final current waits. Startup→child
+  gates order registration/sync open/final mark with close, no mutex across await.
+  Sealed complete-only holder/lookup/current/phase/identity/extent/cleanup exports;
+  slot retains actual operator/physical arcs without Host backreference or key.
+- [x] **ADDRESSED / PHYSICAL** — canonical project_env cargo test --locked -j1
+  -p reasonbraid-node --lib mailbox_request_files::tests::
+  -- --nocapture --test-threads=1 exits0:5 passed/202 filtered0.28s,
+  compile1.93s, target/mailbox-request-sources_2026-11-10/mailbox-files-valid.log.
+  Actual private files/directories and validated mailbox Run DATA only, no Call/
+  Node owner fabricated. Exact namespace/request/full opaque Unicode/CRLF/literal
+  backslash-zero input, extent/SHA/model/output/repeated reads pass. Foreign work
+  prefix/run, mismatched extent/hash/model/output, equal-body file/work/attempts
+  replacement, in-place edit, symlink/hardlink/private mode/FIFO/nested .git marker
+  presence refuse. Entire attempts/work replacements contain same valid bytes;
+  actual identity cannot be replaced. Exact2MiB accepts/+1 refuses; changed
+  decoded envelope lease metadata with matching new file digest refuses; duplicate
+  injection/mutation targets positively asserted before evaluating refusal.
+- [x] **NO REGRESSION** — same canonical flags select
+  node::host_admission::control::source::request::tests:: exits0:4 passed/203
+  filtered0.01s, compile5.90s, task-files-final.log, after final all-diagnostic
+  preservation. Actual task extent/hash/whole run/repeat reads, replacement/edit,
+  symlink/hardlink/mode/FIFO/empty/overlimit/directory controls pass. Earlier
+  task-files.log also passes4/0.01s, warm0.17s, before static-message refinement;
+  identity prefix used by native integration stays exact. Node lib test build
+  compiles new original factory/exports; this does not qualify its runtime.
+  First mailbox-files.log exits101 on missing MetadataExt import; fixed before
+  execution. Next mailbox-files-final.log compile17.82s then5 setup failures/
+  0.00s: task fixture included forbidden U+0000 in mailbox body. Canonical mailbox
+  text contract/error confirms; replace only fixture NUL with literal backslash-
+  zero, preserve Unicode/CRLF/shell-like literal, no production/test weakening.
+  Final physical checks pass. Fresh raw ram-before*.json pressure72–74% available,
+  one -j1/test-thread job at a time, no peak/continuous RAM/full CI claim.
+- [x] **LOCKSTEP / PREMISES** — messages book documents implemented actual
+  factory/namespace/work/body/metadata/model/output/once/current/cleanup/alias API
+  and explicit physical-versus-original runtime qualification limit with usage.
+  Review likewise records no actual positive Call factory. Composed4 owns every
+  omitted original positive/foreign/current/cancel/alias/cut check after producer.
+  Credential/original call3 remains next; no new reservation or phase release.
+  Explicitly review changed Node Rust inputs plus three new Rust files in
+  selected premise map435→438; mailbox80-file/275-namespace snapshot and existing
+  profile/program/eight qualification records unchanged. Freeze record before
+  generated views, normal hooks/commit, brief0/clean boundary before next source.
+- Commit: REASONBRAID-REPAIR-1333 (leaf PEER-COLLAB.4.4.6.2.3.3.3.3.2).

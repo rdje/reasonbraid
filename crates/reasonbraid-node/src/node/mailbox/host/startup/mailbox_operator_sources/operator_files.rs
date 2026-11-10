@@ -122,6 +122,9 @@ impl OperatorFiles {
     pub(super) fn provider_attempts(&self) -> &str {
         &self.provider_data.attempts
     }
+    pub(super) fn model(&self) -> &str {
+        &self.provider_data.model
+    }
     pub(super) fn credential_reference(&self) -> (&str, &str) {
         (
             &self.provider_data.credential.path,

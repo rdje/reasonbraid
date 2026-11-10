@@ -8,11 +8,16 @@ use std::io;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
 use std::time::Instant;
+mod mailbox_request_sources;
+pub use mailbox_request_sources::{
+    MailboxHostRequestSourcesPhase, PreparedMailboxHostRequestSources,
+};
 
 pub(super) struct CallSlot {
     received: AtomicBool,
     native: Job,
     data: OnceLock<MailboxStartupCallData>,
+    request: OnceLock<Arc<mailbox_request_sources::RequestSlot>>,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MailboxHostCallReceivePhase {
@@ -88,6 +93,7 @@ impl PreparedMailboxHostReady {
             received: AtomicBool::new(false),
             native: OnceLock::new(),
             data: OnceLock::new(),
+            request: OnceLock::new(),
         });
         let sequence;
         {

@@ -5,6 +5,8 @@ use super::{
 use crate::{GuestMailboxProfile, HeldGuestMailboxProfile};
 #[cfg(unix)]
 pub use sources::{MailboxHostCallReceivePhase, PreparedMailboxHostReceivedCall};
+#[cfg(unix)]
+pub use sources::{MailboxHostRequestSourcesPhase, PreparedMailboxHostRequestSources};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
 use std::time::Instant;

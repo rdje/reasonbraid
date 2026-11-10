@@ -42,7 +42,7 @@ fn alias(
         slot,
     }
 }
-async fn check(
+pub(super) async fn check(
     startup: &PreparedMailboxHostStartup,
     slot: &Arc<OperatorSlot>,
 ) -> Result<(), MailboxHostError> {
@@ -117,6 +117,20 @@ impl PreparedMailboxHostStartup {
     }
 }
 impl PreparedMailboxHostOperatorSources {
+    pub(super) fn source_slot(
+        &self,
+        startup: &PreparedMailboxHostStartup,
+    ) -> Result<Arc<OperatorSlot>, MailboxHostError> {
+        if !Arc::ptr_eq(&self.startup.host, &startup.host)
+            || !Arc::ptr_eq(&self.startup.startup, &startup.startup)
+        {
+            return Err(MailboxHostError::ForeignOriginal);
+        }
+        if !self.slot.held.load(Ordering::Acquire) {
+            return Err(MailboxHostError::OperatorSourcesIncomplete);
+        }
+        Ok(self.slot.clone())
+    }
     pub async fn check_local(&self) -> Result<(), MailboxHostError> {
         if !self.slot.held.load(Ordering::Acquire) {
             return Err(MailboxHostError::OperatorSourcesIncomplete);
@@ -141,6 +155,18 @@ impl PreparedMailboxHostOperatorSources {
     }
     pub fn is_same_operator_sources(&self, other: &Self) -> bool {
         Arc::ptr_eq(&self.slot, &other.slot)
+    }
+}
+impl OperatorSlot {
+    pub(super) fn request_settings(&self) -> Result<(&str, &str), MailboxHostError> {
+        if !self.held.load(Ordering::Acquire) {
+            return Err(MailboxHostError::OperatorSourcesIncomplete);
+        }
+        let files = self
+            .files
+            .get()
+            .ok_or(MailboxHostError::OperatorSourcesIncomplete)?;
+        Ok((files.provider_attempts(), files.model()))
     }
 }
 

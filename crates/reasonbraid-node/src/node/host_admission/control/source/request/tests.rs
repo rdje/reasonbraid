@@ -41,7 +41,7 @@ fn original_private_request_checks_extent_hash_task_and_repeatable_held_reads() 
     let (_fixture, work, task, bytes) = setup();
     let held =
         TaskRequest::open(&work, bytes.len() as u64, MAX_BYTES, &digest(&bytes), &task).unwrap();
-    assert_eq!(held.bytes, bytes);
+    assert_eq!(held.held.bytes, bytes);
     held.check(&work).unwrap();
     held.check(&work).unwrap();
 }

@@ -11,6 +11,8 @@ use reasonbraid_core::{MailboxCallId, MailboxCommandId};
 pub use startup::{MailboxHostCallReceivePhase, PreparedMailboxHostReceivedCall};
 #[cfg(unix)]
 pub use startup::{MailboxHostOperatorSourcesPhase, PreparedMailboxHostOperatorSources};
+#[cfg(unix)]
+pub use startup::{MailboxHostRequestSourcesPhase, PreparedMailboxHostRequestSources};
 use std::collections::HashMap;
 use std::sync::{Arc, OnceLock, Weak};
 use std::time::Instant;
@@ -255,6 +257,8 @@ pub enum MailboxHostError {
     StartupClaimed,
     StartupIncomplete,
     StartupClosed,
+    RequestSourcesClaimed,
+    RequestSourcesIncomplete,
     OperatorSourcesClaimed,
     OperatorSourcesIncomplete,
     StartupData,
@@ -318,6 +322,8 @@ impl std::fmt::Display for MailboxHostError {
             Self::CallConflict => "mailbox host original call lifecycle conflicts",
             Self::StartupClaimed => "mailbox host original startup is already claimed",
             Self::StartupIncomplete => "mailbox host original startup preparation is incomplete",
+            Self::RequestSourcesClaimed => "mailbox original request sources are already claimed",
+            Self::RequestSourcesIncomplete => "mailbox original request sources are incomplete",
             Self::OperatorSourcesClaimed => "mailbox original operator sources are already claimed",
             Self::OperatorSourcesIncomplete => "mailbox original operator sources are incomplete",
             Self::StartupClosed => "mailbox host original startup registration is closed",

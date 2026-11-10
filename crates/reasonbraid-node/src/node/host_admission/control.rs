@@ -36,6 +36,7 @@ mod source;
 pub use offer::HostFixtureConfig;
 pub use prepared::{HostFixturePrepareError, PreparedHostFixture};
 pub use process::{HostFixtureProcessError, HostFixtureWorker, StoppedHostFixture};
+pub(in crate::node) use source::MailboxRequestFiles;
 pub(super) use source::{
     GuestWork, WorkerFiles, WorkerSource, GUEST_ACTIONS_BROKER_SCRIPT, GUEST_BROKER_SCRIPT,
     GUEST_SCRIPT, GUEST_SERIAL_BROKER_SCRIPT, GUEST_SOURCE_BROKER_SCRIPT, GUEST_TASK_BROKER_SCRIPT,

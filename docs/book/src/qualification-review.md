@@ -100,6 +100,12 @@ privacy controls passing. The shared reader's explicit private mode rejects
 parent drift while its ordinary protected mode remains compatible. Referenced
 attempts/assets/certificates/keys remain unopened by this API; actual request/
 namespace/credential/call association and source-use qualification remain pending.
+Request-source factory is implemented and type-compiled with five physical
+mailbox namespace/request controls and four existing task-file controls passing.
+Its actual original-Call factory/alias/foreign/current/cancel verification remains
+unqualified until the producer/composed owners can supply successful receipts;
+no physical file fixture manufactures a Call owner. Credential/original budget-
+call/source-use and broader qualification remain pending.
 Ownership and the
 retained diagnostic are under `docs/tasks/PEER-COLLAB.md` and
 `docs/tasks/artifacts/peer-collab/mailbox_bytecode_2026_11_10/README.md`.

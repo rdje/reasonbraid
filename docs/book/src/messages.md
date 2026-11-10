@@ -2671,6 +2671,61 @@ interface, not evidence of a successful Call from the current EOF-only worker.
 Held request/provider/credential association and actual source/paid-use admission
 remain separate work.
 
+#### Hold a request under the selected provider namespace
+
+The implemented factory is
+`received.prepare_request_sources(&operator).await`. It requires an actual
+received Call and the operator-file holder from that same original startup;
+another original refuses before the claim/open. The caller supplies no work
+name, request bytes, descriptor, model, limit or replacement cut.
+
+```rust
+let request = received.prepare_request_sources(&operator).await?;
+request.check_local().await?;
+let held_extent = request.request_bytes(); // actual held bytes, not usage
+request.finish_child_cleanup().await?;
+```
+
+The physical holder opens the protected provider attempts directory, the private
+work directory beneath it, and only its fixed `request.json`. Paths must remain
+canonical, under that selected namespace, on the repository volume, with safe
+ownership/modes/ACLs and no symlink or nested-repository traversal. Repeated
+checks compare the actual root/attempts/work directory identities and the exact
+held/named request file. Matching bytes in replacement directories/files cannot
+replace those guards. No work is created or adopted as a new execution owner.
+
+The read-only request must have the exact declared extent and SHA-256, from 1
+through 2 MiB. Its final user text must match the **whole original mailbox
+envelope**, including metadata, unchanged. Duplicate JSON keys or a changed
+envelope refuse even if the new file's own digest is internally consistent.
+The request model must agree with the held operator settings and its output
+limit with the received declaration. These are file/label association checks;
+full provider schema, actual source/credential and budget-call admission remain
+separate gates.
+
+Physical request-file mechanics are shared with the existing task wrapper;
+each wrapper still compares its own independent run type. The diagnostic family
+tag labels file errors only and selects no task/mailbox runtime or Node root.
+Existing task identity diagnostics remain compatible.
+
+`PreparedMailboxHostRequestSources` is sealed and retains the actual received
+Call and same operator/file guards. `retained_request_sources()` aliases only a
+complete slot; `local_request_sources_phase()` returns `Unclaimed`, `Claimed` or
+`Held` DATA. Claim/open/final marks are ordered with startup and child close,
+with no mutex across an await. Stored guards survive cancellation and repeated
+current/source checks. The slot has no strong Host backreference. This API reads
+no key/certificate/asset, starts no provider/worker, creates no reservation and
+supplies no known-unused, completion or accounting proof.
+
+Five focused native **physical file** controls pass namespace/input/model/output/
+digest/extent binding, file and directory replacement, unsafe paths/types/modes,
+whole-envelope metadata change/duplicates and the exact 2 MiB boundary. Four
+existing task-file controls pass against the shared reader. The original-Call
+factory compiles with those controls, but has no successful native Call receipt
+available from the current EOF-only worker. Its positive/foreign/current/canceled
+factory/alias checks remain explicitly unqualified under the producer/composed
+owners; these file fixtures construct no original Call owner.
+
 #### Retain the local call allocation
 
 The source adds `MailboxHostLocalIntent::reserve_local_call(maximum)`. The

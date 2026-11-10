@@ -2,6 +2,8 @@
 use super::{MailboxHostError, PreparedMailboxHostStartup};
 #[cfg(unix)]
 pub use environment::{MailboxHostCallReceivePhase, PreparedMailboxHostReceivedCall};
+#[cfg(unix)]
+pub use environment::{MailboxHostRequestSourcesPhase, PreparedMailboxHostRequestSources};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
 use std::time::Instant;

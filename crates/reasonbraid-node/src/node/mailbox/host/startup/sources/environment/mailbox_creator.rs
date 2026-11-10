@@ -3,6 +3,8 @@ use super::{MailboxHostError, PreparedMailboxHostEnvironment};
 use crate::node::host_admission::MailboxChannel;
 #[cfg(unix)]
 pub use mailbox_launch::{MailboxHostCallReceivePhase, PreparedMailboxHostReceivedCall};
+#[cfg(unix)]
+pub use mailbox_launch::{MailboxHostRequestSourcesPhase, PreparedMailboxHostRequestSources};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
 use std::time::Instant;

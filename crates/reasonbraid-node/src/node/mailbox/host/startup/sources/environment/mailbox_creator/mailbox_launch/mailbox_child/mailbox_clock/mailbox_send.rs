@@ -2,6 +2,8 @@
 use super::super::{failure, open, wait, Job, NativeJob};
 use super::{clock_alias, MailboxHostError, PreparedMailboxHostClock};
 use crate::node::host_admission::MailboxChannel;
+#[cfg(unix)]
+pub use mailbox_ready::{MailboxHostRequestSourcesPhase, PreparedMailboxHostRequestSources};
 use std::io;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};

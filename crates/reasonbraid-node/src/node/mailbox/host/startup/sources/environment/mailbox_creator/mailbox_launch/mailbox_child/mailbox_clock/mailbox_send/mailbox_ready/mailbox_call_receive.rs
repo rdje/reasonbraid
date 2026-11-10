@@ -10,8 +10,9 @@ use std::sync::{Arc, OnceLock};
 use std::time::Instant;
 mod mailbox_request_sources;
 pub use mailbox_request_sources::{
-    MailboxHostRequestSourcesPhase, MailboxHostSourceInputsPhase,
-    PreparedMailboxHostRequestSources, PreparedMailboxHostSourceInputs,
+    MailboxHostCredentialInputsPhase, MailboxHostRequestSourcesPhase, MailboxHostSourceInputsPhase,
+    PreparedMailboxHostCredentialInputs, PreparedMailboxHostRequestSources,
+    PreparedMailboxHostSourceInputs,
 };
 
 pub(super) struct CallSlot {
@@ -254,10 +255,19 @@ impl ReadySlot {
         // bookkeeping to join them, and preserve the conservative error.
         let (calls, poison) = self.call_snapshot();
         let mut result = poison.map_or(Ok(()), Err);
-        for slot in calls {
+        for slot in &calls {
             if slot.native.get().is_some() {
                 let joined = wait(&slot.native).await;
                 result = result.and(joined);
+            }
+        }
+        // All actual Call readers are joined before closing any retained key
+        // cells. Child close already prevents new registration/open; no current
+        // alias, live cut or complete source factory is needed for this drain.
+        for slot in calls {
+            if let Some(request) = slot.request.get() {
+                let closed = request.close_credentials().map_err(Arc::new);
+                result = result.and(closed);
             }
         }
         result

@@ -119,8 +119,13 @@ remain unqualified until a producer emits a Call. Complete bounded closed
 provider validation is now integrated before source-input certificate open:
 four DATA/Python-agreement controls and one actual protected request-file gate
 control pass, including the sole wider original text and matching-input remote
-reference/tool refusal. The original factory type-compiles only. No key is read;
-private credential access, source-use and broader qualification remain pending.
+reference/tool refusal. Private credential preparation/close and registered-cell
+cleanup are now implemented/type-compiled: five physical synthetic key/file/cell
+controls, the corrected isolated provider Unicode prerequisite and native
+pending-reader cleanup pass. Actual original credential factory/registered-key
+drain has no successful native Call available and remains unqualified under
+composed/producer/full owners. No native key consumer, source-use/provider/paid
+permission or zeroization claim is introduced. Broader qualification stays pending.
 Ownership and the
 retained diagnostic are under `docs/tasks/PEER-COLLAB.md` and
 `docs/tasks/artifacts/peer-collab/mailbox_bytecode_2026_11_10/README.md`.

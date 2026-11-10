@@ -4,8 +4,9 @@ use super::{MailboxHostError, PreparedMailboxHostStartup};
 pub use environment::{MailboxHostCallReceivePhase, PreparedMailboxHostReceivedCall};
 #[cfg(unix)]
 pub use environment::{
-    MailboxHostRequestSourcesPhase, MailboxHostSourceInputsPhase,
-    PreparedMailboxHostRequestSources, PreparedMailboxHostSourceInputs,
+    MailboxHostCredentialInputsPhase, MailboxHostRequestSourcesPhase, MailboxHostSourceInputsPhase,
+    PreparedMailboxHostCredentialInputs, PreparedMailboxHostRequestSources,
+    PreparedMailboxHostSourceInputs,
 };
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};

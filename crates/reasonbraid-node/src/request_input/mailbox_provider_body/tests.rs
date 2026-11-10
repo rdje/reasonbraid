@@ -177,7 +177,13 @@ fn exact_byte_and_structure_text_bounds_refuse_without_changing_original() {
     let mut v = base.clone();
     v["instructions"] = json!("contains\0nul");
     assert!(!accepts(&run, &encode(&v)));
-    assert!(!accepts(&run, b"{\"input\":[\"\\ud800\"]}"));
+    let valid = String::from_utf8(encode(&base)).unwrap();
+    assert!(accepts(&run, valid.as_bytes()));
+    let target = "\"session\":\"fixture\"";
+    assert_eq!(valid.matches(target).count(), 1);
+    let invalid = valid.replace(target, "\"session\":\"\\ud800\"");
+    assert_eq!(invalid.matches("\\ud800").count(), 1);
+    assert!(!accepts(&run, invalid.as_bytes()));
 }
 #[test]
 fn independent_current_python_mailbox_validator_agrees_with_closed_corpus() {

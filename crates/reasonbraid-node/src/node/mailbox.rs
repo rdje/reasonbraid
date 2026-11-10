@@ -5,12 +5,13 @@ use crate::{MailboxOriginalReceive, MailboxWireOriginalData};
 pub use host::{MailboxHostCallReceivePhase, PreparedMailboxHostReceivedCall};
 pub use host::{MailboxHostCallSourcePhase, PreparedMailboxHostCallSource};
 #[cfg(unix)]
-pub use host::{MailboxHostOperatorSourcesPhase, PreparedMailboxHostOperatorSources};
-#[cfg(unix)]
 pub use host::{
-    MailboxHostRequestSourcesPhase, MailboxHostSourceInputsPhase,
-    PreparedMailboxHostRequestSources, PreparedMailboxHostSourceInputs,
+    MailboxHostCredentialInputsPhase, MailboxHostRequestSourcesPhase, MailboxHostSourceInputsPhase,
+    PreparedMailboxHostCredentialInputs, PreparedMailboxHostRequestSources,
+    PreparedMailboxHostSourceInputs,
 };
+#[cfg(unix)]
+pub use host::{MailboxHostOperatorSourcesPhase, PreparedMailboxHostOperatorSources};
 use reasonbraid_core::{MailboxCommandId, RequestId};
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};

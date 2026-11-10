@@ -1,4 +1,4 @@
-//! Actual request/original budget/private certificate custody, never key access.
+//! Actual request/budget/certificate custody; private credential lease is separate.
 use super::{alias as request_alias, MailboxHostError, PreparedMailboxHostRequestSources};
 use crate::node::mailbox::host::calls::BoundCallSource;
 use crate::PreparedMailboxHostCallSource;
@@ -7,6 +7,10 @@ use std::sync::{Arc, OnceLock};
 use std::time::Instant;
 mod mailbox_certificate;
 use mailbox_certificate::HeldMailboxCertificate;
+mod mailbox_credential_inputs;
+pub use mailbox_credential_inputs::{
+    MailboxHostCredentialInputsPhase, PreparedMailboxHostCredentialInputs,
+};
 
 // Actual terminal call/source refs plus FD guard, never a Host backreference.
 pub(super) struct InputSlot {
@@ -14,6 +18,7 @@ pub(super) struct InputSlot {
     cut: Instant,
     certificate: OnceLock<HeldMailboxCertificate>,
     body: OnceLock<Vec<u8>>,
+    credential: OnceLock<Arc<mailbox_credential_inputs::CredentialSlot>>,
     held: AtomicBool,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -122,6 +127,7 @@ impl PreparedMailboxHostRequestSources {
             budget,
             certificate: OnceLock::new(),
             body: OnceLock::new(),
+            credential: OnceLock::new(),
             held: AtomicBool::new(false),
         });
         {
@@ -232,5 +238,14 @@ impl PreparedMailboxHostSourceInputs {
     }
     pub async fn finish_child_cleanup(&self) -> Result<(), MailboxHostError> {
         self.request.finish_child_cleanup().await
+    }
+}
+
+impl InputSlot {
+    pub(super) fn close_credentials(&self) -> std::io::Result<()> {
+        match self.credential.get() {
+            Some(slot) => slot.close(),
+            None => Ok(()),
+        }
     }
 }

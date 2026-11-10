@@ -158,6 +158,17 @@ impl PreparedMailboxHostOperatorSources {
     }
 }
 impl OperatorSlot {
+    pub(super) fn credential_reference(&self) -> Result<(&str, &str), MailboxHostError> {
+        if !self.held.load(Ordering::Acquire) {
+            return Err(MailboxHostError::OperatorSourcesIncomplete);
+        }
+        Ok(self
+            .files
+            .get()
+            .ok_or(MailboxHostError::OperatorSourcesIncomplete)?
+            .credential_reference())
+    }
+
     pub(super) fn certificate_references(&self) -> Result<(&str, &str), MailboxHostError> {
         if !self.held.load(Ordering::Acquire) {
             return Err(MailboxHostError::OperatorSourcesIncomplete);

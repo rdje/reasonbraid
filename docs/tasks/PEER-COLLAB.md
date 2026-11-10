@@ -35754,13 +35754,18 @@ silently promoted.
                       Commit: REASONBRAID-REPAIR-1329; exact hash through Git.
 
               - ID: `PEER-COLLAB.4.4.6.2.3.3.3`
-                Status: `active`
+                Status: `done`
                 Goal: original received Call and held request/provider credential
                   source association, exact full run/hash/name and current gates
                   after SQL waits, coordinated with host3.2.4.
                 Acceptance: actual original private file/changed name/SQL wait/
                   cancel controls, no copied offer becomes source-origin proof;
                   keep every native/Child/thread/FD owner until actual cleanup.
+                Implementation closure R1337: source/receipt/credential
+                  interfaces implemented with scoped focused controls only.
+                  Successful original received factories/cut/current/cancel/alias
+                  corpus is explicitly deferred to composed4/producer/full9;
+                  this status does not claim full/native source qualification.
                 Concrete split before code:1 finite closed protocol5 Call DATA
                   and independent Python/Rust agreement against original scope/
                   full input SHA/count/extent/token caps;2 actual once received
@@ -35834,7 +35839,7 @@ silently promoted.
                     fault corpus remain producer/composed qualification owners.
                   Commit: REASONBRAID-REPAIR-1331; exact hash through Git.
                 - ID: `PEER-COLLAB.4.4.6.2.3.3.3.3`
-                  Status: `active`
+                  Status: `done`
                   Goal: actual received Call binds held private request/provider/
                     credential source names/FD/bytes/full original run/digests,
                     current checks after SQL and retained consumer cleanup.
@@ -35910,7 +35915,7 @@ silently promoted.
                       full9 own its positive/foreign/current/alias/cancel checks.
                     Commit: REASONBRAID-REPAIR-1333; exact hash through Git.
                   - ID: `PEER-COLLAB.4.4.6.2.3.3.3.3.3`
-                    Status: `active`
+                    Status: `done`
                     Goal: retained private credential/provider/source inputs
                       bound to actual received Call and same original budget call,
                       current gates after waits/cleanup, no strong Host cycle.
@@ -35955,7 +35960,7 @@ silently promoted.
                         consumed, full hold/first cuts/no registry cycle intact.
                       Commit: REASONBRAID-REPAIR-1334; exact hash through Git.
                     - ID: `PEER-COLLAB.4.4.6.2.3.3.3.3.3.2`
-                      Status: `active`
+                      Status: `done`
                       Goal: private credential/certificate/source inputs bound
                         to actual received request/operator and same-original
                         once budget binding, current checks before key reads and
@@ -35990,7 +35995,7 @@ silently promoted.
                           installed mkfifo fixture convention, keep FIFO refusal.
                         Commit: REASONBRAID-REPAIR-1335; exact hash through Git.
                       - ID: `PEER-COLLAB.4.4.6.2.3.3.3.3.3.2.2`
-                        Status: `active`
+                        Status: `done`
                         Goal: complete bounded typed provider request validation
                           before actual private versioned credential read; retain
                           actual immutable source-input/call/request/operator
@@ -36025,7 +36030,7 @@ silently promoted.
                             successful native Call/runtime remains composed4.
                           Commit: REASONBRAID-REPAIR-1336; exact hash through Git.
                         - ID: `PEER-COLLAB.4.4.6.2.3.3.3.3.3.2.2.2`
-                          Status: `pending`
+                          Status: `done`
                           Goal: actual private bounded versioned credential FD
                             lease only after complete actual validated source
                             inputs/current gates; same original immutable cuts,
@@ -36033,6 +36038,32 @@ silently promoted.
                           Acceptance: physical synthetic key/schema/secret/
                             current/file/cut/collision controls; actual factory
                             positive/foreign/cancel/aliases stays composed4/producer.
+                          Owner: REASONBRAID-REPAIR-1337 before code, clean5cade153.
+                          Scope: actual once private credential FD/data cell on
+                            retained original validated input slot, aliases/
+                            current/cut/version/redaction and explicit actual
+                            close. Attachment-only incomplete cleanup traverses
+                            registered credential cells after native joins,
+                            without forged complete aliases/current gates or
+                            accounting credit; no native key user exists yet.
+                            Recover poisoned bookkeeping only to close actual
+                            file and preserve error, never grant continuing use.
+                          Owned test-quality defect: existing unpaired-surrogate
+                            negative in provider bounds control also lacks the
+                            required valid body shape. It proves overall refusal
+                            only, not isolated Unicode rejection. Replace with
+                            otherwise valid full body and positively asserted
+                            single metadata-string byte mutation as part of
+                            pre-key contract checks; no production UTF-8 defect
+                            or broader qualification is inferred.
+                          Verification: attached R1337 record; five physical
+                            private file/cell/current/schema/cut/reflection/close
+                            controls, corrected valid-baseline Unicode control
+                            and real Ready/pending-reader cleanup pass. Original
+                            credential factory/attachment key drain compiles;
+                            actual positive/cancel/alias/close/foreign factory
+                            proofs remain composed4/producer, no fake Call owner.
+                          Commit: REASONBRAID-REPAIR-1337; exact hash through Git.
                           Preserve actual raw request FD/hash/extent; R1336's
                             immutable canonical shadow is for decoded secret
                             reflection checks, never substitute it as original
@@ -36060,6 +36091,14 @@ silently promoted.
                   waits/current drift/cancel/aliases. R1336 proves pure schema/
                   Python agreement and physical held-file gate only; source-
                   input factory runtime still awaits successful native Call.
+                  Include actual original credential first/final SQL factory
+                  cancellation (before/after key I/O), complete/closed aliases,
+                  operator/key/current mutation/expiry, handle loss/no cycle,
+                  attachment-only actual incomplete key-cell drain through native
+                  cleanup cancellation, repeated close and combined poison/
+                  native-first-error retention. R1337 proves physical file/cell
+                  only; actual key consumers must join before any later native
+                  source cleanup/known-unused proof, no consumer is added here.
                 Include successful native request-source factory, complete
                   aliases/handle loss, foreign operator/root refusal, initial/
                   final SQL cancellation/current mutation/cut and retained guards.
@@ -40269,7 +40308,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.2.3.3.3.3.3.2.2.2` | `pending` | Hold actual private versioned credential only after original validated source-input/current guards; preserve immutable cuts, raw request identity and canonical reflection shadow. Actual Call/composed/full qualification remains separate |
+| 1 | `PEER-COLLAB.4.4.6.3.2.4` | `pending` | Read current original request/budget/profile/credential custody interfaces and decompose remaining source-use boundary before code; reconcile producer/composed proof dependencies without new reservation or qualification promotion |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -70341,3 +70380,95 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   80-file/275-namespace snapshot unchanged; no qualification promotion. Freeze
   record, generate book, normal hooks/commit, brief0 and clean boundary.
 - Commit: REASONBRAID-REPAIR-1336 (leaf PEER-COLLAB.4.4.6.2.3.3.3.3.3.2.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.6.2.3.3.3.3.3.2.2.2
+
+- Change record: 2026-11-10 | REASONBRAID-REPAIR-1337 | Retain and close original private credential inputs after typed validation
+- Behavior: sealed actual validated source-input factory claims one retained
+  private credential cell before waits, derives selected key/version/body/cut
+  from original guards and stores actual FD/bytes before final SQL checks.
+  Complete aliases/current/closed observations never expose key content. Explicit
+  close and existing native drain traverse actual cells, including incomplete
+  claims, without fresh admission/cut or accounting authority.
+- Limits: five physical key/file/cell controls, corrected provider prerequisite
+  and real pinned Ready/pending-reader cleanup pass only. Original credential
+  factory and registered-key attachment drain compile but cannot execute without
+  successful native Call; all positive/current/cancel/foreign/alias/cut/drain
+  qualification remains composed4/producer/full9. No native key consumer, source-
+  use/provider/paid/completion/refund permission or memory-zeroization claim.
+- Documentation: current
+- [x] **ROOT CAUSE / ISSUE** — clean5cade153 has actual validated source inputs
+  and immutable canonical reflection shadow, but intentionally leaves key bytes
+  unopened. Read private versioned Python key lease/current/source contracts,
+  shared private file reader, actual retained request/operator/budget/CA/body/
+  call cuts, native job/read cleanup traversal, roadmap14.3/14.6/17.4 and book.
+  Key claims/guards must survive canceled factories and close through actual
+  retained cells, never copied DATA or forged complete source handles. Also own
+  weak surrogate negative: previous incomplete JSON body proves general refusal,
+  not isolated Unicode rejection; correct its baseline before key preconditions.
+- [x] **FIX** — original SourceInputs.prepare_credential_inputs claims one cell
+  before current/SQL waits, derives path/version from same held operator, exact
+  canonical shadow from validated input slot and unchanged min call/source cut.
+  After actual source/current checks, synchronous lifecycle→child gates guard
+  private key open/storage before final waits/held mark. Guard/slot has no public
+  DATA/row constructor, Clone/serde, key getter or strong Host backreference.
+  Private file1024-byte cap, exact closed string version/kind=api-key/value schema,
+  version match/ASCII bounds, safe private owner/parent/mode/ACL/same-volume/
+  no-link/no-nested-repo and repeated held/named bytes/stamps. API value8..512
+  permitted ASCII; canonical decoded reflection refuses before retained use.
+  Existing absolute cut must remain live/within45s; it is never recreated or
+  renewed. Complete aliases, nonsecret version/cut/identity/current checks and
+  Unclaimed/Claimed/Held/Closing/Closed DATA. Close stops continuing checks before
+  mutex wait, takes/drops actual retained key storage and then marks Closed.
+  Recover poisoned bookkeeping only to consume storage, still error. Original
+  Call-bank native join loop then closes every registered key cell through
+  request/input slots, including incomplete factories, without lookup fabrication
+  or current checks. No native key consumer is added; future source consumer
+  ownership/join/admission remains separate before any known-unused proof.
+- [x] **ADDRESSED / PHYSICAL** — canonical project_env cargo test --locked -j1
+  -p reasonbraid-node --lib mailbox_credential_inputs::
+  -- --nocapture --test-threads=1 exits0:5 passed/216 filtered0.17s,
+  compile26.46s. target/mailbox-credential-inputs_2026-11-10/credential.log
+  and credential-receipt.json retain native command/status. Actual synthetic
+  private file/version/schema/repeated current/name/cut passes; equal-body
+  replacement, same-inode mutation, parent/file mode, hardlink/symlink/FIFO
+  refuse. Exact1024/+1 and value512/513, wrong version/kind/type/unknown fields/
+  duplicate known key/characters covered. Escaped ASCII reflection is first
+  positively absent in raw bytes, canonicalized then refused. Missing-name
+  expired/46s cuts return exact lease refusal before filesystem open; actual
+  100ms first cut expires without renewal. Actual private storage cell normal/
+  poisoned close takes/drops File guard, rejects current use and repeats closed
+  semantics; controlled panic thread joins and original poison remains error.
+  No public original owner is fabricated and no OS descriptor-reuse census or
+  zeroization proof is inferred from File ownership/drop.
+- [x] **NO REGRESSION** — same canonical flags select
+  request_input::mailbox_provider_body::tests::exact_byte_and_structure_text_bounds_refuse_without_changing_original
+  exits0:1 passed/220 filtered0.05s, warm0.34s, provider.log/receipt. Otherwise
+  fully valid accepted body has exactly one asserted metadata string replaced
+  by one unpaired-surrogate escape; refusal now isolates decoding with original
+  final-user/required fields intact. Existing exact body/text/item bounds remain.
+  Same flags with --ignored select
+  original_mailbox_ready_uses_real_pinned_file_preparation_and_direct_cleanup
+  exits0:1 passed/220 filtered2.74s, warm0.17s, native.log/receipt. Immutable
+  f7fa13e6ec564b42b6b6b700e6268427/assets inputs: real pinned original file-
+  preparation Ready/provider-profile refusal/pending Call cancellation/all
+  registered native jobs/direct wait pass. Original transport InvalidData first
+  cause/hold/startup cut unchanged. That route emits no Call/key cell and reads
+  no key; native registered-key drain/credential factory positive remains
+  explicitly unqualified. Installed executable handle read-only/no query/VM/
+  provider/accounting operation. Fresh raw focused RAM JSONs pressure72%
+  available, one -j1/test-thread job at a time; no peak/continuous/full CI claim.
+- [x] **LOCKSTEP / PREMISES** — messages book documents actual credential
+  factory/closed private envelope/API example, schema/reflection/privacy/cut,
+  retained incomplete claims, complete/closed aliases, explicit/native drain,
+  poison and no key getter/zeroization/refund/paid/native-positive claims. Review
+  and composed4 retain all omitted actual factory/native-key/close/cancel proof.
+  Source/receipt/credential implementation parents close with these focused
+  limits; profile composed4/producer/full9 and original source-use host3.2.4
+  remain separate. Next read/decompose host3.2.4 against actual APIs and pending
+  producer/dependency proof before source changes. Explicit twenty changed Rust
+  inputs reviewed, selected map443→445 includes two modules; profile/program/
+  eight qualification fields and fixed mailbox80-file/275-namespace snapshot
+  unchanged. Freeze record, generate book, normal hooks/commit, brief0/clean.
+- Commit: REASONBRAID-REPAIR-1337 (leaf PEER-COLLAB.4.4.6.2.3.3.3.3.3.2.2.2).

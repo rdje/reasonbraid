@@ -11,12 +11,13 @@ use reasonbraid_core::{MailboxCallId, MailboxCommandId};
 #[cfg(unix)]
 pub use startup::{MailboxHostCallReceivePhase, PreparedMailboxHostReceivedCall};
 #[cfg(unix)]
-pub use startup::{MailboxHostOperatorSourcesPhase, PreparedMailboxHostOperatorSources};
-#[cfg(unix)]
 pub use startup::{
-    MailboxHostRequestSourcesPhase, MailboxHostSourceInputsPhase,
-    PreparedMailboxHostRequestSources, PreparedMailboxHostSourceInputs,
+    MailboxHostCredentialInputsPhase, MailboxHostRequestSourcesPhase, MailboxHostSourceInputsPhase,
+    PreparedMailboxHostCredentialInputs, PreparedMailboxHostRequestSources,
+    PreparedMailboxHostSourceInputs,
 };
+#[cfg(unix)]
+pub use startup::{MailboxHostOperatorSourcesPhase, PreparedMailboxHostOperatorSources};
 use std::collections::HashMap;
 use std::sync::{Arc, OnceLock, Weak};
 use std::time::Instant;
@@ -263,6 +264,9 @@ pub enum MailboxHostError {
     StartupClosed,
     CallSourceClaimed,
     CallSourceIncomplete,
+    CredentialInputsClaimed,
+    CredentialInputsIncomplete,
+    CredentialInputsClosed,
     SourceInputsClaimed,
     SourceInputsIncomplete,
     RequestSourcesClaimed,
@@ -332,6 +336,13 @@ impl std::fmt::Display for MailboxHostError {
             Self::StartupIncomplete => "mailbox host original startup preparation is incomplete",
             Self::CallSourceClaimed => "mailbox original call source binding is already claimed",
             Self::CallSourceIncomplete => "mailbox original call source binding is incomplete",
+            Self::CredentialInputsClaimed => {
+                "mailbox original credential inputs are already claimed"
+            }
+            Self::CredentialInputsIncomplete => "mailbox original credential inputs are incomplete",
+            Self::CredentialInputsClosed => {
+                "mailbox original credential inputs are closing or closed"
+            }
             Self::SourceInputsClaimed => "mailbox original source inputs are already claimed",
             Self::SourceInputsIncomplete => "mailbox original source inputs are incomplete",
             Self::RequestSourcesClaimed => "mailbox original request sources are already claimed",

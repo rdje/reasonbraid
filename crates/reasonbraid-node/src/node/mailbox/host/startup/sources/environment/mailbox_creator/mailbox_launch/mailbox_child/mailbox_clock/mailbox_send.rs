@@ -4,8 +4,9 @@ use super::{clock_alias, MailboxHostError, PreparedMailboxHostClock};
 use crate::node::host_admission::MailboxChannel;
 #[cfg(unix)]
 pub use mailbox_ready::{
-    MailboxHostRequestSourcesPhase, MailboxHostSourceInputsPhase,
-    PreparedMailboxHostRequestSources, PreparedMailboxHostSourceInputs,
+    MailboxHostCredentialInputsPhase, MailboxHostRequestSourcesPhase, MailboxHostSourceInputsPhase,
+    PreparedMailboxHostCredentialInputs, PreparedMailboxHostRequestSources,
+    PreparedMailboxHostSourceInputs,
 };
 use std::io;
 use std::sync::atomic::{AtomicBool, Ordering};

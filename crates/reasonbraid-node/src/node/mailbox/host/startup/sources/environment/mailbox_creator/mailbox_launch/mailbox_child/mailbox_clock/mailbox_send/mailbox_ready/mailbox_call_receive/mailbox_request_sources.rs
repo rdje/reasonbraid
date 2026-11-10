@@ -9,7 +9,10 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
 use std::time::Instant;
 mod mailbox_source_inputs;
-pub use mailbox_source_inputs::{MailboxHostSourceInputsPhase, PreparedMailboxHostSourceInputs};
+pub use mailbox_source_inputs::{
+    MailboxHostCredentialInputsPhase, MailboxHostSourceInputsPhase,
+    PreparedMailboxHostCredentialInputs, PreparedMailboxHostSourceInputs,
+};
 
 pub(super) struct RequestSlot {
     operator: Arc<OperatorSlot>,
@@ -196,5 +199,14 @@ impl PreparedMailboxHostRequestSources {
     }
     pub async fn finish_child_cleanup(&self) -> Result<(), MailboxHostError> {
         self.received.finish_child_cleanup().await
+    }
+}
+
+impl RequestSlot {
+    pub(super) fn close_credentials(&self) -> std::io::Result<()> {
+        match self.inputs.get() {
+            Some(inputs) => inputs.close_credentials(),
+            None => Ok(()),
+        }
     }
 }

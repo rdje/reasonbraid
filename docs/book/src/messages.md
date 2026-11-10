@@ -2812,9 +2812,74 @@ cancellation and joined cleanup also pass. The successful native header-cut path
 and original received source-input factory compile but remain unqualified until
 the producer/composed owners supply a successful native Call. These tests create
 no receipt owner from copied DATA. Complete typed provider validation is now
-implemented before certificate use; private versioned credential access follows
-in its own leaf. **This factory reads no key** and grants no source use, provider
-dispatch or paid permission.
+implemented before certificate use. **This source-input factory reads no key**
+and grants no source use, provider dispatch or paid permission. The separate
+credential factory below performs private key preparation.
+
+#### Hold and close the private credential
+
+The separate `inputs.prepare_credential_inputs().await` accepts only actual
+original validated source inputs and no caller-supplied path, bytes, version,
+cut, receipt or replacement reservation:
+
+```rust
+let credential = inputs.prepare_credential_inputs().await?;
+credential.check_local().await?;
+let version_label = credential.credential_version(); // nonsecret DATA
+assert_eq!(credential.monotonic_deadline(), inputs.monotonic_deadline());
+credential.close_credential_inputs()?;
+credential.finish_child_cleanup().await?;
+```
+
+The selected private file contains a closed versioned envelope, for example this
+**synthetic fixture value**:
+
+```json
+{"version":"v1","kind":"api-key","value":"synthetic-mailbox-only"}
+```
+
+Its version must match the actual held provider configuration. The bounded read
+accepts at most 1,024 bytes, with an 8–512 byte value from the fixed ASCII
+alphabet of letters, digits, `_ . + = / -`. Unknown/duplicate fields, wrong types,
+version/kind mismatch and unsafe characters refuse. Private file/final-parent
+modes, regular single-link type, owner/ACL, repository volume and exact repeated
+held/named identity/bytes use the shared protected reader. A key reflected in the
+validated canonical request shadow refuses, including text originally hidden by
+JSON ASCII escapes. The original raw request FD/hash/extent remain authoritative.
+
+The actual once claim is stored before SQL waits; actual key guards are retained
+before final current waits. Cancellation leaves the same cell, maximum and
+immutable first cut retained, without retry/refund authority. The deadline is
+the same original source/call minimum and must remain live within the 45-second
+physical lease ceiling; a later factory/check never renews it. The sealed
+`PreparedMailboxHostCredentialInputs` exposes no key content getter, Clone,
+serde or constructor from DATA. Slots retain no strong Host backreference.
+
+`inputs.retained_credential_inputs()` aliases only a complete actual lease,
+including one later closed. `local_credential_inputs_phase()` reports
+`Unclaimed`, `Claimed`, `Held`, `Closing` or `Closed` DATA. A closed/incomplete
+observation constructs no current owner or permission. Explicit close needs no
+live admission/cut: it stops continuing checks, takes and drops actual retained
+key storage, then reports Closed. Poisoned bookkeeping is recovered only to drop
+that storage and still returns an error. Neither raw nor parsed key memory is
+claimed to be zeroized.
+
+Original child cleanup joins the actual registered native readers before
+traversing every actual request/input credential cell, including incomplete
+factories; it fabricates no complete alias. Other file guards can remain held
+until owner drop. There is currently **no native key consumer** in this path.
+Future native source consumers require their own actual admission/custody/join
+before any completion or known-unused proof. Key closure or `Joined` DATA never
+refunds a maximum, establishes unused work or grants provider/paid access.
+
+Five focused physical synthetic-key/file/cell controls pass schema/privacy/
+reflection/current/expiry/close/poison checks. The provider Unicode negative now
+uses a valid accepted body with one asserted malformed metadata string, and the
+real pinned Ready/pending-reader cleanup regression passes. The actual original
+credential factory and registered-key drain compile but still await a successful
+native Call for their positive/foreign/current/cancellation/alias/cleanup proof.
+The fixed worker remains EOF-only and the route unselected; these tests grant
+no actual source/provider dispatch or full runtime qualification.
 
 #### Retain the local call allocation
 

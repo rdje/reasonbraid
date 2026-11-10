@@ -2,9 +2,9 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-1313` (resolve exact with git log -1).
+- latest_commit: `REASONBRAID-REPAIR-1314` (resolve exact with git log -1).
 - run_state: Director resumed full PNT on 2026-11-10.
-- active_work_unit: `PEER-COLLAB` → next frontier `.4.4.6.2.3.3.2.2.2.3.2` (`pending`).
-- next_action: Implement fixed isolated no-selector mailbox preparation main using original clock/input/files/Ready/EOF operations and retained cleanup. Rust interpreter/source custody3, actual Node/channel/Call/credential/producer/full gates stay separate.
+- active_work_unit: `PEER-COLLAB` → next frontier `.4.4.6.2.3.3.2.2.2.3.3` (`pending`).
+- next_action: Decompose actual Rust mailbox startup interpreter/source/private-work custody and review fixed worker import closure. Preserve original claims/cuts across checks/waits; actual Node channel/Call/credential/producer/full gates stay separate.
 - in_flight_uncommitted: None after the owning commit; no required background jobs.
 - blockers: None for interface recovery. Fresh RAM admission before heavy work; original source/producer/terminal/accounting/full qualification stays separate.

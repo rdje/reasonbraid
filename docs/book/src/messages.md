@@ -1912,6 +1912,51 @@ controlled wait boundaries establish this I/O ownership contract only; fixed
 isolated main, Rust interpreter/source custody, actual Node channel/Call and
 native runtime/producer/full qualification remain separately owned work.
 
+#### Fixed isolated mailbox preparation main
+
+`scripts/harness_mailbox_worker.py` is a distinct, currently unselected
+preparation entrypoint. It accepts no selector arguments and requires isolated
+Python, disabled site loading and environment import paths, and disabled
+bytecode writes (`-I -B -S`). This is a source contract, not a new user-facing
+activation command or a qualified runtime selection.
+
+The main checks quiescent single-thread startup with only the three expected
+stdio descriptors, requires null stdout/stderr, then imports its fixed native
+bootstrap on stdin. Unexpected inherited descriptors refuse without being
+inspected or swept closed. The read-only kernel descriptor inventory is an OS
+input; private files and diagnostic output stay on the repository volume.
+
+After native bootstrap it publishes the distinct mailbox clock, receives the
+complete original input, retains profiles and boot/private VM files, sends
+Ready and waits for parent EOF. It creates no watcher thread and consumes no
+Call/source slot. No query, command, VM, credential read, provider or network
+operation begins, and every byte after readiness refuses.
+
+The main retains the actual startup until all synchronous I/O returns. Cleanup
+looks up its actual source state even if a factory failed before returning a
+handle, closes that state, then finishes the original pipes. Original exceptions
+remain held while both cleanup steps are attempted. Exit0 requires parent EOF
+and clean source/pipe cleanup. Any preparation, unexpected input or cleanup
+failure returns1; invalid flags/arguments return2. These local exit statuses and
+Ready bytes grant no Node/Call, spending, completion or accounting permission.
+Stdout/stderr remain null, and participant input or private exception text is
+not emitted there.
+
+Four focused controls consume nine native children: four execute the actual
+fixed source file as the main module with controlled small assets/runtime/disk,
+one checks actual bootstrap/clock/stdio before a post-entry test seam, three
+check flags/argv/wrong stdio, and one checks an inherited-descriptor refusal
+against a still-owned parent canary. Complete413136 input, exact clock/Ready,
+EOF success, provider refusal before Ready and extra-byte failure pass. A
+controlled error raised after actual source closure forces exit1 while original
+pipe cleanup still completes; this particular injected error is not a native
+FD-close qualification. Each composed child confirms no descriptors remain
+beyond its original stdio, no source slot is claimed and no VM has run. Every
+direct child is reaped. Test-only recording/asset patches provide scoped main
+and custody evidence; installed assets, actual Rust interpreter/source/import
+closure binding, original Node/channel/Call and native producer/full feature
+qualification remain separate work before activation.
+
 ### Retain an original call before its data write
 
 The source adds `MailboxHostLocalIntent::reserve_local_call(maximum)`. The

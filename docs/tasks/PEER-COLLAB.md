@@ -35331,7 +35331,33 @@ silently promoted.
                           refusals and active send/read cleanup retention; no
                           model/runtime/provider launch or generic root reuse.
                       - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.2.3.2`
-                        Status: `pending`
+                        Status: `done`
+                        Owner: REASONBRAID-REPAIR-1314 before source edits.
+                        Owned fixture defect: new test child is spawned with
+                          four argv entries but its test-only dispatch requires
+                          five, so it enters unittest argument parsing before
+                          actual main/clock. Diagnose exact native dispatch and
+                          repair wrapper before judging entrypoint behavior;
+                          product code has no selector or fixture branch.
+                        Native evidence: first bank exits1/four clock timeouts,
+                          retained failure-lgc1pw6p. Exact four-entry diagnostic
+                          exits2 with unittest unrecognized --main, retained at
+                          target/mailbox-main_2026-11-10/argv-diagnostic.log.
+                          Fix only test dispatch count; close parent's copied
+                          bootstrap socket after rights transfer so a child
+                          rejected before adoption cannot leave queued rights
+                          held solely by the test parent. Product unchanged.
+                        Concrete scope: fixed isolated -I/-B/-S main, no selector
+                          argv, quiescent exact stdio and native bootstrap, then
+                          original clock/input/files/Ready/EOF. Retained lookup
+                          closes failed/lost returned source handles before pipe
+                          cleanup; any original/close failure returns nonzero.
+                          No query, VM, provider, source slot, Node or execution.
+                        Focused controls: actual fixed entrypoint in isolated
+                          native children with controlled assets/runtime/disk,
+                          exact wire/full input/EOF, malformed provider/extra
+                          input/close-error status, flags/argv/stdio/inherited FD
+                          refusals and exact joined child/owned FD cleanup.
                         Goal: fixed isolated no-selector mailbox preparation
                           main with exact stdio/bootstrap/clock/Ready/EOF and
                           retained source/native cleanup. No execution activation.
@@ -39507,7 +39533,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.2.3.3.2.2.2.3.2` | `pending` | Original once-only mailbox clock/Ready/EOF I/O passes focused actual-pipe/source controls with retained active borrows. Next fixed isolated mailbox preparation main; Rust interpreter/source custody3, actual Node/channel/Call/credential/producer/full gates remain separate |
+| 1 | `PEER-COLLAB.4.4.6.2.3.3.2.2.2.3.3` | `pending` | Fixed isolated no-selector mailbox preparation main passes actual-file/native-bootstrap/complete-input/Ready/EOF/refusal/cleanup controls with controlled assets. Next actual Rust interpreter/source/work/import-closure binding; Node/channel/Call/credential/producer/full gates remain separate |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -67727,3 +67753,71 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   fresh affected native controls/instrument bank, commit and empty brief precede
   next slice; published qualification unchanged.
 - Commit: REASONBRAID-REPAIR-1313 (leaf PEER-COLLAB.4.4.6.2.3.3.2.2.2.3.1).
+
+
+## Change record — PEER-COLLAB.4.4.6.2.3.3.2.2.2.3.2
+
+- Change record: 2026-11-10 | REASONBRAID-REPAIR-1314 | Add the fixed isolated mailbox file-preparation entrypoint
+- Behavior: distinct unselected mailbox worker requires isolated/no-site/no-
+  environment/no-bytecode Python and no selector argv. Exact quiescent stdio,
+  null outputs and original native bootstrap precede clock/input/profile/boot/
+  private-file preparation, exact Ready and EOF-only wait. Actual startup lookup
+  retains failed/lost source handles through source-then-pipe cleanup. Original
+  errors remain held through both cleanup attempts; every failure returns1.
+- Limits: preparation main only, no query/command/VM/network/provider/credential
+  read, Call/source-slot, Node admission, paid launch, usage/result/known-unused
+  or accounting proof. Controlled small assets/runtime/disk, test-only factory
+  recording and post-close error are not installed runtime/FD-close or source-
+  origin qualification. Actual Rust source/interpreter/work/import closure3,
+  original Node/channel/Call/producer and full verification remain owned.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — cleanf193f850 actual original clock/input/files/
+  Ready/EOF methods have no fixed isolated entrypoint that owns cleanup. Claim
+  this leaf before edits; read shared quiescent stdio/native bootstrap, existing
+  fixed null/main contracts, actual source failure/lookup/cleanup and affected
+  book. Distinct source uses actual mailbox types, never generic task/root or
+  arbitrary commands. No existing worker/selection/profile/pin is modified.
+- [x] **ROOT CAUSE (WHY + WHERE)** — data/transport helpers do not establish
+  fixed process entry or retain an original root across failed factory return.
+  Main holds actual startup and always retrieves only its retained source state
+  for cleanup. No data/phase/path constructor recreates custody; no control/
+  runtime threads start. Single fixed function can only prepare and wait for EOF.
+- [x] **FIX** — require -I/-B/-S/one argv and exact original stdio, then actual
+  native import before any file preparation. Distinct clock precedes input;
+  actual retained sources prepare work before Ready; every post-Ready byte
+  refuses. Main keeps original exceptions while separately attempting actual
+  source close and pipe finish; even an error after source closure forces1.
+  Only clean EOF and both cleanups yield0; bad flags/arguments yield2. No raw
+  private data/error output, ambient FD sweep, native command or launch route.
+- [x] **ADDRESSED / FOCUSED CHECK** — project_env check_script_controls.py --run
+  test_harness_mailbox_worker.py exits0:4 tests/nine actual isolated/native
+  children/OK. Four run actual fixed file via __main__ with small controlled
+  runtime/boot/disk, genuine factory (test-only recording) and actual native
+  bootstrap/files/I/O: complete413136 input, exact clock/Ready/EOF0; bad provider
+  no Ready/1; extra byte/1; post-actual-close error/1 with pipes still finished.
+  All composed receipts show source/pipe cleanup, exact original stdio census,
+  no Call/source slot, VM run or retained descriptor; every child is reaped.
+- [x] **DIAGNOSTIC / FIXTURE REPAIR** — first bank exits1/four clock timeouts,
+  retained target/script-controls-failures/failure-lgc1pw6p. Native exact argv
+  diagnostic exits2/unittest unrecognized --main, retained at
+  target/mailbox-main_2026-11-10/argv-diagnostic.log: new wrapper expects5 but
+  actual spawn supplies4 entries. Fix test-only dispatch count and close parent's
+  copied bootstrap socket after actual rights transfer, so early child exit
+  cannot leave queued rights held solely by that parent. Corrected bank passes
+  with product code unchanged; no worker startup defect is inferred from it.
+- [x] **NO REGRESSION / ENTRY BOUNDARIES** — same focused bank also consumes
+  actual fixed main/typed bootstrap/clock/null-stdio before post-entry seam,
+  nonisolated argv2, selector argv2, wrong stdio1 and inherited descriptor1.
+  Parent canary identity/bytes survive; no caller-owned descriptor is swept.
+  Standard library/toolchain and read-only kernel /dev/fd are necessary OS
+  inputs, all owned data stays local. Book links and whitespace checks pass;
+  normal mandatory hooks/fresh affected control remain enabled. No broader
+  suite, source-hash acknowledgement or runtime qualification is claimed.
+- [x] **LOCKSTEP** — book documents exact entry restrictions, operation order,
+  retained failed-factory cleanup, status0/1/2 and null/private-output limits.
+  It distinguishes actual fixed-file/native-child evidence from controlled
+  assets/recording and later source/Node/native gates. Tree/index/overwritten
+  pointer select actual Rust interpreter/source/work/import-closure3 next;
+  original Call/credential/producer/full owners remain independent. Derived
+  views, per-leaf commit, empty brief and clean tree precede further changes.
+- Commit: REASONBRAID-REPAIR-1314 (leaf PEER-COLLAB.4.4.6.2.3.3.2.2.2.3.2).

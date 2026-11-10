@@ -56,7 +56,9 @@ class MailboxSourceStartup(_PrivateOwner):
                  '_credential_state', '_finish_lock', '_stdin_attempted', '_stdin_state',
                  '_cancel', '_native_used', '_native_active', '_native_pending',
                  '_source_call_attempted', '_source_call_state', '_ready_attempted',
-                 '_ready_sent', '_dispatch_attempted', '_dispatch_cut', '_dispatch', '__weakref__')
+                 '_ready_sent', '_dispatch_attempted', '_dispatch_cut', '_dispatch',
+                 '_publication_attempted', '_publication_state', '_response_attempted',
+                 '_completion_attempted', '__weakref__')
 
     def __init__(self):
         raise TypeError('fixed mailbox source startup required')
@@ -92,7 +94,9 @@ class MailboxSourceStartup(_PrivateOwner):
                             ('_native_used', False), ('_native_active', None), ('_native_pending', None),
                             ('_source_call_attempted', False), ('_source_call_state', None),
                             ('_ready_attempted', False), ('_ready_sent', False),
-                            ('_dispatch_attempted', False), ('_dispatch_cut', None), ('_dispatch', None)):
+                            ('_dispatch_attempted', False), ('_dispatch_cut', None), ('_dispatch', None),
+                            ('_publication_attempted', False), ('_publication_state', None),
+                            ('_response_attempted', False), ('_completion_attempted', False)):
             object.__setattr__(owner, name, value)
         channel = saved = None
         received_eof = False
@@ -258,6 +262,22 @@ class MailboxSourceStartup(_PrivateOwner):
         return _prepare(self, capsule, profile=profile, work=work, body=body,
                         certificate=certificate, request=request)
 
+    def prepare_publication(self, reply):
+        """Once derive publication from this actual completed call and reply owner.
+
+        No supplied body/facts/usage/channel/cut. Publish while original inputs
+        remain live, then join all consumers before finish and source exit.
+        """
+        from harness_mailbox_source_publication import _prepare
+        return _prepare(self, reply)
+
+    def retained_publication(self):
+        """Alias actual completed preparation, including after cleanup; no grant."""
+        from harness_mailbox_source_publication import _alias
+        with self._lock:
+            state = self._publication_state
+            return _alias(self, state) if state is not None and state._complete else None
+
     def retained_credential(self):
         """Alias actual complete state only, including after later cleanup."""
         from harness_mailbox_source_credential import _alias
@@ -289,8 +309,15 @@ class MailboxSourceStartup(_PrivateOwner):
             if self._finished:
                 _raise_cleanup(self._errors)
                 return
-            if self._control is not None and not (self._active is not None and self._active[1]):
-                self._control.close()
+            if not (self._active is not None and self._active[1]):
+                failures = []
+                for owner in (self._publication_state, self._control):
+                    if owner is not None:
+                        try:
+                            owner.close()
+                        except BaseException as error:
+                            failures.append(error)
+                _raise_cleanup(failures)
 
     def finish(self):
         """Only at the fixed caller's exclusive joined cleanup boundary."""
@@ -312,8 +339,14 @@ class MailboxSourceStartup(_PrivateOwner):
                     raise MailboxSourceCleanupPending(self, failures)
                 state = self._credential_state
                 source = self._stdin_state
+                publication = self._publication_state
             # Never hold root -> header-state locks: independent current checks
             # hold header-state -> root. Serialize complete cleanup separately.
+            if publication is not None:
+                try:
+                    publication.close()
+                except BaseException as error:
+                    self._errors.append(error)
             if source is not None:
                 try:
                     source.close()

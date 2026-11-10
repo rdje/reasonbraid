@@ -248,7 +248,7 @@ pub(super) async fn assert_original_sources(
         (right.unwrap(), left.unwrap_err())
     };
     assert!(matches!(error, MailboxHostError::SourcesClaimed));
-    assert_eq!(sources.source_count(), 92);
+    assert_eq!(sources.source_count(), 93);
     assert_eq!(startup.local_sources_phase(), MailboxHostSourcesPhase::Held);
     assert_eq!(sources.monotonic_deadline(), original_cut);
     let alias = startup.retained_source_files().unwrap();
@@ -273,7 +273,7 @@ pub(super) async fn assert_original_sources(
     block.rollback().await.unwrap();
     let recovered = startup.retained_source_files().unwrap();
     recovered.check_local().await.unwrap();
-    assert_eq!(recovered.source_count(), 92);
+    assert_eq!(recovered.source_count(), 93);
     assert_eq!(recovered.monotonic_deadline(), original_cut);
     assert_eq!(Arc::strong_count(&recovered.slot), 2);
     println!("mailbox source-file witness: {} actual compiled-snapshot source files and root/script directories retained on original startup; concurrent claim, actual lookup/handle loss and canceled current-check SQL wait preserve the same slot and first cut. No interpreter/work/worker/channel/Call/source-origin, paid permission or completion/accounting proof", recovered.source_count());

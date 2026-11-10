@@ -252,7 +252,16 @@ preparation regression and original Rust92-file source/host custody control pass
 These I/O cases control runtime qualification DATA and execute no runtime/HTTP;
 they establish no Node grant or original consumer. Fixed closure92/834663 bytes
 and selected468 source premises are reviewed with original qualification IDs
-unchanged. Private publication and the isolated source main remain pending.
+unchanged. That92-file I/O snapshot is historical. Private source publication now
+passes25 isolated actual pipe cases, including full1181558-byte answer/exact2MiB
+ceiling, partial writes, independently null/zero reported usage, changed-source
+final refusal, shared cut, cancellation/first error and pending selector custody.
+It derives only the actual call-retained result and original request, publishes
+body before completion while inputs are current and still requires parent source/
+native joins. Source transport16 and reply-owner4 controls pass. These cases
+control runtime results and run no native/HTTP. Current fixed93/844394 bytes and
+selected469 source premises preserve original qualification IDs. Isolated main,
+original Rust consumer/fresh Node grant/producer/VM/composed/full remain pending.
 A controlled legacy counterexample also reproduces old response
 facts rebinding to another valid request through a mutable lease field. The lease
 and stream now pin original request identity;10 response/9 completion/9 credential

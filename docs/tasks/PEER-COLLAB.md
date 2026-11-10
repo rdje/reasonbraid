@@ -37238,7 +37238,9 @@ silently promoted.
                             no deadline widening/native HTTP or Node grant.
                             Private response/completion publication3 next.
                         - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.3`
-                          Status: `pending`
+                          Status: `done`
+                          Owner: REASONBRAID-REPAIR-1359 before code,
+                            clean1791b2b8/brief0 and actual hooks0/282.629778s.
                           Goal: private mailbox response/completion publication
                             from actual source-call/CompletedResponse/original
                             request only. Full2MiB response bound, once guarded
@@ -37248,6 +37250,36 @@ silently promoted.
                           Acceptance: actual private full response/metadata/
                             usage-label send/refusal/partial/cancel/cut/cleanup;
                             no legacy family widening or recreated completion.
+                          Plan: root retains publication state before checks or
+                            waits; actual source call retains its own accepted
+                            CompletedResponse. No caller body/facts/hash/usage/
+                            process/channel/cut selectors. Accept only actual
+                            fixed-stdio reply writer; derive exact request/body/
+                            full Call and nullable usage from retained owners.
+                            Body must complete before control completion; both
+                            once attempts share original-capped publication cut.
+                            Full input checks at boundaries, cheap current guards
+                            per fragment. Root pending I/O retains reply/control/
+                            input owners through selector joins. Publish while
+                            original inputs/root remain current; parent still
+                            joins source/native jobs before key retirement.
+                          Focused red R1359: first25-case bank exits1/
+                            38.247981s only nullable-usage. Fixture mutation used
+                            compact JSON markers while actual published stream
+                            contains two spaced markers per dimension (compact0,
+                            spaced2 from actual generator); unchanged1/1 facts
+                            correctly reached completion. Assert exact fixture
+                            marker counts and use actual spaced bytes; no product
+                            usage rule changes. Other24 physical cases pass.
+                            Second run1/37.216946s used a wrong count1 assertion
+                            despite direct observation2; correct that assertion
+                            to2 before accepting nullable usage. No product change.
+                          Completion: R1359 actual retained result-derived body/
+                            completion pass25 isolated pipe cases, transport16/
+                            reply4 and original Rust93-source custody. Full2MiB/
+                            fragmented/null-zero/once/cut/cancel/first-failure/
+                            pending custody verified with controlled engine DATA,
+                            no native/HTTP. Fixed source main4 remains next.
                         - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.4`
                           Status: `pending`
                           Goal: fixed isolated source main integrates completed
@@ -41195,7 +41227,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.3` | `pending` | R1358 actual25 source Ready/dispatch I/O cases, preparation13 and original Rust92-source custody pass; next actual private response/completion publication, isolated main/Node grant still later |
+| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.4` | `pending` | R1359 actual private body/completion25 cases, source transport16/reply4/original Rust93-source custody pass; next fixed source main and actual composed cancellation/cleanup proof, original Node/consumer/grant later |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -73103,3 +73135,80 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   freeze record/derive pages/normal hooks/commit/brief0/clean before publication3.
   No other Git repository/submodule writes or push.
 - Commit: REASONBRAID-REPAIR-1358 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.2).
+
+## Change record — PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.3
+
+- Change record: 2026-11-10 | REASONBRAID-REPAIR-1359 | Publish private source body then completion from the actual retained result
+- Behavior: source call retains its own accepted CompletedResponse; root-owned
+  publication derives original request/body/full Call/actual SHA and independently
+  nullable usage from those owners. Actual fixed-stdio reply writer publishes
+  exact bounded body before completion on original control writer. Once claims,
+  shared original-capped cut/current checks and pending I/O preserve custody.
+- Limits: library implementation and controlled-result physical pipe proof,
+  native/HTTP0, no fresh Node grant/original consumer/VM/paid/billing/outer outcome.
+  Fixed isolated main/composed4 next, original Rust factory4.3/key-source coupling/
+  fresh grant/producer/full verification separate. Sent bytes/flags are not peer
+  receipt or cleanup proof; parent still joins actual source/native jobs before
+  key retirement. Legacy response/completion owners and1MiB ceiling unchanged.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — actual normal R1358 hooks0/282.629777666s,
+  commit1791b2b8/brief0/untracked/Git clean, then own R1359 before code. Read actual
+  startup/once channel/source-call/CompletedResponse/original request, legacy
+  source reply/completion/fixed reply-pipe/control-reader and synthetic child
+  lifetimes, roadmap14.3/14.6/17.4 and book. Existing source call returned facts
+  without retaining publication ownership; legacy reply requires another exact
+  session family and1MiB ceiling. Root.finish cancels root/retire writers, so
+  publication must precede joined input/root cleanup, not follow it. First
+ 25-case run1/38.247980750s only nullable usage: compact fixture replacement
+  matches0 while direct actual generator shows2 spaced markers per dimension.
+  Second run1/37.216946125s has wrong count1 assertion despite observed2; correct
+  assertion2 and actual spaced replacements. No product usage defect inferred.
+  Both failure logs/actual receipts retained; other24 physical cases passed.
+- [x] **FIX** — retain only actually constructed/checked response on source
+  state; root retains incomplete typed publication before source checks/waits,
+  refuses adoption after concurrent cleanup, and closes its actual reply during
+  joined cleanup. No caller facts/body/hash/usage/result/channel/cut/command/FD.
+  Derive complete original Call, body1..2097152/SHA and calls1/nullable reported
+  counts. No-argument body/completion sends share preparation-captured min(original
+  overall cut, now+5), claim before I/O and require actual body-send success before
+  completion. Full checks at operation boundaries/cheap actual guards per fragment.
+  Same active-I/O token defers reply/control/input retirement until selector join;
+  first actual errors retained. Reply duplicate closes once after full body,
+  fixed stdio remains held until source exit. Retained aliases/flags are as-of only.
+- [x] **ADDRESSED / PHYSICAL** — canonical project_env python3 -B
+  scripts/check_script_controls.py --run test_harness_mailbox_source_publication.py
+  final exits0/37.913970584s at23:14:39Z,1 bank25 isolated cases37.137s.
+  Actual fixed-stdio reply/three-role source/eight-role capsule/protected inputs,
+  full1181558-byte escaped64KiB answer and exact2097152-byte ceiling, fragmented
+  body/metadata/completion, lost aliases/null-input+zero-output usage pass. No/
+  failed/unused call, wrong/closed reply, incomplete preparation cleanup, before/
+  during source changes, cancellation, initial/shared delayed cut, completion
+  before body, exact first reply/control OSError and paused body/completion
+  selectors refuse without retry. Complete body/metadata actually reaches peer
+  before changed-source final refusal while corresponding local flag remains
+  false. Pending finish retains actual reply/control/header/stdin/material until
+  real writer joins; incomplete factory closes its retained reply. Controlled
+  engine/runtime DATA, actual native children0/HTTP0. Complete publication-fixed
+  log/actual receipt and fixture marker record retained under
+  target/mailbox-source-publication_2026-11-10.
+- [x] **NO REGRESSION** — same canonical --run
+  test_harness_mailbox_source_transport.py exits0/13.960726875s,1 bank16 cases/
+  13.164s; --run test_harness_guest_reply_pipe.py exits0/1.403050417s,4 tests0.899s.
+  Canonical cargo test --locked -j1 -p reasonbraid-node --lib
+  node::mailbox::preparation::tests::preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reconstructing_rows
+  -- --nocapture --test-threads=1 exits0/18.843117834s: compile11.88s/test6.23s,
+  1 passed/233 filtered. Actual93 source FDs/original custody/first cut/full hold/
+  aliases/canceled SQL waits/native jobs+EOF preserved. Admission23:15:33Z68%
+  available, one Cargo job/test thread, no peak/idle claim. Full transport/reply/
+  original logs/actual receipts retained in same target directory. Ordinary
+  focused checks and mandatory normal hooks only; later full verification owned.
+- [x] **LOCKSTEP / PREMISES** — explicit static review fixed92->93 files/
+  844394 bytes, namespace294->295 and selected468->469. Add exactly publication
+  module; change exactly source startup/transport hashes and two Rust source
+  golden hashes. Three original count assertions93. Profile/program/eight
+  qualification IDs/all other metadata preserved, no generic blessing/runtime
+  selection or qualification renewal. Book documents actual API/format/order/
+  nullable usage/shared cut/current inputs/pending joins and sent-DATA limits.
+  Task/frontier/index/MEMORY current; freeze record/derive pages/normal hooks/
+  commit/brief0/clean before main4. No other Git repository/submodule writes/push.
+- Commit: REASONBRAID-REPAIR-1359 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.3).

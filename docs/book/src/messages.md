@@ -3371,8 +3371,8 @@ unreaped data, engine failure/capture retention and before/after cancellation.
 No child/TLS exchange is produced by those controls. The separate actual full
 new-family TLS diagnostic below now passes. The original Rust source/host
 control also passes with the expanded91-file snapshot. After source readiness/
-dispatch integration the current fixed closure is92 files/834,663 bytes and
-selected source premises468; profile/program/eight
+dispatch/publication integration the current fixed closure is93 files/844,394 bytes and
+selected source premises469; profile/program/eight
 qualification identifiers are unchanged. Full/runtime/original Node/Call/source
 and fresh-grant qualification remains separately owned.
 
@@ -3436,8 +3436,74 @@ EOF/partial/extra data, original/global and delayed wait expiry, paused selector
 cleanup and first write error. Runtime qualification is controlled DATA in these
 cases; no runtime child or HTTP is executed. The13-case preparation regression
 and original Rust92-file source/host custody control pass. Static inclusion
-renews no qualification. Private reply/completion publication and the isolated
-main/Node/consumer/fresh grant/VM/composed proof remain separate tasks.
+renews no qualification. Private reply/completion publication follows below;
+isolated main/Node/consumer/fresh grant/VM/composed proof remain separate tasks.
+
+#### Publish the original private body before completion labels
+
+The source call now retains the exact `CompletedResponse` it creates after its
+native scope has joined and the current source checks pass. Publication derives
+from that retained result and its original request. A caller cannot supply a
+response object, replacement body, digest, usage, process observation, channel or
+deadline. The fixed caller supplies only its actual `GuestReplyWriter`, adopted
+from stdio2 before any startup threads or runtime queries:
+
+```python
+# Actual matched dispatch, original source/key binding and current authorization
+# precede use. This library example establishes no fresh Node grant.
+startup.check_dispatch()
+call.dispatch_completed()  # Root retains the actual accepted result.
+reply = startup.prepare_publication(original_reply_writer)
+reply.send_response()      # Prefix, protocol5 response metadata, exact body.
+reply.send_completion()    # Protocol5 completion on original control writer.
+# Join the actual parent reader/native/selector consumers, then startup.finish()
+# inside the original protected-input lifetimes. Parent still waits for source exit.
+```
+
+Preparation consumes one attempt, retains incomplete state before checks or
+waits, and requires the actual complete source call, successful matched dispatch,
+consumed call and original retained result/request. It refuses an unused or
+failed call, another reply type, a closed reply or changed protected inputs.
+`retained_publication()` recovers an alias only after preparation completed; it
+cannot reconstruct an owner from metadata or renew use after cleanup.
+
+The private reply is a four-byte metadata length, the closed protocol5 response
+frame payload, then exactly the admitted response bytes. The response extent is
+1 through2,097,152 bytes and its lowercase SHA-256 covers those exact bytes.
+Completion repeats the full original Call, actual extent and digest, reports
+`calls: 1` for this one completed producer, and preserves each provider token
+report independently. Missing or unrepresentable counts remain null; zero
+remains zero. These are private reported facts, not billing or outer completion.
+
+Body and completion sends claim once before checking or writing. Completion
+requires the actual successful body-send state; partial writes, refusal or an
+error cannot be retried through an alias. Both sends use one publication cut
+captured during preparation: the earlier of the original overall cut and five
+seconds from capture. Delaying completion starts no new wait window. Original
+root cancellation and current source/pipe checks remain effective. Full input
+matching runs at operation boundaries, with cheap current owner/cut checks per
+fragment. All bytes can reach a peer before the final full check refuses; local
+sent state then remains false and cannot authorize completion or acceptance.
+
+Publication occurs while the root and original protected inputs remain current.
+`finish()` cancels the root, so it must follow publication and actual consumer
+joins. An active publisher makes `finish()` report the same pending root and
+retains reply/control/header/stdin/material until its selector returns. The root
+owns incomplete publication cleanup too. The reply duplicate closes once after
+the full body send; fixed stdio2 stays held until process exit. Local sent flags
+and copied completion labels prove neither parent receipt nor cleanup. The
+parent must independently consume source/native joins before key retirement.
+
+Twenty-five isolated pipe cases pass with controlled runtime results and no
+native/HTTP execution: the full escaped64KiB answer, exact2MiB ceiling, fragmented
+body/metadata/completion writes, lost aliases, independently null/zero usage,
+missing/failed/unused source, wrong/closed reply, source changes before/during
+writes, cancellation, expiry/delayed completion, actual write errors and paused
+selector cleanup. Incomplete factory cleanup retains and retires its reply;
+source changes after complete bytes reach the peer still leave local sent state
+false. The16-case source transport bank and four reply-owner controls pass.
+Fixed isolated-main integration and actual original Rust/Node/fresh grant/VM
+qualification remain separate; legacy1MiB response owners are unchanged.
 
 #### Exercise the source transport in an isolated process
 

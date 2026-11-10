@@ -19,7 +19,7 @@ from harness_provider_response import AcceptedStream
 class _SourceCallState:
     """Root-retained actual guards; no public-call alias/root/job backreference."""
     __slots__ = ('_root', '_credential', '_runtime', '_source', '_request', '_lock',
-                 '_complete', '_used', '_errors', '_process', '_capture')
+                 '_complete', '_used', '_errors', '_process', '_capture', '_completed')
 
     def __init__(self, credential, runtime):
         self._root, self._credential = weakref.ref(credential._startup), credential._state
@@ -27,6 +27,7 @@ class _SourceCallState:
         self._request = credential._state._inputs[-1]
         self._lock, self._complete, self._used = threading.RLock(), False, False
         self._errors, self._process, self._capture = [], None, []
+        self._completed = None
 
     def arguments(self, *, complete=True):
         root = self._root()
@@ -134,7 +135,11 @@ class MailboxPreparedSourceCall(_PrivateOwner):
                     _before_spawn=self.check, _errors=state._errors, _capture=state._capture)
             state._process = process  # Retain actual DATA before post-checks.
             self.check()
-            return CompletedResponse(AcceptedStream(self._credential, stdout, stderr, process), self._credential)
+            completed = CompletedResponse(AcceptedStream(self._credential, stdout, stderr, process), self._credential)
+            self.check()
+            with state._lock:
+                state._completed = completed  # Retain actual facts before any publication.
+            return completed
         except BaseException as error:
             if state._process is None and state._capture:
                 state._process = state._capture[-1][2]

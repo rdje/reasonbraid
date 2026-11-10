@@ -3,6 +3,8 @@ use super::Node;
 use crate::{MailboxOriginalReceive, MailboxWireOriginalData};
 #[cfg(unix)]
 pub use host::{MailboxHostCallReceivePhase, PreparedMailboxHostReceivedCall};
+#[cfg(unix)]
+pub use host::{MailboxHostOperatorSourcesPhase, PreparedMailboxHostOperatorSources};
 use reasonbraid_core::{MailboxCommandId, RequestId};
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};

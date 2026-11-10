@@ -2526,6 +2526,57 @@ runtime or production qualification follows.
 
 ### Retain an original call before its data write
 
+#### Hold the selected private operator files
+
+`startup.prepare_operator_sources().await` claims one retained operator-source
+slot before any wait. It opens only the runtime and provider files selected by
+that original startup, with a 4,096-byte ceiling for each. The sealed
+`PreparedMailboxHostOperatorSources` holds those actual files and the original
+startup. It accepts no replacement settings, profile paths or deadline.
+
+```rust
+let operator = startup.prepare_operator_sources().await?;
+operator.check_local().await?;
+let (credential_name, version_label) = operator.credential_reference();
+// These are immutable references. No credential file has been opened.
+```
+
+The shared protected reader adds an explicit private-file/private-final-parent
+option for this path. It retains read-only files under the repository root,
+rejects links, special files, unsafe ownership/modes/ACLs and volume crossings,
+and checks exact bytes plus held/named identity again. Both the file and its
+final parent must have no group/other permissions. Protected ancestor checks
+remain; the existing ordinary protected-reader mode is unchanged. A private
+holder also refuses if only its final parent's privacy changes after opening.
+
+Closed runtime DATA requires the fixed runtime-profile identifier and separate
+canonical asset/attempt references. Closed provider DATA requires the same
+identifier, fixed synthetic endpoint/model, TLS-1.3/system-trust intent, bounded
+versioned credential reference outside provider attempts, and configuration
+outside those attempts. These checks do not establish asset pins, named attempt
+directory identity, TLS, a credential lease or provider-use permission.
+`runtime_attempts()`, `provider_attempts()` and `credential_reference()` return
+DATA references only. This API opens none of their named directories/files and
+does not read assets, a certificate or a credential.
+
+`retained_operator_sources()` aliases only a completed actual slot, including
+after returned-handle loss. `local_operator_sources_phase()` reports `Unclaimed`,
+`Claimed` or `Held` DATA. Original source/profile/policy/state/cut checks repeat
+around waits. Registration, synchronous opening and the final complete mark
+share startup's closing gate; cancellation retains the original claim and any
+stored guards. There is no strong Host backreference from the retained slot.
+Startup cleanup joins consumers; these file guards remain until their owning
+original is dropped. File custody alone cannot release holds or authorize work.
+
+Focused native file controls pass exact-name/byte replacement, privacy, type,
+extent and closed-schema refusals, including changed parent privacy and the
+unchanged ordinary reader. An actual original startup passes concurrent claims,
+complete aliases/handle loss and canceled current SQL checking before the
+existing real pinned file-preparation Ready/cancellation/direct-cleanup control.
+Actual held request/work namespace, credential and original budget-call binding
+remain separate implementation steps; other factory/current/fault and full
+source qualification retain their owners.
+
 #### Compare supplied Call labels with the original
 
 `startup.parse_call_offer(expected_sequence, payload).await` checks bounded

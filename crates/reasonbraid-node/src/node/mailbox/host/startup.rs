@@ -14,6 +14,12 @@ pub use frame::{MailboxStartupCallData, MailboxStartupReadyData};
 mod mailbox_cleanup;
 pub use mailbox_cleanup::MailboxHostStartupCleanupPhase;
 #[cfg(unix)]
+mod mailbox_operator_sources;
+#[cfg(unix)]
+pub use mailbox_operator_sources::{
+    MailboxHostOperatorSourcesPhase, PreparedMailboxHostOperatorSources,
+};
+#[cfg(unix)]
 mod sources;
 #[cfg(unix)]
 pub(in crate::node) use sources::MailboxStartupFrames;
@@ -49,6 +55,8 @@ pub(super) struct Startup {
     prepared: AtomicBool,
     #[cfg(unix)]
     sources: OnceLock<Arc<sources::SourceSlot>>,
+    #[cfg(unix)]
+    operator: OnceLock<Arc<mailbox_operator_sources::OperatorSlot>>,
 }
 
 impl Startup {
@@ -122,6 +130,8 @@ impl MailboxHostLocalIntent {
             prepared: AtomicBool::new(false),
             #[cfg(unix)]
             sources: OnceLock::new(),
+            #[cfg(unix)]
+            operator: OnceLock::new(),
         });
         self.host
             .startup
@@ -495,4 +505,12 @@ pub(in crate::node::mailbox) async fn assert_native_canceled_mailbox_call_read(
     host: &MailboxHostAttachment,
 ) {
     sources::assert_canceled_call_read(ready, host).await;
+}
+
+#[cfg(all(test, unix))]
+pub(in crate::node::mailbox) async fn assert_native_operator_sources(
+    startup: &PreparedMailboxHostStartup,
+    writer: &sqlx::SqlitePool,
+) {
+    mailbox_operator_sources::assert_original_operator_sources(startup, writer).await;
 }

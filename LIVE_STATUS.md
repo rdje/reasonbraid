@@ -46,6 +46,9 @@ final-wait/cut/composed/runtime gates retain task-tree owners. Actual pending
 Call-read cancellation now joins every native job/direct child and preserves the
 transport refusal after real Ready; the EOF-only worker supplies no positive Call.
 Successful Call/source/producer qualification remains separate.
+Original private runtime/provider operator-file custody passes focused claim/
+alias/current-SQL and file/name/schema/privacy controls; referenced paths stay
+unopened by that API. Request/namespace/key/source-use qualification stays open.
 
 | Area | Status | Current evidence and remaining work |
 | --- | --- | --- |

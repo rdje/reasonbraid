@@ -154,13 +154,6 @@ async fn run_case(assets: &str, artifacts: &str, bad_provider: bool) {
         );
         let startup = intent.prepare_local_startup(&startup_name).await.unwrap();
         let cut = startup.monotonic_deadline();
-        let sources = startup.prepare_source_files().await.unwrap();
-        let environment = sources.prepare_environment().await.unwrap();
-        let channel = environment.prepare_channel().await.unwrap();
-        let launch = channel.prepare_launch().await.unwrap();
-        let child = launch.start_child().await.unwrap();
-        let clock = child.receive_startup_clock().await.unwrap();
-        let input = clock.send_startup_input().await.unwrap();
         let writer = sqlx::sqlite::SqlitePoolOptions::new()
             .max_connections(1)
             .connect_with(
@@ -168,6 +161,16 @@ async fn run_case(assets: &str, artifacts: &str, bad_provider: bool) {
             )
             .await
             .unwrap();
+        if !bad_provider {
+            crate::node::mailbox::host::assert_native_operator_sources(&startup, &writer).await;
+        }
+        let sources = startup.prepare_source_files().await.unwrap();
+        let environment = sources.prepare_environment().await.unwrap();
+        let channel = environment.prepare_channel().await.unwrap();
+        let launch = channel.prepare_launch().await.unwrap();
+        let child = launch.start_child().await.unwrap();
+        let clock = child.receive_startup_clock().await.unwrap();
+        let input = clock.send_startup_input().await.unwrap();
         if bad_provider {
             crate::node::mailbox::host::assert_native_mailbox_ready_refusal(input).await;
             assert_eq!(

@@ -94,6 +94,12 @@ every native job/direct wait consumed with original hold/cut unchanged. A first
 fixture EOF expectation was diagnosed and corrected to the actual transport
 closed-flag refusal; no production defect was inferred. The fixed worker emits
 no Call, so successful Call receipt/source/producer scope remains unqualified.
+Original startup now retains selected private runtime/provider files with
+focused actual claim/alias/canceled-current-SQL and native file/name/schema/
+privacy controls passing. The shared reader's explicit private mode rejects
+parent drift while its ordinary protected mode remains compatible. Referenced
+attempts/assets/certificates/keys remain unopened by this API; actual request/
+namespace/credential/call association and source-use qualification remain pending.
 Ownership and the
 retained diagnostic are under `docs/tasks/PEER-COLLAB.md` and
 `docs/tasks/artifacts/peer-collab/mailbox_bytecode_2026_11_10/README.md`.

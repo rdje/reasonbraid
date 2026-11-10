@@ -22,6 +22,10 @@ impl HeldConfiguration {
     pub(crate) fn open(relative: &str, maximum: usize) -> std::io::Result<Self> {
         read(relative, maximum).map(|_| Self)
     }
+    #[cfg(unix)]
+    pub(crate) fn open_private(relative: &str, maximum: usize) -> std::io::Result<Self> {
+        Self::open(relative, maximum)
+    }
 
     pub(crate) fn bytes(&self) -> &[u8] {
         &[]
@@ -89,11 +93,14 @@ mod supported {
         Ok(metadata)
     }
 
-    fn open_named(root: &File, relative: &str, device: u64) -> io::Result<File> {
+    fn open_named(root: &File, relative: &str, device: u64, private: bool) -> io::Result<File> {
         let mut parent = root.try_clone()?;
         let mut parts = relative.split('/').peekable();
         while let Some(part) = parts.next() {
             if parts.peek().is_none() {
+                if private && protected(&parent, device)?.mode() & 0o077 != 0 {
+                    return Err(refused());
+                }
                 return Ok(File::from(openat(
                     &parent,
                     part,
@@ -113,12 +120,13 @@ mod supported {
         Err(refused())
     }
 
-    fn snapshot(file: &File, device: u64, maximum: usize) -> io::Result<Metadata> {
+    fn snapshot(file: &File, device: u64, maximum: usize, private: bool) -> io::Result<Metadata> {
         let metadata = protected(file, device)?;
         if !metadata.is_file()
             || metadata.nlink() != 1
             || metadata.len() == 0
             || metadata.len() > maximum as u64
+            || private && metadata.mode() & 0o077 != 0
         {
             return Err(refused());
         }
@@ -131,12 +139,21 @@ mod supported {
         file: File,
         relative: String,
         maximum: usize,
+        private: bool,
         stamp: Stamp,
         bytes: Vec<u8>,
     }
 
     impl HeldConfiguration {
         pub(crate) fn open(relative: &str, maximum: usize) -> io::Result<Self> {
+            Self::open_kind(relative, maximum, false)
+        }
+        /// Same protected reader, additionally requiring private file and final
+        /// parent modes. This opens DATA only; no source or execution permit.
+        pub(crate) fn open_private(relative: &str, maximum: usize) -> io::Result<Self> {
+            Self::open_kind(relative, maximum, true)
+        }
+        fn open_kind(relative: &str, maximum: usize, private: bool) -> io::Result<Self> {
             crate::configuration_path::relative(relative)?;
             if maximum == 0 {
                 return Err(refused());
@@ -145,8 +162,8 @@ mod supported {
             let root = File::from(open(&path, DIRECTORY, Mode::empty())?);
             let device = root.metadata()?.dev();
             protected(&root, device)?;
-            let file = open_named(&root, relative, device)?;
-            let before = snapshot(&file, device, maximum)?;
+            let file = open_named(&root, relative, device, private)?;
+            let before = snapshot(&file, device, maximum, private)?;
             let mut bytes = vec![0; before.len() as usize];
             file.read_exact_at(&mut bytes, 0)?;
             let held = Self {
@@ -154,6 +171,7 @@ mod supported {
                 file,
                 relative: relative.into(),
                 maximum,
+                private,
                 stamp: Stamp::from(&before),
                 bytes,
             };
@@ -169,7 +187,8 @@ mod supported {
             let root_metadata = self.root.metadata()?;
             let device = root_metadata.dev();
             protected(&self.root, device)?;
-            if Stamp::from(&snapshot(&self.file, device, self.maximum)?) != self.stamp {
+            if Stamp::from(&snapshot(&self.file, device, self.maximum, self.private)?) != self.stamp
+            {
                 return Err(refused());
             }
             let mut bytes = vec![0; self.bytes.len()];
@@ -179,12 +198,13 @@ mod supported {
             let path = reasonbraid_core::repository_root()?;
             let current_root = File::from(open(&path, DIRECTORY, Mode::empty())?);
             let current_metadata = protected(&current_root, device)?;
-            let named = open_named(&current_root, &self.relative, device)?;
+            let named = open_named(&current_root, &self.relative, device, self.private)?;
             if (current_metadata.dev(), current_metadata.ino())
                 != (root_metadata.dev(), root_metadata.ino())
                 || bytes != self.bytes
-                || Stamp::from(&snapshot(&self.file, device, self.maximum)?) != self.stamp
-                || Stamp::from(&snapshot(&named, device, self.maximum)?) != self.stamp
+                || Stamp::from(&snapshot(&self.file, device, self.maximum, self.private)?)
+                    != self.stamp
+                || Stamp::from(&snapshot(&named, device, self.maximum, self.private)?) != self.stamp
             {
                 return Err(refused());
             }

@@ -21,6 +21,8 @@
 
 #[cfg(unix)]
 pub use mailbox::{MailboxHostCallReceivePhase, PreparedMailboxHostReceivedCall};
+#[cfg(unix)]
+pub use mailbox::{MailboxHostOperatorSourcesPhase, PreparedMailboxHostOperatorSources};
 use std::fmt;
 use std::path::Path;
 use std::sync::Arc;

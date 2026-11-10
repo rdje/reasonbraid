@@ -35834,13 +35834,59 @@ silently promoted.
                     fault corpus remain producer/composed qualification owners.
                   Commit: REASONBRAID-REPAIR-1331; exact hash through Git.
                 - ID: `PEER-COLLAB.4.4.6.2.3.3.3.3`
-                  Status: `pending`
+                  Status: `active`
                   Goal: actual received Call binds held private request/provider/
                     credential source names/FD/bytes/full original run/digests,
                     current checks after SQL and retained consumer cleanup.
                   Acceptance: actual positive/changed-name/foreign/canceled/wait
                     controls; no copied offer or row becomes custody, no second
                     generic reservation or detached native owner.
+                  Concrete source split before code:1 actual original held
+                    private runtime/provider operator files and fixed DATA/
+                    permitted work references, no credential read;2 held private
+                    request under protected provider attempts namespace and exact
+                    original run/hash/Call extent;3 credential/source/current
+                    original budget-call association/retained cleanup, coordinating
+                    host3.2.4. No caller work label becomes arbitrary host-file read.
+                  - ID: `PEER-COLLAB.4.4.6.2.3.3.3.3.1`
+                    Status: `done`
+                    Owner: REASONBRAID-REPAIR-1332 before code, clean1076dce7.
+                    Goal: original startup once-claims/retains actual private
+                      runtime/provider file FDs and closed fixed profile DATA,
+                      exact namespace/credential references and first cut/current
+                      gates; no key/work/certificate/asset/VM/provider access.
+                    Design: reuse shared HeldConfiguration with explicit private
+                      file/terminal-parent mode, preserving existing protected
+                      operator reader. Retained slot has no Host backreference;
+                      lifecycle gate covers registration/sync open/final mark.
+                      Complete-only aliases, no owner from copied profile DATA.
+                    Acceptance: actual original real pinned preparation fixture
+                      positive/claim/alias/current SQL cancellation plus native
+                      file/name/in-place/mode/schema/refusal controls, no fake
+                      original owner or credential/provider/paid qualification.
+                    Verification: attached R1332 record; four native file
+                      controls, actual original startup/pinned preparation and
+                      final held-parent drift/default-reader check pass focused.
+                      No referenced directory/key opened by this API; actual
+                      source/request/credential/producer/full remain separate.
+                    Commit: REASONBRAID-REPAIR-1332; exact hash through Git.
+                  - ID: `PEER-COLLAB.4.4.6.2.3.3.3.3.2`
+                    Status: `pending`
+                    Goal: actual received Call/work association and retained
+                      private request FD/bytes/extent/digest/full original run;
+                      use actual held provider attempts namespace before open.
+                    Acceptance: reuse physical task request reader mechanics,
+                      actual file/name/binding/fault checks; no generic/task root
+                      substitution or DATA-only Call becomes original custody.
+                  - ID: `PEER-COLLAB.4.4.6.2.3.3.3.3.3`
+                    Status: `pending`
+                    Goal: retained private credential/provider/source inputs
+                      bound to actual received Call and same original budget call,
+                      current gates after waits/cleanup, no strong Host cycle.
+                    Acceptance: actual operator/key/file/current/wait/cancel/
+                      foreign/expiry controls; producer/positive native/full9
+                      qualification remains separate, no source/paid grant from
+                      file/row/phase data or second generic reservation.
               - ID: `PEER-COLLAB.4.4.6.2.3.3.4`
                 Status: `pending`
                 Goal: focused composed original startup/source preparation
@@ -35849,6 +35895,10 @@ silently promoted.
                 Acceptance: actual focused receipts, exact positive/refusal/
                   cancel/current cut and cleanup checks, no inherited native or
                   full feature/production qualification.
+                Include operator-source first/final factory SQL cancellation,
+                  source-name/mode changes during SQL, expiry and foreign-profile
+                  refusal. R1332 proves original complete aliases/canceled current
+                  check plus isolated actual file/schema/privacy mechanics only.
                 Include positive native Call receipt/complete alias/current and
                   initial/final SQL cancellation, later ordinals/capacity, Call-
                   bank poison bookkeeping, malformed/partial/oversized/expiry
@@ -40049,7 +40099,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.2.3.3.3.3` | `pending` | Bind actual received Call to held request/provider/credential source FD/name/bytes and full original input/current gates. Receiver pending-read cancellation/joins pass; successful native Call/source/producer/composed/full qualification remains separate |
+| 1 | `PEER-COLLAB.4.4.6.2.3.3.3.3.2` | `pending` | Bind actual received Call work/request to held provider attempts namespace, private request FD/bytes/extent/hash/full original run. Operator-file custody passes focused; credential/source/producer/composed/full remain separate |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -69722,3 +69772,83 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   Freeze record before generated views, normal hooks/commit, brief0/clean boundary
   before actual held request/provider/credential source3 work. No activation.
 - Commit: REASONBRAID-REPAIR-1331 (leaf PEER-COLLAB.4.4.6.2.3.3.3.2).
+
+
+## Change record — PEER-COLLAB.4.4.6.2.3.3.3.3.1
+
+- Change record: 2026-11-10 | REASONBRAID-REPAIR-1332 | Hold original private runtime and provider operator sources
+- Behavior: original startup once-claims and retains actual selected private
+  runtime/provider files and closed fixed DATA, with complete-only aliases and
+  repeated current/source checks under its unchanged first cut. Shared protected
+  reader adds explicit private-file/final-parent mode, retaining ordinary mode.
+- Limits: API opens only two bounded operator files, not referenced asset/work/
+  attempt/certificate/key paths or actual namespace/credential/source leases.
+  Settings/TLS/profile references are DATA, not pins/transport/paid qualification.
+  Actual request/source2, credential/original call association3, producer/composed/
+  full gates and four historical causes remain open; mailbox stays unselected.
+  Native fixture afterward performs separately qualified file preparation only.
+- Documentation: current
+- [x] **ROOT CAUSE / ISSUE** — clean1076dce7 original Call read has no held Rust
+  provider/runtime selector sources for later request namespace/key association.
+  Following a caller's canonical work label alone cannot supply trusted host-file
+  provenance. Read original runtime/provider protected public schema/custody,
+  existing shared HeldConfiguration, current startup lifecycle/source/Call graph,
+  source task3/host3.2.4 and book/roadmap14.3/14.6/17.4 before source changes.
+  Split operator files1 before request namespace/file2 and credential/call3.
+- [x] **FIX** — reuse shared HeldConfiguration::open_private; original open
+  remains protected-mode default. New option additionally enforces file/final-
+  parent group/other bits zero on open/recheck, with existing same-volume/uid/
+  ACL/regular/nlink/no-follow/bounded read/exact bytes/held-named stamp checks.
+  Actual startup OperatorSlot claims before awaits and retains private files on
+  same original, no Host backreference. Registration/sync open/final mark share
+  lifecycle close gate, no mutex across await. Fixed closed runtime/provider
+  schema parses only <=4096 bytes each: runtime profile/version/canonical
+  separate asset/attempt refs, matching fixed provider profile/endpoint/model/
+  TLS intent and bounded credential/version/outside-attempts/config separation.
+  Complete-only PreparedMailboxHostOperatorSources aliases/current/data refs/
+  phase/identity/cut APIs supply no replacement owner or source-use permission.
+  Any stored files/claim survive canceled waits; closing refuses further opens.
+- [x] **ADDRESSED / FILES** — canonical project_env cargo test --locked -j1
+  -p reasonbraid-node --lib mailbox_operator_sources::operator_files::tests::
+  -- --nocapture --test-threads=1 exits0:4 passed/198 filtered0.06s,
+  compile35.77s, target/mailbox-operator-sources_2026-11-10/files.log. Actual
+  private files pass held/repeated exact reads/settings with every referenced
+  directory/key/cert/asset absent. Same-byte replacement and same-inode edit
+  refuse for each config; group-readable file/public parent, symlink/hardlink/
+  FIFO/empty/oversized/directory refuse. Closed/schema/type/duplicate/escaped
+  duplicate/family/endpoint/model/TLS/path/overlap/credential-ref/version and
+  exact4096/+1 bounds pass. Physical file/data mechanics, no original owner made.
+- [x] **ADDRESSED / ORIGINAL** — same canonical cargo flags selecting ignored
+  original_mailbox_ready_uses_real_pinned_file_preparation_and_direct_cleanup
+  with explicit real publisher assets/R1190 artifact exits0:1 passed/201 filtered
+  7.01s, warm compile0.24s, native.log. Actual received original Node/HTTP/SQLite
+  startup selected paths, simultaneous claims yield one actual holder, complete
+  lookup/handle loss and canceled current SQL checking preserve same source/cut,
+  exact slot strong count2, key reference remains unopened. Existing actual
+  fixed-child/full-input/real pinned preparation Ready/policy/alias and pending
+  Call-read cancellation/direct wait0/all-job joins still pass. Wrong-provider
+  case skips new Rust holder to retain independent actual Python refusal/EOF/
+  direct wait1. Original hold/Dispatched unchanged, zero provider attempts/absent
+  credential; actual server/native jobs consumed. No VM query/start/provider use.
+- [x] **NO REGRESSION** — final directly affected
+  mailbox_operator_sources::operator_files::tests::private_operator_modes_types_and_extents_refuse_with_default_reader_unchanged
+  under same canonical flags exits0:1 passed/201 filtered0.03s,
+  compile5.31s, parent-recheck.log. Newly held private source and ordinary holder
+  see identical unchanged file bytes/stamp; changing only final parent700→755
+  makes private check refuse while ordinary protected check passes. Earlier
+  four-control bank also confirms ordinary reader still accepts valid644 file/
+  755 parent. Same actual original native flow uses existing default operator/
+  policy reader as before. Fresh raw ram-before*.json pressure74–77% available,
+  one -j1/test-thread job at a time, no peak/continuous memory/full CI claim.
+  No broad regression campaign; other operator factory/wait/fault cases owned4.
+- [x] **LOCKSTEP / PREMISES** — messages book documents actual source API,
+  private versus ordinary reader behavior, fixed settings/no-reference-read
+  contract, lifecycle/current/partial retention/complete aliases and limitations
+  with usage. Live/review state focused file custody, not actual source or paid
+  qualification. Task2 owns actual provider namespace/request and3 actual key/
+  source/original call coordination; composed4 owns omitted wait/current faults.
+  Explicitly review seven changed Rust inputs plus three new Rust inputs in
+  selected premise map432→435. Profile/program/eight qualification records and
+  mailbox80-file/275-namespace snapshot unchanged. Freeze record before derived
+  pages, normal hooks/commit, brief0/clean boundary before following Call work.
+- Commit: REASONBRAID-REPAIR-1332 (leaf PEER-COLLAB.4.4.6.2.3.3.3.3.1).

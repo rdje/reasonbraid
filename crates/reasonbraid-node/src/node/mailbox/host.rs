@@ -9,6 +9,8 @@ use chrono::{DateTime, Utc};
 use reasonbraid_core::{MailboxCallId, MailboxCommandId};
 #[cfg(unix)]
 pub use startup::{MailboxHostCallReceivePhase, PreparedMailboxHostReceivedCall};
+#[cfg(unix)]
+pub use startup::{MailboxHostOperatorSourcesPhase, PreparedMailboxHostOperatorSources};
 use std::collections::HashMap;
 use std::sync::{Arc, OnceLock, Weak};
 use std::time::Instant;
@@ -253,6 +255,8 @@ pub enum MailboxHostError {
     StartupClaimed,
     StartupIncomplete,
     StartupClosed,
+    OperatorSourcesClaimed,
+    OperatorSourcesIncomplete,
     StartupData,
     SourcesClaimed,
     SourcesIncomplete,
@@ -314,6 +318,8 @@ impl std::fmt::Display for MailboxHostError {
             Self::CallConflict => "mailbox host original call lifecycle conflicts",
             Self::StartupClaimed => "mailbox host original startup is already claimed",
             Self::StartupIncomplete => "mailbox host original startup preparation is incomplete",
+            Self::OperatorSourcesClaimed => "mailbox original operator sources are already claimed",
+            Self::OperatorSourcesIncomplete => "mailbox original operator sources are incomplete",
             Self::StartupClosed => "mailbox host original startup registration is closed",
             Self::StartupData => "mailbox startup lifecycle data refused",
             Self::SourcesClaimed => "mailbox original worker source files are already claimed",
@@ -577,3 +583,6 @@ pub(super) async fn assert_cut_after_final_state_wait(host: &MailboxHostAttachme
 
 #[cfg(all(test, unix))]
 pub(super) use startup::assert_native_canceled_mailbox_call_read;
+
+#[cfg(all(test, unix))]
+pub(super) use startup::assert_native_operator_sources;

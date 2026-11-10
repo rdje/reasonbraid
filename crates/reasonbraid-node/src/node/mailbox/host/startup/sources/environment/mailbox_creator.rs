@@ -6,14 +6,16 @@ use std::sync::{Arc, OnceLock};
 use std::time::Instant;
 mod mailbox_launch;
 #[cfg(test)]
+pub(in crate::node::mailbox::host::startup) use mailbox_launch::assert_original_clock;
+#[cfg(test)]
 pub(in crate::node::mailbox::host::startup) use mailbox_launch::assert_original_launch;
 #[cfg(test)]
 pub(in crate::node::mailbox::host::startup) use mailbox_launch::{
     assert_canceled_child_startup, assert_original_child,
 };
 pub use mailbox_launch::{
-    MailboxHostChildPhase, MailboxHostLaunchPhase, PreparedMailboxHostChild,
-    PreparedMailboxHostLaunch,
+    MailboxHostChildPhase, MailboxHostClockPhase, MailboxHostLaunchPhase, PreparedMailboxHostChild,
+    PreparedMailboxHostClock, PreparedMailboxHostLaunch,
 };
 
 pub(super) struct ChannelSlot {

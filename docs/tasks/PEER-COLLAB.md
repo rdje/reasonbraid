@@ -35543,7 +35543,7 @@ silently promoted.
                           current check and native failed-spawn/stdin retention
                           control, no caller argv/program/path/endpoint factory.
                       - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.3.2.2`
-                        Status: `active`
+                        Status: `done`
                         Goal: actual once-only child/bootstrap/clock with retained
                           original builder/stdio/failure/direct-child custody.
                         Acceptance: native original fixed child startup/refusal,
@@ -35606,12 +35606,45 @@ silently promoted.
                               positive/cancellation and native focused controls0.
                             Commit: REASONBRAID-REPAIR-1325; exact hash through Git.
                         - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.3.2.2.3`
-                          Status: `pending`
+                          Status: `done`
+                          Owner: REASONBRAID-REPAIR-1326 before code.
                           Goal: once native bootstrap/clock under original first
                             cut and current gates; no byte/phase substitutes for
                             actual creator transfer or observed exact clock.
                           Acceptance: actual original positive/refusal wire and
                             current-check controls; full input/Ready later3.
+                          Scope: exact fixed mailbox preface after original
+                            SerialChannels publication; source/environment/native
+                            resource/current gates and first cut remain. Retain
+                            clock claim/job before waits, complete-only alias;
+                            same cleanup consumes clock job with start/cleanup.
+                            Native one/eight-slot positive and wrong-preface
+                            refusal plus original SQL/alias/current checks; no
+                            VM/provider/full input/Ready activation in this leaf.
+                          Owned small join edge case (resolved): NativeJob.wait
+                            previously returned on poisoned bookkeeping mutex;
+                            cleanup could then mark Cleaned after its own job
+                            succeeds while a start/clock thread is unjoined.
+                            Impact: false completed cleanup data on fault path.
+                            Actual paused-thread/poison before101, after0; wait
+                            now consumes actual join and retains failure. Native
+                            joined-state guards cleanup marker. See attached
+                            R1326 record for proof, limits and later fault owner.
+                          Verification: attached R1326 record; ten focused
+                            controls pass, no input/Ready or full qualification.
+                          Commit: REASONBRAID-REPAIR-1326; exact hash through Git.
+                          Owned valid-lifetime boundary (resolved): profile
+                            parser accepts1..30000ms and book example25000ms;
+                            SerialChannels.publish accepts only <=5s operation
+                            cut. Prior clock forwarded original25s cut, causing
+                            actual TimedOut. Native before101/after0 and original
+                            valid25s pass; one bounded I/O subcut preserves the
+                            original unchanged cut. See attached final evidence.
+                            Physical25s now passes; original25s first exposes
+                            cross_startup test helper's old hardcoded5000ms cap,
+                            not a production decoder failure. Own explicit
+                            original profile caps passed to independent DATA
+                            control, retaining defaults and production30s bounds.
 
                       - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.3.2.3`
                         Status: `pending`
@@ -35646,6 +35679,9 @@ silently promoted.
                 Acceptance: actual focused receipts, exact positive/refusal/
                   cancel/current cut and cleanup checks, no inherited native or
                   full feature/production qualification.
+                Include dedicated clock-job I/O cancellation/cut faults;
+                  R1326 proves actual clock/claim/current gates and same cleanup
+                  inclusion, not every canceled/incomplete clock factory path.
                 Include native job panic/thread-creation/cleanup failure and
                   final-root-drop while native startup is running. R1325 actual
                   canceled start/cleanup and busy-native current refusal are
@@ -39830,7 +39866,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.2.3.3.2.2.3.2.2.3` | `pending` | Original fixed-child/job/claim/alias/current and canceled startup/cleanup controls pass with actual native joins. Implement once bootstrap/clock, then wire3; broader recovery and Call/credential/producer/full gates remain separate |
+| 1 | `PEER-COLLAB.4.4.6.2.3.3.2.2.3.2.3` | `pending` | Clock/join controls and final valid25s native/original profile checks pass with bounded I/O subcut and unchanged overall cut. Implement full input/Ready; broader recovery and Call/credential/producer/full gates remain separate |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -68985,3 +69021,126 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   record before deriving views, stage exact files, consume normal hooks/commit
   and brief0/clean boundary before bootstrap code. Full checkpoint/remote later.
 - Commit: REASONBRAID-REPAIR-1325 (leaf PEER-COLLAB.4.4.6.2.3.3.2.2.3.2.2.2.2).
+
+
+## Change record — PEER-COLLAB.4.4.6.2.3.3.2.2.3.2.2.3
+
+- Change record: 2026-11-10 | REASONBRAID-REPAIR-1326 | Receive the original mailbox clock after actual native transfer
+- Behavior: original fixed child claims creator transfer/exact mailbox clock once,
+  retains its actual native I/O job before awaiting and rechecks all original
+  gates/first cut. Complete clock aliases retain actual custody. Same cleanup
+  includes clock job, and poisoned bookkeeping cannot return before native join.
+- Limits: focused original/native implementation; no full input/Ready, Call,
+  credential/producer, VM/query/provider/paid/accounting, full loaded-source or
+  runtime qualification. Ordinary roots keep mailbox unselected. Dedicated clock
+  I/O-cancel/cut/factory faults and broader joins retain composed4/recovery owners.
+  No historical runtime cause is attributed or closed by the poison counterexample.
+- Documentation: current
+- [x] **ROOT CAUSE / CLOCK** — clean3392f324 has actual original child/native
+  jobs but no creator transfer or mailbox clock receiver. Read fixed Python
+  MailboxStartup/from_stdio/announce_clock and CLOCK_STARTED exact mailbox
+  preface, actual SerialChannels publication/read/retirement, original current
+  profile/policy/SQL/cut and cleanup owners before edits. Generic source/guest
+  clock or copied labels cannot stand in for actual mailbox causal exchange.
+- [x] **FIX** — physical state claims once, requires same actual child/cut,
+  publishes original native ends, reads exact RB-MAILBOX-CLOCK-1/newline and
+  retains source/environment guards through checks. Add actual published-resource
+  inspection without inferring adoption; after observed clock use that predicate
+  instead of untouched-preparation check. Original ChildSlot retains ClockSlot/
+  native thread before awaits, registration ordered with cleanup under same
+  no-await gate; sealed Unix PreparedMailboxHostClock/phase/complete getter and
+  exports/errors updated. No constructor from bytes/phase/PID/path/timestamp.
+  Clock current checks repeat original gates; cleanup now consumes start/clock/
+  cleanup jobs, actual joined state gates its completed marker. Remaining time
+  calculation/full input sender is later3, not reset by this causal preface.
+- [x] **REPRODUCE / OWNED JOIN DEFECT** — while adding clock cleanup, inspect
+  NativeJob.wait map_err on poisoned mutex: returns before native handle join.
+  Add owned actual paused-native-thread/poison test before body change. Focused
+  project_env cargo test --locked -j1 -p reasonbraid-node --lib
+  poisoned_job_wait_still_consumes_actual_native_thread_before_returning_failure
+  -- --nocapture --test-threads=1 exits101:0 passed/1 failed/195 filtered0.00s,
+  compile17.61s. Exact failure: poison returned before the actual native thread
+  ended. Native release occurs before assertion and exclusive Drop joins the
+  released worker; no stranded thread. Before log retained at
+  target/mailbox-original-child_2026-11-10/poison-before.log. This is a controlled
+  coordinator fault, not a product/runtime incident cause or fabricated child.
+- [x] **FIX / JOIN** — poisoned native bookkeeping is recovered only to inspect
+  and consume actual handle/result. Wait stays pending until thread finishes and
+  joins, then returns conservative poison failure; retain native result/error and
+  panic payload separately. Cleanup additionally checks every registered job's
+  actual consumed-handle/result state before Cleaned. No success inferred from
+  failure, closed descriptor, copied phase or thread completion flag alone.
+- [x] **ADDRESSED** — same poison control exits0:1 passed/196 filtered0.02s;
+  actual wait remains pending while native worker paused, release then consumes
+  exact join before returning poison error. Expected injected fault-thread panic
+  is explicit; repaired test verdict is OK, not a hidden unexpected diagnostic.
+  Final logs target/mailbox-clock_2026-11-10/poison.log, compile14.97s.
+- [x] **NATIVE CLOCK** — same focused cargo command terminal_input_tests:: exits0:
+  5 passed/192 filtered2.14s, native.log. Real fixed mailbox child imports actual
+  one/eight-slot native transfer and emits exact clock; first actual read retires
+  parent publisher copies. Repeat, expired current check and changed CLOEXEC
+  refuse; restore flags passes. Deliberately wrong mailbox-clock2 preface injected
+  through creator's real held pipe writer refuses; never a fake positive. Every
+  same child receives original EOF and direct wait/status1. Existing cut-expiry,
+  actual spawn-error/stdin/cause, exclusive Drop/ECHILD and guard lifetime pass.
+- [x] **NO REGRESSION / ORIGINAL** — same exact original preparation/host HTTP+
+  SQLite control exits0:1 passed/196 filtered3.41s, original.log. Concurrent clock
+  claims, complete aliases/handle loss, canceled current SQL check and post-wait
+  policy/changed-profile-name refusal now pass through actual clock handle; same
+  cleanup after source refusal succeeds with full hold/first cut unchanged.
+  Earlier actual startup/cleanup-future cancellation remains passing. Physical
+  mailbox_channel::tests::2 passed/195 filtered0.00s (physical.log); exact ordinary
+  serial_bootstrap_transfers_original_control_and_slots_once_to_quiescent_probe
+  1 passed/196 filtered0.13s (serial.log), both actual one/eight-slot probes consumed.
+  All jobs consumed0, -j1/single test thread. Main native RAM admission precedes
+  Cargo in ram-before-main.json, pressure76% free/swap2099.69MiB; no peak/continuous
+  claim. Initial poison-before command used prior admission; its separate native
+  RAM observation followed rather than preceding that command. No broad CI run.
+- [x] **LOCKSTEP / PREMISES** — messages book documents exact causal exchange,
+  API/partial custody, original frame DATA boundary, native cleanup inclusion and
+  repaired poison wait. Qualification review reports focused evidence only.
+  Review14 changed Rust inputs plus new mailbox_clock in selected map424→425,
+  profile/program/eight qualification records unchanged; mailbox80-file Python
+  snapshot unchanged. Single record/tree/index/pointer close child/bootstrap
+  parent and choose full input/Ready3. Finish record before deriving views,
+  normal hooks/commit and brief0/clean boundary before next source edits.
+- [x] **VALID PROFILE / FINAL CORRECTION** — dependency review before commit
+  finds Rust profile parser accepts1..30000ms and book example25000ms, whereas
+  serial publish requires <=5s operation cut. Change native positive to25s and
+  actual original fixture profile to25s before production fix. Selected native
+  clock control exits101:0 passed/1 failed/196 filtered0.78s, compile11.23s;
+  actual error TimedOut/original serial startup cut required, long-cut-before.log
+  under target/mailbox-clock_2026-11-10. Exclusive owner Drop consumes child EOF/
+  wait. Fix only caller: derive one io_cut=min(original cut, now+MAX_WAIT), use
+  it for actual publication/read; source/current checks retain original25s cut.
+  Same native control exits0:1 passed/196 filtered0.86s, compile3.51s,
+  long-cut-after.log. Actual one/eight-slot valid25s, repeated/flag/cut and wrong
+  preface controls pass without narrowing supported profile or renewing a cut.
+- [x] **INDEPENDENT CAP CONTROL / FINAL ORIGINAL** — first original25s run
+  exits101 before native clock at independent DATA helper's hardcoded5000ms cap;
+  actual production parser already accepted25s. Preserve original-long-cut-helper-before.log
+  and failed fixture retained-attempt-01a1c43e-c93d-75c0-9b41-7c860d1dcd37.
+  Pass actual original profile startup/call caps to cross_startup and validate
+  those expected bounds independently, defaults5s/1s preserved; no production
+  decoder relaxation. New helper test initially uses invalid opaque mailbox data
+  and script controls exits1/5 tests with real closed-schema refusal. Preserve
+  initial-profile-cap-controls.log/failure-n2j64clr; use existing validated full
+  sample factory, no guard weakening. Final --fresh --run
+  test_harness_mailbox_startup_wire.py exits0:5 tests/OK0.111s,
+  profile-cap-controls.log. Final exact original cargo control exits0:
+  1 passed/196 filtered3.48s, compile9.39s, original-long-cut-final.log.
+  Actual original25s clock/aliases/current refusals/start/cleanup cancellation/
+  unchanged full hold and first cut all pass. Fresh native RAM snapshots precede
+  long-cut/final original Cargo jobs; all processes/jobs consumed. Earlier ten
+  focused controls ran before this bounded-I/O caller/test-cap correction; final
+  reruns are the directly affected native clock, original and Python controls,
+  not a full repetition or broad checkpoint.
+- [x] **COMMIT GATE CORRECTION** — first normal hook consumes1 solely because
+  checklist label ORIGINAL / NO REGRESSION did not begin with accepted label.
+  All other doctrine/instrument/project checks pass. Correct label to standard
+  NO REGRESSION / ORIGINAL, preserve actual evidence, no gate relaxation. Complete
+  valid-profile repair before closing this same leaf, regenerate final views and
+  consume a fresh normal commit hook. Python test helper is outside runtime80-file
+  mailbox closure; explicit selected review includes newly changed Rust frame
+  test caps. Qualified runtime/profile/program/eight records remain unchanged.
+- Commit: REASONBRAID-REPAIR-1326 (leaf PEER-COLLAB.4.4.6.2.3.3.2.2.3.2.2.3).

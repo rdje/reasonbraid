@@ -95,6 +95,57 @@ impl SerialChannels {
         self.producers.check()
     }
 
+    /// Still-held resources after actual local publication. This predicate
+    /// proves no receiver adoption, exact clock, source origin or permission.
+    pub(in crate::node::host_admission) fn check_published_resources(&self) -> io::Result<()> {
+        self.check_live()?;
+        if !self.bootstrap.attempted
+            || self.bootstrap.child.is_some()
+            || self.bootstrap.input.is_some()
+            || self.bootstrap.output.is_some()
+        {
+            return Err(refused());
+        }
+        self.reader.check()?;
+        self.writer
+            .lock()
+            .map_err(|_| refused())?
+            .as_ref()
+            .ok_or_else(refused)?
+            .check()?;
+        if let Some(publishers) = self
+            .bootstrap
+            .publishers
+            .lock()
+            .map_err(|_| refused())?
+            .as_ref()
+        {
+            publishers.check()?;
+        }
+        if !fcntl_getfd(&self.bootstrap.channel)?.contains(FdFlags::CLOEXEC)
+            || !fcntl_getfl(&self.bootstrap.channel)?.contains(OFlags::NONBLOCK)
+        {
+            return Err(refused());
+        }
+        self.producers.check()
+    }
+
+    #[cfg(test)]
+    pub(in crate::node::host_admission) fn inject_bad_mailbox_clock_for_test(&self) {
+        let wrong = b"RB-MAILBOX-CLOCK-2\n";
+        let output = &self.bootstrap.output.as_ref().unwrap().fd;
+        assert_eq!(rustix::io::write(output, wrong).unwrap(), wrong.len());
+    }
+
+    #[cfg(test)]
+    pub(in crate::node::host_admission) fn assert_control_read_retired_publishers_for_test(&self) {
+        assert!(self.bootstrap.published);
+        assert!(self.bootstrap.child.is_none());
+        assert!(self.bootstrap.input.is_none() && self.bootstrap.output.is_none());
+        assert!(self.bootstrap.publishers.lock().unwrap().is_none());
+        self.check_published_resources().unwrap();
+    }
+
     #[cfg(test)]
     pub(in crate::node::host_admission) fn assert_stdin_peer_for_test(&self, held: bool) {
         use std::io::Read;

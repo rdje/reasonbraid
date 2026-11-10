@@ -20,8 +20,8 @@ pub use sources::{
 };
 #[cfg(unix)]
 pub use sources::{
-    MailboxHostChildPhase, MailboxHostLaunchPhase, PreparedMailboxHostChild,
-    PreparedMailboxHostLaunch,
+    MailboxHostChildPhase, MailboxHostClockPhase, MailboxHostLaunchPhase, PreparedMailboxHostChild,
+    PreparedMailboxHostClock, PreparedMailboxHostLaunch,
 };
 
 /// As-of local observation. ProfileHeld authenticates no worker or readiness.
@@ -207,7 +207,7 @@ fn profile_file(
         "runtime_profile":policy.runtime_profile(),"provider_profile":policy.provider_profile(),
         "artifacts":format!("{base}/artifacts"),"certificate":format!("{base}/certificate.pem"),
         "host_control_port":4312,"fixture_port":4313,
-        "startup_lifetime_ms":5000,"call_lifetime_ms":1000
+        "startup_lifetime_ms":25000,"call_lifetime_ms":1000
     });
     let path = fixture.join(name);
     std::fs::write(&path, serde_json::to_vec(&data).unwrap()).unwrap();
@@ -267,6 +267,8 @@ pub(in crate::node::mailbox) async fn assert_original_startup_profile(
     let launch = sources::assert_original_launch(channel, writer).await;
     #[cfg(unix)]
     let child = sources::assert_original_child(launch, writer).await;
+    #[cfg(unix)]
+    let clock = sources::assert_original_clock(child, writer).await;
     assert_eq!(startup.monotonic_deadline(), cut);
     assert_eq!(host.monotonic_deadline(), first_cut);
 
@@ -274,7 +276,7 @@ pub(in crate::node::mailbox) async fn assert_original_startup_profile(
     disabled["enabled"] = serde_json::json!(false);
     std::fs::write(policy_path, serde_json::to_vec(&disabled).unwrap()).unwrap();
     #[cfg(unix)]
-    let denied = child.check_local().await;
+    let denied = clock.check_local().await;
     #[cfg(not(unix))]
     let denied = startup.check_local().await;
     std::fs::write(policy_path, serde_json::to_vec(policy_data).unwrap()).unwrap();
@@ -283,7 +285,7 @@ pub(in crate::node::mailbox) async fn assert_original_startup_profile(
 
     let block = writer.begin_with("BEGIN IMMEDIATE").await.unwrap();
     #[cfg(unix)]
-    let mut checking = Box::pin(child.check_local());
+    let mut checking = Box::pin(clock.check_local());
     #[cfg(not(unix))]
     let mut checking = Box::pin(startup.check_local());
     assert!(
@@ -313,7 +315,7 @@ pub(in crate::node::mailbox) async fn assert_original_startup_profile(
     ));
     assert_eq!(startup.profile().fixture_port(), 4313);
     #[cfg(unix)]
-    child.finish_child_cleanup().await.unwrap();
+    clock.finish_child_cleanup().await.unwrap();
 }
 
 #[cfg(all(test, unix))]

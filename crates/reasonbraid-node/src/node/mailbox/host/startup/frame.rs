@@ -130,6 +130,8 @@ pub(super) async fn assert_startup_wire(
         "{:x}",
         Sha256::digest(startup.host.context.run.encoded_payload())
     );
+    let startup_max_ms = startup.profile().startup_lifetime().as_millis().to_string();
+    let call_max_ms = startup.profile().call_lifetime().as_millis().to_string();
     let output = Command::new("python3")
         .current_dir(reasonbraid_core::repository_root().unwrap())
         .args([
@@ -143,10 +145,12 @@ from test_harness_mailbox_startup_wire import cross_startup
 from harness_mailbox_startup_wire import MAX_FRAME_BYTES
 from harness_mailbox_input_wire import MAX_STREAM_BYTES
 raw=sys.stdin.buffer.read(4+MAX_FRAME_BYTES+MAX_STREAM_BYTES+1)
-sys.stdout.buffer.write(cross_startup(sys.argv[1],raw,sys.argv[2]))
+sys.stdout.buffer.write(cross_startup(sys.argv[1],raw,sys.argv[2],int(sys.argv[3]),int(sys.argv[4])))
 "#,
             scope,
             &expected,
+            &startup_max_ms,
+            &call_max_ms,
         ])
         .stdin(Stdio::from(std::fs::File::open(path).unwrap()))
         .output()

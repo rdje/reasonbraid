@@ -25,6 +25,8 @@ struct ChannelState {
     closed: bool,
     first_error: Option<Arc<io::Error>>,
     cleanup_error: Option<Arc<io::Error>>,
+    clock_attempted: bool,
+    clock_received: bool,
     // Terminal file/environment guards outlive native stdio/child consumers;
     // they retain no original Host/Startup/slot and create no root cycle.
     inputs: Option<MailboxWorkerInputs>,
@@ -46,7 +48,11 @@ impl ChannelState {
             if self.channels.has_stdin() || owner_missing {
                 return Err(refused("original fixed mailbox builder missing"));
             }
-            self.channels.check_preparation_resources()
+            if self.clock_received {
+                self.channels.check_published_resources()
+            } else {
+                self.channels.check_preparation_resources()
+            }
         } else {
             self.channels.check_preparation()
         }
@@ -142,6 +148,8 @@ impl MailboxChannel {
                 closed: false,
                 first_error: None,
                 cleanup_error: None,
+                clock_attempted: false,
+                clock_received: false,
                 inputs: None,
             }),
         };
@@ -259,6 +267,69 @@ impl MailboxChannel {
             .lock()
             .map_err(|_| refused("original mailbox channel lock poisoned"))?
             .stop_and_wait()
+    }
+    /// Actual creator transfer and exact mailbox preface once, before input.
+    /// The fixed child captures its origin before emitting this causal preface.
+    pub(in crate::node) fn bootstrap_clock(&self, cut: Instant) -> io::Result<()> {
+        let mut state = self
+            .state
+            .lock()
+            .map_err(|_| refused("original mailbox channel lock poisoned"))?;
+        if std::mem::replace(&mut state.clock_attempted, true) {
+            return Err(refused("original mailbox bootstrap/clock already claimed"));
+        }
+        let result = (|| {
+            remaining(cut)?;
+            if !state.started
+                || state.child.is_none()
+                || !state
+                    .inputs
+                    .as_ref()
+                    .is_some_and(|inputs| inputs.matches_cut(cut))
+            {
+                return Err(refused("original fixed mailbox child/cut required"));
+            }
+            state.check()?;
+            // Serial publication has a five-second operation bound. Cap this
+            // one operation without replacing the retained overall startup cut.
+            let io_cut = cut.min(Instant::now() + super::MAX_WAIT);
+            state.channels.publish(io_cut)?;
+            const CLOCK: &[u8] = b"RB-MAILBOX-CLOCK-1\n";
+            let mut received = [0; CLOCK.len()];
+            state.channels.read_exact_until(&mut received, io_cut)?;
+            if received != CLOCK {
+                return Err(refused("exact original mailbox clock preface required"));
+            }
+            state.clock_received = true;
+            state.check()?;
+            remaining(cut)
+        })();
+        result.map_err(|error| state.retain_error(error))
+    }
+    pub(in crate::node) fn check_clock(&self, cut: Instant) -> io::Result<()> {
+        remaining(cut)?;
+        let state = self.current_state()?;
+        if !state.clock_received {
+            return Err(refused("original mailbox clock not received"));
+        }
+        state.check()?;
+        remaining(cut)
+    }
+    #[cfg(test)]
+    pub(in crate::node) fn inject_bad_clock_for_test(&self) {
+        self.state
+            .lock()
+            .unwrap()
+            .channels
+            .inject_bad_mailbox_clock_for_test();
+    }
+    #[cfg(test)]
+    pub(in crate::node) fn assert_clock_for_test(&self) {
+        let state = self.state.lock().unwrap();
+        assert!(state.clock_received);
+        state
+            .channels
+            .assert_control_read_retired_publishers_for_test();
     }
     #[cfg(test)]
     pub(in crate::node) fn has_waited_child_for_test(&self) -> bool {

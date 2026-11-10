@@ -6,7 +6,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import harness_mailbox_startup_wire as wire
-from harness_mailbox_input_wire import MAX_STREAM_BYTES, decode_input_frames
+from harness_mailbox_input_wire import MAX_STREAM_BYTES, decode_input_frames, input_frames
 import harness_private_store as store
 
 
@@ -22,15 +22,19 @@ def encoded(value):
     return json.dumps(value, separators=(',', ':')).encode('ascii')
 
 
-def cross_startup(scope, stream, expected_hash):
+def cross_startup(scope, stream, expected_hash, startup_max_ms=5000, call_max_ms=1000):
     """Actual Rust original-bound frame/input -> Python decoder -> Ready DATA."""
+    if (type(startup_max_ms) is not int or not 1 <= startup_max_ms <= 30000
+            or type(call_max_ms) is not int or not 1 <= call_max_ms <= startup_max_ms):
+        raise AssertionError('finite original profile caps required')
     if type(stream) is not bytes or not 4 < len(stream) <= 4 + wire.MAX_FRAME_BYTES + MAX_STREAM_BYTES:
         raise AssertionError('finite complete startup data required')
     length = int.from_bytes(stream[:4], 'big')
     if not 1 <= length <= wire.MAX_FRAME_BYTES or len(stream) < 4 + length:
         raise AssertionError('finite complete startup frame required')
     data = wire.parse_preparation(stream[4:4 + length])
-    if data.scope_id != scope or data.startup_lifetime_ms > 5000 or data.call_lifetime_ms > 1000:
+    if (data.scope_id != scope or data.startup_lifetime_ms > startup_max_ms
+            or data.call_lifetime_ms > call_max_ms):
         raise AssertionError('original frame scope/lifetime mismatch')
     original = decode_input_frames(scope, stream[4 + length:])
     if hashlib.sha256(original).hexdigest() != expected_hash:
@@ -39,6 +43,21 @@ def cross_startup(scope, stream, expected_hash):
 
 
 class MailboxStartupWireControls(unittest.TestCase):
+    def test_independent_original_caps_cover_longer_valid_profiles_without_relaxing_bounds(self):
+        from test_harness_mailbox_input import sample, encode
+        value = {**preparation(), 'startup_lifetime_ms': 25000}
+        payload = encoded(value)
+        original = encode(sample())
+        stream = len(payload).to_bytes(4, 'big') + payload + b''.join(input_frames(value['scope_id'], original))
+        digest = hashlib.sha256(original).hexdigest()
+        with self.assertRaises(AssertionError):
+            cross_startup(value['scope_id'], stream, digest)
+        ready = cross_startup(value['scope_id'], stream, digest, 25000, 1000)
+        self.assertEqual(json.loads(ready[4:])['scope_id'], value['scope_id'])
+        for startup, call in ((24000, 1000), (30001, 1000), (True, 1000), (25000, 0), (25000, True)):
+            with self.subTest(startup=startup, call=call), self.assertRaises(AssertionError):
+                cross_startup(value['scope_id'], stream, digest, startup, call)
+
     def test_closed_preparation_bounds_fixed_family_and_data_only_values(self):
         value = preparation()
         raw = encoded(value)

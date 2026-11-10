@@ -68,8 +68,11 @@ mailbox worker remains unselected. Its internal physical owner now passes native
 fixed-child spawn, failed-spawn custody and direct EOF/wait/Drop controls,
 including cleanup after the actual first cut. Original async startup now passes
 actual claim/alias/current-check and native startup/cleanup-future cancellation
-controls with retained thread joins and unchanged full hold/first cut. Child
-bootstrap/clock/input exchange, broader lifecycle recovery and
+controls with retained thread joins and unchanged full hold/first cut. Actual
+original bootstrap/exact mailbox clock now passes focused native one/eight-slot,
+wrong-preface and original alias/current-check controls. A reproduced poisoned
+job wait now joins before returning failure, and cleanup requires joined jobs.
+Full input/Ready exchange, broader lifecycle recovery and
 full loaded-source/runtime qualification are still pending. Ownership and the
 retained diagnostic are under `docs/tasks/PEER-COLLAB.md` and
 `docs/tasks/artifacts/peer-collab/mailbox_bytecode_2026_11_10/README.md`.

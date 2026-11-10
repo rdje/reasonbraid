@@ -23,8 +23,8 @@ pub use host::{
 };
 #[cfg(unix)]
 pub use host::{
-    MailboxHostChildPhase, MailboxHostLaunchPhase, PreparedMailboxHostChild,
-    PreparedMailboxHostLaunch,
+    MailboxHostChildPhase, MailboxHostClockPhase, MailboxHostLaunchPhase, PreparedMailboxHostChild,
+    PreparedMailboxHostClock, PreparedMailboxHostLaunch,
 };
 mod inspection;
 pub use host::{

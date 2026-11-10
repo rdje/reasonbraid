@@ -5,10 +5,15 @@ use std::sync::{Arc, OnceLock};
 use std::time::Instant;
 mod mailbox_child;
 #[cfg(test)]
+pub(in crate::node::mailbox::host::startup) use mailbox_child::assert_original_clock;
+#[cfg(test)]
 pub(in crate::node::mailbox::host::startup) use mailbox_child::{
     assert_canceled_child_startup, assert_original_child,
 };
-pub use mailbox_child::{MailboxHostChildPhase, PreparedMailboxHostChild};
+pub use mailbox_child::{
+    MailboxHostChildPhase, MailboxHostClockPhase, PreparedMailboxHostChild,
+    PreparedMailboxHostClock,
+};
 
 // Claim/complete marker only. The actual Command stays in the original channel;
 // no Host/Channel backreference is stored in this retained slot.

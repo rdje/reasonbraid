@@ -5,7 +5,11 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Instant;
 
+mod mailbox_clock;
 mod mailbox_job;
+#[cfg(test)]
+pub(in crate::node::mailbox::host::startup) use mailbox_clock::assert_original_clock;
+pub use mailbox_clock::{MailboxHostClockPhase, PreparedMailboxHostClock};
 use mailbox_job::NativeJob;
 type Job = OnceLock<Result<NativeJob, Arc<io::Error>>>;
 
@@ -18,6 +22,7 @@ pub(super) struct ChildSlot {
     gate: Mutex<()>,
     start: Job,
     cleanup: Job,
+    clock: OnceLock<Arc<mailbox_clock::ClockSlot>>,
 }
 
 /// As-of lifecycle DATA only, never process liveness, Ready or accounting proof.
@@ -83,6 +88,12 @@ async fn wait(job: &Job) -> Result<(), Arc<io::Error>> {
         ))),
     }
 }
+fn joined(job: &Job) -> bool {
+    match job.get() {
+        None | Some(Err(_)) => true,
+        Some(Ok(job)) => job.is_joined(),
+    }
+}
 fn open(slot: &ChildSlot) -> Result<(), MailboxHostError> {
     if slot.closing.load(Ordering::Acquire) {
         return Err(MailboxHostError::ChildIncomplete);
@@ -120,6 +131,7 @@ impl PreparedMailboxHostLaunch {
             gate: Mutex::new(()),
             start: OnceLock::new(),
             cleanup: OnceLock::new(),
+            clock: OnceLock::new(),
         });
         self.slot
             .child
@@ -216,8 +228,22 @@ impl PreparedMailboxHostLaunch {
         } else {
             Ok(())
         };
+        let clock = if let Some(clock) = slot.clock.get() {
+            if clock.native.get().is_some() {
+                wait(&clock.native).await
+            } else {
+                Ok(())
+            }
+        } else {
+            Ok(())
+        };
+        let start = start.and(clock);
         let cleanup = wait(&slot.cleanup).await;
-        if cleanup.is_ok() {
+        if cleanup.is_ok()
+            && joined(&slot.start)
+            && joined(&slot.cleanup)
+            && slot.clock.get().is_none_or(|clock| joined(&clock.native))
+        {
             slot.cleaned.store(true, Ordering::Release);
         }
         match (start, cleanup) {

@@ -6,6 +6,8 @@ use std::time::Instant;
 
 mod environment;
 #[cfg(test)]
+pub(in crate::node::mailbox::host::startup) use environment::assert_original_clock;
+#[cfg(test)]
 pub(in crate::node::mailbox::host::startup) use environment::{
     assert_canceled_child_startup, assert_original_child,
 };
@@ -17,8 +19,8 @@ pub use environment::{
     PreparedMailboxHostEnvironment,
 };
 pub use environment::{
-    MailboxHostChildPhase, MailboxHostLaunchPhase, PreparedMailboxHostChild,
-    PreparedMailboxHostLaunch,
+    MailboxHostChildPhase, MailboxHostClockPhase, MailboxHostLaunchPhase, PreparedMailboxHostChild,
+    PreparedMailboxHostClock, PreparedMailboxHostLaunch,
 };
 
 // No Host/Startup backreference. The original startup retains this slot, while
@@ -248,6 +250,10 @@ mod terminal_input_tests {
     use std::time::Duration;
 
     fn fixed_child(lifetime: Duration) -> (MailboxChannel, Instant) {
+        fixed_child_calls(lifetime, 1)
+    }
+
+    fn fixed_child_calls(lifetime: Duration, calls: u64) -> (MailboxChannel, Instant) {
         let cut = Instant::now() + lifetime;
         let environment = Arc::new(MailboxWorkerEnvironment::open(cut).unwrap());
         let inputs = MailboxWorkerInputs {
@@ -255,7 +261,7 @@ mod terminal_input_tests {
             environment: environment.clone(),
             cut,
         };
-        let physical = MailboxChannel::create(1, cut).unwrap();
+        let physical = MailboxChannel::create(calls, cut).unwrap();
         physical.bind_inputs(inputs).unwrap();
         physical.prepare_launch(&environment, cut).unwrap();
         (physical, cut)
@@ -281,6 +287,39 @@ mod terminal_input_tests {
         assert!(physical.check_child(cut).is_err());
         physical.finish_child().unwrap();
         println!("mailbox native-child witness: actual fixed installed Python/mailbox main stays unwaited before original bootstrap EOF, once-only spawn retains exact Child; EOF consumes direct wait/status1, cleanup still works after expired operation cut; no bootstrap/clock/Ready/Call/VM/provider/accounting proof");
+    }
+
+    #[test]
+    fn actual_fixed_mailbox_clock_requires_original_transfer_exact_preface_and_first_cut() {
+        for calls in [1, 8] {
+            let (physical, cut) = fixed_child_calls(Duration::from_secs(25), calls);
+            physical.start_child(cut).unwrap();
+            assert!(physical.check_clock(cut).is_err());
+            physical.bootstrap_clock(cut).unwrap();
+            physical.assert_clock_for_test();
+            assert_eq!(physical.capacity().unwrap(), calls as usize);
+            assert!(physical.bootstrap_clock(cut).is_err());
+            physical.check_clock(cut).unwrap();
+            physical.set_inheritable_for_test(true);
+            assert!(physical.check_clock(cut).is_err());
+            physical.set_inheritable_for_test(false);
+            physical.check_clock(cut).unwrap();
+            assert!(physical.check_clock(Instant::now()).is_err());
+            physical.finish_child().unwrap();
+            physical.assert_native_cleanup_for_test(true);
+        }
+        let (physical, cut) = fixed_child(Duration::from_secs(5));
+        physical.start_child(cut).unwrap();
+        // Inject a deliberately wrong preface through the creator's still-held
+        // actual pipe writer before its transfer. Never a fake positive clock.
+        physical.inject_bad_clock_for_test();
+        let error = physical.bootstrap_clock(cut).unwrap_err();
+        assert!(error.to_string().contains("exact original mailbox clock"));
+        assert!(physical.check_clock(cut).is_err());
+        assert!(physical.bootstrap_clock(cut).is_err());
+        physical.finish_child().unwrap();
+        physical.assert_native_cleanup_for_test(true);
+        println!("mailbox native-clock witness: real fixed child imports actual one/eight-slot creator transfer and emits exact mailbox clock; actual read retires publisher copies, repeat/cut/changed flags refuse. Wrong-preface native pipe injection refuses and actual EOF/direct wait closes same child; no fabricated positive, input/Ready/Call or paid/loaded-source qualification");
     }
 
     #[test]

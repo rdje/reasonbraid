@@ -28,8 +28,8 @@ pub use startup::{
 };
 #[cfg(unix)]
 pub use startup::{
-    MailboxHostChildPhase, MailboxHostLaunchPhase, PreparedMailboxHostChild,
-    PreparedMailboxHostLaunch,
+    MailboxHostChildPhase, MailboxHostClockPhase, MailboxHostLaunchPhase, PreparedMailboxHostChild,
+    PreparedMailboxHostClock, PreparedMailboxHostLaunch,
 };
 pub use startup::{MailboxHostStartupPhase, MailboxStartupReadyData, PreparedMailboxHostStartup};
 
@@ -247,6 +247,8 @@ pub enum MailboxHostError {
     LaunchIncomplete,
     ChildClaimed,
     ChildIncomplete,
+    ClockClaimed,
+    ClockIncomplete,
     ProfileMismatch,
     Closing,
     History,
@@ -302,6 +304,8 @@ impl std::fmt::Display for MailboxHostError {
             Self::ChildIncomplete => {
                 "mailbox original fixed child startup is incomplete or closing"
             }
+            Self::ClockClaimed => "mailbox original bootstrap/clock is already claimed",
+            Self::ClockIncomplete => "mailbox original bootstrap/clock is incomplete",
             Self::ProfileMismatch => "mailbox startup profile conflicts with original selections",
             Self::Closing => "mailbox original is closing or closed",
             Self::History => "mailbox host original history is incomplete or conflicts",

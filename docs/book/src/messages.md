@@ -2171,7 +2171,9 @@ roles/flags, source ends, publisher copies and bootstrap descriptors before any
 stdio transfer. The untouched creator check refuses a handoff, attempted
 publication or canceled channel as untouched preparation. After actual fixed
 builder preparation below, the channel retains that real builder's stdin and
-checks its still-unpublished resources. No native lock spans the SQL wait.
+checks its still-unpublished resources. After actual clock exchange below, it
+checks the still-held published resources instead; that predicate alone proves
+no receiver adoption or permission. No native lock spans the SQL wait.
 
 The actual original HTTP/SQLite control passes concurrent claim, complete
 lookup, returned-handle loss, canceled current check and changed pipe flags
@@ -2183,8 +2185,8 @@ native exchange with two quiescent probes; this is shared-transport evidence,
 not a mailbox child exchange.
 
 Mailbox allocation starts no child and sends no bootstrap, clock, input, Ready,
-Call or provider request. Fixed builder preparation follows below; child startup
-and exact native cleanup/recovery remain later channel tasks. These focused passes do not establish a close,
+Call or provider request. Fixed builder preparation, child startup and clock
+exchange follow below; broader recovery remains separately owned. These allocation checks do not establish a close,
 join, known-unused, accounting or full runtime/source-origin result.
 
 #### Retain the fixed builder before stdin handoff
@@ -2289,7 +2291,8 @@ current check then refuses. Phase, PID and exit data cannot construct custody.
 
 If startup errors or its future is canceled, retain `launch` and call
 `launch.finish_child_cleanup().await`. This recovers the same incomplete claim,
-requests original EOF, waits on the exact Child and consumes both native jobs.
+requests original EOF, waits on the exact Child and consumes the registered
+startup, clock and cleanup jobs.
 It needs no live work cut or successful current admission. A canceled cleanup
 future leaves the same jobs available for another cleanup wait. Registration
 and cleanup are ordered so a new start job cannot appear after cleanup has
@@ -2297,7 +2300,11 @@ closed registration. Final exclusive job Drop joins any remaining native thread;
 it never detaches the job. Cleanup can therefore outlive the work deadline.
 The first actual startup error remains retained and is returned even when
 direct cleanup succeeds. Cleanup failures remain failed, with broader recovery
-still owned separately.
+still owned separately. A poisoned job bookkeeping lock also remains a failure,
+but the wait now continues until its actual native thread is joined before
+returning that failure. The completed-cleanup marker requires actual joined
+state for every registered job. A paused-thread/poison control reproduces the
+earlier premature return and passes after this repair.
 
 The actual HTTP/SQLite/native control passes concurrent startup, complete lookup,
 handle loss, canceled current checks and post-wait policy/profile refusal through
@@ -2305,8 +2312,58 @@ the child handle. A separate actual original is canceled after real spawn while
 its native startup thread is paused. Cleanup reaps that child before the paused
 thread returns, survives cancellation of its own future, then joins both original
 threads after release. Full hold and first cut remain unchanged. These are focused
-ownership checks; bootstrap/clock, full input/Ready, Call/credential/producer,
+ownership checks. Clock exchange follows below; full input/Ready, Call/credential/producer,
 final-root-drop faults and full runtime qualification remain separately owned.
+
+#### Receive the original mailbox clock after native transfer
+
+`child.receive_startup_clock().await` claims once before SQL waits, publishes
+only the original control/source descriptors and reads the exact
+`RB-MAILBOX-CLOCK-1` preface, including its newline. It accepts no supplied bytes,
+socket, timestamp or replacement deadline. A retained native job performs that
+I/O under the first cut; original policy/state/profile/source/environment gates
+run before and after it. The first actual control read retires redundant parent
+publisher copies. Successful local publication by itself proves no receiver
+adoption or clock receipt.
+
+The shared serial publisher requires an operation cut at most five seconds
+away. Bootstrap publication and clock read therefore share one subcut capped
+by both that bound and the original startup cut. A valid 25-second startup
+profile keeps its original overall cut; this I/O bound neither replaces nor
+renews it. Native and original-host controls cover that longer valid profile.
+
+```rust
+let child = launch.start_child().await?;
+let clock = child.receive_startup_clock().await?;
+clock.check_local().await?;
+clock.finish_child_cleanup().await?;
+```
+
+The sealed `PreparedMailboxHostClock` retains that actual original child and
+completed clock slot. `child.retained_clock()` aliases only a complete receipt,
+including after handle loss. `local_clock_phase()` reports `Unclaimed`, `Claimed`
+or `Observed` DATA. Its current check verifies actual published resources and
+all original gates again; none of those phase values can construct a receipt.
+Cancellation keeps the claim, partial transfer and native job on the same
+original. Existing same-launch/child cleanup includes that job before reporting
+completed direct cleanup. No source/stdio/I/O claim is reset.
+
+The fixed child captures its local origin before sending this preface. A later
+actual sender must derive remaining whole milliseconds **after** receiving it,
+from the Node's earlier original cut. The child's origin precedes that remaining
+time calculation, so applying that remaining duration cannot extend the Node
+cut. Existing pure frame/codec methods remain DATA only; full input send and Ready
+receipt are the next implementation task.
+
+Focused native checks pass actual one/eight-slot import and exact clock, repeat/
+expired-check/changed-flag refusal, and a deliberately wrong preface injected
+through the creator's real still-held writer. That injection is a negative
+control; it never supplies a fabricated positive. The same children reach direct
+EOF/wait cleanup. The actual original HTTP/SQLite control passes concurrent
+clock claims, complete aliases, handle loss, canceled current checks and post-wait
+policy/profile refusal through the clock handle. Dedicated clock I/O-cancellation
+faults and broader verification remain pending. No full input, Ready, Call, VM,
+provider, paid-use or full loaded-source qualification follows from this clock.
 
 ### Retain an original call before its data write
 

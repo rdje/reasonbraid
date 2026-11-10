@@ -37290,8 +37290,8 @@ silently promoted.
                             dispatch/EOF/shape/expiry/reflection/cancel/cleanup
                             controls under production guards. Original Node/
                             consumer/fresh grant/VM proof remains separate.
-                          Decomposition: runtime-query pending cleanup1, fixed
-                            main/parent reader and focused integration2, actual
+                          Decomposition: runtime-query pending cleanup1, safe
+                            regression rescue5, fixed main/parent reader and focused integration2, actual
                             fixed-main full TLS/refusals3, cancel/pending proof4.
                             Main remains unselected until original consumer4.3
                             reviews/retains its actual source closure; existing
@@ -37359,6 +37359,38 @@ silently promoted.
                               all source/reader/native/input joins before parent
                               key retirement; preserve first causes and original
                               uncertain rows separately from later actual joins.
+                          - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.4.5`
+                            Status: `done`
+                            Owner: REASONBRAID-REPAIR-1361 before code,
+                              clean69f7d6b2/brief0, actual hooks0/331.986015s.
+                            Defect: P2 regression-instrument cleanup. The new
+                              pending-query test's emergency finally calls one
+                              raw kill_and_reap then closes pipes/tool holders;
+                              an unconfirmed reap could unwind actual live work
+                              with an unreaped disposable child. Product recovery
+                              is fixed, but the reproducer must own the same
+                              interruption/refusal boundary on a future red run.
+                            Reproduce: extract the unchanged emergency sequence
+                              into its test helper; inject first reap refusal on
+                              an actual disposable child, observe early close,
+                              always consume recovery inside an outer work scope.
+                            Acceptance: original public cleanup owner retries
+                              cleanup only, retains work/tool/pipes through actual
+                              reap, preserves first refusal and never returns an
+                              unreaped child. Original four controls remain green;
+                              smallest focused five-case bank, no product change.
+                            Red confirmed: canonical bank1/0.862369s,5 tests/
+                              one failure. Actual emergency attempt1 closes holder
+                              with reaped=false/pipes_closed=true; outer public
+                              owner still consumes child before work unwind.
+                              Fix emergency helper to use the same original public
+                              cleanup owner through actual join; product unchanged.
+                            Completion: R1361 five physical cases0/0.804814s.
+                              Actual emergency recovery attempts2, same work/tool
+                              held until reap/pipes closed; first refusal retained.
+                              Original four query-pending controls stay green.
+                              Daily artifact review at next clean boundary, then
+                              fixed source main/parent reader4.2.
                     - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3`
                       Status: `pending`
                       Goal: original credential/endpoint/Call native consumer
@@ -41296,7 +41328,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.4.2` | `pending` | R1360 pending-query executable/work custody repaired with4 physical/16 fixture/full TLS positive passing; next fixed source main/actual parent reader, then native main/refusal/cancel/pending proof |
+| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.4.2` | `pending` | R1361 emergency regression cleanup fixed/five actual-child controls pass, product unchanged; daily cleanup at clean boundary, then fixed main/parent reader and actual native proof |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -73346,3 +73378,51 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
  4.2; review daily cleanup at next clean boundary. No other Git repository/
   submodule writes or push.
 - Commit: REASONBRAID-REPAIR-1360 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.4.1).
+
+## Change record — PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.4.5
+
+- Change record: 2026-11-10 | REASONBRAID-REPAIR-1361 | Retain regression work through unconfirmed emergency child cleanup
+- Behavior: pending-query reproducer emergency cleanup uses the actual public
+  cleanup owner through real reap before closing test pipes/descriptor holders.
+  A first reap refusal is preserved after cleanup; no live child/work is dropped.
+- Limits: regression instrumentation only, no product/source snapshot/qualification
+  change. Five actual disposable-child cases with controlled query/fault DATA,
+  no provider/runtime/HTTP/VM qualification or historical cause attribution.
+  Daily cleanup next clean boundary; fixed source main/parent-reader4.2 afterward.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — actual R1360 commit69f7d6b2/hooks0/
+  331.986015333s/all15 affected banks, brief0/untracked/Git clean, then own R1361
+  before code. Read new test emergency finally and public cleanup/unreaped child
+  contracts. Raw one-shot reap in finally could refuse while child remains live,
+  yet unconditional pipe/holder close lets work unwind. Extract exact unchanged
+  sequence to helper and inject first reap refusal on a real disposable child.
+  Canonical --run test_harness_provider_fixture_pending.py red exits1/0.862368834s
+  at23:38:10Z,5 tests0.132s/one failure: attempts1, tool close reaped=false/
+  pipes_closed=true. An outer actual public cleanup owner always reaps this
+  deliberate red before work unwinds, all5 children/pipes consumed. Original
+  four product-pending controls pass. Full red.log/actual receipt under
+  target/runtime-query-rescue_2026-11-10; no product defect or orphan implied.
+- [x] **FIX** — use PublicCommandCleanupPending(actual child, actual work)
+  finish_before_unwind in emergency helper, retaining existing holders/pipes
+  until consumed. Retry cleanup only, preserve original first refusal after real
+  child/pipes join. Outer guard also uses actual public owner; no raw retry/FD-
+  number reconstruction, query retry, detached cleanup or product change.
+- [x] **ADDRESSED / PHYSICAL** — same canonical project_env python3 -B
+  scripts/check_script_controls.py --run test_harness_provider_fixture_pending.py
+  exits0/0.804814083s at23:38:32Z,5 tests. Emergency case actual two reap
+  attempts inspect same live work/tool FD and unreaped child, actual helper then
+  joins/closes pipes before holder close (reaped=true/pipes_closed=true), exact
+  first refusal propagates. Outer safety cleanup consumes every actual child on
+  failed assertions too. Full fixed.log/actual receipt retained in same directory.
+- [x] **NO REGRESSION** — same five-case bank also passes original plain/
+  first-error/transient/reaped-uncertainty query controls: actual same child/
+  work/tool held through recovery, query1, original controlled unknown row
+  unchanged, all5 children/pipes/holders consumed. Test-only edit needs no new
+  product/native/TLS suite; R1360 actual source positive stays historical evidence.
+  Ordinary focused check/mandatory hooks only, no broad verification campaign.
+- [x] **LOCKSTEP** — book notes emergency regression guard and limits;
+  task/frontier/index/MEMORY current. Product and fixed93/845249 bytes/namespace295/
+  selected469 whole premise records unchanged, no qualification renewal. Freeze
+  record/derive pages/normal commit/brief0/clean, then daily review and main4.2.
+  No other Git repository/submodule writes or push.
+- Commit: REASONBRAID-REPAIR-1361 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.4.5).

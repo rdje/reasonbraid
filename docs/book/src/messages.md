@@ -3402,6 +3402,11 @@ runtime or sampled native receipt. Sixteen ordinary fixture controls and one
 directly affected full isolated-source TLS positive also pass, with its actual
 version query/POST and all four native children consumed. No historical incident
 cause is attributed. Fixed-main and original consumer/Node proof remain later.
+The reproducer's own emergency path also retains work/tool/pipes through the
+original public cleanup owner. A fifth actual-child control injects an initial
+reap refusal, proves the holder stays live through real recovery and retains
+that first refusal afterward. This protects a future red run; it changes no
+product/runtime qualification or query behavior.
 
 #### Publish readiness and receive matching labels on the original pipes
 

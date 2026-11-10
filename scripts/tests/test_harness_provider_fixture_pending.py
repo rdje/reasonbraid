@@ -27,6 +27,16 @@ def leaves(error):
     return [error]
 
 
+def finish_test_child(child, work, holders):
+    """Emergency cleanup before a reproducer's actual work scope unwinds."""
+    try:
+        if child.returncode is None:
+            dependencies.PublicCommandCleanupPending(child,work).finish_before_unwind()
+    finally:
+        child.stdout.close();child.stderr.close()
+        for holder in holders: holder.close()
+
+
 def observe(case):
     owned.available()
     with tempfile.TemporaryDirectory(prefix='runtime-query-pending-',dir=ROOT/'target') as name, \
@@ -83,11 +93,7 @@ def observe(case):
         finally:
             # Keep actual work and pipe owners even when the old constructor
             # closes its tool early or an assertion exposes another failure.
-            try:
-                if child.returncode is None: actual_reap(child)
-            finally:
-                child.stdout.close();child.stderr.close()
-                for holder in holders: holder.close()
+            finish_test_child(child,work,holders)
         assert child.returncode is not None and child.stdout.closed and child.stderr.closed
         assert row == original and len(queries) == 1
         result = {'case':case,'actual_children':1,'all_children_reaped':True,'all_pipes_closed':True,
@@ -112,6 +118,47 @@ class FixtureRuntimePendingControls(unittest.TestCase):
     def test_original_first_cause_retained_after_actual_recovery(self): observe('first-error')
     def test_transient_recovery_never_retries_query_or_retires_tool_early(self): observe('transient')
     def test_reaped_uncertainty_refuses_without_signaling_again(self): observe('reaped-uncertainty')
+
+    def test_emergency_cleanup_keeps_work_and_holder_through_unconfirmed_reap(self):
+        with tempfile.TemporaryDirectory(prefix='runtime-query-rescue-',dir=ROOT/'target') as name, \
+                store.Directory.root() as root, root.walk(Path(name).relative_to(ROOT).as_posix(),private=True) as work:
+            child = subprocess.Popen([sys.executable,'-I','-B','-S','-c','import time; time.sleep(30)'],
+                stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.PIPE,start_new_session=True,
+                cwd=ROOT/work.relative,env={'PATH':os.defpath,'HOME':str(ROOT/work.relative),'TMPDIR':str(ROOT/work.relative)})
+            actual_reap = dependencies.kill_and_reap
+            first, attempts, closes = store.Refused('controlled first emergency reap refusal'), [], []
+            class Holder:
+                def __init__(self): self.fd = os.dup(work.fd)
+                def close(self):
+                    if self.fd >= 0:
+                        closes.append({'reaped':child.returncode is not None,
+                                       'pipes_closed':child.stdout.closed and child.stderr.closed})
+                        fd,self.fd = self.fd,-1;os.close(fd)
+            holder = Holder()
+            def reap(actual):
+                assert actual is child and child.returncode is None
+                work.check();os.fstat(holder.fd)
+                attempts.append(actual)
+                if len(attempts) == 1: raise first
+                actual_reap(actual)
+            error = None
+            try:
+                with patch.object(dependencies,'kill_and_reap',side_effect=reap):
+                    try: finish_test_child(child,work,[holder])
+                    except BaseException as failure: error = failure
+            finally:
+                # The outer guard keeps this deliberate red repro safe even
+                # while testing an unsafe inner emergency-cleanup sequence.
+                try:
+                    if child.returncode is None:
+                        dependencies.PublicCommandCleanupPending(child,work).finish_before_unwind()
+                finally:
+                    child.stdout.close();child.stderr.close();holder.close()
+            print({'case':'emergency-rescue','attempts':len(attempts),'tool_closes':closes,
+                   'actual_child_reaped':child.returncode is not None,'pipes_closed':child.stdout.closed and child.stderr.closed},flush=True)
+            self.assertEqual(closes,[{'reaped':True,'pipes_closed':True}])
+            self.assertEqual(len(attempts),2)
+            self.assertIs(error,first)
 
 
 if __name__ == '__main__': unittest.main()

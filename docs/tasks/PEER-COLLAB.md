@@ -35524,7 +35524,7 @@ silently promoted.
                         creator resources/capacity/cut and ordinary transport
                         regression. Slot has no environment/Host backreference.
                     - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.3.2`
-                      Status: `active`
+                      Status: `done`
                       Goal: actual fixed child/builder/stdin/bootstrap/clock and
                         bounded full input/Ready once, no VM/query grant; retain
                         actual owners before awaits and across failed spawn.
@@ -35647,7 +35647,7 @@ silently promoted.
                             control, retaining defaults and production30s bounds.
 
                       - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.3.2.3`
-                        Status: `active`
+                        Status: `done`
                         Goal: original first-cut bounded full input send and
                           once-only actual Ready receive/closed decoder; retain
                           original native owner across I/O/check cancellation.
@@ -35679,7 +35679,8 @@ silently promoted.
                             native file-preparation qualification is claimed.
                           Commit: REASONBRAID-REPAIR-1327; exact hash through Git.
                         - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.3.2.3.2`
-                          Status: `pending`
+                          Status: `done`
+                          Owner: REASONBRAID-REPAIR-1328 before code.
                           Goal: actual once Ready read with bounded closed decoder
                             from same original sender/channel and native job;
                             real file-preparation positive and source refusals.
@@ -35697,6 +35698,29 @@ silently promoted.
                             operator/runtime/provider/cert/work fixture only;
                             1GiB sparse disk verification/asset streaming needs
                             fresh host RAM admission, one intensive own job.
+                          Design: retain bounded raw receive on actual physical
+                            owner before post-checks, retained native read job and
+                            parsed DATA on same original send slot before waits;
+                            complete-only Ready aliases/current gates, no public
+                            factory from copied Ready bytes/phase. Include read
+                            job in original cleanup/actual joined-state checks.
+                          Focused control: missing-profile actual EOF refusal in
+                            ordinary original control, plus explicitly selected
+                            ignored native test using actual publisher/image pins
+                            and installed read-only QEMU handle (no query/VM).
+                            Fresh private runtime/provider/CA/work, actual owner/
+                            input readbacks, direct EOF/wait and unchanged hold;
+                            no patched asset pins, fabricated Ready or paid use.
+                          Verification: attached R1328 record; ordinary actual
+                            EOF plus explicit real pinned native positive/refusal
+                            pass. Original receipt/current/alias/cleanup/hold/cut
+                            checks pass; no VM/query/paid/full qualification.
+                          Commit: REASONBRAID-REPAIR-1328; exact hash through Git.
+                          Required integrity maintenance: own prescribed live-
+                            status lossless rotation after focused qualification
+                            note crosses runway, preserving permanent snapshot.
+                            Native fixture's local cfg(test) marks route scope
+                            explicitly for the existing lexical product census.
 
                     - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.3.3`
                       Status: `pending`
@@ -35723,6 +35747,9 @@ silently promoted.
                 Acceptance: actual focused receipts, exact positive/refusal/
                   cancel/current cut and cleanup checks, no inherited native or
                   full feature/production qualification.
+                Include malformed/partial/canceled Ready read and initial/final
+                  receive-factory SQL cancellation; R1328 proves bounded real
+                  receipt/current checks and actual EOF, not every read fault.
                 Include full-size/backpressure/partial-write/input I/O-cut
                   and initial/final send-factory SQL cancellation faults. R1327
                   proves actual writes and cancellation after a completed write
@@ -39914,7 +39941,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.2.3.3.2.2.3.2.3.2` | `pending` | Original bounded input writes/aliases/current and canceled send/cleanup pass focused controls. Implement actual Ready/closed decoder and real pinned file-preparation positive; broader recovery and Call/credential/producer/full gates remain separate |
+| 1 | `PEER-COLLAB.4.4.6.2.3.3.2.2.3.3` | `pending` | Recover same incomplete original source/environment/channel/child and native jobs without a second factory or forged complete alias. Call/credential/producer/composed/full gates remain separate |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -69273,3 +69300,87 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   Finish record before generated views, normal hooks/commit, brief0/clean boundary
   before Ready source edits. Full checkpoint/remote remain later mandatory gates.
 - Commit: REASONBRAID-REPAIR-1327 (leaf PEER-COLLAB.4.4.6.2.3.3.2.2.3.2.3.1).
+
+
+## Change record — PEER-COLLAB.4.4.6.2.3.3.2.2.3.2.3.2
+
+- Change record: 2026-11-10 | REASONBRAID-REPAIR-1328 | Receive original bounded Ready and verify real pinned file preparation
+- Behavior: actual original input once-claims Ready before waits, retains its
+  native bounded read and complete raw bytes on the same physical owner, then
+  stores closed protocol/scope-decoded DATA before further current checks.
+  Complete-only sealed Ready aliases preserve original cut/custody; same cleanup
+  joins the receive job with original startup/clock/send jobs and direct child.
+- Limits: focused controlled HTTP/SQLite real pinned file preparation only;
+  synthetic certificate does not qualify TLS. Installed QEMU is opened read-only,
+  never queried/started. No credential open/provider attempt/Call/paid/accounting
+  or runtime/production qualification. Mailbox remains unselected. Incomplete
+  lifecycle recovery3 and composed malformed/partial/cancel fault controls4
+  remain pending, as do full checkpoint/remote and four historical P1 causes.
+- Documentation: current
+- [x] **ROOT CAUSE / ISSUE** — clean8d751c30 retained actual input writes only,
+  with no original receiver or reader/file-preparation proof. Read original
+  closed readiness decoder/scope, fixed Python preparation, actual bounded pipe
+  reader/current/source/cut gates and retained cleanup before edits. Existing
+  Python positive fixtures patch tiny pins and cannot establish unchanged native
+  worker preparation. Own actual publisher/mailbox artifact dependency data and
+  fresh private native fixture before implementation, no prior receipt relabel.
+- [x] **FIX** — SendSlot retains once ReadySlot/native job/parsed DATA without a
+  Host/slot backreference from the native closure. Original receive claims before
+  awaits, native reads one 1..4096-byte prefixed payload under original cut and
+  retains complete raw bytes before post-checks. Actual original decoder binds
+  protocol/kind/scope; parsed DATA retained before final current waits. Sealed
+  PreparedMailboxHostReady and complete-only retained_ready/local phase exports
+  accept no public bytes/endpoints/cut/phase constructor; current checks repeat
+  actual original gates. Registration/final mark share Child cleanup gate;
+  original joined-state checks and cleanup include Ready job, no replay/reset.
+- [x] **ADDRESSED / ORIGINAL** — canonical project_env cargo test --locked -j1
+  -p reasonbraid-node --lib
+  node::mailbox::preparation::tests::preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reconstructing_rows
+  -- --nocapture --test-threads=1 exits0:1 passed/197 filtered4.69s,
+  compile22.88s, target/mailbox-ready_2026-11-10/ordinary.log. Seventh actual
+  original uses actual claim/receipt/check-start plus retained startup/full input;
+  private missing-profile child yields actual EOF, once claim/no alias/retry,
+  retained first EOF through direct wait1 and all native joins. Full original
+  hold/cut/earlier factory/current/cleanup predicates remain, no metadata owner.
+- [x] **ADDRESSED / REAL INPUTS** — explicit ignored native control
+  original_mailbox_ready_uses_real_pinned_file_preparation_and_direct_cleanup
+  under same canonical cargo flags plus --ignored exits0:1 passed/197 filtered
+  2.74s, compile10.39s; target/mailbox-ready_2026-11-10/native-preparation.log
+  and native-preparation.status0. Final witness-only wording run records
+  1 passed/0 failed/197 filtered2.75s, compile6.86s in
+  native-preparation-final.log. Actual original controlled Node/HTTP/SQLite chain,
+  25s first cut, unchanged fixed Python, real protected publisher pins and R1190
+  mailbox artifact, read-only installed executable and fresh private runtime/
+  provider/work/synthetic certificate; no substituted pins or fabricated Ready.
+  Positive checks exact original mailbox-input bytes, owner SHA/scope/work,
+  concurrent once claim, complete alias/handle loss/canceled current SQL check,
+  policy revocation/restoration, full hold/first cut and direct exit0 after EOF.
+  Wrong actual provider model yields same actual EOF refusal/direct exit1 with
+  no runtime work. Both preserve Dispatched/full hold, unopened credential name,
+  zero provider attempts; actual server tasks and native jobs are consumed.
+- [x] **NO REGRESSION** — ordinary original control still passes actual earlier
+  source/environment/channel/launch/child/clock/send and cancellation/retained
+  cleanup/current checks; explicit native positive/refusal verifies actual full
+  chain and same joins. No broad verification campaign. Fresh native RAM inputs
+  retained in ram-before-ordinary.json/ram-before-final-native.json; eight
+  discrete native-ram-N.json samples include build/control at2s intervals,
+  pressure70–71% available. One cargo -j1/test thread at a time; no intervention,
+  peak/continuous usage or full qualification claim. First final-status filename
+  lookup found no separate receipt; final log is reported as a test verdict,
+  not an invented command-status receipt. Earlier native status0 retained.
+- [x] **LOCKSTEP / PREMISES** — messages book adds original Ready API/example,
+  native job/raw/parsed retention, closed bounded decode, current/alias/cleanup,
+  protected-input command and explicit no-runtime limits. Qualification review
+  and live status record focused actual file preparation, not activation. Review
+  changed Rust inputs and two new Rust files explicitly in selected premise map
+  426→428; profile/program/eight qualification records and mailbox80-file Python
+  snapshot unchanged. Task parents close only child/full-input/Ready interface;
+  lifecycle3 and composed4 stay owned. Freeze this record before generated views,
+  normal hooks/commit, clear brief0/verify clean before next owner changes.
+  First normal hook refused live-status runway and the new fixture's route:
+  parent cfg(test) is outside its file, so lexical route census saw run_case as
+  product. Add explicit equivalent cfg(test) on that fixture function; no product
+  route/gate exclusion changed. Apply prescribed live-status lossless rotation
+  under this same owner, preserving complete permanent status snapshot exactly.
+  Rerun actual census and fresh normal hooks; retain first refusal commit.log.
+- Commit: REASONBRAID-REPAIR-1328 (leaf PEER-COLLAB.4.4.6.2.3.3.2.2.3.2.3.2).

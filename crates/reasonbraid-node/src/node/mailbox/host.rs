@@ -25,6 +25,10 @@ pub(in crate::node) use startup::MailboxStartupFrames;
 pub(in crate::node) use startup::MailboxWorkerInputs;
 #[cfg(test)]
 pub(super) use startup::{assert_canceled_startup_profile, assert_original_startup_profile};
+#[cfg(all(test, unix))]
+pub(super) use startup::{
+    assert_missing_mailbox_ready, assert_native_mailbox_ready, assert_native_mailbox_ready_refusal,
+};
 #[cfg(unix)]
 pub use startup::{
     MailboxHostChannelPhase, MailboxHostEnvironmentPhase, MailboxHostSourcesPhase,
@@ -33,8 +37,8 @@ pub use startup::{
 #[cfg(unix)]
 pub use startup::{
     MailboxHostChildPhase, MailboxHostClockPhase, MailboxHostInputPhase, MailboxHostLaunchPhase,
-    PreparedMailboxHostChild, PreparedMailboxHostClock, PreparedMailboxHostInput,
-    PreparedMailboxHostLaunch,
+    MailboxHostReadyPhase, PreparedMailboxHostChild, PreparedMailboxHostClock,
+    PreparedMailboxHostInput, PreparedMailboxHostLaunch, PreparedMailboxHostReady,
 };
 pub use startup::{MailboxHostStartupPhase, MailboxStartupReadyData, PreparedMailboxHostStartup};
 
@@ -256,6 +260,8 @@ pub enum MailboxHostError {
     ClockIncomplete,
     InputClaimed,
     InputIncomplete,
+    ReadyClaimed,
+    ReadyIncomplete,
     ProfileMismatch,
     Closing,
     History,
@@ -315,6 +321,8 @@ impl std::fmt::Display for MailboxHostError {
             Self::ClockIncomplete => "mailbox original bootstrap/clock is incomplete",
             Self::InputClaimed => "mailbox original full input send is already claimed",
             Self::InputIncomplete => "mailbox original full input send is incomplete",
+            Self::ReadyClaimed => "mailbox original Ready receive is already claimed",
+            Self::ReadyIncomplete => "mailbox original Ready receive is incomplete",
             Self::ProfileMismatch => "mailbox startup profile conflicts with original selections",
             Self::Closing => "mailbox original is closing or closed",
             Self::History => "mailbox host original history is incomplete or conflicts",

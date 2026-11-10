@@ -13,6 +13,10 @@ pub(in crate::node::mailbox::host::startup) use mailbox_launch::assert_original_
 pub(in crate::node) use mailbox_launch::MailboxStartupFrames;
 #[cfg(test)]
 pub(in crate::node::mailbox::host::startup) use mailbox_launch::{
+    assert_actual_ready, assert_missing_ready,
+};
+#[cfg(test)]
+pub(in crate::node::mailbox::host::startup) use mailbox_launch::{
     assert_canceled_child_startup, assert_original_child,
 };
 #[cfg(test)]
@@ -21,8 +25,8 @@ pub(in crate::node::mailbox::host::startup) use mailbox_launch::{
 };
 pub use mailbox_launch::{
     MailboxHostChildPhase, MailboxHostClockPhase, MailboxHostInputPhase, MailboxHostLaunchPhase,
-    PreparedMailboxHostChild, PreparedMailboxHostClock, PreparedMailboxHostInput,
-    PreparedMailboxHostLaunch,
+    MailboxHostReadyPhase, PreparedMailboxHostChild, PreparedMailboxHostClock,
+    PreparedMailboxHostInput, PreparedMailboxHostLaunch, PreparedMailboxHostReady,
 };
 
 pub(super) struct ChannelSlot {

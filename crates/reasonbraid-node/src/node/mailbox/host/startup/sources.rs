@@ -11,6 +11,10 @@ pub(in crate::node::mailbox::host::startup) use environment::assert_original_clo
 pub(in crate::node) use environment::MailboxStartupFrames;
 #[cfg(test)]
 pub(in crate::node::mailbox::host::startup) use environment::{
+    assert_actual_ready, assert_missing_ready,
+};
+#[cfg(test)]
+pub(in crate::node::mailbox::host::startup) use environment::{
     assert_canceled_child_startup, assert_original_child,
 };
 #[cfg(test)]
@@ -26,8 +30,8 @@ pub use environment::{
 };
 pub use environment::{
     MailboxHostChildPhase, MailboxHostClockPhase, MailboxHostInputPhase, MailboxHostLaunchPhase,
-    PreparedMailboxHostChild, PreparedMailboxHostClock, PreparedMailboxHostInput,
-    PreparedMailboxHostLaunch,
+    MailboxHostReadyPhase, PreparedMailboxHostChild, PreparedMailboxHostClock,
+    PreparedMailboxHostInput, PreparedMailboxHostLaunch, PreparedMailboxHostReady,
 };
 
 // No Host/Startup backreference. The original startup retains this slot, while

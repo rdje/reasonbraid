@@ -2353,7 +2353,7 @@ actual sender must derive remaining whole milliseconds **after** receiving it,
 from the Node's earlier original cut. The child's origin precedes that remaining
 time calculation, so applying that remaining duration cannot extend the Node
 cut. Existing pure frame/codec methods remain DATA only. The actual sender
-follows below; Ready receipt is still a separate implementation task.
+and Ready receiver follow below.
 
 Focused native checks pass actual one/eight-slot import and exact clock, repeat/
 expired-check/changed-flag refusal, and a deliberately wrong preface injected
@@ -2415,8 +2415,70 @@ original job. Full hold and first cut stay unchanged. The fixture's runtime and
 provider names are private missing paths, so these checks establish write
 custody without claiming Ready. Existing native child/clock/FD and shared serial
 writer-borrow cancellation controls pass. Full-size/backpressure/partial-write
-faults and broader qualification remain separately owned. Ready, Call, VM,
-provider and paid-use activation remain pending.
+faults and broader qualification remain separately owned. This sender alone
+does not establish Ready; the actual receiver follows below. Call, VM, provider
+and paid-use activation remain pending.
+
+#### Receive actual file-preparation Ready once
+
+`sent.receive_ready().await` claims the original receive before any wait. A
+retained native job reads one length-prefixed payload from the same actual
+published channel, bounded to 1–4,096 bytes under the unchanged startup cut.
+It retains the complete raw payload on the physical owner before post-checks.
+The original startup's closed protocol/scope decoder then parses those bytes;
+the parsed DATA stays in that original receive slot before further current
+checks. No public constructor accepts copied bytes, a phase, an endpoint or a
+replacement cut as evidence of original receipt.
+
+```rust
+let sent = clock.send_startup_input().await?;
+let ready = sent.receive_ready().await?;
+ready.check_local().await?;
+let scope_label = ready.data().scope_id(); // already received DATA
+ready.finish_child_cleanup().await?;
+```
+
+The sealed `PreparedMailboxHostReady` holds the original input and completed
+receipt. `sent.retained_ready()` aliases only a complete receipt, including
+after handle loss. `local_ready_phase()` reports `Unclaimed`, `Claimed` or
+`Received` DATA. Current checks repeat original source, profile, policy, state,
+environment and first-cut checks. Receipt grants no continuing child liveness,
+Call, VM/query, credential, provider, spending, completion or accounting right.
+
+Failure or cancellation keeps the once claim, any actual bounded receipt and
+native job. No second read or incomplete alias is available. The same original
+cleanup consumes the registered Ready read along with startup/clock/send jobs
+and actual direct child wait; registration and completion share its closing
+gate. Reader/pool/file owners remain held while I/O borrows them.
+
+Focused original controls pass missing-profile EOF refusal and, with explicitly
+selected real pinned publisher assets/mailbox artifacts, actual unmodified
+worker file preparation and provider-profile refusal. The native positive checks
+the exact original input and owner-file digest/scope/work readbacks, concurrent
+claim, complete aliases, canceled current SQL check, policy revocation, unchanged
+full hold/first cut, EOF and direct exit0. The refusal retains actual EOF through
+joined cleanup/direct exit1 and leaves no runtime work. These use fresh private
+runtime/provider/work files and a synthetic certificate, with an installed
+read-only QEMU handle; no credential is opened, QEMU queried or VM/provider
+started. They qualify controlled file preparation, not TLS or runtime execution.
+The mailbox route remains unselected.
+
+To select that protected-input control, set repository-relative input paths and
+use the canonical project environment (one build worker/test thread):
+
+```bash
+REASONBRAID_NATIVE_MAILBOX_ARTIFACTS=target/harness-gateway-probes/guest-composite/f7fa13e6ec564b42b6b6b700e6268427 \
+REASONBRAID_NATIVE_GUEST_ASSETS=target/harness-gateway-probes/assets \
+python3 -B scripts/project_env.py cargo test --locked -j 1 -p reasonbraid-node --lib \
+  original_mailbox_ready_uses_real_pinned_file_preparation_and_direct_cleanup \
+  -- --ignored --nocapture --test-threads=1
+```
+
+The inputs must already exist and pass their real pins; this control neither
+downloads them nor reclassifies an earlier receipt. Its startup profile uses the
+valid original 25-second lifetime. Native sparse-disk verification requires RAM
+admission. Malformed/partial/canceled-read and incomplete-factory recovery faults
+remain separately owned before composed or full qualification.
 
 ### Retain an original call before its data write
 

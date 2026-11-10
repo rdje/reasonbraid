@@ -33,6 +33,15 @@ focused stale-cache/boundary/lifecycle controls pass. Full local/remote gates
 remain separate. Retained evidence/limits are in the task tree and book; no
 historical receipt or runtime cause is classified from the counterexample.
 
+**Original mailbox Ready — focused file preparation:** actual original bounded
+Ready/scope/current/alias controls and real pinned file-preparation positive/
+provider-profile refusal pass, with exact original input/owner readback and
+consumed native jobs/direct child cleanup. Full hold and first cut stay unchanged.
+Fresh private files and synthetic certificate do not qualify TLS; the installed
+executable is opened read-only, never queried/started. No credential/provider/
+VM/Call/paid/accounting or full qualification follows. Mailbox remains unselected;
+lifecycle recovery and composed/runtime gates retain task-tree owners.
+
 | Area | Status | Current evidence and remaining work |
 | --- | --- | --- |
 | Roadmap and task-tree conversion | Done | `PROGRAM` maps all phases, gates, backlog items, ADRs and demonstrations; `docs/tasks/RB-SEED.md` holds the original census. |
@@ -526,78 +535,23 @@ DBIQNP semantic introspection proposal reaffirmed/durably captured without pivot
 or implementation. Public wire/SDK/macros stable; staged-call owner follows.
 Details: docs/decisions/2026-10-27_original-session-lock-protects-broker-metadata.md.
 
-## 2026-10-26 — Original broker readiness and parent cancellation (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.1`)
-
-R0844 adds internal protocol2 bounded offer/readiness under original cut starting
-before first read. Protected inputs retain sole unarmed parent cancellation;
-EOF/expiry/extra input closes scopes, joins watcher then closes channel. Five
-focused actual socket/small-file/thread controls pass including partial frames,
-blocked preparation and no clock renewal. No VM/provider/staged call/grant or
-new CLI/default route; protocol1 unchanged. Original staged-call custody follows.
-Public wire/SDK/macros stable. Details:
-docs/decisions/2026-10-26_original-broker-readiness-and-parent-cancellation.md.
-
-## 2026-10-26 — Original protected guest broker inputs (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.2`)
-
-R0843 composes protected fixture provider profile/original private CA before
-original GuestSession/reader under original cut/cancel. Readonly/noncopy owner
-forwards pending cleanup while all scopes stay held; constructor drains late
-registrations after close callback. Five focused small-file/FIFO/injected-child
-controls pass with missing key/no runtime query, source/expiry/cancel and early
-nonfixture/badCA refusal. Raw frame cap stays distinct from canonical request
-maxima. No actual VM/provider/Node grant; protocol2 readiness follows, protocol1
-worker unchanged. Details: docs/decisions/2026-10-26_original-protected-guest-broker-inputs.md.
-
-## 2026-10-26 — Explicit versioned guest broker preparation data (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.1`)
-
-R0842 encodes bounded protocol2 broker preparation from original Rust guest
-scope/config and host provider policy/operator CA path. Strict Python nested
-immutable parser reuses old guest rules; one-call finite maxima/lifetimes/paths
-are bounded. Three Python controls and one original Node cross-language control
-pass: exact Rust→isolated Python decode/reap, legacy refusal and unchanged v1/
-root/no-event assertions. No profile/CA/key open, VM/provider/grant or current
-launcher change. Protected input owner follows; public wire/SDK/macros stable.
-Details: docs/decisions/2026-10-26_explicit-versioned-guest-broker-preparation-data.md.
-
-## 2026-10-26 — Host policy matched guest call decoding (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.2`)
-
-R0841 adds strict Rust protocol2 call decoding against expected labels and
-host-selected request/output maxima. Private wire serde denies malformed/extra/
-duplicate/missing/type/path/digest/range data; returned immutable labels have
-private Debug/readonly getters/Clone data. One selected Rust parser control passes
-with no warnings. No work/channel/hold/Dispatch/source authority or schema
-expansion from larger maxima. Original broker/channel binding follows; existing
-protocol1/public wire/SDK/macros stable. Details:
-docs/decisions/2026-10-26_host-policy-matched-guest-call-decoding.md.
-
-## 2026-10-26 — Original staged guest call metadata (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.1`)
-
-R0840 adds strict bounded immutable protocol2 guest_call labels and original
-staged request frame encoding with before/after source/cut/cancel checks. Work,
-canonical extent/output cap/hash derive from held input; no body/key/selectors,
-channel send/once/hold/grant or authority from labels/digest. Four focused actual
-file/data controls pass with no key/runtime, including encoding-time cancel/
-replacement refusal. Protocol1 remains preparation-only; Rust decoder/original
-channel/Node producer binding follows. Public wire/SDK/schema/macros stable.
-Details: docs/decisions/2026-10-26_original-staged-guest-call-metadata.md.
-
 The entries before those above were rotated into reachable Git history at the
-**fifty-second rotation** (`PEER-COLLAB.4.3.3.5.3.3.1`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**fifty-third rotation** (`PEER-COLLAB.4.4.6.2.3.3.2.2.3.2.3.2`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show ea8c636df5517f1475462d38f823d0025356f351:LIVE_STATUS.md
+git show 8d751c30a18cdd514756d21d38e88791dbc492ad:LIVE_STATUS.md
 ```
 
-That snapshot is 54206 bytes and 681 lines, and contains 56 dated
-entries; its Git blob is `39cfdf36051a0a669ed0a29d738276aa64780ec9` and its SHA-256 is
-`2ca04840b0eb571a7f9f9989fccdf6487730392849c565f77a62fa3fbb15464e`. It carries the fifty-first rotation's
+That snapshot is 54643 bytes and 605 lines, and contains 48 dated
+entries; its Git blob is `d39ac1afb69c5e6318a1692f3aed93016f70cbe5` and its SHA-256 is
+`b088a62862a8ae0eb8565f2fc6b918ef1a10b135b914b553444d6b87ea69f582`. It carries the fifty-second rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **9 record(s) rotated out, 47 kept, lossless** — every retired heading was retrieved from the
+⛔ **5 record(s) rotated out, 43 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

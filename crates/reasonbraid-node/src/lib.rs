@@ -115,8 +115,8 @@ pub use node::{
 #[cfg(unix)]
 pub use node::{
     MailboxHostChildPhase, MailboxHostClockPhase, MailboxHostInputPhase, MailboxHostLaunchPhase,
-    PreparedMailboxHostChild, PreparedMailboxHostClock, PreparedMailboxHostInput,
-    PreparedMailboxHostLaunch,
+    MailboxHostReadyPhase, PreparedMailboxHostChild, PreparedMailboxHostClock,
+    PreparedMailboxHostInput, PreparedMailboxHostLaunch, PreparedMailboxHostReady,
 };
 pub use node::{
     MailboxInspectionError, MailboxLiveStage, MailboxOriginalHistory, MailboxOriginalObservation,

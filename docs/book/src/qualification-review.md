@@ -75,8 +75,14 @@ job wait now joins before returning failure, and cleanup requires joined jobs.
 The original full-input sender now passes focused write/claim/alias/current and
 canceled-send/cleanup job controls with full hold/first cut preserved. Those
 checks use private missing profiles and establish no reader acceptance or Ready.
-Actual Ready/file-preparation qualification, broader lifecycle recovery and
-full loaded-source/runtime qualification are still pending. Ownership and the
+Actual original Ready now passes focused bounded receipt/scope/current/alias
+checks and real pinned file-preparation positive/provider-profile refusal, with
+exact original input/owner readbacks, unchanged full hold/first cut and consumed
+native jobs/direct wait. Fresh private files, synthetic certificate and a
+read-only installed QEMU handle establish file preparation only: no TLS,
+credential open, QEMU query/VM/provider start or accounting permission. The route
+remains unselected. Broader lifecycle recovery, Call/credential/producer/composed
+controls and full loaded-source/runtime qualification remain pending. Ownership and the
 retained diagnostic are under `docs/tasks/PEER-COLLAB.md` and
 `docs/tasks/artifacts/peer-collab/mailbox_bytecode_2026_11_10/README.md`.
 No historical runtime cause is attributed or closed by this counterexample.

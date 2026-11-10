@@ -23,8 +23,8 @@ pub use sources::{
 #[cfg(unix)]
 pub use sources::{
     MailboxHostChildPhase, MailboxHostClockPhase, MailboxHostInputPhase, MailboxHostLaunchPhase,
-    PreparedMailboxHostChild, PreparedMailboxHostClock, PreparedMailboxHostInput,
-    PreparedMailboxHostLaunch,
+    MailboxHostReadyPhase, PreparedMailboxHostChild, PreparedMailboxHostClock,
+    PreparedMailboxHostInput, PreparedMailboxHostLaunch, PreparedMailboxHostReady,
 };
 
 /// As-of local observation. ProfileHeld authenticates no worker or readiness.
@@ -337,6 +337,38 @@ pub(in crate::node::mailbox) async fn assert_canceled_mailbox_input_send(
     fixture: &reasonbraid_core::fixture::Fixture,
 ) {
     sources::assert_canceled_input_send(intent, fixture).await;
+}
+
+#[cfg(all(test, unix))]
+pub(in crate::node::mailbox) async fn assert_missing_mailbox_ready(
+    intent: &MailboxHostLocalIntent,
+    fixture: &reasonbraid_core::fixture::Fixture,
+) {
+    let name = profile_file(intent, fixture, "missing-ready-profile.json");
+    let startup = intent.prepare_local_startup(&name).await.unwrap();
+    let sources = startup.prepare_source_files().await.unwrap();
+    let environment = sources.prepare_environment().await.unwrap();
+    let channel = environment.prepare_channel().await.unwrap();
+    let launch = channel.prepare_launch().await.unwrap();
+    let child = launch.start_child().await.unwrap();
+    let clock = child.receive_startup_clock().await.unwrap();
+    let input = clock.send_startup_input().await.unwrap();
+    sources::assert_missing_ready(input).await;
+}
+
+#[cfg(all(test, unix))]
+pub(in crate::node::mailbox) async fn assert_native_mailbox_ready(
+    input: crate::PreparedMailboxHostInput,
+    writer: &sqlx::SqlitePool,
+) -> crate::PreparedMailboxHostReady {
+    sources::assert_actual_ready(input, writer).await
+}
+
+#[cfg(all(test, unix))]
+pub(in crate::node::mailbox) async fn assert_native_mailbox_ready_refusal(
+    input: crate::PreparedMailboxHostInput,
+) {
+    sources::assert_missing_ready(input).await;
 }
 
 #[cfg(test)]

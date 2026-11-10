@@ -29,6 +29,8 @@ struct ChannelState {
     clock_received: bool,
     input_attempted: bool,
     input_sent: bool,
+    ready_attempted: bool,
+    ready_payload: Option<Vec<u8>>,
     // Terminal file/environment guards outlive native stdio/child consumers;
     // they retain no original Host/Startup/slot and create no root cycle.
     inputs: Option<MailboxWorkerInputs>,
@@ -154,6 +156,8 @@ impl MailboxChannel {
                 clock_received: false,
                 input_attempted: false,
                 input_sent: false,
+                ready_attempted: false,
+                ready_payload: None,
                 inputs: None,
             }),
         };
@@ -380,6 +384,79 @@ impl MailboxChannel {
         }
         state.check()?;
         remaining(cut)
+    }
+    /// Once read one actual bounded reply from the original published channel.
+    /// Keep raw DATA before post-checks; the original async owner parses scope.
+    pub(in crate::node) fn receive_ready(&self, cut: Instant) -> io::Result<()> {
+        let channels = {
+            let mut state = self
+                .state
+                .lock()
+                .map_err(|_| refused("original mailbox channel lock poisoned"))?;
+            if std::mem::replace(&mut state.ready_attempted, true) {
+                return Err(refused("original mailbox Ready receive already claimed"));
+            }
+            let checked = (|| {
+                remaining(cut)?;
+                if !state.input_sent
+                    || !state
+                        .inputs
+                        .as_ref()
+                        .is_some_and(|inputs| inputs.matches_cut(cut))
+                {
+                    return Err(refused("original mailbox input/cut required before Ready"));
+                }
+                state.check()
+            })();
+            if let Err(error) = checked {
+                return Err(state.retain_error(error));
+            }
+            state.channels.clone()
+        };
+        let result = (|| {
+            let mut header = [0; 4];
+            channels.read_exact_until(&mut header, cut)?;
+            let length = u32::from_be_bytes(header) as usize;
+            if !(1..=crate::HOST_CONTROL_FRAME_BYTES).contains(&length) {
+                return Err(refused("bounded original mailbox Ready payload required"));
+            }
+            let mut payload = vec![0; length];
+            channels.read_exact_until(&mut payload, cut)?;
+            Ok(payload)
+        })();
+        let mut state = self
+            .state
+            .lock()
+            .map_err(|_| refused("original mailbox channel lock poisoned"))?;
+        let result = result.and_then(|payload| {
+            state.ready_payload = Some(payload);
+            state.check()?;
+            remaining(cut)
+        });
+        result.map_err(|error| state.retain_error(error))
+    }
+    /// Already received bounded DATA, never a constructor for original custody.
+    pub(in crate::node) fn ready_payload(&self) -> io::Result<Vec<u8>> {
+        self.current_state()?
+            .ready_payload
+            .as_ref()
+            .cloned()
+            .ok_or_else(|| refused("original mailbox Ready payload missing"))
+    }
+    pub(in crate::node) fn check_ready(&self, cut: Instant) -> io::Result<()> {
+        remaining(cut)?;
+        let state = self.current_state()?;
+        if state.ready_payload.is_none() {
+            return Err(refused("original mailbox Ready not received"));
+        }
+        state.check()?;
+        remaining(cut)
+    }
+    #[cfg(test)]
+    pub(in crate::node) fn native_exit_code_for_test(&self) -> Option<i32> {
+        let state = self.state.lock().unwrap();
+        assert!(state.child.is_none() && state.command.is_none() && !state.wait_lost);
+        state.status.expect("actual direct wait required").code()
     }
     #[cfg(test)]
     pub(in crate::node) fn inject_bad_clock_for_test(&self) {

@@ -6,6 +6,12 @@ use std::io;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
 use std::time::Instant;
+mod mailbox_ready;
+#[cfg(test)]
+pub(in crate::node::mailbox::host::startup) use mailbox_ready::{
+    assert_actual_ready, assert_missing_ready,
+};
+pub use mailbox_ready::{MailboxHostReadyPhase, PreparedMailboxHostReady};
 
 /// Terminal immutable DATA bound to its actual physical owner/cut; no Host or
 /// original slot backreference. Only original clock preparation constructs it.
@@ -50,6 +56,7 @@ pub(super) struct SendSlot {
     sent: AtomicBool,
     frames: OnceLock<Arc<MailboxStartupFrames>>,
     pub(super) native: Job,
+    ready: OnceLock<Arc<mailbox_ready::ReadySlot>>,
 }
 
 /// As-of actual write DATA only, never delivery, Ready or permission.
@@ -100,6 +107,7 @@ impl PreparedMailboxHostClock {
             sent: AtomicBool::new(false),
             frames: OnceLock::new(),
             native: OnceLock::new(),
+            ready: OnceLock::new(),
         });
         {
             let _gate = self
@@ -260,6 +268,19 @@ impl PreparedMailboxHostInput {
     }
     pub async fn finish_child_cleanup(&self) -> Result<(), MailboxHostError> {
         self.clock.finish_child_cleanup().await
+    }
+}
+impl SendSlot {
+    pub(super) async fn join_ready(&self) -> Result<(), Arc<io::Error>> {
+        match self.ready.get() {
+            Some(slot) if slot.native.get().is_some() => wait(&slot.native).await,
+            _ => Ok(()),
+        }
+    }
+    pub(super) fn ready_joined(&self) -> bool {
+        self.ready
+            .get()
+            .is_none_or(|slot| super::super::joined(&slot.native))
     }
 }
 

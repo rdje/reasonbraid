@@ -10,14 +10,18 @@ mod mailbox_clock;
 pub(in crate::node) use mailbox_clock::MailboxStartupFrames;
 #[cfg(test)]
 pub(in crate::node::mailbox::host::startup) use mailbox_clock::{
+    assert_actual_ready, assert_missing_ready,
+};
+#[cfg(test)]
+pub(in crate::node::mailbox::host::startup) use mailbox_clock::{
     assert_canceled_input_send, assert_original_input,
 };
 mod mailbox_job;
 #[cfg(test)]
 pub(in crate::node::mailbox::host::startup) use mailbox_clock::assert_original_clock;
 pub use mailbox_clock::{
-    MailboxHostClockPhase, MailboxHostInputPhase, PreparedMailboxHostClock,
-    PreparedMailboxHostInput,
+    MailboxHostClockPhase, MailboxHostInputPhase, MailboxHostReadyPhase, PreparedMailboxHostClock,
+    PreparedMailboxHostInput, PreparedMailboxHostReady,
 };
 use mailbox_job::NativeJob;
 type Job = OnceLock<Result<NativeJob, Arc<io::Error>>>;

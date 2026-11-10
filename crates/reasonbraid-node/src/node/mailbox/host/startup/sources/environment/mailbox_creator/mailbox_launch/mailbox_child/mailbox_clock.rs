@@ -9,9 +9,16 @@ mod mailbox_send;
 pub(in crate::node) use mailbox_send::MailboxStartupFrames;
 #[cfg(test)]
 pub(in crate::node::mailbox::host::startup) use mailbox_send::{
+    assert_actual_ready, assert_missing_ready,
+};
+#[cfg(test)]
+pub(in crate::node::mailbox::host::startup) use mailbox_send::{
     assert_canceled_input_send, assert_original_input,
 };
-pub use mailbox_send::{MailboxHostInputPhase, PreparedMailboxHostInput};
+pub use mailbox_send::{
+    MailboxHostInputPhase, MailboxHostReadyPhase, PreparedMailboxHostInput,
+    PreparedMailboxHostReady,
+};
 
 pub(super) struct ClockSlot {
     observed: AtomicBool,
@@ -22,15 +29,21 @@ pub(super) struct ClockSlot {
 }
 impl ClockSlot {
     pub(super) async fn join_input(&self) -> Result<(), Arc<std::io::Error>> {
-        match self.input.get() {
+        let input = match self.input.get() {
             Some(slot) if slot.native.get().is_some() => wait(&slot.native).await,
             _ => Ok(()),
-        }
+        };
+        let ready = if let Some(slot) = self.input.get() {
+            slot.join_ready().await
+        } else {
+            Ok(())
+        };
+        input.and(ready)
     }
     pub(super) fn input_joined(&self) -> bool {
         self.input
             .get()
-            .is_none_or(|slot| super::joined(&slot.native))
+            .is_none_or(|slot| super::joined(&slot.native) && slot.ready_joined())
     }
 }
 

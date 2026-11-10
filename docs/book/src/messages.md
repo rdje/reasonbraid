@@ -2910,6 +2910,54 @@ implemented before certificate use. **This source-input factory reads no key**
 and grants no source use, provider dispatch or paid permission. The separate
 credential factory below performs private key preparation.
 
+#### Compare received mailbox source leases with opened files
+
+The separate `harness_mailbox_input_match.match_inputs` function compares an
+actual received eight-FD capsule with exact protected mailbox inputs:
+
+```python
+from harness_mailbox_input_match import match_inputs
+
+match_inputs(capsule, profile=profile, work=call_work, body=raw_request_file,
+             certificate=certificate_file, request=validated_mailbox_request,
+             call=mailbox_call_data)
+# None means this comparison passed; it grants no source or credential use.
+```
+
+It accepts only the exact `OpenedInputCapsule`, protected profile/directory/
+held-file classes, `MailboxValidatedRequest` and protocol5 `MailboxCallData`.
+The old generic request/offer matcher retains its original family and limits.
+Mailbox Call data is validated even when directly constructed, and must equal
+the request's captured bounded labels, including full original input SHA. Raw
+request spelling and extent remain exact; no canonical shadow replaces the body.
+Scope, ordinal and work must match the received labels and actual call work.
+
+The work must still be named below the actual selected attempts directory.
+The held request/certificate must be `request.json` and `certificate.pem` in that
+same work, with the request's exact raw bytes. Under the received capsule's lock,
+all eight actual opened kernel objects are compared with its received source
+pins: work, request, certificate, profile file, profile directory, credential
+directory, attempts and repository root. Profile/request/held names and source
+versions are checked before and after comparison. Equal contents and labels in
+a different work/profile, replaced names, closed leases or later changes refuse.
+
+Seven focused controls pass with actual SCM_RIGHTS transfers, full mailbox/raw
+request bytes, typed/label/identity faults, equal-byte copies, same-byte named
+replacement, exact received-FD close behavior and a controlled late lease close.
+The comparison opens no key and starts no command/thread/runtime. Matching
+physical sources does not establish credential safety: a raw request that hides
+a reflected synthetic key through JSON escaping matches its actual FDs, then the
+existing credential lease rejects its decoded reflection and closes its actual
+key FD. The unchanged generic matcher controls pass with native permissions;
+the sandbox-only `/dev/fd` setup refusal is retained separately.
+
+This is an as-of read-only comparison, returning no owner or use permit. The
+caller must retain every actual lease/opened owner through consumer cleanup and
+recheck after waits. It does not authenticate the bridge's peer, original Node,
+current source endpoint, key lease, cut, grant or native consumer. Those bindings
+remain separately owned before any original source use. The fixed mailbox main
+still uses the EOF-only path, and the new matcher is not imported by it.
+
 #### Retain the original per-call source endpoint
 
 The validated original source-input owner adds a separate once-only factory:

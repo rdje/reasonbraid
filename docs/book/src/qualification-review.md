@@ -174,8 +174,12 @@ also passes with reviewed83-file closure. This API is not activated by the fixed
 main. A separate original source-input endpoint factory now retains the exact
 per-Call physical pair before post-checks/SQL waits; four actual pair/cut/alias/
 closed-channel controls and the original Rust source/host control pass. The
-factory is type-checked; successful original Call preparation, received source
-FD/request/key matching and consumer/grant/producer qualification remain pending. Refusal/cancellation
+factory is type-checked. A separate mailbox-only read-only received/opened FD
+matcher now passes seven actual SCM_RIGHTS/identity/raw-input/reflection controls;
+the five unchanged generic matcher controls pass with native permissions. It
+opens no key or runtime and provides no endpoint/Node/grant/cut authority.
+Successful original Call preparation, endpoint/consumer/key/cut coupling and
+consumer/grant/producer qualification remain pending. Refusal/cancellation
 sends none and closes with exit0. Broader qualification stays pending.
 Ownership and the
 retained diagnostic are under `docs/tasks/PEER-COLLAB.md` and

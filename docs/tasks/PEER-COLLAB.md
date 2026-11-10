@@ -36674,13 +36674,54 @@ silently promoted.
                           pass; original factory type-checked, native Call positive
                           remains child3 after producer. Record below owns scope.
                       - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.3.2.2`
-                        Status: `pending`
+                        Status: `active`
                         Goal: compare actual received source leases/FDs with this
                           original request/operator/certificate/key/cut and pair,
                           retain through all consumer/receiver cleanup failures.
                         Acceptance: actual original/foreign/replaced/replayed/
                           current/cancel/expiry/descriptor controls; no saved
                           labels or data creates a native source/Node owner.
+                        Decomposition: closed mailbox physical FD matcher1 before
+                          key reads, then actual original endpoint/consumer/key/
+                          cut coupling2 after consumer interfaces2.2.4 exist.
+                        - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.3.2.2.1`
+                          Status: `done`
+                          Owner: REASONBRAID-REPAIR-1346 before code, clean8f2a2fed.
+                          Goal: read-only mailbox-only comparison of actual
+                            received eight-FD capsule against actual opened
+                            profile/work/raw request/certificate/credential-dir/
+                            attempts/root guards plus exact mailbox Call/input
+                            labels. No key read/clock/Child/dispatch/Node permit.
+                          Diagnostic: new6 physical controls pass. Default sandbox
+                            legacy bank fails17 setup cases at io.FileIO of actual
+                            project FIFO via /dev/fd before matcher. Retained
+                            failure-yr1vkp0k; identical native-permission run next
+                            distinguishes sandbox restriction from product fault.
+                          Plan: separate exact mailbox matcher API; keep generic
+                            request/offer family and limits unchanged. Require
+                            full raw request/input binding, actual kernel object
+                            identity/current pins before/after comparison; accept
+                            no supplied descriptor/pin/result as lease custody.
+                          Acceptance: focused actual SCM_RIGHTS full mailbox/raw
+                            body/equal-byte foreign profile/work/name replacement/
+                            label/type/closed/changed/reflection-source controls,
+                            no key opened; legacy matcher controls still pass.
+                            Source origin/native endpoint/consumer/key/cut
+                            permission remains child2 and original positive3.
+                          Completion: R1346 seven actual mailbox FD/capsule
+                            controls and5 unchanged legacy controls pass. Default
+                            sandbox /dev/fd failure isolated by identical native
+                            success; no product workaround. Record below owns
+                            scope; coupling2 waits consumer factory2.2.4 next.
+                        - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.3.2.2.2`
+                          Status: `pending`
+                          Goal: actual original endpoint/received leases/consumer
+                            binding and key/current/original cut checks before
+                            native work and after waits, retained jobs/FD joins.
+                          Acceptance: same/foreign/replayed/replaced/current/
+                            cancel/expiry and exact native receiver/consumer
+                            cleanup; actual consumer factory2.2.4 prerequisite,
+                            original producer positive remains3 before signoff.
                       - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.3.2.3`
                         Status: `pending`
                         Priority: P1 before consumer/feature qualification.
@@ -40619,7 +40660,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.3.2.2` | `pending` | R1345 sealed endpoint factory/physical custody controls pass; next actual source leases/FD/request/operator/key/pair matching before consumer use, original Call positive remains3 |
+| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4` | `pending` | R1346 physical FD matcher passes; next actual original credential/Call native consumer factory prerequisite for endpoint/key/cut coupling3.2.2.2, decompose public source/bootstrap/credential contracts first |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -71420,3 +71461,76 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   frontier next actual lease/FD/request/key matching2; freeze record/derive book,
   normal commit/brief0/clean before next, no publication/full qualification here.
 - Commit: REASONBRAID-REPAIR-1345 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.3.2.1).
+
+## Change record — PEER-COLLAB.4.4.6.3.2.4.2.2.3.2.2.1
+
+- Change record: 2026-11-10 | REASONBRAID-REPAIR-1346 | Compare actual mailbox source leases with protected opened inputs
+- Behavior: separate exact mailbox-only read-only matcher compares actual received
+  eight-FD leases against actual profile/work/raw request/certificate/credential-
+  directory/attempts/root objects and captured protocol5 Call/full input labels.
+  Current named file/version/physical identity checks precede and follow match;
+  equal bytes, copied labels or later source changes cannot recapture custody.
+- Limits: no returned owner, key read, clock, source/bridge origin, original Node,
+  native endpoint/consumer, grant, paid or accounting authority. Actual original
+  endpoint/consumer/key/cut coupling remains sibling2 after consumer factory2.2.4;
+  original Call positive3 follows producer4. Fixed main remains EOF-only and does
+  not import this matcher. Focused component checks are not full qualification.
+- Documentation: current
+- [x] **ROOT CAUSE / ISSUE** — clean8f2a2fed original endpoint factory compiles
+  with actual physical custody controls, but legacy FD matcher accepts only the
+  generic ValidatedRequest/GuestCallOffer family. Full mailbox raw request/Call
+  validation must preserve actual received/opened identity before later key/use.
+  Own R1346 before source; read Capsule/Receiver/Sender/matcher/held file/profile/
+  request/Call/credential/fixture/source/consumer contracts, relevant book and
+  roadmap14.3/14.6/17.4. Split read-only mailbox match1 from actual original
+  endpoint/consumer/key/cut coupling2, which requires actual consumer2.2.4 next.
+- [x] **FIX** — new harness_mailbox_input_match.match_inputs accepts exact capsule,
+  protected profile/directory/HeldBytes/MailboxValidatedRequest/MailboxCallData
+  classes. Bounded Call schema checked even for public dataclass construction;
+  full captured label frame equality includes request/output/full-input digest.
+  Received scope/ordinal and actual work/extent/raw bytes match. Require exact
+  request.json/certificate.pem associations, selected attempts child/current named
+  work; actual eight opened FDs match original received pins under capsule lock.
+  Recheck actual profile/raw request/held files/capsule after comparison; never
+  recapture changed sources as new versions. Return None only, no scope/owner/
+  permission or I/O handoff. Original generic matcher/capsule/wire/caps/consumer
+  code unchanged; no imported default route or key/clock/callback parameters.
+- [x] **ADDRESSED / FOCUSED** — canonical project_env Python
+  check_script_controls.py --run test_harness_mailbox_input_match.py exits0:
+  7 tests0.183s with actual SCM_RIGHTS eight-FD adoption/close. Complete413136-byte
+  maximal mailbox input stays in its482342-byte noncanonical raw request, which
+  differs from decoded reflection shadow; received/opened kernel objects match. During comparison actual os.open
+  observation sees no api-key.json, missing key remains absent. Every changed
+  scope/ordinal/bool/work/extent/output/request or input hash, wrong typed owner
+  or legacy family refuses. Equal-byte work/profile copies use otherwise matching
+  rebuilt typed requests/labels yet actual source pins differ and refuse. Same-
+  byte named request/certificate replacement refuses, received leases close their
+  exact eight FDs while original held files stay usable. Controlled actual late
+  capsule close after first body check refuses at final check. Raw JSON hides
+  known synthetic key via escaping: FD comparison passes, then actual existing
+  CredentialLease refuses decoded reflection and closes its one opened key FD;
+  physical match grants no credential-use permission. No runtime/Child/VM spawned.
+- [x] **NO REGRESSION / NATIVE DIAGNOSTIC** — default sandbox legacy matcher run
+  fails17 setup subcases across5 tests0.348s: PermissionError EPERM reopening
+  actual project FIFO via /dev/fd/31 (or33) in GuestInferenceChannel io.FileIO,
+  before legacy matcher. Exact first failure retained at
+  target/script-controls-failures/failure-yr1vkp0k with original command/result/
+  full log. Identical canonical check_script_controls.py --run
+  test_harness_guest_input_match.py with native permissions exits0:5 tests2.994s.
+  Same unchanged product source/command, only execution sandbox changes; isolates
+  sandbox alias restriction, not product defect. No production workaround,
+  permission weakening or legacy type/cap change. Actual /dev/fd aliases reference
+  the original same-volume project FIFO, no off-volume persisted store. Retain
+  this diagnostic difference rather than relabeling initial failure as a pass.
+- [x] **LOCKSTEP / PREMISES** — explicit exact namespace review adds only unused
+  scripts/harness_mailbox_input_match.py entry280→281. Selected459/fixed83 source
+  memberships/hashes/bytes771496 and selected profile/program/eight qualification
+  records unchanged; no Rust count/golden edit or runtime permission. Book gives
+  API/example/raw-byte/FD/current/label/limits/reflection distinction and review
+  separates physical evidence from actual original consumer/native qualification.
+  Task/pointer/frontier next consumer factory2.2.4 prerequisite, then coupling2;
+  original Call positive3 remains P1 before signoff. No surviving job, key lease,
+  other-repository/submodule mutation or broad CI. Freeze record/derive book,
+  normal commit/brief0/clean before next owned slice, full verification after
+  agreed feature/publication and historical causal gates remain separate.
+- Commit: REASONBRAID-REPAIR-1346 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.3.2.2.1).

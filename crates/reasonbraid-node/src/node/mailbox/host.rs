@@ -17,7 +17,7 @@ pub use calls::{MailboxHostCallLocalIntent, MailboxHostCallPhase, PendingMailbox
 mod startup;
 #[cfg(test)]
 pub(super) use startup::{assert_canceled_startup_profile, assert_original_startup_profile};
-pub use startup::{MailboxHostStartupPhase, PreparedMailboxHostStartup};
+pub use startup::{MailboxHostStartupPhase, MailboxStartupReadyData, PreparedMailboxHostStartup};
 
 // The context deliberately owns no Node/Original-slot strong backreference.
 // A future retained join controller can own this context on its execution stack
@@ -222,6 +222,7 @@ pub enum MailboxHostError {
     CallConflict,
     StartupClaimed,
     StartupIncomplete,
+    StartupData,
     ProfileMismatch,
     Closing,
     History,
@@ -264,6 +265,7 @@ impl std::fmt::Display for MailboxHostError {
             Self::CallConflict => "mailbox host original call lifecycle conflicts",
             Self::StartupClaimed => "mailbox host original startup is already claimed",
             Self::StartupIncomplete => "mailbox host original startup preparation is incomplete",
+            Self::StartupData => "mailbox startup lifecycle data refused",
             Self::ProfileMismatch => "mailbox startup profile conflicts with original selections",
             Self::Closing => "mailbox original is closing or closed",
             Self::History => "mailbox host original history is incomplete or conflicts",

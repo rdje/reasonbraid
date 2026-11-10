@@ -7,6 +7,9 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
 use std::time::Instant;
 
+mod frame;
+pub use frame::MailboxStartupReadyData;
+
 /// As-of local observation. ProfileHeld authenticates no worker or readiness.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MailboxHostStartupPhase {
@@ -235,6 +238,7 @@ pub(in crate::node::mailbox) async fn assert_original_startup_profile(
     );
     startup.check_local().await.unwrap();
     startup.check_local().await.unwrap();
+    frame::assert_startup_wire(&startup, fixture).await;
     assert_eq!(startup.monotonic_deadline(), cut);
     assert_eq!(host.monotonic_deadline(), first_cut);
 

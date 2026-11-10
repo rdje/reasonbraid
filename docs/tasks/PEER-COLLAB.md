@@ -35170,13 +35170,47 @@ silently promoted.
                   Scope: own local slot/API/tests/book, explicit static source
                     premise review; no execution/source/channel qualification.
                 - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2`
-                  Status: `pending`
+                  Status: `active`
                   Goal: distinct fixed mailbox worker/source/channel, strict
                     protocol5 startup/Ready/input frames through this actual
                     preparation; decompose concrete process interfaces first.
                   Acceptance: original cut/current policy/cancel/FD/child/source
                     retained, exact actual positives/refusals and clean joins;
                     Call/credential/producer/terminal/accounting remain separate.
+                  Concrete source split before edits: .1 binds finite startup/
+                    Ready/input data to actual retained preparation; .2 owns
+                    dedicated fixed worker/source/work custody; .3 owns actual
+                    once send/receive/cancel/child/FD cleanup through that source.
+                  - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.1`
+                    Status: `done`
+                    Owner: REASONBRAID-REPAIR-1309 before code changes.
+                    Goal: original preparation derives strict finite protocol5
+                      startup/input frames and validates matching Ready DATA;
+                      independent Python decoder agrees without becoming a
+                      source/receive/producer owner. No caller-renewed clock.
+                    Acceptance: selected actual original Rust-to-Python data
+                      controls, bounded closed/type/duplicate/family/refusal
+                      Python controls and remaining-life/cut identity; no I/O
+                      send or source authentication from encoding/parsing.
+                    Scope: own frame/decoder/tests/book and explicit static
+                      source-premise review. Actual source/channel remains2/3.
+                  - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.2`
+                    Status: `pending`
+                    Goal: dedicated fixed mailbox worker/source/work holding
+                      this protocol and original profile, no generic/task root
+                      or arbitrary entrypoint. Read/decompose actual process
+                      preparation and native cleanup interfaces before edits.
+                    Acceptance: focused actual file/name/source/work custody,
+                      protected runtime/provider/profile bindings, no process
+                      or provider permission from a copied startup object.
+                  - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.3`
+                    Status: `pending`
+                    Goal: original once-only startup channel/worker lifecycle,
+                      bounded actual send/Ready/input receipt, current gates
+                      and first cut, cancellation/Child/thread/FD/source joins.
+                    Acceptance: focused actual positives/refusals/cleanup under
+                      original ownership; Call/credential/producer/terminal
+                      proof remains independently required before activation.
               - ID: `PEER-COLLAB.4.4.6.2.3.3.3`
                 Status: `pending`
                 Goal: original received Call and held request/provider credential
@@ -39330,7 +39364,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.2.3.3.2.2` | `pending` | Original once-only local profile preparation and retained cut pass focused actual HTTP/SQLite controls. Next distinct fixed mailbox worker/source/channel/Ready/input; no generic root or DATA producer permit |
+| 1 | `PEER-COLLAB.4.4.6.2.3.3.2.2.2` | `pending` | Original-bound startup/input/Ready DATA cross Rust/Python with focused controls. Next dedicated fixed worker/source/work custody; actual channel, Call/credential/producer and native/full gates remain separate |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -67142,7 +67176,7 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   exercised. Log: target/mailbox-profile-hold_2026-11-10/policy-file-tests.log.
   cargo fmt -p reasonbraid-node -- --check, git diff --check and book links
   exit0. One own build worker; native vm_stat/memory_pressure sampled before
-  and during compilation with sufficient headroom, no swap or high-memory stop.
+  and around the focused build with sufficient headroom, no reported swap or high-memory stop.
 - [x] **LOCKSTEP** — book documents the held/snapshot API distinction and example,
   exact checks and remaining original host/startup/Call/producer limits. Task
   decomposition/next leaf, index and overwritten pointer align. Generated book
@@ -67206,7 +67240,7 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   deterministic final-state original-cut expiry and weak-registry release after
   the filled startup slot. No second root/admission or extra central RPC is
   added. cargo fmt -p reasonbraid-node -- --check, git diff --check and book
-  links exit0. Native RAM sampled before/during one own build worker, no swap
+  links exit0. Native RAM sampled before/after one own build worker, no reported swap
   or high-memory intervention; all test/server jobs consumed and reaped.
 - [x] **LOCKSTEP** — book documents exact new API/example/local phase meanings,
   first-cut and failed-claim retention, selected proof and remaining source/
@@ -67220,3 +67254,64 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   mandatory hooks and per-leaf commit before next slice; full/remote remains
   separately owned after coherent implementation, not run between slices.
 - Commit: REASONBRAID-REPAIR-1308 (leaf PEER-COLLAB.4.4.6.2.3.3.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.6.2.3.3.2.2.1
+
+- Change record: 2026-11-10 | REASONBRAID-REPAIR-1309 | Derive bounded startup and readiness data from the original mailbox preparation
+- Behavior: retained startup derives closed protocol5 preparation and complete
+  original input frames, with remaining whole startup/call milliseconds under
+  its first cut. Matching bounded Ready JSON returns only explicit untrusted
+  data. Independent Python decoder agrees on fields/family/input bytes and
+  returns Ready labels; no caller chooses replacement scope/input/deadline.
+- Limits: data encoding/parsing only, no send/receive/once readiness, worker
+  source authentication, native VM/provider, credential/Call or paid permission.
+  Actual source/work custody2, channel lifecycle3 and original Call/source3.3.3
+  remain owned. Actual sender must recompute remaining data and enforce the
+  original cut through I/O/cleanup. No new full-carrier/full/remote qualification.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — clean8fa97b1a retains original profile/cut but
+  supplies no mailbox-specific preparation/Ready interface; generic protocol1–4
+  frames belong to other source families. Exact current retained host/profile,
+  canonical original preparation-frame contract and existing mailbox input
+  Rust/Python producers/readers reviewed before this bounded source slice.
+- [x] **ROOT CAUSE (WHY + WHERE)** — profile/run data do not choose the actual
+  original scope or preserve its clock if reassembled by a caller. Methods
+  belong on PreparedMailboxHostStartup; Python codec remains pure DATA. Fixed
+  protocol5/kind/profile and exact actual scope distinguish mailbox from generic
+  task sources; parsing any Ready labels cannot create physical source custody.
+- [x] **FIX** — closed preparation with held four paths/two ports and remaining
+  first-cut lifetimes, positive whole milliseconds and call capped by startup.
+  Four-byte length prefix/4096 payload ceiling; no selector/capacity override.
+  Full original input records use retained scope/run. Check original local/
+  policy/source before and after work. Strict bounded Ready payload rejects
+  foreign families/scopes, duplicates/unknowns/types; expose Ready DATA only.
+- [x] **ADDRESSED / FOCUSED CHECK** — native one-worker project_env cargo test
+  -p reasonbraid-node --lib --locked
+  node::mailbox::preparation::tests::preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reconstructing_rows
+  -- --exact --nocapture --test-threads=1 exits0:1 passed/0 failed/180 filtered.
+  Actual retained original emits preparation+complete input to one reaped Python
+  decoder; whole input hash matches original run and returned Ready parses.
+  Rust control rejects malformed/family/scope/duplicate/extra/overlong Ready,
+  accepts exact4096 padded boundary, and checks nonincreasing frame lifetime,
+  call bound and unchanged original cut. Log:
+  target/mailbox-startup-wire_2026-11-10/original-wire.log.
+- [x] **NO REGRESSION** — project_env check_script_controls.py --run
+  test_harness_mailbox_startup_wire.py exits0:4 tests/OK. Closed shape, exact
+ 4096/4097, missing/extra/duplicate/escaped-duplicate/nonfinite/deep JSON,
+  strict integer/bool/port/lifetime and path/overlap/scope/family refusals;
+  bounded Ready encode. Same original native control retains existing profile
+  SQL-wait/cancel, root/full hold and weak-cycle assertions. Formatting, book
+  links and git diff --check exit0. Native RAM before/after one build worker
+  reports no swap; no continuous/peak memory measurement or high-memory stop.
+- [x] **LOCKSTEP / SOURCE REVIEW** — book documents example and finite closed
+  contract, data-versus-receive limits and actual future sender cut duty. Six
+  changed/new Rust inputs reviewed: new frame module, retained startup call,
+  fixed data error and three facade exports. Only those static premise hashes
+  added/refreshed; unchanged checker exits0. New Python codec is unselected by
+  the existing action-runtime roots; this is not a full import-graph or runtime
+  qualification. Next fixed worker must own its actual source closure before
+  launch. Earlier R1307/R1308 RAM wording corrected to sampled before/around/
+  after readings; no missing peak/trend witness invented. Tree/index/pointer
+  and generated book views align, normal mandatory hooks before clean commit.
+- Commit: REASONBRAID-REPAIR-1309 (leaf PEER-COLLAB.4.4.6.2.3.3.2.2.1).

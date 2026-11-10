@@ -1638,6 +1638,54 @@ certificate, provider credential or process is opened or started here. Current
 server and paid producer admission, native cleanup, completion and accounting
 remain separate; no full feature qualification follows this focused control.
 
+#### Original-bound startup and readiness data
+
+The retained preparation derives protocol5 data with no caller-supplied scope,
+input, source selector or replacement deadline:
+
+```rust
+let prepare_data = startup.preparation_frame().await?;
+let complete_input_data = startup.input_frames().await?;
+let ready_data = startup.parse_readiness(&ready_json_payload).await?;
+// Encoding/parsing does not send, receive or authenticate a worker.
+```
+
+The preparation frame has a four-byte big-endian length followed by at most
+4096 bytes of closed JSON. Its fields are protocol5, kind prepare_mailbox,
+profile darwin_arm64_serial_mailbox, the actual original scope, the four held
+profile paths, the two fixed operator ports and remaining startup/call
+lifetimes in milliseconds. Remaining whole startup milliseconds come from the
+first cut; the call allowance is capped by that remainder. Less than one whole
+millisecond refuses. Oversized combined configuration refuses rather than
+truncating a name or increasing the frame allowance.
+
+Both methods check original local/policy/source state before and after encoding.
+Input records carry that same original scope and exact complete canonical run;
+they use the existing [bounded input record contract](#bounded-mailbox-input-records).
+No mailbox text becomes a path, script or budget selector.
+
+Ready JSON has exactly protocol5, kind guest_mailbox_ready and scope_id matching
+the retained original. The payload limit is4096 bytes before deserialization;
+the caller supplies the payload without its length prefix. Wrong families,
+scopes, duplicates, unknown fields and invalid integer types refuse.
+`MailboxStartupReadyData` is untrusted label data. Parsing it records no
+once-only receive or readiness transition and authenticates no worker source.
+
+`scripts/harness_mailbox_startup_wire.py` independently decodes the closed
+preparation data and encodes bounded Ready labels. It validates paths, ports,
+lifetimes and fixed family without opening any source. Four focused Python
+controls cover its accepted boundaries and malformed/ambiguous refusals. The
+selected actual original Rust control also crosses that decoder and the
+complete input reader, then validates its returned Ready data. This measures
+data interoperability on the controlled original; no worker/channel/VM or
+provider has started.
+
+A stored frame is not continuing permission or a renewed timer. The eventual
+actual sender must derive fresh data at its boundary and enforce the same
+original cut through writes, reads and native cleanup. Fixed source/work,
+actual channel startup and once-only Ready/input delivery remain separately
+owned before received Call, credential or producer integration.
+
 ### Retain an original call before its data write
 
 The source adds `MailboxHostLocalIntent::reserve_local_call(maximum)`. The

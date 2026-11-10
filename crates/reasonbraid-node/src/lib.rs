@@ -104,7 +104,8 @@ pub use node::{
 pub use node::{
     MailboxHostAttachError, MailboxHostAttachment, MailboxHostCallLocalIntent,
     MailboxHostCallPhase, MailboxHostError, MailboxHostLocalIntent, MailboxHostLocalPhase,
-    MailboxHostStartupPhase, PendingMailboxHostCall, PreparedMailboxHostStartup,
+    MailboxHostStartupPhase, MailboxStartupReadyData, PendingMailboxHostCall,
+    PreparedMailboxHostStartup,
 };
 pub use node::{
     MailboxInspectionError, MailboxLiveStage, MailboxOriginalHistory, MailboxOriginalObservation,

@@ -127,8 +127,8 @@ pub use mailbox::{
     MailboxHostAttachment, MailboxHostCallLocalIntent, MailboxHostCallPhase, MailboxHostError,
     MailboxHostLocalIntent, MailboxHostLocalPhase, MailboxHostStartupPhase, MailboxInspectionError,
     MailboxLiveStage, MailboxOriginalHistory, MailboxOriginalObservation, MailboxPreparationError,
-    MailboxRetainError, MailboxRetainRefusal, PendingMailboxHostCall, PreparedMailboxHostStartup,
-    PreparedMailboxOriginal, RetainedMailboxOriginal,
+    MailboxRetainError, MailboxRetainRefusal, MailboxStartupReadyData, PendingMailboxHostCall,
+    PreparedMailboxHostStartup, PreparedMailboxOriginal, RetainedMailboxOriginal,
 };
 
 /// What became of a journaled event handed to [`Node::deliver_journaled_event`].

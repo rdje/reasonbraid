@@ -1854,6 +1854,64 @@ executable and8KiB disk establish custody behavior only; installed assets,
 native runtime, worker source/channel and full feature qualification remain
 separate gates.
 
+#### Publish original mailbox preparation data
+
+The actual `MailboxStartup` adds three once-only operations:
+`announce_clock()`, `announce_readiness()` and `wait_preparation_end()`.
+They use its original imported control pipes and accept no supplied frame,
+source, scope, deadline or descriptor number.
+
+```python
+startup = MailboxStartup.from_stdio()  # Quiescent native bootstrap first.
+startup.announce_clock()
+startup.receive_input()
+sources = MailboxProfileSources.from_startup(startup)
+try:
+    sources.prepare_work()
+    startup.announce_readiness()
+    stop_data = startup.wait_preparation_end()  # Only parent EOF is accepted.
+finally:
+    sources.close()
+startup.finish()
+```
+
+Clock publication sends exactly `b"RB-MAILBOX-CLOCK-1\n"` before any input
+receive. It uses the startup's original five-second bootstrap window. This
+fixed preface carries no timestamp or permission. A future actual Node launcher
+must receive it before deriving fresh remaining-time preparation data; a saved
+frame cannot renew the first cut. This mailbox preface differs from the task
+worker's clock family.
+
+Readiness requires successful clock publication, complete original input and
+actual retained boot/work/VM-file preparation. It checks those original sources
+before, during and after the bounded send, then writes the existing protocol5
+length-prefixed `guest_mailbox_ready` frame with the original scope. The first
+startup deadline covers preparation and send; no receipt starts a new timer.
+These are actual local writes of preparation DATA. They authenticate no Node,
+source origin, received Call, paid authorization or completed producer.
+
+The following preparation-end wait accepts only EOF from that original parent
+pipe. Any byte, including a proposed execution command, refuses. Cancellation
+and the first deadline also refuse; this library provides no execution route.
+Each operation claims before I/O, and failures never reset its claim. Duplicate
+operations refuse without canceling the first operation. An active send or read
+keeps the original imports alive even if source cleanup has finished.
+`finish()` refuses until that operation's active scope ends. A caller that starts
+an I/O thread must join it before final cleanup. Only the operation's own private
+token clears its active marker; this is no outer thread-join or accounting proof.
+
+Three focused controls run seven isolated native children. They observe the
+exact distinct clock and Ready bytes, complete413136 input, EOF, duplicate and
+unprepared-phase refusals, extra-byte refusal and an advanced-clock expiry
+control. Controlled selector boundaries keep actual publisher/read scopes open
+while `finish()` refuses and all four imports remain held. Both threads then
+return/join, and all original/imported descriptors match the expected census.
+The parent writer's intentional EOF close is checked explicitly. The seven
+existing native input cases also pass. Small boot/assets/disk fixtures and
+controlled wait boundaries establish this I/O ownership contract only; fixed
+isolated main, Rust interpreter/source custody, actual Node channel/Call and
+native runtime/producer/full qualification remain separately owned work.
+
 ### Retain an original call before its data write
 
 The source adds `MailboxHostLocalIntent::reserve_local_call(maximum)`. The

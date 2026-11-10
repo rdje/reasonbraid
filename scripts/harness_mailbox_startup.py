@@ -30,14 +30,16 @@ class MailboxStartupCleanupPending(RuntimeError):
 class MailboxStartup(_PrivateOwner):
     """Retain actual startup pipes and once-received complete mailbox DATA.
 
-    close stops new receives and leaves every descriptor held. An active read
-    ends through its original deadline or parent EOF; finish requires that read
-    to have returned. No readiness, Call, profile/key, worker or grant is exposed.
+    close stops new I/O and leaves every descriptor held. An active operation
+    ends through its original cut/cancellation/EOF; finish requires its return.
+    File-preparation Ready is DATA, with no Call, worker or execution grant.
     Python-local types authenticate no original Node or spending permission.
     """
     __slots__ = ('_root', '_control', '_lock', '_attempted', '_receiving',
                  '_stopped', '_finished', '_offer', '_input', '_deadline',
-                 '_sources', '_cleanup_errors', '__weakref__')
+                 '_sources', '_cleanup_errors', '_publishing', '_clock_attempted',
+                 '_clock_sent', '_ready_attempted', '_ready_sent', '_wait_attempted',
+                 '__weakref__')
 
     def __init__(self):
         raise TypeError('actual fixed mailbox startup required')
@@ -53,7 +55,9 @@ class MailboxStartup(_PrivateOwner):
                             ('_lock', threading.RLock()), ('_attempted', False),
                             ('_receiving', False), ('_stopped', False),
                             ('_finished', False), ('_offer', None), ('_input', None),
-                            ('_deadline', None), ('_sources', None), ('_cleanup_errors', [])):
+                            ('_deadline', None), ('_sources', None), ('_cleanup_errors', []),
+                            ('_publishing', False), ('_clock_attempted', False), ('_clock_sent', False),
+                            ('_ready_attempted', False), ('_ready_sent', False), ('_wait_attempted', False)):
             object.__setattr__(owner, name, value)
         root = SerialStartup.from_stdio()
         object.__setattr__(owner, '_root', root)
@@ -166,6 +170,21 @@ class MailboxStartup(_PrivateOwner):
             raise store.Refused('complete original mailbox preparation required')
         self._guard()
 
+    def announce_clock(self):
+        """Once publish the fixed mailbox preface before receiving any input."""
+        from harness_mailbox_startup_channel import _announce_clock
+        _announce_clock(self)
+
+    def announce_readiness(self):
+        """Once publish actual original file-preparation DATA, never a grant."""
+        from harness_mailbox_startup_channel import _announce_readiness
+        _announce_readiness(self)
+
+    def wait_preparation_end(self):
+        """Once wait for parent EOF; any further data refuses execution."""
+        from harness_mailbox_startup_channel import _wait_preparation_end
+        return _wait_preparation_end(self)
+
     def is_set(self):
         """Logical cancellation observation only, never new-use permission."""
         with self._lock:
@@ -196,15 +215,16 @@ class MailboxStartup(_PrivateOwner):
             object.__setattr__(self, '_stopped', True)
 
     def finish(self):
-        """After the actual read ends, consume the shared FD owner's cleanup.
+        """After actual I/O ends, consume the shared FD owner's cleanup.
 
-        A pending reader or retained source scope keeps all imports alive.
+        A pending read/publish or retained source scope keeps all imports alive.
         Repeated finish delegates to the once-claimed close ledger and keeps
         original close errors visible, never retries a native close.
         """
         with self._lock:
             self.close()
-            if self._receiving or self._sources is not None and not self._sources.finished:
+            if (self._receiving or self._publishing
+                    or self._sources is not None and not self._sources.finished):
                 raise MailboxStartupCleanupPending(self)
             if not self._finished and self._root is not None:
                 try:

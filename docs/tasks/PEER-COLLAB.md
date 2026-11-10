@@ -35291,13 +35291,61 @@ silently promoted.
                           checks; dedicated source/channel/producer/full gates
                           remain original later owners.
                     - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.2.3`
-                      Status: `pending`
+                      Status: `active`
                       Goal: distinct fixed worker entrypoint, installed
                         interpreter/source/work custody attached to actual Rust
                         startup, with explicitly reviewed import closure.
                       Acceptance: actual fixed source/name/interpreter/work and
                         original ownership/refusal controls; no arbitrary argv,
                         generic root, runtime launch or qualification from hash.
+                      Concrete split after clean92c49c5f: .1 original once-only
+                        clock/Ready/preparation-end I/O; .2 fixed isolated main;
+                        .3 actual Rust interpreter/source/work binding and closed
+                        importer review. Original Node channel/execution is2.2.3.
+                      - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.2.3.1`
+                        Status: `done`
+                        Owner: REASONBRAID-REPAIR-1313 before source edits.
+                        Owned diagnostic issue: first channel control bank
+                          exits1/five post-flow FD-census assertions, original
+                          failure target/script-controls-failures/failure-qesbybxe.
+                          Wire/phase/pending operations reach final census; no
+                          production leak classification yet. Diagnose exact
+                          gained/lost/replaced descriptors against test-owned
+                          parent close before any cleanup or expectation change;
+                          repair and rerun within this leaf before commit.
+                        Diagnostic resolution: native census has no gained or
+                          changed descriptors, only lost fd9. Separate retained
+                          receipt identifies the parent's intentional node_write
+                          owner as exactly fd9; controller closes it for EOF.
+                          Require that FileIO.closed and remove only its saved
+                          original descriptor from expected census after join;
+                          preserve equality for every other original/import.
+                          No product leak or cleanup weakening is established.
+                        Goal: actual startup once publishes distinct mailbox
+                          clock preface, actual retained complete file preparation
+                          Ready, and bounded EOF-only preparation-end wait. Each
+                          read/write retains original descriptor custody through
+                          return; no phase/frame/port grants Node or execution.
+                        Acceptance: focused native pipe/full input/protected
+                          file positives, phase/duplicate/extra-data/first-cut
+                          refusals and active send/read cleanup retention; no
+                          model/runtime/provider launch or generic root reuse.
+                      - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.2.3.2`
+                        Status: `pending`
+                        Goal: fixed isolated no-selector mailbox preparation
+                          main with exact stdio/bootstrap/clock/Ready/EOF and
+                          retained source/native cleanup. No execution activation.
+                        Acceptance: actual fixed main boundary and focused native
+                          preparation/refusal/cleanup controls; installed runtime
+                          and original source/channel/Call remain independent.
+                      - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.2.3.3`
+                        Status: `pending`
+                        Goal: actual retained Rust startup once holds distinct
+                          fixed mailbox source, installed interpreter/private
+                          source work and explicitly reviewed import closure.
+                        Acceptance: original file/name/interpreter/work/current
+                          gates and cancel/refusal controls; no generic Node
+                          root, arbitrary argv, actual launch or hash permit.
                   - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.3`
                     Status: `pending`
                     Goal: original once-only startup channel/worker lifecycle,
@@ -39459,7 +39507,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.2.3.3.2.2.2.3` | `pending` | Retained mailbox boot/work/full-input/firmware/VM-file composition passes focused custody/refusal/cleanup controls. Next distinct fixed worker/interpreter/source custody on actual Rust startup; actual channel/Node/Call/credential/producer/full gates remain separate |
+| 1 | `PEER-COLLAB.4.4.6.2.3.3.2.2.2.3.2` | `pending` | Original once-only mailbox clock/Ready/EOF I/O passes focused actual-pipe/source controls with retained active borrows. Next fixed isolated mailbox preparation main; Rust interpreter/source custody3, actual Node/channel/Call/credential/producer/full gates remain separate |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -67608,3 +67656,74 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   producer/full gates. Generated review views, normal per-leaf hooks/commit and
   empty message brief precede next slice; published qualification unchanged.
 - Commit: REASONBRAID-REPAIR-1312 (leaf PEER-COLLAB.4.4.6.2.3.3.2.2.2.2.2).
+
+
+## Change record — PEER-COLLAB.4.4.6.2.3.3.2.2.2.3.1
+
+- Change record: 2026-11-10 | REASONBRAID-REPAIR-1313 | Publish original mailbox clock and file-preparation readiness over retained pipes
+- Behavior: actual MailboxStartup once sends distinct mailbox clock before
+  receive, exact protocol5 Ready only after complete retained boot/work/file
+  checks, then once waits for EOF. Any further byte refuses; no execution route.
+  Actual active I/O retains original imports through cancellation and return,
+  independently of source cleanup. Failed/duplicate claims never renew inputs,
+  source state, clock or permission; private tokens clear only their own borrow.
+- Limits: actual local preparation writes/EOF only, no source-origin/Node/Call,
+  credential, launch/spending, result, usage or accounting proof. No fixed main
+  selected yet, native runtime/VM/provider starts or full qualification. Small
+  controlled assets/disk and selector boundaries are scoped custody controls;
+  fixed main2, actual Rust interpreter/source3 and original channel/producer/
+  broad verification owners remain separate before any activation.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — clean92c49c5f actual input/files are retained but
+  only pure Ready DATA exists, with no original once-only clock/publish/EOF
+  operation or active-write cleanup guard. Parent3 split before code edits into
+  transport1/fixed main2/Rust custody3; actual Node lifecycle stays2.2.3. Read
+  original startup, typed-control send/read/close, existing fixed clock/serial
+  mains and actual source checks; use physical pipes only, no generic root.
+- [x] **ROOT CAUSE (WHY + WHERE)** — frames and labels do not retain an actual
+  publisher/read borrow or establish I/O. Extend actual startup with once-only
+  claims and sealed active tokens; all scopes retain existing physical owner.
+  The distinct fixed mailbox clock precedes receive; Ready requires that actual
+  clock, complete input and original retained prepared files. Source locks are
+  never acquired while holding the startup lock, avoiding inverted source checks.
+- [x] **FIX** — each operation claims before I/O, bounded selector/send/read
+  guards check actual original cut/source/cancel, and partial writes retain the
+  same frame/cut. Initial clock uses first bootstrap5s; Ready/wait use original
+  received cut, with no new duration. Readiness carries only original protocol5
+  scope. EOF-only wait rejects every proposed command byte. Finally clears only
+  its own active token even on refusal; finish retains imports through either
+  active I/O or unfinished source state. Duplicate refusal cannot stop a first
+  operation, and no arbitrary frame/path/FD/deadline constructor is added.
+- [x] **ADDRESSED / FOCUSED CHECK** — project_env check_script_controls.py --run
+  test_harness_mailbox_startup_channel.py exits0:3 tests/seven isolated native
+  children/OK. Actual distinct clock, exact Ready frame, full413136 byte input,
+  EOF/duplicates/phases/no source/extra byte and advanced-clock refusal pass.
+  Actual registered selector/publisher/read scopes at controlled wait boundaries
+  retain all four original imports while finish refuses, even after actual source
+  closure. Consumers return/join before cleanup; no Call/source slot consumed,
+  no VM execution. All children0/stderr empty, final exact FD census has no
+  unknown gains/losses/replacements; same-volume fixtures only.
+- [x] **DIAGNOSTIC / FIXTURE REPAIR** — first bank exits1/five final FD-census
+  assertions, retained target/script-controls-failures/failure-qesbybxe. Capture
+  exact gained/lost/changed rows before changing expectations, retained in
+  `target/mailbox-channel_2026-11-10/census-diagnostic.log` and
+  `target/mailbox-channel_2026-11-10/parent-close-diagnostic.log`.
+  Native receipts show gained0/changed0/lost exactly9, and the independently
+  saved parent node_write is exactly fd9; its actual controller closes it for
+  EOF. Require that exact FileIO.closed after join and exclude only that known
+  original owner from expected census. All other equality checks remain strict;
+  corrected bank passes without product cleanup changes or a false leak claim.
+- [x] **NO REGRESSION** — directly affected test_harness_mailbox_startup.py
+  exits0:4 tests/seven native children/OK, original full input and strict wire/
+  first-cut/read-pending/signal/FD behavior intact. Unchanged guest-action premise
+  checker exits0/413 reviewed inputs; no selected-source hash/qualification
+  renewed. Book links/diff whitespace checks pass. The existing sources/work
+  are exercised by the composed new control, with no broad campaign or VM.
+- [x] **LOCKSTEP** — book gives actual clock/input/files/Ready/EOF/cleanup
+  example, exact wire/cut/phase/claim and active-borrow semantics, native control
+  and controlled-asset/selector limits. Tree/index/overwritten pointer select
+  fixed isolated preparation main2, preserving actual source/interpreter3 and
+  original Node/Call/credential/producer/full owners. Normal derived review,
+  fresh affected native controls/instrument bank, commit and empty brief precede
+  next slice; published qualification unchanged.
+- Commit: REASONBRAID-REPAIR-1313 (leaf PEER-COLLAB.4.4.6.2.3.3.2.2.2.3.1).

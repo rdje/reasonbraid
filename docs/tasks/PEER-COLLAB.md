@@ -36841,7 +36841,7 @@ silently promoted.
                           restored, actual readers joined; known Darwin feedback
                           shape witness retained, original provenance remains4.3.
                       - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.2`
-                        Status: `pending`
+                        Status: `active`
                         Goal: bounded fixed header adoption only after actual
                           mailbox source/file matching; original profile/request/
                           CA/runtime and closed mailbox transport, one use/cut,
@@ -36849,6 +36849,47 @@ silently promoted.
                         Acceptance: full request/TLS/reflection/unsafe header/
                           delayed/current/cancel/cut/close controls with actual
                           fixed stdio component; Node factory/grant still later.
+                        Decomposition: actual anchored source clock/preparation
+                          receipt1 supplies original DATA/cut before any material;
+                          matched bounded header/physical credential2, then fixed
+                          transport/response/native cleanup3. Source main2.3 only
+                          integrates these completed interfaces; no duplication.
+                        - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.2.1`
+                          Status: `done`
+                          Owner: REASONBRAID-REPAIR-1349 before code, clean40184104.
+                          Goal: bootstrap-derived once fixed mailbox source clock
+                            and bounded preparation receipt retain protocol5 full
+                            Call labels/profile/fixture-port/lifetime DATA on the
+                            actual pipe owner. Cut anchored before bootstrap, no
+                            caller endpoint/frame/cut, no material/Ready/grant.
+                            Retain actual selector/read/write borrows across
+                            close and refuse finish until real I/O returns.
+                          Acceptance: actual fixed stdio/fragmented prefix/frame,
+                            original/delayed/expired cut, once/foreign/malformed/
+                            cancellation and pending read/write/retained imports
+                            controls; parser strict full mailbox/legacy refusal.
+                          Completion: R1349 strict DATA +13 isolated actual
+                            clock/preparation/once/cut/pending-I/O controls pass,
+                            bootstrap21 regression passes. No header read or
+                            original consumer/Call/Node/grant, evidence below.
+                        - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.2.2`
+                          Status: `pending`
+                          Goal: after actual source preparation/capsule/file
+                            matching, read one bounded exact header/EOF, validate
+                            key alphabet/extent and request reflection, preserve
+                            actual request/cut/pipes through new private credential
+                            preparation; no key reopen or caller material/FD cut.
+                          Acceptance: maximal/unsafe/reflected/wrong-source/
+                            blocked/cancel/expired/once/native header cleanup.
+                        - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.2.3`
+                          Status: `pending`
+                          Goal: fixed mailbox source transport/response consumes
+                            actual new credential binding with fixed runtime/CA/
+                            raw body/loopback/limits and all native cleanup, no
+                            legacy lease impersonation or weakened family checks.
+                          Acceptance: full actual synthetic TLS and refusal/
+                            response reflection/current/once/cancel/cleanup, keep
+                            original Node grant/Call/producer scope separate.
                       - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3`
                         Status: `pending`
                         Goal: isolated no-argument mailbox source main combines
@@ -36864,6 +36905,13 @@ silently promoted.
                         factory, terminal guarded builder/files and actual native
                         jobs/Child retained before waits; source shutdown/join
                         before retiring key-cell storage during root cleanup.
+                      Interface prerequisite R1349: actual3-role mailbox source
+                        bootstrap, exact RB-MAILBOX-SOURCE-CLOCK-1 newline must
+                        be consumed before computing floored remaining millis
+                        from tighter actual Call/source cut. Encode closed
+                        protocol5 prepare_mailbox_source from actual protected
+                        profile/fixture port and received original Call only;
+                        child anchors lifetime before bootstrap, no cut renewal.
                       Acceptance: actual original/foreign/wait/cancel/expired/
                         lost-alias/first-failure retained cleanup; source coupling
                         3.2.2.2 before use, actual Call positive after producer.
@@ -40788,7 +40836,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.2` | `pending` | R1348 exact three-role startup21 native cases/legacy15 pass; next bounded header material after FD matching and fixed mailbox transport; original consumer provenance remains4.3 |
+| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.2.2` | `pending` | R1349 source clock/preparation13 actual native cases plus bootstrap21 pass; next matched bounded header material, fixed mailbox transport3 follows |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -71834,3 +71882,88 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   review current. Freeze this record before derived book, normal hooks/commit/
   brief0/clean before header transport2. No other repo/submodule writes or push.
 - Commit: REASONBRAID-REPAIR-1348 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.1).
+
+## Change record — PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.2.1
+
+- Change record: 2026-11-10 | REASONBRAID-REPAIR-1349 | Receive source preparation once under the original bootstrap clock
+- Behavior: actual mailbox source startup once publishes fixed source clock,
+  receives one bounded protocol5 preparation on its actual control and retains
+  full Call/profile/fixture-port/lifetime DATA. Original lifetime anchored before
+  bootstrap, no caller bytes/channel/cut and no material read. Active read/write
+  scopes retain original FD/selector custody through stop and pending cleanup.
+- Limits: unselected physical startup/pipe/strict DATA proof only. No original
+  Node/received Call/key/source grant/Ready/consumer/VM/provider/paid/accounting
+  or native-consumer completion. Matched header material2, fixed transport3,
+  isolated source main2.3 and original factory/jobs/key retirement4.3 remain.
+  Original Node sender must consume exact clock before flooring remaining tighter
+  Call/source cut; actual producer/composed/fresh grant/full verification later.
+  Known Darwin pair-origin limit and four historical P1 scopes unchanged.
+- Documentation: current
+- [x] **ROOT CAUSE / ISSUE** — clean40184104; read mailbox/native bootstrap and
+  rights/selector/cleanup, exact raw-request/key/stdin/transport/response/receipt
+  contracts, generic fixture/source offer and original mailbox Call/startup/cut
+  wire, relevant book/roadmap14.3/14.6/17.4 before code. Material preparation needs
+  actual original received labels/cut, not a caller replacement deadline; generic
+  source family lacks full mailbox Call/input digest. Split prerequisite before
+  header2 and transport3. Source main later integrates the same clock interface.
+- [x] **FIX / WIRE AND CUT** — new closed prepare_mailbox_source protocol5
+  fields profile/fixture-port/lifetime/full nested original MailboxCallData,
+  strict bounded4096-byte payload, existing ordinal1..8/full request2MiB/output
+  cap/bothSHA/path rules and unrelated provider-file/work paths. Encode/decode
+  DATA only, no file opens/key/grant. Startup adds no-argument announce_clock
+  and receive_preparation, fixed RB-MAILBOX-SOURCE-CLOCK-1 newline before receive,
+  once claims before I/O, complete prefix/payload under original start+5s.
+  Parsed1..30000ms lifetime anchors to same pre-bootstrap origin; expired complete
+  payload retains no complete offer/retry. Original immutable DATA remains after
+  later close, check_preparation repeats physical/current original cut checks.
+- [x] **FIX / ACTIVE CUSTODY** — tokenized read/publish scopes hold no mutex
+  while waiting; duplicate claims refuse without stopping original operation.
+  Close stops new I/O and keeps actual readers. Active clock publisher also
+  retains writer until its selector exits, then closes original write direction.
+  Finish during active I/O returns MailboxSourceCleanupPending with same actual
+  owner/causes and retains imports, never infers a thread join from DATA. After
+  actual caller join, same owner finish drains once. First I/O error retained
+  privately; interrupted/failed scopes stop further I/O, existing sticky close
+  errors and descriptor-reuse rules unchanged. No consumer/header actor yet.
+- [x] **ADDRESSED / FOCUSED** — canonical project_env python3 -B
+  scripts/check_script_controls.py --run test_harness_mailbox_source_channel.py
+  exits0 in10.307900s,3 unittest controls pass/9.632s. Strict DATA at maximum
+  ordinal/request/output/bothSHA, immutable copy/redaction/legacy-family refusal;
+  unknown/missing/duplicate/wrong scalar/path/overlap/port/lifetime/nestedCall/
+  overbound/Unicode/deepJSON refuse.13 isolated native actual stdio cases pass:
+  full source clock and exact preparation, actual writes/reads limited3 bytes,
+  before-clock and duplicate claims, zero/oversize/partialprefix/partialpayload/
+  foreignfamily,100ms original cut after120ms delay, actual300ms expiry and5s
+  original receive timeout. Delayed expired receipt has no complete DATA/retry;
+  successful DATA identity/deadline persist after close. Header remains unread
+  until test witness reads original bytes/EOF; no key/runtime opened by library.
+- [x] **ADDRESSED / JOINED** — same native bank pauses actual registered clock
+  write selector after filling real control pipe, and actual read selector in
+  separate case. Duplicate call leaves first active/current. Finish returns same
+  pending owner; read/header FDs stay valid, writer also stays held for active
+  publisher. Releasing selector makes original operation refuse logical stop,
+  clears actual active token, preserves exact first cause, closes write only
+  after borrow ends. Actual threads joined before same owner drains imports;
+  fixture verifies zero residual imports, original held identities and restored
+  mask. Each child uses private empty same-volume -X pycache_prefix under -I/-B/-S
+  and actual subprocess.run consumes native child/pipes. Evidence focused.log/
+  focused-receipt.json under target/mailbox-source-preparation_2026-11-10.
+- [x] **NO REGRESSION** — same canonical command selects
+  test_harness_mailbox_source_startup.py, exits0 in12.406336s,1 unittest bank/21
+  actual native cases passes after changed constructor/close/finish. Exact3-role
+  import/strict refusal/five-second cut/mark/transfer/mask interruption/shared
+  once/actual selector join/sticky errors/reused numeric FD and Darwin feedback
+  limit unchanged. Actual log/receipt bootstrap.log/bootstrap-receipt.json.
+  No broad/full CI campaign. One small child at a time, no memory-intensive job
+  or surviving native thread/job introduced by focused banks.
+- [x] **LOCKSTEP / PREMISES** — stage exact3 new sources before required tracked
+  collection. Review new source wire/channel and changed unselected bootstrap;
+  fixed mailbox83/771496 source bytes unchanged. Only namespace282->284 adds the
+  two unselected modules, selected459/profile/program/eight record unchanged.
+  Static review grants no runtime permission. Task3 original factory explicitly
+  owns exact clock then floored actual remaining cut and closed source encoding;
+  no new producer/Node owner from DATA. Book updates cleanup/pending publisher
+  semantics, closed schema/example/origin/once/limits and actual focused scope.
+  Freeze record/derive views, normal hooks/commit/brief0/clean before header2.
+  No other repo/submodule writes or push; full/coherent verification later.
+- Commit: REASONBRAID-REPAIR-1349 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.2.1).

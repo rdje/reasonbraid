@@ -194,6 +194,11 @@ startup import ledger, reads no material and remains unselected. A measured
 Darwin feedback witness confirms that different pipe pins do not prove independent
 pairs or key provenance. Original launcher/key/cut binding, header validation,
 fixed source main, consumer jobs/joins and fresh grant remain later owners.
+Original source clock/preparation now passes three focused controls, including13
+isolated native I/O cases, and the21-case bootstrap regression. The lifetime is
+anchored before bootstrap; delays, once claims and pending read/write custody
+are checked. This reads no header and supplies no Ready/grant or original Call
+proof. Matched header material and fixed transport remain pending.
 Ownership and the
 retained diagnostic are under `docs/tasks/PEER-COLLAB.md` and
 `docs/tasks/artifacts/peer-collab/mailbox_bytecode_2026_11_10/README.md`.

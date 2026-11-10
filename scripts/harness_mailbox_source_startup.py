@@ -31,6 +31,16 @@ class _Reader(_StartupRightsReader):
         self._channel, self._cut = channel, cut
 
 
+class MailboxSourceCleanupPending(RuntimeError):
+    """Retain actual source imports until the active I/O scope has returned."""
+    def __init__(self, owner, causes=()):
+        super().__init__('original mailbox source I/O cleanup remains owned')
+        self.owner, self.causes = owner, tuple(causes)
+
+    def finish_cleanup(self):
+        self.owner.finish()
+
+
 class MailboxSourceStartup(_PrivateOwner):
     """Own actual imports until every consumer/selector borrow has ended.
 
@@ -40,7 +50,9 @@ class MailboxSourceStartup(_PrivateOwner):
     Python-local types and pipe metadata authenticate neither key nor creator.
     """
     __slots__ = ('_pending', '_control', '_header', '_header_pin', '_lock',
-                 '_started', '_stopped', '_finished', '_errors')
+                 '_started', '_stopped', '_finished', '_errors', '_deadline',
+                 '_clock_attempted', '_clock_sent', '_preparation_attempted',
+                 '_active', '_offer', '_failure')
 
     def __init__(self):
         raise TypeError('fixed mailbox source startup required')
@@ -66,7 +78,10 @@ class MailboxSourceStartup(_PrivateOwner):
         for name, value in (('_pending', []), ('_control', None), ('_header', -1),
                             ('_header_pin', None), ('_lock', threading.RLock()),
                             ('_started', started), ('_stopped', False),
-                            ('_finished', False), ('_errors', [])):
+                            ('_finished', False), ('_errors', []), ('_deadline', started+5),
+                            ('_clock_attempted', False), ('_clock_sent', False),
+                            ('_preparation_attempted', False), ('_active', None),
+                            ('_offer', None), ('_failure', None)):
             object.__setattr__(owner, name, value)
         channel = saved = None
         received_eof = False
@@ -172,6 +187,36 @@ class MailboxSourceStartup(_PrivateOwner):
         self.check()
         return self._control
 
+    @property
+    def deadline(self):
+        """Original anchored local cut, DATA rather than current permission."""
+        return self._deadline
+
+    @property
+    def preparation_data(self):
+        """Retained immutable labels, including after close; never an owner."""
+        return self._offer
+
+    def _guard(self, cut=None):
+        self.check()
+        guard(self._deadline if cut is None else min(cut, self._deadline), None)
+
+    def announce_clock(self):
+        """Once send the fixed preface before any source preparation receive."""
+        from harness_mailbox_source_channel import _announce_clock
+        _announce_clock(self)
+
+    def receive_preparation(self):
+        """Once receive bounded source DATA on this actual original control."""
+        from harness_mailbox_source_channel import _receive_preparation
+        return _receive_preparation(self)
+
+    def check_preparation(self):
+        self._guard()
+        if self._offer is None:
+            raise store.Refused('complete original mailbox source preparation required')
+        self._guard()
+
     def check(self):
         with self._lock:
             if (self._stopped or self._finished or self._errors or self._pending
@@ -188,7 +233,7 @@ class MailboxSourceStartup(_PrivateOwner):
             if self._finished:
                 _raise_cleanup(self._errors)
                 return
-            if self._control is not None:
+            if self._control is not None and not (self._active is not None and self._active[1]):
                 self._control.close()
 
     def finish(self):
@@ -198,6 +243,13 @@ class MailboxSourceStartup(_PrivateOwner):
                 _raise_cleanup(self._errors)
                 return
             object.__setattr__(self, '_stopped', True)
+            if self._active is not None:
+                failures = []
+                try:
+                    self.close()
+                except BaseException as error:
+                    failures.append(error)
+                raise MailboxSourceCleanupPending(self, failures)
             object.__setattr__(self, '_finished', True)
             descriptors = [fd for fd in self._pending if fd >= 0]
             self._pending.clear()

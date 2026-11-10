@@ -3005,7 +3005,11 @@ finally:
 A real source main must end and join **every** reader, selector and consumer
 borrow before calling `finish()`. That exclusive boundary is the fixed caller's
 contract; this library does not infer a join from metadata or Python actor state.
-`close()` preserves both readers while their selectors remain alive. `finish()`
+`close()` preserves both readers while their selectors remain alive. An active
+clock publisher also keeps its write descriptor until that publisher's selector
+exits; logical stop prevents new I/O, and scope exit then closes the writer.
+`finish()` refuses with `MailboxSourceCleanupPending` while this owner's read or
+publish scope remains active, retaining the actual owner for later cleanup. It
 claims all closes once, retains errors and never retries an ambiguously released
 numeric descriptor, even if another file reuses it. Repeated cleanup returns the
 retained failure. The original Node must retain the actual key loan through the
@@ -3023,6 +3027,89 @@ retained consumer binding still own that proof before any use. Header validation
 fixed mailbox transport, the isolated source main/clock/Ready/grant loop, original
 consumer jobs and full verification remain separately tracked. The existing
 EOF-only mailbox main does not import this library and remains unselected.
+
+#### Receive original source preparation before material
+
+After the three-role bootstrap, `announce_clock()` once publishes exactly
+`RB-MAILBOX-SOURCE-CLOCK-1` plus a newline on that actual control write pipe.
+`receive_preparation()` then once reads one four-byte big-endian length and one
+1–4,096 byte payload from the same actual read pipe. Neither operation accepts
+caller bytes, a channel, replacement deadline or callback. Claims precede I/O;
+duplicate calls refuse without canceling the first active or completed operation.
+Receive before the original clock refuses and consumes that receive claim.
+
+The separate closed preparation object has exactly these fields:
+
+```json
+{
+  "protocol": 5,
+  "kind": "prepare_mailbox_source",
+  "provider_profile": "target/private/provider.json",
+  "fixture_port": 12345,
+  "lifetime_ms": 1000,
+  "call": {
+    "protocol": 5,
+    "kind": "guest_mailbox_call",
+    "scope_id": "example_scope",
+    "sequence": 1,
+    "work": "target/private/attempts/call-1",
+    "request_bytes": 482342,
+    "output_tokens": 2048,
+    "request_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "input_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  }
+}
+```
+
+These are example labels, not an original received Call or protected source.
+`harness_mailbox_source_wire.preparation_frame()` encodes bounded DATA only;
+`parse_preparation()` decodes a payload without its length prefix. Unknown,
+missing, duplicate or malformed fields refuse. The nested Call uses the existing
+protocol5 decoder, including ordinal1–8, complete request extent up to2MiB,
+output cap2,048 and both lowercase SHA-256 labels. The profile is a bounded
+repository-relative file label outside the work path. The fixture port is an
+integer1–65,535 and lifetime an integer1–30,000ms; booleans refuse. This new
+family is rejected by the generic source preparation decoder.
+
+```python
+startup.announce_clock()
+data = startup.receive_preparation()  # Actual original pipe, not supplied DATA.
+startup.check_preparation()           # Physical custody and original live cut.
+assert startup.deadline == startup.startup_started + data.lifetime_ms / 1000
+# This has not opened a key, queried a runtime, announced Ready or granted use.
+```
+
+Clock publication and preparation receipt both finish within five seconds of the
+origin captured **before bootstrap waiting**. The accepted lifetime remains
+anchored to that same origin, rather than the later receive time. Delays consume
+it. A fully received but already expired preparation publishes no complete offer
+and never receives another attempt. The future original Node sender must consume
+the exact clock first, then floor remaining milliseconds from its tighter actual
+Call/source cut; copied labels or a later timer cannot renew that cut.
+
+`preparation_data` retains the immutable object after successful receipt and
+cleanup; it remains None on incomplete or expired receipt. `deadline` and retained
+labels are observations, with no current grant. `check_preparation()` requires
+live original pipes, a complete retained offer and the original live cut. The
+bootstrap/header check still consumes no material. Source FD/file matching and
+credential/header validation must follow before runtime or provider work.
+
+Read and publish scopes retain explicit active tokens. Stop prevents new I/O;
+finish reports `MailboxSourceCleanupPending(owner)` while either scope remains.
+A read scope keeps control/header readers held. A clock publisher also keeps its
+write FD while its selector is active, then closes it at scope exit. After the
+actual caller joins the operation, retry cleanup on that same retained owner.
+The first I/O failure is retained privately, and no phase or pending exception
+constructs a replacement owner or proves native consumer completion.
+
+Three focused controls pass, including13 isolated actual stdio cases: fragmented
+clock writes and three-byte reads, zero/oversized/truncated/foreign frames,
+once claims, original delayed expiry, live expiry, five-second timeout, paused
+read/publish cleanup and real thread joins. Header bytes remain untouched by
+preparation. The21-case bootstrap regression also passes. This is an unselected
+library with no original Node/Call consumer, source lease/key binding, Ready,
+fresh grant, VM/provider use, accounting or full feature qualification. Matched
+bounded header material and fixed transport remain the next owned slices.
 
 #### Retain the original per-call source endpoint
 

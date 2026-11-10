@@ -33,9 +33,10 @@ pub(in crate::node::mailbox::host::startup) use mailbox_creator::{
 };
 pub use mailbox_creator::{MailboxHostChannelPhase, PreparedMailboxHostChannel};
 pub use mailbox_creator::{
-    MailboxHostChildPhase, MailboxHostClockPhase, MailboxHostInputPhase, MailboxHostLaunchPhase,
-    MailboxHostReadyPhase, PreparedMailboxHostChild, PreparedMailboxHostClock,
-    PreparedMailboxHostInput, PreparedMailboxHostLaunch, PreparedMailboxHostReady,
+    MailboxHostChildPhase, MailboxHostClockPhase, MailboxHostExecutionPhase, MailboxHostInputPhase,
+    MailboxHostLaunchPhase, MailboxHostReadyPhase, PreparedMailboxHostChild,
+    PreparedMailboxHostClock, PreparedMailboxHostExecutionPublication, PreparedMailboxHostInput,
+    PreparedMailboxHostLaunch, PreparedMailboxHostReady,
 };
 
 // No original Host/Startup/Source backreference from the retained physical slot.
@@ -290,3 +291,8 @@ pub(super) async fn finish_cleanup(slot: &EnvironmentSlot) -> (bool, Result<(), 
 
 #[cfg(test)]
 pub(in crate::node::mailbox::host::startup) use mailbox_creator::assert_canceled_call_read;
+
+#[cfg(all(test, unix))]
+pub(in crate::node::mailbox) use mailbox_creator::{
+    assert_execution_data_agreement, assert_execution_native_exit,
+};

@@ -24,8 +24,8 @@ pub(in crate::node::mailbox::host::startup) use mailbox_send::{
     assert_canceled_input_send, assert_original_input,
 };
 pub use mailbox_send::{
-    MailboxHostInputPhase, MailboxHostReadyPhase, PreparedMailboxHostInput,
-    PreparedMailboxHostReady,
+    MailboxHostExecutionPhase, MailboxHostInputPhase, MailboxHostReadyPhase,
+    PreparedMailboxHostExecutionPublication, PreparedMailboxHostInput, PreparedMailboxHostReady,
 };
 
 pub(super) struct ClockSlot {
@@ -278,3 +278,8 @@ pub(in crate::node::mailbox::host::startup) async fn assert_original_clock(
 
 #[cfg(test)]
 pub(in crate::node::mailbox::host::startup) use mailbox_send::assert_canceled_call_read;
+
+#[cfg(all(test, unix))]
+pub(in crate::node::mailbox) use mailbox_send::{
+    assert_execution_data_agreement, assert_execution_native_exit,
+};

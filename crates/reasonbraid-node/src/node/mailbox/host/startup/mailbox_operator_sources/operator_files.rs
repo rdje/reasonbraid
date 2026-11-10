@@ -39,7 +39,7 @@ struct Tls {
     trust: String,
 }
 
-pub(super) struct OperatorFiles {
+pub(in crate::node::mailbox::host::startup) struct OperatorFiles {
     runtime: HeldConfiguration,
     provider: HeldConfiguration,
     runtime_data: RuntimeData,
@@ -111,7 +111,7 @@ impl OperatorFiles {
         files.check()?;
         Ok(files)
     }
-    pub(super) fn check(&self) -> io::Result<()> {
+    pub(in crate::node::mailbox::host::startup) fn check(&self) -> io::Result<()> {
         self.runtime.check()?;
         self.provider.check()?;
         self.runtime.check()

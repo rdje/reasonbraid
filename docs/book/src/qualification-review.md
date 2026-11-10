@@ -125,7 +125,14 @@ controls, the corrected isolated provider Unicode prerequisite and native
 pending-reader cleanup pass. Actual original credential factory/registered-key
 drain has no successful native Call available and remains unqualified under
 composed/producer/full owners. No native key consumer, source-use/provider/paid
-permission or zeroization claim is introduced. Broader qualification stays pending.
+permission or zeroization claim is introduced. The actual Node/Ready now retains
+once execution publication with fresh central/local/source gates, captured
+channel/token/epoch fence and original cut/frame/native write custody. Focused
+actual publication, foreign Node, concurrent/alias/current/canceled SQL,
+post-server revocation and joined direct-cleanup controls pass. The unchanged
+EOF-only worker rejects published execution bytes with exit1, so this establishes
+no worker acceptance, VM/Call/source/paid/accounting proof. Refusal/cancellation
+sends none and closes with exit0. Broader qualification stays pending.
 Ownership and the
 retained diagnostic are under `docs/tasks/PEER-COLLAB.md` and
 `docs/tasks/artifacts/peer-collab/mailbox_bytecode_2026_11_10/README.md`.

@@ -32,9 +32,10 @@ pub(in crate::node::mailbox::host::startup) use mailbox_launch::{
     assert_canceled_input_send, assert_original_input,
 };
 pub use mailbox_launch::{
-    MailboxHostChildPhase, MailboxHostClockPhase, MailboxHostInputPhase, MailboxHostLaunchPhase,
-    MailboxHostReadyPhase, PreparedMailboxHostChild, PreparedMailboxHostClock,
-    PreparedMailboxHostInput, PreparedMailboxHostLaunch, PreparedMailboxHostReady,
+    MailboxHostChildPhase, MailboxHostClockPhase, MailboxHostExecutionPhase, MailboxHostInputPhase,
+    MailboxHostLaunchPhase, MailboxHostReadyPhase, PreparedMailboxHostChild,
+    PreparedMailboxHostClock, PreparedMailboxHostExecutionPublication, PreparedMailboxHostInput,
+    PreparedMailboxHostLaunch, PreparedMailboxHostReady,
 };
 
 pub(super) struct ChannelSlot {
@@ -273,3 +274,8 @@ pub(super) async fn finish_cleanup(slot: &ChannelSlot) -> (bool, Result<(), Mail
 
 #[cfg(test)]
 pub(in crate::node::mailbox::host::startup) use mailbox_launch::assert_canceled_call_read;
+
+#[cfg(all(test, unix))]
+pub(in crate::node::mailbox) use mailbox_launch::{
+    assert_execution_data_agreement, assert_execution_native_exit,
+};

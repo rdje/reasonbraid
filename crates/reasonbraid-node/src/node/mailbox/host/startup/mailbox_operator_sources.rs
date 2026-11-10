@@ -4,7 +4,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
 use std::time::Instant;
 mod operator_files;
-use operator_files::OperatorFiles;
+pub(super) use operator_files::OperatorFiles;
 
 pub(super) struct OperatorSlot {
     files: OnceLock<Arc<OperatorFiles>>,
@@ -158,6 +158,18 @@ impl PreparedMailboxHostOperatorSources {
     }
 }
 impl OperatorSlot {
+    pub(super) fn terminal_files(&self) -> Result<Arc<OperatorFiles>, MailboxHostError> {
+        if !self.held.load(Ordering::Acquire) {
+            return Err(MailboxHostError::OperatorSourcesIncomplete);
+        }
+        let files = self
+            .files
+            .get()
+            .ok_or(MailboxHostError::OperatorSourcesIncomplete)?;
+        files.check().map_err(MailboxHostError::Source)?;
+        Ok(files.clone())
+    }
+
     pub(super) fn credential_reference(&self) -> Result<(&str, &str), MailboxHostError> {
         if !self.held.load(Ordering::Acquire) {
             return Err(MailboxHostError::OperatorSourcesIncomplete);

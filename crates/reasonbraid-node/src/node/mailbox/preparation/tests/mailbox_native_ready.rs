@@ -26,12 +26,41 @@ async fn original_mailbox_ready_uses_real_pinned_file_preparation_and_direct_cle
     crate::configuration_path::relative(&artifacts).unwrap();
     crate::configuration_path::relative(&assets).unwrap();
     for bad_provider in [false, true] {
-        run_case(&assets, &artifacts, bad_provider).await;
+        run_case(&assets, &artifacts, bad_provider, None).await;
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum ExecutionCase {
+    Publish,
+    RevokeAfterCheck,
+    CancelLocalWait,
+}
+#[tokio::test]
+#[ignore = "explicit pinned mailbox assets; actual execution bytes only, fixed worker rejects/never starts VM"]
+async fn original_mailbox_execution_publication_requires_current_original_and_joins() {
+    let artifacts = std::env::var("REASONBRAID_NATIVE_MAILBOX_ARTIFACTS")
+        .expect("explicit pinned mailbox artifact");
+    let assets = std::env::var("REASONBRAID_NATIVE_GUEST_ASSETS")
+        .unwrap_or_else(|_| "target/harness-gateway-probes/assets".into());
+    crate::configuration_path::relative(&artifacts).unwrap();
+    crate::configuration_path::relative(&assets).unwrap();
+    for case in [
+        ExecutionCase::Publish,
+        ExecutionCase::RevokeAfterCheck,
+        ExecutionCase::CancelLocalWait,
+    ] {
+        run_case(&assets, &artifacts, false, Some(case)).await;
     }
 }
 
 #[cfg(test)]
-async fn run_case(assets: &str, artifacts: &str, bad_provider: bool) {
+async fn run_case(
+    assets: &str,
+    artifacts: &str,
+    bad_provider: bool,
+    execution: Option<ExecutionCase>,
+) {
     let fixture = reasonbraid_core::fixture::Fixture::create(
         "mailbox-native-ready",
         if bad_provider {
@@ -98,8 +127,18 @@ async fn run_case(assets: &str, artifacts: &str, bad_provider: bool) {
         .await
         .unwrap();
     let controller = reader.clone();
+    let checks = Arc::new(AtomicUsize::new(0));
+    let check_count = checks.clone();
+    let policy_for_rpc = fixture.join("policy.json");
+    let policy_data = data.clone();
+    let foreign = if execution.is_some() {
+        Some(open(&fixture.join("foreign.db"), &url, id).await)
+    } else {
+        None
+    };
     let router = Router::new().route("/v1/nodes/mailbox",post(move |request: Request| {
         let frame = frame.clone(); let controller = controller.clone();
+        let check_count=check_count.clone();let policy_for_rpc=policy_for_rpc.clone();let policy_data=policy_data.clone();
         async move {
             let bytes = to_bytes(request.into_body(),crate::MAX_MAILBOX_WIRE_REQUEST_JSON_BYTES).await.unwrap();
             let request = MailboxWireRequest::from_json_slice(&bytes).unwrap();
@@ -113,7 +152,13 @@ async fn run_case(assets: &str, artifacts: &str, bad_provider: bool) {
                     json!({"channel_version":9,"result":{"kind":"received","command_id":command_id,
                         "exposed_at":issued,"received_at":server_now(),"replayed":false}}) },
                 MailboxWireOperation::CheckStart{command_id} => { assert_eq!(command_id,command);
-                    assert_eq!(controller.mailbox_attempt(command).await.unwrap().unwrap().status,ProviderAttemptState::Prepared);
+                    let index=check_count.fetch_add(1,Ordering::SeqCst);
+                    assert_eq!(controller.mailbox_attempt(command).await.unwrap().unwrap().status,
+                        if index==0 {ProviderAttemptState::Prepared} else {ProviderAttemptState::Dispatched});
+                    assert!(index==0 || execution.is_some(),"fresh execution check is a separate post-marker request");
+                    if index==1 && execution==Some(ExecutionCase::RevokeAfterCheck) {
+                        let mut disabled=policy_data;disabled["enabled"]=json!(false);private_json(&policy_for_rpc,&disabled);
+                    }
                     assert!(controller.mailbox_local_hold(command).await.unwrap().is_some());
                     json!({"channel_version":9,"result":{"kind":"start_checked","command_id":command_id,
                         "tenant_id":tenant,"recipient_role":role,"node_id":id,"lease_epoch":7,"checked_at":server_now(),
@@ -210,8 +255,131 @@ async fn run_case(assets: &str, artifacts: &str, bad_provider: bool) {
             ));
             private_json(&fixture.join("policy.json"), &data);
             ready.check_local().await.unwrap();
-            crate::node::mailbox::host::assert_native_canceled_mailbox_call_read(ready, &host)
-                .await;
+            if let Some(case) = execution {
+                let operator = startup.retained_operator_sources().unwrap();
+                assert!(matches!(
+                    foreign
+                        .as_ref()
+                        .unwrap()
+                        .publish_mailbox_execution(&ready, &operator)
+                        .await,
+                    Err(MailboxHostError::ForeignOriginal)
+                ));
+                assert_eq!(
+                    ready.local_execution_phase(),
+                    crate::MailboxHostExecutionPhase::Unclaimed
+                );
+                match case {
+                    ExecutionCase::CancelLocalWait => {
+                        let block = writer.begin_with("BEGIN IMMEDIATE").await.unwrap();
+                        let mut pending =
+                            Box::pin(node.publish_mailbox_execution(&ready, &operator));
+                        assert!(
+                            tokio::time::timeout(Duration::from_millis(10), &mut pending)
+                                .await
+                                .is_err()
+                        );
+                        assert_eq!(
+                            ready.local_execution_phase(),
+                            crate::MailboxHostExecutionPhase::Claimed
+                        );
+                        drop(pending);
+                        block.rollback().await.unwrap();
+                        assert!(ready.execution_server_check_data().is_none());
+                        assert!(ready.retained_execution_publication().is_none());
+                        assert!(matches!(
+                            node.publish_mailbox_execution(&ready, &operator).await,
+                            Err(MailboxHostError::ExecutionClaimed)
+                        ));
+                    }
+                    ExecutionCase::RevokeAfterCheck => {
+                        assert!(matches!(
+                            node.publish_mailbox_execution(&ready, &operator).await,
+                            Err(MailboxHostError::Budget(_))
+                        ));
+                        assert!(matches!(
+                            ready.execution_server_check_data().unwrap().result(),
+                            crate::MailboxWireMetadataResult::StartChecked { .. }
+                        ));
+                        assert!(ready.retained_execution_publication().is_none());
+                        assert_eq!(
+                            ready.local_execution_phase(),
+                            crate::MailboxHostExecutionPhase::Claimed
+                        );
+                        private_json(&fixture.join("policy.json"), &data);
+                    }
+                    ExecutionCase::Publish => {
+                        let (left, right) = tokio::join!(
+                            node.publish_mailbox_execution(&ready, &operator),
+                            node.publish_mailbox_execution(&ready, &operator)
+                        );
+                        assert_ne!(left.is_ok(), right.is_ok());
+                        let (published, error) = if let Ok(published) = left {
+                            (published, right.unwrap_err())
+                        } else {
+                            (right.unwrap(), left.unwrap_err())
+                        };
+                        assert!(matches!(error, MailboxHostError::ExecutionClaimed));
+                        assert_eq!(
+                            ready.local_execution_phase(),
+                            crate::MailboxHostExecutionPhase::Published
+                        );
+                        assert_eq!(published.monotonic_deadline(), cut);
+                        published.check_local().await.unwrap();
+                        let alias = ready.retained_execution_publication().unwrap();
+                        assert!(alias.is_same_execution_publication(&published));
+                        drop(published);
+                        let block = writer.begin_with("BEGIN IMMEDIATE").await.unwrap();
+                        let mut checking = Box::pin(alias.check_local());
+                        assert!(
+                            tokio::time::timeout(Duration::from_millis(10), &mut checking)
+                                .await
+                                .is_err()
+                        );
+                        drop(checking);
+                        block.rollback().await.unwrap();
+                        alias.check_local().await.unwrap();
+                        crate::node::mailbox::host::assert_execution_data_agreement(
+                            &alias, &expected,
+                        )
+                        .await;
+                        node.channel().install_lease_for_test(
+                            "controlled-execution-replacement-token".into(),
+                            7,
+                        );
+                        assert!(matches!(
+                            alias.check_local().await,
+                            Err(MailboxHostError::Source(_))
+                        ));
+                        node.channel().install_lease_for_test(TOKEN.into(), 7);
+                        assert!(ready
+                            .retained_execution_publication()
+                            .unwrap()
+                            .is_same_execution_publication(&alias));
+                    }
+                }
+                host.finish_local_startup_cleanup().await.unwrap();
+                assert_eq!(
+                    host.local_startup_cleanup_phase(),
+                    crate::MailboxHostStartupCleanupPhase::Joined
+                );
+                crate::node::mailbox::host::assert_execution_native_exit(
+                    &ready,
+                    case == ExecutionCase::Publish,
+                );
+                assert_eq!(
+                    checks.load(Ordering::SeqCst),
+                    if case == ExecutionCase::CancelLocalWait {
+                        1
+                    } else {
+                        2
+                    }
+                );
+                println!("mailbox original execution-publication witness: actual Node/Ready/operator once claim, fresh post-marker central check/current local source gates, same-epoch pair fence, exact native frame/job/first cut/full hold; case={case:?}. Fixed EOF-only worker rejects published bytes/direct exit1; refusal/cancel sends no execution/direct exit0. Every native job/direct wait consumed, no VM/source/provider/paid/accounting permission from publication DATA");
+            } else {
+                crate::node::mailbox::host::assert_native_canceled_mailbox_call_read(ready, &host)
+                    .await;
+            }
         }
         assert_eq!(
             reader.mailbox_local_hold(command).await.unwrap().unwrap(),

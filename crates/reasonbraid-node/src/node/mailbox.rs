@@ -36,9 +36,10 @@ pub use host::{
 };
 #[cfg(unix)]
 pub use host::{
-    MailboxHostChildPhase, MailboxHostClockPhase, MailboxHostInputPhase, MailboxHostLaunchPhase,
-    MailboxHostReadyPhase, PreparedMailboxHostChild, PreparedMailboxHostClock,
-    PreparedMailboxHostInput, PreparedMailboxHostLaunch, PreparedMailboxHostReady,
+    MailboxHostChildPhase, MailboxHostClockPhase, MailboxHostExecutionPhase, MailboxHostInputPhase,
+    MailboxHostLaunchPhase, MailboxHostReadyPhase, PreparedMailboxHostChild,
+    PreparedMailboxHostClock, PreparedMailboxHostExecutionPublication, PreparedMailboxHostInput,
+    PreparedMailboxHostLaunch, PreparedMailboxHostReady,
 };
 mod inspection;
 pub use host::{

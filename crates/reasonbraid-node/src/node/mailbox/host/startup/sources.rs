@@ -37,9 +37,10 @@ pub use environment::{
     PreparedMailboxHostEnvironment,
 };
 pub use environment::{
-    MailboxHostChildPhase, MailboxHostClockPhase, MailboxHostInputPhase, MailboxHostLaunchPhase,
-    MailboxHostReadyPhase, PreparedMailboxHostChild, PreparedMailboxHostClock,
-    PreparedMailboxHostInput, PreparedMailboxHostLaunch, PreparedMailboxHostReady,
+    MailboxHostChildPhase, MailboxHostClockPhase, MailboxHostExecutionPhase, MailboxHostInputPhase,
+    MailboxHostLaunchPhase, MailboxHostReadyPhase, PreparedMailboxHostChild,
+    PreparedMailboxHostClock, PreparedMailboxHostExecutionPublication, PreparedMailboxHostInput,
+    PreparedMailboxHostLaunch, PreparedMailboxHostReady,
 };
 
 // No Host/Startup backreference. The original startup retains this slot, while
@@ -445,3 +446,8 @@ pub(super) async fn finish_cleanup(slot: &SourceSlot) -> (bool, Result<(), Mailb
 
 #[cfg(test)]
 pub(in crate::node::mailbox::host::startup) use environment::assert_canceled_call_read;
+
+#[cfg(all(test, unix))]
+pub(in crate::node::mailbox) use environment::{
+    assert_execution_data_agreement, assert_execution_native_exit,
+};

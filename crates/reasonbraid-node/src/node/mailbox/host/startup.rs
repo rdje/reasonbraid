@@ -38,9 +38,10 @@ pub use sources::{
 };
 #[cfg(unix)]
 pub use sources::{
-    MailboxHostChildPhase, MailboxHostClockPhase, MailboxHostInputPhase, MailboxHostLaunchPhase,
-    MailboxHostReadyPhase, PreparedMailboxHostChild, PreparedMailboxHostClock,
-    PreparedMailboxHostInput, PreparedMailboxHostLaunch, PreparedMailboxHostReady,
+    MailboxHostChildPhase, MailboxHostClockPhase, MailboxHostExecutionPhase, MailboxHostInputPhase,
+    MailboxHostLaunchPhase, MailboxHostReadyPhase, PreparedMailboxHostChild,
+    PreparedMailboxHostClock, PreparedMailboxHostExecutionPublication, PreparedMailboxHostInput,
+    PreparedMailboxHostLaunch, PreparedMailboxHostReady,
 };
 
 /// As-of local observation. ProfileHeld authenticates no worker or readiness.
@@ -56,7 +57,7 @@ pub enum MailboxHostStartupPhase {
 pub(super) struct Startup {
     lifecycle: mailbox_cleanup::Lifecycle,
     claimed_at: Instant,
-    profile: OnceLock<HeldGuestMailboxProfile>,
+    profile: OnceLock<Arc<HeldGuestMailboxProfile>>,
     cut: OnceLock<Instant>,
     prepared: AtomicBool,
     #[cfg(unix)]
@@ -163,7 +164,7 @@ impl MailboxHostLocalIntent {
                 .min(self.host.context.cut);
             startup
                 .profile
-                .set(profile)
+                .set(Arc::new(profile))
                 .map_err(|_| MailboxHostError::StartupIncomplete)?;
             startup
                 .cut
@@ -520,3 +521,8 @@ pub(in crate::node::mailbox) async fn assert_native_operator_sources(
 ) {
     mailbox_operator_sources::assert_original_operator_sources(startup, writer).await;
 }
+
+#[cfg(all(test, unix))]
+pub(in crate::node::mailbox) use sources::{
+    assert_execution_data_agreement, assert_execution_native_exit,
+};

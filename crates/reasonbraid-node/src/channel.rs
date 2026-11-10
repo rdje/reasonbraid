@@ -31,6 +31,7 @@ use serde_json::Value;
 use crate::identity::decode_identity_hex as from_hex;
 
 mod mailbox;
+pub(crate) use mailbox::MailboxLeasePin;
 pub use mailbox::{
     MailboxExchangeError, MailboxOriginalReceive, PreparedMailboxExchange, PreparedMailboxRequest,
 };

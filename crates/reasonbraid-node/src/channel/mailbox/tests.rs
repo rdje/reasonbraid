@@ -541,3 +541,36 @@ async fn captured_request_keeps_one_actual_pair_across_wait_and_refuses_changed_
     assert!(!format!("{receive:?}").contains(TOKEN));
     println!("actual request capture witness: context DATA stable across await, no socket before consuming send; changed token/epoch and independent same-visible-credential channel refuse with no request; clone/timeout-clone sends exact captured pair and receives actual original with same opaque family; one-shot facade remains functional. No journal write/issuer/TLS/server interoperability/Node admission/producer/full feature qualification");
 }
+
+#[test]
+fn original_prepared_mailbox_pair_pin_rechecks_same_epoch_token_after_waits() {
+    let fixture = Fixture::new();
+    let channel = NodeChannel::for_enrollment("http://127.0.0.1:1", fixture.node.to_string());
+    channel.install_lease_for_test(TOKEN.into(), 7);
+    let capture = channel
+        .prepare_mailbox_exchange(fixture.receipt(), fixture.tenant, fixture.role)
+        .unwrap();
+    let data = capture.context_data();
+    let pin = capture.lease_pin();
+    drop(capture);
+    pin.check_current().unwrap();
+    channel.install_lease_for_test("controlled-replacement-mailbox-token".into(), 7);
+    let current = channel
+        .prepare_mailbox_exchange(fixture.receipt(), fixture.tenant, fixture.role)
+        .unwrap();
+    assert_eq!(
+        current.context_data(),
+        data,
+        "public context DATA omits token and cannot be the pair fence"
+    );
+    assert!(matches!(
+        pin.check_current(),
+        Err(MailboxExchangeError::SessionChanged)
+    ));
+    channel.install_lease_for_test(TOKEN.into(), 8);
+    assert!(matches!(
+        pin.check_current(),
+        Err(MailboxExchangeError::SessionChanged)
+    ));
+    println!("mailbox actual-pair pin witness: original captured channel lease retained after request loss; same visible scope/epoch DATA with replaced token refuses, epoch change refuses. No server/current producer/source authority from this fence");
+}

@@ -2480,6 +2480,56 @@ valid original 25-second lifetime. Native sparse-disk verification requires RAM
 admission. Malformed/partial/canceled-read faults remain separately owned before
 composed or full qualification. Incomplete-original cleanup follows below.
 
+#### Publish execution permission from the original Node
+
+Ready proves file preparation. The same actual Node can separately call
+`publish_mailbox_execution(&ready, &operator).await` with the operator-source
+holder retained by that startup. An independently created Node with identical
+visible IDs and credentials refuses before claiming this operation.
+
+```rust
+let operator = startup.retained_operator_sources().expect("original holder");
+let publication = node.publish_mailbox_execution(&ready, &operator).await?;
+publication.check_local().await?; // local/source/pair observation only
+let same = ready.retained_execution_publication().expect("complete alias");
+assert!(same.is_same_execution_publication(&publication));
+publication.finish_child_cleanup().await?;
+```
+
+The original Ready retains one claim before any wait. Publication makes a fresh
+central `CheckStart` exchange after the local start marker, then repeats current
+local policy, state, budget, source and first-cut checks after waits. A private
+fence retains the actual captured channel/token/epoch pair through subsequent
+waits; unchanged public context labels cannot replace it. This creates no new
+reservation or lifetime. `check_local()` does not renew the central check.
+
+Before native I/O, the retained slot owns its exact frame and joined write job.
+The native closure retains terminal channel/file/pair resources, never a Node,
+Host, startup or slot backreference. The bounded protocol5 frame contains only
+`kind: guest_mailbox_execute`, the actual `scope_id` and SHA-256 of the whole
+original input, plus `protocol: 5`; it has a four-byte big-endian length prefix
+and at most 4,096 payload bytes. The separate Python decoder rejects unknown
+fields, duplicate fields and unbounded labels. These fields authenticate no
+sender and cannot construct an original owner.
+
+`local_execution_phase()` reports `Unclaimed`, `Claimed` or `Published` DATA.
+Only completed publication has an alias. Failure or cancellation preserves the
+claim, any received `execution_server_check_data()` and registered resources;
+retrying cannot send a second frame. Original cleanup joins the write job along
+with existing readers and direct child wait, including when the factory returned
+no complete handle. No phase or successful write proves worker acceptance,
+VM startup, a Call, source/provider permission, usage or accounting credit.
+
+Focused native controls pass actual publication, foreign-Node refusal, concurrent
+claim, alias recovery, changed same-epoch token, canceled SQL check, post-server
+policy revocation and canceled initial SQL wait with full hold/cut unchanged.
+Use the explicit assets and canonical command above with test filter
+`original_mailbox_execution_publication_requires_current_original_and_joins`.
+The fixed worker is still EOF-only and rejects execution bytes with direct exit1;
+refusal/cancellation sends none and closes with exit0. All native jobs and direct
+waits are consumed. The decoder is not imported by that worker yet. Actual
+producer acceptance/VM/Call and composed source-use qualification remain pending.
+
 #### Clean up an incomplete original startup
 
 `host.finish_local_startup_cleanup().await` reaches that original host's

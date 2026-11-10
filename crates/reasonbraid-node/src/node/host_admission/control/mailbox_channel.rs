@@ -31,6 +31,8 @@ struct ChannelState {
     input_sent: bool,
     ready_attempted: bool,
     ready_payload: Option<Vec<u8>>,
+    execution_payload: Option<Vec<u8>>,
+    execution_sent: bool,
     call_payloads: Vec<Option<CallPayload>>,
     // Terminal file/environment guards outlive native stdio/child consumers;
     // they retain no original Host/Startup/slot and create no root cycle.
@@ -163,6 +165,8 @@ impl MailboxChannel {
                 input_sent: false,
                 ready_attempted: false,
                 ready_payload: None,
+                execution_payload: None,
+                execution_sent: false,
                 call_payloads: Vec::new(),
                 inputs: None,
             }),
@@ -484,6 +488,69 @@ impl MailboxChannel {
         let state = self.current_state()?;
         if state.ready_payload.is_none() {
             return Err(refused("original mailbox Ready not received"));
+        }
+        state.check()?;
+        remaining(cut)
+    }
+    /// Publish one bounded original execution frame after fresh Node admission.
+    /// This private physical operation proves only pipe writes, never acceptance.
+    pub(in crate::node) fn send_execution(&self, frame: &[u8], cut: Instant) -> io::Result<()> {
+        let channels = {
+            let mut state = self
+                .state
+                .lock()
+                .map_err(|_| refused("original mailbox channel lock poisoned"))?;
+            if state.execution_payload.is_some() {
+                return Err(refused("original mailbox execution already claimed"));
+            }
+            if !(5..=crate::HOST_CONTROL_FRAME_BYTES + 4).contains(&frame.len())
+                || u32::from_be_bytes(frame[..4].try_into().expect("bounded execution prefix"))
+                    as usize
+                    != frame.len() - 4
+            {
+                return Err(refused("bounded original execution frame required"));
+            }
+            state.execution_payload = Some(frame.to_vec()); // Before I/O/current failure.
+            let checked = (|| {
+                remaining(cut)?;
+                if state.ready_payload.is_none()
+                    || !state
+                        .inputs
+                        .as_ref()
+                        .is_some_and(|inputs| inputs.matches_cut(cut))
+                {
+                    return Err(refused("original Ready/cut required before execution"));
+                }
+                state.check()
+            })();
+            if let Err(error) = checked {
+                return Err(state.retain_error(error));
+            }
+            state.channels.clone()
+        };
+        let result = channels.write_all_until(frame, cut.min(Instant::now() + super::MAX_WAIT));
+        let mut state = self
+            .state
+            .lock()
+            .map_err(|_| refused("original mailbox channel lock poisoned"))?;
+        let result = result.and_then(|()| {
+            state.execution_sent = true;
+            state.check()?;
+            remaining(cut)
+        });
+        result.map_err(|error| state.retain_error(error))
+    }
+    pub(in crate::node) fn check_execution(&self, frame: &[u8], cut: Instant) -> io::Result<()> {
+        remaining(cut)?;
+        let state = self.current_state()?;
+        if !state.execution_sent
+            || state.execution_payload.as_deref() != Some(frame)
+            || !state
+                .inputs
+                .as_ref()
+                .is_some_and(|inputs| inputs.matches_cut(cut))
+        {
+            return Err(refused("original execution frame/write/cut required"));
         }
         state.check()?;
         remaining(cut)

@@ -20,7 +20,10 @@ pub(in crate::node::mailbox::host::startup) use mailbox_ready::{
     assert_actual_ready, assert_missing_ready,
 };
 pub use mailbox_ready::{MailboxHostCallReceivePhase, PreparedMailboxHostReceivedCall};
-pub use mailbox_ready::{MailboxHostReadyPhase, PreparedMailboxHostReady};
+pub use mailbox_ready::{
+    MailboxHostExecutionPhase, MailboxHostReadyPhase, PreparedMailboxHostExecutionPublication,
+    PreparedMailboxHostReady,
+};
 
 /// Terminal immutable DATA bound to its actual physical owner/cut; no Host or
 /// original slot backreference. Only original clock preparation constructs it.
@@ -288,16 +291,17 @@ impl SendSlot {
                 } else {
                     Ok(())
                 };
+                let execution = slot.join_execution().await;
                 let calls = slot.join_calls().await;
-                ready.and(calls)
+                ready.and(execution).and(calls)
             }
             None => Ok(()),
         }
     }
     pub(super) fn ready_joined(&self) -> bool {
-        self.ready
-            .get()
-            .is_none_or(|slot| super::super::joined(&slot.native) && slot.calls_joined())
+        self.ready.get().is_none_or(|slot| {
+            super::super::joined(&slot.native) && slot.execution_joined() && slot.calls_joined()
+        })
     }
 }
 
@@ -438,3 +442,8 @@ pub(in crate::node::mailbox::host::startup) async fn assert_canceled_input_send(
     clock.finish_child_cleanup().await.unwrap();
     println!("mailbox canceled-input-write witness: actual original native write/frame guards survive factory abort after real write while native thread paused; no complete alias or replay. Original EOF/direct wait completes before send thread release, cleanup-future abort retains all jobs, same cleanup then joins exact startup/clock/send/cleanup handles. No receiver acceptance/Ready, budget credit or paid permission");
 }
+
+#[cfg(all(test, unix))]
+pub(in crate::node::mailbox) use mailbox_ready::{
+    assert_execution_data_agreement, assert_execution_native_exit,
+};

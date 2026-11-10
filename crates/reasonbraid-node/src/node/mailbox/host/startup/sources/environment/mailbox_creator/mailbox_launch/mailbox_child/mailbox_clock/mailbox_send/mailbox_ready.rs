@@ -13,15 +13,20 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Instant;
 mod mailbox_call_receive;
+mod mailbox_execution_publish;
 #[cfg(test)]
 pub(in crate::node::mailbox::host::startup) use mailbox_call_receive::assert_canceled_call_read;
 pub use mailbox_call_receive::{MailboxHostCallReceivePhase, PreparedMailboxHostReceivedCall};
+pub use mailbox_execution_publish::{
+    MailboxHostExecutionPhase, PreparedMailboxHostExecutionPublication,
+};
 
 pub(super) struct ReadySlot {
     received: AtomicBool,
     pub(super) native: Job,
     data: OnceLock<MailboxStartupReadyData>,
     calls: Mutex<Vec<Arc<mailbox_call_receive::CallSlot>>>,
+    execution: OnceLock<Arc<mailbox_execution_publish::ExecutionSlot>>,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MailboxHostReadyPhase {
@@ -71,6 +76,7 @@ impl PreparedMailboxHostInput {
             native: OnceLock::new(),
             data: OnceLock::new(),
             calls: Mutex::new(Vec::new()),
+            execution: OnceLock::new(),
         });
         {
             let _gate = self
@@ -258,3 +264,8 @@ pub(in crate::node::mailbox::host::startup) async fn assert_actual_ready(
     println!("mailbox actual-Ready witness: same actual original fixed child/channel/native bounded read and closed scope decode; concurrent claim/complete alias/handle loss/canceled current SQL check preserve actual receipt and first cut. File-preparation DATA only, no Call/VM/provider/spend or continuing runtime permission");
     recovered
 }
+
+#[cfg(all(test, unix))]
+pub(in crate::node::mailbox) use mailbox_execution_publish::{
+    assert_execution_data_agreement, assert_execution_native_exit,
+};

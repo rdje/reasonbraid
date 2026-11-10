@@ -36402,7 +36402,7 @@ silently promoted.
                   Acceptance: actual native receipts/results, no formatter or
                     pre-change executable counted as changed-source proof.
             - ID: `PEER-COLLAB.4.4.6.3.2.4`
-              Status: `pending`
+              Status: `active`
               Dependency: `.4.4.6.3.2.3`, profile/source `.4.4.6.2.3.3` and full
                 opaque firmware native proof before actual producer integration.
               Goal: original held request/Call/profile/credential/source identity
@@ -36411,6 +36411,50 @@ silently promoted.
               Acceptance: positive original and foreign/changed-name/SQL-wait/
                 revoked/canceled/expired controls; no renewed clocks, no detached
                 native/Child/thread/FD owner, no accounting proof from data.
+              Dependency interpretation before source: source interfaces1–3 are
+                implemented/focused, composed profile4 waits for producer Call.
+                Keep full original proof before opt-in; do not turn deferred
+                verification into a feature-flow cycle. Dedicated full opaque
+                firmware-v2 native evidence exists on f84286fb (book/evidence),
+                not an original Node producer/runtime qualification.
+              Concrete split after cleanf6a857c1: actual file-preparation Ready
+                grants no execution; fixed worker currently waits EOF only.
+                First Node once-current boot permission publication, then actual
+                per-call source/consumer ownership and separate qualification.
+              - ID: `PEER-COLLAB.4.4.6.3.2.4.1`
+                Status: `done`
+                Verification/commit: REASONBRAID-REPAIR-1338 change record below;
+                  focused actual publication/refusal/cancel/native joins pass.
+                  Fixed EOF-only worker rejects bytes, no VM/Call/source proof.
+                Owner: REASONBRAID-REPAIR-1338 before code, cleanf6a857c1.
+                Goal: same actual Ready/Node runtime once execution publication,
+                  fresh original central CheckStart plus local/source/current
+                  gates after waits, immutable original cut and actual retained
+                  write job/frame before I/O. No new root/call reservation,
+                  source/provider/usage permit or VM-start inference from bytes.
+                Acceptance: actual native original Ready publication/alias/
+                  current-refusal/cancel/cleanup focused controls and closed
+                  protocol5 DATA agreement; fixed worker rejection remains until
+                  producer implementation, no positive VM/Call/paid proof.
+              - ID: `PEER-COLLAB.4.4.6.3.2.4.2`
+                Status: `pending`
+                Goal: original per-call native source consumer from actual
+                  request/budget/credential/producer endpoints, current final
+                  admission and once grant, no second generic reservation.
+                  Terminal actual FD/key/body/interpreter/work resources travel
+                  to native jobs without Host/slot backreference cycles; all
+                  native key consumers join before credential-cell retirement.
+                Acceptance: focused custody/current/foreign/wait/cancel/expiry/
+                  native grant/cleanup proof, preserve source/accounting sibling
+                  ownership; positive composed path waits actual producer.
+              - ID: `PEER-COLLAB.4.4.6.3.2.4.3`
+                Status: `pending`
+                Goal: original source-boundary composed qualification after
+                  producer supplies actual boot/Call/consumer interfaces; full9
+                  remains later, no previous physical proof promoted.
+                Acceptance: actual original/foreign/current/SQL wait/revoked/
+                  canceled/expired/native consumer joins and first-error controls,
+                  no copied DATA, renewed cut or phase-derived refund.
             - ID: `PEER-COLLAB.4.4.6.3.2.5`
               Status: `pending`
               Goal: coherent completed mailbox call/source feature verification;
@@ -40308,7 +40352,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.4` | `pending` | Read current original request/budget/profile/credential custody interfaces and decompose remaining source-use boundary before code; reconcile producer/composed proof dependencies without new reservation or qualification promotion |
+| 1 | `PEER-COLLAB.4.4.6.3.2.4.2` | `pending` | Original per-call native source consumer/current admission and once grant; terminal FD/key/body ownership, join all key users before retirement. Read contracts and decompose before code; composed positive awaits producer |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -70472,3 +70516,87 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   eight qualification fields and fixed mailbox80-file/275-namespace snapshot
   unchanged. Freeze record, generate book, normal hooks/commit, brief0/clean.
 - Commit: REASONBRAID-REPAIR-1337 (leaf PEER-COLLAB.4.4.6.2.3.3.3.3.3.2.2.2).
+
+
+## Change record — PEER-COLLAB.4.4.6.3.2.4.1
+
+- Change record: 2026-11-10 | REASONBRAID-REPAIR-1338 | Publish one original execution frame after fresh central and local gates
+- Behavior: actual Node/Ready/operator once factory claims before waits, makes
+  fresh central CheckStart after original local marker, repeats local/source/cut
+  checks and retains actual captured channel/token/epoch fence through waits.
+  Same original slot owns exact bounded frame and native write job before I/O;
+  complete aliases recover publication only, original cleanup joins that job.
+- Limits: focused actual publication/current/refusal/cancellation controls only.
+  Fixed EOF-only worker rejects execution bytes/direct exit1; refusal/cancel
+  sends none/direct exit0. No worker acceptance, VM, successful Call, provider,
+  source-use, paid/usage/completion/accounting/refund or full/remote qualification.
+- Documentation: current
+- [x] **ROOT CAUSE / ISSUE** — cleanf6a857c1 has actual original file-preparation
+  Ready but deliberately no original Node execution-publication boundary. Read
+  original capture/exchange/receive, Host/startup/operator/Ready current and
+  cleanup contracts, private terminal channels/NativeJob, roadmap14.3/14.6/17.4
+  and book. Source interfaces implemented/focused; composed profile4 needs
+  producer Call, never a substitute owner. Decompose3.2.4 before code. Public
+  captured context omits token, so cannot fence same-epoch token changes after
+  subsequent local SQL waits; retain actual pair privately for this new boundary.
+- [x] **FIX** — same original Node runtime/channel identity checked before once
+  Ready claim; actual operator identity matches startup. Fresh captured current
+  CheckStart request sends to configured prepared route and retains actual reply
+  DATA even on later refusal. Repeat Ready/operator/local gates after waits;
+  exact token/epoch private pin plus held profile/operator/channel checks before
+  native publication and final completion. Immutable original cut, no renewed
+  lifetime or generic root/call reservation. Actual frame retained before spawn,
+  physical once claim/raw bytes before I/O, bounded original pipe write. Native
+  closure owns only terminal channel/profile/operator/pair/bytes/cut; no strong
+  Node/Host/startup/slot backreference or detach. Profile shared actual Arc and
+  private checked operator terminal FD Arc, no DATA reconstruction. Ready phase
+  Unclaimed/Claimed/Published, complete-only alias/identity/cut/local checks and
+  retained exchange DATA; no public constructor/Clone/serde. Original registration
+  gates exclude cleanup and its join traversal consumes execution before Call
+  drain. Sealed holders preserve first errors and original full hold. Python
+  protocol5 codec only closes fields/types/duplicates/extent/labels; fixed main
+  does not import it, no caller-selected process/path or acceptance inference.
+- [x] **ADDRESSED / PAIR** — canonical project_env cargo test --locked -j1
+  -p reasonbraid-node --lib
+  original_prepared_mailbox_pair_pin_rechecks_same_epoch_token_after_waits
+  -- --nocapture --test-threads=1 exits0:1 passed/222 filtered0.00s,
+  compile35.93s. Actual captured request lost, actual pin stays current; identical
+  public context DATA after token replacement refuses, epoch replacement refuses.
+  target/mailbox-execution-publication_2026-11-10/pin.log and pin-receipt.json.
+- [x] **ADDRESSED / ORIGINAL NATIVE** — same canonical cargo test flags with
+  --ignored select original_mailbox_execution_publication_requires_current_original_and_joins
+  exits0:1 passed/222 filtered14.39s, compile3.80s; native.log/receipt. Three
+  actual original Node/HTTP/SQLite/private-file/fixed-child paths: successful once
+  frame publication/concurrent loser, foreign same-visible Node refusal before
+  claim, full-input digest/scope agreement with independent Python parser,
+  complete alias after handle loss, canceled current SQL check, same-epoch token
+  refusal; policy disabled by second central reply refuses after that await with
+  actual StartChecked DATA retained/no publication alias; factory canceled while
+  actual initial SQL writer blocks keeps claim/no reply/no alias/no retry. Exact
+  expected central counts2/2/1 and original hold/first cut unchanged. Native
+  write/all jobs/direct waits consumed; actual worker exit1 only for published
+  bytes, exit0 otherwise; no key opened/provider attempt/QEMU query/VM. Explicit
+  original f7fa13e6ec564b42b6b6b700e6268427/assets pins unchanged.
+- [x] **NO REGRESSION** — directly affected unclaimed-execution cleanup path:
+  same canonical cargo test --ignored selects
+  original_mailbox_ready_uses_real_pinned_file_preparation_and_direct_cleanup
+  exits0:1 passed/222 filtered2.88s, warm0.18s; ready.log/receipt. Positive Ready,
+  provider-profile EOF refusal and pending Call cancellation/direct join retain
+  exact first transport InvalidData refusal, unchanged cut/full hold; no invented
+  Call/key. Canonical check_script_controls.py --run
+  test_harness_mailbox_execute_wire.py exits0:4 controls pass, closed/duplicate/
+  escaped-duplicate/schema/type/private-selector/4096/+1/depth/reflection-free
+  labels and million-character fields refused before encoder. cargo fmt --all
+  --check exits0. Fresh raw RAM JSONs ram-pin/native/ready, pressure73–74%
+  available; one -j1/test-thread job at a time, no peak/full CI claim.
+- [x] **LOCKSTEP / PREMISES** — messages book documents actual API/lifecycle/
+  frame/current-pair/alias/cancel/native joins and worker rejection; review keeps
+  VM/Call/paid/composed/full gates explicit. Next3.2.4.2 reads/decomposes actual
+  consumer/source grant contracts before code, all native key users must join
+  before cell retirement; no producer/verification dependency cycle. Explicit21
+  Rust source changes reviewed; selected premise445→446 only adds execution
+  module, profile/program/eight qualification records unchanged. Fixed mailbox
+  source80 files/755905 bytes unchanged; only unused codec namespace275→276.
+  Static alarm update grants no runtime qualification. Freeze record, generate
+  review, normal hooks/commit, clear brief0 and verify clean before next leaf.
+- Commit: REASONBRAID-REPAIR-1338 (leaf PEER-COLLAB.4.4.6.3.2.4.1).

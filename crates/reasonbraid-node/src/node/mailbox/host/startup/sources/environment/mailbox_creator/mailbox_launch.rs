@@ -29,9 +29,9 @@ pub(in crate::node::mailbox::host::startup) use mailbox_child::{
     assert_canceled_input_send, assert_original_input,
 };
 pub use mailbox_child::{
-    MailboxHostChildPhase, MailboxHostClockPhase, MailboxHostInputPhase, MailboxHostReadyPhase,
-    PreparedMailboxHostChild, PreparedMailboxHostClock, PreparedMailboxHostInput,
-    PreparedMailboxHostReady,
+    MailboxHostChildPhase, MailboxHostClockPhase, MailboxHostExecutionPhase, MailboxHostInputPhase,
+    MailboxHostReadyPhase, PreparedMailboxHostChild, PreparedMailboxHostClock,
+    PreparedMailboxHostExecutionPublication, PreparedMailboxHostInput, PreparedMailboxHostReady,
 };
 
 // Claim/complete marker only. The actual Command stays in the original channel;
@@ -268,3 +268,8 @@ pub(super) async fn finish_cleanup(
 
 #[cfg(test)]
 pub(in crate::node::mailbox::host::startup) use mailbox_child::assert_canceled_call_read;
+
+#[cfg(all(test, unix))]
+pub(in crate::node::mailbox) use mailbox_child::{
+    assert_execution_data_agreement, assert_execution_native_exit,
+};

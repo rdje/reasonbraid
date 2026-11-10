@@ -131,7 +131,38 @@ pub struct PreparedMailboxRequest {
     recipient_role: AgentRoleId,
     channel_lease: Arc<Mutex<Option<Lease>>>,
 }
+/// Same actual channel/pair fence, never sendable DATA or server authority.
+/// No public constructor/Clone/debug token exposure. A later stage can retain
+/// this across its own waits without retaining a Node/registry backreference.
+pub(crate) struct MailboxLeasePin {
+    lease: Arc<Mutex<Option<Lease>>>,
+    epoch: i64,
+    token: String,
+}
+impl MailboxLeasePin {
+    pub(crate) fn check_current(&self) -> Result<(), MailboxExchangeError> {
+        let lease = self
+            .lease
+            .lock()
+            .map_err(|_| MailboxExchangeError::SessionChanged)?;
+        if !lease
+            .as_ref()
+            .is_some_and(|actual| actual.epoch == self.epoch && actual.token == self.token)
+        {
+            return Err(MailboxExchangeError::SessionChanged);
+        }
+        Ok(())
+    }
+}
 impl PreparedMailboxRequest {
+    pub(crate) fn lease_pin(&self) -> MailboxLeasePin {
+        let parts = self.request.as_parts();
+        MailboxLeasePin {
+            lease: self.channel_lease.clone(),
+            epoch: parts.lease_epoch,
+            token: parts.fencing_token.clone(),
+        }
+    }
     /// Scope/epoch DATA for recording the intent BEFORE sending. This omits the
     /// credential; copying it cannot construct a sendable capture or owner.
     pub fn context_data(&self) -> MailboxClaimContext {

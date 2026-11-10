@@ -28,8 +28,9 @@ mod mailbox_job;
 #[cfg(test)]
 pub(in crate::node::mailbox::host::startup) use mailbox_clock::assert_original_clock;
 pub use mailbox_clock::{
-    MailboxHostClockPhase, MailboxHostInputPhase, MailboxHostReadyPhase, PreparedMailboxHostClock,
-    PreparedMailboxHostInput, PreparedMailboxHostReady,
+    MailboxHostClockPhase, MailboxHostExecutionPhase, MailboxHostInputPhase, MailboxHostReadyPhase,
+    PreparedMailboxHostClock, PreparedMailboxHostExecutionPublication, PreparedMailboxHostInput,
+    PreparedMailboxHostReady,
 };
 use mailbox_job::NativeJob;
 type Job = OnceLock<Result<NativeJob, Arc<io::Error>>>;
@@ -496,3 +497,8 @@ pub(in crate::node::mailbox::host::startup) async fn assert_canceled_child_start
 
 #[cfg(test)]
 pub(in crate::node::mailbox::host::startup) use mailbox_clock::assert_canceled_call_read;
+
+#[cfg(all(test, unix))]
+pub(in crate::node::mailbox) use mailbox_clock::{
+    assert_execution_data_agreement, assert_execution_native_exit,
+};

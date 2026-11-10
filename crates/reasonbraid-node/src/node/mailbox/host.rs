@@ -49,9 +49,10 @@ pub use startup::{
 };
 #[cfg(unix)]
 pub use startup::{
-    MailboxHostChildPhase, MailboxHostClockPhase, MailboxHostInputPhase, MailboxHostLaunchPhase,
-    MailboxHostReadyPhase, PreparedMailboxHostChild, PreparedMailboxHostClock,
-    PreparedMailboxHostInput, PreparedMailboxHostLaunch, PreparedMailboxHostReady,
+    MailboxHostChildPhase, MailboxHostClockPhase, MailboxHostExecutionPhase, MailboxHostInputPhase,
+    MailboxHostLaunchPhase, MailboxHostReadyPhase, PreparedMailboxHostChild,
+    PreparedMailboxHostClock, PreparedMailboxHostExecutionPublication, PreparedMailboxHostInput,
+    PreparedMailboxHostLaunch, PreparedMailboxHostReady,
 };
 pub use startup::{
     MailboxHostStartupCleanupPhase, MailboxHostStartupPhase, MailboxStartupCallData,
@@ -259,6 +260,10 @@ pub enum MailboxHostError {
     LocalIntentClaimed,
     CallCapacity,
     CallConflict,
+    ExecutionClaimed,
+    ExecutionIncomplete,
+    ExecutionRefused,
+    Exchange(crate::MailboxExchangeError),
     StartupClaimed,
     StartupIncomplete,
     StartupClosed,
@@ -332,6 +337,10 @@ impl std::fmt::Display for MailboxHostError {
             Self::LocalIntentClaimed => "mailbox host local intent is already claimed",
             Self::CallCapacity => "mailbox host original call capacity is retained or exhausted",
             Self::CallConflict => "mailbox host original call lifecycle conflicts",
+            Self::ExecutionClaimed => "mailbox original execution publication is already claimed",
+            Self::ExecutionIncomplete => "mailbox original execution publication is incomplete",
+            Self::ExecutionRefused => "mailbox current server execution check refused",
+            Self::Exchange(_) => "mailbox original execution exchange did not complete",
             Self::StartupClaimed => "mailbox host original startup is already claimed",
             Self::StartupIncomplete => "mailbox host original startup preparation is incomplete",
             Self::CallSourceClaimed => "mailbox original call source binding is already claimed",
@@ -398,6 +407,7 @@ impl std::error::Error for MailboxHostError {
             Self::Clock(e) => Some(&**e),
             Self::Run(e) => Some(e),
             Self::Source(e) => Some(e),
+            Self::Exchange(e) => Some(e),
             _ => None,
         }
     }
@@ -618,3 +628,8 @@ pub(super) use startup::assert_native_operator_sources;
 
 #[cfg(test)]
 pub(super) use calls::{assert_canceled_source_binding, assert_original_source_binding};
+
+#[cfg(all(test, unix))]
+pub(in crate::node::mailbox) use startup::{
+    assert_execution_data_agreement, assert_execution_native_exit,
+};

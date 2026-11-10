@@ -3352,11 +3352,54 @@ and fixed entrypoints; those tests alone establish no native result.
 
 `diagnostic_qualified: true` applies only to this synthetic exchange. The child
 is a diagnostic entrypoint, not the pending source main with Ready/grant/cancel
-protocol. Actual new-family TLS failure/cancellation/uncertain-cleanup proof,
+protocol. Actual new-family TLS cancellation/uncertain-cleanup proof,
 original Rust consumer/key/cut coupling, Node admission, VM producer, paid
 provider/accounting and composed/full verification remain separately owned.
 The fixed91-file/823,523-byte closure and selected467 premises are unchanged;
 only the reviewed script namespace adds the two diagnostic modules.
+
+#### Refuse real TLS and reflected credentials through the same source
+
+The fixed refusal diagnostic runs the positive plus five closed cases in
+sequence, with a fresh protected key/work/source for each:
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/probe_harness_mailbox_source_refusal.py
+```
+
+| Case | Actual curl exit | HTTP requests | Source result |
+| --- | --- | --- | --- |
+| Different actual certificate outside the held trust | 60 | 0 | Refused |
+| Fixture restricted to TLS1.2 | 35 | 0 | Refused |
+| Raw key in response | 0 | 1 exact TLS1.3 POST | Refused at stream admission |
+| Unicode-escaped key in JSON value | 0 | 1 exact TLS1.3 POST | Refused at stream admission |
+| Unicode-escaped key in JSON key | 0 | 1 exact TLS1.3 POST | Refused at stream admission |
+
+These are actual native exchanges under the same monitored guards and fixed
+selector-free source entrypoint. Wrong trust generates a second real certificate
+and retains its held directory through fixture/source joins. The source retains
+the actual generated process row and private cause before semantic refusal;
+completion is never reconstructed from a result dictionary. It checks actual
+private capture for the controlled raw/escaped material and reports only boolean
+observations. A private repository-local trace confirms stream admission refused
+before completion. No key, raw response or exception text crosses its diagnostic
+reply pipe. The source exits1, claims once, and creates no accepted response file.
+
+The macOS27.2.1 suite passes all five refusals and the original full positive.
+All25 native children are reaped and their owned pipes close, fixture threads
+join, source stdin/header state/imports/inputs retire and parent key/request
+files remain unchanged. Each refusal retains one private cause, zero key-file
+opens and a current original input association through dispatch return. Retiring
+the header state and descriptors is not a claim of memory zeroization. Three
+refusal DATA/selector controls and three directly affected positive controls
+pass; DATA grading itself cannot establish execution. The fixed91-file source
+closure and467 selected premises remain unchanged; the reviewed namespace adds
+this one diagnostic module.
+
+Real cancellation/uncertain-cleanup integration, source main/Ready/grant protocol,
+original Rust consumer/key/cut coupling, Node/VM/paid provider/accounting and
+composed/full verification remain separately owned. A completed curl process
+with a refused response supplies no completed call, refund or safe retry.
 
 #### Pin response facts to the request admitted at creation
 

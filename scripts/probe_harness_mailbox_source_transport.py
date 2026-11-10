@@ -34,10 +34,11 @@ from harness_provider_stdin import CredentialStdin
 from harness_runtime_dependencies import PublicCommandCleanupPending
 from probe_harness_mailbox_input import sample_bytes, ANSWER
 from probe_harness_mailbox_source_child import closed, transfer, MAX_REPORT
-from probe_harness_provider_fixture import server
+from probe_harness_provider_fixture import server, response_case
 from probe_harness_provider_tls import material, completed
 
 SCOPE = 'actual-isolated-source-full-mailbox-tls-diagnostic'
+CASES = ('positive', 'wrong-trust', 'tls12-only', 'raw-key', 'escaped-value', 'escaped-key')
 FOOTER = b'\nRB_PROVIDER_META\n200\n0\n0\ntext/event-stream\n'
 PARENT_FLAGS = ('validated_before_key_creation', 'raw_request_unchanged',
     'key_file_unchanged', 'parent_held_fds_closed', 'parent_children_reaped',
@@ -67,11 +68,14 @@ def qualifies(report):
         child_complete(source['process'], len(response)+len(FOOTER))
         query = source['runtime_query']
         child_complete(query, query['output_observed_bytes'])
-        return (report['scope'] == SCOPE and type(source) is dict
+        return (report['scope'] == SCOPE and report['case'] == 'positive' and type(source) is dict
             and monitor.supported_host_profile(report['host_profile'])
             and source['host_profile'] == report['host_profile']
             and all(report[name] is True for name in PARENT_FLAGS)
             and all(source[name] is True for name in SOURCE_FLAGS)
+            and source['dispatch_refused'] is False and source['current_after_dispatch'] is True
+            and source['diagnostic_error'] is False and source['refusal_error_kind'] is None
+            and source['raw_credential_in_capture'] is False and source['escaped_credential_in_capture'] is False
             and report['closed_key']['state'] == report['closed_stdin']['state'] == 'closed'
             and type(report['input_bytes']) is int and report['input_bytes'] == len(original)
             and report['input_sha256'] == hashlib.sha256(original).hexdigest()
@@ -215,11 +219,13 @@ def _exchange(profile, work, body, ca, key, source, port, call_value, cache):
     return result
 
 
-def run():
+def _run_case(case):
+    if type(case) is not str or case not in CASES:
+        raise store.Refused('fixed isolated-source diagnostic case required')
     original = sample_bytes()
     raw = request_bytes(original)
     relative = 'target/harness-gateway-probes/mailbox-source-transport/'+uuid.uuid4().hex
-    report = {'scope':SCOPE, 'work':relative, 'host_profile':monitor.host_profile(),
+    report = {'scope':SCOPE, 'case':case, 'work':relative, 'host_profile':monitor.host_profile(),
         'input_bytes':len(original), 'input_sha256':hashlib.sha256(original).hexdigest(),
         'request_bytes':len(raw), 'request_sha256':hashlib.sha256(raw).hexdigest(),
         'live_provider_calls':0, 'vm_starts':0, 'original_node_qualified':False,
@@ -251,7 +257,7 @@ def run():
                 patch.object(monitor, '_run', side_effect=consumed_engine), \
                 QualifiedProviderProfile(work.relative+'/provider.json') as profile, \
                 profile.attempts.walk('call-1', create=True, private=True) as call_work, \
-                call_work.walk('python-cache', create=True, private=True) as cache:
+                call_work.walk('python-cache', create=True, private=True) as cache, ExitStack() as case_resources:
             call_value = {'protocol':5, 'kind':'guest_mailbox_call', 'scope_id':'isolated_source_tls',
                 'sequence':1, 'work':call_work.relative, 'request_bytes':len(raw), 'output_tokens':2048,
                 'request_sha256':hashlib.sha256(raw).hexdigest(),
@@ -262,6 +268,12 @@ def run():
             request.check(profile)
             report['material'] = material(call_work)
             certificate = call_work.read_file('certificate.pem', maximum=4096)
+            tls_work = None
+            if case == 'wrong-trust':
+                # A second actual certificate/key, never a synthetic TLS row.
+                # Keep its held directory through the whole fixture/source join.
+                tls_work = case_resources.enter_context(call_work.walk('different-trust', create=True, private=True))
+                report['alternative_tls_material'] = material(tls_work)
             value = 'synthetic-'+uuid.uuid4().hex
             envelope = json.dumps({'kind':'api-key', 'version':'synthetic-mailbox-v1', 'value':value}).encode()
             profile.credential_directory.create_file('api-key.json', envelope, maximum=1024)
@@ -271,13 +283,20 @@ def run():
                         transport.HeldBytes(call_work, 'certificate.pem', certificate, maximum=4096) as ca, \
                         CredentialStdin(key) as source:
                     held.extend((key.fd, body.fd, ca.fd, source.fd))
-                    with server(call_work, request, value, mailbox_answer=ANSWER) as (port, state):
+                    case_name = case if case in ('raw-key', 'escaped-value', 'escaped-key') else 'positive'
+                    fixture_options = ({'mailbox_answer':ANSWER} if case == 'positive' else
+                        {'tls_version':'1.2-only' if case == 'tls12-only' else '1.3', 'tls_directory':tls_work})
+                    if case_name != 'positive':
+                        report['expected_native_output_bytes'] = len(response_case(case_name, value)[2])+len(FOOTER)
+                    with server(call_work, request, value, case_name, **fixture_options) as (port, state):
                         report.update(_exchange(profile, call_work, body, ca, key, source, port, call_value, cache))
-                    report.update(http_requests=state['requests'], fixture_threads_consumed=state['threads_consumed'])
+                    report.update(http_requests=state['requests'], fixture_threads_consumed=state['threads_consumed'],
+                        handler_errors=state['handler_errors'], pre_http_disconnects=state['pre_http_disconnects'])
                     if report['source_exit'] == 0:
                         response = call_work.read_file('source-response.raw', maximum=2*1024*1024)
                         report['response_readback_matches'] = response==full_response(ANSWER)
-                        report['raw_request_unchanged'] = call_work.read_file('request.json', maximum=MAX_REQUEST_BYTES)==raw
+                    report['raw_request_unchanged'] = call_work.read_file('request.json', maximum=MAX_REQUEST_BYTES)==raw
+                    report['response_not_created'] = not (store.ROOT/call_work.relative/'source-response.raw').exists()
                     key.check()
                 report['closed_stdin'] = source.receipt()
             report['closed_key'] = key.receipt()
@@ -292,6 +311,10 @@ def run():
             raise store.Refused('source diagnostic public material refused')
     report['diagnostic_qualified'] = qualifies(report)
     return report
+
+
+def run():
+    return _run_case('positive')
 
 
 if __name__ == '__main__':

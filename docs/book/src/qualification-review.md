@@ -220,8 +220,14 @@ children/pipes/source inputs/material/parent fixture threads consumed. The
 parent retains the actual key through the source join; the source retains its
 actual three-/eight-role imports and uses unchanged production guards. Three
 focused diagnostic DATA/selector controls also pass; they provide no native
-proof themselves. Actual TLS refusal/cancel/uncertain-cleanup and original
-source-main/Node/consumer/grant/VM/composed/full proof remain separate.
+proof themselves. Actual wrong-trust/TLS1.2-only/raw and escaped JSON value/key
+reflection refusals now also pass through the same isolated source, plus the
+full positive. Failed handshakes send zero HTTP; reflected responses finish one
+POST but refuse at stream admission, create no accepted response file and retain
+actual row/cause/capture observations. All25 actual native children/pipes and
+source/parent/fixture scopes are consumed; three refusal and three positive DATA/
+selector controls pass. Actual cancel/uncertain-cleanup and original source-main/
+Node/consumer/grant/VM/composed/full proof remain separate.
 A controlled legacy counterexample also reproduces old response
 facts rebinding to another valid request through a mutable lease field. The lease
 and stream now pin original request identity;10 response/9 completion/9 credential

@@ -22,7 +22,7 @@ def report_data():
         footprint_guard_bytes=128*1024*1024, interval_seconds=.02, cpu_observed_seconds=.01,
         footprint_max_observed_bytes=1024, elapsed_seconds=.02)
     digest = hashlib.sha256(raw).hexdigest()
-    return {'scope':probe.SCOPE, 'host_profile':'darwin-27.2.1-arm64',
+    return {'scope':probe.SCOPE, 'case':'positive', 'host_profile':'darwin-27.2.1-arm64',
         **dict.fromkeys(probe.PARENT_FLAGS, True),
         'input_bytes':len(original), 'input_sha256':hashlib.sha256(original).hexdigest(),
         'request_bytes':len(raw), 'request_sha256':digest, 'parent_native_children':2,
@@ -34,6 +34,8 @@ def report_data():
                 'body_matches', 'content_type_matches', 'authorization_matches'), True)}],
         'material':material, 'source':{'host_profile':'darwin-27.2.1-arm64',
             **dict.fromkeys(probe.SOURCE_FLAGS, True), 'request_bytes':len(raw), 'request_sha256':digest,
+            'dispatch_refused':False, 'current_after_dispatch':True, 'diagnostic_error':False, 'refusal_error_kind':None,
+            'raw_credential_in_capture':False, 'escaped_credential_in_capture':False,
             'response_bytes':len(response), 'response_sha256':hashlib.sha256(response).hexdigest(),
             'native_children':2, 'key_file_opens':0, 'private_cause_count':0,
             'process':process(response+probe.FOOTER), 'runtime_query':query}}
@@ -63,7 +65,9 @@ class IsolatedSourceDiagnosticControls(unittest.TestCase):
         changes = [(name, False) for name in probe.SOURCE_FLAGS]
         changes += [('response_bytes',1), ('response_sha256','b'*64), ('request_sha256','b'*64),
             ('request_bytes',True), ('native_children',True), ('key_file_opens',1),
-            ('private_cause_count',1), ('host_profile','darwin-27.0.1-arm64')]
+            ('private_cause_count',1), ('host_profile','darwin-27.0.1-arm64'),
+            ('dispatch_refused',True), ('current_after_dispatch',False), ('diagnostic_error',True),
+            ('refusal_error_kind','Refused'), ('raw_credential_in_capture',True), ('escaped_credential_in_capture',True)]
         for name, invalid in changes:
             with self.subTest(source=name):
                 report = copy.deepcopy(original); report['source'][name] = invalid

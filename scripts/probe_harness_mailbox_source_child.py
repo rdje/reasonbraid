@@ -80,7 +80,7 @@ def transfer(fd, count_or_bytes, deadline, *, writing=False):
 def run():
     startup = reply = bridge = None
     children, failures, held = [], [], []
-    stage, report, key_opens = 'stdio', {}, []
+    stage, report, key_opens, dispatch_error = 'stdio', {}, [], None
     native_popen, native_open = monitor.subprocess.Popen, os.open
 
     def observed(arguments, **options):
@@ -148,9 +148,18 @@ def run():
                 prepared = MailboxPreparedSourceCall.from_credential(credential, runtime)
                 held.append(startup._stdin_state._fd)
                 stage = 'dispatch'
-                facts = prepared.dispatch_completed()
-                response = facts.response_body_for(request)
-                work.create_file('source-response.raw', response, maximum=2*1024*1024)
+                try:
+                    facts = prepared.dispatch_completed()
+                except store.Refused as error:
+                    # Preserve the actual row/cause and all cleanup observations
+                    # for negative diagnostics. No error text/material crosses
+                    # the reply pipe, and a refusal still exits unsuccessfully.
+                    dispatch_error = error
+                else:
+                    response = facts.response_body_for(request)
+                    work.create_file('source-response.raw', response, maximum=2*1024*1024)
+                    report.update(response_bytes=len(response), response_sha256=hashlib.sha256(response).hexdigest(),
+                        full_answer_matches=response==full_response(ANSWER))
                 try:
                     prepared.dispatch_completed()
                 except store.Refused:
@@ -158,9 +167,23 @@ def run():
                 else:
                     raise store.Refused('source diagnostic repeated native dispatch')
                 credential.check(); prepared.check(); runtime.check()
-                report.update(response_bytes=len(response), response_sha256=hashlib.sha256(response).hexdigest(),
-                    request_bytes=len(raw), request_sha256=hashlib.sha256(raw).hexdigest(),
-                    full_answer_matches=response==full_response(ANSWER), once_refusal=once,
+                capture = prepared._state._capture
+                if not capture:
+                    raise store.Refused('actual source native capture required')
+                stdout, stderr, _process = capture[-1]
+                with credential._state._lock:
+                    credential.check()
+                    secret = credential._state._value
+                    escaped = ''.join('\\u%04x' % byte for byte in secret).encode('ascii')
+                    raw_reflection = secret in stdout or secret in stderr
+                    escaped_reflection = escaped in stdout or escaped in stderr
+                del secret, escaped, stdout, stderr, _process
+                report.update(request_bytes=len(raw), request_sha256=hashlib.sha256(raw).hexdigest(),
+                    once_refusal=once, dispatch_refused=dispatch_error is not None,
+                    current_after_dispatch=True, diagnostic_error=False,
+                    raw_credential_in_capture=raw_reflection,
+                    escaped_credential_in_capture=escaped_reflection,
+                    refusal_error_kind=None if dispatch_error is None else type(dispatch_error).__name__,
                     process=prepared.process_data, runtime_query=runtime.query,
                     private_cause_count=len(prepared.private_causes),
                     cut_anchored=startup.deadline==startup.startup_started+data.lifetime_ms/1000)
@@ -176,7 +199,7 @@ def run():
             native_children=len(children), key_file_opens=len(key_opens),
             all_children_reaped=all(child.returncode is not None for child in children),
             all_child_pipes_closed=all(child.stdout.closed and child.stderr.closed for child in children),
-            host_profile=monitor.host_profile(), success=True)
+            host_profile=monitor.host_profile(), success=dispatch_error is None)
     except BaseException as error:
         failures.append(error)
     finally:
@@ -190,16 +213,19 @@ def run():
                 bridge.detach()
             except BaseException as error:
                 failures.append(error)
-    if failures:
+    if failures or dispatch_error is not None:
         # Full private trace stays on the repository volume. The pipe reports
         # only stage and relative evidence path, never exception/material text.
         relative = 'target/harness-gateway-probes/mailbox-source-error-'+uuid.uuid4().hex+'.log'
-        trace = ''.join(''.join(traceback.format_exception(error)) for error in failures).encode()
+        causes = failures + ([] if dispatch_error is None else [dispatch_error])
+        trace = ''.join(''.join(traceback.format_exception(error)) for error in causes).encode()
         with store.Directory.root() as root:
             parent, name = relative.rsplit('/', 1)
             with root.walk(parent, create=True, private=True) as logs:
                 logs.create_file(name, trace, maximum=2*1024*1024)
-        report = {'success':False, 'stage':stage, 'private_error_log':relative}
+        if failures:
+            report = {'success':False, 'stage':stage, 'diagnostic_error':True}
+        report['private_error_log'] = relative
     payload = json.dumps(report, separators=(',', ':'), allow_nan=False).encode('ascii')
     try:
         if reply is None or not 0 < len(payload) <= MAX_REPORT:
@@ -209,7 +235,7 @@ def run():
     finally:
         if reply is not None:
             reply.close()
-    return not failures
+    return not failures and dispatch_error is None
 
 
 if __name__ == '__main__':

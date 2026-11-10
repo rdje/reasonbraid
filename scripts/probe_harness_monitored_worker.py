@@ -1,16 +1,10 @@
 #!/usr/bin/env python3
 """Finite native controls for explicitly monitored trusted preparation workers."""
 
-import json
 import os
 import sys
-import threading
 import time
-from unittest import mock
-import uuid
 
-import harness_monitored_worker as monitor
-import harness_private_store as store
 
 CASES = {"positive": "completed", "cpu": "cpu_guard", "footprint": "footprint_guard",
          "deadline": "deadline", "cancel": "cancelled", "metric": "observation_unknown",
@@ -19,6 +13,7 @@ CASES = {"positive": "completed", "cpu": "cpu_guard", "footprint": "footprint_gu
 
 def worker(case):
     if case not in CASES:
+        import harness_private_store as store
         raise store.Refused("fixed monitored worker required")
     if case == "positive":
         data = bytearray(8 * 1024 * 1024)
@@ -46,6 +41,22 @@ def worker(case):
         os.write(1, b"x" * 256)
     elif case == "failed":
         raise SystemExit(9)
+
+
+# A cold-cache worker must reach its marker/TERM handler within the existing
+# 0.15s controls. Parent-only monitoring and diagnostic imports otherwise consume
+# that budget before the workload begins. Keep the actual child limits intact.
+if __name__ == "__main__" and len(sys.argv) == 3 and sys.argv[1] == "--worker":
+    worker(sys.argv[2])
+    raise SystemExit(0)
+
+import json
+import threading
+from unittest import mock
+import uuid
+
+import harness_monitored_worker as monitor
+import harness_private_store as store
 
 
 def qualifies(result):
@@ -175,9 +186,7 @@ def probe():
 
 
 if __name__ == "__main__":
-    if len(sys.argv) == 3 and sys.argv[1] == "--worker":
-        worker(sys.argv[2])
-    elif len(sys.argv) == 1:
+    if len(sys.argv) == 1:
         report = probe(); print(json.dumps(report, indent=2))
         raise SystemExit(0 if report["monitored_controls_qualified"] else 1)
     else:

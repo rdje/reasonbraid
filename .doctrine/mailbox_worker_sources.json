@@ -243,6 +243,7 @@
     "scripts/probe_harness_guest_vm.py",
     "scripts/probe_harness_gzip_encoder.py",
     "scripts/probe_harness_gzip_stream.py",
+    "scripts/probe_harness_host_candidate.py",
     "scripts/probe_harness_initramfs_contract.py",
     "scripts/probe_harness_iso_stream.py",
     "scripts/probe_harness_mailbox_input.py",
@@ -445,8 +446,8 @@
       "sha256": "5caf048feff4dbb3bf259681d5a5e21e15d0f315aeec7d4cf74139acbd5e67c3"
     },
     "scripts/harness_monitored_worker.py": {
-      "bytes": 17708,
-      "sha256": "80e893791b7d0567a76bcc241c8d4b13d4106f16533beddbae809ac43ccfb9ce"
+      "bytes": 17768,
+      "sha256": "ddfdfa1395dda5fa41938620b8ea0eb54f31b69ba46af397088a853d11a24288"
     },
     "scripts/harness_newc_stream.py": {
       "bytes": 10070,

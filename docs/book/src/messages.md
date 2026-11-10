@@ -3035,10 +3035,10 @@ establish no native child success. The dedicated native command is:
 python3 -B scripts/project_env.py python3 -B scripts/probe_harness_mailbox_transport.py
 ```
 
-Its first actual run refuses before material child creation: this host reports
-macOS27.2.1, outside the exact calibrated27.0/27.0.1 set. Native TLS positive is
-pending exact-host calibration in a confirmed quiet window, then an actual retry.
-The guard remains closed. The fixed mailbox worker is still EOF-only; actual
+Its first actual run refused before material child creation on uncalibrated
+macOS27.2.1. Public-counter and eight-case monitoring proof now passes for that
+exact host, and production support includes it. Native mailbox TLS positive
+remains pending its own actual retry under the qualified guard. The fixed mailbox worker is still EOF-only; actual
 received Call/source FD matching, fixed source main, original consumer/grant,
 VM/paid/accounting/composed/full qualification remain separately owned.
 

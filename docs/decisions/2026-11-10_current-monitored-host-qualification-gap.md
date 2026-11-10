@@ -25,19 +25,33 @@ the exact actual host inside that diagnostic, as in the earlier policy:
 `2026-10-26_monitored-host-patch-qualification-gap.md` and
 `2026-10-26_exact-macos-patch-monitored-calibration.md`.
 
-P1 owner: `PEER-COLLAB.4.4.6.3.2.4.2.2.2.2.1`, before another monitored-native
-success claim or dependent activation. The director's session directive23
-requires an explicitly confirmed quiet window for calibration. A proposed
-2026-11-10 14:10–14:20 Paris window (13:10–13:20 UTC), at least8GiB available
-RAM and no competing builds/VMs/benchmarks, is awaiting confirmation. Recheck
-actual host/headroom before starting and release the window when measurements
-finish. No other repository or OS installation change is authorized.
+P1 owner: `PEER-COLLAB.4.4.6.3.2.4.2.2.2.2.1`, R1342. The director explicitly
+confirmed trying now on2026-11-10. Fresh native RAM/load admission was sufficient
+for the bounded serial attempt; competing builds were observed, so no idle-host
+or peak-memory claim is made. The quiet window was released immediately after
+measurements completed. No other repository or OS installation change occurred.
+
+## Resolution on the exact current host
+
+Actual public counters and all eight fixed monitored cases pass on27.2.1 before
+production admission changes. The candidate runner permits only that actual
+profile inside the existing diagnostic and retains actual children/private work/
+empty cache lookup through cleanup; the production predicate and calibrated set
+are unchanged before/after the run. All nine children are reaped with closed
+pipes. Exact27.2.1 is added only afterward, with focused old/new/unknown-profile
+controls. Native evidence and the initial failed calibration/startup root cause
+are recorded once under R1342 in `docs/tasks/PEER-COLLAB.md`.
+
+The initial failure came from parent diagnostic imports preceding the short
+worker workload. Fixed worker dispatch now precedes those imports. The same
+0.2s CPU guard,0.15s deadline/cancel, footprint/output limits, observed outcomes,
+marker and SIGKILL acceptance remain; no threshold is widened to get a pass.
 
 ## Consequences
 
 R1341 can close its implemented/focused-controls leaf while actual native TLS
 qualification remains pending under `.4.4.6.3.2.4.2.2.2.2.2`. Successful
-calibration can admit only that exact host and counter/monitored scope; it does
+calibration admits only that exact host and counter/monitored scope; it does
 not qualify unrun VM/provider/Node workloads. Actual full mailbox TLS then needs
 its own original native run. Source worker/factory/grant, composed/full/remote
 verification and four historical causal owners remain separate. No copied

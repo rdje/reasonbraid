@@ -5,6 +5,7 @@ import json
 import hashlib
 from pathlib import Path
 import signal
+import runpy
 import subprocess
 import sys
 import tempfile
@@ -94,10 +95,25 @@ def qualified_report():
 
 
 class MonitoredWorkerControls(unittest.TestCase):
+    def test_fixed_child_dispatch_precedes_parent_monitoring_imports(self):
+        original_import = __import__
+        blocked = {"json", "threading", "unittest", "uuid"}
+        def child_import(name, *args, **kwargs):
+            if name.split(".")[0] in blocked or name.startswith("harness_"):
+                raise AssertionError("parent-only import before fixed worker: " + name)
+            return original_import(name, *args, **kwargs)
+        with mock.patch.object(sys, "argv", [probe.__file__, "--worker", "failed"]), \
+                mock.patch("builtins.__import__", side_effect=child_import):
+            with self.assertRaises(SystemExit) as caught:
+                runpy.run_path(probe.__file__, run_name="__main__")
+        self.assertEqual(caught.exception.code, 9)
+
     def test_exact_calibrated_host_profiles_and_receipt_labels(self):
         for version, machine, system, expected in (
                 ("27.0", "arm64", "darwin", "darwin-27.0-arm64"),
                 ("27.0.1", "arm64", "darwin", "darwin-27.0.1-arm64"),
+                ("27.2.1", "arm64", "darwin", "darwin-27.2.1-arm64"),
+                ("27.2.2", "arm64", "darwin", None),
                 ("27.0.2", "arm64", "darwin", None),
                 ("27.1", "arm64", "darwin", None),
                 ("27.0.1", "x86_64", "darwin", None),
@@ -108,7 +124,7 @@ class MonitoredWorkerControls(unittest.TestCase):
                     mock.patch.object(monitor.sys, "platform", system):
                 self.assertEqual(monitor.host_profile(), expected)
                 self.assertIs(monitor.supported_host(), expected is not None)
-        for profile in ("darwin-27.0-arm64", "darwin-27.0.1-arm64"):
+        for profile in ("darwin-27.0-arm64", "darwin-27.0.1-arm64", "darwin-27.2.1-arm64"):
             self.assertTrue(monitor.supported_host_profile(profile))
             report = qualified_report(); report["host_profile"] = profile
             self.assertTrue(probe.qualifies(report))

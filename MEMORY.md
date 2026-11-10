@@ -2,9 +2,9 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: REASONBRAID-REPAIR-1341 (exact hash through Git).
-- run_state: Director full PNT; current native prerequisite awaits confirmed quiet window.
-- active_work_unit: `PEER-COLLAB` → frontier `.4.4.6.3.2.4.2.2.2.2.1` (`blocked`).
-- next_action: After R1341 normal commit/clean boundary, await explicit quiet-window confirmation, verify actual host/RAM and run existing public-counter plus exact27.2.1 candidate-only eight-case monitored calibration before any support edit. Then original native mailbox TLS retry2.2.2.2.2; original source worker/factory/grant/composed/full remain later.
-- in_flight_uncommitted: R1341 implemented/focused-verified; normal commit workflow pending until Git confirms, then none. No calibration job started.
-- blockers: Actual darwin-27.2.1-arm64 unqualified; native probe refused before child. Directive23 requires confirmed quiet window; proposed2026-11-10 14:10–14:20 Paris, >=8GiB available/no competing builds/VMs/benchmarks.
+- latest_commit: REASONBRAID-REPAIR-1342 (resolve exact hash from Git subject).
+- run_state: Full PNT; director authorized calibration retry2026-11-10; quiet window released after measurements.
+- active_work_unit: `PEER-COLLAB` → frontier `.4.4.6.3.2.4.2.2.2.2.2` (`pending`).
+- next_action: Actual original fixed full mailbox TLS probe under exact27.2.1 qualified production guard. Read affected contracts/book and fresh RAM before native job; consume real children/key/stdin/files/thread cleanup and retain exact workload limits. Commit separately, then original source-main/factory/grant owners.
+- in_flight_uncommitted: R1342 completed with public counters/all8 native outcomes,9 actual children joined/closed/private caches empty and17+3 focused controls passing; normal commit/brief0/clean pending. No native job running.
+- blockers: No current host-calibration blocker. Actual mailbox TLS positive/source worker/original consumer/grant/producer/VM/provider truth/paid/accounting/composed/full/remote verification remain separate. Four historical unknown causes remain P1 scoped holds.

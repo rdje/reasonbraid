@@ -50,12 +50,14 @@ Original private runtime/provider operator-file custody passes focused claim/
 alias/current-SQL and file/name/schema/privacy controls; referenced paths stay
 unopened by that API. Request/namespace/key/source-use qualification stays open.
 
-**Current monitored host — qualification pending:** read-only observation on
-2026-11-10 reports macOS27.2.1/arm64. The exact calibrated set remains27.0/27.0.1;
-the new full mailbox TLS diagnostic correctly refuses admission before material
-child creation. P1 exact-host calibration requires a confirmed quiet window
-under the director's RAM policy. Prior results retain their original scope;
-no native positive or historical cause is inferred. Owner and plan:
+**Current monitored host — exact calibration passed:** on2026-11-10 the actual
+macOS27.2.1/arm64 public counters and all eight fixed monitored controls pass.
+Production support now includes that exact profile alongside27.0/27.0.1; nearby
+uncalibrated versions still refuse. All nine candidate children joined with
+closed pipes and empty private bytecode lookup; production admission stayed
+closed during proof. The full mailbox TLS native positive remains pending its
+own actual retry. Historical workload results keep their original scope.
+Evidence and limits:
 `docs/decisions/2026-11-10_current-monitored-host-qualification-gap.md`.
 
 | Area | Status | Current evidence and remaining work |

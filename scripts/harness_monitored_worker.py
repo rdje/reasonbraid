@@ -46,7 +46,8 @@ class Limits:
 
 
 # Exact native calibrations only; a new patch version still requires proof.
-SUPPORTED_HOST_PROFILES = frozenset({"darwin-27.0-arm64", "darwin-27.0.1-arm64"})
+SUPPORTED_HOST_PROFILES = frozenset({"darwin-27.0-arm64", "darwin-27.0.1-arm64",
+                                     "darwin-27.2.1-arm64"})
 
 
 def supported_host_profile(value):

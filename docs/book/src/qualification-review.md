@@ -31,14 +31,18 @@ existing restrictions. Current progress is in `LIVE_STATUS.md`.
 
 ## Current local monitored-host scope
 
-On 2026-11-10 this host reports macOS27.2.1/arm64. The fixed full mailbox TLS
-diagnostic refuses monitored admission before material child creation, because
-the exact calibrated set remains27.0/27.0.1. Current-host monitored execution is
-unqualified. P1 actual public-counter/candidate-monitor calibration is owned
-under `PEER-COLLAB.4.4.6.3.2.4.2.2.2.2.1` and requires a confirmed quiet window.
-Production admission stays closed until native proof; no OS-update date or
-historical cause is inferred. Historical results keep their host/workload scope.
-Plan and evidence:
+On 2026-11-10 the actual macOS27.2.1/arm64 public counters and eight fixed
+monitored controls pass. Exact production support now includes27.2.1 alongside
+27.0/27.0.1. The candidate run kept production admission closed, used actual
+children and public observations, then joined all nine children with closed
+pipes and empty private cache lookup. Parent-only diagnostic imports originally
+consumed the short worker startup budget; fixed worker dispatch now precedes
+those imports, with the same workloads, guards and acceptance conditions.
+Seventeen focused monitor controls and three candidate custody/refusal controls
+pass. Unknown nearby patches still refuse. This calibrates trusted direct-worker
+observations, not hard caps, whole-tree accounting or other workloads. The full
+mailbox TLS probe still needs its own actual retry. Historical results keep
+their original scope. Evidence:
 `docs/decisions/2026-11-10_current-monitored-host-qualification-gap.md`.
 
 The 2026-10-26 fixed-worker attempt found macOS27.0.1 beyond the exact27.0
@@ -147,8 +151,8 @@ Seven focused physical request/key controls and nine existing credential control
 pass. Full bounded mailbox SSE/completion and once fixed synthetic TLS transport
 are now implemented with eight focused DATA/physical controls, three diagnostic
 grading/selector controls and legacy defaults preserved. Actual native positive
-is pending: the first probe correctly refuses current27.2.1 before material
-child creation. Source FD matching, actual original consumer/grant and composed
+is pending its actual retry: the first probe correctly refused27.2.1 before
+material child creation; exact current-host calibration now passes. Source FD matching, actual original consumer/grant and composed
 full qualification remain pending. The generic request subset stays bounded as before.
 The actual Node/Ready now retains
 once execution publication with fresh central/local/source gates, captured

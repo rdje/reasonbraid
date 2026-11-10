@@ -36546,9 +36546,32 @@ silently promoted.
                         actual full mailbox native TLS proof, not a relabeled
                         historical result or generic OS-family widening.
                       - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.2.2.1`
-                        Status: `blocked`
-                        Blocker: explicit quiet-window confirmation required by
-                          session directive23; no calibration job started.
+                        Status: `done`
+                        Owner: REASONBRAID-REPAIR-1342 before code, clean36884220.
+                        Authorization: director2026-11-10 says try now, host
+                          thought quieter. Actual16:45Z RAM pressure74% available,
+                          12 active CPUs/load12.58 with other builds still active.
+                          Attempt serial bounded calibration (<128MiB worker)
+                          without calling host idle or changing other jobs.
+                        Input precondition: original diagnostic child env clears
+                          canonical cache prefix and -B alone can read adjacent
+                          bytecode. Candidate runner retains fresh private empty
+                          per-child cache lookup with actual work/Child through
+                          join; change no raw metrics/workload/limits/cleanup.
+                        Reproduction: initial candidate counter proof passes but
+                          CPU/deadline/cancel markers absent; all9 children joined.
+                          Actual cold-cache import trace exits9 after0.332s,
+                          monitor import cumulative0.07665s plus parent-only
+                          unittest/JSON/setup before worker dispatch. Diagnostic
+                          startup exceeds0.15s deadline before TERM handler.
+                          Repair owned here: dispatch fixed worker before parent
+                          diagnostic imports, same eight workloads/budgets/judge;
+                          rerun actual calibration before production support.
+                        Plan: tracked selector-free current-host candidate runner,
+                          actual public counters then only exact actual profile
+                          patched inside existing native monitor diagnostic.
+                          Production guard false before/after. Only after actual
+                          success add exact27.2.1 and focused unsupported controls.
                         Goal: quiet-window actual public CPU/timebase/rusage/
                           footprint/start identity and eight existing candidate-
                           only exact27.2.1 native monitored cases, unchanged raw
@@ -36557,12 +36580,12 @@ silently promoted.
                         Acceptance: current raw receipts/production guard false
                           before candidate; source/support/book update only after
                           actual proof, no VM/provider/all-workload qualification.
-                        Resource: session directive23 requires confirmed quiet
-                          window for calibration; propose14:10–14:20 Paris on
-                          2026-11-10 (13:10–13:20 UTC), >=8GiB available and no
-                          competing CPU/RAM-heavy builds/VMs/benchmarks. Wait for
-                          explicit confirmation, recheck host/RAM before starting,
-                          report as soon as quiet window no longer needed.
+                        Completion: R1342 actual counters/all8 cases pass before
+                          exact27.2.1 support. Same limits/acceptance;9 actual
+                          children joined/closed, private caches empty. Director
+                          confirmed try now; native RAM/load rechecked and quiet
+                          window released after measurements. Record below owns
+                          retained first failure, startup root cause and controls.
                       - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.2.2.2`
                         Status: `pending`
                         Goal: rerun exact original fixed full mailbox TLS probe
@@ -40502,7 +40525,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.2.2.1` | `blocked` | P1 actual27.2.1 exact-host public-counter/candidate-monitor qualification before dependent native success. Confirm quiet window under directive23, verify host/RAM, keep production guard closed until actual proof; R1341 implementation/focused controls complete |
+| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.2.2.2` | `pending` | Exact27.2.1 public counters/all8 monitored controls pass R1342; next actual full mailbox TLS native retry under real guard after clean commit |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -71007,3 +71030,80 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   expected count change. Static review grants no native permission. Freeze
   record/generate book, normal hooks/commit, brief0/clean before host prerequisite.
 - Commit: REASONBRAID-REPAIR-1341 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.2.1).
+
+## Change record — PEER-COLLAB.4.4.6.3.2.4.2.2.2.2.1
+
+- Change record: 2026-11-10 | REASONBRAID-REPAIR-1342 | Qualify exact macOS 27.2.1 monitored host with cold-cache workers
+- Behavior: actual public counters and eight unchanged native monitored controls
+  pass on darwin-27.2.1-arm64 before production support changes. Exact27.2.1 now
+  joins27.0/27.0.1; unknown nearby profiles still refuse. Selector-free candidate
+  diagnostic preserves actual child/work/private-cache custody and restores the
+  production predicate before returning. Fixed worker dispatch precedes parent
+  diagnostic imports so short controls reach their actual workload/TERM handler.
+- Limits: trusted direct-child monitoring only; sampled footprint is not peak
+  memory, guards are not hard caps or whole-tree accounting. No VM/provider/Node/
+  mailbox TLS qualification follows from host calibration. No idle-host, sustained
+  peak RAM, historical incident cause or OS-update date claim. Full verification
+  and four historical causal owners stay separate; no other repository changed.
+- Documentation: current
+- [x] **ROOT CAUSE / ISSUE** — current27.2.1 outside exact calibrated set correctly
+  blocks actual R1341 mailbox native admission. Read original public counters,
+  monitored worker/cleanup, candidate-only prior policy, focused controls and
+  affected book/roadmap14.3/14.6/17.4 before changes; R1342 owns this leaf on
+  clean36884220. First actual candidate exits1: public counters pass; CPU and
+  deadline/cancel workers stop before markers. All9 children reaped/closed/cache
+  empty. Actual cold-cache import trace runs fixed failed worker exit9 after
+  0.332162s, including0.076650s cumulative monitor import and parent diagnostic
+  imports before dispatch, exceeding0.15s before TERM-ignore installation.
+  First failure and startup trace retained, not overwritten or called a pass.
+- [x] **FIX** — fixed worker role dispatch occurs after only os/sys/time imports,
+  before parent-only diagnostic imports. Identical eight workloads,0.2s CPU,
+  48MiB footprint,0.15s deadline/cancel, output129-observed/128-retained bound,
+  positive/failed/metric-unknown semantics and strict marker/SIGKILL judge remain.
+  Candidate accepts no selectors; checks actual darwin/arm64 identity, refuses
+  an already admitted host, scopes temporary predicate to exact actual product
+  version only after public metric proof. Uses actual Popen/public metrics and
+  existing diagnostic/judge/cleanup, with no fabricated result/sample. Fresh
+  private empty per-child -X pycache_prefix prevents adjacent stale bytecode reads
+  despite cleared child env; actual Directory/Child/pipes retained through unwind,
+  named cache checked before/after and production predicate/set unchanged.
+  Only after actual native success add exact27.2.1 to production supported set.
+- [x] **ADDRESSED / NATIVE** — canonical project_env Python candidate command
+  exits0 in2.931904s at2026-11-10T16:54:29Z. Actual host27.2.1/arm64, public
+  metrics qualified:57 samples, Mach timebase125/3, CPU delta0.403133542s versus
+  worker process0.402809s and independent rusage0.402800s, footprint growth
+  67174448 bytes versus67108864 allocated/touched, max query0.000025958s,
+  stable start identity. All8 monitored outcomes qualified. Positive exit0/
+  final CPU observed; CPU marker/guard0.209563916s >=0.2; footprint81822176
+  >=50331648; deadline/cancel markers and exit-9; metric0 samples/null unknown;
+  output129 observed; failed exit9. All9 actual direct children reaped/pipes
+  closed/cache still empty, production admission false before/after proof.
+  Evidence: target/host-calibration_2026-11-10/candidate-final.log and
+  candidate-final-receipt.json; initial candidate.log/receipt and startup trace
+  preserved in same directory. No required native job remains.
+- [x] **ADDRESSED / FOCUSED** — canonical check_script_controls.py --run
+  test_harness_monitored_worker.py exits0:17 tests0.969s after exact support edit,
+  old/new exact profiles and unknown27.0.2/27.1/27.2.2/foreign system/architecture/
+  malformed labels refuse, fixed child dispatch refuses parent imports. Existing
+  native-judge falsifications, actual cleanup/error custody and bounded output
+  controls pass. Same command test_probe_harness_host_candidate.py exits0:3
+  tests0.017s: already admitted/foreign platform zero-child refusal, populated/
+  replaced actual cache refusal, injected counter failure after actual child
+  launch preserves original error, reaps/closes child and restores predicate.
+- [x] **NO REGRESSION** — same unchanged eight native guard/outcome/cleanup
+  acceptance cases pass with cold private cache. No relaxed timing/memory/output
+  limit, fake lifecycle or broad inter-slice CI. Fresh admission-retry.json at
+  16:54:11Z pressure85% available, load3.98 on12 CPUs; initial admission74%,
+  later35% also retained. Other builds observed, no idle-host assertion. Bounded
+  serial workers under128MiB; no simultaneous owned intensive job. Director's
+  explicit try-now authorization precedes attempt; released quiet window promptly.
+- [x] **LOCKSTEP / PREMISES** — explicitly reviewed only changed selected/fixed
+  source scripts/harness_monitored_worker.py (exact support set); selected457
+  and fixed82 membership unchanged, no metadata/profile/program/eight original
+  qualification record change. New candidate main adds one unused namespace
+  entry279→280; fixed source bytes766166→766226. No Rust count/golden change,
+  runtime permission or workload qualification from static map refresh. Book/
+  current status/ADR and bounded resume/frontier reflect exact calibration and
+  pending actual mailbox TLS. Freeze record, derive book, normal commit/brief0/
+  clean before next native sibling; full CI remains at feature/publication gate.
+- Commit: REASONBRAID-REPAIR-1342 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.2.2.1).

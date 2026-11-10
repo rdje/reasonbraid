@@ -202,8 +202,8 @@ proof. Matched anonymous header preparation now passes22 isolated native cases,
 with zero material reads on wrong sources/expiry, exact syntax/EOF/reflection,
 once/alias lifetime, blocked I/O and concurrent cleanup checks. The13-case
 preparation and21-case bootstrap regressions pass. No key file is opened, and no
-legacy key lease is reconstructed. Fixed transport for this new family, source
-main and actual original consumer/grant remain pending. The separate private
+legacy key lease is reconstructed. The source main and actual original
+consumer/grant remain pending. The separate private
 stdin/native scope now passes11 isolated controls with four actual monitored
 children consumed, including cancellation and unconfirmed-cleanup recovery.
 Nine legacy stdin controls and the original Rust source/host89-file custody
@@ -212,8 +212,17 @@ root cancellation/pending cleanup retains material through actual child joins.
 Static closure89/selected465 inputs are reviewed, with original qualification
 identifiers unchanged; no renewed runtime/TLS/Node qualification follows.
 The separate fixed source-call/response/completion API now passes16 physical/
-DATA controls and the original Rust91-file custody control. Full new-family TLS
-remains next. A controlled legacy counterexample also reproduces old response
+DATA controls and the original Rust91-file custody control. The separate actual
+isolated-source full synthetic TLS diagnostic now passes on macOS27.2.1: full
+413136-byte input/481991-byte request/1181558-byte response, one exact TLS1.3
+POST, strict once refusal, zero source key-file opens and all four actual native
+children/pipes/source inputs/material/parent fixture threads consumed. The
+parent retains the actual key through the source join; the source retains its
+actual three-/eight-role imports and uses unchanged production guards. Three
+focused diagnostic DATA/selector controls also pass; they provide no native
+proof themselves. Actual TLS refusal/cancel/uncertain-cleanup and original
+source-main/Node/consumer/grant/VM/composed/full proof remain separate.
+A controlled legacy counterexample also reproduces old response
 facts rebinding to another valid request through a mutable lease field. The lease
 and stream now pin original request identity;10 response/9 completion/9 credential
 controls pass. This repairs primitive origin association, with no historical

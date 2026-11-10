@@ -36987,7 +36987,7 @@ silently promoted.
                               response10/completion9/credential9 pass. Full actual
                               new-family TLS remains3; no source/Node qualification.
                           - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.2.3.3`
-                            Status: `pending`
+                            Status: `active`
                             Goal: unchanged production monitored guards and actual
                               fixed new-family full mailbox TLS positive/refusal/
                               cancel/uncertain cleanup with real protected inputs
@@ -37001,6 +37001,35 @@ silently promoted.
                               descriptor adoption and stdin preparation. Actual
                               parent retains key/inputs/source Child through joins;
                               never patch quiescence or production host guards.
+                            Decomposition: bounded actual positive1, then real
+                              refusal/cancel/uncertain cleanup2; commit each.
+                            - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.2.3.3.1`
+                              Status: `done`
+                              Owner: REASONBRAID-REPAIR-1353 before code, clean35c3f774.
+                              Goal: actual full synthetic TLS through the sealed
+                                new source-call family in a separate isolated
+                                interpreter. Parent fixture threads never weaken
+                                child quiescent stdio/three-/eight-role adoption.
+                                Actual protected key, input files/FDs, anchored
+                                cut and source Child retained through real joins.
+                              Acceptance: unchanged production host/runtime guards,
+                                full413136-byte input/full1181558-byte response,
+                                exact TLS1.3 route/auth/once and all actual native
+                                children/threads/FDs consumed. Focused diagnostic
+                                DATA grader/selector controls. No original Node,
+                                VM/producer/grant, paid or full qualification.
+                              Completion: R1353 actual isolated-source full TLS
+                                positive0/all4 children/pipes/threads/FD scopes
+                                consumed;3 focused DATA/selector controls pass.
+                                Refusal/cancel/uncertain cleanup remains2.
+                            - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.2.3.3.2`
+                              Status: `pending`
+                              Goal: actual isolated source TLS refusal/reflection/
+                                cancel/uncertain cleanup after the positive, with
+                                actual retained pending Child and all joins.
+                              Acceptance: no unsafe retry or secret diagnostic;
+                                actual native evidence under production guards,
+                                exact failure custody and clean postconditions.
                       - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3`
                         Status: `pending`
                         Goal: isolated no-argument mailbox source main combines
@@ -40947,7 +40976,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.2.3.3` | `pending` | R1352 fixed source-call16 DATA/original Rust91-source and repaired legacy origin28 controls pass; next actual isolated-source full synthetic TLS/cleanup with production guards |
+| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.2.3.3.2` | `pending` | R1353 actual isolated-source full synthetic TLS0/all4 children/pipes/threads/source material and FD scopes consumed; next actual refusal/cancel/uncertain cleanup |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -72363,3 +72392,89 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   derive book, normal hooks/commit/brief0/clean; broader full gate separately
   owned, no other repo/submodule write or push.
 - Commit: REASONBRAID-REPAIR-1352 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.2.3.2).
+
+
+## Change record — PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.2.3.3.1
+
+- Change record: 2026-11-10 | REASONBRAID-REPAIR-1353 | Exercise the full fixed mailbox transport in an isolated source process
+- Behavior: actual fixed diagnostic parent/source entrypoints retain protected
+  key/input files and actual source Child through joins. Source adopts fixed
+  three-role stdio bootstrap and eight source descriptors while single-threaded,
+  matches original inputs before header material, uses actual measured runtime
+  and sealed source-call factory for one full synthetic TLS exchange. Parent
+  fixture threads never weaken child quiescence. Bounded metadata-only reply,
+  original anchored cut, actual response readback, FD/material/native custody.
+- Limits: synthetic diagnostic only, no original Node/Call/fresh grant/VM/paid/
+  billing/known-unused/composed/full qualification. Source main2.3 and original
+  jobs/factory/key/cut4.3 remain. Actual TLS refusal/cancel/uncertain cleanup next2;
+  existing focused native-scope faults do not substitute for that integration.
+  Four historical P1 causes stay unknown/scoped. No peak/idle/hard-cap claim.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — clean35c3f774 before owned implementation.
+  R1352 library controls deliberately use controlled runtime/engine, no actual
+  new-family TLS; its actual startup/stdin preparation requires sole main thread.
+  Existing fixture starts parent TLS threads, so run the real source in its own
+  fixed -I -B -S interpreter with fresh private empty cache and fixed stdio roles,
+  no selectors/inherited ambient descriptors or guard/quiescence patches.
+  First native run20:59:31Z exits1/1.067789042s before HTTP: diagnostic child
+  reopens actual private work without private=True, HeldBytes correctly refuses
+  bounded private fixture file. Private traceback identifies child125/fixture34.
+  Own and fix this diagnostic declaration in the same leaf; all2 created native
+  children/pipes and parent key/FDs/fixture threads consumed on that first failure.
+  First native.log/receipt and relative private traceback retained, not overwritten.
+- [x] **FIX / CUSTODY** — validate full input/request before synthetic key
+  creation. Parent retains actual key/read-only anonymous header/body/CA/profile/
+  directories and source Child. Actual three rights attach to first bootstrap
+  byte and eight rights to first capsule byte on distinct bridge. Consume source
+  clock before flooring remaining original key/call cut; source anchors lifetime
+  before bootstrap. Source matches received files/current request, reads actual
+  bounded header, qualifies real curl runtime then prepares original sealed stdin
+  and source call with unchanged host/limits/argv/response guards. No key open or
+  secret argv/env/report. Source root/native scope finish while actual input scopes
+  still live; query-pending cleanup separately consumed before work unwind.
+  Parent registers Child before unmasking launch signals; fixed child clears that
+  startup mask before adopting resources/native descendants. Actual source group
+  remains unreaped until final signal/direct-wait helper; uncertain cleanup retains
+  Child and original errors through consumption, no repeated command. Parent pipe
+  originals close exactly once after joins; bounded reply frame plus actual source
+  exit supplies completion, no EOF claim while parent holds reply-write copy.
+- [x] **ADDRESSED / ACTUAL NATIVE** — canonical project_env python3 -B
+  scripts/probe_harness_mailbox_source_transport.py exits0/1.559334792s at
+  20:59:50Z, diagnostic_qualified=true on actual darwin-27.2.1-arm64. Original
+  input413136/raw request481991/response1181558 bytes, exact full65536-character
+  escaped answer. Actual source runtime version query0/575 bytes; POST0 captures
+  1181602 bytes including44-byte footer, complete/reaped/group-confirmed row.
+  One TLS1.3 POST, exact route/Host/body/content-type/auth, credential absent from
+  body, strict once refusal, zero private causes/source key-file opens. Parent
+  independent response readback and raw request/key bytes unchanged. Actual4
+  children: openssl/material and source in parent, curl version/POST in source;
+  all reaped/owned pipes closed, source imports/inputs/stdin/material retired,
+  original key current through source join, fixture threads consumed, empty cache.
+  Actual material/query/POST samples/counters retained without stronger OS claims.
+  Native-private-work.log/actual receipt under
+  target/mailbox-isolated-source-tls_2026-11-10; actual work645a8cc6deb34eda9bf1570dcaa502b7
+  under target/harness-gateway-probes/mailbox-source-transport. No live provider or
+  VM work. Admission20:59:20Z pressure64% available, one bounded native job at a
+  time, no quiet-host/peak measurement implied and no background native work left.
+- [x] **NO REGRESSION / FOCUSED** — canonical project_env python3 -B
+  scripts/check_script_controls.py --run test_probe_harness_mailbox_source_transport.py
+  exits0/2.144060667s,3 tests1.245s. DATA grader requires exact fixed extents/SHA,
+  actual-completion-shaped material/query/POST data, all scopes/once/joins, supported
+  host and explicit authority limits. False/missing/type-bool/changed digest/HTTP/
+  child/pipes/cut/material flags refuse; no native evidence inferred from forged
+  passing DATA. Fixed parent/child selector refusal before filesystem/native work.
+  Focused.log/actual receipt retained. No existing runtime file/Rust assertion
+  changed, no broad verification repeated between feature slices; normal mandatory
+  affected-script/integrity checks still run at commit.
+- [x] **LOCKSTEP / PREMISES** — new diagnostic modules/test reviewed and staged
+  before tracked collectors. Fixed sources91/823523 bytes unchanged; namespace
+  287->289 adds exactly the two diagnostic modules. Selected467 full manifest
+  unchanged, including profile/program/eight qualification IDs. Initial selected
+  collect invocation omits required root and errors after namespace update; fix
+  read-only invocation, actual collector equality confirms only intended namespace
+  delta. No generic blessing or source snapshot runtime renewal. Book documents
+  runnable diagnostic/flow/actual results/remaining scopes; live qualification does
+  not change. Leaf/frontier/index/MEMORY current; freeze record, derive review
+  pages, normal hooks/commit/brief0/clean before failure integration2. No other
+  Git repository/submodule writes or push.
+- Commit: REASONBRAID-REPAIR-1353 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.2.3.3.1).

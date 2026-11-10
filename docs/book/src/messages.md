@@ -3305,13 +3305,58 @@ runtime/engine result: derived arguments and active stdin scope, full response
 and exact2MiB ceiling/plus-one refusal, origin, alias loss, once use, synthetic-key/
 CA domain refusal, raw/escaped reflection, malformed completion/metadata/stderr/
 unreaped data, engine failure/capture retention and before/after cancellation.
-No child/TLS exchange is produced by those controls. Actual full new-family TLS
-is the next task, with the source in its own isolated process so fixture threads
-do not violate its quiescent adoption contract. The original Rust source/host
+No child/TLS exchange is produced by those controls. The separate actual full
+new-family TLS diagnostic below now passes. The original Rust source/host
 control also passes with the expanded91-file snapshot. Current fixed closure is
 91 files/823,523 bytes and selected source premises467; profile/program/eight
 qualification identifiers are unchanged. Full/runtime/original Node/Call/source
 and fresh-grant qualification remains separately owned.
+
+#### Exercise the source transport in an isolated process
+
+Run the fixed diagnostic without selectors:
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/probe_harness_mailbox_source_transport.py
+```
+
+The parent creates protected synthetic inputs and validates the complete mailbox
+request before creating the key. It retains the actual key lease, anonymous
+header stdin, body/CA/profile files, directories and source child until cleanup
+joins. A separate interpreter receives exactly the three bootstrap pipe roles
+on stdio0, eight original input descriptors on the distinct stdio1 bridge, and
+uses a dedicated stdio2 pipe for bounded diagnostic DATA. It opens no key file.
+The parent's TLS fixture threads do not exist in the source process, so every
+source adoption and stdin preparation still satisfies the single-threaded
+startup contract. No quiescence or production host guard is patched.
+
+After consuming the actual source clock, the parent floors the remaining
+original key/call cut into the closed preparation message. The source anchors
+that lifetime before bootstrap. It matches the actual transferred files before
+reading the header, measures the real fixed curl runtime, prepares the sealed
+source call and dispatches once. The parent independently reads the saved
+response and observes the actual TLS request. The source retires its native
+scope, stdin, header material and imports before reporting success; the parent
+joins the actual source group/child and fixture threads before retiring its key.
+
+The measured macOS27.2.1 diagnostic passes with413,136 input bytes,481,991 raw
+request bytes,1,181,558 response bytes and the full65,536-character escaped
+answer. It observes one exact TLS1.3 POST with the expected route, Host, body,
+content type and Authorization, no credential in the body, strict once refusal
+and unchanged source key/request files. Four actual native children are reaped:
+TLS material generation, the isolated source, its curl version query and its
+curl POST. Their owned pipes and the source/parent descriptor scopes close;
+source key-file opens and private causes are zero. The fresh private Python
+cache remains empty. Three focused DATA/selector controls validate the grader
+and fixed entrypoints; those tests alone establish no native result.
+
+`diagnostic_qualified: true` applies only to this synthetic exchange. The child
+is a diagnostic entrypoint, not the pending source main with Ready/grant/cancel
+protocol. Actual new-family TLS failure/cancellation/uncertain-cleanup proof,
+original Rust consumer/key/cut coupling, Node admission, VM producer, paid
+provider/accounting and composed/full verification remain separately owned.
+The fixed91-file/823,523-byte closure and selected467 premises are unchanged;
+only the reviewed script namespace adds the two diagnostic modules.
 
 #### Pin response facts to the request admitted at creation
 

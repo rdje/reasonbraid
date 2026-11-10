@@ -254,6 +254,8 @@
     "scripts/probe_harness_initramfs_contract.py",
     "scripts/probe_harness_iso_stream.py",
     "scripts/probe_harness_mailbox_input.py",
+    "scripts/probe_harness_mailbox_source_child.py",
+    "scripts/probe_harness_mailbox_source_transport.py",
     "scripts/probe_harness_mailbox_transport.py",
     "scripts/probe_harness_mcp_fixture.py",
     "scripts/probe_harness_monitored_worker.py",

@@ -25,7 +25,10 @@ pub use mailbox::{MailboxHostCallSourcePhase, PreparedMailboxHostCallSource};
 #[cfg(unix)]
 pub use mailbox::{MailboxHostOperatorSourcesPhase, PreparedMailboxHostOperatorSources};
 #[cfg(unix)]
-pub use mailbox::{MailboxHostRequestSourcesPhase, PreparedMailboxHostRequestSources};
+pub use mailbox::{
+    MailboxHostRequestSourcesPhase, MailboxHostSourceInputsPhase,
+    PreparedMailboxHostRequestSources, PreparedMailboxHostSourceInputs,
+};
 use std::fmt;
 use std::path::Path;
 use std::sync::Arc;

@@ -10,13 +10,15 @@ use std::sync::{Arc, OnceLock};
 use std::time::Instant;
 mod mailbox_request_sources;
 pub use mailbox_request_sources::{
-    MailboxHostRequestSourcesPhase, PreparedMailboxHostRequestSources,
+    MailboxHostRequestSourcesPhase, MailboxHostSourceInputsPhase,
+    PreparedMailboxHostRequestSources, PreparedMailboxHostSourceInputs,
 };
 
 pub(super) struct CallSlot {
     received: AtomicBool,
     native: Job,
     data: OnceLock<MailboxStartupCallData>,
+    cut: OnceLock<Instant>,
     request: OnceLock<Arc<mailbox_request_sources::RequestSlot>>,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -93,6 +95,7 @@ impl PreparedMailboxHostReady {
             received: AtomicBool::new(false),
             native: OnceLock::new(),
             data: OnceLock::new(),
+            cut: OnceLock::new(),
             request: OnceLock::new(),
         });
         let sequence;
@@ -131,6 +134,7 @@ impl PreparedMailboxHostReady {
             .ok_or(MailboxHostError::ChannelIncomplete)?
             .clone();
         let cut = self.monotonic_deadline();
+        let lifetime = startup.profile().call_lifetime();
         {
             let _gate = child
                 .slot
@@ -142,7 +146,7 @@ impl PreparedMailboxHostReady {
             let actual = physical.clone();
             slot.native.get_or_init(|| {
                 NativeJob::spawn("rb-mailbox-call", move || {
-                    actual.receive_call(sequence, cut)
+                    actual.receive_call(sequence, cut, lifetime)
                 })
                 .map_err(Arc::new)
             });
@@ -150,7 +154,15 @@ impl PreparedMailboxHostReady {
         wait(&slot.native)
             .await
             .map_err(|error| failure(error, None))?;
+        let call_cut = physical
+            .call_deadline(sequence)
+            .map_err(MailboxHostError::Source)?;
+        slot.cut
+            .set(call_cut)
+            .map_err(|_| MailboxHostError::CallReceiveIncomplete)?;
+        call_current(call_cut)?;
         self.check_local().await?;
+        call_current(call_cut)?;
         let raw = physical
             .call_payload(sequence)
             .map_err(MailboxHostError::Source)?;
@@ -158,7 +170,9 @@ impl PreparedMailboxHostReady {
         slot.data
             .set(data)
             .map_err(|_| MailboxHostError::CallReceiveIncomplete)?;
+        call_current(call_cut)?;
         self.check_local().await?;
+        call_current(call_cut)?;
         {
             let _gate = child
                 .slot
@@ -167,7 +181,7 @@ impl PreparedMailboxHostReady {
                 .map_err(|_| MailboxHostError::CallReceiveIncomplete)?;
             open(&child.slot)?;
             physical
-                .check_call(sequence, cut)
+                .check_call(sequence, call_cut)
                 .map_err(MailboxHostError::Source)?;
             startup
                 .startup
@@ -183,12 +197,13 @@ impl PreparedMailboxHostReceivedCall {
         self.slot.data.get().expect("sealed complete Call receipt")
     }
     pub fn monotonic_deadline(&self) -> Instant {
-        self.ready.monotonic_deadline()
+        *self.slot.cut.get().expect("sealed actual Call receipt cut")
     }
     pub fn is_same_received_call(&self, other: &Self) -> bool {
         Arc::ptr_eq(&self.slot, &other.slot)
     }
     pub async fn check_local(&self) -> Result<(), MailboxHostError> {
+        call_current(self.monotonic_deadline())?;
         {
             let calls = self
                 .ready
@@ -336,4 +351,11 @@ pub(in crate::node::mailbox::host::startup) async fn assert_canceled_call_read(
         matches!(&error, MailboxHostError::Source(error) if error.kind() == io::ErrorKind::InvalidData)
     );
     println!("mailbox canceled actual-Call-read witness: real pinned original Ready starts actual native read; fixed worker emits no Call, factory cancellation retains claim/job/no complete alias or retry. Same original attachment EOF/direct wait0 consumes all original native jobs, retains actual transport cancellation refusal on repeat with Joined DATA/full hold/first cut unchanged. No positive Call/source/request/credential/VM/provider/paid/accounting qualification");
+}
+
+fn call_current(cut: Instant) -> Result<(), MailboxHostError> {
+    if Instant::now() >= cut {
+        return Err(MailboxHostError::Expired);
+    }
+    Ok(())
 }

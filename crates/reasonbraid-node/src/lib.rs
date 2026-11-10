@@ -22,7 +22,10 @@ pub use node::{MailboxHostCallSourcePhase, PreparedMailboxHostCallSource};
 #[cfg(unix)]
 pub use node::{MailboxHostOperatorSourcesPhase, PreparedMailboxHostOperatorSources};
 #[cfg(unix)]
-pub use node::{MailboxHostRequestSourcesPhase, PreparedMailboxHostRequestSources};
+pub use node::{
+    MailboxHostRequestSourcesPhase, MailboxHostSourceInputsPhase,
+    PreparedMailboxHostRequestSources, PreparedMailboxHostSourceInputs,
+};
 mod channel;
 mod configuration_file;
 mod configuration_path;

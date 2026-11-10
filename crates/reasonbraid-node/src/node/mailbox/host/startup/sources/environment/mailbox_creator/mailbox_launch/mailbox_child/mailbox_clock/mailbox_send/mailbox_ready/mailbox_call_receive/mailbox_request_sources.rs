@@ -8,11 +8,14 @@ use crate::PreparedMailboxHostOperatorSources;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
 use std::time::Instant;
+mod mailbox_source_inputs;
+pub use mailbox_source_inputs::{MailboxHostSourceInputsPhase, PreparedMailboxHostSourceInputs};
 
 pub(super) struct RequestSlot {
     operator: Arc<OperatorSlot>,
     files: OnceLock<Arc<MailboxRequestFiles>>,
     held: AtomicBool,
+    inputs: OnceLock<Arc<mailbox_source_inputs::InputSlot>>,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MailboxHostRequestSourcesPhase {
@@ -107,6 +110,7 @@ impl PreparedMailboxHostReceivedCall {
             operator: operator.source_slot(startup)?,
             files: OnceLock::new(),
             held: AtomicBool::new(false),
+            inputs: OnceLock::new(),
         });
         {
             let _startup = startup.startup.lifecycle.preparing()?;

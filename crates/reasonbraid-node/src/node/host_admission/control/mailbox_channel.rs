@@ -2,7 +2,7 @@
 use std::io;
 use std::process::{Child, Command, ExitStatus};
 use std::sync::{Arc, Mutex, MutexGuard, TryLockError};
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use super::{refused, MailboxWorkerEnvironment};
 use crate::node::host_admission::data_control::with_cleanup;
@@ -31,10 +31,14 @@ struct ChannelState {
     input_sent: bool,
     ready_attempted: bool,
     ready_payload: Option<Vec<u8>>,
-    call_payloads: Vec<Option<Vec<u8>>>,
+    call_payloads: Vec<Option<CallPayload>>,
     // Terminal file/environment guards outlive native stdio/child consumers;
     // they retain no original Host/Startup/slot and create no root cycle.
     inputs: Option<MailboxWorkerInputs>,
+}
+struct CallPayload {
+    bytes: Vec<u8>,
+    cut: Instant,
 }
 impl ChannelState {
     fn check(&self) -> io::Result<()> {
@@ -486,7 +490,12 @@ impl MailboxChannel {
     }
     /// Read only the next original serial Call. Raw bounded DATA stays here
     /// before post-checks; decoding and original scope/caps belong to its slot.
-    pub(in crate::node) fn receive_call(&self, sequence: u64, cut: Instant) -> io::Result<()> {
+    pub(in crate::node) fn receive_call(
+        &self,
+        sequence: u64,
+        cut: Instant,
+        lifetime: Duration,
+    ) -> io::Result<()> {
         let channels = {
             let mut state = self
                 .state
@@ -519,13 +528,22 @@ impl MailboxChannel {
         let result = (|| {
             let mut header = [0; 4];
             channels.read_exact_until(&mut header, cut)?;
+            // First complete header receipt, before payload/source/SQL waits.
+            // The actual held profile supplies the lifetime, never a caller.
+            let call_cut = Instant::now()
+                .checked_add(lifetime)
+                .ok_or_else(|| refused("mailbox Call lifetime overflow"))?
+                .min(cut);
             let length = u32::from_be_bytes(header) as usize;
             if !(1..=crate::HOST_CONTROL_FRAME_BYTES).contains(&length) {
                 return Err(refused("bounded original mailbox Call payload required"));
             }
             let mut payload = vec![0; length];
-            channels.read_exact_until(&mut payload, cut)?;
-            Ok(payload)
+            channels.read_exact_until(&mut payload, call_cut)?;
+            Ok(CallPayload {
+                bytes: payload,
+                cut: call_cut,
+            })
         })();
         let mut state = self
             .state
@@ -533,9 +551,10 @@ impl MailboxChannel {
             .map_err(|_| refused("original mailbox channel lock poisoned"))?;
         let result = result.and_then(|payload| {
             // capacity is at most8; the claim above bounds this conversion/index.
+            let call_cut = payload.cut;
             state.call_payloads[sequence as usize - 1] = Some(payload);
             state.check()?;
-            remaining(cut)
+            remaining(call_cut)
         });
         result.map_err(|error| state.retain_error(error))
     }
@@ -547,11 +566,25 @@ impl MailboxChannel {
             .call_payloads
             .get(sequence as usize - 1)
             .and_then(Option::as_ref)
-            .cloned()
+            .map(|payload| payload.bytes.clone())
             .ok_or_else(|| refused("original mailbox Call payload missing"))
+    }
+    pub(in crate::node) fn call_deadline(&self, sequence: u64) -> io::Result<Instant> {
+        if !(1..=8).contains(&sequence) {
+            return Err(refused("bounded original mailbox Call required"));
+        }
+        self.current_state()?
+            .call_payloads
+            .get(sequence as usize - 1)
+            .and_then(Option::as_ref)
+            .map(|payload| payload.cut)
+            .ok_or_else(|| refused("original mailbox Call cut missing"))
     }
     pub(in crate::node) fn check_call(&self, sequence: u64, cut: Instant) -> io::Result<()> {
         remaining(cut)?;
+        if self.call_deadline(sequence)? != cut {
+            return Err(refused("original mailbox Call cut changed"));
+        }
         self.call_payload(sequence)?;
         self.current_state()?.check()?;
         remaining(cut)

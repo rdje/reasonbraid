@@ -5,7 +5,10 @@ use super::{
 #[cfg(unix)]
 pub use mailbox_send::{MailboxHostCallReceivePhase, PreparedMailboxHostReceivedCall};
 #[cfg(unix)]
-pub use mailbox_send::{MailboxHostRequestSourcesPhase, PreparedMailboxHostRequestSources};
+pub use mailbox_send::{
+    MailboxHostRequestSourcesPhase, MailboxHostSourceInputsPhase,
+    PreparedMailboxHostRequestSources, PreparedMailboxHostSourceInputs,
+};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
 use std::time::Instant;

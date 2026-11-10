@@ -1,14 +1,15 @@
 //! Original once source-preparation budget binding, never a source-use grant.
-use super::{MailboxHostCallLocalIntent, MailboxHostError};
+use super::{Call, Host, MailboxHostCallLocalIntent, MailboxHostError};
 use crate::MailboxHostCallHold;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 use std::time::Instant;
 
 // Retained by actual Call. No Host/Call backreference or credential/source owner.
 pub(super) struct SourceSlot {
     held: AtomicBool,
     cut: Instant,
+    associated: OnceLock<()>,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MailboxHostCallSourcePhase {
@@ -100,6 +101,7 @@ impl MailboxHostCallLocalIntent {
         let slot = Arc::new(SourceSlot {
             held: AtomicBool::new(false),
             cut: self.call.cut,
+            associated: OnceLock::new(),
         });
         self.call
             .source
@@ -174,8 +176,19 @@ pub(in crate::node::mailbox) async fn assert_original_source_binding(
         intent.local_source_phase(),
         MailboxHostCallSourcePhase::Held
     );
+    let bound = alias.original_binding(&intent.host).unwrap();
+    assert!(bound.permits(1024, 2));
+    assert!(!bound.permits(1025, 2));
+    assert!(!bound.permits(1, 3));
+    bound.claim().unwrap();
+    assert!(matches!(
+        bound.claim(),
+        Err(MailboxHostError::CallSourceClaimed)
+    ));
+    bound.check(&intent.host).await.unwrap();
+    assert_eq!(bound.cut(), cut);
     let block = writer.begin_with("BEGIN IMMEDIATE").await.unwrap();
-    let mut checking = Box::pin(alias.check_local());
+    let mut checking = Box::pin(bound.check(&intent.host));
     assert!(
         tokio::time::timeout(Duration::from_millis(10), &mut checking)
             .await
@@ -192,7 +205,7 @@ pub(in crate::node::mailbox) async fn assert_original_source_binding(
         .retained_source_binding()
         .unwrap()
         .is_same_source_binding(&alias));
-    println!("mailbox original-call source-binding witness: actual retained original call/hold/intent once binding, complete aliases/handle loss/canceled current SQL check preserve real slot/full hold/call cut captured before reservation waits. Actual SQL held until after first call cut refuses on return, no renewal/current grant from Held DATA. No key/native request/source-use/producer/paid/accounting proof");
+    println!("mailbox original-call source-binding witness: actual retained original call/hold/intent once binding, complete aliases/handle loss/canceled current SQL check preserve real slot/full hold/call cut captured before reservation waits. Actual SQL held until after first call cut refuses on return, no renewal/current grant from Held DATA. Terminal actual budget association once claim/duplicate/max request/output checks and same-host current SQL expiry pass, no Host ref retained by terminal binding. No key/native request/source-use/producer/paid/accounting proof");
 }
 #[cfg(test)]
 pub(in crate::node::mailbox) async fn assert_canceled_source_binding(
@@ -226,4 +239,73 @@ pub(in crate::node::mailbox) async fn assert_canceled_source_binding(
     assert_eq!(intent.call.cut, cut);
     assert_eq!(intent.call.held.get(), Some(intent.hold()));
     println!("mailbox canceled-call source-binding witness: actual original claimed slot survives factory cancellation during original SQL, no complete alias/retry/new hold/source/key; same first call cut/whole hold retained");
+}
+
+// Terminal actual references retained by the request input slot, never Host.
+// The reverse association is a once marker only, so no ownership cycle exists.
+pub(in crate::node::mailbox::host) struct BoundCallSource {
+    call: Arc<Call>,
+    slot: Arc<SourceSlot>,
+}
+impl PreparedMailboxHostCallSource {
+    pub(in crate::node::mailbox::host) fn original_binding(
+        &self,
+        host: &Arc<Host>,
+    ) -> Result<BoundCallSource, MailboxHostError> {
+        if !Arc::ptr_eq(host, &self.intent.host) {
+            return Err(MailboxHostError::ForeignOriginal);
+        }
+        if !self.slot.held.load(Ordering::Acquire) {
+            return Err(MailboxHostError::CallSourceIncomplete);
+        }
+        Ok(BoundCallSource {
+            call: self.intent.call.clone(),
+            slot: self.slot.clone(),
+        })
+    }
+}
+impl BoundCallSource {
+    pub(in crate::node::mailbox::host) fn claim(&self) -> Result<(), MailboxHostError> {
+        self.slot
+            .associated
+            .set(())
+            .map_err(|_| MailboxHostError::CallSourceClaimed)
+    }
+    pub(in crate::node::mailbox::host) fn cut(&self) -> Instant {
+        self.slot.cut
+    }
+    pub(in crate::node::mailbox::host) fn permits(&self, request_bytes: u64, output: u64) -> bool {
+        request_bytes <= self.call.maximum.request_bytes()
+            && self
+                .call
+                .maximum
+                .dimensions()
+                .output_tokens
+                .is_some_and(|cap| output <= cap)
+    }
+    pub(in crate::node::mailbox::host) async fn check(
+        &self,
+        host: &Arc<Host>,
+    ) -> Result<(), MailboxHostError> {
+        if self.slot.associated.get().is_none() {
+            return Err(MailboxHostError::CallSourceIncomplete);
+        }
+        // Alias the same actual retained objects; never reconstruct from rows.
+        let intent = MailboxHostCallLocalIntent {
+            host: host.clone(),
+            call: self.call.clone(),
+            data: self
+                .call
+                .held
+                .get()
+                .ok_or(MailboxHostError::CallSourceIncomplete)?
+                .clone(),
+            recorded_at: *self
+                .call
+                .intent_at
+                .get()
+                .ok_or(MailboxHostError::CallSourceIncomplete)?,
+        };
+        check(&intent, &self.slot).await
+    }
 }

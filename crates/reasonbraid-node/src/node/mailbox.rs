@@ -7,7 +7,10 @@ pub use host::{MailboxHostCallSourcePhase, PreparedMailboxHostCallSource};
 #[cfg(unix)]
 pub use host::{MailboxHostOperatorSourcesPhase, PreparedMailboxHostOperatorSources};
 #[cfg(unix)]
-pub use host::{MailboxHostRequestSourcesPhase, PreparedMailboxHostRequestSources};
+pub use host::{
+    MailboxHostRequestSourcesPhase, MailboxHostSourceInputsPhase,
+    PreparedMailboxHostRequestSources, PreparedMailboxHostSourceInputs,
+};
 use reasonbraid_core::{MailboxCommandId, RequestId};
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};

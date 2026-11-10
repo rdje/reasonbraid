@@ -4,7 +4,10 @@ use super::{
 };
 use crate::MailboxStartupReadyData;
 #[cfg(unix)]
-pub use mailbox_call_receive::{MailboxHostRequestSourcesPhase, PreparedMailboxHostRequestSources};
+pub use mailbox_call_receive::{
+    MailboxHostRequestSourcesPhase, MailboxHostSourceInputsPhase,
+    PreparedMailboxHostRequestSources, PreparedMailboxHostSourceInputs,
+};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Instant;

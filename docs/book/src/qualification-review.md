@@ -110,8 +110,14 @@ before reservation waits. Focused original concurrent/alias/canceled SQL/factory
 and expiry-after-SQL checks pass, with full hold/first cut unchanged. An exposed
 expanded test-stack overflow was diagnosed with native crash/disassembly and
 repaired using joined separately polled control tasks, preserving actual owners,
-assertions and stack settings. Actual received Call/private credential inputs,
-source-use and broader qualification remain pending.
+assertions and stack settings. Source-input request/budget/private certificate
+association is now implemented and type-compiled. Four physical certificate
+controls and actual original terminal budget once/maxima/current/expiry controls
+pass; real Ready/pending Call cancellation/direct-join regression also passes.
+Native complete-header lifetime cut and successful received source-input factory
+remain unqualified until a producer emits a Call. No key is read: complete typed
+provider validation/private credential access, source-use and broader
+qualification remain pending.
 Ownership and the
 retained diagnostic are under `docs/tasks/PEER-COLLAB.md` and
 `docs/tasks/artifacts/peer-collab/mailbox_bytecode_2026_11_10/README.md`.

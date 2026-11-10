@@ -35955,7 +35955,7 @@ silently promoted.
                         consumed, full hold/first cuts/no registry cycle intact.
                       Commit: REASONBRAID-REPAIR-1334; exact hash through Git.
                     - ID: `PEER-COLLAB.4.4.6.2.3.3.3.3.3.2`
-                      Status: `pending`
+                      Status: `active`
                       Goal: private credential/certificate/source inputs bound
                         to actual received request/operator and same-original
                         once budget binding, current checks before key reads and
@@ -35964,6 +35964,40 @@ silently promoted.
                         controls and typed original association; actual successful
                         Call/source factory/foreign/cancel tests stay producer/
                         composed/full owners until real receipt is available.
+                      Split before code: keep key access behind complete typed
+                        provider validation; first associate actual budget/request
+                        and private certificate with immutable first receipt cut.
+                      - ID: `PEER-COLLAB.4.4.6.2.3.3.3.3.3.2.1`
+                        Status: `done`
+                        Owner: REASONBRAID-REPAIR-1335 before code, clean52ca69be.
+                        Goal: actual once request/budget source-input association,
+                          original header-receipt call cut before payload/post-SQL
+                          waits, actual private certificate custody; no key read.
+                          Terminal actual call/source refs prevent Host cycles;
+                          one budget binding cannot serve two native calls.
+                        Acceptance: physical private certificate current/refusal
+                          checks and type compile; original Call association/
+                          aliases/cancel/cut positive awaits producer/composed4.
+                          Fixed EOF-only native pending-reader cleanup stays valid.
+                        Verification: attached R1335 record; four actual physical
+                          certificate controls, original terminal budget binding/
+                          maxima/once/current/expiry and native real Ready/pending
+                          Call cancellation/direct cleanup pass. Factory and
+                          successful native receipt cut compile only; no Call is
+                          emitted, no original source-input positive claimed.
+                        Owned fixture correction: first certificate.log101 uses
+                          unavailable pinned rustix mkfifoat; use existing actual
+                          installed mkfifo fixture convention, keep FIFO refusal.
+                        Commit: REASONBRAID-REPAIR-1335; exact hash through Git.
+                      - ID: `PEER-COLLAB.4.4.6.2.3.3.3.3.3.2.2`
+                        Status: `pending`
+                        Goal: complete bounded typed provider request validation
+                          before actual private versioned credential read; retain
+                          actual immutable source-input/call/request/operator
+                          guards and cuts before/after waits, no public key getter.
+                        Acceptance: exact schema/secret/refusal controls and
+                          original source factory proof through composed4/producer;
+                          no source-use/paid permission or zeroization claim.
               - ID: `PEER-COLLAB.4.4.6.2.3.3.4`
                 Status: `pending`
                 Goal: focused composed original startup/source preparation
@@ -35972,6 +36006,16 @@ silently promoted.
                 Acceptance: actual focused receipts, exact positive/refusal/
                   cancel/current cut and cleanup checks, no inherited native or
                   full feature/production qualification.
+                Include actual first complete Call-header origin/profile call
+                  cut, payload timeout and post-native/source/SQL-wait expiry;
+                  first cut must never renew. R1335 compiles this successful path
+                  and passes pending-reader cleanup only. Include original
+                  source-input request/budget/certificate association positive,
+                  complete aliases/handle loss, foreign budget/root refusal,
+                  same-budget second-call refusal, maxima and initial/final SQL
+                  cancellation/current mutation/expiry/close with actual guards.
+                  R1335 passes physical CA and actual terminal budget controls,
+                  not an original received Call/source-input factory.
                 Include successful native request-source factory, complete
                   aliases/handle loss, foreign operator/root refusal, initial/
                   final SQL cancellation/current mutation/cut and retained guards.
@@ -40181,7 +40225,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.2.3.3.3.3.3.2` | `pending` | Associate private credential/certificate inputs with actual received request/operator and same original budget binding, retaining actual guards/cuts without Host cycle. Producer/composed/full qualification remains separate |
+| 1 | `PEER-COLLAB.4.4.6.2.3.3.3.3.3.2.2` | `pending` | Complete bounded typed provider validation before actual private versioned key read, retaining original request/operator/budget/source cuts and guards. Producer/composed/full qualification remains separate |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -70089,3 +70133,87 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   Freeze record, generate book views, normal hooks/commit, clear brief and
   assert clean boundary before next leaf.
 - Commit: REASONBRAID-REPAIR-1334 (leaf PEER-COLLAB.4.4.6.2.3.3.3.3.3.1).
+
+
+## Change record — PEER-COLLAB.4.4.6.2.3.3.3.3.3.2.1
+
+- Change record: 2026-11-10 | REASONBRAID-REPAIR-1335 | Associate original request and budget with private certificate custody
+- Behavior: actual request source-input factory accepts only same-original sealed
+  budget binding, claims each once and retains terminal actual call/source refs
+  without Host cycle. Request/output maxima and immutable minimum cuts bound
+  private certificate custody. Actual native complete Call header captures its
+  profile lifetime cut before payload/post-check/SQL waits, capped by startup.
+- Limits: four physical certificate controls, original terminal budget/current/
+  expiry and real Ready/pending Call cleanup pass. Successful native Call cut and
+  actual received source-input factory compile only, remain producer/composed4/
+  full9 qualification. Key bytes stay unopened until next full typed provider
+  request gate; no X.509/TLS/source-use/paid/completion/accounting permission.
+- Documentation: current
+- [x] **ROOT CAUSE / ISSUE** — clean52ca69be retains actual request/operator
+  guards and original once budget binding separately. No original association
+  retains their private certificate or bounds successful Call payload/post-SQL
+  work by the held profile call lifetime. Read fixed Python source/certificate/
+  credential/request-validation public contracts, actual physical Call receive,
+  current/cancel/cleanup/once ownership, original maxima, roadmap14.3/14.6/17.4
+  and affected book before code. Full provider schema is not established by
+  input/model/output file matching; explicitly split credential read after it.
+- [x] **FIX** — native channel captures cut at first complete four-byte Call
+  header, checked-adds actual held profile lifetime and caps by startup cut.
+  Remaining payload uses that cut; raw payload/cut stay on physical owner before
+  source checks, async slot retains original cut before post-native SQL waits
+  and checks it around decode/current waits. Complete getter/aliases use it;
+  physical check rejects another cut. Original budget source slot has a once
+  association marker; terminal binding carries actual Call/SourceSlot refs only.
+  Current check aliases same actual intent, verifies registry/slot/full hold/
+  current SQL then first cut. Request.prepare_source_inputs requires same actual
+  Host before claims, retains own slot and budget marker before waits, validates
+  actual request extent/output within maximum, derives min received/budget cut,
+  stores private certificate guard before final current waits. Startup→child
+  gates prevent registration/open/final mark after close, no mutex across await.
+  Complete-only aliases/phase/identity/current/cut/extent/cleanup exports retain
+  actual request/operator/budget/certificate. No slot Host backreference or key
+  read. Configured certificate/key/attempts collision refuses before open.
+  Private HeldConfiguration bounds CA4096 bytes, checks safe owner/mode/ACL/
+  same-volume/no-link/no-nested-repo/current named-held stamps/bytes; only PEM
+  header is recognized, no certificate chain/transport trust is claimed.
+- [x] **ADDRESSED / PHYSICAL** — canonical project_env cargo test --locked -j1
+  -p reasonbraid-node --lib mailbox_certificate::tests::
+  -- --nocapture --test-threads=1 exits0:4 passed/207 filtered0.02s,
+  compile16.33s. target/mailbox-source-inputs_2026-11-10/certificate-final.log
+  and matching receipt retain exact command/status. Private file/repeat checks
+  pass without attempts/key names existing. Equal-byte replacement, in-place
+  edit, final-parent mode drift, nested .git marker presence, malformed/overlimit
+  bytes, symlink/hardlink/FIFO/unsafe file mode refuse. Exact4096 accepts/+1
+  refuses. Missing colliding key/attempts paths return exact certificate
+  InvalidData before filesystem NotFound/open; no actual key is fabricated.
+  First certificate.log101 fails compilation on unavailable pinned rustix
+  mkfifoat. Read existing request test convention, use installed mkfifo with
+  private mode, preserve actual FIFO refusal; final build/control passes.
+- [x] **NO REGRESSION / ORIGINAL** — same canonical flags select original
+  preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reconstructing_rows
+  exits0:1 passed/210 filtered6.03s, warm0.17s, original.log/receipt. Actual
+  terminal budget once association/duplicate refusal, exact request1024/output2
+  accepts and1025/3 refuses, current checks and same first cut/SQL expiry pass.
+  Existing original cancellation/full hold/first cuts/nine originals/registry
+  release/native joins stay green. Same flags with --ignored select
+  original_mailbox_ready_uses_real_pinned_file_preparation_and_direct_cleanup
+  exits0:1 passed/210 filtered2.66s, warm0.17s, native.log/receipt. Original
+  f7fa13e6ec564b42b6b6b700e6268427/assets inputs unchanged: actual fixed worker
+  real pinned file preparation/Ready/provider-profile refusal and pending Call
+  read cancellation/direct wait/all native job joins pass; exact original input/
+  owner/full hold/startup cut and transport InvalidData cause retained. Installed
+  executable opened read-only, no query/VM/provider/key/accounting operation.
+  Fixed worker emits no Call; none of this qualifies positive header cut or
+  source-input factory. Fresh raw focused RAM admission JSONs pressure73%
+  available, one -j1/test-thread job at a time; no peak/continuous/full CI claim.
+- [x] **LOCKSTEP / PREMISES** — messages book documents immutable native header
+  cut, request/budget/private certificate API with example, once/close/current/
+  alias/maxima/collision semantics, retained FD lifetime and exact proof limits.
+  Review and composed4 own omitted successful receipt/source-input/foreign/
+  cancellation/current/expiry cases. Next2.2 owns complete typed provider schema
+  and private credential lease; host3.2.4/source-use/producer/full9 still separate.
+  Explicit21 changed Node Rust inputs reviewed, selected map439→441 includes two
+  new modules. Profile/program/eight qualification fields and fixed mailbox
+  80-file/275-namespace snapshot unchanged, no qualification promotion. Freeze
+  record, generate book, normal hooks/commit, brief0 and clean boundary.
+- Commit: REASONBRAID-REPAIR-1335 (leaf PEER-COLLAB.4.4.6.2.3.3.3.3.3.2.1).

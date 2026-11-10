@@ -1,0 +1,215 @@
+//! Actual request/original budget/private certificate custody, never key access.
+use super::{alias as request_alias, MailboxHostError, PreparedMailboxHostRequestSources};
+use crate::node::mailbox::host::calls::BoundCallSource;
+use crate::PreparedMailboxHostCallSource;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, OnceLock};
+use std::time::Instant;
+mod mailbox_certificate;
+use mailbox_certificate::HeldMailboxCertificate;
+
+// Actual terminal call/source refs plus FD guard, never a Host backreference.
+pub(super) struct InputSlot {
+    budget: BoundCallSource,
+    cut: Instant,
+    certificate: OnceLock<HeldMailboxCertificate>,
+    held: AtomicBool,
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum MailboxHostSourceInputsPhase {
+    Unclaimed,
+    Claimed,
+    Held,
+}
+
+/// Original received request, budget binding and private certificate custody.
+/// No Clone/serde/DATA constructor, key bytes, source-use or provider permission.
+#[must_use = "retain actual request/budget/certificate guards through consumer cleanup"]
+pub struct PreparedMailboxHostSourceInputs {
+    request: PreparedMailboxHostRequestSources,
+    slot: Arc<InputSlot>,
+}
+impl std::fmt::Debug for PreparedMailboxHostSourceInputs {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str(
+            "PreparedMailboxHostSourceInputs { original guards; no key or source permit }",
+        )
+    }
+}
+fn alias(
+    request: &PreparedMailboxHostRequestSources,
+    slot: Arc<InputSlot>,
+) -> PreparedMailboxHostSourceInputs {
+    PreparedMailboxHostSourceInputs {
+        request: request_alias(&request.received, request.slot.clone()),
+        slot,
+    }
+}
+fn current(cut: Instant) -> Result<(), MailboxHostError> {
+    if Instant::now() >= cut {
+        return Err(MailboxHostError::Expired);
+    }
+    Ok(())
+}
+async fn check(
+    request: &PreparedMailboxHostRequestSources,
+    slot: &Arc<InputSlot>,
+) -> Result<(), MailboxHostError> {
+    if !request
+        .slot
+        .inputs
+        .get()
+        .is_some_and(|actual| Arc::ptr_eq(actual, slot))
+    {
+        return Err(MailboxHostError::SourceInputsIncomplete);
+    }
+    current(slot.cut)?;
+    let startup = &request
+        .received
+        .ready
+        .input
+        .clock
+        .child
+        .launch
+        .channel
+        .environment
+        .sources
+        .startup;
+    request.check_local().await?;
+    current(slot.cut)?;
+    slot.budget.check(&startup.host).await?;
+    // Recheck actual request/operator/native source state after budget SQL waits.
+    current(slot.cut)?;
+    request.check_local().await?;
+    slot.certificate
+        .get()
+        .ok_or(MailboxHostError::SourceInputsIncomplete)?
+        .check()
+        .map_err(MailboxHostError::Source)?;
+    current(slot.cut)
+}
+impl PreparedMailboxHostRequestSources {
+    pub fn local_source_inputs_phase(&self) -> MailboxHostSourceInputsPhase {
+        match self.slot.inputs.get() {
+            None => MailboxHostSourceInputsPhase::Unclaimed,
+            Some(slot) if slot.held.load(Ordering::Acquire) => MailboxHostSourceInputsPhase::Held,
+            Some(_) => MailboxHostSourceInputsPhase::Claimed,
+        }
+    }
+    /// Complete actual alias only; no new I/O or current permission.
+    pub fn retained_source_inputs(&self) -> Option<PreparedMailboxHostSourceInputs> {
+        let slot = self.slot.inputs.get()?;
+        slot.held
+            .load(Ordering::Acquire)
+            .then(|| alias(self, slot.clone()))
+    }
+    /// Associate with this same original's actual once budget binding. No paths,
+    /// bytes, limits, cut or second reservation can be supplied by the caller.
+    /// Credential bytes remain unopened until full typed provider validation.
+    pub async fn prepare_source_inputs(
+        &self,
+        binding: &PreparedMailboxHostCallSource,
+    ) -> Result<PreparedMailboxHostSourceInputs, MailboxHostError> {
+        let child = &self.received.ready.input.clock.child;
+        let startup = &child.launch.channel.environment.sources.startup;
+        let budget = binding.original_binding(&startup.host)?; // Foreign refuses before either claim.
+        let slot = Arc::new(InputSlot {
+            cut: self.monotonic_deadline().min(budget.cut()),
+            budget,
+            certificate: OnceLock::new(),
+            held: AtomicBool::new(false),
+        });
+        {
+            let _startup = startup.startup.lifecycle.preparing()?;
+            let _child = child
+                .slot
+                .gate
+                .lock()
+                .map_err(|_| MailboxHostError::SourceInputsIncomplete)?;
+            super::super::open(&child.slot)?;
+            self.slot
+                .inputs
+                .set(slot.clone())
+                .map_err(|_| MailboxHostError::SourceInputsClaimed)?;
+            slot.budget.claim()?;
+        }
+        current(slot.cut)?;
+        self.check_local().await?;
+        slot.budget.check(&startup.host).await?;
+        current(slot.cut)?;
+        self.check_local().await?;
+        {
+            let _startup = startup.startup.lifecycle.preparing()?;
+            let _child = child
+                .slot
+                .gate
+                .lock()
+                .map_err(|_| MailboxHostError::SourceInputsIncomplete)?;
+            super::super::open(&child.slot)?;
+            current(slot.cut)?;
+            if !slot.budget.permits(
+                self.request_bytes() as u64,
+                self.received.data().output_tokens(),
+            ) {
+                return Err(MailboxHostError::CallCapacity);
+            }
+            let (attempts, key_path) = self.slot.operator.certificate_references()?;
+            slot.certificate
+                .set(
+                    HeldMailboxCertificate::open(
+                        startup.profile().certificate(),
+                        attempts,
+                        key_path,
+                    )
+                    .map_err(MailboxHostError::Source)?,
+                )
+                .map_err(|_| MailboxHostError::SourceInputsIncomplete)?;
+        }
+        check(self, &slot).await?;
+        {
+            let _startup = startup.startup.lifecycle.preparing()?;
+            let _child = child
+                .slot
+                .gate
+                .lock()
+                .map_err(|_| MailboxHostError::SourceInputsIncomplete)?;
+            super::super::open(&child.slot)?;
+            slot.certificate
+                .get()
+                .ok_or(MailboxHostError::SourceInputsIncomplete)?
+                .check()
+                .map_err(MailboxHostError::Source)?;
+            startup
+                .startup
+                .check_source_and_cut(&startup.host.context)?;
+            current(slot.cut)?;
+            slot.held.store(true, Ordering::Release);
+        }
+        Ok(alias(self, slot))
+    }
+}
+impl PreparedMailboxHostSourceInputs {
+    pub async fn check_local(&self) -> Result<(), MailboxHostError> {
+        if !self.slot.held.load(Ordering::Acquire) {
+            return Err(MailboxHostError::SourceInputsIncomplete);
+        }
+        check(&self.request, &self.slot).await
+    }
+    pub fn monotonic_deadline(&self) -> Instant {
+        self.slot.cut
+    }
+    pub fn is_same_source_inputs(&self, other: &Self) -> bool {
+        Arc::ptr_eq(&self.slot, &other.slot)
+    }
+    /// Bounded held certificate extent DATA, never TLS or authorization proof.
+    pub fn certificate_bytes(&self) -> usize {
+        self.slot
+            .certificate
+            .get()
+            .expect("sealed held certificate")
+            .len()
+    }
+    pub async fn finish_child_cleanup(&self) -> Result<(), MailboxHostError> {
+        self.request.finish_child_cleanup().await
+    }
+}

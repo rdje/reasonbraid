@@ -8,6 +8,7 @@ use std::sync::{Arc, OnceLock};
 use std::time::{Duration, Instant};
 use tokio::sync::Mutex;
 mod call_source_binding;
+pub(super) use call_source_binding::BoundCallSource;
 #[cfg(test)]
 pub(in crate::node::mailbox) use call_source_binding::{
     assert_canceled_source_binding, assert_original_source_binding,

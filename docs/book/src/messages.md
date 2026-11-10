@@ -2627,13 +2627,18 @@ The actual receiver is `ready.receive_call().await`. It accepts no supplied
 payload, path, ordinal or cut. Before any wait it retains the next read slot on
 that actual Ready owner, bounded by original held calls and the physical ceiling
 of eight. A previous incomplete claim cannot be retried or skipped. The native
-job carries only the original physical channel, ordinal and unchanged first cut;
-no Host or slot backreference travels to its thread.
+job carries only the original physical channel, ordinal, startup cut and actual
+held profile call lifetime; no Host or slot backreference travels to its thread.
+After its first complete four-byte header, native receive captures a monotonic
+call cut from that profile lifetime, capped by startup. Payload I/O and all
+subsequent source/decode/SQL checks use that same cut. Waiting cannot renew it.
 
 The receiver reads one bounded prefixed payload from the same actual published
 channel. Complete raw bytes remain on the physical owner before post-checks;
-the original closed decoder stores parsed DATA on that read slot before further
-waits. Only completed native read/decode/current checks can return the sealed
+the original receipt cut is retained before post-native SQL waits, and the
+closed decoder stores parsed DATA on that read slot before further waits.
+`monotonic_deadline()` on a complete received Call exposes its retained call cut.
+Only completed native read/decode/current checks can return the sealed
 `PreparedMailboxHostReceivedCall`. Its `data()` exposes labels, not a held
 request, credential, local allocation or provider grant.
 
@@ -2725,6 +2730,56 @@ factory compiles with those controls, but has no successful native Call receipt
 available from the current EOF-only worker. Its positive/foreign/current/canceled
 factory/alias checks remain explicitly unqualified under the producer/composed
 owners; these file fixtures construct no original Call owner.
+
+#### Associate request, original budget and private certificate
+
+The source-input factory accepts the original budget binding described below:
+
+```rust
+let binding = call_intent.prepare_source_binding().await?;
+let inputs = request.prepare_source_inputs(&binding).await?;
+inputs.check_local().await?;
+let call_cut = inputs.monotonic_deadline();
+let certificate_extent = inputs.certificate_bytes(); // held DATA only
+inputs.finish_child_cleanup().await?;
+```
+
+The caller supplies no path, byte buffer, limit, receipt, clock or second
+reservation. A foreign budget original refuses before either claim. Actual
+request and budget association markers are once-only, so a budget binding cannot
+serve two native Calls. Failed/canceled preparation leaves those claims and the
+whole maximum retained; it supplies no complete alias or retry/refund authority.
+The request's exact extent and received output declaration must fit that actual
+call's held maximum. The effective cut is the minimum of the native receipt cut
+and original budget call cut, with no fresh lifetime at this factory.
+
+`PreparedMailboxHostSourceInputs` retains the actual request/operator guards,
+terminal actual budget Call/source-slot references and private certificate FD.
+Retained slots have no strong Host backreference. Complete-only
+`request.retained_source_inputs()` and `local_source_inputs_phase()` expose
+aliases or `Unclaimed`/`Claimed`/`Held` observations; current checks remain required.
+Request/operator/native source guards are rechecked after budget SQL waits, and
+the immutable cut after every awaited group. Registration, synchronous open and
+final held marking share startup/child close gates, with no mutex across waits.
+
+The certificate comes only from the actual held operator profile. A configured
+key or provider-attempts collision refuses before any certificate open. Its
+private protected file and final parent, exact held/named identity/bytes, regular
+single-link type, owner/mode/ACL, repository volume and no nested-repository
+boundary are checked. The bounded read accepts at most 4,096 bytes and recognizes
+only the PEM header. It establishes no X.509 chain, TLS or transport trust.
+Child cleanup consumes the original native jobs/direct wait; file guards remain
+retained until their actual owners drop. `Joined` supplies no dropped-FD,
+known-unused, completion or accounting proof.
+
+Four physical certificate controls and the actual original terminal budget
+binding/maxima/once/current/expiry control pass. Real pinned Ready/pending Call
+cancellation and joined cleanup also pass. The successful native header-cut path
+and original received source-input factory compile but remain unqualified until
+the producer/composed owners supply a successful native Call. These tests create
+no receipt owner from copied DATA. Complete typed provider validation and private
+versioned credential access follow in their own leaf; **this factory reads no
+key** and grants no source use, provider dispatch or paid permission.
 
 #### Retain the local call allocation
 

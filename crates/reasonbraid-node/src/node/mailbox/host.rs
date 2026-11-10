@@ -13,7 +13,10 @@ pub use startup::{MailboxHostCallReceivePhase, PreparedMailboxHostReceivedCall};
 #[cfg(unix)]
 pub use startup::{MailboxHostOperatorSourcesPhase, PreparedMailboxHostOperatorSources};
 #[cfg(unix)]
-pub use startup::{MailboxHostRequestSourcesPhase, PreparedMailboxHostRequestSources};
+pub use startup::{
+    MailboxHostRequestSourcesPhase, MailboxHostSourceInputsPhase,
+    PreparedMailboxHostRequestSources, PreparedMailboxHostSourceInputs,
+};
 use std::collections::HashMap;
 use std::sync::{Arc, OnceLock, Weak};
 use std::time::Instant;
@@ -260,6 +263,8 @@ pub enum MailboxHostError {
     StartupClosed,
     CallSourceClaimed,
     CallSourceIncomplete,
+    SourceInputsClaimed,
+    SourceInputsIncomplete,
     RequestSourcesClaimed,
     RequestSourcesIncomplete,
     OperatorSourcesClaimed,
@@ -327,6 +332,8 @@ impl std::fmt::Display for MailboxHostError {
             Self::StartupIncomplete => "mailbox host original startup preparation is incomplete",
             Self::CallSourceClaimed => "mailbox original call source binding is already claimed",
             Self::CallSourceIncomplete => "mailbox original call source binding is incomplete",
+            Self::SourceInputsClaimed => "mailbox original source inputs are already claimed",
+            Self::SourceInputsIncomplete => "mailbox original source inputs are incomplete",
             Self::RequestSourcesClaimed => "mailbox original request sources are already claimed",
             Self::RequestSourcesIncomplete => "mailbox original request sources are incomplete",
             Self::OperatorSourcesClaimed => "mailbox original operator sources are already claimed",

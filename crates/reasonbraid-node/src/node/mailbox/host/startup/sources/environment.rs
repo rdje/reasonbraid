@@ -4,7 +4,10 @@ use crate::node::host_admission::MailboxWorkerEnvironment;
 #[cfg(unix)]
 pub use mailbox_creator::{MailboxHostCallReceivePhase, PreparedMailboxHostReceivedCall};
 #[cfg(unix)]
-pub use mailbox_creator::{MailboxHostRequestSourcesPhase, PreparedMailboxHostRequestSources};
+pub use mailbox_creator::{
+    MailboxHostRequestSourcesPhase, MailboxHostSourceInputsPhase,
+    PreparedMailboxHostRequestSources, PreparedMailboxHostSourceInputs,
+};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
 use std::time::Instant;

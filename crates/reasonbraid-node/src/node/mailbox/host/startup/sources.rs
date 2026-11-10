@@ -17,9 +17,37 @@ pub use environment::{MailboxHostLaunchPhase, PreparedMailboxHostLaunch};
 // No Host/Startup backreference. The original startup retains this slot, while
 // returned handles retain the actual startup and this same private slot.
 pub(super) struct SourceSlot {
-    files: OnceLock<files::WorkerSources>,
+    files: OnceLock<Arc<files::WorkerSources>>,
     held: AtomicBool,
     environment: OnceLock<Arc<environment::EnvironmentSlot>>,
+}
+
+/// Actual terminal resources only. No Host/Startup/slot backreference, original
+/// receive, budget, current local admission or source-origin permission.
+pub(in crate::node) struct MailboxWorkerInputs {
+    files: Arc<files::WorkerSources>,
+    environment: Arc<crate::node::host_admission::MailboxWorkerEnvironment>,
+    cut: Instant,
+}
+impl MailboxWorkerInputs {
+    pub(in crate::node) fn check(&self) -> std::io::Result<()> {
+        self.files.check()?;
+        self.environment.check(self.cut)?;
+        self.files.check()
+    }
+    pub(in crate::node) fn matches_launch(
+        &self,
+        environment: &crate::node::host_admission::MailboxWorkerEnvironment,
+        cut: Instant,
+    ) -> bool {
+        std::ptr::eq(self.environment.as_ref(), environment) && self.cut == cut
+    }
+    #[cfg(test)]
+    pub(in crate::node) fn is_same_inputs(&self, other: &Self) -> bool {
+        Arc::ptr_eq(&self.files, &other.files)
+            && Arc::ptr_eq(&self.environment, &other.environment)
+            && self.cut == other.cut
+    }
 }
 
 /// As-of source-file observation, never runtime readiness or permission.
@@ -117,7 +145,7 @@ impl PreparedMailboxHostStartup {
         let opened = files::WorkerSources::open(self.monotonic_deadline());
         self.startup.check_source_and_cut(&self.host.context)?;
         slot.files
-            .set(opened.map_err(MailboxHostError::Source)?)
+            .set(Arc::new(opened.map_err(MailboxHostError::Source)?))
             .map_err(|_| MailboxHostError::SourcesIncomplete)?;
         check(self, &slot).await?;
         slot.held.store(true, Ordering::Release);
@@ -201,6 +229,50 @@ pub(super) async fn assert_original_sources(
     assert_eq!(Arc::strong_count(&recovered.slot), 2);
     println!("mailbox source-file witness: {} actual compiled-snapshot source files and root/script directories retained on original startup; concurrent claim, actual lookup/handle loss and canceled current-check SQL wait preserve the same slot and first cut. No interpreter/work/worker/channel/Call/source-origin, paid permission or completion/accounting proof", recovered.source_count());
     recovered
+}
+
+#[cfg(all(test, any(target_os = "macos", target_os = "linux")))]
+mod terminal_input_tests {
+    use super::*;
+    use crate::node::host_admission::{MailboxChannel, MailboxWorkerEnvironment};
+    use std::time::Duration;
+
+    #[test]
+    fn physical_mailbox_owner_retains_actual_terminal_guards_without_original_slot_backrefs() {
+        let cut = Instant::now() + Duration::from_secs(5);
+        let files = Arc::new(files::WorkerSources::open(cut).unwrap());
+        let environment = Arc::new(MailboxWorkerEnvironment::open(cut).unwrap());
+        let file_pin = Arc::downgrade(&files);
+        let environment_pin = Arc::downgrade(&environment);
+        let inputs = MailboxWorkerInputs {
+            files: files.clone(),
+            environment: environment.clone(),
+            cut,
+        };
+        inputs.check().unwrap();
+        assert!(inputs.matches_launch(&environment, cut));
+        assert!(!inputs.matches_launch(&environment, cut + Duration::from_secs(1)));
+        let foreign = MailboxWorkerEnvironment::open(cut).unwrap();
+        assert!(!inputs.matches_launch(&foreign, cut));
+        let physical = Arc::new(MailboxChannel::create(1, cut).unwrap());
+        physical.bind_inputs(inputs).unwrap();
+        let observer = physical.clone();
+        drop(files);
+        drop(environment);
+        assert!(file_pin.upgrade().is_some());
+        assert!(environment_pin.upgrade().is_some());
+        physical.check(cut).unwrap();
+        assert!(physical.prepare_launch(&foreign, cut).is_err());
+        physical.check(cut).unwrap();
+        drop(physical);
+        assert!(file_pin.upgrade().is_some());
+        assert!(environment_pin.upgrade().is_some());
+        observer.check(cut).unwrap();
+        drop(observer);
+        assert!(file_pin.upgrade().is_none());
+        assert!(environment_pin.upgrade().is_none());
+        println!("mailbox terminal-input witness: last actual physical owner pins original source-file and installed-environment guards after outer guard aliases drop; foreign environment/renewed cut refuse; no Host/Startup/slot backreference or child/spending proof");
+    }
 }
 
 #[cfg(test)]

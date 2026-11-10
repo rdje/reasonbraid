@@ -14,6 +14,22 @@ must already be accurate. Product qualification is reported separately in
 Twenty recent dated records and every pending documentation record are
 shown. Earlier records remain in their named task trees and Git history.
 
+## 2026-11-10 — Retain mailbox terminal inputs on the physical owner
+
+`REASONBRAID-REPAIR-1323` · `PEER-COLLAB.4.4.6.2.3.3.2.2.3.2.2.1` · source: `docs/tasks/PEER-COLLAB.md`
+
+actual source/environment guards remain on physical state independently of original host slots; only the same actual environment and first cut bind.
+
+**Limits:** focused implementation only; no mailbox child/startup/Ready/VM/query/paid or child/native-job cleanup proof, full CI or inherited historical qualification. Child/cancelable native job2, bootstrap/clock3, full input/Ready, cleanup/recovery, Call/credential/producer and full qualification remain separately owned/open.
+
+**Documentation:** current
+
+- [x] **ROOT CAUSE / ISSUE** — next child/native-job stage needs actual input lifetime without retaining Host/Startup slots and forming a root cycle. Git diff against clean17f462bd shows files/environment retained only through those original slots. Read actual source/environment/channel/launch owners and their original HTTP/SQLite controls before edits; no child or job is started here.
+- [x] **FIX** — Arc actual file/environment resources, bind their terminal-only guard bundle before fixed builder preparation, retain partial binding on error. Physical channel itself is Arc-held; no Host/Startup/source-slot backreference, new root, supplied factory, process or native job. Match actual environment by identity and exact first cut, not reconstructed DATA.
+- [x] **ADDRESSED** — project_env cargo test --locked -j1 -p reasonbraid-node --lib node::mailbox::host::startup::sources::terminal_input_tests:: -- --nocapture --test-threads=1 exits0:1 passed/191 filtered, compile21.15s/test0.07s. Actual80-file and installed-environment weak handles stay live after outer aliases drop, until last physical owner drops; foreign environment/renewed cut refuse. Logs target/mailbox-terminal-inputs_2026-11-10/terminal.log.
+- [x] **NO REGRESSION** — same project_env cargo test --locked -j1 selected exact original preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reconstructing_rows HTTP+SQLite control1 passed/191 filtered2.72s, proves same actual terminal inputs bind; original claim/alias/canceled SQL wait/current policy/profile/full hold/ first cut remain. Physical mailbox_channel::tests::2 passed/190 filtered: bounded pool/flags/cut and native failed-spawn/stdin EOF ownership. Native original.log and physical.log retained beside terminal.log; all jobs consumed0. Fresh native RAM admission in ram-before.json; -j1, no VM or memory-peak claim.
+- [x] **LOCKSTEP** — messages/qualification book, owning record/index/pointer and reviewed selected Rust source hashes aligned; static checker exits0/422 inputs. Python mailbox80-file snapshot unchanged. Finish record before deriving views; normal hooks/commit, brief0/clean boundary precede next child-stage edits.
+
 ## 2026-11-10 — Protect initial CI imports before shared environment setup
 
 `REASONBRAID-REPAIR-1322` · `PEER-COLLAB.4.4.14.2` · source: `docs/tasks/PEER-COLLAB.md`
@@ -351,19 +367,3 @@ repaired firmware-v2 carrier now passes the required actual full diagnostic: ori
 - [x] **NO REGRESSION / CUSTODY** — original input unchanged,20 preparation FDs/4boot/3directory handles close,3inheritedFD scope retained; all source/ fixture threads and sockets consumed. Actual direct Child0/reap/group/output/ finalCPU and private causes0 consumed. Native no-background census exits0, handoff: OK. Host observations do not claim continuous whole-job peak RAM; actual native resource monitor retains its514 samples and old finite guards.
 - [x] **EXPOSED DOCUMENTATION DEFECT** — affected messages section still calls firmware-v2 unrun and presents earlier7e64a44f remote failures as current. Source-read and R1283/R1287 canonical records establish exact clean131d9f6f local and published521c9c30 remote qualification. Correct current narrative while keeping original failures/one-time exception/P1 causes historical and later-source full/remote limits. No new CI claim or remote run is invented.
 - [x] **LOCKSTEP** — book documents actual full diagnostic evidence/limitations; current publication paragraph reconciled to canonical receipts. Live status adds scoped local physical result without changing Mostly Done or production gates. Tree/index/MEMORY advance to scheduled placement12 (read-ahead34–42, complete relevant history still required), then original source binding. Derive pages, normal commit/hooks/brief0 before task switch; no push now.
-
-## 2026-11-08 — Calibrate native VM admission from retained observations without changing runtime guards
-
-`REASONBRAID-REPAIR-1304` · `PEER-COLLAB.4.4.6.2.3.2.2.2.2.2.2.2.2.2.2.2.3.2` · source: `docs/tasks/PEER-COLLAB.md`
-
-refine whole-job expected memory from5GiB to3.5GiB using fixed2GiB guest configuration and retained comparable native VM observed footprints. Minimum host availability6GiB leaves expected2.5GiB headroom. This is an admission forecast, not a new runtime limit, hard cap or peak-memory claim. Actual full opaque probe goal/acceptance carries unchanged into child3.
-
-**Limits:** no actual full firmware-v2 execution, input/provider/answer comparison, cleanup qualification, Node/source/producer/terminal or full CI/remote result. Earlier extra reserved-window request is superseded by calibrated forecast; no project input is needed. Fresh host headroom still controls actual launch.
-
-**Documentation:** current
-
-- [x] **ISSUE / OWNERSHIP** — initial5GiB forecast unnecessarily required7.5GiB availability. Active native leaf owned resource review before updates. Actual headroom fell further during review; recalibration does not manufacture room or make an unlaunched probe successful. Parent physical proof stays open3.
-- [x] **ROOT CAUSE / FIX** — inspect own public fixed runtime arguments and retained actual native footprint observations before refining forecast. Allow 3.5GiB for the job, including substantial margin above about2GiB observed VM footprint, and require6GiB free/normal pressure/start below80% used. Original monitored3GiB footprint guard is not reclassified as a hard containment cap.
-- [x] **ADDRESSED (admission only)** — updated exact native admission reads current memory and refuses at4.7GiB before start. No guest/probe test ran. Save observations/basis, carry exact physical goal and acceptance to child3, commit completed calibration before final resource recheck.
-- [x] **NO REGRESSION** — no source/clock/root/VM/guard change, no old artifact relabeled. Earlier local lifecycle/Core/CLI/compatibility/ZIP and linked9-library docs remain committed/passing; full native/source gates remain. No own job is driving the unavailable headroom; interventions never target other projects.
-- [x] **LOCKSTEP** — tree/index/MEMORY use calibrated6GiB condition and active actual-repeat child3. Derive review, normal hooks/commit/brief0, recheck once more, native census if a resource handoff is necessary. No new confirmation question or publication, and no physical qualification from this record.

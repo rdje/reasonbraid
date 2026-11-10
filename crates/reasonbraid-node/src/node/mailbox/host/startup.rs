@@ -12,6 +12,8 @@ pub use frame::MailboxStartupReadyData;
 #[cfg(unix)]
 mod sources;
 #[cfg(unix)]
+pub(in crate::node) use sources::MailboxWorkerInputs;
+#[cfg(unix)]
 pub use sources::{
     MailboxHostChannelPhase, MailboxHostEnvironmentPhase, MailboxHostSourcesPhase,
     PreparedMailboxHostChannel, PreparedMailboxHostEnvironment, PreparedMailboxHostSources,

@@ -35543,11 +35543,41 @@ silently promoted.
                           current check and native failed-spawn/stdin retention
                           control, no caller argv/program/path/endpoint factory.
                       - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.3.2.2`
-                        Status: `pending`
+                        Status: `active`
                         Goal: actual once-only child/bootstrap/clock with retained
                           original builder/stdio/failure/direct-child custody.
                         Acceptance: native original fixed child startup/refusal,
                           no fake Ready or permission from exit/clock labels.
+                        Children:1 terminal input guards on physical launch;
+                          2 actual child/cancelable native startup custody;
+                          3 once bootstrap/clock and current original checks.
+                        - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.3.2.2.1`
+                          Status: `done`
+                          Owner: REASONBRAID-REPAIR-1323 before edits.
+                          Goal: actual original preparation binds retained source/
+                            installed environment guards to physical launch state
+                            before future native jobs/children; guards retain no
+                            Host/Startup/source-slot backreference or fresh root.
+                          Acceptance: original actual once/alias/current/cancel
+                            controls and direct resource identity/lifetime checks,
+                            same first cut/full hold, no process or paid grant.
+                          Verification: attached R1323 record; focused controls pass.
+                          Commit: REASONBRAID-REPAIR-1323; exact hash through Git.
+                        - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.3.2.2.2`
+                          Status: `pending`
+                          Goal: actual once child with retained builder/direct
+                            child/first errors and cancelable startup job; native
+                            job holds terminal inputs without a Host cycle.
+                          Acceptance: original native start/refusal/cancel and
+                            exact direct-child EOF/wait custody, no Ready/paid use.
+                        - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.3.2.2.3`
+                          Status: `pending`
+                          Goal: once native bootstrap/clock under original first
+                            cut and current gates; no byte/phase substitutes for
+                            actual creator transfer or observed exact clock.
+                          Acceptance: actual original positive/refusal wire and
+                            current-check controls; full input/Ready later3.
+
                       - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.3.2.3`
                         Status: `pending`
                         Goal: original first-cut bounded full input send and
@@ -39761,7 +39791,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.2.3.3.2.2.3.2.2` | `pending` | Verifier P1 canonical/initial-CI lookup repairs pass focused controls, including corrected explicit adjacent-cache seeds. Resume actual mailbox child/bootstrap/clock from retained fixed builder; wire3, cleanup/recovery, Call/credential/producer/full gates remain separate |
+| 1 | `PEER-COLLAB.4.4.6.2.3.3.2.2.3.2.2.2` | `pending` | Same terminal source/environment guards now stay on physical channel without root backreferences; focused controls pass. Resume actual child/cancelable startup custody, then bootstrap/clock; wire3, cleanup/recovery and Call/credential/producer/full gates remain separate |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -68743,3 +68773,44 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   Finish record before derived pages/staging; normal hooks/per-leaf commit and
   brief0 before next code. Actual mailbox wire/cleanup/Call/producer/full remains.
 - Commit: REASONBRAID-REPAIR-1322 (leaf PEER-COLLAB.4.4.14.2).
+
+
+## Change record — PEER-COLLAB.4.4.6.2.3.3.2.2.3.2.2.1
+
+- Change record: 2026-11-10 | REASONBRAID-REPAIR-1323 | Retain mailbox terminal inputs on the physical owner
+- Behavior: actual source/environment guards remain on physical state independently
+  of original host slots; only the same actual environment and first cut bind.
+- Limits: focused implementation only; no mailbox child/startup/Ready/VM/query/paid
+  or child/native-job cleanup proof, full CI or inherited historical qualification.
+  Child/cancelable native job2, bootstrap/clock3, full input/Ready, cleanup/recovery,
+  Call/credential/producer and full qualification remain separately owned/open.
+- Documentation: current
+- [x] **ROOT CAUSE / ISSUE** — next child/native-job stage needs actual input
+  lifetime without retaining Host/Startup slots and forming a root cycle. Git
+  diff against clean17f462bd shows files/environment retained only through those
+  original slots. Read actual source/environment/channel/launch owners and their
+  original HTTP/SQLite controls before edits; no child or job is started here.
+- [x] **FIX** — Arc actual file/environment resources, bind their terminal-only
+  guard bundle before fixed builder preparation, retain partial binding on error.
+  Physical channel itself is Arc-held; no Host/Startup/source-slot backreference,
+  new root, supplied factory, process or native job. Match actual environment by
+  identity and exact first cut, not reconstructed DATA.
+- [x] **ADDRESSED** — project_env cargo test --locked -j1 -p reasonbraid-node
+  --lib node::mailbox::host::startup::sources::terminal_input_tests:: --
+  --nocapture --test-threads=1 exits0:1 passed/191 filtered, compile21.15s/test0.07s.
+  Actual80-file and installed-environment weak handles stay live after outer
+  aliases drop, until last physical owner drops; foreign environment/renewed cut
+  refuse. Logs target/mailbox-terminal-inputs_2026-11-10/terminal.log.
+- [x] **NO REGRESSION** — same project_env cargo test --locked -j1 selected exact
+  original preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reconstructing_rows
+  HTTP+SQLite control1 passed/191 filtered2.72s, proves same actual terminal inputs
+  bind; original claim/alias/canceled SQL wait/current policy/profile/full hold/
+  first cut remain. Physical mailbox_channel::tests::2 passed/190 filtered:
+  bounded pool/flags/cut and native failed-spawn/stdin EOF ownership. Native
+  original.log and physical.log retained beside terminal.log; all jobs consumed0.
+  Fresh native RAM admission in ram-before.json; -j1, no VM or memory-peak claim.
+- [x] **LOCKSTEP** — messages/qualification book, owning record/index/pointer and
+  reviewed selected Rust source hashes aligned; static checker exits0/422 inputs.
+  Python mailbox80-file snapshot unchanged. Finish record before deriving views;
+  normal hooks/commit, brief0/clean boundary precede next child-stage edits.
+- Commit: REASONBRAID-REPAIR-1323 (leaf PEER-COLLAB.4.4.6.2.3.3.2.2.3.2.2.1).

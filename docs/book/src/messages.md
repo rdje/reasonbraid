@@ -2214,6 +2214,15 @@ original channel; `retained_launch()` aliases only a completed retained builder.
 claim marker has no Host/channel backreference and cannot construct custody.
 Failed or canceled preparation never resets that claim.
 
+Before builder preparation, the physical channel also retains the **same actual**
+source-file and installed-environment guards. These guards carry the original
+cut and have no Host, startup or task-slot backreference. They therefore keep
+the terminal native inputs alive independently of outer preparation handles,
+without creating an ownership cycle. A different environment or renewed cut
+cannot replace them. A focused native lifetime control confirms that the last
+physical owner retains both guards and releases them when it drops. This does
+not establish child or background-job cleanup; those consumers remain pending.
+
 `launch.check_local().await` rechecks actual builder resources and all original
 source/profile/interpreter/work/cache/policy/state/cut gates around waits. The
 actual original HTTP/SQLite control passes concurrent claim, complete lookup,

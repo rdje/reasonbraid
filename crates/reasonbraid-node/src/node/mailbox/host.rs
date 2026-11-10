@@ -15,6 +15,8 @@ use tokio::sync::{Mutex, RwLock};
 mod calls;
 pub use calls::{MailboxHostCallLocalIntent, MailboxHostCallPhase, PendingMailboxHostCall};
 mod startup;
+#[cfg(unix)]
+pub(in crate::node) use startup::MailboxWorkerInputs;
 #[cfg(test)]
 pub(super) use startup::{assert_canceled_startup_profile, assert_original_startup_profile};
 #[cfg(unix)]

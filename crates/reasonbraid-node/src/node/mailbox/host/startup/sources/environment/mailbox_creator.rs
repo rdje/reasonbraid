@@ -10,7 +10,7 @@ pub(in crate::node::mailbox::host::startup) use mailbox_launch::assert_original_
 pub use mailbox_launch::{MailboxHostLaunchPhase, PreparedMailboxHostLaunch};
 
 pub(super) struct ChannelSlot {
-    channel: OnceLock<MailboxChannel>,
+    channel: OnceLock<Arc<MailboxChannel>>,
     held: AtomicBool,
     launch: OnceLock<Arc<mailbox_launch::LaunchSlot>>,
 }
@@ -115,7 +115,7 @@ impl PreparedMailboxHostEnvironment {
             .startup
             .check_source_and_cut(&self.sources.startup.host.context)?;
         slot.channel
-            .set(opened.map_err(MailboxHostError::Source)?)
+            .set(Arc::new(opened.map_err(MailboxHostError::Source)?))
             .map_err(|_| MailboxHostError::ChannelIncomplete)?;
         check(self, &slot).await?;
         slot.held.store(true, Ordering::Release);

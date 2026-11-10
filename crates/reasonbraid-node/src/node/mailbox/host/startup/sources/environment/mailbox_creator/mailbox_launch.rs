@@ -103,6 +103,9 @@ impl PreparedMailboxHostChannel {
             .inputs
             .get()
             .ok_or(MailboxHostError::EnvironmentIncomplete)?;
+        physical
+            .bind_inputs(self.environment.worker_inputs()?)
+            .map_err(MailboxHostError::Source)?;
         let prepared = physical.prepare_launch(environment, self.monotonic_deadline());
         self.environment
             .sources
@@ -158,6 +161,10 @@ pub(in crate::node::mailbox::host::startup) async fn assert_original_launch(
     );
     assert_eq!(owner.monotonic_deadline(), first_cut);
     assert_eq!(channel.source_capacity().unwrap(), capacity);
+    let expected_inputs = channel.environment.worker_inputs().unwrap();
+    let physical = channel.slot.channel.get().unwrap();
+    physical.assert_inputs_for_test(&expected_inputs);
+    drop(expected_inputs);
     let recovered = channel.retained_launch().unwrap();
     assert!(owner.is_same_launch(&recovered));
     drop(owner);

@@ -62,6 +62,8 @@ The original environment also retains creator-owned channels, with focused
 once/alias/canceled SQL check and post-wait flag-refusal controls passing. The
 original channel also retains the fixed builder and its stdin. Focused original
 alias/cancellation and native failed-spawn ownership controls pass. The
+physical channel now also retains the same terminal source/environment guards
+without a Host/startup backreference; focused identity/lifetime controls pass. The
 mailbox worker remains unselected; actual child exchange, lifecycle cleanup and
 full loaded-source/runtime qualification are still pending. Ownership and the
 retained diagnostic are under `docs/tasks/PEER-COLLAB.md` and

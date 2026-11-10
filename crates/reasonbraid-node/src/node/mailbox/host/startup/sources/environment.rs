@@ -12,7 +12,7 @@ pub use mailbox_creator::{MailboxHostLaunchPhase, PreparedMailboxHostLaunch};
 
 // No original Host/Startup/Source backreference from the retained physical slot.
 pub(super) struct EnvironmentSlot {
-    inputs: OnceLock<MailboxWorkerEnvironment>,
+    inputs: OnceLock<Arc<MailboxWorkerEnvironment>>,
     held: AtomicBool,
     channel: OnceLock<Arc<mailbox_creator::ChannelSlot>>,
 }
@@ -112,7 +112,7 @@ impl PreparedMailboxHostSources {
             .startup
             .check_source_and_cut(&self.startup.host.context)?;
         slot.inputs
-            .set(opened.map_err(MailboxHostError::Source)?)
+            .set(Arc::new(opened.map_err(MailboxHostError::Source)?))
             .map_err(|_| MailboxHostError::EnvironmentIncomplete)?;
         check(self, &slot).await?;
         slot.held.store(true, Ordering::Release);
@@ -120,6 +120,27 @@ impl PreparedMailboxHostSources {
     }
 }
 impl PreparedMailboxHostEnvironment {
+    fn worker_inputs(&self) -> Result<super::MailboxWorkerInputs, MailboxHostError> {
+        if !self.slot.held.load(Ordering::Acquire) {
+            return Err(MailboxHostError::EnvironmentIncomplete);
+        }
+        Ok(super::MailboxWorkerInputs {
+            files: self
+                .sources
+                .slot
+                .files
+                .get()
+                .ok_or(MailboxHostError::SourcesIncomplete)?
+                .clone(),
+            environment: self
+                .slot
+                .inputs
+                .get()
+                .ok_or(MailboxHostError::EnvironmentIncomplete)?
+                .clone(),
+            cut: self.monotonic_deadline(),
+        })
+    }
     /// Current original local/policy/profile/source/installed-input observation.
     /// Actual channel/Call, credentials, native joins and paid gates stay separate.
     pub async fn check_local(&self) -> Result<(), MailboxHostError> {

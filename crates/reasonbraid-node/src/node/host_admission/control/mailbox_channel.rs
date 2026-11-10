@@ -6,6 +6,7 @@ use std::time::Instant;
 
 use super::{refused, MailboxWorkerEnvironment};
 use crate::node::host_admission::guest_control::SerialChannels;
+use crate::node::mailbox::MailboxWorkerInputs;
 
 pub(in crate::node) struct MailboxChannel {
     state: Mutex<ChannelState>,
@@ -15,9 +16,15 @@ struct ChannelState {
     command: Option<Command>,
     launch_attempted: bool,
     prepared: bool,
+    // Terminal file/environment guards outlive native stdio/child consumers;
+    // they retain no original Host/Startup/slot and create no root cycle.
+    inputs: Option<MailboxWorkerInputs>,
 }
 impl ChannelState {
     fn check(&self) -> io::Result<()> {
+        if let Some(inputs) = &self.inputs {
+            inputs.check()?;
+        }
         if self.prepared {
             if self.command.is_none() || self.channels.has_stdin() {
                 return Err(refused("original fixed mailbox builder missing"));
@@ -39,6 +46,7 @@ impl MailboxChannel {
                 command: None,
                 launch_attempted: false,
                 prepared: false,
+                inputs: None,
             }),
         };
         owner.check(cut)?;
@@ -73,6 +81,13 @@ impl MailboxChannel {
         if std::mem::replace(&mut state.launch_attempted, true) {
             return Err(refused("original mailbox launch builder already claimed"));
         }
+        if state
+            .inputs
+            .as_ref()
+            .is_some_and(|inputs| !inputs.matches_launch(environment, cut))
+        {
+            return Err(refused("original mailbox terminal environment mismatch"));
+        }
         state.channels.check_preparation()?;
         state.command = Some(environment.fixed_command(cut)?);
         let stdin = state.channels.take_stdin()?;
@@ -84,6 +99,22 @@ impl MailboxChannel {
         state.prepared = true;
         state.check()?;
         remaining(cut)
+    }
+    pub(in crate::node) fn bind_inputs(&self, inputs: MailboxWorkerInputs) -> io::Result<()> {
+        let mut state = self
+            .state
+            .lock()
+            .map_err(|_| refused("original mailbox channel lock poisoned"))?;
+        if state.inputs.is_some() || state.launch_attempted {
+            return Err(refused("original mailbox terminal inputs already claimed"));
+        }
+        // Store actual guards before any later fallible inspection or handoff.
+        state.inputs = Some(inputs);
+        state
+            .inputs
+            .as_ref()
+            .expect("terminal inputs installed")
+            .check()
     }
     pub(in crate::node) fn check_launch(&self, cut: Instant) -> io::Result<()> {
         remaining(cut)?;
@@ -104,6 +135,17 @@ impl MailboxChannel {
             .unwrap()
             .channels
             .set_preparation_inheritable_for_test(inheritable);
+    }
+    #[cfg(test)]
+    pub(in crate::node) fn assert_inputs_for_test(&self, expected: &MailboxWorkerInputs) {
+        assert!(self
+            .state
+            .lock()
+            .unwrap()
+            .inputs
+            .as_ref()
+            .unwrap()
+            .is_same_inputs(expected));
     }
 }
 fn remaining(cut: Instant) -> io::Result<()> {

@@ -109,6 +109,14 @@ async fn preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reco
     frame4["result"]["command"]["root"]["root_message_id"] = json!("input4");
     frame4["result"]["command"]["reservation"]["reservation_id"] =
         json!(reasonbraid_core::MailboxReservationId::new());
+    let (key5, command5) = (RequestId::new(), MailboxCommandId::new());
+    let mut frame5 = frame4.clone();
+    frame5["result"]["request_id"] = json!(key5);
+    frame5["result"]["command"]["command_id"] = json!(command5);
+    frame5["result"]["command"]["input"]["message_id"] = json!("input5");
+    frame5["result"]["command"]["root"]["root_message_id"] = json!("input5");
+    frame5["result"]["command"]["reservation"]["reservation_id"] =
+        json!(reasonbraid_core::MailboxReservationId::new());
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let url = format!("http://{}", listener.local_addr().unwrap());
     let node = open(&path, &url, id).await;
@@ -138,6 +146,7 @@ async fn preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reco
             let frame2 = frame2.clone();
             let frame3 = frame3.clone();
             let frame4 = frame4.clone();
+            let frame5 = frame5.clone();
             let config_path = config_path.clone();
             let config = config.clone();
             async move {
@@ -148,7 +157,7 @@ async fn preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reco
                 assert_eq!(request.as_parts().lease_epoch, 7);
                 let value = match request.as_parts().operation {
                     MailboxWireOperation::Claim { request_id } => {
-                        assert!(request_id == key || request_id == key2 || request_id == key3 || request_id == key4);
+                        assert!(request_id == key || request_id == key2 || request_id == key3 || request_id == key4 || request_id == key5);
                         assert!(controller.mailbox_claim(request_id).await.unwrap().is_some());
                         if request_id == key {
                             frame
@@ -156,12 +165,14 @@ async fn preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reco
                             frame2
                         } else if request_id == key3 {
                             frame3
-                        } else {
+                        } else if request_id == key4 {
                             frame4
+                        } else {
+                            frame5
                         }
                     }
                     MailboxWireOperation::Receipt { command_id } => {
-                        assert!(command_id == command || command_id == command2 || command_id == command3 || command_id == command4);
+                        assert!(command_id == command || command_id == command2 || command_id == command3 || command_id == command4 || command_id == command5);
                         assert!(controller.mailbox_command(command_id).await.unwrap().is_some());
                         json!({"channel_version":9,"result":{
                             "kind":"received","command_id":command_id,"exposed_at":issued,
@@ -169,7 +180,7 @@ async fn preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reco
                         }})
                     }
                     MailboxWireOperation::CheckStart { command_id } => {
-                        assert!(command_id == command || command_id == command2 || command_id == command3 || command_id == command4);
+                        assert!(command_id == command || command_id == command2 || command_id == command3 || command_id == command4 || command_id == command5);
                         count.fetch_add(1, Ordering::SeqCst);
                         let attempt = controller.mailbox_attempt(command_id).await.unwrap().unwrap();
                         assert_eq!(attempt.status, ProviderAttemptState::Prepared);
@@ -627,6 +638,38 @@ async fn preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reco
         );
         drop(allocation_original);
 
+        #[cfg(unix)]
+        {
+            let MailboxClaimProgress::Original {
+                original: native_original,
+                ..
+            } = node
+                .claim_mailbox_delivery(key5, &policy_name)
+                .await
+                .unwrap()
+            else {
+                panic!("expected actual native-start original")
+            };
+            let prepared = node
+                .prepare_mailbox_original(&native_original, &policy_name)
+                .await
+                .unwrap();
+            let native_hold = prepared.local_hold().clone();
+            let host = node
+                .attach_mailbox_host(prepared, &policy_name)
+                .await
+                .unwrap();
+            let native_cut = host.monotonic_deadline();
+            let intent = host.record_local_start_intent().await.unwrap();
+            crate::node::mailbox::host::assert_canceled_mailbox_child_startup(&intent, &fixture)
+                .await;
+            assert_eq!(host.monotonic_deadline(), native_cut);
+            assert_eq!(
+                reader.mailbox_local_hold(command5).await.unwrap().unwrap(),
+                native_hold
+            );
+        }
+
         // A second actual original's confirmed hold loss is refused, not repaired.
         let MailboxClaimProgress::Original {
             original: missing, ..
@@ -665,7 +708,10 @@ async fn preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reco
         assert!(reopened.pending_mailbox_original(command).is_none());
         assert!(reopened.pending_mailbox_host(command).await.is_none());
         assert_eq!(node.journal().counts().await.unwrap(), counts);
-        assert_eq!(checks.load(Ordering::SeqCst), 9);
+        assert_eq!(
+            checks.load(Ordering::SeqCst),
+            if cfg!(unix) { 10 } else { 9 }
+        );
         assert!(!format!("{host:?}").contains(TOKEN));
         let weak = Arc::downgrade(&node.mailbox);
         drop(third);

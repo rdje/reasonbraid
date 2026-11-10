@@ -5,6 +5,10 @@ use std::sync::{Arc, OnceLock};
 use std::time::Instant;
 
 mod environment;
+#[cfg(test)]
+pub(in crate::node::mailbox::host::startup) use environment::{
+    assert_canceled_child_startup, assert_original_child,
+};
 mod files;
 #[cfg(test)]
 pub(super) use environment::{assert_original_channel, assert_original_environment};
@@ -12,7 +16,10 @@ pub use environment::{
     MailboxHostChannelPhase, MailboxHostEnvironmentPhase, PreparedMailboxHostChannel,
     PreparedMailboxHostEnvironment,
 };
-pub use environment::{MailboxHostLaunchPhase, PreparedMailboxHostLaunch};
+pub use environment::{
+    MailboxHostChildPhase, MailboxHostLaunchPhase, PreparedMailboxHostChild,
+    PreparedMailboxHostLaunch,
+};
 
 // No Host/Startup backreference. The original startup retains this slot, while
 // returned handles retain the actual startup and this same private slot.

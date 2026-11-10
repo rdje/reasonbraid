@@ -7,8 +7,15 @@ use std::time::Instant;
 mod mailbox_creator;
 #[cfg(test)]
 pub(in crate::node::mailbox::host::startup) use mailbox_creator::assert_original_channel;
+#[cfg(test)]
+pub(in crate::node::mailbox::host::startup) use mailbox_creator::{
+    assert_canceled_child_startup, assert_original_child,
+};
 pub use mailbox_creator::{MailboxHostChannelPhase, PreparedMailboxHostChannel};
-pub use mailbox_creator::{MailboxHostLaunchPhase, PreparedMailboxHostLaunch};
+pub use mailbox_creator::{
+    MailboxHostChildPhase, MailboxHostLaunchPhase, PreparedMailboxHostChild,
+    PreparedMailboxHostLaunch,
+};
 
 // No original Host/Startup/Source backreference from the retained physical slot.
 pub(super) struct EnvironmentSlot {

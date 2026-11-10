@@ -113,7 +113,10 @@ pub use node::{
     PreparedMailboxHostChannel, PreparedMailboxHostEnvironment, PreparedMailboxHostSources,
 };
 #[cfg(unix)]
-pub use node::{MailboxHostLaunchPhase, PreparedMailboxHostLaunch};
+pub use node::{
+    MailboxHostChildPhase, MailboxHostLaunchPhase, PreparedMailboxHostChild,
+    PreparedMailboxHostLaunch,
+};
 pub use node::{
     MailboxInspectionError, MailboxLiveStage, MailboxOriginalHistory, MailboxOriginalObservation,
 };

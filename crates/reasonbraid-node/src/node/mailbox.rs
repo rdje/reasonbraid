@@ -22,7 +22,10 @@ pub use host::{
     PreparedMailboxHostChannel, PreparedMailboxHostEnvironment, PreparedMailboxHostSources,
 };
 #[cfg(unix)]
-pub use host::{MailboxHostLaunchPhase, PreparedMailboxHostLaunch};
+pub use host::{
+    MailboxHostChildPhase, MailboxHostLaunchPhase, PreparedMailboxHostChild,
+    PreparedMailboxHostLaunch,
+};
 mod inspection;
 pub use host::{
     MailboxHostAttachError, MailboxHostAttachment, MailboxHostCallLocalIntent,

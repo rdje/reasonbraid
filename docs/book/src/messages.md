@@ -2245,8 +2245,8 @@ It requires its retained terminal inputs, the prepared builder and the exact
 first cut. Successful OS spawn stores the actual `Child` before releasing the
 builder. Failed spawn retains that builder and its stdin, together with the
 first actual error. Spawn alone establishes no loaded-source or Ready result.
-The original-host async startup factory is still pending; ordinary worker roots
-continue to leave this mailbox path unselected.
+The original-host async startup factory is described below; ordinary worker
+roots continue to leave this mailbox path unselected.
 
 Direct cleanup closes the original channel to request EOF, then waits on the
 held `Child`. It uses no PID/group signal and does not renew or require the work
@@ -2260,7 +2260,53 @@ after the actual original cut expires, failed-spawn stdin/error retention and
 exclusive Drop followed by a native parent `ECHILD` observation. The latter is
 an observer of direct-child cleanup, never PID-based custody. No bootstrap,
 clock, full input, Ready, VM/query, provider, descendant-cleanup or paid-use result
-is established. Async cancellation/join and lifecycle recovery remain separate.
+is established. Broader lifecycle recovery remains separate.
+
+#### Start the original fixed child and retain its native jobs
+
+`launch.start_child().await` now claims startup once, before any SQL wait. It
+checks the original inputs and local gates, stores a native thread handle on
+the original launch slot, and then awaits and joins that exact thread. The
+thread starts only the retained fixed builder and carries the physical terminal
+owner and first cut; it has no Host, startup or task-slot backreference. No native
+mutex spans an await. Current native resource checks return `WouldBlock` while
+another native operation owns their mutex.
+
+```rust
+let launch = channel.prepare_launch().await?;
+let child = launch.start_child().await?;
+child.check_local().await?; // Current direct-child custody, with no Ready or paid grant.
+child.finish_child_cleanup().await?;
+```
+
+The sealed `PreparedMailboxHostChild` retains the same original launch and
+complete startup slot. `launch.retained_child()` aliases only a completed
+startup, including after returned-handle loss. Its current check repeats all
+original gates around waits and verifies actual unwaited Child custody. The
+phase values `Unclaimed`, `Claimed`, `Started`, `CleanupClaimed` and `Cleaned`
+are as-of DATA. A completed startup can still be aliased after cleanup; its
+current check then refuses. Phase, PID and exit data cannot construct custody.
+
+If startup errors or its future is canceled, retain `launch` and call
+`launch.finish_child_cleanup().await`. This recovers the same incomplete claim,
+requests original EOF, waits on the exact Child and consumes both native jobs.
+It needs no live work cut or successful current admission. A canceled cleanup
+future leaves the same jobs available for another cleanup wait. Registration
+and cleanup are ordered so a new start job cannot appear after cleanup has
+closed registration. Final exclusive job Drop joins any remaining native thread;
+it never detaches the job. Cleanup can therefore outlive the work deadline.
+The first actual startup error remains retained and is returned even when
+direct cleanup succeeds. Cleanup failures remain failed, with broader recovery
+still owned separately.
+
+The actual HTTP/SQLite/native control passes concurrent startup, complete lookup,
+handle loss, canceled current checks and post-wait policy/profile refusal through
+the child handle. A separate actual original is canceled after real spawn while
+its native startup thread is paused. Cleanup reaps that child before the paused
+thread returns, survives cancellation of its own future, then joins both original
+threads after release. Full hold and first cut remain unchanged. These are focused
+ownership checks; bootstrap/clock, full input/Ready, Call/credential/producer,
+final-root-drop faults and full runtime qualification remain separately owned.
 
 ### Retain an original call before its data write
 

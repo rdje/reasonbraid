@@ -19,7 +19,10 @@ pub use sources::{
     PreparedMailboxHostChannel, PreparedMailboxHostEnvironment, PreparedMailboxHostSources,
 };
 #[cfg(unix)]
-pub use sources::{MailboxHostLaunchPhase, PreparedMailboxHostLaunch};
+pub use sources::{
+    MailboxHostChildPhase, MailboxHostLaunchPhase, PreparedMailboxHostChild,
+    PreparedMailboxHostLaunch,
+};
 
 /// As-of local observation. ProfileHeld authenticates no worker or readiness.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -262,6 +265,8 @@ pub(in crate::node::mailbox) async fn assert_original_startup_profile(
     let channel = sources::assert_original_channel(environment, writer).await;
     #[cfg(unix)]
     let launch = sources::assert_original_launch(channel, writer).await;
+    #[cfg(unix)]
+    let child = sources::assert_original_child(launch, writer).await;
     assert_eq!(startup.monotonic_deadline(), cut);
     assert_eq!(host.monotonic_deadline(), first_cut);
 
@@ -269,7 +274,7 @@ pub(in crate::node::mailbox) async fn assert_original_startup_profile(
     disabled["enabled"] = serde_json::json!(false);
     std::fs::write(policy_path, serde_json::to_vec(&disabled).unwrap()).unwrap();
     #[cfg(unix)]
-    let denied = launch.check_local().await;
+    let denied = child.check_local().await;
     #[cfg(not(unix))]
     let denied = startup.check_local().await;
     std::fs::write(policy_path, serde_json::to_vec(policy_data).unwrap()).unwrap();
@@ -278,7 +283,7 @@ pub(in crate::node::mailbox) async fn assert_original_startup_profile(
 
     let block = writer.begin_with("BEGIN IMMEDIATE").await.unwrap();
     #[cfg(unix)]
-    let mut checking = Box::pin(launch.check_local());
+    let mut checking = Box::pin(child.check_local());
     #[cfg(not(unix))]
     let mut checking = Box::pin(startup.check_local());
     assert!(
@@ -307,6 +312,16 @@ pub(in crate::node::mailbox) async fn assert_original_startup_profile(
         Err(MailboxHostError::StartupClaimed)
     ));
     assert_eq!(startup.profile().fixture_port(), 4313);
+    #[cfg(unix)]
+    child.finish_child_cleanup().await.unwrap();
+}
+
+#[cfg(all(test, unix))]
+pub(in crate::node::mailbox) async fn assert_canceled_mailbox_child_startup(
+    intent: &MailboxHostLocalIntent,
+    fixture: &reasonbraid_core::fixture::Fixture,
+) {
+    sources::assert_canceled_child_startup(intent, fixture).await;
 }
 
 #[cfg(test)]

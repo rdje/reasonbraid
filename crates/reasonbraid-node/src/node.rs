@@ -136,7 +136,10 @@ pub use mailbox::{
     PreparedMailboxHostChannel, PreparedMailboxHostEnvironment, PreparedMailboxHostSources,
 };
 #[cfg(unix)]
-pub use mailbox::{MailboxHostLaunchPhase, PreparedMailboxHostLaunch};
+pub use mailbox::{
+    MailboxHostChildPhase, MailboxHostLaunchPhase, PreparedMailboxHostChild,
+    PreparedMailboxHostLaunch,
+};
 
 /// What became of a journaled event handed to [`Node::deliver_journaled_event`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

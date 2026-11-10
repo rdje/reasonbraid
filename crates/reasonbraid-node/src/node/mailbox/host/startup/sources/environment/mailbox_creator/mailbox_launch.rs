@@ -1,13 +1,22 @@
 //! Fixed builder/original stdin custody on the actual original channel.
 use super::{MailboxHostError, PreparedMailboxHostChannel};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 use std::time::Instant;
+mod mailbox_child;
+#[cfg(test)]
+pub(in crate::node::mailbox::host::startup) use mailbox_child::{
+    assert_canceled_child_startup, assert_original_child,
+};
+pub use mailbox_child::{MailboxHostChildPhase, PreparedMailboxHostChild};
 
 // Claim/complete marker only. The actual Command stays in the original channel;
 // no Host/Channel backreference is stored in this retained slot.
 pub(super) struct LaunchSlot {
     prepared: AtomicBool,
+    child: OnceLock<Arc<mailbox_child::ChildSlot>>,
+    #[cfg(test)]
+    before_native_return: OnceLock<Arc<dyn Fn() + Send + Sync>>,
 }
 
 /// As-of builder preparation DATA, never a child/Ready or launch permission.
@@ -26,7 +35,7 @@ pub struct PreparedMailboxHostLaunch {
 }
 impl std::fmt::Debug for PreparedMailboxHostLaunch {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        formatter.write_str("PreparedMailboxHostLaunch { fixed builder/stdin; no child }")
+        formatter.write_str("PreparedMailboxHostLaunch { original fixed launch custody; no Ready }")
     }
 }
 fn alias(channel: &PreparedMailboxHostChannel, slot: Arc<LaunchSlot>) -> PreparedMailboxHostLaunch {
@@ -86,6 +95,9 @@ impl PreparedMailboxHostChannel {
     pub async fn prepare_launch(&self) -> Result<PreparedMailboxHostLaunch, MailboxHostError> {
         let slot = Arc::new(LaunchSlot {
             prepared: AtomicBool::new(false),
+            child: OnceLock::new(),
+            #[cfg(test)]
+            before_native_return: OnceLock::new(),
         });
         self.slot
             .launch

@@ -15,6 +15,8 @@ use tokio::sync::{Mutex, RwLock};
 mod calls;
 pub use calls::{MailboxHostCallLocalIntent, MailboxHostCallPhase, PendingMailboxHostCall};
 mod startup;
+#[cfg(all(test, unix))]
+pub(super) use startup::assert_canceled_mailbox_child_startup;
 #[cfg(unix)]
 pub(in crate::node) use startup::MailboxWorkerInputs;
 #[cfg(test)]
@@ -25,7 +27,10 @@ pub use startup::{
     PreparedMailboxHostChannel, PreparedMailboxHostEnvironment, PreparedMailboxHostSources,
 };
 #[cfg(unix)]
-pub use startup::{MailboxHostLaunchPhase, PreparedMailboxHostLaunch};
+pub use startup::{
+    MailboxHostChildPhase, MailboxHostLaunchPhase, PreparedMailboxHostChild,
+    PreparedMailboxHostLaunch,
+};
 pub use startup::{MailboxHostStartupPhase, MailboxStartupReadyData, PreparedMailboxHostStartup};
 
 // The context deliberately owns no Node/Original-slot strong backreference.
@@ -240,6 +245,8 @@ pub enum MailboxHostError {
     ChannelIncomplete,
     LaunchClaimed,
     LaunchIncomplete,
+    ChildClaimed,
+    ChildIncomplete,
     ProfileMismatch,
     Closing,
     History,
@@ -291,6 +298,10 @@ impl std::fmt::Display for MailboxHostError {
             Self::ChannelIncomplete => "mailbox original creator channel is incomplete",
             Self::LaunchClaimed => "mailbox original fixed launch builder is already claimed",
             Self::LaunchIncomplete => "mailbox original fixed launch builder is incomplete",
+            Self::ChildClaimed => "mailbox original fixed child startup is already claimed",
+            Self::ChildIncomplete => {
+                "mailbox original fixed child startup is incomplete or closing"
+            }
             Self::ProfileMismatch => "mailbox startup profile conflicts with original selections",
             Self::Closing => "mailbox original is closing or closed",
             Self::History => "mailbox host original history is incomplete or conflicts",

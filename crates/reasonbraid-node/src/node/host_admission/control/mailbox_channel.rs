@@ -1,7 +1,7 @@
 //! Physical creator, fixed child and direct cleanup; original binding is separate.
 use std::io;
 use std::process::{Child, Command, ExitStatus};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, MutexGuard, TryLockError};
 use std::time::Instant;
 
 use super::{refused, MailboxWorkerEnvironment};
@@ -114,6 +114,16 @@ impl std::error::Error for RetainedError {
     }
 }
 impl MailboxChannel {
+    // Async current checks must not block behind native spawn or child wait.
+    fn current_state(&self) -> io::Result<MutexGuard<'_, ChannelState>> {
+        self.state.try_lock().map_err(|error| match error {
+            TryLockError::WouldBlock => io::Error::new(
+                io::ErrorKind::WouldBlock,
+                "original mailbox native operation in flight",
+            ),
+            TryLockError::Poisoned(_) => refused("original mailbox channel lock poisoned"),
+        })
+    }
     pub(in crate::node) fn create(original_calls: u64, cut: Instant) -> io::Result<Self> {
         remaining(cut)?;
         let channels = SerialChannels::create(Some(original_calls))?;
@@ -140,17 +150,11 @@ impl MailboxChannel {
     }
     pub(in crate::node) fn check(&self, cut: Instant) -> io::Result<()> {
         remaining(cut)?;
-        self.state
-            .lock()
-            .map_err(|_| refused("original mailbox channel lock poisoned"))?
-            .check()?;
+        self.current_state()?.check()?;
         remaining(cut)
     }
     pub(in crate::node) fn capacity(&self) -> io::Result<usize> {
-        let state = self
-            .state
-            .lock()
-            .map_err(|_| refused("original mailbox channel lock poisoned"))?;
+        let state = self.current_state()?;
         state.check()?;
         Ok(state.channels.capacity())
     }
@@ -204,10 +208,7 @@ impl MailboxChannel {
     }
     pub(in crate::node) fn check_launch(&self, cut: Instant) -> io::Result<()> {
         remaining(cut)?;
-        let state = self
-            .state
-            .lock()
-            .map_err(|_| refused("original mailbox channel lock poisoned"))?;
+        let state = self.current_state()?;
         if !state.prepared {
             return Err(refused("original mailbox launch builder incomplete"));
         }
@@ -245,10 +246,7 @@ impl MailboxChannel {
     /// Current resource observation of an actual unwaited direct Child only.
     pub(in crate::node) fn check_child(&self, cut: Instant) -> io::Result<()> {
         remaining(cut)?;
-        let state = self
-            .state
-            .lock()
-            .map_err(|_| refused("original mailbox channel lock poisoned"))?;
+        let state = self.current_state()?;
         if !state.started || state.child.is_none() {
             return Err(refused("original mailbox direct child missing"));
         }
@@ -261,6 +259,11 @@ impl MailboxChannel {
             .lock()
             .map_err(|_| refused("original mailbox channel lock poisoned"))?
             .stop_and_wait()
+    }
+    #[cfg(test)]
+    pub(in crate::node) fn has_waited_child_for_test(&self) -> bool {
+        let state = self.state.lock().unwrap();
+        state.status.is_some() && state.child.is_none()
     }
     #[cfg(test)]
     pub(in crate::node) fn native_child_for_test(&self) -> u32 {
@@ -364,6 +367,24 @@ mod tests {
         for (calls, expected) in [(1, 1), (8, 8), (u64::MAX, 8)] {
             let channel = MailboxChannel::create(calls, cut).unwrap();
             assert_eq!(channel.capacity().unwrap(), expected);
+            let held = channel.state.lock().unwrap();
+            assert_eq!(
+                channel.check(cut).unwrap_err().kind(),
+                io::ErrorKind::WouldBlock
+            );
+            assert_eq!(
+                channel.capacity().unwrap_err().kind(),
+                io::ErrorKind::WouldBlock
+            );
+            assert_eq!(
+                channel.check_launch(cut).unwrap_err().kind(),
+                io::ErrorKind::WouldBlock
+            );
+            assert_eq!(
+                channel.check_child(cut).unwrap_err().kind(),
+                io::ErrorKind::WouldBlock
+            );
+            drop(held);
             channel.check(cut).unwrap();
             channel.set_inheritable_for_test(true);
             assert!(channel.check(cut).is_err());

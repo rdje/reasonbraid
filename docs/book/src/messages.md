@@ -2526,6 +2526,52 @@ runtime or production qualification follows.
 
 ### Retain an original call before its data write
 
+#### Compare supplied Call labels with the original
+
+`startup.parse_call_offer(expected_sequence, payload).await` checks bounded
+protocol-5 `guest_mailbox_call` DATA against the retained original scope and the
+SHA-256 of its complete encoded mailbox input. It repeats original current
+checks around validation, preserving the first cut. Repeated parses claim no
+native receive or Call slot. `MailboxStartupCallData` contains labels only.
+
+| Field | Accepted DATA |
+| --- | --- |
+| `protocol`, `kind` | Exactly `5`, `guest_mailbox_call`; older task/serial families refuse. |
+| `scope_id` | The original startup scope. |
+| `sequence` | The expected ordinal, from 1 through the original held calls, capped at the physical ceiling of 8. |
+| `work` | Canonical repository-relative path: at most 1,024 bytes, 16 components, 255 bytes per component. No file is opened. |
+| `request_bytes` | From 1 through 2,097,152; actual held file extent remains a later check. |
+| `output_tokens` | From 1 through the original held output-token maximum, capped at 2,048. This is not a new allocation. |
+| `request_sha256` | Exactly 64 lowercase hexadecimal characters; no request bytes are read or authenticated here. |
+| `input_sha256` | The complete original mailbox envelope's SHA-256, including metadata and body. |
+
+The JSON payload is 1–4,096 bytes, excluding its four-byte length prefix.
+Unknown/missing/duplicate fields, invalid types, nonfinite numbers, unsafe paths,
+foreign scope, changed input digest or enlarged caps refuse. A matching work
+name or digest establishes no actual source/file/credential custody.
+
+```rust
+let labels = startup.parse_call_offer(1, &bounded_payload).await?;
+let request_length_label = labels.request_bytes(); // DATA, not a held file
+```
+
+The independent Python `harness_mailbox_call_wire.parse_call` and `call_frame`
+use the same closed field family and fixed physical caps. The encoder checks
+field bounds before allocating encoded JSON; it returns bytes without sending
+them. Its generic DATA checks do not know the Node's current scope or smaller
+held maxima. Focused original Rust → Python → Rust controls check that agreement,
+original comparisons and canceled current SQL checks, alongside Python bounds/
+duplicate/type/path/pre-encoding refusal controls.
+
+This codec is unselected by the fixed mailbox worker. Its existing 80 loaded
+source files are unchanged; the reviewed namespace additionally names the new
+unused module. The worker still prepares files and waits for EOF. Actual Call
+receipt, protected request/provider/credential association, execution and usage
+accounting remain separate work. No new native positive Call or paid-use
+qualification follows from these DATA controls.
+
+#### Retain the local call allocation
+
 The source adds `MailboxHostLocalIntent::reserve_local_call(maximum)`. The
 pure maximum check uses the same finite one-call, positive-wall and2MiB byte
 bounds as the Journal API. Before a local/SQL check can wait, the actual host

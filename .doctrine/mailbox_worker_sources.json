@@ -1,4 +1,6 @@
 {
+  "version": 1,
+  "scope": "unselected-mailbox-worker-flat-source-review",
   "entrypoint": "scripts/harness_mailbox_worker.py",
   "namespace": [
     "scripts/assess_harness_guest.py",
@@ -152,6 +154,7 @@
     "scripts/harness_inference_broker.py",
     "scripts/harness_mailbox_answer.py",
     "scripts/harness_mailbox_answer_wire.py",
+    "scripts/harness_mailbox_call_wire.py",
     "scripts/harness_mailbox_execution.py",
     "scripts/harness_mailbox_firmware.py",
     "scripts/harness_mailbox_firmware_wire.py",
@@ -276,7 +279,6 @@
     "scripts/tests/",
     "scripts/update_scaffold.sh"
   ],
-  "scope": "unselected-mailbox-worker-flat-source-review",
   "sources": {
     "scripts/harness_apk_stream.py": {
       "bytes": 11609,
@@ -598,6 +600,5 @@
       "bytes": 12451,
       "sha256": "d4c67ace85821b36cc8d7ce126242bbac8e0a84168825fe265e6d09b07628271"
     }
-  },
-  "version": 1
+  }
 }

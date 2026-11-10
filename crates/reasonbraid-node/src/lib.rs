@@ -104,8 +104,8 @@ pub use node::{
 pub use node::{
     MailboxHostAttachError, MailboxHostAttachment, MailboxHostCallLocalIntent,
     MailboxHostCallPhase, MailboxHostError, MailboxHostLocalIntent, MailboxHostLocalPhase,
-    MailboxHostStartupCleanupPhase, MailboxHostStartupPhase, MailboxStartupReadyData,
-    PendingMailboxHostCall, PreparedMailboxHostStartup,
+    MailboxHostStartupCleanupPhase, MailboxHostStartupPhase, MailboxStartupCallData,
+    MailboxStartupReadyData, PendingMailboxHostCall, PreparedMailboxHostStartup,
 };
 #[cfg(unix)]
 pub use node::{

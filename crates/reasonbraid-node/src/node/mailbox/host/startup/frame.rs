@@ -5,6 +5,8 @@ use crate::{
 };
 use serde::Deserialize;
 use std::time::Instant;
+mod mailbox_call_wire;
+pub use mailbox_call_wire::MailboxStartupCallData;
 
 /// Closed readiness DATA. A matching scope proves neither a receive nor source
 /// provenance; the actual original channel/lifecycle must establish those.
@@ -110,7 +112,9 @@ impl PreparedMailboxHostStartup {
 pub(super) async fn assert_startup_wire(
     startup: &PreparedMailboxHostStartup,
     fixture: &reasonbraid_core::fixture::Fixture,
+    writer: &sqlx::SqlitePool,
 ) {
+    mailbox_call_wire::assert_original_call_wire(startup, fixture, writer).await;
     use sha2::{Digest, Sha256};
     use std::process::{Command, Stdio};
     let cut = startup.monotonic_deadline();

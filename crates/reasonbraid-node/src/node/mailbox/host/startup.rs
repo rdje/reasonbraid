@@ -8,7 +8,7 @@ use std::sync::{Arc, OnceLock};
 use std::time::Instant;
 
 mod frame;
-pub use frame::MailboxStartupReadyData;
+pub use frame::{MailboxStartupCallData, MailboxStartupReadyData};
 mod mailbox_cleanup;
 pub use mailbox_cleanup::MailboxHostStartupCleanupPhase;
 #[cfg(unix)]
@@ -270,7 +270,7 @@ pub(in crate::node::mailbox) async fn assert_original_startup_profile(
     );
     startup.check_local().await.unwrap();
     startup.check_local().await.unwrap();
-    frame::assert_startup_wire(&startup, fixture).await;
+    frame::assert_startup_wire(&startup, fixture, writer).await;
     #[cfg(unix)]
     let sources = sources::assert_original_sources(&startup, writer).await;
     #[cfg(unix)]

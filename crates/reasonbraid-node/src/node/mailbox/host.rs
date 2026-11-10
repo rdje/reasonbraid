@@ -43,8 +43,8 @@ pub use startup::{
     PreparedMailboxHostInput, PreparedMailboxHostLaunch, PreparedMailboxHostReady,
 };
 pub use startup::{
-    MailboxHostStartupCleanupPhase, MailboxHostStartupPhase, MailboxStartupReadyData,
-    PreparedMailboxHostStartup,
+    MailboxHostStartupCleanupPhase, MailboxHostStartupPhase, MailboxStartupCallData,
+    MailboxStartupReadyData, PreparedMailboxHostStartup,
 };
 
 // The context deliberately owns no Node/Original-slot strong backreference.

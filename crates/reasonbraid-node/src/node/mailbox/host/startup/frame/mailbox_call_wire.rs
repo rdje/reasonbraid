@@ -1,0 +1,100 @@
+//! Closed protocol5 Call labels compared with the original, never a receive.
+use super::PreparedMailboxHostStartup;
+use crate::{MailboxHostError, HOST_CONTROL_FRAME_BYTES, MAX_MAILBOX_SOURCE_REQUEST_BYTES};
+use serde::Deserialize;
+use sha2::{Digest, Sha256};
+
+/// Untrusted bounded labels only. No original received Call or file custody.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MailboxStartupCallData {
+    protocol: u8,
+    kind: CallKind,
+    scope_id: String,
+    sequence: u64,
+    work: String,
+    request_bytes: u64,
+    output_tokens: u64,
+    request_sha256: String,
+    input_sha256: String,
+}
+#[derive(Deserialize)]
+enum CallKind {
+    #[serde(rename = "guest_mailbox_call")]
+    Mailbox,
+}
+impl std::fmt::Debug for MailboxStartupCallData {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str("MailboxStartupCallData { untrusted labels; no received Call }")
+    }
+}
+impl MailboxStartupCallData {
+    pub fn scope_id(&self) -> &str {
+        &self.scope_id
+    }
+    pub fn sequence(&self) -> u64 {
+        self.sequence
+    }
+    pub fn work(&self) -> &str {
+        &self.work
+    }
+    pub fn request_bytes(&self) -> u64 {
+        self.request_bytes
+    }
+    pub fn output_tokens(&self) -> u64 {
+        self.output_tokens
+    }
+    pub fn request_sha256(&self) -> &str {
+        &self.request_sha256
+    }
+    pub fn input_sha256(&self) -> &str {
+        &self.input_sha256
+    }
+}
+fn digest_label(value: &str) -> bool {
+    value.len() == 64
+        && value
+            .bytes()
+            .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+}
+impl PreparedMailboxHostStartup {
+    /// Parse supplied DATA against this original's scope/full input/caps/current
+    /// gates. This performs no native receive, once claim, file open or dispatch.
+    pub async fn parse_call_offer(
+        &self,
+        expected_sequence: u64,
+        payload: &[u8],
+    ) -> Result<MailboxStartupCallData, MailboxHostError> {
+        self.check_local().await?;
+        let context = &self.host.context;
+        if !(1..=context.hold.held.calls.min(8)).contains(&expected_sequence)
+            || payload.is_empty()
+            || payload.len() > HOST_CONTROL_FRAME_BYTES
+        {
+            return Err(MailboxHostError::StartupData);
+        }
+        let data: MailboxStartupCallData =
+            serde_json::from_slice(payload).map_err(|_| MailboxHostError::StartupData)?;
+        let CallKind::Mailbox = data.kind;
+        if data.protocol != 5
+            || data.scope_id != context.scope
+            || data.sequence != expected_sequence
+            || !(1..=MAX_MAILBOX_SOURCE_REQUEST_BYTES as u64).contains(&data.request_bytes)
+            || !(1..=context.hold.held.output_tokens.min(2048)).contains(&data.output_tokens)
+            || !digest_label(&data.request_sha256)
+            || !digest_label(&data.input_sha256)
+            || data.input_sha256 != format!("{:x}", Sha256::digest(context.run.encoded_payload()))
+        {
+            return Err(MailboxHostError::StartupData);
+        }
+        crate::configuration_path::relative(&data.work)
+            .map_err(|_| MailboxHostError::StartupData)?;
+        self.check_local().await?;
+        Ok(data)
+    }
+}
+
+#[cfg(test)]
+mod tests;
+#[cfg(test)]
+pub(super) use tests::assert_original_call_wire;

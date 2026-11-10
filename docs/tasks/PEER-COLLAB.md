@@ -35754,13 +35754,55 @@ silently promoted.
                       Commit: REASONBRAID-REPAIR-1329; exact hash through Git.
 
               - ID: `PEER-COLLAB.4.4.6.2.3.3.3`
-                Status: `pending`
+                Status: `active`
                 Goal: original received Call and held request/provider credential
                   source association, exact full run/hash/name and current gates
                   after SQL waits, coordinated with host3.2.4.
                 Acceptance: actual original private file/changed name/SQL wait/
                   cancel controls, no copied offer becomes source-origin proof;
                   keep every native/Child/thread/FD owner until actual cleanup.
+                Concrete split before code:1 finite closed protocol5 Call DATA
+                  and independent Python/Rust agreement against original scope/
+                  full input SHA/count/extent/token caps;2 actual once received
+                  Call/native channel/job custody;3 actual held request/provider/
+                  credential source association before original host3.2.4. No
+                  data codec creates native receipt or source/spending authority.
+                - ID: `PEER-COLLAB.4.4.6.2.3.3.3.1`
+                  Status: `done`
+                  Owner: REASONBRAID-REPAIR-1330 before source, clean0d7e6b8b.
+                  Goal: exact bounded protocol5 guest_mailbox_call labels, scope,
+                    sequence/work/request extent/output/request SHA/full input SHA
+                    compared with actual original startup/current gates. Pure
+                    Python frame codec and Rust decoder agree; no files/channels/
+                    credential/VM/provider opened or actual Call/source owner.
+                  Acceptance: focused original Rust→Python→Rust data control,
+                    closed/types/duplicates/family/bounds/input mismatch refusal,
+                    first cut/current unchanged. Runtime80 source bytes unchanged;
+                    explicitly review namespace addition, no route activation.
+                  Limits: fixed mailbox main still prepares files and waits EOF;
+                    no actual native positive Call can be inferred from codecs.
+                    Actual receive2/source3 and producer4/composed/full9 retain
+                    later implementation/qualification owners.
+                  Verification: attached R1330 record; actual original cross-
+                    language DATA/current/caps controls and four Python controls
+                    pass; fixed main still prepares files/waits EOF only.
+                  Commit: REASONBRAID-REPAIR-1330; exact hash through Git.
+                - ID: `PEER-COLLAB.4.4.6.2.3.3.3.2`
+                  Status: `pending`
+                  Goal: same actual Ready/channel once Call read, retained native
+                    job/bounded raw/decoded DATA/current/cut and cleanup, no
+                    public Call owner from supplied payload/phase/work labels.
+                  Acceptance: focused actual EOF/refusal/cancel/native ownership;
+                    positive actual fixed-worker Call requires later producer4
+                    and full9 qualification, not fabricated pipe DATA.
+                - ID: `PEER-COLLAB.4.4.6.2.3.3.3.3`
+                  Status: `pending`
+                  Goal: actual received Call binds held private request/provider/
+                    credential source names/FD/bytes/full original run/digests,
+                    current checks after SQL and retained consumer cleanup.
+                  Acceptance: actual positive/changed-name/foreign/canceled/wait
+                    controls; no copied offer or row becomes custody, no second
+                    generic reservation or detached native owner.
               - ID: `PEER-COLLAB.4.4.6.2.3.3.4`
                 Status: `pending`
                 Goal: focused composed original startup/source preparation
@@ -39964,7 +40006,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.2.3.3.3` | `pending` | Bind original received Call to held request/provider credential sources, full run/hash/name and current gates after waits. Startup implementation has focused checks; producer/composed/full gates remain separate |
+| 1 | `PEER-COLLAB.4.4.6.2.3.3.3.2` | `pending` | Retain actual once Call read from same original Ready/channel/native job and include cleanup. Data codecs pass focused controls; no actual fixed-worker Call positive until producer/full qualification |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -69489,3 +69531,73 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   full feature qualification. Freeze record before generated views, normal
   hooks/commit and brief0/clean boundary before next source work.
 - Commit: REASONBRAID-REPAIR-1329 (leaf PEER-COLLAB.4.4.6.2.3.3.2.2.3.3).
+
+
+## Change record — PEER-COLLAB.4.4.6.2.3.3.3.1
+
+- Change record: 2026-11-10 | REASONBRAID-REPAIR-1330 | Define original-bound protocol5 Call DATA
+- Behavior: original startup compares closed bounded guest_mailbox_call labels
+  with its actual scope, full encoded input SHA, expected sequence and original
+  held caps around current checks. Independent Python pure payload/frame codec
+  agrees on field/family/physical bounds and validates before JSON allocation.
+- Limits: DATA only, repeated parsing claims no receive/Call/source slot or file/
+  credential/VM/provider/spending/known-unused/completion/accounting permission.
+  Request digest is a label until actual held request checking. Actual receiver2,
+  source3, producer4/composed/full9 remain owned. Fixed worker remains unselected,
+  file-prepares/waits EOF only; no fabricated positive Call or historical closure.
+- Documentation: current
+- [x] **ROOT CAUSE / ISSUE** — clean0d7e6b8b completes original startup interface
+  with focused checks, but no mailbox Call family/source association exists.
+  Original host3.2.4 requires these source contracts before producer integration.
+  Read actual old protocol2/3 pure call codecs/native ownership, original call
+  reservations/current guards, whole mailbox source comparison, fixed main/Ready/
+  EOF/cuts and book/roadmap14.3/14.6/17.4. Split pure DATA1 from actual receive2
+  and held request/provider/credential3 before edits; no use of generic/task root.
+- [x] **FIX** — new MailboxStartupCallData with protocol5 guest_mailbox_call,
+  exact scope/sequence/work/request extent/output tokens/request SHA/input SHA.
+  Original parse_call_offer checks caller-supplied bounded DATA, not a channel:
+  payload1..4096, expected ordinal1..min(original held calls,8), exact scope/full
+  encoded original input SHA, request1..2MiB, output1..min(held output,2048),
+  canonical relative work and lowercase64-digit SHA labels. Closed typed serde
+  refuses unknown/missing/duplicate/type/old family inputs. Current checks repeat
+  before/after, first cut unchanged. Pure Python codec matches fixed8/2MiB/2048
+  caps, closed/types/path/hash bounds, bounded prefixed output and safe diagnostics;
+  validate all fields before JSON encoding. No operator file, actual Call receipt,
+  source/credential path or worker route is opened/selected by these codecs.
+- [x] **ADDRESSED / ORIGINAL** — canonical project_env cargo test --locked -j1
+  -p reasonbraid-node --lib
+  node::mailbox::preparation::tests::preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reconstructing_rows
+  -- --nocapture --test-threads=1 exits0:1 passed/197 filtered9.28s,
+  compile33.53s, target/mailbox-call-wire_2026-11-10/original.log. Actual original
+  Node startup constructs labels using its retained scope/full input SHA and
+  controlled request labels, sends DATA through an independent actual Python
+  codec child and parses its exact bounded prefixed output with original Rust.
+  No fake receive/source owner or request provenance is inferred. Exact4096
+  accepts; older family/foreign scope/changed input/missing/unknown/type/duplicate/
+  escaped duplicate/nonfinite/path/hash/extent/token/sequence refusals pass. Actual
+  root's smaller output10/call1 caps refuse otherwise fixed-codec-valid maxima.
+  Canceled actual current SQL check preserves first cut and repeated pure parse.
+- [x] **NO REGRESSION** — same selected original control preserves actual source/
+  environment/channel/launch/child/clock/send/Ready EOF and attachment cleanup,
+  native startup/send/cleanup cancellation, earlier policy/profile/hold/cut/weak
+  registry assertions and actual consumed child/server/native jobs. Four final
+  focused Python controls pass via canonical check_script_controls.py --run
+  test_harness_mailbox_call_wire.py:4 tests/OK0.001s. Earlier three-control pass
+  preceded explicit pre-encoding control; final added control patches encoder to
+  fail if reached for five million-character invalid field/extra inputs, all
+  refuse before encoding. No broad suite/runtime qualification. Fresh raw native
+  RAM admission ram-before.json pressure72% available, swap1907.69MiB; one -j1/
+  test-thread job, no peak/continuous host-memory claim. Initial format smoke
+  found malformed reexport braces and was corrected before compile/control.
+- [x] **LOCKSTEP / PREMISES** — messages book documents exact fields/caps,
+  original current/input comparison, supplied-DATA API/example, pure Python
+  behavior and no actual receive/source/permission limits. Actual receiver2 is
+  the next frontier; source3/producer/composed/full qualifications stay pending.
+  Explicit namespace addition274→275 is new unused mailbox_call_wire module;
+  all80 fixed mailbox source bytes/hashes unchanged, no fixed-main import or
+  route selection. Review six changed Rust inputs plus two new Rust inputs in
+  selected premise map429→431, existing profile/program/eight qualification
+  records unchanged; new unused Python codec is outside selected action closure.
+  Ordinary implementation does not replace live qualification snapshot. Freeze
+  record before generated views, normal hooks/commit, brief0/clean boundary.
+- Commit: REASONBRAID-REPAIR-1330 (leaf PEER-COLLAB.4.4.6.2.3.3.3.1).

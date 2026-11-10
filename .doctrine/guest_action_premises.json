@@ -706,10 +706,10 @@
       "sha256": "aeff4959226117fa089cb110f3f1961d00322f693e42f908a427d18eaf8f05d4"
     },
     "crates/reasonbraid-node/src/node/mailbox/host/startup/sources.rs": {
-      "sha256": "7d7fff29da9488a55fb1dda298498825cab1fea86f046c7f02f4278409544529"
+      "sha256": "448cad1d22acce71a7a53f6780222c8ba461267b0bc19f5506c7022b897a065f"
     },
     "crates/reasonbraid-node/src/node/mailbox/host/startup/sources/environment.rs": {
-      "sha256": "6de8fea60c8d1df8398feada915b4678ddd6f2eea9f264a4c168140924ceb56e"
+      "sha256": "9565ab333b95bbbbd0507feebdb3a067d7b0169f7422d2963a7d13a477e3bc09"
     },
     "crates/reasonbraid-node/src/node/mailbox/host/startup/sources/environment/mailbox_creator.rs": {
       "sha256": "d4ac8a1df2ac9c2089092770c3f950a0d6d06199a1fba58adfacebe4a09c75b2"
@@ -1212,6 +1212,9 @@
     "scripts/harness_mailbox_input.py": {
       "sha256": "d38bcc14fd69f855125796b754224a313c74220e922efdcd83cd3a13ab0d40b7"
     },
+    "scripts/harness_mailbox_input_match.py": {
+      "sha256": "597cae22f05bccbfc5fec48d874331c3e8fd020a2be7ae63d1752f4634aa8e36"
+    },
     "scripts/harness_mailbox_input_wire.py": {
       "sha256": "e1f6ee59b10c345398ef87fb3b9bf2f2c9ffa03612766b463955ec0f6437a34f"
     },
@@ -1221,8 +1224,23 @@
     "scripts/harness_mailbox_request_inputs.py": {
       "sha256": "e5357fa1dbfc985f8376b7a077d5713980f976af5d3f622f26eaff5cc50c7d30"
     },
+    "scripts/harness_mailbox_source_channel.py": {
+      "sha256": "acfb810bab0106b43e47df52db643e12b8b24df0c64046d1ebd6e9bae8c57fdf"
+    },
+    "scripts/harness_mailbox_source_credential.py": {
+      "sha256": "4c5545dc604eb24577435f738c3263e83db081d43c5c16fbc5b06a7893ed2512"
+    },
+    "scripts/harness_mailbox_source_startup.py": {
+      "sha256": "d8c7419229ed761e4b4b4b896c2ee1fab1e30c6e9b3c483016dd8a2aa0eb38aa"
+    },
+    "scripts/harness_mailbox_source_stdin.py": {
+      "sha256": "68cfad843a5584e842d38c5385dc03aed2529c9faaa7b4ace36598a612ed52a7"
+    },
+    "scripts/harness_mailbox_source_wire.py": {
+      "sha256": "6a9ec2f71a6733e42d188468d5abcb13151bc7cc5376f53e057d95c7f84264d1"
+    },
     "scripts/harness_monitored_worker.py": {
-      "sha256": "ddfdfa1395dda5fa41938620b8ea0eb54f31b69ba46af397088a853d11a24288"
+      "sha256": "8b78f5119adc423d808b1bc5223aa1ae5b5771b7df694425f7d08fb8b5c3e257"
     },
     "scripts/harness_newc_stream.py": {
       "sha256": "6aa2da284b4560b5fa268881b37b07158851b15afa02607c40946c146ebcc2b6"

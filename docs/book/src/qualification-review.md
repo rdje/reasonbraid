@@ -203,7 +203,14 @@ with zero material reads on wrong sources/expiry, exact syntax/EOF/reflection,
 once/alias lifetime, blocked I/O and concurrent cleanup checks. The13-case
 preparation and21-case bootstrap regressions pass. No key file is opened, and no
 legacy key lease is reconstructed. Fixed transport for this new family, source
-main and actual original consumer/grant remain pending.
+main and actual original consumer/grant remain pending. The separate private
+stdin/native scope now passes11 isolated controls with four actual monitored
+children consumed, including cancellation and unconfirmed-cleanup recovery.
+Nine legacy stdin controls and the original Rust source/host89-file custody
+control pass. The exact separate engine family preserves legacy key-file checks;
+root cancellation/pending cleanup retains material through actual child joins.
+Static closure89/selected465 inputs are reviewed, with original qualification
+identifiers unchanged; no renewed runtime/TLS/Node qualification follows.
 Ownership and the
 retained diagnostic are under `docs/tasks/PEER-COLLAB.md` and
 `docs/tasks/artifacts/peer-collab/mailbox_bytecode_2026_11_10/README.md`.

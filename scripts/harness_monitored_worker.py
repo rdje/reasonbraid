@@ -131,6 +131,21 @@ def monitored_file_command(arguments, work, limits, *, input_asset, output,
                 cancel=cancel, input_asset=input_asset, stdout_file=output)
 
 
+def _checked_stdin_fd(source, deadline, cancel, input_asset):
+    if type(source) is CredentialStdin:
+        if (input_asset is not None or cancel is not source.lease.cancel
+                or deadline > source.lease.deadline):
+            raise store.Refused("bound credential stdin lifecycle required")
+        source.check()
+        return source.fd
+    # A separate closed anonymous-header family, never a key-file lease or a
+    # structural callback/FD adapter. Legacy input does not import this family.
+    from harness_mailbox_source_stdin import _MailboxSourceStdin
+    if type(source) is not _MailboxSourceStdin:
+        raise store.Refused("bound credential stdin lifecycle required")
+    return source._engine_fd(deadline, cancel, input_asset)
+
+
 def _run(arguments, work, limits, *, strength, accounting_scope, cancel,
          input_asset=None, stdout_file=None, _admission=None, _pass_fds=(), _stdin_source=None,
          _errors=None, _before_spawn=None, _capture=None):
@@ -153,11 +168,7 @@ def _run(arguments, work, limits, *, strength, accounting_scope, cancel,
             or len(set(_pass_fds)) != len(_pass_fds)):
         raise store.Refused("explicit finite inherited descriptor set required")
     if _stdin_source is not None:
-        if (type(_stdin_source) is not CredentialStdin or input_asset is not None
-                or cancel is not _stdin_source.lease.cancel
-                or limits.deadline > _stdin_source.lease.deadline):
-            raise store.Refused("bound credential stdin lifecycle required")
-        _stdin_source.check()
+        _checked_stdin_fd(_stdin_source, limits.deadline, cancel, input_asset)
     api = public_api()  # unavailable metric refuses before creating a child
     work.check()
     with store.Directory.root() as anchor:
@@ -169,16 +180,16 @@ def _run(arguments, work, limits, *, strength, accounting_scope, cancel,
         input_asset.check(); stdout_file.check()
     path = store.ROOT / work.relative
     environment = {"PATH": os.defpath, "LANG": "C", "HOME": str(path), "TMPDIR": str(path)}
+    stdin_fd = subprocess.DEVNULL if input_asset is None else input_asset.fd
     if _stdin_source is not None:
-        _stdin_source.check()
+        stdin_fd = _checked_stdin_fd(_stdin_source, limits.deadline, cancel, input_asset)
     started = time.monotonic()
     if _before_spawn is not None:
         if _before_spawn() is not None or stop_reason(limits, cancel):
             raise store.Refused("original fixed spawn boundary refused")
     try:
         child = subprocess.Popen(arguments, cwd=path, env=environment,
-                                 stdin=(_stdin_source.fd if _stdin_source is not None else
-                                        subprocess.DEVNULL if input_asset is None else input_asset.fd),
+                                 stdin=stdin_fd,
                                  stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True,
                                  pass_fds=_pass_fds)
     except OSError as error:

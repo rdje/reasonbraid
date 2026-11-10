@@ -169,6 +169,7 @@
     "scripts/harness_mailbox_source_channel.py",
     "scripts/harness_mailbox_source_credential.py",
     "scripts/harness_mailbox_source_startup.py",
+    "scripts/harness_mailbox_source_stdin.py",
     "scripts/harness_mailbox_source_wire.py",
     "scripts/harness_mailbox_sources.py",
     "scripts/harness_mailbox_startup.py",
@@ -414,6 +415,10 @@
       "bytes": 9180,
       "sha256": "d38bcc14fd69f855125796b754224a313c74220e922efdcd83cd3a13ab0d40b7"
     },
+    "scripts/harness_mailbox_input_match.py": {
+      "bytes": 2744,
+      "sha256": "597cae22f05bccbfc5fec48d874331c3e8fd020a2be7ae63d1752f4634aa8e36"
+    },
     "scripts/harness_mailbox_input_wire.py": {
       "bytes": 4934,
       "sha256": "e1f6ee59b10c345398ef87fb3b9bf2f2c9ffa03612766b463955ec0f6437a34f"
@@ -425,6 +430,26 @@
     "scripts/harness_mailbox_request_inputs.py": {
       "bytes": 5889,
       "sha256": "e5357fa1dbfc985f8376b7a077d5713980f976af5d3f622f26eaff5cc50c7d30"
+    },
+    "scripts/harness_mailbox_source_channel.py": {
+      "bytes": 4452,
+      "sha256": "acfb810bab0106b43e47df52db643e12b8b24df0c64046d1ebd6e9bae8c57fdf"
+    },
+    "scripts/harness_mailbox_source_credential.py": {
+      "bytes": 5810,
+      "sha256": "4c5545dc604eb24577435f738c3263e83db081d43c5c16fbc5b06a7893ed2512"
+    },
+    "scripts/harness_mailbox_source_startup.py": {
+      "bytes": 13854,
+      "sha256": "d8c7419229ed761e4b4b4b896c2ee1fab1e30c6e9b3c483016dd8a2aa0eb38aa"
+    },
+    "scripts/harness_mailbox_source_stdin.py": {
+      "bytes": 7264,
+      "sha256": "68cfad843a5584e842d38c5385dc03aed2529c9faaa7b4ace36598a612ed52a7"
+    },
+    "scripts/harness_mailbox_source_wire.py": {
+      "bytes": 2564,
+      "sha256": "6a9ec2f71a6733e42d188468d5abcb13151bc7cc5376f53e057d95c7f84264d1"
     },
     "scripts/harness_mailbox_sources.py": {
       "bytes": 10655,
@@ -455,8 +480,8 @@
       "sha256": "5caf048feff4dbb3bf259681d5a5e21e15d0f315aeec7d4cf74139acbd5e67c3"
     },
     "scripts/harness_monitored_worker.py": {
-      "bytes": 17768,
-      "sha256": "ddfdfa1395dda5fa41938620b8ea0eb54f31b69ba46af397088a853d11a24288"
+      "bytes": 18280,
+      "sha256": "8b78f5119adc423d808b1bc5223aa1ae5b5771b7df694425f7d08fb8b5c3e257"
     },
     "scripts/harness_newc_stream.py": {
       "bytes": 10070,

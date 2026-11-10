@@ -3026,7 +3026,8 @@ independent pairs or original key provenance. The original Rust constructor and
 retained consumer binding still own that proof before any use. Header validation/
 fixed mailbox transport, the isolated source main/clock/Ready/grant loop, original
 consumer jobs and full verification remain separately tracked. The existing
-EOF-only mailbox main does not import this library and remains unselected.
+EOF-only mailbox main does not select this source family. Its reviewed static
+closure now includes these modules through the separate private engine branch.
 
 #### Receive original source preparation before material
 
@@ -3185,6 +3186,69 @@ still pending; it does not impersonate a legacy `CredentialLease`. No command,
 VM, TLS exchange or provider dispatch is introduced by header preparation. The
 fixed source main and original factory/grant/producer/composed/full verification
 remain separately owned before activation.
+
+#### Retain private stdin through native cleanup
+
+The new anonymous-header family now has its own private stdin owner and native
+scope. The later fixed transport can prepare it only from an actual completed
+`MailboxSourceCredential`. There is no public constructor or key/FD/command/
+replacement-cut callback API. The existing `CredentialStdin` branch still requires
+its original actual key-file lease, cancel identity and cut checks. The new
+engine branch recognizes one exact separate private class, with its own actual
+root/cancel/cut/thread-bound scope. Structural lookalikes refuse.
+
+Preparation claims once before I/O, requires quiescent main-thread startup and
+registers the incomplete pipe owner on the original root before creating ends.
+Signals stay blocked until both actual pipe ends are held. The fixed header is
+rebuilt from the already validated private key; arbitrary curl configuration is
+never supplied. A nonblocking writer fills only this bounded header, then closes
+before preparation completes. A512-byte key produces more than Darwin's512-byte
+PIPE_BUF; no atomic-write guarantee is claimed. An unexpected full/short pipe
+refuses without retry or a new key lifetime. Actual readonly/CLOEXEC pipe identity,
+original source/current metadata and the original preparation cut are checked.
+
+The root retains this new pipe separately from its original header reader. No
+long metadata mutex is held across native use. One private native-use scope
+claims before work, retains the original root/inputs and ties engine access to
+its actual source and acquiring thread. The original root supplies its own stop
+Event. A foreign cancel Event, wider cut, other thread, absent scope or alternate
+stdin asset refuses before child creation. A duplicate or failed use cannot
+reissue the pipe. This is resource lifetime control, not a per-call Node grant.
+
+`close()` requests cancellation while keeping native stdin and material held.
+`finish()` returns the same pending root while a native scope remains active;
+metadata or a thread identifier does not manufacture a join. The actual monitored
+operation must consume its child and output pipes before leaving that scope. If
+the engine returns `CleanupPending`, the scope retains the actual Child/work and
+finishes that child's cleanup before unwind. Its first uncertainty remains
+private even after later reaping. An unexpected unreaped escape retains the actual
+pending Child and active root rather than reporting cleanup complete.
+
+After native scope return and the actual caller's join, original cleanup closes
+private stdin before clearing header material and retiring original imports.
+Close failures stay visible, and a released numeric descriptor is never closed
+again even if a canary file reuses it. A completed native scope or joined cleanup
+alone establishes no provider success, unused work, refund or accounting fact.
+
+Eleven isolated native cases pass. Four actual monitored children exercise normal
+and512-byte-key handoff, cancellation, and recovery from controlled unconfirmed
+cleanup. All four are reaped with closed output pipes. The consumer reports exact
+header syntax/extent, no secret in its environment and no inherited extra source
+FDs; parent observation checks that the secret is absent from argv/environment.
+Other cases cover absent/foreign scope/cancel/cut/thread, native launch failure,
+pipe-fill and restored-mask interruption, and sticky close-error/number reuse.
+Current checks still work while native custody remains held. Nine legacy stdin
+controls and the original Rust source/host custody control also pass.
+
+The reviewed fixed source closure grows83→89 files/808,696 bytes; six mailbox
+modules become static dependencies through the new private engine branch. The
+selected source-premise map grows459→465, with its profile/program/eight historical
+qualification identifiers unchanged. These are reviewed inputs, not renewed
+runtime qualification. The new family is still unused by the fixed mailbox main.
+Fixed synthetic TLS transport/response/completion and its actual full TLS proof
+remain next, followed by the source main, original Node/key/pair/cut/job factory,
+fresh grant, producer and composed/full verification. This slice performs no
+TLS/provider/VM work and creates no original Node/Call owner.
 
 #### Retain the original per-call source endpoint
 

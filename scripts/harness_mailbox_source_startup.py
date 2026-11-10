@@ -53,7 +53,8 @@ class MailboxSourceStartup(_PrivateOwner):
                  '_started', '_stopped', '_finished', '_errors', '_deadline',
                  '_clock_attempted', '_clock_sent', '_preparation_attempted',
                  '_active', '_offer', '_failure', '_credential_attempted',
-                 '_credential_state', '_finish_lock', '__weakref__')
+                 '_credential_state', '_finish_lock', '_stdin_attempted', '_stdin_state',
+                 '_cancel', '_native_used', '_native_active', '_native_pending', '__weakref__')
 
     def __init__(self):
         raise TypeError('fixed mailbox source startup required')
@@ -84,7 +85,9 @@ class MailboxSourceStartup(_PrivateOwner):
                             ('_preparation_attempted', False), ('_active', None),
                             ('_offer', None), ('_failure', None),
                             ('_credential_attempted', False), ('_credential_state', None),
-                            ('_finish_lock', threading.RLock())):
+                            ('_finish_lock', threading.RLock()), ('_stdin_attempted', False),
+                            ('_stdin_state', None), ('_cancel', threading.Event()),
+                            ('_native_used', False), ('_native_active', None), ('_native_pending', None)):
             object.__setattr__(owner, name, value)
         channel = saved = None
         received_eof = False
@@ -246,6 +249,7 @@ class MailboxSourceStartup(_PrivateOwner):
         """Stop admission/writes, retaining every still-borrowed read FD."""
         with self._lock:
             object.__setattr__(self, '_stopped', True)
+            self._cancel.set()
             if self._finished:
                 _raise_cleanup(self._errors)
                 return
@@ -260,16 +264,25 @@ class MailboxSourceStartup(_PrivateOwner):
                     _raise_cleanup(self._errors)
                     return
                 object.__setattr__(self, '_stopped', True)
-                if self._active is not None:
+                self._cancel.set()
+                if self._active is not None or self._native_active is not None:
                     failures = []
+                    if self._native_pending is not None:
+                        failures.append(self._native_pending)
                     try:
                         self.close()
                     except BaseException as error:
                         failures.append(error)
                     raise MailboxSourceCleanupPending(self, failures)
                 state = self._credential_state
+                source = self._stdin_state
             # Never hold root -> header-state locks: independent current checks
             # hold header-state -> root. Serialize complete cleanup separately.
+            if source is not None:
+                try:
+                    source.close()
+                except BaseException as error:
+                    self._errors.append(error)
             if state is not None:
                 try:
                     state.close()

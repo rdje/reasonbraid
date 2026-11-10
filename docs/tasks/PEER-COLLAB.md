@@ -36900,7 +36900,7 @@ silently promoted.
                             preparation13/bootstrap21 regressions pass. No key
                             reopen/legacy lease reconstruction/consumer/grant.
                         - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.2.3`
-                          Status: `pending`
+                          Status: `active`
                           Goal: fixed mailbox source transport/response consumes
                             actual new credential binding with fixed runtime/CA/
                             raw body/loopback/limits and all native cleanup, no
@@ -36908,6 +36908,60 @@ silently promoted.
                           Acceptance: full actual synthetic TLS and refusal/
                             response reflection/current/once/cancel/cleanup, keep
                             original Node grant/Call/producer scope separate.
+                          Decomposition: private checked native stdin/once scope/
+                            cancellation/joined cleanup1, fixed transport and new
+                            response/completion family2, then full synthetic TLS/
+                            reflection/refusal/cleanup proof3. No legacy lease
+                            impersonation or structural duck-typed engine seam.
+                          - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.2.3.1`
+                            Status: `done`
+                            Owner: REASONBRAID-REPAIR-1351 before code, cleanac3040c0.
+                            Goal: private root-retained stdin from actual sealed
+                              matched header only, guarded pipe creation/fill/
+                              retirement; exact separate monitored-engine family,
+                              actual once thread-bound native-use scope and root
+                              stop Event. Root finish stays pending through live
+                              native use/actual CleanupPending consumption, then
+                              closes stdin before material and original imports.
+                            Plan: no public raw FD/key/command/cut/callback API.
+                              Existing legacy CredentialStdin checks unchanged;
+                              new exact class/cancel/cut/scope checked separately.
+                              Native scope keeps actual root/inputs/stdin through
+                              actual monitored Child cleanup before unwind; no
+                              root/state strong cycle or long current-check lock.
+                              Explicitly review resulting static import closure,
+                              source snapshots and affected Rust source goldens;
+                              preserve profile/program/eight qualification IDs,
+                              no runtime qualification from source-map changes.
+                            Acceptance: focused actual native stdin bytes/no
+                              argv-env secret/once/foreign-cancel/cut/closing and
+                              real cancel/Child/pending-cleanup joins, sticky close
+                              errors/FD reuse, directly affected legacy stdin and
+                              focused source-golden checks. No TLS/Node/Call grant.
+                            Completion: R1351 all11 native cases/four actual
+                              monitored children consumed, legacy9 and original
+                              Rust89-file source/host custody pass. Exact new
+                              engine family/once/cancel/pending joins, no TLS or
+                              original Node/consumer/grant; record below.
+                          - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.2.3.2`
+                            Status: `pending`
+                            Goal: actual new-family fixed synthetic mailbox call,
+                              derive all body/CA/profile/work/port/cut from sealed
+                              original inputs, runtime guard and once native use;
+                              validate raw/decoded response reflection/metadata/
+                              completion without widening generic body bounds or
+                              pretending anonymous material is a key-file lease.
+                            Acceptance: focused exact family/current/reflection/
+                              output/completion/once/cancel/native cleanup controls.
+                          - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.2.3.3`
+                            Status: `pending`
+                            Goal: unchanged production monitored guards and actual
+                              fixed new-family full mailbox TLS positive/refusal/
+                              cancel/uncertain cleanup with real protected inputs
+                              and all native source/thread/FD/Child joins consumed.
+                            Acceptance: full raw command/request/response/answer,
+                              exact synthetic TLS route/auth and strict no-repeat;
+                              no original Node/producer/paid or full qualification.
                       - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3`
                         Status: `pending`
                         Goal: isolated no-argument mailbox source main combines
@@ -40854,7 +40908,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.2.3` | `pending` | R1350 actual matched header22 native/preparation13/bootstrap21 pass; next fixed transport/response/native cleanup for new credential, no legacy lease impersonation |
+| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.2.3.2` | `pending` | R1351 private stdin11 native/four children plus legacy9/original Rust89-source pass; next fixed new-family transport/response/completion, actual full synthetic TLS3 follows |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -72075,3 +72129,101 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   Freeze record/derive book, normal hooks/commit/brief0/clean before fixed new-
   family transport3. No other repository/submodule writes or push, full later.
 - Commit: REASONBRAID-REPAIR-1350 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.2.2).
+
+## Change record — PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.2.3.1
+
+- Change record: 2026-11-10 | REASONBRAID-REPAIR-1351 | Retain separate mailbox stdin through actual native cleanup
+- Behavior: private original-root stdin from completed matched header, guarded
+  pipe creation/fill and exact separate monitored-engine family. Once thread-
+  bound native-use scope, actual root stop Event and pending cleanup retain
+  stdin/material/inputs through native Child cleanup before unwind. Final root
+  cleanup closes stdin before material/original imports, sticky close errors.
+- Limits: physical checked stdin/native lifetime only. No fixed TLS transport/
+  response/completion yet, no original Node/Call/pair/key-file provenance/source
+  grant/producer/VM/provider/paid/accounting or memory zeroization. Fixed new-
+  family transport2/full synthetic TLS3/source main2.3/original factory4.3/fresh
+  grant2.3 and composed/full verification remain. Native scope/phase/receipt
+  DATA grants no refund/known-unused or outer completion. Historical holds stay.
+- Documentation: current
+- [x] **ROOT CAUSE / ISSUE** — cleanac3040c0; read actual new header/root/state/
+  file/capsule/current/cut contracts and legacy monitored stdin/engine/limits/
+  actual owned Child/PublicCommandCleanupPending and directly affected controls,
+  book and roadmap14.3/14.6/17.4. New anonymous material cannot impersonate legacy
+  CredentialLease. Exact separate engine family must preserve old branch, own
+  actual FD before I/O and retain native scope/inputs until actual Child cleanup,
+  not infer a join from copied process DATA/thread ID or key closure.
+- [x] **FIX / PIPE AND ENGINE** — private _MailboxSourceStdin actual state,
+  root retains before pipe creation; terminal state weak root and actual header
+  state, no root/job strong backreference in that terminal object. Quiescent
+  single-main preparation, blocked signals until both actual pipe ends retained,
+  same start+5s/original cut. Fixed header rebuilt only from actual validated
+  private key, bounded nonblocking writer, writer claimed/closed before complete.
+  Actual FIFO/uid/readonly/CLOEXEC/pin/source/current checks. No public key/FD/
+  command/cut/callback API or structural stdin adapter. Engine exact legacy
+  CredentialStdin branch keeps prior lease/cancel/cut/check rules; exact private
+  new class separately checks original active scope/source/thread/cancel/cut.
+  Checked local stdin FD used for spawn, all other argument/limit/metric/cleanup
+  admission unchanged. Ordinary legacy branch does not import new family.
+- [x] **FIX / NATIVE LIFETIME** — root owns actual stop Event/native-once claim,
+  private scope claims before current checks/work and registers actual token/
+  source/acquiring thread before engine access. Long native use holds no current-
+  metadata mutex. Finish cancels but returns pending through live I/O/native use,
+  preserving actual pipe/key material; duplicates never reset once claims. Scope
+  retains actual root/source/input/work through actual monitor call. Actual
+  CleanupPending Child stored on original root before synchronous cleanup owner,
+  consumes real child/pipes before unwind, first causes retained. Unexpected
+  unreaped escape retains actual pending Child/active root, no manufactured join.
+  Final cleanup closes new stdin before header material and original imports,
+  outside root->state lock inversion; claimed closes/sticky errors never retry
+  a reused numeric FD. Actual source main/original Rust thread joins still later.
+- [x] **ADDRESSED / ACTUAL NATIVE** — canonical project_env python3 -B
+  scripts/check_script_controls.py --run test_harness_mailbox_source_stdin.py
+  exits0 in6.634857s,1 unittest bank/11 isolated native cases5.923s. Unchanged
+  production27.2.1 admission/public metrics/limits, four actual monitored children:
+  ordinary key and512-byte key standard-input/EOF positives, real cancel and
+  controlled unconfirmed-cleanup recovery. Consumer checks fixed syntax/exact
+  extent/no secret in env/no extra FD3..255. Parent observes secret absent from
+  argv/env, exact private stdin fd and empty pass_fds; positives complete0 with
+  actual direct reap/group confirmation/output close/final CPU. All four actual
+  children reaped/output pipes closed, no TLS/provider/VM call. Current credential
+  and stdin checks still pass during retained native custody without long lock.
+- [x] **ADDRESSED / REFUSAL AND JOIN** — same bank absent scope/foreign cancel/
+  wider cut/alternate asset/other thread refuse before Child; once claim cannot
+  reissue even after native launch failure. Controlled pipe fill and restored
+  signal-mask interruption retain both actual ends/incomplete root state, then
+  original cleanup drains both with signal restored. Real native cancel while
+  Child alive makes root finish pending with stdin/header/control FDs and material
+  held, actual monitor kills/waits, real thread joins, then root closes custody.
+  Actual initial monitor group/wait refusal returns actual CleanupPending; real
+  recovery pauses before cleanup, root pending retains exact Child/cause/material,
+  release consumes actual Child and output pipes, joined scope preserves first
+  uncertainty. Released stdin close errors persist; real canary numeric reuse
+  survives repeated finish. Fixture always consumes original imports/sources;
+  test-only boot now also restores its own originals before propagating expected
+  product cleanup error. No success/accounting inferred from joined DATA.
+- [x] **NO REGRESSION** — same canonical --run test_harness_provider_stdin.py
+  exits0 in0.738261s,9 tests0.140s: exact original key/pipe, maximum header,
+  actual legacy native stdin/argv-env checks, closed/wrong/cut/cancel/changed-key/
+  full-pipe/launch/cleanup faults remain. Canonical cargo test --locked -j1 -p
+  reasonbraid-node --lib node::mailbox::preparation::tests::preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reconstructing_rows
+  -- --nocapture --test-threads=1 exits0:1 passed/233 filtered/test6.07s,
+  compile11.43s,total18.328572s. Actual original source-file witness89, source/
+  environment/alias/canceled SQL/hold/first-cut/child/retained cleanup behavior
+  preserved. No original Call/native source success fabricated. Focused/legacy/
+  original.log and actual receipts under target/mailbox-native-stdin_2026-11-10.
+  Fresh native admission19:46:01Z and pre-Rust19:48:39Z pressure75% available;
+  one small child or -j1/test-thread job at a time, no peak/idle/full CI claim.
+- [x] **LOCKSTEP / PREMISES** — exact new runtime/test staged before required
+  tracked collection. Explicitly review six new static dependencies: mailbox
+  matcher and source startup/wire/channel/credential/stdin. Only prior Python
+  source hash changed is monitored engine. Fixed closure83->89/808696 bytes,
+  namespace285->286; three original source-count assertions in two Rust source/
+  environment files become89 and original actual test passes. Selected459->465,
+  reviewed only engine plus those2 Rust hash changes and6 added Python inputs;
+  profile/program/eight qualification fields unchanged. Static inclusion does
+  not select new family or renew past qualification. Book corrects static versus
+  runtime selection, checked stdin/native/cancel/pending/cleanup contract and
+  actual proof scope. Freeze record/derive book, normal mandatory hooks/commit/
+  brief0/clean before transport2, broader/full verification separately owned.
+  No other repository/submodule writes or push.
+- Commit: REASONBRAID-REPAIR-1351 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.2.3.1).

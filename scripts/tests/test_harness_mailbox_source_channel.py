@@ -26,6 +26,7 @@ from harness_mailbox_source_startup import MailboxSourceStartup, MailboxSourceCl
 import harness_mailbox_source_wire as wire
 from harness_source_fixture_offer import parse_offer as legacy
 import harness_private_store as store
+from harness_startup_rights import _raise_cleanup
 from test_harness_data_control import live
 
 
@@ -69,8 +70,10 @@ def boot(*, header_bytes=None, keep_header_writer=False):
         yield startup, node_read, node_write, originals, expected
         assert startup._active is None
     finally:
+        failures = []
         if startup is not None:
-            startup.finish()
+            try: startup.finish()
+            except BaseException as error: failures.append(error)
             after = live()
             assert not {fd for fd in after if fd not in before}, 'import left after joined finish'
             assert all(after[fd][0] == before[fd][0] for fd in originals)
@@ -78,6 +81,7 @@ def boot(*, header_bytes=None, keep_header_writer=False):
         sender.close(); bootstrap.close()
         for fd in originals: os.close(fd)
         os.dup2(saved, 0); os.close(saved)
+        _raise_cleanup(failures)
 
 
 def clock(startup, node_read):

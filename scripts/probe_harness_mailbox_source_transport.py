@@ -9,6 +9,7 @@ import selectors
 import signal
 import socket
 import sys
+import threading
 import time
 from unittest.mock import patch
 import uuid
@@ -38,16 +39,18 @@ from probe_harness_provider_fixture import server, response_case
 from probe_harness_provider_tls import material, completed
 
 SCOPE = 'actual-isolated-source-full-mailbox-tls-diagnostic'
-CASES = ('positive', 'wrong-trust', 'tls12-only', 'raw-key', 'escaped-value', 'escaped-key')
+CASES = ('positive', 'wrong-trust', 'tls12-only', 'raw-key', 'escaped-value', 'escaped-key',
+         'cancelled', 'parent-read-failure')
 FOOTER = b'\nRB_PROVIDER_META\n200\n0\n0\ntext/event-stream\n'
 PARENT_FLAGS = ('validated_before_key_creation', 'raw_request_unchanged',
     'key_file_unchanged', 'parent_held_fds_closed', 'parent_children_reaped',
     'parent_child_pipes_closed', 'source_group_cleanup_confirmed',
     'source_stdio_copies_closed', 'fixture_threads_consumed', 'response_readback_matches',
-    'private_python_cache_empty', 'key_current_through_source_join')
+    'private_python_cache_empty', 'key_current_through_source_join', 'source_exited_before_parent_signals')
 SOURCE_FLAGS = ('full_answer_matches', 'once_refusal', 'cut_anchored',
     'source_imports_and_inputs_closed', 'source_finished', 'source_material_retired',
-    'source_stdin_closed', 'all_children_reaped', 'all_child_pipes_closed', 'success')
+    'source_stdin_closed', 'all_children_reaped', 'all_child_pipes_closed', 'success',
+    'parent_watch_joined', 'native_sessions_separate')
 
 
 def request_bytes(original):
@@ -75,6 +78,7 @@ def qualifies(report):
             and all(source[name] is True for name in SOURCE_FLAGS)
             and source['dispatch_refused'] is False and source['current_after_dispatch'] is True
             and source['diagnostic_error'] is False and source['refusal_error_kind'] is None
+            and source['cancellation_observed'] is False and source['parent_watch_reason'] is None
             and source['raw_credential_in_capture'] is False and source['escaped_credential_in_capture'] is False
             and report['closed_key']['state'] == report['closed_stdin']['state'] == 'closed'
             and type(report['input_bytes']) is int and report['input_bytes'] == len(original)
@@ -120,11 +124,44 @@ def _rights(channel, frame, descriptors, deadline):
     transfer(channel.fileno(), frame[1:], deadline, writing=True)
 
 
-def _finish_child(child):
-    """Retain this actual session leader through uncertain cleanup; never retry work."""
+def _finish_child(child, *, reply=None, capture=None):
+    """Wait for source-owned nested cleanup before any source-group signal.
+
+    A source's monitored curl has its own session. Killing the source earlier
+    would destroy that native cleanup owner. The caller revokes original input
+    first and retains key/inputs/Child until exit, even after the original cut.
+    Bounded diagnostic draining is cleanup, never renewed use permission.
+    """
     errors = []
+
+    def drain():
+        nonlocal reply
+        if reply is None or capture is None:
+            return
+        while True:
+            try:
+                piece = os.read(reply.fd, max(1, MAX_REPORT+5-len(capture)))
+            except (BlockingIOError, InterruptedError):
+                return
+            except BaseException as error:
+                errors.append(error)
+                reply = None
+                return
+            if not piece:
+                return
+            capture.extend(piece)
+            if len(capture) > MAX_REPORT+4:
+                errors.append(store.Refused('source cleanup diagnostic bound exceeded'))
+                reply = None
+                return
+
     while child.returncode is None:
         try:
+            drain()
+            if not owned.exited_unreaped(child):
+                time.sleep(.02)
+                continue
+            drain()  # Child has closed its writer; consume remaining metadata.
             owned.kill_and_reap(child)
         except BaseException as error:
             errors.append(error)
@@ -135,6 +172,27 @@ def _finish_child(child):
                     errors.append(interrupted)
     if errors:
         raise BaseExceptionGroup('source diagnostic child cleanup failed', errors)
+
+
+class _PipeEnd:
+    """Claim one actual diagnostic pipe end before close; never retry a number."""
+    def __init__(self, fd):
+        self.fd, self.error = fd, None
+
+    def close(self):
+        if self.error is not None:
+            raise self.error
+        if self.fd >= 0:
+            fd, self.fd = self.fd, -1
+            try:
+                os.close(fd)
+            except BaseException as error:
+                self.error = error
+                raise
+
+
+class _ControlledParentReadFailure(RuntimeError):
+    """One fixed diagnostic interruption; no caller-supplied exception/command."""
 
 
 @contextmanager
@@ -150,11 +208,11 @@ def _channels():
             resources.enter_context(bridge); resources.enter_context(child_bridge)
             pairs = []
             for _ in range(3):
-                pair = os.pipe()
-                for fd in pair:
-                    resources.callback(os.close, fd)
-                    os.set_inheritable(fd, False)
-                    os.set_blocking(fd, False)
+                pair = tuple(_PipeEnd(fd) for fd in os.pipe())
+                for end in pair:
+                    resources.callback(end.close)
+                    os.set_inheritable(end.fd, False)
+                    os.set_blocking(end.fd, False)
                 pairs.append(pair)
             bootstrap.setblocking(False); bridge.setblocking(False)
         finally:
@@ -162,12 +220,13 @@ def _channels():
         yield bootstrap, child_bootstrap, bridge, child_bridge, pairs
 
 
-def _exchange(profile, work, body, ca, key, source, port, call_value, cache):
+def _exchange(profile, work, body, ca, key, source, port, call_value, cache, *, arrival=None,
+              interrupt_reply=False):
     owned.available()
-    child, imported = None, None
+    child, imported, failure = None, None, None
+    captured, cleanup_errors = bytearray(), []
     with _channels() as (bootstrap, child_bootstrap, bridge, child_bridge, pairs):
         (incoming, node_write), (node_read, outgoing), (reply_read, reply_write) = pairs
-        copies = [child_bootstrap.fileno(), child_bridge.fileno(), incoming, outgoing, reply_write]
         environment = {'PATH':os.environ.get('PATH', os.defpath), 'LANG':'C', 'LC_ALL':'C',
             'HOME':str(store.ROOT/cache.relative), 'TMPDIR':str(store.ROOT/cache.relative),
             'XDG_CACHE_HOME':str(store.ROOT/cache.relative), 'PYTHONNOUSERSITE':'1'}
@@ -178,7 +237,7 @@ def _exchange(profile, work, body, ca, key, source, port, call_value, cache):
                 signal.valid_signals()-{signal.SIGKILL, signal.SIGSTOP})
             try:
                 child = monitor.subprocess.Popen(command, stdin=child_bootstrap, stdout=child_bridge,
-                    stderr=reply_write, close_fds=True, start_new_session=True,
+                    stderr=reply_write.fd, close_fds=True, start_new_session=True,
                     cwd=store.ROOT/work.relative, env=environment)
             finally:
                 signal.pthread_sigmask(signal.SIG_SETMASK, saved)
@@ -186,36 +245,81 @@ def _exchange(profile, work, body, ca, key, source, port, call_value, cache):
             # Parent pipe originals stay held through source exit. The bounded
             # frame plus actual source join establishes completion without an
             # EOF claim while this parent's reply-write copy is still held.
-            _rights(bootstrap, BOOTSTRAP, [incoming, outgoing, source.fd], key.deadline)
+            _rights(bootstrap, BOOTSTRAP, [incoming.fd, outgoing.fd, source.fd], key.deadline)
             bootstrap.shutdown(socket.SHUT_WR)
-            if transfer(node_read, len(CLOCK_STARTED), key.deadline) != CLOCK_STARTED:
+            if transfer(node_read.fd, len(CLOCK_STARTED), key.deadline) != CLOCK_STARTED:
                 raise store.Refused('original source clock required')
             key.check(); body.check(); ca.check(); profile.check()
             lifetime = int((key.deadline-time.monotonic())*1000)
             frame = preparation_frame({'protocol':5, 'kind':'prepare_mailbox_source',
                 'provider_profile':profile.relative, 'fixture_port':port,
                 'lifetime_ms':lifetime, 'call':call_value})
-            transfer(node_write, frame, key.deadline, writing=True)
+            transfer(node_write.fd, frame, key.deadline, writing=True)
             descriptors = [work.fd, body.fd, ca.fd, profile.fd, profile.directory.fd,
                 profile.credential_directory.fd, profile.attempts.fd, profile.root.fd]
             pins = [source_pin(fd, role, work.device) for role, fd in enumerate(descriptors)]
             _rights(bridge, encode_capsule(call_value['scope_id'], call_value['sequence'], pins),
                 descriptors, key.deadline)
-            size = int.from_bytes(transfer(reply_read, 4, key.deadline), 'big')
+            if arrival is not None:
+                if not arrival.wait(min(2, max(0, key.deadline-time.monotonic()))):
+                    raise store.Refused('source diagnostic POST did not arrive')
+                key.check()
+                if interrupt_reply:
+                    raise _ControlledParentReadFailure('controlled source parent reply interruption')
+                node_write.close()  # Actual original publisher EOF, once.
+            size = int.from_bytes(transfer(reply_read.fd, 4, key.deadline), 'big')
             if not 0 < size <= MAX_REPORT:
                 raise store.Refused('bounded source diagnostic frame required')
-            imported = strict_json(transfer(reply_read, size, key.deadline))
+            imported = strict_json(transfer(reply_read.fd, size, key.deadline))
             while not owned.exited_unreaped(child):
                 key.check()
                 guard(key.deadline, None)
                 time.sleep(.01)
+        except BaseException as error:
+            failure = error
         finally:
             if child is not None:
-                _finish_child(child)  # Actual source group/direct join before inputs unwind.
-        key.check()
+                # Abort incomplete publication and revoke the original source.
+                # These actual owners close once; no descriptor-table sweep.
+                for close in (node_write.close, bootstrap.close, bridge.close):
+                    try:
+                        close()
+                    except BaseException as error:
+                        cleanup_errors.append(error)
+                try:
+                    _finish_child(child, reply=reply_read if imported is None else None, capture=captured)
+                except BaseException as error:
+                    cleanup_errors.append(error)
+        if child is None:
+            if failure is not None:
+                raise failure
+            raise store.Refused('source diagnostic child unavailable')
+        if imported is None and captured:
+            try:
+                size = int.from_bytes(captured[:4], 'big')
+                if not 0 < size <= MAX_REPORT or len(captured) != 4+size:
+                    raise store.Refused('complete bounded source cleanup reply required')
+                imported = strict_json(bytes(captured[4:]))
+            except BaseException as error:
+                cleanup_errors.append(error)
+        try:
+            key.check()
+        except BaseException as error:
+            cleanup_errors.append(error)
+        if cleanup_errors:
+            if failure is not None:
+                cleanup_errors.insert(0, failure)
+            raise BaseExceptionGroup('source diagnostic flow and cleanup failed', cleanup_errors)
         result = {'source':imported, 'source_exit':child.returncode,
-            'source_group_cleanup_confirmed':True, 'key_current_through_source_join':True}
-    result['source_stdio_copies_closed'] = closed(copies)
+            'source_group_cleanup_confirmed':True, 'key_current_through_source_join':True,
+            'source_exited_before_parent_signals':True,
+            'parent_read_interruption_consumed':type(failure) is _ControlledParentReadFailure}
+    result['source_stdio_copies_closed'] = (child_bootstrap.fileno() == child_bridge.fileno() == -1
+        and all(end.fd == -1 and end.error is None for end in (incoming, outgoing, reply_write)))
+    if failure is not None:
+        if type(failure) is _ControlledParentReadFailure:
+            failure.diagnostic_data = result  # Actual observation, never a permit.
+        raise failure
     return result
 
 
@@ -286,12 +390,31 @@ def _run_case(case):
                     case_name = case if case in ('raw-key', 'escaped-value', 'escaped-key') else 'positive'
                     fixture_options = ({'mailbox_answer':ANSWER} if case == 'positive' else
                         {'tls_version':'1.2-only' if case == 'tls12-only' else '1.3', 'tls_directory':tls_work})
+                    arrival = release = None
+                    if case in ('cancelled', 'parent-read-failure'):
+                        arrival, release = threading.Event(), threading.Event()
+                        fixture_options.update(arrival=arrival, release=release)
                     if case_name != 'positive':
                         report['expected_native_output_bytes'] = len(response_case(case_name, value)[2])+len(FOOTER)
                     with server(call_work, request, value, case_name, **fixture_options) as (port, state):
-                        report.update(_exchange(profile, call_work, body, ca, key, source, port, call_value, cache))
+                        try:
+                            try:
+                                report.update(_exchange(profile, call_work, body, ca, key, source,
+                                    port, call_value, cache, arrival=arrival,
+                                    interrupt_reply=case == 'parent-read-failure'))
+                            except _ControlledParentReadFailure as error:
+                                if case != 'parent-read-failure':
+                                    raise
+                                report.update(error.diagnostic_data)
+                                report['parent_first_failure_preserved'] = True
+                        finally:
+                            if release is not None:
+                                release.set()  # Source/native joins have been consumed.
                     report.update(http_requests=state['requests'], fixture_threads_consumed=state['threads_consumed'],
-                        handler_errors=state['handler_errors'], pre_http_disconnects=state['pre_http_disconnects'])
+                        handler_errors=state['handler_errors'], pre_http_disconnects=state['pre_http_disconnects'],
+                        response_hold_observed=state['response_hold_observed'],
+                        response_hold_released=state['response_hold_released'],
+                        response_hold_timed_out=state['response_hold_timed_out'])
                     if report['source_exit'] == 0:
                         response = call_work.read_file('source-response.raw', maximum=2*1024*1024)
                         report['response_readback_matches'] = response==full_response(ANSWER)

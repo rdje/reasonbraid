@@ -36,6 +36,7 @@ def report_data():
             **dict.fromkeys(probe.SOURCE_FLAGS, True), 'request_bytes':len(raw), 'request_sha256':digest,
             'dispatch_refused':False, 'current_after_dispatch':True, 'diagnostic_error':False, 'refusal_error_kind':None,
             'raw_credential_in_capture':False, 'escaped_credential_in_capture':False,
+            'cancellation_observed':False, 'parent_watch_reason':None,
             'response_bytes':len(response), 'response_sha256':hashlib.sha256(response).hexdigest(),
             'native_children':2, 'key_file_opens':0, 'private_cause_count':0,
             'process':process(response+probe.FOOTER), 'runtime_query':query}}
@@ -67,6 +68,7 @@ class IsolatedSourceDiagnosticControls(unittest.TestCase):
             ('request_bytes',True), ('native_children',True), ('key_file_opens',1),
             ('private_cause_count',1), ('host_profile','darwin-27.0.1-arm64'),
             ('dispatch_refused',True), ('current_after_dispatch',False), ('diagnostic_error',True),
+            ('cancellation_observed',True), ('parent_watch_reason','parent_closed'),
             ('refusal_error_kind','Refused'), ('raw_credential_in_capture',True), ('escaped_credential_in_capture',True)]
         for name, invalid in changes:
             with self.subTest(source=name):

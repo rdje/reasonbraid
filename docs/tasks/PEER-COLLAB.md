@@ -37054,7 +37054,7 @@ silently promoted.
                                   3 directly affected positive controls pass.
                                   Actual cancel/uncertain cleanup remains2.
                               - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.2.3.3.2.2`
-                                Status: `pending`
+                                Status: `active`
                                 Goal: actual isolated source cancellation and
                                   injected uncertain-cleanup recovery with true
                                   retained native Child, watcher/FD/key lifetimes
@@ -37062,6 +37062,63 @@ silently promoted.
                                 Acceptance: real held POST/cancel and actual
                                   pending Child consumption, no unsafe retry,
                                   scoped guards and explicit diagnostic limits.
+                                Decomposition: real held-POST cancellation1,
+                                  then injected uncertain actual native cleanup2;
+                                  commit each coherent diagnostic integration.
+                                - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.2.3.3.2.2.1`
+                                  Status: `done`
+                                  Owner: REASONBRAID-REPAIR-1355 before code,
+                                    clean6824a0db/brief0 and actual hooks0.
+                                  P1 latent failure custody owned now: parent
+                                    bounded reply read finally force-kills source
+                                    group, while monitored curl starts a distinct
+                                    native session. Timeout/interruption could
+                                    kill the sole native Child cleanup owner and
+                                    retire parent key/inputs before its nested
+                                    native join. Static tool witness parent
+                                    _exchange/_finish_child and monitored Popen
+                                    start_new_session=True; no prior successful
+                                    run or historical incident relabeled. Repair
+                                    now: revoke source via original control EOF,
+                                    abort unfinished bootstrap/bridge publication,
+                                    retain actual source/key/inputs until source
+                                    exits, then final group/direct reap. Cleanup
+                                    may outlive original use cut, never renew use.
+                                    Verify actual nested session separation and
+                                    parent interruption during held POST without
+                                    deliberately orphaning a native child.
+                                  Goal: sole cancellation watcher starts after
+                                    quiescent source/stdin preparation, actual
+                                    original parent EOF cancels real held TLS
+                                    POST through root's original event. Attempted
+                                    root finish retains active native borrows;
+                                    join watcher/native/source before retiring
+                                    header/input/parent key. Fixed diagnostic,
+                                    no source command/case/FD selectors or guards
+                                    patched. Retain once/error/process capture.
+                                  Acceptance: actual held POST/EOF/cancelled row,
+                                    active-scope pending root/held descriptors,
+                                    all native/watch/fixture/key joins consumed;
+                                    directly affected full positive/TLS refusals
+                                    and focused DATA/selector controls. No Node/
+                                    VM/grant or uncertain-cleanup claim yet.
+                                  Completion: R1355 actual two held-POST/parent
+                                    read-failure cases0/all8 native children and
+                                    watchers/source/fixture scopes consumed; P1
+                                    premature source signaling red/green fixed.
+                                    Seven focused controls and actual directly
+                                    affected full positive/five refusals0/all25
+                                    native children/six watchers consumed.
+                                - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.2.3.3.2.2.2`
+                                  Status: `pending`
+                                  Goal: injected actual unconfirmed native
+                                    cleanup retains true pending Child/root/
+                                    key/input guards through eventual real join,
+                                    first cause preserved and no safe retry.
+                                  Acceptance: actual isolated TLS/native Child,
+                                    controlled cleanup refusal then consumed
+                                    native recovery, all scopes/threads/FDs close
+                                    and no success/unused/refund classification.
                       - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3`
                         Status: `pending`
                         Goal: isolated no-argument mailbox source main combines
@@ -41008,7 +41065,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.2.3.3.2.2` | `pending` | R1354 actual five TLS/reflection refusals plus full positive0/all25 native children/pipes/source/fixture scopes consumed; next actual cancel/uncertain cleanup |
+| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.2.3.3.2.2.2` | `pending` | R1355 actual held-POST cancellation/read-failure0/all8 children/two watchers and P1 source-owner signaling red/green fixed; full positive/five refusals0/all25 children/six watchers; next actual uncertain cleanup |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -72591,3 +72648,110 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   frontier/index/MEMORY current, freeze record/derive pages/normal hooks/commit/
   brief0/clean before actual cancellation2. No other Git/submodule writes or push.
 - Commit: REASONBRAID-REPAIR-1354 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.2.3.3.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.2.3.3.2.2.1
+
+- Change record: 2026-11-10 | REASONBRAID-REPAIR-1355 | Cancel actual held source POSTs and preserve the nested native cleanup owner
+- Behavior: fixed diagnostic source starts one original-control watcher after
+  quiescent descriptor/stdin preparation. EOF cancels actual root/native event;
+  pending root finish retains active scope/material/FDs. Watcher/native/source
+  joins precede input/key retirement. Parent reply-read failure revokes via EOF,
+  retains actual source/key/inputs through source exit and only then final group
+  signals/reap. P1 premature source signaling safely reproduced and repaired.
+  Claimed pipe ends close once despite ambiguity/reuse, all first causes kept.
+- Limits: actual synthetic cancellation and diagnostic P1 repair only. Injected
+  uncertain native-cleanup recovery remains next2. Source main/Ready/fresh grant,
+  original Rust consumer/jobs/key/cut4.3, producer/Node/VM/paid/accounting/composed/
+  full verification separate. Cancellation after POST proves no known-unused,
+  refund/completed call or safe retry. No hard cleanup bound or memory erasure;
+  cleanup can outlive use cut without renewing permission. Four old P1 scopes stay.
+- Documentation: current
+- [x] **ROOT CAUSE / P1 RED** — clean6824a0db after normal hooks0/219.809063s,
+  brief0/untracked/Git clean, then own R1355 before code. Read actual control-
+  reader/thread/native/cut contracts and book. Static tool witness: parent
+  _exchange bounded reply read finally calls _finish_child, which immediately
+  owned.kill_and_reap; monitored curl Popen uses start_new_session=True. Thus
+  killing source on timeout/interruption could destroy nested native cleanup
+  owner and unwind parent key/inputs without joining curl's different session.
+  Actual safe counterexample21:34:09Z exits1/0.488068750s: first-signal observed
+  source exit=false, actual disposable child exit-15, reaped/pipes closed. Exactly
+  one actual child/no descendants/no provider, no deliberately orphaned child.
+  Blame HEAD123:138 attributes helper to d8243dfd/R1353. Earlier successful runs
+  did consume all native jobs; no historical receipt/incident is relabeled.
+  P1 logged/owned before repair and clearly surfaced to director during work.
+- [x] **FIX / SOURCE WATCHER** — private diagnostic watcher owns actual
+  ControlReader/root before thread.start, after all quiescent3-/8-role/stdin
+  preparation. Typed pipe reader has no new raw-read helper/FD census. Original
+  EOF/extra input/cut stops root's exact original cancellation event; root lock
+  retains native marker while observing actual held header/control/stdin and
+  real MailboxSourceCleanupPending owner from attempted finish. This is active-
+  scope/as-of custody, not current permission or necessarily a still-running
+  kernel child at that later snapshot. Exclusive caller consumes reader pending
+  starts/joins and preserves errors before root finish/input unwind. Actual
+  watcher selector also closes, included in joined exclusive FD check. Native
+  post-cancel row/capture/first private cause/once state survive current refusal;
+  no accepted response file or material/exception text on private metadata pipe.
+- [x] **FIX / PARENT OWNERSHIP** — parent aborts incomplete bootstrap/bridge
+  publication and closes actual original control writer, then waits for source
+  WNOWAIT exit while retaining actual Child/key/body/CA/profile/directories.
+  Only after source exit may owned final group signals/direct reap occur. Bounded
+  diagnostic draining during cleanup observes metadata, never authorizes new
+  use or renews original cut. Wait/interruption/native-close errors are retained
+  until actual cleanup consumes the child; first parent flow failure survives.
+  Only fixed controlled read-failure object receives actual diagnostic DATA after
+  joins. Actual pipe owners claim before close, sticky uncertainty/no FD-number
+  retry. Source-copy retirement uses actual closed socket/end owners; old numeric
+  checks across active fixture FD actors could falsely reject legitimate reuse.
+  Physical canary tests verify no later close touches a reused number.
+- [x] **ADDRESSED / ACTUAL CANCEL** — canonical project_env python3 -B
+  scripts/probe_harness_mailbox_source_cancel.py exits0/2.208151917s at21:40:48Z,
+  diagnostic_qualified=true on actual darwin-27.2.1-arm64. Two actual cases:
+  original EOF after held complete POST, controlled parent reply-read failure
+  whose cleanup revokes EOF. Each full413136 input/481991 raw request; one exact
+  TLS1.3 POST, held response observed/released after source join without timeout.
+  Actual curl cancelled/exit-15/direct reap/group confirmed, zero captured output,
+  output_complete=false/final_cpu_observed=false. Source current=false/exit1,
+  once refusal/private cause1/key-file opens0. Actual active native scope, pending
+  finish owner and held material/FDs observed; both watchers then join before
+  root/input/native state retires. All8 created children/pipes/source/parent/
+  fixture scopes consumed; actual separate nested native sessions confirmed,
+  source exits before parent signals, key stays current through join, key/request
+  bytes unchanged/cache empty. Parent read-failure first exception preserved and
+  its actual source metadata drained during cleanup. Full native.log/actual
+  receipt/private traces under target/mailbox-isolated-source-cancel_2026-11-10
+  and unique work65278f30434b48b2b899884d3dd46d72/d225e906d46a431fbd4890918c6c587a
+  below target/harness-gateway-probes/mailbox-source-transport. Admission21:40:45Z
+  pressure77% available; serial bounded native jobs, no peak/idle/full claim.
+- [x] **ADDRESSED / P1 GREEN** — actual disposable-child helper control at
+  21:41:32Z exits0/0.657723417s: first signal sees exited=true, child exit0/reaped/
+  pipes closed, one actual child/no descendants/provider. Same owned helper now
+  lets source exit before signals. Together with actual separate native sessions
+  and composed parent read-failure/all-nested-joins above, this verifies P1 fix
+  without intentionally losing a native owner. Parent-finish-red and -green
+  full logs/actual receipts retained separately; no expected-red relabeling.
+- [x] **NO REGRESSION / FOCUSED** — canonical project_env python3 -B
+  scripts/check_script_controls.py --run test_probe_harness_mailbox_source_cancel.py
+  final exits0/1.562561375s,7 tests0.768s: closed DATA/selector grader, exact
+  partial cancelled row/limits/finite/type guards, no current/success/refund
+  promotion, exit-before-signal, preserved actual interruption cause, physical
+  normal/uncertain close and reused canary still works. Final stricter grader
+  accepts unchanged actual native receipt; no extra exchange replay for DATA-only
+  guard changes. Directly affected positive bank exits0/1.911263500s,3 tests1.202s;
+  refusal bank0/1.838641750s,3 tests1.126s. Actual same full positive plus5 TLS/
+  reflection diagnostic exits0/6.186305167s at21:41:32Z, qualified=true, all25
+  children/six watchers/source/fixture scopes consumed and every source exits
+  before parent signals. Positive fullresponse remains, wrong trust60/TLS1.2-only35
+  send zero HTTP, reflections native0/source1/one POST refuse. Native-regression
+  full log/actual receipt retained. No broad feature-completion gate repeated.
+- [x] **LOCKSTEP / PREMISES** — review/stage new cancel diagnostic/test before
+  tracked collectors. Namespace290->291 adds exactly cancel module; fixed91/
+  823523 bytes and selected467 whole manifest unchanged, including profile/
+  program/eight qualification IDs. Closed TLS/reflection case list stays exactly
+  five when parent adds cancel diagnostics. No runtime source/Rust change or
+  qualification renewal. Book adds actual cancel/parent-error flow, measured
+  results/P1red-green/cleanup-vs-use-cut and accounting limits; earlier pending
+  claims corrected. Leaf/frontier/index/MEMORY current; freeze record/derive book,
+  normal hooks/commit/brief0/clean before uncertain native cleanup2. No other Git
+  repository/submodule writes or push.
+- Commit: REASONBRAID-REPAIR-1355 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.2.3.3.2.2.1).

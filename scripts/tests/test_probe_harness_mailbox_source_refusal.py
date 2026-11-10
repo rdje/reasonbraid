@@ -76,6 +76,7 @@ class IsolatedSourceRefusalControls(unittest.TestCase):
                     self.assertFalse(probe.case_qualifies(case, changed))
             changes = [(name, False) for name in probe.SOURCE_FLAGS]
             changes += [('dispatch_refused',False), ('success',True), ('current_after_dispatch',False),
+                ('cancellation_observed',True), ('parent_watch_reason','parent_closed'),
                 ('diagnostic_error',True), ('refusal_error_kind','RuntimeError'), ('key_file_opens',1),
                 ('native_children',True), ('private_cause_count',True), ('request_bytes',True),
                 ('request_sha256','b'*64), ('response_bytes',1)]

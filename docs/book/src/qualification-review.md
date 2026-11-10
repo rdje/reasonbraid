@@ -226,8 +226,17 @@ full positive. Failed handshakes send zero HTTP; reflected responses finish one
 POST but refuse at stream admission, create no accepted response file and retain
 actual row/cause/capture observations. All25 actual native children/pipes and
 source/parent/fixture scopes are consumed; three refusal and three positive DATA/
-selector controls pass. Actual cancel/uncertain-cleanup and original source-main/
-Node/consumer/grant/VM/composed/full proof remain separate.
+selector controls pass. Actual held-POST EOF and parent read-failure cancellation
+now pass too: eight native children/two watchers/fixture and source/key scopes
+consumed, actual cancelled curl exit-15/zero output, root finish retains active
+native borrow, no accepted response/known-unused/refund. A P1 premature parent
+source-signal path is reproduced safely and repaired to revoke via original EOF
+and retain source/key/inputs until source exit before final signals/direct reap.
+The actual nested native sessions are separate; direct red/green helper and real
+parent read-failure joins verify the repair. Seven focused DATA/ownership controls
+and the directly affected full positive/five refusals pass, all25 children/six
+watchers consumed. Actual uncertain cleanup and original source-main/Node/consumer/
+grant/VM/composed/full proof remain separate.
 A controlled legacy counterexample also reproduces old response
 facts rebinding to another valid request through a mutable lease field. The lease
 and stream now pin original request identity;10 response/9 completion/9 credential

@@ -10,6 +10,7 @@ import selectors
 import signal
 import socket
 import sys
+import threading
 import time
 import traceback
 from unittest.mock import patch
@@ -22,16 +23,18 @@ sys.path.insert(0, str(ROOT/'scripts'))
 from harness_guest_input_capsule import GuestInputReceiver
 from harness_guest_reply_pipe import GuestReplyWriter
 from harness_guest_source_bridge import require_fixed_stdio, require_bootstrap_bridge, prepare_bridge
+from harness_control_reader import ControlReader, finish_before_exit
 from harness_mailbox_fixture import full_response
 from harness_mailbox_provider import MAX_REQUEST_BYTES
 from harness_mailbox_request_inputs import MailboxValidatedRequest
-from harness_mailbox_source_startup import MailboxSourceStartup
+from harness_mailbox_source_startup import MailboxSourceStartup, MailboxSourceCleanupPending
 from harness_mailbox_source_transport import MailboxPreparedSourceCall
 import harness_monitored_worker as monitor
 import harness_private_store as store
 import harness_provider_fixture as transport
 from harness_provider_profile import QualifiedProviderProfile
 from harness_runtime_dependencies import PublicCommandCleanupPending
+from harness_startup_rights import _raise_cleanup
 from probe_harness_mailbox_input import ANSWER
 
 MAX_REPORT = 16384
@@ -77,10 +80,86 @@ def transfer(fd, count_or_bytes, deadline, *, writing=False):
     return None if writing else bytes(data)
 
 
+class _ParentCancellation:
+    """Sole diagnostic reader after all quiescent adoption/stdin preparation.
+
+    No grants or commands are read here. EOF, extra input or the original cut
+    stops the actual root/event. Root retains the read FD until this reader joins.
+    """
+    def __init__(self, startup):
+        if type(startup) is not MailboxSourceStartup:
+            raise store.Refused('actual diagnostic source root required')
+        startup.check()
+        self.root, self.stop, self.reason = startup, threading.Event(), None
+        self.native_active = self.inputs_held = self.finish_pending = False
+        self.pending, self.selector_fd = None, None
+        self.reader = ControlReader(startup.control)
+
+    def start(self):
+        if self.reader.thread is not None:
+            raise store.Refused('source diagnostic parent watcher already started')
+        return self.reader.start(self._watch, name='mailbox-diagnostic-parent', stop=self.stop)
+
+    def _cancel(self, reason):
+        with self.root._lock:
+            self.reason = reason
+            self.root.close()
+            active = self.root._native_active
+            self.native_active = active is not None and active[1] is self.root._stdin_state
+            if self.native_active:
+                # As-of custody inspection after cancellation, not a current
+                # permission. Hold root lock until its active scope is observed.
+                self.inputs_held = (self.root._credential_state._value is not None
+                    and all(os.fstat(fd) for fd in (self.root._header,
+                        self.root._control.fileno(), self.root._stdin_state._fd)))
+                try:
+                    self.root.finish()
+                except MailboxSourceCleanupPending as pending:
+                    self.pending = pending  # Actual owner, not supplied DATA.
+                    self.finish_pending = pending.owner is self.root and not self.root._finished
+                else:
+                    raise store.Refused('source retired an active diagnostic native scope')
+
+    def _watch(self):
+        try:
+            with selectors.DefaultSelector() as selector:
+                self.selector_fd = selector.fileno()
+                selector.register(self.reader.fileno(), selectors.EVENT_READ)
+                while not self.stop.is_set():
+                    if time.monotonic() >= self.root.deadline:
+                        self._cancel('deadline')
+                        return
+                    if not selector.select(.02) or self.stop.is_set():
+                        continue
+                    try:
+                        piece = self.reader.receive(1, 1, deadline=self.root.deadline, stop=self.stop)
+                    except (BlockingIOError, InterruptedError):
+                        continue
+                    self._cancel('parent_closed' if not piece else 'unexpected_input')
+                    return
+        except BaseException as error:
+            self.reader.remember(error)
+            try:
+                self.root.close()
+            except BaseException as cleanup:
+                self.reader.remember(cleanup)
+
+    def close(self):
+        try:
+            self.reader.close()
+        except BaseException as error:
+            self.reader.remember(error)
+            # Keep actual root/inputs through interrupted or unknown starts and
+            # joins. This returns only once the actual reader has been consumed.
+            finish_before_exit(self.reader.pending)
+        self.reader.raise_errors()
+
+
 def run():
     startup = reply = bridge = None
-    children, failures, held = [], [], []
+    children, failures, held, separate_sessions = [], [], [], []
     stage, report, key_opens, dispatch_error = 'stdio', {}, [], None
+    watcher = None
     native_popen, native_open = monitor.subprocess.Popen, os.open
 
     def observed(arguments, **options):
@@ -91,6 +170,10 @@ def run():
                     raise store.Refused('source credential in arguments or environment')
         child = native_popen(arguments, **options)
         children.append(child)  # Actual object, before any observation/wait.
+        try:
+            separate_sessions.append(os.getpgid(child.pid) != os.getpgrp())
+        except OSError:
+            separate_sessions.append(None)  # Refuse grading, never strand Child.
         return child
 
     def opened(path, *arguments, **options):
@@ -147,6 +230,8 @@ def run():
                 stage = 'prepare-call'
                 prepared = MailboxPreparedSourceCall.from_credential(credential, runtime)
                 held.append(startup._stdin_state._fd)
+                watcher = _ParentCancellation(startup)
+                watcher.start()  # Retain the owner before any native thread start.
                 stage = 'dispatch'
                 try:
                     facts = prepared.dispatch_completed()
@@ -166,21 +251,31 @@ def run():
                     once = True
                 else:
                     raise store.Refused('source diagnostic repeated native dispatch')
-                credential.check(); prepared.check(); runtime.check()
+                current = True
+                try:
+                    credential.check(); prepared.check(); runtime.check()
+                except store.Refused:
+                    if not startup._cancel.is_set():
+                        raise
+                    current = False  # Cancellation is never current permission.
                 capture = prepared._state._capture
                 if not capture:
                     raise store.Refused('actual source native capture required')
                 stdout, stderr, _process = capture[-1]
                 with credential._state._lock:
-                    credential.check()
+                    if current:
+                        credential.check()
                     secret = credential._state._value
+                    if secret is None or startup._finished:
+                        raise store.Refused('source material retired before native capture observation')
                     escaped = ''.join('\\u%04x' % byte for byte in secret).encode('ascii')
                     raw_reflection = secret in stdout or secret in stderr
                     escaped_reflection = escaped in stdout or escaped in stderr
                 del secret, escaped, stdout, stderr, _process
                 report.update(request_bytes=len(raw), request_sha256=hashlib.sha256(raw).hexdigest(),
                     once_refusal=once, dispatch_refused=dispatch_error is not None,
-                    current_after_dispatch=True, diagnostic_error=False,
+                    current_after_dispatch=current, diagnostic_error=False,
+                    cancellation_observed=startup._cancel.is_set(),
                     raw_credential_in_capture=raw_reflection,
                     escaped_credential_in_capture=escaped_reflection,
                     refusal_error_kind=None if dispatch_error is None else type(dispatch_error).__name__,
@@ -189,14 +284,36 @@ def run():
                     cut_anchored=startup.deadline==startup.startup_started+data.lifetime_ms/1000)
                 stage = 'finish'
             finally:
-                # Root/native scope closes while its actual inputs still live.
-                startup.finish()
+                # Sole reader joins before root drain; native scope has already
+                # returned. Preserve simultaneous causes before inputs unwind.
+                cleanup_errors = []
+                if watcher is not None:
+                    try:
+                        watcher.close()
+                    except BaseException as error:
+                        cleanup_errors.append(error)
+                    report.update(parent_watch_joined=watcher.reader.closed
+                            and (watcher.reader.thread is None or not watcher.reader.thread.is_alive()),
+                        parent_watch_reason=watcher.reason, native_active_at_cancel=watcher.native_active,
+                        source_inputs_held_at_cancel=watcher.inputs_held,
+                        root_finish_pending_at_cancel=watcher.finish_pending)
+                    if watcher.selector_fd is not None:
+                        held.append(watcher.selector_fd)
+                try:
+                    startup.finish()
+                except BaseException as error:
+                    cleanup_errors.append(error)
+                if cleanup_errors and sys.exception() is not None:
+                    cleanup_errors.insert(0, sys.exception())
+                _raise_cleanup(cleanup_errors)
         report.update(source_imports_and_inputs_closed=closed(held),
             source_finished=startup._finished and startup._native_active is None
                 and startup._native_pending is None and startup._active is None,
             source_material_retired=startup._credential_state._value is None,
             source_stdin_closed=startup._stdin_state._closed and startup._stdin_state._fd == -1,
             native_children=len(children), key_file_opens=len(key_opens),
+            native_sessions_separate=len(separate_sessions) == len(children)
+                and all(value is True for value in separate_sessions),
             all_children_reaped=all(child.returncode is not None for child in children),
             all_child_pipes_closed=all(child.stdout.closed and child.stderr.closed for child in children),
             host_profile=monitor.host_profile(), success=dispatch_error is None)

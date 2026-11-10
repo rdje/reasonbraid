@@ -3352,7 +3352,7 @@ and fixed entrypoints; those tests alone establish no native result.
 
 `diagnostic_qualified: true` applies only to this synthetic exchange. The child
 is a diagnostic entrypoint, not the pending source main with Ready/grant/cancel
-protocol. Actual new-family TLS cancellation/uncertain-cleanup proof,
+protocol. Actual new-family uncertain-cleanup proof,
 original Rust consumer/key/cut coupling, Node admission, VM producer, paid
 provider/accounting and composed/full verification remain separately owned.
 The fixed91-file/823,523-byte closure and selected467 premises are unchanged;
@@ -3396,10 +3396,70 @@ pass; DATA grading itself cannot establish execution. The fixed91-file source
 closure and467 selected premises remain unchanged; the reviewed namespace adds
 this one diagnostic module.
 
-Real cancellation/uncertain-cleanup integration, source main/Ready/grant protocol,
+Real uncertain-cleanup integration, source main/Ready/grant protocol,
 original Rust consumer/key/cut coupling, Node/VM/paid provider/accounting and
 composed/full verification remain separately owned. A completed curl process
 with a refused response supplies no completed call, refund or safe retry.
+
+#### Cancel an active POST before releasing its source
+
+Run the fixed cancellation diagnostic without selectors:
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/probe_harness_mailbox_source_cancel.py
+```
+
+The source starts its sole parent reader after all three-/eight-role descriptor
+adoption and stdin preparation have finished. It uses the existing control-reader
+custody code and the root's original cancellation event. Parent EOF, extra input
+or the original deadline stops the root. The reader joins before root cleanup
+drains any descriptor it borrowed. This diagnostic reader accepts no grant or
+command; the actual source main/Ready/grant protocol remains pending.
+
+Both measured cases wait until the fixture receives the complete481,991-byte
+POST and holds its response. One closes the original parent control publisher;
+the other raises a controlled parent reply-read failure, whose cleanup closes
+that publisher. Source EOF cancels the actual curl scope. An attempted root
+finish while that scope remains active returns its actual pending root owner,
+retaining stdin, header material and control reader. After native return, current
+permission refuses, the once claim stays spent and no accepted response is saved.
+The watcher joins, root and input scopes finish, then the actual source exits.
+Only after its source/native joins does the parent release the fixture response
+hold and retire its key. Cleanup retains the first parent error.
+
+A P1 review found that the earlier parent helper signaled a still-live source
+on reply timeout/interruption. Its monitored curl has a distinct session, so that
+could destroy curl's cleanup owner without joining curl. A controlled disposable
+child reproduced the premature signal; it had no descendants and was fully
+reaped. The helper now revokes through original EOF, closes incomplete bootstrap/
+bridge publication and retains the source/key/inputs until actual source exit.
+Only then does it perform final source-group signals/direct reap. Bounded reply
+draining during cleanup observes metadata and supplies no renewed use permission.
+Cleanup can outlive the original use cut. The direct green control exits normally
+before signals, and real source observations confirm the separate native sessions
+and all nested joins. No historical runtime cause is attributed by this repair.
+
+The macOS27.2.1 cancellation diagnostic passes both cases. Each observes one
+exact held TLS1.3 POST, an actual `cancelled` curl row/exit-15 with zero captured
+output, no complete-output/final-CPU claim, source exit1 and strict once refusal.
+The root's active-scope pending result and held inputs are observed before their
+later retirement. All eight native children, two parent watchers, fixture threads,
+owned pipes and input/material scopes are consumed; key/request files stay
+unchanged. The parent read-failure case preserves its original error through
+source cleanup and receives the source's diagnostic metadata during that cleanup.
+Seven focused controls check DATA/selector refusal, exit-before-signal ordering,
+first-cause preservation and actual pipe close/canary reuse. Claimed pipe owners
+close once even after close uncertainty, so reusing a number cannot close a new
+descriptor. Source-copy retirement uses those actual owners, not stale numbers
+while fixture threads may allocate descriptors.
+
+The directly affected full positive plus five TLS/reflection controls also pass:
+all25 native children and six watchers join with the repaired parent. The fixed
+91-file/823,523-byte closure and467 selected premises remain unchanged; only one
+reviewed diagnostic module is added to the namespace. Injected uncertain native
+cleanup, actual source main/Node/consumer/grant/VM/paid provider/accounting and
+composed/full verification remain separate. Cancellation after a POST establishes
+neither known-unused accounting nor a refund, completed call or safe retry.
 
 #### Pin response facts to the request admitted at creation
 

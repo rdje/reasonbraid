@@ -12,7 +12,7 @@ import probe_harness_mailbox_source_transport as positive
 from probe_harness_provider_tls import completed
 
 SCOPE = 'actual-isolated-source-mailbox-tls-refusal-diagnostic'
-CASES = positive.CASES[1:]
+CASES = ('wrong-trust', 'tls12-only', 'raw-key', 'escaped-value', 'escaped-key')
 PARENT_FLAGS = tuple(name for name in positive.PARENT_FLAGS if name != 'response_readback_matches')
 SOURCE_FLAGS = tuple(name for name in positive.SOURCE_FLAGS if name not in ('full_answer_matches', 'success'))
 
@@ -34,6 +34,7 @@ def case_qualifies(case, report):
                 and report['response_not_created'] is True and source['success'] is False
                 and source['dispatch_refused'] is True and source['current_after_dispatch'] is True
                 and source['diagnostic_error'] is False and source['refusal_error_kind'] == 'Refused'
+                and source['cancellation_observed'] is False and source['parent_watch_reason'] is None
                 and source['raw_credential_in_capture'] is (case == 'raw-key')
                 and source['escaped_credential_in_capture'] is (case in ('escaped-value', 'escaped-key'))
                 and 'response_bytes' not in source and 'response_sha256' not in source

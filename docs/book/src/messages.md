@@ -3371,10 +3371,37 @@ unreaped data, engine failure/capture retention and before/after cancellation.
 No child/TLS exchange is produced by those controls. The separate actual full
 new-family TLS diagnostic below now passes. The original Rust source/host
 control also passes with the expanded91-file snapshot. After source readiness/
-dispatch/publication integration the current fixed closure is93 files/844,394 bytes and
+dispatch/publication and runtime cleanup integration the current fixed closure is93 files/845,249 bytes and
 selected source premises469; profile/program/eight
 qualification identifiers are unchanged. Full/runtime/original Node/Call/source
 and fresh-grant qualification remains separately owned.
+
+#### Keep the executable held through pending version-query cleanup
+
+Runtime qualification precedes source-call preparation and its native-use scope.
+If the monitored version query returns an actual `CleanupPending`, qualification
+now consumes that original child through the public cleanup owner while the work
+directory and held executable remain live. Constructor failure closes the
+executable only after recovery has consumed the child and pipes. A use deadline
+does not cut short owned cleanup, and recovery never retries the query.
+
+Even when recovery succeeds, qualification refuses with the original pending
+cause retained. If recovery reports another failure, the exception group keeps
+both the original pending observation and cleanup failure. Its original unknown
+row is not rewritten as a successful query. Transient cleanup failure retains the
+same child/tool/work through the next cleanup attempt; uncertainty after reaping
+refuses without signaling the consumed PID again.
+
+Four physical controls use real disposable children and descriptor holders with
+controlled pending-query DATA. Before the repair, all four closed the holder
+while the child was unreaped and its pipes remained open; safety cleanup still
+consumed every child inside its work scope. The repaired path holds the tool/work
+through actual recovery, closes only after child/pipes join, preserves first
+causes/unknown DATA and queries once. These controls do not qualify an installed
+runtime or sampled native receipt. Sixteen ordinary fixture controls and one
+directly affected full isolated-source TLS positive also pass, with its actual
+version query/POST and all four native children consumed. No historical incident
+cause is attributed. Fixed-main and original consumer/Node proof remain later.
 
 #### Publish readiness and receive matching labels on the original pipes
 

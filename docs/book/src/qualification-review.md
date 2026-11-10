@@ -259,9 +259,18 @@ final refusal, shared cut, cancellation/first error and pending selector custody
 It derives only the actual call-retained result and original request, publishes
 body before completion while inputs are current and still requires parent source/
 native joins. Source transport16 and reply-owner4 controls pass. These cases
-control runtime results and run no native/HTTP. Current fixed93/844394 bytes and
-selected469 source premises preserve original qualification IDs. Isolated main,
+control runtime results and run no native/HTTP. The publication snapshot fixed93/
+844394 bytes and selected469 source premises preserves original qualification IDs. Isolated main,
 original Rust consumer/fresh Node grant/producer/VM/composed/full remain pending.
+Pending runtime-version query cleanup now retains executable/work until the
+actual child/pipes are consumed. Four controlled-query physical child/FD cases
+reproduce the prior early close and pass after repair, preserving original
+unknown DATA/first causes and one query. Sixteen ordinary fixture controls and
+one directly affected actual full TLS positive pass, all four native children/
+watcher/fixture scopes consumed. The pending rows in those four controls are
+controlled DATA, not sampled runtime qualification or historical-cause evidence.
+Only provider-fixture source hash changes: fixed93/845249 bytes/namespace295 and
+selected469 retain original profile/program/qualification identifiers.
 A controlled legacy counterexample also reproduces old response
 facts rebinding to another valid request through a mutable lease field. The lease
 and stream now pin original request identity;10 response/9 completion/9 credential

@@ -14,7 +14,7 @@ from harness_provider_credentials import CredentialLease, guard
 from harness_provider_response import AcceptedStream
 from harness_provider_receipt import CompletedResponse
 from harness_provider_stdin import CredentialStdin
-from harness_runtime_dependencies import Executable, PROVIDER_CURL_VERSION
+from harness_runtime_dependencies import Executable, PROVIDER_CURL_VERSION, PublicCommandCleanupPending
 from harness_runtime_profile import metadata_stamp
 
 HOST = 'provider.example.invalid'
@@ -68,14 +68,27 @@ class HeldBytes:
 
 
 def qualify_runtime(curl, work, *, deadline=None, cancel=None):
+    """Query once, consuming pending child cleanup before executable/work unwind."""
     if type(curl) is not Executable: raise store.Refused('held provider runtime required')
     curl.check()
     if deadline is None:
         deadline = time.monotonic()+6
     guard(deadline, cancel)
     limits = monitor.Limits(2, 128*1024*1024, min(deadline, time.monotonic()+6), output_bytes=8192)
-    stdout, stderr, process = monitor.monitored_command([str(curl.path), '-q', '--version'], work, limits,
-        strength='monitored', accounting_scope='trusted-direct-process', cancel=cancel)
+    try:
+        stdout, stderr, process = monitor.monitored_command([str(curl.path), '-q', '--version'], work, limits,
+            strength='monitored', accounting_scope='trusted-direct-process', cancel=cancel)
+    except monitor.CleanupPending as pending:
+        # FixtureRuntime closes its executable if this query fails. Consume
+        # the exact original child while both holders are still live, even
+        # past the use cut. Recovery is cleanup only, never a second query or
+        # a replacement success observation for the original unknown row.
+        owner = PublicCommandCleanupPending(pending.child, work, errors=pending.errors)
+        try:
+            owner.finish_before_unwind()
+        except BaseException as cleanup:
+            raise BaseExceptionGroup('runtime query and consumed cleanup failures', [pending, cleanup]) from None
+        raise store.Refused('runtime query cleanup was pending') from pending
     from harness_provider_response import child_complete
     child_complete(process, len(stdout)+len(stderr))
     curl.check()

@@ -1276,7 +1276,7 @@
       "sha256": "0ab98a2eb4bc85f612b222146d829f136bfaa96de4de46657eb3ca45e48cd8c9"
     },
     "scripts/harness_provider_fixture.py": {
-      "sha256": "167643feaeaad67e5e5ce61dcb175cde344d548b5b357205c45edb23ce81a81b"
+      "sha256": "a2c19e820d9b5ccb7445fe475da04dce7aa7b938da1bdfc134940f51939e5d81"
     },
     "scripts/harness_provider_input.py": {
       "sha256": "4dfde0ba3f7441f808b00861719c571e333f8aa7b8887123e22831475142a9b0"

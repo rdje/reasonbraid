@@ -37281,7 +37281,7 @@ silently promoted.
                             pending custody verified with controlled engine DATA,
                             no native/HTTP. Fixed source main4 remains next.
                         - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.4`
-                          Status: `pending`
+                          Status: `active`
                           Goal: fixed isolated source main integrates completed
                             bootstrap/capsule/header/runtime/Ready/dispatch/
                             private response/cancel interfaces, all actual
@@ -37290,6 +37290,75 @@ silently promoted.
                             dispatch/EOF/shape/expiry/reflection/cancel/cleanup
                             controls under production guards. Original Node/
                             consumer/fresh grant/VM proof remains separate.
+                          Decomposition: runtime-query pending cleanup1, fixed
+                            main/parent reader and focused integration2, actual
+                            fixed-main full TLS/refusals3, cancel/pending proof4.
+                            Main remains unselected until original consumer4.3
+                            reviews/retains its actual source closure; existing
+                            EOF-only preparation main remains unchanged.
+                          - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.4.1`
+                            Status: `done`
+                            Owner: REASONBRAID-REPAIR-1360 before code,
+                              clean11ef9d22/brief0, actual hooks0/331.479058s.
+                            Defect: P1 ownership prerequisite. FixtureRuntime
+                              closes its held executable in an unconditional
+                              constructor exception handler; qualify_runtime
+                              lets monitor.CleanupPending escape without consuming
+                              the actual child first. Diagnostic source currently
+                              interposes recovery inside monitor._run before this
+                              unwind. Fixed main needs the product path to retain
+                              executable/work through actual pending-query joins.
+                            Reproduce: safe controlled query/pending actual child
+                              and held executable descriptor, prove early close
+                              and always consume child before test scopes unwind.
+                              Then actual native query fault if needed for focused
+                              signoff; never fabricate current receipt/recovery.
+                            Impact: query failure can retire runtime custody before
+                              original native child cleanup is consumed; blocks
+                              main activation. No historical cause attribution.
+                            Acceptance: actual child/executable/work remain owned
+                              through real recovery; first failure/original unknown
+                              observation retained, query not retried/no false
+                              runtime success; ordinary runtime controls unchanged.
+                            Reproduced: R1360 four actual disposable children/
+                              descriptor holders, controlled query Pending. Red
+                              bank1/0.739344s: all4 close tool with direct child
+                              unreaped/pipes open, recovery calls0; safety finally
+                              consumes all4 children/pipes before work unwinds.
+                              Exact constructor close introduced4ad8d8c87; no
+                              historical runtime-cause attribution. Fix consumes
+                              actual pending child inside qualify_runtime before
+                              constructor executable/work retirement, always
+                              refuses and preserves original row/first causes.
+                            Completion: R1360 four actual-child/FD controls0,
+                              ordinary fixture16 controls0, full isolated-source
+                              actual TLS positive0/all4 children/watchers/fixture
+                              joined. Product consumes pending query before
+                              executable/work unwind, preserves original pending/
+                              first causes and refuses without query retry.
+                              Fixed source main/reader integration4.2 next.
+                          - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.4.2`
+                            Status: `pending`
+                            Goal: fixed no-argument isolated source main and
+                              actual root-retained parent-reader cancellation/
+                              join custody, original bootstrap/input/runtime/
+                              Ready/dispatch/body/completion integration. Focused
+                              physical controlled-result flow, cleanup/flags/
+                              selectors; actual native composed proof next3/4.
+                          - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.4.3`
+                            Status: `pending`
+                            Goal: execute unchanged fixed source main through
+                              real full synthetic TLS and original protocol5
+                              Ready/dispatch/private response/completion, EOF/
+                              malformed/cut/TLS/reflection refusals. Actual parent
+                              key/input/source joins and strict evidence limits.
+                          - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.4.4`
+                            Status: `pending`
+                            Goal: fixed-main held-POST cancellation/parent read
+                              failure and actual pending native cleanup recovery,
+                              all source/reader/native/input joins before parent
+                              key retirement; preserve first causes and original
+                              uncertain rows separately from later actual joins.
                     - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3`
                       Status: `pending`
                       Goal: original credential/endpoint/Call native consumer
@@ -41227,7 +41296,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.4` | `pending` | R1359 actual private body/completion25 cases, source transport16/reply4/original Rust93-source custody pass; next fixed source main and actual composed cancellation/cleanup proof, original Node/consumer/grant later |
+| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.4.2` | `pending` | R1360 pending-query executable/work custody repaired with4 physical/16 fixture/full TLS positive passing; next fixed source main/actual parent reader, then native main/refusal/cancel/pending proof |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -73212,3 +73281,68 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   Task/frontier/index/MEMORY current; freeze record/derive pages/normal hooks/
   commit/brief0/clean before main4. No other Git repository/submodule writes/push.
 - Commit: REASONBRAID-REPAIR-1359 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.3).
+
+## Change record — PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.4.1
+
+- Change record: 2026-11-10 | REASONBRAID-REPAIR-1360 | Retain runtime executable through original pending-query cleanup
+- Behavior: pending monitored version-query cleanup is consumed inside runtime
+  qualification while actual work/executable remain live, before failed runtime
+  construction closes its tool. Retain original pending observation and first
+  recovery causes; never retry query or return runtime success after uncertainty.
+- Limits: four actual disposable-child/descriptor controls use controlled query
+  Pending/unknown DATA, no installed-runtime/native-monitor/TLS qualification from
+  those rows. Ordinary fixture and one actual full synthetic TLS positive pass;
+  no historical cause attributed. Fixed source main/reader4.2 and native main/
+  refusal/cancel/pending4.3/4.4, original consumer/Node/grant/VM/full remain separate.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — clean11ef9d22/brief0/untracked/Git clean after
+  R1359 normal hooks0/331.479058292s; own R1360 before code, decompose main4 and
+  track P1 prerequisite. Read qualify_runtime/FixtureRuntime, monitor command/
+  CleanupPending, public cleanup/actual unreaped child and diagnostic interposition
+  plus roadmap14.3/14.6/17.4/book. git blame -L88,100 identifies constructor
+  unconditional executable close in4ad8d8c87; query propagates pending directly.
+  Canonical --run test_harness_provider_fixture_pending.py red exits1/0.739344s
+  at23:26:37Z,4 failures/0.085s. Four real disposable children with actual held
+  descriptor/control query seam: constructor close sees reaped=false/pipes=false,
+  recovery calls0. Every safety finally reaps/closes before work unwind; original
+  controlled unknown row remains unchanged. Full red.log/actual receipt and first
+  failure target/script-controls-failures/failure-m0s6q3_g retained. User finding
+  surfaced clearly; no historical runtime/billing cause attribution or orphan.
+- [x] **FIX** — catch actual monitor.CleanupPending inside qualify_runtime,
+  retain its exact child/work/first causes in public cleanup owner, synchronously
+  finish before any constructor/tool/work unwind. A successful cleanup still
+  refuses with original pending cause; recovery failure groups original pending
+  and actual cleanup cause. Cleanup may outlive use cut, never query retry or
+  rewritten success row. Normal query result/version/backend/child checks unchanged.
+- [x] **ADDRESSED / PHYSICAL** — same canonical project_env python3 -B
+  scripts/check_script_controls.py --run test_harness_provider_fixture_pending.py
+  exits0/0.733554209s,4 tests0.118s at23:27:14Z. Actual same child/tool FD/work
+  held through real recovery, then child reaped/pipes closed before one tool close
+  in all4 cases. Plain recovery preserves pending as refusal cause; original
+  first error preserved, transient cleanup retries same child with holders live
+  and one query, reaped uncertainty refuses with no second signal. Actual1/1/2/1
+  recovery counts, queries1 each, controlled original row unchanged. Four children
+  and all pipes consumed, no descendants/HTTP/runtime query execution. Full
+  fixed.log/actual receipt under target/runtime-query-pending_2026-11-10. Admission
+  23:26:37Z75% available, sequential approximately30MiB children, no peak claim.
+- [x] **NO REGRESSION** — canonical --run test_harness_provider_fixture.py
+  exits0/0.815490500s,16 tests0.142s. One directly affected canonical
+  scripts/probe_harness_mailbox_source_transport.py actual positive exits0/
+  1.726767708s at23:27:47Z, diagnostic_qualified=true on darwin27.2.1arm64:
+  input413136/raw request481991/response1181558 bytes, one exact TLS1.3 POST,
+  actual version query0/POST0, all4 native children/pipes/parent reader/fixture
+  scopes consumed, source exit0 before parent signals, key current through join,
+  source material retired afterward. Full fixture/native-positive logs/actual
+  receipts retained in same target directory. Fresh23:27:26Z72% available,
+  bounded serial jobs, no idle/peak/full verification claim. No native fault
+  qualification inferred from controlled query rows; no broad gate repeated.
+- [x] **LOCKSTEP / PREMISES** — stage new physical control before collectors;
+  whole fixed93/845249 bytes/namespace295 and selected469 records review exactly
+  provider-fixture hash/bytes change only. All source sets/namespace/profile/
+  program/eight qualification IDs unchanged, no generic blessing or qualification
+  renewal. Book documents pending-query resource order, refusal/first causes/
+  same-child cleanup/no retry and actual evidence limits. Task/frontier/index/
+  MEMORY current; freeze/derive pages/normal hooks/commit/brief0/clean before main
+ 4.2; review daily cleanup at next clean boundary. No other Git repository/
+  submodule writes or push.
+- Commit: REASONBRAID-REPAIR-1360 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.4.1).

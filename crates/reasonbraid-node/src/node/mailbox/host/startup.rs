@@ -9,6 +9,8 @@ use std::time::Instant;
 
 mod frame;
 pub use frame::MailboxStartupReadyData;
+mod mailbox_cleanup;
+pub use mailbox_cleanup::MailboxHostStartupCleanupPhase;
 #[cfg(unix)]
 mod sources;
 #[cfg(unix)]
@@ -38,6 +40,7 @@ pub enum MailboxHostStartupPhase {
 // Retained by the original Host before the first await. No strong Host/Node
 // backreference: losing a caller keeps custody without a registry cycle.
 pub(super) struct Startup {
+    lifecycle: mailbox_cleanup::Lifecycle,
     claimed_at: Instant,
     profile: OnceLock<HeldGuestMailboxProfile>,
     cut: OnceLock<Instant>,
@@ -48,6 +51,7 @@ pub(super) struct Startup {
 
 impl Startup {
     fn check_source_and_cut(&self, context: &Context) -> Result<(), MailboxHostError> {
+        self.lifecycle.check_open()?;
         let cut = self.cut.get().ok_or(MailboxHostError::StartupIncomplete)?;
         let profile = self
             .profile
@@ -109,6 +113,7 @@ impl MailboxHostLocalIntent {
     ) -> Result<PreparedMailboxHostStartup, MailboxHostError> {
         crate::configuration_path::relative(profile_file).map_err(MailboxHostError::Source)?;
         let startup = Arc::new(Startup {
+            lifecycle: mailbox_cleanup::Lifecycle::default(),
             claimed_at: Instant::now(),
             profile: OnceLock::new(),
             cut: OnceLock::new(),
@@ -121,31 +126,37 @@ impl MailboxHostLocalIntent {
             .set(startup.clone())
             .map_err(|_| MailboxHostError::StartupClaimed)?;
         self.check_local().await?;
-        let profile =
-            GuestMailboxProfile::hold_file(profile_file).map_err(MailboxHostError::Source)?;
-        let policy = &self.host.context.hold.policy;
-        if profile.profile().runtime_profile() != policy.runtime_profile()
-            || profile.profile().provider_profile() != policy.provider_profile()
         {
-            return Err(MailboxHostError::ProfileMismatch);
+            let _gate = startup.lifecycle.preparing()?;
+            let profile =
+                GuestMailboxProfile::hold_file(profile_file).map_err(MailboxHostError::Source)?;
+            let policy = &self.host.context.hold.policy;
+            if profile.profile().runtime_profile() != policy.runtime_profile()
+                || profile.profile().provider_profile() != policy.provider_profile()
+            {
+                return Err(MailboxHostError::ProfileMismatch);
+            }
+            // Include all time already spent awaiting initial admission and reading
+            // the profile; loading/rechecking never starts another lifetime.
+            let cut = startup
+                .claimed_at
+                .checked_add(profile.profile().startup_lifetime())
+                .ok_or(MailboxHostError::Expired)?
+                .min(self.host.context.cut);
+            startup
+                .profile
+                .set(profile)
+                .map_err(|_| MailboxHostError::StartupIncomplete)?;
+            startup
+                .cut
+                .set(cut)
+                .map_err(|_| MailboxHostError::StartupIncomplete)?;
         }
-        // Include all time already spent awaiting initial admission and reading
-        // the profile; loading/rechecking never starts another lifetime.
-        let cut = startup
-            .claimed_at
-            .checked_add(profile.profile().startup_lifetime())
-            .ok_or(MailboxHostError::Expired)?
-            .min(self.host.context.cut);
-        startup
-            .profile
-            .set(profile)
-            .map_err(|_| MailboxHostError::StartupIncomplete)?;
-        startup
-            .cut
-            .set(cut)
-            .map_err(|_| MailboxHostError::StartupIncomplete)?;
         startup.check_local(&self.host.context).await?;
-        startup.prepared.store(true, Ordering::Release);
+        {
+            let _gate = startup.lifecycle.preparing()?;
+            startup.prepared.store(true, Ordering::Release);
+        }
         Ok(PreparedMailboxHostStartup {
             host: self.host.clone(),
             startup,
@@ -321,6 +332,21 @@ pub(in crate::node::mailbox) async fn assert_original_startup_profile(
     assert_eq!(startup.profile().fixture_port(), 4313);
     #[cfg(unix)]
     input.finish_child_cleanup().await.unwrap();
+    host.finish_local_startup_cleanup().await.unwrap();
+    assert_eq!(
+        host.local_startup_cleanup_phase(),
+        MailboxHostStartupCleanupPhase::Joined
+    );
+    assert!(matches!(
+        startup.check_local().await,
+        Err(MailboxHostError::StartupClosed)
+    ));
+    #[cfg(unix)]
+    assert!(matches!(
+        startup.prepare_source_files().await,
+        Err(MailboxHostError::StartupClosed)
+    ));
+    host.finish_local_startup_cleanup().await.unwrap();
 }
 
 #[cfg(all(test, unix))]
@@ -394,6 +420,12 @@ pub(in crate::node::mailbox) async fn assert_canceled_startup_profile(
     .unwrap();
     task.abort();
     assert!(task.await.unwrap_err().is_cancelled());
+    // No complete startup/profile alias exists, and cleanup cannot need SQL.
+    host.finish_local_startup_cleanup().await.unwrap();
+    assert_eq!(
+        host.local_startup_cleanup_phase(),
+        MailboxHostStartupCleanupPhase::Joined
+    );
     block.rollback().await.unwrap();
     assert_eq!(host.local_startup_phase(), MailboxHostStartupPhase::Claimed);
     assert!(
@@ -405,4 +437,52 @@ pub(in crate::node::mailbox) async fn assert_canceled_startup_profile(
         intent.prepare_local_startup(&name).await,
         Err(MailboxHostError::StartupClaimed)
     ));
+}
+
+#[cfg(all(test, unix))]
+pub(in crate::node::mailbox) async fn assert_canceled_mailbox_sources(
+    intent: &MailboxHostLocalIntent,
+    fixture: &reasonbraid_core::fixture::Fixture,
+    writer: &sqlx::SqlitePool,
+) {
+    use std::time::Duration;
+    let name = profile_file(intent, fixture, "canceled-source-profile.json");
+    let startup = intent.prepare_local_startup(&name).await.unwrap();
+    let cut = startup.monotonic_deadline();
+    let host = startup.attachment();
+    let block = writer.begin_with("BEGIN IMMEDIATE").await.unwrap();
+    let mut preparing = Box::pin(startup.prepare_source_files());
+    assert!(
+        tokio::time::timeout(Duration::from_millis(10), &mut preparing)
+            .await
+            .is_err()
+    );
+    assert_eq!(
+        startup.local_sources_phase(),
+        MailboxHostSourcesPhase::Claimed
+    );
+    assert!(startup.retained_source_files().is_none());
+    assert!(!startup.startup.sources.get().unwrap().has_files_for_test());
+    // Close while the actual factory still awaits original SQL, without any
+    // returned source owner. No current/SQL wait is permitted in cleanup.
+    host.finish_local_startup_cleanup().await.unwrap();
+    assert_eq!(
+        host.local_startup_cleanup_phase(),
+        MailboxHostStartupCleanupPhase::Joined
+    );
+    block.rollback().await.unwrap();
+    assert!(matches!(
+        preparing.await,
+        Err(MailboxHostError::StartupClosed)
+    ));
+    assert!(!startup.startup.sources.get().unwrap().has_files_for_test());
+    assert!(startup.retained_source_files().is_none());
+    assert!(matches!(
+        startup.prepare_source_files().await,
+        Err(MailboxHostError::StartupClosed)
+    ));
+    assert_eq!(startup.monotonic_deadline(), cut);
+    drop(startup);
+    host.finish_local_startup_cleanup().await.unwrap();
+    println!("mailbox incomplete-source cleanup witness: same original attachment closes retained Claimed/no-file source factory while actual SQL is blocked; no complete alias or new factory, resumed factory refuses before file I/O, repeated attachment-only cleanup needs no admission/cut. Full original hold/cut unchanged, Joined DATA grants no dropped-FD/unused/paid/accounting proof");
 }

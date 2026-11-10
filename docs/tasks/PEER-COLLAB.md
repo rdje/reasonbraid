@@ -35145,7 +35145,7 @@ silently promoted.
                   refreshing only this slice's five reviewed Rust input hashes;
                   no runtime/action/native qualification follows that record.
               - ID: `PEER-COLLAB.4.4.6.2.3.3.2`
-                Status: `active`
+                Status: `done`
                 Goal: sealed original host startup custody with held profile,
                   distinct fixed mailbox source/channel/Ready/input frames;
                   preserve first clocks, once claim before waits and cleanup.
@@ -35170,7 +35170,7 @@ silently promoted.
                   Scope: own local slot/API/tests/book, explicit static source
                     premise review; no execution/source/channel qualification.
                 - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2`
-                  Status: `active`
+                  Status: `done`
                   Goal: distinct fixed mailbox worker/source/channel, strict
                     protocol5 startup/Ready/input frames through this actual
                     preparation; decompose concrete process interfaces first.
@@ -35501,7 +35501,7 @@ silently promoted.
                                 before SQL waits, complete-only lookup/aliases.
 
                   - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.3`
-                    Status: `active`
+                    Status: `done`
                     Goal: original once-only startup channel/worker lifecycle,
                       bounded actual send/Ready/input receipt, current gates
                       and first cut, cancellation/Child/thread/FD/source joins.
@@ -35723,13 +35723,35 @@ silently promoted.
                             explicitly for the existing lexical product census.
 
                     - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.3.3`
-                      Status: `pending`
+                      Status: `done`
+                      Owner: REASONBRAID-REPAIR-1329 before code, clean e4c2a23a.
                       Goal: native close/join/error recovery of same incomplete
                         source/environment/channel/child, no reconstructed alias
                         or second factory; no known-unused inference from phase.
                       Acceptance: focused original cancellation/failure cleanup
                         with native owners retained until actual joins; no
                         terminal/refund/paid permission from mere process exit.
+                      Scoped recovery: original host attachment reaches retained
+                        incomplete startup/source/environment/channel/launch/
+                        Child slots without fabricating complete aliases. Close
+                        registration before snapshots; synchronous file/installed
+                        environment/channel/builder construction and final marks
+                        share startup gate, no mutex across await. Native child
+                        registration/cleanup retain existing child gate/jobs.
+                        Cleanup works after source/current/expiry refusal, once
+                        registration stays closed; no second factory or cut reset.
+                        Joined DATA means actual jobs/direct child drained, not
+                        all FDs dropped, original success or accounting proof.
+                      Focused controls: actual canceled initial profile/source
+                        SQL factory, post-source-refusal completed chain cleanup,
+                        and original canceled native start/cleanup with paused
+                        actual thread through attachment-only recovery. Dedicated
+                        final SQL/cut/other factory faults retain composed4 owner.
+                      Verification: attached R1329 record; original actual SQL/
+                        native cancellation/current refusal controls and actual
+                        native no-child first-error/stdin cleanup pass focused.
+                        Implemented with focused checks, not full qualification.
+                      Commit: REASONBRAID-REPAIR-1329; exact hash through Git.
 
               - ID: `PEER-COLLAB.4.4.6.2.3.3.3`
                 Status: `pending`
@@ -35761,11 +35783,12 @@ silently promoted.
                   final-root-drop while native startup is running. R1325 actual
                   canceled start/cleanup and busy-native current refusal are
                   focused proof, not those remaining faults/full verification.
-                Include new source/environment/channel-factory first/final SQL-wait
-                  cancellation and direct stage expiry after implementation. Actual
-                  channel2.2.3 must recover the retained incomplete source slot
-                  when no complete returned handle exists, before any terminal/
-                  known-unused proof; no second file factory or metadata owner.
+                Include environment/channel/launch-factory first/final SQL-wait
+                  cancellation, source/profile final SQL cancellation and direct
+                  stage expiry. R1329 proves original profile/source initial SQL
+                  cancellation/close and native start/cleanup cancellation with
+                  attachment-only retained recovery. Other stage/final/cut faults
+                  stay here; no complete alias/new factory/known-unused inference.
                 Deferred verification includes dedicated startup-cut expiry
                   across SQL waits and foreign selected-profile refusals; current
                   focused preflight proof does not claim those runtime cases.
@@ -39941,7 +39964,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.2.3.3.2.2.3.3` | `pending` | Recover same incomplete original source/environment/channel/child and native jobs without a second factory or forged complete alias. Call/credential/producer/composed/full gates remain separate |
+| 1 | `PEER-COLLAB.4.4.6.2.3.3.3` | `pending` | Bind original received Call to held request/provider credential sources, full run/hash/name and current gates after waits. Startup implementation has focused checks; producer/composed/full gates remain separate |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -69384,3 +69407,85 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   under this same owner, preserving complete permanent status snapshot exactly.
   Rerun actual census and fresh normal hooks; retain first refusal commit.log.
 - Commit: REASONBRAID-REPAIR-1328 (leaf PEER-COLLAB.4.4.6.2.3.3.2.2.3.2.3.2).
+
+
+## Change record — PEER-COLLAB.4.4.6.2.3.3.2.2.3.3
+
+- Change record: 2026-11-10 | REASONBRAID-REPAIR-1329 | Recover incomplete original startup through retained attachment
+- Behavior: original host attachment closes startup registration and directly
+  traverses actual retained incomplete slots, draining original native jobs and
+  direct child without manufacturing complete aliases. Profile/source/environment/
+  channel/builder registration, synchronous creation and final marks share close
+  ordering; awaited factories cannot create resources after cleanup wins.
+- Limits: Joined is as-of native consumer drain, not dropped retained file guards,
+  successful preparation, known-unused/root/terminal/refund or paid permission.
+  Focused profile/source initial SQL, native start/cleanup cancellation and actual
+  no-child spawn-cause controls only; other stage/final SQL/cut/read faults remain
+  composed4, Call/credential3 and producer/accounting/full gates remain pending.
+  Mailbox unselected; no historical cause or production qualification is closed.
+- Documentation: current
+- [x] **ROOT CAUSE / ISSUE** — clean e4c2a23a keeps incomplete retained slots but
+  exposes cleanup only through complete launch/child-or-later handles. No complete
+  source/environment/channel/launch handle can be reconstructed after cancellation;
+  a replacement factory/phase-derived alias would violate actual custody. Read
+  actual retained graph, synchronous file/environment/channel/builder constructors,
+  all current/SQL checks, child/native job registration/cleanup, roadmap14.3/14.6/
+  17.4 and messages/book/qualification contracts. Existing child gate orders jobs;
+  startup needs its own short gate to close new upstream slot/resource creation.
+- [x] **FIX** — MailboxHostAttachment.finish_local_startup_cleanup follows actual
+  Startup/SourceSlot/EnvironmentSlot/ChannelSlot/LaunchSlot/ChildSlot cells with
+  no public bytes/rows/phase owner factory. Startup Lifecycle closes registration
+  before snapshots; short Mutex guards cover each registration/synchronous open/
+  final mark, never awaits. Original source/current checks reject StartupClosed;
+  factories returning from SQL cannot open resources or mark complete afterward.
+  Child claim shares upstream close; existing child gate/native owner performs
+  EOF/wait and consumes registered startup/clock/input/Ready/cleanup jobs. Same
+  cleanup helper works from direct slot or complete launch, preserving failures.
+  No-child physical cleanup retains prior actual error separately from cleanup.
+  Unclaimed startup refuses without creating one. Public cleanup phase exports
+  Unclaimed/Closing/Joined DATA; joined jobs can coexist with returned prior
+  error and retained file guards. Retry consumes same jobs, no registration reset.
+- [x] **ADDRESSED / ORIGINAL** — project_env cargo test --locked -j1
+  -p reasonbraid-node --lib
+  node::mailbox::preparation::tests::preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reconstructing_rows
+  -- --nocapture --test-threads=1 exits0:1 passed/197 filtered4.76s,
+  compile25.73s, target/mailbox-cleanup_2026-11-10/original-final.log. Actual
+  original Node/HTTP/SQLite chain now closes canceled initial profile with no
+  complete profile alias while SQL still blocked. Eighth actual received original
+  closes Claimed/no-file source factory while its actual initial SQL check waits;
+  cleanup joins without SQL/current/cut, releasing SQL makes factory return
+  StartupClosed before file I/O, no complete alias/retry/new files. Repeated same
+  attachment cleanup after startup-handle loss preserves original hold/cut.
+  Main full chain cleans through attachment despite changed profile-name refusal,
+  current checks/new source registration then refuse, unchanged first/full hold.
+- [x] **ADDRESSED / NATIVE CANCEL** — same original control pauses actual native
+  startup thread after real fixed-child spawn, aborts factory (no complete child
+  alias), then cleans through original attachment alone. Actual EOF/direct wait
+  finishes before thread release; cleanup remains pending for real native join.
+  Abort cleanup future retains Closing/jobs; release actual thread and same
+  attachment cleanup consumes jobs and reports Joined. Earlier launch observer
+  still reports actual Cleaned/no complete child alias, same cut/full hold; no
+  replacement factory/root backreference or accounting permission. Existing send/
+  Ready refusal and retained cancellation controls in same test still pass.
+- [x] **NO REGRESSION** — directly affected actual_mailbox_spawn_failure_keeps_original_builder_stdin_and_cause_until_cleanup
+  under same canonical cargo flags exits0:1 passed/197 filtered0.05s, compile2.09s,
+  native-failure.log. Actual fixed protected-input physical builder returns native
+  missing-cwd NotFound, retains original stdin/cause until no-child cleanup;
+  cleanup reports joined while returning first actual NotFound and peer EOF,
+  no child/second spawn/paid proof. Ordinary original positives/current/alias/
+  cancellation/weak registry/hold/cut remain in first selected control. First
+  compile original.log exits101 on test-only private WorkerSources visibility;
+  replace attempted field exposure with private boolean test predicate, final
+  compile has no warning. Fresh RAM snapshots ram-before*.json pressure73–74%
+  available, one -j1/test-thread job at a time; no peak/continuous/full CI claim.
+- [x] **LOCKSTEP / PREMISES** — messages book documents attachment-only API,
+  closing factory behavior, shared gates/no mutex across awaits, actual joins,
+  retained file guards, first errors and explicit phase/current/qualification
+  limits with usage. Qualification review/live note updates focused scope only.
+  Review twelve changed Rust inputs plus new mailbox_cleanup explicitly in
+  selected premise map428→429; unchanged profile/program/eight records and
+  mailbox80-file Python snapshot. Startup implementation parents close with
+  focused checks; Call/credential3 pending, composed4 owns omitted faults before
+  full feature qualification. Freeze record before generated views, normal
+  hooks/commit and brief0/clean boundary before next source work.
+- Commit: REASONBRAID-REPAIR-1329 (leaf PEER-COLLAB.4.4.6.2.3.3.2.2.3.3).

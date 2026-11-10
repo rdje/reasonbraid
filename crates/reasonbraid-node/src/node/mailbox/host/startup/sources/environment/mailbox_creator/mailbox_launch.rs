@@ -115,34 +115,61 @@ impl PreparedMailboxHostChannel {
             #[cfg(test)]
             before_native_return: OnceLock::new(),
         });
-        self.slot
-            .launch
-            .set(slot.clone())
-            .map_err(|_| MailboxHostError::LaunchClaimed)?;
+        {
+            let _gate = self
+                .environment
+                .sources
+                .startup
+                .startup
+                .lifecycle
+                .preparing()?;
+            self.slot
+                .launch
+                .set(slot.clone())
+                .map_err(|_| MailboxHostError::LaunchClaimed)?;
+        }
         self.check_local().await?;
-        let physical = self
-            .slot
-            .channel
-            .get()
-            .ok_or(MailboxHostError::ChannelIncomplete)?;
-        let environment = self
-            .environment
-            .slot
-            .inputs
-            .get()
-            .ok_or(MailboxHostError::EnvironmentIncomplete)?;
-        physical
-            .bind_inputs(self.environment.worker_inputs()?)
-            .map_err(MailboxHostError::Source)?;
-        let prepared = physical.prepare_launch(environment, self.monotonic_deadline());
-        self.environment
-            .sources
-            .startup
-            .startup
-            .check_source_and_cut(&self.environment.sources.startup.host.context)?;
-        prepared.map_err(MailboxHostError::Source)?;
+        {
+            let _gate = self
+                .environment
+                .sources
+                .startup
+                .startup
+                .lifecycle
+                .preparing()?;
+            let physical = self
+                .slot
+                .channel
+                .get()
+                .ok_or(MailboxHostError::ChannelIncomplete)?;
+            let environment = self
+                .environment
+                .slot
+                .inputs
+                .get()
+                .ok_or(MailboxHostError::EnvironmentIncomplete)?;
+            physical
+                .bind_inputs(self.environment.worker_inputs()?)
+                .map_err(MailboxHostError::Source)?;
+            let prepared = physical.prepare_launch(environment, self.monotonic_deadline());
+            self.environment
+                .sources
+                .startup
+                .startup
+                .check_source_and_cut(&self.environment.sources.startup.host.context)?;
+            prepared.map_err(MailboxHostError::Source)?;
+        }
         check(self, &slot).await?;
-        slot.prepared.store(true, Ordering::Release);
+        {
+            let _gate = self
+                .environment
+                .sources
+                .startup
+                .startup
+                .lifecycle
+                .preparing()?;
+            slot.prepared.store(true, Ordering::Release);
+        }
         Ok(alias(self, slot))
     }
 }
@@ -215,4 +242,18 @@ pub(in crate::node::mailbox::host::startup) async fn assert_original_launch(
     drop(channel);
     println!("mailbox fixed-builder witness: same original channel retains actual fixed installed-interpreter/private-cache Command and moved stdin before SQL wait; concurrent claim, complete lookup/handle loss and canceled current check preserve actual builder/cut without a backreference cycle. No child/bootstrap/input/Ready/Call/VM/provider/paid or cleanup proof");
     recovered
+}
+
+// Recover actual incomplete descendants without a PreparedMailboxHostLaunch.
+pub(super) async fn finish_cleanup(
+    slot: Option<&LaunchSlot>,
+    physical: Arc<crate::node::host_admission::MailboxChannel>,
+) -> (bool, Result<(), MailboxHostError>) {
+    if let Some(child) = slot.and_then(|slot| slot.child.get()) {
+        let result = mailbox_child::finish_cleanup(child, physical).await;
+        return (mailbox_child::cleanup_joined(child), result);
+    }
+    // No registered native child job exists. Startup close excludes a new one.
+    let (joined, result) = physical.finish_preparation();
+    (joined, result.map_err(MailboxHostError::Source))
 }

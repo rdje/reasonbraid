@@ -40,7 +40,9 @@ consumed native jobs/direct child cleanup. Full hold and first cut stay unchange
 Fresh private files and synthetic certificate do not qualify TLS; the installed
 executable is opened read-only, never queried/started. No credential/provider/
 VM/Call/paid/accounting or full qualification follows. Mailbox remains unselected;
-lifecycle recovery and composed/runtime gates retain task-tree owners.
+attachment-only incomplete cleanup passes focused original profile/source SQL
+and native start/cleanup cancellation controls with actual joins. Other factory/
+final-wait/cut/composed/runtime gates retain task-tree owners.
 
 | Area | Status | Current evidence and remaining work |
 | --- | --- | --- |

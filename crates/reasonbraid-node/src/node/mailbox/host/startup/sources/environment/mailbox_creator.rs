@@ -121,24 +121,33 @@ impl PreparedMailboxHostEnvironment {
             held: AtomicBool::new(false),
             launch: OnceLock::new(),
         });
-        self.slot
-            .channel
-            .set(slot.clone())
-            .map_err(|_| MailboxHostError::ChannelClaimed)?;
+        {
+            let _gate = self.sources.startup.startup.lifecycle.preparing()?;
+            self.slot
+                .channel
+                .set(slot.clone())
+                .map_err(|_| MailboxHostError::ChannelClaimed)?;
+        }
         self.check_local().await?;
-        let opened = MailboxChannel::create(
-            self.sources.startup.host.context.hold.held.calls,
-            self.monotonic_deadline(),
-        );
-        self.sources
-            .startup
-            .startup
-            .check_source_and_cut(&self.sources.startup.host.context)?;
-        slot.channel
-            .set(Arc::new(opened.map_err(MailboxHostError::Source)?))
-            .map_err(|_| MailboxHostError::ChannelIncomplete)?;
+        {
+            let _gate = self.sources.startup.startup.lifecycle.preparing()?;
+            let opened = MailboxChannel::create(
+                self.sources.startup.host.context.hold.held.calls,
+                self.monotonic_deadline(),
+            );
+            self.sources
+                .startup
+                .startup
+                .check_source_and_cut(&self.sources.startup.host.context)?;
+            slot.channel
+                .set(Arc::new(opened.map_err(MailboxHostError::Source)?))
+                .map_err(|_| MailboxHostError::ChannelIncomplete)?;
+        }
         check(self, &slot).await?;
-        slot.held.store(true, Ordering::Release);
+        {
+            let _gate = self.sources.startup.startup.lifecycle.preparing()?;
+            slot.held.store(true, Ordering::Release);
+        }
         Ok(alias(self, slot))
     }
 }
@@ -241,4 +250,15 @@ pub(in crate::node::mailbox::host::startup) async fn assert_original_channel(
     drop(environment);
     println!("mailbox creator-channel witness: same original environment/startup retains actual pipe/source pool bounded by held calls/max8; concurrent claim, complete lookup/handle loss, canceled SQL wait and post-wait pipe-flag refusal preserve first cut and actual allocation. No child/bootstrap/Ready/Call/VM/provider/paid or cleanup qualification");
     recovered
+}
+
+// Startup close excludes new physical owners or launch/child claims here.
+pub(super) async fn finish_cleanup(slot: &ChannelSlot) -> (bool, Result<(), MailboxHostError>) {
+    match slot.channel.get() {
+        Some(physical) => {
+            mailbox_launch::finish_cleanup(slot.launch.get().map(Arc::as_ref), physical.clone())
+                .await
+        }
+        None => (true, Ok(())),
+    }
 }

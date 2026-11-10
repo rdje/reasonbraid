@@ -125,10 +125,11 @@ pub use mailbox::{
     ClosedMailboxOriginal, MailboxBeforeDispatchReason, MailboxClaimError, MailboxClaimProgress,
     MailboxCloseError, MailboxDeliveryError, MailboxDeliveryProgress, MailboxHostAttachError,
     MailboxHostAttachment, MailboxHostCallLocalIntent, MailboxHostCallPhase, MailboxHostError,
-    MailboxHostLocalIntent, MailboxHostLocalPhase, MailboxHostStartupPhase, MailboxInspectionError,
-    MailboxLiveStage, MailboxOriginalHistory, MailboxOriginalObservation, MailboxPreparationError,
-    MailboxRetainError, MailboxRetainRefusal, MailboxStartupReadyData, PendingMailboxHostCall,
-    PreparedMailboxHostStartup, PreparedMailboxOriginal, RetainedMailboxOriginal,
+    MailboxHostLocalIntent, MailboxHostLocalPhase, MailboxHostStartupCleanupPhase,
+    MailboxHostStartupPhase, MailboxInspectionError, MailboxLiveStage, MailboxOriginalHistory,
+    MailboxOriginalObservation, MailboxPreparationError, MailboxRetainError, MailboxRetainRefusal,
+    MailboxStartupReadyData, PendingMailboxHostCall, PreparedMailboxHostStartup,
+    PreparedMailboxOriginal, RetainedMailboxOriginal,
 };
 #[cfg(unix)]
 pub use mailbox::{

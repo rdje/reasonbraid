@@ -19,6 +19,8 @@ mod startup;
 pub(super) use startup::assert_canceled_mailbox_child_startup;
 #[cfg(all(test, unix))]
 pub(super) use startup::assert_canceled_mailbox_input_send;
+#[cfg(all(test, unix))]
+pub(super) use startup::assert_canceled_mailbox_sources;
 #[cfg(unix)]
 pub(in crate::node) use startup::MailboxStartupFrames;
 #[cfg(unix)]
@@ -40,7 +42,10 @@ pub use startup::{
     MailboxHostReadyPhase, PreparedMailboxHostChild, PreparedMailboxHostClock,
     PreparedMailboxHostInput, PreparedMailboxHostLaunch, PreparedMailboxHostReady,
 };
-pub use startup::{MailboxHostStartupPhase, MailboxStartupReadyData, PreparedMailboxHostStartup};
+pub use startup::{
+    MailboxHostStartupCleanupPhase, MailboxHostStartupPhase, MailboxStartupReadyData,
+    PreparedMailboxHostStartup,
+};
 
 // The context deliberately owns no Node/Original-slot strong backreference.
 // A future retained join controller can own this context on its execution stack
@@ -245,6 +250,7 @@ pub enum MailboxHostError {
     CallConflict,
     StartupClaimed,
     StartupIncomplete,
+    StartupClosed,
     StartupData,
     SourcesClaimed,
     SourcesIncomplete,
@@ -304,6 +310,7 @@ impl std::fmt::Display for MailboxHostError {
             Self::CallConflict => "mailbox host original call lifecycle conflicts",
             Self::StartupClaimed => "mailbox host original startup is already claimed",
             Self::StartupIncomplete => "mailbox host original startup preparation is incomplete",
+            Self::StartupClosed => "mailbox host original startup registration is closed",
             Self::StartupData => "mailbox startup lifecycle data refused",
             Self::SourcesClaimed => "mailbox original worker source files are already claimed",
             Self::SourcesIncomplete => "mailbox original worker source files are incomplete",

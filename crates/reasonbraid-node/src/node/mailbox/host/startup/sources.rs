@@ -41,6 +41,12 @@ pub(super) struct SourceSlot {
     held: AtomicBool,
     environment: OnceLock<Arc<environment::EnvironmentSlot>>,
 }
+#[cfg(test)]
+impl SourceSlot {
+    pub(super) fn has_files_for_test(&self) -> bool {
+        self.files.get().is_some()
+    }
+}
 
 /// Actual terminal resources only. No Host/Startup/slot backreference, original
 /// receive, budget, current local admission or source-origin permission.
@@ -160,18 +166,27 @@ impl PreparedMailboxHostStartup {
             held: AtomicBool::new(false),
             environment: OnceLock::new(),
         });
-        self.startup
-            .sources
-            .set(slot.clone())
-            .map_err(|_| MailboxHostError::SourcesClaimed)?;
+        {
+            let _gate = self.startup.lifecycle.preparing()?;
+            self.startup
+                .sources
+                .set(slot.clone())
+                .map_err(|_| MailboxHostError::SourcesClaimed)?;
+        }
         self.check_local().await?;
-        let opened = files::WorkerSources::open(self.monotonic_deadline());
-        self.startup.check_source_and_cut(&self.host.context)?;
-        slot.files
-            .set(Arc::new(opened.map_err(MailboxHostError::Source)?))
-            .map_err(|_| MailboxHostError::SourcesIncomplete)?;
+        {
+            let _gate = self.startup.lifecycle.preparing()?;
+            let opened = files::WorkerSources::open(self.monotonic_deadline());
+            self.startup.check_source_and_cut(&self.host.context)?;
+            slot.files
+                .set(Arc::new(opened.map_err(MailboxHostError::Source)?))
+                .map_err(|_| MailboxHostError::SourcesIncomplete)?;
+        }
         check(self, &slot).await?;
-        slot.held.store(true, Ordering::Release);
+        {
+            let _gate = self.startup.lifecycle.preparing()?;
+            slot.held.store(true, Ordering::Release);
+        }
         Ok(alias(self, slot))
     }
 }
@@ -347,7 +362,9 @@ mod terminal_input_tests {
         physical.assert_stdin_peer_for_test(true);
         assert!(physical.start_child(cut).is_err());
         physical.assert_stdin_peer_for_test(true);
-        physical.finish_child().unwrap();
+        let (joined, result) = physical.finish_preparation();
+        assert!(joined);
+        assert_eq!(result.unwrap_err().kind(), std::io::ErrorKind::NotFound);
         physical.assert_stdin_peer_for_test(false);
         physical.assert_native_cleanup_for_test(false);
         println!("mailbox native-failure witness: actual missing-cwd spawn returns NotFound/no child; original cause and builder/stdin stay held through repeat refusal, exclusive cleanup releases stdin to EOF; no alternate spawn or paid authority");
@@ -409,3 +426,11 @@ mod terminal_input_tests {
 
 #[cfg(test)]
 pub(in crate::node::mailbox::host::startup) use environment::assert_original_launch;
+
+// Called only after original startup registration is closed.
+pub(super) async fn finish_cleanup(slot: &SourceSlot) -> (bool, Result<(), MailboxHostError>) {
+    match slot.environment.get() {
+        Some(child) => environment::finish_cleanup(child).await,
+        None => (true, Ok(())),
+    }
+}

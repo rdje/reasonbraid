@@ -2477,8 +2477,52 @@ python3 -B scripts/project_env.py cargo test --locked -j 1 -p reasonbraid-node -
 The inputs must already exist and pass their real pins; this control neither
 downloads them nor reclassifies an earlier receipt. Its startup profile uses the
 valid original 25-second lifetime. Native sparse-disk verification requires RAM
-admission. Malformed/partial/canceled-read and incomplete-factory recovery faults
-remain separately owned before composed or full qualification.
+admission. Malformed/partial/canceled-read faults remain separately owned before
+composed or full qualification. Incomplete-original cleanup follows below.
+
+#### Clean up an incomplete original startup
+
+`host.finish_local_startup_cleanup().await` reaches that original host's
+retained startup slots directly. It works when a factory failed or was canceled
+before returning a complete source, environment, channel, launch or child
+handle. It never constructs a complete alias or uses phase/row/Ready DATA as
+replacement custody. An unclaimed startup refuses with `StartupIncomplete`;
+the method does not create one merely to clean it up.
+
+```rust
+let host = intent.attachment();
+// Keep this original attachment even if a later preparation future is canceled.
+let cleanup_result = host.finish_local_startup_cleanup().await;
+let drain_observation = host.local_startup_cleanup_phase();
+```
+
+Cleanup closes startup registration before observing its descendants.
+Registration, synchronous file/environment/channel/builder construction, and
+their final complete marks share that gate. A factory awaiting SQL when close
+wins cannot later open or publish resources: it returns `StartupClosed`.
+No gate spans an await. Existing child registration and native-job cleanup share
+the child's gate, so actual startup, clock, input and Ready jobs are consumed
+without opening a second factory. Cleanup does not require current admission,
+unchanged source names or an unexpired work cut.
+
+`MailboxHostStartupCleanupPhase` reports `Unclaimed`, `Closing` or `Joined`.
+`Joined` records actual registered native jobs and direct child cleanup, or the
+absence of those consumers after registration closed. Source/profile/environment
+file guards can still remain on the retained original until owner drop. An
+earlier native failure can be returned even when cleanup has reached `Joined`;
+neither that phase nor an exit code proves successful preparation, known-unused
+work, released holds or accounting credit. Complete aliases remain as-of DATA
+and their current checks refuse after close. Cancellation of cleanup retains
+the closing state and jobs; retry this method on the same original attachment.
+
+Focused original controls cover a canceled initial profile factory, a source
+factory closed during its actual initial SQL wait before any file opens, cleanup
+after a changed source-name refusal, and a canceled actual native start whose
+attachment-only cleanup survives cancellation and consumes the paused thread.
+The native no-child failure control preserves its first actual spawn cause and
+original stdin through cleanup. Other factory/final-SQL/expiry and malformed/
+partial/canceled-read faults retain the composed verification owner; no full
+runtime or production qualification follows.
 
 ### Retain an original call before its data write
 

@@ -278,6 +278,36 @@ impl MailboxChannel {
             .map_err(|_| refused("original mailbox channel lock poisoned"))?
             .stop_and_wait()
     }
+    /// Only the closed original startup with no registered child job uses this
+    /// path. Preserve an earlier builder failure independently of cleanup.
+    pub(in crate::node) fn finish_preparation(&self) -> (bool, io::Result<()>) {
+        let mut state = match self.state.lock() {
+            Ok(state) => state,
+            Err(_) => {
+                return (
+                    false,
+                    Err(refused("original mailbox channel lock poisoned")),
+                )
+            }
+        };
+        if state.started {
+            return (
+                false,
+                Err(refused("actual mailbox child job required for cleanup")),
+            );
+        }
+        let primary = state.first_error.clone();
+        let cleanup = state.stop_and_wait();
+        let joined = cleanup.is_ok();
+        let result = match primary {
+            Some(primary) => Err(with_cleanup(
+                io::Error::new(primary.kind(), RetainedError(primary)),
+                cleanup.err(),
+            )),
+            None => cleanup,
+        };
+        (joined, result)
+    }
     /// Actual creator transfer and exact mailbox preface once, before input.
     /// The fixed child captures its origin before emitting this causal preface.
     pub(in crate::node) fn bootstrap_clock(&self, cut: Instant) -> io::Result<()> {

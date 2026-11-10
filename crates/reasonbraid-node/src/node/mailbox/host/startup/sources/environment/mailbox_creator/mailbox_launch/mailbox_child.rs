@@ -146,10 +146,20 @@ impl PreparedMailboxHostLaunch {
             cleanup: OnceLock::new(),
             clock: OnceLock::new(),
         });
-        self.slot
-            .child
-            .set(slot.clone())
-            .map_err(|_| MailboxHostError::ChildClaimed)?;
+        {
+            let _gate = self
+                .channel
+                .environment
+                .sources
+                .startup
+                .startup
+                .lifecycle
+                .preparing()?;
+            self.slot
+                .child
+                .set(slot.clone())
+                .map_err(|_| MailboxHostError::ChildClaimed)?;
+        }
         self.check_local().await?;
         let physical = self
             .channel
@@ -223,56 +233,66 @@ impl PreparedMailboxHostLaunch {
             .get()
             .ok_or(MailboxHostError::ChannelIncomplete)?
             .clone();
-        {
-            let _gate = slot
-                .gate
-                .lock()
-                .map_err(|_| MailboxHostError::ChildIncomplete)?;
-            // Close registration atomically with cleanup creation. No start job
-            // can appear after cleanup observes an initially absent start job.
-            slot.closing.store(true, Ordering::Release);
-            slot.cleanup.get_or_init(|| {
-                NativeJob::spawn("rb-mailbox-cleanup", move || physical.finish_child())
-                    .map_err(Arc::new)
-            });
-        }
-        let start = if slot.start.get().is_some() {
-            wait(&slot.start).await
-        } else {
-            Ok(())
-        };
-        let clock = if let Some(clock) = slot.clock.get() {
-            if clock.native.get().is_some() {
-                wait(&clock.native).await
-            } else {
-                Ok(())
-            }
-        } else {
-            Ok(())
-        };
-        let input = if let Some(clock) = slot.clock.get() {
-            clock.join_input().await
-        } else {
-            Ok(())
-        };
-        let start = start.and(clock).and(input);
-        let cleanup = wait(&slot.cleanup).await;
-        if cleanup.is_ok()
-            && joined(&slot.start)
-            && joined(&slot.cleanup)
-            && slot
-                .clock
-                .get()
-                .is_none_or(|clock| joined(&clock.native) && clock.input_joined())
-        {
-            slot.cleaned.store(true, Ordering::Release);
-        }
-        match (start, cleanup) {
-            (Ok(()), Ok(())) => Ok(()),
-            (Err(primary), cleanup) => Err(failure(primary, cleanup.err())),
-            (Ok(()), Err(error)) => Err(failure(error, None)),
-        }
+        finish_cleanup(slot, physical).await
     }
+}
+/// Traverse the retained slot directly; never fabricate a complete Child alias.
+pub(super) async fn finish_cleanup(
+    slot: &ChildSlot,
+    physical: Arc<crate::node::host_admission::MailboxChannel>,
+) -> Result<(), MailboxHostError> {
+    {
+        let _gate = slot
+            .gate
+            .lock()
+            .map_err(|_| MailboxHostError::ChildIncomplete)?;
+        // Close registration atomically with cleanup creation. No start job
+        // can appear after cleanup observes an initially absent start job.
+        slot.closing.store(true, Ordering::Release);
+        slot.cleanup.get_or_init(|| {
+            NativeJob::spawn("rb-mailbox-cleanup", move || physical.finish_child())
+                .map_err(Arc::new)
+        });
+    }
+    let start = if slot.start.get().is_some() {
+        wait(&slot.start).await
+    } else {
+        Ok(())
+    };
+    let clock = if let Some(clock) = slot.clock.get() {
+        if clock.native.get().is_some() {
+            wait(&clock.native).await
+        } else {
+            Ok(())
+        }
+    } else {
+        Ok(())
+    };
+    let input = if let Some(clock) = slot.clock.get() {
+        clock.join_input().await
+    } else {
+        Ok(())
+    };
+    let start = start.and(clock).and(input);
+    let cleanup = wait(&slot.cleanup).await;
+    if cleanup.is_ok()
+        && joined(&slot.start)
+        && joined(&slot.cleanup)
+        && slot
+            .clock
+            .get()
+            .is_none_or(|clock| joined(&clock.native) && clock.input_joined())
+    {
+        slot.cleaned.store(true, Ordering::Release);
+    }
+    match (start, cleanup) {
+        (Ok(()), Ok(())) => Ok(()),
+        (Err(primary), cleanup) => Err(failure(primary, cleanup.err())),
+        (Ok(()), Err(error)) => Err(failure(error, None)),
+    }
+}
+pub(super) fn cleanup_joined(slot: &ChildSlot) -> bool {
+    slot.cleaned.load(Ordering::Acquire)
 }
 impl PreparedMailboxHostChild {
     /// Current original gates and actual direct-child custody; no liveness or
@@ -425,8 +445,8 @@ pub(in crate::node::mailbox::host::startup) async fn assert_canceled_child_start
         launch.start_child().await,
         Err(MailboxHostError::ChildClaimed)
     ));
-    let cleaning = launch.clone();
-    let pending = tokio::spawn(async move { cleaning.finish_child_cleanup().await });
+    let cleaning = startup.attachment();
+    let pending = tokio::spawn(async move { cleaning.finish_local_startup_cleanup().await });
     tokio::time::timeout(Duration::from_secs(5), async {
         while !physical.has_waited_child_for_test() {
             tokio::task::yield_now().await;
@@ -444,12 +464,24 @@ pub(in crate::node::mailbox::host::startup) async fn assert_canceled_child_start
         launch.local_child_phase(),
         MailboxHostChildPhase::CleanupClaimed
     );
+    assert_eq!(
+        startup.attachment().local_startup_cleanup_phase(),
+        crate::MailboxHostStartupCleanupPhase::Closing
+    );
     drop(guard);
-    launch.finish_child_cleanup().await.unwrap();
+    startup
+        .attachment()
+        .finish_local_startup_cleanup()
+        .await
+        .unwrap();
+    assert_eq!(
+        startup.attachment().local_startup_cleanup_phase(),
+        crate::MailboxHostStartupCleanupPhase::Joined
+    );
     physical.assert_native_cleanup_for_test(true);
     assert_eq!(launch.local_child_phase(), MailboxHostChildPhase::Cleaned);
     assert_eq!(launch.monotonic_deadline(), cut);
     assert!(launch.retained_child().is_none());
     launch.finish_child_cleanup().await.unwrap();
-    println!("mailbox canceled-native-start witness: actual original start job/Child retained after factory abort while native thread is paused after real spawn; no complete child alias or second start. Original cleanup requests EOF/reaps Child before paused startup returns, survives cleanup-future abort, then consumes both original native thread handles/results exactly once. Same first cut/full hold, no root backreference, bootstrap/Ready/Call/paid/accounting proof");
+    println!("mailbox canceled-native-start witness: actual original start job/Child retained after factory abort while native thread is paused after real spawn; no complete child alias or second start. Original attachment-only cleanup closes startup registration and requests EOF/reaps Child before paused startup returns, survives cleanup-future abort, then consumes both original native thread handles/results exactly once. Same first cut/full hold, no root backreference, bootstrap/Ready/Call/paid/accounting proof");
 }

@@ -81,8 +81,13 @@ exact original input/owner readbacks, unchanged full hold/first cut and consumed
 native jobs/direct wait. Fresh private files, synthetic certificate and a
 read-only installed QEMU handle establish file preparation only: no TLS,
 credential open, QEMU query/VM/provider start or accounting permission. The route
-remains unselected. Broader lifecycle recovery, Call/credential/producer/composed
-controls and full loaded-source/runtime qualification remain pending. Ownership and the
+remains unselected. Attachment-only incomplete startup cleanup now passes
+focused original canceled profile/source SQL and native start/cleanup cancellation
+controls, preserving the same owners/first cut/full hold and actual joins.
+Registration closes before resources can appear; Joined DATA leaves retained
+file guards and accounting untouched. Other factory/final-wait/cut faults,
+Call/credential/producer/composed controls and full loaded-source/runtime
+qualification remain pending. Ownership and the
 retained diagnostic are under `docs/tasks/PEER-COLLAB.md` and
 `docs/tasks/artifacts/peer-collab/mailbox_bytecode_2026_11_10/README.md`.
 No historical runtime cause is attributed or closed by this counterexample.

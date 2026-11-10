@@ -122,20 +122,29 @@ impl PreparedMailboxHostSources {
             held: AtomicBool::new(false),
             channel: OnceLock::new(),
         });
-        self.slot
-            .environment
-            .set(slot.clone())
-            .map_err(|_| MailboxHostError::EnvironmentClaimed)?;
+        {
+            let _gate = self.startup.startup.lifecycle.preparing()?;
+            self.slot
+                .environment
+                .set(slot.clone())
+                .map_err(|_| MailboxHostError::EnvironmentClaimed)?;
+        }
         self.check_local().await?;
-        let opened = MailboxWorkerEnvironment::open(self.monotonic_deadline());
-        self.startup
-            .startup
-            .check_source_and_cut(&self.startup.host.context)?;
-        slot.inputs
-            .set(Arc::new(opened.map_err(MailboxHostError::Source)?))
-            .map_err(|_| MailboxHostError::EnvironmentIncomplete)?;
+        {
+            let _gate = self.startup.startup.lifecycle.preparing()?;
+            let opened = MailboxWorkerEnvironment::open(self.monotonic_deadline());
+            self.startup
+                .startup
+                .check_source_and_cut(&self.startup.host.context)?;
+            slot.inputs
+                .set(Arc::new(opened.map_err(MailboxHostError::Source)?))
+                .map_err(|_| MailboxHostError::EnvironmentIncomplete)?;
+        }
         check(self, &slot).await?;
-        slot.held.store(true, Ordering::Release);
+        {
+            let _gate = self.startup.startup.lifecycle.preparing()?;
+            slot.held.store(true, Ordering::Release);
+        }
         Ok(alias(self, slot))
     }
 }
@@ -262,3 +271,11 @@ pub(in crate::node::mailbox::host::startup) async fn assert_original_environment
 
 #[cfg(test)]
 pub(in crate::node::mailbox::host::startup) use mailbox_creator::assert_original_launch;
+
+// Called only after original startup registration is closed.
+pub(super) async fn finish_cleanup(slot: &EnvironmentSlot) -> (bool, Result<(), MailboxHostError>) {
+    match slot.channel.get() {
+        Some(child) => mailbox_creator::finish_cleanup(child).await,
+        None => (true, Ok(())),
+    }
+}

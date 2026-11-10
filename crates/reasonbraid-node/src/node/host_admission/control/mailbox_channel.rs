@@ -1,10 +1,11 @@
-//! Physical creator allocation and retained fixed builder; original binding is separate.
+//! Physical creator, fixed child and direct cleanup; original binding is separate.
 use std::io;
-use std::process::Command;
-use std::sync::Mutex;
+use std::process::{Child, Command, ExitStatus};
+use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
 use super::{refused, MailboxWorkerEnvironment};
+use crate::node::host_admission::data_control::with_cleanup;
 use crate::node::host_admission::guest_control::SerialChannels;
 use crate::node::mailbox::MailboxWorkerInputs;
 
@@ -16,23 +17,100 @@ struct ChannelState {
     command: Option<Command>,
     launch_attempted: bool,
     prepared: bool,
+    spawn_attempted: bool,
+    child: Option<Child>,
+    started: bool,
+    status: Option<ExitStatus>,
+    wait_lost: bool,
+    closed: bool,
+    first_error: Option<Arc<io::Error>>,
+    cleanup_error: Option<Arc<io::Error>>,
     // Terminal file/environment guards outlive native stdio/child consumers;
     // they retain no original Host/Startup/slot and create no root cycle.
     inputs: Option<MailboxWorkerInputs>,
 }
 impl ChannelState {
     fn check(&self) -> io::Result<()> {
+        if self.closed || self.wait_lost || self.first_error.is_some() {
+            return Err(refused("original mailbox channel stopped or failed"));
+        }
         if let Some(inputs) = &self.inputs {
             inputs.check()?;
         }
         if self.prepared {
-            if self.command.is_none() || self.channels.has_stdin() {
+            let owner_missing = if self.started {
+                self.child.is_none() || self.command.is_some()
+            } else {
+                self.command.is_none() || self.child.is_some()
+            };
+            if self.channels.has_stdin() || owner_missing {
                 return Err(refused("original fixed mailbox builder missing"));
             }
             self.channels.check_preparation_resources()
         } else {
             self.channels.check_preparation()
         }
+    }
+
+    fn retain_error(&mut self, error: io::Error) -> io::Error {
+        let kind = error.kind();
+        let actual = Arc::new(error);
+        if self.first_error.is_none() {
+            self.first_error = Some(actual.clone());
+        } else if self.cleanup_error.is_none() {
+            self.cleanup_error = Some(actual.clone());
+        }
+        io::Error::new(kind, RetainedError(actual))
+    }
+
+    // No deadline, path-based kill, PID/group signal, detached reaper or refund.
+    // Original EOF first; keep actual Child/stdio/input guards until wait returns.
+    fn stop_and_wait(&mut self) -> io::Result<()> {
+        self.closed = true;
+        let close_error = self.channels.cancel().err();
+        let result = (|| {
+            if self.wait_lost {
+                return Err(refused("original mailbox child wait ownership lost"));
+            }
+            if let Some(child) = self.child.as_mut() {
+                loop {
+                    match child.wait() {
+                        Ok(status) => {
+                            self.status = Some(status);
+                            self.child = None;
+                            break;
+                        }
+                        Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
+                        Err(error) => {
+                            self.wait_lost = true;
+                            return Err(error);
+                        }
+                    }
+                }
+            }
+            // A failed spawn leaves its actual stdin in this builder. Only
+            // confirmed no child or successful direct wait permits its release.
+            self.command.take();
+            Ok(())
+        })();
+        let result = match result {
+            Err(primary) => Err(with_cleanup(primary, close_error)),
+            Ok(()) => close_error.map_or(Ok(()), Err),
+        };
+        result.map_err(|error| self.retain_error(error))
+    }
+}
+
+#[derive(Debug)]
+struct RetainedError(Arc<io::Error>);
+impl std::fmt::Display for RetainedError {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.0.fmt(formatter)
+    }
+}
+impl std::error::Error for RetainedError {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        Some(self.0.as_ref())
     }
 }
 impl MailboxChannel {
@@ -46,6 +124,14 @@ impl MailboxChannel {
                 command: None,
                 launch_attempted: false,
                 prepared: false,
+                spawn_attempted: false,
+                child: None,
+                started: false,
+                status: None,
+                wait_lost: false,
+                closed: false,
+                first_error: None,
+                cleanup_error: None,
                 inputs: None,
             }),
         };
@@ -128,6 +214,104 @@ impl MailboxChannel {
         state.check()?;
         remaining(cut)
     }
+    /// Internal native operation only; the original async factory owns admission
+    /// and its blocking job. Spawn is not bootstrap, readiness or paid permission.
+    pub(in crate::node) fn start_child(&self, cut: Instant) -> io::Result<()> {
+        let mut state = self
+            .state
+            .lock()
+            .map_err(|_| refused("original mailbox channel lock poisoned"))?;
+        if std::mem::replace(&mut state.spawn_attempted, true) {
+            return Err(refused("original mailbox child already claimed"));
+        }
+        let result = (|| {
+            remaining(cut)?;
+            let inputs = state
+                .inputs
+                .as_ref()
+                .ok_or_else(|| refused("original mailbox terminal inputs missing"))?;
+            if !inputs.matches_cut(cut) || !state.prepared {
+                return Err(refused("original mailbox fixed preparation/cut required"));
+            }
+            state.check()?;
+            let ChannelState { command, child, .. } = &mut *state;
+            super::spawn_command(command, child)?;
+            state.started = true;
+            state.check()?;
+            remaining(cut)
+        })();
+        result.map_err(|error| state.retain_error(error))
+    }
+    /// Current resource observation of an actual unwaited direct Child only.
+    pub(in crate::node) fn check_child(&self, cut: Instant) -> io::Result<()> {
+        remaining(cut)?;
+        let state = self
+            .state
+            .lock()
+            .map_err(|_| refused("original mailbox channel lock poisoned"))?;
+        if !state.started || state.child.is_none() {
+            return Err(refused("original mailbox direct child missing"));
+        }
+        state.check()?;
+        remaining(cut)
+    }
+    /// Direct EOF/wait cleanup remains valid after work expiry or start failure.
+    pub(in crate::node) fn finish_child(&self) -> io::Result<()> {
+        self.state
+            .lock()
+            .map_err(|_| refused("original mailbox channel lock poisoned"))?
+            .stop_and_wait()
+    }
+    #[cfg(test)]
+    pub(in crate::node) fn native_child_for_test(&self) -> u32 {
+        let mut state = self.state.lock().unwrap();
+        let child = state.child.as_mut().unwrap();
+        let observed = child.try_wait().unwrap();
+        let id = child.id();
+        if let Some(status) = observed {
+            state.status = Some(status);
+            state.child = None;
+        }
+        assert!(observed.is_none(), "fixed child exited before original EOF");
+        assert!(state.command.is_none());
+        id
+    }
+    #[cfg(test)]
+    pub(in crate::node) fn assert_native_cleanup_for_test(&self, started: bool) {
+        let state = self.state.lock().unwrap();
+        assert_eq!(state.started, started);
+        assert!(state.child.is_none());
+        assert!(state.command.is_none());
+        assert!(!state.wait_lost);
+        if started {
+            assert_eq!(state.status.unwrap().code(), Some(1));
+        } else {
+            assert!(state.status.is_none());
+            assert_eq!(
+                state.first_error.as_ref().unwrap().kind(),
+                io::ErrorKind::NotFound
+            );
+        }
+    }
+    #[cfg(test)]
+    pub(in crate::node) fn inject_missing_cwd_for_test(&self, missing: &std::path::Path) {
+        assert!(!missing.exists());
+        self.state
+            .lock()
+            .unwrap()
+            .command
+            .as_mut()
+            .unwrap()
+            .current_dir(missing);
+    }
+    #[cfg(test)]
+    pub(in crate::node) fn assert_stdin_peer_for_test(&self, held: bool) {
+        self.state
+            .lock()
+            .unwrap()
+            .channels
+            .assert_stdin_peer_for_test(held);
+    }
     #[cfg(test)]
     pub(in crate::node) fn set_inheritable_for_test(&self, inheritable: bool) {
         self.state
@@ -146,6 +330,17 @@ impl MailboxChannel {
             .as_ref()
             .unwrap()
             .is_same_inputs(expected));
+    }
+}
+impl Drop for MailboxChannel {
+    fn drop(&mut self) {
+        // Exclusive cleanup can recover poisoned storage, but never repeats a
+        // lost native wait. This Drop creates no durable cleanup/accounting proof.
+        let state = self
+            .state
+            .get_mut()
+            .unwrap_or_else(|error| error.into_inner());
+        let _ = state.stop_and_wait();
     }
 }
 fn remaining(cut: Instant) -> io::Result<()> {

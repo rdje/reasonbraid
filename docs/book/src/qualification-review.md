@@ -64,7 +64,10 @@ original channel also retains the fixed builder and its stdin. Focused original
 alias/cancellation and native failed-spawn ownership controls pass. The
 physical channel now also retains the same terminal source/environment guards
 without a Host/startup backreference; focused identity/lifetime controls pass. The
-mailbox worker remains unselected; actual child exchange, lifecycle cleanup and
+mailbox worker remains unselected. Its internal physical owner now passes native
+fixed-child spawn, failed-spawn custody and direct EOF/wait/Drop controls,
+including cleanup after the actual first cut. Original async startup, child
+exchange, lifecycle recovery and
 full loaded-source/runtime qualification are still pending. Ownership and the
 retained diagnostic are under `docs/tasks/PEER-COLLAB.md` and
 `docs/tasks/artifacts/peer-collab/mailbox_bytecode_2026_11_10/README.md`.

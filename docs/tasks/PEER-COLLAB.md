@@ -35564,12 +35564,35 @@ silently promoted.
                           Verification: attached R1323 record; focused controls pass.
                           Commit: REASONBRAID-REPAIR-1323; exact hash through Git.
                         - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.3.2.2.2`
-                          Status: `pending`
+                          Status: `active`
                           Goal: actual once child with retained builder/direct
                             child/first errors and cancelable startup job; native
                             job holds terminal inputs without a Host cycle.
                           Acceptance: original native start/refusal/cancel and
                             exact direct-child EOF/wait custody, no Ready/paid use.
+                          Children:1 physical fixed-child/EOF/wait ownership;
+                            2 original async job/claim/alias/cancel custody.
+                          - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.3.2.2.2.1`
+                            Status: `done`
+                            Owner: REASONBRAID-REPAIR-1324 before code.
+                            Goal: physical channel retains once-only exact fixed
+                              Child/builder/first failure and source guards, with
+                              direct EOF/wait cleanup independent of work cut.
+                            Acceptance: actual fixed child held before bootstrap,
+                              explicit/drop EOF reaps only its actual Child;
+                              actual failed spawn retains original stdin/cause.
+                              No public arbitrary spawn, bootstrap/Ready or grant.
+                            Verification: attached R1324 record; native/original
+                              focused controls pass, async startup2 remains.
+                            Commit: REASONBRAID-REPAIR-1324; exact hash through Git.
+                          - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.3.2.2.2.2`
+                            Status: `pending`
+                            Goal: original launch once-claim before waits, retained
+                              native job/child and recoverable canceled startup;
+                              no Host/root backreference from native job.
+                            Acceptance: actual original start/refusal/alias/current
+                              wait/cancel and explicit join ownership controls,
+                              no Ready/Call/VM/provider permission from spawn.
                         - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.3.2.2.3`
                           Status: `pending`
                           Goal: once native bootstrap/clock under original first
@@ -39791,7 +39814,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.2.3.3.2.2.3.2.2.2` | `pending` | Same terminal source/environment guards now stay on physical channel without root backreferences; focused controls pass. Resume actual child/cancelable startup custody, then bootstrap/clock; wire3, cleanup/recovery and Call/credential/producer/full gates remain separate |
+| 1 | `PEER-COLLAB.4.4.6.2.3.3.2.2.3.2.2.2.2` | `pending` | Internal fixed-child/EOF/wait ownership passes focused native controls, including original-cut expiry and failed spawn. Implement original async startup/job/claim/cancel custody, then bootstrap/clock; wire3, recovery and Call/credential/producer/full gates remain separate |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -68814,3 +68837,61 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   Python mailbox80-file snapshot unchanged. Finish record before deriving views;
   normal hooks/commit, brief0/clean boundary precede next child-stage edits.
 - Commit: REASONBRAID-REPAIR-1323 (leaf PEER-COLLAB.4.4.6.2.3.3.2.2.3.2.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.6.2.3.3.2.2.3.2.2.2.1
+
+- Change record: 2026-11-10 | REASONBRAID-REPAIR-1324 | Own the fixed native mailbox child through direct EOF and wait
+- Behavior: physical channel claims fixed spawn once, requires retained actual
+  inputs/builder/exact cut, stores the actual Child before releasing its Command,
+  and retains first real errors. Failed spawn keeps builder/stdin. Original EOF
+  then direct wait/Drop preserve custody independently of work expiry.
+- Limits: internal unselected physical implementation and focused native proof;
+  original async startup/job/cancel2, native bootstrap/clock, full input/Ready,
+  lifecycle recovery, Call/credential/producer and full qualification remain open.
+  No loaded-source/Ready/VM/query/provider/descendant/paid/accounting proof or
+  historical-cause attribution follows from spawn, status1, EOF or ECHILD.
+- Documentation: current
+- [x] **ROOT CAUSE / ISSUE** — clean991ba570 physical state retains only fixed
+  Command/stdin and terminal source/environment guards, with no actual Child or
+  direct wait. Read actual fixed Python main/SerialChannels cancel/spawn_command
+  and existing direct owner public integration before edits; decompose physical
+  ownership1 from original async startup2 before code, no arbitrary spawn API.
+- [x] **FIX** — actual physical state retains once-only spawn claim, direct
+  Child/status, first actual io::Error via Arc/error source, first cleanup error,
+  closed/wait-lost state. Reuse fixed spawn_command exec hygiene; store Child
+  before releasing builder, check actual guards/cut before and after spawn.
+  Cleanup cancels only original channel, retries Interrupted direct wait, refuses
+  another wait after lost ownership, releases builder only after no child or
+  successful direct wait. Exclusive Drop uses actual EOF/wait even after poisoned
+  storage; no PID/group signal, detached reaper, new cut or accounting permission.
+- [x] **ADDRESSED / NATIVE** — project_env cargo test --locked -j1
+  -p reasonbraid-node --lib
+  node::mailbox::host::startup::sources::terminal_input_tests:: -- --nocapture
+  --test-threads=1 exits0:4 passed/191 filtered, compile11.18s/test1.38s.
+  Actual fixed Python child is held unwaited before bootstrap; native check
+  observes no early exit, repeat spawn refuses, actual original one-second cut
+  expires, same-cut check gives TimedOut, EOF cleanup waits status1 and repeat
+  cleanup is harmless. Missing-cwd native spawn returns NotFound/no Child and
+  retains original actual error/builder/stdin through repeat refusal; cleanup
+  yields peer EOF. Exclusive Drop consumes direct wait; native parent waitpid
+  observer returns ECHILD afterward, supplying no authority from a PID.
+  Existing actual terminal guard lifetime/foreign environment/cut checks pass.
+- [x] **NO REGRESSION** — same focused cargo command physical
+  mailbox_channel::tests:: exits0:2 passed/193 filtered0.00s; exact original
+  preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reconstructing_rows
+  HTTP+SQLite control exits0:1 passed/194 filtered2.73s. Original actual claim/
+  alias/canceled SQL check/post-wait policy/profile/native flags/full hold and
+  first cut remain; builder-only ordinary preparation starts no child. Native,
+  physical and original.log under target/mailbox-native-child_2026-11-10.
+  Initial compile101 in initial-compile.log used wrong waitpid observer argument
+  order; compiler public signature identified it, corrected before any child ran.
+  All final jobs consumed0, -j1/single test thread. Native ram-before.json records
+  376857 free16KiB pages/pressure74% free/swap2187.69MiB; no continuous/peak claim.
+- [x] **LOCKSTEP** — messages/qualification book accurately distinguishes internal
+  native ownership from pending original async factory and bootstrap/loaded-source
+  proof; single record/tree/index/pointer select async startup2. Review only two
+  changed Rust source hashes in selected map422; profile/program/eight records
+  and mailbox80-file Python record unchanged. Finish record before derived views,
+  normal hooks/per-leaf commit, brief0/clean boundary before next source edits.
+- Commit: REASONBRAID-REPAIR-1324 (leaf PEER-COLLAB.4.4.6.2.3.3.2.2.3.2.2.2.1).

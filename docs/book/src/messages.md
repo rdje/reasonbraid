@@ -2238,6 +2238,30 @@ slot serial exchange still passes. No bootstrap, clock, full input, Ready, Call,
 VM/query or provider request is activated by this builder preparation; actual
 child/wire exchange, lifecycle recovery and full qualification remain separate.
 
+#### Internal direct-child ownership
+
+The physical mailbox channel now has an internal once-only fixed-child operation.
+It requires its retained terminal inputs, the prepared builder and the exact
+first cut. Successful OS spawn stores the actual `Child` before releasing the
+builder. Failed spawn retains that builder and its stdin, together with the
+first actual error. Spawn alone establishes no loaded-source or Ready result.
+The original-host async startup factory is still pending; ordinary worker roots
+continue to leave this mailbox path unselected.
+
+Direct cleanup closes the original channel to request EOF, then waits on the
+held `Child`. It uses no PID/group signal and does not renew or require the work
+cut. Interrupted waits retry; lost wait ownership remains failed and cannot be
+waited again. The owner keeps native inputs through this cleanup. Exclusive Drop
+uses the same EOF/wait operation, including poisoned-state recovery, and supplies
+no durable completion or accounting record.
+
+Focused native controls pass real fixed process creation, repeat refusal, cleanup
+after the actual original cut expires, failed-spawn stdin/error retention and
+exclusive Drop followed by a native parent `ECHILD` observation. The latter is
+an observer of direct-child cleanup, never PID-based custody. No bootstrap,
+clock, full input, Ready, VM/query, provider, descendant-cleanup or paid-use result
+is established. Async cancellation/join and lifecycle recovery remain separate.
+
 ### Retain an original call before its data write
 
 The source adds `MailboxHostLocalIntent::reserve_local_call(maximum)`. The

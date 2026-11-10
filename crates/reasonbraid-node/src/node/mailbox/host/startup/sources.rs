@@ -30,6 +30,9 @@ pub(in crate::node) struct MailboxWorkerInputs {
     cut: Instant,
 }
 impl MailboxWorkerInputs {
+    pub(in crate::node) fn matches_cut(&self, cut: Instant) -> bool {
+        self.cut == cut
+    }
     pub(in crate::node) fn check(&self) -> std::io::Result<()> {
         self.files.check()?;
         self.environment.check(self.cut)?;
@@ -236,6 +239,78 @@ mod terminal_input_tests {
     use super::*;
     use crate::node::host_admission::{MailboxChannel, MailboxWorkerEnvironment};
     use std::time::Duration;
+
+    fn fixed_child(lifetime: Duration) -> (MailboxChannel, Instant) {
+        let cut = Instant::now() + lifetime;
+        let environment = Arc::new(MailboxWorkerEnvironment::open(cut).unwrap());
+        let inputs = MailboxWorkerInputs {
+            files: Arc::new(files::WorkerSources::open(cut).unwrap()),
+            environment: environment.clone(),
+            cut,
+        };
+        let physical = MailboxChannel::create(1, cut).unwrap();
+        physical.bind_inputs(inputs).unwrap();
+        physical.prepare_launch(&environment, cut).unwrap();
+        (physical, cut)
+    }
+
+    #[test]
+    fn actual_fixed_mailbox_child_is_once_owned_and_reaped_after_original_eof() {
+        let (physical, cut) = fixed_child(Duration::from_secs(1));
+        physical.start_child(cut).unwrap();
+        std::thread::sleep(Duration::from_millis(50));
+        physical.native_child_for_test();
+        physical.check_child(cut).unwrap();
+        assert!(physical.start_child(cut).is_err());
+        std::thread::sleep(
+            cut.saturating_duration_since(Instant::now()) + Duration::from_millis(1),
+        );
+        assert_eq!(
+            physical.check_child(cut).unwrap_err().kind(),
+            std::io::ErrorKind::TimedOut
+        );
+        physical.finish_child().unwrap();
+        physical.assert_native_cleanup_for_test(true);
+        assert!(physical.check_child(cut).is_err());
+        physical.finish_child().unwrap();
+        println!("mailbox native-child witness: actual fixed installed Python/mailbox main stays unwaited before original bootstrap EOF, once-only spawn retains exact Child; EOF consumes direct wait/status1, cleanup still works after expired operation cut; no bootstrap/clock/Ready/Call/VM/provider/accounting proof");
+    }
+
+    #[test]
+    fn actual_mailbox_spawn_failure_keeps_original_builder_stdin_and_cause_until_cleanup() {
+        let (physical, cut) = fixed_child(Duration::from_secs(5));
+        let missing = reasonbraid_core::repository_root()
+            .unwrap()
+            .join("target")
+            .join(format!("missing-mailbox-cwd-{}", uuid::Uuid::now_v7()));
+        physical.inject_missing_cwd_for_test(&missing);
+        let error = physical.start_child(cut).unwrap_err();
+        assert_eq!(error.kind(), std::io::ErrorKind::NotFound);
+        assert!(std::error::Error::source(&error).is_some());
+        physical.assert_stdin_peer_for_test(true);
+        assert!(physical.start_child(cut).is_err());
+        physical.assert_stdin_peer_for_test(true);
+        physical.finish_child().unwrap();
+        physical.assert_stdin_peer_for_test(false);
+        physical.assert_native_cleanup_for_test(false);
+        println!("mailbox native-failure witness: actual missing-cwd spawn returns NotFound/no child; original cause and builder/stdin stay held through repeat refusal, exclusive cleanup releases stdin to EOF; no alternate spawn or paid authority");
+    }
+
+    #[test]
+    fn exclusive_mailbox_drop_reaps_only_its_actual_direct_child() {
+        let (physical, cut) = fixed_child(Duration::from_secs(5));
+        physical.start_child(cut).unwrap();
+        let id = physical.native_child_for_test();
+        drop(physical);
+        // This native observer never supplies ownership or signals a PID. The
+        // original Child above supplied the only actual wait and was consumed.
+        let pid = rustix::process::Pid::from_raw(i32::try_from(id).unwrap()).unwrap();
+        assert_eq!(
+            rustix::process::waitpid(Some(pid), rustix::process::WaitOptions::NOHANG).unwrap_err(),
+            rustix::io::Errno::CHILD
+        );
+        println!("mailbox exclusive-drop witness: actual direct Child receives original bootstrap EOF and is reaped before terminal guard release; native parent observer ECHILD after exclusive Drop, no PID signal or descendant/accounting proof");
+    }
 
     #[test]
     fn physical_mailbox_owner_retains_actual_terminal_guards_without_original_slot_backrefs() {

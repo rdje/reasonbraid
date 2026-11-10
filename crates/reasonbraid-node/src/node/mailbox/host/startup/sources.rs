@@ -7,8 +7,11 @@ use std::time::Instant;
 mod environment;
 mod files;
 #[cfg(test)]
-pub(super) use environment::assert_original_environment;
-pub use environment::{MailboxHostEnvironmentPhase, PreparedMailboxHostEnvironment};
+pub(super) use environment::{assert_original_channel, assert_original_environment};
+pub use environment::{
+    MailboxHostChannelPhase, MailboxHostEnvironmentPhase, PreparedMailboxHostChannel,
+    PreparedMailboxHostEnvironment,
+};
 
 // No Host/Startup backreference. The original startup retains this slot, while
 // returned handles retain the actual startup and this same private slot.

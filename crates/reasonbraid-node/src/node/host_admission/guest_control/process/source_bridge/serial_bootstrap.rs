@@ -2,7 +2,7 @@
 use super::*;
 use crate::node::host_admission::data_control::{with_cleanup, PipeEnd};
 use pool::{SerialProducers, SerialPublishers, SerialSourcePool, MAX_SERIAL_SLOTS};
-use rustix::fs::OFlags;
+use rustix::fs::{fcntl_getfl, OFlags};
 use rustix::net::{sendmsg, SendAncillaryBuffer, SendAncillaryMessage, SendFlags};
 use std::io::IoSlice;
 use std::mem::MaybeUninit;
@@ -48,6 +48,63 @@ fn remaining(cut: Instant) -> io::Result<Duration> {
 }
 
 impl SerialChannels {
+    /// Inspect the actual untouched creator allocation before any stdio handoff.
+    /// This is resource custody only, never receiver adoption or call admission.
+    pub(in crate::node::host_admission) fn check_preparation(&self) -> io::Result<()> {
+        self.check_open()?;
+        if self.bootstrap.attempted || self.bootstrap.published {
+            return Err(refused());
+        }
+        self.reader.check()?;
+        self.writer
+            .lock()
+            .map_err(|_| refused())?
+            .as_ref()
+            .ok_or_else(refused)?
+            .check()?;
+        self.bootstrap.input.as_ref().ok_or_else(refused)?.check()?;
+        self.bootstrap
+            .output
+            .as_ref()
+            .ok_or_else(refused)?
+            .check()?;
+        self.bootstrap
+            .publishers
+            .lock()
+            .map_err(|_| refused())?
+            .as_ref()
+            .ok_or_else(refused)?
+            .check()?;
+        let child = self.bootstrap.child.as_ref().ok_or_else(refused)?;
+        for socket in [&self.bootstrap.channel, child] {
+            if !fcntl_getfd(socket)?.contains(FdFlags::CLOEXEC) {
+                return Err(refused());
+            }
+        }
+        if !fcntl_getfl(&self.bootstrap.channel)?.contains(OFlags::NONBLOCK) {
+            return Err(refused());
+        }
+        self.producers.check()
+    }
+
+    #[cfg(test)]
+    pub(in crate::node::host_admission) fn set_preparation_inheritable_for_test(
+        &self,
+        inheritable: bool,
+    ) {
+        let fd = &self.reader.fd;
+        let flags = fcntl_getfd(fd).unwrap();
+        rustix::io::fcntl_setfd(
+            fd,
+            if inheritable {
+                flags & !FdFlags::CLOEXEC
+            } else {
+                flags | FdFlags::CLOEXEC
+            },
+        )
+        .unwrap();
+    }
+
     pub(in crate::node::host_admission) fn create(
         original_maximum: Option<u64>,
     ) -> io::Result<Self> {

@@ -16,8 +16,8 @@ pub use closure::{ClosedMailboxOriginal, MailboxBeforeDispatchReason, MailboxClo
 mod host;
 #[cfg(unix)]
 pub use host::{
-    MailboxHostEnvironmentPhase, MailboxHostSourcesPhase, PreparedMailboxHostEnvironment,
-    PreparedMailboxHostSources,
+    MailboxHostChannelPhase, MailboxHostEnvironmentPhase, MailboxHostSourcesPhase,
+    PreparedMailboxHostChannel, PreparedMailboxHostEnvironment, PreparedMailboxHostSources,
 };
 mod inspection;
 pub use host::{

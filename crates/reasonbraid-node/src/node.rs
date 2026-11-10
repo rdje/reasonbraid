@@ -132,8 +132,8 @@ pub use mailbox::{
 };
 #[cfg(unix)]
 pub use mailbox::{
-    MailboxHostEnvironmentPhase, MailboxHostSourcesPhase, PreparedMailboxHostEnvironment,
-    PreparedMailboxHostSources,
+    MailboxHostChannelPhase, MailboxHostEnvironmentPhase, MailboxHostSourcesPhase,
+    PreparedMailboxHostChannel, PreparedMailboxHostEnvironment, PreparedMailboxHostSources,
 };
 
 /// What became of a journaled event handed to [`Node::deliver_journaled_event`].

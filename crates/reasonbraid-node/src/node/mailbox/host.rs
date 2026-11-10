@@ -19,8 +19,8 @@ mod startup;
 pub(super) use startup::{assert_canceled_startup_profile, assert_original_startup_profile};
 #[cfg(unix)]
 pub use startup::{
-    MailboxHostEnvironmentPhase, MailboxHostSourcesPhase, PreparedMailboxHostEnvironment,
-    PreparedMailboxHostSources,
+    MailboxHostChannelPhase, MailboxHostEnvironmentPhase, MailboxHostSourcesPhase,
+    PreparedMailboxHostChannel, PreparedMailboxHostEnvironment, PreparedMailboxHostSources,
 };
 pub use startup::{MailboxHostStartupPhase, MailboxStartupReadyData, PreparedMailboxHostStartup};
 
@@ -232,6 +232,8 @@ pub enum MailboxHostError {
     SourcesIncomplete,
     EnvironmentClaimed,
     EnvironmentIncomplete,
+    ChannelClaimed,
+    ChannelIncomplete,
     ProfileMismatch,
     Closing,
     History,
@@ -279,6 +281,8 @@ impl std::fmt::Display for MailboxHostError {
             Self::SourcesIncomplete => "mailbox original worker source files are incomplete",
             Self::EnvironmentClaimed => "mailbox original worker environment is already claimed",
             Self::EnvironmentIncomplete => "mailbox original worker environment is incomplete",
+            Self::ChannelClaimed => "mailbox original creator channel is already claimed",
+            Self::ChannelIncomplete => "mailbox original creator channel is incomplete",
             Self::ProfileMismatch => "mailbox startup profile conflicts with original selections",
             Self::Closing => "mailbox original is closing or closed",
             Self::History => "mailbox host original history is incomplete or conflicts",

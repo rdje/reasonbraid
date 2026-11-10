@@ -2144,7 +2144,46 @@ Failed/canceled preparation never resets the claim. Synchronous constructor
 failure closes only unexposed local input handles; created private directories
 remain retained artifacts. First/final environment-factory cancellation and
 broader composed expiry cases remain with the focused preparation owner. Actual
-channel/worker custody and full loaded-source/runtime qualification remain open.
+channel allocation follows below; child exchange, lifecycle cleanup and full
+loaded-source/runtime qualification remain open.
+
+#### Retain creator-owned mailbox channels
+
+The actual prepared environment provides `environment.prepare_channel().await`.
+It accepts no capacity, descriptor or endpoint. Its private slot claims once
+before the first local/SQL check and creates the existing serial transport from
+the original held call maximum. The physical pool has at most eight source
+slots; that allocation never adds calls to the budget or admits a source.
+
+The original environment retains the actual control pipes, bootstrap pair and
+source pool before the final awaited check. The returned
+`PreparedMailboxHostChannel` and `environment.retained_channel()` alias that
+same complete allocation. `local_channel_phase()` is only `Unclaimed`,
+`Claimed` or `Held` DATA; `source_capacity()` reports the actual held pool size,
+not remaining calls or a dispatch allowance. No phase/capacity/descriptor
+constructor, Clone or serde can create this owner. Failed or canceled
+preparation keeps its spent claim and any stored resources.
+
+`channel.check_local().await` rechecks the original profile, sources, installed
+interpreter, private work/cache, local policy/state, first cut and untouched
+creator descriptors around SQL waits. The creator check covers the held pipe
+roles/flags, source ends, publisher copies and bootstrap descriptors before any
+stdio transfer. It refuses a handoff, attempted publication or canceled channel
+as an untouched allocation. No native lock is held across the SQL wait.
+
+The actual original HTTP/SQLite control passes concurrent claim, complete
+lookup, returned-handle loss, canceled current check and changed pipe flags
+after a real SQL wait. Policy revocation and profile replacement still refuse
+through the channel handle. Physical controls cover capacities one/eight and an
+oversized maximum, zero/expired refusal and changed inheritance flags. The
+ordinary serial bootstrap control still performs its actual one/eight-slot
+native exchange with two quiescent probes; this is shared-transport evidence,
+not a mailbox child exchange.
+
+Mailbox allocation starts no child and sends no bootstrap, clock, input, Ready,
+Call or provider request. Fixed child startup and exact native cleanup/recovery
+remain the next channel tasks. These focused passes do not establish a close,
+join, known-unused, accounting or full runtime/source-origin result.
 
 ### Retain an original call before its data write
 

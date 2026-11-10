@@ -4,11 +4,16 @@ use crate::node::host_admission::MailboxWorkerEnvironment;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
 use std::time::Instant;
+mod mailbox_creator;
+#[cfg(test)]
+pub(in crate::node::mailbox::host::startup) use mailbox_creator::assert_original_channel;
+pub use mailbox_creator::{MailboxHostChannelPhase, PreparedMailboxHostChannel};
 
 // No original Host/Startup/Source backreference from the retained physical slot.
 pub(super) struct EnvironmentSlot {
     inputs: OnceLock<MailboxWorkerEnvironment>,
     held: AtomicBool,
+    channel: OnceLock<Arc<mailbox_creator::ChannelSlot>>,
 }
 
 /// As-of local preparation DATA; no worker/channel or permission observation.
@@ -94,6 +99,7 @@ impl PreparedMailboxHostSources {
         let slot = Arc::new(EnvironmentSlot {
             inputs: OnceLock::new(),
             held: AtomicBool::new(false),
+            channel: OnceLock::new(),
         });
         self.slot
             .environment

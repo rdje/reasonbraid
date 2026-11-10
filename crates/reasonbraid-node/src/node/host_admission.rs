@@ -10,7 +10,7 @@ use crate::{HostBudgetError, HostBudgetLimits, HostBudgetScope, LocalBudget};
 #[cfg(unix)]
 mod control;
 #[cfg(unix)]
-pub(in crate::node) use control::MailboxWorkerEnvironment;
+pub(in crate::node) use control::{MailboxChannel, MailboxWorkerEnvironment};
 #[cfg(unix)]
 mod data_control;
 #[cfg(unix)]

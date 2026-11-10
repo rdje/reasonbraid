@@ -58,8 +58,10 @@ raw-read/fixture/guest cleanup. These do not establish full loaded-source/runtim
 qualification. The original mailbox source handle now retains the installed
 interpreter and an exclusive mailbox work/private cache environment, with
 focused physical and original SQL-wait/alias/cancellation controls passing.
-The mailbox worker remains unselected; actual channel/worker and full
-loaded-source/runtime qualification are still pending. Ownership and the retained diagnostic are under
+The original environment also retains creator-owned channels, with focused
+once/alias/canceled SQL check and post-wait flag-refusal controls passing. The
+mailbox worker remains unselected; actual child exchange, lifecycle cleanup and
+full loaded-source/runtime qualification are still pending. Ownership and the retained diagnostic are under
 `PEER-COLLAB.4.4.6.2.3.3.2.2.2.3.3.2.2.1` and
 `docs/tasks/artifacts/peer-collab/mailbox_bytecode_2026_11_10/README.md`.
 No historical runtime cause is attributed or closed by this counterexample.

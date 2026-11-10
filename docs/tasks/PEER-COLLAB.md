@@ -35501,13 +35501,44 @@ silently promoted.
                                 before SQL waits, complete-only lookup/aliases.
 
                   - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.3`
-                    Status: `pending`
+                    Status: `active`
                     Goal: original once-only startup channel/worker lifecycle,
                       bounded actual send/Ready/input receipt, current gates
                       and first cut, cancellation/Child/thread/FD/source joins.
                     Acceptance: focused actual positives/refusals/cleanup under
                       original ownership; Call/credential/producer/terminal
                       proof remains independently required before activation.
+                    Children:1 original creator-owned channel allocation;2 fixed
+                      child/bootstrap/clock/full input/Ready;3 retained cleanup/
+                      failed/incomplete preparation and exact current gates.
+                    - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.3.1`
+                      Status: `done`
+                      Owner: REASONBRAID-REPAIR-1319 before source edits.
+                      Goal: actual prepared environment claims once before waits
+                        and retains creator-owned serial pipe/source pool bounded
+                        by original held calls (physical max8); complete-only
+                        original lookup, first cut and current gates preserved.
+                        No generic Node root, caller endpoints, child or grant.
+                      Acceptance: original HTTP/SQLite concurrent claim/alias/
+                        canceled check and post-wait native flag refusal; native
+                        creator resources/capacity/cut and ordinary transport
+                        regression. Slot has no environment/Host backreference.
+                    - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.3.2`
+                      Status: `pending`
+                      Goal: actual fixed child/builder/stdin/bootstrap/clock and
+                        bounded full input/Ready once, no VM/query grant; retain
+                        actual owners before awaits and across failed spawn.
+                      Acceptance: original native fixed child positives/refusals,
+                        exact first cut/current checks and actual child cleanup.
+                    - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.3.3`
+                      Status: `pending`
+                      Goal: native close/join/error recovery of same incomplete
+                        source/environment/channel/child, no reconstructed alias
+                        or second factory; no known-unused inference from phase.
+                      Acceptance: focused original cancellation/failure cleanup
+                        with native owners retained until actual joins; no
+                        terminal/refund/paid permission from mere process exit.
+
               - ID: `PEER-COLLAB.4.4.6.2.3.3.3`
                 Status: `pending`
                 Goal: original received Call and held request/provider credential
@@ -35524,7 +35555,7 @@ silently promoted.
                 Acceptance: actual focused receipts, exact positive/refusal/
                   cancel/current cut and cleanup checks, no inherited native or
                   full feature/production qualification.
-                Include new source/environment-factory first/final SQL-wait
+                Include new source/environment/channel-factory first/final SQL-wait
                   cancellation and direct stage expiry after implementation. Actual
                   channel2.2.3 must recover the retained incomplete source slot
                   when no complete returned handle exists, before any terminal/
@@ -39666,7 +39697,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.2.3.3.2.2.3` | `pending` | Actual original source-bound interpreter/exclusive mailbox work/cache passes focused physical/SQL wait/alias/cancel controls. Implement original channel/worker lifecycle next; Call/credential/producer/full gates remain separate |
+| 1 | `PEER-COLLAB.4.4.6.2.3.3.2.2.3.2` | `pending` | Original environment-bound creator channels pass focused physical and actual SQL-wait/alias/cancel/current-flag controls. Implement actual fixed child/bootstrap/clock/full input/Ready next; cleanup/recovery3 and Call/credential/producer/full gates remain separate |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -68292,3 +68323,88 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   cancellation/expiry under focused4 and actual channel/Call/credential/producer/
   full gates open. Derived book, mandatory normal hooks and brief0 before next.
 - Commit: REASONBRAID-REPAIR-1318 (leaf PEER-COLLAB.4.4.6.2.3.3.2.2.2.3.3.2.2.2).
+
+
+## Change record — PEER-COLLAB.4.4.6.2.3.3.2.2.3.1
+
+- Change record: 2026-11-10 | REASONBRAID-REPAIR-1319 | Retain creator channels on the original mailbox environment
+- Behavior: actual prepared environment once claims a channel slot before awaits,
+  creates physical serial transport bounded by original held calls/max8, stores
+  it before final SQL wait and retains it through complete aliases/handle loss/
+  canceled current checks. Current original inputs, creator resources and first
+  cut recheck after waits; no generic Node root, caller endpoints or capacity.
+- Limits: allocation only, no mailbox child/builder/stdio handoff/bootstrap/
+  clock/full input/Ready/Call/provider/paid grant. Phase/capacity are DATA, not
+  admission, native close/join, known-unused or accounting proof. Focused macOS
+  native evidence only, no full/cross-host runtime/source-origin qualification.
+  Factory first/final cancellation/expiry remains composed focused4; incomplete
+  source/environment/channel recovery belongs channel sibling3 before proof.
+- Documentation: current
+- [x] **ROOT CAUSE / ISSUE** — clean259e98ad original environment has no actual
+  channel slot or creator allocation. Review existing SerialChannels creator,
+  strict child SerialStartup import, original control/cut/input frame contracts
+  and mailbox held call budget. Reuse physical transport only; no conversion to
+  ordinary HostTurn/TaskInput or reconstruction from copied readiness/FD roles.
+  Closed decomposition1 allocation,2 actual child/wire exchange,3 cleanup/recovery
+  precedes source changes. Budget counters and per-call admission stay separate.
+- [x] **FIX** — original EnvironmentSlot owns OnceLock<Arc<ChannelSlot>> with
+  actual channel/held fields only, no original environment/source/Host backref.
+  Affine PreparedMailboxHostChannel carries real original environment plus same
+  slot. prepare_channel claims before await, uses actual hold.calls internally,
+  retains complete physical inputs before final local wait; complete-only
+  retained_channel and same-channel identity preserve original lookup. Private
+  physical wrapper holds SerialChannels behind a native mutex never across await.
+  New untouched creator check inspects actual pipe roles/flags, bootstrap pair/
+  child descriptor, publisher/source ends and unpublished/open state; handoff or
+  publication cannot masquerade as untouched preparation. Public Unix exports/
+  error variants updated, no public endpoint/program/phase factory or Clone.
+- [x] **ADDRESSED / PHYSICAL CHECK** — project_env cargo test --locked -j1
+  -p reasonbraid-node --lib node::host_admission::control::mailbox_channel::tests::
+  -- --nocapture --test-threads=1 exits0:1 passed/189 filtered. Native creator
+  capacities1,8 and u64::MAX produce actual pools1,8,8; zero/expired creation,
+  expired current cut and altered reader CLOEXEC flag refuse. Restoring the
+  actual flag permits current check without allocation replacement. Full
+  target/mailbox-channel-custody_2026-11-10/physical.log; warm compile21.41s.
+- [x] **NO REGRESSION / ACTUAL ORIGINAL** — same project_env cargo test command
+  with exact node::mailbox::preparation::tests::preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reconstructing_rows
+  -- --exact --nocapture --test-threads=1 exits0 natively:1 passed/189 filtered,
+  original-renamed.log in same directory,2.57s (prior original.log2.53s retained).
+  Actual HTTP/SQLite tests concurrent once
+  channel claim, original held-call-bound pool size/first cut, complete lookup/
+  returned-handle loss, canceled actual SQL current check, same two slot strong
+  refs (retained+alias) and changed actual pipe flag after real SQL wait. Restored
+  flag/current check succeeds on same allocation; policy revocation and protected
+  profile replacement still refuse through channel handle. Existing original/
+  receipt/host/clock/full hold checks pass within this control; no mailbox child.
+- [x] **ORDINARY TRANSPORT REGRESSION** — same project_env cargo command with
+  exact node::host_admission::guest_control::process::source_bridge::serial_bootstrap::tests::serial_bootstrap_transfers_original_control_and_slots_once_to_quiescent_probe
+  -- --exact --nocapture --test-threads=1 exits0 natively:1 passed/189 filtered,
+  serial-regression.log,0.13s. Two actual quiescent Python probes exchange original
+  control and1/8 source slots, actual adoption/publisher-copy retirement and
+  once-only transfer; every child consumed. This is shared transport evidence,
+  not a mailbox Ready/Call/VM or renewal of runtime/native qualification.
+- [x] **PREMISE / RAM** — review ten changed/two new Rust inputs; acknowledge
+  only these hashes in selected action map421 inputs, leaving profile/program/
+  eight qualification owners unchanged. No drift-check relaxation/runtime renewal.
+  Before only owned memory-intensive Cargo-j1 job, native ram-before.json records
+  289669 free16KiB pages, pressure74% free, swap2364MiB. Tests one thread, no
+  broad gate/CI or continuous/peak memory claim; all jobs/native children consumed.
+- [x] **LOCKSTEP** — messages book documents actual allocation API, phase/size
+  DATA, original bound/max8, creator checks and alias/cancel/wait evidence plus
+  no-child/no-proof limits. Qualification review distinguishes prepared creator
+  resources from actual child exchange/cleanup. Single record/tree/index/pointer
+  select sibling2; channel recovery3, composed factory controls4 and existing
+  Call/credential/producer/full owners remain open. Normal derived book/hooks/
+  commit and empty brief precede the next leaf.
+- [x] **COMMIT GATE CORRECTION** — first normal hook refuses POSITIONAL-REF:
+  new private channel.rs basename makes3 historical bare references ambiguous.
+  Rename only this new module to unique mailbox_creator.rs and update private
+  declaration/source fingerprints; keep historical citations and gate unchanged.
+  Rerun exact original control:1 pass/189 filtered in original-renamed.log,
+  warm rebuild21.06s; no behavior or public API change. Fresh native
+  ram-before-rename.json:547931 free16KiB pages, pressure75% free, swap2364MiB.
+  Second normal hook passes citation check but refuses stale CHANGE-VIEWS after
+  a late task-record wording edit during generation. Finish all record edits,
+  then regenerate and stage derived view with that exact record before normal
+  hooks; no gate bypass or source/test change for this correction.
+- Commit: REASONBRAID-REPAIR-1319 (leaf PEER-COLLAB.4.4.6.2.3.3.2.2.3.1).

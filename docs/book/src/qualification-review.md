@@ -125,7 +125,12 @@ controls, the corrected isolated provider Unicode prerequisite and native
 pending-reader cleanup pass. Actual original credential factory/registered-key
 drain has no successful native Call available and remains unqualified under
 composed/producer/full owners. No native key consumer, source-use/provider/paid
-permission or zeroization claim is introduced. The actual Node/Ready now retains
+permission or zeroization claim is introduced. Terminal key-cell borrowing now
+passes seven physical controls, including actual native borrow/close threads,
+storage held after private-slot loss, closing refusal, expiry without renewal
+and poison preserved after joined unwind. This establishes no original factory
+or provider-key transport consumer; those still await their owned implementation
+and producer/composed proof. The actual Node/Ready now retains
 once execution publication with fresh central/local/source gates, captured
 channel/token/epoch fence and original cut/frame/native write custody. Focused
 actual publication, foreign Node, concurrent/alias/current/canceled SQL,

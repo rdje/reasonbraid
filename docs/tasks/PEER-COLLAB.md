@@ -36437,7 +36437,7 @@ silently promoted.
                   protocol5 DATA agreement; fixed worker rejection remains until
                   producer implementation, no positive VM/Call/paid proof.
               - ID: `PEER-COLLAB.4.4.6.3.2.4.2`
-                Status: `pending`
+                Status: `active`
                 Goal: original per-call native source consumer from actual
                   request/budget/credential/producer endpoints, current final
                   admission and once grant, no second generic reservation.
@@ -36447,6 +36447,39 @@ silently promoted.
                 Acceptance: focused custody/current/foreign/wait/cancel/expiry/
                   native grant/cleanup proof, preserve source/accounting sibling
                   ownership; positive composed path waits actual producer.
+                Concrete split before source: credential slot currently owns
+                  private FD storage directly. Native jobs must borrow a terminal
+                  cell without retaining original slot/Host ancestry; closing
+                  must stop new/waiting borrows and wait actual active borrowers.
+                - ID: `PEER-COLLAB.4.4.6.3.2.4.2.1`
+                  Status: `done`
+                  Verification/commit: REASONBRAID-REPAIR-1339 change record below;
+                    seven focused private cell/file/native-borrow controls pass.
+                    Original consumer/factory/producer qualification remains.
+                  Owner: REASONBRAID-REPAIR-1339 before code, clean95c36f72.
+                  Goal: terminal shared actual private key cell with checked
+                    borrowed scope, serialized close and poison preservation;
+                    no ancestor/slot retention, renewed cut or public key getter.
+                  Acceptance: actual synthetic key/native borrower/closing wait/
+                    after-slot-loss/expiry/poison controls, all threads joined;
+                    existing physical key/registered close semantics preserved.
+                    This creates no producer/grant/provider/accounting proof.
+                - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2`
+                  Status: `pending`
+                  Goal: actual original per-call consumer preparation/start with
+                    terminal request/body/CA/operator/key/interpreter/work and
+                    same original producer endpoint; native command/cleanup kept
+                    before waits/I/O, no backreference or generic reservation.
+                  Acceptance: focused physical/native current/cancel/start/join
+                    controls and actual registration before original key drain;
+                    successful original factory waits producer Call.
+                - ID: `PEER-COLLAB.4.4.6.3.2.4.2.3`
+                  Status: `pending`
+                  Goal: fresh central/local original per-call admission and
+                    once source grant after consumer preparation, fixed cut/
+                    current pair/source/hold, no accounting from bytes.
+                  Acceptance: focused grant/foreign/wait/revoked/canceled/expiry
+                    controls; positive original composed after producer exists.
               - ID: `PEER-COLLAB.4.4.6.3.2.4.3`
                 Status: `pending`
                 Goal: original source-boundary composed qualification after
@@ -40352,7 +40385,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.4.2` | `pending` | Original per-call native source consumer/current admission and once grant; terminal FD/key/body ownership, join all key users before retirement. Read contracts and decompose before code; composed positive awaits producer |
+| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2` | `pending` | Actual original per-call fixed native consumer preparation/start from terminal request/key/body/CA/operator/work and same producer endpoint; decompose contracts before source, current once grant follows2.3 |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -70600,3 +70633,73 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   Static alarm update grants no runtime qualification. Freeze record, generate
   review, normal hooks/commit, clear brief0 and verify clean before next leaf.
 - Commit: REASONBRAID-REPAIR-1338 (leaf PEER-COLLAB.4.4.6.3.2.4.1).
+
+
+## Change record — PEER-COLLAB.4.4.6.3.2.4.2.1
+
+- Change record: 2026-11-10 | REASONBRAID-REPAIR-1339 | Keep terminal credential storage through native borrowed scopes and close
+- Behavior: private original credential slot shares a terminal cell containing
+  actual key/FD storage and close flags. Checked native borrowed scopes retain
+  storage under the cell lock; close stops new/current acquisition before
+  waiting, then takes/drops actual storage only after active scopes release.
+- Limits: seven focused private synthetic-key/file/cell controls only. No
+  production key transport consumer or actual original received-Call factory/
+  registered-key drain proof; producer/composed4/full9 remain separate. Borrow
+  lifetime/close safety grants no source/provider/spend/usage/refund authority,
+  native job join or zeroization/OS descriptor-reuse census proof.
+- Documentation: current
+- [x] **ROOT CAUSE / ISSUE** — clean95c36f72 original credential slot directly
+  holds Mutex<Option<HeldMailboxCredential>>. Native consumers need actual
+  terminal key custody without retaining original slot/Host ancestry or a future
+  job-owner cycle. Read original key/request/source/budget/cleanup interfaces,
+  native Job/endpoint ownership and existing fixed source consumer contracts,
+  roadmap14.3/14.6/17.4 and book. Decompose3.2.4.2 into borrowed storage, actual
+  consumer preparation/start and fresh per-call grant before source changes.
+- [x] **FIX** — private CredentialCell owns only actual FD/key storage mutex
+  and closing/closed atomics; actual CredentialSlot owns Arc<Cell> plus existing
+  version/held state, no cell backreference to slot/Host/job. Native borrowers
+  acquire scoped mutex guard inside their thread, checking closing before/after
+  wait and actual file/unchanged cut before returning. Repeated checks repeat
+  original lease/file and closing gates. Slot current checks use that same
+  primitive. Store actual opened guard once before final SQL waits, refusing
+  replacement or storage after close wins. Close sets closing before waiting
+  for the same guard, takes/drops actual storage, then marks Closed. Poison
+  recovers only for storage consumption after borrower unwind and remains error
+  on repeat. No key/FD getter, public borrow/data constructor, cloned key storage,
+  new clock, consumer registration/grant or accounting proof. Actual native jobs
+  still require separate retained registration/joins before key retirement.
+- [x] **ADDRESSED / NATIVE BORROW** — canonical project_env cargo test --locked
+  -j1 -p reasonbraid-node --lib mailbox_credential_inputs::
+  -- --nocapture --test-threads=1 exits0:7 passed/218 filtered0.28s,
+  compile24.09s. target/mailbox-terminal-credential_2026-11-10/cell.log and
+  cell-receipt.json retain actual command/status. Actual synthetic private key
+  and Arc<Cell> travel to native borrower with no slot capture. Weak original
+  private slot disappears after drop while actual borrowed File remains valid.
+  Actual close thread sets closing and blocks; new/current checks refuse while
+  File still checks valid under held guard, no close completion until explicit
+  borrower release. Both scoped threads join, storage empty/Closed, final weak
+  cell disappears. Separate actual100ms cut expires through same active guard
+  and new borrow without renewal; expiry still permits close. These construct
+  private physical storage only, never a public original Node/Call/credential
+  owner. Waiting-borrow post-lock fence is implemented; no exhaustive scheduler
+  or queued-acquisition qualification is inferred from these focused cases.
+- [x] **NO REGRESSION** — same seven-test focused cargo test includes existing
+  four held-key file/schema/privacy/byte extent/version/reflection/cut controls
+  unchanged and moved normal/poison cell-close control. Poison now occurs under
+  an actual checked native borrow; controlled panic is expected and thread joins
+  before actual storage consumption, original error persists/repeated close,
+  current use refuses. No broad/native-VM/whole-library/full CI campaign. cargo
+  fmt --all --check exits0; only final source comment changed after behavioral
+  run. Raw ram-cell.json before single -j1/test-thread build shows pressure62%
+  available; no peak/continuous host qualification claim.
+- [x] **LOCKSTEP / PREMISES** — messages book documents terminal native borrow,
+  close wait/current refusal, no ancestry/renewed lease, separate job joins,
+  actual physical controls and no production provider-key consumer. Review keeps
+  original factory/registered drain/producer/composed/full limits explicit. Next
+  native-consumer2.2 reads/decomposes actual same-original endpoints/resources
+  and fixed helper contracts before code; central/local once grant2.3 stays
+  separate. Explicit two Rust changes reviewed, selected map446→447 adds cell
+  module only, profile/program/eight qualification fields unchanged. Fixed mailbox
+  source80/namespace276/755905 bytes unchanged; static drift is not permission.
+  Freeze record/generate review, normal hooks/commit, brief0/clean before next.
+- Commit: REASONBRAID-REPAIR-1339 (leaf PEER-COLLAB.4.4.6.3.2.4.2.1).

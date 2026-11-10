@@ -2,47 +2,24 @@
 use super::{alias as input_alias, current, MailboxHostError, PreparedMailboxHostSourceInputs};
 use std::io;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 mod mailbox_credential_file;
 use mailbox_credential_file::HeldMailboxCredential;
 
+mod mailbox_credential_cell;
+use mailbox_credential_cell::CredentialCell;
+
 pub(super) struct CredentialSlot {
-    files: Mutex<Option<HeldMailboxCredential>>,
+    files: Arc<CredentialCell>,
     version: String,
     held: AtomicBool,
-    closing: AtomicBool,
-    closed: AtomicBool,
 }
 impl CredentialSlot {
     fn check(&self) -> Result<(), MailboxHostError> {
-        if self.closing.load(Ordering::Acquire) {
-            return Err(MailboxHostError::CredentialInputsClosed);
-        }
-        let files = self
-            .files
-            .lock()
-            .map_err(|_| MailboxHostError::CredentialInputsIncomplete)?;
-        files
-            .as_ref()
-            .ok_or(MailboxHostError::CredentialInputsIncomplete)?
-            .check()
-            .map_err(MailboxHostError::Source)
+        self.files.check()
     }
     pub(super) fn close(&self) -> io::Result<()> {
-        self.closing.store(true, Ordering::Release);
-        let (mut files, poison) = match self.files.lock() {
-            Ok(files) => (files, false),
-            Err(poison) => (poison.into_inner(), true),
-        };
-        // Recover only to drop actual key/FD storage, never for continuing use.
-        drop(files.take());
-        self.closed.store(true, Ordering::Release);
-        if poison {
-            return Err(io::Error::other(
-                "original mailbox credential bookkeeping poisoned",
-            ));
-        }
-        Ok(())
+        self.files.close()
     }
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -97,12 +74,8 @@ impl PreparedMailboxHostSourceInputs {
     pub fn local_credential_inputs_phase(&self) -> MailboxHostCredentialInputsPhase {
         match self.slot.credential.get() {
             None => MailboxHostCredentialInputsPhase::Unclaimed,
-            Some(slot) if slot.closed.load(Ordering::Acquire) => {
-                MailboxHostCredentialInputsPhase::Closed
-            }
-            Some(slot) if slot.closing.load(Ordering::Acquire) => {
-                MailboxHostCredentialInputsPhase::Closing
-            }
+            Some(slot) if slot.files.is_closed() => MailboxHostCredentialInputsPhase::Closed,
+            Some(slot) if slot.files.is_closing() => MailboxHostCredentialInputsPhase::Closing,
             Some(slot) if slot.held.load(Ordering::Acquire) => {
                 MailboxHostCredentialInputsPhase::Held
             }
@@ -127,11 +100,9 @@ impl PreparedMailboxHostSourceInputs {
         let startup = &child.launch.channel.environment.sources.startup;
         let (_, version) = self.request.slot.operator.credential_reference()?;
         let slot = Arc::new(CredentialSlot {
-            files: Mutex::new(None),
+            files: Arc::new(CredentialCell::new()),
             version: version.into(),
             held: AtomicBool::new(false),
-            closing: AtomicBool::new(false),
-            closed: AtomicBool::new(false),
         });
         {
             let _startup = startup.startup.lifecycle.preparing()?;
@@ -156,7 +127,7 @@ impl PreparedMailboxHostSourceInputs {
                 .map_err(|_| MailboxHostError::CredentialInputsIncomplete)?;
             super::super::super::open(&child.slot)?;
             current(self.monotonic_deadline())?;
-            if slot.closing.load(Ordering::Acquire) {
+            if slot.files.is_closing() {
                 return Err(MailboxHostError::CredentialInputsClosed);
             }
             let (path, version) = self.request.slot.operator.credential_reference()?;
@@ -167,14 +138,7 @@ impl PreparedMailboxHostSourceInputs {
                 .ok_or(MailboxHostError::SourceInputsIncomplete)?;
             let key = HeldMailboxCredential::open(path, version, body, self.monotonic_deadline())
                 .map_err(MailboxHostError::Source)?;
-            let mut files = slot
-                .files
-                .lock()
-                .map_err(|_| MailboxHostError::CredentialInputsIncomplete)?;
-            if slot.closing.load(Ordering::Acquire) {
-                return Err(MailboxHostError::CredentialInputsClosed);
-            }
-            *files = Some(key); // Actual guard retained before final SQL waits.
+            slot.files.store(key)?; // Actual guard retained before final SQL waits.
         }
         check(self, &slot).await?;
         {
@@ -211,8 +175,9 @@ impl PreparedMailboxHostCredentialInputs {
         }
         check(&self.inputs, &self.slot).await
     }
-    /// Stop this actual lease without admission/cut checks. Drops actual retained
-    /// key/FD only; no native join, zeroization, known-unused or refund proof.
+    /// Stop this actual lease without admission/cut checks. Waits for active
+    /// terminal borrowed scopes before dropping actual key/FD storage. Native
+    /// jobs must still be joined separately; no zeroization/unused/refund proof.
     pub fn close_credential_inputs(&self) -> Result<(), MailboxHostError> {
         self.slot.close().map_err(MailboxHostError::Source)
     }
@@ -220,70 +185,5 @@ impl PreparedMailboxHostCredentialInputs {
     /// also closes actual credential cells, including incomplete preparations.
     pub async fn finish_child_cleanup(&self) -> Result<(), MailboxHostError> {
         self.inputs.finish_child_cleanup().await
-    }
-}
-
-#[cfg(all(test, any(target_os = "macos", target_os = "linux")))]
-mod tests {
-    use super::*;
-    use reasonbraid_core::fixture::Fixture;
-    use std::fs;
-    use std::os::unix::fs::PermissionsExt;
-    use std::time::{Duration, Instant};
-    #[test]
-    fn original_credential_cell_closes_real_file_even_after_bookkeeping_poison() {
-        let fixture = Fixture::create("mailbox-credential-tests", "actual-cell").unwrap();
-        fs::set_permissions(fixture.path(), fs::Permissions::from_mode(0o700)).unwrap();
-        let named = fixture.join("credential.json");
-        fs::write(
-            &named,
-            b"{\"version\":\"v1\",\"kind\":\"api-key\",\"value\":\"synthetic-mailbox-only\"}",
-        )
-        .unwrap();
-        fs::set_permissions(&named, fs::Permissions::from_mode(0o600)).unwrap();
-        let path = named
-            .strip_prefix(reasonbraid_core::repository_root().unwrap())
-            .unwrap()
-            .to_str()
-            .unwrap();
-        for poison in [false, true] {
-            let file = HeldMailboxCredential::open(
-                path,
-                "v1",
-                b"{}",
-                Instant::now() + Duration::from_secs(5),
-            )
-            .unwrap();
-            let slot = Arc::new(CredentialSlot {
-                files: Mutex::new(Some(file)),
-                version: "v1".into(),
-                held: AtomicBool::new(false),
-                closing: AtomicBool::new(false),
-                closed: AtomicBool::new(false),
-            });
-            slot.check().unwrap();
-            if poison {
-                let held = slot.clone();
-                let thread = std::thread::spawn(move || {
-                    let _guard = held.files.lock().unwrap();
-                    panic!("controlled credential bookkeeping poison");
-                });
-                assert!(thread.join().is_err());
-            }
-            assert_eq!(slot.close().is_err(), poison);
-            assert!(slot.closed.load(Ordering::Acquire));
-            assert!(slot
-                .files
-                .lock()
-                .unwrap_or_else(|p| p.into_inner())
-                .is_none());
-            assert!(matches!(
-                slot.check(),
-                Err(MailboxHostError::CredentialInputsClosed)
-            ));
-            assert_eq!(slot.close().is_err(), poison);
-            // Actual private cell/file only: no public original guard is forged.
-        }
-        println!("mailbox credential close witness: actual private file cell dropped once on normal and poisoned cleanup; original poison stays error, closed cannot grant current use. No original Node/Call/factory/native join/refund/zeroization proof");
     }
 }

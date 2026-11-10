@@ -2909,10 +2909,20 @@ serde or constructor from DATA. Slots retain no strong Host backreference.
 including one later closed. `local_credential_inputs_phase()` reports
 `Unclaimed`, `Claimed`, `Held`, `Closing` or `Closed` DATA. A closed/incomplete
 observation constructs no current owner or permission. Explicit close needs no
-live admission/cut: it stops continuing checks, takes and drops actual retained
-key storage, then reports Closed. Poisoned bookkeeping is recovered only to drop
+live admission/cut: it stops continuing checks and new borrows, waits for any
+active terminal borrowed scope, takes and drops actual retained key storage,
+then reports Closed. Poisoned bookkeeping is recovered only to drop
 that storage and still returns an error. Neither raw nor parsed key memory is
 claimed to be zeroized.
+
+The private key storage is a separate terminal cell shared with its original
+slot. A native borrower acquires its checked scope inside its own thread and
+retains that scope through key use. The cell and borrow retain no original slot,
+Host or native-job backreference. Both initial acquisition and repeated checks
+use the original file/cut; acquiring a borrow creates no new lease. Closing
+refuses new acquisition, rechecks a waiting acquisition after the lock, and
+makes continuing checks fail while preserving actual storage until the active
+scope releases it. This storage wait does not replace joining native jobs.
 
 Original child cleanup joins the actual registered native readers before
 traversing every actual request/input credential cell, including incomplete
@@ -2922,8 +2932,13 @@ Future native source consumers require their own actual admission/custody/join
 before any completion or known-unused proof. Key closure or `Joined` DATA never
 refunds a maximum, establishes unused work or grants provider/paid access.
 
-Five focused physical synthetic-key/file/cell controls pass schema/privacy/
-reflection/current/expiry/close/poison checks. The provider Unicode negative now
+Seven focused physical synthetic-key/file/cell controls pass schema/privacy/
+reflection/current/expiry/close/poison checks. Actual native borrow/close threads
+also verify file retention after private-slot loss, close blocked until release,
+new/current checks refused while closing, and no retained slot/cell cycle after
+all threads join. Borrow expiry preserves the original cut. These private
+fixtures create no original Node/Call owner and establish no provider use.
+The provider Unicode negative now
 uses a valid accepted body with one asserted malformed metadata string, and the
 real pinned Ready/pending-reader cleanup regression passes. The actual original
 credential factory and registered-key drain compile but still await a successful

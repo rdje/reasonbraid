@@ -114,7 +114,10 @@ class ProjectEnvironmentTests(unittest.TestCase):
         helper = scripts / 'controlled_helper.py'
         helper.write_text("VALUE = 'old'\n")
         before = helper.stat()
-        py_compile.compile(str(helper), dfile='controlled_helper.py', doraise=True,
+        cache = helper.parent / '__pycache__'
+        cache.mkdir()
+        bytecode = cache / ('controlled_helper.' + sys.implementation.cache_tag + '.pyc')
+        py_compile.compile(str(helper), cfile=str(bytecode), dfile='controlled_helper.py', doraise=True,
                            invalidation_mode=py_compile.PycInvalidationMode.TIMESTAMP)
         helper.write_text("VALUE = 'new'\n")
         os.utime(helper, ns=(before.st_atime_ns, before.st_mtime_ns))

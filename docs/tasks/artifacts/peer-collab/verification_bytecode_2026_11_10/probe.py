@@ -27,8 +27,11 @@ def main():
     source.write_bytes(old)
     (capture / 'original-test.py').write_bytes(old)
     before = source.stat()
-    bytecode = Path(py_compile.compile(str(source), dfile='test_cache_case.py', doraise=True,
-                                      invalidation_mode=py_compile.PycInvalidationMode.TIMESTAMP))
+    adjacent = capture / '__pycache__'
+    adjacent.mkdir(mode=0o700)
+    bytecode = adjacent / ('test_cache_case.' + sys.implementation.cache_tag + '.pyc')
+    py_compile.compile(str(source), cfile=str(bytecode), dfile='test_cache_case.py', doraise=True,
+                       invalidation_mode=py_compile.PycInvalidationMode.TIMESTAMP)
     source.write_bytes(new)
     os.utime(source, ns=(before.st_atime_ns, before.st_mtime_ns))
     cache = capture / 'private-cache'
@@ -49,6 +52,7 @@ def main():
               'source_sha256': hashlib.sha256(source.read_bytes()).hexdigest(),
               'old_source_sha256': hashlib.sha256(old).hexdigest(),
               'bytecode_sha256': hashlib.sha256(bytecode.read_bytes()).hexdigest(),
+              'bytecode_path': bytecode.relative_to(root).as_posix(),
               'runner_sha256': hashlib.sha256((root / 'scripts/run_python_tests.py').read_bytes()).hexdigest(),
               'project_env_sha256': hashlib.sha256((root / 'scripts/project_env.py').read_bytes()).hexdigest(),
               'python_version': sys.version,

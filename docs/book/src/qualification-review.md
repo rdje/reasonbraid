@@ -68,18 +68,24 @@ retained diagnostic are under `docs/tasks/PEER-COLLAB.md` and
 `docs/tasks/artifacts/peer-collab/mailbox_bytecode_2026_11_10/README.md`.
 No historical runtime cause is attributed or closed by this counterexample.
 
-The same review finds a distinct P1 verification-input defect. In a fresh
+The same review found a distinct P1 verification-input defect. In a fresh
 controlled fixture, the actual canonical project environment and unittest runner
-report one test/OK/status0 from timestamp-valid cached passing bytecode even
+reported one test/OK/status0 from timestamp-valid cached passing bytecode even
 though the current test source asserts `1 == 2`. A private empty cache prefix
 makes the same actual runner execute current source and report its immediate
 failure/status1. This is an observed synthetic false-green condition, not a
 wrong historical receipt or attributed runtime cause. Canonical local/CI child
 environments and normal commit verification now allocate fresh private lookup;
 the actual counterexample reports the current failure and32 focused controls
-pass. Actual loader prefix/flags enter receipt identity. Initial CI imports
-before environment setup remain P1 `PEER-COLLAB.4.4.14.2` before further Python
-qualification or publication; no full checkpoint/remote result follows. Native
+pass. Actual loader prefix/flags enter receipt identity. The CI entrypoint now
+sets private lookup before project-helper imports with a stdlib-only bootstrap.
+Corrected explicit adjacent-cache controls reproduce old helper import before
+the fix and pass after it; unsafe-parent pre-import refusals and original
+installer/lifecycle behavior pass (21 focused CI/environment controls).
+Earlier after-captures used the parent's redirected compiler cache and retain
+that placement limit; corrected captures explicitly preserve adjacent bytecode.
+The P1 implementation repairs are complete with focused checks; no full
+checkpoint/remote result or historical cause/receipt attribution follows. Native
 captures, current source hashes and the retained procedure are described in
 `docs/tasks/artifacts/peer-collab/verification_bytecode_2026_11_10/README.md`.
 

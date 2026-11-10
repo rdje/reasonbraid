@@ -2,9 +2,9 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `REASONBRAID-REPAIR-1321` (resolve exact with git log -1).
+- latest_commit: `REASONBRAID-REPAIR-1322` (resolve exact with git log -1).
 - run_state: Director resumed full PNT on 2026-11-10.
-- active_work_unit: `PEER-COLLAB` → next frontier `.4.4.14.2` (`pending`).
-- next_action: Protect initial CI project-helper imports before child-env setup; canonical project/local hook fresh bytecode lookup and actual loader identity have32 focused passing controls. Complete P1 bootstrap before more Python qualification/publication, then resume original child .4.4.6.2.3.3.2.2.3.2.2.
+- active_work_unit: `PEER-COLLAB` → next frontier `.4.4.6.2.3.3.2.2.3.2.2` (`pending`).
+- next_action: Resume actual once-only mailbox child/bootstrap/clock from retained original fixed builder/stdin. Preserve first claims/cuts/current gates and native ownership; wire3 and cleanup/recovery remain separate. Verifier canonical/initial-CI P1 implementation passes focused controls with explicit adjacent-cache seeds.
 - in_flight_uncommitted: None after owning commit; no required background jobs.
-- blockers: Initial CI bootstrap P1 owned next, no historical attribution. Mailbox wire/cleanup, composed factory/Call/credential/producer/full gates stay separate. Fresh RAM admission before heavy work; one intensive job at a time.
+- blockers: None for child interface recovery. Full checkpoint/remote/product qualification and historical causes remain separate. Fresh RAM admission before heavy work; one intensive job at a time.

@@ -90,9 +90,21 @@ lookup names change the identity between command environments; no cross-prefix
 reuse or speedup is claimed. Thirty-two focused environment, receipt, runner
 and CI child-environment controls pass. Python `-I` ignores environment prefixes;
 fixed production worker commands use their own explicit `-X pycache_prefix`.
-CI entrypoint imports before child-environment setup remain a separate P1 repair
-before more Python qualification or publication. These focused changes inherit
-no complete checkpoint or remote result and attribute no historical failure.
+CI's entrypoint now selects a separate exclusive
+`.project-data/python-bootstrap-*` lookup using installed stdlib only, before
+importing project helpers. Importing the shared allocator first would already
+allow its own old cache to load. The bootstrap refuses linked/unsafe/nested-Git
+parents before project imports or command dispatch. Eleven CI and ten project
+environment controls pass, preserving installer failure/timeout/signal cleanup.
+These focused changes inherit no complete checkpoint or remote result and
+attribute no historical failure.
+
+Bytecode controls explicitly seed the adjacent `__pycache__` location. The
+compiler otherwise follows its own parent's prefix, which weakened the first
+after-repair fixture. The corrected native control first reproduces old helper
+import, then passes with initial CI bootstrap; the canonical runner still
+detects current failing source with the adjacent old cache present. Earlier
+captures remain retained with their narrower placement limit.
 
 Cargo's final artifacts and intermediates use separate repository-local roots:
 

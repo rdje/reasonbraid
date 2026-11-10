@@ -951,9 +951,11 @@ CI clears inherited database/provider/demo/scanner and selected compiler overrid
 see docs/tasks/artifacts/signoff_review/ci-environment.md for the exact list and
 executed controls. It is not a filesystem sandbox for explicit command paths.
 The developer project_env launcher now supplies fresh private bytecode lookup;
-the shared launcher's child environments use the same allocator. Initial CI
-project-helper imports still precede child-environment setup and retain P1
-bootstrap ownership before qualification/publication. The shared launcher has eight
+the shared launcher's child environments use the same allocator. The initial CI
+entrypoint creates a separate private stdlib-only bootstrap lookup before any
+project-helper import, refusing unsafe parents before import or dispatch.
+Eleven focused CI controls pass, including a timestamp-valid adjacent old helper
+and original installer/refusal/timeout/signal ownership. The earlier shared launcher had eight
 focused and eighteen adjacent passing controls. Scanner setup is now verified
 below and all workflows now enter this launcher. Fifty Python controls pass
 through its real command boundary; actual remote compiler installation and full

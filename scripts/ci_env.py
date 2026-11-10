@@ -13,9 +13,46 @@ import os
 from pathlib import Path
 import re
 import signal
+import stat
 import subprocess
 import sys
+import tempfile
 import tomllib
+
+
+def _bootstrap_python_source() -> None:
+    """Select fresh lookup before importing any project helper.
+
+    This small bootstrap uses only installed stdlib: importing project_env to
+    obtain its allocator first would already allow a stale project_env cache.
+    """
+    root = Path(__file__).resolve().parents[1]
+    parent = root / ".project-data"
+    if parent.is_symlink():
+        raise ValueError("Python bootstrap parent is a symlink")
+    if not parent.exists():
+        parent.mkdir(mode=0o700)
+    metadata = parent.stat()
+    if (not stat.S_ISDIR(metadata.st_mode) or metadata.st_dev != root.stat().st_dev
+            or metadata.st_uid != os.geteuid() or metadata.st_mode & 0o022
+            or os.path.lexists(parent / ".git")):
+        raise ValueError("owned same-volume Python bootstrap parent required; nested Git refused")
+    cache = Path(tempfile.mkdtemp(prefix="python-bootstrap-", dir=parent))
+    metadata = cache.lstat()
+    if (not stat.S_ISDIR(metadata.st_mode) or metadata.st_dev != root.stat().st_dev
+            or metadata.st_uid != os.geteuid() or metadata.st_mode & 0o077
+            or any(cache.iterdir())):
+        raise ValueError("exclusive private empty Python bootstrap lookup required")
+    sys.pycache_prefix = str(cache)
+    sys.dont_write_bytecode = True
+
+
+if __name__ == "__main__":
+    try:
+        _bootstrap_python_source()
+    except (OSError, ValueError) as error:
+        print(f"ci-env: refused: {error}", file=sys.stderr)
+        raise SystemExit(2)
 
 from project_env import (
     ROOT, STORES, local_directory, project_environment, toolchain_directory,

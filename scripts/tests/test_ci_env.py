@@ -3,6 +3,7 @@
 import json
 import os
 from pathlib import Path
+import py_compile
 import shutil
 import signal
 import subprocess
@@ -106,6 +107,69 @@ class CiEnvironmentTests(unittest.TestCase):
         self.assertTrue(Path(observed["temporary"]).is_relative_to(moved / ".project-data/tmp"))
         self.assert_local(observed["env"])
         self.assertFalse((self.base / "ambient-store").exists())
+        self.success = True
+
+    def test_initial_helper_import_reads_current_source_despite_valid_old_bytecode(self):
+        helper = self.root / 'scripts/project_env.py'
+        original = helper.read_bytes()
+        old = original + b"\nCACHE_WITNESS = 'old'\n(ROOT / 'parent-import-witness').write_text(CACHE_WITNESS)\n"
+        new = old.replace(b"CACHE_WITNESS = 'old'", b"CACHE_WITNESS = 'new'")
+        self.assertEqual(len(old), len(new))
+        helper.write_bytes(old)
+        before = helper.stat()
+        cache = helper.parent / '__pycache__'
+        cache.mkdir()
+        bytecode = cache / ('project_env.' + sys.implementation.cache_tag + '.pyc')
+        py_compile.compile(str(helper), cfile=str(bytecode), dfile='project_env.py', doraise=True,
+                           invalidation_mode=py_compile.PycInvalidationMode.TIMESTAMP)
+        helper.write_bytes(new)
+        os.utime(helper, ns=(before.st_atime_ns, before.st_mtime_ns))
+        env = dict(self.env)
+        env.pop('PYTHONPYCACHEPREFIX', None)  # Actual fresh CI has no prior launcher.
+        result = subprocess.run(self.command('--', *self.marker_command()), cwd=self.base,
+                                env=env, capture_output=True, text=True, timeout=10)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertTrue(self.marker.exists())
+        self.assertEqual((self.root / 'parent-import-witness').read_text(), 'new')
+        self.success = True
+
+    def test_cli_bootstrap_refuses_link_before_project_import_or_external_write(self):
+        data = self.root / '.project-data'
+        outside = self.base / 'unrelated-bootstrap-fixture'
+        outside.mkdir()
+        preserved = outside / 'preserved'
+        preserved.write_text('unchanged')
+        data.symlink_to(outside, target_is_directory=True)
+        helper = self.root / 'scripts/project_env.py'
+        helper.write_text(helper.read_text() + "\n(ROOT / 'unexpected-import').write_text('ran')\n")
+        env = dict(self.env)
+        env.pop('PYTHONPYCACHEPREFIX', None)
+        result = subprocess.run(self.command('--', *self.marker_command()), cwd=self.base,
+                                env=env, capture_output=True, text=True, timeout=10)
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertIn('symlink', result.stderr)
+        self.assertFalse((self.root / 'unexpected-import').exists())
+        self.assertFalse(self.marker.exists())
+        self.assertEqual(list(outside.iterdir()), [preserved])
+        self.assertEqual(preserved.read_text(), 'unchanged')
+        self.success = True
+
+    def test_cli_bootstrap_refuses_nested_git_before_project_import(self):
+        data = self.root / '.project-data'
+        data.mkdir(mode=0o700)
+        boundary = data / '.git'
+        boundary.write_text('boundary')
+        helper = self.root / 'scripts/project_env.py'
+        helper.write_text(helper.read_text() + "\n(ROOT / 'unexpected-import').write_text('ran')\n")
+        env = dict(self.env)
+        env.pop('PYTHONPYCACHEPREFIX', None)
+        result = subprocess.run(self.command('--', *self.marker_command()), cwd=self.base,
+                                env=env, capture_output=True, text=True, timeout=10)
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertIn('nested Git', result.stderr)
+        self.assertFalse((self.root / 'unexpected-import').exists())
+        self.assertFalse(self.marker.exists())
+        self.assertEqual(list(data.iterdir()), [boundary])
         self.success = True
 
     def test_installer_receives_local_stores_and_complete_pin_then_reuses_it(self):

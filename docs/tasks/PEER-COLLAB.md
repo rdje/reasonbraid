@@ -39720,7 +39720,7 @@ silently promoted.
 
 
       - ID: `PEER-COLLAB.4.4.14`
-        Status: `active`
+        Status: `done`
         Priority: P1 verifier input provenance, before further Python qualification
           or publication; implementation repair, not broad post-feature campaign.
         Goal: isolate verification Python bytecode lookup so current source
@@ -39745,7 +39745,8 @@ silently promoted.
             target/verification-bytecode_2026-11-10; producer/procedure tracked
             under docs/tasks/artifacts/peer-collab/verification_bytecode_2026_11_10.
         - ID: `PEER-COLLAB.4.4.14.2`
-          Status: `pending`
+          Status: `done`
+          Owner: REASONBRAID-REPAIR-1322 before source/test edits.
           Priority: P1 after14.1, before more Python qualification/publication.
           Goal: protect CI entrypoint before its first project helper imports;
             ci_env imports project_env/run_pg_tests before setting child env.
@@ -39760,7 +39761,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.14.2` | `pending` | Canonical verifier false-green fixed with fresh private lookup/normal-hook bootstrap and actual loader receipt identity;32 focused controls pass. Protect initial CI imports before qualification/publication, then resume original child/bootstrap/clock .4.4.6.2.3.3.2.2.3.2.2 |
+| 1 | `PEER-COLLAB.4.4.6.2.3.3.2.2.3.2.2` | `pending` | Verifier P1 canonical/initial-CI lookup repairs pass focused controls, including corrected explicit adjacent-cache seeds. Resume actual mailbox child/bootstrap/clock from retained fixed builder; wire3, cleanup/recovery, Call/credential/producer/full gates remain separate |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -68670,3 +68671,75 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   Read-only mailbox checker exits0/80; record remains23859B. Regenerate exact
   final record/views and consume all normal hooks; no gate/profile relaxation.
 - Commit: REASONBRAID-REPAIR-1321 (leaf PEER-COLLAB.4.4.14.1).
+
+
+## Change record — PEER-COLLAB.4.4.14.2
+
+- Change record: 2026-11-10 | REASONBRAID-REPAIR-1322 | Protect initial CI imports before shared environment setup
+- Behavior: actual CI entrypoint creates exclusive private same-volume bootstrap
+  lookup using installed stdlib only, before importing project_env/run_pg_tests.
+  It sets actual interpreter prefix/no-write state, then shared child environment
+  allocator supplies its own fresh lookup. Unsafe parents refuse before project
+  imports or dispatch. Correct bytecode seed placement in native controls and
+  retained counterexample; canonical current-source detection still passes.
+- Limits: focused macOS native current-source/boundary/installer lifecycle proof,
+  no complete local checkpoint, remote or product runtime qualification. No
+  old cache deletion, arbitrary-command filesystem sandbox, unknown historical
+  receipt/failure attribution or inherited source-qualified release follows.
+  Earlier R1321 after-captures lacked explicit adjacent placement and retain
+  that weaker limit; R1320 before-captures predate parent-prefix change.
+- Documentation: current
+- [x] **ROOT CAUSE / REPRODUCE** — clean1b0c2ac3 CI imports project helpers
+  before child env exists. Add owned actual CLI control on copied existing
+  project_env helper, with equal-sized old/new sentinel body and restored mtime,
+  no ambient prefix and no modified production helper. Initial expected-red
+  command instead passes0: py_compile followed the compiling parent's new
+  prefix, placing seed outside the child's adjacent lookup. Diagnose placement
+  rather than classifying pass as safety. Explicit adjacent cfile corrects it:
+  actual unchanged CI reads old sentinel; selected test fails1/'old' != 'new',
+  target/ci-python-bootstrap_2026-11-10/before-adjacent.log. Original weak
+  before.log and failed fixture environment-pgtmcddt remain retained.
+- [x] **FIX** — stdlib-only _bootstrap_python_source executes in CLI before
+  any project import; importing shared allocator first would already permit its
+  stale module. Check .project-data no link/mount/foreign owner/unsafe write/Git
+  boundary, mkdir exclusive python-bootstrap-*0700 empty same-volume lookup,
+  then set sys.pycache_prefix/dont_write_bytecode. Failure gives native exit2
+  before helpers/installer/dispatch. No root/ambient cache adoption or deletion.
+  Shared installation/process logic unchanged. Correct all three affected
+  default-cfile controls to explicit adjacent __pycache__: CI helper, actual
+  precommit helper, retained verifier producer. Existing mailbox loader producer
+  already had explicit cfile; bounded rg census found these four occurrences.
+- [x] **ADDRESSED / ACTUAL CLI** — same project_env run_python_tests discovery
+  -s scripts/tests -p test_ci_env.py -k initial_helper_import -v exits0 after
+  bootstrap, after-adjacent.log. Actual copied-helper sentinel is new, command
+  dispatched once; timestamp-valid adjacent old bytecode stays present. Added
+  symlink/nested-Git CLI controls prove no project helper import/dispatch or
+  outside/boundary content mutation before refusal. Original child/source
+  mechanism is actual Python CLI, not a fake import verdict.
+- [x] **NO REGRESSION** — project_env check_script_controls --fresh --run
+  test_ci_env.py exits0:11 tests/OK in4.284s; same command test_project_env.py
+  exits0:10 tests/OK in0.723s. Full logs <module>.log under same directory.
+  Actual installer failure/timeout/terminal-signal cleanup, full pin/reuse,
+  moved-root/local stores/compiler-link refusals, corrected actual-hook stale
+  helper import, private empty lookup/locality and tiny Cargo output contract
+  all pass. No broad/full CI campaign; all native processes consumed.
+- [x] **CORRECTED CANONICAL COUNTEREXAMPLE** — tracked verification_bytecode
+  producer --expect-repaired exits0 with explicit adjacent cfile; both actual
+  canonical and manual-prefix runner cases detect current failing source with
+  IMMEDIATE failure/FAILED/status1. Capture-6ot_53mw and final path-recorded
+  capture-9vwy3ahn retain full outputs/statuses/source/env/runner/bytecode hashes,
+  exact relative bytecode path and Python3.14.7. R1321 captures-m_wtntw8/efw0w380
+  remain as non-adjacent after-fixture evidence, not proof of an adjacent seed;
+  no silent relabeling or deletion. New stronger after control and corrected hook
+  control now supply the intended placement falsification. Historical runtime
+  causes and receipts are not retrospectively classified.
+- [x] **LOCKSTEP / SCOPE** — source-premise records unchanged: current CI script/
+  test/producer paths are not mailbox/selected closure inputs; no runtime/profile
+  fingerprint or qualification owner is refreshed. CI guide, building annex,
+  qualification review/live snapshot and native procedure describe initial
+  source-only bootstrap, actual guard/placement evidence and full-proof limits.
+  Single record/tree/index/pointer close only verifier P1 implementation with
+  focused checks and resume original mailbox child .4.4.6.2.3.3.2.2.3.2.2.
+  Finish record before derived pages/staging; normal hooks/per-leaf commit and
+  brief0 before next code. Actual mailbox wire/cleanup/Call/producer/full remains.
+- Commit: REASONBRAID-REPAIR-1322 (leaf PEER-COLLAB.4.4.14.2).

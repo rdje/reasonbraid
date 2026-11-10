@@ -18,6 +18,15 @@ test, helper, hook, receipt or source is poisoned. Both child processes are
 consumed; old/new source, bytecode, complete stdout/stderr, statuses, source
 hashes and the installed Python version remain with the capture.
 
+The seed now names its adjacent `__pycache__` file explicitly and records that
+relative bytecode path. This matters after isolation: `py_compile`'s default
+output follows the compiling parent's cache prefix. R1321's after-captures
+`capture-m_wtntw8` and `capture-efw0w380` therefore did not establish an adjacent
+stale-cache test after the parent gained a prefix. They remain retained with
+that limit. R1320's before-captures preceded the parent-prefix change. The
+corrected current capture `capture-6ot_53mw` seeds the adjacent cache explicitly;
+both canonical and explicit-prefix cases still detect the current failure.
+
 Before repair, canonical `-B` reports one test/OK/status0 for the cached passing
 test, despite current `assertEqual(1, 2)` source. Adding an exclusive empty
 `-X pycache_prefix` makes the same runner execute the current test and emit its

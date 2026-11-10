@@ -2980,7 +2980,9 @@ added. Worker dispatch precedes parent diagnostic imports so the fixed0.15s
 controls reach their TERM handler; no limit or acceptance check was relaxed.
 This establishes direct trusted-worker monitoring only. It adds no hard cap,
 whole-tree or inherited VM/provider/Node qualification. Historical results retain
-their scope and the full mailbox TLS run remains separately required. Evidence:
+their scope and the full mailbox TLS run now has its own actual positive with
+complete input/response and all three direct children/pipes/held descriptors/server threads
+consumed. This does not qualify the original Node/source/VM path. Evidence:
 `docs/decisions/2026-11-10_current-monitored-host-qualification-gap.md`.
 
 The shared owned-child cleanup also handles a measured Darwin exit transition:

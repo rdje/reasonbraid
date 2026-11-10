@@ -3037,8 +3037,16 @@ python3 -B scripts/project_env.py python3 -B scripts/probe_harness_mailbox_trans
 
 Its first actual run refused before material child creation on uncalibrated
 macOS27.2.1. Public-counter and eight-case monitoring proof now passes for that
-exact host, and production support includes it. Native mailbox TLS positive
-remains pending its own actual retry under the qualified guard. The fixed mailbox worker is still EOF-only; actual
+exact host, and production support includes it. The unchanged diagnostic then
+passes on the actual qualified host in0.982s:413136-byte input,481991-byte raw
+JSON request,1181558-byte complete SSE response for the65536-byte escaped answer.
+The fixture observes one matching POST over TLS1.3; the key is absent from the
+request body and passed through anonymous stdin. All three actual native children
+exit0 and are reaped with closed pipes; fixture threads, held descriptor numbers,
+credential lease and stdin close, with no private cause. Raw request/key files
+remain unchanged, and a second dispatch refuses. This is a fixed synthetic
+physical transport diagnostic; its report grants no original Node or spending
+authority. The fixed mailbox worker is still EOF-only; actual
 received Call/source FD matching, fixed source main, original consumer/grant,
 VM/paid/accounting/composed/full qualification remain separately owned.
 

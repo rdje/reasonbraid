@@ -2,9 +2,9 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: REASONBRAID-REPAIR-1342 (resolve exact hash from Git subject).
-- run_state: Full PNT; director authorized calibration retry2026-11-10; quiet window released after measurements.
-- active_work_unit: `PEER-COLLAB` → frontier `.4.4.6.3.2.4.2.2.2.2.2` (`pending`).
-- next_action: Actual original fixed full mailbox TLS probe under exact27.2.1 qualified production guard. Read affected contracts/book and fresh RAM before native job; consume real children/key/stdin/files/thread cleanup and retain exact workload limits. Commit separately, then original source-main/factory/grant owners.
-- in_flight_uncommitted: R1342 completed with public counters/all8 native outcomes,9 actual children joined/closed/private caches empty and17+3 focused controls passing; normal commit/brief0/clean pending. No native job running.
-- blockers: No current host-calibration blocker. Actual mailbox TLS positive/source worker/original consumer/grant/producer/VM/provider truth/paid/accounting/composed/full/remote verification remain separate. Four historical unknown causes remain P1 scoped holds.
+- latest_commit: REASONBRAID-REPAIR-1343 (resolve exact hash from Git subject).
+- run_state: Full PNT. Exact27.2.1 calibration and actual full mailbox TLS native proof pass; quiet window released.
+- active_work_unit: `PEER-COLLAB` → frontier `.4.4.6.3.2.4.2.2.3` (`pending`).
+- next_action: Decompose fixed isolated mailbox source-main endpoint/source FD matching and once preparation/Ready/grant loop from actual interfaces before changes. Current fixed worker is EOF-only; original consumer factory2.2.4, per-call grant2.3 and producer4 remain separate. Read relevant contracts/book/roadmap; own next leaf after clean commit.
+- in_flight_uncommitted: R1343 actual unchanged full TLS probe passes0.982s,3 children/pipes/held FDs/fixture threads consumed, no private cause. Live docs/book/normal commit/brief0/clean pending. No native job running.
+- blockers: No host/TLS prerequisite blocker. Original source/Node consumer/grant/producer/VM/provider truth/paid/accounting/composed/full/remote verification remain separate. Four historical unknown causes remain P1 scoped holds.

@@ -52,7 +52,10 @@ marker and SIGKILL acceptance remain; no threshold is widened to get a pass.
 R1341 can close its implemented/focused-controls leaf while actual native TLS
 qualification remains pending under `.4.4.6.3.2.4.2.2.2.2.2`. Successful
 calibration admits only that exact host and counter/monitored scope; it does
-not qualify unrun VM/provider/Node workloads. Actual full mailbox TLS then needs
-its own original native run. Source worker/factory/grant, composed/full/remote
+not qualify unrun VM/provider/Node workloads. R1343 subsequently runs the unchanged
+full mailbox TLS diagnostic under the actual qualified guard: complete input/
+raw request/full response and all three child/input/fixture cleanup scopes pass.
+That fixed synthetic transport evidence is recorded once in its own leaf; it
+does not close original source/Node/VM/paid qualification. Source worker/factory/grant, composed/full/remote
 verification and four historical causal owners remain separate. No copied
 profile label or diagnostic DATA creates current permission or an original owner.

@@ -55,8 +55,11 @@ macOS27.2.1/arm64 public counters and all eight fixed monitored controls pass.
 Production support now includes that exact profile alongside27.0/27.0.1; nearby
 uncalibrated versions still refuse. All nine candidate children joined with
 closed pipes and empty private bytecode lookup; production admission stayed
-closed during proof. The full mailbox TLS native positive remains pending its
-own actual retry. Historical workload results keep their original scope.
+closed during proof. The actual full mailbox TLS diagnostic now also passes:
+413136-byte input,481991-byte raw request and1181558-byte complete response,
+one synthetic TLS1.3 POST, three native children joined and fixture/input
+custody closed. Original Node/source/grant/VM/paid/accounting remain pending.
+Historical workload results keep their original scope.
 Evidence and limits:
 `docs/decisions/2026-11-10_current-monitored-host-qualification-gap.md`.
 

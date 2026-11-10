@@ -36498,7 +36498,7 @@ silently promoted.
                       and actual private key controls; generic request unchanged.
                       No source worker/VM/provider/paid/native-owner qualification.
                   - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.2`
-                    Status: `active`
+                    Status: `done`
                     Owner: REASONBRAID-REPAIR-1341 before code, clean47817d3b.
                     Concrete boundary: tracked full_response generator emits
                       1181558 SSE bytes for valid65536-byte escaped-control answer,
@@ -36539,7 +36539,7 @@ silently promoted.
                         controls, current-host fail-closed evidence preserved,
                         docs state no native positive until sibling2 qualifies.
                     - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.2.2`
-                      Status: `pending`
+                      Status: `done`
                       Priority: P1 current-host prerequisite before any new
                         monitored-native success claim; production stays closed.
                       Goal: exact current27.2.1 counter/monitor qualification then
@@ -36587,7 +36587,16 @@ silently promoted.
                           window released after measurements. Record below owns
                           retained first failure, startup root cause and controls.
                       - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.2.2.2`
-                        Status: `pending`
+                        Status: `done`
+                        Completion: R1343 unchanged actual native probe passes;
+                          full input/raw request/SSE, once/current/closed scopes,
+                          three real children and fixture threads consumed.
+                          Record below owns exact evidence/scope.
+                        Owner: REASONBRAID-REPAIR-1343 before native retry,
+                          clean6d0e6e1e. Exact current host counter/all8 native
+                          proof committed; real production predicate now admits.
+                          Use original fixed probe, unchanged request/key/TLS/
+                          response/limits/child/thread cleanup; fresh RAM first.
                         Goal: rerun exact original fixed full mailbox TLS probe
                           under genuinely qualified current host, consume actual
                           native children/key/stdin/files/server threads; retain
@@ -40525,7 +40534,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.2.2.2` | `pending` | Exact27.2.1 public counters/all8 monitored controls pass R1342; next actual full mailbox TLS native retry under real guard after clean commit |
+| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.3` | `pending` | Exact host and actual full mailbox native TLS proof pass R1342/R1343; next fixed source-main original endpoint/FD/once preparation/grant integration, decompose before changes |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -71107,3 +71116,63 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   pending actual mailbox TLS. Freeze record, derive book, normal commit/brief0/
   clean before next native sibling; full CI remains at feature/publication gate.
 - Commit: REASONBRAID-REPAIR-1342 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.2.2.1).
+
+## Change record — PEER-COLLAB.4.4.6.3.2.4.2.2.2.2.2
+
+- Change record: 2026-11-10 | REASONBRAID-REPAIR-1343 | Qualify the actual full mailbox TLS diagnostic on the calibrated host
+- Behavior: the unchanged original full mailbox transport diagnostic passes on
+  genuinely qualified darwin-27.2.1-arm64: complete413136-byte input,481991-byte
+  raw request and1181558-byte SSE response for65536-byte escaped answer. One
+  synthetic TLS1.3 POST matches exact path/host/body/content-type/authorization;
+  anonymous credential stdin, all three actual native children, pipes, held
+  descriptors and fixture threads are consumed. Repeated dispatch refuses.
+- Limits: fixed synthetic physical transport diagnostic only. No original Node/
+  received Call/source FD/grant/VM/paid/provider-truth/accounting/composed/full
+  qualification. Native pending-cleanup fault branch remains unqualified,
+  not exercised by this positive. Sampled direct footprint is not physical peak
+  or hard caps/whole-tree accounting. Four historical unknown causes stay open.
+- Documentation: current
+- [x] **ROOT CAUSE / ISSUE** — R1341 implemented/focused path had no native positive
+  because actual27.2.1 correctly refused before material spawn. R1342 commits
+  exact current public-counter/eight-case proof and support6d0e6e1e. Verify clean
+  tree/message0/untracked before owning this leaf R1343. Read original diagnostic,
+  full mailbox transport/request/response/credential/stdin/current callback,
+  native material/runtime/fixture thread cleanup and book/roadmap14.3/14.6/17.4.
+  Host calibration is a prerequisite, never workload evidence substitution.
+- [x] **FIX / QUALIFICATION** — run original fixed selector-free probe unchanged
+  under the real production guard; no host/predicate, metric/result, child or
+  transport patch supplied externally. Diagnostic's existing observation wrapper
+  records actual Popen handles and consumes actual pending cleanup; fixed local
+  fixture records actual TLS request. Preserve earlier failed native.log/receipt
+  and host admission rather than overwriting or relabeling them.
+- [x] **ADDRESSED / ACTUAL NATIVE** — canonical project_env python3 -B
+  scripts/probe_harness_mailbox_transport.py exits0 in0.981631s at17:03:40Z.
+  Actual exact host recognized, diagnostic_qualified true. Original413136-byte
+  input validates before key creation. Raw481991-byte JSON SHA3128b4cf9a2d203f
+  (full hash retained in raw log) matches actual server body; request/key files
+  unchanged. Complete1181558-byte response SHAa45986bd3b6286d2 equals fixed full
+  response, no truncation, capture1181602 including44-byte metadata. Exactly one
+  POST/TLSv1.3, correct path/host/content-type/synthetic authorization, credential
+  absent from body. No live provider calls, original_node_qualified false,
+  production_transport_qualified false, launch_qualified false.
+- [x] **NO REGRESSION / CUSTODY** — actual material/runtime-query/POST children
+  all completed exit0, final CPU observed, group signals confirmed/direct wait
+  reaped, all stdout/stderr pipes closed. Actual POST sample count2/CPU0.012988s/
+  complete output and elapsed0.030142s; no peak/hard-cap claim. Fixture threads
+  consumed, held FD numbers closed after scopes, key and anonymous stdin closed,
+  key read once/19 identity checks, private cause count0. Same prepared object
+  second dispatch refuses. Existing fixed2MiB mailbox family/combined2106368 cap,
+  generic1MiB/monitor16KiB defaults and original key/time cuts unchanged. Focused
+  native positive is this leaf's meaningful small check; no unrelated repetition
+  or full inter-slice CI. R1341 focused fault/refusal controls retain their scope.
+- [x] **LOCKSTEP** — evidence target/mailbox-native-transport_2026-11-10/
+  qualified-host-native.log and qualified-host-receipt.json; fresh admission
+  qualified-host-admission.json at17:03:25Z pressure60% available/load6.30 on12
+  CPUs before bounded serial128MiB guards. No owned simultaneous intensive job,
+  idle-host/continuous peak claim or surviving native job. Book/current review/
+  live status/ADR state actual finite TLS proof and original source/Node limits.
+  Close both completed host/TLS and physical transport parents, next fixed source
+  main3 pending after normal commit/brief0/clean. No executable source/map/pin
+  changes in this leaf, no other repository write, full verification after
+  agreed feature/publication and historical causal owners remain separate.
+- Commit: REASONBRAID-REPAIR-1343 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.2.2.2).

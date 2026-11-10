@@ -41,8 +41,10 @@ those imports, with the same workloads, guards and acceptance conditions.
 Seventeen focused monitor controls and three candidate custody/refusal controls
 pass. Unknown nearby patches still refuse. This calibrates trusted direct-worker
 observations, not hard caps, whole-tree accounting or other workloads. The full
-mailbox TLS probe still needs its own actual retry. Historical results keep
-their original scope. Evidence:
+mailbox TLS probe has now passed its own actual native run: complete input/raw
+request/full response, one synthetic TLS1.3 POST and all three child/input/
+fixture cleanup scopes consumed. Original Node/source/grant/VM/accounting and
+full-feature qualification remain separate. Historical results keep their scope. Evidence:
 `docs/decisions/2026-11-10_current-monitored-host-qualification-gap.md`.
 
 The 2026-10-26 fixed-worker attempt found macOS27.0.1 beyond the exact27.0
@@ -149,11 +151,14 @@ validator now preserves exact raw request bytes, full-input/Call digest/extent/
 model/output binding and a separate canonical credential-reflection shadow.
 Seven focused physical request/key controls and nine existing credential controls
 pass. Full bounded mailbox SSE/completion and once fixed synthetic TLS transport
-are now implemented with eight focused DATA/physical controls, three diagnostic
-grading/selector controls and legacy defaults preserved. Actual native positive
-is pending its actual retry: the first probe correctly refused27.2.1 before
-material child creation; exact current-host calibration now passes. Source FD matching, actual original consumer/grant and composed
-full qualification remain pending. The generic request subset stays bounded as before.
+are implemented with eight focused DATA/physical controls, three diagnostic
+grading/selector controls and legacy defaults preserved. After exact27.2.1
+calibration, the unchanged original diagnostic passes actual native TLS with
+413136-byte input,481991-byte raw request and1181558-byte complete response.
+All three child handles, pipes, held descriptors, anonymous credential stdin
+and fixture threads close/join; a repeated dispatch refuses. Source FD matching,
+actual original consumer/grant and composed full qualification remain pending.
+The generic request subset stays bounded as before.
 The actual Node/Ready now retains
 once execution publication with fresh central/local/source gates, captured
 channel/token/epoch fence and original cut/frame/native write custody. Focused

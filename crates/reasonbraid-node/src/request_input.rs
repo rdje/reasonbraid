@@ -2,6 +2,8 @@
 use serde::de::{self, MapAccess, SeqAccess, Visitor};
 use serde::{Deserialize, Deserializer};
 use serde_json::{Map, Value};
+mod mailbox_provider_body;
+pub(crate) use mailbox_provider_body::validate_mailbox_provider_body;
 
 // Same ceiling as existing protocol2/Python InputLimits. Actual source callers
 // must also enforce original Call extent, held policy and current custody.

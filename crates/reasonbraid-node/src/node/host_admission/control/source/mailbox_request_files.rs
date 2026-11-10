@@ -100,6 +100,22 @@ impl MailboxRequestFiles {
         }
         self.request.check(&self.work)
     }
+    pub(in crate::node) fn validate_provider_body(
+        &self,
+        original: &GuestMailboxRun,
+        model: &str,
+        output: u64,
+    ) -> io::Result<Vec<u8>> {
+        self.check()?;
+        let encoded = crate::request_input::validate_mailbox_provider_body(
+            original,
+            self.request.bytes(),
+            model,
+            output,
+        )?;
+        self.check()?;
+        Ok(encoded)
+    }
     pub(in crate::node) fn request_bytes(&self) -> usize {
         self.request.bytes().len()
     }

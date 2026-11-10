@@ -13,6 +13,7 @@ pub(super) struct InputSlot {
     budget: BoundCallSource,
     cut: Instant,
     certificate: OnceLock<HeldMailboxCertificate>,
+    body: OnceLock<Vec<u8>>,
     held: AtomicBool,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -64,6 +65,9 @@ async fn check(
         return Err(MailboxHostError::SourceInputsIncomplete);
     }
     current(slot.cut)?;
+    if slot.body.get().is_none() {
+        return Err(MailboxHostError::SourceInputsIncomplete);
+    }
     let startup = &request
         .received
         .ready
@@ -117,6 +121,7 @@ impl PreparedMailboxHostRequestSources {
             cut: self.monotonic_deadline().min(budget.cut()),
             budget,
             certificate: OnceLock::new(),
+            body: OnceLock::new(),
             held: AtomicBool::new(false),
         });
         {
@@ -153,6 +158,22 @@ impl PreparedMailboxHostRequestSources {
             ) {
                 return Err(MailboxHostError::CallCapacity);
             }
+            let (_, model) = self.slot.operator.request_settings()?;
+            let body = self
+                .slot
+                .files
+                .get()
+                .ok_or(MailboxHostError::RequestSourcesIncomplete)?
+                .validate_provider_body(
+                    &startup.host.context.run,
+                    model,
+                    self.received.data().output_tokens(),
+                )
+                .map_err(MailboxHostError::Source)?;
+            slot.body
+                .set(body)
+                .map_err(|_| MailboxHostError::SourceInputsIncomplete)?;
+            current(slot.cut)?;
             let (attempts, key_path) = self.slot.operator.certificate_references()?;
             slot.certificate
                 .set(

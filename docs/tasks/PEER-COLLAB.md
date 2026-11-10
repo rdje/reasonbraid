@@ -35990,7 +35990,7 @@ silently promoted.
                           installed mkfifo fixture convention, keep FIFO refusal.
                         Commit: REASONBRAID-REPAIR-1335; exact hash through Git.
                       - ID: `PEER-COLLAB.4.4.6.2.3.3.3.3.3.2.2`
-                        Status: `pending`
+                        Status: `active`
                         Goal: complete bounded typed provider request validation
                           before actual private versioned credential read; retain
                           actual immutable source-input/call/request/operator
@@ -35998,6 +35998,45 @@ silently promoted.
                         Acceptance: exact schema/secret/refusal controls and
                           original source factory proof through composed4/producer;
                           no source-use/paid permission or zeroization claim.
+                        Concrete split before code: integrate complete typed
+                          provider body validation into actual source-input
+                          preparation first; credential lease then accepts only
+                          those actual validated input guards, no generic bypass.
+                        - ID: `PEER-COLLAB.4.4.6.2.3.3.3.3.3.2.2.1`
+                          Status: `done`
+                          Owner: REASONBRAID-REPAIR-1336 before code, cleaneefd1fab.
+                          Goal: complete bounded closed Responses text/local-
+                            function subset before actual source-input CA/key
+                            use, preserve exact whole original final-user input
+                            as sole wider text field; retain immutable validated
+                            bytes on original input slot before final waits.
+                          Acceptance: pure closed schema/bounds/duplicates/
+                            retrieval/tool/schema/secret carrier refusals and
+                            independent Python mailbox validator agreement;
+                            actual received factory remains composed4/producer,
+                            no key/source-use permission or fake original owner.
+                          Verification: attached R1336 record; four pure typed
+                            provider controls/current independent Python corpus
+                            and actual protected request-file gate control pass.
+                            Exact original text beyond ordinary64KiB survives;
+                            other fields retain closed bounds, canonical shadow
+                            only for reflection checks, actual raw FD/SHA/extent
+                            unchanged. Original source-input factory compiles,
+                            successful native Call/runtime remains composed4.
+                          Commit: REASONBRAID-REPAIR-1336; exact hash through Git.
+                        - ID: `PEER-COLLAB.4.4.6.2.3.3.3.3.3.2.2.2`
+                          Status: `pending`
+                          Goal: actual private bounded versioned credential FD
+                            lease only after complete actual validated source
+                            inputs/current gates; same original immutable cuts,
+                            no new root/hold/clock/Host cycle/public key getter.
+                          Acceptance: physical synthetic key/schema/secret/
+                            current/file/cut/collision controls; actual factory
+                            positive/foreign/cancel/aliases stays composed4/producer.
+                          Preserve actual raw request FD/hash/extent; R1336's
+                            immutable canonical shadow is for decoded secret
+                            reflection checks, never substitute it as original
+                            source bytes or derive a second source owner.
               - ID: `PEER-COLLAB.4.4.6.2.3.3.4`
                 Status: `pending`
                 Goal: focused composed original startup/source preparation
@@ -36016,6 +36055,11 @@ silently promoted.
                   cancellation/current mutation/expiry/close with actual guards.
                   R1335 passes physical CA and actual terminal budget controls,
                   not an original received Call/source-input factory.
+                  Include full typed-provider failure before CA/key open and
+                  original retained canonical-shadow/raw-FD custody through
+                  waits/current drift/cancel/aliases. R1336 proves pure schema/
+                  Python agreement and physical held-file gate only; source-
+                  input factory runtime still awaits successful native Call.
                 Include successful native request-source factory, complete
                   aliases/handle loss, foreign operator/root refusal, initial/
                   final SQL cancellation/current mutation/cut and retained guards.
@@ -40225,7 +40269,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.2.3.3.3.3.3.2.2` | `pending` | Complete bounded typed provider validation before actual private versioned key read, retaining original request/operator/budget/source cuts and guards. Producer/composed/full qualification remains separate |
+| 1 | `PEER-COLLAB.4.4.6.2.3.3.3.3.3.2.2.2` | `pending` | Hold actual private versioned credential only after original validated source-input/current guards; preserve immutable cuts, raw request identity and canonical reflection shadow. Actual Call/composed/full qualification remains separate |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -70217,3 +70261,83 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   80-file/275-namespace snapshot unchanged, no qualification promotion. Freeze
   record, generate book, normal hooks/commit, brief0 and clean boundary.
 - Commit: REASONBRAID-REPAIR-1335 (leaf PEER-COLLAB.4.4.6.2.3.3.3.3.3.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.6.2.3.3.3.3.3.2.2.1
+
+- Change record: 2026-11-10 | REASONBRAID-REPAIR-1336 | Validate complete typed provider body before source-input certificate use
+- Behavior: complete closed bounded text/local-function provider validation now
+  runs on the actual held request before source-input certificate open. Exact
+  whole original final-user text is the sole wider text value; everything else
+  retains ordinary typed bounds. Immutable canonical shadow stays on original
+  input slot before final waits; original raw FD/SHA/extent remain authoritative.
+- Limits: four pure DATA controls/current independent Python agreement and one
+  actual protected request-file control pass. Source-input factory type-compiles
+  only; successful native Call/factory/current/cancel/alias/CA-before-failure
+  proof remains composed4/producer/full9. No key read, original owner from DATA,
+  new reservation, source/provider/paid/completion/accounting permission.
+- Documentation: current
+- [x] **ROOT CAUSE / ISSUE** — cleaneefd1fab associates actual request/budget/CA
+  but intentionally defers complete provider schema. Final-user/model/output
+  matching alone cannot precede key access safely: remote references/tools or
+  malformed nested data could remain. Read existing pure whole-input unique-key
+  decoder, Python provider_input/mailbox_provider/credential public contracts,
+  current actual request/source-input slots/cuts/gates, roadmap14.3/14.6/17.4 and
+  affected book. Keep key lease after complete actual validated source inputs.
+- [x] **FIX** — bounded pure Rust closed provider body reader reuses recursive
+  unique-key JSON and exact whole original matcher. Required streaming=true,
+  store=false, held model/output; bounded text/history/reasoning/metadata,
+  seven fixed local function names/declarations and finite closed schema subset.
+  Retrieval input kinds, remote/unknown tools, stored/retrieval/schema references,
+  unknown fields, wrong scalar types, duplicate keys/names and nonfinite values
+  refuse. Iterative depth32/nodes16384/collection1024 bounds precede recursive
+  schema visitors; ordinary text65536 bytes/parts64/tools32/properties128 and
+  field-specific identifier/metadata limits remain. Pointer identity exempts only
+  actual last original user text from ordinary text size; no projection or
+  alteration of original text in returned canonical shadow. Raw/canonical body
+  each bounded2MiB. Actual MailboxRequestFiles validates against cached original
+  bytes and checks same named/held guards before/after; actual source-input slot
+  stores shadow once before CA open/current waits. Same immutable original cuts,
+  registry/budget/request/operator/close gates and no strong Host cycle retained.
+  Canonical shadow supports later decoded secret checks only; actual source
+  transfer/hash/provenance must retain exact original raw file bytes.
+- [x] **ADDRESSED / DATA** — canonical project_env cargo test --locked -j1
+  -p reasonbraid-node --lib request_input::mailbox_provider_body::tests::
+  -- --nocapture --test-threads=1 exits0:4 passed/212 filtered0.42s,
+  compile22.14s. target/mailbox-provider-validation_2026-11-10/provider.log
+  and provider-receipt.json retain exact output/status/command. Full original
+  final-user envelope above65536 bytes survives exactly, canonical decoded body
+  equals original; oversized history/instructions/assistant text refuse. Exact
+  raw2MiB/ordinary text65536/input items1024 accept and each+1 refuses; overdeep
+  schema/NUL/unpaired-surrogate data refuses. Closed corpus covers model/output/
+  streaming/store/types, remote references/tools, unknown fields, duplicate
+  root/nested keys and function names, ambiguous history, annotations, schema
+  references/required membership, reasoning/include/metadata and nonfinite data.
+  Actual current Python mailbox validator loaded through canonical private-cache
+  launcher independently agrees with complete closed corpus, explicit held
+  model/output check; unexpected Python errors are not swallowed as refusals.
+  Literal URL text remains DATA, never fetch or function execution authority.
+- [x] **NO REGRESSION / FILE** — same canonical flags select
+  validated_provider_body_uses_actual_current_request_before_any_later_key_gate
+  exits0:1 passed/215 filtered0.01s, warm0.17s, file.log/receipt. Actual private
+  request guard binds exact full run/model/output; complete typed body accepts
+  unchanged canonical decoded body and equal-byte named-file replacement refuses.
+  Missing streaming flag/remote reference/remote tool pass the existing partial
+  file-association gate with exact extent/hash/full input but refuse the new
+  full-provider gate. No original Call owner or key is fabricated/read. Node lib
+  test build compiles actual source-input integration/retained body slot only;
+  no successful received Call is available from fixed EOF-only worker. No broad
+  regression/full CI/runtime qualification claimed. Fresh raw focused admission
+  JSONs pressure73–74% available, one -j1/test-thread job at a time, no peak or
+  continuous-memory claim. No Rust/control failure in these focused runs.
+- [x] **LOCKSTEP / PREMISES** — messages book describes complete actual guarded
+  provider validation before CA, sole wider original field, supported closed
+  subset/examples, immutable reflection shadow versus actual raw file identity,
+  proof limits and pending key lease. Review/composed4 own omitted original
+  received factory/failed schema-before-CA/current/cancel/alias runtime proof;
+  actual credential next2.2.2, source-use/host3.2.4/producer/full9 stay separate.
+  Explicit six changed Rust inputs reviewed, selected map441→443 includes two
+  new modules. Profile/program/eight qualification fields and fixed mailbox
+  80-file/275-namespace snapshot unchanged; no qualification promotion. Freeze
+  record, generate book, normal hooks/commit, brief0 and clean boundary.
+- Commit: REASONBRAID-REPAIR-1336 (leaf PEER-COLLAB.4.4.6.2.3.3.3.3.3.2.2.1).

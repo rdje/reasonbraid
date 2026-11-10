@@ -115,9 +115,12 @@ association is now implemented and type-compiled. Four physical certificate
 controls and actual original terminal budget once/maxima/current/expiry controls
 pass; real Ready/pending Call cancellation/direct-join regression also passes.
 Native complete-header lifetime cut and successful received source-input factory
-remain unqualified until a producer emits a Call. No key is read: complete typed
-provider validation/private credential access, source-use and broader
-qualification remain pending.
+remain unqualified until a producer emits a Call. Complete bounded closed
+provider validation is now integrated before source-input certificate open:
+four DATA/Python-agreement controls and one actual protected request-file gate
+control pass, including the sole wider original text and matching-input remote
+reference/tool refusal. The original factory type-compiles only. No key is read;
+private credential access, source-use and broader qualification remain pending.
 Ownership and the
 retained diagnostic are under `docs/tasks/PEER-COLLAB.md` and
 `docs/tasks/artifacts/peer-collab/mailbox_bytecode_2026_11_10/README.md`.

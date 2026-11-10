@@ -2772,14 +2772,49 @@ Child cleanup consumes the original native jobs/direct wait; file guards remain
 retained until their actual owners drop. `Joined` supplies no dropped-FD,
 known-unused, completion or accounting proof.
 
+Before opening that certificate, source-input preparation now applies the full
+closed text/local-function provider body gate to the actual held request. It
+requires the selected model and received output declaration, `stream: true` and
+`store: false`. It accepts bounded text messages/history, reasoning, client
+metadata and the seven existing local function names (`exec_command`,
+`write_stdin`, `request_user_input`, `view_image`, `get_goal`, `create_goal`,
+`update_goal`) with a bounded closed schema subset. Function names and historical
+arguments remain DATA; this validation executes no function.
+
+Unknown fields, provider retrieval input kinds, remote/unknown tools, stored or
+schema references, duplicate keys/function names, nonfinite numbers and wrong
+scalar types refuse. Structural bounds are depth 32, 16,384 nodes and 1,024 items;
+ordinary text is at most 65,536 UTF-8 bytes, with narrower identifier/metadata
+limits and bounded content parts/tools/schema collections. Only the actual last
+user text matching the **entire original mailbox envelope** can exceed the
+ordinary text bound, within the overall 2 MiB request ceiling. Other history,
+instructions, annotations and schemas retain their original limits. Literal URL
+text is permitted as text and starts no fetch.
+
+The actual request file guards are checked before and after validation. An
+immutable canonical representation is retained once on the same source-input
+slot before certificate I/O and final current waits. This shadow is for later
+decoded secret-reflection checks: the actual original raw request FD, digest and
+extent remain authoritative, and the original final-user text is not projected
+or altered. A matching shadow constructs no new source owner.
+
+Four focused DATA controls pass complete schema/type/reference/duplicate
+refusals, exact size/text/item bounds, the sole wider original value and
+independent current Python mailbox-validator agreement. A real private
+request-file control passes the new gate and replacement refusal: a request
+that matches the original input/model/output can still fail the full provider
+schema. Those checks type-compile the original factory, without creating a
+received Call owner from DATA.
+
 Four physical certificate controls and the actual original terminal budget
 binding/maxima/once/current/expiry control pass. Real pinned Ready/pending Call
 cancellation and joined cleanup also pass. The successful native header-cut path
 and original received source-input factory compile but remain unqualified until
 the producer/composed owners supply a successful native Call. These tests create
-no receipt owner from copied DATA. Complete typed provider validation and private
-versioned credential access follow in their own leaf; **this factory reads no
-key** and grants no source use, provider dispatch or paid permission.
+no receipt owner from copied DATA. Complete typed provider validation is now
+implemented before certificate use; private versioned credential access follows
+in its own leaf. **This factory reads no key** and grants no source use, provider
+dispatch or paid permission.
 
 #### Retain the local call allocation
 

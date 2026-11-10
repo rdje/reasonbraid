@@ -247,3 +247,46 @@ fn exact_two_mib_request_accepts_and_larger_or_changed_metadata_refuses() {
     write(&fixture.join("attempts/call-one/request.json"), &changed);
     assert!(open(&attempts, &work, &original, &changed).is_err());
 }
+
+#[test]
+fn validated_provider_body_uses_actual_current_request_before_any_later_key_gate() {
+    for fault in 0..4 {
+        let (fixture, attempts, work, run, bytes) = setup();
+        let mut body: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+        body["stream"] = json!(true);
+        body["store"] = json!(false);
+        match fault {
+            1 => {
+                body.as_object_mut().unwrap().remove("stream").unwrap();
+            }
+            2 => {
+                body["previous_response_id"] = json!("remote-reference");
+            }
+            3 => {
+                body["tools"] = json!([{"type":"web_search"}]);
+            }
+            _ => {}
+        }
+        let bytes = serde_json::to_vec(&body).unwrap();
+        let path = fixture.join("attempts/call-one/request.json");
+        write(&path, &bytes);
+        // Association alone accepts exact original bytes/model/output. The next
+        // complete provider gate independently rejects malformed/remote fields.
+        let held = open(&attempts, &work, &run, &bytes).unwrap();
+        let validated = held.validate_provider_body(&run, MODEL, 1);
+        if fault == 0 {
+            let validated = validated.unwrap();
+            assert_eq!(
+                serde_json::from_slice::<serde_json::Value>(&validated).unwrap(),
+                body
+            );
+            fs::rename(&path, fixture.join("original-provider-request.json")).unwrap();
+            write(&path, &bytes);
+            assert!(held.validate_provider_body(&run, MODEL, 1).is_err());
+        } else {
+            assert!(validated.is_err(), "typed provider case{fault}");
+        }
+        assert!(!fixture.join("unopened.key").exists());
+    }
+    println!("mailbox typed-provider file witness: complete validation uses actual current original request guard, same bytes/run/model/output; partial association cannot bypass full schema and equal replacement refuses, no Call/key/paid permission");
+}

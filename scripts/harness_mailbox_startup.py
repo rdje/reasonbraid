@@ -36,7 +36,8 @@ class MailboxStartup(_PrivateOwner):
     Python-local types authenticate no original Node or spending permission.
     """
     __slots__ = ('_root', '_control', '_lock', '_attempted', '_receiving',
-                 '_stopped', '_finished', '_offer', '_input', '_deadline')
+                 '_stopped', '_finished', '_offer', '_input', '_deadline',
+                 '_sources', '_cleanup_errors', '__weakref__')
 
     def __init__(self):
         raise TypeError('actual fixed mailbox startup required')
@@ -52,7 +53,7 @@ class MailboxStartup(_PrivateOwner):
                             ('_lock', threading.RLock()), ('_attempted', False),
                             ('_receiving', False), ('_stopped', False),
                             ('_finished', False), ('_offer', None), ('_input', None),
-                            ('_deadline', None)):
+                            ('_deadline', None), ('_sources', None), ('_cleanup_errors', [])):
             object.__setattr__(owner, name, value)
         root = SerialStartup.from_stdio()
         object.__setattr__(owner, '_root', root)
@@ -165,6 +166,31 @@ class MailboxStartup(_PrivateOwner):
             raise store.Refused('complete original mailbox preparation required')
         self._guard()
 
+    def is_set(self):
+        """Logical cancellation observation only, never new-use permission."""
+        with self._lock:
+            return self._stopped or self._finished
+
+    def _claim_profile_sources(self, state):
+        from harness_mailbox_sources import _ProfileSources
+        with self._lock:
+            if (type(state) is not _ProfileSources or state.startup() is not self
+                    or self._sources is not None):
+                raise store.Refused('original mailbox profile sources already claimed or foreign')
+            object.__setattr__(self, '_sources', state)
+            self.check_preparation()
+
+    def retained_profile_sources(self):
+        """Alias only actual retained state, including failed/pending cleanup.
+
+        No data, identifier or phase can construct absent source custody.
+        """
+        from harness_mailbox_sources import MailboxProfileSources
+        with self._lock:
+            if self._sources is None:
+                return None
+            return MailboxProfileSources._alias(self, self._sources)
+
     def close(self):
         with self._lock:
             object.__setattr__(self, '_stopped', True)
@@ -172,21 +198,26 @@ class MailboxStartup(_PrivateOwner):
     def finish(self):
         """After the actual read ends, consume the shared FD owner's cleanup.
 
-        A pending reader keeps all imports alive. Repeated finish delegates to
-        the existing once-claimed close ledger, never retries a native close.
+        A pending reader or retained source scope keeps all imports alive.
+        Repeated finish delegates to the once-claimed close ledger and keeps
+        original close errors visible, never retries a native close.
         """
         with self._lock:
             self.close()
-            if self._receiving:
+            if self._receiving or self._sources is not None and not self._sources.finished:
                 raise MailboxStartupCleanupPending(self)
-            if self._finished:
-                return
-            if self._root is not None:
+            if not self._finished and self._root is not None:
                 try:
                     self._root.finish()
                 except BaseException as error:
-                    raise MailboxStartupCleanupPending(self, (error,)) from error
+                    self._cleanup_errors.append(error)
             object.__setattr__(self, '_finished', True)
+            if self._sources is not None:
+                for error in self._sources.errors:
+                    if not any(prior is error for prior in self._cleanup_errors):
+                        self._cleanup_errors.append(error)
+            if self._cleanup_errors:
+                raise MailboxStartupCleanupPending(self, self._cleanup_errors)
 
     def __repr__(self):
         return '<MailboxStartup original pipe/input custody; no Node permit>'

@@ -33,7 +33,7 @@ def frame(value):
     return len(payload).to_bytes(4, 'big') + payload
 
 
-def run_case(case):
+def run_case(case, inspect_sources=None, inspect_cleanup=None):
     saved = os.dup(0)
     sender, bootstrap = socket.socketpair()
     bridge, peer = socket.socketpair()
@@ -47,6 +47,11 @@ def run_case(case):
     owner = writer = reader = None
     stop, writer_errors, reader_errors = threading.Event(), [], []
     before = None
+    def finish():
+        if inspect_cleanup is None:
+            owner.finish()
+        else:
+            inspect_cleanup(owner)
     try:
         os.dup2(bootstrap.fileno(), 0, inheritable=True)
         before = live()
@@ -75,6 +80,7 @@ def run_case(case):
         else:
             raise AssertionError('mailbox custody was mutable')
         origin = owner.startup_started
+        source_result = None
         with tempfile.TemporaryDirectory(dir=ROOT / 'target', prefix='mailbox-startup-control-') as work:
             settings = preparation()
             relative = Path(work).relative_to(ROOT).as_posix()
@@ -172,6 +178,8 @@ def run_case(case):
                     assert owner.deadline == origin + settings['startup_lifetime_ms'] / 1000
                     owner.check_preparation()
                     assert not owner._root._task_input_attempted and owner._root._task_input is None
+                    if inspect_sources is not None:
+                        source_result = inspect_sources(owner, Path(work))
                 else:
                     assert not received and owner._input is None, case
                 if case == 'expired':
@@ -184,14 +192,16 @@ def run_case(case):
                 else:
                     raise AssertionError('used input receive restarted')
                 assert all(os.fstat(fd) for fd in imports)
-                owner.finish()
-            owner.finish()
-            assert not list(Path(work).iterdir()), 'input receipt opened a profile/key/work'
+                finish()
+            finish()
+            if inspect_sources is None:
+                assert not list(Path(work).iterdir()), 'input receipt opened a profile/key/work'
         after = live()
         assert not {fd: pin for fd, pin in after.items() if fd not in before}
         assert all(after.get(fd) == pin for fd, pin in before.items())
         return {'case': case, 'imported': len(imports), 'leftovers': 0,
                 'received_bytes': len(owner.input) if case == 'full' else 0,
+                'sources': source_result,
                 'reader_joined': reader is None or not reader.is_alive(),
                 'writer_joined': writer is None or not writer.is_alive()}
     finally:
@@ -204,7 +214,7 @@ def run_case(case):
                 os.close(node_write)
             reader.join(2)
         if owner is not None:
-            owner.finish()
+            finish()
         sender.close()
         bootstrap.close()
         bridge.close()

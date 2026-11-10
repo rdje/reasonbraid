@@ -1740,6 +1740,58 @@ native transport controls; fixed worker/source selection, protected input/work
 preparation, original Node channel/Call binding and runtime qualification remain
 separate implementation steps.
 
+#### Retain protected runtime, provider and certificate sources
+
+`scripts/harness_mailbox_sources.py` adds `MailboxProfileSources.from_startup`.
+It requires the actual complete `MailboxStartup` input owner, claims one source
+state before protected file I/O and installs that state on the startup. Losing
+the returned handle leaves the actual file descriptors retained there.
+
+```python
+sources = MailboxProfileSources.from_startup(startup)
+try:
+    sources.check_preparation()
+    provider_intent = sources.provider_settings  # Immutable DATA; no key.
+    same_sources = startup.retained_profile_sources()
+    assert same_sources.is_same_sources(sources)
+finally:
+    sources.close()
+startup.finish()
+```
+
+Preparation holds the operator-selected runtime profile and pinned assets,
+provider profile and its protected directories, and exact certificate bytes.
+The provider must name the fixed synthetic endpoint and mailbox probe model.
+Certificate loading is capped at4096 bytes and checks the PEM header plus held
+file/name/bytes; this is not X.509 or TLS qualification. Credential contents
+stay unread, and no attempt/work, boot, disk, executable query, VM, network or
+provider operation begins.
+
+The original startup retains one actual source state, with a weak cancellation
+reference back to that startup. A lookup aliases only that state; saved data,
+settings or a scope label cannot construct absent custody. Repeated preparation
+refuses even after failure or closure. The same first deadline and cancellation
+apply before and after file preparation; no constructor accepts a replacement
+cut. Metadata inspection remains available after cancellation or expiry.
+
+Startup cleanup refuses while the source scope remains open. Close serializes
+source inspection and file closure, preserves actual errors across repeated
+calls, and never retries a released descriptor number. `private_causes` exposes
+the original preparation/close exceptions as diagnostics. Startup cleanup keeps
+source close failures visible too; a later clean-looking callback return cannot
+erase the original failure or establish completion/accounting credit.
+
+Four focused source controls run five isolated native children with actual
+complete input and protected files, using small controlled asset pins. They
+exercise retained lookup/handle loss, cancellation, equal-byte provider and
+certificate replacement, wrong model, and a positively observed native close
+failure with descriptor reuse. All source descriptors close; the input owner's
+four imports stay held until its scopes end. Normal-path weak references show
+no startup/source ownership cycle. The seven directly affected native input
+cases also pass. No real installed-asset, TLS, Node, worker or VM qualification
+follows these controlled source tests. Boot/private work and fixed worker/
+channel integration remain separate steps.
+
 ### Retain an original call before its data write
 
 The source adds `MailboxHostLocalIntent::reserve_local_call(maximum)`. The

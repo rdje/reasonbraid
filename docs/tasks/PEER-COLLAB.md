@@ -35228,13 +35228,54 @@ silently promoted.
                         importer closure/worker selection and production gate
                         stay later. Use existing pipe bootstrap/reader contracts.
                     - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.2.2`
-                      Status: `pending`
+                      Status: `active`
                       Goal: exact protected provider/certificate/boot/private
                         work preparation bound to actual mailbox input owner;
                         finite original cuts and retained cleanup before Ready.
                       Acceptance: decompose actual contracts then focused file/
                         name/policy/binding/refusal/cancel proof; no native VM,
                         credential/provider permission or copied-data owner.
+                      Concrete small split: .1 owns actual retained protected
+                        runtime/provider/certificate sources and startup borrow;
+                        .2 composes boot/private work/VM-file preparation after
+                        those sources. No running VM or producer in either slice.
+                      - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.2.2.1`
+                        Status: `done`
+                        Owner: REASONBRAID-REPAIR-1311 before source edits.
+                        Goal: actual startup retains once-claimed protected
+                          runtime/provider/certificate source state across handle
+                          loss. No strong state-to-startup cycle, no key/network/
+                          work/VM read or start. Exact first cut/cancel and source
+                          identity checks; source/native cleanup retain original
+                          causes and cannot release pipe borrows prematurely.
+                        Acceptance: controlled actual native input+protected
+                          file/FD, lookup/handle-loss/no-cycle, changed-name/
+                          invalid profile/cancel/cut and close-fault/no numeric
+                          retry controls. All actual child/thread/FD cleanup;
+                          no data owner/Node authority or renewed clock/credit.
+                        Owned fixture defect: first new close-reuse control
+                          fails at expected-error assertion because provider
+                          ExitStack captured os.close before injection. Failure
+                          retained target/script-controls-failures/failure-j1b998c3.
+                          Impact: false production-retention finding if accepted.
+                          Pin actual dynamic certificate close and positively
+                          assert injection/cause identity before judging sticky
+                          cleanup; source behavior is not yet classified faulty.
+                        Fixture resolution: exact dynamic HeldBytes certificate
+                          close observed once; reused canary descriptor survives,
+                          same exception remains on repeated close and startup
+                          cleanup. Four new tests/five source cases and four
+                          existing tests/seven input cases pass; no production
+                          retention defect established by the failed injection.
+                      - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.2.2.2`
+                        Status: `pending`
+                        Goal: original boot/private work/VM-file preparation
+                          inside retained actual source state, initial sparse
+                          disk/input/FIFOs and held executable under same cut.
+                        Acceptance: decompose actual interfaces, focused real
+                          source/work/file/FD/cancel/cleanup and no-source-start
+                          checks; dedicated source/channel/producer/full gates
+                          remain original later owners.
                     - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.2.3`
                       Status: `pending`
                       Goal: distinct fixed worker entrypoint, installed
@@ -39404,7 +39445,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.2.3.3.2.2.2.2` | `pending` | Mailbox native bootstrap/full input/cut/cleanup library passes isolated controls. Next exact protected provider/certificate/boot/private-work preparation from that actual input owner; fixed worker/channel/Call/Node integration and full gates stay separate |
+| 1 | `PEER-COLLAB.4.4.6.2.3.3.2.2.2.2.2` | `pending` | Actual retained runtime/provider/certificate source state passes scoped native file/borrow/cause controls. Next boot/private work/VM-file preparation under same original state/cut; fixed worker/channel/Call/Node/producer/full gates remain separate |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -67419,3 +67460,71 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   derived book/views, automatic affected native Python controls and per-leaf
   commit precede next work. No broad CI or runtime source activation claimed.
 - Commit: REASONBRAID-REPAIR-1310 (leaf PEER-COLLAB.4.4.6.2.3.3.2.2.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.6.2.3.3.2.2.2.2.1
+
+- Change record: 2026-11-10 | REASONBRAID-REPAIR-1311 | Retain actual mailbox runtime/provider/certificate sources through startup cleanup
+- Behavior: actual complete mailbox startup once claims and retains protected
+  profile/certificate state before file I/O. Non-cloneable handles/actual lookup
+  alias that state through caller handle loss. Weak cancellation reference avoids
+  a normal ownership cycle. Startup refuses premature pipe cleanup and retains
+  source close failures across repeated finish without numeric descriptor retry.
+- Limits: protected files/operator intent only; no credential contents, new work/
+  attempt, boot, disk, executable query, VM/network/provider, Node/Call/budget or
+  paid permission. Controlled small asset pins are not installed assets/runtime
+  or TLS qualification. Original first cut unchanged; boot/work/VM-file sibling2,
+  actual fixed source/channel/Call/credential/producer/full proof stay owned.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — clean74b512ef actual native mailbox input library
+  has no protected runtime/provider/certificate owner or retained source borrow.
+  Read complete relevant QualifiedProfile/QualifiedProviderProfile/HeldBytes,
+  generic source-input lifetimes, mailbox boot/VM prep/close and original task
+  contracts plus affected book. Split protected profiles from boot/work before
+  implementation; reuse protected readers, not generic Node/root reservations.
+- [x] **ROOT CAUSE (WHY + WHERE)** — parsed labels do not own the actual file
+  descriptors or keep them alive after a returned handle is lost. Startup now
+  strongly retains a private state; handles retain actual startup/state and
+  state cancellation uses weakref(startup). Actual state is installed before
+  any protected I/O, cannot be recreated from settings/labels/rows, and has no
+  strong startup/handle backreference. Pending sources retain all pipe imports.
+- [x] **FIX** — fixed synthetic endpoint/model, actual bounded runtime/provider
+  files/directories/pinned assets and exact held certificate bytes; original cut
+  and logical cancellation before/after preparation. Serialized source metadata/
+  close; actual lookup only, no second factory after failure/close. Source and
+  startup keep original close errors visible across repeated cleanup; actual
+  original descriptors remain owned, released/reused numbers never retried.
+  No key/file work/native query/VM/provider starts; metadata/causes remain DATA.
+- [x] **ADDRESSED / FOCUSED CHECK** — project_env check_script_controls.py --run
+  test_harness_mailbox_sources.py exits0:4 tests/OK, five isolated native source
+  children. Actual complete413136 input and13 additional protected source FDs
+  on successful cases; original/lookup/handle-loss/no-cycle, canceled use with
+  metadata inspection, equal-byte provider/certificate replacement, incompatible
+  model and exact actual native close/reuse/first-cause behavior pass. Sources
+  close and four original imports remain until scopes finish; leftovers0 and
+  joined reader/writer/direct child0 for every case. Fixture uses small patched
+  asset pins/supported-host only, actual filesystem and bootstrap are real.
+- [x] **DIAGNOSTIC / FIXTURE CORRECTION** — first close-reuse attempt exits1 at
+  expected-error assertion (target/script-controls-failures/failure-j1b998c3):
+  provider ExitStack had captured os.close before patch, so injection did not
+  land. Source producer shows callback-by-value; target actual HeldBytes.close
+  instead, and assert that exact target's native close executes once. Corrected
+  control observes exact OSError identity on both closes and startup cleanup,
+  with test-owned canary reuse surviving. No production weakening or false
+  retention defect was accepted; original failed output stays retained.
+- [x] **NO REGRESSION** — directly affected test_harness_mailbox_startup.py
+  exits0:4 tests/OK across its seven actual native cases. Original full envelope,
+  strict refusals, first origin/expiry, active-reader retention, signal masks,
+  actual FD cleanup and direct child/thread joins remain intact. Helpers expose
+  test-only source inspection/expected-fault judgements, no runtime switch.
+  Unchanged guest-action premise checker, book links and git diff --check exit0;
+  no selected action input hash or runtime qualification renewed. Pure metadata
+  checks after stop and private diagnostic exceptions grant no accounting proof.
+- [x] **LOCKSTEP** — book documents exact factory/lookup/source scope example,
+  cancellation/first cut, no-key/TLS limits and sticky cleanup causes. Tree/index/
+  overwritten pointer select boot/work/VM-file preparation next; fixed source/
+  interpreter/import closure, actual Node/channel/Call/producer and broad/full
+  verification remain separate. New source libraries are unselected by current
+  runtime roots. Normal derived book/views, mandatory affected native controls
+  and per-leaf commit precede further code; no broad verification campaign.
+- Commit: REASONBRAID-REPAIR-1311 (leaf PEER-COLLAB.4.4.6.2.3.3.2.2.2.2.1).

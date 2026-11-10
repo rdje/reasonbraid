@@ -201,6 +201,12 @@ Focused controls, the full checkpoint and remote Python discovery use
 `scripts/run_python_tests.py` to flush unexpected tracebacks immediately;
 regular log files are synced before advancing to the next test. Its source is
 part of the exact-input receipt identity. Standard unittest verdicts remain.
+Canonical project commands and the normal commit enforcer enter through
+`project_env.py`, which allocates fresh private empty Python bytecode lookup
+before the child interpreter starts. `-B` suppresses writes but does not by itself
+prevent stale adjacent-cache reads. The actual interpreter cache prefix and
+loader flags also enter receipt identity; another lookup prefix cannot reuse
+that receipt. Keep existing caches intact and use the canonical launcher.
 For an earlier focused run, use:
 
 ```bash

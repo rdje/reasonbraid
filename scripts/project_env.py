@@ -16,6 +16,7 @@ from pathlib import Path
 import platform
 import re
 import shutil
+import stat
 import sys
 import tempfile
 import tomllib
@@ -90,8 +91,39 @@ def toolchain_directory(root: Path, ambient: dict[str, str]) -> Path:
     return candidates[0].resolve()
 
 
+def python_cache_directory(root: Path) -> Path:
+    """Exclusive empty lookup; -B alone still reads timestamp-valid bytecode.
+
+    Never adopt ambient/shared caches or delete a prior invocation's directory.
+    Validate each parent before creating beneath it, including Git boundaries.
+    """
+    device = root.stat().st_dev
+    current = root
+    for part in (".project-data", "python-cache"):
+        current /= part
+        if current.is_symlink():
+            raise ValueError("Python cache parent is a symlink")
+        if not current.exists():
+            current.mkdir(mode=0o700)
+        metadata = current.stat()
+        if (not stat.S_ISDIR(metadata.st_mode) or metadata.st_dev != device
+                or metadata.st_uid != os.geteuid() or metadata.st_mode & 0o022
+                or os.path.lexists(current / ".git")):
+            raise ValueError("owned same-volume Python cache parent required; nested Git refused")
+    if current.stat().st_mode & 0o077:
+        raise ValueError("private Python cache parent required")
+    cache = Path(tempfile.mkdtemp(prefix="lookup-", dir=current))
+    metadata = cache.lstat()
+    if (not stat.S_ISDIR(metadata.st_mode) or metadata.st_dev != device
+            or metadata.st_uid != os.geteuid() or metadata.st_mode & 0o077
+            or any(cache.iterdir())):
+        raise ValueError("exclusive private empty Python cache required")
+    return cache
+
+
 def project_environment(root: Path, ambient: dict[str, str], toolchain: Path) -> dict[str, str]:
     env = dict(ambient)
+    env["PYTHONPYCACHEPREFIX"] = str(python_cache_directory(root))
     for name, relative in STORES.items():
         env[name] = str(local_directory(root, relative))
     compiler_bin = toolchain / "bin"
@@ -242,7 +274,8 @@ def main() -> int:
             toolchain = toolchain_directory(ROOT, dict(os.environ))
             env = project_environment(ROOT, dict(os.environ), toolchain)
             if args.show:
-                print(json.dumps({key: env[key] for key in (*STORES, "RB_READONLY_TOOLCHAIN")}, indent=2))
+                print(json.dumps({key: env[key] for key in (*STORES, "RB_READONLY_TOOLCHAIN",
+                    "PYTHONPYCACHEPREFIX", "PYTHONDONTWRITEBYTECODE")}, indent=2))
             if args.command:
                 command = args.command[1:] if args.command[0] == "--" else args.command
                 if not command:

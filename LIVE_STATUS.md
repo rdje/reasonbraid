@@ -24,12 +24,13 @@ qualification remains separate; the new mailbox route remains unselected.
 Ownership, retained diagnostic and limits are in the peer-collaboration task tree
 and the book's qualification review. No historical runtime cause is attributed.
 
-**Verification Python loaded-source premise — P1:** a controlled invocation of
-the actual unittest runner reports a cached passing test while its current
-source fails. Private cache lookup detects the failure. The repair is owned
-before further Python qualification or publication; retained evidence and limits
-are in the peer-collaboration task tree and book. No historical receipt or
-runtime cause is classified from this counterexample.
+**Verification Python loaded-source premise — focused repair, bootstrap P1:**
+canonical command environments and normal commit verification now use fresh
+private bytecode lookup. The actual runner detects the controlled current-source
+failure; focused locality/receipt/runner/child-environment controls pass. CI's
+imports before environment setup remain owned before further Python qualification
+or publication. Retained evidence/limits are in the task tree and book; no
+historical receipt or runtime cause is classified from the counterexample.
 
 | Area | Status | Current evidence and remaining work |
 | --- | --- | --- |

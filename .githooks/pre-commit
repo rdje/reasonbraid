@@ -21,4 +21,4 @@ fi
 
 # The single general doctrine enforcer (registry + driver) — runs every
 # mechanizable check and exits nonzero on any breach.
-"$ROOT/scripts/check_doctrines.sh" --fast
+python3 -B "$ROOT/scripts/project_env.py" "$ROOT/scripts/check_doctrines.sh" --fast

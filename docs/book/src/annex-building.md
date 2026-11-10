@@ -67,6 +67,33 @@ Build output stays in `target/`; Cargo packages, temporary files, XDG data and C
 state live under ignored `.project-data/`. A symlink or volume escape in those
 store paths is refused. Moving the checkout does not require editing saved paths.
 
+Each canonical command environment now creates an exclusive empty
+`.project-data/python-cache/lookup-*` directory, with private permissions and
+same-volume/ownership/link/Git-boundary checks. Its `PYTHONPYCACHEPREFIX` is set
+before the child interpreter starts, alongside `PYTHONDONTWRITEBYTECODE=1`.
+The normal commit hook enters the enforcer through this same launcher. Existing
+adjacent caches are retained and never adopted or deleted by this mechanism.
+
+This repairs a demonstrated verifier input mismatch: `-B` alone can report a
+cached passing unittest even when the current same-sized/restored-mtime source
+fails. The actual canonical invocation now executes that source and reports the
+expected immediate failure. A current passing-test control and native hook
+stale-helper control pass too. For example:
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/run_python_tests.py discover -s scripts/tests -p test_run_python_tests.py -v
+```
+
+Control receipts now include the actual interpreter cache prefix, write setting
+and loader flags as well as source, environment and runtime identity. Fresh
+lookup names change the identity between command environments; no cross-prefix
+reuse or speedup is claimed. Thirty-two focused environment, receipt, runner
+and CI child-environment controls pass. Python `-I` ignores environment prefixes;
+fixed production worker commands use their own explicit `-X pycache_prefix`.
+CI entrypoint imports before child-environment setup remain a separate P1 repair
+before more Python qualification or publication. These focused changes inherit
+no complete checkpoint or remote result and attribute no historical failure.
+
 Cargo's final artifacts and intermediates use separate repository-local roots:
 
 | Output | Location |

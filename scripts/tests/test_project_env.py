@@ -4,8 +4,12 @@ import hashlib
 import importlib.util
 import json
 import os
+import py_compile
+import shlex
+import stat
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -57,6 +61,75 @@ class ProjectEnvironmentTests(unittest.TestCase):
         for key in project_env.STORES:
             self.assertTrue(Path(relocated[key]).is_relative_to(moved))
         self.assertFalse(self.root.exists())
+
+    def test_python_lookup_is_exclusive_private_empty_and_replaces_ambient_cache(self):
+        old = self.base / 'ambient-cache'
+        old.mkdir()
+        marker = old / 'preserved.pyc'
+        marker.write_bytes(b'not adopted')
+        ambient = {'PYTHONPYCACHEPREFIX': str(old)}
+        first = project_env.project_environment(self.root, ambient, self.base / 'compiler')
+        second = project_env.project_environment(self.root, first, self.base / 'compiler')
+        left, right = (Path(env['PYTHONPYCACHEPREFIX']) for env in (first, second))
+        self.assertNotEqual(left, right)
+        for path in (left, right):
+            self.assertTrue(path.is_relative_to(self.root))
+            self.assertEqual(path.stat().st_dev, self.root.stat().st_dev)
+            self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o700)
+            self.assertEqual(path.stat().st_uid, os.geteuid())
+            self.assertEqual(list(path.iterdir()), [])
+        self.assertEqual(marker.read_bytes(), b'not adopted')
+        self.assertEqual(first['PYTHONDONTWRITEBYTECODE'], '1')
+
+    def test_python_lookup_refuses_unsafe_parents_before_crossing_git_or_links(self):
+        parent = self.root / '.project-data'
+        parent.mkdir(mode=0o700)
+        marker = parent / '.git'
+        marker.write_text('boundary')
+        with self.assertRaisesRegex(ValueError, 'nested Git'):
+            project_env.python_cache_directory(self.root)
+        self.assertEqual(list(parent.iterdir()), [marker])
+        marker.unlink()
+        outside = self.base / 'outside-cache'
+        outside.mkdir()
+        (parent / 'python-cache').symlink_to(outside, target_is_directory=True)
+        with self.assertRaisesRegex(ValueError, 'symlink'):
+            project_env.python_cache_directory(self.root)
+        self.assertEqual(list(outside.iterdir()), [])
+        (parent / 'python-cache').unlink()
+        cache = parent / 'python-cache'
+        cache.mkdir(mode=0o700)
+        cache.chmod(0o755)
+        with self.assertRaisesRegex(ValueError, 'private'):
+            project_env.python_cache_directory(self.root)
+        self.assertEqual(list(cache.iterdir()), [])
+
+    def test_actual_precommit_bootstrap_ignores_stale_helper_cache(self):
+        scripts = self.root / 'scripts'
+        scripts.mkdir()
+        (scripts / 'project_env.py').write_bytes((REPO / 'scripts/project_env.py').read_bytes())
+        (self.root / 'rust-toolchain.toml').write_bytes((REPO / 'rust-toolchain.toml').read_bytes())
+        hook = self.root / 'pre-commit'
+        hook.write_bytes((REPO / '.githooks/pre-commit').read_bytes())
+        helper = scripts / 'controlled_helper.py'
+        helper.write_text("VALUE = 'old'\n")
+        before = helper.stat()
+        py_compile.compile(str(helper), dfile='controlled_helper.py', doraise=True,
+                           invalidation_mode=py_compile.PycInvalidationMode.TIMESTAMP)
+        helper.write_text("VALUE = 'new'\n")
+        os.utime(helper, ns=(before.st_atime_ns, before.st_mtime_ns))
+        probe = 'import sys; sys.path.insert(0,"scripts"); import controlled_helper; print(controlled_helper.VALUE); assert sys.pycache_prefix is not None'
+        driver = scripts / 'check_doctrines.sh'
+        driver.write_text('#!/bin/sh\nexec ' + shlex.quote(sys.executable) + ' -B -c ' + shlex.quote(probe) + '\n')
+        driver.chmod(0o700)
+        env = {key: value for key, value in os.environ.items() if not key.startswith('GIT_')}
+        env.update({'GIT_CONFIG_NOSYSTEM': '1', 'GIT_CONFIG_GLOBAL': os.devnull})
+        subprocess.run(['git', 'init', '-q', '--template='], cwd=self.root, env=env, check=True,
+                       capture_output=True)
+        result = subprocess.run(['bash', str(hook)], cwd=self.root, env=env,
+                                capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(result.stdout, 'new\n')
 
     def test_symlink_store_is_refused_before_writing_outside_root(self):
         outside = self.base / "outside"

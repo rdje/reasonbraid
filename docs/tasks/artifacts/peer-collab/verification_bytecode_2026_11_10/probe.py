@@ -10,6 +10,9 @@ import tempfile
 
 
 def main():
+    if sys.argv[1:] not in ([], ['--expect-repaired']):
+        raise SystemExit('use --expect-repaired only after canonical lookup repair')
+    repaired = bool(sys.argv[1:])
     root = Path(__file__).resolve().parents[5]
     assert (root / 'Cargo.toml').is_file() and (root / 'migrations').is_dir()
     base = root / 'target/verification-bytecode_2026-11-10'
@@ -41,6 +44,7 @@ def main():
         rows.append({'case': name, 'returncode': result.returncode,
                      'stdout': result.stdout, 'stderr': result.stderr})
     record = {'scope': 'actual runner on controlled synthetic test only; no historical attribution',
+              'expected_repaired': repaired,
               'capture': capture.relative_to(root).as_posix(),
               'source_sha256': hashlib.sha256(source.read_bytes()).hexdigest(),
               'old_source_sha256': hashlib.sha256(old).hexdigest(),
@@ -53,7 +57,11 @@ def main():
     (capture / 'result.json').write_text(json.dumps(record, indent=2) + '\n')
     print(json.dumps(record, sort_keys=True))
     assert record['same_extent_mtime'] and record['private_prefix_empty']
-    assert rows[0]['returncode'] == 0 and 'Ran 1 test' in rows[0]['stderr'] and '\nOK\n' in rows[0]['stderr']
+    if repaired:
+        assert rows[0]['returncode'] == 1 and 'FAILED (failures=1)' in rows[0]['stderr']
+        assert 'IMMEDIATE failure:' in rows[0]['stderr'] and '1 != 2' in rows[0]['stderr']
+    else:
+        assert rows[0]['returncode'] == 0 and 'Ran 1 test' in rows[0]['stderr'] and '\nOK\n' in rows[0]['stderr']
     assert rows[1]['returncode'] == 1 and 'FAILED (failures=1)' in rows[1]['stderr']
     assert 'IMMEDIATE failure:' in rows[1]['stderr'] and '1 != 2' in rows[1]['stderr']
 

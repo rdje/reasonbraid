@@ -19,6 +19,7 @@ import tomllib
 
 from project_env import (
     ROOT, STORES, local_directory, project_environment, toolchain_directory,
+    python_cache_directory,
 )
 from run_pg_tests import RunnerError, TERMINAL_SIGNALS, interrupted, run_command
 
@@ -59,6 +60,7 @@ def ci_environment(
 ) -> dict[str, str]:
     """Establish owned stores before running an installer or the requested command."""
     environment = {key: value for key, value in ambient.items() if key not in CI_OVERRIDES}
+    environment["PYTHONPYCACHEPREFIX"] = str(python_cache_directory(root))
     for name, relative in STORES.items():
         environment[name] = str(local_directory(root, relative))
     environment["PYTHONDONTWRITEBYTECODE"] = "1"

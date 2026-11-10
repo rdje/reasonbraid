@@ -103,6 +103,13 @@ class ReceiptControls(unittest.TestCase):
                 path.write_text(json.dumps(value))
                 self.assertIsNone(receipts.load(self.root, key, self.command))
 
+    def test_actual_python_loader_prefix_and_write_mode_invalidate_receipt_identity(self):
+        before = self.fingerprint()
+        with patch.object(sys, 'pycache_prefix', str(self.root / 'different-cache')):
+            self.assertNotEqual(before, self.fingerprint())
+        with patch.object(sys, 'dont_write_bytecode', not sys.dont_write_bytecode):
+            self.assertNotEqual(before, self.fingerprint())
+
     def test_unknown_controls_have_no_cache_and_symlink_store_refuses(self):
         self.assertIsNone(receipts.fingerprint(self.root, "test_native_or_unknown.py", [], staged=True))
         self.assertIsNone(receipts.load(self.root, None, self.command))

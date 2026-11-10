@@ -25,10 +25,20 @@ immediate failure plus FAILED/status1. The producer expects those two statuses
 and itself exits0; the second failure is the positive detection control.
 It does not establish a wrong historical receipt or runtime cause.
 
+After canonical lookup repair, run the current detection expectation:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/verification_bytecode_2026_11_10/probe.py --expect-repaired
+```
+
+Both actual children must now report the current failure/status1, with immediate
+diagnostics; the producer records `expected_repaired` and exits0. Its default
+retains the original before-repair expectation and must refuse the repaired
+canonical outcome. The native regression bank separately checks a valid passing
+test and the actual commit hook's stale-helper case.
+
 The first native capture is
 `target/verification-bytecode_2026-11-10/capture-h9gztq4f`. Subsequent captures
 also record actual runner/environment source hashes and Python version. This is
-a retained before-repair producer: after canonical cache isolation changes,
-its original status0 expectation should refuse rather than silently preserving
-the old result. The repair must supply its own current-source negative/positive
-controls and update this procedure explicitly if necessary.
+a retained before/after producer. Original captures and expectations stay
+explicit rather than silently relabeling an old result as current qualification.

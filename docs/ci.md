@@ -950,7 +950,10 @@ python3 -B scripts/ci_env.py --rust -- cargo fmt --all -- --check
 CI clears inherited database/provider/demo/scanner and selected compiler overrides;
 see docs/tasks/artifacts/signoff_review/ci-environment.md for the exact list and
 executed controls. It is not a filesystem sandbox for explicit command paths.
-The developer project_env launcher is unchanged. The shared launcher has eight
+The developer project_env launcher now supplies fresh private bytecode lookup;
+the shared launcher's child environments use the same allocator. Initial CI
+project-helper imports still precede child-environment setup and retain P1
+bootstrap ownership before qualification/publication. The shared launcher has eight
 focused and eighteen adjacent passing controls. Scanner setup is now verified
 below and all workflows now enter this launcher. Fifty Python controls pass
 through its real command boundary; actual remote compiler installation and full

@@ -98,6 +98,11 @@ def fingerprint(root: Path, module: str, command: list[str], *, staged: bool) ->
     env = {k: v for k, v in os.environ.items() if k not in {"GIT_INDEX_FILE", "GIT_PREFIX", "_"}}
     state = {"inputs": inputs, "command": command, "head": head, "tools": tools,
              "python": sys.version, "stdlib": stdlib, "platform": tuple(platform.uname()),
+             "python_loader": {"cache_prefix": sys.pycache_prefix,
+                               "dont_write_bytecode": sys.dont_write_bytecode,
+                               "isolated": sys.flags.isolated,
+                               "ignore_environment": sys.flags.ignore_environment,
+                               "no_site": sys.flags.no_site},
              "environment": env, "root": (root.stat().st_dev, root.stat().st_ino),
              "identity": (os.getuid(), os.geteuid())}
     return digest(json.dumps(state, sort_keys=True).encode())

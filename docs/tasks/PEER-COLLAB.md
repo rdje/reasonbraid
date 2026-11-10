@@ -39720,14 +39720,15 @@ silently promoted.
 
 
       - ID: `PEER-COLLAB.4.4.14`
-        Status: `pending`
+        Status: `active`
         Priority: P1 verifier input provenance, before further Python qualification
           or publication; implementation repair, not broad post-feature campaign.
         Goal: isolate verification Python bytecode lookup so current source
           fingerprints and actual loaded test/helper code cannot diverge through
           timestamp-valid adjacent caches. Native discovery belongs R1320.
         - ID: `PEER-COLLAB.4.4.14.1`
-          Status: `pending`
+          Status: `done`
+          Owner: REASONBRAID-REPAIR-1321 before source edits.
           Goal: reproduce actual runner stale-test verdict, repair canonical
             project environment/verification bootstrap cache lookup and receipt
             identity conservatively; no cached pass renewed by source hash alone.
@@ -39743,12 +39744,23 @@ silently promoted.
             capture-h9gztq4f and hash/version-complete capture-7ydo_52z under
             target/verification-bytecode_2026-11-10; producer/procedure tracked
             under docs/tasks/artifacts/peer-collab/verification_bytecode_2026_11_10.
+        - ID: `PEER-COLLAB.4.4.14.2`
+          Status: `pending`
+          Priority: P1 after14.1, before more Python qualification/publication.
+          Goal: protect CI entrypoint before its first project helper imports;
+            ci_env imports project_env/run_pg_tests before setting child env.
+            Close direct/bootstrap caller seams with current-source controls,
+            preserving pinned installer ownership and no unrelated cache deletion.
+          Acceptance: actual controlled cached-helper refusal/current-source
+            import plus focused CI launcher/locality/lifecycle regressions;
+            no full CI/remote qualification from these focused repairs.
+
 
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.14.1` | `pending` | P1 actual verifier stale-bytecode false-green reproduced on synthetic current failing test. Repair canonical verification lookup/receipt identity before further Python qualification/publication, then resume actual child/bootstrap/clock .4.4.6.2.3.3.2.2.3.2.2 |
+| 1 | `PEER-COLLAB.4.4.14.2` | `pending` | Canonical verifier false-green fixed with fresh private lookup/normal-hook bootstrap and actual loader receipt identity;32 focused controls pass. Protect initial CI imports before qualification/publication, then resume original child/bootstrap/clock .4.4.6.2.3.3.2.2.3.2.2 |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -68564,3 +68576,97 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   builder slice, before further Python qualification or push; then resume child2.
   Book/live snapshot and overwritten tree/index/pointer state that restriction.
 - Commit: REASONBRAID-REPAIR-1320 (leaf PEER-COLLAB.4.4.6.2.3.3.2.2.3.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.14.1
+
+- Change record: 2026-11-10 | REASONBRAID-REPAIR-1321 | Isolate canonical verification lookup and fingerprint the actual Python loader
+- Behavior: project and CI child command environments create exclusive private
+  empty same-volume Python cache lookup, overriding ambient cache paths. Normal
+  commit enforcer enters through actual project_env. Receipt identity includes
+  actual cache prefix/write/loader flags; previous/different-loader receipts
+  cannot match. Actual canonical runner detects the controlled current failing
+  source rather than returning its stale cached pass. Existing caches preserved.
+- Limits: canonical child environments/local hook only; CI entrypoint imports
+  project helpers before setting child env and retains P1 bootstrap14.2 before
+  more Python qualification/publication. -I ignores env prefixes; production
+  fixed workers keep explicit -X. Focused native macOS controls only, no full/
+  remote/product runtime qualification or historical receipt/cause attribution.
+  Fresh prefix paths change env identity between commands; no cross-prefix
+  reuse/performance claim or filesystem sandbox for arbitrary commands.
+- Documentation: current
+- [x] **ROOT CAUSE / REPRODUCE** — R1320's actual project_env/run_python_tests
+  on controlled test gives cached passing bytecode/status0 though current same-
+  length/restored-mtime source fails; manual private-prefix run detects status1.
+  Retained capture-7ydo_52z has actual streams/hashes/Python3.14.7. Read canonical
+  project_environment, commit hook, Make/complete-checkpoint commands, actual
+  receipt fingerprint and CI shared environment. -B/PYTHONDONTWRITEBYTECODE
+  suppress writes only; source fingerprints alone do not select imported code.
+  Own two coherent repairs before code: local/canonical/child env and identity1,
+  initial CI helper-import bootstrap2, preserving installer ownership.
+- [x] **FIX** — python_cache_directory validates owned writable-safe same-volume
+  parents/no symlink/nested Git before descending and creates unique0700 empty
+  .project-data/python-cache/lookup-* without adoption/chmod/deletion. Both
+  environment builders override PYTHONPYCACHEPREFIX before child interpreter;
+  no toolchain/global cache writes. Normal precommit invokes project_env before
+  enforcer. Actual sys.pycache_prefix/dont_write_bytecode/isolated/ignore-env/
+  no-site state enters receipt key alongside full env/source/runtime identity.
+  Same-input eligibility and unknown/native fresh mode are not broadened.
+- [x] **ADDRESSED / ACTUAL CANONICAL** — project_env invocation of tracked
+  verification_bytecode_2026_11_10/probe.py --expect-repaired exits0. Both actual
+  runner cases now emit IMMEDIATE failure/FAILED/status1 for the exact current
+  assertEqual1,2 source despite retained valid passing bytecode. Before first
+  case was0; manual private-prefix case stays1. Final capture-efw0w380 retains
+  expected_repaired true, complete streams/statuses, source/bytecode/runner/env
+  hashes and Python3.14.7; capture-m_wtntw8 earlier pass retained. Producer keeps
+  explicit before/default and current detection modes; no poisoned real source,
+  hook/test/helper/receipt, old cache deletion or historical attribution.
+- [x] **NO REGRESSION / FOCUSED CONTROLS** — project_env check_script_controls
+  --fresh --run separately for test_project_env.py, test_control_receipts.py,
+  test_run_python_tests.py and test_ci_env.py exits0 each:10/9/5/8 tests, all OK.
+  Full logs target/verification-cache-repair_2026-11-10/<module>.log. Actual hook
+  in controlled checkout imports new helper despite valid old helper bytecode;
+  exclusive empty/private/same-volume lookup replaces ambient path while its
+  marker bytes remain; linked/nonprivate/nested-Git parents refuse before
+  crossing/writing. Relocation/local stores and tiny native Cargo binary/test
+  output separation remain valid. Actual loader prefix/write-mode changes
+  invalidate fingerprint; existing changed input/HEAD/index/corrupt/failure/
+  unknown/fresh/native receipt cases pass. Actual runner success/failure/
+  interruption/immediate diagnostics and CI native environment/installer/
+  timeout/signal ownership controls pass.32 total, no broad CI/VM/model bank.
+- [x] **PREMISE / SCOPE** — only reviewed project_env.py hash changes within
+  selected-action source map422 inputs; profile/program/eight qualification
+  owners untouched. Review hook, two environment builders, receipt fields,
+  native tests and diagnostic producer; static acknowledgement renews no runtime
+  source permission. Tests sequential, no memory-intensive workspace rebuild,
+  actual product child or outstanding native job; tiny fixture Cargo in focused
+  locality bank is not a workspace/native-VM run. All processes consumed.
+- [x] **LOCKSTEP** — COMMIT guide and building annex document canonical hook/
+  command lookup, unchanged old cache data, loader identity and cross-prefix
+  reuse limits; CI guide distinguishes child env from pending bootstrap. Native
+  diagnostic procedure explicitly retains before and repaired expectations.
+  Qualification/live snapshot record focused repair with initial CI14.2 P1 still
+  open. Single record/tree/index/overwritten pointer choose14.2 then original
+  mailbox child .4.4.6.2.3.3.2.2.3.2.2. Finish all edits before generated views,
+  stage exact sources/record/book, normal hooks/commit/brief0 before next task.
+- [x] **MAILBOX PREMISE REVIEW / COMMIT GATE** — first normal hook refuses
+  MAILBOX-WORKER-SOURCES. Actual fresh collect rederives only project_env.py
+  drift:10893→12451B, old72c6e17c…→newd4c67ace…; closed import route is
+  harness_inference_broker importing local_directory, whose API/body unchanged.
+  New stat import is stdlib; cache allocation is function-only, with no import
+  side effect or new local dependency. Own explicit unselected snapshot review
+  before editing it:80 files/755905B,274 namespace entries; schema/namespace/
+  profile/program/qualification stay unchanged. Selected map already reviewed
+  same source; update only this exact mailbox input bytes/hash. New compiled
+  record requires the focused actual held-source file control before commit.
+  project_env cargo test --locked -j1 -p reasonbraid-node --lib
+  node::mailbox::host::startup::sources::files::tests:: -- --nocapture
+  --test-threads=1 exits0:4 passed/187 filtered; compiled-source.log under
+  target/verification-cache-repair_2026-11-10. Actual compiled closure, repeated
+  FD-relative namespace, bytes/name/link/mode/flags/namespace/schema/cut/symlink
+  and clean/cache controls pass on new record; compile13.87s/test0.06s. Before
+  one owned job, native ram-before-compiled-source.json records569733 free16KiB
+  pages, pressure73% free, swap2235.69MiB. No continuous/peak or runtime claim.
+  Read-only mailbox checker exits0/80; record remains23859B. Regenerate exact
+  final record/views and consume all normal hooks; no gate/profile relaxation.
+- Commit: REASONBRAID-REPAIR-1321 (leaf PEER-COLLAB.4.4.14.1).

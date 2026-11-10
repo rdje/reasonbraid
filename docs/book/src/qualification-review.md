@@ -74,9 +74,12 @@ report one test/OK/status0 from timestamp-valid cached passing bytecode even
 though the current test source asserts `1 == 2`. A private empty cache prefix
 makes the same actual runner execute current source and report its immediate
 failure/status1. This is an observed synthetic false-green condition, not a
-wrong historical receipt or attributed runtime cause. Repair of verification
-bootstrap/cache lookup and receipt identity is owned by
-`PEER-COLLAB.4.4.14.1` before further Python qualification or publication. Native
+wrong historical receipt or attributed runtime cause. Canonical local/CI child
+environments and normal commit verification now allocate fresh private lookup;
+the actual counterexample reports the current failure and32 focused controls
+pass. Actual loader prefix/flags enter receipt identity. Initial CI imports
+before environment setup remain P1 `PEER-COLLAB.4.4.14.2` before further Python
+qualification or publication; no full checkpoint/remote result follows. Native
 captures, current source hashes and the retained procedure are described in
 `docs/tasks/artifacts/peer-collab/verification_bytecode_2026_11_10/README.md`.
 

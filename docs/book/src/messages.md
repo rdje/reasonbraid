@@ -1686,6 +1686,60 @@ original cut through writes, reads and native cleanup. Fixed source/work,
 actual channel startup and once-only Ready/input delivery remain separately
 owned before received Call, credential or producer integration.
 
+#### Retain native mailbox startup input
+
+`scripts/harness_mailbox_startup.py` adds an unselected `MailboxStartup` library
+owner. Its no-argument `from_stdio()` factory obtains the actual quiescent
+native pipe bootstrap, using the existing descriptor transport and its claimed
+close ledger. The caller must satisfy that transport's main-thread and startup
+conditions. This creates physical pipe custody; it authenticates no Node,
+original mailbox host, authority or budget.
+
+```python
+startup = MailboxStartup.from_stdio()
+try:
+    startup.receive_input()       # Reads the actual pipe once; no supplied bytes.
+    startup.check_preparation()
+    original_data = startup.input # Complete immutable DATA only.
+finally:
+    startup.finish()             # Requires the actual input reader to have ended.
+```
+
+The owner reads one bounded preparation frame and then at most the finite
+mailbox input record stream. The complete shared input decoder validates every
+record and the whole envelope before the owner publishes any input. It can
+retain the full413136-byte envelope. It uses a separate mailbox input binding;
+the contribution task's32768-byte input contract remains independent.
+
+The first preparation frame must arrive within the bootstrap's original
+five-second window. Once that frame supplies its bounded lifetime, the input
+cut is anchored to the same original child startup instant. A delayed frame
+does not begin a fresh lifetime. The eventual Node sender must first observe
+the original child clock preface and derive its remaining frame at that
+boundary; an old stored frame cannot renew the original host's cut.
+
+`receive_input()` claims once before reading. Failure, EOF, expiry or a second
+attempt creates no replacement receiver. `offer` and complete `input` remain
+inspection data after close or expiry. No runtime/provider profile, certificate,
+credential, work file, VM, Ready publication, Call or provider is opened here.
+
+`close()` stops new receives while retaining the imported descriptors. An active
+read ends through its original deadline or actual parent EOF.
+`MailboxStartupCleanupPending` retains the owner when `finish()` encounters an
+active reader or unresolved native cleanup. End and join that reader before
+calling the exception's `finish_cleanup()`; inspection data is no proof of that
+join. Cleanup delegates to the existing once-claimed native close ledger and
+never reconstructs ownership from descriptor numbers or saved labels.
+
+Four focused controls run seven isolated native children. The full envelope
+arrives unchanged; wrong family/scope, excessive frame, parent EOF and delayed
+expiry refuse. A pending reader keeps all four imported descriptors until
+actual EOF and join. Every child restores its signal mask and reports zero
+leftover descriptors, with parent reader/writer threads joined. These are
+native transport controls; fixed worker/source selection, protected input/work
+preparation, original Node channel/Call binding and runtime qualification remain
+separate implementation steps.
+
 ### Retain an original call before its data write
 
 The source adds `MailboxHostLocalIntent::reserve_local_call(maximum)`. The

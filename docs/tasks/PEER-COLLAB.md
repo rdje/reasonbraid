@@ -35195,7 +35195,7 @@ silently promoted.
                     Scope: own frame/decoder/tests/book and explicit static
                       source-premise review. Actual source/channel remains2/3.
                   - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.2`
-                    Status: `pending`
+                    Status: `active`
                     Goal: dedicated fixed mailbox worker/source/work holding
                       this protocol and original profile, no generic/task root
                       or arbitrary entrypoint. Read/decompose actual process
@@ -35203,6 +35203,46 @@ silently promoted.
                     Acceptance: focused actual file/name/source/work custody,
                       protected runtime/provider/profile bindings, no process
                       or provider permission from a copied startup object.
+                    Concrete source-backed split before changes:
+                      .1 owns actual quiescent native pipe bootstrap/full
+                      mailbox input/cut and cleanup library, with no Node grant;
+                      .2 owns protected provider/certificate/artifact/private-work
+                      preparation from that actual mailbox input owner;
+                      .3 owns fixed worker entrypoint/interpreter/source binding
+                      through the original Rust preparation. Actual launch/
+                      Ready/native joins remain original channel sibling3.
+                    - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.2.1`
+                      Status: `done`
+                      Owner: REASONBRAID-REPAIR-1310 before code changes.
+                      Goal: distinct sealed Python mailbox input owner from
+                        actual fixed native pipe bootstrap; bounded protocol5
+                        preparation/full input receive, original startup origin,
+                        no retry after failed receive, retain read ownership
+                        through joined cleanup. Shared SerialStartup is physical
+                        descriptor transport only, no generic Node budget/root.
+                      Acceptance: isolated actual native descriptor/cut/full
+                        input/duplicate/EOF/cancel-cleanup controls with complete
+                        native child/FD cleanup; no task-input conversion,
+                        profile/key/VM/provider start, Node or source identity
+                        permission from matching labels. Actual full source,
+                        importer closure/worker selection and production gate
+                        stay later. Use existing pipe bootstrap/reader contracts.
+                    - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.2.2`
+                      Status: `pending`
+                      Goal: exact protected provider/certificate/boot/private
+                        work preparation bound to actual mailbox input owner;
+                        finite original cuts and retained cleanup before Ready.
+                      Acceptance: decompose actual contracts then focused file/
+                        name/policy/binding/refusal/cancel proof; no native VM,
+                        credential/provider permission or copied-data owner.
+                    - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.2.3`
+                      Status: `pending`
+                      Goal: distinct fixed worker entrypoint, installed
+                        interpreter/source/work custody attached to actual Rust
+                        startup, with explicitly reviewed import closure.
+                      Acceptance: actual fixed source/name/interpreter/work and
+                        original ownership/refusal controls; no arbitrary argv,
+                        generic root, runtime launch or qualification from hash.
                   - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.3`
                     Status: `pending`
                     Goal: original once-only startup channel/worker lifecycle,
@@ -39364,7 +39404,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.2.3.3.2.2.2` | `pending` | Original-bound startup/input/Ready DATA cross Rust/Python with focused controls. Next dedicated fixed worker/source/work custody; actual channel, Call/credential/producer and native/full gates remain separate |
+| 1 | `PEER-COLLAB.4.4.6.2.3.3.2.2.2.2` | `pending` | Mailbox native bootstrap/full input/cut/cleanup library passes isolated controls. Next exact protected provider/certificate/boot/private-work preparation from that actual input owner; fixed worker/channel/Call/Node integration and full gates stay separate |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -67315,3 +67355,67 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   after readings; no missing peak/trend witness invented. Tree/index/pointer
   and generated book views align, normal mandatory hooks before clean commit.
 - Commit: REASONBRAID-REPAIR-1309 (leaf PEER-COLLAB.4.4.6.2.3.3.2.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.6.2.3.3.2.2.2.1
+
+- Change record: 2026-11-10 | REASONBRAID-REPAIR-1310 | Retain actual native mailbox startup pipes and complete input
+- Behavior: new unselected MailboxStartup library obtains the actual quiescent
+  native pipe bootstrap and claims one mailbox-specific preparation/input read.
+  It receives bounded protocol5 configuration and complete validated input,
+  retains first child clock origin and prevents receive reset. Pending cleanup
+  retains imported descriptors until the actual read returns and joins.
+- Limits: physical transport/input custody only, no original Node/host/grant,
+  generic budget/root, task conversion, profile/key/work/VM/provider or Ready/
+  Call publication. Exact protected inputs2 and fixed worker/interpreter/source3
+  remain next; actual channel/Node/native execution/full qualification stays
+  independently owned. Existing selected action/runtime roots unchanged.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — clean e4754c07 has finite wire DATA and actual
+  Rust profile startup but no mailbox physical input owner. Read existing
+  quiescent SerialStartup/_StartupRightsReader native import/close contracts,
+  typed control reader and fixed task/serial entrypoint/preparation flows.
+  SerialStartup's task-input binding has a separate32768-byte ceiling; do not
+  widen/convert it or substitute its ordinary Node owner for mailbox custody.
+  Concrete bootstrap/input, protected-input/work and fixed-source children
+  cover the parent goal before edits.
+- [x] **ROOT CAUSE (WHY + WHERE)** — bytes/labels do not retain imported pipe
+  descriptors, original receive claim or original child origin. Wrap the shared
+  physical SerialStartup factory privately and retire its generic preparation
+  path once. Only this actual no-argument bootstrap can construct MailboxStartup;
+  it accepts no data/clock/descriptor/adopted owner constructor. No Node budget
+  or execution capability exists in that shared physical transport.
+- [x] **FIX** — allocate bookkeeping before native adoption; retain actual root
+  before subsequent source checks. Once receive claims before reading, finite
+  prefix/payload/record/stream caps precede complete shared decoder validation;
+  no partial input published. Frame duration anchors to original startup_started
+  before bootstrap waits, never receipt time. close stops new work while keeping
+  every import; finish refuses active reads with an owner-carrying cleanup
+  exception, then delegates to the original claimed close ledger after read
+  completion. No destructor/native close retry, reopening data or secret I/O.
+- [x] **ADDRESSED / FOCUSED CHECK** — project_env check_script_controls.py --run
+  test_harness_mailbox_startup.py exits0:4 tests/OK, seven isolated -I -B -S
+  native child cases full/family/scope/prefix/eof/expired/cancel. Full413136-byte
+  envelope received unchanged, no task binding touched; delayed frame retains
+  exact original cut. Malformed/foreign/EOF/expiry and repeated receives refuse.
+  Active reader holds all four actual imported FDs; actual parent EOF and joined
+  reader allow pending cleanup. Every child reports leftovers0 and joined
+  reader/writer, preserves remaining original identities and bootstrap signal
+  mask. Only the exact parent EOF FD intentionally closed is excluded from its
+  before/after original set. All direct child statuses0, no stderr.
+- [x] **NO REGRESSION** — same native controls exercise unchanged shared pipe
+  import/flag/mask/once-close path, non-cloneable/non-pickleable immutable owner,
+  repeated finish and absent referenced profile/key/work files. Prior shared
+  native mutation bank is not redundantly rerun; current feature is unselected.
+  Unchanged guest-action premise checker exits0; no hash/qualification renewed.
+  Book links and git diff --check exit0. These small native controls start no
+  compiler/runtime/VM and produce only same-volume fixtures, all consumed.
+- [x] **LOCKSTEP** — book gives actual factory/receive/finish usage, finite
+  envelope and first-clock rules, retained pending-reader duty and physical-
+  versus-Node authority limits. Kernel /dev/fd inventory is a necessary read-only
+  OS input under the existing bootstrap contract; project outputs stay local.
+  Tree/index/pointer select protected input/work2, retaining distinct fixed
+  source/interpreter/actual channel and later qualification owners. Normal
+  derived book/views, automatic affected native Python controls and per-leaf
+  commit precede next work. No broad CI or runtime source activation claimed.
+- Commit: REASONBRAID-REPAIR-1310 (leaf PEER-COLLAB.4.4.6.2.3.3.2.2.2.1).

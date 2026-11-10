@@ -10,8 +10,9 @@ use std::sync::{Arc, OnceLock};
 use std::time::Instant;
 mod mailbox_source_inputs;
 pub use mailbox_source_inputs::{
-    MailboxHostCredentialInputsPhase, MailboxHostSourceInputsPhase,
-    PreparedMailboxHostCredentialInputs, PreparedMailboxHostSourceInputs,
+    MailboxHostCredentialInputsPhase, MailboxHostSourceEndpointPhase, MailboxHostSourceInputsPhase,
+    PreparedMailboxHostCredentialInputs, PreparedMailboxHostSourceEndpoint,
+    PreparedMailboxHostSourceInputs,
 };
 
 pub(super) struct RequestSlot {

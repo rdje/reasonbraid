@@ -7,6 +7,10 @@ use std::sync::{Arc, OnceLock};
 use std::time::Instant;
 mod mailbox_certificate;
 use mailbox_certificate::HeldMailboxCertificate;
+mod mailbox_source_endpoint;
+pub use mailbox_source_endpoint::{
+    MailboxHostSourceEndpointPhase, PreparedMailboxHostSourceEndpoint,
+};
 mod mailbox_credential_inputs;
 pub use mailbox_credential_inputs::{
     MailboxHostCredentialInputsPhase, PreparedMailboxHostCredentialInputs,
@@ -19,6 +23,7 @@ pub(super) struct InputSlot {
     certificate: OnceLock<HeldMailboxCertificate>,
     body: OnceLock<Vec<u8>>,
     credential: OnceLock<Arc<mailbox_credential_inputs::CredentialSlot>>,
+    endpoint: OnceLock<Arc<mailbox_source_endpoint::EndpointSlot>>,
     held: AtomicBool,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -128,6 +133,7 @@ impl PreparedMailboxHostRequestSources {
             certificate: OnceLock::new(),
             body: OnceLock::new(),
             credential: OnceLock::new(),
+            endpoint: OnceLock::new(),
             held: AtomicBool::new(false),
         });
         {

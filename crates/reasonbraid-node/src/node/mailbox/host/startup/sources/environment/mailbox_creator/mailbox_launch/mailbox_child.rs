@@ -4,9 +4,10 @@ use super::{MailboxHostError, PreparedMailboxHostLaunch};
 pub use mailbox_clock::{MailboxHostCallReceivePhase, PreparedMailboxHostReceivedCall};
 #[cfg(unix)]
 pub use mailbox_clock::{
-    MailboxHostCredentialInputsPhase, MailboxHostRequestSourcesPhase, MailboxHostSourceInputsPhase,
+    MailboxHostCredentialInputsPhase, MailboxHostRequestSourcesPhase,
+    MailboxHostSourceEndpointPhase, MailboxHostSourceInputsPhase,
     PreparedMailboxHostCredentialInputs, PreparedMailboxHostRequestSources,
-    PreparedMailboxHostSourceInputs,
+    PreparedMailboxHostSourceEndpoint, PreparedMailboxHostSourceInputs,
 };
 use std::io;
 use std::sync::atomic::{AtomicBool, Ordering};

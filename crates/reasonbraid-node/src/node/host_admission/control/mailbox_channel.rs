@@ -5,9 +5,11 @@ use std::sync::{Arc, Mutex, MutexGuard, TryLockError};
 use std::time::{Duration, Instant};
 
 use super::{refused, MailboxWorkerEnvironment};
+mod source_endpoint;
 use crate::node::host_admission::data_control::with_cleanup;
 use crate::node::host_admission::guest_control::SerialChannels;
 use crate::node::mailbox::{MailboxStartupFrames, MailboxWorkerInputs};
+pub(in crate::node) use source_endpoint::MailboxSourceEndpoint;
 
 pub(in crate::node) struct MailboxChannel {
     state: Mutex<ChannelState>,
@@ -41,6 +43,7 @@ struct ChannelState {
 struct CallPayload {
     bytes: Vec<u8>,
     cut: Instant,
+    source: Option<Arc<MailboxSourceEndpoint>>,
 }
 impl ChannelState {
     fn check(&self) -> io::Result<()> {
@@ -610,6 +613,7 @@ impl MailboxChannel {
             Ok(CallPayload {
                 bytes: payload,
                 cut: call_cut,
+                source: None,
             })
         })();
         let mut state = self

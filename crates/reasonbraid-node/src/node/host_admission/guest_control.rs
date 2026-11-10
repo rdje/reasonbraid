@@ -27,7 +27,6 @@ mod observation;
 pub use observation::GuestExecutionObservation;
 mod clock;
 mod process;
-pub(in crate::node::host_admission) use process::SerialChannels;
 pub(super) use process::SourceFixtureBinding;
 pub use process::{
     GuestProducerInput, GuestProducerInputError, GuestProducerReserveError, GuestSerialEvent,
@@ -36,6 +35,7 @@ pub use process::{
     GuestTurnUncertainty, HostGuestProcessError, HostGuestWorker, PreparedGuestSourceFixture,
     StoppedHostGuest,
 };
+pub(in crate::node::host_admission) use process::{GuestSourceProducer, SerialChannels};
 
 fn guest_pair() -> io::Result<(UnixStream, UnixStream)> {
     UnixStream::pair()

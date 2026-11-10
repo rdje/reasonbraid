@@ -227,6 +227,39 @@ impl SerialChannels {
         self.producers.capacity()
     }
 
+    #[cfg(test)]
+    pub(in crate::node::host_admission) fn claim_physical_source_for_test(
+        &self,
+        sequence: u64,
+    ) -> io::Result<GuestSourceProducer> {
+        // Physical pool fixture only, without pretending bootstrap was published.
+        self.producers.take_producer(sequence)
+    }
+
+    #[cfg(test)]
+    pub(in crate::node::host_admission) fn assert_source_pair_for_test(
+        &self,
+        sequence: u64,
+        producer: &GuestSourceProducer,
+    ) {
+        use std::io::{Read, Write};
+        let publishers = self.bootstrap.publishers.lock().unwrap();
+        let publisher = &publishers.as_ref().unwrap().borrowed_slots()[sequence as usize - 1];
+        let request = [b's', b'r', b'c', sequence as u8];
+        let response = [b'r', b'e', b'p', sequence as u8];
+        let mut input = &publisher.input;
+        let mut received = &producer.input;
+        input.write_all(&request).unwrap();
+        let mut actual = [0; 4];
+        received.read_exact(&mut actual).unwrap();
+        assert_eq!(actual, request);
+        let mut output = &producer.reply;
+        let mut reply = &publisher.reply;
+        output.write_all(&response).unwrap();
+        reply.read_exact(&mut actual).unwrap();
+        assert_eq!(actual, response);
+    }
+
     pub(in crate::node::host_admission) fn take_producer(
         &self,
         sequence: u64,

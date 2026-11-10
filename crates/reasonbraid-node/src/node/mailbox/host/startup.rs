@@ -7,9 +7,10 @@ use crate::{GuestMailboxProfile, HeldGuestMailboxProfile};
 pub use sources::{MailboxHostCallReceivePhase, PreparedMailboxHostReceivedCall};
 #[cfg(unix)]
 pub use sources::{
-    MailboxHostCredentialInputsPhase, MailboxHostRequestSourcesPhase, MailboxHostSourceInputsPhase,
+    MailboxHostCredentialInputsPhase, MailboxHostRequestSourcesPhase,
+    MailboxHostSourceEndpointPhase, MailboxHostSourceInputsPhase,
     PreparedMailboxHostCredentialInputs, PreparedMailboxHostRequestSources,
-    PreparedMailboxHostSourceInputs,
+    PreparedMailboxHostSourceEndpoint, PreparedMailboxHostSourceInputs,
 };
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};

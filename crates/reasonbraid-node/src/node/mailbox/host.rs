@@ -12,9 +12,10 @@ use reasonbraid_core::{MailboxCallId, MailboxCommandId};
 pub use startup::{MailboxHostCallReceivePhase, PreparedMailboxHostReceivedCall};
 #[cfg(unix)]
 pub use startup::{
-    MailboxHostCredentialInputsPhase, MailboxHostRequestSourcesPhase, MailboxHostSourceInputsPhase,
+    MailboxHostCredentialInputsPhase, MailboxHostRequestSourcesPhase,
+    MailboxHostSourceEndpointPhase, MailboxHostSourceInputsPhase,
     PreparedMailboxHostCredentialInputs, PreparedMailboxHostRequestSources,
-    PreparedMailboxHostSourceInputs,
+    PreparedMailboxHostSourceEndpoint, PreparedMailboxHostSourceInputs,
 };
 #[cfg(unix)]
 pub use startup::{MailboxHostOperatorSourcesPhase, PreparedMailboxHostOperatorSources};
@@ -272,6 +273,8 @@ pub enum MailboxHostError {
     CredentialInputsClaimed,
     CredentialInputsIncomplete,
     CredentialInputsClosed,
+    SourceEndpointClaimed,
+    SourceEndpointIncomplete,
     SourceInputsClaimed,
     SourceInputsIncomplete,
     RequestSourcesClaimed,
@@ -352,6 +355,8 @@ impl std::fmt::Display for MailboxHostError {
             Self::CredentialInputsClosed => {
                 "mailbox original credential inputs are closing or closed"
             }
+            Self::SourceEndpointClaimed => "mailbox original source endpoint is already claimed",
+            Self::SourceEndpointIncomplete => "mailbox original source endpoint is incomplete",
             Self::SourceInputsClaimed => "mailbox original source inputs are already claimed",
             Self::SourceInputsIncomplete => "mailbox original source inputs are incomplete",
             Self::RequestSourcesClaimed => "mailbox original request sources are already claimed",

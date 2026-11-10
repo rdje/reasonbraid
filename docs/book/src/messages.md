@@ -2910,6 +2910,54 @@ implemented before certificate use. **This source-input factory reads no key**
 and grants no source use, provider dispatch or paid permission. The separate
 credential factory below performs private key preparation.
 
+#### Retain the original per-call source endpoint
+
+The validated original source-input owner adds a separate once-only factory:
+
+```rust
+let endpoint = inputs.prepare_source_endpoint().await?;
+endpoint.check_local().await?;
+assert_eq!(endpoint.monotonic_deadline(), inputs.monotonic_deadline());
+let same = inputs.retained_source_endpoint().expect("complete original pair");
+assert!(endpoint.is_same_source_endpoint(&same));
+// Keep the original guards until the actual later consumer has been joined.
+endpoint.finish_child_cleanup().await?;
+```
+
+This accepts no ordinal, descriptor, socket, copied Call, deadline, command or
+Child. It derives the exact native channel and received Call ordinal/cut from
+its original owners, and applies the tighter original budget-call cut. It
+claims an actual retained endpoint slot before SQL waits. After current input/
+source checks it moves that ordinal's actual producer pair from the original
+pool, and retains it on the physical channel before any post-check can fail.
+The actual input slot also retains the same terminal pair before later SQL
+waits. Failed or canceled preparation cannot reissue the pair or fabricate a
+complete alias.
+
+`local_source_endpoint_phase()` reports Unclaimed, Claimed or Held as DATA.
+`retained_source_endpoint()` aliases only a completed slot. Local current checks
+revalidate the same original input-slot association, actual endpoint and original
+cut around SQL waits. Terminal pair/slot state holds no Host/Startup/Node/Child
+backreference. There is no raw descriptor getter, stdio conversion, source lease
+receive, key read, native consumer launch or dispatch API at this stage.
+An actual native pool failure retains its cause on the original channel.
+A surviving terminal descriptor observation after root closure grants no new use.
+
+Four focused physical controls pass with real source sockets and reply pipes:
+two distinct pairs carry matching bytes both ways, the original pair survives
+caller alias loss, repeated claims refuse, wrong/missing ordinals and changed/
+widened/expired cuts refuse, a held channel lock returns WouldBlock, and channel
+closure prevents new claims while retained physical scopes remain alive. Actual
+unpublished-pool refusal preserves the first cause and unissued original pair;
+expired terminal checks refuse. Their
+fixture uses bounded labels solely to exercise resource retention; it does not
+construct an original Ready/received-Call/input owner or fake bootstrap success.
+The original Rust source/host custody control also passes and type-checks the
+new factory. A successful original Call factory remains unqualified until the
+producer and composed owner supply that actual Call. Actual received lease/FD/
+request/key matching and the fixed consumer handoff remain separate prerequisites
+before source use, fresh grant, provider dispatch or accounting.
+
 #### Hold and close the private credential
 
 The separate `inputs.prepare_credential_inputs().await` accepts only actual

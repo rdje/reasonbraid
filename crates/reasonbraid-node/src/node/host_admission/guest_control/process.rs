@@ -44,7 +44,7 @@ pub use attempt::{
     GuestSourceCall, GuestSourceCallCustody, GuestSourceCallPhase,
 };
 use source_bridge::GuestSourceBridge;
-use source_bridge::GuestSourceProducer;
+pub(in crate::node::host_admission) use source_bridge::GuestSourceProducer;
 pub(in crate::node::host_admission) use source_bridge::SerialChannels;
 use stream::read_piece as read_control_piece;
 pub use uncertainty::GuestTurnUncertainty;

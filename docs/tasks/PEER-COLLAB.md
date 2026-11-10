@@ -36640,12 +36640,56 @@ silently promoted.
                         with reviewed83-file closure. Fixed main remains EOF-only;
                         no slot/VM/Call/provider use. Evidence/limits below.
                     - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.3.2`
-                      Status: `pending`
+                      Status: `active`
                       Goal: actual original sequence/source endpoint and received
                         Call association with original request/source scopes,
                         once claims/current/cut and retained failure cleanup.
                       Acceptance: focused actual original/foreign/replay/current/
                         canceled/expiry/FD custody controls; no actor from DATA.
+                      Decomposition: original retained native endpoint1, then
+                        actual source lease/FD/request pin association2. Actual
+                        original-Call native positive3 requires later producer;
+                        physical controls never stand in for that evidence.
+                      - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.3.2.1`
+                        Status: `done`
+                        Owner: REASONBRAID-REPAIR-1345 before code, clean493603db.
+                        Goal: actual SourceInputs once endpoint factory derives
+                          original channel/received ordinal/native cut and tighter
+                          budget cut, retains that original physical producer pair
+                          before later waits/checks, no Host backreference in
+                          terminal slot or supplied FD/data/Child/cut/command.
+                        Plan: physical MailboxChannel retains each moved original
+                          producer even if outer factory fails; terminal sealed
+                          endpoint exposes checks/identity DATA, not stdio/dispatch.
+                          SourceInputs endpoint slot claimed before SQL, complete
+                          aliases only and original current guards after waits.
+                        Acceptance: focused actual paired-resource once/foreign/
+                          cut/closed/retained alias controls and original Rust
+                          source/host control/type check. No successful original
+                          Call factory claim until producer supplies it under3.
+                          Descriptor request/pin matching remains2 before native
+                          consumer use; key/grant/paid/accounting not enabled.
+                        Completion: R1345 four actual physical pair/retention/
+                          first-cause controls and original source/host control
+                          pass; original factory type-checked, native Call positive
+                          remains child3 after producer. Record below owns scope.
+                      - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.3.2.2`
+                        Status: `pending`
+                        Goal: compare actual received source leases/FDs with this
+                          original request/operator/certificate/key/cut and pair,
+                          retain through all consumer/receiver cleanup failures.
+                        Acceptance: actual original/foreign/replaced/replayed/
+                          current/cancel/expiry/descriptor controls; no saved
+                          labels or data creates a native source/Node owner.
+                      - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.3.2.3`
+                        Status: `pending`
+                        Priority: P1 before consumer/feature qualification.
+                        Goal: after actual producer4 supplies a native Call, run
+                          original successful factory/source association with
+                          revoked/canceled/SQL waits/expiry/joins/first errors.
+                        Acceptance: actual original Node/Call/paired endpoint
+                          evidence, no promotion of component physical controls;
+                          broader feature verification remains3.2.5/full9 later.
                     - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.3.3`
                       Status: `pending`
                       Goal: integrate fixed isolated main with once actual
@@ -40575,7 +40619,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.3.2` | `pending` | R1344 original once execution receive passes focused actual controls; next original sequence/source endpoint and Call association, read producer/consumer interfaces before decomposition |
+| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.3.2.2` | `pending` | R1345 sealed endpoint factory/physical custody controls pass; next actual source leases/FD/request/operator/key/pair matching before consumer use, original Call positive remains3 |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -71294,3 +71338,85 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   brief0/clean. Freeze record/derive review; focused-only feature status and
   separate full verification/publication/historical causal gates remain intact.
 - Commit: REASONBRAID-REPAIR-1344 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.3.1).
+
+## Change record — PEER-COLLAB.4.4.6.3.2.4.2.2.3.2.1
+
+- Change record: 2026-11-10 | REASONBRAID-REPAIR-1345 | Retain the original per-call native source endpoint before post-checks
+- Behavior: actual validated original SourceInputs adds a no-argument once
+  prepare_source_endpoint factory. It derives this received Call's actual
+  channel/ordinal/native cut and tighter budget cut, claims its retained slot
+  before SQL waits and retains the exact original physical producer pair before
+  later checks/waits. Complete aliases/current checks preserve actual association;
+  no terminal slot/pair has a Host/Startup/Node/Child backreference.
+- Limits: original successful Call factory is type-checked, not natively qualified
+  until producer/composed child3 supplies a real Call. Four physical resource
+  controls construct no original Ready/received-Call/input owner and fake no
+  bootstrap success. No raw FD/stdio/key/source lease receive/consumer/dispatch
+  API or paid/accounting permission; actual FD/request/key matching remains2.
+  Fixed worker stays EOF-only, broad/full/remote and historical gates unchanged.
+- Documentation: current
+- [x] **ROOT CAUSE / ISSUE** — clean493603db original execution receiver/full TLS
+  prerequisites pass, but actual validated input custody retains no physical
+  producer pair from that original ordinal's source pool. Own R1345 leaf before
+  source; decompose parent source association into endpoint1, actual FD/request
+  matching2, original native Call positive3 after producer4. Read actual channel/
+  Call/input/credential/budget/cut/lifecycle/cleanup, serial pool/public native
+  ownership contracts, relevant book and roadmap14.3/14.6/17.4. No submodule
+  implementation or other repository mutation; original actors never from DATA.
+- [x] **FIX** — sealed public PreparedMailboxHostSourceEndpoint and phase DATA
+  follow original factory/alias pattern. Actual InputSlot retains EndpointSlot
+  before first await; lifecycle/child gate rejects closed/duplicate claims.
+  Derive exact channel/native Call ordinal/cut and min input budget cut; physical
+  method refuses missing/foreign/widened/expired/used slot and takes only the
+  original producer from that channel's already-published pool. Retain actual
+  pair on native Call payload before any fallible post-check, then original
+  endpoint slot before SQL/current checks; cancellation or lost caller alias
+  cannot reissue/drop its sole resource. Actual native pool failure retains first
+  cause on original channel. Local current checks verify same slot association,
+  endpoint and original input/cut around SQL waits. Final lifecycle/child/source/
+  cut checks precede Held. Terminal pair/slot are acyclic private physical state,
+  no DATA/FD/command/cut/Child constructors, Clone, stdio or native consumer API.
+  Actual outer child cleanup still uses original source-input owner; phase and
+  surviving terminal descriptor observations after root close grant no new use.
+- [x] **ADDRESSED / PHYSICAL** — canonical cargo test --locked -j1 -p
+  reasonbraid-node --lib mailbox_source_endpoint_ -- --nocapture --test-threads=1
+  final exits0:4 passed/225 filtered, compile8.18s, test0.00s, total8.921254s
+  (initial3-control compile26.93s/total27.658399s also retained). Two actual
+  created source sockets/reply pipes carry distinct matching native bytes both
+  directions. Original native pair remains on same channel after caller Arc
+  loss, Weak recovery/strong-count2 and repeated I/O; pool refuses reissue.
+  Missing/foreign ordinal and changed/widened/expired cuts refuse; held channel
+  lock returns WouldBlock; real channel stop prevents claims while retained pair
+  scopes remain valid. Real unpublished-pool guard failure preserves first error
+  Arc across repeat and retains actual unissued pair; expired terminal check
+  refuses. Test-only raw label fixture exercises retention/pool resource paths,
+  bypassing no production bootstrap guard or constructing original actor. Positive
+  physical fixture deliberately uses direct test-only pool claim instead of
+  pretending a native fixed worker/Ready/Call exists. All acquired native scopes
+  are RAII-owned; no background job, Child or Node permit in these controls.
+- [x] **NO REGRESSION / ORIGINAL** — same canonical cargo command selects
+  preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reconstructing_rows
+  -- --nocapture --test-threads=1: exits0,1 pass/test6.12s/total6.319248s on
+  changed production source; fourth later addition is test-only fault coverage.
+  Actual83 compiled source FDs/root/script/native origin/current SQL/canceled
+  work/first cut/full hold/child cleanup remain intact. New original endpoint
+  factory and public reexport chain type-compile; no successful original Call
+  factory, SQL fault/alias or source-use qualification inferred. Those actual
+  cases are explicitly child3 before qualification, not waived or reconstructed.
+  Logs/receipts physical.log, physical-final.log and original.log under
+  target/mailbox-source-endpoint_2026-11-10 with native0 receipts. cargo fmt
+  --all completes0; no full CI or expanded inter-slice verification campaign.
+- [x] **LOCKSTEP / PREMISES** — explicitly reviewed exact selected457→459 map:
+  14 public export ladders plus8 semantic/visibility/test source changes and two
+  new physical/original endpoint modules. Only existing HostAdmission internal
+  producer visibility expands for reuse; no public raw producer export, legacy
+  protocol/default/guard change. Selected profile/program/eight qualification
+  fields unchanged. Fixed mailbox83/namespace280/source bytes771496 and
+  source-count goldens unchanged; no premise update grants runtime permission.
+  Native pre-job admission17:32:13Z pressure80% available/load4.83 on12 CPUs;
+  post17:36:06Z pressure82%. One owned -j1/test-thread job at a time, no peak/
+  continuous/idle-host claim. Book API/example/custody/limits and review distinguish
+  four physical controls from unqualified original native factory. Bounded pointer/
+  frontier next actual lease/FD/request/key matching2; freeze record/derive book,
+  normal commit/brief0/clean before next, no publication/full qualification here.
+- Commit: REASONBRAID-REPAIR-1345 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.3.2.1).

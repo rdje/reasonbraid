@@ -1789,8 +1789,70 @@ failure with descriptor reuse. All source descriptors close; the input owner's
 four imports stay held until its scopes end. Normal-path weak references show
 no startup/source ownership cycle. The seven directly affected native input
 cases also pass. No real installed-asset, TLS, Node, worker or VM qualification
-follows these controlled source tests. Boot/private work and fixed worker/
-channel integration remain separate steps.
+follows these controlled source tests. Explicit boot/work preparation follows
+below; fixed worker/channel integration remains separate.
+
+#### Prepare boot and private VM files
+
+The same actual source owner offers `prepare_work()`. This takes no replacement
+input, path, deadline or cancellation signal. It claims preparation once before
+opening boot files or creating work, and retains the resulting scopes on the
+original startup state. A failed first attempt cannot be retried.
+
+```python
+sources = MailboxProfileSources.from_startup(startup)
+try:
+    sources.prepare_work()
+    sources.check_preparation()
+    private_path_data = sources.work_relative
+    fixed_argv_data = sources.prepared_arguments()  # Does not launch anything.
+finally:
+    sources.close()
+startup.finish()
+```
+
+Preparation requires a boot artifact directory separate from the runtime's
+attempt directory, including ancestor overlap. It holds the existing mailbox
+qualification file and three pinned boot files. Work uses an exclusively created
+private `mailbox-<uuid>` directory below the held runtime attempt directory.
+Eight collisions refuse; an existing directory is never adopted, repaired,
+changed or deleted. Partial and completed files remain for owned diagnostics.
+
+Inside that new directory, preparation holds `owner.json` with the original
+scope and complete-input digest, exact `mailbox-input.json` bytes, firmware-v2
+manifest and bounded parts, two inference FIFOs, and the initial sparse1GiB
+disk with read/write descriptors. It also holds the fixed installed QEMU
+executable for metadata checks. The input and firmware receive all413136 bytes
+when that is the original extent; no task-input conversion or truncation occurs.
+All scopes use the first startup deadline and cancellation signal. Credential
+contents remain unread. No executable query, child, VM, provider or network
+operation begins.
+
+`check()` inspects original held/named files, bytes and identity, including
+after expiry or cancellation. `prepared_arguments()` rechecks the original cut
+and returns only fixed argument DATA for the original host-control port. A path,
+argument list, marker or successful file check grants no launch, Node/Call,
+spending, completion or accounting permission.
+
+Close cancels first and closes the actual VM-file consumer before any borrowed
+boot, work or profile descriptor. Concurrent consumer cleanup retains every
+outer scope until that invocation ends. A same-thread active consumer refuses
+close and keeps those scopes for later cleanup. The first refusal or native
+close error remains visible even after cleanup finishes; released descriptor
+numbers are never retried. Startup pipes remain held until source cleanup ends.
+
+Five focused controls run eleven isolated native startup children with actual
+protected files, complete input and forty retained preparation descriptors on
+successful cases. They check exclusive collision handling, overlap and partial
+failure, equal-byte input replacement, cancellation and first-cut refusal.
+Controlled bodies exercise the actual VM preparation's execute/close methods
+and thread joins without starting a native VM. An injected actual input-FD close
+failure positively observes one close, preserves the original cause and leaves
+a test-owned reused descriptor alive. Every child consumes its threads/imports
+and reports no leftover descriptors. Small patched boot/asset pins, a controlled
+executable and8KiB disk establish custody behavior only; installed assets,
+native runtime, worker source/channel and full feature qualification remain
+separate gates.
 
 ### Retain an original call before its data write
 

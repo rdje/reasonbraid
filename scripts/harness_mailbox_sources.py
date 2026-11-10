@@ -33,6 +33,8 @@ class _ProfileSources:
         self.stop = threading.Event()
         self.signal = _Cancelled(startup, self.stop)
         self.runtime = self.provider = self.certificate = self.certificate_directory = None
+        self.artifacts = self.boot = self.work = self.marker = self.vm = None
+        self.work_attempted = self.work_prepared = False
         self.prepared = self.closed = self.finished = False
         self.primary = None
         self.errors = []
@@ -44,7 +46,7 @@ class _ProfileSources:
         startup.check_preparation()
         _preparation_guard(self.deadline, self.signal.is_set)
 
-    def check(self):
+    def check_profiles(self):
         if self.closed or not self.prepared:
             raise store.Refused('incomplete or closed mailbox profile sources')
         self.runtime.check()
@@ -53,21 +55,45 @@ class _ProfileSources:
             raise store.Refused('original mailbox certificate directory changed')
         self.certificate.check()
 
+    def check(self):
+        self.check_profiles()
+        if self.work_attempted:
+            from harness_mailbox_work import _check_work
+            _check_work(self)
+
+    def remember_close(self, error):
+        if not any(prior is error for prior in self.errors):
+            self.errors.append(error)
+
     def close(self):
+        self.stop.set()  # Cancel even while preparation/inspection holds the lock.
         with self.lock:
-            self.stop.set()
-            if not self.closed:
-                self.closed = True  # Claim callbacks before their native closes.
+            self.closed = True
+            if not self.finished:
+                # The actual consumer closes before any borrowed source/work
+                # descriptor. A same-thread active consumer can refuse close;
+                # preserve its complete outer scopes until a later close.
+                if self.vm is not None and not self.vm._closed:
+                    try:
+                        self.vm.close()
+                    except BaseException as error:
+                        self.remember_close(error)
+                    if not self.vm._closed:
+                        self.raise_close_errors()
+                        raise store.Refused('active mailbox consumer retains source scopes')
                 try:
                     self.stack.close()
                 except BaseException as error:
-                    self.errors.append(error)
+                    self.remember_close(error)
                 finally:
                     self.finished = True
-            if len(self.errors) == 1:
-                raise self.errors[0]
-            if self.errors:
-                raise BaseExceptionGroup('mailbox profile source close failures', self.errors)
+            self.raise_close_errors()
+
+    def raise_close_errors(self):
+        if len(self.errors) == 1:
+            raise self.errors[0]
+        if self.errors:
+            raise BaseExceptionGroup('mailbox profile source close failures', self.errors)
 
 
 class MailboxProfileSources(_PrivateOwner):
@@ -75,7 +101,8 @@ class MailboxProfileSources(_PrivateOwner):
 
     All returned settings/identity observations are DATA. The actual startup
     retains this state through handle loss and refuses premature pipe cleanup.
-    No Node/root/Call, credential contents, work, boot, VM or grant is created.
+    Profile loading creates no work or boot scope. Explicit file preparation
+    starts no command/VM and creates no Node/root/Call, credential or grant.
     """
     __slots__ = ('_startup', '_state')
 
@@ -151,6 +178,51 @@ class MailboxProfileSources(_PrivateOwner):
     def private_causes(self):
         state = self._state
         return tuple(([state.primary] if state.primary is not None else []) + state.errors)
+
+    def prepare_work(self):
+        """Once prepare boot/private VM files from this actual startup only.
+
+        Starts no command or VM. A failed first attempt closes and retains its
+        original sources and causes; it cannot be retried with renewed inputs.
+        """
+        from harness_mailbox_work import _prepare_work
+        state = self._state
+        with state.lock:
+            if state.work_attempted:
+                raise store.Refused('original mailbox work preparation already claimed')
+            state.work_attempted = True
+            try:
+                state.guard()
+                state.check_profiles()
+                _prepare_work(state)
+                state.work_prepared = True
+                state.check()
+                state.guard()
+                return self
+            except BaseException as initial:
+                state.primary = initial
+                try:
+                    state.close()
+                except BaseException as cleanup:
+                    raise BaseExceptionGroup('mailbox work preparation and cleanup failed', [initial, cleanup]) from None
+                raise
+
+    @property
+    def work_relative(self):
+        """Retained path DATA, not work custody or continuing permission."""
+        if self._state.work is None:
+            raise store.Refused('original mailbox work absent')
+        return self._state.work.relative
+
+    def prepared_arguments(self):
+        """Fixed argv DATA only, under the original preparation cut/cancel."""
+        with self._state.lock:
+            self.check_preparation()
+            if not self._state.work_prepared:
+                raise store.Refused('complete original mailbox files required')
+            result = self._state.vm.arguments(self._state.offer.host_control_port)
+            self.check_preparation()
+            return result
 
     def is_bound_to(self, startup):
         return (type(startup) is MailboxStartup and self._startup is startup

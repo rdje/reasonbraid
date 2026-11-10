@@ -35228,7 +35228,7 @@ silently promoted.
                         importer closure/worker selection and production gate
                         stay later. Use existing pipe bootstrap/reader contracts.
                     - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.2.2`
-                      Status: `active`
+                      Status: `done`
                       Goal: exact protected provider/certificate/boot/private
                         work preparation bound to actual mailbox input owner;
                         finite original cuts and retained cleanup before Ready.
@@ -35268,7 +35268,21 @@ silently promoted.
                           existing tests/seven input cases pass; no production
                           retention defect established by the failed injection.
                       - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.2.2.2`
-                        Status: `pending`
+                        Status: `done`
+                        Owner: REASONBRAID-REPAIR-1312 before source edits.
+                        Concrete scope: extend the original retained source state
+                          with once-claimed boot/work/marker/VM-file custody;
+                          no caller-supplied data/path/deadline. Exclusive fresh
+                          mailbox directory, original full bytes and first cut,
+                          actual file/FD/name checks and consumer-before-borrowed
+                          cleanup. Reuse mailbox boot/VM-file contracts only;
+                          fixed argv remains DATA and no command/VM is started.
+                        Focused controls: real native startup/protected files,
+                          small patched boot/runtime/disk only; full input and
+                          firmware, exclusive collision/no adoption, source/work
+                          replacement, cancel/cut, partial failure and retained
+                          concurrent consumer cleanup. Actual installed assets,
+                          runtime execution and original Node remain later gates.
                         Goal: original boot/private work/VM-file preparation
                           inside retained actual source state, initial sparse
                           disk/input/FIFOs and held executable under same cut.
@@ -39445,7 +39459,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.2.3.3.2.2.2.2.2` | `pending` | Actual retained runtime/provider/certificate source state passes scoped native file/borrow/cause controls. Next boot/private work/VM-file preparation under same original state/cut; fixed worker/channel/Call/Node/producer/full gates remain separate |
+| 1 | `PEER-COLLAB.4.4.6.2.3.3.2.2.2.3` | `pending` | Retained mailbox boot/work/full-input/firmware/VM-file composition passes focused custody/refusal/cleanup controls. Next distinct fixed worker/interpreter/source custody on actual Rust startup; actual channel/Node/Call/credential/producer/full gates remain separate |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -67528,3 +67542,69 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   runtime roots. Normal derived book/views, mandatory affected native controls
   and per-leaf commit precede further code; no broad verification campaign.
 - Commit: REASONBRAID-REPAIR-1311 (leaf PEER-COLLAB.4.4.6.2.3.3.2.2.2.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.6.2.3.3.2.2.2.2.2
+
+- Change record: 2026-11-10 | REASONBRAID-REPAIR-1312 | Prepare original mailbox boot and private VM files on retained startup sources
+- Behavior: actual MailboxProfileSources.prepare_work once composes original
+  mailbox boot files, exclusive private work, held marker/full input/firmware,
+  FIFOs/sparse disk and fixed executable metadata under the first startup cut.
+  Original startup retains every scope through handle loss. Consumer-first close
+  keeps all borrowed files and pipe imports through pending cleanup, retaining
+  actual first causes without retrying released native descriptor numbers.
+- Limits: file preparation only; fixed argv/path/marker/phase are DATA, not Node,
+  Call, credential/spending, source-origin, result, usage or accounting proof.
+  No command/query/VM/network/provider starts. Small controlled assets/runtime/
+  disk and controlled execution bodies do not qualify installed files, native
+  runtime, actual worker/channel, original producer or full feature. Dedicated
+  fixed worker/source/interpreter3 is next; later original gates stay owned.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — clean16ddc82e actual startup retains protected
+  profiles but lacks composed boot/private work/VM-file custody. Read original
+  task/roadmap14.3/14.6/17.4, full mailbox boot/VM/input/firmware and existing
+  fresh-private-work interfaces plus affected book. Claim leaf before edits;
+  no generic TaskInput, GuestSession, Node root or second budget is substituted.
+- [x] **ROOT CAUSE (WHY + WHERE)** — copying parsed settings/full input cannot
+  hold actual borrowed boot/work scopes or authorize a fresh lifetime. Extend
+  the original retained source state and take no replacement constructor input.
+  Claim before protected work; reject artifact/attempt ancestor overlap before
+  mutation. Fresh exclusive mailbox-UUID creation retries eight collisions and
+  never adopts/chmods/deletes any collided directory or diagnostic output.
+- [x] **FIX** — hold actual mailbox qualification/three boot descriptors, new
+  work and exact marker, complete413136 input, bounded firmware-v2 manifest/parts,
+  FIFOs, initial sparse1GiB disk/access FDs and metadata-only fixed QEMU. Original
+  bytes/cut/cancel/identity persist; check includes actual names/metadata/bytes.
+  prepared_arguments returns only fixed argv DATA for original host port. Failed
+  first preparation closes and retains actual state/primary cause, no retry.
+- [x] **ADDRESSED / FOCUSED CHECK** — project_env check_script_controls.py --run
+  test_harness_mailbox_work.py exits0:5 tests/OK, eleven isolated native startup
+  children. Actual full413136 bytes and40 retained preparation FDs on successful
+  cases; exact firmware/input/marker/disk bytes, actual lookup alias, duplicate,
+  collision-then-fresh/all-eight-collision/overlap/partial-runtime-open refusal,
+  equal-byte input replacement, cancel and original-cut checks pass. All child
+  statuses0, stderr empty, source/import leftovers0, reader/writer joined.
+  Runtime/boot pins and8KiB disk are small controlled fixtures, not native proof.
+- [x] **CLEANUP / NEGATIVE CONTROLS** — source close cancels before waiting for
+  its lock, explicitly closes actual VM owner before outer ExitStack. Actual
+  execute/close methods with a controlled body prove concurrent borrow retention
+  until invocation/closer joins, and same-thread active close refuses while all
+  forty FDs and original pipe imports remain held. Later cleanup consumes them
+  but retains the original refusal. Actual VM input native close fault releases
+  and reuses exactly that owned FD, observes one close, preserves same exception
+  on repeated source/startup cleanup, and test-created replacement survives;
+  no numeric close retry. Controlled body starts no native VM or child.
+- [x] **NO REGRESSION** — directly affected test_harness_mailbox_sources.py
+  exits0:4 tests/five native children/OK, including handle loss/no-cycle,
+  unchanged first cut, actual protected name/model/cancel checks and original
+  profile close-fault reuse. Unchanged guest-action premise checker exits0/413
+  reviewed inputs; no source hash or runtime qualification renewed. Book links
+  and diff whitespace checks pass. No broad suite or verification campaign;
+  normal affected controls/instrument integrity remain mandatory at commit.
+- [x] **LOCKSTEP** — book gives actual prepare_work/check/argument/close example,
+  default file bounds and exact cleanup/cancel/failure semantics plus controlled
+  evidence limits. Protected-file parent closes; tree/index/pointer select fixed
+  worker/source/interpreter3 before any actual Node/channel/Call/credential/
+  producer/full gates. Generated review views, normal per-leaf hooks/commit and
+  empty message brief precede next slice; published qualification unchanged.
+- Commit: REASONBRAID-REPAIR-1312 (leaf PEER-COLLAB.4.4.6.2.3.3.2.2.2.2.2).

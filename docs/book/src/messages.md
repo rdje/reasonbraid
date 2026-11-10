@@ -2664,12 +2664,12 @@ held maxima. Focused original Rust → Python → Rust controls check that agree
 original comparisons and canceled current SQL checks, alongside Python bounds/
 duplicate/type/path/pre-encoding refusal controls.
 
-This codec is unselected by the fixed mailbox worker. Its existing 80 loaded
-source files are unchanged; the reviewed namespace additionally names the new
-unused module. The worker still prepares files and waits for EOF. Actual Call
-receipt, protected request/provider/credential association, execution and usage
-accounting remain separate work. No new native positive Call or paid-use
-qualification follows from these DATA controls.
+The fixed worker still prepares files and waits for EOF. Its reviewed 82-file
+closure now includes this codec and the physical mailbox request validator
+through the credential module's closed optional branch. That main does not use
+them to receive or publish a Call. Successful actual Call/consumer/VM/grant and
+usage-accounting qualification remain separate work; these DATA controls do not
+establish them.
 
 #### Receive from the original channel
 
@@ -2945,6 +2945,50 @@ credential factory and registered-key drain compile but still await a successful
 native Call for their positive/foreign/current/cancellation/alias/cleanup proof.
 The fixed worker remains EOF-only and the route unselected; these tests grant
 no actual source/provider dispatch or full runtime qualification.
+
+#### Validate raw mailbox requests for a private source consumer
+
+The Python `harness_mailbox_request_inputs.MailboxValidatedRequest` prepares
+physical request validation for the future fixed source consumer. It accepts
+an actual held `QualifiedProviderProfile`, bounded raw request bytes and closed
+`MailboxCallData` labels. It creates no original Node or received-Call owner:
+actual source FD matching, current Node admission and once dispatch still belong
+to the original host path.
+
+```python
+request = MailboxValidatedRequest(profile, raw_request, call_data)
+request.check(profile)
+assert request.encoded is raw_request  # original JSON bytes, no re-encoding
+with CredentialLease(profile, request, deadline=original_cut, cancel=original_event) as lease:
+    # Physical private key preparation only; no provider dispatch occurs here.
+    lease.check()
+```
+
+The request must match the Call's exact byte count, raw SHA-256 and output-token
+declaration, with a maximum of 2,097,152 request bytes and 2,048 output tokens.
+The held model must be `reasonbraid-probe-model`. The sole wider final user text
+must contain a valid complete mailbox envelope whose unchanged UTF-8 bytes match
+the Call's whole-input digest. Every other field retains the closed bounded
+text/local-function subset, including remote-input/tool/reference refusal.
+Unknown/duplicate fields and wrong types refuse. Accepted whitespace and JSON
+escape spellings remain byte-for-byte intact. The Call's work label is validated
+as DATA; this constructor does not open that path or establish its source origin.
+
+A separate canonical decoded shadow serves credential-reflection checks only.
+The existing private `CredentialLease` accepts this exact request family after
+checking it, and refuses reflected keys even when their ASCII characters were
+escaped in the raw JSON. The request retains the same protected profile identity
+and captured Call labels; its current check refuses a foreign equivalent profile,
+changed labels, bytes or shadow. It is read-only, noncopyable and nonserializable.
+Neither validation nor a later check chooses or renews a clock. The generic
+`ValidatedRequest` keeps its existing input limits and canonical behavior.
+
+Seven focused physical controls pass full raw input/noncanonical spelling,
+Call/schema/extent/digest/final-user/reflection refusal, profile/label identity,
+actual private key and anonymous header-pipe custody, precancel/tamper refusal
+before key open, and key-name/first-cut checks. Nine existing credential controls
+also pass. No provider child, source worker, original received Call, paid use or
+full native consumer qualification is established by these fixtures.
 
 #### Retain the local call allocation
 

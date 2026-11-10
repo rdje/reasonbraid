@@ -130,7 +130,13 @@ passes seven physical controls, including actual native borrow/close threads,
 storage held after private-slot loss, closing refusal, expiry without renewal
 and poison preserved after joined unwind. This establishes no original factory
 or provider-key transport consumer; those still await their owned implementation
-and producer/composed proof. The actual Node/Ready now retains
+and producer/composed proof. The Python consumer's physical mailbox request/key
+validator now preserves exact raw request bytes, full-input/Call digest/extent/
+model/output binding and a separate canonical credential-reflection shadow.
+Seven focused physical request/key controls and nine existing credential controls
+pass; source FD matching, actual original consumer/grant, provider transport and
+full response remain pending. The generic request subset stays bounded as before.
+The actual Node/Ready now retains
 once execution publication with fresh central/local/source gates, captured
 channel/token/epoch fence and original cut/frame/native write custody. Focused
 actual publication, foreign Node, concurrent/alias/current/canceled SQL,

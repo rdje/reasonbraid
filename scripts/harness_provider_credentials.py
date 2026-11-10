@@ -92,6 +92,19 @@ def credential(data,version):
     return value['value'].encode('ascii')
 
 
+def _checked_request_shadow(request, profile):
+    if type(request) is ValidatedRequest:
+        request.check(profile)
+        return request.encoded
+    # Local import avoids the existing MailboxInput -> HeldBytes -> credential
+    # module cycle. This closed physical request family opens no key or worker.
+    from harness_mailbox_request_inputs import MailboxValidatedRequest
+    if type(request) is not MailboxValidatedRequest:
+        raise store.Refused('validated provider request required')
+    request.check(profile)
+    return request._reflection_shadow
+
+
 class CredentialLease:
     """Held private key identity; caller owns authorization and transport cleanup."""
 
@@ -100,8 +113,7 @@ class CredentialLease:
         self.version=None
         try:
             guard(deadline,cancel)
-            if type(request) is not ValidatedRequest:raise store.Refused('validated provider request required')
-            request.check(profile)
+            shadow = _checked_request_shadow(request, profile)
             self.profile=profile;self.request=request;self.deadline=deadline;self.cancel=cancel
             self.version=profile.settings.credential_version
             self.name=profile.settings.credential_path.rsplit('/',1)[1]
@@ -112,7 +124,7 @@ class CredentialLease:
             data=os.pread(self.fd,MAX_CREDENTIAL_BYTES+1,0);self.reads=1
             if len(data)!=before.st_size:raise store.Refused('credential extent changed')
             self._value=credential(data,self.version);self.stamp=metadata_stamp(before)
-            if self._value in request.encoded:raise store.Refused('credential in provider input refused')
+            if self._value in shadow:raise store.Refused('credential in provider input refused')
             self.check()
         except (store.Refused,OSError):
             self.close()
@@ -128,7 +140,7 @@ class CredentialLease:
 
     def _check(self):
         if self.closed:raise store.Refused('closed credential lease')
-        guard(self.deadline,self.cancel);self.request.check(self.profile)
+        guard(self.deadline,self.cancel);_checked_request_shadow(self.request,self.profile)
         directory=self.profile.credential_directory
         held=store.validate(self.fd,directory.device,directory=False,private=True)
         named=os.stat(self.name,dir_fd=directory.fd,follow_symlinks=False)

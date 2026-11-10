@@ -36465,7 +36465,7 @@ silently promoted.
                     existing physical key/registered close semantics preserved.
                     This creates no producer/grant/provider/accounting proof.
                 - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2`
-                  Status: `pending`
+                  Status: `active`
                   Goal: actual original per-call consumer preparation/start with
                     terminal request/body/CA/operator/key/interpreter/work and
                     same original producer endpoint; native command/cleanup kept
@@ -36473,6 +36473,57 @@ silently promoted.
                   Acceptance: focused physical/native current/cancel/start/join
                     controls and actual registration before original key drain;
                     successful original factory waits producer Call.
+                  Concrete source contract before code: existing fixture session
+                    requires canonical generic request and16KiB monitored output;
+                    those are deliberate legacy limits, not mailbox qualification.
+                    Mailbox path must preserve actual raw request FD/hash/extent,
+                    its sole wider final-user input and full bounded answer.
+                  - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.1`
+                    Status: `done`
+                    Verification/commit: REASONBRAID-REPAIR-1340 change record below;
+                      physical request/key and dependent original source controls
+                      pass, no original native consumer/provider qualification.
+                    Owner: REASONBRAID-REPAIR-1340 before code, clean1c8bb8de.
+                    Goal: Python source-consumer physical mailbox request/key
+                      preparation with exact raw bytes/Call labels/input digest,
+                      typed closed mailbox validation and canonical reflection
+                      shadow; never reconstruct original Node/Call from DATA.
+                    Dependent control: new closed import edges expand actual
+                      fixed mailbox bank80→82. Census found three source/environment
+                      golden assertions still80; own their refresh in this leaf,
+                      first observe focused original control mismatch, preserve
+                      actual source/hold/cut/alias/current assertions and rerun.
+                    Acceptance: full raw/noncanonical input, wrong hash/extent/
+                      model/output/final-user/schema/duplicate/reflection/current
+                      and actual private key controls; generic request unchanged.
+                      No source worker/VM/provider/paid/native-owner qualification.
+                  - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.2`
+                    Status: `pending`
+                    Goal: bounded full mailbox response/once synthetic native
+                      TLS transport under new physical request and actual key/
+                      stdin/body/CA/runtime owners; preserve legacy smaller caps,
+                      raw authoritative body, first errors/joins and no retry.
+                    Acceptance: actual synthetic protected native full-input/
+                      full-answer positive and relevant refusal/cleanup controls;
+                      no original Node grant/provider truth/rollout promotion.
+                  - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.3`
+                    Status: `pending`
+                    Goal: fixed isolated mailbox source main with actual paired
+                      endpoint/source FD matching, key pin/cut/current and once
+                      preparation/Ready/grant loop; null/private diagnostics and
+                      all child/thread/source cleanup retained through failures.
+                    Acceptance: focused actual native fixed stdio/preparation/
+                      grant/cancel/join controls; no caller-selected executable,
+                      FD role, path or deadline creates original Node custody.
+                  - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4`
+                    Status: `pending`
+                    Goal: actual original credential/Call native consumer factory,
+                      same original sequence endpoint, terminal request/key/body/
+                      CA/operator/interpreter/work and actual job/Child custody
+                      before waits/I/O; register/join before key-cell retirement.
+                    Acceptance: focused same/foreign/current/cancel/cut/native
+                      joins; actual successful factory needs producer Call and
+                      composed owner, fresh per-call grant remains2.3.
                 - ID: `PEER-COLLAB.4.4.6.3.2.4.2.3`
                   Status: `pending`
                   Goal: fresh central/local original per-call admission and
@@ -40385,7 +40436,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2` | `pending` | Actual original per-call fixed native consumer preparation/start from terminal request/key/body/CA/operator/work and same producer endpoint; decompose contracts before source, current once grant follows2.3 |
+| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.2` | `pending` | Full bounded mailbox response/once synthetic native TLS transport with physical raw request/key/stdin/body/CA/runtime custody; preserve legacy caps/raw bytes/first errors/joins. No original Node permission from DATA |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -70703,3 +70754,95 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   source80/namespace276/755905 bytes unchanged; static drift is not permission.
   Freeze record/generate review, normal hooks/commit, brief0/clean before next.
 - Commit: REASONBRAID-REPAIR-1339 (leaf PEER-COLLAB.4.4.6.3.2.4.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.6.3.2.4.2.2.1
+
+- Change record: 2026-11-10 | REASONBRAID-REPAIR-1340 | Preserve exact raw mailbox request in private credential preparation
+- Behavior: Python physical mailbox validator binds exact raw request extent/
+  digest/model/output and final full mailbox input digest to closed Call DATA
+  and the same actual protected provider profile. Raw JSON remains unchanged;
+  separate canonical shadow supports decoded credential-reflection refusal.
+  Existing CredentialLease accepts this exact physical request family, never
+  original Node/Call/FD custody or current once permission from matching DATA.
+- Limits: physical request/key/header-pipe controls only, no provider child,
+  fixed source main, actual original received Call/source FD matching/consumer/
+  grant/VM/usage/paid/accounting proof. Full bounded native transport, original
+  producer/composed4/full9 remain separately owned. Legacy generic request subset
+  and existing smaller transport/response caps are not widened in this slice.
+- Documentation: current
+- [x] **ROOT CAUSE / ISSUE** — clean1c8bb8de has terminal Rust native key-cell
+  borrowing but future Python fixed source consumer still has only generic
+  canonical request validation. Read actual protected profile/request/key/stdin,
+  fixture session/transport/source capsule/response/monitored output contracts,
+  whole mailbox input/Call/provider validators, original source bank and book/
+  roadmap14.3/14.6/17.4. Decompose consumer2.2 into raw request/key, full bounded
+  transport, fixed main and actual original native factory before code. Generic
+  canonical/small-output limits are deliberate legacy contracts, not mailbox
+  qualification. New imports make fixed bank82; own dependent golden80 refresh.
+- [x] **FIX** — read-only/noncopyable/nonserializable/nonsubclass physical
+  MailboxValidatedRequest requires exact held QualifiedProviderProfile and
+  closed validated MailboxCallData labels (also validate directly constructed
+  dataclass DATA). Raw bytes1..2097152 exactly match Call extent/SHA and declared
+  output1..2048/model reasonbraid-probe-model. Last typed user content has exactly
+  one text whose unchanged UTF-8 bytes match full-input SHA and closed mailbox
+  envelope; complete existing mailbox body validator preserves sole wider text
+  while all other typed/nested/local-tool/reference bounds remain. Capture raw
+  bytes/hash, same actual profile/sha and exact bounded Call frame. Separate
+  canonical decoded shadow only for reflection, never transport replacement.
+  Current checks repeat original profile identity/source, raw/hash, typed closed
+  body, captured labels/shadow. No work-label open, caller command/FD role or
+  original Node/Call construction. CredentialLease closed request-family helper
+  preserves generic branch and uses mailbox shadow before key acceptance, and
+  repeats current checks. Local import avoids existing MailboxInput→HeldBytes→
+  credential cycle; no key/child/runtime query on import. No clock chosen/renewed
+  by request validation, existing actual credential deadline/Event retained.
+- [x] **ADDRESSED / PHYSICAL** — canonical project_env Python
+  check_script_controls.py --run test_harness_mailbox_request_inputs.py exits0:
+  7 controls pass0.391s. Full413136-byte mailbox input and accepted noncanonical
+  raw request remain identical, legacy generic whole-body validation still
+  refuses wider input. Actual synthetic protected key FD/anonymous header pipe
+  and profile checked, key FD closes/named contents unchanged. Wrong extent/raw
+  or input hash/model/output/missing fields/duplicates/escaped duplicate/depth/
+  type/unsafe labels/bounds refuse. Sole wider final user exactness, previous
+  large user/other large text/remote image/tool refusals. Otherwise valid raw
+  bytes hide ASCII key via escapes; validated shadow contains decoded key and
+  actual key preparation refuses without replacing raw body. Read-only/reinit/
+  copy/pickle refusal, foreign equivalent profile and changed captured labels,
+  tamper/unknown type/precancel before key open (actual open census0), private
+  key name replacement and original250ms cut expiry without renewal. These
+  create physical profile/key/request DATA only, no received Call or Node owner.
+- [x] **NO REGRESSION** — same canonical Python control command selects
+  test_harness_provider_credentials.py exits0:9 passed0.077s; legacy physical
+  key/schema/reflection/private/current/clock/stdin semantics remain. Select
+  test_harness_mailbox_worker.py exits0:4 passed2.117s, controlled valid/provider-
+  error/extra-byte/close-error preparation cases retain full input/files/first
+  cause/direct flow, no actual VM/key/Call. Directly affected original Rust cargo
+  test --locked -j1 -p reasonbraid-node --lib
+  preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reconstructing_rows
+  -- --nocapture --test-threads=1 first exits101 at sources.rs249 left82/right80
+  (compile11.55s/test2.78s), original-baseline.log/receipt and retained-attempt-
+  01a1c570-487d-75e0-b537-8bfaa1515c8c under target/mailbox-node-preparation.
+  Current explicit closure census independently82, so refresh only three golden
+  source/environment assertions, keep actual source/alias/SQL/cancel/hold/cut/
+  child/native-join assertions. Same focused control final exits0:1 passed/
+  224 filtered6.38s, compile2.19s; target/mailbox-request-inputs_2026-11-10/
+  original-final.log/receipt. Actual82 compiled source FDs retained through
+  original startup/current/cleanup controls, no positive native Call/key factory.
+  No historical runtime cause inferred. cargo fmt --all --check exits0. Fresh
+  raw RAM admission native/original-final JSONs pressure73–74% available, one
+  -j1/test-thread job at a time, no peak/continuous/full CI claim.
+- [x] **LOCKSTEP / PREMISES** — messages book documents raw physical API/example,
+  closed Call/root binding, profile identity, separate reflection shadow and no
+  clock/FD/original authority; fixes previous current80-source/unused-codec prose
+  to reviewed82 closure and EOF-only main. Review retains original factory/
+  source-matching/transport/producer/composed/full gaps. Next2.2.2 bounded full
+  response/once native synthetic TLS transport, then fixed main/original factory
+  and fresh grant2.3; no default route/paid activation. Explicit selected closure
+  447→452 adds five existing/new mailbox Python modules through new optional
+  credential edge; credential code and two dependent Rust assertions reviewed.
+  Profile/program/eight qualification fields unchanged. Fixed mailbox80→82
+  (Call codec/new request validator), namespace276→277 new request module,
+  total755905→765361 bytes. Both static maps are drift alarms, not qualification.
+  Freeze record/generate review, normal hooks/commit, brief0/clean before next.
+- Commit: REASONBRAID-REPAIR-1340 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.1).

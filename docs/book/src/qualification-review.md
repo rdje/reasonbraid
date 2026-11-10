@@ -235,8 +235,16 @@ and retain source/key/inputs until source exit before final signals/direct reap.
 The actual nested native sessions are separate; direct red/green helper and real
 parent read-failure joins verify the repair. Seven focused DATA/ownership controls
 and the directly affected full positive/five refusals pass, all25 children/six
-watchers consumed. Actual uncertain cleanup and original source-main/Node/consumer/
-grant/VM/composed/full proof remain separate.
+watchers consumed. Actual controlled uncertain-cleanup recovery now also passes:
+one real full TLS POST, first cleanup refused before reap, exact pending Child/
+root/input/material/cause retained through real recovery, all4 children/pipes/
+watcher/fixture scopes consumed. Original cleanup_unknown row keeps unconfirmed
+group/reap and null exit; separate actual recovery observes child exit0/reap,
+source still refuses with first causes/once state and no accepted response.
+Three focused DATA/selector controls and directly affected positive/five refusals/
+two cancellations pass with all33 children/eight watchers joined. This closes the
+bounded synthetic header/transport component only. Original source-main/Node/
+consumer/grant/VM/composed/full proof remains separate; no old cause is attributed.
 A controlled legacy counterexample also reproduces old response
 facts rebinding to another valid request through a mutable lease field. The lease
 and stream now pin original request identity;10 response/9 completion/9 credential

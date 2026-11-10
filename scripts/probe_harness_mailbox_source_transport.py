@@ -40,7 +40,7 @@ from probe_harness_provider_tls import material, completed
 
 SCOPE = 'actual-isolated-source-full-mailbox-tls-diagnostic'
 CASES = ('positive', 'wrong-trust', 'tls12-only', 'raw-key', 'escaped-value', 'escaped-key',
-         'cancelled', 'parent-read-failure')
+         'cancelled', 'parent-read-failure', 'cleanup-pending')
 FOOTER = b'\nRB_PROVIDER_META\n200\n0\n0\ntext/event-stream\n'
 PARENT_FLAGS = ('validated_before_key_creation', 'raw_request_unchanged',
     'key_file_unchanged', 'parent_held_fds_closed', 'parent_children_reaped',
@@ -221,7 +221,7 @@ def _channels():
 
 
 def _exchange(profile, work, body, ca, key, source, port, call_value, cache, *, arrival=None,
-              interrupt_reply=False):
+              interrupt_reply=False, pending_cleanup=False):
     owned.available()
     child, imported, failure = None, None, None
     captured, cleanup_errors = bytearray(), []
@@ -230,8 +230,10 @@ def _exchange(profile, work, body, ca, key, source, port, call_value, cache, *, 
         environment = {'PATH':os.environ.get('PATH', os.defpath), 'LANG':'C', 'LC_ALL':'C',
             'HOME':str(store.ROOT/cache.relative), 'TMPDIR':str(store.ROOT/cache.relative),
             'XDG_CACHE_HOME':str(store.ROOT/cache.relative), 'PYTHONNOUSERSITE':'1'}
+        child_entry = ('probe_harness_mailbox_source_pending_child.py' if pending_cleanup
+                       else 'probe_harness_mailbox_source_child.py')
         command = [sys.executable, '-I', '-B', '-S', '-X', 'pycache_prefix='+str(store.ROOT/cache.relative),
-            str(store.ROOT/'scripts/probe_harness_mailbox_source_child.py')]
+            str(store.ROOT/'scripts'/child_entry)]
         try:
             saved = signal.pthread_sigmask(signal.SIG_BLOCK,
                 signal.valid_signals()-{signal.SIGKILL, signal.SIGSTOP})
@@ -388,7 +390,7 @@ def _run_case(case):
                         CredentialStdin(key) as source:
                     held.extend((key.fd, body.fd, ca.fd, source.fd))
                     case_name = case if case in ('raw-key', 'escaped-value', 'escaped-key') else 'positive'
-                    fixture_options = ({'mailbox_answer':ANSWER} if case == 'positive' else
+                    fixture_options = ({'mailbox_answer':ANSWER} if case in ('positive','cleanup-pending') else
                         {'tls_version':'1.2-only' if case == 'tls12-only' else '1.3', 'tls_directory':tls_work})
                     arrival = release = None
                     if case in ('cancelled', 'parent-read-failure'):
@@ -401,7 +403,7 @@ def _run_case(case):
                             try:
                                 report.update(_exchange(profile, call_work, body, ca, key, source,
                                     port, call_value, cache, arrival=arrival,
-                                    interrupt_reply=case == 'parent-read-failure'))
+                                    interrupt_reply=case == 'parent-read-failure', pending_cleanup=case == 'cleanup-pending'))
                             except _ControlledParentReadFailure as error:
                                 if case != 'parent-read-failure':
                                     raise

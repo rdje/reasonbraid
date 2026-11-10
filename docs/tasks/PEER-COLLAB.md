@@ -36841,7 +36841,11 @@ silently promoted.
                           restored, actual readers joined; known Darwin feedback
                           shape witness retained, original provenance remains4.3.
                       - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.2`
-                        Status: `active`
+                        Status: `done`
+                        Completion: R1356 closes synthetic component with actual
+                          pending Child recovery and preserved uncertain row;
+                          R1353-R1355 positive/refusal/cancel joins remain.
+                          Source main2.3/Node/grant/producer/full stay separate.
                         Goal: bounded fixed header adoption only after actual
                           mailbox source/file matching; original profile/request/
                           CA/runtime and closed mailbox transport, one use/cut,
@@ -36900,7 +36904,11 @@ silently promoted.
                             preparation13/bootstrap21 regressions pass. No key
                             reopen/legacy lease reconstruction/consumer/grant.
                         - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.2.3`
-                          Status: `active`
+                          Status: `done`
+                          Completion: R1356 closes synthetic component with actual
+                            pending Child recovery and preserved uncertain row;
+                            R1353-R1355 positive/refusal/cancel joins remain.
+                            Source main2.3/Node/grant/producer/full stay separate.
                           Goal: fixed mailbox source transport/response consumes
                             actual new credential binding with fixed runtime/CA/
                             raw body/loopback/limits and all native cleanup, no
@@ -36987,7 +36995,11 @@ silently promoted.
                               response10/completion9/credential9 pass. Full actual
                               new-family TLS remains3; no source/Node qualification.
                           - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.2.3.3`
-                            Status: `active`
+                            Status: `done`
+                            Completion: R1356 closes synthetic component with actual
+                              pending Child recovery and preserved uncertain row;
+                              R1353-R1355 positive/refusal/cancel joins remain.
+                              Source main2.3/Node/grant/producer/full stay separate.
                             Goal: unchanged production monitored guards and actual
                               fixed new-family full mailbox TLS positive/refusal/
                               cancel/uncertain cleanup with real protected inputs
@@ -37023,7 +37035,11 @@ silently promoted.
                                 consumed;3 focused DATA/selector controls pass.
                                 Refusal/cancel/uncertain cleanup remains2.
                             - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.2.3.3.2`
-                              Status: `active`
+                              Status: `done`
+                              Completion: R1356 closes synthetic component with actual
+                                pending Child recovery and preserved uncertain row;
+                                R1353-R1355 positive/refusal/cancel joins remain.
+                                Source main2.3/Node/grant/producer/full stay separate.
                               Goal: actual isolated source TLS refusal/reflection/
                                 cancel/uncertain cleanup after the positive, with
                                 actual retained pending Child and all joins.
@@ -37054,7 +37070,11 @@ silently promoted.
                                   3 directly affected positive controls pass.
                                   Actual cancel/uncertain cleanup remains2.
                               - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.2.3.3.2.2`
-                                Status: `active`
+                                Status: `done`
+                                Completion: R1356 closes synthetic component with actual
+                                  pending Child recovery and preserved uncertain row;
+                                  R1353-R1355 positive/refusal/cancel joins remain.
+                                  Source main2.3/Node/grant/producer/full stay separate.
                                 Goal: actual isolated source cancellation and
                                   injected uncertain-cleanup recovery with true
                                   retained native Child, watcher/FD/key lifetimes
@@ -37110,7 +37130,9 @@ silently promoted.
                                     affected full positive/five refusals0/all25
                                     native children/six watchers consumed.
                                 - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.2.3.3.2.2.2`
-                                  Status: `pending`
+                                  Status: `done`
+                                  Owner: REASONBRAID-REPAIR-1356 before code,
+                                    clean382a83dc/brief0 and actual hooks0.
                                   Goal: injected actual unconfirmed native
                                     cleanup retains true pending Child/root/
                                     key/input guards through eventual real join,
@@ -37119,6 +37141,27 @@ silently promoted.
                                     controlled cleanup refusal then consumed
                                     native recovery, all scopes/threads/FDs close
                                     and no success/unused/refund classification.
+                                  Plan: separate fixed no-argument diagnostic
+                                    child selects one literal cleanup fault,
+                                    never wire/CLI-selected commands or roles.
+                                    Refuse monitored POST's first cleanup before
+                                    reaping; native scope retains actual pending
+                                    Child/root/work/material, real public helper
+                                    consumes recovery before unwind. Inspect
+                                    actual identities/held FDs/pending finish and
+                                    first cause, preserve original cleanup-unknown
+                                    row separately from later actual Child join.
+                                    Parent retains source/key through exit under
+                                    R1355 graceful cleanup. Unchanged production
+                                    admission/metrics/args/limits; no fake result.
+                                  Completion: R1356 actual full TLS pending
+                                    recovery0/all4 children/watch/fixture scopes
+                                    consumed, first actual cause/pending child
+                                    retained, original uncertain row unchanged.
+                                    Three focused controls0; actual directly
+                                    affected positive/refusal/cancel0/all33
+                                    children/eight watchers consumed. Closes
+                                    synthetic component; source main2.3 next.
                       - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3`
                         Status: `pending`
                         Goal: isolated no-argument mailbox source main combines
@@ -41065,7 +41108,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.2.3.3.2.2.2` | `pending` | R1355 actual held-POST cancellation/read-failure0/all8 children/two watchers and P1 source-owner signaling red/green fixed; full positive/five refusals0/all25 children/six watchers; next actual uncertain cleanup |
+| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3` | `pending` | R1356 actual pending-child recovery0/all4 children/scopes consumed with original uncertain row preserved; full positive/refusal/cancel0/all33 children/eight watchers. Synthetic header/transport component done; integrate isolated source main/Ready/grant next |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -72755,3 +72798,90 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   normal hooks/commit/brief0/clean before uncertain native cleanup2. No other Git
   repository/submodule writes or push.
 - Commit: REASONBRAID-REPAIR-1355 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.2.3.3.2.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.2.3.3.2.2.2
+
+- Change record: 2026-11-10 | REASONBRAID-REPAIR-1356 | Consume actual pending native cleanup without rewriting its original uncertain row
+- Behavior: separate fixed diagnostic child refuses monitored POST cleanup once
+  before reaping. Original source native scope retains actual CleanupPending/
+  Child/root/work/material and first cause; real public helper recovers exact
+  child before unwind. Actual pending finish/held inputs and later real reaping
+  observed separately. Original cleanup_unknown row unchanged, source refuses
+  with original causes/once state. All native/watch/FD/key/fixture scopes consumed.
+- Limits: controlled synthetic cleanup fault, not attribution of any historical
+  OS/native/provider incident. Closes bounded header/transport component only;
+  isolated source main2.3/Ready/grant, original Rust consumer/key/cut/jobs4.3,
+  producer/Node/VM/paid/accounting/composed/full verification stay separate.
+  No completed response, known-unused/refund/safe retry, hard cleanup bound or
+  memory zeroization. Four historical unknown P1 qualification scopes remain.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — clean382a83dc after actual normal hooks0/
+  222.939759s, brief0/untracked/Git clean; own R1356 before code. R1351 proves
+  generic native pending scope, R1353-R1355 actual new-family TLS/refusal/cancel;
+  actual composed TLS pending Child recovery not yet measured. Read actual
+  CleanupPending child/receipt/errors, native-use wrapper and real public helper.
+  Root deliberately retains original pending cause/Child even after real reaping;
+  diagnostic finish observation must inspect its actual joined child, not require
+  cause deletion or relabel its old row. Native wrapper preserves pending plus
+  first controlled refusal as exception group, not a plain Refused.
+- [x] **FIX / CONTROLLED INTEGRATION** — separate fixed no-argument child
+  entrypoint selects one literal fault; source wire/CLI gains no fault/command/FD
+  selector. Standard source run remains fault-free. After actual runtime query/
+  quiescent source/stdin setup, patch only POST monitor's cleanup helper to refuse
+  before native reaping. Original native scope catches actual pending and passes
+  same Popen to real public recovery. Inspector observes actual identity/root
+  first pending cause/active scope/unreaped Child/material/header/stdin/control/
+  profile/body/CA/capsule/work descriptors and actual finish pending naming that
+  child. Inspection failures stay owned and cannot bypass real recovery or grade
+  as pass. Real native helper completes before any observation error unwinds.
+  Strict expected exception-group identity accepts only original pending and
+  injected first refusal, never unrelated native failure. Source retains causes
+  and actual pending Child after join; finished checks actual joined state without
+  dropping cause. Original pending snapshot and engine capture compared canonically
+  (including JSON bool/int types), later child status recorded separately.
+- [x] **ADDRESSED / ACTUAL NATIVE** — canonical project_env python3 -B
+  scripts/probe_harness_mailbox_source_pending.py exits0/1.475998708s at22:05:49Z,
+  diagnostic_qualified=true on actual darwin-27.2.1-arm64. Full413136-byte input/
+  481991-byte raw request, one exact TLS1.3 POST. Original engine/pending row
+  captures1181602 bytes including footer, outcome=cleanup_unknown/direct reap=false/
+  group=false/exit=null, output_complete=true/final CPU observed; row unchanged
+  after recovery. Exactly1 injected refusal/1 real recovery: actual pending Child
+  identity, root first pending cause/active scope and held material/inputs true;
+  finish retains actual root/pending cause. Later actual Child exit0/reaped/pipes
+  closed. Source retains actual pending cause and joined Child, current=false/
+  exception-group refusal/private causes2, once spent, no accepted response file.
+  All4 created children/pipes/source imports/stdin/material/parent watcher/fixture
+  scopes consumed; key current through source exit, parent signals only afterward,
+  key/request unchanged/cache empty/source key-file opens0. No live provider/VM.
+  Native.log/actual receipt/private error trace retained under
+  target/mailbox-isolated-source-pending_2026-11-10 and unique work
+  target/harness-gateway-probes/mailbox-source-transport/73774a66364f4bb0a632279083a70d58.
+  Admission22:05:46Z pressure72% available, serial bounded jobs, no idle/peak/full
+  verification claim and no native/background job left.
+- [x] **NO REGRESSION / FOCUSED** — canonical project_env python3 -B
+  scripts/check_script_controls.py --run test_probe_harness_mailbox_source_pending.py
+  exits0/2.127187000s,3 tests1.231s: strict closed DATA/selector grader, actual-
+  shaped uncertain row versus later recovery, false/missing owner/cause/input/
+  first-failure/child/group/bounds/type/relabeling refuses; DATA provides no
+  native authority. Fixed parent/child selectors refuse before native/material.
+  Directly affected positive bank0/1.982490750s (3 tests1.240s), refusal bank0/
+  1.935122083s (3 tests1.182s), cancel bank0/1.513859875s (7 tests0.767s). Actual
+  full positive/five TLS-reflection diagnostic0/6.441877542s at22:06:56Z, all25
+  children/six watchers; actual two cancellation/read-failure cases0/2.189790708s
+  at22:07:03Z, all8 children/two watchers. All scopes/inputs consumed and source
+  exit-before-parent-signals preserved. Full logs/actual receipts pending/positive/
+  refusal/cancel/native-tls-regression/native-cancel-regression retained in same
+  target directory. No existing runtime/Rust code changed or broad gate repeated.
+- [x] **LOCKSTEP / COMPONENT CLOSURE** — review/stage two new diagnostic
+  modules and test before tracked collectors. Namespace291->293 adds exactly
+  pending parent/child; fixed91/823523 bytes and selected467 whole manifest
+  unchanged, including profile/program/eight qualification IDs. No generic
+  snapshot blessing or runtime renewal. Actual positive/refusal/cancel/pending
+  evidence now closes header/transport2.2, fixed transport2.2.3 and its proof
+  descendants; source main2.3 becomes next frontier, no unimplemented parent
+  falsely closed. Book documents runnable fault/actual ownership and original-
+  row-versus-recovery table/strict limits; live qualification unchanged. Task/
+  frontier/index/MEMORY current; freeze record/derive pages/normal hooks/commit/
+  brief0/clean before source main. No other Git repository/submodule writes/push.
+- Commit: REASONBRAID-REPAIR-1356 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.2.3.3.2.2.2).

@@ -3352,8 +3352,7 @@ and fixed entrypoints; those tests alone establish no native result.
 
 `diagnostic_qualified: true` applies only to this synthetic exchange. The child
 is a diagnostic entrypoint, not the pending source main with Ready/grant/cancel
-protocol. Actual new-family uncertain-cleanup proof,
-original Rust consumer/key/cut coupling, Node admission, VM producer, paid
+protocol. Original Rust consumer/key/cut coupling, Node admission, VM producer, paid
 provider/accounting and composed/full verification remain separately owned.
 The fixed91-file/823,523-byte closure and selected467 premises are unchanged;
 only the reviewed script namespace adds the two diagnostic modules.
@@ -3396,7 +3395,7 @@ pass; DATA grading itself cannot establish execution. The fixed91-file source
 closure and467 selected premises remain unchanged; the reviewed namespace adds
 this one diagnostic module.
 
-Real uncertain-cleanup integration, source main/Ready/grant protocol,
+The source main/Ready/grant protocol,
 original Rust consumer/key/cut coupling, Node/VM/paid provider/accounting and
 composed/full verification remain separately owned. A completed curl process
 with a refused response supplies no completed call, refund or safe retry.
@@ -3456,10 +3455,62 @@ while fixture threads may allocate descriptors.
 The directly affected full positive plus five TLS/reflection controls also pass:
 all25 native children and six watchers join with the repaired parent. The fixed
 91-file/823,523-byte closure and467 selected premises remain unchanged; only one
-reviewed diagnostic module is added to the namespace. Injected uncertain native
-cleanup, actual source main/Node/consumer/grant/VM/paid provider/accounting and
+reviewed diagnostic module is added to the namespace. Actual source main/Node/
+consumer/grant/VM/paid provider/accounting and
 composed/full verification remain separate. Cancellation after a POST establishes
 neither known-unused accounting nor a refund, completed call or safe retry.
+
+#### Retain an uncertain native child through real recovery
+
+The final synthetic component diagnostic injects one cleanup refusal after a
+real full mailbox POST, using a separate fixed child entrypoint:
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/probe_harness_mailbox_source_pending.py
+```
+
+No fault, command or descriptor selector is added to the source wire or CLI.
+Only this diagnostic child's first monitored POST cleanup is refused, before
+native reaping. Its source native scope catches the actual `CleanupPending`
+object and retains that exact child, root, work and material. The real public
+cleanup helper then receives the same child. Instrumentation checks actual
+object identity, first cause, active native scope, still-held input/header/stdin
+descriptors and a pending root finish that names this original pending child.
+Diagnostic inspection errors cannot bypass native recovery or become a pass.
+
+The measured result keeps two different observations:
+
+| Observation | Original engine row | Later actual recovery |
+| --- | --- | --- |
+| Outcome | `cleanup_unknown` | Cleanup consumed; call still refused |
+| Direct reap | `false` | Actual held child reaped |
+| Group signals confirmed | `false` | Real helper completed its signals/wait |
+| Child exit | `null` | Actual exit0 |
+| Captured output | 1,181,602 bytes including footer | No accepted response file |
+
+The original pending row is preserved exactly, including its unconfirmed reap
+and group fields. Later cleanup does not rewrite it as completed. The original
+pending object and child stay retained as private causes after the child is
+reaped; root cleanup recognizes the actual joined state rather than dropping
+the cause. The source returns an exception group containing the original pending
+object and controlled first cleanup refusal. Once use stays spent, current
+permission refuses and no completed response, known-unused result or refund is
+created. Parent key/inputs remain held until the source and its native cleanup
+finish; parent group signals still occur only after source exit.
+
+On macOS27.2.1 this actual diagnostic passes: one exact TLS1.3 POST, one injected
+refusal, one real recovery, all four children reaped/pipes closed, watcher and
+fixture threads joined, source inputs/stdin/header state retired and key/request
+files unchanged. Three DATA/selector controls verify the closed grader and
+reject changed causes, missing custody or relabeled original rows. The directly
+affected positive/five refusals and two cancellation cases pass with all33 native
+children/eight watchers consumed. Fixed91 files/823,523 bytes and selected467
+premises remain unchanged; the reviewed namespace adds two diagnostic modules.
+
+This closes the bounded synthetic header/transport component. The cleanup fault
+is controlled; it attributes no historical native failure. Actual source main/
+Ready/grant integration, original Rust consumer/key/cut binding, producer/Node/VM/
+paid/accounting/composed/full verification remain separate owners.
 
 #### Pin response facts to the request admitted at creation
 

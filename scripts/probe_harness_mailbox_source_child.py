@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Fixed isolated diagnostic source; synthetic TLS, never an original Node grant."""
-from contextlib import ExitStack
+from contextlib import ExitStack, nullcontext
+import copy
 import errno
 import hashlib
 import json
@@ -34,6 +35,7 @@ import harness_private_store as store
 import harness_provider_fixture as transport
 from harness_provider_profile import QualifiedProviderProfile
 from harness_runtime_dependencies import PublicCommandCleanupPending
+import harness_runtime_dependencies as dependencies
 from harness_startup_rights import _raise_cleanup
 from probe_harness_mailbox_input import ANSWER
 
@@ -155,11 +157,93 @@ class _ParentCancellation:
         self.reader.raise_errors()
 
 
-def run():
+class _UnconfirmedCleanup:
+    """Fixed diagnostic fault at native cleanup only; real Child/recovery remain."""
+    def __init__(self, root, work, children):
+        self.root, self.work, self.children = root, work, children
+        self.first = store.Refused('controlled first native cleanup refusal')
+        self.child, self.pending = None, None
+        self.refusals = self.recoveries = 0
+        self.observed, self.inspection_errors = {}, []
+        self._reap = dependencies.kill_and_reap
+        self._patches = ExitStack()
+
+    def __enter__(self):
+        try:
+            self._patches.enter_context(patch.object(monitor.owned, 'kill_and_reap', side_effect=self._refuse))
+            self._patches.enter_context(patch.object(dependencies, 'kill_and_reap', side_effect=self._recover))
+        except BaseException:
+            self._patches.close()
+            raise
+        return self
+
+    def __exit__(self, *args):
+        return self._patches.__exit__(*args)
+
+    def _refuse(self, child):
+        self.refusals += 1
+        self.child = child  # Actual Popen supplied by the monitor, before refusal.
+        raise self.first
+
+    def _recover(self, child):
+        self.recoveries += 1
+        pending = self.root._native_pending
+        self.pending = pending
+        with self.root._lock:
+            active = self.root._native_active
+            self.observed.update(
+                actual_pending_child=(type(pending) is monitor.CleanupPending
+                    and pending.child is child is self.child and any(child is made for made in self.children)),
+                first_failure_is_pending=self.root._failure is pending,
+                native_scope_retained=active is not None and active[1] is self.root._stdin_state,
+                child_unreaped_before_recovery=child.returncode is None,
+                first_cause_retained=type(pending) is monitor.CleanupPending
+                    and len(pending.errors) == 1 and pending.errors[0] is self.first)
+            if type(pending) is monitor.CleanupPending:
+                self.observed['original_pending_process'] = copy.deepcopy(pending.receipt)
+            try:
+                state = self.root._credential_state
+                _capsule, profile, work, body, ca, _request = state._inputs
+                self.observed['material_and_inputs_held'] = (work is self.work and state._value is not None
+                    and all(os.fstat(fd) for fd in (self.root._header, self.root._stdin_state._fd,
+                        self.root._control.fileno(), work.fd, body.fd, ca.fd, profile.fd, *_capsule._fds)))
+                self.observed['finish_retains_actual_pending'] = False
+                if self.observed['native_scope_retained']:
+                    try:
+                        self.root.finish()
+                    except MailboxSourceCleanupPending as owner:
+                        self.observed['finish_retains_actual_pending'] = (owner.owner is self.root
+                            and any(cause is pending for cause in owner.causes) and not self.root._finished)
+            except BaseException as error:
+                # Diagnostic inspection must never strand the actual native
+                # child. A false observation refuses grading after real cleanup.
+                self.observed['material_and_inputs_held'] = False
+                self.inspection_errors.append(error)
+        self._reap(child)  # Real public native helper, retaining original inputs.
+        self.observed.update(child_reaped_after_recovery=child.returncode is not None,
+            child_pipes_closed_after_recovery=child.stdout.closed and child.stderr.closed,
+            recovered_child_exit=child.returncode)
+        _raise_cleanup(self.inspection_errors)
+
+    def accepts(self, error):
+        def leaves(value):
+            if isinstance(value, BaseExceptionGroup):
+                return [leaf for nested in value.exceptions for leaf in leaves(nested)]
+            return [value]
+        actual = leaves(error)
+        return (self.pending is not None and isinstance(error, BaseExceptionGroup) and len(actual) == 2
+            and any(value is self.pending for value in actual) and any(value is self.first for value in actual))
+
+    def report(self):
+        return {**self.observed, 'injected_refusals':self.refusals, 'native_recoveries':self.recoveries}
+
+
+def _run(*, pending_cleanup):
     startup = reply = bridge = None
     children, failures, held, separate_sessions = [], [], [], []
     stage, report, key_opens, dispatch_error = 'stdio', {}, [], None
     watcher = None
+    cleanup_probe = None
     native_popen, native_open = monitor.subprocess.Popen, os.open
 
     def observed(arguments, **options):
@@ -233,9 +317,13 @@ def run():
                 watcher = _ParentCancellation(startup)
                 watcher.start()  # Retain the owner before any native thread start.
                 stage = 'dispatch'
+                cleanup_probe = _UnconfirmedCleanup(startup, work, children) if pending_cleanup else None
                 try:
-                    facts = prepared.dispatch_completed()
-                except store.Refused as error:
+                    with (cleanup_probe if cleanup_probe is not None else nullcontext()):
+                        facts = prepared.dispatch_completed()
+                except BaseException as error:
+                    if not isinstance(error, store.Refused) and not (cleanup_probe is not None and cleanup_probe.accepts(error)):
+                        raise
                     # Preserve the actual row/cause and all cleanup observations
                     # for negative diagnostics. No error text/material crosses
                     # the reply pipe, and a refusal still exits unsuccessfully.
@@ -282,6 +370,8 @@ def run():
                     process=prepared.process_data, runtime_query=runtime.query,
                     private_cause_count=len(prepared.private_causes),
                     cut_anchored=startup.deadline==startup.startup_started+data.lifetime_ms/1000)
+                if cleanup_probe is not None:
+                    report['cleanup_probe'] = cleanup_probe.report()
                 stage = 'finish'
             finally:
                 # Sole reader joins before root drain; native scope has already
@@ -308,7 +398,11 @@ def run():
                 _raise_cleanup(cleanup_errors)
         report.update(source_imports_and_inputs_closed=closed(held),
             source_finished=startup._finished and startup._native_active is None
-                and startup._native_pending is None and startup._active is None,
+                and (startup._native_pending is None or startup._native_pending.child.returncode is not None)
+                and startup._active is None,
+            pending_child_retained=startup._native_pending is not None,
+            retained_pending_child_reaped=(startup._native_pending is None
+                or startup._native_pending.child.returncode is not None),
             source_material_retired=startup._credential_state._value is None,
             source_stdin_closed=startup._stdin_state._closed and startup._stdin_state._fd == -1,
             native_children=len(children), key_file_opens=len(key_opens),
@@ -353,6 +447,15 @@ def run():
         if reply is not None:
             reply.close()
     return not failures and dispatch_error is None
+
+
+def run():
+    return _run(pending_cleanup=False)
+
+
+def run_pending():
+    """Separate fixed diagnostic entrypoint; no fault selector in source wire."""
+    return _run(pending_cleanup=True)
 
 
 if __name__ == '__main__':

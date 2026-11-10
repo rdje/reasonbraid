@@ -12,7 +12,10 @@ pub use frame::MailboxStartupReadyData;
 #[cfg(unix)]
 mod sources;
 #[cfg(unix)]
-pub use sources::{MailboxHostSourcesPhase, PreparedMailboxHostSources};
+pub use sources::{
+    MailboxHostEnvironmentPhase, MailboxHostSourcesPhase, PreparedMailboxHostEnvironment,
+    PreparedMailboxHostSources,
+};
 
 /// As-of local observation. ProfileHeld authenticates no worker or readiness.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -249,6 +252,8 @@ pub(in crate::node::mailbox) async fn assert_original_startup_profile(
     frame::assert_startup_wire(&startup, fixture).await;
     #[cfg(unix)]
     let sources = sources::assert_original_sources(&startup, writer).await;
+    #[cfg(unix)]
+    let environment = sources::assert_original_environment(sources, writer).await;
     assert_eq!(startup.monotonic_deadline(), cut);
     assert_eq!(host.monotonic_deadline(), first_cut);
 
@@ -256,7 +261,7 @@ pub(in crate::node::mailbox) async fn assert_original_startup_profile(
     disabled["enabled"] = serde_json::json!(false);
     std::fs::write(policy_path, serde_json::to_vec(&disabled).unwrap()).unwrap();
     #[cfg(unix)]
-    let denied = sources.check_local().await;
+    let denied = environment.check_local().await;
     #[cfg(not(unix))]
     let denied = startup.check_local().await;
     std::fs::write(policy_path, serde_json::to_vec(policy_data).unwrap()).unwrap();
@@ -265,7 +270,7 @@ pub(in crate::node::mailbox) async fn assert_original_startup_profile(
 
     let block = writer.begin_with("BEGIN IMMEDIATE").await.unwrap();
     #[cfg(unix)]
-    let mut checking = Box::pin(sources.check_local());
+    let mut checking = Box::pin(environment.check_local());
     #[cfg(not(unix))]
     let mut checking = Box::pin(startup.check_local());
     assert!(

@@ -35195,7 +35195,7 @@ silently promoted.
                     Scope: own frame/decoder/tests/book and explicit static
                       source-premise review. Actual source/channel remains2/3.
                   - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.2`
-                    Status: `active`
+                    Status: `done`
                     Goal: dedicated fixed mailbox worker/source/work holding
                       this protocol and original profile, no generic/task root
                       or arbitrary entrypoint. Read/decompose actual process
@@ -35291,7 +35291,7 @@ silently promoted.
                           checks; dedicated source/channel/producer/full gates
                           remain original later owners.
                     - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.2.3`
-                      Status: `active`
+                      Status: `done`
                       Goal: distinct fixed worker entrypoint, installed
                         interpreter/source/work custody attached to actual Rust
                         startup, with explicitly reviewed import closure.
@@ -35365,7 +35365,7 @@ silently promoted.
                           preparation/refusal/cleanup controls; installed runtime
                           and original source/channel/Call remain independent.
                       - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.2.3.3`
-                        Status: `active`
+                        Status: `done`
                         Goal: actual retained Rust startup once holds distinct
                           fixed mailbox source, installed interpreter/private
                           source work and explicitly reviewed import closure.
@@ -35391,7 +35391,7 @@ silently promoted.
                             no runtime/source-origin/Node/paid permission; actual
                             held Rust files/interpreter/work remain sibling2.
                         - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.2.3.3.2`
-                          Status: `active`
+                          Status: `done`
                           Goal: original Rust startup claims once before awaits
                             and retains actual fixed mailbox source-set, trusted
                             installed interpreter and exclusive mailbox worker
@@ -35456,7 +35456,7 @@ silently promoted.
                               read-only in project-local registry; no path-based
                               fdesc-directory assumption or implementation tie.
                           - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.2.3.3.2.2`
-                            Status: `active`
+                            Status: `done`
                             P1 prerequisite: own per-invocation private empty
                               bytecode-cache lookup for all affected fixed Python
                               launchers and validate actual flags/private cwd;
@@ -35488,12 +35488,18 @@ silently promoted.
                                 native macOS only, full qualification deferred.
                               Commit: REASONBRAID-REPAIR-1317 (resolve exact with Git).
                             - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.2.3.3.2.2.2`
-                              Status: `pending`
+                              Status: `done`
                               Goal: bind installed interpreter and exclusive
                                 mailbox environment to actual retained sources,
                                 preserving original claim/cut/current gates.
                               Acceptance: original source-bound alias/cancel and
                                 installed-input/private-work controls; no launch.
+                              Owner: REASONBRAID-REPAIR-1318 before edits.
+                              Preserve guest-worker family; fixed mailbox family
+                                only. Original source slot claims environment
+                                before awaits, retains completed actual inputs
+                                before SQL waits, complete-only lookup/aliases.
+
                   - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.3`
                     Status: `pending`
                     Goal: original once-only startup channel/worker lifecycle,
@@ -35518,8 +35524,8 @@ silently promoted.
                 Acceptance: actual focused receipts, exact positive/refusal/
                   cancel/current cut and cleanup checks, no inherited native or
                   full feature/production qualification.
-                Include new source-factory first/final SQL-wait cancellation
-                  and direct source-stage expiry after implementation. Actual
+                Include new source/environment-factory first/final SQL-wait
+                  cancellation and direct stage expiry after implementation. Actual
                   channel2.2.3 must recover the retained incomplete source slot
                   when no complete returned handle exists, before any terminal/
                   known-unused proof; no second file factory or metadata owner.
@@ -39660,7 +39666,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.2.3.3.2.2.2.3.3.2.2.2` | `pending` | Fixed production launcher private bytecode lookup passes focused native controls; bind actual mailbox interpreter/private work next. Node/channel/Call/credential/producer/full gates remain separate; no historical-cause attribution |
+| 1 | `PEER-COLLAB.4.4.6.2.3.3.2.2.3` | `pending` | Actual original source-bound interpreter/exclusive mailbox work/cache passes focused physical/SQL wait/alias/cancel controls. Implement original channel/worker lifecycle next; Call/credential/producer/full gates remain separate |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -68205,3 +68211,84 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   Existing deferred original channel/Call/credential/producer/full owners stay
   open. Normal derived book/hooks/commit and brief0 precede next code.
 - Commit: REASONBRAID-REPAIR-1317 (leaf PEER-COLLAB.4.4.6.2.3.3.2.2.2.3.3.2.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.6.2.3.3.2.2.2.3.3.2.2.2
+
+- Change record: 2026-11-10 | REASONBRAID-REPAIR-1318 | Bind mailbox interpreter and private environment to original sources
+- Behavior: actual retained source handle once claims an environment slot before
+  waits, selects/holds installed Python and an exclusive fixed mailbox worker
+  family/private empty cache, and stores real inputs before final SQL wait.
+  Complete-only lookup retains actual inputs after handle loss/current-check
+  cancellation; source/profile/policy/installed/work/cache/cut checks repeat
+  around waits. Original host/full hold/first clocks stay the same.
+- Limits: no child, channel/Ready/Call, VM/query/provider credential or paid
+  grant; physical relative location/phase are DATA only. Focused native macOS
+  evidence, no full loaded-source/runtime or cross-target qualification. Source/
+  environment factory first/final wait cancellation and composed expiry remain
+  explicit focused owner4; incomplete cleanup recovery stays actual channel2.2.3.
+  Unexposed synchronous constructor failures close local RAII inputs only;
+  created private directories remain artifacts. No historical-cause closure.
+- Documentation: current
+- [x] **ROOT CAUSE / ISSUE** — cleaneb954e05 actual startup holds sources but
+  has no installed interpreter/exclusive mailbox environment slot. Review actual
+  source claim/alias/cut/current SQL path, installed binary guard and fixed guest
+  work/cache contracts. Ordinary GuestWork requires no new generic root; add a
+  private closed Guest/Mailbox family choice with no arbitrary base/selector.
+  Existing pure source/profile/phase labels cannot manufacture this custody.
+- [x] **FIX** — private physical composer reuses actual installed read-only
+  interpreter checks and exclusive family work/cache guards. Original SourceSlot
+  owns OnceLock<Arc<EnvironmentSlot>>, whose real input/phase fields have no
+  Host/Startup/source backreference. Non-Clone/non-serde sealed environment
+  handle aliases same real original sources. Claim before awaits; opened inputs
+  stored before final current check; error/cancel never resets or extends cut.
+  New public prepare_environment/retained_environment/local_environment_phase
+  and returned check_local/environment/source_count/monotonic_deadline/same-
+  environment APIs accept no path/program/argv/phase constructor. Relative path
+  DATA only, no launch factory. Public Unix exports/error variants updated.
+- [x] **ADDRESSED / PHYSICAL CHECK** — project_env cargo test --locked -j1
+  -p reasonbraid-node --lib node::host_admission::control::mailbox_environment::tests::
+  -- --nocapture --test-threads=1 exits0:1 passed/188 filtered, physical-verified.log
+  under target/mailbox-environment_2026-11-10. Two actual distinct exclusive
+  mailbox work directories/installed held binaries, owned0700/same volume and
+  single empty private cache pass. Cache pollution refuses only affected owner;
+  expired open/current cuts refuse. Warm compile13.46s/native test0.01s.
+- [x] **NO REGRESSION / ACTUAL ORIGINAL** — same project_env cargo command
+  selecting exact node::mailbox::preparation::tests::preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reconstructing_rows
+  -- --exact --nocapture --test-threads=1 exits0 natively:1 passed/188 filtered,
+  original.log,2.48s. Original HTTP/SQLite covers concurrent once-only environment
+  claim, same completed alias/work/first cut/source80, handle loss/canceled SQL
+  current check and no slot backreference cycle (2 strong refs: retained+alias).
+  Work permission changed during actual SQL wait refuses after release; restore
+  original permissions permits current check. Existing local policy revocation
+  and protected-profile name replacement after wait now pass through environment
+  checks; original/receipt/hold/clock/host controls still pass within this test.
+  No child/runtime/VM/provider starts and no new reservation/usage proof occurs.
+- [x] **ORDINARY FAMILY REGRESSION** — same project_env cargo test --locked
+  -j1 -p reasonbraid-node --lib node::host_admission::control::source::cache::tests::
+  -- --nocapture --test-threads=1 exits0:3 passed/186 filtered, guest-cache-regression.log.
+  Existing fixture/guest real environment factories still retain one cache and
+  refuse replacement/reprepare; installed Python stale-cache versus current
+  source control and7 native guard negatives pass. Only these affected controls,
+  no broad integration/CI matrix or inferred full qualification.
+- [x] **CHECK CORRECTION / RAM** — first build exits101/E0599: test-only Unix
+  permission trait imported into alias function instead of environment control.
+  Move import into actual test helper; consume final positive/ordinary/original
+  checks above. physical.log retains original compiler output, no gate bypass.
+  Native ram-before/around-build.json records5560→72338 free16KiB pages and
+  file-backed644729→578312 pages, pressure65→66% free, swap2372MiB unchanged;
+  later native top22G used/1155M unused. Trend improves, no growing90% crossing
+  or other-job intervention. One owned Cargo-j1 job/test thread at a time;
+  samples around build are not continuous/peak proof. All jobs consumed.
+- [x] **PREMISE / LOCKSTEP** — review nine changed/two new Rust inputs and
+  acknowledge only their source hashes in selected-action map419 inputs.
+  Profile/program/eight qualification owners unchanged; no runtime renewal.
+  Messages book documents API/example, actual fixed family/host interpreter,
+  alias/cancel/wait/partial-constructor limits and no-launch boundary. Correct
+  qualification review's formerly pending binding claim; standing live snapshot
+  already keeps new mailbox unselected/full qualification separate. Close only
+  completed fixed-main/source/interpreter/work ancestors, advance tree/index/
+  overwritten pointer to original channel2.2.3. Keep source/environment factory
+  cancellation/expiry under focused4 and actual channel/Call/credential/producer/
+  full gates open. Derived book, mandatory normal hooks and brief0 before next.
+- Commit: REASONBRAID-REPAIR-1318 (leaf PEER-COLLAB.4.4.6.2.3.3.2.2.2.3.3.2.2.2).

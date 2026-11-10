@@ -2004,8 +2004,8 @@ contents, standard-library/native dependencies or actual runtime behavior. It
 holds no file descriptor and grants no source-origin, Node, Call, spending,
 launch, completion or accounting permission. The existing selected-action
 profile/program/qualification record is unchanged. Actual Rust source-file
-custody follows below; interpreter/private-work custody, cache lookup isolation,
-native activation and original channel/producer/full gates remain separate.
+and interpreter/private-work custody follow below. Native activation and
+original channel/producer/full gates remain separate.
 
 #### Hold source files on the original Rust startup
 
@@ -2097,11 +2097,54 @@ interpreter. Seven identity/content/permission cases and both environment owners
 are checked, alongside the original raw-read helper and original fixture/guest
 launch refusal, full hold and cleanup behavior.
 
-The new mailbox worker remains unselected; binding its installed interpreter
-and exclusive environment to the actual source handle is the next slice.
+The new mailbox worker remains unselected; its installed interpreter and
+exclusive environment bind to the actual source handle as described below.
 Source-file pins and these focused loader checks do not establish full feature,
 loaded-source/runtime, confinement, paid-use or accounting qualification. The
 diagnostic attributes no historical worker/runtime failure.
+
+#### Bind the original mailbox environment
+
+After `startup.prepare_source_files().await`, the actual source handle provides
+`sources.prepare_environment().await`. It accepts no program, work path, argv
+or cache selector. A private slot in those same retained sources claims once
+before any SQL wait. Concurrent or later preparation refuses rather than making
+another environment or refreshing the original deadline.
+
+This step holds the trusted installed `python3` selected from the host's absolute
+PATH entries, with the existing read-only regular-file, ownership, permission,
+size and ACL guards. The executable is a necessary read-only external toolchain
+input. Project work is created exclusively under
+`target/mailbox-workers/worker-<UUID>`, on the repository's volume with mode
+`0700`. It contains its own retained private empty bytecode lookup. The ordinary
+guest family stays under `target/guest-workers`; no directory is adopted,
+renamed or deleted to switch families.
+
+The returned `PreparedMailboxHostEnvironment` retains the original startup and
+sources. Its `environment()` returns only the relative work location as DATA.
+`sources.retained_environment()` aliases an actual completed retained slot after
+handle loss; `local_environment_phase()` reports `Unclaimed`, `Claimed` or
+`Held`. Neither phase nor relative location constructs ownership. The slot has
+no Host/Startup/source backreference, and completed physical inputs are stored
+before the final awaited check. A canceled current check leaves those same
+inputs and the first cut held by the original startup.
+
+`environment.check_local().await` checks the actual installed input, work/cache,
+held sources, operator profile, original local policy/state and original cut on
+both sides of the SQL wait. It refuses changed work permissions after a wait;
+current policy revocation and protected-profile replacement still refuse. The
+actual original HTTP/SQLite control covers concurrent once claim, completed
+lookup, returned-handle loss and canceled current check. Physical controls cover
+distinct exclusive environments, same-volume/private/cache custody and expired
+cuts; the directly affected ordinary guest/cache controls still pass.
+
+This prepares inputs only: it starts no child, channel, VM, model or provider
+request, creates no generic Node root and grants no Call or spending authority.
+Failed/canceled preparation never resets the claim. Synchronous constructor
+failure closes only unexposed local input handles; created private directories
+remain retained artifacts. First/final environment-factory cancellation and
+broader composed expiry cases remain with the focused preparation owner. Actual
+channel/worker custody and full loaded-source/runtime qualification remain open.
 
 ### Retain an original call before its data write
 

@@ -273,9 +273,31 @@ pub(in crate::node::host_admission) struct GuestWork {
     name: String,
     relative: String,
     cache: Option<WorkerCache>,
+    kind: WorkFamily,
+}
+#[derive(Clone, Copy)]
+enum WorkFamily {
+    Guest,
+    Mailbox,
+}
+impl WorkFamily {
+    fn name(self) -> &'static str {
+        match self {
+            Self::Guest => "guest-workers",
+            Self::Mailbox => "mailbox-workers",
+        }
+    }
 }
 impl GuestWork {
     pub(in crate::node::host_admission) fn create() -> io::Result<Self> {
+        Self::create_family(WorkFamily::Guest)
+    }
+
+    pub(super) fn create_mailbox() -> io::Result<Self> {
+        Self::create_family(WorkFamily::Mailbox)
+    }
+
+    fn create_family(kind: WorkFamily) -> io::Result<Self> {
         let root_path = reasonbraid_core::repository_root()?;
         let root = File::from(open(&root_path, DIRECTORY, Mode::empty())?);
         let device = root.metadata()?.dev();
@@ -286,17 +308,18 @@ impl GuestWork {
             Err(error) => return Err(error.into()),
         }
         let target = walk(&root, "target", device, false)?;
-        match mkdirat(&target, "guest-workers", mode) {
+        match mkdirat(&target, kind.name(), mode) {
             Ok(()) | Err(rustix::io::Errno::EXIST) => {}
             Err(error) => return Err(error.into()),
         }
-        let family = walk(&root, "target/guest-workers", device, true)?;
+        let family_relative = format!("target/{}", kind.name());
+        let family = walk(&root, &family_relative, device, true)?;
         for _ in 0..8 {
             let name = format!("worker-{}", uuid::Uuid::now_v7());
             match mkdirat(&family, name.as_str(), mode) {
                 Ok(()) => {
                     let work = walk(&family, &name, device, true)?;
-                    let relative = format!("target/guest-workers/{name}");
+                    let relative = format!("{family_relative}/{name}");
                     return Ok(Self {
                         root,
                         family,
@@ -304,6 +327,7 @@ impl GuestWork {
                         name,
                         relative,
                         cache: None,
+                        kind,
                     });
                 }
                 Err(rustix::io::Errno::EXIST) => continue,
@@ -322,7 +346,7 @@ impl GuestWork {
         let root = File::from(open(&root_path, DIRECTORY, Mode::empty())?);
         let device = root.metadata()?.dev();
         directory(&root, device, false)?;
-        let family = walk(&root, "target/guest-workers", device, true)?;
+        let family = walk(&root, &format!("target/{}", self.kind.name()), device, true)?;
         let work = walk(&family, &self.name, device, true)?;
         if !same_directory(&self.root.metadata()?, &root.metadata()?)
             || !same_directory(&self.family.metadata()?, &family.metadata()?)

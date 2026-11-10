@@ -4,13 +4,18 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
 use std::time::Instant;
 
+mod environment;
 mod files;
+#[cfg(test)]
+pub(super) use environment::assert_original_environment;
+pub use environment::{MailboxHostEnvironmentPhase, PreparedMailboxHostEnvironment};
 
 // No Host/Startup backreference. The original startup retains this slot, while
 // returned handles retain the actual startup and this same private slot.
 pub(super) struct SourceSlot {
     files: OnceLock<files::WorkerSources>,
     held: AtomicBool,
+    environment: OnceLock<Arc<environment::EnvironmentSlot>>,
 }
 
 /// As-of source-file observation, never runtime readiness or permission.
@@ -98,6 +103,7 @@ impl PreparedMailboxHostStartup {
         let slot = Arc::new(SourceSlot {
             files: OnceLock::new(),
             held: AtomicBool::new(false),
+            environment: OnceLock::new(),
         });
         self.startup
             .sources

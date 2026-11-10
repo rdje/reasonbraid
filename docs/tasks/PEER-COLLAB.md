@@ -35365,13 +35365,43 @@ silently promoted.
                           preparation/refusal/cleanup controls; installed runtime
                           and original source/channel/Call remain independent.
                       - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.2.3.3`
-                        Status: `pending`
+                        Status: `active`
                         Goal: actual retained Rust startup once holds distinct
                           fixed mailbox source, installed interpreter/private
                           source work and explicitly reviewed import closure.
                         Acceptance: original file/name/interpreter/work/current
                           gates and cancel/refusal controls; no generic Node
                           root, arbitrary argv, actual launch or hash permit.
+                        Concrete split after clean3ac88da9: .1 bounded distinct
+                          mailbox source/namespace snapshot plus mechanical
+                          flat-import drift check, explicitly unselected; .2
+                          actual Rust original source/interpreter/private-work
+                          custody consumes that fixed snapshot before launch.
+                        - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.2.3.3.1`
+                          Status: `done`
+                          Owner: REASONBRAID-REPAIR-1315 before changes.
+                          Goal: fixed mailbox worker's complete flat local import
+                            source/namespace snapshot, finite caps and required
+                            drift/unsafe-import check. Preserve selected action
+                            profile/program/eight qualification records unchanged.
+                          Acceptance: inspect newly included source paths and
+                            compare shared prior source hashes; changed/add/remove,
+                            shadow namespace, malformed/bounds/schema/family and
+                            unsafe import controls must refuse. Record is DATA,
+                            no runtime/source-origin/Node/paid permission; actual
+                            held Rust files/interpreter/work remain sibling2.
+                        - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.2.3.3.2`
+                          Status: `pending`
+                          Goal: original Rust startup claims once before awaits
+                            and retains actual fixed mailbox source-set, trusted
+                            installed interpreter and exclusive mailbox worker
+                            work. Recheck original current gates/cut/files after
+                            waits; no arbitrary path/argv, generic root or launch.
+                          Acceptance: focused actual original/source/name/work/
+                            interpreter/cancel/wait controls; retain partial scopes
+                            through failed/cancelled handles and prove no strong
+                            registry cycle. Explicit action premise acknowledgement
+                            for changed Rust sources, never renewed qualification.
                   - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.3`
                     Status: `pending`
                     Goal: original once-only startup channel/worker lifecycle,
@@ -39533,7 +39563,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.2.3.3.2.2.2.3.3` | `pending` | Fixed isolated no-selector mailbox preparation main passes actual-file/native-bootstrap/complete-input/Ready/EOF/refusal/cleanup controls with controlled assets. Next actual Rust interpreter/source/work/import-closure binding; Node/channel/Call/credential/producer/full gates remain separate |
+| 1 | `PEER-COLLAB.4.4.6.2.3.3.2.2.2.3.3.2` | `pending` | Distinct bounded unselected mailbox source/namespace record and required drift/import check pass focused positive/fault controls. Next actual Rust original source-set/interpreter/private-worker-work custody; Node/channel/Call/credential/producer/full gates remain separate |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -67821,3 +67851,70 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   original Call/credential/producer/full owners remain independent. Derived
   views, per-leaf commit, empty brief and clean tree precede further changes.
 - Commit: REASONBRAID-REPAIR-1314 (leaf PEER-COLLAB.4.4.6.2.3.3.2.2.2.3.2).
+
+
+## Change record — PEER-COLLAB.4.4.6.2.3.3.2.2.2.3.3.1
+
+- Change record: 2026-11-10 | REASONBRAID-REPAIR-1315 | Record and gate the fixed unselected mailbox worker source inputs
+- Behavior: separate closed static record captures fixed mailbox entrypoint,
+  complete flat local Python import byte lengths/hashes and actual scripts/
+  import-search namespace. Required checker refuses source/namespace/schema/
+  type/import/path drift without rewriting review data. Finite128 files/1MiB
+  aggregate source,2048 namespace entries and256KiB record; no activation.
+- Limits: static DATA only, not held file custody, complete dependency/dataflow
+  analysis, source-origin, Node/Call, runtime/paid/result/usage/accounting proof.
+  No unused-file-content, OS/stdlib/native binary or actual VM qualification.
+  Selected-action profile/program/eight qualification records remain unchanged.
+  Actual Rust original source-set/interpreter/work custody is sibling2; actual
+  original Node/channel/Call/credential/producer/full gates stay independent.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — clean3ac88da9 fixed mailbox main exists but no
+  reviewed closed source record for actual Rust source preparation. Decompose
+  parent3 into static input/namespace1 and actual held Rust custody2 before
+  changes. Read existing flat import walker, metadata guards/source/interpreter/
+  private-work interfaces, fixed mailbox chain and affected book. Separate
+  candidate scope from selected-action qualification; no profile/variant change.
+- [x] **ROOT CAUSE / REVIEW** — entrypoint names and one source stamp cannot
+  enumerate helper changes. Existing static walker follows literal local/lazy
+  imports and refuses direct reflection/dynamic execution, local packages,
+  relative imports and untracked source. Reuse it with finite reads/cache and
+  fixed mailbox root. Full initial closure80 files/754347B:65 exact hashes equal
+  the prior reviewed map;15 distinct mailbox paths reviewed, including complete
+  answer/answer-wire/provider/execution modules and retained startup/files/I/O/
+  main code. Prior review supplies no transferred runtime qualification.
+- [x] **FIX** — tracked .doctrine/mailbox_worker_sources.json records closed
+  version/scope/entrypoint, namespace and source byte/hash map. Namespace is all
+  entry names in actual scripts/ search root, including extension candidates/
+  directory markers, not unrelated scripts/tests contents. Initial276 namespace
+  entries and23914B record; no absolute project paths. Required read-only checker
+  uses canonical JSON comparison recursively distinguishing bool/int/float,
+  duplicate/finite/bounded parse and source/path checks. No auto-refresh switch.
+  Registered required project slot and doctrine row; universal driver unchanged.
+- [x] **ADDRESSED / FOCUSED CHECK** — project_env check_script_controls.py --run
+  test_mailbox_worker_sources.py exits0:5 tests/OK. Real same-volume fixture
+  source bytes/hash rederivation and native add/change/remove/untracked/symlink
+  cases refuse; actual root namespace detects extension.so without hashing or
+  loading it, and ignores unrelated test-directory additions. Closed scope/
+  entrypoint/schema/extra field/duplicate/float-versus-int/nonfinite/encoding,
+  source/count/namespace/exact record cap and unsafe-import controls pass.
+- [x] **FALSIFY / DURABILITY** — instrument --self-test exits0 with independent
+  positive record and changed content/namespace/schema/JSON-type/direct dynamic/
+  relative/package/duplicate negative controls. Actual checker exits0/80 files
+  against current snapshot; native collector rederives276 names/754347 source B
+  and23914 encoded record B, then independently compares65 shared hashes to the
+  unchanged canonical selected map. Record stores each material length/hash and
+  full namespace; command and owning leaf make reproduction durable. No numeric
+  measurement is inferred from an unexecuted source or a model's path count.
+- [x] **NO REGRESSION** — original action checker/record/profile/program/scoped
+  qualification owners and runtime sources unchanged. New gate imports only its
+  existing read-only walker, starts no product/runtime/VM/provider and performs
+  no writes. Tests use project-local temporary fixtures; ordinary book links/
+  whitespace checks pass. Mandatory normal hooks and discovered instrument
+  self-tests remain enabled; no broad runtime/CI campaign or renewed permit.
+- [x] **LOCKSTEP** — doctrine registry/project gate and messages book describe
+  exact scope/caps/command, explicit update ownership, namespace boundary and
+  no-custody/no-runtime limits. Single record/derived review and overwritten
+  tree/index/pointer select actual Rust source/interpreter/work2 before launch.
+  Whole feature/native/remote verification retains existing deferred owners;
+  normal per-leaf commit and empty brief precede next code.
+- Commit: REASONBRAID-REPAIR-1315 (leaf PEER-COLLAB.4.4.6.2.3.3.2.2.2.3.3.1).

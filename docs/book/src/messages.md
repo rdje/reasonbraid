@@ -1957,6 +1957,52 @@ and custody evidence; installed assets, actual Rust interpreter/source/import
 closure binding, original Node/channel/Call and native producer/full feature
 qualification remain separate work before activation.
 
+#### Record the unselected worker's source inputs
+
+`.doctrine/mailbox_worker_sources.json` is a separate, bounded static source
+snapshot for the fixed mailbox preparation worker. It records the fixed
+entrypoint, every file in its flat local Python import closure with exact byte
+length and SHA-256, and entry names in its actual `scripts/` search directory.
+Directory contents outside that search path are not added merely because they
+contain tests. All top-level entry names are captured, including possible
+extension-module candidates; adding a name can change import resolution even
+when it is outside the literal local import closure.
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/check_mailbox_worker_sources.py
+```
+
+The required project hook checks this record without rewriting it. Source,
+namespace or schema drift requires an explicit task-owned review and record
+update. The checker reuses the existing flat-import reader, which refuses
+untracked local inputs, relative/local package imports and direct dynamic or
+reflective import/execution forms requiring further review. Original bounded
+same-volume source reads check each file before and after reading. Source and
+namespace changes, missing files, symlinks, duplicate JSON fields and numeric/
+boolean type changes cannot silently match the recorded snapshot.
+
+| Static mailbox source-review component | Bound |
+| --- | --- |
+| Local Python source files | 128 |
+| Aggregate complete source bytes | 1MiB |
+| Script-directory namespace entries | 2048 |
+| Encoded source-review record | 256KiB |
+
+Focused controls rederive actual protected fixture bytes/hashes and falsify
+changed, added, removed and untracked sources, namespace shadow candidates,
+schema/types/duplicate fields, finite limits, unsafe imports and actual symlinks.
+They also check that an extension candidate changes the namespace while an
+unrelated test-directory file does not. The instrument has its own negative
+self-controls and is included in the normal required hook.
+
+This record is explicitly unselected DATA. It does not review unused file
+contents, standard-library/native dependencies or actual runtime behavior. It
+holds no file descriptor and grants no source-origin, Node, Call, spending,
+launch, completion or accounting permission. The existing selected-action
+profile/program/qualification record is unchanged. Actual Rust source,
+interpreter and private-work custody is the next owned step; native activation
+and the original channel/producer/full qualification gates remain separate.
+
 ### Retain an original call before its data write
 
 The source adds `MailboxHostLocalIntent::reserve_local_call(maximum)`. The

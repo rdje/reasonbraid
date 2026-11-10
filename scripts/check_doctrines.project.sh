@@ -195,6 +195,13 @@ if ! python3 -B scripts/check_guest_action_premises.py >/dev/null 2>&1; then
     exit 1
 fi
 
+# Distinct unselected mailbox worker source/namespace review DATA. This is no
+# runtime selection, original file custody or paid-authority proof (R1315).
+if ! python3 -B scripts/check_mailbox_worker_sources.py >/dev/null 2>&1; then
+    python3 -B scripts/check_mailbox_worker_sources.py >&2
+    exit 1
+fi
+
 # A cleanup plan that deletes a parent must delete the children that reference it
 # (`SIGNOFF-REPAIR.11.14.1.2`). The shared runtime checker already refuses such a
 # plan — and only when the suite RUNS. `migrations/0062` added a table with a key

@@ -6,13 +6,19 @@ use std::time::Instant;
 mod mailbox_child;
 #[cfg(test)]
 pub(in crate::node::mailbox::host::startup) use mailbox_child::assert_original_clock;
+#[cfg(unix)]
+pub(in crate::node) use mailbox_child::MailboxStartupFrames;
 #[cfg(test)]
 pub(in crate::node::mailbox::host::startup) use mailbox_child::{
     assert_canceled_child_startup, assert_original_child,
 };
+#[cfg(test)]
+pub(in crate::node::mailbox::host::startup) use mailbox_child::{
+    assert_canceled_input_send, assert_original_input,
+};
 pub use mailbox_child::{
-    MailboxHostChildPhase, MailboxHostClockPhase, PreparedMailboxHostChild,
-    PreparedMailboxHostClock,
+    MailboxHostChildPhase, MailboxHostClockPhase, MailboxHostInputPhase, PreparedMailboxHostChild,
+    PreparedMailboxHostClock, PreparedMailboxHostInput,
 };
 
 // Claim/complete marker only. The actual Command stays in the original channel;

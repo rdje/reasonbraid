@@ -9,14 +9,21 @@ mod mailbox_creator;
 pub(in crate::node::mailbox::host::startup) use mailbox_creator::assert_original_channel;
 #[cfg(test)]
 pub(in crate::node::mailbox::host::startup) use mailbox_creator::assert_original_clock;
+#[cfg(unix)]
+pub(in crate::node) use mailbox_creator::MailboxStartupFrames;
 #[cfg(test)]
 pub(in crate::node::mailbox::host::startup) use mailbox_creator::{
     assert_canceled_child_startup, assert_original_child,
 };
+#[cfg(test)]
+pub(in crate::node::mailbox::host::startup) use mailbox_creator::{
+    assert_canceled_input_send, assert_original_input,
+};
 pub use mailbox_creator::{MailboxHostChannelPhase, PreparedMailboxHostChannel};
 pub use mailbox_creator::{
-    MailboxHostChildPhase, MailboxHostClockPhase, MailboxHostLaunchPhase, PreparedMailboxHostChild,
-    PreparedMailboxHostClock, PreparedMailboxHostLaunch,
+    MailboxHostChildPhase, MailboxHostClockPhase, MailboxHostInputPhase, MailboxHostLaunchPhase,
+    PreparedMailboxHostChild, PreparedMailboxHostClock, PreparedMailboxHostInput,
+    PreparedMailboxHostLaunch,
 };
 
 // No original Host/Startup/Source backreference from the retained physical slot.

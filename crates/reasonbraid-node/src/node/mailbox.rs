@@ -15,6 +15,8 @@ mod closure;
 pub use closure::{ClosedMailboxOriginal, MailboxBeforeDispatchReason, MailboxCloseError};
 mod host;
 #[cfg(unix)]
+pub(in crate::node) use host::MailboxStartupFrames;
+#[cfg(unix)]
 pub(in crate::node) use host::MailboxWorkerInputs;
 #[cfg(unix)]
 pub use host::{
@@ -23,8 +25,9 @@ pub use host::{
 };
 #[cfg(unix)]
 pub use host::{
-    MailboxHostChildPhase, MailboxHostClockPhase, MailboxHostLaunchPhase, PreparedMailboxHostChild,
-    PreparedMailboxHostClock, PreparedMailboxHostLaunch,
+    MailboxHostChildPhase, MailboxHostClockPhase, MailboxHostInputPhase, MailboxHostLaunchPhase,
+    PreparedMailboxHostChild, PreparedMailboxHostClock, PreparedMailboxHostInput,
+    PreparedMailboxHostLaunch,
 };
 mod inspection;
 pub use host::{

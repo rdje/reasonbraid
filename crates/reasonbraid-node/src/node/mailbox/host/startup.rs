@@ -12,6 +12,8 @@ pub use frame::MailboxStartupReadyData;
 #[cfg(unix)]
 mod sources;
 #[cfg(unix)]
+pub(in crate::node) use sources::MailboxStartupFrames;
+#[cfg(unix)]
 pub(in crate::node) use sources::MailboxWorkerInputs;
 #[cfg(unix)]
 pub use sources::{
@@ -20,8 +22,9 @@ pub use sources::{
 };
 #[cfg(unix)]
 pub use sources::{
-    MailboxHostChildPhase, MailboxHostClockPhase, MailboxHostLaunchPhase, PreparedMailboxHostChild,
-    PreparedMailboxHostClock, PreparedMailboxHostLaunch,
+    MailboxHostChildPhase, MailboxHostClockPhase, MailboxHostInputPhase, MailboxHostLaunchPhase,
+    PreparedMailboxHostChild, PreparedMailboxHostClock, PreparedMailboxHostInput,
+    PreparedMailboxHostLaunch,
 };
 
 /// As-of local observation. ProfileHeld authenticates no worker or readiness.
@@ -269,6 +272,8 @@ pub(in crate::node::mailbox) async fn assert_original_startup_profile(
     let child = sources::assert_original_child(launch, writer).await;
     #[cfg(unix)]
     let clock = sources::assert_original_clock(child, writer).await;
+    #[cfg(unix)]
+    let input = sources::assert_original_input(clock, writer).await;
     assert_eq!(startup.monotonic_deadline(), cut);
     assert_eq!(host.monotonic_deadline(), first_cut);
 
@@ -276,7 +281,7 @@ pub(in crate::node::mailbox) async fn assert_original_startup_profile(
     disabled["enabled"] = serde_json::json!(false);
     std::fs::write(policy_path, serde_json::to_vec(&disabled).unwrap()).unwrap();
     #[cfg(unix)]
-    let denied = clock.check_local().await;
+    let denied = input.check_local().await;
     #[cfg(not(unix))]
     let denied = startup.check_local().await;
     std::fs::write(policy_path, serde_json::to_vec(policy_data).unwrap()).unwrap();
@@ -285,7 +290,7 @@ pub(in crate::node::mailbox) async fn assert_original_startup_profile(
 
     let block = writer.begin_with("BEGIN IMMEDIATE").await.unwrap();
     #[cfg(unix)]
-    let mut checking = Box::pin(clock.check_local());
+    let mut checking = Box::pin(input.check_local());
     #[cfg(not(unix))]
     let mut checking = Box::pin(startup.check_local());
     assert!(
@@ -315,7 +320,7 @@ pub(in crate::node::mailbox) async fn assert_original_startup_profile(
     ));
     assert_eq!(startup.profile().fixture_port(), 4313);
     #[cfg(unix)]
-    clock.finish_child_cleanup().await.unwrap();
+    input.finish_child_cleanup().await.unwrap();
 }
 
 #[cfg(all(test, unix))]
@@ -324,6 +329,14 @@ pub(in crate::node::mailbox) async fn assert_canceled_mailbox_child_startup(
     fixture: &reasonbraid_core::fixture::Fixture,
 ) {
     sources::assert_canceled_child_startup(intent, fixture).await;
+}
+
+#[cfg(all(test, unix))]
+pub(in crate::node::mailbox) async fn assert_canceled_mailbox_input_send(
+    intent: &MailboxHostLocalIntent,
+    fixture: &reasonbraid_core::fixture::Fixture,
+) {
+    sources::assert_canceled_input_send(intent, fixture).await;
 }
 
 #[cfg(test)]

@@ -7,13 +7,13 @@ use std::time::Instant;
 use super::{refused, MailboxWorkerEnvironment};
 use crate::node::host_admission::data_control::with_cleanup;
 use crate::node::host_admission::guest_control::SerialChannels;
-use crate::node::mailbox::MailboxWorkerInputs;
+use crate::node::mailbox::{MailboxStartupFrames, MailboxWorkerInputs};
 
 pub(in crate::node) struct MailboxChannel {
     state: Mutex<ChannelState>,
 }
 struct ChannelState {
-    channels: SerialChannels,
+    channels: Arc<SerialChannels>,
     command: Option<Command>,
     launch_attempted: bool,
     prepared: bool,
@@ -27,6 +27,8 @@ struct ChannelState {
     cleanup_error: Option<Arc<io::Error>>,
     clock_attempted: bool,
     clock_received: bool,
+    input_attempted: bool,
+    input_sent: bool,
     // Terminal file/environment guards outlive native stdio/child consumers;
     // they retain no original Host/Startup/slot and create no root cycle.
     inputs: Option<MailboxWorkerInputs>,
@@ -136,7 +138,7 @@ impl MailboxChannel {
         channels.check_preparation()?;
         let owner = Self {
             state: Mutex::new(ChannelState {
-                channels,
+                channels: Arc::new(channels),
                 command: None,
                 launch_attempted: false,
                 prepared: false,
@@ -150,6 +152,8 @@ impl MailboxChannel {
                 cleanup_error: None,
                 clock_attempted: false,
                 clock_received: false,
+                input_attempted: false,
+                input_sent: false,
                 inputs: None,
             }),
         };
@@ -188,7 +192,9 @@ impl MailboxChannel {
         }
         state.channels.check_preparation()?;
         state.command = Some(environment.fixed_command(cut)?);
-        let stdin = state.channels.take_stdin()?;
+        let stdin = Arc::get_mut(&mut state.channels)
+            .ok_or_else(|| refused("original mailbox creator shared before handoff"))?
+            .take_stdin()?;
         state
             .command
             .as_mut()
@@ -293,7 +299,9 @@ impl MailboxChannel {
             // Serial publication has a five-second operation bound. Cap this
             // one operation without replacing the retained overall startup cut.
             let io_cut = cut.min(Instant::now() + super::MAX_WAIT);
-            state.channels.publish(io_cut)?;
+            Arc::get_mut(&mut state.channels)
+                .ok_or_else(|| refused("original mailbox creator shared before publication"))?
+                .publish(io_cut)?;
             const CLOCK: &[u8] = b"RB-MAILBOX-CLOCK-1\n";
             let mut received = [0; CLOCK.len()];
             state.channels.read_exact_until(&mut received, io_cut)?;
@@ -311,6 +319,64 @@ impl MailboxChannel {
         let state = self.current_state()?;
         if !state.clock_received {
             return Err(refused("original mailbox clock not received"));
+        }
+        state.check()?;
+        remaining(cut)
+    }
+    /// Write only sealed original frames over the same actual published pipes.
+    /// The I/O borrow holds no child-state mutex, so original cancellation can
+    /// stop the writer while retaining reader/pool resources until actual join.
+    pub(in crate::node) fn send_input(
+        &self,
+        frames: &MailboxStartupFrames,
+        cut: Instant,
+    ) -> io::Result<()> {
+        let channels = {
+            let mut state = self
+                .state
+                .lock()
+                .map_err(|_| refused("original mailbox channel lock poisoned"))?;
+            if std::mem::replace(&mut state.input_attempted, true) {
+                return Err(refused("original mailbox input send already claimed"));
+            }
+            let checked = (|| {
+                remaining(cut)?;
+                frames.check(self, cut)?;
+                if !state.clock_received {
+                    return Err(refused("original mailbox clock required before input"));
+                }
+                state.check()
+            })();
+            if let Err(error) = checked {
+                return Err(state.retain_error(error));
+            }
+            state.channels.clone()
+        };
+        let io_cut = cut.min(Instant::now() + super::MAX_WAIT);
+        let result = (|| {
+            for frame in frames.frames() {
+                channels.write_all_until(frame, io_cut)?;
+            }
+            remaining(cut)
+        })();
+        let mut state = self
+            .state
+            .lock()
+            .map_err(|_| refused("original mailbox channel lock poisoned"))?;
+        let result = result.and_then(|()| {
+            // Preserve the actual completed write even if a later current check
+            // refuses. Neither this flag nor success proves receiver acceptance.
+            state.input_sent = true;
+            state.check()?;
+            remaining(cut)
+        });
+        result.map_err(|error| state.retain_error(error))
+    }
+    pub(in crate::node) fn check_input_sent(&self, cut: Instant) -> io::Result<()> {
+        remaining(cut)?;
+        let state = self.current_state()?;
+        if !state.input_sent {
+            return Err(refused("original mailbox full input not sent"));
         }
         state.check()?;
         remaining(cut)

@@ -72,7 +72,10 @@ controls with retained thread joins and unchanged full hold/first cut. Actual
 original bootstrap/exact mailbox clock now passes focused native one/eight-slot,
 wrong-preface and original alias/current-check controls. A reproduced poisoned
 job wait now joins before returning failure, and cleanup requires joined jobs.
-Full input/Ready exchange, broader lifecycle recovery and
+The original full-input sender now passes focused write/claim/alias/current and
+canceled-send/cleanup job controls with full hold/first cut preserved. Those
+checks use private missing profiles and establish no reader acceptance or Ready.
+Actual Ready/file-preparation qualification, broader lifecycle recovery and
 full loaded-source/runtime qualification are still pending. Ownership and the
 retained diagnostic are under `docs/tasks/PEER-COLLAB.md` and
 `docs/tasks/artifacts/peer-collab/mailbox_bytecode_2026_11_10/README.md`.

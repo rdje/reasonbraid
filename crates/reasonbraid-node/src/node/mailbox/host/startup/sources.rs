@@ -7,9 +7,15 @@ use std::time::Instant;
 mod environment;
 #[cfg(test)]
 pub(in crate::node::mailbox::host::startup) use environment::assert_original_clock;
+#[cfg(unix)]
+pub(in crate::node) use environment::MailboxStartupFrames;
 #[cfg(test)]
 pub(in crate::node::mailbox::host::startup) use environment::{
     assert_canceled_child_startup, assert_original_child,
+};
+#[cfg(test)]
+pub(in crate::node::mailbox::host::startup) use environment::{
+    assert_canceled_input_send, assert_original_input,
 };
 mod files;
 #[cfg(test)]
@@ -19,8 +25,9 @@ pub use environment::{
     PreparedMailboxHostEnvironment,
 };
 pub use environment::{
-    MailboxHostChildPhase, MailboxHostClockPhase, MailboxHostLaunchPhase, PreparedMailboxHostChild,
-    PreparedMailboxHostClock, PreparedMailboxHostLaunch,
+    MailboxHostChildPhase, MailboxHostClockPhase, MailboxHostInputPhase, MailboxHostLaunchPhase,
+    PreparedMailboxHostChild, PreparedMailboxHostClock, PreparedMailboxHostInput,
+    PreparedMailboxHostLaunch,
 };
 
 // No Host/Startup backreference. The original startup retains this slot, while

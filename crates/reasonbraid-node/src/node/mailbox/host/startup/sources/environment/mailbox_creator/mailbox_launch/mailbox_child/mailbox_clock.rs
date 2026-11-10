@@ -5,10 +5,33 @@ use super::{
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
 use std::time::Instant;
+mod mailbox_send;
+pub(in crate::node) use mailbox_send::MailboxStartupFrames;
+#[cfg(test)]
+pub(in crate::node::mailbox::host::startup) use mailbox_send::{
+    assert_canceled_input_send, assert_original_input,
+};
+pub use mailbox_send::{MailboxHostInputPhase, PreparedMailboxHostInput};
 
 pub(super) struct ClockSlot {
     observed: AtomicBool,
     pub(super) native: Job,
+    input: OnceLock<Arc<mailbox_send::SendSlot>>,
+    #[cfg(test)]
+    before_send_return: OnceLock<Arc<dyn Fn() + Send + Sync>>,
+}
+impl ClockSlot {
+    pub(super) async fn join_input(&self) -> Result<(), Arc<std::io::Error>> {
+        match self.input.get() {
+            Some(slot) if slot.native.get().is_some() => wait(&slot.native).await,
+            _ => Ok(()),
+        }
+    }
+    pub(super) fn input_joined(&self) -> bool {
+        self.input
+            .get()
+            .is_none_or(|slot| super::joined(&slot.native))
+    }
 }
 
 /// As-of original I/O DATA only, never a timestamp, Ready or execution grant.
@@ -61,6 +84,9 @@ impl PreparedMailboxHostChild {
         let slot = Arc::new(ClockSlot {
             observed: AtomicBool::new(false),
             native: OnceLock::new(),
+            input: OnceLock::new(),
+            #[cfg(test)]
+            before_send_return: OnceLock::new(),
         });
         {
             let _gate = self

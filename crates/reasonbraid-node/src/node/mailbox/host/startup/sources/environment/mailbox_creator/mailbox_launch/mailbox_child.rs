@@ -6,10 +6,19 @@ use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Instant;
 
 mod mailbox_clock;
+#[cfg(unix)]
+pub(in crate::node) use mailbox_clock::MailboxStartupFrames;
+#[cfg(test)]
+pub(in crate::node::mailbox::host::startup) use mailbox_clock::{
+    assert_canceled_input_send, assert_original_input,
+};
 mod mailbox_job;
 #[cfg(test)]
 pub(in crate::node::mailbox::host::startup) use mailbox_clock::assert_original_clock;
-pub use mailbox_clock::{MailboxHostClockPhase, PreparedMailboxHostClock};
+pub use mailbox_clock::{
+    MailboxHostClockPhase, MailboxHostInputPhase, PreparedMailboxHostClock,
+    PreparedMailboxHostInput,
+};
 use mailbox_job::NativeJob;
 type Job = OnceLock<Result<NativeJob, Arc<io::Error>>>;
 
@@ -237,12 +246,20 @@ impl PreparedMailboxHostLaunch {
         } else {
             Ok(())
         };
-        let start = start.and(clock);
+        let input = if let Some(clock) = slot.clock.get() {
+            clock.join_input().await
+        } else {
+            Ok(())
+        };
+        let start = start.and(clock).and(input);
         let cleanup = wait(&slot.cleanup).await;
         if cleanup.is_ok()
             && joined(&slot.start)
             && joined(&slot.cleanup)
-            && slot.clock.get().is_none_or(|clock| joined(&clock.native))
+            && slot
+                .clock
+                .get()
+                .is_none_or(|clock| joined(&clock.native) && clock.input_joined())
         {
             slot.cleaned.store(true, Ordering::Release);
         }

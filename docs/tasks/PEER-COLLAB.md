@@ -35647,12 +35647,56 @@ silently promoted.
                             control, retaining defaults and production30s bounds.
 
                       - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.3.2.3`
-                        Status: `pending`
+                        Status: `active`
                         Goal: original first-cut bounded full input send and
                           once-only actual Ready receive/closed decoder; retain
                           original native owner across I/O/check cancellation.
                         Acceptance: focused actual wire/source/current gate and
                           full extent controls; no VM/query/paid grant from Ready.
+                        Children:1 actual original bounded preparation/full-input
+                          send and cancelable native ownership;2 actual Ready
+                          receive/closed parse and real pinned file-preparation
+                          positives/refusals. Commit coherent leaves separately.
+                        - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.3.2.3.1`
+                          Status: `done`
+                          Owner: REASONBRAID-REPAIR-1327 before code.
+                          Goal: original clock claims bounded prepare/full-input
+                            send before waits, retains exact immutable original
+                            frames/native job before awaits, complete-only actual
+                            sent custody/current gates and first cut preserved.
+                          Native ownership: share same actual SerialChannels by
+                            Arc only after creator publication/clock so send I/O
+                            holds no child-state mutex; original cancel can stop
+                            writer while retaining reader/source pool/guards.
+                            No endpoint duplication or Host/slot backreference.
+                          Acceptance: actual original once/alias/current checks,
+                            cancellation/native send/cleanup and bounded framing,
+                            unchanged original scope/full hold/cut; sent DATA is
+                            not reader acceptance/Ready or source/paid permission.
+                            Same cleanup consumes registered send job; no reset.
+                          Verification: attached R1327 record; nine focused
+                            controls pass. No reader acceptance/Ready or full
+                            native file-preparation qualification is claimed.
+                          Commit: REASONBRAID-REPAIR-1327; exact hash through Git.
+                        - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.3.2.3.2`
+                          Status: `pending`
+                          Goal: actual once Ready read with bounded closed decoder
+                            from same original sender/channel and native job;
+                            real file-preparation positive and source refusals.
+                          Acceptance: actual scope/bytes/cut/current/alias/cleanup
+                            and owned positive/refusal controls; Ready authorizes
+                            no VM/query/Call/provider/accounting. Current Python
+                            positive controls use patched small asset pins and
+                            cannot qualify unchanged fixed native mailbox main.
+                          Protected dependency data: R1190 measured artifact
+                            target/harness-gateway-probes/guest-composite/f7fa13e6ec564b42b6b6b700e6268427
+                            and publisher assets target/harness-gateway-probes/assets
+                            exist; immutable read/revalidation only, no old receipt
+                            relabel or VM start. Installed qemu path discovered as
+                            read-only toolchain dependency, no query. Fresh private
+                            operator/runtime/provider/cert/work fixture only;
+                            1GiB sparse disk verification/asset streaming needs
+                            fresh host RAM admission, one intensive own job.
 
                     - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.3.3`
                       Status: `pending`
@@ -35679,6 +35723,10 @@ silently promoted.
                 Acceptance: actual focused receipts, exact positive/refusal/
                   cancel/current cut and cleanup checks, no inherited native or
                   full feature/production qualification.
+                Include full-size/backpressure/partial-write/input I/O-cut
+                  and initial/final send-factory SQL cancellation faults. R1327
+                  proves actual writes and cancellation after a completed write
+                  with native job retained, not every blocked/partial-write path.
                 Include dedicated clock-job I/O cancellation/cut faults;
                   R1326 proves actual clock/claim/current gates and same cleanup
                   inclusion, not every canceled/incomplete clock factory path.
@@ -39866,7 +39914,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.2.3.3.2.2.3.2.3` | `pending` | Clock/join controls and final valid25s native/original profile checks pass with bounded I/O subcut and unchanged overall cut. Implement full input/Ready; broader recovery and Call/credential/producer/full gates remain separate |
+| 1 | `PEER-COLLAB.4.4.6.2.3.3.2.2.3.2.3.2` | `pending` | Original bounded input writes/aliases/current and canceled send/cleanup pass focused controls. Implement actual Ready/closed decoder and real pinned file-preparation positive; broader recovery and Call/credential/producer/full gates remain separate |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -69144,3 +69192,84 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   mailbox closure; explicit selected review includes newly changed Rust frame
   test caps. Qualified runtime/profile/program/eight records remain unchanged.
 - Commit: REASONBRAID-REPAIR-1326 (leaf PEER-COLLAB.4.4.6.2.3.3.2.2.3.2.2.3).
+
+
+## Change record — PEER-COLLAB.4.4.6.2.3.3.2.2.3.2.3.1
+
+- Change record: 2026-11-10 | REASONBRAID-REPAIR-1327 | Retain original full-input write custody and its native job
+- Behavior: original clock claims preparation/full-input send before waits,
+  retains exact immutable original frames/native job before awaits and returns
+  complete write aliases only after actual I/O/current checks. Same actual
+  published pipes are Arc-shared without FD duplication or child-state mutex
+  during writes; original cleanup includes the send job and stops original writer.
+- Limits: native write/current/ownership proof, no reader acceptance, Ready,
+  file-preparation, Call/credential/producer/VM/query/provider/paid/accounting or
+  full qualification. Private missing-profile fixture cannot establish Ready.
+  Full-size/backpressure/partial-write/cut and factory-cancel faults retain later4
+  owner. Ordinary worker roots keep mailbox unselected; no historical attribution.
+- Documentation: current
+- [x] **ROOT CAUSE / ISSUE** — clean561e97e4 original clock has actual transfer/
+  preface but no full-input send/retained job. Read original bounded frame/input
+  producers, fixed child receive/preparation path, all current gates/cuts, native
+  serial read/write/cancel and same-source cleanup before edits. Native I/O must
+  not hold child-state mutex while cleanup needs it to stop writer/direct child.
+  Split sender1 from Ready/real pinned file-preparation2 before source changes;
+  review actual R1190 artifact/dependency data without modifying or relabeling it.
+- [x] **FIX** — original ClockSlot retains once SendSlot with exact immutable
+  frames/native job/complete marker, no Host/slot backreference. Frames retain
+  actual physical owner and first cut, check identity/count/prefix/length/total;
+  only actual original clock factory constructs them, no external data/endpoint/
+  path/cut input. Derive remaining preparation after actual clock, encode complete
+  retained run, store frames before final current wait/native spawn. A retained
+  standard native job writes all frames under one <=5s subcut capped by original
+  overall cut, never renewed per record. Physical sender claims once and keeps
+  actual write completion on later refusal; source/current post-checks still bind.
+  Sealed Unix PreparedMailboxHostInput, phase/getter/errors and exports updated;
+  Sent is as-of actual write DATA, no receiver/liveness/readiness permission.
+  SerialChannels Arc retains same actual reader/writer/pool, mutable creator
+  stdin/publication requires Arc::get_mut before any native I/O sharing. Send
+  borrows actual Arc outside child-state mutex; no FD clone or new allocation.
+  Same cleanup joins start/clock/send/cleanup and checks every actual joined
+  state before completed marker; registration/final mark serialized with closing.
+- [x] **ADDRESSED / ORIGINAL** — project_env cargo test --locked -j1
+  -p reasonbraid-node --lib
+  node::mailbox::preparation::tests::preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reconstructing_rows
+  -- --nocapture --test-threads=1 exits0:1 passed/196 filtered4.04s,
+  compile23.57s, target/mailbox-input-send_2026-11-10/original.log. Actual original
+  fixed worker gets native writes; concurrent claim, complete alias/handle loss,
+  same actual frame/physical identity/cut, canceled current SQL check and post-wait
+  policy/changed-profile-name refusal pass through input handle. Full original
+  hold/first cut/attempt/weak registry/earlier host/profile/channel/child/clock
+  predicates remain. Runtime/provider paths now belong to actual test fixture
+  and are asserted absent, preventing unintended access to a shared target path.
+- [x] **CANCEL / CLEANUP** — same control adds sixth actual private original via
+  actual claim/receipt/prepare/host/intent, no row/phase reconstruction. After real
+  send, native thread pauses outside state mutex retaining actual frame/physical
+  guards, no root backreference. Factory abort leaves Claimed/no complete alias;
+  replay refuses. Original cleanup requests EOF and direct child wait before send
+  thread returns, then remains pending for actual native join. Cleanup-future
+  abort retains jobs; release checkpoint and same cleanup consumes original
+  start/clock/send/cleanup handles/results, repeat harmless. Actual whole hold/
+  first cut unchanged, no accounting credit. This tests native-job cancellation
+  after actual write, not all blocked or partial-write/cut fault cases.
+- [x] **NO REGRESSION** — same focused cargo command terminal_input_tests::
+  exits0:5 passed/192 filtered2.14s (native.log): actual one/eight-slot25s clock,
+  wrong-preface/flags/cut, actual native spawn error/stdin/cause, first-cut expiry,
+  exclusive Drop/ECHILD observer and terminal guard lifetime. Physical
+  mailbox_channel::tests:: exits0:2 passed/195 filtered0.00s (physical.log).
+  Exact serial_transport_cancel_preserves_actual_reader_pool_and_writer_borrow
+  exits0:1 passed/196 filtered0.00s (serial-cancel.log), actual writer borrow/cancel
+  retains original reader/pool FDs until return. All native jobs and server task
+  consumed0, -j1/single test thread; fresh native RAM admission in ram-before.json,
+  no peak/continuous or full CI claim. No broad unrelated verification campaign.
+- [x] **LOCKSTEP / PREMISES** — messages book documents actual sender API,
+  sealed bounded frames, immutable first cut/single I/O cut, shared actual native
+  owner/cleanup, aliases/incomplete claim/current refusal and no-receiver-proof
+  limits. Qualification review reports focused writes only. Explicitly review13
+  changed Rust inputs plus new mailbox_send in selected map425→426; runtime/
+  program/eight qualification records and mailbox80-file Python snapshot unchanged.
+  Single record/tree/index/pointer select Ready2, with actual protected inputs
+  and RAM requirement durably recorded; composed4 owns larger/cancel fault cases.
+  Finish record before generated views, normal hooks/commit, brief0/clean boundary
+  before Ready source edits. Full checkpoint/remote remain later mandatory gates.
+- Commit: REASONBRAID-REPAIR-1327 (leaf PEER-COLLAB.4.4.6.2.3.3.2.2.3.2.3.1).

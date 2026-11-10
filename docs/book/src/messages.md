@@ -2292,7 +2292,7 @@ current check then refuses. Phase, PID and exit data cannot construct custody.
 If startup errors or its future is canceled, retain `launch` and call
 `launch.finish_child_cleanup().await`. This recovers the same incomplete claim,
 requests original EOF, waits on the exact Child and consumes the registered
-startup, clock and cleanup jobs.
+startup, clock, input-send and cleanup jobs.
 It needs no live work cut or successful current admission. A canceled cleanup
 future leaves the same jobs available for another cleanup wait. Registration
 and cleanup are ordered so a new start job cannot appear after cleanup has
@@ -2352,8 +2352,8 @@ The fixed child captures its local origin before sending this preface. A later
 actual sender must derive remaining whole milliseconds **after** receiving it,
 from the Node's earlier original cut. The child's origin precedes that remaining
 time calculation, so applying that remaining duration cannot extend the Node
-cut. Existing pure frame/codec methods remain DATA only; full input send and Ready
-receipt are the next implementation task.
+cut. Existing pure frame/codec methods remain DATA only. The actual sender
+follows below; Ready receipt is still a separate implementation task.
 
 Focused native checks pass actual one/eight-slot import and exact clock, repeat/
 expired-check/changed-flag refusal, and a deliberately wrong preface injected
@@ -2364,6 +2364,59 @@ clock claims, complete aliases, handle loss, canceled current checks and post-wa
 policy/profile refusal through the clock handle. Dedicated clock I/O-cancellation
 faults and broader verification remain pending. No full input, Ready, Call, VM,
 provider, paid-use or full loaded-source qualification follows from this clock.
+
+#### Send the original preparation and full input once
+
+`clock.send_startup_input().await` claims once before any wait. It derives the
+preparation frame after the actual clock receipt, encodes the complete retained
+original run, and stores those immutable frames before the final current check
+and native job await. It accepts no supplied input, endpoint, path or deadline.
+Each frame's actual prefix/length, the frame count and total stream size are
+bounded. The frames retain their same actual physical owner and first cut,
+without a Host or task-slot backreference.
+
+```rust
+let clock = child.receive_startup_clock().await?;
+let sent = clock.send_startup_input().await?;
+sent.check_local().await?;
+sent.finish_child_cleanup().await?;
+```
+
+One native job writes the preparation and every full-input record under a
+single I/O subcut of at most five seconds, capped by the original startup cut.
+The remaining lifetime is never recalculated per chunk. After actual clock
+transfer, I/O borrows the same channel through `Arc`; it holds no child-state
+mutex while writing. No descriptors are duplicated. Cleanup can stop the
+original writer while retaining the actual reader, pool and terminal file guards.
+Mutable creator handoff/publication requires exclusive ownership before sharing.
+
+The sealed `PreparedMailboxHostInput` retains that original clock and completed
+write slot. `clock.retained_input()` aliases only a complete write; the phase
+values `Unclaimed`, `Claimed` and `Sent` remain DATA. `Sent` records the native
+write and current post-checks. Reader acceptance, file preparation and Ready
+still require their own actual receipts. A child may already have exited while
+its original unwaited custody remains held. The current check supplies no
+liveness or spending promise.
+
+Error or cancellation retains the input claim, any prepared frames, native job
+and partial actual write. The same launch/child/clock/input cleanup consumes the
+registered send job before reporting completed direct cleanup; no send is
+replayed and no accounting credit follows from stop or exit. Registration and
+final completion use the original cleanup gate, with no native mutex across an
+await. Source/profile/policy/state/environment and first-cut gates repeat around
+waits and after I/O.
+
+Focused original HTTP/SQLite/native controls pass actual writes, concurrent
+claim, complete aliases, handle loss, canceled current checks and post-wait
+policy/profile refusal. A different actual original is canceled after its real
+write while the native send thread is paused. Cleanup reaps the child before
+that thread returns, survives its own future's cancellation, then joins every
+original job. Full hold and first cut stay unchanged. The fixture's runtime and
+provider names are private missing paths, so these checks establish write
+custody without claiming Ready. Existing native child/clock/FD and shared serial
+writer-borrow cancellation controls pass. Full-size/backpressure/partial-write
+faults and broader qualification remain separately owned. Ready, Call, VM,
+provider and paid-use activation remain pending.
 
 ### Retain an original call before its data write
 

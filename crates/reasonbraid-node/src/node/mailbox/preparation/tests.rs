@@ -74,7 +74,17 @@ async fn preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reco
         RequestId::new(),
         MailboxCommandId::new(),
     );
-    let data = policy(tenant, role, sender);
+    let mut data = policy(tenant, role, sender);
+    let base = fixture
+        .path()
+        .strip_prefix(reasonbraid_core::repository_root().unwrap())
+        .unwrap()
+        .to_str()
+        .unwrap();
+    data["runtime_profile"] = json!(format!("{base}/unopened-runtime.json"));
+    data["provider_profile"] = json!(format!("{base}/unopened-provider.json"));
+    assert!(!fixture.join("unopened-runtime.json").exists());
+    assert!(!fixture.join("unopened-provider.json").exists());
     std::fs::write(&policy_path, serde_json::to_vec(&data).unwrap()).unwrap();
     let issued = server_now() - TimeDelta::milliseconds(500);
     let expiry = server_now() + TimeDelta::minutes(10);
@@ -117,6 +127,14 @@ async fn preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reco
     frame5["result"]["command"]["root"]["root_message_id"] = json!("input5");
     frame5["result"]["command"]["reservation"]["reservation_id"] =
         json!(reasonbraid_core::MailboxReservationId::new());
+    let (key6, command6) = (RequestId::new(), MailboxCommandId::new());
+    let mut frame6 = frame5.clone();
+    frame6["result"]["request_id"] = json!(key6);
+    frame6["result"]["command"]["command_id"] = json!(command6);
+    frame6["result"]["command"]["input"]["message_id"] = json!("input6");
+    frame6["result"]["command"]["root"]["root_message_id"] = json!("input6");
+    frame6["result"]["command"]["reservation"]["reservation_id"] =
+        json!(reasonbraid_core::MailboxReservationId::new());
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let url = format!("http://{}", listener.local_addr().unwrap());
     let node = open(&path, &url, id).await;
@@ -147,6 +165,7 @@ async fn preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reco
             let frame3 = frame3.clone();
             let frame4 = frame4.clone();
             let frame5 = frame5.clone();
+            let frame6 = frame6.clone();
             let config_path = config_path.clone();
             let config = config.clone();
             async move {
@@ -157,7 +176,7 @@ async fn preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reco
                 assert_eq!(request.as_parts().lease_epoch, 7);
                 let value = match request.as_parts().operation {
                     MailboxWireOperation::Claim { request_id } => {
-                        assert!(request_id == key || request_id == key2 || request_id == key3 || request_id == key4 || request_id == key5);
+                        assert!(request_id == key || request_id == key2 || request_id == key3 || request_id == key4 || request_id == key5 || request_id == key6);
                         assert!(controller.mailbox_claim(request_id).await.unwrap().is_some());
                         if request_id == key {
                             frame
@@ -167,12 +186,14 @@ async fn preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reco
                             frame3
                         } else if request_id == key4 {
                             frame4
-                        } else {
+                        } else if request_id == key5 {
                             frame5
+                        } else {
+                            frame6
                         }
                     }
                     MailboxWireOperation::Receipt { command_id } => {
-                        assert!(command_id == command || command_id == command2 || command_id == command3 || command_id == command4 || command_id == command5);
+                        assert!(command_id == command || command_id == command2 || command_id == command3 || command_id == command4 || command_id == command5 || command_id == command6);
                         assert!(controller.mailbox_command(command_id).await.unwrap().is_some());
                         json!({"channel_version":9,"result":{
                             "kind":"received","command_id":command_id,"exposed_at":issued,
@@ -180,7 +201,7 @@ async fn preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reco
                         }})
                     }
                     MailboxWireOperation::CheckStart { command_id } => {
-                        assert!(command_id == command || command_id == command2 || command_id == command3 || command_id == command4 || command_id == command5);
+                        assert!(command_id == command || command_id == command2 || command_id == command3 || command_id == command4 || command_id == command5 || command_id == command6);
                         count.fetch_add(1, Ordering::SeqCst);
                         let attempt = controller.mailbox_attempt(command_id).await.unwrap().unwrap();
                         assert_eq!(attempt.status, ProviderAttemptState::Prepared);
@@ -670,6 +691,37 @@ async fn preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reco
             );
         }
 
+        #[cfg(unix)]
+        {
+            let MailboxClaimProgress::Original {
+                original: send_original,
+                ..
+            } = node
+                .claim_mailbox_delivery(key6, &policy_name)
+                .await
+                .unwrap()
+            else {
+                panic!("expected actual input-send original")
+            };
+            let prepared = node
+                .prepare_mailbox_original(&send_original, &policy_name)
+                .await
+                .unwrap();
+            let send_hold = prepared.local_hold().clone();
+            let host = node
+                .attach_mailbox_host(prepared, &policy_name)
+                .await
+                .unwrap();
+            let send_cut = host.monotonic_deadline();
+            let intent = host.record_local_start_intent().await.unwrap();
+            crate::node::mailbox::host::assert_canceled_mailbox_input_send(&intent, &fixture).await;
+            assert_eq!(host.monotonic_deadline(), send_cut);
+            assert_eq!(
+                reader.mailbox_local_hold(command6).await.unwrap().unwrap(),
+                send_hold
+            );
+        }
+
         // A second actual original's confirmed hold loss is refused, not repaired.
         let MailboxClaimProgress::Original {
             original: missing, ..
@@ -710,7 +762,7 @@ async fn preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reco
         assert_eq!(node.journal().counts().await.unwrap(), counts);
         assert_eq!(
             checks.load(Ordering::SeqCst),
-            if cfg!(unix) { 10 } else { 9 }
+            if cfg!(unix) { 11 } else { 9 }
         );
         assert!(!format!("{host:?}").contains(TOKEN));
         let weak = Arc::downgrade(&node.mailbox);

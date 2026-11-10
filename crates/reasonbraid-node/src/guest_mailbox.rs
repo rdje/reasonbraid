@@ -1,4 +1,4 @@
-//! Full-bound mailbox run/answer DATA. No runtime, original owner or SDK adapter.
+//! Full-bound mailbox DATA and operator file custody; no runtime or host owner.
 use chrono::{DateTime, Utc};
 use reasonbraid_adapter::RunRequest;
 use reasonbraid_core::{
@@ -13,8 +13,8 @@ mod source;
 pub use source::MAX_MAILBOX_SOURCE_REQUEST_BYTES;
 mod profile;
 pub use profile::{
-    GuestMailboxProfile, MAILBOX_CLI_OTHER_BYTES, MAX_MAILBOX_CLI_CAPTURE_BYTES,
-    MAX_MAILBOX_PROFILE_JSON_BYTES,
+    GuestMailboxProfile, HeldGuestMailboxProfile, MAILBOX_CLI_OTHER_BYTES,
+    MAX_MAILBOX_CLI_CAPTURE_BYTES, MAX_MAILBOX_PROFILE_JSON_BYTES,
 };
 mod input;
 pub use answer::{

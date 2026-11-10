@@ -14,8 +14,26 @@ pub(crate) fn read(_relative: &str, _maximum: usize) -> std::io::Result<Vec<u8>>
     ))
 }
 
+#[cfg(not(any(target_os = "macos", target_os = "linux")))]
+pub(crate) struct HeldConfiguration;
+
+#[cfg(not(any(target_os = "macos", target_os = "linux")))]
+impl HeldConfiguration {
+    pub(crate) fn open(relative: &str, maximum: usize) -> std::io::Result<Self> {
+        read(relative, maximum).map(|_| Self)
+    }
+
+    pub(crate) fn bytes(&self) -> &[u8] {
+        &[]
+    }
+
+    pub(crate) fn check(&self) -> std::io::Result<()> {
+        read("", 0).map(|_| ())
+    }
+}
+
 #[cfg(any(target_os = "macos", target_os = "linux"))]
-pub(crate) use supported::read;
+pub(crate) use supported::{read, HeldConfiguration};
 
 #[cfg(any(target_os = "macos", target_os = "linux"))]
 mod supported {
@@ -107,33 +125,74 @@ mod supported {
         Ok(metadata)
     }
 
+    /// Private filesystem custody only; never a host or execution owner.
+    pub(crate) struct HeldConfiguration {
+        root: File,
+        file: File,
+        relative: String,
+        maximum: usize,
+        stamp: Stamp,
+        bytes: Vec<u8>,
+    }
+
+    impl HeldConfiguration {
+        pub(crate) fn open(relative: &str, maximum: usize) -> io::Result<Self> {
+            crate::configuration_path::relative(relative)?;
+            if maximum == 0 {
+                return Err(refused());
+            }
+            let path = reasonbraid_core::repository_root()?;
+            let root = File::from(open(&path, DIRECTORY, Mode::empty())?);
+            let device = root.metadata()?.dev();
+            protected(&root, device)?;
+            let file = open_named(&root, relative, device)?;
+            let before = snapshot(&file, device, maximum)?;
+            let mut bytes = vec![0; before.len() as usize];
+            file.read_exact_at(&mut bytes, 0)?;
+            let held = Self {
+                root,
+                file,
+                relative: relative.into(),
+                maximum,
+                stamp: Stamp::from(&before),
+                bytes,
+            };
+            held.check()?;
+            Ok(held)
+        }
+
+        pub(crate) fn bytes(&self) -> &[u8] {
+            &self.bytes
+        }
+
+        pub(crate) fn check(&self) -> io::Result<()> {
+            let root_metadata = self.root.metadata()?;
+            let device = root_metadata.dev();
+            protected(&self.root, device)?;
+            if Stamp::from(&snapshot(&self.file, device, self.maximum)?) != self.stamp {
+                return Err(refused());
+            }
+            let mut bytes = vec![0; self.bytes.len()];
+            self.file.read_exact_at(&mut bytes, 0)?;
+            // Rediscover the root and every protected parent. Equal replacement
+            // bytes cannot substitute another inode for the retained file.
+            let path = reasonbraid_core::repository_root()?;
+            let current_root = File::from(open(&path, DIRECTORY, Mode::empty())?);
+            let current_metadata = protected(&current_root, device)?;
+            let named = open_named(&current_root, &self.relative, device)?;
+            if (current_metadata.dev(), current_metadata.ino())
+                != (root_metadata.dev(), root_metadata.ino())
+                || bytes != self.bytes
+                || Stamp::from(&snapshot(&self.file, device, self.maximum)?) != self.stamp
+                || Stamp::from(&snapshot(&named, device, self.maximum)?) != self.stamp
+            {
+                return Err(refused());
+            }
+            Ok(())
+        }
+    }
+
     pub(crate) fn read(relative: &str, maximum: usize) -> io::Result<Vec<u8>> {
-        crate::configuration_path::relative(relative)?;
-        if maximum == 0 {
-            return Err(refused());
-        }
-        let path = reasonbraid_core::repository_root()?;
-        let root = File::from(open(&path, DIRECTORY, Mode::empty())?);
-        let root_metadata = root.metadata()?;
-        let device = root_metadata.dev();
-        protected(&root, device)?;
-        let file = open_named(&root, relative, device)?;
-        let before = snapshot(&file, device, maximum)?;
-        let stamp = Stamp::from(&before);
-        let mut bytes = vec![0; before.len() as usize];
-        file.read_exact_at(&mut bytes, 0)?;
-        // Reopen from the runtime root to detect replaced names as well as
-        // mutation through the held descriptor. Copying data grants no permit.
-        let current_root = File::from(open(&path, DIRECTORY, Mode::empty())?);
-        let current_metadata = protected(&current_root, device)?;
-        let named = open_named(&current_root, relative, device)?;
-        if (current_metadata.dev(), current_metadata.ino())
-            != (root_metadata.dev(), root_metadata.ino())
-            || Stamp::from(&snapshot(&file, device, maximum)?) != stamp
-            || Stamp::from(&snapshot(&named, device, maximum)?) != stamp
-        {
-            return Err(refused());
-        }
-        Ok(bytes)
+        Ok(HeldConfiguration::open(relative, maximum)?.bytes)
     }
 }

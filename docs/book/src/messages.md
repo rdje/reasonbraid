@@ -2097,6 +2097,39 @@ original owner, hold, current permission, execution or accounting credit. Comple
 held-source/entrypoint/image preparation and startup/source/producer integration
 under the original mailbox host remain next. Public8/7 and current worker/runtime selection remain unchanged.
 
+#### Retain the operator profile source
+
+`GuestMailboxProfile::hold_file(relative)` returns a non-cloneable
+`HeldGuestMailboxProfile`. It retains the protected operator file and repository
+root descriptors, exact bounded bytes and original metadata. The shared
+configuration reader supplies the same protection to this owner and the existing
+snapshot loaders.
+
+```rust
+let held_profile = GuestMailboxProfile::hold_file(
+    "target/mailbox-operator/mailbox-profile.json",
+)?;
+held_profile.check_source()?; // Repeat after waits and before consuming the source.
+let settings_data = held_profile.profile();
+let requested_startup = settings_data.startup_lifetime();
+// Keep held_profile through the consumer's cleanup.
+```
+
+`check_source()` reads the held bytes again and reopens the original protected
+name from the current repository root. In-place changes, replacement with equal
+bytes, changed permissions or links, and untrusted or replaced parent paths
+refuse. A valid replacement can be loaded as a new snapshot; it cannot replace
+the source retained by an earlier owner. `profile()` and its clones remain
+immutable data, including after a source check refuses.
+
+Source checks are available after a deadline for inspection and cleanup. They
+do not renew time or prove current local/server policy, original mailbox host
+or Call provenance. No referenced runtime, artifact, certificate, provider
+profile, credential, socket or process is opened. Actual startup/channel/Ready,
+held request and credential binding remain separate implementation steps under
+the original mailbox host. This file owner cannot authorize a producer or
+release a reservation.
+
 ### Independent complete mailbox CLI projection
 
 `scripts/harness_mailbox_answer.py` projects supplied bounded CLI capture DATA:

@@ -35117,6 +35117,57 @@ silently promoted.
                 Ready/frame/source checks through original host custody, retaining
                 first cut/cancel/FD/child/native joins and spent claims.
               Dependency: original host3/profile2 before actual producer4.
+              Resume2026-11-10: director full PNT supersedes historical stop.
+                Source recovery: original mailbox host/call intents exist, but
+                no mailbox-specific startup owner, fixed worker or original
+                Ready/Call channel is implemented. Contribution control and
+                WorkerFiles require ordinary task/root owners; no conversion.
+              Mechanism coverage before source edits:
+                .1 owns exact protected operator profile file/name/bytes custody;
+                .2 owns sealed original host startup, fixed source/channel/Ready
+                and input frames, first cut/cancel and retained cleanup;
+                .3 owns actual Call/request/profile/credential/source association
+                after waits, coordinated with original host3.2.4;
+                .4 owns focused composed preparation/refusal/cancel checks.
+                Actual producer/terminal/accounting/full proof remain4/5/3.3/9.
+              - ID: `PEER-COLLAB.4.4.6.2.3.3.1`
+                Status: `done`
+                Owner: REASONBRAID-REPAIR-1307 before code changes.
+                Goal: hold actual protected mailbox operator file descriptor,
+                  root/name/metadata and exact bounded bytes for repeated source
+                  checks; reuse one shared file reader rather than copying its
+                  protection. Existing load_file remains snapshot DATA only.
+                Acceptance: focused actual original/replaced-same-bytes/in-place/
+                  permissions/link/parent/nested-repository file controls; no
+                  profile-data clone creates retained custody. Current local
+                  policy, host/Call/startup/source/producer gates remain separate.
+                Mandatory static source-premise review is owned here before
+                  refreshing only this slice's five reviewed Rust input hashes;
+                  no runtime/action/native qualification follows that record.
+              - ID: `PEER-COLLAB.4.4.6.2.3.3.2`
+                Status: `pending`
+                Goal: sealed original host startup custody with held profile,
+                  distinct fixed mailbox source/channel/Ready/input frames;
+                  preserve first clocks, once claim before waits and cleanup.
+                Acceptance: decompose actual interfaces before source; focused
+                  real original/foreign/duplicate/expired/revoked/cancel controls,
+                  no generic root or paid producer from data/readiness labels.
+              - ID: `PEER-COLLAB.4.4.6.2.3.3.3`
+                Status: `pending`
+                Goal: original received Call and held request/provider credential
+                  source association, exact full run/hash/name and current gates
+                  after SQL waits, coordinated with host3.2.4.
+                Acceptance: actual original private file/changed name/SQL wait/
+                  cancel controls, no copied offer becomes source-origin proof;
+                  keep every native/Child/thread/FD owner until actual cleanup.
+              - ID: `PEER-COLLAB.4.4.6.2.3.3.4`
+                Status: `pending`
+                Goal: focused composed original startup/source preparation
+                  controls after preceding implementation; complete execution,
+                  accounting and broad verification retain original owners.
+                Acceptance: actual focused receipts, exact positive/refusal/
+                  cancel/current cut and cleanup checks, no inherited native or
+                  full feature/production qualification.
               Acceptance: focused actual original private file/changed name/
                 SQL wait/cancel/readiness refusal controls, no root from metadata;
                 complete execution/host proof remains4/5.
@@ -39251,7 +39302,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.2.3.3` | `active` | Full opaque native proof and scoped placement/history repair complete. Read/decompose concrete original request-file/Call/profile startup binding with existing host3.2.4; preserve first cut/current gates/joins, no DATA or generic-root producer |
+| 1 | `PEER-COLLAB.4.4.6.2.3.3.2` | `pending` | Protected operator file custody implemented with focused checks. Next sealed original startup/profile/source/channel binding; preserve first cut/current gates/cleanup, no generic root or producer from DATA |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -67016,3 +67067,65 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   leaf. Derived book views and focused book links pass; normal mandatory hook
   checks remain enabled. Empty untracked brief/clean commit before next slice.
 - Commit: REASONBRAID-CLEANUP-0013 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.12).
+
+
+## Change record — PEER-COLLAB.4.4.6.2.3.3.1
+
+- Change record: 2026-11-10 | REASONBRAID-REPAIR-1307 | Retain and recheck the original mailbox operator profile source
+- Behavior: GuestMailboxProfile::hold_file returns a non-cloneable held file
+  owner with immutable profile DATA and repeatable check_source. Shared protected
+  configuration loading retains exact root/file/name/metadata/bytes and rereads
+  them; snapshot read/load_file still return DATA and do not retain custody.
+- Limits: filesystem source custody only, no original mailbox host/Call,
+  referenced runtime/provider/certificate/artifact/credential, current admission,
+  producer, deadline renewal or accounting/release permission. Actual startup,
+  Call/request and focused composition remain2/3/4; broad feature/full/native
+  and publication qualification stay separately owned. No new full CI pass.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — source review at clean2020d697: profile load_file
+  calls configuration_file::read and retains only parsed Data. No repeatable
+  file identity/custody exists after return. Existing protected snapshot control
+  intentionally keeps its old DATA after the named file changes. Parent leaf
+  decomposed before source edits; original host3.2.4 coordinated, no task/root
+  conversion. README/roadmap14.3/14.6/17.4, relevant Knowledge Map/canonical
+  source/preparation contracts and book profile/source/host sections reviewed.
+- [x] **ROOT CAUSE (WHY + WHERE)** — configuration_file::read formerly discarded
+  its root/file descriptors after the one protected read; profile load_file
+  parsed those bytes. Reopening a valid equal-byte replacement yields equal
+  DATA, which cannot establish original file custody. Reuse that shared reader
+  as private HeldConfiguration rather than duplicating filesystem protection.
+- [x] **FIX** — retain original descriptors, relative name, finite bound, stamp
+  and bytes. check verifies held metadata, rereads exact bytes and rediscovered
+  protected root/name/parents; same-byte replacement, links, changes and nested
+  repositories refuse. Public HeldGuestMailboxProfile owns it, exposes only
+  DATA/check_source and fixed diagnostics; no Clone/serde/descriptor escape.
+  Unsupported platforms continue to refuse protected filesystem loading.
+- [x] **ADDRESSED / FOCUSED CHECK** — CARGO_BUILD_JOBS=1 project_env cargo test
+  -p reasonbraid-node --lib --locked guest_mailbox::profile::tests --
+  --test-threads=1 exits0:5 passed/0 failed. Two new actual-file controls cover
+  repeated original reads, exact8192 boundary/overrun, same-byte replacement
+  distinguished from valid fresh snapshot, same-inode same-length edits,
+  permissions/hardlinks/symlinks, replaced/untrusted parents, nested Git marker
+  and missing source. Profile DATA remains unchanged after source refusal.
+  Log: target/mailbox-profile-hold_2026-11-10/profile-tests.log.
+- [x] **NO REGRESSION** — selected existing mailbox_policy::tests::files control
+  exits0:1 passed/0 failed after compiling current shared-reader source. Actual
+  snapshot loading/protected paths, permissions/links/FIFO/ACL safeguards stay
+  exercised. Log: target/mailbox-profile-hold_2026-11-10/policy-file-tests.log.
+  cargo fmt -p reasonbraid-node -- --check, git diff --check and book links
+  exit0. One own build worker; native vm_stat/memory_pressure sampled before
+  and during compilation with sufficient headroom, no swap or high-memory stop.
+- [x] **LOCKSTEP** — book documents the held/snapshot API distinction and example,
+  exact checks and remaining original host/startup/Call/producer limits. Task
+  decomposition/next leaf, index and overwritten pointer align. Generated book
+  views and normal hooks run before clean per-leaf commit; no broad suite or
+  native VM repeated between implementation slices. No source qualification
+  inherited from published521c9c30; next full/push owners remain unchanged.
+  First normal commit attempt correctly refuses GUEST-ACTION-PREMISES on the
+  five changed Rust inputs. Explicit scoped diff review covers the shared held
+  file primitive, mailbox profile wrapper/tests and two export/doc facades;
+  no new runtime selector, native launch, source import graph or budget path.
+  Update only those five hashes; unchanged checker exits0 on its original
+  inventory. This is static drift acknowledgement, no renewed action/runtime
+  qualification. The normal commit is retried with every hook still enabled.
+- Commit: REASONBRAID-REPAIR-1307 (leaf PEER-COLLAB.4.4.6.2.3.3.1).

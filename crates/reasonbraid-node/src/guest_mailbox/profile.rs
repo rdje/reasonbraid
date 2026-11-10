@@ -39,6 +39,36 @@ struct Data {
 pub struct GuestMailboxProfile {
     data: Data,
 }
+
+/// Retained protected operator file and its immutable mailbox profile data.
+/// This owns no mailbox host, Call, runtime, credential or execution permission.
+/// Keep this owner through its consumer; cloned profile data cannot replace it.
+#[must_use = "retain the protected profile source through its consumer's cleanup"]
+pub struct HeldGuestMailboxProfile {
+    source: crate::configuration_file::HeldConfiguration,
+    profile: GuestMailboxProfile,
+}
+
+impl std::fmt::Debug for HeldGuestMailboxProfile {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("HeldGuestMailboxProfile { retained operator source; no execution permit }")
+    }
+}
+
+impl HeldGuestMailboxProfile {
+    /// Immutable operator snapshot only. Use check_source after waits; neither
+    /// this view nor a successful source check grants continuing admission.
+    pub fn profile(&self) -> &GuestMailboxProfile {
+        &self.profile
+    }
+
+    /// Revalidate the original file's exact bytes, identity and protected name
+    /// under the current repository root. Usable after expiry for inspection;
+    /// clocks, current policy, original host/Call and source admission are separate.
+    pub fn check_source(&self) -> io::Result<()> {
+        self.source.check()
+    }
+}
 impl std::fmt::Debug for GuestMailboxProfile {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str("GuestMailboxProfile { protected operator DATA; no runtime permit }")
@@ -63,6 +93,19 @@ fn overlaps(left: &str, right: &str) -> bool {
 }
 
 impl GuestMailboxProfile {
+    /// Hold the trusted operator-selected profile file, not just decoded DATA.
+    /// No referenced runtime/provider/certificate/artifact is opened. This
+    /// creates filesystem custody only, never original mailbox host custody.
+    pub fn hold_file(relative: &str) -> io::Result<HeldGuestMailboxProfile> {
+        let source = crate::configuration_file::HeldConfiguration::open(
+            relative,
+            MAX_MAILBOX_PROFILE_JSON_BYTES,
+        )?;
+        let profile = Self::parse(source.bytes())?;
+        source.check()?;
+        Ok(HeldGuestMailboxProfile { source, profile })
+    }
+
     /// Read only the protected repository-local operator file, using the shared
     /// same-volume/no-links/no-ACL/no-nested-repository reader. The snapshot is
     /// DATA; no referenced runtime/provider/certificate/artifact is opened or

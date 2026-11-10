@@ -220,3 +220,111 @@ fn protected_profile_reads_only_snapshot_data_and_refuses_untrusted_sources() {
     assert!(GuestMailboxProfile::load_file(&relative(&path)).is_err());
     assert_eq!(loaded.fixture_port(), 4313);
 }
+
+#[cfg(any(target_os = "macos", target_os = "linux"))]
+#[test]
+fn held_profile_keeps_exact_operator_source_separate_from_cloneable_data() {
+    use reasonbraid_core::fixture::Fixture;
+    use std::fs;
+    use std::os::unix::fs::PermissionsExt;
+
+    let fixture = Fixture::create("mailbox-profile-held", "original").unwrap();
+    let path = fixture.join("profile.json");
+    let root = reasonbraid_core::repository_root().unwrap();
+    let relative = path.strip_prefix(&root).unwrap().to_str().unwrap();
+    let mut bytes = serde_json::to_vec(&configuration()).unwrap();
+    bytes.resize(MAX_MAILBOX_PROFILE_JSON_BYTES, b' ');
+    fs::write(&path, &bytes).unwrap();
+    fs::set_permissions(&path, fs::Permissions::from_mode(0o600)).unwrap();
+    let held = GuestMailboxProfile::hold_file(relative).unwrap();
+    let copied_data = held.profile().clone();
+    held.check_source().unwrap();
+    held.check_source().unwrap();
+    assert_eq!(held.profile().fixture_port(), 4313);
+    assert!(!format!("{held:?}").contains(relative));
+    assert_eq!(fs::read_dir(fixture.path()).unwrap().count(), 1);
+
+    // A replacement with identical bytes is a valid fresh snapshot, but it is
+    // not the file this owner retained. Neither DATA clone restores custody.
+    fs::rename(&path, fixture.join("original.json")).unwrap();
+    fs::write(&path, &bytes).unwrap();
+    fs::set_permissions(&path, fs::Permissions::from_mode(0o600)).unwrap();
+    assert_eq!(
+        GuestMailboxProfile::load_file(relative)
+            .unwrap()
+            .fixture_port(),
+        copied_data.fixture_port()
+    );
+    assert!(held.check_source().is_err());
+    assert_eq!(held.profile().fixture_port(), copied_data.fixture_port());
+    drop(held);
+    let current = GuestMailboxProfile::hold_file(relative).unwrap();
+    current.check_source().unwrap();
+    bytes.push(b' ');
+    fs::write(&path, bytes).unwrap();
+    assert!(current.check_source().is_err());
+    assert!(GuestMailboxProfile::hold_file(relative).is_err());
+}
+
+#[cfg(any(target_os = "macos", target_os = "linux"))]
+#[test]
+fn held_profile_rechecks_bytes_names_links_and_protected_parent_chain() {
+    use reasonbraid_core::fixture::Fixture;
+    use std::fs;
+    use std::os::unix::fs::{symlink, PermissionsExt};
+
+    for case in [
+        "edit",
+        "permissions",
+        "hardlink",
+        "symlink",
+        "parent-replaced",
+        "parent-permissions",
+        "nested-repository",
+        "removed",
+    ] {
+        let fixture = Fixture::create("mailbox-profile-held", case).unwrap();
+        let directory = fixture.join("operator");
+        fs::create_dir(&directory).unwrap();
+        fs::set_permissions(&directory, fs::Permissions::from_mode(0o700)).unwrap();
+        let path = directory.join("profile.json");
+        let bytes = serde_json::to_vec(&configuration()).unwrap();
+        fs::write(&path, &bytes).unwrap();
+        fs::set_permissions(&path, fs::Permissions::from_mode(0o600)).unwrap();
+        let root = reasonbraid_core::repository_root().unwrap();
+        let relative = path.strip_prefix(&root).unwrap().to_str().unwrap();
+        let held = GuestMailboxProfile::hold_file(relative).unwrap();
+        held.check_source().unwrap();
+        match case {
+            "edit" => {
+                let changed = String::from_utf8(bytes.clone())
+                    .unwrap()
+                    .replace("4313", "4314");
+                assert_eq!(changed.len(), bytes.len());
+                fs::write(&path, changed).unwrap();
+            }
+            "permissions" => fs::set_permissions(&path, fs::Permissions::from_mode(0o666)).unwrap(),
+            "hardlink" => fs::hard_link(&path, directory.join("alias.json")).unwrap(),
+            "symlink" => {
+                fs::rename(&path, directory.join("original.json")).unwrap();
+                symlink("original.json", &path).unwrap();
+            }
+            "parent-replaced" => {
+                fs::rename(&directory, fixture.join("old-operator")).unwrap();
+                fs::create_dir(&directory).unwrap();
+                fs::set_permissions(&directory, fs::Permissions::from_mode(0o700)).unwrap();
+                fs::write(&path, &bytes).unwrap();
+                fs::set_permissions(&path, fs::Permissions::from_mode(0o600)).unwrap();
+            }
+            "parent-permissions" => {
+                fs::set_permissions(&directory, fs::Permissions::from_mode(0o777)).unwrap()
+            }
+            "nested-repository" => fs::write(directory.join(".git"), b"marker\n").unwrap(),
+            _ => fs::remove_file(&path).unwrap(),
+        }
+        assert!(held.check_source().is_err(), "{case}");
+        assert_eq!(held.profile().fixture_port(), 4313, "snapshot stays DATA");
+        // Restore only this fixture's parent permissions for its own cleanup.
+        fs::set_permissions(&directory, fs::Permissions::from_mode(0o700)).unwrap();
+    }
+}

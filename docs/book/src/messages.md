@@ -3110,7 +3110,69 @@ read/publish cleanup and real thread joins. Header bytes remain untouched by
 preparation. The21-case bootstrap regression also passes. This is an unselected
 library with no original Node/Call consumer, source lease/key binding, Ready,
 fresh grant, VM/provider use, accounting or full feature qualification. Matched
-bounded header material and fixed transport remain the next owned slices.
+header material and the verified synthetic transport are described below;
+actual source-main readiness/dispatch integration remains separately owned.
+
+#### Encode closed source messages without creating a grant
+
+`harness_mailbox_source_messages` adds four protocol5 DATA families for the
+pending source-main integration. Every message contains the complete nested
+protocol5 Call: scope, ordinal, work, request extent/output cap and both request/
+input SHA-256 labels. The existing Call decoder and its limits are reused.
+
+| Kind | Additional fields | Meaning of the DATA |
+| --- | --- | --- |
+| `mailbox_source_ready` | `response_bytes: 2097152` | Advertised fixed response ceiling |
+| `mailbox_source_dispatch` | `response_bytes: 2097152` | Matching publication labels |
+| `mailbox_source_response` | Actual `response_bytes`, `response_sha256` | Metadata for a separately owned private body |
+| `mailbox_source_completed` | Actual response extent/SHA, `calls: 1`, nullable input/output token counts | Reported completion labels |
+
+The response/completion extent is1–2,097,152 bytes and the digest exactly64
+lowercase hexadecimal characters. Reported token counts are independently null
+or integers0–2^63−1; null is not zero. Counts do not establish billing, actual
+resource use, a completed outer call or settlement. The generic protocol1/2
+source/session contracts and1MiB response ceiling remain unchanged.
+
+```python
+import harness_mailbox_source_messages as messages
+
+call = {
+    'protocol': 5, 'kind': 'guest_mailbox_call',
+    'scope_id': 'example_scope', 'sequence': 1,
+    'work': 'target/private/attempts/call-1',
+    'request_bytes': 482342, 'output_tokens': 2048,
+    'request_sha256': 'a' * 64, 'input_sha256': 'b' * 64,
+}
+common = {'protocol': 5, 'call': call, 'response_bytes': 2097152}
+ready = messages.ready_frame({**common, 'kind': messages.READY})
+publication = messages.dispatch_frame({**common, 'kind': messages.DISPATCH})
+labels = messages.parse_dispatch(publication[4:])
+# labels.call is immutable DATA; this has received nothing and granted no use.
+
+response = {**common, 'response_bytes': 1181558, 'response_sha256': 'c' * 64}
+metadata = messages.response_frame({**response, 'kind': messages.RESPONSE})
+completion = messages.completed_frame({
+    **response, 'kind': messages.COMPLETED, 'calls': 1,
+    'input_tokens': None, 'output_tokens': 12,
+})
+reported = messages.parse_completed(completion[4:])
+assert reported.input_tokens is None
+```
+
+Each encoder returns a four-byte big-endian length plus a1–4,096 byte JSON
+payload; parsers take only the payload. Response encoding produces metadata
+alone, not a body or a send owner. Unknown/missing/duplicate fields, wrong
+families, booleans in numeric fields, overflow, malformed paths/digests and
+unbounded nested Calls refuse. No message accepts a deadline, key, command,
+descriptor role, callback or new response ceiling. Outer scalar faults and
+invalid nested Call bounds refuse before JSON encoding. Immutable decoded
+objects can be copied; they supply no original source, receive, current Node
+admission, dispatch, child cleanup or refund proof.
+
+Three focused codec controls and four existing Call controls pass. These are
+pure DATA tests with no pipes, key read, child, runtime or HTTP. Actual once
+readiness/dispatch pipe I/O, private body/completion publication and the isolated
+main remain subsequent tasks; these codecs do not select a new runtime route.
 
 #### Prepare matched anonymous header custody
 

@@ -37163,7 +37163,7 @@ silently promoted.
                                     children/eight watchers consumed. Closes
                                     synthetic component; source main2.3 next.
                       - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3`
-                        Status: `pending`
+                        Status: `active`
                         Goal: isolated no-argument mailbox source main combines
                           actual bootstrap/source lease reception/FD matching,
                           anchored source clock/offer/Ready/grant/cancel loop,
@@ -37171,6 +37171,63 @@ silently promoted.
                         Acceptance: original fixed stdio positive/refusal/EOF/
                           cancel/expiry/native cleanup, no caller-selected task/
                           command/FD roles, Node actor or renewed deadline DATA.
+                        Decomposition: closed protocol5 source messages1, actual
+                          original Ready/dispatch I/O2, private response/completion
+                          publication3, then fixed isolated main/cancellation and
+                          actual composed proof4. Generic protocol1/2 session/
+                          reply owners reject this physical mailbox family;
+                          preserve their exact contracts and byte ceilings.
+                        - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.1`
+                          Status: `done`
+                          Owner: REASONBRAID-REPAIR-1357 before code,
+                            clean23c29922/brief0 and actual hooks0.
+                          Goal: closed protocol5 source Ready/dispatch/response/
+                            completion DATA codecs. Bind complete original Call
+                            labels, fixed mailbox response cap, bounded private
+                            response bytes/SHA and optional representable reported
+                            usage. No deadline/callback/command/FD/key selectors,
+                            owner constructors, receive/spend/Node/cleanup proof.
+                          Acceptance: focused full nested Call/maxima/closed
+                            fields/duplicates/types/overflow/family/bounds and
+                            immutable DATA controls. Existing Call decoder stays
+                            unchanged and focused regression passes. Book exact
+                            message examples/limitations; actual I/O later2/3.
+                          Completion: R1357 four closed protocol5 families and
+                            immutable DATA pass3 focused controls; original Call
+                            bank4 passes unchanged. No I/O/native/grant proof,
+                            actual owner-derived Ready/dispatch2 next.
+                        - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.2`
+                          Status: `pending`
+                          Goal: actual sealed source-call-derived once Ready
+                            publication and matched original dispatch reception,
+                            claims before I/O, no supplied channel/cut/bytes,
+                            immediate reply/EOF/partial/extra/cut/cancel and
+                            pending selector custody. All labels remain DATA;
+                            original Node fresh grant stays separate owner.
+                          Acceptance: actual isolated original pipe I/O and full
+                            source/call association; no HTTP before matching
+                            publication, original deadline never renewed.
+                        - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.3`
+                          Status: `pending`
+                          Goal: private mailbox response/completion publication
+                            from actual source-call/CompletedResponse/original
+                            request only. Full2MiB response bound, once guarded
+                            send, original cut/cancel, actual reply/control owners
+                            and first failures; source/parent joins remain
+                            required independently of sent DATA.
+                          Acceptance: actual private full response/metadata/
+                            usage-label send/refusal/partial/cancel/cut/cleanup;
+                            no legacy family widening or recreated completion.
+                        - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.4`
+                          Status: `pending`
+                          Goal: fixed isolated source main integrates completed
+                            bootstrap/capsule/header/runtime/Ready/dispatch/
+                            private response/cancel interfaces, all actual
+                            watchers/native/input/key-lifetime joins before exit.
+                          Acceptance: actual full TLS main positive and no-
+                            dispatch/EOF/shape/expiry/reflection/cancel/cleanup
+                            controls under production guards. Original Node/
+                            consumer/fresh grant/VM proof remains separate.
                     - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3`
                       Status: `pending`
                       Goal: original credential/endpoint/Call native consumer
@@ -41108,7 +41165,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3` | `pending` | R1356 actual pending-child recovery0/all4 children/scopes consumed with original uncertain row preserved; full positive/refusal/cancel0/all33 children/eight watchers. Synthetic header/transport component done; integrate isolated source main/Ready/grant next |
+| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.2` | `pending` | R1357 closed protocol5 source Ready/dispatch/response/completion DATA3 and original Call4 pass; next actual owner-derived once readiness/dispatch pipe I/O, no current Node grant from labels |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -72885,3 +72942,68 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   frontier/index/MEMORY current; freeze record/derive pages/normal hooks/commit/
   brief0/clean before source main. No other Git repository/submodule writes/push.
 - Commit: REASONBRAID-REPAIR-1356 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.2.3.3.2.2.2).
+
+
+## Change record — PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.1
+
+- Change record: 2026-11-10 | REASONBRAID-REPAIR-1357 | Define closed protocol5 mailbox source message data
+- Behavior: four separate source Ready/dispatch/response/completion DATA codecs
+  reuse complete existing Call labels. Ready/dispatch fixed2MiB response ceiling;
+  response/completion bounded actual extent/lowercase SHA, calls1 and independently
+  nullable representable token reports. Closed strict schema/types/families, four-
+  byte prefix/bounded JSON and immutable inspectable DATA, no owner/use authority.
+- Limits: pure DATA implementation/checks, no pipes/key/child/runtime/HTTP/Node
+  grant, receipt, cleanup, billing, known-unused/refund or completed outer call.
+  Actual source-call-derived Ready/dispatch I/O2, private publication3 and fixed
+  isolated main/composed4 remain. Original Rust factory/jobs/key/cut4.3/fresh grant/
+  producer/Node/VM/paid/accounting/full separate. Legacy protocol/byte bounds stay.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — clean23c29922 after actual normal hooks0/
+  226.547646s, brief0/untracked/Git clean, then own R1357 before code. Read
+  roadmap14.3/14.6/17.4, actual bootstrap/preparation/source-call/response and generic
+  source main/session/Ready/dispatch/completion/private-reply contracts and relevant
+  book/Call controls. Generic protocol1 session/reply deliberately rejects this
+  physical mailbox family and caps response1MiB; no compatible protocol5 source
+  Ready/dispatch/private-response/completion contract exists. Decompose source main
+  into coherent message/I/O/publication/integration leaves before implementation;
+  preserve exact legacy types/limits and no dispatch from mere labels.
+- [x] **FIX** — add separate source message module. Every family requires
+  protocol5, its exact kind and complete nested existing Call schema: scope,
+  ordinal1..8/work/request extent up to2MiB/output cap2048/both lowercase SHA.
+  Ready/dispatch response_bytes exactly2097152; response/completion actual1..2MiB
+  plus lowercase64-hex response_sha256. Completion calls exactly1, each token
+  count null or exact integer0..2^63-1; no total/count inference, billing or
+  settlement claim. Unknown/missing/duplicate/wrong-family/type/overflow/paths/
+  digest/bounds refuse, scalar faults before nested JSON allocation. Encoder
+  returns4-byte big-endian length plus1..4096 payload; pure parser receives only
+  bounded bytes, decoded frozen/slot DATA with redacted repr can copy. Response
+  frame is metadata only, no body/send owner. No deadline/key/command/FD/role/
+  callback selector or native/Node constructor; current Node/source permissions
+  remain actual caller/consumer concerns. Existing Call and legacy runtime intact.
+- [x] **ADDRESSED / FOCUSED** — canonical project_env python3 -B
+  scripts/check_script_controls.py --run test_harness_mailbox_source_messages.py
+  final exits0/0.655731709s,3 tests0.003s. All4 families round-trip maximum Call
+  labels/caps and exact4096-byte padded payload, immutable/copied DATA and no
+  path in repr; cross-family parsing refuses. Closed/missing/extra/escaped duplicate
+  top/nested keys, bad numeric/digest/path/extent/count/deep/nonbytes/oversized
+  payloads refuse. Nullable/zero/max usage reports retain exact meaning. Million-
+  byte outer/call fields and huge integer reject before mocked JSON allocation.
+  Full messages-final.log/actual receipt under target/mailbox-source-messages_2026-11-10.
+  Earlier messages run0/0.644336s retained before added exact-padding boundary.
+  No native work or I/O claimed by these controls.
+- [x] **NO REGRESSION** — same canonical --run test_harness_mailbox_call_wire.py
+  exits0/0.607529583s,4 tests0.001s. Existing full Call/path/hash/numeric/maxima/
+  raw-byte/duplicate/family/encoding-before-allocation guards pass unchanged.
+  Call.log/actual receipt retained in same target directory. Ordinary focused
+  feature checks only; actual readiness/dispatch pipe controls remain next2,
+  normal mandatory hooks still run and full verification separately owned.
+- [x] **LOCKSTEP / PREMISES** — review/stage new codec and tests before
+  tracked collection. Namespace293->294 adds exactly message module; fixed91/
+  823523 bytes and selected467 whole manifest unchanged, including profile/
+  program/eight qualification IDs. No runtime selection or qualification renewal.
+  Book adds four-family field table, full shared Call/ready/dispatch/private-
+  metadata/nullable-completion examples and explicit DATA-only scope; correct
+  stale next-header/transport wording. Task/frontier/index/MEMORY current; freeze
+  record/derive pages/normal hooks/commit/brief0/clean before actual I/O2. No other
+  Git repository/submodule writes or push.
+- Commit: REASONBRAID-REPAIR-1357 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.1).

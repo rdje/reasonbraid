@@ -3181,9 +3181,9 @@ preparation and21-case bootstrap regressions also pass.
 This is physical anonymous-header custody, not an authenticated original key
 file, Node, per-call source grant or provider permission. The actual original
 Node must retain/check its real key loan, source pair and tighter Call cut through
-consumer joins. The fixed mailbox transport for this new credential family is
-still pending; it does not impersonate a legacy `CredentialLease`. No command,
-VM, TLS exchange or provider dispatch is introduced by header preparation. The
+consumer joins. The fixed mailbox transport now has a separate prepared-call family described
+below; it does not impersonate a legacy `CredentialLease`. Header preparation
+itself starts no command, VM, TLS exchange or provider dispatch. The
 fixed source main and original factory/grant/producer/composed/full verification
 remain separately owned before activation.
 
@@ -3240,15 +3240,102 @@ pipe-fill and restored-mask interruption, and sticky close-error/number reuse.
 Current checks still work while native custody remains held. Nine legacy stdin
 controls and the original Rust source/host custody control also pass.
 
-The reviewed fixed source closure grows83→89 files/808,696 bytes; six mailbox
-modules become static dependencies through the new private engine branch. The
-selected source-premise map grows459→465, with its profile/program/eight historical
-qualification identifiers unchanged. These are reviewed inputs, not renewed
-runtime qualification. The new family is still unused by the fixed mailbox main.
-Fixed synthetic TLS transport/response/completion and its actual full TLS proof
-remain next, followed by the source main, original Node/key/pair/cut/job factory,
+The private-engine integration first grows the reviewed fixed source closure
+83→89 files/808,696 bytes and selected source premises459→465. Its six added
+mailbox modules are static dependencies, with profile/program/eight historical
+qualification identifiers unchanged. The prepared-call integration below updates
+those counts again. Reviewed inputs never renew runtime qualification. The new
+family is still unused by the fixed mailbox main. Actual full TLS proof remains
+next, followed by the source main, original Node/key/pair/cut/job factory,
 fresh grant, producer and composed/full verification. This slice performs no
 TLS/provider/VM work and creates no original Node/Call owner.
+
+#### Prepare the fixed source call and admit its response
+
+The source credential now has a separate fixed synthetic transport:
+
+```python
+from harness_mailbox_source_transport import MailboxPreparedSourceCall
+
+prepared = MailboxPreparedSourceCall.from_credential(credential, runtime)
+prepared.check()
+same = startup.retained_source_call()  # Alias actual complete preparation only.
+completed = prepared.dispatch_completed()  # One attempt, including refusal.
+body = completed.response_body_for(request)
+```
+
+The runtime must be the actual fixed `FixtureRuntime`; its caller retains that
+runtime and consumes its version-query cleanup. The factory takes no body, CA,
+work directory, profile, port, endpoint, deadline, command or result dictionary.
+It derives those inputs from the original header state's actual capsule/files
+and received preparation. The endpoint is the existing fixed synthetic HTTPS
+fixture and the key must start with `synthetic-`. The actual certificate must
+have the expected PEM marker. Real key-file custody and Node admission remain
+separate; this call cannot select a live provider URL.
+
+An actual incomplete call state is retained on startup before current checks
+and stdin preparation. Failure returns no complete alias and cannot retry. The
+terminal state holds the actual header/stdin/runtime/request guards with a weak
+root reference. Complete aliases retain root/state; losing an alias does not lose
+cleanup ownership. The factory and dispatcher expose no copying, serialization
+or constructor from DATA. `used`, `process_data` and private causes are as-of
+observations. They provide no grant, Child owner, completion or refund.
+
+Dispatch claims once before checks or I/O. It uses the existing fixed curl
+arguments: exact raw body and CA descriptors, anonymous stdin, loopback fixture
+port, HTTPS/TLS1.3, no redirects/retries/proxy and fixed monitored CPU/memory/time/
+output admission. It rechecks the actual inputs immediately before spawn and
+after return. The private native scope consumes actual child cleanup before
+unwind. Actual generated process data and private capture survive a later current
+or semantic refusal, without accepting caller-produced evidence. No refusal
+reissues the call. The original overall cut is always the ceiling.
+
+Response admission recognizes exactly the legacy key-file lease and the separate
+sealed source credential. It does not use a structural lease adapter or reopen
+a key. Source material stays under its actual state lock while response bytes,
+metadata and decoded events are checked, with current checks before and after.
+The existing2MiB mailbox body ceiling,1KiB metadata, empty stderr and complete
+monitored-child requirements remain separate. The generic response ceiling stays
+1MiB. Raw and JSON-escaped key reflection both refuse. Completion still requires
+one final successful response identity/state; token fields remain reported DATA,
+not provider billing, Node authorization or an outer completed outcome.
+
+Sixteen controls pass using actual stdio/capsule/file owners and a controlled
+runtime/engine result: derived arguments and active stdin scope, full response
+and exact2MiB ceiling/plus-one refusal, origin, alias loss, once use, synthetic-key/
+CA domain refusal, raw/escaped reflection, malformed completion/metadata/stderr/
+unreaped data, engine failure/capture retention and before/after cancellation.
+No child/TLS exchange is produced by those controls. Actual full new-family TLS
+is the next task, with the source in its own isolated process so fixture threads
+do not violate its quiescent adoption contract. The original Rust source/host
+control also passes with the expanded91-file snapshot. Current fixed closure is
+91 files/823,523 bytes and selected source premises467; profile/program/eight
+qualification identifiers are unchanged. Full/runtime/original Node/Call/source
+and fresh-grant qualification remains separately owned.
+
+#### Pin response facts to the request admitted at creation
+
+A controlled legacy counterexample found that replacing the public
+`CredentialLease.request` with another valid request could pass its current check.
+An older `AcceptedStream` retained only the lease identity, so newly created
+completion facts then named the replacement request. The response bytes had
+never been admitted for that request. Both different-body and equal-byte request
+objects need original identity, rather than equivalence or later field lookup.
+
+The lease now pins its original request at creation and refuses any replacement
+before key/stdin/response use. The accepted stream also captures that actual
+request at admission. Completion reads the stream's checked original request,
+never a later mutable lease field. Existing completed facts keep their immutable
+original request/body after later lease cleanup. A restored original request can
+pass a current check under its unchanged cut; restoration creates no new call,
+retry, grant or accounting permission.
+
+The real-file/synthetic-DATA counterexample fails its expected-origin assertion
+before repair. Ten response, nine completion and nine credential controls now
+pass, including replacement before/after admission and attempted old-stream
+rebinding. This proves the repaired primitive association; it does not establish
+a historical provider/billing error or attribute any old runtime incident.
+Evidence and history are recorded under R1352 in `docs/tasks/PEER-COLLAB.md`.
 
 #### Retain the original per-call source endpoint
 

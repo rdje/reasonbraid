@@ -38,6 +38,20 @@ def event(value):return b'data: '+json.dumps(value).encode()+b'\n\n'
 
 
 class ProviderResponseControls(unittest.TestCase):
+    def test_valid_request_replacement_refuses_before_or_after_stream_admission(self):
+        with key_fixture() as (_,profile,_),lease(profile) as key:
+            original = key.request
+            accepted = admit(key,output())
+            for text in ('distinct later request', 'synthetic request'):
+                replacement = credentials.ValidatedRequest(profile,frame(profile,text))
+                self.assertIsNot(replacement,original)
+                key.request = replacement
+                with self.assertRaises(store.Refused): key.check()
+                with self.assertRaises(store.Refused): admit(key,output())
+                with self.assertRaises(store.Refused): accepted.check_origin(key)
+            key.request = original
+            key.check(); accepted.check_origin(key)
+
     def test_six_actual_CLI_shaped_events_stay_exact_and_receipt_is_private(self):
         with key_fixture() as (_,profile,_),lease(profile) as key:
             accepted=admit(key,output())

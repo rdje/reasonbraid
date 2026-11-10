@@ -33,9 +33,9 @@ class CompletedResponse:
         try:
             if type(stream) is not AcceptedStream:
                 raise store.Refused('host accepted stream required')
-            stream.check_origin(lease)
+            request = stream._request_for(lease)
             body = stream.body
-            if type(body) is not bytes or not 0 < len(body) <= _response_limit(lease.request):
+            if type(body) is not bytes or not 0 < len(body) <= _response_limit(request):
                 raise store.Refused('bounded original admitted response body required')
             events = stream.events
             terminal = [event for event in events if event['type'] == 'response.completed']
@@ -63,7 +63,7 @@ class CompletedResponse:
             input_tokens = measured_count(usage.get('input_tokens'))
             output_tokens = measured_count(usage.get('output_tokens'))
             stream.check_origin(lease)
-            object.__setattr__(self, '_request', lease.request)
+            object.__setattr__(self, '_request', request)
             object.__setattr__(self, '_provider_response_id', identifier)
             object.__setattr__(self, '_input_tokens', input_tokens)
             object.__setattr__(self, '_output_tokens', output_tokens)

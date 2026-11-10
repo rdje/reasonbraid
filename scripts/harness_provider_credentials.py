@@ -115,6 +115,7 @@ class CredentialLease:
             guard(deadline,cancel)
             shadow = _checked_request_shadow(request, profile)
             self.profile=profile;self.request=request;self.deadline=deadline;self.cancel=cancel
+            self._origin_request=request
             self.version=profile.settings.credential_version
             self.name=profile.settings.credential_path.rsplit('/',1)[1]
             directory=profile.credential_directory;directory.check()
@@ -140,6 +141,8 @@ class CredentialLease:
 
     def _check(self):
         if self.closed:raise store.Refused('closed credential lease')
+        if self.request is not self._origin_request:
+            raise store.Refused('original credential request required')
         guard(self.deadline,self.cancel);_checked_request_shadow(self.request,self.profile)
         directory=self.profile.credential_directory
         held=store.validate(self.fd,directory.device,directory=False,private=True)

@@ -4,6 +4,7 @@ Only a trusted host caller supplies actual child evidence. Passing dictionaries
 here is data validation, never certification of a guest's accounting claims.
 """
 
+from contextlib import contextmanager
 import copy
 import json
 import re
@@ -108,27 +109,43 @@ def events(body, secret):
     return tuple(current)
 
 
+@contextmanager
+def _credential_material(lease):
+    """Borrow one closed actual credential family; never accept a data adapter."""
+    if type(lease) is CredentialLease:
+        lease.check()
+        yield lease.request, lease._value
+        lease.check()
+        return
+    from harness_mailbox_source_credential import MailboxSourceCredential
+    if type(lease) is not MailboxSourceCredential:
+        raise store.Refused('actual protected response credential required')
+    with lease._state._lock:
+        lease.check()
+        yield lease._state._inputs[-1], lease._state._value
+        lease.check()
+
+
 class AcceptedStream:
     """Private accepted bytes/events, with redacted observations only."""
     def __init__(self,lease,stdout,stderr,process):
         try:
-            if type(lease) is not CredentialLease: raise store.Refused('held key lease required')
-            lease.check()
-            maximum = _response_limit(lease.request)
-            if type(stderr) is not bytes or len(stderr)>MAX_DIAGNOSTIC_BYTES or stderr:
-                raise store.Refused('clean bounded provider diagnostic required')
-            if type(stdout) is not bytes or not 0<len(stdout)<=maximum+MAX_METADATA_BYTES:
-                raise store.Refused('bounded private provider bytes required')
-            child_complete(process,len(stdout)+len(stderr))
-            if lease._value in stdout or lease._value in stderr:
-                raise store.Refused('raw provider credential reflection refused')
-            body=_split_metadata(stdout, maximum)
-            parsed=events(body,lease._value)
-            lease.check()  # cancellation/identity/deadline during parsing still refuse
+            with _credential_material(lease) as (request, secret):
+                maximum = _response_limit(request)
+                if type(stderr) is not bytes or len(stderr)>MAX_DIAGNOSTIC_BYTES or stderr:
+                    raise store.Refused('clean bounded provider diagnostic required')
+                if type(stdout) is not bytes or not 0<len(stdout)<=maximum+MAX_METADATA_BYTES:
+                    raise store.Refused('bounded private provider bytes required')
+                child_complete(process,len(stdout)+len(stderr))
+                if secret in stdout or secret in stderr:
+                    raise store.Refused('raw provider credential reflection refused')
+                body=_split_metadata(stdout, maximum)
+                parsed=events(body,secret)
             self._body=body
             self._events=parsed
             self._origin_lease=lease
-        except (ValueError,OSError,UnicodeError,RecursionError,TypeError):
+            self._origin_request=request
+        except (ValueError,OSError,UnicodeError,RecursionError,TypeError,AttributeError):
             raise store.Refused('protected provider response refused') from None
 
     @property
@@ -141,9 +158,15 @@ class AcceptedStream:
 
         This is an in-process association, never a guest or spend attestation.
         """
-        if type(lease) is not CredentialLease or self._origin_lease is not lease:
+        if self._origin_lease is not lease:
             raise store.Refused('provider response origin refused')
-        lease.check()
+        with _credential_material(lease) as (request, _secret):
+            if request is not self._origin_request:
+                raise store.Refused('provider response request origin refused')
+
+    def _request_for(self, lease):
+        self.check_origin(lease)
+        return self._origin_request
 
     def receipt(self):
         return {'scope':'bounded-private-provider-response','response_bytes':len(self._body),

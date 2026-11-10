@@ -211,6 +211,15 @@ control pass. The exact separate engine family preserves legacy key-file checks;
 root cancellation/pending cleanup retains material through actual child joins.
 Static closure89/selected465 inputs are reviewed, with original qualification
 identifiers unchanged; no renewed runtime/TLS/Node qualification follows.
+The separate fixed source-call/response/completion API now passes16 physical/
+DATA controls and the original Rust91-file custody control. Full new-family TLS
+remains next. A controlled legacy counterexample also reproduces old response
+facts rebinding to another valid request through a mutable lease field. The lease
+and stream now pin original request identity;10 response/9 completion/9 credential
+controls pass. This repairs primitive origin association, with no historical
+provider/billing/runtime-cause attribution. Static closure91/selected467 records
+are reviewed without renewing qualification; original source main/grant/producer
+and composed/full proof remain pending.
 Ownership and the
 retained diagnostic are under `docs/tasks/PEER-COLLAB.md` and
 `docs/tasks/artifacts/peer-collab/mailbox_bytecode_2026_11_10/README.md`.

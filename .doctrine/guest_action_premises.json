@@ -706,10 +706,10 @@
       "sha256": "aeff4959226117fa089cb110f3f1961d00322f693e42f908a427d18eaf8f05d4"
     },
     "crates/reasonbraid-node/src/node/mailbox/host/startup/sources.rs": {
-      "sha256": "448cad1d22acce71a7a53f6780222c8ba461267b0bc19f5506c7022b897a065f"
+      "sha256": "7fbbdc7b346872228e14b6f3c5cf52f1638c265b5cfe9dc0a58a9081062832f8"
     },
     "crates/reasonbraid-node/src/node/mailbox/host/startup/sources/environment.rs": {
-      "sha256": "9565ab333b95bbbbd0507feebdb3a067d7b0169f7422d2963a7d13a477e3bc09"
+      "sha256": "833c7b664efd152708c08edc7bf72afe949e909cf69ebcc494a1ceefc3626a64"
     },
     "crates/reasonbraid-node/src/node/mailbox/host/startup/sources/environment/mailbox_creator.rs": {
       "sha256": "d4ac8a1df2ac9c2089092770c3f950a0d6d06199a1fba58adfacebe4a09c75b2"
@@ -1231,13 +1231,19 @@
       "sha256": "4c5545dc604eb24577435f738c3263e83db081d43c5c16fbc5b06a7893ed2512"
     },
     "scripts/harness_mailbox_source_startup.py": {
-      "sha256": "d8c7419229ed761e4b4b4b896c2ee1fab1e30c6e9b3c483016dd8a2aa0eb38aa"
+      "sha256": "5902188208425656fce3d4a4fef528765329d0fe46e6e04617bcfd6ed6238e2b"
     },
     "scripts/harness_mailbox_source_stdin.py": {
       "sha256": "68cfad843a5584e842d38c5385dc03aed2529c9faaa7b4ace36598a612ed52a7"
     },
+    "scripts/harness_mailbox_source_transport.py": {
+      "sha256": "91e8b16559708367597c853f802775e90d6abd38befa49680b7cf15ad2c59c69"
+    },
     "scripts/harness_mailbox_source_wire.py": {
       "sha256": "6a9ec2f71a6733e42d188468d5abcb13151bc7cc5376f53e057d95c7f84264d1"
+    },
+    "scripts/harness_mailbox_transport.py": {
+      "sha256": "e5bc699f5909686a03efbf98be371c0f2866256de824e4dc09d41a3176e0fb53"
     },
     "scripts/harness_monitored_worker.py": {
       "sha256": "8b78f5119adc423d808b1bc5223aa1ae5b5771b7df694425f7d08fb8b5c3e257"
@@ -1261,7 +1267,7 @@
       "sha256": "faae937284af99f1f708d83ac5b98528f13c64995771cd37805e29ed0d597026"
     },
     "scripts/harness_provider_credentials.py": {
-      "sha256": "987700cbe2346e207631f21c932c85661ca7729470b00a30b2a123ec0e409395"
+      "sha256": "0ab98a2eb4bc85f612b222146d829f136bfaa96de4de46657eb3ca45e48cd8c9"
     },
     "scripts/harness_provider_fixture.py": {
       "sha256": "167643feaeaad67e5e5ce61dcb175cde344d548b5b357205c45edb23ce81a81b"
@@ -1273,10 +1279,10 @@
       "sha256": "bc08b1d2dfb37c53039094df95b65ca833a631e84d00bf5d56daf1aa2ec5b1a0"
     },
     "scripts/harness_provider_receipt.py": {
-      "sha256": "e751481fb248bb936d13e2ad53a0d6a887b647b06ecafad139a999e9c41aa1b5"
+      "sha256": "5326c2e1a94e084478b9f5269524e20a39a310fb84d18f30efbf8f2499cfb1c8"
     },
     "scripts/harness_provider_response.py": {
-      "sha256": "244524fbbca5af8db841a2ae8181d61807caf7166386bf172d417cfe2e898592"
+      "sha256": "74c7db46f8cb61920add1806314261ba9f6ba8f7d2a2e631f1e1941427aa7230"
     },
     "scripts/harness_provider_stdin.py": {
       "sha256": "f16d75e17449f1d7cf135a9507cc1158ee4ace6e14235d08ed73a61dfd69459f"

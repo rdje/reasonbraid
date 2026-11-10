@@ -54,7 +54,8 @@ class MailboxSourceStartup(_PrivateOwner):
                  '_clock_attempted', '_clock_sent', '_preparation_attempted',
                  '_active', '_offer', '_failure', '_credential_attempted',
                  '_credential_state', '_finish_lock', '_stdin_attempted', '_stdin_state',
-                 '_cancel', '_native_used', '_native_active', '_native_pending', '__weakref__')
+                 '_cancel', '_native_used', '_native_active', '_native_pending',
+                 '_source_call_attempted', '_source_call_state', '__weakref__')
 
     def __init__(self):
         raise TypeError('fixed mailbox source startup required')
@@ -87,7 +88,8 @@ class MailboxSourceStartup(_PrivateOwner):
                             ('_credential_attempted', False), ('_credential_state', None),
                             ('_finish_lock', threading.RLock()), ('_stdin_attempted', False),
                             ('_stdin_state', None), ('_cancel', threading.Event()),
-                            ('_native_used', False), ('_native_active', None), ('_native_pending', None)):
+                            ('_native_used', False), ('_native_active', None), ('_native_pending', None),
+                            ('_source_call_attempted', False), ('_source_call_state', None)):
             object.__setattr__(owner, name, value)
         channel = saved = None
         received_eof = False
@@ -234,6 +236,13 @@ class MailboxSourceStartup(_PrivateOwner):
         from harness_mailbox_source_credential import _alias
         with self._lock:
             state = self._credential_state
+            return _alias(self, state) if state is not None and state._complete else None
+
+    def retained_source_call(self):
+        """Alias only actual completed source-call preparation; DATA grants none."""
+        from harness_mailbox_source_transport import _alias
+        with self._lock:
+            state = self._source_call_state
             return _alias(self, state) if state is not None and state._complete else None
 
     def check(self):

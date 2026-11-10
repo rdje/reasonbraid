@@ -27,6 +27,18 @@ def stream(key, events):
 
 
 class ProviderReceiptControls(unittest.TestCase):
+    def test_old_stream_cannot_rebind_completed_facts_to_valid_replacement_request(self):
+        with key_fixture() as (_,profile,_),lease(profile) as key:
+            original = key.request
+            accepted = admit(key,output())
+            facts = receipt.CompletedResponse(accepted,key)
+            replacement = ValidatedRequest(profile,frame(profile,'distinct later request'))
+            key.request = replacement
+            with self.assertRaises(store.Refused): receipt.CompletedResponse(accepted,key)
+            self.assertTrue(facts.belongs_to(original))
+            self.assertFalse(facts.belongs_to(replacement))
+            self.assertIs(facts.response_body_for(original),accepted.body)
+
     def test_completed_response_is_private_immutable_and_bound_to_original_request(self):
         with key_fixture() as (_, profile, _), lease(profile) as key:
             accepted = admit(key, output())

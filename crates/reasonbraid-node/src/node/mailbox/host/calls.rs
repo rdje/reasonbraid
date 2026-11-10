@@ -5,7 +5,14 @@ use chrono::{DateTime, Utc};
 use reasonbraid_core::MailboxCallId;
 use std::collections::hash_map::Entry;
 use std::sync::{Arc, OnceLock};
+use std::time::{Duration, Instant};
 use tokio::sync::Mutex;
+mod call_source_binding;
+#[cfg(test)]
+pub(in crate::node::mailbox) use call_source_binding::{
+    assert_canceled_source_binding, assert_original_source_binding,
+};
+pub use call_source_binding::{MailboxHostCallSourcePhase, PreparedMailboxHostCallSource};
 
 // A practical retained-object ceiling in addition to the original call budget.
 // This is an operational bound, not a measured byte-exact RAM guarantee.
@@ -28,6 +35,8 @@ pub(super) struct Call {
     phase: Mutex<MailboxHostCallPhase>,
     held: OnceLock<MailboxHostCallHold>,
     intent_at: OnceLock<DateTime<Utc>>,
+    cut: Instant,
+    source: OnceLock<Arc<call_source_binding::SourceSlot>>,
 }
 
 /// One actual returned pending call, not a snapshot-derived replacement owner.
@@ -73,6 +82,7 @@ impl MailboxHostLocalIntent {
         &self,
         maximum: HostBudgetLimits,
     ) -> Result<PendingMailboxHostCall, MailboxHostError> {
+        let claimed_at = Instant::now();
         let requested = MailboxHostCallHold::checked_maximum(maximum)?;
         let limit = MailboxHostCallHold::checked_root(&self.host.context.hold)?;
         let call = {
@@ -82,6 +92,18 @@ impl MailboxHostLocalIntent {
             }
             if self.host.context.runtime.upgrade().is_none() {
                 return Err(MailboxHostError::RuntimeGone);
+            }
+            let cut = claimed_at
+                .checked_add(Duration::from_secs(
+                    maximum
+                        .dimensions()
+                        .wall_clock_seconds
+                        .ok_or(MailboxHostError::CallCapacity)?,
+                ))
+                .ok_or(MailboxHostError::Expired)?
+                .min(self.host.context.cut);
+            if Instant::now() >= cut {
+                return Err(MailboxHostError::Expired);
             }
             let count = u64::try_from(calls.len()).map_err(|_| MailboxHostError::CallCapacity)?;
             if calls.len() >= MAX_RETAINED_CALLS || count >= self.host.context.hold.held.calls {
@@ -111,6 +133,8 @@ impl MailboxHostLocalIntent {
                 phase: Mutex::new(MailboxHostCallPhase::Allocating),
                 held: OnceLock::new(),
                 intent_at: OnceLock::new(),
+                cut,
+                source: OnceLock::new(),
             });
             entry.insert(call.clone());
             call

@@ -35910,7 +35910,7 @@ silently promoted.
                       full9 own its positive/foreign/current/alias/cancel checks.
                     Commit: REASONBRAID-REPAIR-1333; exact hash through Git.
                   - ID: `PEER-COLLAB.4.4.6.2.3.3.3.3.3`
-                    Status: `pending`
+                    Status: `active`
                     Goal: retained private credential/provider/source inputs
                       bound to actual received Call and same original budget call,
                       current gates after waits/cleanup, no strong Host cycle.
@@ -35918,6 +35918,52 @@ silently promoted.
                       foreign/expiry controls; producer/positive native/full9
                       qualification remains separate, no source/paid grant from
                       file/row/phase data or second generic reservation.
+                    Concrete split before credential I/O:1 actual original
+                      budget-call source binding/current/immutable call cut;
+                      2 actual private credential/certificate inputs and source
+                      association with received request/operator and that binding.
+                      Producer/source-use/host3.2.4 remain separate gates.
+                    - ID: `PEER-COLLAB.4.4.6.2.3.3.3.3.3.1`
+                      Status: `done`
+                      Owner: REASONBRAID-REPAIR-1334 before code, clean96c277ec.
+                      Goal: once original local call-intent source preparation
+                        binding, retained actual slot/current gates and first
+                        monotonic call cut captured before reservation waits.
+                        No supplied source/Call DATA, credential/key/worker or
+                        source-use grant; later source inputs store terminal
+                        actual call/slot refs without strong Host backreference.
+                      Acceptance: actual original call/SQL/once/complete alias/
+                        canceled current and canceled factory custody/cut/full
+                        hold checks, no new reservation/root/accounting credit.
+                      Owned blocking fixture defect: R1334 original-final.log
+                        compiles then aborts with actual stack overflow before
+                        new assertions. Native OS crash report copied read-only
+                        into same-volume evidence; static LLDB prologues show
+                        enlarged outer control poll frame0x152530 plus nested
+                        startup0x538a0/wire0x1b9c0/Call0x20170, not a recursive
+                        stack. First separate ninth-original task reduces outer
+                        subtraction to0x138850 but original-joined.log still
+                        aborts in nested startup/policy checks. Move/return same
+                        actual intent+fixture through joined startup task and
+                        actual call intent through joined source-binding task;
+                        preserve every assertion and stack settings. Final
+                        original-separated.log passes; RUST_MIN_STACK absent.
+                        No historical incident attribution or production cause.
+                      Verification: attached R1334 record; original once/alias/
+                        canceled current SQL/expired-after-SQL and canceled
+                        factory controls pass. Nine actual originals, all joins
+                        consumed, full hold/first cuts/no registry cycle intact.
+                      Commit: REASONBRAID-REPAIR-1334; exact hash through Git.
+                    - ID: `PEER-COLLAB.4.4.6.2.3.3.3.3.3.2`
+                      Status: `pending`
+                      Goal: private credential/certificate/source inputs bound
+                        to actual received request/operator and same-original
+                        once budget binding, current checks before key reads and
+                        after waits, immutable cuts/actual FD lifetime/cleanup.
+                      Acceptance: physical private synthetic key/CA refusal
+                        controls and typed original association; actual successful
+                        Call/source factory/foreign/cancel tests stay producer/
+                        composed/full owners until real receipt is available.
               - ID: `PEER-COLLAB.4.4.6.2.3.3.4`
                 Status: `pending`
                 Goal: focused composed original startup/source preparation
@@ -40135,7 +40181,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.2.3.3.3.3.3` | `pending` | Bind retained request/provider/credential inputs to actual received Call and same original budget call, preserving current gates/cleanup with no Host cycle. Request physical checks pass; native factory/producer/composed/full scope remains unqualified |
+| 1 | `PEER-COLLAB.4.4.6.2.3.3.3.3.3.2` | `pending` | Associate private credential/certificate inputs with actual received request/operator and same original budget binding, retaining actual guards/cuts without Host cycle. Producer/composed/full qualification remains separate |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -69967,3 +70013,79 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   profile/program/eight qualification records unchanged. Freeze record before
   generated views, normal hooks/commit, brief0/clean boundary before next source.
 - Commit: REASONBRAID-REPAIR-1333 (leaf PEER-COLLAB.4.4.6.2.3.3.3.3.2).
+
+
+## Change record — PEER-COLLAB.4.4.6.2.3.3.3.3.3.1
+
+- Change record: 2026-11-10 | REASONBRAID-REPAIR-1334 | Retain original call source-preparation binding and first call cut
+- Behavior: actual original local call retains one sealed source-preparation
+  binding before SQL waits. Complete aliases share actual slot/hold/intent and
+  immutable call cut captured at reservation invocation, capped by original root.
+  Current registry/local/SQL checks and post-wait cut refusal cannot renew it.
+- Limits: focused actual original binding/alias/cancellation/expiry passes only.
+  No request/key/cert/source-use/producer/paid/completion/accounting authority.
+  Actual received Call association/private inputs remain next leaf; successful
+  native Call/source and full feature/runtime/remote qualification stay separate.
+- Documentation: current
+- [x] **ROOT CAUSE / ISSUE** — clean96c277ec has actual request/operator custody
+  but no once original budget-call source-preparation association or retained
+  per-call monotonic cut. Read original Call/whole hold/maxima/current/SQL and
+  startup/request ownership contracts, roadmap14.3/14.6/17.4 and local allocation
+  book before changes. Binding must accept actual intent, never copied DATA or
+  another generic reservation, and retain no strong Host backreference in Call.
+  Own exposed fixture visibility/stack failures in this leaf before continuing.
+- [x] **FIX** — capture monotonic origin before reservation's first registry
+  wait, checked-add actual maximum wall duration and cap by original root cut.
+  Actual Call retains that cut plus OnceLock source slot. prepare_source_binding
+  claims before current/SQL waits; complete-only lookup aliases same actual
+  intent/slot. Checks verify actual registry/slot membership, original recorded
+  intent/whole hold/current context and first cut after final SQL wait. Held
+  phase/cut/hold accessors are observations only. Actual slot has no Host/Call
+  backreference, constructor/Clone/serde or source/key/paid grant. Canceling an
+  incomplete factory leaves Claimed/no alias/no retry and full maximum retained.
+- [x] **ADDRESSED / ORIGINAL** — canonical project_env cargo test --locked -j1
+  -p reasonbraid-node --lib
+  node::mailbox::preparation::tests::preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reconstructing_rows
+  -- --nocapture --test-threads=1 exits0:1 passed/206 filtered6.02s,
+  compile10.67s. Full log/actual receipt:
+  target/mailbox-call-source-binding_2026-11-10/original-separated.log and
+  original-separated-receipt.json. Concurrent original binding claims yield
+  one complete handle and one CallSourceClaimed; complete aliases/handle loss/
+  canceled actual current SQL check preserve same slot/cut/hold. Actual SQL
+  remains held until after original one-second call cut; resumed check returns
+  Expired, retained alias observes same cut without current grant. Ninth actual
+  original cancels source factory during real SQL; claimed slot/no alias/retry,
+  full original hold/Dispatched row and one retained call remain.
+- [x] **NO REGRESSION** — same focused actual HTTP/SQLite control consumes
+  nine originals and existing startup/source/environment/channel/builder/Child/
+  clock/input/Ready-refusal/incomplete cleanup/cancellation/weak registry checks;
+  native CheckStart count14 and first cuts/full holds pass, no replacement
+  reservation or leaked registry cycle. Portable expected count is updated to10;
+  this native run does not qualify execution on another target. First original.log101
+  fails compile on test-helper re-export scope; corrected to mailbox scope.
+  original-final.log101 compiles16.38s then actual stack overflow before new
+  assertions. Read-only native OS crash report copied into same-volume
+  original-native-crash.ips; installed OS LLDB disassembly retained in
+  stack-disassembly.log. Outer debug poll subtracts0x152530 plus nested startup/
+  wire/Call frames, no recursive stack. Separating ninth-original task reduces
+  outer subtraction to0x138850 (stack-joined-disassembly.log), but
+  original-joined.log101 compile10.22s still aborts during nested startup/policy;
+  joined-native-crash.ips retained. Split nested startup and new binding checks
+  onto independently polled, joined Tokio tasks, moving/returning same actual
+  owners. Every assertion preserved; unchanged stack settings, RUST_MIN_STACK
+  absent, final focused check passes. No stack-limit workaround or production/
+  historical-cause attribution. Required installed OS diagnostic report/LLDB
+  are read-only off-volume OS inputs; project evidence stays under target.
+  Fresh raw ram-before*.json pressure71–72% available, one -j1/test-thread job
+  at a time; no continuous/peak memory or full CI claim.
+- [x] **LOCKSTEP / PREMISES** — messages book documents actual budget source
+  binding/cut/once/current/alias/canceled/expired semantics with usage; review
+  distinguishes this original proof from pending native Call/private inputs.
+  Next leaf3.3.3.3.3.2 owns actual credential/certificate/request association,
+  composed4/full9/host3.2.4 retain their qualification/source-use gates. Explicit
+  review seven changed Node Rust inputs, selected map438→439; existing profile/
+  program/eight qualification fields and fixed mailbox80-file/275-namespace
+  snapshot unchanged. No source-map acknowledgement promotes qualification.
+  Freeze record, generate book views, normal hooks/commit, clear brief and
+  assert clean boundary before next leaf.
+- Commit: REASONBRAID-REPAIR-1334 (leaf PEER-COLLAB.4.4.6.2.3.3.3.3.3.1).

@@ -18,6 +18,7 @@
 
 #[cfg(unix)]
 pub use node::{MailboxHostCallReceivePhase, PreparedMailboxHostReceivedCall};
+pub use node::{MailboxHostCallSourcePhase, PreparedMailboxHostCallSource};
 #[cfg(unix)]
 pub use node::{MailboxHostOperatorSourcesPhase, PreparedMailboxHostOperatorSources};
 #[cfg(unix)]

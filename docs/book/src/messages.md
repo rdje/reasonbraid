@@ -2737,6 +2737,10 @@ retained-slot ceiling. Checked totals include every retained maximum in the
 original resource and byte envelope; known oversized requests refuse before
 registration. This is a practical object-count ceiling, not a measured
 physical RAM or throughput guarantee. No extra root reservation is made.
+The invocation also captures the first monotonic call origin before its registry
+wait. Checked addition of that maximum's wall duration, capped by the original
+root cut, produces the immutable call deadline; later SQL/source waits cannot
+start a fresh lifetime.
 
 ```rust
 let pending_call = intent.reserve_local_call(maximum).await?;
@@ -2771,6 +2775,37 @@ journal and explicitly permits the one mailbox-call expansion before reaching
 an intentionally unavailable server. Its exact source revision is unknown;
 this proves that binary's journal-open compatibility, not enrollment. Actual
 source/opaque-carrier/producer and full qualification remain separate gates.
+
+`MailboxHostCallLocalIntent::prepare_source_binding().await` now claims one
+source-preparation binding on that actual original call before current/SQL waits:
+
+```rust
+let source_binding = call_intent.prepare_source_binding().await?;
+source_binding.check_local().await?;
+let first_call_cut = source_binding.monotonic_deadline();
+let alias = call_intent.retained_source_binding().expect("complete binding");
+assert!(alias.is_same_source_binding(&source_binding));
+```
+
+The sealed `PreparedMailboxHostCallSource` is a local budget association. It
+accepts no copied receipt, path, credential, clock, root or replacement hold.
+The actual Call retains its slot without a Host backreference. Its check verifies
+original registry/slot membership, recorded intent, whole hold and current local/
+SQL state, then checks the same call cut after the last wait. Canceling a check
+preserves the complete binding. Canceling an incomplete factory preserves
+`Claimed`, creates no complete alias and permits no retry. `Held`, hold DATA and
+a retained alias remain observations even after expiry; `check_local()` refuses
+when SQL returns beyond the first cut. Nothing releases capacity or authorizes
+source use, credential reads, provider work or accounting.
+
+The focused original HTTP/SQLite control passes simultaneous claims, complete
+aliases/handle loss, canceled current checks, SQL held across the first call cut,
+and canceled factory custody on another actual original. It also retains its
+existing lifecycle/cleanup checks. Its expanded debug test polling stack was
+diagnosed from native crash/disassembly and repaired by joining independently
+polled control tasks with the same actual owners and assertions. Stack settings
+remain unchanged. Actual received Call/private credential association and
+producer/source-use/full qualification remain separate work.
 
 ### Close an actual original before dispatch
 

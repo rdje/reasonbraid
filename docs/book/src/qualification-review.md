@@ -104,8 +104,14 @@ Request-source factory is implemented and type-compiled with five physical
 mailbox namespace/request controls and four existing task-file controls passing.
 Its actual original-Call factory/alias/foreign/current/cancel verification remains
 unqualified until the producer/composed owners can supply successful receipts;
-no physical file fixture manufactures a Call owner. Credential/original budget-
-call/source-use and broader qualification remain pending.
+no physical file fixture manufactures a Call owner. The original budget call
+now retains a once source-preparation binding and immutable call cut captured
+before reservation waits. Focused original concurrent/alias/canceled SQL/factory
+and expiry-after-SQL checks pass, with full hold/first cut unchanged. An exposed
+expanded test-stack overflow was diagnosed with native crash/disassembly and
+repaired using joined separately polled control tasks, preserving actual owners,
+assertions and stack settings. Actual received Call/private credential inputs,
+source-use and broader qualification remain pending.
 Ownership and the
 retained diagnostic are under `docs/tasks/PEER-COLLAB.md` and
 `docs/tasks/artifacts/peer-collab/mailbox_bytecode_2026_11_10/README.md`.

@@ -3,6 +3,7 @@ use super::Node;
 use crate::{MailboxOriginalReceive, MailboxWireOriginalData};
 #[cfg(unix)]
 pub use host::{MailboxHostCallReceivePhase, PreparedMailboxHostReceivedCall};
+pub use host::{MailboxHostCallSourcePhase, PreparedMailboxHostCallSource};
 #[cfg(unix)]
 pub use host::{MailboxHostOperatorSourcesPhase, PreparedMailboxHostOperatorSources};
 #[cfg(unix)]

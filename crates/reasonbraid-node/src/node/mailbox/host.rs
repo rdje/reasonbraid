@@ -5,6 +5,7 @@ use crate::{
     MailboxJournalError, MailboxLocalHold, MailboxOriginalReceive, MailboxWireOriginalData,
     NodeState,
 };
+pub use calls::{MailboxHostCallSourcePhase, PreparedMailboxHostCallSource};
 use chrono::{DateTime, Utc};
 use reasonbraid_core::{MailboxCallId, MailboxCommandId};
 #[cfg(unix)]
@@ -257,6 +258,8 @@ pub enum MailboxHostError {
     StartupClaimed,
     StartupIncomplete,
     StartupClosed,
+    CallSourceClaimed,
+    CallSourceIncomplete,
     RequestSourcesClaimed,
     RequestSourcesIncomplete,
     OperatorSourcesClaimed,
@@ -322,6 +325,8 @@ impl std::fmt::Display for MailboxHostError {
             Self::CallConflict => "mailbox host original call lifecycle conflicts",
             Self::StartupClaimed => "mailbox host original startup is already claimed",
             Self::StartupIncomplete => "mailbox host original startup preparation is incomplete",
+            Self::CallSourceClaimed => "mailbox original call source binding is already claimed",
+            Self::CallSourceIncomplete => "mailbox original call source binding is incomplete",
             Self::RequestSourcesClaimed => "mailbox original request sources are already claimed",
             Self::RequestSourcesIncomplete => "mailbox original request sources are incomplete",
             Self::OperatorSourcesClaimed => "mailbox original operator sources are already claimed",
@@ -592,3 +597,6 @@ pub(super) use startup::assert_native_canceled_mailbox_call_read;
 
 #[cfg(all(test, unix))]
 pub(super) use startup::assert_native_operator_sources;
+
+#[cfg(test)]
+pub(super) use calls::{assert_canceled_source_binding, assert_original_source_binding};

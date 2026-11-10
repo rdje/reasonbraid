@@ -151,6 +151,14 @@ async fn preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reco
     frame8["result"]["command"]["root"]["root_message_id"] = json!("input8");
     frame8["result"]["command"]["reservation"]["reservation_id"] =
         json!(reasonbraid_core::MailboxReservationId::new());
+    let (key9, command9) = (RequestId::new(), MailboxCommandId::new());
+    let mut frame9 = frame8.clone();
+    frame9["result"]["request_id"] = json!(key9);
+    frame9["result"]["command"]["command_id"] = json!(command9);
+    frame9["result"]["command"]["input"]["message_id"] = json!("input9");
+    frame9["result"]["command"]["root"]["root_message_id"] = json!("input9");
+    frame9["result"]["command"]["reservation"]["reservation_id"] =
+        json!(reasonbraid_core::MailboxReservationId::new());
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let url = format!("http://{}", listener.local_addr().unwrap());
     let node = open(&path, &url, id).await;
@@ -184,6 +192,7 @@ async fn preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reco
             let frame6 = frame6.clone();
             let frame7 = frame7.clone();
             let frame8 = frame8.clone();
+            let frame9 = frame9.clone();
             let config_path = config_path.clone();
             let config = config.clone();
             async move {
@@ -194,7 +203,7 @@ async fn preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reco
                 assert_eq!(request.as_parts().lease_epoch, 7);
                 let value = match request.as_parts().operation {
                     MailboxWireOperation::Claim { request_id } => {
-                        assert!(request_id == key || request_id == key2 || request_id == key3 || request_id == key4 || request_id == key5 || request_id == key6 || request_id == key7 || request_id == key8);
+                        assert!(request_id == key || request_id == key2 || request_id == key3 || request_id == key4 || request_id == key5 || request_id == key6 || request_id == key7 || request_id == key8 || request_id == key9);
                         assert!(controller.mailbox_claim(request_id).await.unwrap().is_some());
                         if request_id == key {
                             frame
@@ -210,12 +219,14 @@ async fn preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reco
                             frame6
                         } else if request_id == key7 {
                             frame7
-                        } else {
+                        } else if request_id == key8 {
                             frame8
+                        } else {
+                            frame9
                         }
                     }
                     MailboxWireOperation::Receipt { command_id } => {
-                        assert!(command_id == command || command_id == command2 || command_id == command3 || command_id == command4 || command_id == command5 || command_id == command6 || command_id == command7 || command_id == command8);
+                        assert!(command_id == command || command_id == command2 || command_id == command3 || command_id == command4 || command_id == command5 || command_id == command6 || command_id == command7 || command_id == command8 || command_id == command9);
                         assert!(controller.mailbox_command(command_id).await.unwrap().is_some());
                         json!({"channel_version":9,"result":{
                             "kind":"received","command_id":command_id,"exposed_at":issued,
@@ -223,7 +234,7 @@ async fn preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reco
                         }})
                     }
                     MailboxWireOperation::CheckStart { command_id } => {
-                        assert!(command_id == command || command_id == command2 || command_id == command3 || command_id == command4 || command_id == command5 || command_id == command6 || command_id == command7 || command_id == command8);
+                        assert!(command_id == command || command_id == command2 || command_id == command3 || command_id == command4 || command_id == command5 || command_id == command6 || command_id == command7 || command_id == command8 || command_id == command9);
                         count.fetch_add(1, Ordering::SeqCst);
                         let attempt = controller.mailbox_attempt(command_id).await.unwrap().unwrap();
                         assert_eq!(attempt.status, ProviderAttemptState::Prepared);
@@ -486,14 +497,27 @@ async fn preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reco
             hold
         );
 
-        crate::node::mailbox::host::assert_original_startup_profile(
-            &intent,
-            &fixture,
-            &writer,
-            &policy_path,
-            &data,
-        )
-        .await;
+        // Poll the nested startup/wire control separately from this growing
+        // multi-original control. Move and return the same actual owners;
+        // no larger test stack or reconstructed owner substitutes for them.
+        let (intent, fixture) = {
+            let writer = writer.clone();
+            let policy_path = policy_path.clone();
+            let data = data.clone();
+            tokio::spawn(async move {
+                crate::node::mailbox::host::assert_original_startup_profile(
+                    &intent,
+                    &fixture,
+                    &writer,
+                    &policy_path,
+                    &data,
+                )
+                .await;
+                (intent, fixture)
+            })
+            .await
+            .unwrap()
+        };
 
         let maximum = HostBudgetLimits::new(
             reasonbraid_core::BudgetDimensions {
@@ -539,6 +563,16 @@ async fn preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reco
         );
         assert!(call_intent.recorded_at() >= call_intent.hold().recorded_at());
         call_intent.check_local().await.unwrap();
+        let call_intent = {
+            let writer = writer.clone();
+            tokio::spawn(async move {
+                crate::node::mailbox::host::assert_original_source_binding(&call_intent, &writer)
+                    .await;
+                call_intent
+            })
+            .await
+            .unwrap()
+        };
         assert!(matches!(
             intent.reserve_local_call(maximum).await,
             Err(MailboxHostError::CallCapacity)
@@ -807,6 +841,64 @@ async fn preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reco
             );
         }
 
+        {
+            // Keep this new original's async control on a separately polled,
+            // joined task. The enclosing multi-original control's debug poll
+            // frame otherwise exhausts the default stack in its nested wire
+            // checks before reaching this exercise (native crash/prologue).
+            let node = node.clone();
+            let policy_name = policy_name.clone();
+            let reader = reader.clone();
+            let writer = writer.clone();
+            tokio::spawn(async move {
+                let MailboxClaimProgress::Original {
+                    original: binding_original,
+                    ..
+                } = node
+                    .claim_mailbox_delivery(key9, &policy_name)
+                    .await
+                    .unwrap()
+                else {
+                    panic!("actual source-binding original required");
+                };
+                let prepared = node
+                    .prepare_mailbox_original(&binding_original, &policy_name)
+                    .await
+                    .unwrap();
+                let binding_hold = prepared.local_hold().clone();
+                let host = node
+                    .attach_mailbox_host(prepared, &policy_name)
+                    .await
+                    .unwrap();
+                let intent = host.record_local_start_intent().await.unwrap();
+                let call = intent
+                    .reserve_local_call(maximum)
+                    .await
+                    .unwrap()
+                    .record_local_intent()
+                    .await
+                    .unwrap();
+                crate::node::mailbox::host::assert_canceled_source_binding(Arc::new(call), &writer)
+                    .await;
+                assert_eq!(
+                    reader.mailbox_local_hold(command9).await.unwrap().unwrap(),
+                    binding_hold
+                );
+                assert_eq!(
+                    reader
+                        .mailbox_attempt(command9)
+                        .await
+                        .unwrap()
+                        .unwrap()
+                        .status,
+                    ProviderAttemptState::Dispatched
+                );
+                assert_eq!(intent.retained_call_count().await, 1);
+            })
+            .await
+            .unwrap();
+        }
+
         // A second actual original's confirmed hold loss is refused, not repaired.
         let MailboxClaimProgress::Original {
             original: missing, ..
@@ -847,7 +939,7 @@ async fn preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reco
         assert_eq!(node.journal().counts().await.unwrap(), counts);
         assert_eq!(
             checks.load(Ordering::SeqCst),
-            if cfg!(unix) { 13 } else { 9 }
+            if cfg!(unix) { 14 } else { 10 }
         );
         assert!(!format!("{host:?}").contains(TOKEN));
         let weak = Arc::downgrade(&node.mailbox);

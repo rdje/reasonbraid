@@ -1,6 +1,8 @@
 //! Actual original source-bound installed interpreter and private environment.
 use super::{MailboxHostError, PreparedMailboxHostSources};
 use crate::node::host_admission::MailboxWorkerEnvironment;
+#[cfg(unix)]
+pub use mailbox_creator::{MailboxHostCallReceivePhase, PreparedMailboxHostReceivedCall};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
 use std::time::Instant;
@@ -279,3 +281,6 @@ pub(super) async fn finish_cleanup(slot: &EnvironmentSlot) -> (bool, Result<(), 
         None => (true, Ok(())),
     }
 }
+
+#[cfg(test)]
+pub(in crate::node::mailbox::host::startup) use mailbox_creator::assert_canceled_call_read;

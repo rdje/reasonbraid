@@ -4,13 +4,18 @@ use super::{
 };
 use crate::MailboxStartupReadyData;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, OnceLock};
+use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Instant;
+mod mailbox_call_receive;
+#[cfg(test)]
+pub(in crate::node::mailbox::host::startup) use mailbox_call_receive::assert_canceled_call_read;
+pub use mailbox_call_receive::{MailboxHostCallReceivePhase, PreparedMailboxHostReceivedCall};
 
 pub(super) struct ReadySlot {
     received: AtomicBool,
     pub(super) native: Job,
     data: OnceLock<MailboxStartupReadyData>,
+    calls: Mutex<Vec<Arc<mailbox_call_receive::CallSlot>>>,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MailboxHostReadyPhase {
@@ -59,6 +64,7 @@ impl PreparedMailboxHostInput {
             received: AtomicBool::new(false),
             native: OnceLock::new(),
             data: OnceLock::new(),
+            calls: Mutex::new(Vec::new()),
         });
         {
             let _gate = self
@@ -179,19 +185,6 @@ impl PreparedMailboxHostReady {
     }
     pub async fn finish_child_cleanup(&self) -> Result<(), MailboxHostError> {
         self.input.finish_child_cleanup().await
-    }
-    #[cfg(test)]
-    pub(in crate::node::mailbox) fn native_exit_code_for_test(&self) -> Option<i32> {
-        self.input
-            .clock
-            .child
-            .launch
-            .channel
-            .slot
-            .channel
-            .get()
-            .unwrap()
-            .native_exit_code_for_test()
     }
 }
 

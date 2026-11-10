@@ -207,8 +207,8 @@ async fn run_case(assets: &str, artifacts: &str, bad_provider: bool) {
             ));
             private_json(&fixture.join("policy.json"), &data);
             ready.check_local().await.unwrap();
-            ready.finish_child_cleanup().await.unwrap();
-            assert_eq!(ready.native_exit_code_for_test(), Some(0));
+            crate::node::mailbox::host::assert_native_canceled_mailbox_call_read(ready, &host)
+                .await;
         }
         assert_eq!(
             reader.mailbox_local_hold(command).await.unwrap().unwrap(),

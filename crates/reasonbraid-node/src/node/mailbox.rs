@@ -1,6 +1,8 @@
 //! Live original receive retention, independent of restart DATA or paid gates.
 use super::Node;
 use crate::{MailboxOriginalReceive, MailboxWireOriginalData};
+#[cfg(unix)]
+pub use host::{MailboxHostCallReceivePhase, PreparedMailboxHostReceivedCall};
 use reasonbraid_core::{MailboxCommandId, RequestId};
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};

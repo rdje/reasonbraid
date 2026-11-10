@@ -7,6 +7,8 @@ use crate::{
 };
 use chrono::{DateTime, Utc};
 use reasonbraid_core::{MailboxCallId, MailboxCommandId};
+#[cfg(unix)]
+pub use startup::{MailboxHostCallReceivePhase, PreparedMailboxHostReceivedCall};
 use std::collections::HashMap;
 use std::sync::{Arc, OnceLock, Weak};
 use std::time::Instant;
@@ -266,6 +268,8 @@ pub enum MailboxHostError {
     ClockIncomplete,
     InputClaimed,
     InputIncomplete,
+    CallReceiveClaimed,
+    CallReceiveIncomplete,
     ReadyClaimed,
     ReadyIncomplete,
     ProfileMismatch,
@@ -328,6 +332,8 @@ impl std::fmt::Display for MailboxHostError {
             Self::ClockIncomplete => "mailbox original bootstrap/clock is incomplete",
             Self::InputClaimed => "mailbox original full input send is already claimed",
             Self::InputIncomplete => "mailbox original full input send is incomplete",
+            Self::CallReceiveClaimed => "mailbox original Call receive is already claimed",
+            Self::CallReceiveIncomplete => "mailbox original Call receive is incomplete",
             Self::ReadyClaimed => "mailbox original Ready receive is already claimed",
             Self::ReadyIncomplete => "mailbox original Ready receive is incomplete",
             Self::ProfileMismatch => "mailbox startup profile conflicts with original selections",
@@ -568,3 +574,6 @@ pub(super) async fn assert_cut_after_final_state_wait(host: &MailboxHostAttachme
         "original first cut is unchanged"
     );
 }
+
+#[cfg(all(test, unix))]
+pub(super) use startup::assert_native_canceled_mailbox_call_read;

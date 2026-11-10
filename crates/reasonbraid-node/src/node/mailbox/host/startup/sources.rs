@@ -1,5 +1,7 @@
 //! Original-host retained source files; no interpreter, launch or paid permit.
 use super::{MailboxHostError, PreparedMailboxHostStartup};
+#[cfg(unix)]
+pub use environment::{MailboxHostCallReceivePhase, PreparedMailboxHostReceivedCall};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
 use std::time::Instant;
@@ -434,3 +436,6 @@ pub(super) async fn finish_cleanup(slot: &SourceSlot) -> (bool, Result<(), Mailb
         None => (true, Ok(())),
     }
 }
+
+#[cfg(test)]
+pub(in crate::node::mailbox::host::startup) use environment::assert_canceled_call_read;

@@ -1,6 +1,8 @@
 //! Creator-owned transport retained by one actual original environment.
 use super::{MailboxHostError, PreparedMailboxHostEnvironment};
 use crate::node::host_admission::MailboxChannel;
+#[cfg(unix)]
+pub use mailbox_launch::{MailboxHostCallReceivePhase, PreparedMailboxHostReceivedCall};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
 use std::time::Instant;
@@ -262,3 +264,6 @@ pub(super) async fn finish_cleanup(slot: &ChannelSlot) -> (bool, Result<(), Mail
         None => (true, Ok(())),
     }
 }
+
+#[cfg(test)]
+pub(in crate::node::mailbox::host::startup) use mailbox_launch::assert_canceled_call_read;

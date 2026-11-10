@@ -35788,13 +35788,51 @@ silently promoted.
                     pass; fixed main still prepares files/waits EOF only.
                   Commit: REASONBRAID-REPAIR-1330; exact hash through Git.
                 - ID: `PEER-COLLAB.4.4.6.2.3.3.3.2`
-                  Status: `pending`
+                  Status: `done`
+                  Owner: REASONBRAID-REPAIR-1331 before code, clean63a763f7.
                   Goal: same actual Ready/channel once Call read, retained native
                     job/bounded raw/decoded DATA/current/cut and cleanup, no
                     public Call owner from supplied payload/phase/work labels.
                   Acceptance: focused actual EOF/refusal/cancel/native ownership;
                     positive actual fixed-worker Call requires later producer4
                     and full9 qualification, not fabricated pipe DATA.
+                  Design: actual Ready retains at most physical/original min8
+                    received-call slots, serial read registration after previous
+                    complete receipt, once claim before waits/no incomplete retry.
+                    Native closure owns only actual physical channel/cut/ordinal;
+                    bounded raw on physical owner and decoded DATA on same slot
+                    precede later waits. Include every registered call read in
+                    existing child cleanup/actual joined-state checks. Recover
+                    poisoned bookkeeping only to join original jobs, never grant.
+                  Native focused scope: select real pinned file-preparation
+                    control; actual Ready starts native Call read, then factory
+                    abort/duplicate refusal and attachment-only EOF/direct wait
+                    consume the same job with retained transport cancellation
+                    refusal (diagnosed below). No positive
+                    Call is fabricated; full hold/cut/no credential/VM/provider
+                    remain. Parsed-positive/source/cut/fault corpus stay later.
+                  Owned unexpected native result: first explicit native control
+                    compiles/passes actual Ready, then exits101 at expected EOF
+                    kind assertion during attachment cleanup. Actual returned
+                    kind/cause not yet printed, so do not classify. Retain
+                    target/mailbox-call-receive_2026-11-10/native.log and fresh
+                    prepared-01a1c4b1-34e9-7961-8ac1-2a16491fa076 fixture; add
+                    diagnostic of actual error/phase before any behavioral fix.
+                  Diagnostic resolution: unchanged production rerun exits101,
+                    diagnostic.log prints Joined and actual InvalidData cause
+                    original fixed guest process refused. Shared transport cancel
+                    stores open=false before writer close; check_live before/
+                    after actual read deliberately refuses cancellation before
+                    EOF. Fixture expected wrong kind; correct to exact retained
+                    cancellation cause plus actual join/direct wait0, keeping
+                    production transport/cleanup unchanged. No runtime defect
+                    or historical cause is inferred from this failed assertion.
+                  Verification: attached R1331 record; real pinned original
+                    Ready/read-factory cancellation/current claim/refusal/actual
+                    jobs/direct child cleanup control passes after expectation
+                    correction. Positive Call receipt/aliases/later slots and
+                    fault corpus remain producer/composed qualification owners.
+                  Commit: REASONBRAID-REPAIR-1331; exact hash through Git.
                 - ID: `PEER-COLLAB.4.4.6.2.3.3.3.3`
                   Status: `pending`
                   Goal: actual received Call binds held private request/provider/
@@ -35811,6 +35849,11 @@ silently promoted.
                 Acceptance: actual focused receipts, exact positive/refusal/
                   cancel/current cut and cleanup checks, no inherited native or
                   full feature/production qualification.
+                Include positive native Call receipt/complete alias/current and
+                  initial/final SQL cancellation, later ordinals/capacity, Call-
+                  bank poison bookkeeping, malformed/partial/oversized/expiry
+                  reads. R1331 proves actual pending-read factory cancellation/
+                  retained native job and transport refusal/joined cleanup only.
                 Include malformed/partial/canceled Ready read and initial/final
                   receive-factory SQL cancellation; R1328 proves bounded real
                   receipt/current checks and actual EOF, not every read fault.
@@ -40006,7 +40049,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.2.3.3.3.2` | `pending` | Retain actual once Call read from same original Ready/channel/native job and include cleanup. Data codecs pass focused controls; no actual fixed-worker Call positive until producer/full qualification |
+| 1 | `PEER-COLLAB.4.4.6.2.3.3.3.3` | `pending` | Bind actual received Call to held request/provider/credential source FD/name/bytes and full original input/current gates. Receiver pending-read cancellation/joins pass; successful native Call/source/producer/composed/full qualification remains separate |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -69601,3 +69644,81 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   Ordinary implementation does not replace live qualification snapshot. Freeze
   record before generated views, normal hooks/commit, brief0/clean boundary.
 - Commit: REASONBRAID-REPAIR-1330 (leaf PEER-COLLAB.4.4.6.2.3.3.3.1).
+
+
+## Change record — PEER-COLLAB.4.4.6.2.3.3.3.2
+
+- Change record: 2026-11-10 | REASONBRAID-REPAIR-1331 | Retain original Call reader and join it through attachment cleanup
+- Behavior: actual Ready once-claims each bounded serial read before waits,
+  retains native job/raw payload/decoded DATA on original owners and returns
+  complete-only sealed Call receipts after original current checks. Same child
+  cleanup includes every registered Call job and actual joined-state checks.
+- Limits: focused real pinned Ready plus pending Call-read cancellation/cleanup
+  only; current fixed worker emits no Call. Positive receipt/complete aliases/
+  later slots/poison/partial/malformed/cut faults remain producer/composed/full
+  owners. Actual request/provider/credential source3/host3.2.4 and source-use/
+  producer/accounting gates remain pending. No positive Call is fabricated;
+  no VM query/start/provider/credential/accounting or historical qualification.
+- Documentation: current
+- [x] **ROOT CAUSE / ISSUE** — clean63a763f7 has pure original-bound protocol5
+  Call DATA, not an actual receiver. Read actual Ready owner/physical published
+  pipe/native job/cleanup graph, original decoder/caps/current/first cut, shared
+  transport cancel and fixed EOF-only main. Task2 owns actual read before source3;
+  no supplied bytes/phase/path/ordinal may construct actual received custody.
+  Add native pending-read control to existing actual real pinned original Node
+  fixture; successful native Call remains later actual producer/full scope.
+- [x] **FIX** — ReadySlot holds bounded serial CallSlots without root backrefs.
+  receive_call claims next slot before awaits, rejects previous incomplete claim,
+  clamps slots to original held calls/physical8 and accepts no external I/O data.
+  Native job holds only actual physical channel/first cut/ordinal; physical owner
+  checks next original pool ordinal, reads bounded1..4096 prefix/payload outside
+  state mutex and retains complete raw before post-checks. Original closed scope/
+  input SHA/count/token decoder retains DATA before further current waits; final
+  complete mark shares child closing gate. Sealed PreparedMailboxHostReceivedCall
+  has current/getter/complete-only actual lookup and identity/cleanup APIs, with
+  phase DATA only; no file/credential/reservation/source-use constructor/grant.
+  Same cleanup snapshots bounded actual jobs and joins all, recovering poisoned
+  bookkeeping only for joining and preserving error; actual joined checks include
+  them. No Child/FD/job/Host ownership moves to metadata or detached task/thread.
+- [x] **ADDRESSED / NATIVE** — canonical project_env cargo test --locked -j1
+  -p reasonbraid-node --lib
+  original_mailbox_ready_uses_real_pinned_file_preparation_and_direct_cleanup
+  -- --ignored --nocapture --test-threads=1 with real repository-relative publisher
+  assets/R1190 mailbox artifact exits0:1 passed/197 filtered2.71s,
+  compile10.77s, target/mailbox-call-receive_2026-11-10/native-final.log. Actual
+  controlled Node/HTTP/SQLite/first25s cut/full hold/fixed child/80 held source
+  files/full input/real pinned preparation Ready, then actual native Call read
+  starts against EOF-only fixed worker. Factory abort retains Claimed/job/no
+  complete alias; repeat read refuses. Attachment-only cleanup stops original
+  transport, sends EOF, consumes actual start/clock/send/Ready/Call/cleanup jobs
+  and direct wait0. Phase Joined, first cut/full original hold unchanged; repeat
+  cleanup returns same native cancellation kind/cause. No successful Call is
+  inferred. Same control checks unopened key/zero provider attempts and actual
+  owner/input digest/readbacks, original policy revoke/restore/current/Ready
+  aliases/canceled SQL and provider-model refusal with direct wait1/natural EOF.
+- [x] **NO REGRESSION / DIAGNOSTIC** — same selected actual original control
+  passes both positive file preparation and provider-profile refusal, consuming
+  actual native/server jobs and leaving all holds/Dispatched unchanged. First
+  native.log exits101 (compile25.75s/test2.34s) at fixture's assumed EOF kind;
+  diagnostic.log unchanged production exits101 (9.47s/2.13s) and prints actual
+  Joined/InvalidData/original fixed guest process refused. Tools identify shared
+  cancel stores open=false before writer close; read check_live before/after
+  native I/O deliberately returns cancellation refusal instead of natural EOF.
+  Correct test to exact actual kind and terminal source-chain cause; production
+  transport/cleanup unchanged. Final control passes cause/Joined/direct wait0.
+  No production defect or historical cause is classified from the bad assertion.
+  Initial format smoke caught an export placed within crate inner docs; move
+  exports after complete inner-doc block before compile. Final build has no
+  warnings. Fresh ram-before*.json pressure74% available, one -j1/test-thread
+  job at a time; no peak/continuous RAM or full CI claim. No broad campaign.
+- [x] **LOCKSTEP / PREMISES** — messages book documents actual API/serial
+  bounded slots/sealed complete aliases/current/retained raw/native cleanup and
+  exact canceled-read versus natural EOF semantics; code example is explicitly
+  unqualified for successful native Call. Live/review update focused scope only.
+  Task4 durably owns complete positive/aliases/later-slot/poison/read/factory/cut
+  faults after source/producer implementation. Explicitly review fifteen changed
+  Rust inputs plus new mailbox_call_receive in selected map431→432; unchanged
+  profile/program/eight qualifications and mailbox80-file/275-namespace snapshot.
+  Freeze record before generated views, normal hooks/commit, brief0/clean boundary
+  before actual held request/provider/credential source3 work. No activation.
+- Commit: REASONBRAID-REPAIR-1331 (leaf PEER-COLLAB.4.4.6.2.3.3.3.2).

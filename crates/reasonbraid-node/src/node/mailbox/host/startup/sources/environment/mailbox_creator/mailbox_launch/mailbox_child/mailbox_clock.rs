@@ -2,6 +2,8 @@
 use super::{
     alias, failure, open, wait, Job, MailboxHostError, NativeJob, PreparedMailboxHostChild,
 };
+#[cfg(unix)]
+pub use mailbox_send::{MailboxHostCallReceivePhase, PreparedMailboxHostReceivedCall};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
 use std::time::Instant;
@@ -267,3 +269,6 @@ pub(in crate::node::mailbox::host::startup) async fn assert_original_clock(
     println!("mailbox original-clock witness: actual original creator transfer and exact fixed mailbox clock read once on retained native job; first control read retires publisher copies. Concurrent claim, complete lookup/handle loss and canceled current SQL check preserve actual channel/source/first cut. No full input/Ready/Call/VM/provider/paid or full loaded-source qualification");
     recovered
 }
+
+#[cfg(test)]
+pub(in crate::node::mailbox::host::startup) use mailbox_send::assert_canceled_call_read;

@@ -1,5 +1,7 @@
 //! Fixed builder/original stdin custody on the actual original channel.
 use super::{MailboxHostError, PreparedMailboxHostChannel};
+#[cfg(unix)]
+pub use mailbox_child::{MailboxHostCallReceivePhase, PreparedMailboxHostReceivedCall};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
 use std::time::Instant;
@@ -257,3 +259,6 @@ pub(super) async fn finish_cleanup(
     let (joined, result) = physical.finish_preparation();
     (joined, result.map_err(MailboxHostError::Source))
 }
+
+#[cfg(test)]
+pub(in crate::node::mailbox::host::startup) use mailbox_child::assert_canceled_call_read;

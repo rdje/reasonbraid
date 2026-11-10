@@ -42,7 +42,10 @@ executable is opened read-only, never queried/started. No credential/provider/
 VM/Call/paid/accounting or full qualification follows. Mailbox remains unselected;
 attachment-only incomplete cleanup passes focused original profile/source SQL
 and native start/cleanup cancellation controls with actual joins. Other factory/
-final-wait/cut/composed/runtime gates retain task-tree owners.
+final-wait/cut/composed/runtime gates retain task-tree owners. Actual pending
+Call-read cancellation now joins every native job/direct child and preserves the
+transport refusal after real Ready; the EOF-only worker supplies no positive Call.
+Successful Call/source/producer qualification remains separate.
 
 | Area | Status | Current evidence and remaining work |
 | --- | --- | --- |

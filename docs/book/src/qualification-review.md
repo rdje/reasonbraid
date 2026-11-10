@@ -87,7 +87,14 @@ controls, preserving the same owners/first cut/full hold and actual joins.
 Registration closes before resources can appear; Joined DATA leaves retained
 file guards and accounting untouched. Other factory/final-wait/cut faults,
 Call/credential/producer/composed controls and full loaded-source/runtime
-qualification remain pending. Ownership and the
+qualification remain pending. The actual Call receiver now passes a focused
+pending-read cancellation control after real pinned Ready: original claim/job
+retained, no complete alias/retry, transport cancellation refusal preserved,
+every native job/direct wait consumed with original hold/cut unchanged. A first
+fixture EOF expectation was diagnosed and corrected to the actual transport
+closed-flag refusal; no production defect was inferred. The fixed worker emits
+no Call, so successful Call receipt/source/producer scope remains unqualified.
+Ownership and the
 retained diagnostic are under `docs/tasks/PEER-COLLAB.md` and
 `docs/tasks/artifacts/peer-collab/mailbox_bytecode_2026_11_10/README.md`.
 No historical runtime cause is attributed or closed by this counterexample.

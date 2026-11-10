@@ -19,6 +19,8 @@
 //! Any failure along the way leaves the node NOT schedulable (Offline): the next
 //! `reconcile` retries the whole protocol, which is idempotent by construction.
 
+#[cfg(unix)]
+pub use mailbox::{MailboxHostCallReceivePhase, PreparedMailboxHostReceivedCall};
 use std::fmt;
 use std::path::Path;
 use std::sync::Arc;

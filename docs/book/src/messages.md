@@ -2570,6 +2570,56 @@ receipt, protected request/provider/credential association, execution and usage
 accounting remain separate work. No new native positive Call or paid-use
 qualification follows from these DATA controls.
 
+#### Receive from the original channel
+
+The actual receiver is `ready.receive_call().await`. It accepts no supplied
+payload, path, ordinal or cut. Before any wait it retains the next read slot on
+that actual Ready owner, bounded by original held calls and the physical ceiling
+of eight. A previous incomplete claim cannot be retried or skipped. The native
+job carries only the original physical channel, ordinal and unchanged first cut;
+no Host or slot backreference travels to its thread.
+
+The receiver reads one bounded prefixed payload from the same actual published
+channel. Complete raw bytes remain on the physical owner before post-checks;
+the original closed decoder stores parsed DATA on that read slot before further
+waits. Only completed native read/decode/current checks can return the sealed
+`PreparedMailboxHostReceivedCall`. Its `data()` exposes labels, not a held
+request, credential, local allocation or provider grant.
+
+```rust
+let received = ready.receive_call().await?;
+received.check_local().await?;
+let request_label = received.data().request_sha256(); // no file is opened
+received.finish_child_cleanup().await?;
+```
+
+`ready.retained_received_call(sequence)` aliases only a complete actual slot;
+`local_call_receive_phase(sequence)` reports `Unclaimed`, `Claimed` or
+`Received` DATA. Losing a returned handle does not reconstruct custody from
+those observations. Later reads require the previous complete receipt, with no
+parallel readers on the serial channel. No first cut or read claim resets after
+failure/cancellation. All registered read jobs join through the existing child
+cleanup gate. Poisoned bookkeeping is recovered only to consume original jobs
+and still returns an error; it cannot grant current access.
+
+Focused native evidence covers pending-read cancellation and cleanup after real
+pinned file-preparation Ready. The fixed worker emits no Call. Aborting the
+factory retains the claim/job, refuses another reader and supplies no complete
+alias. Attachment-only cleanup stops original transport I/O, sends original EOF,
+consumes every native job and direct child wait, and preserves the actual
+`InvalidData` cancellation refusal on repeat. The shared transport sets its
+closed flag before closing the writer, so this explicit cancellation refusal is
+distinct from a naturally observed EOF. Full hold and first cut stay unchanged.
+The first new control incorrectly expected EOF; its retained diagnostic proved
+`Joined` and the exact transport cause before the assertion was corrected.
+
+Successful native Call receipts, complete aliases/current checks, later ordinals,
+Call-bank poison and malformed/partial/expiry faults remain unqualified until
+their owned producer/composed controls run. The above code is the receiver
+interface, not evidence of a successful Call from the current EOF-only worker.
+Held request/provider/credential association and actual source/paid-use admission
+remain separate work.
+
 #### Retain the local call allocation
 
 The source adds `MailboxHostLocalIntent::reserve_local_call(maximum)`. The

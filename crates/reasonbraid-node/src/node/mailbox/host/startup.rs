@@ -3,6 +3,8 @@ use super::{
     Context, Host, LocalStage, MailboxHostAttachment, MailboxHostError, MailboxHostLocalIntent,
 };
 use crate::{GuestMailboxProfile, HeldGuestMailboxProfile};
+#[cfg(unix)]
+pub use sources::{MailboxHostCallReceivePhase, PreparedMailboxHostReceivedCall};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
 use std::time::Instant;
@@ -485,4 +487,12 @@ pub(in crate::node::mailbox) async fn assert_canceled_mailbox_sources(
     drop(startup);
     host.finish_local_startup_cleanup().await.unwrap();
     println!("mailbox incomplete-source cleanup witness: same original attachment closes retained Claimed/no-file source factory while actual SQL is blocked; no complete alias or new factory, resumed factory refuses before file I/O, repeated attachment-only cleanup needs no admission/cut. Full original hold/cut unchanged, Joined DATA grants no dropped-FD/unused/paid/accounting proof");
+}
+
+#[cfg(all(test, unix))]
+pub(in crate::node::mailbox) async fn assert_native_canceled_mailbox_call_read(
+    ready: PreparedMailboxHostReady,
+    host: &MailboxHostAttachment,
+) {
+    sources::assert_canceled_call_read(ready, host).await;
 }

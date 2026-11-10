@@ -31,6 +31,7 @@ struct ChannelState {
     input_sent: bool,
     ready_attempted: bool,
     ready_payload: Option<Vec<u8>>,
+    call_payloads: Vec<Option<Vec<u8>>>,
     // Terminal file/environment guards outlive native stdio/child consumers;
     // they retain no original Host/Startup/slot and create no root cycle.
     inputs: Option<MailboxWorkerInputs>,
@@ -158,6 +159,7 @@ impl MailboxChannel {
                 input_sent: false,
                 ready_attempted: false,
                 ready_payload: None,
+                call_payloads: Vec::new(),
                 inputs: None,
             }),
         };
@@ -481,6 +483,82 @@ impl MailboxChannel {
         }
         state.check()?;
         remaining(cut)
+    }
+    /// Read only the next original serial Call. Raw bounded DATA stays here
+    /// before post-checks; decoding and original scope/caps belong to its slot.
+    pub(in crate::node) fn receive_call(&self, sequence: u64, cut: Instant) -> io::Result<()> {
+        let channels = {
+            let mut state = self
+                .state
+                .lock()
+                .map_err(|_| refused("original mailbox channel lock poisoned"))?;
+            if sequence != state.call_payloads.len() as u64 + 1
+                || sequence > state.channels.capacity() as u64
+                || state.call_payloads.last().is_some_and(Option::is_none)
+            {
+                return Err(refused("next original bounded mailbox Call required"));
+            }
+            state.call_payloads.push(None); // Once claim before I/O/check failure.
+            let checked = (|| {
+                remaining(cut)?;
+                if state.ready_payload.is_none()
+                    || !state
+                        .inputs
+                        .as_ref()
+                        .is_some_and(|inputs| inputs.matches_cut(cut))
+                {
+                    return Err(refused("original Ready/cut required before mailbox Call"));
+                }
+                state.check()
+            })();
+            if let Err(error) = checked {
+                return Err(state.retain_error(error));
+            }
+            state.channels.clone()
+        };
+        let result = (|| {
+            let mut header = [0; 4];
+            channels.read_exact_until(&mut header, cut)?;
+            let length = u32::from_be_bytes(header) as usize;
+            if !(1..=crate::HOST_CONTROL_FRAME_BYTES).contains(&length) {
+                return Err(refused("bounded original mailbox Call payload required"));
+            }
+            let mut payload = vec![0; length];
+            channels.read_exact_until(&mut payload, cut)?;
+            Ok(payload)
+        })();
+        let mut state = self
+            .state
+            .lock()
+            .map_err(|_| refused("original mailbox channel lock poisoned"))?;
+        let result = result.and_then(|payload| {
+            // capacity is at most8; the claim above bounds this conversion/index.
+            state.call_payloads[sequence as usize - 1] = Some(payload);
+            state.check()?;
+            remaining(cut)
+        });
+        result.map_err(|error| state.retain_error(error))
+    }
+    pub(in crate::node) fn call_payload(&self, sequence: u64) -> io::Result<Vec<u8>> {
+        if !(1..=8).contains(&sequence) {
+            return Err(refused("bounded original mailbox Call required"));
+        }
+        self.current_state()?
+            .call_payloads
+            .get(sequence as usize - 1)
+            .and_then(Option::as_ref)
+            .cloned()
+            .ok_or_else(|| refused("original mailbox Call payload missing"))
+    }
+    pub(in crate::node) fn check_call(&self, sequence: u64, cut: Instant) -> io::Result<()> {
+        remaining(cut)?;
+        self.call_payload(sequence)?;
+        self.current_state()?.check()?;
+        remaining(cut)
+    }
+    #[cfg(test)]
+    pub(in crate::node) fn call_read_attempted_for_test(&self) -> bool {
+        !self.state.lock().unwrap().call_payloads.is_empty()
     }
     #[cfg(test)]
     pub(in crate::node) fn native_exit_code_for_test(&self) -> Option<i32> {

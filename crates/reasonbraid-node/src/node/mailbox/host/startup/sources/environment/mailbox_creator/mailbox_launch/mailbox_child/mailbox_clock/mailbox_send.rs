@@ -8,9 +8,12 @@ use std::sync::{Arc, OnceLock};
 use std::time::Instant;
 mod mailbox_ready;
 #[cfg(test)]
+pub(in crate::node::mailbox::host::startup) use mailbox_ready::assert_canceled_call_read;
+#[cfg(test)]
 pub(in crate::node::mailbox::host::startup) use mailbox_ready::{
     assert_actual_ready, assert_missing_ready,
 };
+pub use mailbox_ready::{MailboxHostCallReceivePhase, PreparedMailboxHostReceivedCall};
 pub use mailbox_ready::{MailboxHostReadyPhase, PreparedMailboxHostReady};
 
 /// Terminal immutable DATA bound to its actual physical owner/cut; no Host or
@@ -273,14 +276,22 @@ impl PreparedMailboxHostInput {
 impl SendSlot {
     pub(super) async fn join_ready(&self) -> Result<(), Arc<io::Error>> {
         match self.ready.get() {
-            Some(slot) if slot.native.get().is_some() => wait(&slot.native).await,
-            _ => Ok(()),
+            Some(slot) => {
+                let ready = if slot.native.get().is_some() {
+                    wait(&slot.native).await
+                } else {
+                    Ok(())
+                };
+                let calls = slot.join_calls().await;
+                ready.and(calls)
+            }
+            None => Ok(()),
         }
     }
     pub(super) fn ready_joined(&self) -> bool {
         self.ready
             .get()
-            .is_none_or(|slot| super::super::joined(&slot.native))
+            .is_none_or(|slot| super::super::joined(&slot.native) && slot.calls_joined())
     }
 }
 

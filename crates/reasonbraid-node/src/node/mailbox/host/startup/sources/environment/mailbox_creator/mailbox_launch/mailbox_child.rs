@@ -1,5 +1,7 @@
 //! Original fixed-child factory and retained native job/cleanup custody.
 use super::{MailboxHostError, PreparedMailboxHostLaunch};
+#[cfg(unix)]
+pub use mailbox_clock::{MailboxHostCallReceivePhase, PreparedMailboxHostReceivedCall};
 use std::io;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
@@ -485,3 +487,6 @@ pub(in crate::node::mailbox::host::startup) async fn assert_canceled_child_start
     launch.finish_child_cleanup().await.unwrap();
     println!("mailbox canceled-native-start witness: actual original start job/Child retained after factory abort while native thread is paused after real spawn; no complete child alias or second start. Original attachment-only cleanup closes startup registration and requests EOF/reaps Child before paused startup returns, survives cleanup-future abort, then consumes both original native thread handles/results exactly once. Same first cut/full hold, no root backreference, bootstrap/Ready/Call/paid/accounting proof");
 }
+
+#[cfg(test)]
+pub(in crate::node::mailbox::host::startup) use mailbox_clock::assert_canceled_call_read;

@@ -37197,7 +37197,9 @@ silently promoted.
                             bank4 passes unchanged. No I/O/native/grant proof,
                             actual owner-derived Ready/dispatch2 next.
                         - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.2`
-                          Status: `pending`
+                          Status: `done`
+                          Owner: REASONBRAID-REPAIR-1358 before code,
+                            clean73cf525e/brief0 and actual hooks0.
                           Goal: actual sealed source-call-derived once Ready
                             publication and matched original dispatch reception,
                             claims before I/O, no supplied channel/cut/bytes,
@@ -37207,6 +37209,34 @@ silently promoted.
                           Acceptance: actual isolated original pipe I/O and full
                             source/call association; no HTTP before matching
                             publication, original deadline never renewed.
+                          Plan: no-argument root methods derive actual complete
+                            unused sealed source call and immutable received
+                            preparation. Same active-I/O token retains selectors/
+                            pipes through stop/pending finish. Ready within original
+                            preparation window; dispatch wait captured before Ready
+                            I/O and capped by original overall cut, never restarted
+                            after delayed receipt. Synchronous single reader permits
+                            immediate buffered reply without new startup threads.
+                            Exact full Call/cap matching, once before I/O, EOF with
+                            no frame returns None, partial/extra/foreign refuse.
+                            New methods are libraries only; existing EOF-only main
+                            stays unselected. Explicit static closure/hash review
+                            and affected original source-count checks as needed.
+                          Focused red owned in R1358: fragmented three-byte Ready
+                            writes repeat full protected-input checks per chunk;
+                            measured150 checks/4.854679s consume original5s window
+                            and refuse. Keep full source checks at operation
+                            boundaries, cheap actual root/pipe/header/unused-call
+                            checks during fragments; preserve all original cuts.
+                            Expiry test also expected an active-I/O first-cause
+                            marker before any I/O began; correct to verify claim
+                            consumed and actual buffered frame left unread.
+                          Completion: R1358 actual25 isolated I/O cases and
+                            preparation13/original Rust92-file custody pass.
+                            Full input checks at operation boundaries, actual
+                            root/pipe/header/unused-call/cut guards per fragment;
+                            no deadline widening/native HTTP or Node grant.
+                            Private response/completion publication3 next.
                         - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.3`
                           Status: `pending`
                           Goal: private mailbox response/completion publication
@@ -41165,7 +41195,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.2` | `pending` | R1357 closed protocol5 source Ready/dispatch/response/completion DATA3 and original Call4 pass; next actual owner-derived once readiness/dispatch pipe I/O, no current Node grant from labels |
+| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.3` | `pending` | R1358 actual25 source Ready/dispatch I/O cases, preparation13 and original Rust92-source custody pass; next actual private response/completion publication, isolated main/Node grant still later |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -73007,3 +73037,69 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   record/derive pages/normal hooks/commit/brief0/clean before actual I/O2. No other
   Git repository/submodule writes or push.
 - Commit: REASONBRAID-REPAIR-1357 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.1).
+
+## Change record — PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.2
+
+- Change record: 2026-11-10 | REASONBRAID-REPAIR-1358 | Publish original source readiness and receive matching dispatch labels
+- Behavior: no-argument startup methods derive Ready from the actual complete
+  unused sealed source call, publish once on the original control writer, then
+  receive one bounded dispatch with the exact full original Call/cap. Original
+  readiness/dispatch cuts, active-I/O custody, first failures and source checks
+  survive partial traffic; immutable received labels remain inspectable afterward.
+- Limits: library I/O only, no main selection, runtime/HTTP, original consumer,
+  current Node grant, billing or outer completion. Private response/completion3
+  and fixed isolated main/composed4 remain; original Rust factory4.3/fresh grant/
+  producer/VM/full verification stay separately owned. Legacy families unchanged.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — clean73cf525e after R1357 normal hooks0/
+  222.258951s, brief0/untracked/Git clean; own R1358 before code. Read actual
+  source startup/channel/preparation/retained-call/native scope and closed message
+  codecs, roadmap14.3/14.6/17.4 and book contracts. Source had clock/preparation
+  I/O but no actual call-derived Ready/dispatch methods. First focused bank exits1/
+  28.933291042s: fragmented Ready and expiry expectation fail. Actual observer
+  measures150 full input checks taking4.854678586s; total5.033020208s exhausts
+  original5s cut. Pre-I/O expiry consumes attempt before active scope and leaves
+  buffered input untouched, so demanding an active-I/O first-cause marker was a
+  test error. Original failure/observer receipts and complete logs retained.
+- [x] **FIX** — same once-before-I/O operation token and actual root/pipe/header/
+  unused-call/cut checks per fragment, full current protected-input checks before
+  and after operation; no deadline widening. Ready uses original startup+5s and
+  overall minimum; dispatch wait captured before Ready publication and never
+  restarted by a delayed read. Strict bounded four-byte frame/full Call/cap,
+  empty EOF returns None/stops root, partial/extra/foreign input refuses. Actual
+  pending I/O retains original descriptors/selectors and defers writer retirement;
+  first actual active-I/O error retained. No caller channel/cut/frame/callback.
+- [x] **ADDRESSED / PHYSICAL** — canonical project_env python3 -B
+  scripts/check_script_controls.py --run test_harness_mailbox_source_dispatch.py
+  final exits0/23.274671500s at22:55:44Z, one bank25 isolated physical cases/
+  22.571s. Actual three-role bootstrap/eight-role capsule/held inputs, Ready and
+  immediate/fragmented dispatch match; actual source closes during Ready/dispatch
+  fragments refuse final local state even when labels reach peer. Closed families,
+  full request/input SHA/work/ordinal/cap, missing/used/changed source, duplicate,
+  zero/oversize/extra/EOF/partial and original overall/Ready-captured wait cuts
+  covered. Expired pre-I/O read leaves complete actual queued frame unread.
+  Pending writer/reader retain actual header/control/stdin until real thread joins;
+  first exact send error retained. Controlled runtime DATA, runtime children0/
+  HTTP0, no native qualification. dispatch-boundaries.log/actual receipt under
+  target/mailbox-source-dispatch_2026-11-10; earlier23-case passing run retained.
+- [x] **NO REGRESSION** — same canonical launcher/--run
+  test_harness_mailbox_source_channel.py exits0/10.326320792s,3 tests9.694s/
+  13 isolated cases. Canonical cargo test --locked -j1 -p reasonbraid-node --lib
+  node::mailbox::preparation::tests::preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reconstructing_rows
+  -- --nocapture --test-threads=1 exits0/18.371685500s: compile11.52s,
+  1 passed/233 filtered/test6.10s. Actual92 source FDs/original first cut/full
+  custody/aliases/canceled SQL wait/native jobs and EOF controls pass. Complete
+  preparation/original logs/actual receipts retained in same target directory.
+  Rust admission22:53:35Z81% available, one job/test thread, no idle/peak claim.
+  Removed unused test import afterward; ordinary hooks still run fresh controls.
+- [x] **LOCKSTEP / PREMISES** — explicitly reviewed fixed91->92 sources/
+  834663 bytes and selected467->468: add only source message codec, update only
+  changed startup/channel hashes plus two Rust count-golden source hashes. Fixed
+  manifest metadata/namespace294/profile/program/eight qualification IDs otherwise
+  unchanged; no generic blessing or renewed runtime qualification. Three Rust
+  count assertions92. Book adds actual method example, cut/once/partial/current-
+  source and pending custody semantics, distinguishes sent labels from complete
+  local state/current use/Node permission. Task/frontier/index/MEMORY current;
+  freeze record/derive pages/normal hooks/commit/brief0/clean before publication3.
+  No other Git repository/submodule writes or push.
+- Commit: REASONBRAID-REPAIR-1358 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.2).

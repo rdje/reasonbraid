@@ -3171,8 +3171,9 @@ admission, dispatch, child cleanup or refund proof.
 
 Three focused codec controls and four existing Call controls pass. These are
 pure DATA tests with no pipes, key read, child, runtime or HTTP. Actual once
-readiness/dispatch pipe I/O, private body/completion publication and the isolated
-main remain subsequent tasks; these codecs do not select a new runtime route.
+readiness/dispatch I/O is described after source-call preparation below; private
+body/completion publication and the isolated main remain subsequent tasks.
+These codecs do not select a new runtime route.
 
 #### Prepare matched anonymous header custody
 
@@ -3369,10 +3370,74 @@ CA domain refusal, raw/escaped reflection, malformed completion/metadata/stderr/
 unreaped data, engine failure/capture retention and before/after cancellation.
 No child/TLS exchange is produced by those controls. The separate actual full
 new-family TLS diagnostic below now passes. The original Rust source/host
-control also passes with the expanded91-file snapshot. Current fixed closure is
-91 files/823,523 bytes and selected source premises467; profile/program/eight
+control also passes with the expanded91-file snapshot. After source readiness/
+dispatch integration the current fixed closure is92 files/834,663 bytes and
+selected source premises468; profile/program/eight
 qualification identifiers are unchanged. Full/runtime/original Node/Call/source
 and fresh-grant qualification remains separately owned.
+
+#### Publish readiness and receive matching labels on the original pipes
+
+After completing the actual sealed source call, use its original startup owner:
+
+```python
+startup.announce_readiness()  # Derives full labels from the retained unused call.
+publication = startup.receive_dispatch()  # Original pipe only; no bytes/cut args.
+if publication is not None:
+    startup.check_dispatch()
+    assert startup.dispatch_data is publication
+# These methods start no provider call and establish no fresh Node permission.
+```
+
+Ready requires the actual complete, current, unused source call retained on this
+root. It publishes the closed protocol5 Ready labels and fixed2MiB ceiling on
+the original control write pipe. Its once claim precedes checks/I/O. The complete
+send and final source check must finish within the earlier of the original
+overall cut and five seconds from the pre-bootstrap origin. No caller can supply
+a channel, frame, command or deadline.
+
+The bounded dispatch wait is captured once **before Ready I/O**, capped by the
+original overall cut and five seconds from that capture. A delayed receive cannot
+start a replacement timer. The overall source lifetime remains unchanged.
+Dispatch reception uses the sole synchronous read scope, so an immediate reply
+already buffered in the original pipe is valid without an extra startup thread.
+It accepts exactly one bounded protocol5 dispatch message, checks every nested
+Call field against the original preparation and checks the actual unused source
+again before retaining labels. Wrong family/cap/scope/ordinal/work/hash/extent,
+partial or extra input refuses. EOF with no frame returns None and stops the
+root; EOF inside a frame refuses. Every attempted receive consumes its claim.
+
+`dispatch_data` remains immutable inspectable DATA after receipt and cleanup.
+`check_dispatch()` requires the live original source and unused call; it refuses
+after close, expiry or use. Duplicate Ready/receive attempts cannot replace or
+cancel a previous successful publication. Received labels grant no Node/source/
+key authority, native dispatch, usage, cleanup, refund or safe retry.
+
+Full protected-input matching runs before and after the complete operation.
+Actual root/pipe/header/unused-call/cut checks remain active through fragments
+and waits. Repeating full input validation per three-byte write had consumed the
+five-second window; the measured fix keeps that window unchanged. If inputs
+change during a fragmented send, label bytes can reach the peer before the final
+check refuses. This never completes local Ready state or makes those labels a
+current permission. A changed source during receive likewise publishes no
+complete dispatch DATA. Native use still needs its own current source checks.
+
+The root retains the actual active I/O token and every borrowed descriptor until
+the selector returns. Attempted `finish()` reports the same pending root; an
+active publisher retains its write FD, and an active reader retains read/header/
+stdin custody. Join the actual operation before finishing cleanup. Active I/O
+errors retain their first cause. An already expired pre-I/O admission consumes
+the claim without reading the buffered frame or inventing an active-I/O cause.
+
+Twenty-five isolated physical I/O cases pass with actual three-/eight-role
+imports and protected files. They cover whole/fragmented immediate replies,
+all label faults, no/used/changed source, changes during send/read, once claims,
+EOF/partial/extra data, original/global and delayed wait expiry, paused selector
+cleanup and first write error. Runtime qualification is controlled DATA in these
+cases; no runtime child or HTTP is executed. The13-case preparation regression
+and original Rust92-file source/host custody control pass. Static inclusion
+renews no qualification. Private reply/completion publication and the isolated
+main/Node/consumer/fresh grant/VM/composed proof remain separate tasks.
 
 #### Exercise the source transport in an isolated process
 

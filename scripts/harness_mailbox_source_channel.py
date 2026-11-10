@@ -1,11 +1,13 @@
-"""Once original mailbox source clock/preparation I/O; no material or grant."""
+"""Once source preparation/readiness/publication I/O; no Node or use grant."""
 from contextlib import contextmanager
+from dataclasses import asdict
 import selectors
 import time
 
 from harness_mailbox_input_wire import MAX_FRAME_BYTES
 from harness_mailbox_source_startup import MailboxSourceStartup
 from harness_mailbox_source_wire import parse_preparation
+import harness_mailbox_source_messages as messages
 import harness_private_store as store
 from harness_startup_rights import _raise_cleanup
 
@@ -109,3 +111,104 @@ def _receive_preparation(startup):
             startup._guard()
             object.__setattr__(startup, '_offer', data)
         return data
+
+
+def _unused_call(startup, *, full=True):
+    startup.check_preparation()
+    call = startup.retained_source_call()
+    if call is None or call.used:
+        raise store.Refused('actual complete unused mailbox source call required')
+    if full:
+        call.check()
+    return call
+
+
+def _call_labels(startup):
+    # Re-encode only immutable received labels. No new Call/source owner is
+    # reconstructed; _unused_call checks the actual root-retained preparation.
+    return {'protocol':5, 'kind':'guest_mailbox_call', **asdict(startup.preparation_data.call)}
+
+
+def _announce_readiness(startup):
+    with _operation(startup, '_ready_attempted', writing=True):
+        _unused_call(startup)
+        cut = min(startup.deadline, startup.startup_started+5)
+        with startup._lock:
+            startup._guard(cut)
+            # Capture once before publishing. Delaying the later read cannot
+            # restart its bounded wait or extend the original overall lifetime.
+            object.__setattr__(startup, '_dispatch_cut', min(startup.deadline, time.monotonic()+5))
+        frame = messages.ready_frame({'protocol':5, 'kind':messages.READY,
+            'call':_call_labels(startup), 'response_bytes':messages.MAX_RESPONSE_BYTES})
+        remaining = memoryview(frame)
+        with selectors.DefaultSelector() as selector:
+            selector.register(startup._control.write_fileno(), selectors.EVENT_WRITE)
+            while remaining:
+                # Only immutable labels are being sent. Check actual root/
+                # pipe/header/unused-call custody per fragment, with full input
+                # matching before and after the complete publication.
+                _unused_call(startup, full=False)
+                _wait(startup, selector, cut)
+                _unused_call(startup, full=False)
+                try:
+                    count = startup._control.send(remaining)
+                except (BlockingIOError, InterruptedError):
+                    continue
+                if count <= 0:
+                    raise store.Refused('mailbox source readiness publisher closed')
+                remaining = remaining[count:]
+        _unused_call(startup)
+        with startup._lock:
+            startup._guard(cut)
+            object.__setattr__(startup, '_ready_sent', True)
+
+
+def _receive_dispatch(startup):
+    with _operation(startup, '_dispatch_attempted', writing=False):
+        _unused_call(startup)
+        if not startup._ready_sent or startup._dispatch_cut is None:
+            raise store.Refused('actual original source readiness required')
+        cut = startup._dispatch_cut
+        buffer, size = bytearray(), None
+        with selectors.DefaultSelector() as selector:
+            selector.register(startup._control, selectors.EVENT_READ)
+            while True:
+                _unused_call(startup, full=False)
+                _wait(startup, selector, cut)
+                _unused_call(startup, full=False)
+                try:
+                    piece = startup._control.recv(MAX_FRAME_BYTES+5-len(buffer))
+                except (BlockingIOError, InterruptedError):
+                    continue
+                startup._guard(cut)
+                if not piece:
+                    if buffer:
+                        raise store.Refused('complete original mailbox dispatch required')
+                    startup.close()
+                    return None
+                buffer.extend(piece)
+                if size is None and len(buffer) >= 4:
+                    size = int.from_bytes(buffer[:4], 'big')
+                    if not 1 <= size <= MAX_FRAME_BYTES:
+                        raise store.Refused('bounded original mailbox dispatch required')
+                if size is not None and len(buffer) >= size+4:
+                    if len(buffer) != size+4:
+                        raise store.Refused('extra mailbox dispatch input refused')
+                    data = messages.parse_dispatch(bytes(buffer[4:]))
+                    if data.call != startup.preparation_data.call:
+                        raise store.Refused('original complete mailbox Call labels required')
+                    _unused_call(startup)
+                    with startup._lock:
+                        startup._guard(cut)
+                        object.__setattr__(startup, '_dispatch', data)
+                    return data
+
+
+def _check_dispatch(startup):
+    if type(startup) is not MailboxSourceStartup:
+        raise store.Refused('actual mailbox source startup required')
+    _unused_call(startup)
+    if (not startup._ready_sent or startup._dispatch is None
+            or startup._dispatch.call != startup.preparation_data.call):
+        raise store.Refused('actual matched original dispatch receive required')
+    startup._guard()  # Receiving labels never renews the overall use cut.

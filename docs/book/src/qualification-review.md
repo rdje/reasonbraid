@@ -245,6 +245,14 @@ Three focused DATA/selector controls and directly affected positive/five refusal
 two cancellations pass with all33 children/eight watchers joined. This closes the
 bounded synthetic header/transport component only. Original source-main/Node/
 consumer/grant/VM/composed/full proof remains separate; no old cause is attributed.
+Source-call-derived once Ready/dispatch pipe methods now pass25 isolated physical
+cases, including fragmentation/current-source changes, exact full labels, expiry,
+buffered reply/EOF/partial/extra input and pending selector custody. The13-case
+preparation regression and original Rust92-file source/host custody control pass.
+These I/O cases control runtime qualification DATA and execute no runtime/HTTP;
+they establish no Node grant or original consumer. Fixed closure92/834663 bytes
+and selected468 source premises are reviewed with original qualification IDs
+unchanged. Private publication and the isolated source main remain pending.
 A controlled legacy counterexample also reproduces old response
 facts rebinding to another valid request through a mutable lease field. The lease
 and stream now pin original request identity;10 response/9 completion/9 credential

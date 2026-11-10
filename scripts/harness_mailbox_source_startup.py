@@ -55,7 +55,8 @@ class MailboxSourceStartup(_PrivateOwner):
                  '_active', '_offer', '_failure', '_credential_attempted',
                  '_credential_state', '_finish_lock', '_stdin_attempted', '_stdin_state',
                  '_cancel', '_native_used', '_native_active', '_native_pending',
-                 '_source_call_attempted', '_source_call_state', '__weakref__')
+                 '_source_call_attempted', '_source_call_state', '_ready_attempted',
+                 '_ready_sent', '_dispatch_attempted', '_dispatch_cut', '_dispatch', '__weakref__')
 
     def __init__(self):
         raise TypeError('fixed mailbox source startup required')
@@ -89,7 +90,9 @@ class MailboxSourceStartup(_PrivateOwner):
                             ('_finish_lock', threading.RLock()), ('_stdin_attempted', False),
                             ('_stdin_state', None), ('_cancel', threading.Event()),
                             ('_native_used', False), ('_native_active', None), ('_native_pending', None),
-                            ('_source_call_attempted', False), ('_source_call_state', None)):
+                            ('_source_call_attempted', False), ('_source_call_state', None),
+                            ('_ready_attempted', False), ('_ready_sent', False),
+                            ('_dispatch_attempted', False), ('_dispatch_cut', None), ('_dispatch', None)):
             object.__setattr__(owner, name, value)
         channel = saved = None
         received_eof = False
@@ -224,6 +227,30 @@ class MailboxSourceStartup(_PrivateOwner):
         if self._offer is None:
             raise store.Refused('complete original mailbox source preparation required')
         self._guard()
+
+    def announce_readiness(self):
+        """Once publish actual unused source-call labels on original write pipe."""
+        from harness_mailbox_source_channel import _announce_readiness
+        _announce_readiness(self)
+
+    def receive_dispatch(self):
+        """Once receive matched publication DATA, or None on original EOF.
+
+        No supplied bytes/channel/cut or Node permission. Caller must preserve
+        actual fresh Node/source/key binding before any production use.
+        """
+        from harness_mailbox_source_channel import _receive_dispatch
+        return _receive_dispatch(self)
+
+    @property
+    def dispatch_data(self):
+        """Retained immutable labels after successful receive, including close."""
+        return self._dispatch
+
+    def check_dispatch(self):
+        """Current actual source/unused call plus matched receive; no Node grant."""
+        from harness_mailbox_source_channel import _check_dispatch
+        _check_dispatch(self)
 
     def prepare_credential(self, capsule, *, profile, work, body, certificate, request):
         """Once match actual sources, then read this original header under its cut."""

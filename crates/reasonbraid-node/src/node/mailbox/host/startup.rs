@@ -9,8 +9,9 @@ pub use sources::{MailboxHostCallReceivePhase, PreparedMailboxHostReceivedCall};
 pub use sources::{
     MailboxHostCredentialInputsPhase, MailboxHostRequestSourcesPhase,
     MailboxHostSourceEndpointPhase, MailboxHostSourceInputsPhase,
-    PreparedMailboxHostCredentialInputs, PreparedMailboxHostRequestSources,
-    PreparedMailboxHostSourceEndpoint, PreparedMailboxHostSourceInputs,
+    PreparedMailboxHostCredentialInputs, PreparedMailboxHostCredentialStdin,
+    PreparedMailboxHostRequestSources, PreparedMailboxHostSourceEndpoint,
+    PreparedMailboxHostSourceInputs,
 };
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};

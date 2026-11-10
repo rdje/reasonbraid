@@ -179,7 +179,13 @@ matcher now passes seven actual SCM_RIGHTS/identity/raw-input/reflection control
 the five unchanged generic matcher controls pass with native permissions. It
 opens no key or runtime and provides no endpoint/Node/grant/cut authority.
 Successful original Call preparation, endpoint/consumer/key/cut coupling and
-consumer/grant/producer qualification remain pending. Refusal/cancellation
+consumer/grant/producer qualification remain pending. The terminal key cell now
+retains native custody without blocking independent current file checks. The
+real-key liveness control is red before repair and passes afterward; eight
+cell/stdin controls and one actual private-key FD regression pass. One-shot
+anonymous stdin preparation exposes no public key/FD getter and grants no
+consumer use. Original fixed consumer/job registration, source coupling and
+join-before-key-retirement remain separately owned before activation. Refusal/cancellation
 sends none and closes with exit0. Broader qualification stays pending.
 Ownership and the
 retained diagnostic are under `docs/tasks/PEER-COLLAB.md` and

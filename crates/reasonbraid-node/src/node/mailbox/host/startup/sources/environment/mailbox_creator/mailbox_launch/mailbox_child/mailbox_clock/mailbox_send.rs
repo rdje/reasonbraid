@@ -6,8 +6,9 @@ use crate::node::host_admission::MailboxChannel;
 pub use mailbox_ready::{
     MailboxHostCredentialInputsPhase, MailboxHostRequestSourcesPhase,
     MailboxHostSourceEndpointPhase, MailboxHostSourceInputsPhase,
-    PreparedMailboxHostCredentialInputs, PreparedMailboxHostRequestSources,
-    PreparedMailboxHostSourceEndpoint, PreparedMailboxHostSourceInputs,
+    PreparedMailboxHostCredentialInputs, PreparedMailboxHostCredentialStdin,
+    PreparedMailboxHostRequestSources, PreparedMailboxHostSourceEndpoint,
+    PreparedMailboxHostSourceInputs,
 };
 use std::io;
 use std::sync::atomic::{AtomicBool, Ordering};

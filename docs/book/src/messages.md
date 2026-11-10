@@ -3056,13 +3056,44 @@ that storage and still returns an error. Neither raw nor parsed key memory is
 claimed to be zeroized.
 
 The private key storage is a separate terminal cell shared with its original
-slot. A native borrower acquires its checked scope inside its own thread and
-retains that scope through key use. The cell and borrow retain no original slot,
-Host or native-job backreference. Both initial acquisition and repeated checks
-use the original file/cut; acquiring a borrow creates no new lease. Closing
-refuses new acquisition, rechecks a waiting acquisition after the lock, and
-makes continuing checks fail while preserving actual storage until the active
-scope releases it. This storage wait does not replace joining native jobs.
+slot. A native borrower acquires its checked, thread-bound scope inside its own
+thread and retains the actual file Arc through key use. It holds no storage
+mutex during that use. Independent current checks briefly lock stored file
+custody and recheck actual file/name/bytes/first cut while the native loan remains
+held. This avoids blocking the check needed by a consumer waiting for a grant.
+The cell and loan retain no original slot, Host or native-job backreference.
+
+Closing stops new/current use first, waits on a condition variable for the active
+native loan, then retires stored key custody. The native loan drops its actual
+file Arc before clearing the active marker, so Closed does not precede that
+release. Panic uncertainty stays sticky; actual storage-mutex poison is recovered
+only for cleanup and still returns an error. Close from the borrowing thread
+returns WouldBlock instead of waiting on itself. Drop that loan before retrying
+close. This storage wait never replaces joining native consumer jobs.
+
+An actual held credential adds `prepare_credential_stdin()`, accepting no key,
+descriptor, callback, command or replacement cut:
+
+```rust
+credential.check_local().await?;
+{
+    let loan = credential.prepare_credential_stdin()?; // One attempt per cell.
+    loan.check()?; // Physical key/cut/closing and actual read-only pipe flags.
+    // The later registered fixed consumer must retain this loan through cleanup.
+} // Private reader closes before the native key loan returns.
+credential.close_credential_inputs()?;
+```
+
+The sealed `PreparedMailboxHostCredentialStdin` has public checks only, with no
+key bytes, FD getter, Clone, serialization or DATA constructor. Its fixed private
+pipe contains the existing bounded curl header syntax for the already validated
+8–512 byte ASCII key. Nonblocking writes refuse an unexpected full pipe; its
+writer closes before return, and actual key/file/cut/closing checks run before
+and after preparation. The private native factory can use the same terminal cell
+without retaining an original slot. Preparation claims once before checks/I/O;
+duplicate or failed attempts never reset it or cancel the first successful loan.
+A surviving loan must end before final key retirement. No pipe, metadata check
+or loan supplies original Node/source admission, consumer use or paid permission.
 
 Original child cleanup joins the actual registered native readers before
 traversing every actual request/input credential cell, including incomplete
@@ -3072,12 +3103,17 @@ Future native source consumers require their own actual admission/custody/join
 before any completion or known-unused proof. Key closure or `Joined` DATA never
 refunds a maximum, establishes unused work or grants provider/paid access.
 
-Seven focused physical synthetic-key/file/cell controls pass schema/privacy/
-reflection/current/expiry/close/poison checks. Actual native borrow/close threads
-also verify file retention after private-slot loss, close blocked until release,
-new/current checks refused while closing, and no retained slot/cell cycle after
-all threads join. Borrow expiry preserves the original cut. These private
-fixtures create no original Node/Call owner and establish no provider use.
+The real-key liveness control first fails with the long mutex-held borrow,
+then passes with independent current checks while the native loan is still held.
+Eight focused cell/loan controls pass, including exact512-byte-key header/EOF,
+once/duplicate preparation, same-thread close refusal, other-thread close wait,
+original expiry, private-slot loss/file retention, panic and actual mutex poison.
+The directly affected actual private-key FD/name/first-cut control also passes.
+Earlier schema/privacy/reflection controls retain their recorded scope; no full
+verification or successful original Call factory is implied. All native test
+threads join. These private fixtures construct no original Node/Call owner and
+establish no provider use. Decision and evidence:
+`docs/decisions/2026-11-10_key-custody-allows-current-metadata-checks.md`.
 The provider Unicode negative now
 uses a valid accepted body with one asserted malformed metadata string, and the
 real pinned Ready/pending-reader cleanup regression passes. The actual original

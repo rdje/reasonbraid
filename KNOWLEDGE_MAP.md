@@ -584,6 +584,7 @@
 - [`2026-11-06_unreproduced-incidents-retain-scoped-qualification-gates.md`](docs/decisions/2026-11-06_unreproduced-incidents-retain-scoped-qualification-gates.md) — Who owns recovering diagnostic evidence for intermittent failures?; Do the four November historical incidents block source publication?; What still blocks production qualification of the experimental runtime?; How are unreproduced incidents followed without inventing their causes?
 - [`2026-11-08_native-github-auth-is-read-only-input.md`](docs/decisions/2026-11-08_native-github-auth-is-read-only-input.md) — why does GitHub authentication work natively but fail under project_env; how may an authorized Git operation reuse the native GitHub login without shared writes; what is the bounded authentication exception to project-local CLI stores
 - [`2026-11-10_current-monitored-host-qualification-gap.md`](docs/decisions/2026-11-10_current-monitored-host-qualification-gap.md) — Why does the full mailbox TLS diagnostic refuse on this host?; Does calibrated macOS 27.0.1 support cover macOS 27.2.1?; What must pass before admitting the current monitored host?
+- [`2026-11-10_key-custody-allows-current-metadata-checks.md`](docs/decisions/2026-11-10_key-custody-allows-current-metadata-checks.md) — Why must a native key loan allow independent current metadata checks?; How does key close wait for native custody without blocking current checks?
 
 ## Promoted lessons
 

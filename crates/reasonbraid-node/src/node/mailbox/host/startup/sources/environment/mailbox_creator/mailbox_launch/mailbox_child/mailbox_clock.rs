@@ -8,8 +8,9 @@ pub use mailbox_send::{MailboxHostCallReceivePhase, PreparedMailboxHostReceivedC
 pub use mailbox_send::{
     MailboxHostCredentialInputsPhase, MailboxHostRequestSourcesPhase,
     MailboxHostSourceEndpointPhase, MailboxHostSourceInputsPhase,
-    PreparedMailboxHostCredentialInputs, PreparedMailboxHostRequestSources,
-    PreparedMailboxHostSourceEndpoint, PreparedMailboxHostSourceInputs,
+    PreparedMailboxHostCredentialInputs, PreparedMailboxHostCredentialStdin,
+    PreparedMailboxHostRequestSources, PreparedMailboxHostSourceEndpoint,
+    PreparedMailboxHostSourceInputs,
 };
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};

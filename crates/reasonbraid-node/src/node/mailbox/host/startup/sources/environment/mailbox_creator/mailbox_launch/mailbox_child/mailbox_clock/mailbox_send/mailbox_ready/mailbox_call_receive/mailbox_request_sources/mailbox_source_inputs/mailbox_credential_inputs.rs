@@ -159,7 +159,48 @@ impl PreparedMailboxHostSourceInputs {
         Ok(alias(self, slot))
     }
 }
+/// Actual one-shot anonymous key stdin tied to its original terminal borrow.
+/// No Clone/serde, public key bytes/FD getter or native consumer permission.
+#[must_use = "retain the key-stdin loan through the actual fixed consumer cleanup"]
+pub struct PreparedMailboxHostCredentialStdin<'cell> {
+    // Declaration order closes the private pipe before releasing key storage.
+    reader: std::io::PipeReader,
+    borrowed: mailbox_credential_cell::CredentialBorrow<'cell>,
+}
+impl std::fmt::Debug for PreparedMailboxHostCredentialStdin<'_> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .write_str("PreparedMailboxHostCredentialStdin { private borrowed pipe; redacted }")
+    }
+}
+impl PreparedMailboxHostCredentialStdin<'_> {
+    /// Physical key/cut/closing and actual pipe flags only, not Node admission.
+    pub fn check(&self) -> Result<(), MailboxHostError> {
+        use rustix::fs::{fcntl_getfl, OFlags};
+        use rustix::io::{fcntl_getfd, FdFlags};
+        self.borrowed.check()?;
+        let flags = fcntl_getfl(&self.reader).map_err(|e| MailboxHostError::Source(e.into()))?;
+        let descriptor =
+            fcntl_getfd(&self.reader).map_err(|e| MailboxHostError::Source(e.into()))?;
+        if flags & OFlags::ACCMODE != OFlags::RDONLY || !descriptor.contains(FdFlags::CLOEXEC) {
+            return Err(MailboxHostError::CredentialInputsIncomplete);
+        }
+        self.borrowed.check()
+    }
+}
+
 impl PreparedMailboxHostCredentialInputs {
+    /// Prepare physical secret stdin once from this actual held cell. This
+    /// synchronous borrowed scope starts no child and grants no source use.
+    /// Drop the loan before same-thread close; close otherwise returns WouldBlock.
+    pub fn prepare_credential_stdin(
+        &self,
+    ) -> Result<PreparedMailboxHostCredentialStdin<'_>, MailboxHostError> {
+        if !self.slot.held.load(Ordering::Acquire) {
+            return Err(MailboxHostError::CredentialInputsIncomplete);
+        }
+        self.slot.files.prepare_stdin()
+    }
     pub fn credential_version(&self) -> &str {
         &self.slot.version
     }

@@ -8,8 +8,9 @@ pub use host::{MailboxHostCallSourcePhase, PreparedMailboxHostCallSource};
 pub use host::{
     MailboxHostCredentialInputsPhase, MailboxHostRequestSourcesPhase,
     MailboxHostSourceEndpointPhase, MailboxHostSourceInputsPhase,
-    PreparedMailboxHostCredentialInputs, PreparedMailboxHostRequestSources,
-    PreparedMailboxHostSourceEndpoint, PreparedMailboxHostSourceInputs,
+    PreparedMailboxHostCredentialInputs, PreparedMailboxHostCredentialStdin,
+    PreparedMailboxHostRequestSources, PreparedMailboxHostSourceEndpoint,
+    PreparedMailboxHostSourceInputs,
 };
 #[cfg(unix)]
 pub use host::{MailboxHostOperatorSourcesPhase, PreparedMailboxHostOperatorSources};

@@ -1,20 +1,29 @@
 //! Terminal key storage and borrowed scope. No original slot or job backreference.
 use super::mailbox_credential_file::HeldMailboxCredential;
+use super::PreparedMailboxHostCredentialStdin;
 use crate::MailboxHostError;
 use std::io;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Mutex, MutexGuard};
+use std::sync::Mutex;
+use std::thread::{self, ThreadId};
 
 // Only this terminal cell travels to a native borrower. The original slot keeps
 // a separate Arc; neither cell nor borrow retains a slot, Host or native job.
 pub(super) struct CredentialCell {
-    files: Mutex<Option<HeldMailboxCredential>>,
+    files: Mutex<Option<std::sync::Arc<HeldMailboxCredential>>>,
     closing: AtomicBool,
     closed: AtomicBool,
+    stdin_attempted: AtomicBool,
+    borrower: Mutex<Option<ThreadId>>,
+    returned: std::sync::Condvar,
+    uncertain: AtomicBool,
 }
 pub(super) struct CredentialBorrow<'cell> {
     cell: &'cell CredentialCell,
-    files: MutexGuard<'cell, Option<HeldMailboxCredential>>,
+    file: Option<std::sync::Arc<HeldMailboxCredential>>,
+    // Native loans belong to the acquiring thread; same-thread close detection
+    // stays sound and the actual guard is acquired inside its native job.
+    _thread_bound: std::marker::PhantomData<std::rc::Rc<()>>,
 }
 impl CredentialCell {
     pub(super) fn new() -> Self {
@@ -22,6 +31,10 @@ impl CredentialCell {
             files: Mutex::new(None),
             closing: AtomicBool::new(false),
             closed: AtomicBool::new(false),
+            stdin_attempted: AtomicBool::new(false),
+            borrower: Mutex::new(None),
+            returned: std::sync::Condvar::new(),
+            uncertain: AtomicBool::new(false),
         }
     }
     pub(super) fn is_closing(&self) -> bool {
@@ -34,6 +47,9 @@ impl CredentialCell {
         if self.is_closing() {
             return Err(MailboxHostError::CredentialInputsClosed);
         }
+        if self.uncertain.load(Ordering::Acquire) {
+            return Err(MailboxHostError::CredentialInputsIncomplete);
+        }
         Ok(())
     }
     pub(super) fn store(&self, file: HeldMailboxCredential) -> Result<(), MailboxHostError> {
@@ -42,41 +58,110 @@ impl CredentialCell {
             .files
             .lock()
             .map_err(|_| MailboxHostError::CredentialInputsIncomplete)?;
-        self.open()?; // A close that won while the lock waited forbids storage.
+        self.open()?;
         if files.is_some() {
             return Err(MailboxHostError::CredentialInputsClaimed);
         }
-        *files = Some(file);
+        *files = Some(std::sync::Arc::new(file));
         Ok(())
     }
-    /// Acquire inside the native consumer, retaining this guard through all key
-    /// use. Close stops admission before waiting for this actual borrowed scope.
-    /// No descriptor, key bytes, original owner or renewed cut is returned.
+    /// Only an actual native consumer holds this long scope. Current metadata
+    /// checks borrow storage briefly and never wait for this loan to return.
     pub(super) fn borrow(&self) -> Result<CredentialBorrow<'_>, MailboxHostError> {
+        self.open()?;
+        let mut active = self
+            .borrower
+            .lock()
+            .map_err(|_| MailboxHostError::CredentialInputsIncomplete)?;
+        self.open()?;
+        if active.is_some() {
+            return Err(MailboxHostError::CredentialInputsClaimed);
+        }
+        let files = self
+            .files
+            .lock()
+            .map_err(|_| MailboxHostError::CredentialInputsIncomplete)?;
+        self.open()?;
+        let file = files
+            .as_ref()
+            .ok_or(MailboxHostError::CredentialInputsIncomplete)?
+            .clone();
+        *active = Some(thread::current().id());
+        drop(files);
+        drop(active);
+        let borrowed = CredentialBorrow {
+            cell: self,
+            file: Some(file),
+            _thread_bound: std::marker::PhantomData,
+        };
+        borrowed.check()?;
+        Ok(borrowed)
+    }
+    pub(super) fn check(&self) -> Result<(), MailboxHostError> {
         self.open()?;
         let files = self
             .files
             .lock()
             .map_err(|_| MailboxHostError::CredentialInputsIncomplete)?;
-        self.open()?; // Also refuse a borrower already waiting when close won.
-        let borrowed = CredentialBorrow { cell: self, files };
-        borrowed.check()?;
-        Ok(borrowed)
+        self.open()?;
+        files
+            .as_ref()
+            .ok_or(MailboxHostError::CredentialInputsIncomplete)?
+            .check()
+            .map_err(MailboxHostError::Source)?;
+        self.open()
     }
-    pub(super) fn check(&self) -> Result<(), MailboxHostError> {
-        self.borrow().map(drop)
+    pub(super) fn prepare_stdin(
+        &self,
+    ) -> Result<PreparedMailboxHostCredentialStdin<'_>, MailboxHostError> {
+        if self.stdin_attempted.swap(true, Ordering::AcqRel) {
+            return Err(MailboxHostError::CredentialInputsClaimed);
+        }
+        let borrowed = self.borrow()?;
+        let reader = borrowed
+            .file
+            .as_ref()
+            .ok_or(MailboxHostError::CredentialInputsIncomplete)?
+            .stdin_pipe()
+            .map_err(MailboxHostError::Source)?;
+        borrowed.check()?;
+        let loan = PreparedMailboxHostCredentialStdin { reader, borrowed };
+        loan.check()?;
+        Ok(loan)
     }
     pub(super) fn close(&self) -> io::Result<()> {
         self.closing.store(true, Ordering::Release);
-        let (mut files, poison) = match self.files.lock() {
-            Ok(files) => (files, false),
+        let (mut active, mut poison) = match self.borrower.lock() {
+            Ok(active) => (active, false),
             Err(poison) => (poison.into_inner(), true),
         };
-        // An active native borrower holds the same lock. Recover poison only
-        // to consume actual storage after its borrowed scope has unwound.
+        if active.as_ref() == Some(&thread::current().id()) {
+            return Err(io::Error::new(
+                io::ErrorKind::WouldBlock,
+                "original mailbox credential borrow must end before same-thread close",
+            ));
+        }
+        while active.is_some() {
+            active = match self.returned.wait(active) {
+                Ok(active) => active,
+                Err(error) => {
+                    poison = true;
+                    error.into_inner()
+                }
+            };
+        }
+        // Native loans have dropped their actual file Arc before clearing the
+        // active marker. Brief current checks serialize only this final drain.
+        let mut files = match self.files.lock() {
+            Ok(files) => files,
+            Err(error) => {
+                poison = true;
+                error.into_inner()
+            }
+        };
         drop(files.take());
         self.closed.store(true, Ordering::Release);
-        if poison {
+        if poison || self.uncertain.load(Ordering::Acquire) {
             return Err(io::Error::other(
                 "original mailbox credential bookkeeping poisoned",
             ));
@@ -84,10 +169,21 @@ impl CredentialCell {
         Ok(())
     }
 }
+impl Drop for CredentialBorrow<'_> {
+    fn drop(&mut self) {
+        if thread::panicking() {
+            self.cell.uncertain.store(true, Ordering::Release);
+        }
+        // Release actual native file custody before allowing storage retirement.
+        drop(self.file.take());
+        *self.cell.borrower.lock().unwrap_or_else(|p| p.into_inner()) = None;
+        self.cell.returned.notify_all();
+    }
+}
 impl CredentialBorrow<'_> {
     pub(super) fn check(&self) -> Result<(), MailboxHostError> {
         self.cell.open()?;
-        self.files
+        self.file
             .as_ref()
             .ok_or(MailboxHostError::CredentialInputsIncomplete)?
             .check()
@@ -129,6 +225,169 @@ mod tests {
             .unwrap();
         cell
     }
+    #[test]
+    fn terminal_active_key_loan_allows_independent_current_metadata_checks() {
+        let (_fixture, path) = setup();
+        let cell = cell(&path, Instant::now() + Duration::from_secs(5));
+        std::thread::scope(|scope| {
+            let (ready_tx, ready_rx) = mpsc::channel();
+            let (release_tx, release_rx) = mpsc::channel();
+            let (entered_tx, entered_rx) = mpsc::channel();
+            let (checked_tx, checked_rx) = mpsc::channel();
+            let native = cell.clone();
+            let borrower = scope.spawn(move || {
+                let guard = native.borrow().unwrap();
+                ready_tx.send(()).unwrap();
+                release_rx.recv_timeout(Duration::from_secs(2)).unwrap();
+                guard.check().unwrap();
+            });
+            ready_rx.recv_timeout(Duration::from_secs(2)).unwrap();
+            let current = cell.clone();
+            let checker = scope.spawn(move || {
+                entered_tx.send(()).unwrap();
+                checked_tx.send(current.check().is_ok()).unwrap();
+            });
+            entered_rx.recv_timeout(Duration::from_secs(2)).unwrap();
+            let observed = checked_rx.recv_timeout(Duration::from_millis(200));
+            release_tx.send(()).unwrap();
+            borrower.join().unwrap();
+            checker.join().unwrap();
+            assert!(
+                matches!(observed, Ok(true)),
+                "current key check waited for native loan release: {observed:?}"
+            );
+        });
+        cell.close().unwrap();
+    }
+
+    #[test]
+    fn terminal_key_stdin_has_exact_bounded_bytes_once_and_same_thread_close_refuses() {
+        use std::io::Read;
+        let (fixture, path) = setup();
+        let value = "A".repeat(512);
+        fs::write(
+            fixture.join("credential.json"),
+            serde_json::to_vec(&serde_json::json!({
+                "version":"v1", "kind":"api-key", "value":value,
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+        let cell = cell(&path, Instant::now() + Duration::from_secs(5));
+        let loan = cell.prepare_stdin().unwrap();
+        loan.check().unwrap();
+        cell.check().unwrap(); // Current metadata must not wait for this loan.
+        let mut reader = &loan.reader;
+        let mut bytes = Vec::new();
+        reader.read_to_end(&mut bytes).unwrap(); // Exact EOF also proves writer close.
+        let expected = [
+            b"header = \"Authorization: Bearer ".as_slice(),
+            value.as_bytes(),
+            b"\"\n".as_slice(),
+        ]
+        .concat();
+        assert_eq!(bytes, expected);
+        assert!(bytes.len() < 1024);
+        assert!(matches!(
+            cell.prepare_stdin(),
+            Err(MailboxHostError::CredentialInputsClaimed)
+        ));
+        loan.check().unwrap(); // Duplicate attempt cannot cancel the original.
+        assert_eq!(cell.close().unwrap_err().kind(), io::ErrorKind::WouldBlock);
+        assert!(cell.is_closing() && !cell.is_closed());
+        assert!(matches!(
+            loan.check(),
+            Err(MailboxHostError::CredentialInputsClosed)
+        ));
+        drop(loan);
+        cell.close().unwrap();
+        assert!(cell.is_closed() && cell.files.lock().unwrap().is_none());
+    }
+
+    #[test]
+    fn terminal_key_stdin_closing_waits_for_actual_loan_and_closes_storage_after_return() {
+        let (_fixture, path) = setup();
+        let cell = cell(&path, Instant::now() + Duration::from_secs(5));
+        std::thread::scope(|scope| {
+            let (ready_tx, ready_rx) = mpsc::channel();
+            let (release_tx, release_rx) = mpsc::channel();
+            let (closed_tx, closed_rx) = mpsc::channel();
+            let native = cell.clone();
+            let borrower = scope.spawn(move || {
+                let loan = native.prepare_stdin().unwrap();
+                ready_tx.send(()).unwrap();
+                release_rx.recv_timeout(Duration::from_secs(2)).unwrap();
+                assert!(matches!(
+                    loan.check(),
+                    Err(MailboxHostError::CredentialInputsClosed)
+                ));
+                loan.borrowed.file.as_ref().unwrap().check().unwrap();
+            });
+            ready_rx.recv_timeout(Duration::from_secs(2)).unwrap();
+            let closing = cell.clone();
+            let closer = scope.spawn(move || {
+                let result = closing.close();
+                closed_tx.send(()).unwrap();
+                result
+            });
+            let cut = Instant::now() + Duration::from_secs(2);
+            while !cell.is_closing() {
+                assert!(Instant::now() < cut);
+                thread::yield_now();
+            }
+            assert!(!cell.is_closed());
+            assert!(matches!(
+                closed_rx.try_recv(),
+                Err(mpsc::TryRecvError::Empty)
+            ));
+            release_tx.send(()).unwrap();
+            borrower.join().unwrap();
+            closer.join().unwrap().unwrap();
+            closed_rx.recv_timeout(Duration::from_secs(2)).unwrap();
+        });
+        assert!(cell.is_closed() && cell.files.lock().unwrap().is_none());
+    }
+
+    #[test]
+    fn terminal_key_stdin_rechecks_first_cut_without_reissuing_material() {
+        let (_fixture, path) = setup();
+        let cut = Instant::now() + Duration::from_millis(250);
+        let cell = cell(&path, cut);
+        let loan = cell.prepare_stdin().unwrap();
+        thread::sleep(cut.saturating_duration_since(Instant::now()) + Duration::from_millis(1));
+        assert!(matches!(loan.check(), Err(MailboxHostError::Source(_))));
+        assert!(matches!(
+            cell.prepare_stdin(),
+            Err(MailboxHostError::CredentialInputsClaimed)
+        ));
+        drop(loan);
+        cell.close().unwrap();
+    }
+
+    #[test]
+    fn terminal_key_cell_consumes_actual_storage_after_mutex_poison() {
+        let (_fixture, path) = setup();
+        let cell = cell(&path, Instant::now() + Duration::from_secs(5));
+        let held = cell.clone();
+        let panicking = thread::spawn(move || {
+            let _storage = held.files.lock().unwrap();
+            panic!("controlled actual storage mutex poison");
+        });
+        assert!(panicking.join().is_err());
+        assert!(matches!(
+            cell.check(),
+            Err(MailboxHostError::CredentialInputsIncomplete)
+        ));
+        assert!(cell.close().is_err());
+        assert!(cell.is_closed());
+        assert!(cell
+            .files
+            .lock()
+            .unwrap_or_else(|p| p.into_inner())
+            .is_none());
+        assert!(cell.close().is_err());
+    }
+
     #[test]
     fn original_credential_cell_closes_real_file_even_after_bookkeeping_poison() {
         let (_fixture, path) = setup();
@@ -188,7 +447,7 @@ mod tests {
                     Err(MailboxHostError::CredentialInputsClosed)
                 ));
                 // Actual File still belongs to this guard while close waits.
-                borrowed.files.as_ref().unwrap().check().unwrap();
+                borrowed.file.as_ref().unwrap().check().unwrap();
                 observed_tx.send(()).unwrap();
                 let _ = release_rx.recv();
                 drop(borrowed);

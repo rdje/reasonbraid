@@ -14,8 +14,9 @@ pub use startup::{MailboxHostCallReceivePhase, PreparedMailboxHostReceivedCall};
 pub use startup::{
     MailboxHostCredentialInputsPhase, MailboxHostRequestSourcesPhase,
     MailboxHostSourceEndpointPhase, MailboxHostSourceInputsPhase,
-    PreparedMailboxHostCredentialInputs, PreparedMailboxHostRequestSources,
-    PreparedMailboxHostSourceEndpoint, PreparedMailboxHostSourceInputs,
+    PreparedMailboxHostCredentialInputs, PreparedMailboxHostCredentialStdin,
+    PreparedMailboxHostRequestSources, PreparedMailboxHostSourceEndpoint,
+    PreparedMailboxHostSourceInputs,
 };
 #[cfg(unix)]
 pub use startup::{MailboxHostOperatorSourcesPhase, PreparedMailboxHostOperatorSources};

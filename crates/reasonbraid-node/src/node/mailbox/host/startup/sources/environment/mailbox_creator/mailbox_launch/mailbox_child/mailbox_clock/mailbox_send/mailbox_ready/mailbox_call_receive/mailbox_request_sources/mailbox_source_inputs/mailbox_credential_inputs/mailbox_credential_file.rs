@@ -71,6 +71,22 @@ impl HeldMailboxCredential {
         held.check()?;
         Ok(held)
     }
+    pub(super) fn stdin_pipe(&self) -> io::Result<std::io::PipeReader> {
+        use rustix::fs::{fcntl_getfl, fcntl_setfl, OFlags};
+        use std::io::Write;
+        self.check()?;
+        let (reader, mut writer) = std::io::pipe()?;
+        // The bounded fixed header fits supported native pipes. Nonblocking
+        // writes still refuse rather than waiting if that assumption changes.
+        fcntl_setfl(&writer, fcntl_getfl(&writer)? | OFlags::NONBLOCK)?;
+        writer.write_all(b"header = \"Authorization: Bearer ")?;
+        writer.write_all(&self._value)?;
+        writer.write_all(b"\"\n")?;
+        drop(writer);
+        self.check()?;
+        Ok(reader)
+    }
+
     pub(super) fn check(&self) -> io::Result<()> {
         remaining(self.cut)?;
         self.file.check()?;

@@ -36740,7 +36740,7 @@ silently promoted.
                       Acceptance: actual fixed native stdio/loop/cancel/join;
                         original Node grant/producer/composed owners not waived.
                   - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4`
-                    Status: `pending`
+                    Status: `active`
                     Goal: actual original credential/Call native consumer factory,
                       same original sequence endpoint, terminal request/key/body/
                       CA/operator/interpreter/work and actual job/Child custody
@@ -36748,6 +36748,92 @@ silently promoted.
                     Acceptance: focused same/foreign/current/cancel/cut/native
                       joins; actual successful factory needs producer Call and
                       composed owner, fresh per-call grant remains2.3.
+                    Decomposition: terminal guarded anonymous key-stdin loan1,
+                      fixed native source bootstrap/program2, original retained
+                      consumer job/factory and join-before-key-close3, then actual
+                      consumer/source matching/TLS/cancel proof4. Original Call
+                      composed success still needs producer4.4.6.4 and source
+                      association3.2.3; no component proof promoted.
+                    - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.1`
+                      Status: `done`
+                      Owner: REASONBRAID-REPAIR-1347 before code, cleandf26fc9a.
+                      Goal: actual terminal credential borrow prepares one fixed
+                        bounded anonymous stdin pipe, retaining checked original
+                        key/file/cut/closing borrow through this loan. No public
+                        key/FD/callback/cut constructor or native Child/dispatch.
+                      Incidental docs defect owned now: decision index current-
+                        host row still claims27.2.1 unqualified after committed
+                        R1342/R1343 resolution. Correct row in this lockstep;
+                        code/ADR/native proof already correct, no new promotion.
+                      P1 defect ownership: existing R1339 terminal borrow holds
+                        files MutexGuard for its complete native use; current
+                        Cell.check also obtains that borrow. A future consumer
+                        retaining key custody while awaiting fresh grant can
+                        block the check that grant requires. Reproduce with real
+                        key/active native borrower and separate metadata checker
+                        before changing model; preserve FD/close/first cut/no
+                        backreference guarantees. Fix now before consumer use,
+                        no historical incident attribution or active route claim.
+                      Reproduction: actual one-test liveness command exits101
+                        after0.21s/Err(Timeout) while independent metadata check
+                        waits for native guard release; both threads joined before
+                        assertion. Original model from1c8bb8de/R1339, no other
+                        cell commits in relevant path history. Evidence
+                        target/mailbox-key-stdin_2026-11-10/liveness-red.log and
+                        receipt; own P1 repair in this coherent loan slice.
+                      Repair: actual file Arc survives native scope without a
+                        long metadata mutex; one thread-bound native borrower,
+                        short file-check lock and condition-variable retirement.
+                        Same-thread close returns WouldBlock, panic uncertainty
+                        sticky, original file/cut/current guards unchanged.
+                      Interface: sealed original credential API returns a loan
+                        with public checks only, no key/FD getter. Terminal native
+                        factory can construct the same loan from its actual cell.
+                        Track active borrow thread so same-thread close refuses
+                        WouldBlock instead of waiting on its own guard; other-
+                        thread close retains existing wait-before-retirement.
+                      Plan: private pipe loan borrows actual CredentialBorrow,
+                        one cell claim before checks/I/O; fixed escaped-safe curl
+                        header from already validated private key, guard rechecks
+                        before/after fill and native borrowing. Original cell
+                        close blocks storage retirement until actual borrow ends;
+                        fixed consumer/job registration/join ordering follows3.
+                      Acceptance: focused real private key/anonymous pipe/once/
+                        duplicate/current closing/expiry/actual close/cell lifetime
+                        controls and existing credential borrow regression. No
+                        original Node/Call/consumer/grant or zeroization proof.
+                      Completion: R1347 actual liveness red reproduced then
+                        repaired;8 cell/stdin controls +1 actual private-key FD
+                        control pass. Independent metadata/retained file/close/
+                        panic/expiry verified; native consumer/Node stays later.
+                        Source/custody decision recorded; evidence below.
+                    - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2`
+                      Status: `pending`
+                      Goal: fixed isolated mailbox source bootstrap and program
+                        with actual original data pipes/key-stdin/source pair,
+                        mailbox FD matching before material use, clock/cut/Ready/
+                        grant/cancel loop and all native/reader/lease cleanup.
+                      Acceptance: selected actual fixed stdio/full request/TLS/
+                        misuse/cancel/cleanup controls; no caller-selected command,
+                        descriptor roles, renewed cut or Node owner from DATA.
+                    - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3`
+                      Status: `pending`
+                      Goal: original credential/endpoint/Call native consumer
+                        factory, terminal guarded builder/files and actual native
+                        jobs/Child retained before waits; source shutdown/join
+                        before retiring key-cell storage during root cleanup.
+                      Acceptance: actual original/foreign/wait/cancel/expired/
+                        lost-alias/first-failure retained cleanup; source coupling
+                        3.2.2.2 before use, actual Call positive after producer.
+                    - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.4`
+                      Status: `pending`
+                      Goal: consume actual fixed native source/FD/key/stdin/body/
+                        CA/runtime/full TLS and cancel/refusal/cleanup positives
+                        through completed interfaces; original Call remains
+                        separate producer/composed owner until measured.
+                      Acceptance: actual source/pair/cut/closing/key lifetime/
+                        thread/Child joins, conservative first uncertainty; no
+                        DATA permission or unmeasured paid/provider truth.
                 - ID: `PEER-COLLAB.4.4.6.3.2.4.2.3`
                   Status: `pending`
                   Goal: fresh central/local original per-call admission and
@@ -40660,7 +40746,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4` | `pending` | R1346 physical FD matcher passes; next actual original credential/Call native consumer factory prerequisite for endpoint/key/cut coupling3.2.2.2, decompose public source/bootstrap/credential contracts first |
+| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2` | `pending` | R1347 private checked key-stdin loan and current-check liveness repair pass8+1; next fixed source bootstrap/program with exact fd roles/clock/cut/Ready/grant/cancel/cleanup, original job/factory remains3 |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -71534,3 +71620,91 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   normal commit/brief0/clean before next owned slice, full verification after
   agreed feature/publication and historical causal gates remain separate.
 - Commit: REASONBRAID-REPAIR-1346 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.3.2.2.1).
+
+## Change record — PEER-COLLAB.4.4.6.3.2.4.2.2.4.1
+
+- Change record: 2026-11-10 | REASONBRAID-REPAIR-1347 | Prepare one guarded credential stdin and keep native custody compatible with current checks
+- Behavior: actual original held credentials can prepare one sealed anonymous
+  stdin loan from the same terminal key cell. Fixed bounded curl header pipe,
+  actual file/cut/closing and pipe checks, no public key/FD/callback/cut/command
+  constructor. Native custody retains actual file Arc without holding the mutex
+  required by independent current checks; close stops use, waits actual loan
+  return then retires storage. Same-thread close refuses WouldBlock.
+- Limits: component physical key/file/pipe/thread proof only; original credential
+  factory positive still needs actual producer Call. No actual consumer/stdin
+  handoff/Child/Node/source grant/provider/paid/accounting or zeroization proof.
+  Fixed source bootstrap/program2, registered original consumer/job and join-
+  before-key-retirement3, actual source/TLS/cancel4 and coupling3.2.2.2 remain
+  before activation; four historical native causes stay separate/open.
+- Documentation: current
+- [x] **ROOT CAUSE / ISSUE** — clean df26fc9a before R1347 ownership; read actual
+  credential cell/file/input/current/close and source/consumer/bootstrap contracts,
+  relevant book and roadmap14.3/14.6/17.4. New stdin loan exposes latent R1339
+  model issue: native borrow holds files MutexGuard for complete use; Cell.check
+  obtains same borrow, so fresh metadata check can wait for a consumer that is
+  itself awaiting the resulting grant. Relevant path history has only1c8bb8de/
+  R1339. Own P1 now before consumer, no old incident cause attributed. Real-key
+  two-thread control on pre-repair model (stdin additions do not change long
+  mutex semantics) exits101:1 failed,0.21s, Err(Timeout) before native release;
+  compile27.32s/total28.276831s. Both threads joined before assertion; retained
+  target/mailbox-key-stdin_2026-11-10/liveness-red.log/receipt and failed fixture.
+- [x] **FIX / CUSTODY** — private file stored in Arc, one exclusive thread-bound
+  native borrow retains same actual file after short storage lock releases.
+  Ordinary Cell.check locks actual storage only for current named/byte/cut check,
+  and checks closing/uncertainty around it; no snapshot or stale as-of substitute.
+  Native return drops its file Arc before clearing active ThreadId/notify; close
+  marks closing first, waits condition variable, then takes actual last stored
+  guard and marks Closed. Same-thread close returns WouldBlock instead of
+  self-wait; cross-thread close still waits actual return. PhantomData<Rc<()>>
+  keeps loan on acquiring native thread without storing slot/Host/job refs.
+  Native panic uncertainty sticky and actual mutex poison recovered only to
+  consume storage, still error. No FD clone of original key, renewed lifetime,
+  actor from DATA or metadata/grant permission from an Arc/phase/closed flag.
+- [x] **FIX / STDIN** — sealed PreparedMailboxHostCredentialStdin public checks
+  only; original held credential's no-argument prepare_credential_stdin and the
+  terminal cell share actual preparation, one atomic cell claim before checks/
+  I/O. Exact anonymous readonly/CLOEXEC reader holds fixed curl header for validated
+  ASCII key8..512; nonblocking writer refuses capacity problems, closes before
+  return. Actual file/cut/closing checks before/after fill and loan check. Private
+  pipe field drops before native borrowed file scope. Duplicate/refused/expired
+  attempts never reset or cancel an existing successful loan. No public value/
+  FD/stdio/consumer getter, Clone/serde/DATA constructor. Actual native consumer
+  must retain this borrow through join; register/join-before-retirement remains3.
+- [x] **ADDRESSED / FOCUSED** — canonical cargo test --locked -j1 -p
+  reasonbraid-node --lib mailbox_credential_cell::tests -- --nocapture
+  --test-threads=1 exits0:8 passed/226 filtered, test0.37s, compile15.60s,
+  total16.772102s. Original red liveness case passes while native borrow remains
+  held. Exact512-byte key header/EOF plus actual read-only pipe flags, once/
+  duplicate preservation, same-thread close WouldBlock/Closing/current refusal
+  then actual storage close, other-thread close remains pending until loan
+  return, original250ms expiry/no reissue. Existing real native key storage after
+  private slot loss/current-close refusal/both joined native threads/no slot-cell
+  cycle and original100ms cut controls pass. Native borrower panic retains sticky
+  uncertainty; explicit real file-mutex poison also consumes actual storage and
+  preserves error. Controlled panic messages expected and native threads joined;
+  no new background job/consumer/Node/Call created by physical fixtures.
+- [x] **NO REGRESSION** — same canonical cargo command selects
+  actual_private_key_fd_rechecks_original_bytes_name_and_fixed_cut
+  -- --nocapture --test-threads=1: exits0,1 passed/233 filtered, test0.01s/
+  total0.559796s. Actual bounded held FD/version/repeated bytes/name and fixed cut
+  unchanged, same-byte replacement refuses; no Node/source permission. Evidence
+  cell-final.log/receipt and private-file.log/receipt under same target directory.
+  cargo fmt --all completes0; full CI/native consumer or unrelated broad matrix
+  not run. Fresh admission18:20:15Z pressure77% available/load6.95 before red;
+  pre-final18:26:40Z pressure79%. One owned -j1/test-thread job at a time, no
+  peak/idle/continuous headroom claim and no surviving native job.
+- [x] **LOCKSTEP / PREMISES** — exact selected459 membership unchanged; reviewed
+  16 public credential export ladders and three owned implementation files
+  (original API/cell/file); only cell changes again for reproduced repair/focused
+  controls. Selected profile/program/eight qualification fields unchanged. Fixed
+  mailbox83/namespace281/771496 bytes and Rust source-count goldens unchanged.
+  Static map grants no new permission. Book updates actual borrow/current/close/
+  pipe semantics, example and focused-only scope. New layer-C decision
+  2026-11-10_key-custody-allows-current-metadata-checks.md names cross-cutting
+  rule and single owning evidence; index also fixes stale27.2.1 prerequisite row
+  after R1342/R1343 already qualified exact host/full synthetic TLS. Own that
+  incidental operator-doc drift now, no broader qualification. Pointer/frontier
+  next fixed source bootstrap/program2, then actual consumer registration/join3
+  before source coupling and producer/composed positives. Freeze record/derive
+  book, normal hooks/commit/brief0/clean; no other repo/submodule writes or push.
+- Commit: REASONBRAID-REPAIR-1347 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.1).

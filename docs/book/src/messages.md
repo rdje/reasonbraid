@@ -2062,7 +2062,7 @@ preserves the first cuts and retained files. First/final source-factory wait
 cancellation and broader expiry/runtime cases remain separately scheduled;
 these focused passes do not establish full feature or loaded-source provenance.
 
-#### Cache lookup is still a launch prerequisite
+#### Fixed launchers retain private bytecode lookup
 
 The source review found and repaired a portability defect: its initial snapshot
 included ignored local `__pycache__` entries, which a clean checkout would lack.
@@ -2077,12 +2077,31 @@ prefix makes the same child load the current source without writing a cache.
 The retained procedure is
 `docs/tasks/artifacts/peer-collab/mailbox_bytecode_2026_11_10/README.md`.
 
-Private cache lookup for affected fixed Python launchers is P1 work in the next
-interpreter/worker-environment slice, before loaded-source signoff or activation
-of the new mailbox route. Source hashes and held file descriptors alone cannot
-supply that proof. The new mailbox worker remains unselected. This diagnostic
-attributes no historical worker/runtime failure and renews no existing runtime,
-confinement, paid-use or accounting qualification.
+The actual Rust fixture/source-fixture, guest/broker/serial/task and raw-read
+launch paths now create an exclusive `python-cache-<UUID>` directory under their
+own held work directory. Its mode is `0700`; the owner retains root, work and
+cache descriptors, rejects symlinks, cross-volume paths, changed identity,
+permissions, ACLs, inherited descriptors, nested repositories and any cache
+contents. Repeated checks use fresh directory cursors. Creation never adopts an
+existing cache or deletes it during child cleanup. Retained work now includes
+this empty directory even when the child refuses before profile/runtime setup.
+
+Each fixed launch supplies `-I -B -S -X pycache_prefix=<derived private path>`
+before its script name. The prefix is derived from the current repository root
+and the actual environment; no persisted absolute project path or caller cache
+selector is accepted. `-B` keeps the exclusive lookup empty. For example, a
+timestamp-valid old `scripts/__pycache__/helper.<tag>.pyc` cannot override current
+`scripts/helper.py` through the ordinary adjacent cache lookup. The native
+controlled old/new helper demonstrates that distinction with the installed held
+interpreter. Seven identity/content/permission cases and both environment owners
+are checked, alongside the original raw-read helper and original fixture/guest
+launch refusal, full hold and cleanup behavior.
+
+The new mailbox worker remains unselected; binding its installed interpreter
+and exclusive environment to the actual source handle is the next slice.
+Source-file pins and these focused loader checks do not establish full feature,
+loaded-source/runtime, confinement, paid-use or accounting qualification. The
+diagnostic attributes no historical worker/runtime failure.
 
 ### Retain an original call before its data write
 

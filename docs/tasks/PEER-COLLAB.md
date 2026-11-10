@@ -35456,7 +35456,7 @@ silently promoted.
                               read-only in project-local registry; no path-based
                               fdesc-directory assumption or implementation tie.
                           - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.2.3.3.2.2`
-                            Status: `pending`
+                            Status: `active`
                             P1 prerequisite: own per-invocation private empty
                               bytecode-cache lookup for all affected fixed Python
                               launchers and validate actual flags/private cwd;
@@ -35472,6 +35472,28 @@ silently promoted.
                               identity/ownership/refusal/cancel controls; preserve
                               ordinary worker behavior. No generic Node/root,
                               arbitrary argv/base, actual launch or paid grant.
+                            Children:1 P1 fixed-launcher cache isolation;2 actual
+                              mailbox interpreter/exclusive environment binding.
+                            - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.2.3.3.2.2.1`
+                              Status: `done`
+                              Goal: P1 per-invocation held private empty bytecode
+                                lookup for fixture, guest and raw-read production
+                                launchers before local Python imports; preserve
+                                original cuts, ownership, stdio and cleanup.
+                              Acceptance: native stale-bytecode/current-source
+                                control uses installed interpreter and actual
+                                guard/flags; replacement/symlink/mode/nonempty
+                                refusals plus original raw-read/launch checks.
+                              Verification: focused cache3/raw helper1/original launches2 pass;
+                                native macOS only, full qualification deferred.
+                              Commit: REASONBRAID-REPAIR-1317 (resolve exact with Git).
+                            - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.2.3.3.2.2.2`
+                              Status: `pending`
+                              Goal: bind installed interpreter and exclusive
+                                mailbox environment to actual retained sources,
+                                preserving original claim/cut/current gates.
+                              Acceptance: original source-bound alias/cancel and
+                                installed-input/private-work controls; no launch.
                   - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.3`
                     Status: `pending`
                     Goal: original once-only startup channel/worker lifecycle,
@@ -39638,7 +39660,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.2.3.3.2.2.2.3.3.2.2` | `pending` | Actual original-host source-file custody/alias/cancel/current SQL checks and corrected portable snapshot pass focused controls. Next P1 fixed-launcher private bytecode lookup plus mailbox interpreter/private-work binding; Node/channel/Call/credential/producer/full gates remain separate. Retained native cache counterexample is not historical-cause attribution |
+| 1 | `PEER-COLLAB.4.4.6.2.3.3.2.2.2.3.3.2.2.2` | `pending` | Fixed production launcher private bytecode lookup passes focused native controls; bind actual mailbox interpreter/private work next. Node/channel/Call/credential/producer/full gates remain separate; no historical-cause attribution |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -68107,3 +68129,79 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   sample ram-before-identity.json has698272 free16KiB pages/73% pressure free,
   swap2372MiB; one Cargo-j1 rebuild16.12s, no continuous/peak claim.
 - Commit: REASONBRAID-REPAIR-1316 (leaf PEER-COLLAB.4.4.6.2.3.3.2.2.2.3.3.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.6.2.3.3.2.2.2.3.3.2.2.1
+
+- Change record: 2026-11-10 | REASONBRAID-REPAIR-1317 | Isolate fixed worker bytecode lookup in actual private environments
+- Behavior: all three production fixed Python launch sites retain an exclusive
+  private empty cache directory beneath their actual held work and pass its
+  runtime-derived -X pycache_prefix before the script argument. Actual source/
+  work owners retain cache/root/work FDs across child setup, waits and cleanup.
+  No existing cache adoption, caller-selected cache path, chmod or deletion.
+- Limits: focused native macOS installed-Python/controlled loader and original
+  helper/refusal lifecycle evidence only; no full loaded-source/runtime,
+  confinement, VM/provider/paid/accounting or cross-host qualification. Mailbox
+  worker remains unselected; actual source-bound interpreter/work is sibling2.
+  Historical runtime causes remain open with their existing owners.
+- Documentation: current
+- [x] **ROOT CAUSE / REPRODUCE** — retained sibling1 producer demonstrates
+  -I -B -S reads old timestamp-valid adjacent bytecode after same-length source
+  update/restored mtime. Review exact three production sites: fixture process,
+  guest process covering all fixed modes, and raw-read helper. -B suppresses
+  writes only; environment variable prefixes would be ignored under -I.
+  New actual installed-interpreter control independently reproduces old and
+  then new with the actual retained guard argument; three children exit0.
+- [x] **FIX** — private WorkerCache child of source guards creates at most8
+  exclusive UUID directories with0700 under held work; actual root/work/cache
+  handles and repeated live named identity, ownership/volume/mode/ACL/CLOEXEC/
+  nested-Git/empty checks. Fresh fd-relative enumeration cursor; no recursive
+  reads or stale saved inode identity. Only WorkerFiles/GuestWork construct it;
+  one retained cache per environment, reprepare refuses without replacement.
+  Fixture/guest/raw-read builders apply the prefix before local imports; actual
+  existing current resource checks include cache checks throughout lifecycle.
+  Paths persist relatively; absolute invocation argument is derived at runtime.
+- [x] **ADDRESSED / NATIVE CHECK** — project_env cargo test --locked -j1
+  -p reasonbraid-node --lib node::host_admission::control::source::cache::tests::
+  -- --nocapture --test-threads=1 exits0:3 passed/185 filtered. Actual held
+  installed Python loads old under prior flags and new with retained empty
+  prefix, flags isolated/no-site/no-write1 and stderr empty; cache stays empty.
+  Native replacement, symlink, mode, nonempty content, nested Git, work identity
+  and inherited-cache-FD refusals pass; both actual environment owners retain
+  one prefix and refuse reprepare. target/worker-bytecode-isolation_2026-11-10/
+  cache-tests.log retains full output; warm Cargo build15.55s, controls0.07s.
+- [x] **NO REGRESSION** — same project_env cargo test --locked -j1 -p
+  reasonbraid-node --lib with exact
+  node::host_admission::control::raw_read::tests::bound_raw_read_actual_fixed_helper_custody
+  -- --ignored --exact --nocapture --test-threads=1 exits0:1 passed/187 filtered,
+  raw-read.log in same directory. Four exact/next native reads, partial EOF,
+  SCM_RIGHTS refusal, deadline and every child consumed/original modes restored.
+  Same Cargo command --test worker_delivery, separately selecting exact
+  host_process::bound_host_fixture_process_refusal_and_prestart_error_keep_original_custody
+  and guest_control::bound_guest_process_actual_fixed_refusal_reaps_and_returns_original_turn
+  exits0 each:1 passed/164 filtered. Original missing-profile child refusal,
+  full hold/no dispatch/no event and original turn/cleanup persist. Verified
+  exactly one same-volume owned0700 empty cache remains after actual cleanup.
+  Full output fixture-launch-verified.log and guest-launch-verified.log retained.
+- [x] **CHECK CORRECTION / ROOT CAUSE** — first fixture run reaches final old
+  work-empty assertion and fails1 versus0 after successful original cleanup;
+  intended retained cache changes that artifact expectation. Replace with
+  strict one-cache/private/empty assertions shared by both actual launch cases.
+  First helper edit misses Unix metadata traits and compiler gives E0599;
+  add explicit MetadataExt/PermissionsExt imports and consume both final passes.
+  Preserve fixture-launch.log/final.log and retained failed fixture; no test or
+  guard bypass, broad suite or inferred successful child from an exit label.
+- [x] **PREMISE / RAM** — review six changed/two new Rust inputs and acknowledge
+  only their hashes in selected action source map417 inputs. Profile/program/
+  eight qualification owners unchanged; static acknowledgement is no runtime
+  renewal. Before heavy work capture native ram-before.json:236512 free16KiB
+  pages, memory_pressure75% free, swap2372MiB. One owned Cargo-j1 job at a time,
+  tests one thread; integration warm compile27.58s then4.97s. No peak/continuous
+  claim or other-project intervention; all jobs and native children consumed.
+- [x] **LOCKSTEP** — messages book documents actual flags, retained empty-cache
+  ownership/artifact change and counterexample; qualification/live snapshot
+  distinguish focused repair from full loaded-source/runtime signoff. Single
+  record, current tree/index/overwritten pointer select mailbox binding sibling2.
+  Existing deferred original channel/Call/credential/producer/full owners stay
+  open. Normal derived book/hooks/commit and brief0 precede next code.
+- Commit: REASONBRAID-REPAIR-1317 (leaf PEER-COLLAB.4.4.6.2.3.3.2.2.2.3.3.2.2.1).

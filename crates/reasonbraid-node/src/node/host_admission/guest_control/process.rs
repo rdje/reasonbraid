@@ -377,6 +377,7 @@ impl HostGuestWorker {
     }
     fn check_work(&self) -> io::Result<()> {
         self.work.as_ref().ok_or_else(refused)?.check()?;
+        self.work.as_ref().ok_or_else(refused)?.cache_argument()?;
         if matches!(&self.mode, GuestLaunch::SourceBroker { .. }) {
             self.source_bridge.as_ref().ok_or_else(refused)?.check()?;
         }
@@ -465,6 +466,7 @@ impl HostGuestWorker {
             }
         }
         self.work = Some(GuestWork::create()?);
+        self.work.as_mut().ok_or_else(refused)?.prepare_cache()?;
         if matches!(&self.mode, GuestLaunch::SourceBroker { .. }) {
             self.source_bridge = Some(GuestSourceBridge::create()?);
         }
@@ -511,6 +513,8 @@ impl HostGuestWorker {
         let mut command = Command::new(path);
         command
             .args(["-I", "-B", "-S"])
+            .arg("-X")
+            .arg(self.work.as_ref().ok_or_else(refused)?.cache_argument()?)
             .arg(script)
             .current_dir(&work)
             .env_clear()

@@ -963,6 +963,7 @@ async fn bound_guest_process_actual_fixed_refusal_reaps_and_returns_original_tur
     assert!(stub.events().is_empty());
     drop(turn);
     assert!(environment.is_dir()); // retained, never deleted/rebound by cleanup
+    super::host_process::assert_private_empty_cache(&environment);
     assert_eq!(local.consumed().await, host_calls::parent());
     let recovery = node.journal().recover(Utc::now()).await.unwrap();
     assert!(recovery.safe_to_redeliver.is_empty());

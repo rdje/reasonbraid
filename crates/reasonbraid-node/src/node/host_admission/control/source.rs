@@ -9,6 +9,8 @@ use super::refused;
 
 mod request;
 use request::TaskRequest;
+mod cache;
+use cache::WorkerCache;
 
 pub(super) const SCRIPT: &str = "harness_managed_fixture_worker.py";
 const SOURCE_FIXTURE_SCRIPT: &str = "harness_source_fixture_worker.py";
@@ -176,6 +178,7 @@ pub(in crate::node::host_admission) struct WorkerFiles {
     work: File,
     work_relative: String,
     task_request: Option<TaskRequest>,
+    cache: Option<WorkerCache>,
 }
 impl WorkerFiles {
     pub(in crate::node::host_admission) fn script(&self) -> &'static str {
@@ -199,6 +202,7 @@ impl WorkerFiles {
             work,
             work_relative: work_relative.into(),
             task_request: None,
+            cache: None,
         })
     }
 
@@ -233,7 +237,30 @@ impl WorkerFiles {
         if let Some(request) = &self.task_request {
             request.check(&self.work)?;
         }
+        if let Some(cache) = &self.cache {
+            cache.check()?;
+        }
         Ok(())
+    }
+
+    pub(in crate::node::host_admission) fn prepare_cache(&mut self) -> io::Result<()> {
+        self.check()?;
+        if self.cache.is_some() {
+            return Err(refused("original worker cache already prepared"));
+        }
+        self.cache = Some(WorkerCache::create(
+            &self.source.root,
+            &self.work,
+            &self.work_relative,
+        )?);
+        self.check()
+    }
+
+    pub(in crate::node::host_admission) fn cache_argument(&self) -> io::Result<std::ffi::OsString> {
+        self.cache
+            .as_ref()
+            .ok_or_else(|| refused("original worker cache missing"))?
+            .argument()
     }
 }
 
@@ -245,6 +272,7 @@ pub(in crate::node::host_admission) struct GuestWork {
     work: File,
     name: String,
     relative: String,
+    cache: Option<WorkerCache>,
 }
 impl GuestWork {
     pub(in crate::node::host_admission) fn create() -> io::Result<Self> {
@@ -275,6 +303,7 @@ impl GuestWork {
                         work,
                         name,
                         relative,
+                        cache: None,
                     });
                 }
                 Err(rustix::io::Errno::EXIST) => continue,
@@ -301,7 +330,26 @@ impl GuestWork {
         {
             return Err(refused("original private guest environment changed"));
         }
+        if let Some(cache) = &self.cache {
+            cache.check()?;
+        }
         Ok(())
+    }
+
+    pub(in crate::node::host_admission) fn prepare_cache(&mut self) -> io::Result<()> {
+        self.check()?;
+        if self.cache.is_some() {
+            return Err(refused("original worker cache already prepared"));
+        }
+        self.cache = Some(WorkerCache::create(&self.root, &self.work, &self.relative)?);
+        self.check()
+    }
+
+    pub(in crate::node::host_admission) fn cache_argument(&self) -> io::Result<std::ffi::OsString> {
+        self.cache
+            .as_ref()
+            .ok_or_else(|| refused("original worker cache missing"))?
+            .argument()
     }
 }
 

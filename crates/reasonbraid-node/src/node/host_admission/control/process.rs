@@ -217,6 +217,7 @@ impl<'turn> HostFixtureWorker<'turn> {
                 return Err(refused("source startup exceeds original cut"));
             }
         }
+        self.files.prepare_cache()?;
         self.program = Some(WorkerProgram::find()?);
         let program = self
             .program
@@ -233,6 +234,8 @@ impl<'turn> HostFixtureWorker<'turn> {
         let mut command = Command::new(&program.path);
         command
             .args(["-I", "-B", "-S"])
+            .arg("-X")
+            .arg(self.files.cache_argument()?)
             .arg(script)
             .current_dir(&work)
             .env_clear()

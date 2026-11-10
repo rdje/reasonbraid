@@ -108,7 +108,12 @@ impl RawReadAttempt {
         self.work
             .as_ref()
             .ok_or_else(|| refused("held private raw read work missing"))?
-            .check()
+            .check()?;
+        self.work
+            .as_ref()
+            .ok_or_else(|| refused("held private raw read work missing"))?
+            .cache_argument()?;
+        Ok(())
     }
 
     fn launch(&mut self) -> io::Result<()> {
@@ -116,6 +121,10 @@ impl RawReadAttempt {
         self.source = Some(WorkerSource::raw_read()?);
         self.program = Some(WorkerProgram::find()?);
         self.work = Some(GuestWork::create()?);
+        self.work
+            .as_mut()
+            .expect("owned work installed")
+            .prepare_cache()?;
         let (read, write) = std::io::pipe()?;
         self.request_child = Some(read);
         self.request = Some(PipeEnd::new(write, OFlags::WRONLY)?);
@@ -136,6 +145,13 @@ impl RawReadAttempt {
         let mut command = Command::new(&program.path);
         command
             .args(["-I", "-B", "-S"])
+            .arg("-X")
+            .arg(
+                self.work
+                    .as_ref()
+                    .expect("owned work installed")
+                    .cache_argument()?,
+            )
             .arg(root.join("scripts").join(source.script()))
             .current_dir(&work)
             .env_clear()

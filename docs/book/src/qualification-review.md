@@ -50,11 +50,14 @@ current-host use or broader verification. Details:
 The 2026-11-10 source review adds a P1 loaded-source restriction for fixed
 Python launchers. A retained native cache counterexample shows that `-B`
 prevents writes while timestamp-valid cached helpers can still override current
-reviewed source bytes. Private per-invocation cache lookup must be repaired and
-qualified before claiming current loaded-source provenance. The mailbox worker
-remains unselected; the actual source-file owner and its focused checks do not
-supply that loader proof. Ownership and the retained diagnostic are under
-`PEER-COLLAB.4.4.6.2.3.3.2.2.2.3.3.2.2` and
+reviewed source bytes. The fixture, guest and raw-read launchers now retain
+exclusive private empty cache lookup directories and pass their derived prefix
+before Python's script argument. Focused native controls pass: stale adjacent
+cache versus current source, identity/permission/content refusal, and original
+raw-read/fixture/guest cleanup. These do not establish full loaded-source/runtime
+qualification. The mailbox worker remains unselected and its actual environment
+binding is still pending. Ownership and the retained diagnostic are under
+`PEER-COLLAB.4.4.6.2.3.3.2.2.2.3.3.2.2.1` and
 `docs/tasks/artifacts/peer-collab/mailbox_bytecode_2026_11_10/README.md`.
 No historical runtime cause is attributed or closed by this counterexample.
 

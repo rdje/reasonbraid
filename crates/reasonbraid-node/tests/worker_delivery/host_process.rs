@@ -5,9 +5,9 @@ use std::fs::OpenOptions;
 use std::fs::{self, DirBuilder};
 #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
 use std::io::Write;
-use std::os::unix::fs::DirBuilderExt;
 #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
 use std::os::unix::fs::OpenOptionsExt;
+use std::os::unix::fs::{DirBuilderExt, MetadataExt, PermissionsExt};
 use std::time::Instant;
 
 #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
@@ -75,7 +75,7 @@ async fn bound_host_fixture_process_refusal_and_prestart_error_keep_original_cus
     assert_eq!(local.consumed().await, host_calls::parent());
     assert!(node.journal().pending_events().await.unwrap().is_empty());
     assert!(stub.events().is_empty());
-    assert_eq!(fs::read_dir(fixture.join("worker")).unwrap().count(), 0);
+    assert_private_empty_cache(&fixture.join("worker"));
 
     let control = turn
         .reserve_call(host_calls::one())
@@ -98,6 +98,27 @@ async fn bound_host_fixture_process_refusal_and_prestart_error_keep_original_cus
         .await
         .unwrap()
         .is_empty());
+}
+
+pub(super) fn assert_private_empty_cache(work: &std::path::Path) {
+    let entries: Vec<_> = fs::read_dir(work)
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .collect();
+    assert_eq!(entries.len(), 1);
+    let cache = &entries[0];
+    assert!(cache
+        .file_name()
+        .unwrap()
+        .to_str()
+        .unwrap()
+        .starts_with("python-cache-"));
+    let metadata = fs::symlink_metadata(cache).unwrap();
+    assert!(metadata.is_dir());
+    assert_eq!(metadata.permissions().mode() & 0o777, 0o700);
+    assert_eq!(metadata.uid(), rustix::process::geteuid().as_raw());
+    assert_eq!(metadata.dev(), fs::metadata(work).unwrap().dev());
+    assert_eq!(fs::read_dir(cache).unwrap().count(), 0);
 }
 
 #[cfg(all(target_os = "macos", target_arch = "aarch64"))]

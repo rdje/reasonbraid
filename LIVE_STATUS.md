@@ -16,13 +16,13 @@ closed at its bug bar on 2026-09-29; subsequent engine work and findings retain
 their task-tree owners. Phase-tree completion and current qualification have
 separate evidence; each row states its qualification and remaining limits.
 
-**Fixed Python loaded-source premise — P1:** a controlled native counterexample
-shows `-I -B -S` can read stale timestamp-valid bytecode despite current source
-hashes. Fresh private cache lookup is required before affected fixed launchers
-claim current loaded-source provenance. The new mailbox route remains unselected;
-the repair is owned in the peer-collaboration task tree, with its restriction
-and retained diagnostic in the book's qualification review.
-This does not attribute historical runtime causes or renew native qualification.
+**Fixed Python loaded-source premise — focused repair:** the fixture, guest and
+raw-read launchers now retain fresh private empty bytecode lookup directories.
+Native focused controls demonstrate current-source loading despite a valid stale
+adjacent cache and original child cleanup. Full loaded-source/runtime
+qualification remains separate; the new mailbox route remains unselected.
+Ownership, retained diagnostic and limits are in the peer-collaboration task tree
+and the book's qualification review. No historical runtime cause is attributed.
 
 | Area | Status | Current evidence and remaining work |
 | --- | --- | --- |

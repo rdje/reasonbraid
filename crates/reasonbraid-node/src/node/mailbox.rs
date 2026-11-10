@@ -14,6 +14,8 @@ pub use preparation::{MailboxPreparationError, PreparedMailboxOriginal};
 mod closure;
 pub use closure::{ClosedMailboxOriginal, MailboxBeforeDispatchReason, MailboxCloseError};
 mod host;
+#[cfg(unix)]
+pub use host::{MailboxHostSourcesPhase, PreparedMailboxHostSources};
 mod inspection;
 pub use host::{
     MailboxHostAttachError, MailboxHostAttachment, MailboxHostCallLocalIntent,

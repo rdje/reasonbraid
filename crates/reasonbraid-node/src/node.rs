@@ -130,6 +130,8 @@ pub use mailbox::{
     MailboxRetainError, MailboxRetainRefusal, MailboxStartupReadyData, PendingMailboxHostCall,
     PreparedMailboxHostStartup, PreparedMailboxOriginal, RetainedMailboxOriginal,
 };
+#[cfg(unix)]
+pub use mailbox::{MailboxHostSourcesPhase, PreparedMailboxHostSources};
 
 /// What became of a journaled event handed to [`Node::deliver_journaled_event`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

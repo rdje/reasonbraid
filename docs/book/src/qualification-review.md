@@ -47,6 +47,17 @@ historical profile labels are owned by `PEER-COLLAB.4.3.2.2.2.3.3.4.2` before
 current-host use or broader verification. Details:
 `docs/decisions/2026-10-26_exact-macos-patch-monitored-calibration.md`.
 
+The 2026-11-10 source review adds a P1 loaded-source restriction for fixed
+Python launchers. A retained native cache counterexample shows that `-B`
+prevents writes while timestamp-valid cached helpers can still override current
+reviewed source bytes. Private per-invocation cache lookup must be repaired and
+qualified before claiming current loaded-source provenance. The mailbox worker
+remains unselected; the actual source-file owner and its focused checks do not
+supply that loader proof. Ownership and the retained diagnostic are under
+`PEER-COLLAB.4.4.6.2.3.3.2.2.2.3.3.2.2` and
+`docs/tasks/artifacts/peer-collab/mailbox_bytecode_2026_11_10/README.md`.
+No historical runtime cause is attributed or closed by this counterexample.
+
 ## Shared registry authority
 
 The former adapter and region handlers accepted a tenant-admin grant from any tenant

@@ -1953,9 +1953,9 @@ pipe cleanup still completes; this particular injected error is not a native
 FD-close qualification. Each composed child confirms no descriptors remain
 beyond its original stdio, no source slot is claimed and no VM has run. Every
 direct child is reaped. Test-only recording/asset patches provide scoped main
-and custody evidence; installed assets, actual Rust interpreter/source/import
-closure binding, original Node/channel/Call and native producer/full feature
-qualification remain separate work before activation.
+and custody evidence; installed assets, actual Rust interpreter/private-work
+binding, original Node/channel/Call and native producer/full feature qualification
+remain separate work before activation.
 
 #### Record the unselected worker's source inputs
 
@@ -1964,9 +1964,13 @@ snapshot for the fixed mailbox preparation worker. It records the fixed
 entrypoint, every file in its flat local Python import closure with exact byte
 length and SHA-256, and entry names in its actual `scripts/` search directory.
 Directory contents outside that search path are not added merely because they
-contain tests. All top-level entry names are captured, including possible
-extension-module candidates; adding a name can change import resolution even
-when it is outside the literal local import closure.
+contain tests. Tracked top-level names include possible extension-module
+candidates; adding a name can change import resolution outside the literal
+local import closure. Unexpected untracked names refuse review. Generated
+`__pycache__` and Finder `.DS_Store` entries are excluded so clean and cached
+checkouts share the same record. The import walker still sees cache/package
+names when checking unsupported imports; excluding cache metadata does not
+establish which bytecode an interpreter actually loads.
 
 ```bash
 python3 -B scripts/project_env.py python3 -B scripts/check_mailbox_worker_sources.py
@@ -1999,9 +2003,86 @@ This record is explicitly unselected DATA. It does not review unused file
 contents, standard-library/native dependencies or actual runtime behavior. It
 holds no file descriptor and grants no source-origin, Node, Call, spending,
 launch, completion or accounting permission. The existing selected-action
-profile/program/qualification record is unchanged. Actual Rust source,
-interpreter and private-work custody is the next owned step; native activation
-and the original channel/producer/full qualification gates remain separate.
+profile/program/qualification record is unchanged. Actual Rust source-file
+custody follows below; interpreter/private-work custody, cache lookup isolation,
+native activation and original channel/producer/full gates remain separate.
+
+#### Hold source files on the original Rust startup
+
+`PreparedMailboxHostStartup::prepare_source_files()` claims once on that actual
+startup before its first local/SQL await. It accepts no caller-supplied source
+path, manifest, descriptor or deadline. The source record is compiled into the
+Node binary, and all accepted paths are fixed flat names below the actual
+repository's `scripts/` directory.
+
+```rust
+let source_files = startup.prepare_source_files().await?;
+source_files.check_local().await?;
+let count_data = source_files.source_count();
+let same_files = startup.retained_source_files().expect("actual retained slot");
+assert!(source_files.is_same_sources(&same_files));
+// File custody and observations grant no worker, Call or paid permission.
+```
+
+The returned `PreparedMailboxHostSources` has private fields, no public data
+constructor, Clone or serde. The startup retains its actual source slot through
+caller-handle loss. That slot contains files and phase state, with no strong
+Host/startup backreference. A lookup aliases only a complete retained slot;
+`MailboxHostSourcesPhase::{Unclaimed, Claimed, Held}` is as-of DATA. A failed or
+canceled factory keeps its claim and any stored files; a copied phase or a
+second factory cannot resume or replace it. Incomplete-slot recovery remains
+owned by the original channel lifecycle before terminal/known-unused proof.
+
+Opening holds the actual repository/script directory descriptors and every
+source file in the compiled snapshot. Files must be bounded, regular,
+owner-controlled, read-only/noninherited descriptors on the repository volume,
+without symlinks, extra hardlinks or extended ACLs. Exact complete bytes,
+lengths and SHA-256 are checked against the compiled record with metadata
+checks before and after reads. All reads retain the startup's first cut.
+Directory enumeration uses the pinned dependency's public fd-relative API and
+a fresh cursor, so repeated checks do not consume another owner's directory
+position. Unsupported ACL platforms refuse; no other-platform runtime pass is
+implied by the selected macOS controls.
+
+Later local checks inspect actual held/named file identity, timestamps,
+permissions, flags and the portable namespace before and after the original
+SQL/state waits. They also recheck the original protected profile, policy,
+runtime and first deadline. The full hold and original attempt stay the same;
+no generic Node root or new reservation is allocated. This step opens no
+interpreter, worker environment, channel, process, provider credential or VM.
+
+Four native file controls check the actual compiled source set, repeated
+fd-relative enumeration, same-byte replacement, changed bytes, links, modes,
+flags, directory/namespace changes, cut/schema limits and symlink refusal.
+Clean/cache metadata names agree while other new candidates refuse. The one
+affected actual HTTP/SQLite original-host control adds concurrent source claim,
+actual lookup/handle loss and cancellation of a current-check SQL wait, then
+checks policy revocation and protected-profile replacement after a wait. It
+preserves the first cuts and retained files. First/final source-factory wait
+cancellation and broader expiry/runtime cases remain separately scheduled;
+these focused passes do not establish full feature or loaded-source provenance.
+
+#### Cache lookup is still a launch prerequisite
+
+The source review found and repaired a portability defect: its initial snapshot
+included ignored local `__pycache__` entries, which a clean checkout would lack.
+Both the required checker and actual Rust source owner now use the portable
+namespace, reject untracked candidates and explicitly tolerate generated cache/
+Finder metadata. No cache is adopted as a reviewed source input.
+
+A controlled native diagnostic also establishes that `-I -B -S` can still load
+old cached helper code after an equal-length source update with the same mtime.
+`-B` prevents writes, and does not prevent those reads. A fresh private cache
+prefix makes the same child load the current source without writing a cache.
+The retained procedure is
+`docs/tasks/artifacts/peer-collab/mailbox_bytecode_2026_11_10/README.md`.
+
+Private cache lookup for affected fixed Python launchers is P1 work in the next
+interpreter/worker-environment slice, before loaded-source signoff or activation
+of the new mailbox route. Source hashes and held file descriptors alone cannot
+supply that proof. The new mailbox worker remains unselected. This diagnostic
+attributes no historical worker/runtime failure and renews no existing runtime,
+confinement, paid-use or accounting qualification.
 
 ### Retain an original call before its data write
 

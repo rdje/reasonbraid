@@ -107,6 +107,8 @@ pub use node::{
     MailboxHostStartupPhase, MailboxStartupReadyData, PendingMailboxHostCall,
     PreparedMailboxHostStartup,
 };
+#[cfg(unix)]
+pub use node::{MailboxHostSourcesPhase, PreparedMailboxHostSources};
 pub use node::{
     MailboxInspectionError, MailboxLiveStage, MailboxOriginalHistory, MailboxOriginalObservation,
 };

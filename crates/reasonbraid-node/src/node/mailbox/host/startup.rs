@@ -9,6 +9,10 @@ use std::time::Instant;
 
 mod frame;
 pub use frame::MailboxStartupReadyData;
+#[cfg(unix)]
+mod sources;
+#[cfg(unix)]
+pub use sources::{MailboxHostSourcesPhase, PreparedMailboxHostSources};
 
 /// As-of local observation. ProfileHeld authenticates no worker or readiness.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -25,6 +29,8 @@ pub(super) struct Startup {
     profile: OnceLock<HeldGuestMailboxProfile>,
     cut: OnceLock<Instant>,
     prepared: AtomicBool,
+    #[cfg(unix)]
+    sources: OnceLock<Arc<sources::SourceSlot>>,
 }
 
 impl Startup {
@@ -94,6 +100,8 @@ impl MailboxHostLocalIntent {
             profile: OnceLock::new(),
             cut: OnceLock::new(),
             prepared: AtomicBool::new(false),
+            #[cfg(unix)]
+            sources: OnceLock::new(),
         });
         self.host
             .startup
@@ -239,18 +247,26 @@ pub(in crate::node::mailbox) async fn assert_original_startup_profile(
     startup.check_local().await.unwrap();
     startup.check_local().await.unwrap();
     frame::assert_startup_wire(&startup, fixture).await;
+    #[cfg(unix)]
+    let sources = sources::assert_original_sources(&startup, writer).await;
     assert_eq!(startup.monotonic_deadline(), cut);
     assert_eq!(host.monotonic_deadline(), first_cut);
 
     let mut disabled = policy_data.clone();
     disabled["enabled"] = serde_json::json!(false);
     std::fs::write(policy_path, serde_json::to_vec(&disabled).unwrap()).unwrap();
+    #[cfg(unix)]
+    let denied = sources.check_local().await;
+    #[cfg(not(unix))]
     let denied = startup.check_local().await;
     std::fs::write(policy_path, serde_json::to_vec(policy_data).unwrap()).unwrap();
     assert!(matches!(denied, Err(MailboxHostError::Budget(_))));
     startup.check_local().await.unwrap();
 
     let block = writer.begin_with("BEGIN IMMEDIATE").await.unwrap();
+    #[cfg(unix)]
+    let mut checking = Box::pin(sources.check_local());
+    #[cfg(not(unix))]
     let mut checking = Box::pin(startup.check_local());
     assert!(
         tokio::time::timeout(Duration::from_millis(10), &mut checking)

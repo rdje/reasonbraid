@@ -22,18 +22,37 @@ class MailboxWorkerSourceRecordControls(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir=ROOT / 'target', prefix='mailbox-namespace-') as temporary:
             root = Path(temporary)
             (root / 'scripts/tests').mkdir(parents=True)
+            (root / 'scripts/tests/kept.py').write_bytes(b'VALUE = 0\n')
             (root / module.ENTRYPOINT).write_bytes(b'import helper\n')
             (root / 'scripts/helper.py').write_bytes(b'VALUE = 1\n')
-            tracked = module.ENTRYPOINT + '\nscripts/helper.py\n'
+            tracked = module.ENTRYPOINT + '\nscripts/helper.py\nscripts/tests/kept.py\n'
             with patch.object(module.subprocess, 'check_output', return_value=tracked):
                 before = module.collect(root)
                 (root / 'scripts/tests/unrelated.py').write_bytes(b'VALUE = 2\n')
                 self.assertEqual(module.collect(root), before)
                 (root / 'scripts/extension.so').write_bytes(b'not loaded')
+                with self.assertRaises(ValueError): module.collect(root)
+            with patch.object(module.subprocess, 'check_output', return_value=tracked + 'scripts/extension.so\n'):
                 after = module.collect(root)
                 self.assertTrue(module.breaches(before, after))
                 self.assertIn('scripts/extension.so', after['namespace'])
                 self.assertNotIn('scripts/extension.so', after['sources'])
+
+    def test_clean_and_cached_checkout_names_match_without_recording_ignored_artifacts(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / 'target', prefix='mailbox-portability-') as temporary:
+            root = Path(temporary)
+            (root / 'scripts').mkdir()
+            (root / module.ENTRYPOINT).write_bytes(b'import helper\n')
+            (root / 'scripts/helper.py').write_bytes(b'VALUE = 1\n')
+            tracked = module.ENTRYPOINT + '\nscripts/helper.py\n'
+            with patch.object(module.subprocess, 'check_output', return_value=tracked):
+                clean = module.collect(root)
+                (root / 'scripts/__pycache__').mkdir()
+                (root / 'scripts/__pycache__/helper.pyc').write_bytes(b'not loaded')
+                (root / 'scripts/.DS_Store').write_bytes(b'not code')
+                self.assertEqual(module.collect(root), clean)
+                (root / 'scripts/unknown.pyc').write_bytes(b'not reviewed')
+                with self.assertRaises(ValueError): module.collect(root)
 
     def test_actual_files_rederive_complete_bytes_hashes_and_changed_added_removed_inputs_refuse(self):
         with tempfile.TemporaryDirectory(dir=ROOT / 'target', prefix='mailbox-source-review-') as temporary:

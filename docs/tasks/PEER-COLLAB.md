@@ -35391,7 +35391,7 @@ silently promoted.
                             no runtime/source-origin/Node/paid permission; actual
                             held Rust files/interpreter/work remain sibling2.
                         - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.2.3.3.2`
-                          Status: `pending`
+                          Status: `active`
                           Goal: original Rust startup claims once before awaits
                             and retains actual fixed mailbox source-set, trusted
                             installed interpreter and exclusive mailbox worker
@@ -35402,6 +35402,76 @@ silently promoted.
                             through failed/cancelled handles and prove no strong
                             registry cycle. Explicit action premise acknowledgement
                             for changed Rust sources, never renewed qualification.
+                          Concrete split after clean1c811676: .1 actual original
+                            source-file custody and local gates; .2 bind installed
+                            interpreter/exclusive mailbox worker environment to
+                            those original sources. Each has a meaningful owned
+                            API and focused check before the next leaf.
+                          - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.2.3.3.2.1`
+                            Status: `done`
+                            Owner: REASONBRAID-REPAIR-1316 before source edits.
+                            Owned P1 portability defect in priorR1315: native
+                              namespace/tracked-path comparison proves the
+                              committed record includes ignored scripts/__pycache__
+                              plus marker, absent from a clean checkout. Impact:
+                              clean CI and compiled source capture disagree with
+                              a cache-free checkout. Fix the review/held-source
+                              namespace together here with clean/cache controls;
+                              do not pivot or waive exact namespace equality.
+                            Related P1 source-origin risk: -B disables bytecode
+                              writes but existing caches may still supply loaded
+                              helpers despite reviewed .py hashes. Own controlled
+                              native reproduction now; interpreter/work sibling2
+                              must isolate actual launcher bytecode lookup before
+                              any activation/source-origin qualification, including
+                              affected existing fixed Python launchers. No current
+                              unselected source-file claim proves loaded code.
+                            Source review correction: identity ACL helper is
+                              compiled only on macOS/Linux; new Unix source
+                              module must preserve the existing explicit
+                              Unsupported branch on other Unix targets rather
+                              than referencing an absent symbol. Guard before
+                              commit; native evidence stays macOS-only here.
+                            Deferred focused cases stay under2.3.3.4: source
+                              factory cancellation at its first/final SQL wait
+                              and direct source-stage cut expiry. Current cancel
+                              control covers an actual held source check's wait,
+                              not a canceled incomplete source factory.
+                            Goal: fixed compiled source snapshot opens/holds all
+                              actual protected source FDs and script/root dirs;
+                              original startup once claims source slot before
+                              awaits, retains files through return/handle loss/
+                              cancellation and rechecks original cut/current
+                              profile/policy/files after SQL waits. No DATA/phase
+                              constructor, second generic root or actual launch.
+                            Acceptance: focused actual original HTTP/SQLite/
+                              concurrency/retained-alias/wait/cancel controls
+                              plus real protected file/name/namespace/refusal
+                              controls on owned fixtures. Source reads capped
+                              by snapshot and first cut; no runtime/body starts.
+                            Native API recovery: macOS /dev/fd/N enumeration of
+                              an open directory returns ENOTDIR; diagnostic owns
+                              and closes exactly that FD. Use pinned rustix1.1.4
+                              published Dir/DirEntry fd-relative API, inspected
+                              read-only in project-local registry; no path-based
+                              fdesc-directory assumption or implementation tie.
+                          - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.2.3.3.2.2`
+                            Status: `pending`
+                            P1 prerequisite: own per-invocation private empty
+                              bytecode-cache lookup for all affected fixed Python
+                              launchers and validate actual flags/private cwd;
+                              -B alone is not source-origin binding. Controlled
+                              reproducer belongs to sibling1; exact native fixed
+                              loader/refusal and ordinary behavior controls here
+                              before production/source-origin qualification.
+                            Goal: actual retained source preparation once binds
+                              trusted installed Python and exclusive fixed-family
+                              mailbox worker cwd/HOME/TMP, retaining first cut
+                              and all original/current gates across awaits.
+                            Acceptance: focused installed read-only input/work
+                              identity/ownership/refusal/cancel controls; preserve
+                              ordinary worker behavior. No generic Node/root,
+                              arbitrary argv/base, actual launch or paid grant.
                   - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.3`
                     Status: `pending`
                     Goal: original once-only startup channel/worker lifecycle,
@@ -35426,6 +35496,11 @@ silently promoted.
                 Acceptance: actual focused receipts, exact positive/refusal/
                   cancel/current cut and cleanup checks, no inherited native or
                   full feature/production qualification.
+                Include new source-factory first/final SQL-wait cancellation
+                  and direct source-stage expiry after implementation. Actual
+                  channel2.2.3 must recover the retained incomplete source slot
+                  when no complete returned handle exists, before any terminal/
+                  known-unused proof; no second file factory or metadata owner.
                 Deferred verification includes dedicated startup-cut expiry
                   across SQL waits and foreign selected-profile refusals; current
                   focused preflight proof does not claim those runtime cases.
@@ -39563,7 +39638,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.2.3.3.2.2.2.3.3.2` | `pending` | Distinct bounded unselected mailbox source/namespace record and required drift/import check pass focused positive/fault controls. Next actual Rust original source-set/interpreter/private-worker-work custody; Node/channel/Call/credential/producer/full gates remain separate |
+| 1 | `PEER-COLLAB.4.4.6.2.3.3.2.2.2.3.3.2.2` | `pending` | Actual original-host source-file custody/alias/cancel/current SQL checks and corrected portable snapshot pass focused controls. Next P1 fixed-launcher private bytecode lookup plus mailbox interpreter/private-work binding; Node/channel/Call/credential/producer/full gates remain separate. Retained native cache counterexample is not historical-cause attribution |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -67918,3 +67993,117 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   Whole feature/native/remote verification retains existing deferred owners;
   normal per-leaf commit and empty brief precede next code.
 - Commit: REASONBRAID-REPAIR-1315 (leaf PEER-COLLAB.4.4.6.2.3.3.2.2.2.3.3.1).
+
+
+## Change record — PEER-COLLAB.4.4.6.2.3.3.2.2.2.3.3.2.1
+
+- Change record: 2026-11-10 | REASONBRAID-REPAIR-1316 | Retain actual mailbox source files on the original Rust startup
+- Behavior: actual startup once claims source custody before awaits, opens only
+  the fixed compiled bounded snapshot, stores actual source/root/script FDs
+  before later SQL waits and retains them through returned-handle loss/current-
+  check cancellation. Complete lookup aliases actual state; fresh current local/
+  profile/source/cut checks inspect held/named identity after waits. No new root.
+  Correct prior source-record portability: tracked portable namespace excludes
+  generated cache/Finder metadata; untracked candidates fail instead of becoming
+  machine-local committed inputs. Retain P1 bytecode loader counterexample.
+- Limits: file custody/as-of DATA only, no interpreter/private worker cwd,
+  actual channel/worker/Call, provider credential, VM/query/model or paid use,
+  source-origin, usage/accounting proof. Current native proof is selected macOS;
+  other Unix ACL targets explicitly refuse, with no cross-target runtime claim.
+  Initial/final source-factory cancellation and direct source expiry remain
+  focused follow-up4; incomplete-slot actual channel recovery stays2.2.3.
+  Bytecode lookup isolation for all affected fixed launchers is P1 sibling2 before
+  current loaded-source signoff/new route activation. No old incident attribution.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — clean1c811676 source record has no actual Rust
+  file custody or original startup binding. Decompose source1 from interpreter/
+  work2 and claim this leaf before edits; read actual original/profile/SQL,
+  file/ACL/namespace and physical interpreter/work interfaces plus affected book.
+  Native macOS fdescfs directory diagnostic returns ENOTDIR; inspect pinned
+  rustix1.1.4 public Dir/DirEntry API read-only in local registry and use actual
+  fd-relative fresh-cursor stream, not an undocumented /dev/fd/N assumption.
+- [x] **ROOT CAUSE / FIX** — rows/hashes/phase cannot retain actual source FDs
+  across await/cancel. Original Startup owns OnceLock<Arc<SourceSlot>> before
+  first await; slot contains only actual files/phase, no Host/startup reference.
+  Private non-Clone/non-serde PreparedMailboxHostSources aliases the same real
+  startup/slot; complete-only lookup never constructs from labels. Fixed embedded
+  scope/entrypoint/schema/caps, same-volume owned read-only/CLOEXEC/no-symlink/
+  hardlink/ACL files, complete length/hash and pre/post-read metadata. First cut
+  bounds reads; current held/named identity/flags/namespace and original local
+  gates repeat after SQL waits. Error/cancel never resets claim or reserves more.
+- [x] **ADDRESSED / NATIVE FILE CHECK** — project_env cargo test --locked -j1
+  -p reasonbraid-node --lib node::mailbox::host::startup::sources::files::tests::
+  -- --nocapture --test-threads=1 exits0:4 passed/0 failed/181 filtered, final
+  target/mailbox-source-custody_2026-11-10/files-identity.log. Actual compiled80
+  held source files plus root/script dirs, repeated fresh directory enumeration,
+  byte-identical replacement, changed bytes/links/mode/inherit/directory/namespace,
+  schema/type/size/cut/symlink and clean/cache namespace controls pass. Constructor
+  partial failures close only their own local RAII scopes before any consumer.
+- [x] **NO REGRESSION / ACTUAL ORIGINAL** — same project_env cargo test command with
+  exact node::mailbox::preparation::tests::preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reconstructing_rows
+  -- --exact --nocapture --test-threads=1 exits0:1 passed/184 filtered, final
+  original-identity-native.log in same directory. Actual HTTP/SQLite original passes
+  concurrent once claim, source lookup/returned-handle loss, same-slot held-file
+  checks after canceled SQL wait, current policy revoke and original profile
+  name replacement after SQL wait. First cuts/full hold unchanged; no source
+  backreference cycle (only retained slot plus actual alias strong refs).
+  Existing original/receipt/host/Call/clock regressions in this one control pass;
+  no extra broad suite. Source witness clarifies file custody vs source-origin.
+- [x] **PORTABILITY DEFECT / FIX** — exact namespace-to-Git comparison finds
+  only scripts/__pycache__ plus marker in priorR1315 record not represented by
+  tracked paths. Own P1 clean-checkout/CI divergence here. Checker still walks
+  full actual namespace for unsafe imports, but records only portable names;
+  unknown untracked candidates refuse. Rust owner uses matching cache/Finder
+  exclusions. Snapshot now274 entries/23859B;80 sources/754347B unchanged. Six
+  focused Python controls/OK include real cache-free/cached equal records,
+  extension candidates/untracked names and all prior source/schema/type/path/
+  finite/import negatives; instrument self-test and actual checker exit0.
+- [x] **P1 SOURCE-ORIGIN FINDING / OWNED NEXT** — controlled native producer
+  under docs/tasks/artifacts/peer-collab/mailbox_bytecode_2026_11_10 reproduces
+  isolated -I/-B/-S loading old cached helper although current equal-length
+  source is new with restored mtime. Private prefix loads new without writing
+  cache. Actual two-child statuses0/stdout old vs new/stderr empty retained in
+  target/mailbox-bytecode_2026-11-10/capture-3okgk4cm and capture-fz9uvf3a; old/new
+  source, old bytecode, result and hashes remain. Later artifact uses relative
+  diagnostic code filename. This is native loader evidence, not a product VM
+  run or attribution of the four historical causes. Schedule P1 all affected
+  fixed launchers/private bytecode lookup in sibling2 before loaded-source
+  qualification; no waiver or unselected-route activation from source-file pins.
+- [x] **RAM / SCOPE** — only one owned memory-intensive job at a time, Cargo-j1
+  and native tests one thread. Actual host samples before/after/around builds
+  retained under target/mailbox-source-custody_2026-11-10/ram-*.json; initial
+  physical free306050*16384B, descriptor soft4096, memory_pressure free72..75%,
+  sampled swap used2388MiB unchanged. File-backed cache growth is recorded; no
+  continuous/peak-RAM guarantee or attribution to other jobs. Every required
+  Cargo/native child is consumed; no quiet window or broad CI is claimed.
+- [x] **PREMISE REVIEW** — review six existing/two new Rust inputs: public
+  Unix exports/errors, startup slot/init/tests, actual file/namespace snapshot
+  and affine source binding. Preserve unsupported-platform ACL branch; no
+  ordinary Node/host root, other worker, profile/program/eight qualification
+  owner or fingerprints changed. Acknowledge only those eight source hashes in
+  existing action map, with checker unmodified; static drift acknowledgement
+  supplies no renewed action/runtime/source-origin permission.
+- [x] **LOCKSTEP** — messages book documents actual API, fixed compiled file
+  bounds, original slot/alias/current checks, incomplete recovery and no-launch
+  limits. Correct source-record namespace claims; current qualification/live
+  snapshot flag P1 cache lookup and historical-cause distinction. Single record,
+  current tree/index/overwritten pointer choose sibling2; deferred source-factory
+  cases and actual channel/Call/credential/producer/full owners stay explicit.
+  Normal derived book/views, mandatory fresh hooks and per-leaf commit/brief0
+  precede next leaf; no full/API/remote or production qualification claimed.
+- [x] **COMMIT GATE CORRECTION** — first normal hook exits1: task acceptance
+  requires explicit NO REGRESSION label, and standing LIVE_STATUS snapshot
+  forbids task-leaf IDs. Rename actual original-control acceptance heading and
+  replace snapshot leaf ID with canonical task-tree/book pointers. No source,
+  test, doctrine label spelling or gate is weakened; regenerate review views
+  and consume the complete normal hook again before commit.
+- [x] **LIVE IDENTITY CORRECTION** — second normal hook refuses a remembered
+  inode tuple in the content stamp. Actual files were already held open; remove
+  identity from saved content-change metadata and compare fresh held/named
+  descriptor metadata directly. Keep the inode gate unchanged. Rerun four file
+  controls:4 pass; original HTTP/SQLite control:1 pass natively. Sandboxed first
+  original rerun fails at loopback bind/EPERM before changed behavior; preserve
+  original-identity.log and consume native rerun above. New pre-build memory
+  sample ram-before-identity.json has698272 free16KiB pages/73% pressure free,
+  swap2372MiB; one Cargo-j1 rebuild16.12s, no continuous/peak claim.
+- Commit: REASONBRAID-REPAIR-1316 (leaf PEER-COLLAB.4.4.6.2.3.3.2.2.2.3.3.2.1).

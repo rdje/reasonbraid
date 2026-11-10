@@ -1,8 +1,6 @@
 {
   "entrypoint": "scripts/harness_mailbox_worker.py",
   "namespace": [
-    "scripts/__pycache__",
-    "scripts/__pycache__/",
     "scripts/assess_harness_guest.py",
     "scripts/backup.sh",
     "scripts/backup_receipt.py",

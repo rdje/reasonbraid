@@ -23,6 +23,8 @@ MAX_FILES = 128
 MAX_SOURCE_BYTES = 1024 * 1024
 MAX_NAMESPACE = 2048
 MAX_RECORD_BYTES = 256 * 1024
+IGNORED_NAMESPACE = frozenset({'scripts/__pycache__', 'scripts/__pycache__/',
+                               'scripts/.DS_Store', 'scripts/.DS_Store/'})
 
 
 def snapshot(inventory, tracked, read):
@@ -45,7 +47,7 @@ def snapshot(inventory, tracked, read):
         return raw[name]
     inputs = shared.python_inputs(inventory, tracked, bounded, roots=(ENTRYPOINT,))
     return {'version': 1, 'scope': SCOPE, 'entrypoint': ENTRYPOINT,
-            'namespace': sorted(inventory),
+            'namespace': sorted(inventory - IGNORED_NAMESPACE),
             'sources': {name: {'bytes': len(raw[name]), 'sha256': digest}
                         for name, digest in sorted(inputs.items())}}
 
@@ -68,6 +70,17 @@ def collect(root=ROOT):
                 inventory.add(name + '/')
             if len(inventory) > MAX_NAMESPACE:
                 raise ValueError('bounded mailbox module namespace required')
+    portable = set()
+    for name in tracked:
+        if not name.startswith('scripts/'):
+            continue
+        parts = name.split('/')
+        entry = 'scripts/' + parts[1]
+        portable.add(entry)
+        if len(parts) > 2 or entry + '/' in inventory:
+            portable.add(entry + '/')
+    if inventory - IGNORED_NAMESPACE != portable - IGNORED_NAMESPACE:
+        raise ValueError('untracked or missing mailbox search entries require review; generated caches are not source inputs')
     return snapshot(inventory, tracked, lambda name: shared.read_source(root, name))
 
 

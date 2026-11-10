@@ -16,6 +16,14 @@ closed at its bug bar on 2026-09-29; subsequent engine work and findings retain
 their task-tree owners. Phase-tree completion and current qualification have
 separate evidence; each row states its qualification and remaining limits.
 
+**Fixed Python loaded-source premise — P1:** a controlled native counterexample
+shows `-I -B -S` can read stale timestamp-valid bytecode despite current source
+hashes. Fresh private cache lookup is required before affected fixed launchers
+claim current loaded-source provenance. The new mailbox route remains unselected;
+the repair is owned in the peer-collaboration task tree, with its restriction
+and retained diagnostic in the book's qualification review.
+This does not attribute historical runtime causes or renew native qualification.
+
 | Area | Status | Current evidence and remaining work |
 | --- | --- | --- |
 | Roadmap and task-tree conversion | Done | `PROGRAM` maps all phases, gates, backlog items, ADRs and demonstrations; `docs/tasks/RB-SEED.md` holds the original census. |

@@ -1592,6 +1592,52 @@ assertion; exact restored source passes without changing the original deadline
 or creating an owner. This is focused local lifecycle proof, not issuer,
 provider, VM/source, completion, full-feature or opt-in qualification.
 
+### Prepare one original startup profile
+
+`MailboxHostLocalIntent::prepare_local_startup(profile_file)` binds a held
+operator profile to that actual mailbox host. After validating the trusted
+relative path, it claims one retained startup slot before its first awaited
+local check. Competing calls cannot create another preparation.
+
+```rust
+let startup = intent.prepare_local_startup(
+    "target/mailbox-operator/mailbox-profile.json",
+).await?;
+startup.check_local().await?; // As-of local/policy/source checks only.
+let first_startup_cut = startup.monotonic_deadline();
+let settings_data = startup.profile();
+```
+
+The held profile must select the original local hold's runtime and provider
+names. Its startup lifetime begins at the first claim, including time already
+spent waiting for local admission and reading the operator file. The fixed
+startup cut is the earlier of that bound and the original host's monotonic cut.
+Neither cut is renewed by repeated checks or another attachment alias.
+
+The returned `PreparedMailboxHostStartup` has private fields and no Clone,
+serde or constructor from data. `profile()` returns only immutable settings;
+`attachment()` aliases the same host. Its local checks verify the held source
+before and after current local budget/policy and Node checks, including SQL
+waits, then sample the startup cut again. A valid equal-byte file replacement
+during a SQL wait therefore refuses when the wait finishes.
+
+`local_startup_phase()` on the attachment reports Unclaimed, Claimed or
+ProfileHeld. These are as-of observations: ProfileHeld remains an observation
+if the source later changes or expires. Cancellation, failure or handle loss
+keeps the claimed slot and original full hold. Installed profile/cut custody
+stays on that slot; no replacement preparation, retry, refund or release is
+inferred. The slot holds no strong Host or Node backreference.
+
+The selected actual HTTP/SQLite control passes concurrent once claims,
+current-policy refusal, changed profile name after a blocked SQL wait and
+canceled preparation retaining its claim. Existing original clock/hold and
+weak-registry checks still pass. This is local profile preparation only:
+fixed worker source, channel, Ready/input exchange, received Call/request and
+credential custody are separate steps. No worker, runtime, artifact,
+certificate, provider credential or process is opened or started here. Current
+server and paid producer admission, native cleanup, completion and accounting
+remain separate; no full feature qualification follows this focused control.
+
 ### Retain an original call before its data write
 
 The source adds `MailboxHostLocalIntent::reserve_local_call(maximum)`. The

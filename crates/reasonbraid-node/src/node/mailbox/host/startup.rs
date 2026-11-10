@@ -1,0 +1,313 @@
+//! Original local profile preparation; no worker/channel or producer permission.
+use super::{
+    Context, Host, LocalStage, MailboxHostAttachment, MailboxHostError, MailboxHostLocalIntent,
+};
+use crate::{GuestMailboxProfile, HeldGuestMailboxProfile};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, OnceLock};
+use std::time::Instant;
+
+/// As-of local observation. ProfileHeld authenticates no worker or readiness.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum MailboxHostStartupPhase {
+    Unclaimed,
+    Claimed,
+    ProfileHeld,
+}
+
+// Retained by the original Host before the first await. No strong Host/Node
+// backreference: losing a caller keeps custody without a registry cycle.
+pub(super) struct Startup {
+    claimed_at: Instant,
+    profile: OnceLock<HeldGuestMailboxProfile>,
+    cut: OnceLock<Instant>,
+    prepared: AtomicBool,
+}
+
+impl Startup {
+    fn check_source_and_cut(&self, context: &Context) -> Result<(), MailboxHostError> {
+        let cut = self.cut.get().ok_or(MailboxHostError::StartupIncomplete)?;
+        let profile = self
+            .profile
+            .get()
+            .ok_or(MailboxHostError::StartupIncomplete)?;
+        profile.check_source().map_err(MailboxHostError::Source)?;
+        if Instant::now() >= *cut {
+            return Err(MailboxHostError::Expired);
+        }
+        if context.runtime.upgrade().is_none() {
+            return Err(MailboxHostError::RuntimeGone);
+        }
+        Ok(())
+    }
+
+    async fn check_local(&self, context: &Context) -> Result<(), MailboxHostError> {
+        self.check_source_and_cut(context)?;
+        context.check_local(LocalStage::Dispatched).await?;
+        // The SQL/state waits and filesystem reads cannot renew either cut.
+        self.check_source_and_cut(context)
+    }
+}
+
+/// One returned preparation for this original host's retained profile slot.
+/// No public constructor, Clone, serde or factory from observations/rows.
+/// This owns no worker, runtime, channel, Ready/Call or provider credential.
+#[must_use = "retain the original startup preparation through its consumer's cleanup"]
+pub struct PreparedMailboxHostStartup {
+    host: Arc<Host>,
+    startup: Arc<Startup>,
+}
+
+impl std::fmt::Debug for PreparedMailboxHostStartup {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("PreparedMailboxHostStartup { original profile custody; no launch permit }")
+    }
+}
+
+impl MailboxHostAttachment {
+    /// Phase DATA only. Failed/canceled claims stay retained, never reset.
+    pub fn local_startup_phase(&self) -> MailboxHostStartupPhase {
+        match self.host.startup.get() {
+            None => MailboxHostStartupPhase::Unclaimed,
+            Some(startup) if startup.prepared.load(Ordering::Acquire) => {
+                MailboxHostStartupPhase::ProfileHeld
+            }
+            Some(_) => MailboxHostStartupPhase::Claimed,
+        }
+    }
+}
+
+impl MailboxHostLocalIntent {
+    /// Claim once before local/SQL waits; use only trusted operator input.
+    /// Error/cancel keeps the original slot/full hold. No implicit retry,
+    /// source launch, fresh server admission or known-unused proof follows.
+    pub async fn prepare_local_startup(
+        &self,
+        profile_file: &str,
+    ) -> Result<PreparedMailboxHostStartup, MailboxHostError> {
+        crate::configuration_path::relative(profile_file).map_err(MailboxHostError::Source)?;
+        let startup = Arc::new(Startup {
+            claimed_at: Instant::now(),
+            profile: OnceLock::new(),
+            cut: OnceLock::new(),
+            prepared: AtomicBool::new(false),
+        });
+        self.host
+            .startup
+            .set(startup.clone())
+            .map_err(|_| MailboxHostError::StartupClaimed)?;
+        self.check_local().await?;
+        let profile =
+            GuestMailboxProfile::hold_file(profile_file).map_err(MailboxHostError::Source)?;
+        let policy = &self.host.context.hold.policy;
+        if profile.profile().runtime_profile() != policy.runtime_profile()
+            || profile.profile().provider_profile() != policy.provider_profile()
+        {
+            return Err(MailboxHostError::ProfileMismatch);
+        }
+        // Include all time already spent awaiting initial admission and reading
+        // the profile; loading/rechecking never starts another lifetime.
+        let cut = startup
+            .claimed_at
+            .checked_add(profile.profile().startup_lifetime())
+            .ok_or(MailboxHostError::Expired)?
+            .min(self.host.context.cut);
+        startup
+            .profile
+            .set(profile)
+            .map_err(|_| MailboxHostError::StartupIncomplete)?;
+        startup
+            .cut
+            .set(cut)
+            .map_err(|_| MailboxHostError::StartupIncomplete)?;
+        startup.check_local(&self.host.context).await?;
+        startup.prepared.store(true, Ordering::Release);
+        Ok(PreparedMailboxHostStartup {
+            host: self.host.clone(),
+            startup,
+        })
+    }
+}
+
+impl PreparedMailboxHostStartup {
+    /// Alias the same original host, never another intent or preparation.
+    pub fn attachment(&self) -> MailboxHostAttachment {
+        MailboxHostAttachment {
+            host: self.host.clone(),
+        }
+    }
+
+    /// Immutable operator DATA; no current attestation or execution permission.
+    pub fn profile(&self) -> &GuestMailboxProfile {
+        self.startup
+            .profile
+            .get()
+            .expect("sealed held profile")
+            .profile()
+    }
+
+    pub fn monotonic_deadline(&self) -> Instant {
+        *self.startup.cut.get().expect("sealed original startup cut")
+    }
+
+    /// As-of original local/policy/source checks only. Actual server, fixed
+    /// worker/Call/credential, native joins and paid admission remain separate.
+    pub async fn check_local(&self) -> Result<(), MailboxHostError> {
+        if !self
+            .host
+            .startup
+            .get()
+            .is_some_and(|held| Arc::ptr_eq(held, &self.startup))
+            || !self.startup.prepared.load(Ordering::Acquire)
+        {
+            return Err(MailboxHostError::StartupIncomplete);
+        }
+        self.startup.check_local(&self.host.context).await
+    }
+}
+
+#[cfg(test)]
+fn profile_file(
+    intent: &MailboxHostLocalIntent,
+    fixture: &reasonbraid_core::fixture::Fixture,
+    name: &str,
+) -> String {
+    use std::os::unix::fs::PermissionsExt;
+    let root = reasonbraid_core::repository_root().unwrap();
+    let base = fixture
+        .path()
+        .strip_prefix(&root)
+        .unwrap()
+        .to_str()
+        .unwrap();
+    let policy = &intent.host.context.hold.policy;
+    let data = serde_json::json!({
+        "version":1,"profile":"darwin_arm64_serial_mailbox",
+        "runtime_profile":policy.runtime_profile(),"provider_profile":policy.provider_profile(),
+        "artifacts":format!("{base}/artifacts"),"certificate":format!("{base}/certificate.pem"),
+        "host_control_port":4312,"fixture_port":4313,
+        "startup_lifetime_ms":5000,"call_lifetime_ms":1000
+    });
+    let path = fixture.join(name);
+    std::fs::write(&path, serde_json::to_vec(&data).unwrap()).unwrap();
+    std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600)).unwrap();
+    path.strip_prefix(&root).unwrap().to_str().unwrap().into()
+}
+
+// Called only by the existing actual original HTTP/SQLite preparation control.
+// No synthetic row, copied profile or private helper constructs a host owner.
+#[cfg(test)]
+pub(in crate::node::mailbox) async fn assert_original_startup_profile(
+    intent: &MailboxHostLocalIntent,
+    fixture: &reasonbraid_core::fixture::Fixture,
+    writer: &sqlx::SqlitePool,
+    policy_path: &std::path::Path,
+    policy_data: &serde_json::Value,
+) {
+    use std::os::unix::fs::PermissionsExt;
+    use std::time::Duration;
+    let name = profile_file(intent, fixture, "startup-profile.json");
+    let host = intent.attachment();
+    let first_cut = host.monotonic_deadline();
+    assert_eq!(
+        host.local_startup_phase(),
+        MailboxHostStartupPhase::Unclaimed
+    );
+    let before = Instant::now();
+    let (left, right) = tokio::join!(
+        intent.prepare_local_startup(&name),
+        intent.prepare_local_startup(&name)
+    );
+    assert_ne!(left.is_ok(), right.is_ok());
+    let (startup, refusal) = if let Ok(startup) = left {
+        (startup, right.unwrap_err())
+    } else {
+        (right.unwrap(), left.unwrap_err())
+    };
+    assert!(matches!(refusal, MailboxHostError::StartupClaimed));
+    let cut = startup.monotonic_deadline();
+    assert!(cut <= first_cut);
+    assert!(cut >= before && cut <= Instant::now() + startup.profile().startup_lifetime());
+    assert!(startup.attachment().is_same_host(&host));
+    assert_eq!(
+        host.local_startup_phase(),
+        MailboxHostStartupPhase::ProfileHeld
+    );
+    startup.check_local().await.unwrap();
+    startup.check_local().await.unwrap();
+    assert_eq!(startup.monotonic_deadline(), cut);
+    assert_eq!(host.monotonic_deadline(), first_cut);
+
+    let mut disabled = policy_data.clone();
+    disabled["enabled"] = serde_json::json!(false);
+    std::fs::write(policy_path, serde_json::to_vec(&disabled).unwrap()).unwrap();
+    let denied = startup.check_local().await;
+    std::fs::write(policy_path, serde_json::to_vec(policy_data).unwrap()).unwrap();
+    assert!(matches!(denied, Err(MailboxHostError::Budget(_))));
+    startup.check_local().await.unwrap();
+
+    let block = writer.begin_with("BEGIN IMMEDIATE").await.unwrap();
+    let mut checking = Box::pin(startup.check_local());
+    assert!(
+        tokio::time::timeout(Duration::from_millis(10), &mut checking)
+            .await
+            .is_err(),
+        "original SQL wait must be reached"
+    );
+    let path = reasonbraid_core::repository_root().unwrap().join(&name);
+    let bytes = std::fs::read(&path).unwrap();
+    std::fs::rename(&path, fixture.join("original-startup-profile.json")).unwrap();
+    std::fs::write(&path, &bytes).unwrap();
+    std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600)).unwrap();
+    block.rollback().await.unwrap();
+    assert!(
+        matches!(checking.await, Err(MailboxHostError::Source(_))),
+        "changed name must be checked again after the SQL wait"
+    );
+    assert_eq!(
+        host.local_startup_phase(),
+        MailboxHostStartupPhase::ProfileHeld
+    );
+    assert_eq!(host.monotonic_deadline(), first_cut);
+    assert!(matches!(
+        intent.prepare_local_startup(&name).await,
+        Err(MailboxHostError::StartupClaimed)
+    ));
+    assert_eq!(startup.profile().fixture_port(), 4313);
+}
+
+#[cfg(test)]
+pub(in crate::node::mailbox) async fn assert_canceled_startup_profile(
+    intent: &Arc<MailboxHostLocalIntent>,
+    fixture: &reasonbraid_core::fixture::Fixture,
+    writer: &sqlx::SqlitePool,
+) {
+    use std::time::Duration;
+    let name = profile_file(intent, fixture, "canceled-startup-profile.json");
+    let host = intent.attachment();
+    let first_cut = host.monotonic_deadline();
+    let block = writer.begin_with("BEGIN IMMEDIATE").await.unwrap();
+    let preparing = intent.clone();
+    let chosen_name = name.clone();
+    let task = tokio::spawn(async move { preparing.prepare_local_startup(&chosen_name).await });
+    tokio::time::timeout(Duration::from_secs(5), async {
+        while host.local_startup_phase() == MailboxHostStartupPhase::Unclaimed {
+            tokio::task::yield_now().await;
+        }
+    })
+    .await
+    .unwrap();
+    task.abort();
+    assert!(task.await.unwrap_err().is_cancelled());
+    block.rollback().await.unwrap();
+    assert_eq!(host.local_startup_phase(), MailboxHostStartupPhase::Claimed);
+    assert!(
+        host.host.startup.get().unwrap().profile.get().is_none(),
+        "cancellation during the first local SQL check precedes profile I/O"
+    );
+    assert_eq!(host.monotonic_deadline(), first_cut);
+    assert!(matches!(
+        intent.prepare_local_startup(&name).await,
+        Err(MailboxHostError::StartupClaimed)
+    ));
+}

@@ -432,6 +432,15 @@ async fn preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reco
             hold
         );
 
+        crate::node::mailbox::host::assert_original_startup_profile(
+            &intent,
+            &fixture,
+            &writer,
+            &policy_path,
+            &data,
+        )
+        .await;
+
         let maximum = HostBudgetLimits::new(
             reasonbraid_core::BudgetDimensions {
                 calls: Some(1),
@@ -605,6 +614,16 @@ async fn preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reco
                 .unwrap()
                 .status,
             ProviderAttemptState::Dispatched
+        );
+        crate::node::mailbox::host::assert_canceled_startup_profile(
+            &allocation_intent,
+            &fixture,
+            &writer,
+        )
+        .await;
+        assert_eq!(
+            reader.mailbox_local_hold(command4).await.unwrap().unwrap(),
+            allocation_hold
         );
         drop(allocation_original);
 

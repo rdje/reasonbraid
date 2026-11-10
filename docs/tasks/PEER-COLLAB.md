@@ -35145,13 +35145,38 @@ silently promoted.
                   refreshing only this slice's five reviewed Rust input hashes;
                   no runtime/action/native qualification follows that record.
               - ID: `PEER-COLLAB.4.4.6.2.3.3.2`
-                Status: `pending`
+                Status: `active`
                 Goal: sealed original host startup custody with held profile,
                   distinct fixed mailbox source/channel/Ready/input frames;
                   preserve first clocks, once claim before waits and cleanup.
                 Acceptance: decompose actual interfaces before source; focused
                   real original/foreign/duplicate/expired/revoked/cancel controls,
                   no generic root or paid producer from data/readiness labels.
+                Concrete split before code: .1 owns once-only original local
+                  startup/profile custody and first cut; .2 retains distinct fixed
+                  worker/source/channel/Ready/input integration after this base.
+                - ID: `PEER-COLLAB.4.4.6.2.3.3.2.1`
+                  Status: `done`
+                  Owner: REASONBRAID-REPAIR-1308 before source edits.
+                  Goal: original host claims one local profile-preparation slot
+                    before awaited validation, retains exact held operator source
+                    and first bounded startup cut without a strong Host/Node
+                    cycle. Bind actual frozen runtime/provider selections.
+                  Acceptance: selected actual original HTTP/SQLite positive,
+                    concurrent once claim, current-policy refusal, source change
+                    during SQL wait and canceled preparation retention; fixed
+                    frames/source/Ready/native producer remain next child.
+                    No second reservation, row-derived owner or refund/retry.
+                  Scope: own local slot/API/tests/book, explicit static source
+                    premise review; no execution/source/channel qualification.
+                - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2`
+                  Status: `pending`
+                  Goal: distinct fixed mailbox worker/source/channel, strict
+                    protocol5 startup/Ready/input frames through this actual
+                    preparation; decompose concrete process interfaces first.
+                  Acceptance: original cut/current policy/cancel/FD/child/source
+                    retained, exact actual positives/refusals and clean joins;
+                    Call/credential/producer/terminal/accounting remain separate.
               - ID: `PEER-COLLAB.4.4.6.2.3.3.3`
                 Status: `pending`
                 Goal: original received Call and held request/provider credential
@@ -35168,6 +35193,9 @@ silently promoted.
                 Acceptance: actual focused receipts, exact positive/refusal/
                   cancel/current cut and cleanup checks, no inherited native or
                   full feature/production qualification.
+                Deferred verification includes dedicated startup-cut expiry
+                  across SQL waits and foreign selected-profile refusals; current
+                  focused preflight proof does not claim those runtime cases.
               Acceptance: focused actual original private file/changed name/
                 SQL wait/cancel/readiness refusal controls, no root from metadata;
                 complete execution/host proof remains4/5.
@@ -39302,7 +39330,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.2.3.3.2` | `pending` | Protected operator file custody implemented with focused checks. Next sealed original startup/profile/source/channel binding; preserve first cut/current gates/cleanup, no generic root or producer from DATA |
+| 1 | `PEER-COLLAB.4.4.6.2.3.3.2.2` | `pending` | Original once-only local profile preparation and retained cut pass focused actual HTTP/SQLite controls. Next distinct fixed mailbox worker/source/channel/Ready/input; no generic root or DATA producer permit |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -67129,3 +67157,66 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   inventory. This is static drift acknowledgement, no renewed action/runtime
   qualification. The normal commit is retried with every hook still enabled.
 - Commit: REASONBRAID-REPAIR-1307 (leaf PEER-COLLAB.4.4.6.2.3.3.1).
+
+
+## Change record — PEER-COLLAB.4.4.6.2.3.3.2.1
+
+- Change record: 2026-11-10 | REASONBRAID-REPAIR-1308 | Bind one held startup profile to the original mailbox host
+- Behavior: original local intent claims one retained startup slot before
+  awaited validation, binds held profile to frozen runtime/provider names and
+  retains its first startup cut within the original host cut. Returned sealed
+  preparation checks source on both sides of local SQL/state waits. Cancellation
+  keeps the claim/full hold and cannot construct a replacement preparation.
+- Limits: local profile preparation only; no fixed worker/source/channel,
+  Ready/input/Call/request/credential, new root, producer, current server grant,
+  known-unused/completion/accounting or native/full feature qualification. Own
+  startup-cut expiry across waited SQL and foreign selected-profile cases remain
+  post-implementation composition4; original clock regression still passes.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — clean ee9318f3 has held operator file API but
+  original Host retains only context/phase/call slots. No mailbox original
+  startup/profile binding exists; generic guest control requires a different
+  ordinary root/task. Read concrete host/call/context/budget boundary/source
+  interfaces, original source-preparation canonical record and host/profile
+  book sections before source. Parent2 split before implementation.
+- [x] **ROOT CAUSE (WHY + WHERE)** — held profile filesystem custody alone has
+  no original host provenance, once startup claim or original monotonic bound.
+  Add the private slot to actual Host, not a saved row/phase constructor or
+  conversion to generic host scope. Slot stores no strong Host/Node reference;
+  returned handle retains actual host and same slot only.
+- [x] **FIX** — canonical trusted path validation then OnceLock claim before
+  first await; current original local check precedes profile I/O. Match exact
+  frozen runtime/provider names. First claim plus requested startup lifetime,
+  capped by original cut, includes elapsed SQL/file time. Install held source
+  and cut before final awaited checks; source/cut/runtime recheck follows waits.
+  PreparedMailboxHostStartup has no public constructor/Clone/serde; phase/data
+  views never recreate it. Failed/canceled claims retain the original full hold.
+- [x] **ADDRESSED / FOCUSED CHECK** — native CARGO_BUILD_JOBS=1 project_env
+  cargo test -p reasonbraid-node --lib --locked
+  preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reconstructing_rows
+  -- --exact node::mailbox::preparation::tests::preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reconstructing_rows
+  --nocapture --test-threads=1 exits0:1 passed/0 failed/180 filtered. New helpers
+  execute on actual retained HTTP/SQLite originals: competing claims yield one
+  owner/StartupClaimed, immutable cuts/host identity, current-policy denial and
+  restore, changed equal-byte profile name after blocked SQL refuses Source.
+  Canceled first SQL wait keeps Claimed/no profile I/O/no replacement; original
+  hold is unchanged. Full log: target/mailbox-startup-profile_2026-11-10/original-startup.log.
+- [x] **NO REGRESSION** — same selected actual control retains existing
+  original/foreign/Offline/duplicate/row-loss/reopen/full-held call behavior,
+  deterministic final-state original-cut expiry and weak-registry release after
+  the filled startup slot. No second root/admission or extra central RPC is
+  added. cargo fmt -p reasonbraid-node -- --check, git diff --check and book
+  links exit0. Native RAM sampled before/during one own build worker, no swap
+  or high-memory intervention; all test/server jobs consumed and reaped.
+- [x] **LOCKSTEP** — book documents exact new API/example/local phase meanings,
+  first-cut and failed-claim retention, selected proof and remaining source/
+  producer/terminal gates. Owning tree/index/pointer select fixed integration2.2.
+  Explicit static diff review covers six changed/new Rust inputs: one new
+  startup module, actual Host field/error/attachment, three public export
+  facades and directly affected original control. Only those reviewed source
+  hashes added/refreshed; unchanged premise checker exits0. No Python/native
+  source import graph, runtime selector, budget or schema changes; static record
+  grants no renewed action/runtime qualification. Normal generated book/views,
+  mandatory hooks and per-leaf commit before next slice; full/remote remains
+  separately owned after coherent implementation, not run between slices.
+- Commit: REASONBRAID-REPAIR-1308 (leaf PEER-COLLAB.4.4.6.2.3.3.2.1).

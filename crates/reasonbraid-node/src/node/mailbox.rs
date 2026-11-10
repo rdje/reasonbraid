@@ -18,7 +18,7 @@ mod inspection;
 pub use host::{
     MailboxHostAttachError, MailboxHostAttachment, MailboxHostCallLocalIntent,
     MailboxHostCallPhase, MailboxHostError, MailboxHostLocalIntent, MailboxHostLocalPhase,
-    PendingMailboxHostCall,
+    MailboxHostStartupPhase, PendingMailboxHostCall, PreparedMailboxHostStartup,
 };
 pub use inspection::{
     MailboxInspectionError, MailboxLiveStage, MailboxOriginalHistory, MailboxOriginalObservation,

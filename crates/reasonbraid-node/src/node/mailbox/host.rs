@@ -8,12 +8,16 @@ use crate::{
 use chrono::{DateTime, Utc};
 use reasonbraid_core::{MailboxCallId, MailboxCommandId};
 use std::collections::HashMap;
-use std::sync::{Arc, Weak};
+use std::sync::{Arc, OnceLock, Weak};
 use std::time::Instant;
 use tokio::sync::{Mutex, RwLock};
 
 mod calls;
 pub use calls::{MailboxHostCallLocalIntent, MailboxHostCallPhase, PendingMailboxHostCall};
+mod startup;
+#[cfg(test)]
+pub(super) use startup::{assert_canceled_startup_profile, assert_original_startup_profile};
+pub use startup::{MailboxHostStartupPhase, PreparedMailboxHostStartup};
 
 // The context deliberately owns no Node/Original-slot strong backreference.
 // A future retained join controller can own this context on its execution stack
@@ -35,6 +39,7 @@ pub(super) struct Host {
     context: Context,
     phase: Mutex<MailboxHostLocalPhase>,
     calls: Mutex<HashMap<MailboxCallId, Arc<calls::Call>>>,
+    startup: OnceLock<Arc<startup::Startup>>,
 }
 
 /// Local intent observation only, never server admission or provider status.
@@ -215,6 +220,9 @@ pub enum MailboxHostError {
     LocalIntentClaimed,
     CallCapacity,
     CallConflict,
+    StartupClaimed,
+    StartupIncomplete,
+    ProfileMismatch,
     Closing,
     History,
     NotSchedulable,
@@ -224,6 +232,7 @@ pub enum MailboxHostError {
     Budget(Box<MailboxBudgetError>),
     Clock(Box<JournalError>),
     Run(GuestMailboxDataError),
+    Source(std::io::Error),
 }
 impl From<MailboxJournalError> for MailboxHostError {
     fn from(e: MailboxJournalError) -> Self {
@@ -253,6 +262,9 @@ impl std::fmt::Display for MailboxHostError {
             Self::LocalIntentClaimed => "mailbox host local intent is already claimed",
             Self::CallCapacity => "mailbox host original call capacity is retained or exhausted",
             Self::CallConflict => "mailbox host original call lifecycle conflicts",
+            Self::StartupClaimed => "mailbox host original startup is already claimed",
+            Self::StartupIncomplete => "mailbox host original startup preparation is incomplete",
+            Self::ProfileMismatch => "mailbox startup profile conflicts with original selections",
             Self::Closing => "mailbox original is closing or closed",
             Self::History => "mailbox host original history is incomplete or conflicts",
             Self::NotSchedulable => "mailbox host Node is not schedulable",
@@ -262,6 +274,7 @@ impl std::fmt::Display for MailboxHostError {
             Self::Budget(_) => "mailbox host local preparation refused",
             Self::Clock(_) => "mailbox host original clock conversion refused",
             Self::Run(_) => "mailbox host original run data refused",
+            Self::Source(_) => "mailbox host original operator source did not verify",
         })
     }
 }
@@ -277,6 +290,7 @@ impl std::error::Error for MailboxHostError {
             Self::Budget(e) => Some(&**e),
             Self::Clock(e) => Some(&**e),
             Self::Run(e) => Some(e),
+            Self::Source(e) => Some(e),
             _ => None,
         }
     }
@@ -392,6 +406,7 @@ impl Node {
         let host = Arc::new(Host {
             phase: Mutex::new(MailboxHostLocalPhase::Attached),
             calls: Mutex::new(HashMap::new()),
+            startup: OnceLock::new(),
             context: Context {
                 receive: original.original.receive.clone(),
                 runtime: Arc::downgrade(&self.mailbox),

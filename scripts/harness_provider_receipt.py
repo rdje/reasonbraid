@@ -8,8 +8,7 @@ from dataclasses import dataclass
 import re
 
 import harness_private_store as store
-from harness_provider_credentials import ValidatedRequest
-from harness_provider_response import AcceptedStream, MAX_RESPONSE_BYTES
+from harness_provider_response import AcceptedStream, MAX_RESPONSE_BYTES, _response_limit
 
 MAX_COUNT = 2**63 - 1
 PROVIDER_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,255}")
@@ -36,7 +35,7 @@ class CompletedResponse:
                 raise store.Refused('host accepted stream required')
             stream.check_origin(lease)
             body = stream.body
-            if type(body) is not bytes or not 0 < len(body) <= MAX_RESPONSE_BYTES:
+            if type(body) is not bytes or not 0 < len(body) <= _response_limit(lease.request):
                 raise store.Refused('bounded original admitted response body required')
             events = stream.events
             terminal = [event for event in events if event['type'] == 'response.completed']
@@ -90,8 +89,9 @@ class CompletedResponse:
         input cleanup; no lease/key/stream owner is retained here. This grants
         no live transport permission, usage fact or completed outer outcome.
         """
-        if type(request) is not ValidatedRequest or request is not self._request:
+        if request is not self._request:
             raise store.Refused('original completed response request required')
+        _response_limit(request)  # Recognize only the same closed physical families.
         return self._response_body
 
     def receipt(self):

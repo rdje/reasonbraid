@@ -1200,6 +1200,9 @@
     "scripts/harness_mailbox_firmware_wire.py": {
       "sha256": "7bff8ff79e23da81102283125fb1b1797a97d6824934ab5987d4ccf27b9cc966"
     },
+    "scripts/harness_mailbox_fixture.py": {
+      "sha256": "c8bf7b6848eae913f4852b07395bd86c333f9dde0ead189d148f51b8d0df75e8"
+    },
     "scripts/harness_mailbox_input.py": {
       "sha256": "d38bcc14fd69f855125796b754224a313c74220e922efdcd83cd3a13ab0d40b7"
     },
@@ -1246,10 +1249,10 @@
       "sha256": "bc08b1d2dfb37c53039094df95b65ca833a631e84d00bf5d56daf1aa2ec5b1a0"
     },
     "scripts/harness_provider_receipt.py": {
-      "sha256": "2524ae55c4d1f4a306bc52f91ef50455a98d6e94f50928ab3efa61365597e714"
+      "sha256": "e751481fb248bb936d13e2ad53a0d6a887b647b06ecafad139a999e9c41aa1b5"
     },
     "scripts/harness_provider_response.py": {
-      "sha256": "06cfc45031db1b75ba969995c2644a060246420ef35160c599006a11c024a5d5"
+      "sha256": "244524fbbca5af8db841a2ae8181d61807caf7166386bf172d417cfe2e898592"
     },
     "scripts/harness_provider_stdin.py": {
       "sha256": "f16d75e17449f1d7cf135a9507cc1158ee4ace6e14235d08ed73a61dfd69459f"
@@ -1329,8 +1332,17 @@
     "scripts/probe_harness_codex_to_newc.py": {
       "sha256": "b5882507f882220c87bfd677383f074fa3e34bbba826c2a381220fd15c8de1b7"
     },
+    "scripts/probe_harness_guest.py": {
+      "sha256": "427dcb9640d0d7dddb1fd1fa81320d7fe2a3da49dd5f38242694356bd3880b96"
+    },
+    "scripts/probe_harness_guest_channel.py": {
+      "sha256": "3b58e60b8c1c74768f57f9799a1fd259e3f77e972cef12e3cbe540eac6006d4e"
+    },
     "scripts/probe_harness_guest_composite.py": {
       "sha256": "6f692587f3ac10343b88d8fa6b1dcb512d0f5b268e118bba7eafcfb34a9dbd3f"
+    },
+    "scripts/probe_harness_guest_inference.py": {
+      "sha256": "0102449f1fe6ee0341a7fe9689d0886ae00b5337855ea706d5336abe7da453b2"
     },
     "scripts/probe_harness_guest_layers.py": {
       "sha256": "82bc971b374298e1fb60531a6e1c1bc385f990700457fa72e5cf6e1adf4d3b44"
@@ -1353,8 +1365,11 @@
     "scripts/probe_harness_mcp_fixture.py": {
       "sha256": "c10925148fa09f947afbfd80fca5c4f8cdc2580a60cedf6e5ad3493266272c04"
     },
+    "scripts/probe_harness_prepared_guest.py": {
+      "sha256": "3a9c44d5216ef0ed6bc04088d0ab9215cc3155ef11a7e4878b29d27d75cec8ba"
+    },
     "scripts/probe_harness_provider_fixture.py": {
-      "sha256": "16272461be1f58501e543e918c03ec11f8c138a814997ab791cabd15dd8e160b"
+      "sha256": "fe0076d74561c20f4a4044bb6fe2c8dbe1c81a6ab63145b9e06f52b245d0cd91"
     },
     "scripts/probe_harness_provider_tls.py": {
       "sha256": "37ca3b69194cc9bbc3768a1bfb7937800731f8c4e74570f3179bc73bb15df365"

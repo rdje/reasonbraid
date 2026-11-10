@@ -2990,6 +2990,58 @@ before key open, and key-name/first-cut checks. Nine existing credential control
 also pass. No provider child, source worker, original received Call, paid use or
 full native consumer qualification is established by these fixtures.
 
+#### Preserve full mailbox responses in the private fixture transport
+
+The physical `MailboxPreparedFixtureCall` binds the actual validated raw request,
+private key lease/header pipe, runtime, body FD, certificate FD, private work and
+fixed loopback TLS fixture port. Its consuming method accepts no result, Child,
+replacement deadline or command from the caller:
+
+```python
+call = MailboxPreparedFixtureCall(lease, stdin, runtime, body, ca, port, work)
+result = call.dispatch_completed()  # trusted physical fixture operation
+response = result.response_body_for(request)  # exact same request instance
+```
+
+This primitive supplies no original Node permission. The future fixed consumer
+must receive its original once grant before invoking it. The call consumes its
+private once state before checks or I/O, retains original errors, and joins any
+pending actual child cleanup before unwinding its borrowed inputs. It uses the
+earlier of the existing key-lease deadline and a six-second native operation cut.
+The actual key still goes only through anonymous stdin; fixed TLS1.3/no-redirect/
+loopback/synthetic-key restrictions and held source checks remain in force.
+
+The validated mailbox request family admits up to 2,097,152 SSE body bytes.
+Metadata stays bounded at 1,024 bytes and stderr at 8,192 bytes with an empty
+diagnostic required for acceptance. The fixed combined capture ceiling is
+2,106,368 bytes. Other monitored admission rules still apply, with sampled direct
+process guards and unknown peak/whole-tree usage. Generic request/response and
+ordinary monitored-output limits retain their earlier ceilings; the public
+legacy metadata parser also keeps its one-MiB response limit.
+
+SSE framing, UTF-8, bounded event structure, key reflection and actual originating
+lease checks still precede completion. Completed response DATA retains the
+original admitted body and request identity after key cleanup. It proves neither
+billing nor a completed agent turn. A maximum valid escaped 65,536-byte answer
+uses 1,181,558 SSE bytes in the existing fixture, which fits the mailbox family.
+
+Eight focused controls pass family bounds, exact two-MiB/+1, legacy refusal,
+decoded reflection, once consumption/first cause, fixed FD/argv/current callback,
+closed capture admission and incompatible fixture-selector refusal. Three more
+diagnostic DATA/selector controls pass. These use controlled process DATA and
+establish no native child success. The dedicated native command is:
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/probe_harness_mailbox_transport.py
+```
+
+Its first actual run refuses before material child creation: this host reports
+macOS27.2.1, outside the exact calibrated27.0/27.0.1 set. Native TLS positive is
+pending exact-host calibration in a confirmed quiet window, then an actual retry.
+The guard remains closed. The fixed mailbox worker is still EOF-only; actual
+received Call/source FD matching, fixed source main, original consumer/grant,
+VM/paid/accounting/composed/full qualification remain separately owned.
+
 #### Retain the local call allocation
 
 The source adds `MailboxHostLocalIntent::reserve_local_call(maximum)`. The

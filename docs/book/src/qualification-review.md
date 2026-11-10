@@ -31,6 +31,16 @@ existing restrictions. Current progress is in `LIVE_STATUS.md`.
 
 ## Current local monitored-host scope
 
+On 2026-11-10 this host reports macOS27.2.1/arm64. The fixed full mailbox TLS
+diagnostic refuses monitored admission before material child creation, because
+the exact calibrated set remains27.0/27.0.1. Current-host monitored execution is
+unqualified. P1 actual public-counter/candidate-monitor calibration is owned
+under `PEER-COLLAB.4.4.6.3.2.4.2.2.2.2.1` and requires a confirmed quiet window.
+Production admission stays closed until native proof; no OS-update date or
+historical cause is inferred. Historical results keep their host/workload scope.
+Plan and evidence:
+`docs/decisions/2026-11-10_current-monitored-host-qualification-gap.md`.
+
 The 2026-10-26 fixed-worker attempt found macOS27.0.1 beyond the exact27.0
 profile. R0813 subsequently calibrated current public counters and eight native
 monitored outcomes before adding exact27.0.1 support. Nine focused controls keep
@@ -134,8 +144,12 @@ and producer/composed proof. The Python consumer's physical mailbox request/key
 validator now preserves exact raw request bytes, full-input/Call digest/extent/
 model/output binding and a separate canonical credential-reflection shadow.
 Seven focused physical request/key controls and nine existing credential controls
-pass; source FD matching, actual original consumer/grant, provider transport and
-full response remain pending. The generic request subset stays bounded as before.
+pass. Full bounded mailbox SSE/completion and once fixed synthetic TLS transport
+are now implemented with eight focused DATA/physical controls, three diagnostic
+grading/selector controls and legacy defaults preserved. Actual native positive
+is pending: the first probe correctly refuses current27.2.1 before material
+child creation. Source FD matching, actual original consumer/grant and composed
+full qualification remain pending. The generic request subset stays bounded as before.
 The actual Node/Ready now retains
 once execution publication with fresh central/local/source gates, captured
 channel/token/epoch fence and original cut/frame/native write custody. Focused

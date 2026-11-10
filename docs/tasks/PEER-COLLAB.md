@@ -36498,7 +36498,18 @@ silently promoted.
                       and actual private key controls; generic request unchanged.
                       No source worker/VM/provider/paid/native-owner qualification.
                   - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.2`
-                    Status: `pending`
+                    Status: `active`
+                    Owner: REASONBRAID-REPAIR-1341 before code, clean47817d3b.
+                    Concrete boundary: tracked full_response generator emits
+                      1181558 SSE bytes for valid65536-byte escaped-control answer,
+                      above legacy1048576 response ceiling but below mailbox
+                      2097152. Preserve legacy ceiling, choose larger bound only
+                      for exact validated mailbox request family. Fixed native
+                      transport/capture must retain actual key/stdin/body/CA/runtime
+                      until native child cleanup; no Node grant from this data.
+                    Evidence plan: focused family-bound/once/refusal controls plus
+                      one admitted native full raw request/full-answer TLS probe;
+                      current original consumer/grant/composed proof stays later.
                     Goal: bounded full mailbox response/once synthetic native
                       TLS transport under new physical request and actual key/
                       stdin/body/CA/runtime owners; preserve legacy smaller caps,
@@ -36506,6 +36517,61 @@ silently promoted.
                     Acceptance: actual synthetic protected native full-input/
                       full-answer positive and relevant refusal/cleanup controls;
                       no original Node grant/provider truth/rollout promotion.
+                    Scope split on concrete native blocker: new native probe
+                      exits1 before material child creation; read-only current
+                      platform is darwin-27.2.1-arm64, recognized=None, exact
+                      production set27.0/27.0.1. Guard correct; no update date or
+                      historical result invalidation inferred. Prior exact-host
+                      policy: docs/decisions/2026-10-26_monitored-host-patch-qualification-gap.md
+                      and2026-10-26_exact-macos-patch-monitored-calibration.md.
+                    - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.2.1`
+                      Status: `done`
+                      Verification/commit: REASONBRAID-REPAIR-1341 record below;
+                        implementation/focused controls pass. Actual native
+                        positive remains sibling2, current host unqualified.
+                      Owner: R1341 implementation/focused slice inherited from
+                        parent ownership before code on clean47817d3b.
+                      Goal: family-specific full mailbox SSE/completion and once
+                        fixed synthetic TLS transport/native diagnostic with
+                        actual physical key/stdin/body/CA/runtime ownership,
+                        unchanged legacy caps and pending native-proof limit.
+                      Acceptance: focused family/once/first-error/selector/default
+                        controls, current-host fail-closed evidence preserved,
+                        docs state no native positive until sibling2 qualifies.
+                    - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.2.2`
+                      Status: `pending`
+                      Priority: P1 current-host prerequisite before any new
+                        monitored-native success claim; production stays closed.
+                      Goal: exact current27.2.1 counter/monitor qualification then
+                        actual full mailbox native TLS proof, not a relabeled
+                        historical result or generic OS-family widening.
+                      - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.2.2.1`
+                        Status: `blocked`
+                        Blocker: explicit quiet-window confirmation required by
+                          session directive23; no calibration job started.
+                        Goal: quiet-window actual public CPU/timebase/rusage/
+                          footprint/start identity and eight existing candidate-
+                          only exact27.2.1 native monitored cases, unchanged raw
+                          metrics/limits/owned cleanup. Only after success add
+                          exact profile support and old/new/unsupported controls.
+                        Acceptance: current raw receipts/production guard false
+                          before candidate; source/support/book update only after
+                          actual proof, no VM/provider/all-workload qualification.
+                        Resource: session directive23 requires confirmed quiet
+                          window for calibration; propose14:10–14:20 Paris on
+                          2026-11-10 (13:10–13:20 UTC), >=8GiB available and no
+                          competing CPU/RAM-heavy builds/VMs/benchmarks. Wait for
+                          explicit confirmation, recheck host/RAM before starting,
+                          report as soon as quiet window no longer needed.
+                      - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.2.2.2`
+                        Status: `pending`
+                        Goal: rerun exact original fixed full mailbox TLS probe
+                          under genuinely qualified current host, consume actual
+                          native children/key/stdin/files/server threads; retain
+                          no original Node/VM/paid/source-grant qualification.
+                        Acceptance: real full input/raw-body/65536-byte escaped
+                          answer positive, once/refusal/joins/current facts;
+                          original source worker/factory/grant stays later.
                   - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.3`
                     Status: `pending`
                     Goal: fixed isolated mailbox source main with actual paired
@@ -40436,7 +40502,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.2` | `pending` | Full bounded mailbox response/once synthetic native TLS transport with physical raw request/key/stdin/body/CA/runtime custody; preserve legacy caps/raw bytes/first errors/joins. No original Node permission from DATA |
+| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.2.2.1` | `blocked` | P1 actual27.2.1 exact-host public-counter/candidate-monitor qualification before dependent native success. Confirm quiet window under directive23, verify host/RAM, keep production guard closed until actual proof; R1341 implementation/focused controls complete |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -70846,3 +70912,98 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   total755905→765361 bytes. Both static maps are drift alarms, not qualification.
   Freeze record/generate review, normal hooks/commit, brief0/clean before next.
 - Commit: REASONBRAID-REPAIR-1340 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.6.3.2.4.2.2.2.1
+
+- Change record: 2026-11-10 | REASONBRAID-REPAIR-1341 | Bound full mailbox responses and retain once synthetic TLS transport custody
+- Behavior: exact validated mailbox request family admits bounded full SSE and
+  completion body up to2MiB while legacy defaults stay1MiB/ordinary output16KiB.
+  Once fixed physical TLS call keeps actual key/stdin/body/CA/runtime/work through
+  native cleanup, fixed raw argv/FD association and first errors. Native full-
+  input/full-answer diagnostic and closed fixture selector are implemented.
+- Limits: implementation with focused DATA/physical controls only. Actual native
+  probe exits1 before material child creation because current macOS27.2.1 is
+  unqualified; production guard remains exact27.0/27.0.1. P1 quiet-window current
+  counter/candidate-monitor proof2.2.2.2.1 and actual native TLS retry2.2.2.2.2
+  remain open. No original Node/Call/source FD matching/fixed source worker/
+  current grant/VM/provider truth/paid/accounting/full/remote qualification.
+- Documentation: current
+- [x] **ROOT CAUSE / ISSUE** — clean47817d3b physical mailbox raw request/key
+  validation passes, but existing generic SSE1MiB/monitor16KiB caps cannot carry
+  the agreed full mailbox answer. Existing tracked full_response producer emits
+  exactly1181558 bytes for65536-byte escaped-control answer, independently
+  observed through canonical Python; remains below mailbox2097152. Read actual
+  response/receipt/credential/transport/monitor/native child cleanup/fixture
+  selector contracts, raw mailbox input/Call validation, book/roadmap14.3/14.6/
+  17.4. Own parent before source. Actual native attempt then exposes correctly
+  closed current-host predicate; split implemented/focused leaf from explicit
+  P1 native prerequisite before further changes, never waive native acceptance.
+- [x] **FIX** — closed response-family selector accepts only exact generic or
+  MailboxValidatedRequest, yielding1MiB or2MiB. Public legacy metadata parser
+  keeps1MiB; shared private parser uses fixed family bound. Existing SSE UTF-8/
+  framing/bounded event graph/256-event/key reflection/current-origin/actual
+  child DATA checks and independent usage/unknown semantics retained. Completion
+  body getter keeps exact request identity/after-key-close data, including mailbox
+  family, and legacy wrong-identity diagnostics. New private read-only/noncopyable
+  once MailboxPreparedFixtureCall accepts actual validated request/key/stdin/
+  runtime/body/CA/private work/fixed TLS fixture port, consumes before checks/I/O,
+  accepts no result/Child/command/replacement deadline. Synthetic prefix/fixed
+  HTTPS route/loopback/TLS1.3/no redirects/raw body FD checks remain. Combined
+  private output cap2106368=2097152+1024metadata+8192diagnostic; accepted stderr
+  still empty. Private admission delegates all ordinary host/CPU/memory/time/
+  argument/cancel rules with only fixed larger capture. Current callback before
+  actual native spawn, repeated source checks after I/O, native cut min original
+  key deadline/now+6s. Actual pending child goes through owned public cleanup
+  before borrowed inputs unwind, original causes retained; no native pending-
+  fault coverage claimed. Fixed CLI probe/no selectors and bounded incompatible-
+  mode refusal before TLS material; native report carries actual supported host
+  DATA and no Node/production/launch authority. No default route activates.
+- [x] **ADDRESSED / FOCUSED** — canonical project_env Python
+  check_script_controls.py --run test_harness_mailbox_transport.py exits0:
+  8 controls pass0.524s. Full1181558-byte SSE and completion body/after-key-close
+  identity, exact2097152 body/+1, metadata/stderr/child-data refusals, decoded
+  reflection, legacy1MiB parser/generic lease refusal, once/fixed FD/argv/current
+  callback/first-error and fixed capture-delegation checks, fixture incompatible
+  selector refusals before material. Native driver/runtime observations are
+  explicitly controlled DATA here, not actual child qualification. Same command
+  test_probe_harness_mailbox_transport.py exits0:3 controls0.605s: symbolic
+  diagnostic DATA grade/negative host/child/HTTP/authority matrices and real
+  isolated CLI selector refusal before native work; no actor is reconstructed.
+- [x] **NO REGRESSION** — same canonical Python controls select
+  test_harness_provider_response.py exits0:9 passed0.145s,
+  test_harness_provider_receipt.py exits0:8 passed0.172s and
+  test_harness_provider_fixture.py exits0:16 passed0.271s. Legacy bounded SSE/
+  private origin/current/reflection/receipt/unknown/wrong-identity and fixture
+  modes preserve their contracts. No broad CI or native matrix between slices.
+  Actual canonical python3 -B scripts/probe_harness_mailbox_transport.py exits1
+  in0.752s, target/mailbox-native-transport_2026-11-10/native.log/receipt. Trace
+  identifies monitor.admit host refusal before material Popen, not TLS/source
+  transport failure. Read-only installed platform reports darwin-27.2.1-arm64,
+  supported set27.0/27.0.1 and recognizedNone; host-admission.json retained.
+  No OS update date/historical cause inferred and no permit predicate changed.
+  Fresh ram-native.json before attempted job pressure78% available; no peak or
+  continuous measurement claim. No required native background job remains.
+- [x] **LOCKSTEP / OWNER** — book documents physical API/family/body/capture/
+  once/deadline/current/owned cleanup and focused-only limits. Current review,
+  adapter and LIVE_STATUS record new host qualification gap; layer-C decision
+  2026-11-10_current-monitored-host-qualification-gap.md owns cross-cutting fact
+  and prior exact-host policy, not a new broad native waiver. Native positive
+  remains separate before source worker/factory/grant and composed/full9. P1
+  calibration requires confirmed14:10–14:20 Paris quiet window on2026-11-10,
+  >=8GiB available/no competing builds/VMs/benchmarks under director directive23;
+  asynchronous question pending, no measurement job started. Confirm/recheck
+  before candidate-only exact current-host diagnostics; only actual native proof
+  can authorize an exact support edit. Source publication/full CI/remote policy
+  and four historical unknown causes retain existing scope/owners.
+- [x] **LOCKSTEP / PREMISES** — explicit selected source452→457 adds unchanged
+  mailbox fixture and four existing guest probe modules through full_response/
+  native thread-custody import graph; reviewed import edges/guarded entrypoints
+  and original ThreadCustody, no execution/inherited qualification from inclusion.
+  Changed response/receipt/fixture files reviewed; new transport/probe are
+  unselected mains, static qualification profile/program/eight records unchanged.
+  Fixed mailbox82 files unchanged in membership, response/receipt bytes current;
+  total765361→766166, namespace277→279 names two new unused mains. No Rust
+  expected count change. Static review grants no native permission. Freeze
+  record/generate book, normal hooks/commit, brief0/clean before host prerequisite.
+- Commit: REASONBRAID-REPAIR-1341 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.2.1).

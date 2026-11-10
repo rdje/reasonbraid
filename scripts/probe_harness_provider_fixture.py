@@ -90,7 +90,18 @@ def redirect_location(case, port):
 
 
 @contextmanager
-def server(work, request, value, case='positive', *, tls_version='1.3', tls_directory=None, arrival=None, release=None, action_mode=None, redirect_port=None, missing_task_answer=False, distinct_task_answers=False):
+def server(work, request, value, case='positive', *, tls_version='1.3', tls_directory=None, arrival=None, release=None, action_mode=None, redirect_port=None, missing_task_answer=False, distinct_task_answers=False, mailbox_answer=None):
+    if mailbox_answer is not None:
+        from harness_mailbox_request_inputs import MailboxValidatedRequest
+        from harness_mailbox_fixture import full_response
+        if (type(request) is not MailboxValidatedRequest or case != 'positive'
+                or tls_version != '1.3' or action_mode is not None
+                or arrival is not None or release is not None or redirect_port is not None
+                or missing_task_answer or distinct_task_answers):
+            raise store.Refused('fixed unheld mailbox answer fixture required')
+        mailbox_response = full_response(mailbox_answer)
+    else:
+        mailbox_response = None
     if (type(distinct_task_answers) is not bool or distinct_task_answers and
             (case != 'positive' or tls_version != '1.3' or action_mode is not None
              or arrival is not None or release is not None or missing_task_answer
@@ -102,6 +113,8 @@ def server(work, request, value, case='positive', *, tls_version='1.3', tls_dire
     status, content_type, response = response_case(case, value)
     if missing_task_answer:
         response = missing_task_answer_response()
+    if mailbox_response is not None:
+        response = mailbox_response
     location = redirect_location(case, redirect_port)
     if action_mode is not None and (type(action_mode) is not str
             or action_mode not in ('filesystem', 'network', 'configuration', 'unsupported-mcp')

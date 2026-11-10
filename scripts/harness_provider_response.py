@@ -11,7 +11,7 @@ import re
 import harness_inference_broker as broker
 import harness_private_store as store
 import harness_provider_input as structure
-from harness_provider_credentials import CredentialLease
+from harness_provider_credentials import CredentialLease, ValidatedRequest
 
 MAX_RESPONSE_BYTES = 1024 * 1024
 MAX_METADATA_BYTES = 1024
@@ -36,13 +36,30 @@ def child_complete(process, total):
         raise store.Refused('complete trusted child evidence required')
 
 
+def _response_limit(request):
+    """Closed physical family bound only; no current lease or dispatch permit."""
+    if type(request) is ValidatedRequest:
+        return MAX_RESPONSE_BYTES
+    # Keep the existing MailboxInput/HeldBytes/response import cycle lazy.
+    from harness_mailbox_request_inputs import MailboxValidatedRequest
+    from harness_mailbox_provider import MAX_RESPONSE_BYTES as mailbox_maximum
+    if type(request) is not MailboxValidatedRequest:
+        raise store.Refused('validated provider response family required')
+    return mailbox_maximum
+
+
 def split_metadata(output):
-    if type(output) is not bytes or not 0 < len(output) <= MAX_RESPONSE_BYTES+MAX_METADATA_BYTES:
+    """Legacy bounded DATA parser; its original ceiling stays unchanged."""
+    return _split_metadata(output, MAX_RESPONSE_BYTES)
+
+
+def _split_metadata(output, maximum):
+    if type(output) is not bytes or not 0 < len(output) <= maximum+MAX_METADATA_BYTES:
         raise store.Refused('bounded private provider output required')
     pieces=output.rsplit(MARKER,1)
     if len(pieces)!=2: raise store.Refused('terminal provider metadata required')
     body,metadata=pieces
-    if not 0<len(body)<=MAX_RESPONSE_BYTES or not 0<len(metadata)<=MAX_METADATA_BYTES:
+    if not 0<len(body)<=maximum or not 0<len(metadata)<=MAX_METADATA_BYTES:
         raise store.Refused('provider output extent refused')
     fields=metadata.split(b'\n')
     if (len(fields)!=5 or fields[-1]!=b'' or fields[0]!=b'200' or fields[1]!=b'0' or fields[2]!=b'0'
@@ -97,14 +114,15 @@ class AcceptedStream:
         try:
             if type(lease) is not CredentialLease: raise store.Refused('held key lease required')
             lease.check()
+            maximum = _response_limit(lease.request)
             if type(stderr) is not bytes or len(stderr)>MAX_DIAGNOSTIC_BYTES or stderr:
                 raise store.Refused('clean bounded provider diagnostic required')
-            if type(stdout) is not bytes or not 0<len(stdout)<=MAX_RESPONSE_BYTES+MAX_METADATA_BYTES:
+            if type(stdout) is not bytes or not 0<len(stdout)<=maximum+MAX_METADATA_BYTES:
                 raise store.Refused('bounded private provider bytes required')
             child_complete(process,len(stdout)+len(stderr))
             if lease._value in stdout or lease._value in stderr:
                 raise store.Refused('raw provider credential reflection refused')
-            body=split_metadata(stdout)
+            body=_split_metadata(stdout, maximum)
             parsed=events(body,lease._value)
             lease.check()  # cancellation/identity/deadline during parsing still refuse
             self._body=body

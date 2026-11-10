@@ -2971,6 +2971,14 @@ receipt provenance nor workload execution. Historical27.0 measurements below
 retain their original scope. Evidence: `docs/tasks/PEER-COLLAB.md`, R0895.
 See `docs/decisions/2026-10-26_exact-macos-patch-monitored-calibration.md`.
 
+On 2026-11-10 the installed host reports macOS27.2.1/arm64. It is outside that
+exact calibrated set, and monitored admission correctly refuses before the new
+mailbox TLS diagnostic creates its material child. Current-host qualification
+requires new public-counter and candidate-monitor proof in a confirmed quiet
+window; historical results are not relabeled. The current owner, evidence and
+remaining workload gates are in
+`docs/decisions/2026-11-10_current-monitored-host-qualification-gap.md`.
+
 The shared owned-child cleanup also handles a measured Darwin exit transition:
 TERM can succeed, then KILL return `EPERM` before unreaped exit is visible.
 Final-signal confirmation waits for that visibility within the existing

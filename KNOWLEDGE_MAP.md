@@ -583,6 +583,7 @@
 - [`2026-11-06_retry-window-uses-admission-receipts.md`](docs/decisions/2026-11-06_retry-window-uses-admission-receipts.md) — Why can clock-estimation error block replay or renew the retry bound?; What proves that a fresh admission may retire prior refusal attempts?; How will stale or duplicate admission deliveries avoid renewing retries?; What is the legacy-journal rule for causal retry-window adoption?
 - [`2026-11-06_unreproduced-incidents-retain-scoped-qualification-gates.md`](docs/decisions/2026-11-06_unreproduced-incidents-retain-scoped-qualification-gates.md) — Who owns recovering diagnostic evidence for intermittent failures?; Do the four November historical incidents block source publication?; What still blocks production qualification of the experimental runtime?; How are unreproduced incidents followed without inventing their causes?
 - [`2026-11-08_native-github-auth-is-read-only-input.md`](docs/decisions/2026-11-08_native-github-auth-is-read-only-input.md) — why does GitHub authentication work natively but fail under project_env; how may an authorized Git operation reuse the native GitHub login without shared writes; what is the bounded authentication exception to project-local CLI stores
+- [`2026-11-10_current-monitored-host-qualification-gap.md`](docs/decisions/2026-11-10_current-monitored-host-qualification-gap.md) — Why does the full mailbox TLS diagnostic refuse on this host?; Does calibrated macOS 27.0.1 support cover macOS 27.2.1?; What must pass before admitting the current monitored host?
 
 ## Promoted lessons
 

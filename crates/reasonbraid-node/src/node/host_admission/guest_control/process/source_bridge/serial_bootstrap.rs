@@ -51,6 +51,17 @@ impl SerialChannels {
     /// Inspect the actual untouched creator allocation before any stdio handoff.
     /// This is resource custody only, never receiver adoption or call admission.
     pub(in crate::node::host_admission) fn check_preparation(&self) -> io::Result<()> {
+        self.check_preparation_resources()?;
+        let child = self.bootstrap.child.as_ref().ok_or_else(refused)?;
+        if !fcntl_getfd(child)?.contains(FdFlags::CLOEXEC) {
+            return Err(refused());
+        }
+        Ok(())
+    }
+
+    /// Still-held unpublished resources only. A separate actual builder owner
+    /// must retain any moved stdin; absence of the creator copy proves no handoff.
+    pub(in crate::node::host_admission) fn check_preparation_resources(&self) -> io::Result<()> {
         self.check_open()?;
         if self.bootstrap.attempted || self.bootstrap.published {
             return Err(refused());
@@ -75,16 +86,25 @@ impl SerialChannels {
             .as_ref()
             .ok_or_else(refused)?
             .check()?;
-        let child = self.bootstrap.child.as_ref().ok_or_else(refused)?;
-        for socket in [&self.bootstrap.channel, child] {
-            if !fcntl_getfd(socket)?.contains(FdFlags::CLOEXEC) {
-                return Err(refused());
-            }
+        if !fcntl_getfd(&self.bootstrap.channel)?.contains(FdFlags::CLOEXEC) {
+            return Err(refused());
         }
         if !fcntl_getfl(&self.bootstrap.channel)?.contains(OFlags::NONBLOCK) {
             return Err(refused());
         }
         self.producers.check()
+    }
+
+    #[cfg(test)]
+    pub(in crate::node::host_admission) fn assert_stdin_peer_for_test(&self, held: bool) {
+        use std::io::Read;
+        let mut peer = &self.bootstrap.channel;
+        let result = peer.read(&mut [0]);
+        if held {
+            assert_eq!(result.unwrap_err().kind(), io::ErrorKind::WouldBlock);
+        } else {
+            assert_eq!(result.unwrap(), 0);
+        }
     }
 
     #[cfg(test)]

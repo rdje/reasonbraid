@@ -4,10 +4,15 @@ use crate::node::host_admission::MailboxChannel;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
 use std::time::Instant;
+mod mailbox_launch;
+#[cfg(test)]
+pub(in crate::node::mailbox::host::startup) use mailbox_launch::assert_original_launch;
+pub use mailbox_launch::{MailboxHostLaunchPhase, PreparedMailboxHostLaunch};
 
 pub(super) struct ChannelSlot {
     channel: OnceLock<MailboxChannel>,
     held: AtomicBool,
+    launch: OnceLock<Arc<mailbox_launch::LaunchSlot>>,
 }
 
 /// As-of allocation DATA only; no child, receive, Ready or Call observation.
@@ -94,6 +99,7 @@ impl PreparedMailboxHostEnvironment {
         let slot = Arc::new(ChannelSlot {
             channel: OnceLock::new(),
             held: AtomicBool::new(false),
+            launch: OnceLock::new(),
         });
         self.slot
             .channel
@@ -117,7 +123,8 @@ impl PreparedMailboxHostEnvironment {
     }
 }
 impl PreparedMailboxHostChannel {
-    /// Current original inputs/creator allocation checks before stdio handoff.
+    /// Current original inputs/unpublished resources. Moved stdin stays with
+    /// the actual retained fixed builder; this authenticates no child or Ready.
     pub async fn check_local(&self) -> Result<(), MailboxHostError> {
         if !self.slot.held.load(Ordering::Acquire) {
             return Err(MailboxHostError::ChannelIncomplete);

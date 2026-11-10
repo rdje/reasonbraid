@@ -1,5 +1,7 @@
-//! Physical mailbox interpreter/work inputs; no original host or launch permit.
+//! Physical mailbox inputs/fixed builder; no original host or launch permit.
 use std::io;
+use std::os::unix::process::CommandExt;
+use std::process::{Command, Stdio};
 use std::time::Instant;
 
 use super::{refused, GuestWork, WorkerProgram};
@@ -46,6 +48,28 @@ impl MailboxWorkerEnvironment {
     /// Relative location DATA only; no constructor accepts it as authority.
     pub(in crate::node) fn relative(&self) -> &str {
         self.work.relative()
+    }
+    /// Build only the fixed mailbox main; no stdio transfer or child is created.
+    pub(in crate::node) fn fixed_command(&self, deadline: Instant) -> io::Result<Command> {
+        self.check(deadline)?;
+        let root = reasonbraid_core::repository_root()?;
+        let work = root.join(self.work.relative());
+        let mut command = Command::new(&self.program.path);
+        command
+            .args(["-I", "-B", "-S", "-X"])
+            .arg(self.work.cache_argument()?)
+            .arg(root.join("scripts/harness_mailbox_worker.py"))
+            .current_dir(&work)
+            .env_clear()
+            .env("PATH", &self.program.path_environment)
+            .env("LANG", "C")
+            .env("HOME", &work)
+            .env("TMPDIR", &work)
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .process_group(0);
+        self.check(deadline)?;
+        Ok(command)
     }
 }
 

@@ -19,6 +19,8 @@ pub use host::{
     MailboxHostChannelPhase, MailboxHostEnvironmentPhase, MailboxHostSourcesPhase,
     PreparedMailboxHostChannel, PreparedMailboxHostEnvironment, PreparedMailboxHostSources,
 };
+#[cfg(unix)]
+pub use host::{MailboxHostLaunchPhase, PreparedMailboxHostLaunch};
 mod inspection;
 pub use host::{
     MailboxHostAttachError, MailboxHostAttachment, MailboxHostCallLocalIntent,

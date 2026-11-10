@@ -35524,12 +35524,38 @@ silently promoted.
                         creator resources/capacity/cut and ordinary transport
                         regression. Slot has no environment/Host backreference.
                     - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.3.2`
-                      Status: `pending`
+                      Status: `active`
                       Goal: actual fixed child/builder/stdin/bootstrap/clock and
                         bounded full input/Ready once, no VM/query grant; retain
                         actual owners before awaits and across failed spawn.
                       Acceptance: original native fixed child positives/refusals,
                         exact first cut/current checks and actual child cleanup.
+                      Children:1 retained fixed builder/original stdin;2 actual
+                        child/bootstrap/clock;3 bounded full input/Ready exchange.
+                      - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.3.2.1`
+                        Status: `done`
+                        Owner: REASONBRAID-REPAIR-1320 before edits.
+                        Goal: original channel claims once before waits and
+                          retains fixed mailbox Command before moving creator
+                          stdin; same original environment/cut/current checks.
+                          No child starts in production from this preparation.
+                        Acceptance: actual original claim/alias/canceled SQL
+                          current check and native failed-spawn/stdin retention
+                          control, no caller argv/program/path/endpoint factory.
+                      - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.3.2.2`
+                        Status: `pending`
+                        Goal: actual once-only child/bootstrap/clock with retained
+                          original builder/stdio/failure/direct-child custody.
+                        Acceptance: native original fixed child startup/refusal,
+                          no fake Ready or permission from exit/clock labels.
+                      - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.3.2.3`
+                        Status: `pending`
+                        Goal: original first-cut bounded full input send and
+                          once-only actual Ready receive/closed decoder; retain
+                          original native owner across I/O/check cancellation.
+                        Acceptance: focused actual wire/source/current gate and
+                          full extent controls; no VM/query/paid grant from Ready.
+
                     - ID: `PEER-COLLAB.4.4.6.2.3.3.2.2.3.3`
                       Status: `pending`
                       Goal: native close/join/error recovery of same incomplete
@@ -39693,11 +39719,36 @@ silently promoted.
       unacknowledged messages and the sender's view carries no body.
 
 
+      - ID: `PEER-COLLAB.4.4.14`
+        Status: `pending`
+        Priority: P1 verifier input provenance, before further Python qualification
+          or publication; implementation repair, not broad post-feature campaign.
+        Goal: isolate verification Python bytecode lookup so current source
+          fingerprints and actual loaded test/helper code cannot diverge through
+          timestamp-valid adjacent caches. Native discovery belongs R1320.
+        - ID: `PEER-COLLAB.4.4.14.1`
+          Status: `pending`
+          Goal: reproduce actual runner stale-test verdict, repair canonical
+            project environment/verification bootstrap cache lookup and receipt
+            identity conservatively; no cached pass renewed by source hash alone.
+          Acceptance: actual old cached test passes despite current failing
+            source before repair; canonical fixed invocation runs current test
+            and reports failure, with positive control/current helper isolation,
+            focused locality/receipt/runner regressions and normal commit gates.
+          Limits: finding attributes no historical runtime failure or wrong
+            historical receipt; full checkpoint/remote/product gates remain.
+          Native discovery R1320: actual project_env/run_python_tests on fresh
+            synthetic test yields cached pass0 despite current assertEqual1,2;
+            private-prefix actual runner yields immediate failure1. Retained
+            capture-h9gztq4f and hash/version-complete capture-7ydo_52z under
+            target/verification-bytecode_2026-11-10; producer/procedure tracked
+            under docs/tasks/artifacts/peer-collab/verification_bytecode_2026_11_10.
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.2.3.3.2.2.3.2` | `pending` | Original environment-bound creator channels pass focused physical and actual SQL-wait/alias/cancel/current-flag controls. Implement actual fixed child/bootstrap/clock/full input/Ready next; cleanup/recovery3 and Call/credential/producer/full gates remain separate |
+| 1 | `PEER-COLLAB.4.4.14.1` | `pending` | P1 actual verifier stale-bytecode false-green reproduced on synthetic current failing test. Repair canonical verification lookup/receipt identity before further Python qualification/publication, then resume actual child/bootstrap/clock .4.4.6.2.3.3.2.2.3.2.2 |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -68408,3 +68459,108 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   then regenerate and stage derived view with that exact record before normal
   hooks; no gate bypass or source/test change for this correction.
 - Commit: REASONBRAID-REPAIR-1319 (leaf PEER-COLLAB.4.4.6.2.3.3.2.2.3.1).
+
+
+## Change record — PEER-COLLAB.4.4.6.2.3.3.2.2.3.2.1
+
+- Change record: 2026-11-10 | REASONBRAID-REPAIR-1320 | Retain fixed mailbox builder and original stdin before waits
+- Behavior: actual channel claims launch preparation once before SQL checks,
+  stores fixed actual installed-Python/private-cache Command before moving its
+  creator stdin, and retains that same builder through aliases/handle loss and
+  canceled current checks. Original source/profile/environment/policy/state/cut
+  and still-unpublished native resources recheck around waits. No new root.
+- Limits: production preparation starts no child and publishes no bootstrap,
+  clock/full input/Ready/Call, VM/query or provider/paid grant. A private native
+  control injects missing cwd into actual Command to test OS spawn failure and
+  ownership only; not a production mailbox launch. No cleanup/join/known-unused,
+  full loaded-source/runtime or cross-target qualification from these checks.
+  Factory cancellation/expiry stays focused4; child/wire/retained recovery stay
+  next2/3 and channel recovery3. Historical runtime causes remain open.
+- Documentation: current
+- Owned discovery before diagnostic code: verifier entrypoints use -B while
+  unittest discovery/control_receipts imports can read project __pycache__.
+  Own bounded actual run_python_tests/project_env stale-test counterexample
+  under this leaf; no production hook/module/source is poisoned. Native proof
+  confirms it; repair is scheduled P1 PEER-COLLAB.4.4.14.1 before further Python qualification
+  or publication, after committing this verified builder slice. No prior pass
+  is yet classified as wrong; no historical runtime cause is inferred.
+- [x] **ROOT CAUSE / ISSUE** — cleanaa4b9f7b actual creator allocation has no
+  fixed builder or original stdin handoff. Review actual installed environment,
+  current original channel/SQL/source/cut and existing spawn_command ownership/
+  exec hygiene. Decompose child/wire parent into1 builder,2 actual child/clock,
+  3 full input/Ready before source changes. Separate resource checks after actual
+  typed handoff from untouched-creator predicate; missing creator copy is no
+  delivery/child/source proof.
+- [x] **FIX** — original ChannelSlot owns once-only launch claim/complete marker
+  with no Host/channel backref; actual Command remains on original physical
+  channel state behind one native mutex. Affine PreparedMailboxHostLaunch carries
+  actual original channel plus exact claim slot; no constructor/Clone/serde from
+  phase/program/argv/path/endpoint. Fixed environment derives installed Python,
+  -I/-B/-S/-X actual private prefix, fixed scripts/harness_mailbox_worker.py,
+  private cwd/PATH/LANG/HOME/TMPDIR, null stdout/stderr and process group0. Store
+  builder before moving original stdin; keep partial actual state on error,
+  first claim/cut never reset. Complete-only retained_launch aliases actual
+  builder after handle loss. Current checks prioritize original profile/runtime/
+  cut before native inspection and repeat all gates after waits; no lock across
+  await. Public Unix exports/errors updated; phase is as-of DATA only.
+- [x] **ADDRESSED / NATIVE OWNERSHIP** — project_env cargo test --locked -j1
+  -p reasonbraid-node --lib node::host_admission::control::mailbox_channel::tests::
+  -- --nocapture --test-threads=1 exits0 natively:2 passed/189 filtered,
+  target/mailbox-launch-builder_2026-11-10/physical.log, compile22.12s/test0.01s.
+  Actual installed environment/fixed builder prepares once; original creator
+  cannot return moved stdin again. Inject private missing cwd, actual OS spawn
+  returns NotFound/no child and keeps Command. Native bootstrap peer WouldBlock
+  before/after failed spawn; only exclusive builder cleanup yields actual EOF.
+  Unexpected successful spawn branch requests EOF and consumes returned child
+  before test failure. Existing actual capacities1/8/oversized/zero/expiry and
+  inheritance-flag controls pass. No mirror-only argv assertion is used as proof.
+- [x] **NO REGRESSION / ACTUAL ORIGINAL** — same project_env cargo test with
+  exact node::mailbox::preparation::tests::preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reconstructing_rows
+  -- --exact --nocapture --test-threads=1 exits0 natively:1 passed/190 filtered,
+  original-final.log,2.61s (earlier original.log2.84s retained). Final warm rebuild
+  8.75s after original profile/runtime/cut precheck addition. Actual HTTP/SQLite
+  checks concurrent launch claim, complete lookup/handle loss, canceled current
+  SQL wait, same actual slot/first cut/pool and no strong backreference cycle
+  (2 slot refs: retained+alias). Existing current local policy revocation and
+  profile-name replacement after SQL wait now refuse through launch handle;
+  original/receipt/host/clock/full hold controls pass, no product child starts.
+- [x] **ORDINARY TRANSPORT REGRESSION** — same project_env cargo command with
+  exact node::host_admission::guest_control::process::source_bridge::serial_bootstrap::tests::serial_bootstrap_transfers_original_control_and_slots_once_to_quiescent_probe
+  -- --exact --nocapture --test-threads=1 exits0 natively:1 passed/190 filtered,
+  serial-regression.log,0.16s. Actual shared one/eight-slot native exchange and
+  once transfer/adoption/publisher retirement still pass with both quiescent
+  probe children consumed. Not a mailbox startup, runtime or paid qualification.
+- [x] **RAM / PREMISE** — one owned intensive Cargo-j1 job at a time, tests1
+  thread. Native before/around/after files record free22819→5728→79783 16KiB pages;
+  file-backed755948→681024→653110 pages, pressure75% free and swap2356MiB stable.
+  Compiler finished; no ongoing owned growth job. Before final small rebuild,
+  ram-before-final.json records free13148/file-backed703277 pages, same pressure/
+  swap; no continuous/peak claim or other-project intervention. Review eleven
+  changed/one new Rust source and acknowledge only these hashes in selected
+  action map422 inputs; profile/program/eight qualification owners unchanged.
+  Static acknowledgement is no loaded-source/runtime renewal.
+- [x] **LOCKSTEP** — messages book documents typed preparation chain, exact
+  fixed builder/environment/stdin ordering, post-handoff resource meaning,
+  aliases/cancel/native failure limits and no-child/no-proof boundary. Correct
+  qualification review; standing live snapshot keeps mailbox unselected/full
+  qualification separate. Single record/tree/index/pointer select P1 verifier14.1 next,
+  then actual child/clock2; wire3, cleanup/recovery and Call/credential/producer/full owners stay
+  open. Finish record edits before deriving/staging book, normal hooks/commit
+  and brief0 precede next code. No full CI or broad verification between slices.
+- [x] **P1 VERIFIER DEFECT / OWNED NEXT** — during source-loader boundary
+  review, actual run_python_tests.py discovers/imports tests and check_script_controls
+  imports control_receipts under -B with no private cache lookup. Own diagnosis
+  before producer edits above. project_env invocation of tracked
+  docs/tasks/artifacts/peer-collab/verification_bytecode_2026_11_10/probe.py exits0:
+  actual runner on fresh controlled test reports Ran1/OK/status0 for cached
+  passing code despite current same-extent/restored-mtime assertEqual1,2 source.
+  Same actual runner with fresh private prefix emits IMMEDIATE failure plus
+  FAILED/status1; its expected failing child is the positive detection control.
+  Both children consumed, no real test/helper/hook/receipt poisoned. Captures
+  h9gztq4f and hash/version-complete7ydo_52z retain old/new source, bytecode,
+  full streams/statuses, current runner/project-env hashes and Python3.14.7.
+  Scope is synthetic false-green condition only, not wrong historical receipt
+  or runtime attribution. Schedule P1 repair14.1 immediately after this committed
+  builder slice, before further Python qualification or push; then resume child2.
+  Book/live snapshot and overwritten tree/index/pointer state that restriction.
+- Commit: REASONBRAID-REPAIR-1320 (leaf PEER-COLLAB.4.4.6.2.3.3.2.2.3.2.1).

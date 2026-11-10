@@ -12,6 +12,7 @@ pub use environment::{
     MailboxHostChannelPhase, MailboxHostEnvironmentPhase, PreparedMailboxHostChannel,
     PreparedMailboxHostEnvironment,
 };
+pub use environment::{MailboxHostLaunchPhase, PreparedMailboxHostLaunch};
 
 // No Host/Startup backreference. The original startup retains this slot, while
 // returned handles retain the actual startup and this same private slot.
@@ -201,3 +202,6 @@ pub(super) async fn assert_original_sources(
     println!("mailbox source-file witness: {} actual compiled-snapshot source files and root/script directories retained on original startup; concurrent claim, actual lookup/handle loss and canceled current-check SQL wait preserve the same slot and first cut. No interpreter/work/worker/channel/Call/source-origin, paid permission or completion/accounting proof", recovered.source_count());
     recovered
 }
+
+#[cfg(test)]
+pub(in crate::node::mailbox::host::startup) use environment::assert_original_launch;

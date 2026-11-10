@@ -2168,8 +2168,10 @@ preparation keeps its spent claim and any stored resources.
 interpreter, private work/cache, local policy/state, first cut and untouched
 creator descriptors around SQL waits. The creator check covers the held pipe
 roles/flags, source ends, publisher copies and bootstrap descriptors before any
-stdio transfer. It refuses a handoff, attempted publication or canceled channel
-as an untouched allocation. No native lock is held across the SQL wait.
+stdio transfer. The untouched creator check refuses a handoff, attempted
+publication or canceled channel as untouched preparation. After actual fixed
+builder preparation below, the channel retains that real builder's stdin and
+checks its still-unpublished resources. No native lock spans the SQL wait.
 
 The actual original HTTP/SQLite control passes concurrent claim, complete
 lookup, returned-handle loss, canceled current check and changed pipe flags
@@ -2181,9 +2183,51 @@ native exchange with two quiescent probes; this is shared-transport evidence,
 not a mailbox child exchange.
 
 Mailbox allocation starts no child and sends no bootstrap, clock, input, Ready,
-Call or provider request. Fixed child startup and exact native cleanup/recovery
-remain the next channel tasks. These focused passes do not establish a close,
+Call or provider request. Fixed builder preparation follows below; child startup
+and exact native cleanup/recovery remain later channel tasks. These focused passes do not establish a close,
 join, known-unused, accounting or full runtime/source-origin result.
+
+#### Retain the fixed builder before stdin handoff
+
+The actual channel provides `channel.prepare_launch().await`. Despite its name,
+this method prepares a builder and starts no child. It claims once before SQL
+waits, obtains only the original installed-interpreter/private-work environment
+and creates a fixed Command for `scripts/harness_mailbox_worker.py`. The flags
+are `-I -B -S -X pycache_prefix=<actual private cache>`, with an empty inherited
+environment and fixed PATH/LANG/HOME/TMPDIR, private cwd, null stdout/stderr and
+a new process group. No supplied argv, program, path or endpoint selects work.
+
+```rust
+let sources = startup.prepare_source_files().await?;
+let environment = sources.prepare_environment().await?;
+let channel = environment.prepare_channel().await?;
+let launch = channel.prepare_launch().await?;
+launch.check_local().await?; // As-of original inputs and builder, no child or paid grant.
+```
+
+The original physical channel stores this Command **before** moving its actual
+creator stdin into the builder. It retains the unpublished pipes/source pool
+and builder through the final awaited original check. No native lock spans a
+SQL wait. The returned `PreparedMailboxHostLaunch` retains the same actual
+original channel; `retained_launch()` aliases only a completed retained builder.
+`local_launch_phase()` returns `Unclaimed`, `Claimed` or `Prepared` DATA. Its
+claim marker has no Host/channel backreference and cannot construct custody.
+Failed or canceled preparation never resets that claim.
+
+`launch.check_local().await` rechecks actual builder resources and all original
+source/profile/interpreter/work/cache/policy/state/cut gates around waits. The
+actual original HTTP/SQLite control passes concurrent claim, complete lookup,
+returned-handle loss, canceled current check and the existing policy/profile
+refusals through the launch handle, preserving the first cut and pool.
+
+A separate native ownership control injects a missing cwd into a private actual
+builder to force an OS spawn error. No child is returned, the original builder
+still owns stdin, and the actual bootstrap peer remains open until exclusive
+builder cleanup, then reaches EOF. This is a controlled native ownership probe,
+not a production mailbox launch or a simulated success. The ordinary one/eight
+slot serial exchange still passes. No bootstrap, clock, full input, Ready, Call,
+VM/query or provider request is activated by this builder preparation; actual
+child/wire exchange, lifecycle recovery and full qualification remain separate.
 
 ### Retain an original call before its data write
 

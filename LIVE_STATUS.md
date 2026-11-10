@@ -24,6 +24,13 @@ qualification remains separate; the new mailbox route remains unselected.
 Ownership, retained diagnostic and limits are in the peer-collaboration task tree
 and the book's qualification review. No historical runtime cause is attributed.
 
+**Verification Python loaded-source premise — P1:** a controlled invocation of
+the actual unittest runner reports a cached passing test while its current
+source fails. Private cache lookup detects the failure. The repair is owned
+before further Python qualification or publication; retained evidence and limits
+are in the peer-collaboration task tree and book. No historical receipt or
+runtime cause is classified from this counterexample.
+
 | Area | Status | Current evidence and remaining work |
 | --- | --- | --- |
 | Roadmap and task-tree conversion | Done | `PROGRAM` maps all phases, gates, backlog items, ADRs and demonstrations; `docs/tasks/RB-SEED.md` holds the original census. |

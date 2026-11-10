@@ -22,6 +22,8 @@ pub use startup::{
     MailboxHostChannelPhase, MailboxHostEnvironmentPhase, MailboxHostSourcesPhase,
     PreparedMailboxHostChannel, PreparedMailboxHostEnvironment, PreparedMailboxHostSources,
 };
+#[cfg(unix)]
+pub use startup::{MailboxHostLaunchPhase, PreparedMailboxHostLaunch};
 pub use startup::{MailboxHostStartupPhase, MailboxStartupReadyData, PreparedMailboxHostStartup};
 
 // The context deliberately owns no Node/Original-slot strong backreference.
@@ -234,6 +236,8 @@ pub enum MailboxHostError {
     EnvironmentIncomplete,
     ChannelClaimed,
     ChannelIncomplete,
+    LaunchClaimed,
+    LaunchIncomplete,
     ProfileMismatch,
     Closing,
     History,
@@ -283,6 +287,8 @@ impl std::fmt::Display for MailboxHostError {
             Self::EnvironmentIncomplete => "mailbox original worker environment is incomplete",
             Self::ChannelClaimed => "mailbox original creator channel is already claimed",
             Self::ChannelIncomplete => "mailbox original creator channel is incomplete",
+            Self::LaunchClaimed => "mailbox original fixed launch builder is already claimed",
+            Self::LaunchIncomplete => "mailbox original fixed launch builder is incomplete",
             Self::ProfileMismatch => "mailbox startup profile conflicts with original selections",
             Self::Closing => "mailbox original is closing or closed",
             Self::History => "mailbox host original history is incomplete or conflicts",

@@ -60,11 +60,25 @@ interpreter and an exclusive mailbox work/private cache environment, with
 focused physical and original SQL-wait/alias/cancellation controls passing.
 The original environment also retains creator-owned channels, with focused
 once/alias/canceled SQL check and post-wait flag-refusal controls passing. The
+original channel also retains the fixed builder and its stdin. Focused original
+alias/cancellation and native failed-spawn ownership controls pass. The
 mailbox worker remains unselected; actual child exchange, lifecycle cleanup and
-full loaded-source/runtime qualification are still pending. Ownership and the retained diagnostic are under
-`PEER-COLLAB.4.4.6.2.3.3.2.2.2.3.3.2.2.1` and
+full loaded-source/runtime qualification are still pending. Ownership and the
+retained diagnostic are under `docs/tasks/PEER-COLLAB.md` and
 `docs/tasks/artifacts/peer-collab/mailbox_bytecode_2026_11_10/README.md`.
 No historical runtime cause is attributed or closed by this counterexample.
+
+The same review finds a distinct P1 verification-input defect. In a fresh
+controlled fixture, the actual canonical project environment and unittest runner
+report one test/OK/status0 from timestamp-valid cached passing bytecode even
+though the current test source asserts `1 == 2`. A private empty cache prefix
+makes the same actual runner execute current source and report its immediate
+failure/status1. This is an observed synthetic false-green condition, not a
+wrong historical receipt or attributed runtime cause. Repair of verification
+bootstrap/cache lookup and receipt identity is owned by
+`PEER-COLLAB.4.4.14.1` before further Python qualification or publication. Native
+captures, current source hashes and the retained procedure are described in
+`docs/tasks/artifacts/peer-collab/verification_bytecode_2026_11_10/README.md`.
 
 ## Shared registry authority
 

@@ -8,6 +8,7 @@ mod mailbox_creator;
 #[cfg(test)]
 pub(in crate::node::mailbox::host::startup) use mailbox_creator::assert_original_channel;
 pub use mailbox_creator::{MailboxHostChannelPhase, PreparedMailboxHostChannel};
+pub use mailbox_creator::{MailboxHostLaunchPhase, PreparedMailboxHostLaunch};
 
 // No original Host/Startup/Source backreference from the retained physical slot.
 pub(super) struct EnvironmentSlot {
@@ -217,3 +218,6 @@ pub(in crate::node::mailbox::host::startup) async fn assert_original_environment
     println!("mailbox environment witness: original startup/source slot retains installed interpreter and exclusive mailbox work/private empty cache; concurrent claim, complete lookup/handle loss and canceled current-check SQL wait keep same actual inputs and first cut. No channel/worker/Call/VM/provider/paid or full loaded-source qualification");
     recovered
 }
+
+#[cfg(test)]
+pub(in crate::node::mailbox::host::startup) use mailbox_creator::assert_original_launch;

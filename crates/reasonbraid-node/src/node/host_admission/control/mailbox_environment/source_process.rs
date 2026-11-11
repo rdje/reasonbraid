@@ -19,6 +19,7 @@ pub(in crate::node) struct MailboxSourceProcess {
     state: Mutex<State>,
     first: Mutex<Option<Arc<io::Error>>>,
     startup: OnceLock<Result<(), Arc<io::Error>>>,
+    clock_received: OnceLock<Instant>,
     #[cfg(test)]
     panic_after_publish: AtomicBool,
 }
@@ -61,6 +62,7 @@ impl MailboxSourceProcess {
             }),
             first: Mutex::new(None),
             startup: OnceLock::new(),
+            clock_received: OnceLock::new(),
             #[cfg(test)]
             panic_after_publish: AtomicBool::new(false),
         }))
@@ -198,7 +200,13 @@ impl MailboxSourceProcess {
         if bytes.as_slice() != expected {
             return Err(io::Error::other("original source clock required"));
         }
+        self.clock_received
+            .set(Instant::now())
+            .map_err(|_| io::Error::other("original source clock already retained"))?;
         Ok(())
+    }
+    pub(in crate::node) fn clock_received(&self) -> Option<Instant> {
+        self.clock_received.get().copied()
     }
     pub(in crate::node) fn control_published(&self) -> bool {
         self.control.get().is_some()

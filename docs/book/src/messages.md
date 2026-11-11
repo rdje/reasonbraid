@@ -4486,7 +4486,8 @@ credential.prepare_consumer_sources().await?;
 credential.prepare_consumer_environment().await?;
 let consumer = credential.prepare_consumer().await?;
 consumer.check_local().await?;
-// Source clock/preparation/eight leases/Ready and source-use grants remain separate.
+consumer.receive_clock().await?;
+// Tighter lifetime/preparation/eight leases/Ready and source-use grants remain separate.
 ```
 
 Before handoff, `credential.check_consumer_environment()` checks an untouched
@@ -4517,6 +4518,38 @@ default preparation launch is unchanged; no source/provider activation is
 qualified. One consumer module and22 reviewed Rust hashes move the selected
 premise set from473 to474; both fixed source records and qualification identifiers
 remain unchanged.
+
+The sealed consumer's no-argument `receive_clock()` now registers a fixed native
+reader before SQL/caller waits. That reader consumes exactly the literal source
+clock on the original pipe once and retains its actual receipt on the terminal
+process. Completion requires the actual reader join plus current original checks
+after waits; a caller flag, timestamp or copied phase cannot complete it. A
+canceled constructor leaves its claim/reader on the original owner for cleanup.
+No preparation frame, leases, runtime query or provider dispatch is sent here.
+
+Root cleanup now joins the source/start and native drain handles, then any actual
+clock-reader handle before key storage can close. A source exit or returned key
+loan alone is insufficient. Final job drop also stops admission/EOF and joins
+retained native readers before releasing terminal guards. Read failures/panics
+retain the first error before requesting source stop; the actual panic payload
+stays with the native job. Later stop failures cannot replace that first cause.
+Clock receipt remains DATA and does not establish continuing source life or use
+permission. Lifetime flooring and fixed preparation/lease publication remain next;
+the source's lifetime stays anchored before bootstrap, not at parent observation.
+
+Three focused controls pass. The real literal event is read once, duplicate/late
+actors refuse, and source1/EOF/native joins precede key close. In the cancellation
+case, the actual clock reader pauses after reading while its observer is dropped.
+Source Child/start/drain handles join and the actual key loan returns, but that
+remaining reader still makes direct key close return `WouldBlock` with storage
+held. Release and exact reader join then permit storage closure. The panic case
+retains the same first error through a later actual writer-lock poison and
+cleanup; this reader never borrowed the key, so it does not set key-loan panic
+uncertainty. The seven existing source-job controls pass as well. These qualify
+the exercised physical reader/storage paths; original Call/clock receiver SQL
+integration and composed/full proof remain scheduled with the producer. Five
+Rust hashes change in the474 selected premises; Python/source-record inputs and
+qualification identifiers stay unchanged.
 
 Environment preparation claims before SQL waits and retains the installed program,
 private work/cache and actual `Command` before the final wait. Canceled or failed

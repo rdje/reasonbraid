@@ -8,6 +8,7 @@ use std::sync::{Arc, Mutex, OnceLock};
 
 pub(super) struct MailboxSourceJobs {
     // Actual thread handle drops/joins before terminal guards and key storage.
+    clock: OnceLock<Result<NativeJob, Arc<io::Error>>>,
     cleanup: OnceLock<Result<NativeJob, Arc<io::Error>>>,
     native: OnceLock<Result<NativeJob, Arc<io::Error>>>,
     gate: Mutex<()>,
@@ -16,8 +17,13 @@ pub(super) struct MailboxSourceJobs {
     files: Arc<WorkerSources>,
     key: Arc<CredentialCell>,
     attempted: AtomicBool,
+    clock_attempted: AtomicBool,
     #[cfg(test)]
     pause: Mutex<Option<NativePause>>,
+    #[cfg(test)]
+    clock_pause: Mutex<Option<NativePause>>,
+    #[cfg(test)]
+    clock_panic: AtomicBool,
 }
 #[cfg(test)]
 struct NativePause {
@@ -52,6 +58,7 @@ impl MailboxSourceJobs {
         files.check()?;
         let process = MailboxSourceProcess::prepare(builder, endpoint)?;
         Ok(Arc::new(Self {
+            clock: OnceLock::new(),
             cleanup: OnceLock::new(),
             native: OnceLock::new(),
             gate: Mutex::new(()),
@@ -60,8 +67,13 @@ impl MailboxSourceJobs {
             files,
             key,
             attempted: AtomicBool::new(false),
+            clock_attempted: AtomicBool::new(false),
             #[cfg(test)]
             pause: Mutex::new(None),
+            #[cfg(test)]
+            clock_pause: Mutex::new(None),
+            #[cfg(test)]
+            clock_panic: AtomicBool::new(false),
         }))
     }
     pub(super) fn process(&self) -> &Arc<MailboxSourceProcess> {
@@ -110,6 +122,33 @@ impl MailboxSourceJobs {
     #[cfg(test)]
     pub(super) fn cleanup_registered_for_control(&self) -> bool {
         self.cleanup.get().is_some()
+    }
+    #[cfg(test)]
+    pub(super) fn pause_clock_for_control(
+        &self,
+        entered: std::sync::mpsc::SyncSender<()>,
+        release: std::sync::mpsc::Receiver<()>,
+    ) {
+        *self.clock_pause.lock().unwrap() = Some(NativePause {
+            before_start: false,
+            entered,
+            release,
+        });
+    }
+    #[cfg(test)]
+    pub(super) fn panic_clock_for_control(&self) {
+        self.clock_panic.store(true, Ordering::Release);
+    }
+    #[cfg(test)]
+    pub(super) fn source_and_drain_joined_for_control(&self) -> bool {
+        self.native
+            .get()
+            .is_some_and(|entry| entry.as_ref().is_ok_and(NativeJob::is_joined))
+            && self
+                .cleanup
+                .get()
+                .is_some_and(|entry| entry.as_ref().is_ok_and(NativeJob::is_joined))
+            && self.process.joined_status().is_some()
     }
     pub(super) fn start(&self) -> Result<(), Arc<io::Error>> {
         let _gate = self.gate.lock().map_err(|_| {
@@ -235,6 +274,93 @@ impl MailboxSourceJobs {
         let _ = self.process.stop(); // First error retained before any await.
         gate
     }
+    pub(super) fn start_clock(&self) -> Result<(), Arc<io::Error>> {
+        let _gate = self.gate.lock().map_err(|_| {
+            self.process
+                .remember(io::Error::other("source job gate poisoned"))
+        })?;
+        if self.closing.load(Ordering::Acquire) {
+            return Err(Arc::new(io::Error::from(io::ErrorKind::BrokenPipe)));
+        }
+        if self.clock_attempted.swap(true, Ordering::AcqRel) {
+            return Err(Arc::new(io::Error::other(
+                "source clock job already attempted",
+            )));
+        }
+        #[cfg(test)]
+        let mut pause = self.clock_pause.lock().unwrap().take();
+        #[cfg(test)]
+        let panic_clock = self.clock_panic.load(Ordering::Acquire);
+        let made = match self.process.check_started() {
+            Err(error) => Err(self.process.remember(error)),
+            Ok(()) => {
+                let process = self.process.clone();
+                NativeJob::spawn("rb-mailbox-source-clock", move || {
+                    let read = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                        process.receive_clock()?;
+                        #[cfg(test)]
+                        {
+                            if panic_clock {
+                                panic!("controlled source clock panic after actual read");
+                            }
+                            NativePause::at(&mut pause, false)?;
+                        }
+                        Ok::<(), io::Error>(())
+                    }));
+                    match read {
+                        Ok(Ok(())) => process.failure_result(),
+                        Ok(Err(error)) => {
+                            process.remember(error);
+                            let _ = process.stop();
+                            process.failure_result()
+                        }
+                        Err(payload) => {
+                            process.remember(io::Error::other(
+                                "original source clock operation panicked",
+                            ));
+                            let _ = process.stop();
+                            std::panic::resume_unwind(payload);
+                        }
+                    }
+                })
+                .map_err(|error| self.process.remember(error))
+            }
+        };
+        self.clock.set(made).map_err(|_| {
+            self.process
+                .remember(io::Error::other("source clock already retained"))
+        })?;
+        match self.clock.get().expect("clock claim retained") {
+            Ok(_) => Ok(()),
+            Err(error) => {
+                self.closing.store(true, Ordering::Release);
+                self.key.stop();
+                let _ = self.process.stop();
+                Err(error.clone())
+            }
+        }
+    }
+    pub(super) async fn wait_clock(&self) -> Result<(), Arc<io::Error>> {
+        let result = match self.clock.get() {
+            Some(Ok(job)) => job.wait().await,
+            Some(Err(error)) => Err(error.clone()),
+            None => return Err(Arc::new(io::Error::from(io::ErrorKind::WouldBlock))),
+        };
+        if let Err(error) = result {
+            return Err(self.process.remember_shared(error));
+        }
+        self.check_clock()
+    }
+    pub(super) fn check_clock(&self) -> Result<(), Arc<io::Error>> {
+        if let Some(error) = self.process.first_error() {
+            return Err(error);
+        }
+        match self.clock.get() {
+            Some(Ok(job)) if job.is_joined() && self.process.clock_received().is_some() => Ok(()),
+            Some(Err(error)) => Err(error.clone()),
+            _ => Err(Arc::new(io::Error::from(io::ErrorKind::WouldBlock))),
+        }
+    }
     /// Close registration/key admission and request original EOF without a
     /// native wait. The original root can stop all producers before joining.
     pub(super) fn request_stop(&self) -> Result<(), Arc<io::Error>> {
@@ -251,9 +377,13 @@ impl MailboxSourceJobs {
                 Ok(job) => job.is_joined(),
                 Err(_) => true,
             })
+            && self.clock.get().is_none_or(|entry| match entry {
+                Ok(job) => job.is_joined(),
+                Err(_) => true,
+            })
             && self.process.joined_status().is_some()
     }
-    /// Retain the native drain before awaiting both actual handles. Cleanup
+    /// Retain the native drain before awaiting all actual handles. Cleanup
     /// needs no live cut; original errors are never upgraded to success.
     pub(super) async fn cleanup(&self) -> Result<(), Arc<io::Error>> {
         {
@@ -293,7 +423,15 @@ impl MailboxSourceJobs {
                 Err(error.clone())
             }
         };
-        let result = native.and(joined);
+        let clock = match self.clock.get() {
+            Some(Ok(job)) => job.wait().await,
+            Some(Err(error)) => Err(error.clone()),
+            None => Ok(()),
+        };
+        if let Err(error) = &clock {
+            self.process.remember_shared(error.clone());
+        }
+        let result = native.and(clock).and(joined);
         match self.process.first_error() {
             Some(error) => Err(error),
             None => result,

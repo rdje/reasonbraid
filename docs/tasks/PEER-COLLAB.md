@@ -37963,10 +37963,59 @@ silently promoted.
                             original checks, no foreign selector/data constructor.
                             Native jobs retain no original root/slot backrefs.
                       - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5`
-                        Status: `pending`
+                        Status: `active`
                         Goal: Consume actual source clock before flooring tighter
                           remaining cut; original protocol5 prepare/eight leases/
                           Ready. No grant or dispatch from copied labels.
+                        Decomposition:1 retained actual source-clock reader and
+                          original consumer receiver/root joins;2 tighter actual
+                          remaining-ms floor and fixed protocol5 preparation;
+                          3 actual original eight-lease handoff;4 actual bounded
+                          source Ready. Original use still requires coupling/
+                          fresh grant before any query/dispatch.
+                        - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.1`
+                          Status: `done`
+                          Owner: REASONBRAID-REPAIR-1379 before code,
+                            cleand34c91b2/brief0/hooks0/221.299644s.
+                          Goal: fixed native clock reader retained before waits,
+                            exact literal event once, actual receipt retained on
+                            terminal process; original consumer claims before SQL
+                            and completes only after actual join/current checks.
+                            Cancel/error/panic keeps actual reader/first cause;
+                            root cleanup consumes clock handle before any key
+                            retirement, no clock flag/body/deadline selector.
+                            Focused actual clock/canceled-reader/key-storage/
+                            duplicate/late/first-fault controls. No frame/query/
+                            provider work or clock-derived use grant.
+                          Completion: R1379 fixed clock native handle/actual
+                            receipt retained before waits, original receiver
+                            claims before SQL/current completion. Root consumes
+                            start/drain/clock before key close. Clock3 controls
+                            pass0/26.780330s, affected native7 pass0/1.073984s.
+                            Source already joined/loan returned still cannot
+                            close storage while clock reader paused. First clock
+                            panic stays before later stop poison. Physical proof/
+                            public typecheck only, original Call/clock SQL later.
+                            Five Rust hashes/selected474, source inputs unchanged.
+                        - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.2`
+                          Status: `pending`
+                          Goal: actual source clock precedes floor of tighter
+                            actual remaining lifetime_ms; fixed protocol5 prepare
+                            from original retained profile/Call/work inputs,
+                            no caller frame/body/path/cut selector.
+                        - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.3`
+                          Status: `pending`
+                          Goal: retain and hand off actual original eight leases
+                            through original fixed pair, bound key/cut/current
+                            original source grant before use, no FD/label role
+                            reconstruction. Coupling3.2.2.2/fresh grant2.3 remain
+                            required before query/dispatch activation.
+                        - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.4`
+                          Status: `pending`
+                          Goal: consume actual bounded source Ready after actual
+                            preparation/leases/current guards, no grant/unused/
+                            dispatch from labels; retained reader cleanup before
+                            key storage and original factory proof3.6/producer.
                       - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.6`
                         Status: `pending`
                         Goal: Focused actual consumer refusal/cancel/expiry/alias
@@ -41921,7 +41970,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5` | `pending` | R1378 original no-argument consumer factory/sealed alias implemented/typechecked with physical binding and original-host focused checks; next actual source clock before tighter-cut flooring/protocol5/eight leases/Ready; actual Call/grant/producer/full later |
+| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.2` | `pending` | R1379 source-clock native/original receiver implemented with physical clock/key-storage/first-fault controls; next actual tighter lifetime_ms floor/fixed protocol5 prep, then bound leases/Ready; no source-use activation |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -75306,3 +75355,82 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   before clock/preparation3.5. No push/other-repository/submodule write; successful
   original Call/factory/composed/full verification remains owned separately.
 - Commit: REASONBRAID-REPAIR-1378 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.4.2).
+
+
+## Change record — PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.1
+
+- Change record: 2026-11-11 | REASONBRAID-REPAIR-1379 | Retain the actual source-clock reader through root cleanup
+- Behavior: sealed consumer receive_clock takes no input, registers fixed native
+  reader before SQL/caller waits, completes only after actual literal receipt/
+  reader join and current original checks. Terminal process retains receipt,
+  source jobs retain actual handle/error. Canceled observation leaves same jobs;
+  root start/drain/clock joins precede any key storage retirement.
+- Limits: focused actual physical clock/native/storage/fault controls and public
+  receiver typecheck, not original successful Call/clock receiver SQL/cancel
+  integration. That remains3.6/producer4.4.6.4/composed/full. No lifetime/frame/
+  lease/query/provider/VM/paid work or clock-derived grant here; tighter actual
+  remaining-ms floor/protocol5 prep next2, bound leases3/Ready4/coupling/fresh
+  grant still required before use. Default preparation launch unchanged, no
+  source/provider/unused/refund activation qualification.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — actuald34c91b2/R1378/hooks0/221.299643750s,
+  brief0/untracked/Git clean consumed before R1379 ownership/code. Read actual
+  Python source announce_clock/receive_preparation startup origin before bootstrap,
+  exact literal control read and Rust source native jobs/root key retirement,
+  original consumer/current checks; roadmap14.3/14.6/17.4/book. Clock must be real
+  I/O before any lifetime floor, with retained actor before waits. Child/source
+  native joins alone cannot retire storage while another reader remains active.
+  No actual source authority from DATA/flags/labels or receipt timestamp.
+- [x] **FIX** — process retains actual clock receipt only after exact literal
+  read; irreversible physical read claim unchanged. Fixed start_clock registers
+  one actual native handle or first failure under source gate before await;
+  no late actor after registration closes, duplicate refuses without canceling
+  first. Native reader captures terminal process only, no original Host/root/
+  slot/key-loan backreference. Read error or actual unwind remembered before
+  original EOF; original panic resumes into NativeJob payload retention. Original
+  sealed consumer claims under lifecycle/Child/current actual guards before SQL,
+  joins actual reader/rechecks original inputs after awaits before completion
+  marker. Clock receipt is not marker/permission supplied by caller. Cleanup
+  stops admission/EOF first, consumes actual source/start and drain handles,
+  then clock handle; direct/root close predicate includes all. Final drop joins
+  reader before terminal guard fields. No source use or cut renewal introduced.
+- [x] **ADDRESSED / ACTUAL CLOCK** — canonical project_env cargo test -p
+  reasonbraid-node --lib source_clock_job_ --jobs1 -- --nocapture --test-threads=1
+  exits0/26.780330000s at04:57:59Z, compilation25.15s,3 tests/260 filtered/0.85s,
+  no warnings. Actual fixed source/environment/50-file guard/original physical
+  pair/key loan publishes literal clock once; native reader consumes it, retains
+  receipt and actual join, duplicate actor/physical read and late actor refuse.
+  Source1/EOF/direct/native joins before key close, no preparation/provider work.
+  Actual reader pauses after read, observer polled Pending/dropped. Same typed
+  credential/root drain closes admission/EOF and actually joins source1/start/
+  drain; observed actual handles consumed and key loan returned while only clock
+  actor remains paused. Direct close WouldBlock with actual file storage held.
+  Release/actual reader join then storage close; actual receipt alone is not join.
+  Bounded controlled release and ready-result preservation make red paths drain
+  actual handles before assertions without re-polling a completed future.
+- [x] **NO REGRESSION / FIRST CAUSE** — same clock3 bank actual post-read native
+  panic remembers first process error before stop, original NativeJob keeps
+  actual payload. Later actual original writer-lock poison cannot replace same
+  error Arc on clock wait/repeat/root cleanup; source1/native handles consumed
+  then key close. Key uncertainty remains false because clock actor never held
+  key loan; no successful-work inference from storage close. Canonical cargo test
+  -p reasonbraid-node --lib source_jobs_ --jobs1 -- --nocapture --test-threads=1
+  exits0/1.073983792s at05:00:38Z,7 tests/256 filtered/0.89s, no warnings. Directly
+  affected native no-clock/start/cleanup/cancel/first-refusal/actual writer poison/
+  panic loan-before-source-wait/foreign-cut/no-cycle controls pass with added
+  actor optional and actual root joins. Full rust/jobs logs/native receipts in
+  target/mailbox-source-clock_2026-11-11. Admission04:57:56Z84% free, serial
+  jobs1/testthreads1/planned<3GiB, no measured peak/idle claim. No broad/full suite
+  between implementation slices; actual original receiver integration pending.
+- [x] **LOCKSTEP** — selected474 exact five reviewed Rust hashes: process
+  actual receipt, fixed native clock/cleanup, original consumer receiver,
+  credential completion marker and focused native controls/slot initializers.
+  Python and both source-record inputs untouched; existing94/851425 and50/369906
+  bytes/namespace303 retained, normal required gate rederives source records.
+  No redundant manual source census. Other sources/profile/program/eight
+  qualification IDs preserved, no runtime renewal. Book gives receive_clock
+  sequence, exact once/canceled-reader/panic/last-actor storage examples and
+  original Call/lifetime/lease/grant limits. Task/frontier/index/MEMORY current;
+  freeze/derive pages/normal hooks/brief0/clean before next2. No push/other repo/
+  submodule write; actual original Call/composed/full verification stays owned.
+- Commit: REASONBRAID-REPAIR-1379 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.1).

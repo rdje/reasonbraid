@@ -785,6 +785,7 @@ mod tests {
                 held: AtomicBool::new(false),
                 consumer_sources: std::sync::OnceLock::new(),
                 consumer_held: AtomicBool::new(false),
+                consumer_clock_held: AtomicBool::new(false),
             });
             let claim = slot.source_jobs.claim().unwrap();
             drop(claim); // Caller canceled during a later wait; original claim is not reset.
@@ -816,6 +817,7 @@ mod tests {
                 held: AtomicBool::new(false),
                 consumer_sources: std::sync::OnceLock::new(),
                 consumer_held: AtomicBool::new(false),
+                consumer_clock_held: AtomicBool::new(false),
             });
             let environment = Arc::new(MailboxSourceEnvironment::open(cut).unwrap());
             let (endpoint, _pair) = MailboxSourceEndpoint::physical_for_control(cut).unwrap();
@@ -968,6 +970,7 @@ mod tests {
                 held: AtomicBool::new(false),
                 consumer_sources: std::sync::OnceLock::new(),
                 consumer_held: AtomicBool::new(false),
+                consumer_clock_held: AtomicBool::new(false),
             }; // Deliberately incomplete original typed slot; cleanup needs no held alias.
             let environment = Arc::new(MailboxSourceEnvironment::open(cut).unwrap());
             let (endpoint, _pair) = MailboxSourceEndpoint::physical_for_control(cut).unwrap();
@@ -1012,6 +1015,7 @@ mod tests {
                 held: AtomicBool::new(false),
                 consumer_sources: std::sync::OnceLock::new(),
                 consumer_held: AtomicBool::new(false),
+                consumer_clock_held: AtomicBool::new(false),
             };
             let environment = Arc::new(MailboxSourceEnvironment::open(cut).unwrap());
             let (endpoint, _pair) = MailboxSourceEndpoint::physical_for_control(cut).unwrap();
@@ -1092,6 +1096,7 @@ mod tests {
                 held: AtomicBool::new(false),
                 consumer_sources: std::sync::OnceLock::new(),
                 consumer_held: AtomicBool::new(false),
+                consumer_clock_held: AtomicBool::new(false),
             };
             let environment = Arc::new(MailboxSourceEnvironment::open(cut).unwrap());
             let (endpoint, _pair) = MailboxSourceEndpoint::physical_for_control(cut).unwrap();
@@ -1326,6 +1331,161 @@ mod tests {
             assert!(matches!(foreign_jobs.process().joined_status(),Some(None)));
         });
         println!("mailbox consumer binding witness: equal path/bytes/version/cut cannot substitute another actual key cell; foreign environment/pair/source guard/job refuse, original checks pass before and after actual startup while native key loan held; clock/EOF/source1/native joins before storage close, all current checks refuse after cleanup; no original prepared Call factory proof");
+    }
+
+    #[test]
+    fn source_clock_job_receives_actual_event_once_and_retains_receipt_without_source_use() {
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_time()
+            .build()
+            .unwrap();
+        runtime.block_on(async {
+            let (_fixture,key,jobs,_pair) = source_start_fixture(Instant::now()+Duration::from_secs(5));
+            jobs.start().unwrap(); jobs.wait_start().await.unwrap();
+            assert_eq!(jobs.wait_clock().await.unwrap_err().kind(),std::io::ErrorKind::WouldBlock);
+            jobs.start_clock().unwrap();
+            let duplicate = jobs.start_clock();
+            let received = jobs.wait_clock().await;
+            let retained = jobs.check_clock();
+            let receipt = jobs.process().clock_received();
+            let loan_held = key.borrower.lock().unwrap().is_some();
+            let duplicate_read = jobs.process().receive_clock();
+            let cleanup = jobs.cleanup().await;
+            let joined = jobs.cleanup_joined();
+            let late = jobs.start_clock();
+            let closed = key.close();
+            assert!(duplicate.is_err() && received.is_ok() && retained.is_ok() && receipt.is_some() && loan_held);
+            assert!(duplicate_read.is_err() && cleanup.is_ok() && joined && late.is_err() && closed.is_ok());
+            assert!(matches!(jobs.process().joined_status(),Some(Some(status)) if status.code()==Some(1)));
+        });
+    }
+
+    #[test]
+    fn source_clock_job_canceled_observer_keeps_storage_until_last_actual_reader_joins() {
+        use crate::node::host_admission::{MailboxSourceEndpoint, MailboxSourceEnvironment};
+        use crate::node::mailbox::host::startup::sources::files::WorkerSources;
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_time()
+            .build()
+            .unwrap();
+        runtime.block_on(async {
+            let (_fixture, path) = setup();
+            let cut = Instant::now() + Duration::from_secs(5);
+            let key = cell(&path, cut);
+            let slot = super::super::CredentialSlot {
+                source_jobs: super::super::SourceRegistry::new(key.clone()),
+                files: key.clone(),
+                version: "v1".into(),
+                held: AtomicBool::new(false),
+                consumer_held: AtomicBool::new(false),
+                consumer_clock_held: AtomicBool::new(false),
+                consumer_sources: std::sync::OnceLock::new(),
+            };
+            let environment = Arc::new(MailboxSourceEnvironment::open(cut).unwrap());
+            let (endpoint, _pair) = MailboxSourceEndpoint::physical_for_control(cut).unwrap();
+            let jobs = slot
+                .source_jobs
+                .claim()
+                .unwrap()
+                .prepare(
+                    environment.prepare_builder().unwrap(),
+                    endpoint,
+                    Arc::new(WorkerSources::open_consumer(cut).unwrap()),
+                )
+                .unwrap();
+            jobs.start().unwrap();
+            jobs.wait_start().await.unwrap();
+            let (entered_tx, entered_rx) = mpsc::sync_channel(1);
+            let (release_tx, release_rx) = mpsc::channel();
+            jobs.pause_clock_for_control(entered_tx, release_rx);
+            jobs.start_clock().unwrap();
+            let paused = entered_rx.recv_timeout(Duration::from_secs(2));
+            let mut observing = Box::pin(jobs.wait_clock());
+            let pending = std::future::poll_fn(|cx| {
+                std::task::Poll::Ready(
+                    std::future::Future::poll(observing.as_mut(), cx).is_pending(),
+                )
+            })
+            .await;
+            drop(observing);
+            let clock_not_joined =
+                jobs.check_clock().is_err() && jobs.process().clock_received().is_some();
+            let mut cleanup = Box::pin(slot.join_source_jobs());
+            let first_poll = std::future::poll_fn(|cx| {
+                std::task::Poll::Ready(std::future::Future::poll(cleanup.as_mut(), cx))
+            })
+            .await;
+            let cleanup_pending = first_poll.is_pending();
+            let mut completed = match first_poll {
+                std::task::Poll::Ready(result) => Some(result),
+                std::task::Poll::Pending => None,
+            };
+            let until = Instant::now() + Duration::from_secs(2);
+            // Consume start/drain handles and reach only the paused clock wait.
+            let still_pending = loop {
+                if completed.is_some() {
+                    break false;
+                }
+                let poll = std::future::poll_fn(|cx| {
+                    std::task::Poll::Ready(std::future::Future::poll(cleanup.as_mut(), cx))
+                })
+                .await;
+                if let std::task::Poll::Ready(result) = poll {
+                    completed = Some(result);
+                    break false;
+                }
+                if jobs.source_and_drain_joined_for_control() || Instant::now() >= until {
+                    break true;
+                }
+                tokio::time::sleep(Duration::from_millis(2)).await;
+            };
+            let source_joined = jobs.source_and_drain_joined_for_control();
+            let close = slot.close();
+            let held = key.files.lock().unwrap().is_some() && !key.is_closed();
+            let loan_returned = key.borrower.lock().unwrap().is_none();
+            let released = release_tx.send(()); // Always release before assertions.
+            let recovered = match completed {
+                Some(result) => result,
+                None => cleanup.await,
+            };
+            let event = jobs.wait_clock().await;
+            let closed = slot.close();
+            assert!(
+                paused.is_ok()
+                    && pending
+                    && clock_not_joined
+                    && cleanup_pending
+                    && still_pending
+                    && released.is_ok()
+            );
+            assert!(source_joined && held && loan_returned);
+            assert_eq!(close.unwrap_err().kind(), std::io::ErrorKind::WouldBlock);
+            assert!(recovered.is_ok() && event.is_ok() && closed.is_ok() && slot.cleanup_joined());
+        });
+        println!("mailbox source clock join witness: actual literal read/receipt while native reader paused; observer canceled, actual source1/start/drain handles joined and key loan returned; clock reader still prevents original storage close. Release/actual clock join then key close, no clock flag/exit substitutes for native consumption; typed physical slot, no original Call proof");
+    }
+
+    #[test]
+    fn source_clock_job_preserves_first_actual_panic_before_later_stop_fault_and_native_joins() {
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_time()
+            .build()
+            .unwrap();
+        runtime.block_on(async {
+            let (_fixture,key,jobs,_pair) = source_start_fixture(Instant::now()+Duration::from_secs(5));
+            jobs.start().unwrap(); jobs.wait_start().await.unwrap();
+            jobs.panic_clock_for_control(); jobs.start_clock().unwrap();
+            let first = jobs.wait_clock().await.unwrap_err();
+            jobs.process().poison_stop_for_control(); // Later actual fault cannot replace the clock panic.
+            let cleanup = jobs.cleanup().await.unwrap_err();
+            let repeated = jobs.wait_clock().await.unwrap_err();
+            let closed = key.close();
+            assert!(first.to_string().contains("clock operation panicked"));
+            assert!(Arc::ptr_eq(&first,&cleanup) && Arc::ptr_eq(&first,&repeated));
+            assert!(jobs.cleanup_joined() && jobs.process().clock_received().is_some() && closed.is_ok());
+            assert!(!key.uncertain.load(Ordering::Acquire)); // Clock actor never borrowed the key loan.
+            assert!(matches!(jobs.process().joined_status(),Some(Some(status)) if status.code()==Some(1)));
+        });
     }
 
     #[test]
@@ -1588,6 +1748,7 @@ mod tests {
             held: AtomicBool::new(false),
             consumer_sources: std::sync::OnceLock::new(),
             consumer_held: AtomicBool::new(false),
+            consumer_clock_held: AtomicBool::new(false),
         });
         let weak_slot = Arc::downgrade(&slot);
         let weak_cell = Arc::downgrade(&cell);

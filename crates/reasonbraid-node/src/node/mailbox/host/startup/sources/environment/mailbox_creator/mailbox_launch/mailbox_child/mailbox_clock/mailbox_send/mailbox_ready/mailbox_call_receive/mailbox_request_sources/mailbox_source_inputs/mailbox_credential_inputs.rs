@@ -23,6 +23,7 @@ pub(super) struct CredentialSlot {
     version: String,
     held: AtomicBool,
     consumer_held: AtomicBool,
+    consumer_clock_held: AtomicBool,
     consumer_sources: OnceLock<Arc<ConsumerSources>>,
 }
 // Terminal source FDs only; no Host, key, Call or native-job backreference.
@@ -169,6 +170,7 @@ impl PreparedMailboxHostSourceInputs {
             held: AtomicBool::new(false),
             consumer_sources: OnceLock::new(),
             consumer_held: AtomicBool::new(false),
+            consumer_clock_held: AtomicBool::new(false),
         });
         {
             let _startup = startup.startup.lifecycle.preparing()?;

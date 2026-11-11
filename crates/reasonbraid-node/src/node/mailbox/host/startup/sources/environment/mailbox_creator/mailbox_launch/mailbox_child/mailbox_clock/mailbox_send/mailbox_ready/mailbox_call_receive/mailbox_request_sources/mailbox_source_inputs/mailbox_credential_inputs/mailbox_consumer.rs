@@ -171,6 +171,58 @@ impl PreparedMailboxHostCredentialInputs {
     }
 }
 impl PreparedMailboxHostConsumer {
+    /// Receive the actual source clock once. Register its native reader before
+    /// SQL/caller waits; only actual read/join plus current original checks
+    /// complete this stage. No frame, clock flag, deadline or use grant supplied.
+    pub async fn receive_clock(&self) -> Result<(), MailboxHostError> {
+        let child = &self
+            .credential
+            .inputs
+            .request
+            .received
+            .ready
+            .input
+            .clock
+            .child;
+        let startup = &child.launch.channel.environment.sources.startup;
+        {
+            let _startup = startup.startup.lifecycle.preparing()?;
+            let _child = child
+                .slot
+                .gate
+                .lock()
+                .map_err(|_| MailboxHostError::CredentialInputsIncomplete)?;
+            super::super::super::super::open(&child.slot)?;
+            if !self.credential.slot.consumer_held.load(Ordering::Acquire) {
+                return Err(MailboxHostError::CredentialInputsIncomplete);
+            }
+            check_started(&self.credential, &self.jobs)?;
+            self.jobs.start_clock().map_err(native)?;
+        }
+        self.check_local().await?;
+        self.jobs.wait_clock().await.map_err(native)?;
+        self.check_local().await?;
+        {
+            let _startup = startup.startup.lifecycle.preparing()?;
+            let _child = child
+                .slot
+                .gate
+                .lock()
+                .map_err(|_| MailboxHostError::CredentialInputsIncomplete)?;
+            super::super::super::super::open(&child.slot)?;
+            check_started(&self.credential, &self.jobs)?;
+            self.jobs.check_clock().map_err(native)?;
+            startup
+                .startup
+                .check_source_and_cut(&startup.host.context)?;
+            current(self.monotonic_deadline())?;
+            self.credential
+                .slot
+                .consumer_clock_held
+                .store(true, Ordering::Release);
+        }
+        Ok(())
+    }
     pub async fn check_local(&self) -> Result<(), MailboxHostError> {
         if !self.credential.slot.consumer_held.load(Ordering::Acquire) {
             return Err(MailboxHostError::CredentialInputsIncomplete);

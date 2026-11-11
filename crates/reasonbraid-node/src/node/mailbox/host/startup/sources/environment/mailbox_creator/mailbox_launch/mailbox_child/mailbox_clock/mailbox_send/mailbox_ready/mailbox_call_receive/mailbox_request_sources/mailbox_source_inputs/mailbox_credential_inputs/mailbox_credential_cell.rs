@@ -425,6 +425,7 @@ mod tests {
             files: cell.clone(),
             version: "v1".into(),
             held: AtomicBool::new(false),
+            consumer_sources: std::sync::OnceLock::new(),
         });
         let weak_slot = Arc::downgrade(&slot);
         let weak_cell = Arc::downgrade(&cell);

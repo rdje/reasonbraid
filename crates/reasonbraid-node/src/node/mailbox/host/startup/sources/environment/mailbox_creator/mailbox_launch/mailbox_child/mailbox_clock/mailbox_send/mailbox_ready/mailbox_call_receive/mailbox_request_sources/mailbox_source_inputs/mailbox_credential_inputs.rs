@@ -1,8 +1,9 @@
 //! Actual original private credential custody. No key getter or source grant.
 use super::{alias as input_alias, current, MailboxHostError, PreparedMailboxHostSourceInputs};
+use crate::node::mailbox::host::startup::sources::files::WorkerSources;
 use std::io;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 mod mailbox_credential_file;
 use mailbox_credential_file::HeldMailboxCredential;
 
@@ -12,6 +13,12 @@ use mailbox_credential_cell::CredentialCell;
 pub(super) struct CredentialSlot {
     files: Arc<CredentialCell>,
     version: String,
+    held: AtomicBool,
+    consumer_sources: OnceLock<Arc<ConsumerSources>>,
+}
+// Terminal source FDs only; no Host, key, Call or native-job backreference.
+struct ConsumerSources {
+    files: OnceLock<Arc<WorkerSources>>,
     held: AtomicBool,
 }
 impl CredentialSlot {
@@ -103,6 +110,7 @@ impl PreparedMailboxHostSourceInputs {
             files: Arc::new(CredentialCell::new()),
             version: version.into(),
             held: AtomicBool::new(false),
+            consumer_sources: OnceLock::new(),
         });
         {
             let _startup = startup.startup.lifecycle.preparing()?;
@@ -190,6 +198,91 @@ impl PreparedMailboxHostCredentialStdin<'_> {
 }
 
 impl PreparedMailboxHostCredentialInputs {
+    /// Retain the fixed actual source-main closure on this original credential
+    /// slot before final SQL waits. No caller record/path/main/cut is accepted.
+    /// The returned count is observation DATA, never source-use permission.
+    /// Cancellation leaves an unreissuable claim and any opened guards retained.
+    pub async fn prepare_consumer_sources(&self) -> Result<usize, MailboxHostError> {
+        let child = &self.inputs.request.received.ready.input.clock.child;
+        let startup = &child.launch.channel.environment.sources.startup;
+        let slot = Arc::new(ConsumerSources {
+            files: OnceLock::new(),
+            held: AtomicBool::new(false),
+        });
+        {
+            let _startup = startup.startup.lifecycle.preparing()?;
+            let _child = child
+                .slot
+                .gate
+                .lock()
+                .map_err(|_| MailboxHostError::CredentialInputsIncomplete)?;
+            super::super::super::open(&child.slot)?;
+            self.slot.consumer_sources.set(slot.clone()).map_err(|_| {
+                MailboxHostError::Source(io::Error::new(
+                    io::ErrorKind::AlreadyExists,
+                    "original mailbox consumer sources already claimed",
+                ))
+            })?;
+        }
+        self.check_local().await?;
+        {
+            let _startup = startup.startup.lifecycle.preparing()?;
+            let _child = child
+                .slot
+                .gate
+                .lock()
+                .map_err(|_| MailboxHostError::CredentialInputsIncomplete)?;
+            super::super::super::open(&child.slot)?;
+            self.slot.check()?;
+            let files = WorkerSources::open_consumer(self.monotonic_deadline())
+                .map_err(MailboxHostError::Source)?;
+            slot.files
+                .set(Arc::new(files))
+                .map_err(|_| MailboxHostError::CredentialInputsClaimed)?;
+        }
+        let files = slot
+            .files
+            .get()
+            .ok_or(MailboxHostError::CredentialInputsIncomplete)?;
+        files.check().map_err(MailboxHostError::Source)?;
+        self.check_local().await?;
+        {
+            let _startup = startup.startup.lifecycle.preparing()?;
+            let _child = child
+                .slot
+                .gate
+                .lock()
+                .map_err(|_| MailboxHostError::CredentialInputsIncomplete)?;
+            super::super::super::open(&child.slot)?;
+            self.slot.check()?;
+            files.check().map_err(MailboxHostError::Source)?;
+            startup
+                .startup
+                .check_source_and_cut(&startup.host.context)?;
+            current(self.monotonic_deadline())?;
+            slot.held.store(true, Ordering::Release);
+        }
+        Ok(files.count())
+    }
+    /// Check the same completed claim and actual original inputs after waits.
+    /// This checks retained custody; it starts no child and grants no dispatch.
+    pub async fn check_consumer_sources(&self) -> Result<(), MailboxHostError> {
+        let slot = self
+            .slot
+            .consumer_sources
+            .get()
+            .filter(|slot| slot.held.load(Ordering::Acquire))
+            .ok_or(MailboxHostError::CredentialInputsIncomplete)?;
+        let files = slot
+            .files
+            .get()
+            .ok_or(MailboxHostError::CredentialInputsIncomplete)?;
+        files.check().map_err(MailboxHostError::Source)?;
+        self.check_local().await?;
+        files.check().map_err(MailboxHostError::Source)?;
+        current(self.monotonic_deadline())
+    }
+
     /// Prepare physical secret stdin once from this actual held cell. This
     /// synchronous borrowed scope starts no child and grants no source use.
     /// Drop the loan before same-thread close; close otherwise returns WouldBlock.

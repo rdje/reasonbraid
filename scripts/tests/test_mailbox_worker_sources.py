@@ -14,6 +14,25 @@ import check_mailbox_worker_sources as module
 
 
 class MailboxWorkerSourceRecordControls(unittest.TestCase):
+    def test_consumer_closure_starts_at_actual_main_without_replacing_preparation_record(self):
+        bodies = {module.ENTRYPOINT:b'import old_helper\n', module.CONSUMER_ENTRYPOINT:b'import new_helper\n',
+            'scripts/old_helper.py':b'OLD = 1\n', 'scripts/new_helper.py':b'NEW = 1\n'}
+        inventory = set(bodies)
+        old = module.snapshot(inventory, inventory, bodies.__getitem__)
+        new = module.consumer_snapshot(inventory, inventory, bodies.__getitem__)
+        self.assertEqual(set(old['sources']), {module.ENTRYPOINT,'scripts/old_helper.py'})
+        self.assertEqual(set(new['sources']), {module.CONSUMER_ENTRYPOINT,'scripts/new_helper.py'})
+        self.assertEqual(new['entrypoint'], module.CONSUMER_ENTRYPOINT)
+        self.assertEqual(new['scope'], module.CONSUMER_SCOPE)
+        self.assertTrue(module.breaches(old, new))
+        bodies['scripts/new_helper.py'] = b'NEW = 2\n'
+        self.assertEqual(module.snapshot(inventory, inventory, bodies.__getitem__), old)
+        self.assertTrue(module.breaches(new, module.consumer_snapshot(inventory, inventory, bodies.__getitem__)))
+        for name in (module.CONSUMER_ENTRYPOINT, 'scripts/new_helper.py'):
+            changed = dict(bodies);del changed[name]
+            with self.subTest(missing=name), self.assertRaises((ValueError,KeyError)):
+                module.consumer_snapshot(inventory, inventory, changed.__getitem__)
+
     def inputs(self, root):
         return module.snapshot({'scripts/helper.py', module.ENTRYPOINT},
             {'scripts/helper.py', module.ENTRYPOINT}, lambda name: module.shared.read_source(root, name))

@@ -37575,7 +37575,7 @@ silently promoted.
                               Daily artifact review at next clean boundary, then
                               fixed source main/parent reader4.2.
                     - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3`
-                      Status: `pending`
+                      Status: `active`
                       Goal: original credential/endpoint/Call native consumer
                         factory, terminal guarded builder/files and actual native
                         jobs/Child retained before waits; source shutdown/join
@@ -37590,6 +37590,66 @@ silently promoted.
                       Acceptance: actual original/foreign/wait/cancel/expired/
                         lost-alias/first-failure retained cleanup; source coupling
                         3.2.2.2 before use, actual Call positive after producer.
+                      Decomposition: actual main source custody1; fixed terminal
+                        environment/builder2; source/native job registration and
+                        key stop-versus-storage retirement3; original exact
+                        credential/endpoint retained consumer factory4; original
+                        clock/cut/preparation/eight leases/Ready5; focused native
+                        cancel/lost-alias/first-failure joins6. Actual coupling
+                        3.2.2.2 and fresh Node grant2.3 before use; actual Call
+                        positive only after producer4.4.6.4.
+                      - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.1`
+                        Status: `done`
+                        Owner: REASONBRAID-REPAIR-1368 before code,
+                          clean3851972c/brief0, actual hooks0/225.766617s/all5 banks.
+                        Goal: separately reviewed actual source-main import
+                          closure and retained read-only native file custody,
+                          owned by original credential inputs before SQL waits.
+                          Fixed constructor derives main/root/cut from actual
+                          original inputs, no caller entrypoint/record/path/cut.
+                          No runtime environment/Child/dispatch activation yet.
+                        Acceptance: existing EOF-only main closure unchanged;
+                          new finite closed record for literal source main,
+                          exact namespace/hashes/bytes and fail-closed import
+                          walker. Actual source FD guards/pins retained before
+                          final wait; canceled/incomplete claim not reissued;
+                          current checks after waits. Small source-record controls
+                          and physical Rust custody/shape/replacement coverage;
+                          original Call/runtime/full qualification stays separate.
+                        Completion: R1368 separate actual-main50/369906-byte
+                          record/303 namespace and native read-only guards; old
+                          preparation94/851425 bytes unchanged. Original credential
+                          claims/retains guards before waits and rechecks current
+                          inputs, no Child/use. Seven Python controls, actual
+                          new-main Rust custody and5-case shared guard bank pass;
+                          selected470 exactly3 Rust hashes reviewed, no renewal.
+                      - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.2`
+                        Status: `pending`
+                        Goal: Fixed terminal isolated source environment/builder,
+                          same-volume private work/fresh empty cache/program and
+                          actual main closure. No caller command/stdio/path/cut.
+                      - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3`
+                        Status: `pending`
+                        Goal: Source/native jobs retained before waits, actual
+                          source shutdown and joins before key-cell storage
+                          retirement. Stop admission separately; never hold
+                          metadata mutex across native/grant waits.
+                      - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.4`
+                        Status: `pending`
+                        Goal: Original actual credential/endpoint consumer
+                          factory and retained fixed source Child; no constructor
+                          from rows/phase/FD/labels or foreign aliases.
+                      - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5`
+                        Status: `pending`
+                        Goal: Consume actual source clock before flooring tighter
+                          remaining cut; original protocol5 prepare/eight leases/
+                          Ready. No grant or dispatch from copied labels.
+                      - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.6`
+                        Status: `pending`
+                        Goal: Focused actual consumer refusal/cancel/expiry/alias
+                          loss/first-failure joins; preserve pending causes and
+                          uncertainty. Actual Call positive waits for producer;
+                          broad verification separately owned.
                     - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.4`
                       Status: `pending`
                       Goal: consume actual fixed native source/FD/key/stdin/body/
@@ -41538,7 +41598,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3` | `pending` | R1367 closes bounded source main/protocol/TLS/cancel/pending component; next original Call/credential/endpoint factory with retained actual Child/jobs, actual clock/cut/source closure and key storage through joins; coupling/grant/producer remain |
+| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.2` | `pending` | R1368 actual-main source record/native FD custody complete; next fixed terminal source environment/builder using retained actual source closure and private work/cache/program, then jobs/key/factory/clock; no dispatch before coupling/grant |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -74099,3 +74159,77 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   MEMORY current; freeze/derive pages, normal commit/brief0/clean before original
   factory4.3. No other repository/submodule write or push.
 - Commit: REASONBRAID-REPAIR-1367 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.4.4.2).
+
+
+## Change record — PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.1
+
+- Change record: 2026-11-11 | REASONBRAID-REPAIR-1368 | Retain the actual consumer main source closure
+- Behavior: fixed source-main closure has its own closed review record and native
+  read-only file constructor. Original credential inputs claim consumer sources
+  before waits, retain actual opened guards before the final SQL wait and recheck
+  original credential/input/cut before completion. No main/record/path/cut selector.
+- Limits: physical source custody and compiled original-input API only; no source
+  environment/Child/clock/Ready/grant/dispatch or actual original Call positive.
+  Main remains unselected. Environment2, jobs/key storage3, actual consumer4,
+  clock/eight leases5/focused joins6 and coupling/Node grant/producer/VM/paid/
+  accounting/composed/full remain separate; source hashes renew no qualification.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — actual3851972c/R1367/hooks0/225.766617084s/
+  all5 banks, brief0/untracked/Git clean consumed before ownership/code. Read
+  original Rust credential/cell/source inputs/endpoint/Child/native jobs/root
+  cleanup/source guards, fixed environment and import collector, relevant roadmap
+  14.3/14.6/17.4/book. Existing source guard starts at EOF-only preparation main;
+  future consumer must retain actual source main's closure rather than substitute
+  a namespace label. Decompose original factory4.3 into6 bounded coherent stages.
+- [x] **FIX** — separately fixed main/scope/record constructor uses existing finite
+  fail-closed flat-import walker and native complete-byte/hash/namespace/read-only/
+  ACL/same-volume/name/stamp/FD guards. Old preparation constructor and record stay
+  unchanged. Native constructors accept no record/entrypoint. Original credential
+  slot retains once claim before SQL wait and actual source guards before final
+  wait; incomplete/canceled claim is unreissuable. Public no-argument
+  prepare_consumer_sources/check_consumer_sources recheck actual credential/input/
+  root/tight cut after awaits. Count is DATA, no typed source-use or paid permit.
+  Terminal source slot has no Host/key/native job backreference; no mutex spans
+  awaits. Existing terminal-cell physical fixture initializes new empty slot.
+- [x] **ADDRESSED / RE-DERIVE** — new closed
+  .doctrine/mailbox_source_worker_sources.json is actual main50 files/369906 bytes/
+  namespace303. Independently collect and compare unchanged old94/851425-byte/
+  namespace303 record; newmain alone added,49 shared source entries keep exact
+  old hashes/bytes and45 preparation-only inputs excluded by actual import walk.
+  Every50 input/name/hash reviewed, no generic snapshot blessing. Actual native
+  cargo test -p reasonbraid-node --lib
+  compiled_consumer_main_custody_is_distinct_and_retains_actual_imports --jobs1
+  -- --nocapture --test-threads=1 exits0/23.832866417s at01:35:46Z, compilation
+ 23.01s/test1/234 filtered/0.04s. Both record families refuse substitution; actual
+  installed50-file read-only/CLOEXEC custody/repeated namespace checks/expired cut
+  refuse. Original new public APIs type-check, no original Call execution claimed.
+- [x] **NO REGRESSION / FALSIFY / FOCUSED** — canonical project_env --run
+  test_mailbox_worker_sources.py exits0/0.564393833s,7 tests0.006s. Actual bytes/
+  changed/missing/extra/import/namespace/record/schema/duplicate/type/bound/symlink
+  controls, independent preparation/consumer roots and changed consumer helper
+  leaves preparation record unchanged. Directly affected small Rust source module
+  cargo test -p reasonbraid-node --lib
+  node::mailbox::host::startup::sources::files::tests:: --jobs1 -- --nocapture
+  --test-threads=1 exits0/0.679984083s at01:37:48Z,5 tests/230 filtered/0.11s.
+  First normal commit1/215.891154s: task gate requires NO REGRESSION as bullet
+  lead-in; FALSIFY first failed that documented label rule despite recorded
+  checks. Reproduce actual gate receipt/log; move NO REGRESSION to lead-in,
+  same owned leaf/evidence, no policy or code change. Remaining gates/7 controls
+  pass in that attempt; regenerate book before normal retry.
+  Actual old/new source custody, same-byte replacement/changed bytes/hardlink/
+  mode/namespace/directory/inheritance faults, snapshot schema/cut/symlink and
+  portable generated-cache names. No broad suite/native matrix repeated; no
+  source/runtime/provider/VM child started. Full logs/actual receipts retained
+  under target/mailbox-consumer-sources_2026-11-11. Actual admission01:35:31Z76%
+  free, cargo jobs1/testthreads1/planned<3GiB, serial/no measured peak/idle claim.
+- [x] **DURABILITY / LOCKSTEP** — new record fixed root/scope/list/count/hashes
+  and committed physical falsifiers rederive the claim without runtime telemetry.
+  Existing preparation record/product Python bytes/namespace unchanged. Selected
+ 470 exact3 reviewed Rust hashes only: credential inputs API/slot, cell fixture
+  initialization, shared source guard/consumer constructor; all other source
+  entries/profile/program/eight qualification IDs preserved. No runtime renewal.
+  Book documents exact API/lifetimes/closures, count as DATA and unimplemented
+  consumer stages. Task/frontier/index/MEMORY current. Freeze/derive pages/normal
+  hooks/commit/brief0/clean before environment2; no other repository/submodule
+  write or push. Later original Call positive/full proof retains separate owners.
+- Commit: REASONBRAID-REPAIR-1368 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.1).

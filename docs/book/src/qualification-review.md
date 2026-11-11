@@ -344,6 +344,17 @@ exports no internal rows/counts. Namespace301->303 only, whole94/851425-byte/
 selected470 premises/qualification IDs unchanged. Bounded source protocol/main
 component closes; original consumer/source closure/key/cut/jobs/coupling/Node
 grant/producer/VM/paid/accounting/composed/full remain separate, main unselected.
+Original credential inputs now claim/retain actual consumer-main source files
+before waits and recheck current original inputs/cut after awaits. Fixed separate
+consumer record50/369906 bytes/namespace303; old preparation94/851425 bytes/
+namespace303 unchanged,49 shared hashes identical. Native read-only file custody
+and record substitution/expiry plus existing replacement/flags/namespace controls
+pass in a focused5-case Rust bank;7 Python source-record controls pass. Public
+original-input APIs type-check, no original Call/Child/grant/dispatch activation.
+Selected470 changes exactly3 reviewed Rust hashes, preserving all other premises/
+profile/program/eight qualification IDs. Environment, registered source/native
+jobs/key retirement, actual consumer/clock/coupling/grant/producer/composed/full
+remain separately owned; main still unselected.
 A controlled legacy counterexample also reproduces old response
 facts rebinding to another valid request through a mutable lease field. The lease
 and stream now pin original request identity;10 response/9 completion/9 credential

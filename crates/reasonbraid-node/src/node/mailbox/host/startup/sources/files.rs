@@ -13,6 +13,10 @@ use sha2::{Digest, Sha256};
 const RECORD: &str = include_str!("../../../../../../../../.doctrine/mailbox_worker_sources.json");
 const SCRIPT: &str = "scripts/harness_mailbox_worker.py";
 const SCOPE: &str = "unselected-mailbox-worker-flat-source-review";
+const CONSUMER_RECORD: &str =
+    include_str!("../../../../../../../../.doctrine/mailbox_source_worker_sources.json");
+const CONSUMER_SCRIPT: &str = "scripts/harness_mailbox_source_worker.py";
+const CONSUMER_SCOPE: &str = "unselected-mailbox-source-main-flat-source-review";
 const MAX_FILES: usize = 128;
 const MAX_BYTES: u64 = 1024 * 1024;
 const MAX_NAMESPACE: usize = 2048;
@@ -67,17 +71,23 @@ struct Snapshot {
 }
 impl Snapshot {
     fn parse(data: &str) -> io::Result<Self> {
+        Self::parse_fixed(data, SCRIPT, SCOPE)
+    }
+    fn parse_consumer(data: &str) -> io::Result<Self> {
+        Self::parse_fixed(data, CONSUMER_SCRIPT, CONSUMER_SCOPE)
+    }
+    fn parse_fixed(data: &str, script: &str, scope: &str) -> io::Result<Self> {
         if data.is_empty() || data.len() > MAX_RECORD {
             return Err(refused("bounded compiled mailbox source record required"));
         }
         let snapshot: Self = serde_json::from_str(data)
             .map_err(|_| refused("closed compiled mailbox source record required"))?;
         if snapshot.version != 1
-            || snapshot.scope != SCOPE
-            || snapshot.entrypoint != SCRIPT
+            || snapshot.scope != scope
+            || snapshot.entrypoint != script
             || snapshot.sources.is_empty()
             || snapshot.sources.len() > MAX_FILES
-            || !snapshot.sources.contains_key(SCRIPT)
+            || !snapshot.sources.contains_key(script)
             || snapshot.namespace.len() > MAX_NAMESPACE
             || snapshot.namespace.windows(2).any(|pair| pair[0] >= pair[1])
             || snapshot
@@ -238,6 +248,15 @@ impl WorkerSources {
     pub(super) fn open(deadline: Instant) -> io::Result<Self> {
         cut(deadline)?;
         let snapshot = Snapshot::parse(RECORD)?;
+        Self::open_snapshot(snapshot, deadline)
+    }
+    /// Fixed actual source main only. Callers cannot supply a record or entry.
+    pub(super) fn open_consumer(deadline: Instant) -> io::Result<Self> {
+        cut(deadline)?;
+        let snapshot = Snapshot::parse_consumer(CONSUMER_RECORD)?;
+        Self::open_snapshot(snapshot, deadline)
+    }
+    fn open_snapshot(snapshot: Snapshot, deadline: Instant) -> io::Result<Self> {
         let root = File::from(open(
             reasonbraid_core::repository_root()?,
             DIRECTORY,
@@ -385,6 +404,34 @@ mod tests {
 
     fn root(fixture: &Fixture) -> File {
         File::from(open(fixture.path(), DIRECTORY, Mode::empty()).unwrap())
+    }
+
+    #[test]
+    fn compiled_consumer_main_custody_is_distinct_and_retains_actual_imports() {
+        let snapshot = Snapshot::parse_consumer(CONSUMER_RECORD).unwrap();
+        assert!(Snapshot::parse(CONSUMER_RECORD).is_err());
+        assert!(Snapshot::parse_consumer(RECORD).is_err());
+        assert_eq!(snapshot.entrypoint, CONSUMER_SCRIPT);
+        assert!(snapshot.sources.contains_key(CONSUMER_SCRIPT));
+        assert!(!snapshot.sources.contains_key(SCRIPT));
+        let cut = Instant::now() + Duration::from_secs(5);
+        let owner = WorkerSources::open_consumer(cut).unwrap();
+        assert_eq!(owner.count(), snapshot.sources.len());
+        assert_eq!(owner.namespace, snapshot.namespace);
+        owner.check().unwrap();
+        owner.check().unwrap();
+        for held in owner.files.values() {
+            assert!(fcntl_getfd(&held.file).unwrap().contains(FdFlags::CLOEXEC));
+            assert_eq!(
+                fcntl_getfl(&held.file).unwrap() & OFlags::ACCMODE,
+                OFlags::RDONLY
+            );
+        }
+        assert!(WorkerSources::open_consumer(Instant::now()).is_err());
+        let mut changed: serde_json::Value = serde_json::from_str(CONSUMER_RECORD).unwrap();
+        changed["entrypoint"] = serde_json::json!(SCRIPT);
+        assert!(Snapshot::parse_consumer(&changed.to_string()).is_err());
+        println!("mailbox consumer source custody witness: fixed actual main import closure and preparation closure refuse substitution; actual read-only/CLOEXEC files, original namespace and repeated checks retained; no Child/Node/source-use qualification");
     }
 
     #[test]

@@ -19,6 +19,9 @@ ROOT = Path(__file__).resolve().parents[1]
 RECORD = '.doctrine/mailbox_worker_sources.json'
 ENTRYPOINT = 'scripts/harness_mailbox_worker.py'
 SCOPE = 'unselected-mailbox-worker-flat-source-review'
+CONSUMER_RECORD = '.doctrine/mailbox_source_worker_sources.json'
+CONSUMER_ENTRYPOINT = 'scripts/harness_mailbox_source_worker.py'
+CONSUMER_SCOPE = 'unselected-mailbox-source-main-flat-source-review'
 MAX_FILES = 128
 MAX_SOURCE_BYTES = 1024 * 1024
 MAX_NAMESPACE = 2048
@@ -28,6 +31,14 @@ IGNORED_NAMESPACE = frozenset({'scripts/__pycache__', 'scripts/__pycache__/',
 
 
 def snapshot(inventory, tracked, read):
+    return _snapshot(inventory, tracked, read, ENTRYPOINT, SCOPE)
+
+
+def consumer_snapshot(inventory, tracked, read):
+    return _snapshot(inventory, tracked, read, CONSUMER_ENTRYPOINT, CONSUMER_SCOPE)
+
+
+def _snapshot(inventory, tracked, read, entrypoint, scope):
     """Collect finite DATA, using the existing fail-closed flat-import walker."""
     if len(inventory) > MAX_NAMESPACE or any(
             type(name) is not str or not shared.canonical(name[:-1] if name.endswith('/') else name)
@@ -45,14 +56,22 @@ def snapshot(inventory, tracked, read):
             raw[name] = data
             total += len(data)
         return raw[name]
-    inputs = shared.python_inputs(inventory, tracked, bounded, roots=(ENTRYPOINT,))
-    return {'version': 1, 'scope': SCOPE, 'entrypoint': ENTRYPOINT,
+    inputs = shared.python_inputs(inventory, tracked, bounded, roots=(entrypoint,))
+    return {'version': 1, 'scope': scope, 'entrypoint': entrypoint,
             'namespace': sorted(inventory - IGNORED_NAMESPACE),
             'sources': {name: {'bytes': len(raw[name]), 'sha256': digest}
                         for name, digest in sorted(inputs.items())}}
 
 
 def collect(root=ROOT):
+    return _collect(root, snapshot)
+
+
+def collect_consumer(root=ROOT):
+    return _collect(root, consumer_snapshot)
+
+
+def _collect(root, snapshotter):
     tracked = set(subprocess.check_output(['git', '-c', 'submodule.recurse=false', 'ls-files'],
                                         cwd=root, text=True).splitlines())
     inventory = set()
@@ -81,7 +100,7 @@ def collect(root=ROOT):
             portable.add(entry + '/')
     if inventory - IGNORED_NAMESPACE != portable - IGNORED_NAMESPACE:
         raise ValueError('untracked or missing mailbox search entries require review; generated caches are not source inputs')
-    return snapshot(inventory, tracked, lambda name: shared.read_source(root, name))
+    return snapshotter(inventory, tracked, lambda name: shared.read_source(root, name))
 
 
 def _canonical(value):
@@ -114,6 +133,10 @@ def self_test():
     inventory = set(bodies)
     expected = snapshot(inventory, inventory, bodies.__getitem__)
     assert not breaches(decode(json.dumps(expected).encode()), expected)
+    consumer_bodies = {CONSUMER_ENTRYPOINT: b'import helper\n', 'scripts/helper.py': b'VALUE = 1\n'}
+    consumer = consumer_snapshot(set(consumer_bodies), set(consumer_bodies), consumer_bodies.__getitem__)
+    assert consumer['entrypoint'] == CONSUMER_ENTRYPOINT and consumer['scope'] == CONSUMER_SCOPE
+    assert ENTRYPOINT not in consumer['sources'] and breaches(consumer, expected)
     for field, value in (('version', True), ('scope', 'selected'), ('entrypoint', 'scripts/foreign.py'),
                          ('namespace', []), ('sources', {}), ('extra', 1)):
         changed = copy.deepcopy(expected)
@@ -150,14 +173,17 @@ def main():
         print('usage: check_mailbox_worker_sources.py [--self-test]', file=sys.stderr)
         return 2
     try:
-        expected = collect()
-        errors = breaches(decode(shared.read_source(ROOT, RECORD)), expected)
-        if errors:
-            raise ValueError('; '.join(errors))
+        counts = []
+        for record, collector in ((RECORD, collect), (CONSUMER_RECORD, collect_consumer)):
+            expected = collector()
+            errors = breaches(decode(shared.read_source(ROOT, record)), expected)
+            if errors:
+                raise ValueError(record + ': ' + '; '.join(errors))
+            counts.append(len(expected['sources']))
     except (OSError, ValueError, SyntaxError, RecursionError) as error:
         print('MAILBOX-WORKER-SOURCES: ' + str(error), file=sys.stderr)
         return 1
-    print(f'MAILBOX-WORKER-SOURCES: OK — {len(expected["sources"])} flat local files; unselected static DATA, no runtime permit')
+    print(f'MAILBOX-WORKER-SOURCES: OK — preparation{counts[0]}/consumer{counts[1]} flat local files; unselected static DATA, no runtime permit')
     return 0
 
 

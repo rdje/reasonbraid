@@ -3606,9 +3606,10 @@ cancellation and the separately instrumented pending-cleanup proof below also pa
 
 This main remains **unselected**. The reviewed flat closure still starts from
 the existing EOF-only preparation main, which is unchanged. It now includes the
-parent library (94 files/851,425 bytes); the new main is a reviewed namespace
-entry only. Original Rust factory integration must review and retain its actual
-main-rooted source closure before activation. Selected source premises470 and
+parent library (94 files/851,425 bytes). A separate fixed consumer record now
+reviews the actual source main's50-file/369,906-byte closure, with original
+credential-owned native file custody described below. Original Rust factory
+integration must retain that actual closure through source jobs before activation. Selected source premises470 and
 implementation namespace297 preserve profile/program/eight qualification identifiers; static
 inclusion renews no runtime qualification. Original Node/source/key/cut binding,
 fresh authorization, producer/VM/paid/accounting and full proof remain later.
@@ -4181,6 +4182,42 @@ without retaining an original slot. Preparation claims once before checks/I/O;
 duplicate or failed attempts never reset it or cancel the first successful loan.
 A surviving loan must end before final key retirement. No pipe, metadata check
 or loan supplies original Node/source admission, consumer use or paid permission.
+
+The original credential also owns a once-claimed consumer source closure:
+
+```rust
+let observed_count = credential.prepare_consumer_sources().await?;
+credential.check_consumer_sources().await?;
+// Count is DATA. No environment, Child, Ready, grant or dispatch is produced.
+```
+
+The no-argument factory derives its fixed main, repository root and tighter cut
+from the actual original inputs. It registers its claim before SQL waits, keeps
+opened native guards on the original credential slot before the final wait, and
+rechecks credential/input/root/cut afterward. Losing or canceling a caller leaves
+that same claim and any opened files retained; it cannot issue a second claim.
+The independent check requires the completed original claim and rechecks after
+its own await. No storage mutex spans a wait. Terminal source guards contain no
+Host, key or native-job backreference.
+
+The closed `.doctrine/mailbox_source_worker_sources.json` records the actual
+`harness_mailbox_source_worker.py` import closure:50 files/369,906 bytes and the
+same303-entry search namespace. The existing preparation record remains94 files/
+851,425 bytes, unchanged. Their49 shared files retain identical hashes; the source
+main is the one new input, and45 preparation-only inputs fall outside its import
+walk. Native fixed constructors reject substituting either record for the other;
+they accept no caller record/entrypoint. Complete byte/hash checks, read-only/
+CLOEXEC descriptors, same-volume/name/stamp/ACL checks and namespace pinning use
+the existing physical guard. The required source checker rederives both records.
+
+Seven source-record controls and five focused native source-guard tests pass,
+including actual installed main custody, expired cuts, record substitution and
+the existing replacement/permissions/namespace/descriptor falsifiers. The new
+original-input methods type-check; no successful original Call factory is claimed.
+Only three reviewed Rust hashes change in the470 selected premises; profile,
+program and eight qualification identifiers stay unchanged. Environment/builder,
+registered source/native jobs and key retirement, actual consumer, clock/eight
+leases/Ready and current grant/producer/VM/composed/full proof remain later.
 
 Original child cleanup joins the actual registered native readers before
 traversing every actual request/input credential cell, including incomplete

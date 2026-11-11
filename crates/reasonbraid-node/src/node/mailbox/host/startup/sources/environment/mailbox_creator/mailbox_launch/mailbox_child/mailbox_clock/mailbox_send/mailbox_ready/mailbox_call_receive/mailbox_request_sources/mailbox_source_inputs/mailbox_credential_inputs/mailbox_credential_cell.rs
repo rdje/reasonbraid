@@ -948,6 +948,180 @@ mod tests {
     }
 
     #[test]
+    fn terminal_root_credential_close_cannot_retire_storage_before_unstarted_job_drain() {
+        use crate::node::host_admission::{MailboxSourceEndpoint, MailboxSourceEnvironment};
+        use crate::node::mailbox::host::startup::sources::files::WorkerSources;
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_time()
+            .build()
+            .unwrap();
+        runtime.block_on(async {
+            let (_fixture, path) = setup();
+            let cut = Instant::now() + Duration::from_secs(5);
+            let cell = cell(&path, cut);
+            let slot = super::super::CredentialSlot {
+                source_jobs: super::super::SourceRegistry::new(cell.clone()),
+                files: cell.clone(),
+                version: "v1".into(),
+                held: AtomicBool::new(false),
+                consumer_sources: std::sync::OnceLock::new(),
+            }; // Deliberately incomplete original typed slot; cleanup needs no held alias.
+            let environment = Arc::new(MailboxSourceEnvironment::open(cut).unwrap());
+            let (endpoint, _pair) = MailboxSourceEndpoint::physical_for_control(cut).unwrap();
+            let jobs = slot
+                .source_jobs
+                .claim()
+                .unwrap()
+                .prepare(
+                    environment.prepare_builder().unwrap(),
+                    endpoint,
+                    Arc::new(WorkerSources::open_consumer(cut).unwrap()),
+                )
+                .unwrap();
+            let close = slot.close().unwrap_err();
+            assert_eq!(close.kind(), std::io::ErrorKind::WouldBlock);
+            assert!(cell.is_closing() && !cell.is_closed() && cell.files.lock().unwrap().is_some());
+            assert!(!slot.cleanup_joined() && jobs.start().is_err());
+            slot.join_source_jobs().await.unwrap();
+            assert!(matches!(jobs.process().joined_status(), Some(None)));
+            assert!(!slot.cleanup_joined()); // Joined jobs alone do not mean key storage closed.
+            slot.close().unwrap();
+            assert!(slot.cleanup_joined() && cell.is_closed());
+        });
+    }
+
+    #[test]
+    fn terminal_root_credential_cleanup_recovers_canceled_join_before_storage_retirement() {
+        use crate::node::host_admission::{MailboxSourceEndpoint, MailboxSourceEnvironment};
+        use crate::node::mailbox::host::startup::sources::files::WorkerSources;
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_time()
+            .build()
+            .unwrap();
+        runtime.block_on(async {
+            let (_fixture, path) = setup();
+            let cut = Instant::now() + Duration::from_secs(5);
+            let cell = cell(&path, cut);
+            let slot = super::super::CredentialSlot {
+                source_jobs: super::super::SourceRegistry::new(cell.clone()),
+                files: cell.clone(),
+                version: "v1".into(),
+                held: AtomicBool::new(false),
+                consumer_sources: std::sync::OnceLock::new(),
+            };
+            let environment = Arc::new(MailboxSourceEnvironment::open(cut).unwrap());
+            let (endpoint, _pair) = MailboxSourceEndpoint::physical_for_control(cut).unwrap();
+            let jobs = slot
+                .source_jobs
+                .claim()
+                .unwrap()
+                .prepare(
+                    environment.prepare_builder().unwrap(),
+                    endpoint,
+                    Arc::new(WorkerSources::open_consumer(cut).unwrap()),
+                )
+                .unwrap();
+            let (entered_tx, entered_rx) = mpsc::sync_channel(1);
+            let (release_tx, release_rx) = mpsc::channel();
+            jobs.pause_for_control(false, entered_tx, release_rx);
+            jobs.start().unwrap();
+            let end = Instant::now() + Duration::from_secs(2);
+            while !jobs.process().control_published()
+                && jobs.process().first_error().is_none()
+                && Instant::now() < end
+            {
+                tokio::time::sleep(Duration::from_millis(2)).await;
+            }
+            let clock = jobs.process().receive_clock();
+            let stopped = slot.stop_source_jobs(); // Root does this before its first await.
+            let mut joining = Box::pin(slot.join_source_jobs());
+            let pending = std::future::poll_fn(|cx| {
+                std::task::Poll::Ready(std::future::Future::poll(joining.as_mut(), cx).is_pending())
+            })
+            .await;
+            drop(joining);
+            let paused = entered_rx.recv_timeout(Duration::from_secs(2));
+            let refused_close = slot.close();
+            let retained = cell.borrower.lock().unwrap().is_some()
+                && cell.files.lock().unwrap().is_some()
+                && !cell.is_closed();
+            let incomplete = !slot.cleanup_joined();
+            let released = release_tx.send(()); // Always consume actual handles before assertions.
+            let joined = slot.join_source_jobs().await;
+            let before_storage_close = slot.cleanup_joined();
+            let closed = slot.close();
+            assert!(
+                clock.is_ok() && stopped.is_ok() && pending && paused.is_ok() && released.is_ok()
+            );
+            assert_eq!(
+                refused_close.unwrap_err().kind(),
+                std::io::ErrorKind::WouldBlock
+            );
+            assert!(
+                retained && incomplete && !before_storage_close && joined.is_ok() && closed.is_ok()
+            );
+            assert!(
+                matches!(jobs.process().joined_status(),Some(Some(value)) if value.code()==Some(1))
+            );
+            assert!(slot.cleanup_joined() && cell.is_closed());
+        });
+        println!("mailbox root credential drain witness: incomplete typed slot stops actual source/key before wait; canceled join retains real native loan/storage, direct close refuses despite source1; recovery consumes both native handles before actual key closes, no successful Call/Node proof");
+    }
+
+    #[test]
+    fn terminal_root_credential_cleanup_retains_panic_failure_after_actual_handle_and_storage_drain(
+    ) {
+        use crate::node::host_admission::{MailboxSourceEndpoint, MailboxSourceEnvironment};
+        use crate::node::mailbox::host::startup::sources::files::WorkerSources;
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_time()
+            .build()
+            .unwrap();
+        runtime.block_on(async {
+            let (_fixture, path) = setup();
+            let cut = Instant::now() + Duration::from_secs(5);
+            let cell = cell(&path, cut);
+            let slot = super::super::CredentialSlot {
+                source_jobs: super::super::SourceRegistry::new(cell.clone()),
+                files: cell.clone(),
+                version: "v1".into(),
+                held: AtomicBool::new(false),
+                consumer_sources: std::sync::OnceLock::new(),
+            };
+            let environment = Arc::new(MailboxSourceEnvironment::open(cut).unwrap());
+            let (endpoint, _pair) = MailboxSourceEndpoint::physical_for_control(cut).unwrap();
+            let jobs = slot
+                .source_jobs
+                .claim()
+                .unwrap()
+                .prepare(
+                    environment.prepare_builder().unwrap(),
+                    endpoint,
+                    Arc::new(WorkerSources::open_consumer(cut).unwrap()),
+                )
+                .unwrap();
+            jobs.process().panic_after_publish_for_control();
+            jobs.start().unwrap();
+            jobs.wait_native_for_control().await.unwrap_err();
+            let first = slot.join_source_jobs().await.unwrap_err();
+            let closed = slot.close().unwrap_err();
+            let repeated = slot.join_source_jobs().await.unwrap_err();
+            let retained = closed
+                .get_ref()
+                .and_then(|error| error.downcast_ref::<Arc<std::io::Error>>())
+                .unwrap();
+            assert!(Arc::ptr_eq(&first, retained) && Arc::ptr_eq(&first, &repeated));
+            assert!(
+                slot.cleanup_joined() && cell.is_closed() && cell.files.lock().unwrap().is_none()
+            );
+            assert!(
+                matches!(jobs.process().joined_status(),Some(Some(value)) if value.code()==Some(1))
+            );
+            assert!(cell.uncertain.load(Ordering::Acquire));
+        });
+    }
+
+    #[test]
     fn terminal_active_key_loan_allows_independent_current_metadata_checks() {
         let (_fixture, path) = setup();
         let cell = cell(&path, Instant::now() + Duration::from_secs(5));

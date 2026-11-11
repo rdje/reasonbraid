@@ -181,6 +181,18 @@ impl MailboxSourceJobs {
         let _gate = self.close_registration();
         self.process.first_error().map_or(Ok(()), Err)
     }
+    pub(super) fn cleanup_joined(&self) -> bool {
+        self.closing.load(Ordering::Acquire)
+            && self.native.get().is_none_or(|entry| match entry {
+                Ok(job) => job.is_joined(),
+                Err(_) => true,
+            })
+            && self.cleanup.get().is_some_and(|entry| match entry {
+                Ok(job) => job.is_joined(),
+                Err(_) => true,
+            })
+            && self.process.joined_status().is_some()
+    }
     /// Retain the native drain before awaiting both actual handles. Cleanup
     /// needs no live cut; original errors are never upgraded to success.
     pub(super) async fn cleanup(&self) -> Result<(), Arc<io::Error>> {

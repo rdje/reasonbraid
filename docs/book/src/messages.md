@@ -4278,8 +4278,8 @@ release**, with actual loan/header/file storage still held. Only then does the
 test release and join the publisher and close key storage. The private reply is
 empty. Both this test and the existing native clock/refusal proof pass, as do the
 six existing pipe/cache controls. Stop is a signal, not a Child/reader/job join or
-known-unused/refund proof. Original registry/root integration remains later;
-the terminal process and native start/wait job are described below. Both source records and qualification identifiers stay
+known-unused/refund proof. Original registry/root recovery and the terminal
+process/native start-wait job are described below. Both source records and qualification identifiers stay
 unchanged; five reviewed Rust hashes change in the470 selected premises.
 
 The terminal source builder is now opaque. It retains its actual fixed environment
@@ -4305,8 +4305,8 @@ close; releasing the retained owner leaves no ownership cycle. Other controls
 reject a duplicate start/clock/endpoint handoff, a foreign cut, and a start after
 cleanup. A stopped-before-start error remains the same original object after
 confirmed no-child cleanup. All four controls pass. This fixture uses an actual
-physical pair, not an original prepared Call. Original registry/root ordering
-remains next; successful Call/Node/grant,
+physical pair, not an original prepared Call. Original registry/root recovery
+is described below; successful Call/Node/grant,
 provider/VM/composed/full qualification remain separate. Both source records stay
 unchanged; the selected premise set grows from470 to472 with two native modules
 and eight reviewed Rust hash changes, without renewing qualification identifiers.
@@ -4337,8 +4337,8 @@ uncertain after panic: storage drains, but credential close reports failure. Tha
 does not become a successful call or unused/refund proof. All seven source-job
 controls pass, including the original four. Four Rust hashes change in the472
 selected premises; both source records and qualification identifiers stay fixed.
-This qualifies the physical native cleanup paths exercised here. Original
-root ordering and actual Call/Node integration remain later.
+This qualifies the physical native cleanup paths exercised here. Original root
+recovery is described below; actual Call/Node integration remains later.
 
 The original credential slot now allocates its source-job registry with the
 **same actual key cell**, before credential preparation's first SQL wait. An opaque
@@ -4357,7 +4357,8 @@ remains the same error object on duplicate claim and repeated cleanup. An
 incomplete or late claim creates no Child; that is a cleanup fact and grants no
 unused/refund permission. Registry destruction requests stop; the retained job
 owner and any internal aliases continue to own their actual handles/guards.
-Coordinated root cleanup must still join them before closing key storage.
+Coordinated root cleanup now joins them before closing key storage, as described
+below.
 
 Four focused registry controls pass. The actual `CredentialSlot` fixture retains
 its source job after caller alias loss, drops cleanup while the actual native
@@ -4367,10 +4368,53 @@ lost claims, actual foreign-cut construction failure with identical retained
 error, and preparation arriving after registration closes. Seven affected native
 job controls and the existing slot-loss/key-storage control also pass. This uses
 real physical source resources with a test-constructed credential slot; it does
-not establish original prepared Call/Node admission. Root ordering, public consumer
+not establish original prepared Call/Node admission. Public consumer
 binding/clock/leases/current grant/producer and composed/full proof remain later.
 One registry module and three Rust hashes move the selected premise set from472
 to473; both fixed source records and qualification identifiers remain unchanged.
+
+Original attachment cleanup now reaches retained credentials directly through its
+clock/input/Ready/Call/request/input slots. While closing child registration, it
+stops **all** retained source registries and key admission and requests original
+source EOF before the first native await. This also reaches incomplete claims;
+it requires no live work cut, completed credential alias or newly prepared Call.
+
+After existing Call readers join, cleanup drains every retained source job before
+retiring any key cell. It checks actual native handle consumption and direct-source
+wait status across the whole retained set first. An unconfirmed source join keeps
+all key storage held. A stop flag, source exit alone or completed caller future
+cannot stand in for these joins. Root Joined DATA now also requires source-handle
+drain and key-cell closure. Errors remain errors after confirmed drain; Joined
+does not grant successful preparation, Call output, unused credit or a refund.
+
+Use the same original attachment to recover canceled cleanup:
+
+```rust
+host.finish_local_startup_cleanup().await?;
+// The same method recovers retained handles after an earlier future was dropped.
+// Cleanup outcome and Joined DATA do not grant source/provider use or credit.
+```
+
+Direct `credential.close_credential_inputs()` also requests source/key stop. If
+actual source jobs are not yet joined, it returns `WouldBlock` with storage held.
+The coordinated cleanup above consumes those jobs before key retirement. Manual
+key/stdin borrowers must still return their actual loan; same-thread close keeps
+its existing refusal. Cleanup never renews a cut or creates a new source claim.
+
+Three focused controls pass at the credential interface used by root traversal.
+An incomplete typed slot with an unstarted source builder cannot close storage
+until its native no-child drain is consumed. An actual source exits1 while its
+native thread/key loan stays paused; dropping the join future and attempting direct
+close leaves storage held, then recovery joins both handles before closing it.
+An actual publication panic retains the same underlying error object through
+native drain, credential close and repeated cleanup; key uncertainty stays sticky
+and storage drains without converting failure to success. The existing original
+host control also passes, including canceled real startup/input writes, incomplete
+SQL-blocked source claims and retained cuts/holds. These prove the exercised
+physical interfaces and existing original-host recovery path. The successful
+original Call with source consumer remains pending its producer; composed/full
+verification remains separately owned. Ten Rust hashes change in the473 selected
+premises; both fixed source records and qualification identifiers stay unchanged.
 
 The six directly affected two-pipe controls pass as well. An owned test-instrument
 P2 was reproduced while checking that bank: its old `-I -B -S` probe could read

@@ -38,6 +38,9 @@ pub(super) struct ClockSlot {
     before_send_return: OnceLock<Arc<dyn Fn() + Send + Sync>>,
 }
 impl ClockSlot {
+    pub(super) fn stop_sources(&self) -> Result<(), Arc<std::io::Error>> {
+        self.input.get().map_or(Ok(()), |slot| slot.stop_sources())
+    }
     pub(super) async fn join_input(&self) -> Result<(), Arc<std::io::Error>> {
         let input = match self.input.get() {
             Some(slot) if slot.native.get().is_some() => wait(&slot.native).await,

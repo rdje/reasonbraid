@@ -252,6 +252,17 @@ impl ReadySlot {
             ),
         }
     }
+    pub(in super::super) fn stop_sources(&self) -> Result<(), Arc<io::Error>> {
+        let (calls, poison) = self.call_snapshot();
+        let mut result = poison.map_or(Ok(()), Err);
+        for slot in calls {
+            if let Some(request) = slot.request.get() {
+                let stopped = request.stop_source_jobs();
+                result = result.and(stopped);
+            }
+        }
+        result
+    }
     pub(in super::super) async fn join_calls(&self) -> Result<(), Arc<io::Error>> {
         // Poison never permits skipping actual retained handles. Recover only
         // bookkeeping to join them, and preserve the conservative error.
@@ -263,9 +274,27 @@ impl ReadySlot {
                 result = result.and(joined);
             }
         }
-        // All actual Call readers are joined before closing any retained key
-        // cells. Child close already prevents new registration/open; no current
-        // alias, live cut or complete source factory is needed for this drain.
+        // All source/native jobs across all retained Calls join before closing
+        // any key cell. Child close already stopped registration/key/source EOF;
+        // no live cut or complete factory/alias is needed for this drain.
+        for slot in &calls {
+            if let Some(request) = slot.request.get() {
+                let joined = request.join_source_jobs().await;
+                result = result.and(joined);
+            }
+        }
+        // A returned failure can include lost direct-wait ownership. Refuse
+        // every key retirement unless all actual source joins are confirmed.
+        if !calls.iter().all(|slot| {
+            slot.request
+                .get()
+                .is_none_or(|request| request.source_jobs_joined())
+        }) {
+            return result.and(Err(Arc::new(io::Error::new(
+                io::ErrorKind::WouldBlock,
+                "all original source jobs must join before credential storage closes",
+            ))));
+        }
         for slot in calls {
             if let Some(request) = slot.request.get() {
                 let closed = request.close_credentials().map_err(Arc::new);
@@ -275,10 +304,13 @@ impl ReadySlot {
         result
     }
     pub(in super::super) fn calls_joined(&self) -> bool {
-        self.call_snapshot()
-            .0
-            .iter()
-            .all(|slot| super::super::super::super::joined(&slot.native))
+        self.call_snapshot().0.iter().all(|slot| {
+            super::super::super::super::joined(&slot.native)
+                && slot
+                    .request
+                    .get()
+                    .is_none_or(|request| request.credential_cleanup_joined())
+        })
     }
 }
 

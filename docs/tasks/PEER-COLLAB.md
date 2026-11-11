@@ -37649,7 +37649,7 @@ silently promoted.
                           type-check. Both source records unchanged, selected470
                           exact5 reviewed Rust hashes/no qualification renewal.
                       - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3`
-                        Status: `active`
+                        Status: `done`
                         Goal: Source/native jobs retained before waits, actual
                           source shutdown and joins before key-cell storage
                           retirement. Stop admission separately; never hold
@@ -37871,7 +37871,30 @@ silently promoted.
                               native causes; all actual handles consumed before
                               original root key storage retirement integration.
                         - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3.3`
-                          Status: `pending`
+                          Status: `done`
+                          Owner: REASONBRAID-REPAIR-1376 before code,
+                            cleanf74fb484/brief0/hooks0/215.802217s.
+                          Plan: child cleanup closes registration and traverses
+                            retained clock/input/Ready/Call/request/input/
+                            credential slots to stop all key/source admission/EOF
+                            before first await, no live/complete alias needed.
+                            Join all actual source/native jobs before any key
+                            cell closes; actual handle/status facts extend root
+                            cleanup-joined check. Direct credential close requests
+                            stop but refuses storage retirement until actual
+                            source handles joined. Focused typed-slot native
+                            paused/canceled/incomplete/fault controls plus existing
+                            original root cancellation controls; actual prepared
+                            Call/consumer positive still awaits producer.
+                          Completion: R1376 original root stops all source/key
+                            registration/EOF before first await, joins all actual
+                            source/native handles before any key close. Actual
+                            joined/storage facts extend root drain; direct close
+                            WouldBlock until source joins confirmed. Three typed
+                            native controls0/12.220284s and original-host recovery
+                            control0/6.316014s pass. First panic error retained
+                            after drain, no Call/consumer activation. Ten exact
+                            Rust hashes/selected473, source records unchanged.
                           Goal: original cleanup closes registration/stops key
                             admission/requests source EOF before waiting, joins
                             actual source/native jobs before key storage retire,
@@ -41840,7 +41863,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3.3` | `pending` | R1375 original credential registry/opaque once claim complete with focused physical controls; next root closes all registration/key admission and source EOF before native joins/key retirement; no activation |
+| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.4` | `pending` | R1376 root stop/EOF/source-native-join/key ordering implemented with focused typed native and existing original-host recovery controls; next actual original credential/endpoint consumer factory, no grant/Call activation |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -74989,3 +75012,85 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   pages/normal hooks/brief0/clean before root3.3.3. No push, other repository or
   submodule write. No source grant/dispatch/unused/refund qualification inferred.
 - Commit: REASONBRAID-REPAIR-1375 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3.2.3).
+
+
+## Change record — PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3.3
+
+- Change record: 2026-11-11 | REASONBRAID-REPAIR-1376 | Join original source jobs before root key storage retirement
+- Behavior: original child cleanup closes registration and traverses retained
+  clock/input/Ready/Call/request/input/credential slots to stop all original key/
+  source registration/EOF before its first native await. All retained source jobs
+  drain before any key closes, including incomplete/canceled claims; unconfirmed
+  actual joins keep all storage held. Root Joined DATA includes actual source
+  handle/status drain and key closure. Direct credential close requests stop but
+  returns WouldBlock with storage held until source jobs join.
+- Limits: focused actual physical source/key/typed credential interface controls
+  and existing original-host cancellation/incomplete-factory recovery. No successful
+  original Call plus source consumer: that still needs producer4.4.6.4/actual
+  consumer3.4/clock3.5/coupling/grant; composed/full verification remains separate.
+  Source1 without preparation expected; actual source wait-loss fault not injected
+  here. Guard conservatively refuses storage without confirmed direct-wait and
+  actual native join facts. Panic/poison remains failure after storage drains,
+  Joined DATA grants no success/known-unused/refund. Main stays unselected and
+  qualification identifiers unchanged.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — actualf74fb484/R1375/hooks0/215.802217416s,
+  brief0/untracked/Git clean consumed before R1376 ownership/code. Read root
+  lifecycle close/delegation through source/environment/channel/Child, clock/
+  input/Ready/Call joins and retained request/input/credential close, actual
+  source registry/native cleanup, key storage/borrower drain and book/roadmap
+  14.3/14.6/17.4. Existing root waited existing native pipeline then directly
+  closed retained credential cells, without requesting source EOF/key stop or
+  consuming new source jobs first. Actual retained slots must supply stop/drain
+  even if no complete public alias/caller future remains; no metadata grant used.
+- [x] **FIX** — child gate closes all registration, traverses original retained
+  slots and requests all source/key stops/EOF before cleanup job creation/first
+  wait. No new factory/current admission/renewed cut. Existing Call readers join,
+  then all retained source jobs join, then global confirmed-source-join guard,
+  then all key cells close. Join/status predicates use actual NativeJob handle
+  consumption plus process direct-wait/no-child state, not a stop/phase/count.
+  Direct close stops registry/key/EOF but refuses WouldBlock before any storage
+  close if source joins incomplete. Confirmed joins permit actual storage drain
+  while retaining first source error Arc inside IO error; uncertainty stays
+  sticky. Root cleanup-joined predicate now includes actual source joins/key
+  closure. No registry/metadata mutex over await/native wait or native root refs.
+- [x] **ADDRESSED / ACTUAL NATIVE** — canonical project_env cargo test -p
+  reasonbraid-node --lib terminal_root_credential_ --jobs1 -- --nocapture
+  --test-threads=1 exits0/12.220284500s at04:03:04Z, compilation10.89s,3 tests/
+  252 filtered/0.55s, no warnings. Incomplete typed slot/unstarted actual fixed
+  builder refuses direct close while key storage held; actual native no-child
+  drain then key closure, cleanup joined only afterward. Actual fixed source/
+  50-file environment/pair/clock/EOF yields source1 while native thread/key loan
+  paused; original stop before wait, join future polled Pending/dropped, direct
+  close WouldBlock with real file/borrower held. Release/recovery consumes both
+  native handles then closes storage. Actual publication panic drains same Child
+  inside loan; source/native error retained with identical underlying Arc through
+  credential close/repeated cleanup. Storage removed/uncertainty sticky/close
+  error, never success upgrade. Physical typed fixture, not prepared Call proof.
+- [x] **NO REGRESSION / ORIGINAL RECOVERY** — same canonical cargo test -p
+  reasonbraid-node --lib
+  preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reconstructing_rows
+  --jobs1 -- --nocapture --test-threads=1 exits0/6.316013791s at04:03:16Z,
+  1 test/254 filtered/6.13s, no warnings. Actual original local attachment/full
+  hold/cuts survive canceled SQL/startup/input writes and cleanup-future aborts;
+  source registration closes without complete alias, actual startup/clock/input/
+  cleanup handles consumed, first refusals retained. Incomplete SQL-blocked source
+  claim closes before resumed file I/O; canceled Call source binding retains first
+  cut/full hold, no replacement hold/grant/credit. Controlled HTTP/SQLite/lease/
+  clock and actual native EOF, not issuer/TLS/VM/provider/full qualification.
+  Initial typed3 bank0/23.071967s retained separately; final rerun after review
+  added global all-source-confirmed guard before any key retirement. Full rust/
+  original logs and native receipts in target/mailbox-root-source-cleanup_2026-11-11.
+  Admission04:01:21Z86% free, serial jobs1/testthreads1/planned<3GiB, no measured
+  peak/idle claim. No broad/full suite between feature implementation slices.
+- [x] **LOCKSTEP** — selected473 exactly ten reviewed Rust hashes: original
+  Child/clock/input/Call/request/source-input/credential traversal, terminal
+  source registry/native join facts and three typed native controls. Both fixed
+  source records94/851425 and50/369906 bytes/namespace303 unchanged; all other
+  sources/profile/program/eight qualification IDs preserved, no runtime renewal.
+  Book explains original recovery command, before-wait stop/all-joins-before-key
+  order, direct-close example/refusal and actual proof limits. Task/frontier/index/
+  MEMORY current; freeze/derive pages/normal hooks/brief0/clean before actual
+  consumer3.4. No push/other-repository/submodule write; actual original Call and
+  composed/full verification remain owned.
+- Commit: REASONBRAID-REPAIR-1376 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3.3).

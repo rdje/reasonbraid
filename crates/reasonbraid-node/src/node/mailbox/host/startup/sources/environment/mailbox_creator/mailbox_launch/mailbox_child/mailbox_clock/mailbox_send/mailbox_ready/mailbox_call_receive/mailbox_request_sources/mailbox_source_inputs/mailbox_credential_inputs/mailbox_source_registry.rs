@@ -106,6 +106,14 @@ impl SourceRegistry {
             .as_ref()
             .map_or(Ok(()), |error| Err(error.clone()))
     }
+    pub(super) fn cleanup_joined(&self) -> bool {
+        let state = self.lock();
+        state.closing
+            && match &state.jobs {
+                Some(Ok(jobs)) => jobs.cleanup_joined(),
+                Some(Err(_)) | None => true, // No source job was constructed.
+            }
+    }
     #[cfg(test)]
     pub(super) fn retained_for_control(&self) -> Option<Arc<MailboxSourceJobs>> {
         self.lock()

@@ -252,7 +252,7 @@ pub(super) async fn finish_cleanup(
     slot: &ChildSlot,
     physical: Arc<crate::node::host_admission::MailboxChannel>,
 ) -> Result<(), MailboxHostError> {
-    {
+    let sources = {
         let _gate = slot
             .gate
             .lock()
@@ -260,11 +260,18 @@ pub(super) async fn finish_cleanup(
         // Close registration atomically with cleanup creation. No start job
         // can appear after cleanup observes an initially absent start job.
         slot.closing.store(true, Ordering::Release);
+        // Stop every retained original source/key before the first native wait,
+        // including incomplete credentials and a caller-canceled source claim.
+        let sources = slot
+            .clock
+            .get()
+            .map_or(Ok(()), |clock| clock.stop_sources());
         slot.cleanup.get_or_init(|| {
             NativeJob::spawn("rb-mailbox-cleanup", move || physical.finish_child())
                 .map_err(Arc::new)
         });
-    }
+        sources
+    };
     let start = if slot.start.get().is_some() {
         wait(&slot.start).await
     } else {
@@ -284,7 +291,7 @@ pub(super) async fn finish_cleanup(
     } else {
         Ok(())
     };
-    let start = start.and(clock).and(input);
+    let start = start.and(clock).and(input).and(sources);
     let cleanup = wait(&slot.cleanup).await;
     if cleanup.is_ok()
         && joined(&slot.start)

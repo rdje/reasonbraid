@@ -285,6 +285,9 @@ impl PreparedMailboxHostInput {
     }
 }
 impl SendSlot {
+    pub(super) fn stop_sources(&self) -> Result<(), Arc<io::Error>> {
+        self.ready.get().map_or(Ok(()), |slot| slot.stop_sources())
+    }
     pub(super) async fn join_ready(&self) -> Result<(), Arc<io::Error>> {
         match self.ready.get() {
             Some(slot) => {

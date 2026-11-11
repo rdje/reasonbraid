@@ -56,7 +56,29 @@ impl CredentialSlot {
         self.files.check()
     }
     pub(super) fn close(&self) -> io::Result<()> {
-        self.files.close()
+        let stopped = self.source_jobs.request_stop();
+        if !self.source_jobs.cleanup_joined() {
+            return Err(io::Error::new(
+                io::ErrorKind::WouldBlock,
+                "original source jobs must join before credential storage closes",
+            ));
+        }
+        let closed = self.files.close();
+        stopped
+            .map_err(|error| io::Error::new(error.kind(), error))
+            .and(closed)
+    }
+    pub(super) fn stop_source_jobs(&self) -> Result<(), Arc<io::Error>> {
+        self.source_jobs.request_stop()
+    }
+    pub(super) async fn join_source_jobs(&self) -> Result<(), Arc<io::Error>> {
+        self.source_jobs.cleanup().await
+    }
+    pub(super) fn cleanup_joined(&self) -> bool {
+        self.source_jobs_joined() && self.files.is_closed()
+    }
+    pub(super) fn source_jobs_joined(&self) -> bool {
+        self.source_jobs.cleanup_joined()
     }
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -466,7 +488,8 @@ impl PreparedMailboxHostCredentialInputs {
     }
     /// Stop this actual lease without admission/cut checks. Waits for active
     /// terminal borrowed scopes before dropping actual key/FD storage. Native
-    /// jobs must still be joined separately; no zeroization/unused/refund proof.
+    /// Source jobs must join first, otherwise returns WouldBlock with storage
+    /// retained. No zeroization/unused/refund proof.
     pub fn close_credential_inputs(&self) -> Result<(), MailboxHostError> {
         self.slot.close().map_err(MailboxHostError::Source)
     }

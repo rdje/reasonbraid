@@ -249,6 +249,27 @@ impl PreparedMailboxHostSourceInputs {
 }
 
 impl InputSlot {
+    pub(super) fn stop_source_jobs(&self) -> Result<(), std::sync::Arc<std::io::Error>> {
+        self.credential
+            .get()
+            .map_or(Ok(()), |slot| slot.stop_source_jobs())
+    }
+    pub(super) async fn join_source_jobs(&self) -> Result<(), std::sync::Arc<std::io::Error>> {
+        match self.credential.get() {
+            Some(slot) => slot.join_source_jobs().await,
+            None => Ok(()),
+        }
+    }
+    pub(super) fn credential_cleanup_joined(&self) -> bool {
+        self.credential
+            .get()
+            .is_none_or(|slot| slot.cleanup_joined())
+    }
+    pub(super) fn source_jobs_joined(&self) -> bool {
+        self.credential
+            .get()
+            .is_none_or(|slot| slot.source_jobs_joined())
+    }
     pub(super) fn close_credentials(&self) -> std::io::Result<()> {
         match self.credential.get() {
             Some(slot) => slot.close(),

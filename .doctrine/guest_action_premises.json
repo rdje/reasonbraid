@@ -706,10 +706,10 @@
       "sha256": "aeff4959226117fa089cb110f3f1961d00322f693e42f908a427d18eaf8f05d4"
     },
     "crates/reasonbraid-node/src/node/mailbox/host/startup/sources.rs": {
-      "sha256": "c646c0007f0d751886e850f2c20fbff83856e0acfd3f74c14af0724b419deafc"
+      "sha256": "74d5b98efbd7cf3c6bf850560747c1f74c007daf0bb5b57a9c375a00451ec86a"
     },
     "crates/reasonbraid-node/src/node/mailbox/host/startup/sources/environment.rs": {
-      "sha256": "d909f0b962d791bd9f0f13ef88753b5136e126a58ae215d81f8b396f2d517f8e"
+      "sha256": "c076378414b9695089c38fb2b60d6576a4b266ea4ed418f2eb63c55039b18c5c"
     },
     "crates/reasonbraid-node/src/node/mailbox/host/startup/sources/environment/mailbox_creator.rs": {
       "sha256": "d4ac8a1df2ac9c2089092770c3f950a0d6d06199a1fba58adfacebe4a09c75b2"
@@ -1233,11 +1233,14 @@
     "scripts/harness_mailbox_source_messages.py": {
       "sha256": "91455da90d7de910728317e6302b5b5d53750deae5db213208a4617c7ad4c188"
     },
+    "scripts/harness_mailbox_source_parent.py": {
+      "sha256": "d1cd9ea02591cc120eb2f23b7aa3672364c2d175d3ceb6c2cb283b0cac44aae9"
+    },
     "scripts/harness_mailbox_source_publication.py": {
       "sha256": "dd32b990e892f39d127c04a37ae99dcb1715ce779c870bae79ac517a2f3db614"
     },
     "scripts/harness_mailbox_source_startup.py": {
-      "sha256": "481482397c248201370d0c9af83b65a99c38fd3ed7fe96ae144ef310b4c32195"
+      "sha256": "8033f6a2f31f28e963852a89bba071c0bfe12afafbc79eed7164a75a399381f1"
     },
     "scripts/harness_mailbox_source_stdin.py": {
       "sha256": "68cfad843a5584e842d38c5385dc03aed2529c9faaa7b4ace36598a612ed52a7"

@@ -37338,13 +37338,57 @@ silently promoted.
                               first causes and refuses without query retry.
                               Fixed source main/reader integration4.2 next.
                           - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.4.2`
-                            Status: `pending`
+                            Status: `done`
+                            Owner: REASONBRAID-REPAIR-1362 before code,
+                              cleana495abd5/brief0, actual cleanup hooks0/112.384725s.
                             Goal: fixed no-argument isolated source main and
                               actual root-retained parent-reader cancellation/
                               join custody, original bootstrap/input/runtime/
                               Ready/dispatch/body/completion integration. Focused
                               physical controlled-result flow, cleanup/flags/
                               selectors; actual native composed proof next3/4.
+                            Plan: separate fixed isolated/no-argument main,
+                              original stdio0 bootstrap/stdio1 capsule/stdio2
+                              typed reply. Complete all adoption/input matching/
+                              runtime query/sealed stdin/call preparation before
+                              any watcher thread. Ready/matched dispatch then
+                              root-derived once parent watch, actual retained
+                              ControlReader/Thread before start; EOF/extra/original
+                              cut stops original cancel, no caller callback/cut/
+                              channel. Root finish refuses while actual reader
+                              is unjoined; explicit parent finish closes admission
+                              and consumes interrupted/unknown starts/joins inside
+                              actual input lifetimes. Publish body/completion
+                              while current, join reader/native before root drain.
+                              Focused physical owner/control and received-input
+                              integration with controlled runtime results; real
+                              unchanged-main TLS/refusal/cancel proof stays3/4.
+                              New main stays unselected/namespace-only until
+                              original factory4.3 reviews its actual source closure.
+                            Progress: R1362 parent11 isolated physical cases pass0/
+                              9.912282s; actual reader/start/join/pending/EOF/extra/
+                              cut/error custody, controlled runtime/HTTP0. Main
+                              implementation exists; received-input/flag controls
+                              and explicit source/golden/book review pending.
+                            Focused integration red1/4.112435s only positive;
+                              EOF/extra/entrypoint guards pass. Actual observer1/
+                              1.555499s: parent_closed, response_sent=true,
+                              completion_sent=false/source cancelled; private
+                              trace shows completion's final full current check
+                              refusing after peer had read labels then exited.
+                              Correct test peer to retain actual writer until
+                              actual source scope cleanup, matching production
+                              parent exit-before-key-retirement contract. No
+                              product cut/check weakening; isolated peer/guard
+                              interpreters also use explicit fresh cache prefix.
+                            Completion: R1362 parent11 physical cases0/9.912282s,
+                              main2 controls0/4.781288s (three actual pipe-peer
+                              flows/entry flags/roles), original Rust94-source
+                              custody1 pass. Runtime/HTTP controlled0; all actual
+                              peer children/readers joined, current guards/cuts
+                              retained. Main namespace-only/unselected, original
+                              qualification IDs unchanged; actual unchanged-main
+                              TLS/refusal proof3 next, cancel/pending4 afterward.
                           - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.4.3`
                             Status: `pending`
                             Goal: execute unchanged fixed source main through
@@ -41355,7 +41399,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.4.2` | `pending` | CLEANUP0014 daily review complete/all4 native commands0/0 safe candidates; next fixed source main/actual parent reader, then native main/refusal/cancel/pending proof |
+| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.4.3` | `pending` | R1362 fixed main/actual parent-reader integration passes11 physical/2 main/original Rust94-source custody checks; next actual unchanged-main full TLS/refusals, then cancel/pending4 and original consumer/grant |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -73495,3 +73539,86 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   existing driver, live task/frontier/index/MEMORY/book-derived changes current.
   Freeze record/derive pages/normal hooks/commit/brief0/clean, resume main4.2.
 - Commit: REASONBRAID-CLEANUP-0014 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.13).
+
+## Change record — PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.4.2
+
+- Change record: 2026-11-11 | REASONBRAID-REPAIR-1362 | Integrate fixed source main with original joined parent-reader custody
+- Behavior: separate isolated/no-argument source main combines original stdio
+  bootstrap/clock/preparation/eight source leases/matched anonymous header/runtime/
+  sealed stdin/call/Ready/dispatch/body/completion. Root retains actual parent
+  reader/thread before start; EOF/extra/original cut stops same cancel Event.
+  Final root cleanup refuses unjoined reader; fixed caller consumes starts/joins
+  and pending consumers inside actual input scopes before drain/source exit.
+- Limits: focused physical parent and received-input integration, controlled
+  runtime results/runtime children0/HTTP0. Main stays unselected/namespace-only,
+  old EOF-only main unchanged. Actual unchanged-main full TLS/refusals3 and
+  cancel/pending4 next; original factory/actual main source closure/key/cut/jobs/
+  fresh Node grant/producer/VM/paid/accounting/full remain later. Exit0/labels/
+  joined DATA alone are not outer completion, permission, refund or safe retry.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — cleana495abd5/brief0/untracked/Git clean after
+  cleanup normal hooks0/112.384724709s; own R1362 before code. Read actual Root/
+  preparation/credential/stdin/call/messages/publication/control-reader, diagnostic
+  source/parent lifetimes, roadmap14.3/14.6/17.4 and book. Libraries existed but
+  fixed source main/retained parent reader did not. Parent reader must start only
+  after all quiescent reception/query/stdin preparation, then remain owned before
+  thread start through actual join; Root.finish previously checked only source
+  I/O/native borrows. No generic session/reply family conversion permitted.
+  First main bank1/4.112434833s only positive; EOF/extra/entry guards pass.
+  Actual observer1/1.555499291s records parent_closed/response_sent=true/
+  completion_sent=false/cancelled=true; retained private source trace pinpoints
+  completion's final full current check after peer read labels and exited.
+  Correct peer lifetime, no guard/cut widening or source error suppression.
+  Original main/observer logs/actual receipts and positive-failure-trace.log
+  retained under target/mailbox-source-main_2026-11-11.
+- [x] **FIX** — new separate source parent module, actual root-owned state/
+  ControlReader/Thread before start, once no-argument factory from matched actual
+  dispatch/unused call. No supplied channel/cut/stop/callback/command/result or
+  recreated actor. Root pending finish retains actual reader cleanup cause even
+  after thread return until joined. Explicit finish stops admission, joins outside
+  root mutex and consumes real interrupted/uncertain start/join owners. Fixed
+  main adopts only stdio0/1/2 and actual received owners; runtime pending query
+  recovery already occurs before tool unwind. Publish while inputs current,
+  retain pending scopes through cleanup, join reader/native before drain. Private
+  fixed source-error.log records failure while work live; never write unframed
+  exception/material data on reply pipe. Peer holds actual writer until actual
+  joined source scope (test-only EOF signal), fresh private cache prefix in each
+  isolated peer/guard interpreter, owned actual child reaping on every exit.
+- [x] **ADDRESSED / PHYSICAL** — canonical project_env python3 -B
+  scripts/check_script_controls.py --run test_harness_mailbox_source_parent.py
+  exits0/9.912282000s at23:58:56Z,1 bank11 physical cases9.084s: actual current/
+  duplicate/lost aliases, unjoined pending root/held header/control/stdin, EOF/
+  extra/original cut, before-dispatch, known failed start, interrupted real start,
+  interrupted join recovery2 attempts and exact first read OSError. Every actual
+  thread/reader joined before root/input cleanup, runtime/HTTP0. Same --run
+  test_harness_mailbox_source_worker.py final exits0/4.781288125s at00:10:43Z,
+  2 tests3.915s. Three actual pipe-peer children consume complete1181558-byte
+  body/full metadata/usage and original matching labels, EOF no dispatch, extra
+  input refusal. Actual entrypoint wrong flags/argument/stdio refuse2/2/1 with
+  empty output. All source scopes/peers/readers joined, runtime results controlled
+  and HTTP0; private error log retained before actual work unwind. main-fixed0/
+  4.898374167s also retained before test close-error hardening; final result is
+  main-final.log/actual receipt. No actual complete main stdio/TLS proof yet.
+- [x] **NO REGRESSION / ORIGINAL** — canonical cargo test --locked -j1 -p
+  reasonbraid-node --lib
+  node::mailbox::preparation::tests::preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reconstructing_rows
+  -- --nocapture --test-threads=1 exits0/19.054997291s at00:12:07Z, compile12.00s/
+  test6.26s,1 passed/233 filtered. Actual94 compiled source FDs/original host/
+  first cut/full hold/alias/canceled SQL waits/native jobs and EOF preserved; no
+  new main selection. Admission00:10:48Z73% available, -j1/test threads1 and
+  approximately2GiB planned peak, no measured peak/idle claim. Full original log/
+  actual receipt retained in same target directory. Ordinary focused checks/
+  normal mandatory hooks only; deferred real main proof/full verification owned.
+- [x] **LOCKSTEP / PREMISES** — stage four new files before tracked collectors;
+  explicit fixed93->94 files/851425 bytes adds only parent module and changes
+  only Root source hash; namespace295->297 adds parent/main. New main is not in
+  either source closure; original factory must review actual main-rooted inputs
+  before activation. Selected469->470 adds parent, updates Root/two Rust golden
+  hashes; three count assertions94. Profile/program/eight qualification IDs and
+  all other metadata preserved, no generic blessing/qualification renewal. Book
+  documents actual main stages/roles/exit meanings, root-reader custody, pending
+  recovery/private diagnostics and focused versus actual qualification; correct
+  stale main-implementation wording while retaining historical evidence scope.
+  Task/frontier/index/MEMORY current; freeze/derive pages/normal hooks/commit/
+  brief0/clean before actual main3. No other Git repository/submodule writes/push.
+- Commit: REASONBRAID-REPAIR-1362 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.4.2).

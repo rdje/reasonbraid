@@ -3023,9 +3023,10 @@ bank also passes. This is physical bootstrap custody only. Known same-end aliase
 refuse; on Darwin opposite pipe ends can have different pins. An actual feedback
 witness passes local shape checks, confirming that shape cannot establish
 independent pairs or original key provenance. The original Rust constructor and
-retained consumer binding still own that proof before any use. Header validation/
-fixed mailbox transport, the isolated source main/clock/Ready/grant loop, original
-consumer jobs and full verification remain separately tracked. The existing
+retained consumer binding still own that proof before any use. Header validation
+and fixed mailbox transport are described below. The separate source main is
+implemented with focused checks; its actual end-to-end proof, original consumer/
+grant/jobs and full verification remain separately tracked. The existing
 EOF-only mailbox main does not select this source family. Its reviewed static
 closure now includes these modules through the separate private engine branch.
 
@@ -3111,12 +3112,12 @@ preparation. The21-case bootstrap regression also passes. This is an unselected
 library with no original Node/Call consumer, source lease/key binding, Ready,
 fresh grant, VM/provider use, accounting or full feature qualification. Matched
 header material and the verified synthetic transport are described below;
-actual source-main readiness/dispatch integration remains separately owned.
+the source-main integration and its separate actual qualification are described below.
 
 #### Encode closed source messages without creating a grant
 
 `harness_mailbox_source_messages` adds four protocol5 DATA families for the
-pending source-main integration. Every message contains the complete nested
+source-main integration. Every message contains the complete nested
 protocol5 Call: scope, ordinal, work, request extent/output cap and both request/
 input SHA-256 labels. The existing Call decoder and its limits are reused.
 
@@ -3172,7 +3173,8 @@ admission, dispatch, child cleanup or refund proof.
 Three focused codec controls and four existing Call controls pass. These are
 pure DATA tests with no pipes, key read, child, runtime or HTTP. Actual once
 readiness/dispatch I/O is described after source-call preparation below; private
-body/completion publication and the isolated main remain subsequent tasks.
+body/completion publication and the implemented isolated main follow afterward,
+with their distinct focused evidence and actual qualification still pending.
 These codecs do not select a new runtime route.
 
 #### Prepare matched anonymous header custody
@@ -3247,7 +3249,7 @@ Node must retain/check its real key loan, source pair and tighter Call cut throu
 consumer joins. The fixed mailbox transport now has a separate prepared-call family described
 below; it does not impersonate a legacy `CredentialLease`. Header preparation
 itself starts no command, VM, TLS exchange or provider dispatch. The
-fixed source main and original factory/grant/producer/composed/full verification
+actual source-main qualification and original factory/grant/producer/composed/full verification
 remain separately owned before activation.
 
 #### Retain private stdin through native cleanup
@@ -3371,8 +3373,8 @@ unreaped data, engine failure/capture retention and before/after cancellation.
 No child/TLS exchange is produced by those controls. The separate actual full
 new-family TLS diagnostic below now passes. The original Rust source/host
 control also passes with the expanded91-file snapshot. After source readiness/
-dispatch/publication and runtime cleanup integration the current fixed closure is93 files/845,249 bytes and
-selected source premises469; profile/program/eight
+dispatch/publication/runtime cleanup and parent-reader integration the current fixed closure is94 files/851,425 bytes and
+selected source premises470; profile/program/eight
 qualification identifiers are unchanged. Full/runtime/original Node/Call/source
 and fresh-grant qualification remains separately owned.
 
@@ -3469,7 +3471,7 @@ cleanup and first write error. Runtime qualification is controlled DATA in these
 cases; no runtime child or HTTP is executed. The13-case preparation regression
 and original Rust92-file source/host custody control pass. Static inclusion
 renews no qualification. Private reply/completion publication follows below;
-isolated main/Node/consumer/fresh grant/VM/composed proof remain separate tasks.
+actual end-to-end isolated-main/Node/consumer/fresh grant/VM/composed proof remain separate tasks.
 
 #### Publish the original private body before completion labels
 
@@ -3534,8 +3536,80 @@ writes, cancellation, expiry/delayed completion, actual write errors and paused
 selector cleanup. Incomplete factory cleanup retains and retires its reply;
 source changes after complete bytes reach the peer still leave local sent state
 false. The16-case source transport bank and four reply-owner controls pass.
-Fixed isolated-main integration and actual original Rust/Node/fresh grant/VM
+The fixed isolated main described next integrates these interfaces with focused
+checks. Actual main TLS/refusal/cancel and original Rust/Node/fresh grant/VM
 qualification remain separate; legacy1MiB response owners are unchanged.
+
+#### Fixed source main and joined parent cancellation
+
+`harness_mailbox_source_worker.py` is a separate implemented source entrypoint.
+It accepts no arguments and requires isolated Python with environment isolation,
+no site initialization and bytecode writes disabled. Its three original stdio
+roles are fixed: bootstrap socket on0, source-capsule socket on1 and private
+reply pipe on2. It refuses extra inherited descriptors or wrong role shapes
+before resource adoption. Invocation/flag refusal exits2; preparation/execution/
+cleanup refusal exits1. Clean parent closure before dispatch or a completed
+private flow exits0. Exit status alone establishes no outer outcome or refund.
+
+The entrypoint connects these existing owners in this order:
+
+| Stage | Actual lifetime requirement |
+| --- | --- |
+| Adopt reply and three bootstrap roles | Quiescent main thread; original physical stdio stays held |
+| Clock, anchored preparation and eight source leases | Original cuts and source handles; no renewed deadline |
+| Open/match inputs, read anonymous header, query runtime, prepare sealed stdin/call | All complete before any parent watcher thread |
+| Ready and exact matching dispatch | Original synchronous pipe I/O; labels establish no Node permission |
+| Start parent watch and consume source call once | Root retains the actual reader/thread before start; EOF, extra input or original cut cancels the same root |
+| Send private body then completion | Actual retained result; inputs remain current through final checks |
+| Stop admission, join reader/native/selector consumers, finish root and inputs | Actual joined custody before any borrowed descriptor retires |
+| Parent consumes source exit/jobs before retiring key storage | Still a separate original-launcher obligation; sent labels cannot replace it |
+
+`startup.start_parent_watch()` takes no channel, callback, Event, command or
+deadline. It requires the actual matched dispatch and unused source call. The
+root retains incomplete watcher state and its original `ControlReader` before
+starting the sole reader thread. A repeated attempt cannot stop or replace the
+first reader. The actual thread reads only the original cancellation direction;
+it accepts no further grant or command. Unexpected input retains its first
+private cause, and EOF/extra input/original expiry stops the actual root/Event.
+
+An alias from `retained_parent_watch()` names only completed watcher preparation;
+its `closed` and `reason` properties remain inspectable DATA after cleanup.
+Losing that alias cannot lose root-owned thread/descriptor custody. `finish()`
+refuses with the same pending root until the actual reader is joined, including
+when its thread already returned but its join is unconsumed. Its causes retain
+the actual reader cleanup owner. `finish_parent_watch()` stops admission and
+consumes the original reader even after a failed, interrupted or uncertain start/
+join. It never holds the root mutex across a thread join. No new reader or use
+lifetime is created during recovery. Cleanup has no hard time bound when the OS
+cannot confirm an uncertain start or join; the actual owner and inputs stay held.
+
+The main performs this cleanup inside the original opened-input scopes. If a
+registered consumer remains pending, it retains those scopes through cleanup
+instead of turning a pending tag into a join or unwinding borrowed files. It
+publishes no unframed exception text on the reply pipe. When the actual private
+work was opened, failure details are retained in its fixed `source-error.log`
+before the work scope ends; an existing log is not overwritten.
+
+Eleven isolated physical parent cases pass: original/duplicate/lost aliases,
+pending finish, EOF/extra/cut, before-dispatch refusal, failed and interrupted
+starts, interrupted join and first read error. Two focused main controls exercise
+three real received-input flows with separate pipe-peer processes: full private
+body/completion, no-dispatch EOF and extra-input refusal, plus actual entrypoint
+flag/argument/stdio refusals. Runtime results are controlled DATA; runtime/HTTP0,
+all actual peer children/readers joined. The positive peer keeps its writer
+through actual source scope cleanup: exiting immediately after reading completion
+labels correctly caused the source's final current check to refuse. This check
+and the original cut remain unchanged. The original Rust94-file custody control
+also passes; actual unchanged-main TLS/refusal/cancel proof is still pending.
+
+This main remains **unselected**. The reviewed flat closure still starts from
+the existing EOF-only preparation main, which is unchanged. It now includes the
+parent library (94 files/851,425 bytes); the new main is a reviewed namespace
+entry only. Original Rust factory integration must review and retain its actual
+main-rooted source closure before activation. Selected source premises470 and
+namespace297 preserve profile/program/eight qualification identifiers; static
+inclusion renews no runtime qualification. Original Node/source/key/cut binding,
+fresh authorization, producer/VM/paid/accounting and full proof remain later.
 
 #### Exercise the source transport in an isolated process
 
@@ -3576,8 +3650,8 @@ cache remains empty. Three focused DATA/selector controls validate the grader
 and fixed entrypoints; those tests alone establish no native result.
 
 `diagnostic_qualified: true` applies only to this synthetic exchange. The child
-is a diagnostic entrypoint, not the pending source main with Ready/grant/cancel
-protocol. Original Rust consumer/key/cut coupling, Node admission, VM producer, paid
+is a diagnostic entrypoint. The separate source main is implemented with focused
+checks; its actual Ready/dispatch/cancel proof remains pending. Original Rust consumer/key/cut coupling, Node admission, VM producer, paid
 provider/accounting and composed/full verification remain separately owned.
 The fixed91-file/823,523-byte closure and selected467 premises are unchanged;
 only the reviewed script namespace adds the two diagnostic modules.
@@ -3620,7 +3694,7 @@ pass; DATA grading itself cannot establish execution. The fixed91-file source
 closure and467 selected premises remain unchanged; the reviewed namespace adds
 this one diagnostic module.
 
-The source main/Ready/grant protocol,
+Actual end-to-end source-main/Ready/dispatch/cancel qualification,
 original Rust consumer/key/cut coupling, Node/VM/paid provider/accounting and
 composed/full verification remain separately owned. A completed curl process
 with a refused response supplies no completed call, refund or safe retry.
@@ -3638,7 +3712,7 @@ adoption and stdin preparation have finished. It uses the existing control-reade
 custody code and the root's original cancellation event. Parent EOF, extra input
 or the original deadline stops the root. The reader joins before root cleanup
 drains any descriptor it borrowed. This diagnostic reader accepts no grant or
-command; the actual source main/Ready/grant protocol remains pending.
+command; actual end-to-end source-main/Ready/dispatch/cancel qualification remains pending.
 
 Both measured cases wait until the fixture receives the complete481,991-byte
 POST and holds its response. One closes the original parent control publisher;
@@ -3680,7 +3754,7 @@ while fixture threads may allocate descriptors.
 The directly affected full positive plus five TLS/reflection controls also pass:
 all25 native children and six watchers join with the repaired parent. The fixed
 91-file/823,523-byte closure and467 selected premises remain unchanged; only one
-reviewed diagnostic module is added to the namespace. Actual source main/Node/
+reviewed diagnostic module is added to the namespace. Actual end-to-end source-main/Node/
 consumer/grant/VM/paid provider/accounting and
 composed/full verification remain separate. Cancellation after a POST establishes
 neither known-unused accounting nor a refund, completed call or safe retry.
@@ -3733,8 +3807,8 @@ children/eight watchers consumed. Fixed91 files/823,523 bytes and selected467
 premises remain unchanged; the reviewed namespace adds two diagnostic modules.
 
 This closes the bounded synthetic header/transport component. The cleanup fault
-is controlled; it attributes no historical native failure. Actual source main/
-Ready/grant integration, original Rust consumer/key/cut binding, producer/Node/VM/
+is controlled; it attributes no historical native failure. Actual end-to-end source-main/
+Ready/dispatch/cancel proof, original Rust consumer/key/cut binding, producer/Node/VM/
 paid/accounting/composed/full verification remain separate owners.
 
 #### Pin response facts to the request admitted at creation

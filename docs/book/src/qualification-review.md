@@ -269,8 +269,21 @@ unknown DATA/first causes and one query. Sixteen ordinary fixture controls and
 one directly affected actual full TLS positive pass, all four native children/
 watcher/fixture scopes consumed. The pending rows in those four controls are
 controlled DATA, not sampled runtime qualification or historical-cause evidence.
-Only provider-fixture source hash changes: fixed93/845249 bytes/namespace295 and
-selected469 retain original profile/program/qualification identifiers.
+The query-repair snapshot fixed93/845249 bytes/namespace295 and selected469
+retains original profile/program/qualification identifiers. The separate fixed
+source main is now implemented with focused received-input integration:11 physical
+parent-reader cases and2 main controls (3 pipe-peer flows plus actual entrypoint
+flag/argument/stdio refusals) pass with controlled runtime results, runtime/HTTP0
+and all actual peer children/readers joined. Root retains the actual reader before
+thread start and refuses cleanup until its join; uncertain starts/joins stay inside
+input lifetimes. A peer closing after reading completion correctly triggers final
+current-check refusal; it now retains its writer through actual source cleanup.
+The original Rust94-file source custody control passes. Current fixed94/851425
+bytes/namespace297 and selected470 review the parent library/root/golden changes;
+the main is namespace-only, unselected, and needs its actual closure reviewed by
+the original factory. No profile/program/qualification ID renewal. Actual fixed-
+main TLS/refusal/cancel/pending, original consumer/Node/fresh grant/producer/VM/
+paid/accounting/composed/full proof remain pending.
 A controlled legacy counterexample also reproduces old response
 facts rebinding to another valid request through a mutable lease field. The lease
 and stream now pin original request identity;10 response/9 completion/9 credential

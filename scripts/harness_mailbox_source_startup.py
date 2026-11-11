@@ -58,7 +58,7 @@ class MailboxSourceStartup(_PrivateOwner):
                  '_source_call_attempted', '_source_call_state', '_ready_attempted',
                  '_ready_sent', '_dispatch_attempted', '_dispatch_cut', '_dispatch',
                  '_publication_attempted', '_publication_state', '_response_attempted',
-                 '_completion_attempted', '__weakref__')
+                 '_completion_attempted', '_parent_attempted', '_parent_state', '__weakref__')
 
     def __init__(self):
         raise TypeError('fixed mailbox source startup required')
@@ -96,7 +96,8 @@ class MailboxSourceStartup(_PrivateOwner):
                             ('_ready_attempted', False), ('_ready_sent', False),
                             ('_dispatch_attempted', False), ('_dispatch_cut', None), ('_dispatch', None),
                             ('_publication_attempted', False), ('_publication_state', None),
-                            ('_response_attempted', False), ('_completion_attempted', False)):
+                            ('_response_attempted', False), ('_completion_attempted', False),
+                            ('_parent_attempted', False), ('_parent_state', None)):
             object.__setattr__(owner, name, value)
         channel = saved = None
         received_eof = False
@@ -271,6 +272,23 @@ class MailboxSourceStartup(_PrivateOwner):
         from harness_mailbox_source_publication import _prepare
         return _prepare(self, reply)
 
+    def start_parent_watch(self):
+        """Once watch original parent EOF/extra/cut after actual matched dispatch."""
+        from harness_mailbox_source_parent import _start
+        return _start(self)
+
+    def retained_parent_watch(self):
+        """Alias actual complete watcher, including after join; never a grant."""
+        from harness_mailbox_source_parent import _alias
+        with self._lock:
+            state = self._parent_state
+            return _alias(self, state) if state is not None and state._complete else None
+
+    def finish_parent_watch(self):
+        """Stop admission and join the actual reader, even after failed start."""
+        from harness_mailbox_source_parent import _finish
+        _finish(self)
+
     def retained_publication(self):
         """Alias actual completed preparation, including after cleanup; no grant."""
         from harness_mailbox_source_publication import _alias
@@ -328,10 +346,14 @@ class MailboxSourceStartup(_PrivateOwner):
                     return
                 object.__setattr__(self, '_stopped', True)
                 self._cancel.set()
-                if self._active is not None or self._native_active is not None:
+                parent = self._parent_state
+                if (self._active is not None or self._native_active is not None
+                        or parent is not None and not parent._reader.closed):
                     failures = []
                     if self._native_pending is not None:
                         failures.append(self._native_pending)
+                    if parent is not None and not parent._reader.closed:
+                        failures.append(parent._reader.pending)
                     try:
                         self.close()
                     except BaseException as error:

@@ -4263,6 +4263,25 @@ performing later checks. This proves physical role/clock/refusal custody; it
 supplies no original Node, current source grant, provider use or unused/refund
 credit. Terminal source/native job registration and original cleanup are next.
 
+The same source creator now derives an independent stop handle. It shares the
+original open marker, writer syscall lock and bootstrap socket's once-only
+write stop. It neither clones FDs nor creates a new pair, and holds no reader,
+key, source object, Host or native job. Dropping a stop alias does not stop work.
+Cancel marks that original channel closed, ends its original bootstrap write
+direction and takes its original writer under the same brief syscall lock.
+Reader ownership stays with the publisher through actual I/O/thread joins.
+
+A native test pauses the publisher while it owns mutable source control and its
+actual key/stdin loan. Original key stop and the independent channel stop cause
+the real fixed source to exit1; its direct wait completes **before publisher
+release**, with actual loan/header/file storage still held. Only then does the
+test release and join the publisher and close key storage. The private reply is
+empty. Both this test and the existing native clock/refusal proof pass, as do the
+six existing pipe/cache controls. Stop is a signal, not a Child/reader/job join or
+known-unused/refund proof. Actual terminal Child/jobs and original registry/root
+integration remain next. Both source records and qualification identifiers stay
+unchanged; five reviewed Rust hashes change in the470 selected premises.
+
 The six directly affected two-pipe controls pass as well. An owned test-instrument
 P2 was reproduced while checking that bank: its old `-I -B -S` probe could read
 adjacent stale bytecode. A disposable timestamp-valid cache returned VALUE1 after

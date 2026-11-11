@@ -385,6 +385,15 @@ fresh prefix fix; product main already fresh, no historical cause attribution.
 Both source records unchanged; selected470 exactly7 reviewed Rust hashes, profile/
 program/qualification IDs preserved. Actual terminal process/Child/jobs/registry/
 root EOF-join-key ordering and original consumer/grant/producer/full remain next.
+Independent same-source stop now ends the original bootstrap/writer while the
+publisher owns mutable startup state and actual key loan paused. Real source1/
+EOF/direct join completes before publisher release with loan/storage held;
+then actual publisher joins/key closes. No reader/key/source/root/job backref,
+cloned FD or new pair. Native2 and old pipe/cache6 focused controls pass clean;
+stop does not supply joined/unused/refund permission. Both source records unchanged,
+selected470 exact5 reviewed Rust hashes, other premises/qualification IDs preserved.
+Actual terminal Child/jobs/registry/root integration and original consumer/current
+grant/producer/composed/full remain next.
 A controlled legacy counterexample also reproduces old response
 facts rebinding to another valid request through a mutable lease field. The lease
 and stream now pin original request identity;10 response/9 completion/9 credential

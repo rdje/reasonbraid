@@ -347,10 +347,11 @@ fn control_pipe_actual_sendmsg_cannot_publish_rights_or_mutate_original_ends() {
 
     // Actual private creator/kernel mechanism only, not an original Node/root
     // receipt. A directional data pipe has no ancillary-rights receive path.
-    let mut control = NodePipeControl::create().unwrap();
+    let control = NodePipeControl::create().unwrap();
     let original = fstat(&control.reader.fd).unwrap();
     {
-        let writer = control.writer.get_mut().unwrap().as_ref().unwrap();
+        let guard = control.writer.lock().unwrap();
+        let writer = guard.as_ref().unwrap();
         let rights = [control.reader.fd.as_fd()];
         let mut space = [MaybeUninit::uninit(); rustix::cmsg_space!(ScmRights(1))];
         let mut ancillary = SendAncillaryBuffer::new(&mut space);

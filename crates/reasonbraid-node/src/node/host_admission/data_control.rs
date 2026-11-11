@@ -4,7 +4,7 @@ use std::io::{self, PipeReader, PipeWriter};
 use std::os::fd::AsFd;
 use std::process::Stdio;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use rustix::fs::{fcntl_getfl, fcntl_setfl, fstat, FileType, OFlags, Stat};
@@ -60,10 +60,10 @@ impl<T: AsFd> PipeEnd<T> {
 /// establish channel association; local differing pins cannot establish it.
 pub(super) struct NodePipeControl {
     reader: PipeEnd<PipeReader>,
-    writer: Mutex<Option<PipeEnd<PipeWriter>>>,
+    writer: Arc<Mutex<Option<PipeEnd<PipeWriter>>>>,
     bootstrap: Option<Bootstrap>,
     published: bool,
-    open: AtomicBool,
+    open: Arc<AtomicBool>,
 }
 
 /// Separate fixed physical source channel; shape/publication supplies no Node
@@ -71,7 +71,33 @@ pub(super) struct NodePipeControl {
 pub(in crate::node) struct MailboxSourceControl {
     control: NodePipeControl,
 }
+/// Stop only this creator's original writers. Holds no reader, source/root,
+/// native job or key; dropping an alias neither stops nor authenticates work.
+#[derive(Clone)]
+pub(in crate::node) struct MailboxSourceStop {
+    writer: Arc<Mutex<Option<PipeEnd<PipeWriter>>>>,
+    open: Arc<AtomicBool>,
+    bootstrap: bootstrap::BootstrapStop,
+}
+impl MailboxSourceStop {
+    pub(in crate::node) fn cancel(&self) -> io::Result<()> {
+        self.open.store(false, Ordering::SeqCst);
+        finish_cancel(&self.writer, self.bootstrap.stop_write())
+    }
+}
 impl MailboxSourceControl {
+    pub(in crate::node) fn stop_handle(&self) -> MailboxSourceStop {
+        MailboxSourceStop {
+            writer: self.control.writer.clone(),
+            open: self.control.open.clone(),
+            bootstrap: self
+                .control
+                .bootstrap
+                .as_ref()
+                .expect("original source bootstrap retained")
+                .stop_handle(),
+        }
+    }
     #[cfg(test)]
     pub(in crate::node) fn publish_generic_for_control(&mut self, cut: Instant) -> io::Result<()> {
         self.control.publish_bootstrap(cut)
@@ -116,9 +142,6 @@ impl MailboxSourceControl {
     ) -> io::Result<()> {
         self.control.read_exact_until(bytes, cut)
     }
-    pub(in crate::node) fn cancel(&self) -> io::Result<()> {
-        self.control.cancel()
-    }
 }
 impl NodePipeControl {
     pub(super) fn create() -> io::Result<Self> {
@@ -131,13 +154,13 @@ impl NodePipeControl {
         let (node_read, child_write) = std::io::pipe()?;
         Ok(Self {
             reader: PipeEnd::new(node_read, OFlags::RDONLY)?,
-            writer: Mutex::new(Some(PipeEnd::new(node_write, OFlags::WRONLY)?)),
+            writer: Arc::new(Mutex::new(Some(PipeEnd::new(node_write, OFlags::WRONLY)?))),
             bootstrap: Some(Bootstrap::new(
                 PipeEnd::new(child_read, OFlags::RDONLY)?,
                 PipeEnd::new(child_write, OFlags::WRONLY)?,
             )?),
             published: false,
-            open: AtomicBool::new(true),
+            open: Arc::new(AtomicBool::new(true)),
         })
     }
 
@@ -250,17 +273,24 @@ impl NodePipeControl {
             .bootstrap
             .as_ref()
             .map(Bootstrap::stop_write)
-            .transpose();
-        let close = self
-            .writer
-            .lock()
-            .map(|mut writer| writer.take())
-            .map_err(|_| refused("pipe writer poisoned"));
-        match (stop, close) {
-            (Err(primary), Err(cleanup)) => Err(with_cleanup(primary, Some(cleanup))),
-            (Err(error), _) | (_, Err(error)) => Err(error),
-            _ => Ok(()),
-        }
+            .transpose()
+            .map(|_| ());
+        finish_cancel(&self.writer, stop)
+    }
+}
+
+fn finish_cancel(
+    writer: &Mutex<Option<PipeEnd<PipeWriter>>>,
+    stop: io::Result<()>,
+) -> io::Result<()> {
+    let close = writer
+        .lock()
+        .map(|mut writer| writer.take())
+        .map_err(|_| refused("pipe writer poisoned"));
+    match (stop, close) {
+        (Err(primary), Err(cleanup)) => Err(with_cleanup(primary, Some(cleanup))),
+        (Err(error), _) | (_, Err(error)) => Err(error),
+        _ => Ok(()),
     }
 }
 impl Drop for NodePipeControl {

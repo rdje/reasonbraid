@@ -37735,11 +37735,53 @@ silently promoted.
                               Both source records unchanged, selected470 exact7
                               reviewed Rust hashes/no qualification renewal.
                           - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3.2.2`
-                            Status: `pending`
+                            Status: `active`
                             Goal: actual terminal source process/Child custody
                               and fixed start/cleanup native jobs hold actual key
                               loan/endpoint/environment/files through direct wait;
                               no caller-supplied Child/job or root/slot cycle.
+                            Decomposition: independent original source stop1,
+                              actual terminal Child/start-and-wait native jobs2,
+                              native cleanup/canceled-start/first-cause custody3.
+                            - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3.2.2.1`
+                              Status: `done`
+                              Owner: REASONBRAID-REPAIR-1372 before code,
+                                cleanf895584a/brief0, actual hooks0/232.465168s.
+                              Goal: independent stop handle for the same actual
+                                source channel, no source/root/job/key backref or
+                                descriptor getter. Cancel closes original writer
+                                under its syscall lock and original bootstrap
+                                write direction while publisher owns mutable
+                                startup state; no metadata/native-wait mutex.
+                              Acceptance: actual fixed main is spawned/held while
+                                native publisher owns control and actual key loan
+                                paused before roles. Original key stop plus
+                                independent channel EOF consumes source direct
+                                wait before publisher release, preserves actual
+                                loan/storage, then actual thread join/key close.
+                                Existing3-role clock/generic2/duplicate and old
+                                pipe/refusal/cache controls pass, no cut renewal
+                                or Node/source/grant/POST qualification.
+                              Completion: R1372 original independent stop ends
+                                bootstrap/write admission while publisher holds
+                                mutable control/actual key loan paused. Actual
+                                source1/direct join before publisher release, key/
+                                header/file still held, then thread join/key close.
+                                Native2 controls0/4.929564s/legacy6 controls0, no
+                                warnings; both source records unchanged, selected
+                               470 exact5 reviewed Rust hashes/no renewal.
+                            - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3.2.2.2`
+                              Status: `pending`
+                              Goal: actual terminal source Child/start-and-wait
+                                jobs retained before any wait, actual key loan
+                                on acquiring native thread through direct join,
+                                no source/root/slot ownership cycles.
+                            - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3.2.2.3`
+                              Status: `pending`
+                              Goal: native cleanup/canceled-start/first-cause
+                                custody over same actual Child/jobs, independent
+                                EOF and actual handles consumed before key
+                                storage retirement, conservative unknown rows.
                           - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3.2.3`
                             Status: `pending`
                             Goal: original retained source job registry before
@@ -41716,7 +41758,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3.2.2` | `pending` | R1371 native fixed3-role/header/actual clock/EOF complete; old-probe stale-bytecode P2 fixed red-green. Next terminal actual source process/Child/native jobs, then original registry/root source EOF-join-key ordering |
+| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3.2.2.2` | `pending` | R1372 independent source stop/actual paused publisher and Child EOF/key-loan proof complete; next terminal actual source Child/start-and-wait native jobs, then native cleanup/original registry/root ordering |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -74565,3 +74607,76 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   normal commit/brief0/clean before terminal process/jobs2. No other repository/
   submodule write or push; original Call/composed/full verification stays owned.
 - Commit: REASONBRAID-REPAIR-1371 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3.2.2.1
+
+- Change record: 2026-11-11 | REASONBRAID-REPAIR-1372 | Stop the original source independently of its publisher
+- Behavior: fixed source creator derives an independent stop alias sharing the
+  exact original open marker/writer syscall lock/bootstrap write stop. It holds
+  no reader/key/source object/root/job and never constructs another channel.
+  Actual source EOF/direct wait can complete while native publisher owns mutable
+  startup state and actual key loan; key storage stays held through later join.
+- Limits: actual physical stop/source/paused publisher/key-loan proof only, no
+  prepared Call/POST/Node/grant/known-unused/refund or production qualification.
+  Stop signals admission/EOF, never certifies reader/Child/job join. Actual
+  terminal process/jobs2/native cleanup3/original registry/root EOF-join-key
+  integration, consumer/clock/coupling/grant/producer/composed/full remain later.
+  Main stays unselected; actual source cutoff and qualification IDs unchanged.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — actualf895584a/R1371/hooks0/232.465167584s,
+  brief0/untracked/Git clean consumed before R1372 ownership/code. Read original
+  NodePipeControl open/writer lock/cancel, Bootstrap socket/write-stop/publication
+  and actual native source holder/key loan; roadmap14.3/14.6/17.4/book. Source
+  publisher needs mutable startup ownership, while cleanup must stop the same
+  actual writers independently before waiting for that publisher/native jobs.
+  Decompose terminal process2 into stop/Child-jobs/native cleanup stages; no
+  generic caller control, phase or copied FD proof introduced.
+- [x] **FIX** — original marker/writer cell and bootstrap socket/once write-stop
+  now have shared terminal Arc custody, not cloned FDs or new pairs. Source
+  stop_handle clones only those exact original parts; dropping an alias does
+  not cancel or grant use. Cancel sets original open false, ends original
+  bootstrap write direction once, takes original writer under same nonblocking
+  syscall lock and retains primary/cleanup errors. Reader stays with publisher;
+  no source/root/key/job backreference or metadata/native wait lock. Original
+  generic2-role semantics, source3-role exact publication/cuts and I/O pin checks
+  unchanged. Native fixture owns separate stop/actual Child even while control
+  moves to paused publisher, keeps actual key loan inside acquiring thread.
+- [x] **ADDRESSED / ACTUAL NATIVE** — canonical project_env cargo test -p
+  reasonbraid-node --lib mailbox_credential_cell::tests::native_ --jobs1 --
+  --nocapture --test-threads=1 exits0/4.929564250s at02:43:17Z, compilation3.46s,
+  2 tests/239 filtered/0.76s, no warnings. Actual fixed main/source environment/
+  50-file custody spawned with actual Child retained before checks. Native
+  publisher owns mutable source control/actual key-stdin loan, pauses before
+  roles. Original key stop plus independent original EOF yields actual source1/
+  direct join before publisher release; actual borrower/header/file/storage and
+  source file guard still held/current. Only afterward release and consume
+  actual publisher thread, refused publication, key close/empty private reply.
+  No elapsed-time stop claim. Bounded publisher release wait and join-before-
+  assertions make red paths consume actual thread; original cleanup guard covers
+  actual source on assertion paths. Existing actual3-role clock/generic2/duplicate/
+  EOF/source1/key-input joins also pass. Full native.log/actual receipt in
+  target/mailbox-independent-stop_2026-11-11; source/provider/VM work not dispatched.
+- [x] **NO REGRESSION / FOCUSED** — same canonical cargo test -p reasonbraid-node
+  --lib node::host_admission::data_control::tests:: --jobs1 -- --nocapture
+  --test-threads=1 exits0/0.567900833s at02:43:22Z,6 tests/235 filtered/0.37s,
+  no warnings. Exact old2-role directions/EOF, shared reader lifetime, failed
+  builder custody, real sendmsg refusal/original FDs, first cut/backpressure/no
+  retry and durable stale-cache falsifier pass with private lookup. Earlier
+  initial same native2 bank0/26.701566s and legacy6 bank0/0.580049s exposed only
+  unused mut/redundant source-control cancel warnings. Remove unnecessary mut
+  and redundant facade cancel in favor of explicit stop handle; rerun same
+  focused banks clean, no broad matrix. Initial logs/receipts retained separately.
+  Admission02:41:04Z82% free, cargo jobs1/testthreads1/planned<3GiB, serial/no
+  measured peak/idle claim. Product Python and actual source cuts unchanged.
+- [x] **LOCKSTEP** — both fixed source records unchanged: preparation94/851425
+  bytes, consumer50/369906 bytes/namespace303. Selected470 exactly5 reviewed Rust
+  hashes: terminal stop reexport, control marker/writer/stop alias, shared original
+  bootstrap stop, existing pipe fixture lock adaptation, actual paused native
+  publisher/holder. All other sources/profile/program/eight qualification IDs
+  preserved, no generic blessing/runtime renewal. Book describes actual EOF and
+  loan retention without treating stop as joined proof; task/frontier/index/
+  MEMORY current. Freeze/derive pages, normal commit/brief0/clean before actual
+  terminal Child/jobs2. No other repository/submodule write or push; original
+  Call/composed/full qualification still separately owned.
+- Commit: REASONBRAID-REPAIR-1372 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3.2.2.1).

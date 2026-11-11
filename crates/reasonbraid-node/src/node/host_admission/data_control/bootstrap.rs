@@ -7,16 +7,31 @@ use std::net::Shutdown;
 use std::os::fd::BorrowedFd;
 use std::os::fd::OwnedFd;
 use std::os::unix::net::UnixStream;
+use std::sync::Arc;
 
 const PREFIX: &[u8] = b"RB-CONTROL-PIPES-1\n";
 
 pub(super) struct Bootstrap {
-    channel: UnixStream,
+    channel: Arc<UnixStream>,
     child: Option<UnixStream>,
     input: Option<PipeEnd<PipeReader>>,
     output: Option<PipeEnd<PipeWriter>>,
     attempted: bool,
-    write_stop_attempted: AtomicBool,
+    write_stop_attempted: Arc<AtomicBool>,
+}
+
+#[derive(Clone)]
+pub(super) struct BootstrapStop {
+    channel: Arc<UnixStream>,
+    attempted: Arc<AtomicBool>,
+}
+impl BootstrapStop {
+    pub(super) fn stop_write(&self) -> io::Result<()> {
+        if !self.attempted.swap(true, Ordering::SeqCst) {
+            self.channel.shutdown(Shutdown::Write)?;
+        }
+        Ok(())
+    }
 }
 impl Bootstrap {
     pub(super) fn new(input: PipeEnd<PipeReader>, output: PipeEnd<PipeWriter>) -> io::Result<Self> {
@@ -30,12 +45,12 @@ impl Bootstrap {
         #[cfg(target_os = "macos")]
         rustix::net::sockopt::set_socket_nosigpipe(&channel, true)?;
         Ok(Self {
-            channel,
+            channel: Arc::new(channel),
             child: Some(child),
             input: Some(input),
             output: Some(output),
             attempted: false,
-            write_stop_attempted: AtomicBool::new(false),
+            write_stop_attempted: Arc::new(AtomicBool::new(false)),
         })
     }
 
@@ -126,7 +141,12 @@ impl Bootstrap {
             let flags = SendFlags::NOSIGNAL;
             #[cfg(not(target_os = "linux"))]
             let flags = SendFlags::empty();
-            match sendmsg(&self.channel, &[IoSlice::new(bytes)], &mut ancillary, flags) {
+            match sendmsg(
+                self.channel.as_ref(),
+                &[IoSlice::new(bytes)],
+                &mut ancillary,
+                flags,
+            ) {
                 Ok(0) => return Err(io::Error::from(io::ErrorKind::WriteZero)),
                 Ok(count) => {
                     ancillary.clear(); // Rights accompany only first successful byte.
@@ -151,9 +171,12 @@ impl Bootstrap {
     }
 
     pub(super) fn stop_write(&self) -> io::Result<()> {
-        if !self.write_stop_attempted.swap(true, Ordering::SeqCst) {
-            self.channel.shutdown(Shutdown::Write)?;
+        self.stop_handle().stop_write()
+    }
+    pub(super) fn stop_handle(&self) -> BootstrapStop {
+        BootstrapStop {
+            channel: self.channel.clone(),
+            attempted: self.write_stop_attempted.clone(),
         }
-        Ok(())
     }
 }

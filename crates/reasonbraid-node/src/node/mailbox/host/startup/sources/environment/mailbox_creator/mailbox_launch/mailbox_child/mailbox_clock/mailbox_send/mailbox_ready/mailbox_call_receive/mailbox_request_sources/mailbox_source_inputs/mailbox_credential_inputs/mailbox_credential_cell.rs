@@ -207,14 +207,15 @@ mod tests {
     use std::time::{Duration, Instant};
 
     struct SourceProbe {
-        control: crate::node::host_admission::MailboxSourceControl,
+        control: Option<crate::node::host_admission::MailboxSourceControl>,
+        stop: crate::node::host_admission::MailboxSourceStop,
         command: Option<std::process::Command>,
         child: Option<std::process::Child>,
         wait_lost: bool,
     }
     impl SourceProbe {
         fn finish(&mut self) -> std::io::Result<std::process::ExitStatus> {
-            let close = self.control.cancel().err();
+            let close = self.stop.cancel().err();
             let status = loop {
                 match self.child.as_mut().unwrap().wait() {
                     Ok(status) => break status,
@@ -290,7 +291,8 @@ mod tests {
                 .stdout(Stdio::from(OwnedFd::from(bridge)))
                 .stderr(Stdio::from(reply_writer));
             let mut probe = SourceProbe {
-                control,
+                stop: control.stop_handle(),
+                control: Some(control),
                 command: Some(command),
                 child: None,
                 wait_lost: false,
@@ -301,16 +303,26 @@ mod tests {
             // Existing native helper registered actual Child before dropping
             // the builder; no assertion/inspection can strand it.
             let published = if generic {
-                probe.control.publish_generic_for_control(cut).is_ok()
+                probe
+                    .control
+                    .as_mut()
+                    .unwrap()
+                    .publish_generic_for_control(cut)
+                    .is_ok()
             } else {
-                loan.publish_source_control(&mut probe.control, cut).is_ok()
+                loan.publish_source_control(probe.control.as_mut().unwrap(), cut)
+                    .is_ok()
             };
             let expected = b"RB-MAILBOX-SOURCE-CLOCK-1\n";
             let mut clock = vec![0; expected.len()];
-            let received = probe.control.read_exact_until(&mut clock, cut);
+            let received = probe
+                .control
+                .as_ref()
+                .unwrap()
+                .read_exact_until(&mut clock, cut);
             let duplicate_refused = generic
                 || loan
-                    .publish_source_control(&mut probe.control, cut)
+                    .publish_source_control(probe.control.as_mut().unwrap(), cut)
                     .is_err();
             let status = probe.finish(); // Original EOF/direct wait while loan/files remain held.
             let key_held = loan.check().is_ok() && sources.check().is_ok();
@@ -343,6 +355,88 @@ mod tests {
             );
         }
         println!("mailbox native source bootstrap witness: actual fixed main receives original two pipes/actual key loan and emits exact clock; generic2 roles refuse, duplicate3-role publication refuses; original EOF/direct source1 wait and all pipes/loan/key/files consumed before retirement; no Call/capsule/POST/Node/grant qualification");
+    }
+
+    #[test]
+    fn native_source_stop_joins_child_while_actual_publisher_and_key_loan_remain_paused() {
+        use crate::node::host_admission::{MailboxSourceControl, MailboxSourceEnvironment};
+        use crate::node::mailbox::host::startup::sources::files::WorkerSources;
+        use std::io::Read;
+        use std::os::fd::OwnedFd;
+        use std::os::unix::net::UnixStream;
+        use std::process::Stdio;
+        let (_fixture, path) = setup();
+        let cut = Instant::now() + Duration::from_secs(5);
+        let cell = cell(&path, cut);
+        let sources = WorkerSources::open_consumer(cut).unwrap();
+        let environment = MailboxSourceEnvironment::open(cut).unwrap();
+        let mut control = MailboxSourceControl::create().unwrap();
+        let (_bridge_peer, bridge) = UnixStream::pair().unwrap();
+        let (mut reply, reply_writer) = std::io::pipe().unwrap();
+        let mut command = environment.fixed_command().unwrap();
+        command
+            .stdin(control.take_stdin().unwrap())
+            .stdout(Stdio::from(OwnedFd::from(bridge)))
+            .stderr(Stdio::from(reply_writer));
+        let mut probe = SourceProbe {
+            stop: control.stop_handle(),
+            control: Some(control),
+            command: Some(command),
+            child: None,
+            wait_lost: false,
+        };
+        environment
+            .spawn_fixed_for_control(&mut probe.command, &mut probe.child)
+            .unwrap();
+        let control = probe.control.take().unwrap();
+        std::thread::scope(|scope| {
+            let native_cell = cell.clone();
+            let (ready_tx, ready_rx) = mpsc::channel();
+            let (release_tx, release_rx) = mpsc::channel();
+            let publisher = scope.spawn(move || {
+                let mut control = control;
+                let loan = native_cell.prepare_stdin().unwrap();
+                ready_tx.send(()).unwrap();
+                if release_rx.recv_timeout(Duration::from_secs(2)).is_err() {
+                    return false;
+                }
+                let refused = loan.publish_source_control(&mut control, cut).is_err();
+                refused
+                    && loan.borrowed.file.as_ref().unwrap().check().is_ok()
+                    && rustix::io::fcntl_getfd(&loan.reader).is_ok()
+            });
+            let ready = ready_rx.recv_timeout(Duration::from_secs(2)).is_ok();
+            cell.stop();
+            let stopped = probe.stop.cancel();
+            let status = probe.finish();
+            let held_after_child = ready
+                && !publisher.is_finished()
+                && !cell.is_closed()
+                && cell.files.lock().unwrap().is_some()
+                && cell.borrower.lock().unwrap().is_some()
+                && sources.check().is_ok();
+            // Always release/join actual publisher before assertions/key drain.
+            let _ = release_tx.send(());
+            let joined = publisher.join();
+            let closed = cell.close();
+            let mut output = Vec::new();
+            let read = if status.is_ok() {
+                reply.read_to_end(&mut output)
+            } else {
+                Err(std::io::Error::other(
+                    "source wait did not confirm reply EOF",
+                ))
+            };
+            assert!(stopped.is_ok());
+            assert!(matches!(status, Ok(value) if value.code()==Some(1)));
+            assert!(
+                held_after_child,
+                "source must join before paused publisher/loan returns"
+            );
+            assert!(matches!(joined, Ok(true)) && closed.is_ok());
+            assert!(read.is_ok() && output.is_empty());
+        });
+        println!("mailbox independent source-stop witness: actual fixed source Child EOF/direct wait completes while native publisher owns mutable control/key loan paused; original storage/header held through child join, then actual publisher join/key close; no Call/POST/Node/grant qualification");
     }
 
     #[test]

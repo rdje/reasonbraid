@@ -8,6 +8,7 @@ import selectors
 import signal
 import socket
 import sys
+import threading
 import time
 from unittest.mock import patch
 import uuid
@@ -40,6 +41,7 @@ SCOPE='actual-fixed-source-main-full-mailbox-tls-diagnostic'
 ENTRY='scripts/harness_mailbox_source_worker.py'
 PROTOCOL_CASES=('parent-eof','zero-dispatch','foreign-call','expired-dispatch')
 TLS_CASES=('wrong-trust','tls12-only','raw-key','escaped-value','escaped-key')
+CANCEL_CASES=('cancelled','parent-read-failure')
 PARENT_FLAGS=('validated_before_key_creation','raw_request_unchanged','key_file_unchanged',
     'parent_held_fds_closed','parent_children_reaped','parent_child_pipes_closed',
     'source_group_cleanup_confirmed','source_stdio_copies_closed','fixture_threads_consumed',
@@ -52,11 +54,15 @@ REPORT_FIELDS=frozenset(PARENT_FLAGS)|{'scope','case','source_entrypoint','work'
     'production_transport_qualified','launch_qualified','runtime_qualification_renewed',
     'source','source_exit','http_requests','material','closed_key','closed_stdin','parent_native_children',
     'source_read_error_kind','source_error_log','response_not_created',
-    'alternative_tls_material','fixture_responses_written'}
+    'alternative_tls_material','fixture_responses_written','parent_cancel_probe'}
 
 
 class _SourceEnded(store.Refused):
     """Actual unreaped source exit before complete bytes, never an unused proof."""
+
+
+class _ControlledParentReadFailure(RuntimeError):
+    """Fixed diagnostic interruption after real POST arrival, before reply I/O."""
 
 
 def _read(fd,count,child,cut):
@@ -92,13 +98,14 @@ def _message(fd,parser,child,cut):
     return parser(_read(fd,size,child,cut))
 
 
-def _exchange(profile,work,body,ca,key,source,port,call_value,cache,case):
+def _exchange(profile,work,body,ca,key,source,port,call_value,cache,case,arrival=None):
     owned.available()
     child,failure=None,None
     cleanup=[]
     observed={**dict.fromkeys(SOURCE_FLAGS,False),'response_bytes':None,'response_sha256':None,
               'calls':None,'input_tokens':None,'output_tokens':None}
-    result={'source':observed,'source_read_error_kind':None}
+    result={'source':observed,'source_read_error_kind':None,'parent_cancel_probe':None}
+    first_read_failure=None
     with _channels() as (bootstrap,child_bootstrap,bridge,child_bridge,pairs):
         (incoming,node_write),(node_read,outgoing),(reply_read,reply_write)=pairs
         environment={'PATH':os.environ.get('PATH',os.defpath),'LANG':'C','LC_ALL':'C',
@@ -152,6 +159,17 @@ def _exchange(profile,work,body,ca,key,source,port,call_value,cache,case):
                     key.check()
                 transfer(node_write.fd,frame,key.deadline,writing=True)
                 observed['dispatch_sent']=True
+                if case in CANCEL_CASES:
+                    if arrival is None or not arrival.wait(min(2,max(0,key.deadline-time.monotonic()))):
+                        raise store.Refused('actual main POST arrival required before cancellation')
+                    key.check()
+                    result['parent_cancel_probe']={'post_arrived':True,'control_closed':False,
+                        'first_read_failure':None,'first_failure_preserved':False}
+                    if case=='parent-read-failure':
+                        first_read_failure=_ControlledParentReadFailure('controlled first main parent reply interruption')
+                        raise first_read_failure
+                    node_write.close()
+                    result['parent_cancel_probe']['control_closed']=node_write.fd==-1 and node_write.error is None
                 try:
                     response=_message(reply_read.fd,wire.parse_response,child,key.deadline)
                     if response.call!=expected:
@@ -182,6 +200,8 @@ def _exchange(profile,work,body,ca,key,source,port,call_value,cache,case):
                 for close in (node_write.close,bootstrap.close,bridge.close):
                     try:close()
                     except BaseException as error:cleanup.append(error)
+                if result['parent_cancel_probe'] is not None:
+                    result['parent_cancel_probe']['control_closed']=node_write.fd==-1 and node_write.error is None
                 try:_finish_child(child)
                 except BaseException as error:cleanup.append(error)
         if child is None:
@@ -192,7 +212,10 @@ def _exchange(profile,work,body,ca,key,source,port,call_value,cache,case):
         if cleanup:
             if failure is not None:cleanup.insert(0,failure)
             raise BaseExceptionGroup('source-main flow and joined cleanup failures',cleanup)
-        if failure is not None:raise failure
+        if failure is not None:
+            if failure is not first_read_failure or case!='parent-read-failure':raise failure
+            result['source_read_error_kind']=type(failure).__name__
+            result['parent_cancel_probe'].update(first_read_failure=type(failure).__name__,first_failure_preserved=True)
         result.update(source_exit=child.returncode,source_group_cleanup_confirmed=True,
             key_current_through_source_join=True,source_exited_before_parent_signals=True)
     result['source_stdio_copies_closed']=(child_bootstrap.fileno()==child_bridge.fileno()==-1
@@ -223,6 +246,7 @@ def qualifies(report):
             and report['source_read_error_kind'] is None and report['source_error_log'] is None
             and report['response_not_created'] is False
             and report['alternative_tls_material'] is None
+            and report['parent_cancel_probe'] is None
             and type(report['fixture_responses_written']) is int and report['fixture_responses_written']==1
             and type(report['input_bytes']) is int and report['input_bytes']==len(original)
             and report['input_sha256']==hashlib.sha256(original).hexdigest()
@@ -285,6 +309,7 @@ def qualifies_protocol(report):
             and type(report['http_requests']) is list and not report['http_requests']
             and report['source']['dispatch_sent'] is (case!='parent-eof')
             and report['alternative_tls_material'] is None
+            and report['parent_cancel_probe'] is None
             and type(report['fixture_responses_written']) is int and report['fixture_responses_written']==0)
     except (KeyError,TypeError,ValueError):
         return False
@@ -299,7 +324,7 @@ def qualifies_tls(report):
         if (type(report['source_exit']) is not int or report['source_exit']!=1
                 or type(report['parent_native_children']) is not int
                 or report['parent_native_children']!=(3 if case=='wrong-trust' else 2)
-                or report['source']['dispatch_sent'] is not True
+                or report['source']['dispatch_sent'] is not True or report['parent_cancel_probe'] is not None
                 or report['source_read_error_kind']!='_SourceEnded'
                 or report['source_error_log']!=report['work']+'/attempts/call-1/source-error.log'
                 or type(report['http_requests']) is not list
@@ -320,8 +345,38 @@ def qualifies_tls(report):
         return False
 
 
+def qualifies_cancel(report):
+    """Held-POST cancellation facts; no source-internal status or no-use claim."""
+    try:
+        if not _refusal_common(report) or type(report['case']) is not str or report['case'] not in CANCEL_CASES:
+            return False
+        case=report['case'];probe=report['parent_cancel_probe']
+        if (type(probe) is not dict or set(probe)!={'post_arrived','control_closed','first_read_failure',
+                'first_failure_preserved','hold_observed','hold_released','hold_timed_out'}):
+            return False
+        fault=case=='parent-read-failure'
+        if (not all(probe[name] is True for name in ('post_arrived','control_closed','hold_observed','hold_released'))
+                or probe['hold_timed_out'] is not False or probe['first_failure_preserved'] is not fault
+                or probe['first_read_failure']!=('_ControlledParentReadFailure' if fault else None)
+                or report['source_read_error_kind']!=('_ControlledParentReadFailure' if fault else '_SourceEnded')
+                or type(report['source_exit']) is not int or report['source_exit']!=1
+                or type(report['parent_native_children']) is not int or report['parent_native_children']!=2
+                or report['source']['dispatch_sent'] is not True or report['alternative_tls_material'] is not None
+                or report['source_error_log']!=report['work']+'/attempts/call-1/source-error.log'
+                or type(report['fixture_responses_written']) is not int or report['fixture_responses_written'] not in (0,1)
+                or type(report['http_requests']) is not list or len(report['http_requests'])!=1):
+            return False
+        request=report['http_requests'][0]
+        return (type(request) is dict and request['method']=='POST' and request['tls']=='TLSv1.3'
+            and request['body_sha256']==report['request_sha256'] and request['credential_in_body'] is False
+            and all(request[name] is True for name in
+                ('path_matches','host_matches','body_matches','content_type_matches','authorization_matches')))
+    except (KeyError,TypeError,ValueError,IndexError):
+        return False
+
+
 def _run_case(case):
-    if type(case) is not str or case not in ('positive',*PROTOCOL_CASES,*TLS_CASES):
+    if type(case) is not str or case not in ('positive',*PROTOCOL_CASES,*TLS_CASES,*CANCEL_CASES):
         raise store.Refused('fixed source-main diagnostic case required')
     original=sample_bytes();raw=request_bytes(original)
     relative='target/harness-gateway-probes/mailbox-source-main/'+uuid.uuid4().hex
@@ -376,12 +431,25 @@ def _run_case(case):
                         CredentialStdin(key) as source:
                     held.extend((key.fd,body.fd,ca.fd,source.fd))
                     response_case=case if case in ('raw-key','escaped-value','escaped-key') else 'positive'
-                    options=({'tls_version':'1.2-only' if case=='tls12-only' else '1.3','tls_directory':tls_work}
-                        if case in TLS_CASES else {'mailbox_answer':ANSWER})
+                    arrival=release=None
+                    if case in CANCEL_CASES:
+                        arrival,release=threading.Event(),threading.Event()
+                        options={'arrival':arrival,'release':release}
+                    else:
+                        options=({'tls_version':'1.2-only' if case=='tls12-only' else '1.3','tls_directory':tls_work}
+                            if case in TLS_CASES else {'mailbox_answer':ANSWER})
                     with server(call_work,request,value,response_case,**options) as (port,state):
-                        report.update(_exchange(profile,call_work,body,ca,key,source,port,value_call,cache,case))
+                        try:
+                            report.update(_exchange(profile,call_work,body,ca,key,source,port,value_call,cache,case,arrival))
+                        finally:
+                            # This follows actual source cleanup, even after the
+                            # controlled first parent failure or another error.
+                            if release is not None:release.set()
                     report.update(http_requests=state['requests'],fixture_threads_consumed=state['threads_consumed'],
                                   fixture_responses_written=state['responses_written'])
+                    if report['parent_cancel_probe'] is not None:
+                        report['parent_cancel_probe'].update(hold_observed=state['response_hold_observed'],
+                            hold_released=state['response_hold_released'],hold_timed_out=state['response_hold_timed_out'])
                     present=(store.ROOT/call_work.relative/'source-response.raw').exists()
                     report['response_not_created']=not present
                     report['response_readback_matches']=(present and
@@ -399,7 +467,7 @@ def _run_case(case):
             parent_child_pipes_closed=all(pipe is None or pipe.closed for child in children for pipe in (child.stdout,child.stderr)))
         if value in json.dumps(report):raise store.Refused('source-main public diagnostic material refused')
     report['diagnostic_qualified']=(qualifies(report) if case=='positive' else
-        qualifies_protocol(report) if case in PROTOCOL_CASES else qualifies_tls(report))
+        qualifies_protocol(report) if case in PROTOCOL_CASES else qualifies_tls(report) if case in TLS_CASES else qualifies_cancel(report))
     return report
 
 

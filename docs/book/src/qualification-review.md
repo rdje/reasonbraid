@@ -319,6 +319,18 @@ controls and actual full positive pass. Namespace299->300 only; whole94/851425-
 byte/selected470 premises/qualification IDs unchanged. Main positive/protocol/
 TLS-reflection component closed, held-POST cancel/read-failure/pending recovery
 and original consumer/Node/grant/producer/VM/paid/accounting/full stay separate.
+Actual unchanged-main held-POST cancellation now passes: original control EOF
+and separate first parent reply-read failure each follow one exact authorized
+TLS1.3 full POST. Paired events hold the fixture response through actual source
+exit before parent signals, then release/consume fixture threads. Both source1/
+no accepted body/private live-root guard traces/null usage, exact first parent
+exception identity preserved after cleanup, all4 observed parent-created native
+children and key/input/pipe scopes consumed. Fixture write1 after release is not
+source acceptance. Twelve focused DATA/selector controls and actual full positive
+pass. Source-internal native telemetry stays unknown. Namespace300->301 only;
+whole94/851425-byte and selected470 premises/qualification IDs unchanged. Pending
+native recovery through main, original consumer/Node/grant/producer/VM/paid/
+accounting/composed/full remain separate; no no-use/refund/retry credit.
 A controlled legacy counterexample also reproduces old response
 facts rebinding to another valid request through a mutable lease field. The lease
 and stream now pin original request identity;10 response/9 completion/9 credential

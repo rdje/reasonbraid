@@ -3602,7 +3602,7 @@ labels correctly caused the source's final current check to refuse. This check
 and the original cut remain unchanged. The original Rust94-file custody control
 also passes. The actual full TLS main positive now passes as described next;
 the protocol and TLS/reflection refusals below also pass. Actual held-POST
-cancel/pending-main proof remains separate.
+cancellation below also passes; pending-cleanup main proof remains separate.
 
 This main remains **unselected**. The reviewed flat closure still starts from
 the existing EOF-only preparation main, which is unchanged. It now includes the
@@ -3744,6 +3744,39 @@ Node grant/producer/VM/paid/accounting/composed/full proof remain separate.
 Namespace299→300 adds only this reviewed diagnostic. Fixed94/851,425 bytes,
 selected470 whole source premises and profile/program/eight qualification
 identifiers remain unchanged.
+
+#### Cancel the unchanged main after a complete held POST
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/probe_harness_mailbox_source_main_cancel.py
+```
+
+This fixed diagnostic runs two actual unchanged-main cases. The fixture first
+receives the entire original481,991-byte request over authorized TLS1.3, then
+holds its response using paired arrival/release events.
+
+| Case | Actual observation |
+| --- | --- |
+| Original parent control EOF | After POST arrival, close the original control writer; source refuses and exits1 with no private accepted body. |
+| First parent reply-read failure | Raise one fixed exception after arrival and before reply read; finally closes original control, consumes source cleanup and preserves the exact first exception object. |
+
+Both cases pass. The response stays held through actual source exit before parent
+group signals/reap; fixture release and thread consumption follow. Key/input
+owners remain live through the source join. All four parent-created native
+children and their pipes/stdio copies are consumed; key/request files stay
+unchanged and private lookup empty. Each fixture writes one response after
+release, which records server activity rather than source acceptance. Both source
+traces show the original live-root guard refusing after cancellation, with no
+private response/completion and null usage. Twelve focused DATA/selector controls
+and the directly affected actual full-response positive pass.
+
+Source-internal native statuses/rows/counts remain unexported/unknown. This proof
+supplies no completed outer Call, known-unused/refund or safe retry authority.
+Actual pending-native recovery through main remains separate, as do original
+consumer/source closure/key/cut/jobs/current Node grant/producer/VM/paid/accounting/
+composed/full verification. Product main remains unchanged and unselected.
+Namespace300→301 adds only the diagnostic; fixed94/851,425 bytes, selected470
+premises and profile/program/eight qualification identifiers remain unchanged.
 
 #### Exercise the source transport in an isolated process
 

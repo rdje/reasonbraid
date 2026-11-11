@@ -4487,8 +4487,9 @@ credential.prepare_consumer_environment().await?;
 let consumer = credential.prepare_consumer().await?;
 consumer.check_local().await?;
 consumer.receive_clock().await?;
-let _preparation_data = consumer.preparation_frame().await?;
-// DATA only. Fixed writer/eight leases/Ready and source-use grants remain separate.
+let _preparation_data = consumer.preparation_frame().await?; // Optional DATA inspection.
+consumer.send_preparation().await?; // Derives fresh DATA; accepts no frame argument.
+// Actual eight leases/Ready and source-use grants remain separate.
 ```
 
 Before handoff, `credential.check_consumer_environment()` checks an untouched
@@ -4535,8 +4536,9 @@ retained native readers before releasing terminal guards. Read failures/panics
 retain the first error before requesting source stop; the actual panic payload
 stays with the native job. Later stop failures cannot replace that first cause.
 Clock receipt remains DATA and does not establish continuing source life or use
-permission. Lifetime flooring and fixed preparation/lease publication remain next;
-the source's lifetime stays anchored before bootstrap, not at parent observation.
+permission. Lifetime flooring and preparation writing follow this receipt; lease
+publication remains separate. The source's lifetime stays anchored before
+bootstrap, not at parent observation.
 
 Three focused controls pass. The real literal event is read once, duplicate/late
 actors refuse, and source1/EOF/native joins precede key close. In the cancellation
@@ -4578,10 +4580,44 @@ storage. Rust's495-byte synthetic DATA frame (491-byte payload) is accepted by
 the existing independent Python source parser with exact nested labels, including
 the2MiB request-extent label and2,048 output-token cap. That label test is not a
 material request transfer or original Call proof. Invalid protocol, bounds,
-paths, digests and overlap refuse. Fixed native writing is the next slice;
-original Call/SQL integration, actual leases/Ready/grant/producer/composed/full
-proof remain separate. One module and four Rust hashes move the selected premise
+paths, digests and overlap refuse. Original Call/SQL integration, actual
+leases/Ready/grant/producer/composed/full proof remain separate. One module and four Rust hashes move the selected premise
 set from474 to475; source-record inputs and qualification identifiers stay fixed.
+
+`consumer.send_preparation()` now sends the original preparation once. It takes
+no frame, profile, port, path, clock, cut or role argument. Under original startup
+and child gates it claims the stage before the first SQL wait. It rechecks current
+original inputs/resources after that wait and captures only immutable labels
+from the retained original profile and Call. Dropping that claim during a wait
+cannot reissue the stage.
+
+The fixed native writer captures terminal source/file/key guards and those
+labels. Its actual handle is stored before a registration signal allows resource
+inspection or writing. In that native thread it derives a fresh whole-millisecond
+lifetime at the same original cut, constructs the bounded protocol5 frame and
+writes through the original private control pipe. Earlier bytes returned by
+`preparation_frame()` cannot select this write. Completion requires the actual
+writer join and original current checks after waits; it does not establish a
+source receive, leases, Ready, source-use grant or provider dispatch.
+
+Root cleanup closes registration, stops admission/EOF and consumes the actual
+source/start, drain, clock-reader and preparation-writer handles before key
+storage can close. Canceling an observer leaves that same handle and result
+retained. First write errors and panics are retained before stop; a later stop
+fault cannot replace them. Final job drop also joins the writer before releasing
+its terminal guards. After receiving preparation the real source waits for leases
+on its separate input socket; absent leases, that receive remains bounded by its
+existing startup/source cut. Closing the control pipe alone is not a receive or
+join observation.
+
+Focused physical controls cover the once write after a real clock, abandoned and
+duplicate claims, cancellation with the writer as the last unjoined handle,
+expiry before writing and the same first panic through a later stop fault.
+Original successful Call/preparation SQL integration, actual eight-lease custody,
+Ready, grants and composed/full qualification remain with their scheduled owners.
+The default launch remains unchanged. One new native-writer module and eight
+reviewed Rust hashes move the selected premise set from475 to476; Python source
+records and qualification identifiers are unchanged.
 
 Environment preparation claims before SQL waits and retains the installed program,
 private work/cache and actual `Command` before the final wait. Canceled or failed

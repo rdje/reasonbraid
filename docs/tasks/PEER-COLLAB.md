@@ -37998,7 +37998,7 @@ silently promoted.
                             public typecheck only, original Call/clock SQL later.
                             Five Rust hashes/selected474, source inputs unchanged.
                         - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.2`
-                          Status: `active`
+                          Status: `done`
                           Decomposition before code:1 original-derived bounded
                             preparation DATA/actual-clock remaining-ms floor;
                             2 fixed native once writer/actual root joins.
@@ -38036,7 +38036,23 @@ silently promoted.
                               next2. Exact coupling pointer expanded; selected475
                               four Rust hashes/one module, source inputs unchanged.
                           - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.2.2`
-                            Status: `pending`
+                            Status: `done`
+                            Owner: REASONBRAID-REPAIR-1381 before code; clean
+                              47a5cfe2/main ahead100, hooks .githooks/brief0.
+                            Acceptance: claim original stage before SQL waits;
+                              capture only original immutable profile/Call labels,
+                              derive fresh same-cut frame inside retained native
+                              once writer. Root closes registration and consumes
+                              actual writer/start/clock/drain handles before key
+                              storage. Focused physical write/cancel/duplicate/
+                              expiry/first-error joins; actual original Call/SQL
+                              positives stay3.6/producer, full verification later.
+                            Completion: R1381 fixed once no-argument writer
+                              claims before SQL, retains native handle before
+                              I/O signal, derives fresh same-cut DATA. Root joins
+                              writer before key close;7 focused preparation/data
+                              controls pass0/28.527822s, no warnings. Original
+                              Call/SQL/leases/Ready/grant/composed/full still due.
                             Goal: fixed native once preparation writer claims
                               before SQL and retains actual job before I/O/waits,
                               rederives original DATA/current resources, exact
@@ -42023,7 +42039,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.2.2` | `pending` | R1380 original-derived bounded DATA/actual-clock same-cut lifetime floor passes focused native/independent Python controls; next fixed once native writer and root joins, no caller frame/use grant |
+| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.3` | `pending` | R1381 fixed once preparation writer/root joins pass7 focused controls; next actual original eight-lease custody/handoff, then Ready. No original Call/SQL/use grant/full qualification |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -75569,3 +75585,85 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   MEMORY current. Freeze/derive pages/normal hooks/brief0/clean before writer2.
   No push/other-repository/submodule write; no accounting/unused credit inferred.
 - Commit: REASONBRAID-REPAIR-1380 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.2.2
+
+- Change record: 2026-11-12 | REASONBRAID-REPAIR-1381 | Retain the fixed original preparation writer through root cleanup
+- Behavior: no-argument consumer.send_preparation claims once under original
+  startup/child gates before SQL waits. Original current checks capture immutable
+  profile/port/Call labels; actual retained native writer derives fresh same-cut
+  whole-ms DATA and writes the bounded protocol5 frame. Native registration signal
+  follows actual handle storage; no I/O can precede retention. Root joins actual
+  preparation/start/drain/clock handles before original credential storage close.
+- Limits: focused physical writer/custody/expiry/first-error tests and public
+  original method typecheck, not successful original Call/preparation SQL/actual
+  eight leases/Ready/grant/provider/VM/paid/accounting/composed/full qualification.
+  Those remain3.5.3/3.5.4/3.6/coupling/grant/producer/full owners. No received
+  frame/label/clock/cut/role argument, material preparation or dispatch activation.
+  Source preparation advances to separate lease-input receive, bounded by the
+  existing original startup/source cut; control EOF alone does not prove its join.
+- Documentation: current
+- [x] **REPRODUCE / OWNERSHIP** — clean47a5cfe2/R1380/main ahead100,
+  hooks .githooks, brief0 before active leaf ownership and code. Read original
+  consumer/preparation DATA/native jobs/process/control/source Python startup,
+  credential cleanup contracts and their focused controls; book messages source
+  stages and ROADMAP14.3/14.6/17.4. Baseline consumer/preparation.rs exposes only
+  preparation_frame DATA; native registry has start/drain/clock handles but no
+  preparation writer. Existing DATA cannot supply an original owner or grant.
+  Claim policy donor byte-equal; README donor diff only local adoption note;
+  containment donor8f77fa39 matches adopted record. External inputs read-only.
+- [x] **ROOT CAUSE (WHY + WHERE)** — missing original fixed writer needs its
+  own unreissuable claim across SQL/cancellation, terminal-only native data and
+  actual retained join; a caller-returned Vec or successful write cannot replace
+  any of those. Existing source main announces clock, receives preparation, then
+  waits for actual eight input leases on another socket. Source_process retains
+  physical first errors; NativeJob retains actual handle/result/panic; the original
+  CredentialSlot closes storage only when SourceRegistry.cleanup_joined holds.
+  Extend those existing mechanisms rather than inferring ownership from DATA.
+- [x] **FIX** — original send_preparation gates/claim before first await;
+  immutable bounded profile/Call-label capture shared with DATA encoder, fresh
+  lifetime in native job at original terminal cut. Opaque consumed PreparationClaim
+  cannot clone/reissue, even after cancellation before native construction. Actual
+  handle retained under registration gate before releasing channel signal to
+  native inspection/I/O; failed storage disconnects and joins without a write.
+  Fixed physical prefix/bound/clock/once checks, current terminal resources around
+  write and original checks after waits before held completion. First panic/error
+  remembered before stop, panic payload retained by NativeJob. Root closes new
+  registration and consumes writer alongside start/drain/clock before storage;
+  exclusive job Drop also joins writer before releasing terminal guards.
+- [x] **ADDRESSED / FOCUSED CHECK** — canonical project_env cargo test -p
+  reasonbraid-node --lib source_preparation_ --jobs1 -- --nocapture --test-threads=1
+  exits0/28.527822458s at2026-11-11T23:05:26Z:7 passed/263 filtered,15.95s native
+  bank, no warnings. Four actual writer controls pass: real clock precedes write;
+  duplicate/abandoned claim cannot reissue; canceled observer leaves last actual
+  writer retained while source/start/drain/clock joined and key loan returned;
+  direct storage close WouldBlock until release/exact join. Expiry before native
+  write leaves same cut/no write and exact first error through repeated wait and
+  cleanup. Actual writer panic stays same first Arc through later real stop-lock
+  poison and joins; no key-loan panic uncertainty from a writer that never borrows.
+- [x] **NO REGRESSION** — same focused bank includes existing bounded closed
+  DATA codec and actual-clock lifetime floor/cap/expiry controls after sharing
+  encoder and moving terminal lifetime helper. Both remain green. Actual source
+  exits1 without leases; no Ready/received-lease success inferred. First compile
+ 101/12.928481s exposed omitted test-slot field and unused re-export; repaired both.
+  First runtime bank101/35.178423s passed3/4; cancellation observation expected
+  source join within2s after prep, but tool read shows actual source now waits on
+  separate input socket until its original cut. Fixture uses shorter3s original
+  cut and observes through that cut+200ms, keeps5s test pause and production guards
+  unchanged. Corrected bank0/23.077858s; added explicit retain-before-I/O signal,
+  final7 above. Full logs/native receipts retained under
+  target/mailbox-source-preparation-writer_2026-11-12/{focused-jhcvipv1,
+  focused-chahbpkv,focused-seq585vi,final-ucprqjp9}/. Initial host available75%,
+  before build70%, jobs1/testthreads1; no measured peak or benchmark claim.
+  Broad verification remains separately owned, no full suite between slices.
+- [x] **LOCKSTEP** — exactly8 reviewed Rust sources including one new native
+  writer module advance selected475 to476. Scoped record diff changes only those
+  hashes/new module; Python/source records/profile/program/qualification fields
+  preserved. Current messages chapter includes actual no-argument usage,
+  retention/cancellation/source-input-cut semantics and explicit original/SQL/
+  leases/Ready/grant/full limits. Task status/frontier/index and MEMORY current;
+  derive book pages and run normal commit integrity checks. No reusable new
+  cross-cutting lesson or qualification change needs another live-log entry.
+  No push, submodule write or other-repository write.
+- Commit: REASONBRAID-REPAIR-1381 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.2.2).

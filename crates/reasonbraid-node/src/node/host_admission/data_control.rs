@@ -148,6 +148,9 @@ impl MailboxSourceControl {
         self.control.published = true;
         self.control.check_live()
     }
+    pub(in crate::node) fn write_all_until(&self, bytes: &[u8], cut: Instant) -> io::Result<()> {
+        self.control.write_all_until(bytes, cut)
+    }
     pub(in crate::node) fn read_exact_until(
         &self,
         bytes: &mut [u8],

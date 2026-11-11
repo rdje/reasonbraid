@@ -5,7 +5,7 @@ use crate::node::host_admission::MailboxSourceEnvironment;
 use std::io;
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
-mod preparation;
+pub(super) mod preparation;
 
 /// Original inputs plus the actual retained source job. No Clone/serde, DATA
 /// constructor, raw key/FD/Child getter, clock acceptance or source-use grant.

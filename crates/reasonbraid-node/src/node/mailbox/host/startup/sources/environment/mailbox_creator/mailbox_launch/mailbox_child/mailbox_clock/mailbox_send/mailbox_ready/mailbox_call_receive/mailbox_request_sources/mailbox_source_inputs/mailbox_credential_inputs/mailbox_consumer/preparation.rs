@@ -1,37 +1,143 @@
-//! Original-derived bounded preparation DATA. No write, owner or use grant.
+//! Original preparation DATA and fixed once sender; no source-use grant.
 use super::{native, MailboxHostError, PreparedMailboxHostConsumer};
 use crate::{MailboxStartupCallData, HOST_CONTROL_FRAME_BYTES};
 use std::sync::atomic::Ordering;
 
-fn encode(
-    provider_profile: &str,
+/// Terminal immutable labels, captured only from the original consumer below.
+/// No original owner, job, descriptor or encoded caller frame is retained here.
+pub(in super::super) struct PreparationData {
+    provider_profile: String,
     fixture_port: u16,
-    lifetime_ms: u64,
+    call: serde_json::Value,
+}
+impl PreparationData {
+    pub(in super::super) fn capture(
+        provider_profile: &str,
+        fixture_port: u16,
+        call: &MailboxStartupCallData,
+    ) -> Result<Self, MailboxHostError> {
+        crate::configuration_path::relative(provider_profile)
+            .map_err(|_| MailboxHostError::StartupData)?;
+        if fixture_port == 0
+            || provider_profile == call.work()
+            || provider_profile.starts_with(&format!("{}/", call.work()))
+            || call.work().starts_with(&format!("{provider_profile}/"))
+        {
+            return Err(MailboxHostError::StartupData);
+        }
+        Ok(Self {
+            provider_profile: provider_profile.into(),
+            fixture_port,
+            call: call.source_labels()?,
+        })
+    }
+    pub(in super::super) fn frame(&self, lifetime_ms: u64) -> Result<Vec<u8>, MailboxHostError> {
+        if !(1..=30000).contains(&lifetime_ms) {
+            return Err(MailboxHostError::StartupData);
+        }
+        let payload = serde_json::to_vec(
+            &serde_json::json!({"protocol":5,"kind":"prepare_mailbox_source",
+            "provider_profile":self.provider_profile,"fixture_port":self.fixture_port,
+            "lifetime_ms":lifetime_ms,"call":self.call}),
+        )
+        .map_err(|_| MailboxHostError::StartupData)?;
+        if payload.is_empty() || payload.len() > HOST_CONTROL_FRAME_BYTES {
+            return Err(MailboxHostError::StartupData);
+        }
+        let mut frame = Vec::with_capacity(payload.len() + 4);
+        frame.extend_from_slice(&(payload.len() as u32).to_be_bytes());
+        frame.extend_from_slice(&payload);
+        Ok(frame)
+    }
+}
+#[cfg(test)]
+fn encode(
+    profile: &str,
+    port: u16,
+    lifetime: u64,
     call: &MailboxStartupCallData,
 ) -> Result<Vec<u8>, MailboxHostError> {
-    crate::configuration_path::relative(provider_profile)
-        .map_err(|_| MailboxHostError::StartupData)?;
-    if fixture_port == 0
-        || !(1..=30000).contains(&lifetime_ms)
-        || provider_profile == call.work()
-        || provider_profile.starts_with(&format!("{}/", call.work()))
-        || call.work().starts_with(&format!("{provider_profile}/"))
-    {
-        return Err(MailboxHostError::StartupData);
-    }
-    let call = call.source_labels()?;
-    let payload = serde_json::to_vec(&serde_json::json!({"protocol":5,"kind":"prepare_mailbox_source",
-        "provider_profile":provider_profile,"fixture_port":fixture_port,"lifetime_ms":lifetime_ms,"call":call}))
-        .map_err(|_|MailboxHostError::StartupData)?;
-    if payload.is_empty() || payload.len() > HOST_CONTROL_FRAME_BYTES {
-        return Err(MailboxHostError::StartupData);
-    }
-    let mut frame = Vec::with_capacity(payload.len() + 4);
-    frame.extend_from_slice(&(payload.len() as u32).to_be_bytes());
-    frame.extend_from_slice(&payload);
-    Ok(frame)
+    PreparationData::capture(profile, port, call)?.frame(lifetime)
 }
 impl PreparedMailboxHostConsumer {
+    /// Send freshly derived original preparation once. Claim before SQL waits;
+    /// cancellation retains actual native jobs and never reissues this stage.
+    /// This prepares no leases, Ready, source-use grant or provider dispatch.
+    pub async fn send_preparation(&self) -> Result<(), MailboxHostError> {
+        let child = &self
+            .credential
+            .inputs
+            .request
+            .received
+            .ready
+            .input
+            .clock
+            .child;
+        let startup = &child.launch.channel.environment.sources.startup;
+        let claim = {
+            let _startup = startup.startup.lifecycle.preparing()?;
+            let _child = child
+                .slot
+                .gate
+                .lock()
+                .map_err(|_| MailboxHostError::CredentialInputsIncomplete)?;
+            super::super::super::super::super::open(&child.slot)?;
+            super::check_started(&self.credential, &self.jobs)?;
+            if !self
+                .credential
+                .slot
+                .consumer_clock_held
+                .load(Ordering::Acquire)
+            {
+                return Err(MailboxHostError::CredentialInputsIncomplete);
+            }
+            self.jobs.claim_preparation().map_err(native)?
+        };
+        self.check_local().await?;
+        {
+            let _startup = startup.startup.lifecycle.preparing()?;
+            let _child = child
+                .slot
+                .gate
+                .lock()
+                .map_err(|_| MailboxHostError::CredentialInputsIncomplete)?;
+            super::super::super::super::super::open(&child.slot)?;
+            super::check_started(&self.credential, &self.jobs)?;
+            startup
+                .startup
+                .check_source_and_cut(&startup.host.context)?;
+            let profile = startup.profile();
+            let data = PreparationData::capture(
+                profile.provider_profile(),
+                profile.fixture_port(),
+                self.credential.inputs.request.received.data(),
+            )?;
+            claim.start(data).map_err(native)?;
+        }
+        self.jobs.wait_preparation().await.map_err(native)?;
+        self.check_local().await?;
+        {
+            let _startup = startup.startup.lifecycle.preparing()?;
+            let _child = child
+                .slot
+                .gate
+                .lock()
+                .map_err(|_| MailboxHostError::CredentialInputsIncomplete)?;
+            super::super::super::super::super::open(&child.slot)?;
+            super::check_started(&self.credential, &self.jobs)?;
+            self.jobs.check_preparation().map_err(native)?;
+            startup
+                .startup
+                .check_source_and_cut(&startup.host.context)?;
+            super::super::current(self.monotonic_deadline())?;
+            self.credential
+                .slot
+                .consumer_preparation_held
+                .store(true, Ordering::Release);
+        }
+        Ok(())
+    }
+
     /// Bounded DATA from the same original clock/profile/Call and first cut.
     /// This writes nothing and grants no work/lease/query/provider permission.
     /// A real sender must derive fresh DATA and enforce that original cut.
@@ -58,12 +164,12 @@ impl PreparedMailboxHostConsumer {
             .sources
             .startup;
         let profile = startup.profile();
-        let frame = encode(
+        let frame = PreparationData::capture(
             profile.provider_profile(),
             profile.fixture_port(),
-            lifetime_ms,
             received.data(),
-        )?;
+        )?
+        .frame(lifetime_ms)?;
         self.check_local().await?;
         self.jobs.check_clock().map_err(native)?;
         Ok(frame)

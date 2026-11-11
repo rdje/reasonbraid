@@ -16,6 +16,8 @@ pub(in crate::node) struct MailboxSourceProcess {
     stop: MailboxSourceStop,
     attempted: AtomicBool,
     clock_attempted: AtomicBool,
+    preparation_attempted: AtomicBool,
+    preparation_written: AtomicBool,
     state: Mutex<State>,
     first: Mutex<Option<Arc<io::Error>>>,
     startup: OnceLock<Result<(), Arc<io::Error>>>,
@@ -54,6 +56,8 @@ impl MailboxSourceProcess {
             stop,
             attempted: AtomicBool::new(false),
             clock_attempted: AtomicBool::new(false),
+            preparation_attempted: AtomicBool::new(false),
+            preparation_written: AtomicBool::new(false),
             state: Mutex::new(State {
                 command: Some(command),
                 child: None,
@@ -204,6 +208,50 @@ impl MailboxSourceProcess {
             .set(Instant::now())
             .map_err(|_| io::Error::other("original source clock already retained"))?;
         Ok(())
+    }
+    pub(in crate::node) fn remaining_lifetime_ms(&self) -> io::Result<u64> {
+        if self.clock_received().is_none() {
+            return Err(io::Error::from(io::ErrorKind::WouldBlock));
+        }
+        self.check_started()?;
+        let whole = self
+            .deadline()
+            .saturating_duration_since(Instant::now())
+            .as_millis()
+            .min(30000);
+        if whole == 0 {
+            return Err(io::Error::from(io::ErrorKind::TimedOut));
+        }
+        Ok(whole as u64)
+    }
+    /// Internal fixed writer only. No public consumer accepts a supplied frame.
+    pub(in crate::node) fn send_preparation(&self, frame: &[u8]) -> io::Result<()> {
+        if self.preparation_attempted.swap(true, Ordering::AcqRel) {
+            return Err(io::Error::other(
+                "source preparation write already attempted",
+            ));
+        }
+        self.check_started()?;
+        if self.clock_received().is_none()
+            || !(5..=crate::HOST_CONTROL_FRAME_BYTES + 4).contains(&frame.len())
+            || u32::from_be_bytes(frame[..4].try_into().expect("bounded prefix")) as usize
+                != frame.len() - 4
+        {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "bounded original preparation required",
+            ));
+        }
+        self.control
+            .get()
+            .ok_or_else(|| io::Error::from(io::ErrorKind::WouldBlock))?
+            .write_all_until(frame, self.environment.cut)?;
+        self.check_started()?;
+        self.preparation_written.store(true, Ordering::Release);
+        Ok(())
+    }
+    pub(in crate::node) fn preparation_written(&self) -> bool {
+        self.preparation_written.load(Ordering::Acquire)
     }
     pub(in crate::node) fn clock_received(&self) -> Option<Instant> {
         self.clock_received.get().copied()

@@ -6,8 +6,11 @@ use std::io;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 
+mod preparation;
+
 pub(super) struct MailboxSourceJobs {
     // Actual thread handle drops/joins before terminal guards and key storage.
+    preparation: OnceLock<Result<NativeJob, Arc<io::Error>>>,
     clock: OnceLock<Result<NativeJob, Arc<io::Error>>>,
     cleanup: OnceLock<Result<NativeJob, Arc<io::Error>>>,
     native: OnceLock<Result<NativeJob, Arc<io::Error>>>,
@@ -18,12 +21,17 @@ pub(super) struct MailboxSourceJobs {
     key: Arc<CredentialCell>,
     attempted: AtomicBool,
     clock_attempted: AtomicBool,
+    preparation_attempted: AtomicBool,
     #[cfg(test)]
     pause: Mutex<Option<NativePause>>,
     #[cfg(test)]
     clock_pause: Mutex<Option<NativePause>>,
     #[cfg(test)]
     clock_panic: AtomicBool,
+    #[cfg(test)]
+    preparation_pause: Mutex<Option<NativePause>>,
+    #[cfg(test)]
+    preparation_panic: AtomicBool,
 }
 #[cfg(test)]
 struct NativePause {
@@ -58,6 +66,7 @@ impl MailboxSourceJobs {
         files.check()?;
         let process = MailboxSourceProcess::prepare(builder, endpoint)?;
         Ok(Arc::new(Self {
+            preparation: OnceLock::new(),
             clock: OnceLock::new(),
             cleanup: OnceLock::new(),
             native: OnceLock::new(),
@@ -68,12 +77,17 @@ impl MailboxSourceJobs {
             key,
             attempted: AtomicBool::new(false),
             clock_attempted: AtomicBool::new(false),
+            preparation_attempted: AtomicBool::new(false),
             #[cfg(test)]
             pause: Mutex::new(None),
             #[cfg(test)]
             clock_pause: Mutex::new(None),
             #[cfg(test)]
             clock_panic: AtomicBool::new(false),
+            #[cfg(test)]
+            preparation_pause: Mutex::new(None),
+            #[cfg(test)]
+            preparation_panic: AtomicBool::new(false),
         }))
     }
     pub(super) fn process(&self) -> &Arc<MailboxSourceProcess> {
@@ -365,17 +379,7 @@ impl MailboxSourceJobs {
     /// Flooring cannot extend the source clock captured before bootstrap.
     pub(super) fn remaining_lifetime_ms(&self) -> Result<u64, Arc<io::Error>> {
         self.check_clock()?;
-        self.process.check_started().map_err(Arc::new)?;
-        let whole = self
-            .process
-            .deadline()
-            .saturating_duration_since(std::time::Instant::now())
-            .as_millis()
-            .min(30000);
-        if whole == 0 {
-            return Err(Arc::new(io::Error::from(io::ErrorKind::TimedOut)));
-        }
-        Ok(whole as u64)
+        self.process.remaining_lifetime_ms().map_err(Arc::new)
     }
     /// Close registration/key admission and request original EOF without a
     /// native wait. The original root can stop all producers before joining.
@@ -394,6 +398,10 @@ impl MailboxSourceJobs {
                 Err(_) => true,
             })
             && self.clock.get().is_none_or(|entry| match entry {
+                Ok(job) => job.is_joined(),
+                Err(_) => true,
+            })
+            && self.preparation.get().is_none_or(|entry| match entry {
                 Ok(job) => job.is_joined(),
                 Err(_) => true,
             })
@@ -447,7 +455,15 @@ impl MailboxSourceJobs {
         if let Err(error) = &clock {
             self.process.remember_shared(error.clone());
         }
-        let result = native.and(clock).and(joined);
+        let preparation = match self.preparation.get() {
+            Some(Ok(job)) => job.wait().await,
+            Some(Err(error)) => Err(error.clone()),
+            None => Ok(()),
+        };
+        if let Err(error) = &preparation {
+            self.process.remember_shared(error.clone());
+        }
+        let result = native.and(clock).and(preparation).and(joined);
         match self.process.first_error() {
             Some(error) => Err(error),
             None => result,

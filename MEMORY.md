@@ -2,9 +2,9 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: REASONBRAID-REPAIR-1380 (exact hash via Git).
-- run_state: Full PNT. Exact27.2.1 calibration/full synthetic mailbox TLS committed; quiet window released.
-- active_work_unit: `PEER-COLLAB` → frontier `.4.4.6.3.2.4.2.2.4.3.5.2.2` (`pending`).
-- next_action: Fixed once native preparation writer: original claim before SQL, derive fresh preparation_frame from actual original consumer/profile/Call/clock/cut, retain native handle before write/waits, exact first errors and all reader/writer/start/drain joins before key storage. No caller frame/port/path/cut selector. R1380 API returns DATA only; do not accept those returned bytes as authority. Then3.5.3 actual8 leases/3.5.4 Ready. Original Call/consumer/clock/prep SQL positives remain3.6/producer4.4.6.4, composed/full separate.
-- in_flight_uncommitted: R1380 complete: bounded original preparation DATA/current checks/actual-clock same-cut floor1..30000ms. Three focused controls0/7.081180s; actual Python source parser accepts exact495-byte Rust frame0/0.198709s. Test60s fixture corrected to40 within existing45s key bound; DATA expiry refuses while cleanup correctly succeeds, guards unchanged. Exact coupling pointer ambiguity fixed. Normal commit/brief0/clean before next ownership. Python/source records untouched94/851425 and50/369906 bytes/namespace303, selected475 exact four Rust hashes/one module/qualification unchanged. Last cleanup2026-11-10T23:47:57Z.
-- blockers: Original endpoint/received-leases/consumer/key/cut coupling `PEER-COLLAB.4.4.6.3.2.4.2.2.3.2.2.2` remains before native-work qualification; fresh per-call grant `PEER-COLLAB.4.4.6.3.2.4.2.3` remains after consumer preparation; Darwin shape proves no provenance. Actual Call positive needs producer4.4.6.4. VM/provider/paid/accounting/composed/full/remote and four historical P1 scopes stay separate. Repaired mutable legacy request origin has controlled proof only, no historical cause/billing attribution.
+- latest_commit: REASONBRAID-REPAIR-1381 (exact hash via Git).
+- run_state: Full PNT; focused implementation slices, full verification separately owned.
+- active_work_unit: `PEER-COLLAB` → frontier `.4.4.6.3.2.4.2.2.4.3.5.3` (`pending`).
+- next_action: Retain and hand off the actual original eight input leases through the original fixed source pair after completed preparation; bind original key/cut/current custody before use. Then source Ready3.5.4. No caller FD/role reconstruction, DATA permission or dispatch. Original successful Call/SQL positives3.6/producer4.4.6.4 and full verification stay separate.
+- in_flight_uncommitted: none; R1381 writer and focused evidence recorded in the owning task leaf.
+- blockers: No blocker to next physical preparation slice. Original coupling `PEER-COLLAB.4.4.6.3.2.4.2.2.3.2.2.2` and fresh grant `PEER-COLLAB.4.4.6.3.2.4.2.3` remain before actual work; successful original Call needs producer4.4.6.4. Historical P1 scopes and VM/provider/paid/composed/full/remote qualification stay separate.

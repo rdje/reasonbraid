@@ -783,6 +783,7 @@ mod tests {
                 files: cell.clone(),
                 version: "v1".into(),
                 held: AtomicBool::new(false),
+                consumer_certificate: std::sync::OnceLock::new(),
                 consumer_sources: std::sync::OnceLock::new(),
                 consumer_held: AtomicBool::new(false),
                 consumer_clock_held: AtomicBool::new(false),
@@ -816,6 +817,7 @@ mod tests {
                 files: cell.clone(),
                 version: "v1".into(),
                 held: AtomicBool::new(false),
+                consumer_certificate: std::sync::OnceLock::new(),
                 consumer_sources: std::sync::OnceLock::new(),
                 consumer_held: AtomicBool::new(false),
                 consumer_clock_held: AtomicBool::new(false),
@@ -970,6 +972,7 @@ mod tests {
                 files: cell.clone(),
                 version: "v1".into(),
                 held: AtomicBool::new(false),
+                consumer_certificate: std::sync::OnceLock::new(),
                 consumer_sources: std::sync::OnceLock::new(),
                 consumer_held: AtomicBool::new(false),
                 consumer_clock_held: AtomicBool::new(false),
@@ -1016,6 +1019,7 @@ mod tests {
                 files: cell.clone(),
                 version: "v1".into(),
                 held: AtomicBool::new(false),
+                consumer_certificate: std::sync::OnceLock::new(),
                 consumer_sources: std::sync::OnceLock::new(),
                 consumer_held: AtomicBool::new(false),
                 consumer_clock_held: AtomicBool::new(false),
@@ -1098,6 +1102,7 @@ mod tests {
                 files: cell.clone(),
                 version: "v1".into(),
                 held: AtomicBool::new(false),
+                consumer_certificate: std::sync::OnceLock::new(),
                 consumer_sources: std::sync::OnceLock::new(),
                 consumer_held: AtomicBool::new(false),
                 consumer_clock_held: AtomicBool::new(false),
@@ -1385,6 +1390,7 @@ mod tests {
                 consumer_held: AtomicBool::new(false),
                 consumer_clock_held: AtomicBool::new(false),
                 consumer_preparation_held: AtomicBool::new(false),
+                consumer_certificate: std::sync::OnceLock::new(),
                 consumer_sources: std::sync::OnceLock::new(),
             };
             let environment = Arc::new(MailboxSourceEnvironment::open(cut).unwrap());
@@ -1631,7 +1637,7 @@ mod tests {
             let slot=super::super::CredentialSlot {
                 source_jobs:super::super::SourceRegistry::new(key.clone()),files:key.clone(),version:"v1".into(),
                 held:AtomicBool::new(false),consumer_held:AtomicBool::new(false),consumer_clock_held:AtomicBool::new(false),
-                consumer_preparation_held:AtomicBool::new(false),consumer_sources:std::sync::OnceLock::new(),
+                consumer_preparation_held:AtomicBool::new(false),consumer_certificate:std::sync::OnceLock::new(),consumer_sources:std::sync::OnceLock::new(),
             };
             let environment=Arc::new(crate::node::host_admission::MailboxSourceEnvironment::open(cut).unwrap());
             let (endpoint,_pair)=crate::node::host_admission::MailboxSourceEndpoint::physical_for_control(cut).unwrap();
@@ -2001,6 +2007,7 @@ mod tests {
             files: cell.clone(),
             version: "v1".into(),
             held: AtomicBool::new(false),
+            consumer_certificate: std::sync::OnceLock::new(),
             consumer_sources: std::sync::OnceLock::new(),
             consumer_held: AtomicBool::new(false),
             consumer_clock_held: AtomicBool::new(false),

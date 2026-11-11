@@ -27,7 +27,7 @@ fn write(path: &std::path::Path, bytes: &[u8]) {
 fn digest(bytes: &[u8]) -> String {
     format!("{:x}", Sha256::digest(bytes))
 }
-fn setup() -> (Fixture, String, String, GuestMailboxRun, Vec<u8>) {
+pub(super) fn setup() -> (Fixture, String, String, GuestMailboxRun, Vec<u8>) {
     let fixture = Fixture::create("mailbox-request-files", "actual-files").unwrap();
     fs::set_permissions(fixture.path(), fs::Permissions::from_mode(0o700)).unwrap();
     for dir in ["attempts", "attempts/call-one"] {
@@ -43,7 +43,7 @@ fn setup() -> (Fixture, String, String, GuestMailboxRun, Vec<u8>) {
     write(&fixture.join("attempts/call-one/request.json"), &bytes);
     (fixture, attempts, work, run, bytes)
 }
-fn open(
+pub(super) fn open(
     attempts: &str,
     work: &str,
     run: &GuestMailboxRun,

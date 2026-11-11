@@ -36,6 +36,9 @@ impl HeldMailboxCertificate {
     pub(super) fn check(&self) -> io::Result<()> {
         self.file.check()
     }
+    pub(super) fn bytes(&self) -> &[u8] {
+        self.file.bytes()
+    }
     pub(super) fn len(&self) -> usize {
         self.file.bytes().len()
     }

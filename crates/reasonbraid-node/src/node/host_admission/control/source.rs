@@ -10,7 +10,7 @@ use super::refused;
 mod request;
 use request::TaskRequest;
 mod mailbox_request_files;
-pub(in crate::node) use mailbox_request_files::MailboxRequestFiles;
+pub(in crate::node) use mailbox_request_files::{MailboxRequestFiles, MailboxWorkCertificate};
 mod cache;
 use cache::WorkerCache;
 

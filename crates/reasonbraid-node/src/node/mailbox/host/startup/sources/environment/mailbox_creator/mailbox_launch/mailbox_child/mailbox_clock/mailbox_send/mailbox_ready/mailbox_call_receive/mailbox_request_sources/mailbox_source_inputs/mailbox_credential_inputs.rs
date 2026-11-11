@@ -25,6 +25,7 @@ pub(super) struct CredentialSlot {
     consumer_held: AtomicBool,
     consumer_clock_held: AtomicBool,
     consumer_preparation_held: AtomicBool,
+    consumer_certificate: OnceLock<Arc<mailbox_consumer::certificate::CertificateSlot>>,
     consumer_sources: OnceLock<Arc<ConsumerSources>>,
 }
 // Terminal source FDs only; no Host, key, Call or native-job backreference.
@@ -169,6 +170,7 @@ impl PreparedMailboxHostSourceInputs {
             files,
             version: version.into(),
             held: AtomicBool::new(false),
+            consumer_certificate: OnceLock::new(),
             consumer_sources: OnceLock::new(),
             consumer_held: AtomicBool::new(false),
             consumer_clock_held: AtomicBool::new(false),

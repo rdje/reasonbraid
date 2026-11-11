@@ -21,7 +21,7 @@ pub use mailbox_credential_inputs::{
 pub(super) struct InputSlot {
     budget: BoundCallSource,
     cut: Instant,
-    certificate: OnceLock<HeldMailboxCertificate>,
+    certificate: OnceLock<Arc<HeldMailboxCertificate>>,
     body: OnceLock<Vec<u8>>,
     credential: OnceLock<Arc<mailbox_credential_inputs::CredentialSlot>>,
     endpoint: OnceLock<Arc<mailbox_source_endpoint::EndpointSlot>>,
@@ -189,14 +189,14 @@ impl PreparedMailboxHostRequestSources {
             current(slot.cut)?;
             let (attempts, key_path) = self.slot.operator.certificate_references()?;
             slot.certificate
-                .set(
+                .set(Arc::new(
                     HeldMailboxCertificate::open(
                         startup.profile().certificate(),
                         attempts,
                         key_path,
                     )
                     .map_err(MailboxHostError::Source)?,
-                )
+                ))
                 .map_err(|_| MailboxHostError::SourceInputsIncomplete)?;
         }
         check(self, &slot).await?;

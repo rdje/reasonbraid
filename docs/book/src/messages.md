@@ -4489,6 +4489,8 @@ consumer.check_local().await?;
 consumer.receive_clock().await?;
 let _preparation_data = consumer.preparation_frame().await?; // Optional DATA inspection.
 consumer.send_preparation().await?; // Derives fresh DATA; accepts no frame argument.
+consumer.bind_work_certificate().await?; // Existing fixed work file, original selected bytes.
+consumer.check_work_certificate().await?;
 // Actual eight leases/Ready and source-use grants remain separate.
 ```
 
@@ -4618,6 +4620,37 @@ Ready, grants and composed/full qualification remain with their scheduled owners
 The default launch remains unchanged. One new native-writer module and eight
 reviewed Rust hashes move the selected premise set from475 to476; Python source
 records and qualification identifiers are unchanged.
+
+Before input-lease handoff, `consumer.bind_work_certificate()` now binds the
+existing fixed `certificate.pem` in the actual retained Call work to the original
+selected certificate. These are distinct held files: the selected certificate
+remains outside provider attempts, while the source's received-input contract
+requires a work-local certificate. The method derives both original owners and
+the fixed name; it takes no path, bytes, FD, role, profile or cut argument. The
+producer must already have populated that work file. A missing file refuses;
+this binding does not create or copy one.
+
+The original stage claims before SQL waits, then opens through the actual held
+work directory and retains its selected certificate, original request guard and
+actual work file before final waits. Both files must remain private, bounded and
+unchanged, and their complete bytes must match. Fresh named-file checks prevent
+equal-byte replacement of either file from substituting custody. Original current
+checks after waits precede completion. `consumer.check_work_certificate()` checks
+that completed binding and the same original owners; an as-of match grants no
+source use, TLS qualification, credential access or provider dispatch. Canceled
+or failed preparation remains claimed on the original slot for cleanup.
+
+Four focused physical binding controls pass. They cover repeated checks and
+retained custody after caller aliases drop, foreign source/request guard refusal,
+same-byte replacement of either original, absent or different work content,
+symlink/hardlink/mode/nested-Git/request changes, and the existing4,096-byte file
+bound. Missing files remain absent. These tests use real selected/work/request
+file guards and do not construct an original received Call. The no-argument
+original API typechecks; successful original Call/SQL/cancellation integration,
+all eight terminal leases, native handoff, Ready, grants and composed/full proof
+remain separately owned. Three new Rust modules and13 reviewed Rust inputs move
+the selected premise set from476 to479; Python/source records and qualification
+identifiers remain unchanged.
 
 Environment preparation claims before SQL waits and retains the installed program,
 private work/cache and actual `Command` before the final wait. Canceled or failed

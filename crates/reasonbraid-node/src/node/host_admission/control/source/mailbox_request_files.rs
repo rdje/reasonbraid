@@ -7,6 +7,9 @@ use std::fs::File;
 use std::io;
 use std::os::unix::fs::MetadataExt;
 
+mod certificate;
+pub(in crate::node) use certificate::MailboxWorkCertificate;
+
 pub(in crate::node) struct MailboxRequestFiles {
     root: File,
     attempts: File,
@@ -78,6 +81,13 @@ impl MailboxRequestFiles {
         };
         files.check()?;
         Ok(files)
+    }
+    #[cfg(test)]
+    pub(in crate::node) fn physical_for_control(
+    ) -> (reasonbraid_core::fixture::Fixture, std::sync::Arc<Self>) {
+        let (fixture, attempts, work, run, bytes) = tests::setup();
+        let files = tests::open(&attempts, &work, &run, &bytes).unwrap();
+        (fixture, std::sync::Arc::new(files))
     }
     pub(in crate::node) fn check(&self) -> io::Result<()> {
         let root = File::from(open(

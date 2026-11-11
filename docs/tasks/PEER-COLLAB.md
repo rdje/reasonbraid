@@ -38071,7 +38071,17 @@ silently promoted.
                             from original retained profile/Call/work inputs,
                             no caller frame/body/path/cut selector.
                         - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.3`
-                          Status: `pending`
+                          Status: `active`
+                          Decomposition before code:1 bind actual fixed private
+                            work certificate to original configured certificate;
+                            2 retain all original eight terminal leases/metadata;
+                            3 fixed once native handoff/joins/current completion.
+                          Integration premise: source match_inputs requires
+                            certificate.pem under actual Call work, while original
+                            selected certificate guard deliberately refuses paths
+                            under provider attempts. Distinct real objects need
+                            explicit retained byte/name binding, never same-FD
+                            inference, caller certificate path or copied grant.
                           Goal: retain and hand off actual original eight leases
                             through original fixed pair, bound key/cut/current
                             source ownership before use, no FD/label role
@@ -38079,6 +38089,39 @@ silently promoted.
                             and fresh grant `PEER-COLLAB.4.4.6.3.2.4.2.3`
                             retain their separate before-work/after-preparation
                             contracts; no activation from these DATA interfaces.
+                          - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.3.1`
+                            Status: `done`
+                            Owner: REASONBRAID-REPAIR-1382 before code; clean
+                              d3e423c5/hooks green/brief0/main ahead101.
+                            Completion: R1382 no-argument claimed retained
+                              original/work certificate binding/check implemented;
+                              physical4 controls pass0/26.575853s, no warnings.
+                              Missing file never created; original Call/SQL/
+                              eight leases/Ready/grant/full remain later owners.
+                            Goal: no-argument original consumer work-certificate
+                              binding after completed preparation; claim before
+                              SQL and retain actual selected/request/work file
+                              guards before final waits. Existing private fixed
+                              work/certificate.pem must equal configured original
+                              bytes; no create/copy/path/FD/role selector or grant.
+                            Acceptance: physical matching source/work originals,
+                              same-byte replacement, changed bytes/permissions/
+                              nested Git and current original checks after waits;
+                              original Call positive remains3.6/producer-owned.
+                          - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.3.2`
+                            Status: `pending`
+                            Goal: retain exact original eight terminal input
+                              leases/metadata from actual typed file owners,
+                              including bound work certificate; no role/FD/label
+                              reconstruction. Current original key/cut/custody,
+                              fixed capsule bounds and actual receiver agreement.
+                          - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.3.3`
+                            Status: `pending`
+                            Goal: fixed once native actual eight-lease handoff
+                              through original pair, retain handle before waits/
+                              I/O and consume before key storage. Focused actual
+                              transfer/cancel/expiry/refusal/current/joins; no
+                              Ready/use grant, original positive later producer.
                         - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.4`
                           Status: `pending`
                           Goal: consume actual bounded source Ready after actual
@@ -42039,7 +42082,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.3` | `pending` | R1381 fixed once preparation writer/root joins pass7 focused controls; next actual original eight-lease custody/handoff, then Ready. No original Call/SQL/use grant/full qualification |
+| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.3.2` | `pending` | R1382 original/work certificate binding passes4 physical controls; next actual original eight terminal leases/metadata, then fixed native handoff. Original Call/SQL/Ready/grant/full remain later |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -75667,3 +75710,75 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   cross-cutting lesson or qualification change needs another live-log entry.
   No push, submodule write or other-repository write.
 - Commit: REASONBRAID-REPAIR-1381 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.2.2).
+
+
+## Change record — PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.3.1
+
+- Change record: 2026-11-12 | REASONBRAID-REPAIR-1382 | Bind the fixed work certificate to retained original inputs
+- Behavior: original no-argument consumer.bind_work_certificate claims before SQL,
+  derives actual selected certificate and original request/work, retains both
+  actual file guards before final waits, and completes only after original current
+  checks. Fixed work/certificate.pem must exist and equal selected certificate
+  bytes. check_work_certificate rechecks completed same-original binding.
+- Limits: physical file-binding controls and original API typecheck only; no
+  original successful Call/SQL/canceled factory/eight-lease transfer/Ready/grant/
+  provider/VM/paid/accounting/composed/full qualification. Producer must populate
+  the work file; this binding creates/copies nothing and opens no credential.
+  Physical matching proves no TLS/X.509 truth or permission. Original positives
+  stay3.6/producer4.4.6.4, actual leases3.5.3.2/handoff3.5.3.3, Ready3.5.4.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — consumed d3e423c5/R1381 normal hooks green
+  223s, brief0/untracked and clean main/ahead101 before R1382 ownership/code.
+  Tool reads actual harness_mailbox_source_worker._run_received opening fixed
+  work/certificate.pem, harness_mailbox_input_match.match_inputs requiring that
+  held file under actual Call work, and Rust source_inputs/HeldMailboxCertificate
+  deliberately refusing selected certificate paths under provider attempts.
+  These are distinct actual files, not interchangeable FDs. Before8 transfer,
+  add explicit original/work binding rather than infer selected provenance from
+  matching bytes or send the external FD as work-local. Decomposed3.5.3 into
+  binding1/terminal eight custody2/fixed native handoff3 before code. Read affected
+  request/source/certificate/credential owner contracts, tests and messages
+  source-comparison/fixed-main chapters; ROADMAP14.3/14.6/17.4 remains binding.
+- [x] **FIX** — terminal MailboxWorkCertificate opens only fixed certificate.pem
+  through actual held request.work FD and retains Arc of that physical request
+  guard. Bounded read-only/CLOEXEC/private/single-link/same-device/ACL checks,
+  complete original bytes and actual named/held stamps before/after reads.
+  BoundCertificate retains the same original selected certificate Arc plus that
+  actual work guard; repeats original checks around work checks and rejects
+  foreign request/source aliases. Original selected certificate retention becomes
+  Arc, with no changed existing validation. Claim original CertificateSlot before
+  SQL under startup/child gates, require completed actual preparation, retain
+  constructed resource before final awaits, and check actual current source/cut
+  before held completion. No caller paths/FDs/roles/bytes/cuts or owner-from-DATA
+  constructor. Failed/canceled slot cannot be reissued and stays root-retained.
+- [x] **ADDRESSED / FOCUSED CHECK** — canonical project_env cargo test -p
+  reasonbraid-node --lib mailbox_work_certificate_ --jobs1 -- --nocapture
+  --test-threads=1 exits0/26.575853292s at2026-11-11T23:17:06Z;4 passed/270
+  filtered,0.04s native bank, no warnings. Actual original/work guards repeatedly
+  check after caller alias loss; foreign actual guard identities refuse. Equal
+  bytes replacing either original file refuse. Changed request/content, missing
+  work file, symlink/hardlink/mode/nested-Git fail both existing and fresh binding.
+  Lower physical bound accepts4096 and refuses0/4097; missing file remains absent.
+  No key file created/opened. Original public methods and all test slots compile.
+- [x] **NO REGRESSION** — same focused bank exercises the actual existing
+  MailboxRequestFiles full mailbox request constructor and original selected
+  certificate constructor; their protections stay intact. Fixed work-file checks
+  cannot substitute a different request/selected guard. Production reads no
+  new path supplied by a caller and writes no work material. Actual source/native
+  writer behavior unchanged; existing field initializers merely gain empty once
+  slot. Focused check native log/receipt retained at
+  target/mailbox-work-certificate_2026-11-12/focused-ubatr36l/. Host available72%
+  before compile, jobs1/testthreads1; no peak-memory or benchmark claim. No broad
+  between-slice verification; actual original canceled/current SQL positives and
+  full checks remain owned and unclaimed.
+- [x] **LOCKSTEP** — exactly13 reviewed Rust inputs, three new modules; selected
+  source premises476 to479, other inputs/profile/program/eight qualification
+  fields unchanged. All Python/mailbox source records untouched. Messages chapter
+  gives no-argument usage, distinct-file/original/work custody, required preexisting
+  producer file, bounds, actual physical controls and explicit original/SQL/
+  leases/handoff/Ready/grant/full limits. Task/frontier/index and MEMORY updated;
+  derive book views and normal integrity hooks before next leaf. No live status
+  qualification change, external repository/submodule write, push or new reusable
+  cross-cutting lesson. This is the planned input-binding feature, not a TLS or
+  original source-origin finding established by equal bytes.
+- Commit: REASONBRAID-REPAIR-1382 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.3.1).

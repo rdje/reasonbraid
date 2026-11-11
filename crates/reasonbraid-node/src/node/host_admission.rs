@@ -10,12 +10,12 @@ use crate::{HostBudgetError, HostBudgetLimits, HostBudgetScope, LocalBudget};
 #[cfg(unix)]
 mod control;
 #[cfg(unix)]
-pub(in crate::node) use control::MailboxRequestFiles;
-#[cfg(unix)]
 pub(in crate::node) use control::{
     MailboxChannel, MailboxSourceBuilder, MailboxSourceEndpoint, MailboxSourceEnvironment,
     MailboxSourceProcess, MailboxWorkerEnvironment,
 };
+#[cfg(unix)]
+pub(in crate::node) use control::{MailboxRequestFiles, MailboxWorkCertificate};
 #[cfg(unix)]
 mod data_control;
 #[cfg(unix)]

@@ -37390,7 +37390,7 @@ silently promoted.
                               qualification IDs unchanged; actual unchanged-main
                               TLS/refusal proof3 next, cancel/pending4 afterward.
                           - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.4.3`
-                            Status: `active`
+                            Status: `done`
                             Goal: execute unchanged fixed source main through
                               real full synthetic TLS and original protocol5
                               Ready/dispatch/private response/completion, EOF/
@@ -37459,11 +37459,32 @@ silently promoted.
                                 pass; source guards/timers unchanged. Real TLS/
                                 trust/reflection3 next, cancel/pending4 afterward.
                             - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.4.3.3`
-                              Status: `pending`
+                              Status: `done`
+                              Owner: REASONBRAID-REPAIR-1365 before code,
+                                cleanc5ef5766/brief0, actual hooks0/215.292094s.
                               Goal: unchanged-main real wrong-trust/TLS1.2-only/
                                 raw/escaped key reflection refusals, actual HTTP/
                                 response/private trace observations and source/
                                 key/input/fixture joins; no fake result rows.
+                              Plan: fixed no-selector five-case diagnostic,
+                                separate actual TLS material for wrong trust,
+                                actual TLS1.2-only server and raw/escaped value/
+                                escaped key reflection bodies. Observe literal
+                                unchanged main Ready/dispatch, actual HTTP0 or1,
+                                missing private completion/body/source exit1/
+                                protected error trace and source/key/input/fixture
+                                joins. Main exports no curl status/capture/native
+                                rows: keep unknown, do not copy old library60/35/
+                                capture counts. Preserve product and original cuts;
+                                focused closed controls plus affected full positive.
+                              Completion: R1365 five actual unchanged-main TLS/
+                                reflection cases0/4.734428s, source1/no body and
+                                actual guard traces, first2 HTTP0/write0/last3
+                                HTTP1/write1. All11 observed parent native jobs/
+                                key/input/fixture scopes consumed; no internal
+                                native telemetry copied. Nine DATA controls and
+                                actual full positive pass. Closes main3; actual
+                                held-POST cancel/read-failure/pending4 next.
                           - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.4.4`
                             Status: `pending`
                             Goal: fixed-main held-POST cancellation/parent read
@@ -41467,7 +41488,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.4.3.3` | `pending` | R1364 actual unchanged-main4 protocol refusals/3+3 DATA controls/full positive pass, no POST/body/false credit and all observed owner scopes consumed; next actual TLS/trust/reflection refusals, then cancel/pending4 |
+| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.4.4` | `pending` | R1365 actual5 main TLS/reflection refusals/9 DATA controls/full positive pass; main3 complete, next actual held-POST cancellation/parent-read-failure/pending recovery, original consumer/key/cut/Node grant later |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -73824,3 +73845,72 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   hooks/commit/brief0/clean before TLS/reflection3. No other Git repository/
   submodule writes or push.
 - Commit: REASONBRAID-REPAIR-1364 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.4.3.2).
+
+## Change record — PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.4.3.3
+
+- Change record: 2026-11-11 | REASONBRAID-REPAIR-1365 | Prove unchanged source main refuses real TLS and reflected keys
+- Behavior: fixed no-selector diagnostic runs wrong trust with second real TLS
+  material, TLS1.2-only, raw key value/JSON-escaped value/key response fixtures.
+  Observe actual Ready/dispatch/HTTP/write/source exit/private guard trace/no body
+  and original source/key/input/fixture cleanup. Source internals remain unknown.
+- Limits: bounded synthetic main refusal evidence, no invented curl status/
+  capture/child rows or source count, no completed outer call/refund/safe retry/
+  current Node or production qualification. Main unselected; actual held-POST
+  cancel/read-failure/pending4 next, original consumer/key/cut/jobs/source closure/
+  fresh grant/producer/VM/paid/accounting/composed/full remain separate owners.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — actual R1364 c5ef5766/hooks0/215.292093625s/
+  all2 affected banks, brief0/untracked/Git clean consumed before R1365 code.
+  Read actual main protected-response/cleanup, diagnostic protected context/
+  source-exit-aware reads and real TLS fixture case constraints, roadmap14.3/
+  14.6/17.4/book. Actual main positive/protocol cases existed, while real TLS/
+  reflection negatives only covered prior diagnostic child. Extend only fixed
+  diagnostic private cases; keep literal product/main code unchanged and report
+  source-internal statuses/capture/rows unobserved instead of copying old60/35.
+- [x] **FIX** — closed five-case refusal entrypoint, no CLI selector. Wrong
+  trust owns second actual certificate/key directory through source/fixture join,
+  source retains original pinned CA; TLS1.2 server remains incompatible with
+  fixedTLS1.3 client. Exact raw/escaped value/key response fixtures, actual HTTP/
+  response-write counts separated from source private response absence. Shared
+  protected context/key/input/source exit-before-signal cleanup retained; private
+  error path recorded without body/key text. Closed shared refusal facts and
+  separate protocol/TLS grade preserve null usage/unobserved telemetry and reject
+  invented counters/authority. No product/guard/cut/legacy family change.
+- [x] **ADDRESSED / ACTUAL NATIVE** — canonical project_env python3 -B
+  scripts/probe_harness_mailbox_source_main_refusal.py exits0/4.734428125s at
+  00:56:50Z, diagnostic_qualified=true/all5 on darwin27.2.1arm64. Whole413136-
+  byte original/481991-byte raw request and real main role/clock/Ready/dispatch
+  path. Wrong trust/TLS1.2: HTTP0/fixture write0; reflection3: each1 exact
+  authorizedTLS1.3 POST/response write. All source exit1/no private accepted body/
+  completion/usage null, actual protected-provider-response guard traces. Actual
+  original and alternate certificates differ (independently read/hash checked),
+  no synthetic trust row. All11 parent-created native children/pipes/stdio/
+  fixture/key/input scopes consumed, key current through source exit before
+  parent signals, files unchanged/cache empty. Source internal count null/rows
+  unobserved; no curl status/capture bytes claimed. Full native.log/actual receipt
+  plus five relative work/trace paths retained under
+  target/mailbox-main-refusal_2026-11-11. Admission00:56:38Z74% available, serial
+  bounded jobs/planned<512MiB, no measured peak/idle claim or background job.
+- [x] **NO REGRESSION / FOCUSED** — canonical --run
+  test_probe_harness_mailbox_source_main_refusal.py0/1.592261209s,3 tests0.875s;
+  test_probe_harness_mailbox_source_main_protocol.py0/1.519451500s,3 tests0.804s;
+  test_probe_harness_mailbox_source_main.py0/1.363274000s,3 tests0.647s. Closed
+  valid/missing/false/type/HTTP/extra accepted output/alternative-material/native
+  telemetry/authority faults refuse, fixed CLI selectors stop before native work.
+  These DATA controls create no execution authority. Actual affected full main
+  positive0/1.500677583s at00:56:54Z: full1181558-byte response, exactTLS1.3 POST/
+  fixture write1/source exit0 and both parent jobs/fixture/key/input scopes joined.
+  Full controls/protocol-controls/positive-controls/positive logs/actual receipts
+  retained in same target directory. Product main/parent/startup git diff empty;
+  no guard weakening or unrelated Rust/full/native matrix repeated.
+- [x] **LOCKSTEP / COMPONENT** — stage new refusal wrapper/test before
+  collectors; namespace299->300 adds exactly wrapper. Whole fixed94/851425 bytes/
+  source sets/hashes and selected470 manifest unchanged, including profile/program/
+  eight qualification IDs. No generic blessing/runtime renewal; main unselected.
+  Close bounded main3 positive/protocol/TLS-reflection children only; actual
+  held-POST cancel/read-failure/pending4 remains next and outer parents active.
+  Book adds runnable case/observation table, actual private trace/unknown telemetry/
+  no credit limits. Task/frontier/index/MEMORY current; freeze/derive pages/normal
+  hooks/commit/brief0/clean before cancel4. No other Git repository/submodule writes
+  or push.
+- Commit: REASONBRAID-REPAIR-1365 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.4.3.3).

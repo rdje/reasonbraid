@@ -21,7 +21,8 @@ def protocol_data(case):
     value=report_data();value['case']=case
     value.update(response_not_created=True,response_readback_matches=False,source_exit=0 if case=='parent-eof' else 1,
         http_requests=[],source_read_error_kind=None if case=='parent-eof' else '_SourceEnded',
-        source_error_log=None if case=='parent-eof' else value['work']+'/attempts/call-1/source-error.log')
+        source_error_log=None if case=='parent-eof' else value['work']+'/attempts/call-1/source-error.log',
+        fixture_responses_written=0)
     value['source']={**dict.fromkeys(main.SOURCE_FLAGS,False),'ready_matched':True,'dispatch_sent':case!='parent-eof',
         **dict.fromkeys(('response_bytes','response_sha256','calls','input_tokens','output_tokens'),None)}
     return value

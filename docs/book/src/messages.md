@@ -3601,8 +3601,8 @@ through actual source scope cleanup: exiting immediately after reading completio
 labels correctly caused the source's final current check to refuse. This check
 and the original cut remain unchanged. The original Rust94-file custody control
 also passes. The actual full TLS main positive now passes as described next;
-the protocol refusals below also pass. TLS/reflection and cancel/pending-main
-proof remain separate.
+the protocol and TLS/reflection refusals below also pass. Actual held-POST
+cancel/pending-main proof remains separate.
 
 This main remains **unselected**. The reviewed flat closure still starts from
 the existing EOF-only preparation main, which is unchanged. It now includes the
@@ -3657,7 +3657,7 @@ native authority.
 
 `diagnostic_qualified: true` applies to this bounded synthetic positive. The
 source main remains unselected; the protocol/EOF/cut refusals below now pass,
-while TLS/reflection and real cancel/pending-main proofs remain separately owned. Original Node/source/key/
+while real cancel/pending-main proof remains separately owned. Original Node/source/key/
 cut/fresh grant/producer/VM/paid/accounting/composed/full qualification is pending.
 Fixed94 files/851,425 bytes and selected470 whole source premises remain
 unchanged. Only the reviewed namespace grows297→298 for this diagnostic; no
@@ -3701,8 +3701,49 @@ authorities. No source-main guard or timer is weakened.
 
 Only the reviewed protocol diagnostic is added to the namespace (298→299).
 Fixed94/851,425 bytes, selected470 sources/all hashes/profile/program/eight
-qualification identifiers remain unchanged. TLS/trust/reflection and actual
-held-POST cancellation/pending-cleanup main proofs are still separately owned.
+qualification identifiers remain unchanged. TLS/trust/reflection follows below;
+actual held-POST cancellation/pending-cleanup main proof remains separately owned.
+
+#### Refuse TLS and reflected keys through the unchanged main
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/probe_harness_mailbox_source_main_refusal.py
+```
+
+This fixed diagnostic runs five real cases against the same unchanged main,
+original full request, actual roles/Ready/dispatch and retained parent scopes:
+
+| Case | Actual observation |
+| --- | --- |
+| Wrong trust | A second actual certificate/key pair supplies the server; source holds the original CA. Their certificates differ. No POST or response is written. |
+| TLS1.2-only | Source still requires TLS1.3; no POST or response is written. |
+| Raw key in response value | One exact authorized TLS1.3 POST, one fixture response written, no private accepted body/completion. |
+| JSON-escaped key in value | Same one-POST/write/refusal behavior. |
+| JSON-escaped key as field name | Same one-POST/write/refusal behavior. |
+
+All five pass. Each actual source exits1 with a private protected-response guard
+trace and no private response file; response extent/SHA/usage stay unknown/null.
+The eleven parent-created native children (including the second real trust
+material), owned pipes/stdio copies, fixture threads and key/input scopes are
+consumed. Key remains current through source exit before parent signals and key
+retirement; key/request files are unchanged and private lookup stays empty.
+
+The main exports no curl exit status, captured-byte count or native process row.
+Those facts stay unobserved here; another diagnostic's60/35 statuses or capture
+sizes cannot be copied into this witness. The actual private traces identify the
+response guard, and the fixture separately records whether a request arrived and
+its response was written. This is evidence of the unchanged main's refusal path,
+with no invented source telemetry. Three new and six directly affected DATA/
+selector controls pass, and the actual full TLS positive passes again.
+
+The bounded main positive/protocol/TLS-reflection component is now covered;
+actual held-POST cancellation/read-failure and pending recovery remain next.
+Refused output proves no completed outer call, known-unused disposition, refund
+or safe retry. Main is still unselected; original consumer/source/key/cut/current
+Node grant/producer/VM/paid/accounting/composed/full proof remain separate.
+Namespace299→300 adds only this reviewed diagnostic. Fixed94/851,425 bytes,
+selected470 whole source premises and profile/program/eight qualification
+identifiers remain unchanged.
 
 #### Exercise the source transport in an isolated process
 

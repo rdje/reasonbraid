@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Actual unchanged fixed-source main TLS diagnostic; no Node/VM/billing grant."""
+from contextlib import ExitStack
 import hashlib
 import json
 import os
@@ -38,6 +39,7 @@ from probe_harness_provider_tls import material, completed
 SCOPE='actual-fixed-source-main-full-mailbox-tls-diagnostic'
 ENTRY='scripts/harness_mailbox_source_worker.py'
 PROTOCOL_CASES=('parent-eof','zero-dispatch','foreign-call','expired-dispatch')
+TLS_CASES=('wrong-trust','tls12-only','raw-key','escaped-value','escaped-key')
 PARENT_FLAGS=('validated_before_key_creation','raw_request_unchanged','key_file_unchanged',
     'parent_held_fds_closed','parent_children_reaped','parent_child_pipes_closed',
     'source_group_cleanup_confirmed','source_stdio_copies_closed','fixture_threads_consumed',
@@ -49,7 +51,8 @@ REPORT_FIELDS=frozenset(PARENT_FLAGS)|{'scope','case','source_entrypoint','work'
     'source_native_rows_observed','live_provider_calls','vm_starts','original_node_qualified',
     'production_transport_qualified','launch_qualified','runtime_qualification_renewed',
     'source','source_exit','http_requests','material','closed_key','closed_stdin','parent_native_children',
-    'source_read_error_kind','source_error_log','response_not_created'}
+    'source_read_error_kind','source_error_log','response_not_created',
+    'alternative_tls_material','fixture_responses_written'}
 
 
 class _SourceEnded(store.Refused):
@@ -219,6 +222,8 @@ def qualifies(report):
             and report['source_native_child_count'] is None and report['source_native_rows_observed'] is False
             and report['source_read_error_kind'] is None and report['source_error_log'] is None
             and report['response_not_created'] is False
+            and report['alternative_tls_material'] is None
+            and type(report['fixture_responses_written']) is int and report['fixture_responses_written']==1
             and type(report['input_bytes']) is int and report['input_bytes']==len(original)
             and report['input_sha256']==hashlib.sha256(original).hexdigest()
             and type(report['request_bytes']) is int and report['request_bytes']==len(raw)
@@ -238,31 +243,25 @@ def qualifies(report):
         return False
 
 
-def qualifies_protocol(report):
-    """Protocol refusal DATA only, never known-unused/refund or replay authority."""
+def _refusal_common(report):
+    """Shared observed lifetime/input facts; no execution authority from DATA."""
     try:
-        if (type(report) is not dict or set(report) not in (REPORT_FIELDS,REPORT_FIELDS|{'diagnostic_qualified'})
-                or report['case'] not in PROTOCOL_CASES or type(report['source']) is not dict):
+        if type(report) is not dict or set(report) not in (REPORT_FIELDS,REPORT_FIELDS|{'diagnostic_qualified'}):
             return False
-        case=report['case'];source=report['source'];original=sample_bytes();raw=request_bytes(original)
-        error_log=report['work']+'/attempts/call-1/source-error.log'
+        source=report['source'];original=sample_bytes();raw=request_bytes(original)
         return (report['scope']==SCOPE and report['source_entrypoint']==ENTRY
             and monitor.supported_host_profile(report['host_profile'])
             and all(report[name] is True for name in PARENT_FLAGS if name!='response_readback_matches')
             and report['response_readback_matches'] is False and report['response_not_created'] is True
             and report['source_native_child_count'] is None and report['source_native_rows_observed'] is False
-            and type(report['parent_native_children']) is int and report['parent_native_children']==2
-            and type(report['source_exit']) is int and report['source_exit']==(0 if case=='parent-eof' else 1)
-            and report['source_read_error_kind']==(None if case=='parent-eof' else '_SourceEnded')
-            and report['source_error_log']==(None if case=='parent-eof' else error_log)
-            and type(report['http_requests']) is list and not report['http_requests']
             and report['closed_key']['state']==report['closed_stdin']['state']=='closed'
             and type(report['input_bytes']) is int and report['input_bytes']==len(original)
             and report['input_sha256']==hashlib.sha256(original).hexdigest()
             and type(report['request_bytes']) is int and report['request_bytes']==len(raw)
             and report['request_sha256']==hashlib.sha256(raw).hexdigest()
+            and type(source) is dict
             and set(source)==set(SOURCE_FLAGS)|{'response_bytes','response_sha256','calls','input_tokens','output_tokens'}
-            and source['ready_matched'] is True and source['dispatch_sent'] is (case!='parent-eof')
+            and source['ready_matched'] is True
             and all(source[name] is False for name in ('response_received','completion_received','complete_call_matched'))
             and all(source[name] is None for name in ('response_bytes','response_sha256','calls','input_tokens','output_tokens'))
             and completed(report['material'],success=True)
@@ -273,8 +272,56 @@ def qualifies_protocol(report):
         return False
 
 
+def qualifies_protocol(report):
+    """Protocol refusal DATA only, never known-unused/refund or replay authority."""
+    try:
+        if not _refusal_common(report) or type(report['case']) is not str or report['case'] not in PROTOCOL_CASES:
+            return False
+        case=report['case']
+        return (type(report['parent_native_children']) is int and report['parent_native_children']==2
+            and type(report['source_exit']) is int and report['source_exit']==(0 if case=='parent-eof' else 1)
+            and report['source_read_error_kind']==(None if case=='parent-eof' else '_SourceEnded')
+            and report['source_error_log']==(None if case=='parent-eof' else report['work']+'/attempts/call-1/source-error.log')
+            and type(report['http_requests']) is list and not report['http_requests']
+            and report['source']['dispatch_sent'] is (case!='parent-eof')
+            and report['alternative_tls_material'] is None
+            and type(report['fixture_responses_written']) is int and report['fixture_responses_written']==0)
+    except (KeyError,TypeError,ValueError):
+        return False
+
+
+def qualifies_tls(report):
+    """Real TLS/reflection refusal observations, without invented source rows."""
+    try:
+        if not _refusal_common(report) or type(report['case']) is not str or report['case'] not in TLS_CASES:
+            return False
+        case=report['case'];handshake=case in ('wrong-trust','tls12-only')
+        if (type(report['source_exit']) is not int or report['source_exit']!=1
+                or type(report['parent_native_children']) is not int
+                or report['parent_native_children']!=(3 if case=='wrong-trust' else 2)
+                or report['source']['dispatch_sent'] is not True
+                or report['source_read_error_kind']!='_SourceEnded'
+                or report['source_error_log']!=report['work']+'/attempts/call-1/source-error.log'
+                or type(report['http_requests']) is not list
+                or type(report['fixture_responses_written']) is not int
+                or report['fixture_responses_written']!=(0 if handshake else 1)):
+            return False
+        if case=='wrong-trust':
+            if not completed(report['alternative_tls_material'],success=True):return False
+        elif report['alternative_tls_material'] is not None:return False
+        if handshake:return not report['http_requests']
+        if len(report['http_requests'])!=1 or type(report['http_requests'][0]) is not dict:return False
+        request=report['http_requests'][0]
+        return (request['method']=='POST' and request['tls']=='TLSv1.3'
+            and request['body_sha256']==report['request_sha256'] and request['credential_in_body'] is False
+            and all(request[name] is True for name in
+                ('path_matches','host_matches','body_matches','content_type_matches','authorization_matches')))
+    except (KeyError,TypeError,ValueError,IndexError):
+        return False
+
+
 def _run_case(case):
-    if type(case) is not str or case not in ('positive',*PROTOCOL_CASES):
+    if type(case) is not str or case not in ('positive',*PROTOCOL_CASES,*TLS_CASES):
         raise store.Refused('fixed source-main diagnostic case required')
     original=sample_bytes();raw=request_bytes(original)
     relative='target/harness-gateway-probes/mailbox-source-main/'+uuid.uuid4().hex
@@ -283,7 +330,7 @@ def _run_case(case):
         'request_bytes':len(raw),'request_sha256':hashlib.sha256(raw).hexdigest(),
         'source_native_child_count':None,'source_native_rows_observed':False,'live_provider_calls':0,'vm_starts':0,
         'original_node_qualified':False,'production_transport_qualified':False,'launch_qualified':False,
-        'runtime_qualification_renewed':False}
+        'runtime_qualification_renewed':False,'alternative_tls_material':None}
     with store.Directory.root() as root,root.walk(relative,create=True,private=True) as work:
         for name in ('secrets','attempts'):os.mkdir(name,0o700,dir_fd=work.fd)
         settings={'version':1,'profile':PROFILE_ID,'endpoint':transport.ENDPOINT,'model':MODEL,
@@ -306,7 +353,7 @@ def _run_case(case):
                 patch.object(monitor,'_run',side_effect=consumed_engine), \
                 QualifiedProviderProfile(work.relative+'/provider.json') as profile, \
                 profile.attempts.walk('call-1',create=True,private=True) as call_work, \
-                call_work.walk('python-cache',create=True,private=True) as cache:
+                call_work.walk('python-cache',create=True,private=True) as cache,ExitStack() as case_scopes:
             value_call={'protocol':5,'kind':'guest_mailbox_call','scope_id':'fixed_source_main_tls','sequence':1,
                 'work':call_work.relative,'request_bytes':len(raw),'output_tokens':2048,
                 'request_sha256':hashlib.sha256(raw).hexdigest(),'input_sha256':hashlib.sha256(original).hexdigest()}
@@ -315,6 +362,10 @@ def _run_case(case):
             request=MailboxValidatedRequest(profile,raw,call);request.check(profile)
             report['material']=material(call_work)
             certificate=call_work.read_file('certificate.pem',maximum=4096)
+            tls_work=None
+            if case=='wrong-trust':
+                tls_work=case_scopes.enter_context(call_work.walk('different-trust',create=True,private=True))
+                report['alternative_tls_material']=material(tls_work)
             value='synthetic-'+uuid.uuid4().hex
             envelope=json.dumps({'kind':'api-key','version':'synthetic-mailbox-v1','value':value}).encode()
             profile.credential_directory.create_file('api-key.json',envelope,maximum=1024)
@@ -324,9 +375,13 @@ def _run_case(case):
                         transport.HeldBytes(call_work,'certificate.pem',certificate,maximum=4096) as ca, \
                         CredentialStdin(key) as source:
                     held.extend((key.fd,body.fd,ca.fd,source.fd))
-                    with server(call_work,request,value,'positive',mailbox_answer=ANSWER) as (port,state):
+                    response_case=case if case in ('raw-key','escaped-value','escaped-key') else 'positive'
+                    options=({'tls_version':'1.2-only' if case=='tls12-only' else '1.3','tls_directory':tls_work}
+                        if case in TLS_CASES else {'mailbox_answer':ANSWER})
+                    with server(call_work,request,value,response_case,**options) as (port,state):
                         report.update(_exchange(profile,call_work,body,ca,key,source,port,value_call,cache,case))
-                    report.update(http_requests=state['requests'],fixture_threads_consumed=state['threads_consumed'])
+                    report.update(http_requests=state['requests'],fixture_threads_consumed=state['threads_consumed'],
+                                  fixture_responses_written=state['responses_written'])
                     present=(store.ROOT/call_work.relative/'source-response.raw').exists()
                     report['response_not_created']=not present
                     report['response_readback_matches']=(present and
@@ -343,7 +398,8 @@ def _run_case(case):
         report.update(parent_native_children=len(children),parent_children_reaped=all(child.returncode is not None for child in children),
             parent_child_pipes_closed=all(pipe is None or pipe.closed for child in children for pipe in (child.stdout,child.stderr)))
         if value in json.dumps(report):raise store.Refused('source-main public diagnostic material refused')
-    report['diagnostic_qualified']=(qualifies(report) if case=='positive' else qualifies_protocol(report))
+    report['diagnostic_qualified']=(qualifies(report) if case=='positive' else
+        qualifies_protocol(report) if case in PROTOCOL_CASES else qualifies_tls(report))
     return report
 
 

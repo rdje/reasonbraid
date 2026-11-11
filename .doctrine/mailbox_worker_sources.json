@@ -262,6 +262,7 @@
     "scripts/probe_harness_mailbox_source_child.py",
     "scripts/probe_harness_mailbox_source_main.py",
     "scripts/probe_harness_mailbox_source_main_protocol.py",
+    "scripts/probe_harness_mailbox_source_main_refusal.py",
     "scripts/probe_harness_mailbox_source_pending.py",
     "scripts/probe_harness_mailbox_source_pending_child.py",
     "scripts/probe_harness_mailbox_source_refusal.py",

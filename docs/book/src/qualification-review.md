@@ -307,6 +307,18 @@ controls pass, plus one actual full TLS positive. Namespace298->299 adds only
 the protocol diagnostic; whole94/851425-byte and selected470 source premises/
 qualification IDs unchanged. Real TLS/reflection, cancel/pending-main and original
 consumer/Node/grant/producer/VM/paid/accounting/full proof remain later.
+Actual unchanged-main wrong-trust/TLS1.2-only/raw-key/escaped-value/escaped-key
+refusals now pass too. Two distinct actual certificate/key pairs establish wrong
+trust; first two cases HTTP0/write0, reflection cases each one exact authorized
+TLS1.3 POST/fixture response write. All source exit1/no private accepted body/
+completion, actual private protected-response traces. All11 parent-created native
+children/pipes/stdio/fixture/key/input scopes consumed with key current through
+source exit-before-signals. Source-internal statuses/capture sizes/rows/counts
+stay unknown, not copied from earlier diagnostics. Three new/six affected DATA
+controls and actual full positive pass. Namespace299->300 only; whole94/851425-
+byte/selected470 premises/qualification IDs unchanged. Main positive/protocol/
+TLS-reflection component closed, held-POST cancel/read-failure/pending recovery
+and original consumer/Node/grant/producer/VM/paid/accounting/full stay separate.
 A controlled legacy counterexample also reproduces old response
 facts rebinding to another valid request through a mutable lease field. The lease
 and stream now pin original request identity;10 response/9 completion/9 credential

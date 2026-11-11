@@ -361,6 +361,22 @@ impl MailboxSourceJobs {
             _ => Err(Arc::new(io::Error::from(io::ErrorKind::WouldBlock))),
         }
     }
+    /// DATA upper bound from the same actual clock and immutable original cut.
+    /// Flooring cannot extend the source clock captured before bootstrap.
+    pub(super) fn remaining_lifetime_ms(&self) -> Result<u64, Arc<io::Error>> {
+        self.check_clock()?;
+        self.process.check_started().map_err(Arc::new)?;
+        let whole = self
+            .process
+            .deadline()
+            .saturating_duration_since(std::time::Instant::now())
+            .as_millis()
+            .min(30000);
+        if whole == 0 {
+            return Err(Arc::new(io::Error::from(io::ErrorKind::TimedOut)));
+        }
+        Ok(whole as u64)
+    }
     /// Close registration/key admission and request original EOF without a
     /// native wait. The original root can stop all producers before joining.
     pub(super) fn request_stop(&self) -> Result<(), Arc<io::Error>> {

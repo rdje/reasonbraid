@@ -29,6 +29,34 @@ impl std::fmt::Debug for MailboxStartupCallData {
     }
 }
 impl MailboxStartupCallData {
+    /// Bounded captured labels only. Never reconstruct an original Call/source
+    /// from this value; source encoders preserve the actual protocol/kind too.
+    pub(in crate::node) fn source_labels(&self) -> Result<serde_json::Value, MailboxHostError> {
+        let CallKind::Mailbox = &self.kind;
+        if self.protocol != 5
+            || self.scope_id.is_empty()
+            || self.scope_id.len() > 256
+            || !self
+                .scope_id
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b"_-".contains(&b))
+            || !(1..=8).contains(&self.sequence)
+            || !(1..=MAX_MAILBOX_SOURCE_REQUEST_BYTES as u64).contains(&self.request_bytes)
+            || !(1..=2048).contains(&self.output_tokens)
+            || !digest_label(&self.request_sha256)
+            || !digest_label(&self.input_sha256)
+        {
+            return Err(MailboxHostError::StartupData);
+        }
+        crate::configuration_path::relative(&self.work)
+            .map_err(|_| MailboxHostError::StartupData)?;
+        Ok(
+            serde_json::json!({"protocol":self.protocol,"kind":"guest_mailbox_call",
+            "scope_id":self.scope_id,"sequence":self.sequence,"work":self.work,
+            "request_bytes":self.request_bytes,"output_tokens":self.output_tokens,
+            "request_sha256":self.request_sha256,"input_sha256":self.input_sha256}),
+        )
+    }
     pub fn scope_id(&self) -> &str {
         &self.scope_id
     }

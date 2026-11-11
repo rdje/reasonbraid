@@ -1489,6 +1489,80 @@ mod tests {
     }
 
     #[test]
+    fn source_preparation_lifetime_requires_actual_joined_clock_and_keeps_original_cut() {
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_time()
+            .build()
+            .unwrap();
+        runtime.block_on(async {
+            let cut = Instant::now() + Duration::from_secs(3);
+            let (_fixture, key, jobs, _pair) = source_start_fixture(cut);
+            jobs.start().unwrap();
+            jobs.wait_start().await.unwrap();
+            let before_clock = jobs.remaining_lifetime_ms();
+            jobs.start_clock().unwrap();
+            jobs.wait_clock().await.unwrap();
+            let before = Instant::now();
+            let first = jobs.remaining_lifetime_ms().unwrap();
+            let after = Instant::now();
+            tokio::time::sleep(Duration::from_millis(5)).await;
+            let later = jobs.remaining_lifetime_ms().unwrap();
+            let same_cut = jobs.process().deadline() == cut;
+            let cleanup = jobs.cleanup().await;
+            let closed = key.close();
+            assert_eq!(
+                before_clock.unwrap_err().kind(),
+                std::io::ErrorKind::WouldBlock
+            );
+            assert!(first <= cut.saturating_duration_since(before).as_millis() as u64);
+            assert!(first >= cut.saturating_duration_since(after).as_millis() as u64);
+            assert!(later < first && same_cut && cleanup.is_ok() && closed.is_ok());
+        });
+        println!("mailbox preparation lifetime witness: no lifetime from startup/flag before actual clock-reader join; floor lies within observed original-cut interval and shrinks after delay, no caller/replacement cut, no control write or use grant");
+    }
+
+    #[test]
+    fn source_preparation_lifetime_caps_data_and_refuses_original_cut_expiry() {
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_time()
+            .build()
+            .unwrap();
+        runtime.block_on(async {
+            for seconds in [40, 1] {
+                let cut = Instant::now() + Duration::from_secs(seconds);
+                let (_fixture, key, jobs, _pair) = source_start_fixture(cut);
+                jobs.start().unwrap();
+                jobs.wait_start().await.unwrap();
+                jobs.start_clock().unwrap();
+                jobs.wait_clock().await.unwrap();
+                let value = jobs.remaining_lifetime_ms().unwrap();
+                let expired = if seconds == 1 {
+                    tokio::time::sleep_until(tokio::time::Instant::from_std(
+                        cut + Duration::from_millis(1),
+                    ))
+                    .await;
+                    Some(jobs.remaining_lifetime_ms().unwrap_err())
+                } else {
+                    None
+                };
+                let cleanup = jobs.cleanup().await;
+                let closed = key.close();
+                if seconds == 40 {
+                    assert_eq!(value, 30000);
+                    assert!(cleanup.is_ok());
+                } else {
+                    assert!((1..=1000).contains(&value));
+                    assert_eq!(expired.unwrap().kind(), std::io::ErrorKind::TimedOut);
+                    assert!(cleanup.is_ok()); // DATA expiry does not forbid actual cleanup.
+                }
+                assert!(
+                    closed.is_ok() && jobs.cleanup_joined() && jobs.process().deadline() == cut
+                );
+            }
+        });
+    }
+
+    #[test]
     fn terminal_active_key_loan_allows_independent_current_metadata_checks() {
         let (_fixture, path) = setup();
         let cell = cell(&path, Instant::now() + Duration::from_secs(5));

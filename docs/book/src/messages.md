@@ -4487,7 +4487,8 @@ credential.prepare_consumer_environment().await?;
 let consumer = credential.prepare_consumer().await?;
 consumer.check_local().await?;
 consumer.receive_clock().await?;
-// Tighter lifetime/preparation/eight leases/Ready and source-use grants remain separate.
+let _preparation_data = consumer.preparation_frame().await?;
+// DATA only. Fixed writer/eight leases/Ready and source-use grants remain separate.
 ```
 
 Before handoff, `credential.check_consumer_environment()` checks an untouched
@@ -4550,6 +4551,37 @@ the exercised physical reader/storage paths; original Call/clock receiver SQL
 integration and composed/full proof remain scheduled with the producer. Five
 Rust hashes change in the474 selected premises; Python/source-record inputs and
 qualification identifiers stay unchanged.
+
+`consumer.preparation_frame()` now derives bounded protocol5 DATA with no caller
+arguments. It requires completed original clock receipt and the actual joined
+native reader, checks current original resources, and floors whole milliseconds
+remaining at the same immutable cut into1–30,000ms. It never starts a new timer.
+The source's own origin precedes bootstrap, so a parent deriving this duration
+after actual clock receipt cannot extend that original cut. Waiting for metadata
+checks can only consume the available time; expired or sub-millisecond lifetime
+refuses. Cleanup remains available afterward.
+
+Provider-profile reference and fixture port come from the original protected
+startup profile, while nested scope/ordinal/work/extents/output cap/digests come
+from its actual retained Call. The bounded label copier preserves protocol/kind
+and rejects invalid fields rather than normalizing them. Profile/work paths must
+remain separate. The result has a four-byte big-endian length and1–4,096 byte JSON
+payload. It contains no key bytes, source owner or use grant. This method sends
+nothing; a fixed sender must derive fresh DATA and keep enforcing the same cut.
+Returning these bytes does not authorize a caller-selected frame.
+
+Three focused controls pass: real source-clock read/join is required before
+duration derivation; the floor lies within its observed original-cut interval,
+shrinks after waiting, caps at30,000ms, and refuses expiry without changing that
+cut. After expiry, actual source/native cleanup still succeeds and closes key
+storage. Rust's495-byte synthetic DATA frame (491-byte payload) is accepted by
+the existing independent Python source parser with exact nested labels, including
+the2MiB request-extent label and2,048 output-token cap. That label test is not a
+material request transfer or original Call proof. Invalid protocol, bounds,
+paths, digests and overlap refuse. Fixed native writing is the next slice;
+original Call/SQL integration, actual leases/Ready/grant/producer/composed/full
+proof remain separate. One module and four Rust hashes move the selected premise
+set from474 to475; source-record inputs and qualification identifiers stay fixed.
 
 Environment preparation claims before SQL waits and retains the installed program,
 private work/cache and actual `Command` before the final wait. Canceled or failed

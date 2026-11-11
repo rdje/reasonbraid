@@ -37972,7 +37972,7 @@ silently promoted.
                           remaining-ms floor and fixed protocol5 preparation;
                           3 actual original eight-lease handoff;4 actual bounded
                           source Ready. Original use still requires coupling/
-                          fresh grant before any query/dispatch.
+                          fresh grant before source-use activation.
                         - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.1`
                           Status: `done`
                           Owner: REASONBRAID-REPAIR-1379 before code,
@@ -37998,7 +37998,58 @@ silently promoted.
                             public typecheck only, original Call/clock SQL later.
                             Five Rust hashes/selected474, source inputs unchanged.
                         - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.2`
-                          Status: `pending`
+                          Status: `active`
+                          Decomposition before code:1 original-derived bounded
+                            preparation DATA/actual-clock remaining-ms floor;
+                            2 fixed native once writer/actual root joins.
+                          DATA constructor alone performs no control write and
+                            gives no source/owner/grant; fixed sender rederives
+                            data instead of accepting caller frames.
+                          Plan: actual clock constructor completion/native receipt
+                            before floor of original tighter remaining ms1..30000.
+                            Derive provider profile/fixture port from actual held
+                            original startup/operator context, nested Call/work/
+                            extent/digests from actual retained original Call.
+                            Fixed bounded protocol5 writer retained before awaits,
+                            current original checks before/after waits and all
+                            actual writers/readers joined before key storage.
+                            No supplied frame/port/path/cut/role selector; no
+                            material/query/dispatch activation.
+                          - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.2.1`
+                            Status: `done`
+                            Owner: REASONBRAID-REPAIR-1380 before code,
+                              clean5ac0d900/brief0/hooks0/221.479882s.
+                            Goal: original no-argument bounded preparation DATA
+                              from actual clock/current original profile/Call/
+                              tighter cut. Whole remaining ms floor1..30000,
+                              no renewed cut, caller values or I/O/permission.
+                              Focused actual-clock lifetime controls plus Rust
+                              frame decoded by independent actual Python parser.
+                            Completion: R1380 original no-argument bounded DATA
+                              after real clock/current checks, same-cut whole-ms
+                              floor/cap/expiry, fixed profile/Call labels. Three
+                              focused controls0/7.081180s; Python actual parser
+                              accepts exact495-byte Rust frame0/0.198709s. Test
+                              fixture60s exceeded unchanged45s key guard; corrected
+                              to40s, and expiry cleanup correctly remains allowed.
+                              No control write/material/use grant; native sender
+                              next2. Exact coupling pointer expanded; selected475
+                              four Rust hashes/one module, source inputs unchanged.
+                          - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.2.2`
+                            Status: `pending`
+                            Goal: fixed native once preparation writer claims
+                              before SQL and retains actual job before I/O/waits,
+                              rederives original DATA/current resources, exact
+                              first errors/joins before key storage; no supplied
+                              frame/port/path/cut selector or use activation.
+                          Owned continuity finding: abbreviated coupling suffix
+                            was ambiguous with completed call-ledger task. Tool
+                            confirms exact pending coupling leaf
+                            `PEER-COLLAB.4.4.6.3.2.4.2.2.3.2.2.2`;
+                            fresh grant `PEER-COLLAB.4.4.6.3.2.4.2.3`
+                            remains after consumer preparation. Expand live
+                            pointers, preserve actual gate scopes/statuses; no
+                            changed authority or historical qualification.
                           Goal: actual source clock precedes floor of tighter
                             actual remaining lifetime_ms; fixed protocol5 prepare
                             from original retained profile/Call/work inputs,
@@ -38007,9 +38058,11 @@ silently promoted.
                           Status: `pending`
                           Goal: retain and hand off actual original eight leases
                             through original fixed pair, bound key/cut/current
-                            original source grant before use, no FD/label role
-                            reconstruction. Coupling3.2.2.2/fresh grant2.3 remain
-                            required before query/dispatch activation.
+                            source ownership before use, no FD/label role
+                            reconstruction. Coupling `PEER-COLLAB.4.4.6.3.2.4.2.2.3.2.2.2`
+                            and fresh grant `PEER-COLLAB.4.4.6.3.2.4.2.3`
+                            retain their separate before-work/after-preparation
+                            contracts; no activation from these DATA interfaces.
                         - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.4`
                           Status: `pending`
                           Goal: consume actual bounded source Ready after actual
@@ -41970,7 +42023,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.2` | `pending` | R1379 source-clock native/original receiver implemented with physical clock/key-storage/first-fault controls; next actual tighter lifetime_ms floor/fixed protocol5 prep, then bound leases/Ready; no source-use activation |
+| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.2.2` | `pending` | R1380 original-derived bounded DATA/actual-clock same-cut lifetime floor passes focused native/independent Python controls; next fixed once native writer and root joins, no caller frame/use grant |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -75434,3 +75487,85 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   freeze/derive pages/normal hooks/brief0/clean before next2. No push/other repo/
   submodule write; actual original Call/composed/full verification stays owned.
 - Commit: REASONBRAID-REPAIR-1379 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.1).
+
+
+## Change record — PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.2.1
+
+- Change record: 2026-11-11 | REASONBRAID-REPAIR-1380 | Derive bounded source preparation DATA after the actual clock
+- Behavior: no-argument consumer preparation_frame derives original profile/
+  fixture-port/Call labels only after completed original clock/native receipt,
+  current checks and whole remaining-ms floor at immutable original cut, capped
+  1..30000. Bounded4-byte-length/closed protocol5 payload, no normalization of
+  invalid captured fields. This writes no control frame and grants no use.
+- Limits: actual-clock lifetime controls/public method typecheck and independent
+  Python decoding of synthetic Rust DATA, not original successful Call/preparation
+  SQL integration/material/lease/Ready/query/provider/VM/paid/unused/refund proof.
+  Fixed native writer next2, then bound material/Ready and original coupling/fresh
+  grant/producer3.6/full verification. Default preparation launch unchanged.
+  Returned DATA is not accepted as a caller frame/owner/authority; sender must
+  rederive and enforce the same cut. Cleanup may succeed after DATA expiry.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — actual5ac0d900/R1379/hooks0/221.479882458s,
+  brief0/untracked/Git clean consumed before R1380 ownership/code. Read actual
+  source preparation/Call wire/relative-path contracts, original protected guest
+  profile fixture_port/provider reference, retained Call getters/current checks,
+  source clock/native cleanup and book/roadmap14.3/14.6/17.4. Source lifetime anchors
+  before bootstrap, so actual clock must precede whole-ms floor, never a new
+  parent timer. Verified exact pending coupling leaf
+  PEER-COLLAB.4.4.6.3.2.4.2.2.3.2.2.2; abbreviated suffix could be confused with
+  completed call-ledger4.4.6.3.2.2.2. Expand live pointer/plan references; fresh
+  grant4.4.6.3.2.4.2.3 retains after-consumer-preparation contract/status, no new
+  authority or historical qualification. Decompose DATA1/native writer2 before code.
+- [x] **FIX** — actual joined clock/receipt required before deriving duration
+  from same terminal environment/original cut. Current started/resource checks,
+  saturating duration/whole-ms floor/cap30000/nonzero; no replacement deadline or
+  actuation from this DATA helper. Original consumer requires its completed
+  clock marker and current original checks before/after deriving bounded frame.
+  Original held startup profile supplies provider reference/fixture port; actual
+  retained Call supplies immutable protocol/kind/scope/ordinal/work/extent/output/
+  digests. New bounded captured-label copier preserves actual protocol, rejects
+  invalid fields and relative paths. Separate profile/work labels, exact closed
+  six-field source payload with nested Call,1..4096 bytes/four-byte prefix.
+  No new credential/material preparation, native writer/query/dispatch, public
+  input selectors or DATA-to-owner constructor. Existing original Call parser/transport unchanged.
+- [x] **ADDRESSED / ACTUAL CLOCK DATA** — canonical project_env cargo test -p
+  reasonbraid-node --lib source_preparation_ --jobs1 -- --nocapture --test-threads=1
+  exits0/7.081180250s at05:33:32Z,3 tests/263 filtered/1.56s, no warnings. Actual
+  fixed source/roles/clock NativeJob join precedes lifetime; before actual clock
+  helper refuses WouldBlock despite successful physical startup. Floor lies
+  between measured original-cut interval bounds, shrinks after delay and keeps
+  exact cut. Actual40s key/source window (within existing45s key guard) caps DATA
+  30000; actual1s cut expires, derivation TimedOut, cleanup still actually consumes
+  source1/native handles and key storage without admission/current-cut checks.
+  Rust DATA codec preserves nested labels and closed shape; invalid protocol/
+  bounds/scope/path/digest/overlap refuse. No frame/material written in this slice.
+- [x] **NO REGRESSION / INDEPENDENT PARSER** — canonical project_env Python
+  child reads the one actual Rust-emitted frame from rust.log, checks prefix/
+  payload bound, invokes unchanged harness_mailbox_source_wire.parse_preparation
+  and compares complete dataclass fields. Exits0/0.198709459s at05:34:15Z: actual
+  parser accepts exact495-byte frame/491-byte payload, lifetime30000, request-
+  extent label2097152/output2048/exact scope/work/digests/profile/port. No owner or
+  grant created; no material2MiB-request transfer implied. Fresh lookup via
+  canonical launcher; full cross-parser command/log/native receipt retained.
+  Initial Rust bank101/23.793531s: test60s fixture refused by existing45s key
+  lease before source spawn, two other controls passed. Correct to40s; next
+  101/6.982393s exposed wrong test expectation that expired DATA poisons cleanup.
+  Inspected credential remaining()/WorkerSources physical check/cleanup; cleanup
+  intentionally accepts expired contexts, actual handles consumed before assert.
+  Correct test to require cleanup success, change no production guard or cleanup
+  behavior; final same bank0. Both red logs/receipts retained separately under
+  target/mailbox-source-preparation-data_2026-11-11 with final rust/cross-parser
+  logs/receipts. Admission05:30:10Z84% free, serial jobs1/testthreads1/planned<3GiB,
+  no measured peak/idle claim. No broad/full suite between implementation slices.
+- [x] **LOCKSTEP** — selected474 to475 exactly preparation DATA module and four
+  reviewed Rust hashes: bounded Call-label copy, same-cut lifetime helper,
+  consumer module declaration and focused native/data controls. Python and
+  source-record inputs untouched;94/851425 and50/369906 bytes/namespace303 retained,
+  normal mandatory gate rederives source records. No manual redundant census.
+  Other sources/profile/program/eight qualification IDs preserved, no runtime
+  renewal. Book gives DATA-only API/bounds/timing/cleanup/independent-parser scope;
+  original Call/SQL/material/native writer/use/full proof remains scheduled.
+  Exact coupling references corrected in live memory/plans; task/frontier/index/
+  MEMORY current. Freeze/derive pages/normal hooks/brief0/clean before writer2.
+  No push/other-repository/submodule write; no accounting/unused credit inferred.
+- Commit: REASONBRAID-REPAIR-1380 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.2.1).

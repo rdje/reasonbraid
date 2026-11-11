@@ -65,6 +65,61 @@ pub(super) struct NodePipeControl {
     published: bool,
     open: AtomicBool,
 }
+
+/// Separate fixed physical source channel; shape/publication supplies no Node
+/// identity, original key/source binding, grant or provider permission.
+pub(in crate::node) struct MailboxSourceControl {
+    control: NodePipeControl,
+}
+impl MailboxSourceControl {
+    #[cfg(test)]
+    pub(in crate::node) fn publish_generic_for_control(&mut self, cut: Instant) -> io::Result<()> {
+        self.control.publish_bootstrap(cut)
+    }
+    pub(in crate::node) fn create() -> io::Result<Self> {
+        Ok(Self {
+            control: NodePipeControl::create()?,
+        })
+    }
+    pub(in crate::node) fn take_stdin(&mut self) -> io::Result<Stdio> {
+        self.control.take_stdin()
+    }
+    // Called only by the sealed key loan's checked publisher. No raw FD getter
+    // or configurable role list is exposed by the public credential interface.
+    pub(in crate::node) fn publish_header(
+        &mut self,
+        header: &PipeReader,
+        cut: Instant,
+    ) -> io::Result<()> {
+        self.control.check_open()?;
+        let result = self
+            .control
+            .bootstrap
+            .as_mut()
+            .ok_or_else(|| refused("original source bootstrap missing"))?
+            .publish_mailbox_source(header, cut);
+        if let Err(primary) = result {
+            return Err(with_cleanup(primary, self.control.cancel().err()));
+        }
+        self.control
+            .bootstrap
+            .as_mut()
+            .expect("successful source bootstrap retained")
+            .release_published_ends();
+        self.control.published = true;
+        self.control.check_live()
+    }
+    pub(in crate::node) fn read_exact_until(
+        &self,
+        bytes: &mut [u8],
+        cut: Instant,
+    ) -> io::Result<()> {
+        self.control.read_exact_until(bytes, cut)
+    }
+    pub(in crate::node) fn cancel(&self) -> io::Result<()> {
+        self.control.cancel()
+    }
+}
 impl NodePipeControl {
     pub(super) fn create() -> io::Result<Self> {
         if !cfg!(any(target_os = "macos", target_os = "linux")) {

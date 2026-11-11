@@ -82,6 +82,17 @@ impl MailboxWorkerEnvironment {
 }
 
 impl MailboxSourceEnvironment {
+    #[cfg(test)]
+    pub(in crate::node) fn spawn_fixed_for_control(
+        &self,
+        command: &mut Option<Command>,
+        child: &mut Option<std::process::Child>,
+    ) -> io::Result<()> {
+        self.check()?;
+        // Test-only fixture uses the same reviewed exec hygiene. Its actual
+        // Child is retained in the caller's slot before any later check.
+        super::spawn_command(command, child)
+    }
     pub(in crate::node) fn open(deadline: Instant) -> io::Result<Self> {
         cut(deadline)?;
         let program = WorkerProgram::find()?;

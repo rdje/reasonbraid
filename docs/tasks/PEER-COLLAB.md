@@ -37680,11 +37680,72 @@ silently promoted.
                             cell/loan controls0/20.131151s/type-check; both source
                             records unchanged, selected470 exact2 reviewed hashes.
                         - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3.2`
-                          Status: `pending`
+                          Status: `active`
                           Goal: actual terminal source/native jobs and Child
                             retained before wait; no supplied job/phase/Child from
                             callers, no Host/root/slot ownership cycles. Consume
                             same first failure/actual handles after canceled wait.
+                          Decomposition: fixed3-role native source control/header
+                            publication and actual main clock/EOF1; actual terminal
+                            source process/Child/start-and-cleanup jobs2; retained
+                            original registry/canceled waits/first-cause joins3.
+                          - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3.2.1`
+                            Status: `done`
+                            Owner: REASONBRAID-REPAIR-1371 before code,
+                              cleanfddafec9/brief0, actual hooks0/220.207810s.
+                            Owned defect P2: directly affected older two-pipe
+                              native Probe::start uses -I/-B/-S without private
+                              pycache prefix. -B prevents writes but permits
+                              adjacent cached helper reads, so native regression
+                              evidence can execute stale code. Actual same-size/
+                              same-mtime disposable source changes VALUE1 to2;
+                              old flags output1, fresh prefix output2 (both0),
+                              target/mailbox-native-source-control_2026-11-11/
+                              adjacent-cache-proof.json. Fix now before consuming
+                              old bank, preserving actual source main/guards/cuts.
+                              Product main already has fresh prefix; no historical
+                              runtime/incident attribution. Add durable native
+                              counterexample, prove red/green and retain native
+                              helper's own private lookup through actual child
+                              join. Same leaf owns repair and focused checks.
+                            Goal: fixed source control publishes original two
+                              pipes plus actual anonymous key-stdin loan under
+                              literal3-role prefix; typed physical transport, no
+                              public FD/header getter/callback/role/task selector.
+                              Preserve generic2-role bootstrap contract. Original
+                              Job/Child registration and Node binding stay later.
+                            Acceptance: once/finite-cut/EOF and retained pipe/
+                              header custody, sealed loan publication checks.
+                              Actual fixed main/source environment receives
+                              physical3 roles and emits exact clock, then original
+                              control EOF/refusal/direct wait consumed before loan/
+                              key/input retirement. Child retained before any
+                              publication/wait and safe cleanup on red paths.
+                              No prepared Call/capsule/POST/grant/VM or original
+                              Node success; focused physical and affected old
+                              two-role controls, no cut weakening or renewal.
+                            Completion: R1371 actual fixed main emits exact clock
+                              after original3 roles/header loan, old2 roles and
+                              duplicate publication refuse; both source1 direct
+                              waits/pipes/loan/key/source files consumed before
+                              retirement. Native proof0/0.904439s. Owned P2 stale
+                              adjacent bytecode in old pipe probe reproduced
+                              red101, fixed private lookup/6 controls0/11.641323s;
+                              actual main already fresh, no cause attribution.
+                              Both source records unchanged, selected470 exact7
+                              reviewed Rust hashes/no qualification renewal.
+                          - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3.2.2`
+                            Status: `pending`
+                            Goal: actual terminal source process/Child custody
+                              and fixed start/cleanup native jobs hold actual key
+                              loan/endpoint/environment/files through direct wait;
+                              no caller-supplied Child/job or root/slot cycle.
+                          - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3.2.3`
+                            Status: `pending`
+                            Goal: original retained source job registry before
+                              waits, canceled factory/cleanup recovery and first
+                              native causes; all actual handles consumed before
+                              original root key storage retirement integration.
                         - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3.3`
                           Status: `pending`
                           Goal: original cleanup closes registration/stops key
@@ -41655,7 +41716,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3.2` | `pending` | R1370 nonblocking key stop/actual loan/storage retention complete; next actual terminal source/native jobs and Child custody, then original root source EOF/joins before key retirement; consumer/clock/grant later |
+| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3.2.2` | `pending` | R1371 native fixed3-role/header/actual clock/EOF complete; old-probe stale-bytecode P2 fixed red-green. Next terminal actual source process/Child/native jobs, then original registry/root source EOF-join-key ordering |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -74418,3 +74479,89 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   No other repository/submodule write or push; original root integration/Call/
   composed/full verification stay separately owned.
 - Commit: REASONBRAID-REPAIR-1370 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3.1).
+
+
+## Change record — PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3.2.1
+
+- Change record: 2026-11-11 | REASONBRAID-REPAIR-1371 | Publish original native source roles and repair probe cache isolation
+- Behavior: separate fixed physical source control sends original two control
+  pipes and actual sealed anonymous header loan under literal three-role prefix.
+  Unchanged real source main emits its exact clock; original control EOF/direct
+  wait consumes source before loan/key/source file retirement. Old two-role
+  grammar stays fixed. Directly affected native pipe probe now uses private fresh
+  Python lookup, fixing reproducible adjacent stale-bytecode execution.
+- Limits: native physical bootstrap/header/clock/refusal only; no prepared original
+  Call/capsule/POST/grant/VM, actual source/native job registry or Node permission.
+  Source/main remains unselected; process/jobs2, original retained registry3/root
+  EOF-join-key ordering3.3.3, actual consumer/clock/eight leases/coupling/grant/
+  producer/paid/accounting/composed/full remain later. Cache fix attributes no
+  historical runtime/incident cause or past pass; no qualification renewal.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — actualfddafec9/R1370/hooks0/220.207809583s/
+  brief0/untracked/Git clean consumed before ownership/code. Read existing
+  NodePipeControl/bootstrap/kernel rights sender, sealed actual key loan and main
+  fixed stdio/bootstrap/clock, installed source environment, exec hygiene and
+  direct-child holder helper; roadmap14.3/14.6/17.4/book. Native source needs its
+  distinct exact3 roles; generic2-role prefix/grammar must not become a selector.
+  Inspecting directly affected old native probe reveals -I/-B/-S without private
+  prefix. Actual disposable same-size/same-mtime source changes VALUE1->2; old
+  child outputs1/fresh prefix2 (both0), adjacent-cache-proof.json. Exact flags
+  originate9497d839f (git blame), not evidence of any historical stale execution.
+  Own P2 in this same leaf and fix now before consuming old regression controls.
+- [x] **FIX** — fixed MailboxSourceControl allocates original checked pair and
+  separate source-header publication; sealed loan publisher checks actual loan
+  before/after without a getter, no public FD/header/callback/role/task selector.
+  Fixed Bootstrap methods claim once before native I/O; exact2/3-role prefixes/
+  rights arrays share bounded send loop, send rights once and required bootstrap
+  EOF. Old generic method remains2-role. Failed source publication closes original
+  admission and retains owned pipe/header scopes, successful publication releases
+  redundant pipe copies only. Reads/cancel reuse original pinned directional I/O.
+  Physical fixture reuses reviewed exec hygiene with actual Option<Child> retained
+  before builder drop/any inspection; EOF/direct wait precedes loan/file close,
+  cleanup guard on assertion paths, no group signal/reaper. Probe cache repair
+  creates/retains private700 empty lookup before Python starts with -X prefix;
+  child joins/output consumed before lookup retirement, no cache clearing.
+- [x] **ADDRESSED / ACTUAL NATIVE** — canonical project_env cargo test -p
+  reasonbraid-node --lib
+  native_three_role_header_bootstrap_reaches_fixed_main_clock_and_preserves_old_refusal
+  --jobs1 -- --nocapture --test-threads=1 exits0/0.904439375s at02:23:17Z,
+  test1/239 filtered/0.60s. Actual installed fixed main -I/-B/-S/fresh prefix,
+  held50-file source guard/private environment, original pipe pair and actual
+  key-stdin loan. Source3 roles emit exact RB-MAILBOX-SOURCE-CLOCK-1 newline;
+  generic2 roles emit no clock/refuse and repeated source publication refuses.
+  Both actual source exit1 after original EOF/direct wait; private reply empty,
+  actual loan/key/source file guard still current after join, then loan return/
+  key storage close/pipes consumed. No Call/capsule/dispatch/HTTP fixture or VM.
+  Initial compile101/13.688067s was test wrapper using wrong spawn helper
+  signature; compiler E0061/E0308 identify actual command/child Option slots.
+  Fix wrapper to use exact existing retained-child helper, no product guard/cut
+  weakened. Original rust.log/receipt retain failed compile; native.log/receipt
+  retain real proof. All under target/mailbox-native-source-control_2026-11-11.
+- [x] **NO REGRESSION / P2 RED-GREEN** — durable actual Rust cache falsifier
+  control_pipe_probe_ignores_adjacent_stale_bytecode first101/14.297639625s at
+  02:21:42Z, test1/239 filtered/0.14s: stale adjacent helper VALUE1 executes
+  despite source2, actual child joined before assertion fails. Same-volume
+  fixture compiles timestamp pyc then rewrites equal-length source/restores mtime;
+  changes no project source/global cache. After private prefix fix, canonical
+  cargo test -p reasonbraid-node --lib node::host_admission::data_control::tests::
+  --jobs1 -- --nocapture --test-threads=1 exits0/11.641323083s at02:23:05Z,
+  compilation10.37s,6 tests/234 filtered/0.44s. Cache falsifier green plus existing
+  exact2-role native directions/EOF, actual sendmsg failure/original FD retention,
+  cancellation with shared reader, failed builder custody, original cut/backpressure/
+  no retry. Fresh lookup remains empty; actual children/readers/pipes consumed.
+  Full cache-red/cache-controls logs/native receipts and standalone counterexample
+  retained. Admission02:17:24Z47% free then02:21:39Z75% free before serial jobs1/
+  testthreads1/planned<3GiB; no measured peak/idle claim. No broader native/Rust/
+  Python/full matrix repeated or historical incident attribution.
+- [x] **LOCKSTEP / DURABILITY** — both source records unchanged: preparation94/
+  851425 bytes, actual main50/369906 bytes/namespace303. Selected470 exactly7
+  reviewed Rust hashes: terminal control reexport/wrapper, exact bootstrap sender,
+  actual key-loan publisher/physical proof, test-only source exec-hygiene adapter,
+  old native pipe probe/falsifier. Other sources/profile/program/eight qualification
+  IDs preserved. Committed cache counterexample/same-input red-green and fixed
+  native role witness rederive bounds, no generic blessing/runtime renewal.
+  Book documents actual source clock/refusals/loan lifetime plus owned P2 cause/
+  fixed private lookup and limits. Task/frontier/index/MEMORY current; derive/
+  normal commit/brief0/clean before terminal process/jobs2. No other repository/
+  submodule write or push; original Call/composed/full verification stays owned.
+- Commit: REASONBRAID-REPAIR-1371 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3.2.1).

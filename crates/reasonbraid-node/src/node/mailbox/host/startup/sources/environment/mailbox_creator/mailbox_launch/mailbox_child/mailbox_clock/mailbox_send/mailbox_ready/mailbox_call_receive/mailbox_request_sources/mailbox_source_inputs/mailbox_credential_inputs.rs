@@ -208,6 +208,19 @@ impl std::fmt::Debug for PreparedMailboxHostCredentialStdin<'_> {
     }
 }
 impl PreparedMailboxHostCredentialStdin<'_> {
+    /// Internal fixed publisher, never a header/FD getter or a grant. The
+    /// actual original factory must derive and retain both owners before use.
+    pub(in crate::node) fn publish_source_control(
+        &self,
+        control: &mut crate::node::host_admission::MailboxSourceControl,
+        cut: std::time::Instant,
+    ) -> Result<(), MailboxHostError> {
+        self.check()?;
+        control
+            .publish_header(&self.reader, cut)
+            .map_err(MailboxHostError::Source)?;
+        self.check()
+    }
     /// Physical key/cut/closing and actual pipe flags only, not Node admission.
     pub fn check(&self) -> Result<(), MailboxHostError> {
         use rustix::fs::{fcntl_getfl, OFlags};

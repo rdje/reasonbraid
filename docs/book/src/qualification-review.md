@@ -374,6 +374,17 @@ registry/root EOF-before-join-before-key retirement remain before activation.
 Both source records unchanged; selected470 exactly2 reviewed Rust hashes,
 profile/program/qualification IDs preserved. No original Call/Node/grant/full
 qualification or zeroization claim.
+Native source3-role/header publication now reaches the unchanged fixed main's
+exact clock; generic2 roles and duplicate publication refuse. Both actual source1/
+EOF/direct waits consumed before actual key loan/file/source guard retirement;
+private reply empty, no Call/capsule/POST/grant/Node qualification. Actual native
+proof1 and six directly affected two-pipe controls pass. A P2 in the older probe
+was actually reproduced: adjacent stale bytecode executes under -I/-B/-S, despite
+changed same-size/same-mtime source. Durable native red/green confirms the private
+fresh prefix fix; product main already fresh, no historical cause attribution.
+Both source records unchanged; selected470 exactly7 reviewed Rust hashes, profile/
+program/qualification IDs preserved. Actual terminal process/Child/jobs/registry/
+root EOF-join-key ordering and original consumer/grant/producer/full remain next.
 A controlled legacy counterexample also reproduces old response
 facts rebinding to another valid request through a mutable lease field. The lease
 and stream now pin original request identity;10 response/9 completion/9 credential

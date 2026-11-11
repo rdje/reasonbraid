@@ -6,14 +6,24 @@ struct Probe {
     control: Option<NodePipeControl>,
     child: Option<Child>,
     wait_lost: bool,
+    lookup: reasonbraid_core::fixture::Fixture,
 }
 impl Probe {
     fn start(script: &str) -> Self {
+        use std::os::unix::fs::PermissionsExt;
+        let lookup =
+            reasonbraid_core::fixture::Fixture::create("pipe-probe-lookup", "private").unwrap();
+        std::fs::set_permissions(lookup.path(), std::fs::Permissions::from_mode(0o700)).unwrap();
+        std::fs::create_dir(lookup.join("empty")).unwrap();
+        std::fs::set_permissions(lookup.join("empty"), std::fs::Permissions::from_mode(0o700))
+            .unwrap();
         let mut control = NodePipeControl::create().unwrap();
         let root = reasonbraid_core::repository_root().unwrap();
         let mut command = Command::new("python3");
         command
-            .args(["-I", "-B", "-S", "-c", script])
+            .args(["-I", "-B", "-S", "-X"])
+            .arg(format!("pycache_prefix={}", lookup.join("empty").display()))
+            .args(["-c", script])
             .current_dir(root)
             .stdin(control.take_stdin().unwrap())
             .stdout(Stdio::piped())
@@ -27,6 +37,7 @@ impl Probe {
             control: Some(control),
             child: Some(child),
             wait_lost: false,
+            lookup,
         }
     }
     fn control(&self) -> &NodePipeControl {
@@ -71,6 +82,12 @@ impl Probe {
         // The wait above consumed this exact retained child's status. Remove
         // its completed slot after taking output, without a new wait/retry.
         drop(self.child.take());
+        assert_eq!(
+            std::fs::read_dir(self.lookup.join("empty"))
+                .unwrap()
+                .count(),
+            0
+        );
         assert!(
             status.success(),
             "child {:?}; stdout={}; stderr={}",
@@ -150,6 +167,44 @@ finally:
     owner.close()
     owner.finish()
 "#;
+
+#[test]
+fn control_pipe_probe_ignores_adjacent_stale_bytecode() {
+    use reasonbraid_core::fixture::Fixture;
+    use std::os::unix::fs::PermissionsExt;
+    let fixture = Fixture::create("pipe-probe-cache", "timestamp-stale").unwrap();
+    std::fs::set_permissions(fixture.path(), std::fs::Permissions::from_mode(0o700)).unwrap();
+    let helper = fixture.join("cache_witness.py");
+    let setup = r#"
+import os, pathlib, py_compile, sys
+source=pathlib.Path(sys.argv[1])
+source.write_text('VALUE=1\n')
+stamp=source.stat()
+cache=source.parent/'__pycache__'/('cache_witness.'+sys.implementation.cache_tag+'.pyc')
+cache.parent.mkdir()
+py_compile.compile(str(source),cfile=str(cache),doraise=True,invalidation_mode=py_compile.PycInvalidationMode.TIMESTAMP)
+source.write_text('VALUE=2\n')
+os.utime(source,ns=(stamp.st_atime_ns,stamp.st_mtime_ns))
+"#;
+    let output = Command::new("python3")
+        .args(["-I", "-B", "-S", "-X"])
+        .arg(format!(
+            "pycache_prefix={}",
+            fixture.join("compiler-lookup").display()
+        ))
+        .args(["-c", setup])
+        .arg(&helper)
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let path = serde_json::to_string(fixture.path().to_str().unwrap()).unwrap();
+    let script = format!("import sys;sys.path.insert(0,{path});from cache_witness import VALUE;assert VALUE==2,'adjacent stale bytecode executed'");
+    Probe::start(&script).finish();
+}
 
 #[test]
 fn control_pipe_native_bootstrap_uses_exact_factory_and_independent_directions() {

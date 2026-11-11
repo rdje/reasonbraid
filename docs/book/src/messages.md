@@ -4242,6 +4242,38 @@ program and eight qualification identifiers stay unchanged. Environment/builder,
 registered source/native jobs and key retirement, actual consumer, clock/eight
 leases/Ready and current grant/producer/VM/composed/full proof remain later.
 
+The native source control now has a distinct fixed three-role bootstrap. Its
+creator owns the original checked control read/write pair; the sealed key-stdin
+loan publishes its actual anonymous reader as the third role, with checks before
+and after. No public header/FD getter, configurable role list, callback or task
+selector is added. Exact `RB-MAILBOX-SOURCE-PIPES-1` publication claims once,
+sends rights only with the first successful byte and ends the bootstrap write
+direction. The existing generic two-pipe prefix stays unchanged. Directional
+reads/cancellation retain the original pinned descriptors through consumer join.
+
+A focused native test launches the unchanged actual source main with its private
+environment and50-file source guard. After receiving the three real roles it
+emits exact `RB-MAILBOX-SOURCE-CLOCK-1` newline. The generic two-role bootstrap
+produces no source clock and refuses; duplicate three-role publication refuses.
+The original EOF/direct source wait completes before actual key loan/source file
+retirement in both cases. Both source statuses are1 because no preparation frame/
+Call/capsule follows; the private reply is empty. The existing reviewed spawn
+helper puts the actual Child in its owner slot before dropping the builder or
+performing later checks. This proves physical role/clock/refusal custody; it
+supplies no original Node, current source grant, provider use or unused/refund
+credit. Terminal source/native job registration and original cleanup are next.
+
+The six directly affected two-pipe controls pass as well. An owned test-instrument
+P2 was reproduced while checking that bank: its old `-I -B -S` probe could read
+adjacent stale bytecode. A disposable timestamp-valid cache returned VALUE1 after
+source changed to2 at the same length/mtime. The durable native counterexample
+failed, then passed after the probe gained a fresh private empty `-X` lookup held
+through the actual child join. The lookup remains empty; no existing/global cache
+is deleted. The actual product source main already had a fresh prefix. This fix
+attributes no historical runtime/incident cause. Both source records remain
+unchanged; seven reviewed Rust hashes change in the470 selected premises without
+renewing qualification identifiers.
+
 The next no-argument stage prepares and retains the actual fixed environment
 and untouched builder on that same original source claim:
 

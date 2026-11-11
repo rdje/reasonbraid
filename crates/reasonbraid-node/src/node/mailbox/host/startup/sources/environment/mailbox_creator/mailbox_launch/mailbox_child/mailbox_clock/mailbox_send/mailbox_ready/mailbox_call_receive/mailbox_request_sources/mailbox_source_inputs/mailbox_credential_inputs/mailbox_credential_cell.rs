@@ -206,6 +206,42 @@ mod tests {
     use std::sync::{mpsc, Arc};
     use std::time::{Duration, Instant};
 
+    struct SourceProbe {
+        control: crate::node::host_admission::MailboxSourceControl,
+        command: Option<std::process::Command>,
+        child: Option<std::process::Child>,
+        wait_lost: bool,
+    }
+    impl SourceProbe {
+        fn finish(&mut self) -> std::io::Result<std::process::ExitStatus> {
+            let close = self.control.cancel().err();
+            let status = loop {
+                match self.child.as_mut().unwrap().wait() {
+                    Ok(status) => break status,
+                    Err(error) if error.kind() == std::io::ErrorKind::Interrupted => continue,
+                    Err(error) => {
+                        self.wait_lost = true;
+                        return Err(error);
+                    }
+                }
+            };
+            self.child.take(); // Exact direct wait consumed; never wait/signal again.
+            match close {
+                Some(error) => Err(error),
+                None => Ok(status),
+            }
+        }
+    }
+    impl Drop for SourceProbe {
+        fn drop(&mut self) {
+            if self.child.is_some() && !self.wait_lost {
+                if let Err(error) = self.finish() {
+                    eprintln!("actual source-control probe cleanup refused: {error}");
+                }
+            }
+        }
+    }
+
     fn setup() -> (Fixture, String) {
         let fixture = Fixture::create("mailbox-credential-tests", "actual-cell").unwrap();
         fs::set_permissions(fixture.path(), fs::Permissions::from_mode(0o700)).unwrap();
@@ -230,6 +266,85 @@ mod tests {
             .unwrap();
         cell
     }
+    #[test]
+    fn native_three_role_header_bootstrap_reaches_fixed_main_clock_and_preserves_old_refusal() {
+        use crate::node::host_admission::{MailboxSourceControl, MailboxSourceEnvironment};
+        use crate::node::mailbox::host::startup::sources::files::WorkerSources;
+        use std::io::Read;
+        use std::os::fd::OwnedFd;
+        use std::os::unix::net::UnixStream;
+        use std::process::Stdio;
+        for generic in [false, true] {
+            let (_fixture, path) = setup();
+            let cut = Instant::now() + Duration::from_secs(5);
+            let cell = cell(&path, cut);
+            let sources = WorkerSources::open_consumer(cut).unwrap();
+            let environment = MailboxSourceEnvironment::open(cut).unwrap();
+            let mut control = MailboxSourceControl::create().unwrap();
+            let (_bridge_peer, bridge) = UnixStream::pair().unwrap();
+            let (mut reply, reply_writer) = std::io::pipe().unwrap();
+            let loan = cell.prepare_stdin().unwrap();
+            let mut command = environment.fixed_command().unwrap();
+            command
+                .stdin(control.take_stdin().unwrap())
+                .stdout(Stdio::from(OwnedFd::from(bridge)))
+                .stderr(Stdio::from(reply_writer));
+            let mut probe = SourceProbe {
+                control,
+                command: Some(command),
+                child: None,
+                wait_lost: false,
+            };
+            environment
+                .spawn_fixed_for_control(&mut probe.command, &mut probe.child)
+                .unwrap();
+            // Existing native helper registered actual Child before dropping
+            // the builder; no assertion/inspection can strand it.
+            let published = if generic {
+                probe.control.publish_generic_for_control(cut).is_ok()
+            } else {
+                loan.publish_source_control(&mut probe.control, cut).is_ok()
+            };
+            let expected = b"RB-MAILBOX-SOURCE-CLOCK-1\n";
+            let mut clock = vec![0; expected.len()];
+            let received = probe.control.read_exact_until(&mut clock, cut);
+            let duplicate_refused = generic
+                || loan
+                    .publish_source_control(&mut probe.control, cut)
+                    .is_err();
+            let status = probe.finish(); // Original EOF/direct wait while loan/files remain held.
+            let key_held = loan.check().is_ok() && sources.check().is_ok();
+            let mut output = Vec::new();
+            let read = if status.is_ok() {
+                reply.read_to_end(&mut output)
+            } else {
+                Err(std::io::Error::other(
+                    "source wait did not confirm reply EOF",
+                ))
+            };
+            drop(loan);
+            let closed = cell.close();
+            assert!(published);
+            if generic {
+                assert!(
+                    received.is_err(),
+                    "two-role bootstrap must not produce source clock"
+                );
+            } else {
+                assert!(received.is_ok());
+                assert_eq!(clock, expected);
+            }
+            assert!(duplicate_refused);
+            assert!(matches!(status, Ok(value) if value.code() == Some(1)));
+            assert!(key_held && closed.is_ok());
+            assert!(
+                read.is_ok() && output.is_empty(),
+                "no unframed response/error on private reply"
+            );
+        }
+        println!("mailbox native source bootstrap witness: actual fixed main receives original two pipes/actual key loan and emits exact clock; generic2 roles refuse, duplicate3-role publication refuses; original EOF/direct source1 wait and all pipes/loan/key/files consumed before retirement; no Call/capsule/POST/Node/grant qualification");
+    }
+
     #[test]
     fn terminal_active_key_loan_allows_independent_current_metadata_checks() {
         let (_fixture, path) = setup();

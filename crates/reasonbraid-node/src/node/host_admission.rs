@@ -22,6 +22,8 @@ pub use control::{
     HostCallControl, HostControlCreateError, HostControlReady, HostFixtureConfig,
     HostFixturePrepareError, PreparedHostFixture, HOST_CONTROL_FRAME_BYTES,
 };
+#[cfg(unix)]
+pub(in crate::node) use data_control::MailboxSourceControl;
 
 mod finish;
 pub use finish::{FinishingHostTurn, HostTurnFinishError};

@@ -29,7 +29,7 @@ mod mailbox_channel;
 mod mailbox_environment;
 pub(in crate::node) use mailbox_channel::{MailboxChannel, MailboxSourceEndpoint};
 mod program;
-pub(in crate::node) use mailbox_environment::MailboxWorkerEnvironment;
+pub(in crate::node) use mailbox_environment::{MailboxSourceEnvironment, MailboxWorkerEnvironment};
 mod raw_read;
 pub(super) use program::WorkerProgram;
 mod source;

@@ -1,9 +1,10 @@
 //! Actual original private credential custody. No key getter or source grant.
 use super::{alias as input_alias, current, MailboxHostError, PreparedMailboxHostSourceInputs};
+use crate::node::host_admission::MailboxSourceEnvironment;
 use crate::node::mailbox::host::startup::sources::files::WorkerSources;
 use std::io;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, OnceLock};
+use std::sync::{Arc, Mutex, OnceLock};
 mod mailbox_credential_file;
 use mailbox_credential_file::HeldMailboxCredential;
 
@@ -20,6 +21,31 @@ pub(super) struct CredentialSlot {
 struct ConsumerSources {
     files: OnceLock<Arc<WorkerSources>>,
     held: AtomicBool,
+    environment: OnceLock<Arc<ConsumerEnvironment>>,
+}
+// The untouched actual builder and terminal resources, no original slot/root.
+struct ConsumerEnvironment {
+    resource: OnceLock<Arc<MailboxSourceEnvironment>>,
+    command: Mutex<Option<std::process::Command>>,
+    held: AtomicBool,
+}
+impl ConsumerEnvironment {
+    fn check(&self) -> Result<(), MailboxHostError> {
+        let resource = self
+            .resource
+            .get()
+            .ok_or(MailboxHostError::CredentialInputsIncomplete)?;
+        resource.check().map_err(MailboxHostError::Source)?;
+        if self
+            .command
+            .lock()
+            .map_err(|_| MailboxHostError::CredentialInputsIncomplete)?
+            .is_none()
+        {
+            return Err(MailboxHostError::CredentialInputsIncomplete);
+        }
+        resource.check().map_err(MailboxHostError::Source)
+    }
 }
 impl CredentialSlot {
     fn check(&self) -> Result<(), MailboxHostError> {
@@ -208,6 +234,7 @@ impl PreparedMailboxHostCredentialInputs {
         let slot = Arc::new(ConsumerSources {
             files: OnceLock::new(),
             held: AtomicBool::new(false),
+            environment: OnceLock::new(),
         });
         {
             let _startup = startup.startup.lifecycle.preparing()?;
@@ -280,6 +307,109 @@ impl PreparedMailboxHostCredentialInputs {
         files.check().map_err(MailboxHostError::Source)?;
         self.check_local().await?;
         files.check().map_err(MailboxHostError::Source)?;
+        current(self.monotonic_deadline())
+    }
+
+    /// Claim the fixed source environment and untouched builder before waits.
+    /// Actual resources stay on this original source claim if the caller is
+    /// canceled. No command/stdio/path/cut argument, native Child or dispatch.
+    pub async fn prepare_consumer_environment(&self) -> Result<(), MailboxHostError> {
+        let sources = self
+            .slot
+            .consumer_sources
+            .get()
+            .filter(|slot| slot.held.load(Ordering::Acquire))
+            .ok_or(MailboxHostError::CredentialInputsIncomplete)?;
+        let child = &self.inputs.request.received.ready.input.clock.child;
+        let startup = &child.launch.channel.environment.sources.startup;
+        let slot = Arc::new(ConsumerEnvironment {
+            resource: OnceLock::new(),
+            command: Mutex::new(None),
+            held: AtomicBool::new(false),
+        });
+        {
+            let _startup = startup.startup.lifecycle.preparing()?;
+            let _child = child
+                .slot
+                .gate
+                .lock()
+                .map_err(|_| MailboxHostError::CredentialInputsIncomplete)?;
+            super::super::super::open(&child.slot)?;
+            sources.environment.set(slot.clone()).map_err(|_| {
+                MailboxHostError::Source(io::Error::new(
+                    io::ErrorKind::AlreadyExists,
+                    "original mailbox consumer environment already claimed",
+                ))
+            })?;
+        }
+        self.check_consumer_sources().await?;
+        {
+            let _startup = startup.startup.lifecycle.preparing()?;
+            let _child = child
+                .slot
+                .gate
+                .lock()
+                .map_err(|_| MailboxHostError::CredentialInputsIncomplete)?;
+            super::super::super::open(&child.slot)?;
+            self.slot.check()?;
+            let resource = MailboxSourceEnvironment::open(self.monotonic_deadline())
+                .map_err(MailboxHostError::Source)?;
+            slot.resource
+                .set(Arc::new(resource))
+                .map_err(|_| MailboxHostError::CredentialInputsClaimed)?;
+            let command = slot
+                .resource
+                .get()
+                .ok_or(MailboxHostError::CredentialInputsIncomplete)?
+                .fixed_command()
+                .map_err(MailboxHostError::Source)?;
+            *slot
+                .command
+                .lock()
+                .map_err(|_| MailboxHostError::CredentialInputsIncomplete)? = Some(command);
+        }
+        slot.check()?;
+        self.check_consumer_sources().await?;
+        {
+            let _startup = startup.startup.lifecycle.preparing()?;
+            let _child = child
+                .slot
+                .gate
+                .lock()
+                .map_err(|_| MailboxHostError::CredentialInputsIncomplete)?;
+            super::super::super::open(&child.slot)?;
+            self.slot.check()?;
+            sources
+                .files
+                .get()
+                .ok_or(MailboxHostError::CredentialInputsIncomplete)?
+                .check()
+                .map_err(MailboxHostError::Source)?;
+            slot.check()?;
+            startup
+                .startup
+                .check_source_and_cut(&startup.host.context)?;
+            current(self.monotonic_deadline())?;
+            slot.held.store(true, Ordering::Release);
+        }
+        Ok(())
+    }
+    /// Current original inputs plus the same untouched prepared builder.
+    /// Neither the resource nor Command is exposed; this creates no source use.
+    pub async fn check_consumer_environment(&self) -> Result<(), MailboxHostError> {
+        let sources = self
+            .slot
+            .consumer_sources
+            .get()
+            .ok_or(MailboxHostError::CredentialInputsIncomplete)?;
+        let slot = sources
+            .environment
+            .get()
+            .filter(|slot| slot.held.load(Ordering::Acquire))
+            .ok_or(MailboxHostError::CredentialInputsIncomplete)?;
+        slot.check()?;
+        self.check_consumer_sources().await?;
+        slot.check()?;
         current(self.monotonic_deadline())
     }
 

@@ -4219,6 +4219,43 @@ program and eight qualification identifiers stay unchanged. Environment/builder,
 registered source/native jobs and key retirement, actual consumer, clock/eight
 leases/Ready and current grant/producer/VM/composed/full proof remain later.
 
+The next no-argument stage prepares and retains the actual fixed environment
+and untouched builder on that same original source claim:
+
+```rust
+credential.prepare_consumer_sources().await?; // Once per actual credential.
+credential.prepare_consumer_environment().await?;
+credential.check_consumer_environment().await?;
+// Still no native Child, source clock, Ready, grant or dispatch.
+```
+
+Environment preparation claims before SQL waits and retains the installed program,
+private work/cache and actual `Command` before the final wait. Canceled or failed
+preparation cannot issue another environment; any constructed resources remain on
+the original claim. Completion and independent checks recheck actual source files,
+credential/input/root/cut and environment after awaits. No command mutex spans a
+wait. The terminal builder retains no original slot, Host, key or native job.
+Neither the command nor a stdio/argument/path/deadline setter is publicly exposed.
+
+The separate `target/mailbox-source-workers/worker-*` family is private700 on the
+repository volume, with a new empty Python lookup. Its command uses the actual
+installed program, isolated `-I -B -S -X` flags, that lookup prefix and the literal
+source main. It clears inherited environment and supplies exactly PATH, LANG,
+LC_ALL, HOME, TMPDIR, XDG_CACHE_HOME and PYTHONNOUSERSITE; writable locations derive
+from its private work. Stdio is null until the later fixed role handoff, and an
+independent process group is configured. Checks retain and recheck the original
+cut; no replacement cut enters the builder/check API. The preparation worker's
+existing environment stays unchanged.
+
+Three focused physical tests pass: exact native program/arguments/main/cwd/
+environment and distinct same-volume private resources, cache contamination
+refusing both check and builder while another environment remains valid, expired
+construction, and the existing preparation environment. Original-input APIs
+type-check. Both source records remain unchanged; only five reviewed Rust hashes
+change in the470 selected premises, preserving qualification identifiers. Source/
+native jobs and key retirement, actual consumer and clock/eight leases/Ready,
+current grant/producer/VM/composed/full proof remain later.
+
 Original child cleanup joins the actual registered native readers before
 traversing every actual request/input credential cell, including incomplete
 factories; it fabricates no complete alias. Other file guards can remain held

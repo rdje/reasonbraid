@@ -281,12 +281,14 @@ pub(in crate::node::host_admission) struct GuestWork {
 enum WorkFamily {
     Guest,
     Mailbox,
+    MailboxSource,
 }
 impl WorkFamily {
     fn name(self) -> &'static str {
         match self {
             Self::Guest => "guest-workers",
             Self::Mailbox => "mailbox-workers",
+            Self::MailboxSource => "mailbox-source-workers",
         }
     }
 }
@@ -297,6 +299,10 @@ impl GuestWork {
 
     pub(super) fn create_mailbox() -> io::Result<Self> {
         Self::create_family(WorkFamily::Mailbox)
+    }
+
+    pub(super) fn create_mailbox_source() -> io::Result<Self> {
+        Self::create_family(WorkFamily::MailboxSource)
     }
 
     fn create_family(kind: WorkFamily) -> io::Result<Self> {

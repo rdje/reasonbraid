@@ -355,6 +355,15 @@ Selected470 changes exactly3 reviewed Rust hashes, preserving all other premises
 profile/program/eight qualification IDs. Environment, registered source/native
 jobs/key retirement, actual consumer/clock/coupling/grant/producer/composed/full
 remain separately owned; main still unselected.
+Original consumer environment preparation now retains actual terminal program/
+private work/fresh lookup and untouched fixed source-main Command before final
+SQL waits. Once claims/current rechecks/no public command or selectors; no native
+Child. Three focused physical source/preparation/builder/cache/cut controls pass
+and original-input APIs type-check. Both fixed source records94/851425 and
+50/369906 bytes/namespace303 unchanged; selected470 exactly5 reviewed Rust hashes,
+other premises/profile/program/qualification IDs preserved. Source/native jobs
+and key storage retirement, actual consumer/clock/coupling/current Node grant/
+producer/composed/full remain separate; main is still unselected.
 A controlled legacy counterexample also reproduces old response
 facts rebinding to another valid request through a mutable lease field. The lease
 and stream now pin original request identity;10 response/9 completion/9 credential

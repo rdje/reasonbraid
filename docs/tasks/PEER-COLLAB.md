@@ -37624,10 +37624,30 @@ silently promoted.
                           new-main Rust custody and5-case shared guard bank pass;
                           selected470 exactly3 Rust hashes reviewed, no renewal.
                       - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.2`
-                        Status: `pending`
+                        Status: `done`
+                        Owner: REASONBRAID-REPAIR-1369 before code,
+                          clean147edfec/brief0, actual hooks0/213.315317s/all7
+                          source controls; first label refusal owned/fixed.
+                        Plan: fixed terminal source program/private work/fresh
+                          cache and builder for literal main, no caller entry/
+                          program/path/cut/stdio. Original credential-owned source
+                          claim retains environment and untouched actual Command
+                          before final SQL wait; no Child. No Host/native-job/key
+                          backreference in terminal builder. Current checks after
+                          waits, failed/canceled claim not reissued. Existing
+                          preparation environment unchanged; focused physical
+                          builder/cache/program/cut and directly affected checks.
+                          Source/native job registration and key retirement3 next.
                         Goal: Fixed terminal isolated source environment/builder,
                           same-volume private work/fresh empty cache/program and
                           actual main closure. No caller command/stdio/path/cut.
+                        Completion: R1369 actual fixed source environment/builder
+                          retained with original source claim before final wait;
+                          private work/fresh lookup/program/immutable cut, no
+                          Child or public Command. Three focused physical source/
+                          preparation/cache/cut tests0/17.891881s; original APIs
+                          type-check. Both source records unchanged, selected470
+                          exact5 reviewed Rust hashes/no qualification renewal.
                       - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3`
                         Status: `pending`
                         Goal: Source/native jobs retained before waits, actual
@@ -41598,7 +41618,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.2` | `pending` | R1368 actual-main source record/native FD custody complete; next fixed terminal source environment/builder using retained actual source closure and private work/cache/program, then jobs/key/factory/clock; no dispatch before coupling/grant |
+| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3` | `pending` | R1369 fixed source environment/untouched builder retained before final wait; next original source/native job registration and stop-versus-key-storage retirement, then actual consumer/clock; coupling/grant/producer later |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -74233,3 +74253,69 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   hooks/commit/brief0/clean before environment2; no other repository/submodule
   write or push. Later original Call positive/full proof retains separate owners.
 - Commit: REASONBRAID-REPAIR-1368 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.1).
+
+
+## Change record — PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.2
+
+- Change record: 2026-11-11 | REASONBRAID-REPAIR-1369 | Retain the fixed source environment and untouched builder
+- Behavior: original credential-owned source claim prepares a separate terminal
+  source environment and fixed main Command, retaining both before final SQL
+  waits. Private same-volume work/fresh empty lookup/installed program/original
+  immutable cut; no caller main/program/args/path/stdio/cut selector or public
+  Command. Completed original inputs and current resources rechecked after waits.
+- Limits: actual physical environment/builder and compiled original-input methods;
+  no source Child/bootstrap/clock/Ready/grant/dispatch or successful original Call.
+  Source/native jobs/key storage3, actual consumer4, clock/eight leases5/focused
+  joins6 plus coupling/current Node grant/producer/VM/paid/accounting/composed/full
+  remain separate. Main remains unselected; no qualification or source-use credit.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — actual147edfec/R1368/hooks0/213.315316666s/
+  source7 controls, brief0/untracked/Git clean consumed before R1369 ownership/code.
+  Read fixed old environment/GuestWork/program/native builder and original
+  credential/source slot/lifecycle/current checks; roadmap14.3/14.6/17.4/book.
+  Source files now retained but actual main lacked its own terminal environment/
+  builder. Add separate fixed family, preserve existing preparation environment
+  semantics and actual main Python bytes. Source/coupled launch remains later.
+- [x] **FIX** — private mailbox-source-workers family creates same-volume700
+  owned work and fresh empty cache. Terminal source environment holds installed
+  program/work/first cut, fixed isolated -I/-B/-S/-X literal main builder, cleared
+  environment with7 exact variables, null stdio before later role handoff and
+  own process group. Check program/work/cache/original cut before/after building;
+  no replacement cut accepted by check/builder. Original no-argument
+  prepare_consumer_environment registers once before SQL, retains actual resource
+  and untouched Command before final wait, checks source/credential/current root
+  afterward, marks complete only under original lifecycle/child gates. No Host/
+  original slot/key/native job backreference in terminal builder and no command
+  mutex across awaits. Independent check requires same completed untouched
+  builder and rechecks original sources/current resources after await.
+- [x] **ADDRESSED / FOCUSED** — canonical project_env cargo test -p
+  reasonbraid-node --lib node::host_admission::control::mailbox_environment::tests::
+  --jobs1 -- --nocapture --test-threads=1 exits0/17.891881084s at01:53:53Z,
+  compilation17.13s,3 tests/234 filtered/0.01s. Actual distinct source/preparation
+  work/program/cache custody, owned700/same-device paths, exact native program/
+  args/main/cwd/7 environment values; no source/runtime Child. Source lookup is
+  actually empty, injected untrusted.pyc makes check and builder refuse while
+  second source environment remains valid. Expired constructor refuses; existing
+  preparation environment/cache/cut control remains green. Original new APIs
+  type-check, no fake original Call positive. Full rust.log/actual receipt under
+  target/mailbox-consumer-environment_2026-11-11. Actual admission01:52:35Z75%
+  free, cargo jobs1/testthreads1/planned<3GiB, serial/no measured peak/idle claim.
+- [x] **NO REGRESSION / OWNED INITIAL TEST ERROR** — first focused build101/
+  14.363829083s, two assertion type errors: test converted native argument/env
+  strings to String while cache/PATH are OsString. No tests or source Child ran.
+  Actual compiler E0308/E0277 diagnostic identifies both. Fix test to compare
+  native OsString/OsStr exactly without lossy conversion, preserve production
+  builder/guards/cut. Retain rust-type-refusal.log/actual receipt separately;
+  corrected complete3-case bank passes as above, including unchanged preparation
+  behavior. No broad Rust/native/Python matrix repeated; source scripts untouched.
+- [x] **LOCKSTEP** — independently rederive both fixed source records unchanged:
+  preparation94/851425 bytes and consumer50/369906 bytes/namespace303. Selected470
+  exactly5 reviewed Rust hashes only: host/control terminal reexports, source
+  work family, source environment/builder/physical tests, original credential
+  environment claim/API. All other sources/profile/program/eight qualification
+  IDs unchanged; no generic blessing/runtime renewal. Book documents actual
+  APIs/resource lifetime/untouched builder and explicit unimplemented stages.
+  Task/frontier/index/MEMORY current; freeze/derive pages, normal commit/brief0/
+  clean before jobs/key3. No other repository/submodule write or push. Original
+  Call and composed/full proof keep their existing owners.
+- Commit: REASONBRAID-REPAIR-1369 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.2).

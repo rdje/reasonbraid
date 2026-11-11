@@ -331,6 +331,19 @@ pass. Source-internal native telemetry stays unknown. Namespace300->301 only;
 whole94/851425-byte and selected470 premises/qualification IDs unchanged. Pending
 native recovery through main, original consumer/Node/grant/producer/VM/paid/
 accounting/composed/full remain separate; no no-use/refund/retry credit.
+Actual main pending native cleanup now passes through a separate fixed fault
+wrapper calling unchanged main(). Exactly one POST cleanup refusal yields actual
+original Pending Child/header/stdin/reader/work/eight-input retention, then one
+public recovery reaps that same Child0/closes pipes. Main1/no accepted body/null
+usage, root/reader/native scopes consumed; original pending cause/first group and
+cleanup_unknown process row unchanged beside separate later actual joins. Both
+actual source-native and both parent-created children joined. Fifteen focused
+DATA/selector controls and actual literal-main full TLS positive pass. This
+instrumented wrapper observes original objects; literal-main protocol still
+exports no internal rows/counts. Namespace301->303 only, whole94/851425-byte/
+selected470 premises/qualification IDs unchanged. Bounded source protocol/main
+component closes; original consumer/source closure/key/cut/jobs/coupling/Node
+grant/producer/VM/paid/accounting/composed/full remain separate, main unselected.
 A controlled legacy counterexample also reproduces old response
 facts rebinding to another valid request through a mutable lease field. The lease
 and stream now pin original request identity;10 response/9 completion/9 credential

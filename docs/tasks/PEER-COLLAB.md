@@ -37163,7 +37163,7 @@ silently promoted.
                                     children/eight watchers consumed. Closes
                                     synthetic component; source main2.3 next.
                       - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3`
-                        Status: `active`
+                        Status: `done`
                         Goal: isolated no-argument mailbox source main combines
                           actual bootstrap/source lease reception/FD matching,
                           anchored source clock/offer/Ready/grant/cancel loop,
@@ -37281,7 +37281,7 @@ silently promoted.
                             pending custody verified with controlled engine DATA,
                             no native/HTTP. Fixed source main4 remains next.
                         - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.4`
-                          Status: `active`
+                          Status: `done`
                           Goal: fixed isolated source main integrates completed
                             bootstrap/capsule/header/runtime/Ready/dispatch/
                             private response/cancel interfaces, all actual
@@ -37486,7 +37486,7 @@ silently promoted.
                                 actual full positive pass. Closes main3; actual
                                 held-POST cancel/read-failure/pending4 next.
                           - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.4.4`
-                            Status: `active`
+                            Status: `done`
                             Goal: fixed-main held-POST cancellation/parent read
                               failure and actual pending native cleanup recovery,
                               all source/reader/native/input joins before parent
@@ -37522,7 +37522,20 @@ silently promoted.
                                 fixtures/key/inputs consumed. Twelve DATA controls
                                 and actual full positive pass; pending recovery2 next.
                             - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.4.4.2`
-                              Status: `pending`
+                              Status: `done`
+                              Owner: REASONBRAID-REPAIR-1367 before code,
+                                cleana83ccf63/brief0, actual hooks0/228.981620s.
+                              Acceptance: separate fixed no-selector child calls
+                                unchanged actual main(); observe real original
+                                root and POST Child before wait. Inject exactly
+                                first POST cleanup refusal, query untouched;
+                                original uncertain receipt and actual retained
+                                header/stdin/reader/work/eight inputs before public
+                                recovery. Consume all joins/first causes, private
+                                bounded observation after actual main returns;
+                                no literal-main telemetry claim/product change.
+                                Closed DATA/selector controls and actual positive;
+                                source namespace review only, no qualification.
                               Goal: fixed diagnostic fault through unchanged
                                 main() at actual POST cleanup; observe original
                                 root/pending Child/header/stdin/reader/work held
@@ -41525,7 +41538,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.4.4.2` | `pending` | R1366 actual held-POST EOF/first parent-read-failure pass; next closed diagnostic fault through actual main(), retain original pending Child/inputs and first cause through public recovery; original consumer/Node/grant later |
+| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3` | `pending` | R1367 closes bounded source main/protocol/TLS/cancel/pending component; next original Call/credential/endpoint factory with retained actual Child/jobs, actual clock/cut/source closure and key storage through joins; coupling/grant/producer remain |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -74012,3 +74025,77 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   task/frontier/index/MEMORY current. Freeze/derive pages, normal hooks/commit/
   brief0/clean before pending recovery2; no other repository/submodule write/push.
 - Commit: REASONBRAID-REPAIR-1366 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.4.4.1).
+
+
+## Change record — PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.4.4.2
+
+- Change record: 2026-11-11 | REASONBRAID-REPAIR-1367 | Preserve original uncertainty through actual main pending cleanup
+- Behavior: separate fixed no-selector diagnostic child calls unchanged main(),
+  observes original root/native POST Child before wait and refuses exactly its
+  first cleanup attempt. Actual public recovery runs while original root/header/
+  stdin/parent reader/work/eight inputs remain retained. Main refuses output;
+  original uncertain process row stays unchanged beside later actual join facts.
+- Limits: controlled native-cleanup diagnostic around actual main, not the literal
+  unchanged-main executable image. Literal-main protocol still exports no internal
+  native rows/counts. No original Node/Call grant, outer completion, no-use/refund/
+  safe retry, production activation or qualification renewal. Main stays unselected;
+  original factory/source closure/key/cut/jobs/coupling/fresh grant/producer/VM/
+  paid/accounting/composed/full remain later. Historical P1 causes stay unknown.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — actual a83ccf63/R1366/hooks0/228.981620041s/
+  all4 affected banks, brief0/untracked/Git clean consumed before ownership/code.
+  Read actual unchanged main/input finally, root native-use recovery, public
+  pending cleanup, original retained engine receipt and prior diagnostic pending
+  inspector; roadmap14.3/14.6/17.4/book. Real main positive/refusals/cancel existed,
+  but pending native cleanup still lacked actual main-scope observation. Keep
+  product/guards/cuts unchanged and use a separate literal diagnostic child.
+- [x] **FIX** — actual from_stdio result retained immediately, actual Popen Child
+  retained before inspection/wait. Fixed POST-only first refusal; real runtime
+  query unchanged. Inspect original root pending Child/first causes/native stdin/
+  header/reader/work/body/CA/profile/eight received FDs before public recovery.
+  Actual root.finish raises retained pending, not joined DATA. Inspection errors
+  cannot bypass real public cleanup. After unchanged main returns, bounded private
+  observation is created only in reopened original pinned work directory; no new
+  reply frame or raw material. Separate later join/retired-state facts and exact
+  original pending receipt/call-retained process comparison. Closed grader rejects
+  missing/lost custody, first cause, rewritten unknown row, false success/authority.
+- [x] **ADDRESSED / ACTUAL NATIVE** — canonical project_env python3 -B
+  scripts/probe_harness_mailbox_source_main_pending.py exits0/1.483530459s at
+  01:22:59Z on actual darwin27.2.1arm64; diagnostic_qualified=true. Actual full
+  original413136/raw481991 request/Ready/dispatch/exact authorizedTLS1.3POST/
+  fixture response write1. Original POST Child unreaped, root._failure is exact
+  monitor.CleanupPending with first controlled refusal; actual material/stdin/
+  header/control/parent reader/work/body/CA/profile/eight FDs live at recovery.
+  Root.finish refuses and retains actual pending. Exactly1 public recovery reaps
+  same actual Child exit0/pipes closed; main1/no private accepted response or
+  completion/null usage. Original and retained process remain cleanup_unknown/
+  child_exit null/direct_child_reaped false/group_signals_confirmed false, full
+  actual1181602-byte capture with footer. No retrospective completed-row upgrade.
+  Root pending/first exception group preserved, root finished/reader joined/
+  native inactive/header retired/stdinFD-1. Both actual source-native children
+  (query and POST) plus2 parent-created children/pipes/stdio/key/input/fixture scopes
+  consumed; key current through source exit-before-parent-signals, files unchanged/
+  cache empty. Full native.log/receipt/private observation and actual trace path
+  retained under target/mailbox-main-pending_2026-11-11 and its reported relative
+  work. Actual admission01:22:45Z76% free, serial planned<512MiB; no peak/idle claim.
+- [x] **NO REGRESSION / FOCUSED** — canonical --run
+  test_probe_harness_mailbox_source_main_pending.py0/1.970747334s,3 tests1.201s;
+  test_probe_harness_mailbox_source_main.py0/1.455114792s,3 tests0.688s;
+  test_probe_harness_mailbox_source_main_protocol.py0/1.616699458s,3 tests0.851s;
+  test_probe_harness_mailbox_source_main_refusal.py0/1.692454208s,3 tests0.922s;
+  test_probe_harness_mailbox_source_main_cancel.py0/1.522423375s,3 tests0.756s.
+  Closed DATA/selector faults, no DATA authority. Actual affected literal-main
+  full TLS positive0/1.614384542s at01:23:00Z, full1181558-byte body/HTTP1/write1/
+  source0/all observed parent scopes consumed. All full logs/actual receipts in
+  same target directory. No extra native/Rust/full verification matrix repeated.
+- [x] **LOCKSTEP / COMPONENT** — stage both fixed wrappers/control first;
+  namespace301->303 adds exactly2 diagnostic scripts. All other fixed94/851425-
+  byte source premises/hashes and whole selected470 manifest unchanged, including
+  profile/program/eight qualification IDs. Product main/parent/startup unchanged;
+  no generic blessing or runtime renewal. Close bounded source protocol/main
+  2.3/4/4.4 only after all children done; outer factory/grant/producer/composed/full
+  remain. Book distinguishes literal-main unknown telemetry from actual-object
+  fault wrapper, original unknown row and later real joins. Task/frontier/index/
+  MEMORY current; freeze/derive pages, normal commit/brief0/clean before original
+  factory4.3. No other repository/submodule write or push.
+- Commit: REASONBRAID-REPAIR-1367 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.2.3.4.4.2).

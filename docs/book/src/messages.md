@@ -3602,7 +3602,7 @@ labels correctly caused the source's final current check to refuse. This check
 and the original cut remain unchanged. The original Rust94-file custody control
 also passes. The actual full TLS main positive now passes as described next;
 the protocol and TLS/reflection refusals below also pass. Actual held-POST
-cancellation below also passes; pending-cleanup main proof remains separate.
+cancellation and the separately instrumented pending-cleanup proof below also pass.
 
 This main remains **unselected**. The reviewed flat closure still starts from
 the existing EOF-only preparation main, which is unchanged. It now includes the
@@ -3777,6 +3777,49 @@ consumer/source closure/key/cut/jobs/current Node grant/producer/VM/paid/account
 composed/full verification. Product main remains unchanged and unselected.
 Namespace300→301 adds only the diagnostic; fixed94/851,425 bytes, selected470
 premises and profile/program/eight qualification identifiers remain unchanged.
+
+#### Retain pending native cleanup through actual main
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/probe_harness_mailbox_source_main_pending.py
+```
+
+A separate fixed diagnostic child calls the unchanged `main()` under the same
+isolated flags and fixed stdio. It observes the actual original startup root and
+native Child, then injects exactly one refusal at POST cleanup. The real runtime
+query is unchanged. This is an instrumented main-path witness; its executable
+image includes the closed diagnostic wrapper. The literal-main protocol above
+still exports no internal native rows or counts.
+
+The actual case passes after one exact authorized TLS1.3 full POST and fixture
+response. Its observations keep three different stages explicit:
+
+| Stage | Actual observation |
+| --- | --- |
+| Original pending cleanup | Same actual POST Child unreaped; header, stdin, control, parent reader, work, body, CA, profile and eight received FDs retained. Root finish refuses with that pending owner. |
+| Public recovery | Exactly one recovery reaps that Child with exit0 and closes its pipes while original inputs remain held. The original receipt stays `cleanup_unknown`, child exit null, direct reap false and group confirmation false. |
+| Main completion | Main exits1 without accepted body/completion; root finished, parent reader joined, native scope inactive, header retired and stdin FD closed. Root retains the original pending cause and exact first exception group. |
+
+The original receipt's full1,181,602-byte capture includes its footer; captured
+bytes do not become an accepted response. The call-retained process row matches
+the original uncertain row byte-for-byte as canonical JSON after recovery. Later
+actual Child joins are recorded separately. Both observed source-native children
+(query and POST), both parent-created children, their pipes/stdio copies and all
+key/input/fixture scopes are consumed. Key stays current through source exit
+before parent signals; files remain unchanged and private lookup empty.
+
+The wrapper creates bounded private observation DATA only after actual main
+returns, reopening the same pinned work directory. Diagnostic inspection failures
+cannot bypass actual public recovery. Fifteen DATA/selector controls and the
+literal-main full-response positive pass. Main/parent/root product code, original
+guards/cuts and qualification identifiers remain unchanged. Namespace301→303 adds
+only these two diagnostics; fixed94/851,425 bytes and selected470 premises match.
+
+This closes the bounded source protocol/main component. Main remains unselected;
+original Rust factory/source closure/key/cut/jobs/coupling, current Node grant,
+producer/VM/paid/accounting/composed/full proof remain separately owned. Controlled
+cleanup recovery supplies no completed outer Call, known-unused/refund or safe
+retry authority and attributes no historical unknown cause.
 
 #### Exercise the source transport in an isolated process
 

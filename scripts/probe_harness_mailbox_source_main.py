@@ -39,9 +39,17 @@ from probe_harness_provider_tls import material, completed
 
 SCOPE='actual-fixed-source-main-full-mailbox-tls-diagnostic'
 ENTRY='scripts/harness_mailbox_source_worker.py'
+PENDING_ENTRY='scripts/probe_harness_mailbox_source_main_pending_child.py'
 PROTOCOL_CASES=('parent-eof','zero-dispatch','foreign-call','expired-dispatch')
 TLS_CASES=('wrong-trust','tls12-only','raw-key','escaped-value','escaped-key')
 CANCEL_CASES=('cancelled','parent-read-failure')
+PENDING_FLAGS=('actual_pending_child','first_failure_is_pending','native_scope_retained',
+    'child_unreaped_before_recovery','first_cause_retained','material_and_inputs_held',
+    'parent_reader_retained','finish_retains_actual_pending','child_reaped_after_recovery',
+    'child_pipes_closed_after_recovery','launch_material_absent','native_children_reaped',
+    'native_pipes_closed','runtime_query_joined','root_finished','parent_reader_joined',
+    'native_scope_joined','header_retired','stdin_retired','pending_cause_retained',
+    'first_failure_group_retained','original_pending_process_unchanged')
 PARENT_FLAGS=('validated_before_key_creation','raw_request_unchanged','key_file_unchanged',
     'parent_held_fds_closed','parent_children_reaped','parent_child_pipes_closed',
     'source_group_cleanup_confirmed','source_stdio_copies_closed','fixture_threads_consumed',
@@ -54,7 +62,7 @@ REPORT_FIELDS=frozenset(PARENT_FLAGS)|{'scope','case','source_entrypoint','work'
     'production_transport_qualified','launch_qualified','runtime_qualification_renewed',
     'source','source_exit','http_requests','material','closed_key','closed_stdin','parent_native_children',
     'source_read_error_kind','source_error_log','response_not_created',
-    'alternative_tls_material','fixture_responses_written','parent_cancel_probe'}
+    'alternative_tls_material','fixture_responses_written','parent_cancel_probe','source_pending_probe'}
 
 
 class _SourceEnded(store.Refused):
@@ -112,7 +120,7 @@ def _exchange(profile,work,body,ca,key,source,port,call_value,cache,case,arrival
             'HOME':str(store.ROOT/cache.relative),'TMPDIR':str(store.ROOT/cache.relative),
             'XDG_CACHE_HOME':str(store.ROOT/cache.relative),'PYTHONNOUSERSITE':'1'}
         command=[sys.executable,'-I','-B','-S','-X','pycache_prefix='+str(store.ROOT/cache.relative),
-                 str(store.ROOT/ENTRY)]
+                 str(store.ROOT/(PENDING_ENTRY if case=='cleanup-pending' else ENTRY))]
         try:
             saved=signal.pthread_sigmask(signal.SIG_BLOCK,
                 signal.valid_signals()-{signal.SIGKILL,signal.SIGSTOP})
@@ -246,7 +254,7 @@ def qualifies(report):
             and report['source_read_error_kind'] is None and report['source_error_log'] is None
             and report['response_not_created'] is False
             and report['alternative_tls_material'] is None
-            and report['parent_cancel_probe'] is None
+            and report['parent_cancel_probe'] is None and report['source_pending_probe'] is None
             and type(report['fixture_responses_written']) is int and report['fixture_responses_written']==1
             and type(report['input_bytes']) is int and report['input_bytes']==len(original)
             and report['input_sha256']==hashlib.sha256(original).hexdigest()
@@ -267,17 +275,20 @@ def qualifies(report):
         return False
 
 
-def _refusal_common(report):
+def _refusal_common(report, *, pending=False):
     """Shared observed lifetime/input facts; no execution authority from DATA."""
     try:
         if type(report) is not dict or set(report) not in (REPORT_FIELDS,REPORT_FIELDS|{'diagnostic_qualified'}):
             return False
         source=report['source'];original=sample_bytes();raw=request_bytes(original)
-        return (report['scope']==SCOPE and report['source_entrypoint']==ENTRY
+        return (report['scope']==SCOPE and report['source_entrypoint']==(PENDING_ENTRY if pending else ENTRY)
             and monitor.supported_host_profile(report['host_profile'])
             and all(report[name] is True for name in PARENT_FLAGS if name!='response_readback_matches')
             and report['response_readback_matches'] is False and report['response_not_created'] is True
-            and report['source_native_child_count'] is None and report['source_native_rows_observed'] is False
+            and ((type(report['source_native_child_count']) is int and report['source_native_child_count']==2
+                and report['source_native_rows_observed'] is True and type(report['source_pending_probe']) is dict)
+                if pending else (report['source_native_child_count'] is None
+                    and report['source_native_rows_observed'] is False and report['source_pending_probe'] is None))
             and report['closed_key']['state']==report['closed_stdin']['state']=='closed'
             and type(report['input_bytes']) is int and report['input_bytes']==len(original)
             and report['input_sha256']==hashlib.sha256(original).hexdigest()
@@ -375,12 +386,49 @@ def qualifies_cancel(report):
         return False
 
 
+def qualifies_pending(report):
+    """Closed fault-wrapper DATA; original uncertainty survives actual recovery."""
+    from probe_harness_mailbox_source_pending import _uncertain_process
+    try:
+        if not _refusal_common(report,pending=True) or report['case']!='cleanup-pending':
+            return False
+        probe=report['source_pending_probe']
+        fields=set(PENDING_FLAGS)|{'scope','main_status','original_roots','injected_refusals',
+            'native_recoveries','native_children','inspection_errors','recovered_child_exit',
+            'original_pending_process','retained_process'}
+        if (set(probe)!=fields or probe['scope']!='actual-main-pending-post-cleanup-observation'
+                or not all(probe[name] is True for name in PENDING_FLAGS)
+                or not all(type(probe[name]) is int and probe[name]==expected for name,expected in
+                    (('main_status',1),('original_roots',1),('injected_refusals',1),('native_recoveries',1),
+                     ('native_children',2),('inspection_errors',0),('recovered_child_exit',0)))
+                or not _uncertain_process(probe['original_pending_process'])
+                or not _uncertain_process(probe['retained_process'])
+                or json.dumps(probe['original_pending_process'],sort_keys=True,allow_nan=False)
+                    !=json.dumps(probe['retained_process'],sort_keys=True,allow_nan=False)
+                or type(report['source_exit']) is not int or report['source_exit']!=1
+                or type(report['parent_native_children']) is not int or report['parent_native_children']!=2
+                or report['source_read_error_kind']!='_SourceEnded'
+                or report['source_error_log']!=report['work']+'/attempts/call-1/source-error.log'
+                or report['source']['dispatch_sent'] is not True
+                or report['parent_cancel_probe'] is not None or report['alternative_tls_material'] is not None
+                or type(report['fixture_responses_written']) is not int or report['fixture_responses_written']!=1
+                or type(report['http_requests']) is not list or len(report['http_requests'])!=1):
+            return False
+        request=report['http_requests'][0]
+        return (type(request) is dict and request['method']=='POST' and request['tls']=='TLSv1.3'
+            and request['body_sha256']==report['request_sha256'] and request['credential_in_body'] is False
+            and all(request[name] is True for name in
+                ('path_matches','host_matches','body_matches','content_type_matches','authorization_matches')))
+    except (KeyError,TypeError,ValueError,IndexError):
+        return False
+
+
 def _run_case(case):
-    if type(case) is not str or case not in ('positive',*PROTOCOL_CASES,*TLS_CASES,*CANCEL_CASES):
+    if type(case) is not str or case not in ('positive','cleanup-pending',*PROTOCOL_CASES,*TLS_CASES,*CANCEL_CASES):
         raise store.Refused('fixed source-main diagnostic case required')
     original=sample_bytes();raw=request_bytes(original)
     relative='target/harness-gateway-probes/mailbox-source-main/'+uuid.uuid4().hex
-    report={'scope':SCOPE,'case':case,'source_entrypoint':ENTRY,'work':relative,
+    report={'scope':SCOPE,'case':case,'source_entrypoint':PENDING_ENTRY if case=='cleanup-pending' else ENTRY,'work':relative,
         'host_profile':monitor.host_profile(),'input_bytes':len(original),'input_sha256':hashlib.sha256(original).hexdigest(),
         'request_bytes':len(raw),'request_sha256':hashlib.sha256(raw).hexdigest(),
         'source_native_child_count':None,'source_native_rows_observed':False,'live_provider_calls':0,'vm_starts':0,
@@ -450,6 +498,11 @@ def _run_case(case):
                     if report['parent_cancel_probe'] is not None:
                         report['parent_cancel_probe'].update(hold_observed=state['response_hold_observed'],
                             hold_released=state['response_hold_released'],hold_timed_out=state['response_hold_timed_out'])
+                    report['source_pending_probe']=None
+                    if case=='cleanup-pending':
+                        report['source_pending_probe']=json.loads(call_work.read_file('source-pending-probe.json',maximum=64*1024))
+                        report['source_native_child_count']=report['source_pending_probe']['native_children']
+                        report['source_native_rows_observed']=True
                     present=(store.ROOT/call_work.relative/'source-response.raw').exists()
                     report['response_not_created']=not present
                     report['response_readback_matches']=(present and
@@ -467,7 +520,8 @@ def _run_case(case):
             parent_child_pipes_closed=all(pipe is None or pipe.closed for child in children for pipe in (child.stdout,child.stderr)))
         if value in json.dumps(report):raise store.Refused('source-main public diagnostic material refused')
     report['diagnostic_qualified']=(qualifies(report) if case=='positive' else
-        qualifies_protocol(report) if case in PROTOCOL_CASES else qualifies_tls(report) if case in TLS_CASES else qualifies_cancel(report))
+        qualifies_protocol(report) if case in PROTOCOL_CASES else qualifies_tls(report) if case in TLS_CASES else
+        qualifies_cancel(report) if case in CANCEL_CASES else qualifies_pending(report))
     return report
 
 

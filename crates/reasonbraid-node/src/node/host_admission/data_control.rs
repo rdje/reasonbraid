@@ -80,6 +80,9 @@ pub(in crate::node) struct MailboxSourceStop {
     bootstrap: bootstrap::BootstrapStop,
 }
 impl MailboxSourceStop {
+    pub(in crate::node) fn is_stopped(&self) -> bool {
+        !self.open.load(Ordering::SeqCst)
+    }
     pub(in crate::node) fn cancel(&self) -> io::Result<()> {
         self.open.store(false, Ordering::SeqCst);
         finish_cancel(&self.writer, self.bootstrap.stop_write())

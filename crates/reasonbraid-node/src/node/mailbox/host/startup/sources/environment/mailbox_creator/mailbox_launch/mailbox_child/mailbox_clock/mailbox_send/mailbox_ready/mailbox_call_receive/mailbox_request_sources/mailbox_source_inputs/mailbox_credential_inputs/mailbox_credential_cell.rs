@@ -285,7 +285,7 @@ mod tests {
             let (_bridge_peer, bridge) = UnixStream::pair().unwrap();
             let (mut reply, reply_writer) = std::io::pipe().unwrap();
             let loan = cell.prepare_stdin().unwrap();
-            let mut command = environment.fixed_command().unwrap();
+            let mut command = environment.fixed_command_for_control().unwrap();
             command
                 .stdin(control.take_stdin().unwrap())
                 .stdout(Stdio::from(OwnedFd::from(bridge)))
@@ -373,7 +373,7 @@ mod tests {
         let mut control = MailboxSourceControl::create().unwrap();
         let (_bridge_peer, bridge) = UnixStream::pair().unwrap();
         let (mut reply, reply_writer) = std::io::pipe().unwrap();
-        let mut command = environment.fixed_command().unwrap();
+        let mut command = environment.fixed_command_for_control().unwrap();
         command
             .stdin(control.take_stdin().unwrap())
             .stdout(Stdio::from(OwnedFd::from(bridge)))
@@ -437,6 +437,167 @@ mod tests {
             assert!(read.is_ok() && output.is_empty());
         });
         println!("mailbox independent source-stop witness: actual fixed source Child EOF/direct wait completes while native publisher owns mutable control/key loan paused; original storage/header held through child join, then actual publisher join/key close; no Call/POST/Node/grant qualification");
+    }
+
+    #[test]
+    fn terminal_fixed_source_jobs_hold_actual_key_through_clock_source_wait_and_alias_loss() {
+        use super::super::mailbox_source_jobs::MailboxSourceJobs;
+        use crate::node::host_admission::{MailboxSourceEndpoint, MailboxSourceEnvironment};
+        use crate::node::mailbox::host::startup::sources::files::WorkerSources;
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_time()
+            .build()
+            .unwrap();
+        runtime.block_on(async {
+            let (_fixture, path) = setup();
+            let cut = Instant::now() + Duration::from_secs(5);
+            let key = cell(&path, cut);
+            let files = Arc::new(WorkerSources::open_consumer(cut).unwrap());
+            let environment = Arc::new(MailboxSourceEnvironment::open(cut).unwrap());
+            let (endpoint, _original_pair) =
+                MailboxSourceEndpoint::physical_for_control(cut).unwrap();
+            let jobs = MailboxSourceJobs::prepare(
+                environment.prepare_builder().unwrap(),
+                endpoint.clone(),
+                files,
+                key.clone(),
+            )
+            .unwrap();
+            let retained = jobs.clone(); // Physical retained-owner stand-in, no original Node fixture.
+            let weak = Arc::downgrade(&jobs);
+            jobs.start().unwrap();
+            assert!(jobs.start().is_err());
+            let end = Instant::now() + Duration::from_secs(2);
+            while !jobs.process().control_published()
+                && jobs.process().first_error().is_none()
+                && Instant::now() < end
+            {
+                tokio::time::sleep(Duration::from_millis(2)).await;
+            }
+            let clock = jobs.process().receive_clock();
+            let duplicate_clock = jobs.process().receive_clock();
+            let current_key = key.check(); // Must not wait for native key loan/source use.
+            let actual_borrow = key.borrower.lock().unwrap().is_some();
+            let repeated = MailboxSourceJobs::prepare(
+                environment.prepare_builder().unwrap(),
+                endpoint,
+                Arc::new(WorkerSources::open_consumer(cut).unwrap()),
+                key.clone(),
+            );
+            drop(jobs);
+            let kept = weak.upgrade().is_some();
+            let cleanup = retained.cleanup().await;
+            let status = retained.process().joined_status();
+            let first = retained.process().first_error();
+            drop(retained);
+            let no_cycle = weak.upgrade().is_none();
+            let closed = key.close();
+            assert!(clock.is_ok() && duplicate_clock.is_err());
+            assert!(current_key.is_ok() && actual_borrow);
+            assert!(repeated.is_err() && kept && no_cycle);
+            assert!(cleanup.is_ok() && first.is_none());
+            assert!(matches!(status,Some(Some(value)) if value.code()==Some(1)));
+            assert!(closed.is_ok());
+        });
+        println!("mailbox terminal source jobs witness: opaque actual builder/original physical pair, actual fixed source clock/native thread/key loan held through EOF/direct wait; duplicate job/clock/endpoint refuse without replacing first owner; caller alias loss retains original handles, exact cleanup then no ownership cycle; no original Call/Node/grant qualification");
+    }
+
+    #[test]
+    fn terminal_source_jobs_closed_before_start_preserve_refusal_without_source_spawn() {
+        use super::super::mailbox_source_jobs::MailboxSourceJobs;
+        use crate::node::host_admission::{MailboxSourceEndpoint, MailboxSourceEnvironment};
+        use crate::node::mailbox::host::startup::sources::files::WorkerSources;
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_time()
+            .build()
+            .unwrap();
+        runtime.block_on(async {
+            let (_fixture, path) = setup();
+            let cut = Instant::now() + Duration::from_secs(5);
+            let key = cell(&path, cut);
+            let files = Arc::new(WorkerSources::open_consumer(cut).unwrap());
+            let environment = Arc::new(MailboxSourceEnvironment::open(cut).unwrap());
+            let (endpoint, _pair) = MailboxSourceEndpoint::physical_for_control(cut).unwrap();
+            let jobs = MailboxSourceJobs::prepare(
+                environment.prepare_builder().unwrap(),
+                endpoint,
+                files,
+                key.clone(),
+            )
+            .unwrap();
+            let cleanup = jobs.cleanup().await;
+            let start = jobs.start();
+            assert!(cleanup.is_ok() && start.is_err());
+            assert!(matches!(jobs.process().joined_status(), Some(None)));
+            assert!(key.close().is_ok());
+        });
+    }
+
+    #[test]
+    fn terminal_source_jobs_refuse_foreign_cut_without_reissuing_actual_pair() {
+        use super::super::mailbox_source_jobs::MailboxSourceJobs;
+        use crate::node::host_admission::{MailboxSourceEndpoint, MailboxSourceEnvironment};
+        use crate::node::mailbox::host::startup::sources::files::WorkerSources;
+        let (_fixture, path) = setup();
+        let cut = Instant::now() + Duration::from_secs(5);
+        let key = cell(&path, cut);
+        let files = Arc::new(WorkerSources::open_consumer(cut).unwrap());
+        let wrong =
+            Arc::new(MailboxSourceEnvironment::open(cut - Duration::from_millis(1)).unwrap());
+        let correct = Arc::new(MailboxSourceEnvironment::open(cut).unwrap());
+        let (endpoint, _pair) = MailboxSourceEndpoint::physical_for_control(cut).unwrap();
+        assert!(MailboxSourceJobs::prepare(
+            wrong.prepare_builder().unwrap(),
+            endpoint.clone(),
+            files.clone(),
+            key.clone()
+        )
+        .is_err());
+        assert!(MailboxSourceJobs::prepare(
+            correct.prepare_builder().unwrap(),
+            endpoint.clone(),
+            files,
+            key.clone()
+        )
+        .is_err());
+        endpoint.check().unwrap(); // Original physical custody remains; no new handoff.
+        key.close().unwrap();
+    }
+
+    #[test]
+    fn terminal_source_jobs_keep_first_start_refusal_after_confirmed_no_child_cleanup() {
+        use super::super::mailbox_source_jobs::MailboxSourceJobs;
+        use crate::node::host_admission::{MailboxSourceEndpoint, MailboxSourceEnvironment};
+        use crate::node::mailbox::host::startup::sources::files::WorkerSources;
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_time()
+            .build()
+            .unwrap();
+        runtime.block_on(async {
+            let (_fixture, path) = setup();
+            let cut = Instant::now() + Duration::from_secs(5);
+            let key = cell(&path, cut);
+            let environment = Arc::new(MailboxSourceEnvironment::open(cut).unwrap());
+            let (endpoint, _pair) = MailboxSourceEndpoint::physical_for_control(cut).unwrap();
+            let jobs = MailboxSourceJobs::prepare(
+                environment.prepare_builder().unwrap(),
+                endpoint,
+                Arc::new(WorkerSources::open_consumer(cut).unwrap()),
+                key.clone(),
+            )
+            .unwrap();
+            jobs.process().stop().unwrap();
+            jobs.start().unwrap(); // Actual native thread, original stop already set.
+            let first = jobs.cleanup().await.unwrap_err();
+            let cause = jobs.process().first_error().unwrap();
+            let again = jobs.cleanup().await.unwrap_err();
+            assert_eq!(first.kind(), std::io::ErrorKind::BrokenPipe);
+            assert_eq!(cause.kind(), std::io::ErrorKind::BrokenPipe);
+            assert!(Arc::ptr_eq(&first, &again));
+            assert!(Arc::ptr_eq(&cause, &jobs.process().first_error().unwrap()));
+            assert!(matches!(jobs.process().joined_status(), Some(None)));
+            assert!(key.close().is_ok());
+        });
     }
 
     #[test]

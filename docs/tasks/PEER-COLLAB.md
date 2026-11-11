@@ -37771,11 +37771,42 @@ silently promoted.
                                 warnings; both source records unchanged, selected
                                470 exact5 reviewed Rust hashes/no renewal.
                             - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3.2.2.2`
-                              Status: `pending`
+                              Status: `done`
+                              Owner: REASONBRAID-REPAIR-1373 before code,
+                                clean11010d61/brief0, actual hooks0/235.685956s.
+                              Review-owned P2 in new implementation: stop error
+                                local across cleanup await could disappear on
+                                future cancellation, leaving later startup error
+                                as first cause. Move first failure to retained
+                                process before await, include native key/files
+                                failures and preserve original error kind/object
+                                on repeated cleanup. Fix before current signoff;
+                                dedicated actual canceled/fault cleanup proof in
+                                next3 remains required before activation.
+                              Plan: opaque fixed builder retaining actual terminal
+                                environment; actual original endpoint fixed stdio
+                                handoff once, no public command/FD selector. Native
+                                process owns Command/actual Child before checks,
+                                original stop independent, actual control retained
+                                before I/O. Fixed native job acquires actual key
+                                loan inside its thread, keeps source file/env/pair
+                                guards through actual source wait, no original
+                                Host/root/slot backreference/cycle. Focused physical
+                                actual-source start/clock/EOF/key/thread custody,
+                                duplicate/foreign-cut/closed/refusal controls;
+                                actual original registry/Node coupling stays later.
                               Goal: actual terminal source Child/start-and-wait
                                 jobs retained before any wait, actual key loan
                                 on acquiring native thread through direct join,
                                 no source/root/slot ownership cycles.
+                              Completion: R1373 actual opaque builder/fixed stdio,
+                                terminal Child/control/stop and fixed native key
+                                loan job retained through actual direct wait.
+                                Four physical controls pass0/19.288910s, source1
+                                without preparation, no original Call activation.
+                                First error retained before await; dedicated
+                                canceled/fault proof next3. Selected472 exact
+                                eight Rust hashes/two modules, records unchanged.
                             - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3.2.2.3`
                               Status: `pending`
                               Goal: native cleanup/canceled-start/first-cause
@@ -41758,7 +41789,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3.2.2.2` | `pending` | R1372 independent source stop/actual paused publisher and Child EOF/key-loan proof complete; next terminal actual source Child/start-and-wait native jobs, then native cleanup/original registry/root ordering |
+| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3.2.2.3` | `pending` | R1373 terminal source/native loan job complete with four focused controls; next canceled-start/cleanup/first-cause custody before original registry/root integration, no Node/grant activation |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -74680,3 +74711,74 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   terminal Child/jobs2. No other repository/submodule write or push; original
   Call/composed/full qualification still separately owned.
 - Commit: REASONBRAID-REPAIR-1372 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3.2.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3.2.2.2
+
+- Change record: 2026-11-11 | REASONBRAID-REPAIR-1373 | Retain the actual source process and native key-loan job
+- Behavior: opaque fixed builder retains the actual source environment/Command;
+  original endpoint hands off fixed stdio once under its immutable cut. Terminal
+  process retains actual Child/control/independent stop, fixed native job acquires
+  actual key loan on its own thread through direct source wait. Closing gate
+  prevents late starts; cleanup consumes native handle before process drain.
+- Limits: physical source clock/EOF/status1/native-thread/key-loan proof, not an
+  original prepared Call or successful consumer. Source status1 is expected without
+  preparation; native mechanism completion grants no use/unused/refund. Dedicated
+  canceled/fault cleanup proof next3, then original registry/root EOF-join-key
+  ordering. Consumer/clock/leases/coupling/grant/producer/VM/composed/full remain
+  later; actual source main stays unselected and qualification IDs unchanged.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — actual11010d61/R1372/hooks0/235.685955875s,
+  brief0/untracked/Git clean consumed before R1373 ownership/code. Read terminal
+  environment/builder, original physical endpoint/producer, fixed source control/
+  stop, key-loan scope, NativeJob and reviewed Option<Command>/Option<Child> spawn
+  helper; roadmap14.3/14.6/17.4/book. Actual Child/job must be retained before
+  fallible waits while terminal guards avoid original Host/root/slot cycles.
+  Review found a P2 in this new uncommitted implementation: local stop error across
+  cleanup await could vanish when its future was dropped. First failure now lives
+  on process before await; dedicated cancellation/fault falsification next3 before
+  activation, no historical cause attributed.
+- [x] **FIX** — sealed builder only from actual environment, no raw production
+  command access. Actual endpoint stdio claim1 before checks, exact cut, original
+  checked CLOEXEC streams cloned only for fixed stdout/stderr; stdin from source
+  control. Actual Child stored by existing native helper before builder drop.
+  Process keeps actual environment/endpoint/control and independent stop; direct
+  EINTR-retrying wait records consumed status, sticky wait-loss refuses inference,
+  no PID/group signal or detached reaper. Fixed native job captures only terminal
+  process/files/key, acquires actual thread-bound stdin loan there and retains it
+  through direct wait. Registration gate closes before inspecting native handle,
+  no lock across await. NativeJob field drops/joins before terminal guard/key
+  fields. First actual key/files/start/stop/thread-create/gate failures retained
+  on process; original error kind/object preserved. Counts/status/phase are DATA.
+- [x] **ADDRESSED / ACTUAL NATIVE** — canonical project_env cargo test -p
+  reasonbraid-node --lib source_jobs_ --jobs1 -- --nocapture --test-threads=1
+  exits0/19.288909917s at03:24:08Z, compilation18.12s,4 tests/241 filtered/0.42s,
+  no warnings. Actual opaque builder/environment/50-file guard, original physical
+  pair and key storage launch actual fixed source/native job, consume exact clock
+  once and keep actual borrower/file through source EOF/direct status1/native
+  join. Duplicate job/clock/endpoint handoff refuse; caller alias loss preserves
+  retained owner, final Weak shows no cycle. Closed-before-start and foreign-cut
+  controls spawn no source; failed cut consumes endpoint claim. Stopped-before-
+  start BrokenPipe retains same first Arc across repeated no-child cleanup.
+  Actual physical test pair/explicit labels are not original Node/Call proof.
+  Full rust.log/native receipt in target/mailbox-source-jobs_2026-11-11.
+- [x] **NO REGRESSION / FOCUSED** — directly affected terminal environment bank
+  canonical cargo test -p reasonbraid-node --lib
+  node::host_admission::control::mailbox_environment::tests:: --jobs1 -- --nocapture
+  --test-threads=1 exits0/0.198113292s at03:12:10Z,3 tests/242 filtered/0.01s;
+  endpoint bank with node::host_admission::control::mailbox_channel::source_endpoint::tests::
+  exits0/0.186686291s,4 tests/241 filtered/0.00s, both no warnings. Initial native3
+  bank0/26.007663584s and four-case bank before retained-first hardening0/9.038272250s
+  kept separately; final four-case bank rerun after code change. Admission03:24:05Z
+  86% free, serial jobs1/testthreads1/planned<3GiB, no measured peak/idle claim.
+  No full CI/broad matrix between implementation slices; separately owned later.
+- [x] **LOCKSTEP** — both fixed source records unchanged:94/851425 and50/369906
+  bytes, namespace303. Selected470 to472 exactly two terminal source/job modules
+  plus eight reviewed Rust hashes for exports/builder/endpoint/stop/producer/
+  credential slot/physical tests. All other sources/profile/program/eight
+  qualification IDs unchanged; exact reviewed delta only, no runtime renewal.
+  Book explains ownership, physical walkthrough/status1, first-error retention
+  and limits. Task/frontier/index/MEMORY current, derive pages/normal hooks/brief0/
+  clean before next3. No push/other-repository/submodule write; actual canceled/
+  fault proof, original registry/Call/composed/full qualification stay owned.
+- Commit: REASONBRAID-REPAIR-1373 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3.2.2.2).

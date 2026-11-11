@@ -13,7 +13,8 @@ mod control;
 pub(in crate::node) use control::MailboxRequestFiles;
 #[cfg(unix)]
 pub(in crate::node) use control::{
-    MailboxChannel, MailboxSourceEndpoint, MailboxSourceEnvironment, MailboxWorkerEnvironment,
+    MailboxChannel, MailboxSourceBuilder, MailboxSourceEndpoint, MailboxSourceEnvironment,
+    MailboxSourceProcess, MailboxWorkerEnvironment,
 };
 #[cfg(unix)]
 mod data_control;

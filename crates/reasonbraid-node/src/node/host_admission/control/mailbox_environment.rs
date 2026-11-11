@@ -2,6 +2,7 @@
 use std::io;
 use std::os::unix::process::CommandExt;
 use std::process::{Command, Stdio};
+use std::sync::Arc;
 use std::time::Instant;
 
 use super::{refused, GuestWork, WorkerProgram};
@@ -17,6 +18,23 @@ pub(in crate::node) struct MailboxSourceEnvironment {
     program: WorkerProgram,
     work: GuestWork,
     cut: Instant,
+}
+/// Actual fixed builder and its original terminal environment. No Clone,
+/// serialization, public command/stdio getter or constructor from labels.
+pub(in crate::node) struct MailboxSourceBuilder {
+    environment: Arc<MailboxSourceEnvironment>,
+    command: Command,
+}
+mod source_process;
+pub(in crate::node) use source_process::MailboxSourceProcess;
+impl MailboxSourceBuilder {
+    pub(in crate::node) fn check(&self) -> io::Result<()> {
+        self.environment.check()?;
+        if self.command.get_program() != self.environment.program.path.as_os_str() {
+            return Err(refused("original fixed source builder required"));
+        }
+        self.environment.check()
+    }
 }
 fn cut(deadline: Instant) -> io::Result<()> {
     if Instant::now() >= deadline {
@@ -82,6 +100,18 @@ impl MailboxWorkerEnvironment {
 }
 
 impl MailboxSourceEnvironment {
+    pub(in crate::node) fn prepare_builder(self: &Arc<Self>) -> io::Result<MailboxSourceBuilder> {
+        let owner = MailboxSourceBuilder {
+            environment: self.clone(),
+            command: self.fixed_command()?,
+        };
+        owner.check()?;
+        Ok(owner)
+    }
+    #[cfg(test)]
+    pub(in crate::node) fn fixed_command_for_control(&self) -> io::Result<Command> {
+        self.fixed_command()
+    }
     #[cfg(test)]
     pub(in crate::node) fn spawn_fixed_for_control(
         &self,
@@ -128,7 +158,7 @@ impl MailboxSourceEnvironment {
     }
     /// Fixed builder only. No caller args, stdio, main or replacement cut;
     /// original consumers must retain source/key/input guards through cleanup.
-    pub(in crate::node) fn fixed_command(&self) -> io::Result<Command> {
+    fn fixed_command(&self) -> io::Result<Command> {
         self.check()?;
         let root = reasonbraid_core::repository_root()?;
         let work = root.join(self.relative());

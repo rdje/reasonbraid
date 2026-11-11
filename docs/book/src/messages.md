@@ -4278,9 +4278,38 @@ release**, with actual loan/header/file storage still held. Only then does the
 test release and join the publisher and close key storage. The private reply is
 empty. Both this test and the existing native clock/refusal proof pass, as do the
 six existing pipe/cache controls. Stop is a signal, not a Child/reader/job join or
-known-unused/refund proof. Actual terminal Child/jobs and original registry/root
-integration remain next. Both source records and qualification identifiers stay
+known-unused/refund proof. Original registry/root integration remains later;
+the terminal process and native start/wait job are described below. Both source records and qualification identifiers stay
 unchanged; five reviewed Rust hashes change in the470 selected premises.
+
+The terminal source builder is now opaque. It retains its actual fixed environment
+and command, and hands the original endpoint to source stdout/stderr exactly once
+under the same immutable cut. The process retains the actual Child before dropping
+the builder or performing publication checks. Its independent stop remains usable
+while the native thread publishes control or waits for that Child. There is no
+caller command, descriptor list, Child, PID or job constructor at this boundary.
+
+The fixed native job acquires the actual key/stdin loan on its own thread and holds
+it through source publication and direct wait. It retains the environment, original
+endpoint and50-file source guard throughout. Closing registration prevents a late
+start; cleanup stops the original channel, consumes the native handle, then drains
+the actual process. First preparation/start/stop errors live on the retained
+process before cleanup can suspend, preserving the same error object across repeated
+cleanup. Terminal guards and the thread contain no original Host/root/slot backref.
+
+For example, the focused physical fixture starts that fixed job, receives the
+actual source clock once, and drops its caller alias while a retained owner keeps
+the job alive. Original EOF then yields source status1 because no preparation frame
+was sent. Only after direct source wait and native-thread join does key storage
+close; releasing the retained owner leaves no ownership cycle. Other controls
+reject a duplicate start/clock/endpoint handoff, a foreign cut, and a start after
+cleanup. A stopped-before-start error remains the same original object after
+confirmed no-child cleanup. All four controls pass. This fixture uses an actual
+physical pair, not an original prepared Call. Canceled-cleanup/fault proof and
+original registry/root ordering are the next tasks; successful Call/Node/grant,
+provider/VM/composed/full qualification remain separate. Both source records stay
+unchanged; the selected premise set grows from470 to472 with two native modules
+and eight reviewed Rust hash changes, without renewing qualification identifiers.
 
 The six directly affected two-pipe controls pass as well. An owned test-instrument
 P2 was reproduced while checking that bank: its old `-I -B -S` probe could read

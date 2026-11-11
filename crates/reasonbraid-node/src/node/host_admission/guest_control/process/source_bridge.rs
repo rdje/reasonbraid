@@ -31,6 +31,23 @@ pub(in crate::node::host_admission) struct GuestSourceProducer {
     reply: PipeWriter,
 }
 impl GuestSourceProducer {
+    pub(in crate::node::host_admission) fn attach_source_stdio(
+        &self,
+        command: &mut std::process::Command,
+    ) -> io::Result<()> {
+        self.check()?;
+        let input = self.input.try_clone()?;
+        let reply = self.reply.try_clone()?;
+        if !fcntl_getfd(&input)?.contains(FdFlags::CLOEXEC)
+            || !fcntl_getfd(&reply)?.contains(FdFlags::CLOEXEC)
+        {
+            return Err(refused());
+        }
+        command
+            .stdout(Stdio::from(OwnedFd::from(input)))
+            .stderr(Stdio::from(reply));
+        self.check()
+    }
     pub(in crate::node::host_admission) fn check(&self) -> io::Result<()> {
         if !fcntl_getfd(&self.input)?.contains(FdFlags::CLOEXEC) {
             return Err(refused());

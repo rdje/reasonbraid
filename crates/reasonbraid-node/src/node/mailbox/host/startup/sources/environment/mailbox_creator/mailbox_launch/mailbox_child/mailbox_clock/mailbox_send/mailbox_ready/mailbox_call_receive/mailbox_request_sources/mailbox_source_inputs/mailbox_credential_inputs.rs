@@ -10,6 +10,7 @@ use mailbox_credential_file::HeldMailboxCredential;
 
 mod mailbox_credential_cell;
 use mailbox_credential_cell::CredentialCell;
+mod mailbox_source_jobs;
 
 pub(super) struct CredentialSlot {
     files: Arc<CredentialCell>,
@@ -26,7 +27,7 @@ struct ConsumerSources {
 // The untouched actual builder and terminal resources, no original slot/root.
 struct ConsumerEnvironment {
     resource: OnceLock<Arc<MailboxSourceEnvironment>>,
-    command: Mutex<Option<std::process::Command>>,
+    command: Mutex<Option<crate::node::host_admission::MailboxSourceBuilder>>,
     held: AtomicBool,
 }
 impl ConsumerEnvironment {
@@ -36,14 +37,13 @@ impl ConsumerEnvironment {
             .get()
             .ok_or(MailboxHostError::CredentialInputsIncomplete)?;
         resource.check().map_err(MailboxHostError::Source)?;
-        if self
-            .command
+        self.command
             .lock()
             .map_err(|_| MailboxHostError::CredentialInputsIncomplete)?
-            .is_none()
-        {
-            return Err(MailboxHostError::CredentialInputsIncomplete);
-        }
+            .as_ref()
+            .ok_or(MailboxHostError::CredentialInputsIncomplete)?
+            .check()
+            .map_err(MailboxHostError::Source)?;
         resource.check().map_err(MailboxHostError::Source)
     }
 }
@@ -374,7 +374,7 @@ impl PreparedMailboxHostCredentialInputs {
                 .resource
                 .get()
                 .ok_or(MailboxHostError::CredentialInputsIncomplete)?
-                .fixed_command()
+                .prepare_builder()
                 .map_err(MailboxHostError::Source)?;
             *slot
                 .command

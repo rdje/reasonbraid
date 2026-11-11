@@ -2,6 +2,7 @@
 use super::{refused, remaining, MailboxChannel};
 use crate::node::host_admission::guest_control::GuestSourceProducer;
 use std::io;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::Instant;
 
@@ -10,8 +11,54 @@ use std::time::Instant;
 pub(in crate::node) struct MailboxSourceEndpoint {
     producer: GuestSourceProducer,
     cut: Instant,
+    stdio_attempted: AtomicBool,
 }
 impl MailboxSourceEndpoint {
+    pub(in crate::node::host_admission) fn attach_source_stdio(
+        &self,
+        command: &mut std::process::Command,
+        cut: Instant,
+    ) -> io::Result<()> {
+        if self.stdio_attempted.swap(true, Ordering::AcqRel) {
+            return Err(refused(
+                "original source endpoint handoff already attempted",
+            ));
+        }
+        if cut != self.cut {
+            return Err(refused("same original source endpoint cut required"));
+        }
+        self.check()?;
+        self.producer.attach_source_stdio(command)?;
+        self.check()
+    }
+    #[cfg(test)]
+    pub(in crate::node) fn physical_for_control(
+        cut: Instant,
+    ) -> io::Result<(Arc<Self>, Arc<MailboxChannel>)> {
+        // Native resource fixture only. No actual Ready/received Call, Node or
+        // source permission is reconstructed from these explicit test labels.
+        let channel = Arc::new(MailboxChannel::create(1, cut)?);
+        let endpoint = {
+            let mut state = channel
+                .state
+                .lock()
+                .map_err(|_| refused("physical source fixture lock"))?;
+            state.call_payloads.push(Some(super::CallPayload {
+                bytes: b"physical source fixture only".to_vec(),
+                cut,
+                source: None,
+            }));
+            let producer = state.channels.claim_physical_source_for_test(1)?;
+            retain_pair(
+                state.call_payloads[0]
+                    .as_mut()
+                    .expect("physical fixture retained"),
+                producer,
+                cut,
+            )
+        };
+        Ok((endpoint, channel))
+    }
     pub(in crate::node) fn check(&self) -> io::Result<()> {
         remaining(self.cut)?;
         self.producer.check()?;
@@ -65,7 +112,11 @@ fn retain_pair(
     producer: GuestSourceProducer,
     cut: Instant,
 ) -> Arc<MailboxSourceEndpoint> {
-    let endpoint = Arc::new(MailboxSourceEndpoint { producer, cut });
+    let endpoint = Arc::new(MailboxSourceEndpoint {
+        producer,
+        cut,
+        stdio_attempted: AtomicBool::new(false),
+    });
     // No fallible check after the move and before actual channel retention.
     // A canceled/failed outer factory cannot discard or reissue this pair.
     payload.source = Some(endpoint.clone());

@@ -5,7 +5,7 @@ use crate::node::host_admission::MailboxChannel;
 #[cfg(unix)]
 pub use mailbox_ready::{
     MailboxHostCredentialInputsPhase, MailboxHostRequestSourcesPhase,
-    MailboxHostSourceEndpointPhase, MailboxHostSourceInputsPhase,
+    MailboxHostSourceEndpointPhase, MailboxHostSourceInputsPhase, PreparedMailboxHostConsumer,
     PreparedMailboxHostCredentialInputs, PreparedMailboxHostCredentialStdin,
     PreparedMailboxHostRequestSources, PreparedMailboxHostSourceEndpoint,
     PreparedMailboxHostSourceInputs,

@@ -11,8 +11,9 @@ use std::time::Instant;
 mod mailbox_source_inputs;
 pub use mailbox_source_inputs::{
     MailboxHostCredentialInputsPhase, MailboxHostSourceEndpointPhase, MailboxHostSourceInputsPhase,
-    PreparedMailboxHostCredentialInputs, PreparedMailboxHostCredentialStdin,
-    PreparedMailboxHostSourceEndpoint, PreparedMailboxHostSourceInputs,
+    PreparedMailboxHostConsumer, PreparedMailboxHostCredentialInputs,
+    PreparedMailboxHostCredentialStdin, PreparedMailboxHostSourceEndpoint,
+    PreparedMailboxHostSourceInputs,
 };
 
 pub(super) struct RequestSlot {

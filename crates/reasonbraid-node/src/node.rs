@@ -25,7 +25,7 @@ pub use mailbox::{MailboxHostCallSourcePhase, PreparedMailboxHostCallSource};
 #[cfg(unix)]
 pub use mailbox::{
     MailboxHostCredentialInputsPhase, MailboxHostRequestSourcesPhase,
-    MailboxHostSourceEndpointPhase, MailboxHostSourceInputsPhase,
+    MailboxHostSourceEndpointPhase, MailboxHostSourceInputsPhase, PreparedMailboxHostConsumer,
     PreparedMailboxHostCredentialInputs, PreparedMailboxHostCredentialStdin,
     PreparedMailboxHostRequestSources, PreparedMailboxHostSourceEndpoint,
     PreparedMailboxHostSourceInputs,

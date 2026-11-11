@@ -6,7 +6,7 @@ pub use mailbox_launch::{MailboxHostCallReceivePhase, PreparedMailboxHostReceive
 #[cfg(unix)]
 pub use mailbox_launch::{
     MailboxHostCredentialInputsPhase, MailboxHostRequestSourcesPhase,
-    MailboxHostSourceEndpointPhase, MailboxHostSourceInputsPhase,
+    MailboxHostSourceEndpointPhase, MailboxHostSourceInputsPhase, PreparedMailboxHostConsumer,
     PreparedMailboxHostCredentialInputs, PreparedMailboxHostCredentialStdin,
     PreparedMailboxHostRequestSources, PreparedMailboxHostSourceEndpoint,
     PreparedMailboxHostSourceInputs,

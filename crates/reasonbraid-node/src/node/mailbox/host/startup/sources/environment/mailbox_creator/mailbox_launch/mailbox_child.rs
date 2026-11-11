@@ -5,7 +5,7 @@ pub use mailbox_clock::{MailboxHostCallReceivePhase, PreparedMailboxHostReceived
 #[cfg(unix)]
 pub use mailbox_clock::{
     MailboxHostCredentialInputsPhase, MailboxHostRequestSourcesPhase,
-    MailboxHostSourceEndpointPhase, MailboxHostSourceInputsPhase,
+    MailboxHostSourceEndpointPhase, MailboxHostSourceInputsPhase, PreparedMailboxHostConsumer,
     PreparedMailboxHostCredentialInputs, PreparedMailboxHostCredentialStdin,
     PreparedMailboxHostRequestSources, PreparedMailboxHostSourceEndpoint,
     PreparedMailboxHostSourceInputs,

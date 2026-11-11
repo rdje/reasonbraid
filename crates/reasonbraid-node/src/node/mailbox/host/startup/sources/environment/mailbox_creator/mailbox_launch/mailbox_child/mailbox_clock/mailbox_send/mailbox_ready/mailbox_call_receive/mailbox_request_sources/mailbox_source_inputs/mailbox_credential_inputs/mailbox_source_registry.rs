@@ -72,6 +72,42 @@ impl SourceRegistry {
             registry: self.clone(),
         })
     }
+    pub(super) fn check_key(&self, key: &Arc<CredentialCell>) -> Outcome<()> {
+        if !Arc::ptr_eq(&self.key, key) {
+            return Err(Arc::new(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "original registry key cell required",
+            )));
+        }
+        Ok(())
+    }
+    pub(super) fn check_actual(
+        &self,
+        key: &Arc<CredentialCell>,
+        jobs: &Arc<MailboxSourceJobs>,
+    ) -> Outcome<()> {
+        self.check_key(key)?;
+        let state = self.lock();
+        if let Some(error) = &state.first {
+            return Err(error.clone());
+        }
+        if state.closing {
+            return Err(Arc::new(io::Error::from(io::ErrorKind::BrokenPipe)));
+        }
+        match &state.jobs {
+            Some(Ok(actual)) if Arc::ptr_eq(actual, jobs) => Ok(()),
+            _ => Err(Arc::new(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "same original retained source job required",
+            ))),
+        }
+    }
+    pub(super) fn retained(&self) -> Option<Arc<MailboxSourceJobs>> {
+        self.lock()
+            .jobs
+            .as_ref()
+            .and_then(|entry| entry.as_ref().ok().cloned())
+    }
     /// Stop all original admission/EOF synchronously. Does not assert a join,
     /// retire key storage or turn an incomplete claim into unused permission.
     pub(super) fn request_stop(&self) -> Outcome<()> {
@@ -116,10 +152,7 @@ impl SourceRegistry {
     }
     #[cfg(test)]
     pub(super) fn retained_for_control(&self) -> Option<Arc<MailboxSourceJobs>> {
-        self.lock()
-            .jobs
-            .as_ref()
-            .and_then(|entry| entry.as_ref().ok().cloned())
+        self.retained()
     }
 }
 impl SourceClaim {

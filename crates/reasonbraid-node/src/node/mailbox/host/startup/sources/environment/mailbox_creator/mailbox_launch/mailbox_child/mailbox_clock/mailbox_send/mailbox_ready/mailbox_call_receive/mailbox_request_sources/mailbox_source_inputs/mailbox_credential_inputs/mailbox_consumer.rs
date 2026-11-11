@@ -1,0 +1,192 @@
+//! Original credential-bound consumer. Native jobs capture terminal guards only.
+use super::mailbox_source_jobs::MailboxSourceJobs;
+use super::{alias, current, MailboxHostError, PreparedMailboxHostCredentialInputs, WorkerSources};
+use crate::node::host_admission::MailboxSourceEnvironment;
+use std::io;
+use std::sync::atomic::Ordering;
+use std::sync::Arc;
+
+/// Original inputs plus the actual retained source job. No Clone/serde, DATA
+/// constructor, raw key/FD/Child getter, clock acceptance or source-use grant.
+#[must_use = "retain original source consumer through coordinated root cleanup"]
+pub struct PreparedMailboxHostConsumer {
+    credential: PreparedMailboxHostCredentialInputs,
+    jobs: Arc<MailboxSourceJobs>,
+}
+impl std::fmt::Debug for PreparedMailboxHostConsumer {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("PreparedMailboxHostConsumer { original retained source; redacted }")
+    }
+}
+fn native(error: Arc<io::Error>) -> MailboxHostError {
+    MailboxHostError::Source(io::Error::new(error.kind(), error))
+}
+fn original_resources(
+    credential: &PreparedMailboxHostCredentialInputs,
+) -> Result<(&Arc<WorkerSources>, &Arc<MailboxSourceEnvironment>), MailboxHostError> {
+    let sources = credential
+        .slot
+        .consumer_sources
+        .get()
+        .filter(|slot| slot.held.load(Ordering::Acquire))
+        .ok_or(MailboxHostError::CredentialInputsIncomplete)?;
+    let environment = sources
+        .environment
+        .get()
+        .filter(|slot| slot.held.load(Ordering::Acquire))
+        .ok_or(MailboxHostError::CredentialInputsIncomplete)?;
+    Ok((
+        sources
+            .files
+            .get()
+            .ok_or(MailboxHostError::CredentialInputsIncomplete)?,
+        environment
+            .resource
+            .get()
+            .ok_or(MailboxHostError::CredentialInputsIncomplete)?,
+    ))
+}
+fn check_resources(
+    credential: &PreparedMailboxHostCredentialInputs,
+    jobs: &Arc<MailboxSourceJobs>,
+) -> Result<(), MailboxHostError> {
+    let (files, environment) = original_resources(credential)?;
+    let endpoint = credential.inputs.slot.consumer_endpoint()?;
+    credential
+        .slot
+        .source_jobs
+        .check_actual(&credential.slot.files, jobs)
+        .map_err(native)?;
+    jobs.check_bindings(environment, &endpoint, files, &credential.slot.files)
+        .map_err(MailboxHostError::Source)?;
+    current(credential.monotonic_deadline())
+}
+fn check_started(
+    credential: &PreparedMailboxHostCredentialInputs,
+    jobs: &Arc<MailboxSourceJobs>,
+) -> Result<(), MailboxHostError> {
+    check_resources(credential, jobs)?;
+    jobs.process()
+        .check_started()
+        .map_err(MailboxHostError::Source)
+}
+fn consumer_alias(
+    credential: &PreparedMailboxHostCredentialInputs,
+    jobs: Arc<MailboxSourceJobs>,
+) -> PreparedMailboxHostConsumer {
+    PreparedMailboxHostConsumer {
+        credential: alias(&credential.inputs, credential.slot.clone()),
+        jobs,
+    }
+}
+impl PreparedMailboxHostCredentialInputs {
+    /// Derive this original input slot's fixed builder/files/key/endpoint/cut.
+    /// Claim before SQL waits and retain actual jobs before start/observation.
+    /// Cancellation leaves the same unreissuable claim/jobs for root cleanup.
+    pub async fn prepare_consumer(&self) -> Result<PreparedMailboxHostConsumer, MailboxHostError> {
+        let child = &self.inputs.request.received.ready.input.clock.child;
+        let startup = &child.launch.channel.environment.sources.startup;
+        let claim = {
+            let _startup = startup.startup.lifecycle.preparing()?;
+            let _child = child
+                .slot
+                .gate
+                .lock()
+                .map_err(|_| MailboxHostError::CredentialInputsIncomplete)?;
+            super::super::super::super::open(&child.slot)?;
+            if !self.slot.held.load(Ordering::Acquire) {
+                return Err(MailboxHostError::CredentialInputsIncomplete);
+            }
+            original_resources(self)?;
+            self.inputs.slot.consumer_endpoint()?;
+            self.slot
+                .source_jobs
+                .check_key(&self.slot.files)
+                .map_err(native)?;
+            self.slot.source_jobs.claim().map_err(native)?
+        };
+        self.check_consumer_environment().await?; // Untouched actual builder, original SQL/cut checks.
+        let jobs = {
+            let _startup = startup.startup.lifecycle.preparing()?;
+            let _child = child
+                .slot
+                .gate
+                .lock()
+                .map_err(|_| MailboxHostError::CredentialInputsIncomplete)?;
+            super::super::super::super::open(&child.slot)?;
+            self.slot.check()?;
+            let (files, environment) = original_resources(self)?;
+            environment.check().map_err(MailboxHostError::Source)?;
+            let endpoint = self.inputs.slot.consumer_endpoint()?;
+            let prepared = self
+                .slot
+                .consumer_sources
+                .get()
+                .and_then(|sources| sources.environment.get())
+                .ok_or(MailboxHostError::CredentialInputsIncomplete)?;
+            let builder = prepared
+                .command
+                .lock()
+                .map_err(|_| MailboxHostError::CredentialInputsIncomplete)?
+                .take()
+                .ok_or(MailboxHostError::CredentialInputsIncomplete)?;
+            let jobs = claim
+                .prepare(builder, endpoint, files.clone())
+                .map_err(native)?;
+            check_resources(self, &jobs)?;
+            startup
+                .startup
+                .check_source_and_cut(&startup.host.context)?;
+            current(self.monotonic_deadline())?;
+            jobs.start().map_err(native)?; // Actual handle retained before gates release/caller await.
+            jobs
+        };
+        jobs.wait_start().await.map_err(native)?;
+        check_started(self, &jobs)?;
+        self.check_local().await?;
+        {
+            let _startup = startup.startup.lifecycle.preparing()?;
+            let _child = child
+                .slot
+                .gate
+                .lock()
+                .map_err(|_| MailboxHostError::CredentialInputsIncomplete)?;
+            super::super::super::super::open(&child.slot)?;
+            check_started(self, &jobs)?;
+            startup
+                .startup
+                .check_source_and_cut(&startup.host.context)?;
+            current(self.monotonic_deadline())?;
+            self.slot.consumer_held.store(true, Ordering::Release);
+        }
+        Ok(consumer_alias(self, jobs))
+    }
+    /// Alias only a completed original constructor, including a later closed
+    /// consumer. Retained custody is not continuing permission/current liveness.
+    pub fn retained_consumer(&self) -> Option<PreparedMailboxHostConsumer> {
+        if !self.slot.consumer_held.load(Ordering::Acquire) {
+            return None;
+        }
+        Some(consumer_alias(self, self.slot.source_jobs.retained()?))
+    }
+}
+impl PreparedMailboxHostConsumer {
+    pub async fn check_local(&self) -> Result<(), MailboxHostError> {
+        if !self.credential.slot.consumer_held.load(Ordering::Acquire) {
+            return Err(MailboxHostError::CredentialInputsIncomplete);
+        }
+        check_started(&self.credential, &self.jobs)?;
+        self.credential.check_local().await?;
+        check_started(&self.credential, &self.jobs)
+    }
+    pub fn monotonic_deadline(&self) -> std::time::Instant {
+        self.credential.monotonic_deadline()
+    }
+    pub fn is_same_consumer(&self, other: &Self) -> bool {
+        self.credential.is_same_credential_inputs(&other.credential)
+            && Arc::ptr_eq(&self.jobs, &other.jobs)
+    }
+    pub async fn finish_child_cleanup(&self) -> Result<(), MailboxHostError> {
+        self.credential.finish_child_cleanup().await
+    }
+}

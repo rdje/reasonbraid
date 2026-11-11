@@ -37900,7 +37900,7 @@ silently promoted.
                             actual source/native jobs before key storage retire,
                             including incomplete claims and canceled cleanup.
                       - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.4`
-                        Status: `active`
+                        Status: `done`
                         Goal: Original actual credential/endpoint consumer
                           factory and retained fixed source Child; no constructor
                           from rows/phase/FD/labels or foreign aliases.
@@ -37928,7 +37928,34 @@ silently promoted.
                             clock separate, no original factory/grant. Three
                             exact Rust hashes/selected473, records unchanged.
                         - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.4.2`
-                          Status: `pending`
+                          Status: `done`
+                          Owner: REASONBRAID-REPAIR-1378 before code,
+                            cleanc313a188/brief0/hooks0/211.343039s.
+                          Plan: original no-argument credential factory requires
+                            completed same original sources/environment/endpoint,
+                            claims under original gates before SQL, consumes
+                            that exact builder and registry key with same input
+                            endpoint/files/cut. Retain actual fixed jobs before
+                            start/wait_start, check original/current resources
+                            after waits, then seal consumer alias/retained handle.
+                            Native jobs retain terminal guards only. Expose no
+                            key/FD/Child/endpoint/cut selector. Focused physical
+                            binding/current-refusal controls and original-host
+                            checks; successful original Call still producer-owned.
+                          Owned book drift: rg found old next/later statements
+                            at messages source-preparation stages (environment/
+                            native registry/cleanup now implemented). Correct
+                            those in this slice and describe actual pending
+                            factory/clock/grant/producer/full limits.
+                          Completion: R1378 no-argument original factory/sealed
+                            retained alias implemented/typechecked, actual same
+                            guards/job bindings before and after waits. Physical
+                            foreign-binding/native control0/28.097944s and existing
+                            original-host1 control0/6.379531s pass, no warnings.
+                            Successful original Call/factory and canceled SQL
+                            positive proof remain3.6/producer-owned, no activation.
+                            Old book stage drift corrected; selected474 exact22
+                            Rust hashes/one module, source records unchanged.
                           Goal: no-argument original credential/endpoint factory
                             claims before SQL waits, derives actual same original
                             builder/files/key/pair/cut and retains fixed jobs
@@ -41894,7 +41921,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.4.2` | `pending` | R1377 retained actual startup observer passes physical cancel/first-refusal/expiry controls; next no-argument original credential/endpoint consumer factory and sealed alias; no grant/Call activation |
+| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5` | `pending` | R1378 original no-argument consumer factory/sealed alias implemented/typechecked with physical binding and original-host focused checks; next actual source clock before tighter-cut flooring/protocol5/eight leases/Ready; actual Call/grant/producer/full later |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -75199,3 +75226,83 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   frontier/index/MEMORY current, freeze/derive pages/normal hooks/brief0/clean
   before original bound factory2. No push/other-repository/submodule write.
 - Commit: REASONBRAID-REPAIR-1377 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.4.1).
+
+
+## Change record — PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.4.2
+
+- Change record: 2026-11-11 | REASONBRAID-REPAIR-1378 | Derive the fixed consumer from its original credential and endpoint
+- Behavior: no-argument original credential factory derives same retained actual
+  builder/files/key/endpoint/cut, claims registry before SQL, retains fixed jobs
+  before native start/observation and rechecks original/current resources after
+  waits. Sealed nonclone consumer/retained alias keep original custody, native
+  jobs retain terminal guards only. Actual key/guard/job identity checks refuse
+  equivalent DATA/foreign objects; stopped/joined sources refuse current checks.
+- Limits: public constructor/exports typechecked plus actual physical binding/
+  native control and existing original-host recovery. No successful original
+  Call/consumer constructor or its canceled SQL/current-positive proof; that
+  remains3.6/producer4.4.6.4/composed/full verification. Clock/preparation/eight
+  leases/Ready3.5/current grant/coupling remain separately required before use.
+  Physical source1 without preparation expected. Default preparation launch
+  unchanged, no source/provider/VM/paid/unused/refund activation qualification.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — actualc313a188/R1377/hooks0/211.343038834s,
+  brief0/untracked/Git clean consumed before R1378 ownership/code. Read original
+  credential/input/endpoint claims/checks, retained environment/builder, actual
+  source registry/opaque claim/native startup observer and root cleanup; public
+  export chain, roadmap14.3/14.6/17.4/book. Terminal jobs need one original
+  constructor that derives actual resources, not caller aliases/rows/cuts. Tool
+  rg also found stale book next/later claims for already implemented environment/
+  registry/cleanup and no-native-consumer wording. Own/fix in this same feature
+  slice; preserve pending actual Call/grant/producer/full limits, no drift claim.
+- [x] **FIX** — original no-argument prepare_consumer requires completed same
+  sources/environment/endpoint, actual original registry/key identity, and claims
+  under lifecycle/Child gates before SQL. Untouched environment/current original
+  inputs checked, exact original opaque builder taken once, same actual endpoint/
+  files/key retained by claim-created jobs before starting native work/waiting.
+  Startup observed outside gates, physical/current original inputs rechecked
+  after SQL and under original gates before completion marker/sealed alias.
+  Actual Arc bindings for key/files/env/pair/job, source first error/stop/startup/
+  consumed direct-wait checks; no liveness promise from startup DATA. Retained
+  consumer only after completed constructor, closed aliases still no current
+  permission; original root cleanup handles incomplete/canceled claims. Public
+  type forwarded through16 existing export layers, redacted Debug/no Clone/serde/
+  raw FD/key/Child/program/cut selector. Old environment check still requires an
+  untouched builder; consumer uses actual resource/current checks after handoff.
+- [x] **ADDRESSED / ACTUAL BINDINGS** — canonical project_env cargo test -p
+  reasonbraid-node --lib consumer_bindings_ --jobs1 -- --nocapture --test-threads=1
+  exits0/28.097943625s at04:34:02Z, compilation26.97s,1 test/259 filtered/0.34s,
+  no warnings. Actual same path/bytes/version/cut but different key cell refuses
+  registry/native binding; foreign environment, physical pair, independently
+  opened valid50-file guard and another retained job refuse. Original actual
+  bindings pass before/after actual fixed source startup while actual key loan
+  held; not-started current check WouldBlock. Actual clock then source1/EOF/direct
+  wait/native joins before key close; unused foreign job drains confirmed no
+  Child; all current bindings/started/registry checks refuse after cleanup.
+  Physical typed resources only, not an original prepared Call factory proof.
+- [x] **NO REGRESSION / ORIGINAL RECOVERY** — same canonical cargo test -p
+  reasonbraid-node --lib
+  preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reconstructing_rows
+  --jobs1 -- --nocapture --test-threads=1 exits0/6.379531167s at04:35:24Z,
+  1 test/259 filtered/6.04s, no warnings. Actual existing original attachment/
+  original cuts/full hold, foreign/Offline/duplicate/canceled SQL/policy revoke
+  and incomplete factory/root cleanup controls pass. Actual canceled startup/
+  input writers and all retained native handles recover from same root, no
+  complete alias/replay/replacement hold/credit. Existing controlled current
+  lease/clock/HTTP/SQLite scope, not issuer/TLS/VM/provider/full qualification.
+  New public factory branches typecheck; its actual original success/canceled
+  SQL integration remains explicitly scheduled3.6/producer, not implied passed.
+  Full rust/original logs/native receipts in target/mailbox-original-consumer_2026-11-11.
+  Admission04:33:58Z83% free, serial jobs1/testthreads1/planned<3GiB, no measured
+  peak/idle claim. No broad/full suite between implementation slices.
+- [x] **LOCKSTEP** — selected473 to474 exactly consumer module plus22 reviewed
+  Rust hashes:16 export layers, original credential completion/constructor wiring,
+  actual endpoint derivation, source process/jobs/registry bindings and native
+  fixture/control. Both source records94/851425 and50/369906 bytes/namespace303
+  unchanged; other sources/profile/program/eight qualification IDs preserved,
+  no runtime renewal. Book fixes old stage drift, gives explicitly unqualified
+  original-Call constructor sequence, consumed-builder/current-consumer checks,
+  retained/canceled custody, foreign-binding proof and remaining limits. Task/
+  frontier/index/MEMORY current; freeze/derive pages/normal hooks/brief0/clean
+  before clock/preparation3.5. No push/other-repository/submodule write; successful
+  original Call/factory/composed/full verification remains owned separately.
+- Commit: REASONBRAID-REPAIR-1378 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.4.2).

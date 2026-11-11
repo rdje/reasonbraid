@@ -13,8 +13,8 @@ pub use mailbox_source_endpoint::{
 };
 mod mailbox_credential_inputs;
 pub use mailbox_credential_inputs::{
-    MailboxHostCredentialInputsPhase, PreparedMailboxHostCredentialInputs,
-    PreparedMailboxHostCredentialStdin,
+    MailboxHostCredentialInputsPhase, PreparedMailboxHostConsumer,
+    PreparedMailboxHostCredentialInputs, PreparedMailboxHostCredentialStdin,
 };
 
 // Actual terminal call/source refs plus FD guard, never a Host backreference.

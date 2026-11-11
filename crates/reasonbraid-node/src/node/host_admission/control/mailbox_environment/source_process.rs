@@ -210,6 +210,37 @@ impl MailboxSourceProcess {
     pub(in crate::node) fn deadline(&self) -> Instant {
         self.environment.cut
     }
+    pub(in crate::node) fn check_bindings(
+        &self,
+        environment: &Arc<MailboxSourceEnvironment>,
+        endpoint: &Arc<MailboxSourceEndpoint>,
+    ) -> io::Result<()> {
+        if !Arc::ptr_eq(&self.environment, environment) || !Arc::ptr_eq(&self.endpoint, endpoint) {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "original source environment and endpoint required",
+            ));
+        }
+        self.failure_result()?;
+        if self.stop.is_stopped() {
+            return Err(io::Error::from(io::ErrorKind::BrokenPipe));
+        }
+        self.environment.check()?;
+        self.endpoint.check()
+    }
+    pub(in crate::node) fn check_started(&self) -> io::Result<()> {
+        self.failure_result()?;
+        match self.startup_outcome() {
+            Some(Ok(())) => {}
+            Some(Err(error)) => return Err(io::Error::new(error.kind(), Retained(error))),
+            None => return Err(io::Error::from(io::ErrorKind::WouldBlock)),
+        }
+        if self.stop.is_stopped() || self.joined_status().is_some() {
+            return Err(io::Error::from(io::ErrorKind::BrokenPipe));
+        }
+        self.environment.check()?;
+        self.endpoint.check()
+    }
 
     #[cfg(test)]
     pub(in crate::node) fn panic_after_publish_for_control(&self) {

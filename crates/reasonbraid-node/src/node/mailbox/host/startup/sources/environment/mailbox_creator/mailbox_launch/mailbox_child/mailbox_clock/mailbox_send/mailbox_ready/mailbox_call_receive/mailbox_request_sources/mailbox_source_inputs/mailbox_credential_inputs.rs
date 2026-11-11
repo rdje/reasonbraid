@@ -13,6 +13,8 @@ use mailbox_credential_cell::CredentialCell;
 mod mailbox_source_jobs;
 mod mailbox_source_registry;
 use mailbox_source_registry::SourceRegistry;
+mod mailbox_consumer;
+pub use mailbox_consumer::PreparedMailboxHostConsumer;
 
 pub(super) struct CredentialSlot {
     // Registry requests original stop before the slot releases its key alias.
@@ -20,6 +22,7 @@ pub(super) struct CredentialSlot {
     files: Arc<CredentialCell>,
     version: String,
     held: AtomicBool,
+    consumer_held: AtomicBool,
     consumer_sources: OnceLock<Arc<ConsumerSources>>,
 }
 // Terminal source FDs only; no Host, key, Call or native-job backreference.
@@ -165,6 +168,7 @@ impl PreparedMailboxHostSourceInputs {
             version: version.into(),
             held: AtomicBool::new(false),
             consumer_sources: OnceLock::new(),
+            consumer_held: AtomicBool::new(false),
         });
         {
             let _startup = startup.startup.lifecycle.preparing()?;

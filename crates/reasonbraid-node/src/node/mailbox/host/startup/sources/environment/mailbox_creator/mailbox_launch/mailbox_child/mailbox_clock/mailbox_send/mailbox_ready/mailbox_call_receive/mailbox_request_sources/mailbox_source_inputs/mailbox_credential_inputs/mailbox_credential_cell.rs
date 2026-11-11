@@ -784,6 +784,7 @@ mod tests {
                 version: "v1".into(),
                 held: AtomicBool::new(false),
                 consumer_sources: std::sync::OnceLock::new(),
+                consumer_held: AtomicBool::new(false),
             });
             let claim = slot.source_jobs.claim().unwrap();
             drop(claim); // Caller canceled during a later wait; original claim is not reset.
@@ -814,6 +815,7 @@ mod tests {
                 version: "v1".into(),
                 held: AtomicBool::new(false),
                 consumer_sources: std::sync::OnceLock::new(),
+                consumer_held: AtomicBool::new(false),
             });
             let environment = Arc::new(MailboxSourceEnvironment::open(cut).unwrap());
             let (endpoint, _pair) = MailboxSourceEndpoint::physical_for_control(cut).unwrap();
@@ -965,6 +967,7 @@ mod tests {
                 version: "v1".into(),
                 held: AtomicBool::new(false),
                 consumer_sources: std::sync::OnceLock::new(),
+                consumer_held: AtomicBool::new(false),
             }; // Deliberately incomplete original typed slot; cleanup needs no held alias.
             let environment = Arc::new(MailboxSourceEnvironment::open(cut).unwrap());
             let (endpoint, _pair) = MailboxSourceEndpoint::physical_for_control(cut).unwrap();
@@ -1008,6 +1011,7 @@ mod tests {
                 version: "v1".into(),
                 held: AtomicBool::new(false),
                 consumer_sources: std::sync::OnceLock::new(),
+                consumer_held: AtomicBool::new(false),
             };
             let environment = Arc::new(MailboxSourceEnvironment::open(cut).unwrap());
             let (endpoint, _pair) = MailboxSourceEndpoint::physical_for_control(cut).unwrap();
@@ -1087,6 +1091,7 @@ mod tests {
                 version: "v1".into(),
                 held: AtomicBool::new(false),
                 consumer_sources: std::sync::OnceLock::new(),
+                consumer_held: AtomicBool::new(false),
             };
             let environment = Arc::new(MailboxSourceEnvironment::open(cut).unwrap());
             let (endpoint, _pair) = MailboxSourceEndpoint::physical_for_control(cut).unwrap();
@@ -1267,6 +1272,60 @@ mod tests {
             assert!(Arc::ptr_eq(&first, &cleanup) && Arc::ptr_eq(&first, &again));
             assert!(matches!(jobs.process().joined_status(), Some(None)));
         });
+    }
+
+    #[test]
+    fn consumer_bindings_require_actual_original_guards_and_retained_job_before_current_start_checks(
+    ) {
+        use crate::node::host_admission::{MailboxSourceEndpoint, MailboxSourceEnvironment};
+        use crate::node::mailbox::host::startup::sources::files::WorkerSources;
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_time()
+            .build()
+            .unwrap();
+        runtime.block_on(async {
+            let (_fixture,path) = setup();
+            let cut = Instant::now()+Duration::from_secs(5);
+            let key = cell(&path,cut);
+            let foreign_key = cell(&path,cut); // Same actual path/bytes/version/cut, different original cell.
+            let registry = super::super::SourceRegistry::new(key.clone());
+            let foreign_registry = super::super::SourceRegistry::new(foreign_key.clone());
+            let environment = Arc::new(MailboxSourceEnvironment::open(cut).unwrap());
+            let foreign_environment = Arc::new(MailboxSourceEnvironment::open(cut).unwrap());
+            let files = Arc::new(WorkerSources::open_consumer(cut).unwrap());
+            let foreign_files = Arc::new(WorkerSources::open_consumer(cut).unwrap());
+            let (endpoint,_pair) = MailboxSourceEndpoint::physical_for_control(cut).unwrap();
+            let (foreign_endpoint,_foreign_pair) = MailboxSourceEndpoint::physical_for_control(cut).unwrap();
+            let jobs = registry.claim().unwrap().prepare(environment.prepare_builder().unwrap(),endpoint.clone(),files.clone()).unwrap();
+            let foreign_jobs = foreign_registry.claim().unwrap().prepare(foreign_environment.prepare_builder().unwrap(),foreign_endpoint.clone(),foreign_files.clone()).unwrap();
+            assert!(registry.check_key(&key).is_ok() && registry.check_key(&foreign_key).is_err());
+            assert!(registry.check_actual(&key,&jobs).is_ok());
+            assert!(registry.check_actual(&foreign_key,&jobs).is_err() && registry.check_actual(&key,&foreign_jobs).is_err());
+            assert!(jobs.check_bindings(&environment,&endpoint,&files,&key).is_ok());
+            assert!(jobs.check_bindings(&foreign_environment,&endpoint,&files,&key).is_err());
+            assert!(jobs.check_bindings(&environment,&foreign_endpoint,&files,&key).is_err());
+            assert!(jobs.check_bindings(&environment,&endpoint,&foreign_files,&key).is_err());
+            assert!(jobs.check_bindings(&environment,&endpoint,&files,&foreign_key).is_err());
+            assert_eq!(jobs.process().check_started().unwrap_err().kind(),std::io::ErrorKind::WouldBlock);
+            jobs.start().unwrap();
+            let startup = jobs.wait_start().await;
+            let actual_bindings = jobs.check_bindings(&environment,&endpoint,&files,&key);
+            let current = jobs.process().check_started();
+            let loan_held = key.borrower.lock().unwrap().is_some();
+            let clock = jobs.process().receive_clock();
+            let cleanup = registry.cleanup().await;
+            let foreign_cleanup = foreign_registry.cleanup().await;
+            let refused_after_close = registry.check_actual(&key,&jobs).is_err()
+                && jobs.check_bindings(&environment,&endpoint,&files,&key).is_err()
+                && jobs.process().check_started().is_err();
+            let key_close = key.close();
+            let foreign_key_close = foreign_key.close();
+            assert!(startup.is_ok() && actual_bindings.is_ok() && current.is_ok() && loan_held && clock.is_ok());
+            assert!(cleanup.is_ok() && foreign_cleanup.is_ok() && refused_after_close && key_close.is_ok() && foreign_key_close.is_ok());
+            assert!(matches!(jobs.process().joined_status(),Some(Some(status)) if status.code()==Some(1)));
+            assert!(matches!(foreign_jobs.process().joined_status(),Some(None)));
+        });
+        println!("mailbox consumer binding witness: equal path/bytes/version/cut cannot substitute another actual key cell; foreign environment/pair/source guard/job refuse, original checks pass before and after actual startup while native key loan held; clock/EOF/source1/native joins before storage close, all current checks refuse after cleanup; no original prepared Call factory proof");
     }
 
     #[test]
@@ -1528,6 +1587,7 @@ mod tests {
             version: "v1".into(),
             held: AtomicBool::new(false),
             consumer_sources: std::sync::OnceLock::new(),
+            consumer_held: AtomicBool::new(false),
         });
         let weak_slot = Arc::downgrade(&slot);
         let weak_cell = Arc::downgrade(&cell);

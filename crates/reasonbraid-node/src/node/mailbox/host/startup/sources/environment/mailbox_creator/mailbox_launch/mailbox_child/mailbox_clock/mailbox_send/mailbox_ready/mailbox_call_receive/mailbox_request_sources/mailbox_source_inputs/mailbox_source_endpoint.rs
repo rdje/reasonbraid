@@ -148,6 +148,23 @@ impl PreparedMailboxHostSourceInputs {
         Ok(alias(self, slot))
     }
 }
+impl super::InputSlot {
+    // Original slot derives its own actual endpoint; no public endpoint getter
+    // or supplied endpoint alias participates in the consumer constructor.
+    pub(super) fn consumer_endpoint(&self) -> Result<Arc<MailboxSourceEndpoint>, MailboxHostError> {
+        let slot = self
+            .endpoint
+            .get()
+            .filter(|slot| slot.held.load(Ordering::Acquire))
+            .ok_or(MailboxHostError::SourceEndpointIncomplete)?;
+        let endpoint = slot
+            .endpoint
+            .get()
+            .ok_or(MailboxHostError::SourceEndpointIncomplete)?;
+        endpoint.check().map_err(MailboxHostError::Source)?;
+        Ok(endpoint.clone())
+    }
+}
 impl PreparedMailboxHostSourceEndpoint {
     pub async fn check_local(&self) -> Result<(), MailboxHostError> {
         if !self.slot.held.load(Ordering::Acquire) {

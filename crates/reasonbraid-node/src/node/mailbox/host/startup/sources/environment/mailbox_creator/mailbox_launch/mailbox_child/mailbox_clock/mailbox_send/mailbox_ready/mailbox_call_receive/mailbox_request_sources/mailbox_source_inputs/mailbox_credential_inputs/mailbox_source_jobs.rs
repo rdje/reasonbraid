@@ -1,6 +1,6 @@
 //! Fixed native source job; captures terminal guards, never original owner slots.
 use super::{CredentialCell, WorkerSources};
-use crate::node::host_admission::{MailboxSourceBuilder, MailboxSourceEndpoint, MailboxSourceProcess};
+use crate::node::host_admission::{MailboxSourceBuilder, MailboxSourceEndpoint, MailboxSourceEnvironment, MailboxSourceProcess};
 use crate::node::mailbox::host::startup::sources::environment::mailbox_creator::mailbox_launch::mailbox_child::mailbox_job::NativeJob;
 use std::io;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -66,6 +66,23 @@ impl MailboxSourceJobs {
     }
     pub(super) fn process(&self) -> &Arc<MailboxSourceProcess> {
         &self.process
+    }
+    pub(super) fn check_bindings(
+        &self,
+        environment: &Arc<MailboxSourceEnvironment>,
+        endpoint: &Arc<MailboxSourceEndpoint>,
+        files: &Arc<WorkerSources>,
+        key: &Arc<CredentialCell>,
+    ) -> io::Result<()> {
+        if !Arc::ptr_eq(&self.files, files) || !Arc::ptr_eq(&self.key, key) {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "original source files and key cell required",
+            ));
+        }
+        self.process.check_bindings(environment, endpoint)?;
+        self.files.check()?;
+        self.key.check().map_err(io::Error::other)
     }
     #[cfg(test)]
     pub(super) async fn wait_native_for_control(&self) -> Result<(), Arc<io::Error>> {

@@ -4239,7 +4239,7 @@ the existing replacement/permissions/namespace/descriptor falsifiers. The new
 original-input methods type-check; no successful original Call factory is claimed.
 Only three reviewed Rust hashes change in the470 selected premises; profile,
 program and eight qualification identifiers stay unchanged. Environment/builder,
-registered source/native jobs and key retirement, actual consumer, clock/eight
+registered source/native jobs and key retirement are described below. Clock/eight
 leases/Ready and current grant/producer/VM/composed/full proof remain later.
 
 The native source control now has a distinct fixed three-role bootstrap. Its
@@ -4261,7 +4261,8 @@ Call/capsule follows; the private reply is empty. The existing reviewed spawn
 helper puts the actual Child in its owner slot before dropping the builder or
 performing later checks. This proves physical role/clock/refusal custody; it
 supplies no original Node, current source grant, provider use or unused/refund
-credit. Terminal source/native job registration and original cleanup are next.
+credit. Terminal source/native job registration and original cleanup are described
+below.
 
 The same source creator now derives an independent stop handle. It shares the
 original open marker, writer syscall lock and bootstrap socket's once-only
@@ -4455,7 +4456,7 @@ attributes no historical runtime/incident cause. Both source records remain
 unchanged; seven reviewed Rust hashes change in the470 selected premises without
 renewing qualification identifiers.
 
-The next no-argument stage prepares and retains the actual fixed environment
+The environment preparation stage retains the actual fixed environment
 and untouched builder on that same original source claim:
 
 ```rust
@@ -4464,6 +4465,58 @@ credential.prepare_consumer_environment().await?;
 credential.check_consumer_environment().await?;
 // Still no native Child, source clock, Ready, grant or dispatch.
 ```
+
+The original credential now also has a no-argument consumer constructor. It
+derives the endpoint from that **same original input slot** and consumes its
+retained fixed builder. It accepts no supplied endpoint alias, key, descriptor,
+Child, command or cut. The constructor claims its original registry before SQL
+waits, retains actual jobs before start/startup observation, and rechecks original
+inputs/current resources after waits before publishing a sealed consumer handle.
+The handle keeps original custody; native threads still capture terminal guards
+without original Host/root/slot references.
+
+The constructor sequence below requires inputs from a real original received
+Call. That successful original Call/consumer path remains pending its producer;
+the sequence is not a qualified end-to-end example:
+
+```rust
+let credential = inputs.prepare_credential_inputs().await?;
+let _endpoint = inputs.prepare_source_endpoint().await?;
+credential.prepare_consumer_sources().await?;
+credential.prepare_consumer_environment().await?;
+let consumer = credential.prepare_consumer().await?;
+consumer.check_local().await?;
+// Source clock/preparation/eight leases/Ready and source-use grants remain separate.
+```
+
+Before handoff, `credential.check_consumer_environment()` checks an untouched
+builder. Handoff consumes that builder; use `consumer.check_local()` afterward.
+Those checks require the same actual key cell, registry job, environment, physical
+endpoint and source-file guard, plus original input/current-cut checks after SQL.
+An identical path, key value/version, source hash or cut cannot substitute another
+actual guard. Startup observation alone does not certify continued source life;
+stopped/joined sources refuse current checks. No source clock or dispatch is
+accepted by this constructor.
+
+`credential.retained_consumer()` aliases only a completed original constructor,
+including later closed custody. It cannot complete a canceled constructor or
+grant current use. An incomplete claim or constructed jobs remain on the original
+slot if the caller is canceled; original attachment cleanup reaches them without
+that handle. Neither a retained handle nor identity comparison grants provider
+access, completion or unused/refund credit.
+
+The public constructor and exports compile. One focused actual-resource binding
+control passes: equal path/bytes/version/cut with another real key cell refuses,
+as do another environment, pair, file guard and job. Original bindings/current
+startup checks pass while the actual native key loan remains held; actual clock,
+source1/EOF/direct wait and native joins precede key closure, then current checks
+refuse. The existing original-host preparation/cancellation control also passes.
+Successful original constructor, canceled-factory SQL/current checks and composed
+proof still require the producer and their scheduled verification tasks. The
+default preparation launch is unchanged; no source/provider activation is
+qualified. One consumer module and22 reviewed Rust hashes move the selected
+premise set from473 to474; both fixed source records and qualification identifiers
+remain unchanged.
 
 Environment preparation claims before SQL waits and retains the installed program,
 private work/cache and actual `Command` before the final wait. Canceled or failed
@@ -4489,14 +4542,15 @@ refusing both check and builder while another environment remains valid, expired
 construction, and the existing preparation environment. Original-input APIs
 type-check. Both source records remain unchanged; only five reviewed Rust hashes
 change in the470 selected premises, preserving qualification identifiers. Source/
-native jobs and key retirement, actual consumer and clock/eight leases/Ready,
+native jobs and key retirement are described above; clock/eight leases/Ready,
 current grant/producer/VM/composed/full proof remain later.
 
 Original child cleanup joins the actual registered native readers before
 traversing every actual request/input credential cell, including incomplete
 factories; it fabricates no complete alias. Other file guards can remain held
-until owner drop. There is currently **no native key consumer** in this path.
-Future native source consumers require their own actual admission/custody/join
+until owner drop. The fixed terminal native key consumer and its original registry
+now exist; the original source path remains unselected. Actual source use still
+requires its own original admission/custody/join
 before any completion or known-unused proof. Key closure or `Joined` DATA never
 refunds a maximum, establishes unused work or grants provider/paid access.
 

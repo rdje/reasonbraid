@@ -4338,7 +4338,39 @@ does not become a successful call or unused/refund proof. All seven source-job
 controls pass, including the original four. Four Rust hashes change in the472
 selected premises; both source records and qualification identifiers stay fixed.
 This qualifies the physical native cleanup paths exercised here. Original
-credential registry/root ordering and actual Call/Node integration remain later.
+root ordering and actual Call/Node integration remain later.
+
+The original credential slot now allocates its source-job registry with the
+**same actual key cell**, before credential preparation's first SQL wait. An opaque
+nonclone claim marks that registry once before later waits. Losing an incomplete
+claim cannot issue another. Only the claim can construct the fixed source jobs;
+the registry retains their actual owner or first construction error before the
+caller can start or wait. It has no operation for storing a supplied Child/job or
+selecting another key. Native jobs still capture only terminal process/files/key
+guards, with no registry/root/slot backreference.
+
+Closing the registry stops key admission and original source registration/EOF
+without waiting for a native loan. Cleanup clones the retained actual job owner
+under a brief lock, drops that lock, then consumes its native handles. Canceled
+cleanup leaves those same owners and first cause available. A failed construction
+remains the same error object on duplicate claim and repeated cleanup. An
+incomplete or late claim creates no Child; that is a cleanup fact and grants no
+unused/refund permission. Registry destruction requests stop; the retained job
+owner and any internal aliases continue to own their actual handles/guards.
+Coordinated root cleanup must still join them before closing key storage.
+
+Four focused registry controls pass. The actual `CredentialSlot` fixture retains
+its source job after caller alias loss, drops cleanup while the actual native
+thread/key loan is paused after source1/direct wait, and recovers both joins before
+storage closes. Final weak references show no slot/job cycle. Other cases cover
+lost claims, actual foreign-cut construction failure with identical retained
+error, and preparation arriving after registration closes. Seven affected native
+job controls and the existing slot-loss/key-storage control also pass. This uses
+real physical source resources with a test-constructed credential slot; it does
+not establish original prepared Call/Node admission. Root ordering, public consumer
+binding/clock/leases/current grant/producer and composed/full proof remain later.
+One registry module and three Rust hashes move the selected premise set from472
+to473; both fixed source records and qualification identifiers remain unchanged.
 
 The six directly affected two-pipe controls pass as well. An owned test-instrument
 P2 was reproduced while checking that bank: its old `-I -B -S` probe could read

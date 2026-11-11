@@ -37680,7 +37680,7 @@ silently promoted.
                             cell/loan controls0/20.131151s/type-check; both source
                             records unchanged, selected470 exact2 reviewed hashes.
                         - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3.2`
-                          Status: `active`
+                          Status: `done`
                           Goal: actual terminal source/native jobs and Child
                             retained before wait; no supplied job/phase/Child from
                             callers, no Host/root/slot ownership cycles. Consume
@@ -37843,7 +37843,29 @@ silently promoted.
                                 EOF and actual handles consumed before key
                                 storage retirement, conservative unknown rows.
                           - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3.2.3`
-                            Status: `pending`
+                            Status: `done`
+                            Owner: REASONBRAID-REPAIR-1375 before code,
+                              cleana9c560f8/brief0/hooks0/220.001688s.
+                            Plan: original credential slot eagerly owns terminal
+                              registry/same actual key cell before first SQL
+                              wait. Opaque nonclone claim once before waits;
+                              only claim builds fixed jobs, retained before any
+                              caller wait/start. Lost incomplete claim never
+                              reissues; retained actual jobs survive alias loss.
+                              Closing registration/key admission/actual EOF
+                              synchronous before cleanup waits, exact errors
+                              retained. Native jobs have no registry/root/slot
+                              backrefs. Focused physical registry/claim/cancel/
+                              first-refusal controls; root integration next.
+                            Completion: R1375 original credential eagerly owns
+                              registry/same actual key cell before SQL waits.
+                              Opaque once claim retains fixed jobs/error before
+                              start/waits, cancel/alias loss cannot reissue or
+                              discard owners. Four registry controls0/24.433569s;
+                              affected native7/slot-loss1 pass. Source1/physical
+                              typed-slot fixture only, actual Call/root later.
+                              Selected473 exact three hashes/one registry module;
+                              source records/qualification unchanged.
                             Goal: original retained source job registry before
                               waits, canceled factory/cleanup recovery and first
                               native causes; all actual handles consumed before
@@ -41818,7 +41840,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3.2.3` | `pending` | R1374 physical native cleanup/canceled-future/first-cause/panic controls pass; next original retained registry before waits/canceled factory recovery, then root EOF-join-key ordering; no activation |
+| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3.3` | `pending` | R1375 original credential registry/opaque once claim complete with focused physical controls; next root closes all registration/key admission and source EOF before native joins/key retirement; no activation |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -74890,3 +74912,80 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   original registry3. No push/other-repository/submodule write. Physical proof
   does not advance original Call/current grant/producer/full qualification.
 - Commit: REASONBRAID-REPAIR-1374 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3.2.2.3).
+
+
+## Change record — PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3.2.3
+
+- Change record: 2026-11-11 | REASONBRAID-REPAIR-1375 | Retain source jobs on the original credential registry before waits
+- Behavior: original CredentialSlot eagerly owns a terminal registry with its
+  same actual key cell before credential SQL waits. Opaque nonclone claim once
+  before caller waits; only that claim constructs fixed jobs, retained with first
+  construction error before any start/wait. Caller cancellation or alias loss
+  leaves original jobs/claim held, no reissue. Synchronous close stops key/source
+  registration/EOF; cleanup consumes actual jobs without registry lock over await.
+- Limits: actual physical source1/native/key/typed credential-slot proof, not
+  original prepared Call/Node/grant/provider/VM/composed/full qualification.
+  Root stop/EOF/all-jobs-before-key ordering3.3.3 remains next, then actual public
+  consumer/clock/leases/coupling/grant/producer. Registry drop requests stop; any
+  live internal job alias still owns actual handles and guards, coordinated
+  cleanup must consume them before original key close. Incomplete/no-child rows
+  grant no known-unused/refund. Source main unselected, qualification unchanged.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — actuala9c560f8/R1374/hooks0/220.001688208s,
+  brief0/untracked/Git clean consumed before R1375 ownership/code. Read original
+  CredentialSlot construction/registration/checks, source/environment claims,
+  terminal native source jobs/cleanup, actual key-cell storage/drop and original
+  Child/Call credential cleanup traversal; roadmap14.3/14.6/17.4/book. Actual
+  terminal native jobs alone are insufficient: original retained slot must own
+  their claim before preparation waits and actual handles before caller waits,
+  without native thread capturing original Host/root/slot/registry cycles.
+- [x] **FIX** — original credential constructor creates one key cell and eager
+  registry for that exact Arc before first credential SQL wait; registry field
+  precedes slot key alias in drop order. Nonclone private SourceClaim keeps
+  unreissuable attempted state across waits/drop. Only consumed claim prepares
+  fixed MailboxSourceJobs with registry's actual key cell and retains real owner/
+  first failure before return; no supplied job/Child/store callback/key selector.
+  Registry gate serializes prepare with closing, rejects late claim/prepare,
+  preserves first actual error Arc, conservatively recovers poisoned bookkeeping.
+  request_stop closes registration/key admission/actual source EOF synchronously;
+  cleanup snapshots owner under brief lock, then awaits actual job cleanup without
+  that lock. Native start/drain captures remain terminal only. SourceJobs exposes
+  internal fixed request_stop via shared close-registration helper; no join from
+  a stop flag/count/phase. Registry drop requests stop, last actual job owner
+  retains mandatory handle joins/guards; root integration is separate next leaf.
+- [x] **ADDRESSED / ACTUAL NATIVE** — canonical project_env cargo test -p
+  reasonbraid-node --lib source_registry_ --jobs1 -- --nocapture --test-threads=1
+  exits0/24.433569250s at03:49:34Z, compilation23.34s,4 tests/248 filtered/0.32s,
+  no warnings. Actual test-constructed CredentialSlot/same private key cell retains
+  actual fixed source/environment/original physical pair/50-file guards and jobs
+  before caller start/waits. Source clock consumed, caller job alias dropped,
+  registry cleanup polled Pending/dropped while source1/direct wait and actual
+  native thread/key loan paused. Same original slot recovers actual handles after
+  release, then key closes; final weak slot/job refs gone, no cycle. Explicit
+  physical fixture, not original prepared Call admission. Lost incomplete claim
+  cannot reissue; actual foreign-cut preparation fails with identical Arc on
+  duplicate/repeated cleanup, no job; stop-before-late-prepare creates no Child.
+- [x] **NO REGRESSION / FOCUSED** — same canonical cargo test -p reasonbraid-node
+  --lib source_jobs_ --jobs1 -- --nocapture --test-threads=1 exits0/1.052885875s
+  at03:50:16Z,7 tests/245 filtered/0.87s, no warnings. Directly affected shared
+  stop/cleanup helper retains actual clock/EOF/directwait/key/native custody,
+  canceled cleanup and actual first writer-poison Arc, panic drain inside loan
+  before same payload unwind/conservative uncertainty, duplicate/cut/closed cases.
+  Existing terminal_native_key_borrow_keeps_actual_storage_after_slot_loss_and_blocks_close
+  bank same flags exits0/0.183014625s at03:50:17Z,1 test/251 filtered/0.00s:
+  actual private file survives original slot loss, close waits actual native
+  borrower, joins both threads, no cell/slot cycle. Only new eager registry field
+  added to its actual slot fixture. Full rust/jobs/slot-loss logs/native receipts
+  in target/mailbox-source-registry_2026-11-11. Admission03:49:32Z86% free, serial
+  jobs1/testthreads1/planned<3GiB, no measured peak/idle claim. No broad/full suite
+  between implementation slices; actual original consumer/composed/full later.
+- [x] **LOCKSTEP** — selected472 to473 exactly new native registry module and
+  three reviewed Rust hashes: original credential registry construction, native
+  stop-registration helper, actual registry/slot controls. Both source records
+  94/851425 and50/369906 bytes/namespace303 unchanged; all other sources/profile/
+  program/eight qualification IDs preserved, no runtime renewal. Book describes
+  opaque claim, original retention/cancel recovery/first error/late-close examples
+  and original Call/root limits. Task/frontier/index/MEMORY current; freeze/derive
+  pages/normal hooks/brief0/clean before root3.3.3. No push, other repository or
+  submodule write. No source grant/dispatch/unused/refund qualification inferred.
+- Commit: REASONBRAID-REPAIR-1375 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3.2.3).

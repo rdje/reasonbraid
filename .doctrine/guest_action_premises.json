@@ -420,6 +420,9 @@
     "crates/reasonbraid-node/src/node/host_admission/control/mailbox_environment.rs": {
       "sha256": "e31494953b476f9731e0841cecd07aa60801c8880907a60f5795ae1febaeeed2"
     },
+    "crates/reasonbraid-node/src/node/host_admission/control/mailbox_environment/source_process.rs": {
+      "sha256": "189f2a258583d3a271c5603811e2b34bf47ea9fbe3d7cb1fdea453d5624b41d1"
+    },
     "crates/reasonbraid-node/src/node/host_admission/control/offer.rs": {
       "sha256": "4162e80f45008b0fbbdde128aa8736acc3087af5f91e575d13eb598b04f30b2a"
     },
@@ -742,13 +745,19 @@
       "sha256": "99c263a2158492f3b462395552b2b1a4c1cd556cf3b37ba5b6f35a1c23676859"
     },
     "crates/reasonbraid-node/src/node/mailbox/host/startup/sources/environment/mailbox_creator/mailbox_launch/mailbox_child/mailbox_clock/mailbox_send/mailbox_ready/mailbox_call_receive/mailbox_request_sources/mailbox_source_inputs/mailbox_credential_inputs.rs": {
-      "sha256": "06726710c1b202c45dc5cfcbe4a2a8e54f4a24c4aeae11802d3fa69a005ee82f"
+      "sha256": "193274cacaead1f2daaf3235dcae1590a63495432b04ec698fb2288107df5cd4"
     },
     "crates/reasonbraid-node/src/node/mailbox/host/startup/sources/environment/mailbox_creator/mailbox_launch/mailbox_child/mailbox_clock/mailbox_send/mailbox_ready/mailbox_call_receive/mailbox_request_sources/mailbox_source_inputs/mailbox_credential_inputs/mailbox_credential_cell.rs": {
-      "sha256": "581ca1b7d966c657f4408228e24249e204fdbe41ccd7202d69ad244334915cd2"
+      "sha256": "fade7afc4c2801df1d870b6c2a636226470324a394029dfa2663277fa2da6cc2"
     },
     "crates/reasonbraid-node/src/node/mailbox/host/startup/sources/environment/mailbox_creator/mailbox_launch/mailbox_child/mailbox_clock/mailbox_send/mailbox_ready/mailbox_call_receive/mailbox_request_sources/mailbox_source_inputs/mailbox_credential_inputs/mailbox_credential_file.rs": {
       "sha256": "72b7849f39e8a82e42997a64c66bec634ff5a53beeb3f80b7fe260f4f3a23bd4"
+    },
+    "crates/reasonbraid-node/src/node/mailbox/host/startup/sources/environment/mailbox_creator/mailbox_launch/mailbox_child/mailbox_clock/mailbox_send/mailbox_ready/mailbox_call_receive/mailbox_request_sources/mailbox_source_inputs/mailbox_credential_inputs/mailbox_source_jobs.rs": {
+      "sha256": "98e5d4717f21a5749a2acf811164e950e25a52cd143938ea9ad5ed200bb8f0c2"
+    },
+    "crates/reasonbraid-node/src/node/mailbox/host/startup/sources/environment/mailbox_creator/mailbox_launch/mailbox_child/mailbox_clock/mailbox_send/mailbox_ready/mailbox_call_receive/mailbox_request_sources/mailbox_source_inputs/mailbox_credential_inputs/mailbox_source_registry.rs": {
+      "sha256": "1e2366c311514a66403da46ab8ac7d64be4f9a2513af749463561879002e1f65"
     },
     "crates/reasonbraid-node/src/node/mailbox/host/startup/sources/environment/mailbox_creator/mailbox_launch/mailbox_child/mailbox_clock/mailbox_send/mailbox_ready/mailbox_call_receive/mailbox_request_sources/mailbox_source_inputs/mailbox_source_endpoint.rs": {
       "sha256": "c1567255a1b2a56f2ed1d046d5cd5d7267ad54387063b630229bbc95f3c76bf6"
@@ -1430,12 +1439,6 @@
     },
     "scripts/tests/host_turn_tls_fixture.py": {
       "sha256": "1b50773aed6d8bb6b983bdd12ea5b6031c496d1d5fe4ca6a109f2c47c34f4225"
-    },
-    "crates/reasonbraid-node/src/node/host_admission/control/mailbox_environment/source_process.rs": {
-      "sha256": "189f2a258583d3a271c5603811e2b34bf47ea9fbe3d7cb1fdea453d5624b41d1"
-    },
-    "crates/reasonbraid-node/src/node/mailbox/host/startup/sources/environment/mailbox_creator/mailbox_launch/mailbox_child/mailbox_clock/mailbox_send/mailbox_ready/mailbox_call_receive/mailbox_request_sources/mailbox_source_inputs/mailbox_credential_inputs/mailbox_source_jobs.rs": {
-      "sha256": "5c82af2c721641324d071c72c60b99099353afe706bdf21030074f7948f43f35"
     }
   }
 }

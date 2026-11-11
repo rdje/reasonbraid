@@ -770,6 +770,184 @@ mod tests {
     }
 
     #[test]
+    fn terminal_source_registry_lost_claim_is_unreissuable_and_closes_without_child() {
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_time()
+            .build()
+            .unwrap();
+        runtime.block_on(async {
+            let (_fixture, path) = setup();
+            let cell = cell(&path, Instant::now() + Duration::from_secs(5));
+            let slot = Arc::new(super::super::CredentialSlot {
+                source_jobs: super::super::SourceRegistry::new(cell.clone()),
+                files: cell.clone(),
+                version: "v1".into(),
+                held: AtomicBool::new(false),
+                consumer_sources: std::sync::OnceLock::new(),
+            });
+            let claim = slot.source_jobs.claim().unwrap();
+            drop(claim); // Caller canceled during a later wait; original claim is not reset.
+            assert!(slot.source_jobs.claim().is_err());
+            assert!(slot.source_jobs.retained_for_control().is_none());
+            slot.source_jobs.cleanup().await.unwrap();
+            assert!(cell.is_closing() && !cell.is_closed() && cell.files.lock().unwrap().is_some());
+            slot.close().unwrap();
+            assert!(cell.is_closed());
+        });
+    }
+
+    #[test]
+    fn terminal_source_registry_retains_actual_jobs_across_canceled_caller_cleanup() {
+        use crate::node::host_admission::{MailboxSourceEndpoint, MailboxSourceEnvironment};
+        use crate::node::mailbox::host::startup::sources::files::WorkerSources;
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_time()
+            .build()
+            .unwrap();
+        runtime.block_on(async {
+            let (_fixture, path) = setup();
+            let cut = Instant::now() + Duration::from_secs(5);
+            let cell = cell(&path, cut);
+            let slot = Arc::new(super::super::CredentialSlot {
+                source_jobs: super::super::SourceRegistry::new(cell.clone()),
+                files: cell.clone(),
+                version: "v1".into(),
+                held: AtomicBool::new(false),
+                consumer_sources: std::sync::OnceLock::new(),
+            });
+            let environment = Arc::new(MailboxSourceEnvironment::open(cut).unwrap());
+            let (endpoint, _pair) = MailboxSourceEndpoint::physical_for_control(cut).unwrap();
+            let jobs = slot
+                .source_jobs
+                .claim()
+                .unwrap()
+                .prepare(
+                    environment.prepare_builder().unwrap(),
+                    endpoint,
+                    Arc::new(WorkerSources::open_consumer(cut).unwrap()),
+                )
+                .unwrap();
+            let actual = slot.source_jobs.retained_for_control().unwrap();
+            let same = Arc::ptr_eq(&jobs, &actual);
+            drop(actual);
+            let weak_job = Arc::downgrade(&jobs);
+            let weak_slot = Arc::downgrade(&slot);
+            let (entered_tx, entered_rx) = mpsc::sync_channel(1);
+            let (release_tx, release_rx) = mpsc::channel();
+            jobs.pause_for_control(false, entered_tx, release_rx);
+            jobs.start().unwrap();
+            let end = Instant::now() + Duration::from_secs(2);
+            while !jobs.process().control_published()
+                && jobs.process().first_error().is_none()
+                && Instant::now() < end
+            {
+                tokio::time::sleep(Duration::from_millis(2)).await;
+            }
+            let clock = jobs.process().receive_clock();
+            drop(jobs); // Actual original credential slot, not a separate stand-in, now owns the only job Arc.
+            let mut cleanup = Box::pin(slot.source_jobs.cleanup());
+            let pending = std::future::poll_fn(|cx| {
+                std::task::Poll::Ready(std::future::Future::poll(cleanup.as_mut(), cx).is_pending())
+            })
+            .await;
+            drop(cleanup);
+            let paused = entered_rx.recv_timeout(Duration::from_secs(2));
+            let held = cell.borrower.lock().unwrap().is_some() && !cell.is_closed();
+            let duplicate = slot.source_jobs.claim();
+            let released = release_tx.send(()); // Consume every actual native handle before assertions.
+            let recovered = slot.source_jobs.cleanup().await;
+            let actual = slot.source_jobs.retained_for_control().unwrap();
+            let status = actual.process().joined_status();
+            drop(actual);
+            let closed = slot.close();
+            drop(slot);
+            assert!(
+                same && clock.is_ok()
+                    && pending
+                    && paused.is_ok()
+                    && held
+                    && duplicate.is_err()
+                    && released.is_ok()
+            );
+            assert!(recovered.is_ok() && closed.is_ok());
+            assert!(matches!(status,Some(Some(value)) if value.code()==Some(1)));
+            assert!(
+                weak_job.upgrade().is_none() && weak_slot.upgrade().is_none() && cell.is_closed()
+            );
+        });
+        println!("mailbox original-slot registry witness: original CredentialSlot retains same actual fixed source/native jobs before caller waits; caller alias and cleanup future lost while actual native loan paused; same registry recovers exact source1/thread joins, key closes afterward, no slot/job cycle; physical fixture is not original prepared Call admission");
+    }
+
+    #[test]
+    fn terminal_source_registry_preserves_first_physical_prepare_failure_without_reissue() {
+        use crate::node::host_admission::{MailboxSourceEndpoint, MailboxSourceEnvironment};
+        use crate::node::mailbox::host::startup::sources::files::WorkerSources;
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_time()
+            .build()
+            .unwrap();
+        runtime.block_on(async {
+            let (_fixture, path) = setup();
+            let cut = Instant::now() + Duration::from_secs(5);
+            let cell = cell(&path, cut);
+            let registry = super::super::SourceRegistry::new(cell.clone());
+            let environment =
+                Arc::new(MailboxSourceEnvironment::open(cut - Duration::from_millis(1)).unwrap());
+            let (endpoint, _pair) = MailboxSourceEndpoint::physical_for_control(cut).unwrap();
+            let first = registry
+                .claim()
+                .unwrap()
+                .prepare(
+                    environment.prepare_builder().unwrap(),
+                    endpoint,
+                    Arc::new(WorkerSources::open_consumer(cut).unwrap()),
+                )
+                .err()
+                .unwrap();
+            let duplicate = registry.claim().err().unwrap();
+            let cleanup = registry.cleanup().await.unwrap_err();
+            let again = registry.cleanup().await.unwrap_err();
+            assert!(
+                Arc::ptr_eq(&first, &duplicate)
+                    && Arc::ptr_eq(&first, &cleanup)
+                    && Arc::ptr_eq(&first, &again)
+            );
+            assert!(registry.retained_for_control().is_none());
+            cell.close().unwrap();
+        });
+    }
+
+    #[test]
+    fn terminal_source_registry_closing_refuses_late_claim_preparation() {
+        use crate::node::host_admission::{MailboxSourceEndpoint, MailboxSourceEnvironment};
+        use crate::node::mailbox::host::startup::sources::files::WorkerSources;
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_time()
+            .build()
+            .unwrap();
+        runtime.block_on(async {
+            let (_fixture, path) = setup();
+            let cut = Instant::now() + Duration::from_secs(5);
+            let cell = cell(&path, cut);
+            let registry = super::super::SourceRegistry::new(cell.clone());
+            let claim = registry.claim().unwrap();
+            registry.request_stop().unwrap();
+            let environment = Arc::new(MailboxSourceEnvironment::open(cut).unwrap());
+            let (endpoint, _pair) = MailboxSourceEndpoint::physical_for_control(cut).unwrap();
+            assert!(claim
+                .prepare(
+                    environment.prepare_builder().unwrap(),
+                    endpoint,
+                    Arc::new(WorkerSources::open_consumer(cut).unwrap())
+                )
+                .is_err());
+            assert!(registry.claim().is_err() && registry.retained_for_control().is_none());
+            registry.cleanup().await.unwrap();
+            cell.close().unwrap();
+        });
+    }
+
+    #[test]
     fn terminal_active_key_loan_allows_independent_current_metadata_checks() {
         let (_fixture, path) = setup();
         let cell = cell(&path, Instant::now() + Duration::from_secs(5));
@@ -1023,6 +1201,7 @@ mod tests {
         let (_fixture, path) = setup();
         let cell = cell(&path, Instant::now() + Duration::from_secs(5));
         let slot = Arc::new(super::super::CredentialSlot {
+            source_jobs: super::super::SourceRegistry::new(cell.clone()),
             files: cell.clone(),
             version: "v1".into(),
             held: AtomicBool::new(false),

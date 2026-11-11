@@ -161,23 +161,31 @@ impl MailboxSourceJobs {
             Err(error) => Err(error.clone()),
         }
     }
+    fn close_registration(&self) -> std::sync::MutexGuard<'_, ()> {
+        let gate = match self.gate.lock() {
+            Ok(gate) => gate,
+            Err(error) => {
+                self.process
+                    .remember(io::Error::other("source job gate poisoned"));
+                error.into_inner()
+            }
+        };
+        self.closing.store(true, Ordering::Release);
+        self.key.stop();
+        let _ = self.process.stop(); // First error retained before any await.
+        gate
+    }
+    /// Close registration/key admission and request original EOF without a
+    /// native wait. The original root can stop all producers before joining.
+    pub(super) fn request_stop(&self) -> Result<(), Arc<io::Error>> {
+        let _gate = self.close_registration();
+        self.process.first_error().map_or(Ok(()), Err)
+    }
     /// Retain the native drain before awaiting both actual handles. Cleanup
     /// needs no live cut; original errors are never upgraded to success.
     pub(super) async fn cleanup(&self) -> Result<(), Arc<io::Error>> {
         {
-            let (_gate, poison) = match self.gate.lock() {
-                Ok(gate) => (gate, None),
-                Err(error) => (
-                    error.into_inner(),
-                    Some(
-                        self.process
-                            .remember(io::Error::other("source job gate poisoned")),
-                    ),
-                ),
-            };
-            self.closing.store(true, Ordering::Release);
-            self.key.stop();
-            let _ = self.process.stop(); // First error retained before any await.
+            let _gate = self.close_registration();
             if self.cleanup.get().is_none() {
                 let (process, files, key) =
                     (self.process.clone(), self.files.clone(), self.key.clone());
@@ -196,7 +204,6 @@ impl MailboxSourceJobs {
                         .remember(io::Error::other("source cleanup already retained"));
                 }
             }
-            drop(poison); // Already retained on the process.
         }; // Registration closes before inspecting native handle; no lock across await.
         let native = match self.native.get() {
             Some(Ok(job)) => job.wait().await,

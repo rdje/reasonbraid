@@ -11,8 +11,12 @@ use mailbox_credential_file::HeldMailboxCredential;
 mod mailbox_credential_cell;
 use mailbox_credential_cell::CredentialCell;
 mod mailbox_source_jobs;
+mod mailbox_source_registry;
+use mailbox_source_registry::SourceRegistry;
 
 pub(super) struct CredentialSlot {
+    // Registry requests original stop before the slot releases its key alias.
+    source_jobs: Arc<SourceRegistry>,
     files: Arc<CredentialCell>,
     version: String,
     held: AtomicBool,
@@ -132,8 +136,10 @@ impl PreparedMailboxHostSourceInputs {
         let child = &self.request.received.ready.input.clock.child;
         let startup = &child.launch.channel.environment.sources.startup;
         let (_, version) = self.request.slot.operator.credential_reference()?;
+        let files = Arc::new(CredentialCell::new());
         let slot = Arc::new(CredentialSlot {
-            files: Arc::new(CredentialCell::new()),
+            source_jobs: SourceRegistry::new(files.clone()),
+            files,
             version: version.into(),
             held: AtomicBool::new(false),
             consumer_sources: OnceLock::new(),

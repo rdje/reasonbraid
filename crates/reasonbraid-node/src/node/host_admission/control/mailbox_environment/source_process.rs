@@ -18,6 +18,8 @@ pub(in crate::node) struct MailboxSourceProcess {
     clock_attempted: AtomicBool,
     state: Mutex<State>,
     first: Mutex<Option<Arc<io::Error>>>,
+    #[cfg(test)]
+    panic_after_publish: AtomicBool,
 }
 struct State {
     command: Option<Command>,
@@ -57,6 +59,8 @@ impl MailboxSourceProcess {
                 wait_lost: false,
             }),
             first: Mutex::new(None),
+            #[cfg(test)]
+            panic_after_publish: AtomicBool::new(false),
         }))
     }
 
@@ -149,6 +153,10 @@ impl MailboxSourceProcess {
                 self.remember(cleanup);
             }
         }
+        #[cfg(test)]
+        if self.control_published() && self.panic_after_publish.load(Ordering::Acquire) {
+            panic!("controlled source panic after actual publication");
+        }
         if let Err(error) = self.wait_child() {
             self.remember(error);
         }
@@ -179,6 +187,15 @@ impl MailboxSourceProcess {
     }
     pub(in crate::node) fn control_published(&self) -> bool {
         self.control.get().is_some()
+    }
+
+    #[cfg(test)]
+    pub(in crate::node) fn panic_after_publish_for_control(&self) {
+        self.panic_after_publish.store(true, Ordering::Release);
+    }
+    #[cfg(test)]
+    pub(in crate::node) fn poison_stop_for_control(&self) {
+        self.stop.poison_writer_for_control();
     }
 
     fn wait_child(&self) -> io::Result<()> {

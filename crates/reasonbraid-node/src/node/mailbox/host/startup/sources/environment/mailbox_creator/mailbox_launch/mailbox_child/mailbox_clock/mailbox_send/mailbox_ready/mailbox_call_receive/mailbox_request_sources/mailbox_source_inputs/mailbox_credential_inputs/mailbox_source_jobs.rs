@@ -8,6 +8,7 @@ use std::sync::{Arc, Mutex, OnceLock};
 
 pub(super) struct MailboxSourceJobs {
     // Actual thread handle drops/joins before terminal guards and key storage.
+    cleanup: OnceLock<Result<NativeJob, Arc<io::Error>>>,
     native: OnceLock<Result<NativeJob, Arc<io::Error>>>,
     gate: Mutex<()>,
     closing: AtomicBool,
@@ -15,6 +16,31 @@ pub(super) struct MailboxSourceJobs {
     files: Arc<WorkerSources>,
     key: Arc<CredentialCell>,
     attempted: AtomicBool,
+    #[cfg(test)]
+    pause: Mutex<Option<NativePause>>,
+}
+#[cfg(test)]
+struct NativePause {
+    before_start: bool,
+    entered: std::sync::mpsc::SyncSender<()>,
+    release: std::sync::mpsc::Receiver<()>,
+}
+#[cfg(test)]
+impl NativePause {
+    fn at(pause: &mut Option<Self>, before_start: bool) -> io::Result<()> {
+        if pause
+            .as_ref()
+            .is_some_and(|pause| pause.before_start == before_start)
+        {
+            let pause = pause.take().expect("fixed test pause");
+            pause.entered.send(()).map_err(io::Error::other)?;
+            pause
+                .release
+                .recv_timeout(std::time::Duration::from_secs(5))
+                .map_err(io::Error::other)?;
+        }
+        Ok(())
+    }
 }
 impl MailboxSourceJobs {
     pub(super) fn prepare(
@@ -26,6 +52,7 @@ impl MailboxSourceJobs {
         files.check()?;
         let process = MailboxSourceProcess::prepare(builder, endpoint)?;
         Ok(Arc::new(Self {
+            cleanup: OnceLock::new(),
             native: OnceLock::new(),
             gate: Mutex::new(()),
             closing: AtomicBool::new(false),
@@ -33,10 +60,39 @@ impl MailboxSourceJobs {
             files,
             key,
             attempted: AtomicBool::new(false),
+            #[cfg(test)]
+            pause: Mutex::new(None),
         }))
     }
     pub(super) fn process(&self) -> &Arc<MailboxSourceProcess> {
         &self.process
+    }
+    #[cfg(test)]
+    pub(super) async fn wait_native_for_control(&self) -> Result<(), Arc<io::Error>> {
+        self.native
+            .get()
+            .expect("actual native claim")
+            .as_ref()
+            .unwrap()
+            .wait()
+            .await
+    }
+    #[cfg(test)]
+    pub(super) fn pause_for_control(
+        &self,
+        before_start: bool,
+        entered: std::sync::mpsc::SyncSender<()>,
+        release: std::sync::mpsc::Receiver<()>,
+    ) {
+        *self.pause.lock().unwrap() = Some(NativePause {
+            before_start,
+            entered,
+            release,
+        });
+    }
+    #[cfg(test)]
+    pub(super) fn cleanup_registered_for_control(&self) -> bool {
+        self.cleanup.get().is_some()
     }
     pub(super) fn start(&self) -> Result<(), Arc<io::Error>> {
         let _gate = self.gate.lock().map_err(|_| {
@@ -52,6 +108,8 @@ impl MailboxSourceJobs {
             )));
         }
         let (process, files, key) = (self.process.clone(), self.files.clone(), self.key.clone());
+        #[cfg(test)]
+        let mut pause = self.pause.lock().unwrap().take();
         let made = NativeJob::spawn("rb-mailbox-source", move || {
             let loan = match key.prepare_stdin() {
                 Ok(loan) => loan,
@@ -64,7 +122,30 @@ impl MailboxSourceJobs {
                 process.remember(error);
                 return process.failure_result();
             }
-            let result = process.run(&loan); // Direct source wait stays inside loan scope.
+            #[cfg(test)]
+            if let Err(error) = NativePause::at(&mut pause, true) {
+                process.remember(error);
+                return process.failure_result();
+            }
+            // An unexpected unwind must not release this actual key/header
+            // loan before consuming the actual Child. Keep the original panic
+            // payload for NativeJob after direct drain inside the loan scope.
+            let result =
+                match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| process.run(&loan)))
+                {
+                    Ok(result) => result,
+                    Err(payload) => {
+                        process.remember(io::Error::other("original source operation panicked"));
+                        if let Err(error) = process.finish() {
+                            process.remember(error);
+                        }
+                        std::panic::resume_unwind(payload);
+                    }
+                };
+            #[cfg(test)]
+            if let Err(error) = NativePause::at(&mut pause, false) {
+                process.remember(error);
+            }
             let files = files.check();
             if let Err(error) = files {
                 process.remember(error);
@@ -80,10 +161,10 @@ impl MailboxSourceJobs {
             Err(error) => Err(error.clone()),
         }
     }
-    /// Consume actual thread before final process drain. No admission/live cut
-    /// check is needed for cleanup; original errors are never upgraded to success.
+    /// Retain the native drain before awaiting both actual handles. Cleanup
+    /// needs no live cut; original errors are never upgraded to success.
     pub(super) async fn cleanup(&self) -> Result<(), Arc<io::Error>> {
-        let poison = {
+        {
             let (_gate, poison) = match self.gate.lock() {
                 Ok(gate) => (gate, None),
                 Err(error) => (
@@ -95,16 +176,45 @@ impl MailboxSourceJobs {
                 ),
             };
             self.closing.store(true, Ordering::Release);
-            poison
+            self.key.stop();
+            let _ = self.process.stop(); // First error retained before any await.
+            if self.cleanup.get().is_none() {
+                let (process, files, key) =
+                    (self.process.clone(), self.files.clone(), self.key.clone());
+                let made = NativeJob::spawn("rb-mailbox-source-cleanup", move || {
+                    let _guards = (files, key);
+                    if let Err(error) = process.finish() {
+                        process.remember(error);
+                    }
+                    process.failure_result()
+                })
+                .map_err(|error| self.process.remember(error));
+                // The registration gate makes this the only writer. Retain the
+                // actual cleanup handle/result before this future can suspend.
+                if self.cleanup.set(made).is_err() {
+                    self.process
+                        .remember(io::Error::other("source cleanup already retained"));
+                }
+            }
+            drop(poison); // Already retained on the process.
         }; // Registration closes before inspecting native handle; no lock across await.
-        let stop = self.process.stop().map_err(Arc::new);
         let native = match self.native.get() {
             Some(Ok(job)) => job.wait().await,
             Some(Err(error)) => Err(error.clone()),
             None => Ok(()),
         };
-        let joined = self.process.finish().map_err(Arc::new);
-        let result = native.and(stop).and(joined).and(poison.map_or(Ok(()), Err));
+        let joined = match self.cleanup.get().expect("original cleanup retained") {
+            Ok(job) => job.wait().await,
+            Err(error) => {
+                // Thread creation failed: the source job has been consumed
+                // above; final drain is still mandatory, never a success claim.
+                if let Err(error) = self.process.finish() {
+                    self.process.remember(error);
+                }
+                Err(error.clone())
+            }
+        };
+        let result = native.and(joined);
         match self.process.first_error() {
             Some(error) => Err(error),
             None => result,
@@ -113,6 +223,7 @@ impl MailboxSourceJobs {
 }
 impl Drop for MailboxSourceJobs {
     fn drop(&mut self) {
+        self.key.stop();
         let _ = self.process.stop();
         // NativeJob's exclusive Drop joins before process/files/key fields drop.
     }

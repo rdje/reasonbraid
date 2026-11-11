@@ -4292,8 +4292,8 @@ caller command, descriptor list, Child, PID or job constructor at this boundary.
 The fixed native job acquires the actual key/stdin loan on its own thread and holds
 it through source publication and direct wait. It retains the environment, original
 endpoint and50-file source guard throughout. Closing registration prevents a late
-start; cleanup stops the original channel, consumes the native handle, then drains
-the actual process. First preparation/start/stop errors live on the retained
+start; cleanup stops original key admission and the channel, retains a native
+process drain before awaiting, and consumes both actual native handles. First preparation/start/stop errors live on the retained
 process before cleanup can suspend, preserving the same error object across repeated
 cleanup. Terminal guards and the thread contain no original Host/root/slot backref.
 
@@ -4305,11 +4305,40 @@ close; releasing the retained owner leaves no ownership cycle. Other controls
 reject a duplicate start/clock/endpoint handoff, a foreign cut, and a start after
 cleanup. A stopped-before-start error remains the same original object after
 confirmed no-child cleanup. All four controls pass. This fixture uses an actual
-physical pair, not an original prepared Call. Canceled-cleanup/fault proof and
-original registry/root ordering are the next tasks; successful Call/Node/grant,
+physical pair, not an original prepared Call. Original registry/root ordering
+remains next; successful Call/Node/grant,
 provider/VM/composed/full qualification remain separate. Both source records stay
 unchanged; the selected premise set grows from470 to472 with two native modules
 and eight reviewed Rust hash changes, without renewing qualification identifiers.
+
+Cleanup now registers its fixed native drain before its first await. That thread
+retains the same process/files/key guards, with no original root or job-registry
+backreference. A canceled cleanup future leaves both actual native handles in
+the same owner. Another cleanup consumes them; it cannot reopen key admission,
+restart the source or replace the first cause. Final exclusive drop also stops
+admission/EOF and consumes both handles before releasing terminal guards.
+
+Two controlled pauses exercise this ordering. After actual source EOF/status1,
+the first test keeps the native thread and actual key loan paused. Dropping the
+cleanup future leaves key storage held and admission closed; recovery remains
+pending until release, then consumes both handles before closing storage. The
+second pauses before source start and poisons the original writer lock. The actual
+stop error is retained before the first future suspends. After cancellation and
+release, the later start refusal cannot replace that same error object; no Child
+was created. The pause and poison hooks exist only in the test build.
+
+An owned exceptional-path defect was also reproduced: a panic after actual source
+publication returned the key loan before direct Child wait. The native operation
+now catches that unwind inside its acquiring loan scope, retains the first
+failure, stops/drains the actual source, then resumes the original panic payload
+for the native job to retain. The same counterexample now observes source1 already
+joined when the native loan returns. Credential bookkeeping remains conservatively
+uncertain after panic: storage drains, but credential close reports failure. That
+does not become a successful call or unused/refund proof. All seven source-job
+controls pass, including the original four. Four Rust hashes change in the472
+selected premises; both source records and qualification identifiers stay fixed.
+This qualifies the physical native cleanup paths exercised here. Original
+credential registry/root ordering and actual Call/Node integration remain later.
 
 The six directly affected two-pipe controls pass as well. An owned test-instrument
 P2 was reproduced while checking that bank: its old `-I -B -S` probe could read

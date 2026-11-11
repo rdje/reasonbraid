@@ -37735,7 +37735,7 @@ silently promoted.
                               Both source records unchanged, selected470 exact7
                               reviewed Rust hashes/no qualification renewal.
                           - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3.2.2`
-                            Status: `active`
+                            Status: `done`
                             Goal: actual terminal source process/Child custody
                               and fixed start/cleanup native jobs hold actual key
                               loan/endpoint/environment/files through direct wait;
@@ -37808,7 +37808,36 @@ silently promoted.
                                 canceled/fault proof next3. Selected472 exact
                                 eight Rust hashes/two modules, records unchanged.
                             - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3.2.2.3`
-                              Status: `pending`
+                              Status: `done`
+                              Owner: REASONBRAID-REPAIR-1374 before code,
+                                clean1b919978/brief0, actual hooks0/220.165052s.
+                              Owned P2 exceptional cleanup defect: controlled
+                                panic after actual fixed source publication makes
+                                NativeJob join return after loan unwind but before
+                                Child direct wait (joined_status None). Refined
+                                counterexample101/6.788291s, actual cleanup then
+                                source1; all handles drained before assertions.
+                                Root cause: process.run unwinds out of loan scope
+                                without source drain. Fix now inside acquiring
+                                loan scope; retain actual panic payload and sticky
+                                credential uncertainty, no historical attribution.
+                              Plan: retained fixed native cleanup job before wait,
+                                stop original key admission/channel first, recover
+                                canceled cleanup with same handles/errors. Native
+                                panic must drain actual Child while key loan is
+                                still held; test controlled actual publication
+                                panic before repair, consume all handles on red.
+                                Test-only bounded phase pause/stop-writer poison
+                                proves first error survives a dropped future;
+                                original registry/root integration remains later.
+                              Completion: R1374 fixed native drain retained before
+                                await; key stop/EOF then both actual joins before
+                                storage. Canceled-start/cleanup and actual writer
+                                poison preserve same first cause; actual panic
+                                counterexample red101 then green with direct
+                                Child wait inside loan scope. Seven focused
+                                controls0/11.998951s; panic uncertainty stays
+                                conservative. Original registry next3.
                               Goal: native cleanup/canceled-start/first-cause
                                 custody over same actual Child/jobs, independent
                                 EOF and actual handles consumed before key
@@ -41789,7 +41818,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3.2.2.3` | `pending` | R1373 terminal source/native loan job complete with four focused controls; next canceled-start/cleanup/first-cause custody before original registry/root integration, no Node/grant activation |
+| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3.2.3` | `pending` | R1374 physical native cleanup/canceled-future/first-cause/panic controls pass; next original retained registry before waits/canceled factory recovery, then root EOF-join-key ordering; no activation |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -74782,3 +74811,82 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   clean before next3. No push/other-repository/submodule write; actual canceled/
   fault proof, original registry/Call/composed/full qualification stay owned.
 - Commit: REASONBRAID-REPAIR-1373 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3.2.2.2).
+
+
+## Change record — PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3.2.2.3
+
+- Change record: 2026-11-11 | REASONBRAID-REPAIR-1374 | Recover native cleanup without releasing the actual source loan early
+- Behavior: fixed native cleanup is retained before await, after closing source
+  registration/key admission and requesting original EOF. Dropping a cleanup
+  future leaves actual start/drain handles and first error on the same owner;
+  recovery consumes both before key storage retirement. Native source panic now
+  drains actual Child inside acquiring key-loan scope before resuming its payload.
+- Limits: actual physical source/native/key/storage/fault proof only, not original
+  prepared Call/Node/grant/provider/VM/composed/full qualification. Source1 without
+  preparation is expected. Panic retains actual native payload and conservative
+  credential uncertainty; close drains storage but returns failure, never use/
+  known-unused/refund. Original registry3/root EOF-join-key3.3.3, actual consumer/
+  clock/coupling/grant/producer and deferred full verification remain separately
+  owned. Main stays unselected, no qualification renewal/historical attribution.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — actual1b919978/R1373/hooks0/220.165051792s,
+  brief0/untracked/Git clean consumed before R1374 ownership/code. Read actual
+  terminal process/run/wait/stop, native source closure/loan, NativeJob panic/
+  canceled-wait retention, CredentialBorrow panic uncertainty and root cleanup
+  ordering; roadmap14.3/14.6/17.4/book. Owned P2 in unselected exceptional cleanup:
+  controlled panic after actual fixed source/role publication lets run unwind
+  directly out of loan scope before Child wait. Refined canonical cargo test -p
+  reasonbraid-node --lib terminal_source_jobs_native_panic_keeps_loan_until_actual_child_join
+  --jobs1 -- --nocapture --test-threads=1 exits101/6.788290958s at03:36:22Z,
+  1 test fails/245 filtered/0.25s; actual joined status before loan return=None,
+  after cleanup=source1, native/cleanup/credential-close all errors. Actual Child
+  and native handles drained before assertions. Initial red101/20.146809708s
+  first hit an incorrect expected-success close assertion; inspected actual
+  CredentialBorrow::drop sets uncertainty while panicking, corrected test to
+  require conservative close error and isolate ordering. Both logs retained.
+- [x] **FIX** — fixed native cleanup OnceLock/registration gate holds actual
+  native handle or first create error before await, terminal captures only same
+  process/files/key. Key stop precedes original channel EOF, source start gate
+  closes before native inspection. Both actual handles consumed on cleanup;
+  creation refusal still requires source join/final drain, no live-cut check for
+  cleanup. Exclusive Drop stops key/EOF, cleanup/native fields join before terminal
+  guards drop. Source operation catch_unwind is inside actual acquired loan scope:
+  remember first panic, stop/direct-wait same Child, resume identical payload for
+  NativeJob retention; borrower uncertainty is not cleared. Test-only fixed bounded
+  native phase pauses/actual writer poison, no product callback/FD/Child selector.
+- [x] **ADDRESSED / ACTUAL NATIVE** — canonical project_env cargo test -p
+  reasonbraid-node --lib source_jobs_ --jobs1 -- --nocapture --test-threads=1
+  exits0/11.998951042s at03:38:31Z, compilation10.31s,7 tests/241 filtered/0.93s,
+  no warnings. Same actual publication-panic counterexample now observes consumed
+  source1 before native loan return; original payload/native failure and uncertain
+  credential-close failure remain. Actual source/clock/EOF test pauses native
+  after direct wait while loan/storage still held; first cleanup future is polled
+  Pending then dropped, actual native cleanup retained, key admission closed/late
+  start refused. Recovery also Pending until release, then both handles consumed
+  before key storage closes. No elapsed-time cancellation claim: one explicit
+  future poll, bounded test release wait and release/join before assertions.
+- [x] **NO REGRESSION / FOCUSED** — same seven-case bank includes original four
+  source-job controls: fixed actual source clock/EOF/loan/alias loss/no cycle,
+  closed-before-start, foreign cut/irreversible endpoint handoff and retained
+  first start refusal after confirmed no Child. Existing start-refusal test now
+  consumes its actual native refusal before cleanup closes key admission, so
+  BrokenPipe observation has no acquisition race. New first-stop-fault control
+  pauses acquiring native thread before start, poisons actual original writer
+  lock, polls/drops cleanup with actual first stop error already on process.
+  Actual loan/storage remain held; release causes later BrokenPipe but repeated
+  cleanup returns identical original InvalidData Arc. No Child spawned; both
+  native handles joined before successful storage close. Full rust.log/actual
+  receipt plus both red logs/receipts retained in
+  target/mailbox-native-cleanup_2026-11-11. Admission03:34:54Z86% free, serial
+  jobs1/testthreads1/planned<3GiB, no measured peak/idle claim. No broad matrix;
+  actual composed/full verification remains separately owned.
+- [x] **LOCKSTEP** — selected472 exact four reviewed Rust hashes: native source
+  start/cleanup, process test fault seam, actual stop-writer test seam and seven
+  physical controls. Both fixed source records94/851425 and50/369906 bytes and
+  namespace303 unchanged, all other sources/profile/program/eight qualification
+  IDs preserved, no runtime renewal. Book covers canceled recovery, actual
+  first-error retention, panic root cause/red-green and conservative close limits.
+  Task/frontier/index/MEMORY current; derive pages/normal hooks/brief0/clean before
+  original registry3. No push/other-repository/submodule write. Physical proof
+  does not advance original Call/current grant/producer/full qualification.
+- Commit: REASONBRAID-REPAIR-1374 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3.2.2.3).

@@ -588,6 +588,7 @@ mod tests {
             .unwrap();
             jobs.process().stop().unwrap();
             jobs.start().unwrap(); // Actual native thread, original stop already set.
+            jobs.wait_native_for_control().await.unwrap_err();
             let first = jobs.cleanup().await.unwrap_err();
             let cause = jobs.process().first_error().unwrap();
             let again = jobs.cleanup().await.unwrap_err();
@@ -598,6 +599,174 @@ mod tests {
             assert!(matches!(jobs.process().joined_status(), Some(None)));
             assert!(key.close().is_ok());
         });
+    }
+
+    #[test]
+    fn terminal_source_jobs_native_panic_keeps_loan_until_actual_child_join() {
+        use super::super::mailbox_source_jobs::MailboxSourceJobs;
+        use crate::node::host_admission::{MailboxSourceEndpoint, MailboxSourceEnvironment};
+        use crate::node::mailbox::host::startup::sources::files::WorkerSources;
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_time()
+            .build()
+            .unwrap();
+        runtime.block_on(async {
+            let (_fixture, path) = setup();
+            let cut = Instant::now() + Duration::from_secs(5);
+            let key = cell(&path, cut);
+            let environment = Arc::new(MailboxSourceEnvironment::open(cut).unwrap());
+            let (endpoint, _pair) = MailboxSourceEndpoint::physical_for_control(cut).unwrap();
+            let jobs = MailboxSourceJobs::prepare(
+                environment.prepare_builder().unwrap(), endpoint,
+                Arc::new(WorkerSources::open_consumer(cut).unwrap()), key.clone(),
+            ).unwrap();
+            jobs.process().panic_after_publish_for_control();
+            jobs.start().unwrap();
+            let native = jobs.wait_native_for_control().await;
+            let joined_before_loan_return = jobs.process().joined_status();
+            let borrower_returned = key.borrower.lock().unwrap().is_none();
+            // Consume the actual Child even on the red path, before assertions.
+            let cleanup = jobs.cleanup().await;
+            let joined_after_cleanup = jobs.process().joined_status();
+            let closed = key.close();
+            eprintln!("actual panic observation: joined before native loan return={joined_before_loan_return:?}; after cleanup={joined_after_cleanup:?}; native error={}; cleanup error={}; credential close error={}", native.is_err(),cleanup.is_err(),closed.is_err());
+            assert!(native.is_err() && cleanup.is_err() && closed.is_err() && key.is_closed());
+            assert!(borrower_returned);
+            assert!(matches!(joined_after_cleanup,Some(Some(status)) if status.code()==Some(1)));
+            assert!(matches!(joined_before_loan_return,Some(Some(status)) if status.code()==Some(1)),
+                "native panic returned its actual key loan before direct source wait: {joined_before_loan_return:?}");
+        });
+        println!("mailbox native panic witness: actual fixed source and roles published; panic retains original payload, direct Child wait finishes before key-loan unwind; native failure and cleanup stay conservative");
+    }
+
+    #[test]
+    fn terminal_source_jobs_canceled_cleanup_keeps_actual_native_loan_until_recovery() {
+        use super::super::mailbox_source_jobs::MailboxSourceJobs;
+        use crate::node::host_admission::{MailboxSourceEndpoint, MailboxSourceEnvironment};
+        use crate::node::mailbox::host::startup::sources::files::WorkerSources;
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_time()
+            .build()
+            .unwrap();
+        runtime.block_on(async {
+            let (_fixture, path) = setup();
+            let cut = Instant::now() + Duration::from_secs(5);
+            let key = cell(&path, cut);
+            let environment = Arc::new(MailboxSourceEnvironment::open(cut).unwrap());
+            let (endpoint, _pair) = MailboxSourceEndpoint::physical_for_control(cut).unwrap();
+            let jobs = MailboxSourceJobs::prepare(
+                environment.prepare_builder().unwrap(),
+                endpoint,
+                Arc::new(WorkerSources::open_consumer(cut).unwrap()),
+                key.clone(),
+            )
+            .unwrap();
+            let (entered_tx, entered_rx) = mpsc::sync_channel(1);
+            let (release_tx, release_rx) = mpsc::channel();
+            jobs.pause_for_control(false, entered_tx, release_rx); // After exact source wait, before native loan return.
+            jobs.start().unwrap();
+            let end = Instant::now() + Duration::from_secs(2);
+            while !jobs.process().control_published()
+                && jobs.process().first_error().is_none()
+                && Instant::now() < end
+            {
+                tokio::time::sleep(Duration::from_millis(2)).await;
+            }
+            let clock = jobs.process().receive_clock();
+            let mut cleanup = Box::pin(jobs.cleanup());
+            let pending = std::future::poll_fn(|cx| {
+                std::task::Poll::Ready(std::future::Future::poll(cleanup.as_mut(), cx).is_pending())
+            })
+            .await;
+            drop(cleanup); // Same retained cleanup job and start handle remain owned.
+            let paused = entered_rx.recv_timeout(Duration::from_secs(2));
+            let retained_cleanup = jobs.cleanup_registered_for_control();
+            let source_joined = jobs.process().joined_status();
+            let loan_held = key.borrower.lock().unwrap().is_some();
+            let storage_held = key.files.lock().unwrap().is_some() && !key.is_closed();
+            let admission_closed = key.is_closing() && key.check().is_err();
+            let late_start = jobs.start();
+            let mut recovered = Box::pin(jobs.cleanup());
+            let still_pending = std::future::poll_fn(|cx| {
+                std::task::Poll::Ready(
+                    std::future::Future::poll(recovered.as_mut(), cx).is_pending(),
+                )
+            })
+            .await;
+            let released = release_tx.send(()); // Always release before assertions.
+            let result = recovered.await;
+            let native = jobs.wait_native_for_control().await;
+            let closed = key.close();
+            assert!(
+                clock.is_ok() && pending && still_pending && paused.is_ok() && released.is_ok()
+            );
+            assert!(
+                retained_cleanup
+                    && loan_held
+                    && storage_held
+                    && admission_closed
+                    && late_start.is_err()
+            );
+            assert!(matches!(source_joined,Some(Some(status)) if status.code()==Some(1)));
+            assert!(result.is_ok() && native.is_ok() && closed.is_ok());
+            assert!(key.borrower.lock().unwrap().is_none() && key.is_closed());
+        });
+        println!("mailbox canceled cleanup witness: original key admission/EOF stopped; actual source1/direct wait while native thread/key loan remain paused; first cleanup future dropped, retained native cleanup/start handles recovered, no late start; release and actual joins precede key storage close");
+    }
+
+    #[test]
+    fn terminal_source_jobs_canceled_start_cleanup_preserves_actual_first_stop_fault() {
+        use super::super::mailbox_source_jobs::MailboxSourceJobs;
+        use crate::node::host_admission::{MailboxSourceEndpoint, MailboxSourceEnvironment};
+        use crate::node::mailbox::host::startup::sources::files::WorkerSources;
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_time()
+            .build()
+            .unwrap();
+        runtime.block_on(async {
+            let (_fixture, path) = setup();
+            let cut = Instant::now() + Duration::from_secs(5);
+            let key = cell(&path, cut);
+            let environment = Arc::new(MailboxSourceEnvironment::open(cut).unwrap());
+            let (endpoint, _pair) = MailboxSourceEndpoint::physical_for_control(cut).unwrap();
+            let jobs = MailboxSourceJobs::prepare(
+                environment.prepare_builder().unwrap(),
+                endpoint,
+                Arc::new(WorkerSources::open_consumer(cut).unwrap()),
+                key.clone(),
+            )
+            .unwrap();
+            let (entered_tx, entered_rx) = mpsc::sync_channel(1);
+            let (release_tx, release_rx) = mpsc::channel();
+            jobs.pause_for_control(true, entered_tx, release_rx); // Actual native key loan, no Child yet.
+            jobs.start().unwrap();
+            let paused = entered_rx.recv_timeout(Duration::from_secs(2));
+            jobs.process().poison_stop_for_control(); // Actual original writer lock, not a supplied error/row.
+            let mut cleanup = Box::pin(jobs.cleanup());
+            let pending = std::future::poll_fn(|cx| {
+                std::task::Poll::Ready(std::future::Future::poll(cleanup.as_mut(), cx).is_pending())
+            })
+            .await;
+            drop(cleanup);
+            let first = jobs.process().first_error();
+            let loan_held = key.borrower.lock().unwrap().is_some();
+            let storage_held = key.files.lock().unwrap().is_some() && !key.is_closed();
+            let released = release_tx.send(()); // All actual threads consumed even on assertion failure.
+            let result = jobs.cleanup().await;
+            let again = jobs.cleanup().await;
+            let joined = jobs.process().joined_status();
+            let closed = key.close();
+            assert!(paused.is_ok() && pending && loan_held && storage_held && released.is_ok());
+            let first = first.expect("stop failure retained before await");
+            assert_eq!(first.kind(), std::io::ErrorKind::InvalidData);
+            assert!(first.to_string().contains("pipe writer poisoned"));
+            assert!(
+                Arc::ptr_eq(&first, &result.unwrap_err())
+                    && Arc::ptr_eq(&first, &again.unwrap_err())
+            );
+            assert!(matches!(joined, Some(None)) && closed.is_ok());
+        });
+        println!("mailbox first-stop-fault witness: acquiring native thread holds actual key loan before start; actual writer poison/stop error retained before canceled cleanup await; later BrokenPipe cannot replace original Arc; no Child created, actual native/cleanup handles consumed before storage close");
     }
 
     #[test]

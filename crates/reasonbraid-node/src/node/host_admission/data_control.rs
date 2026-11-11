@@ -80,6 +80,16 @@ pub(in crate::node) struct MailboxSourceStop {
     bootstrap: bootstrap::BootstrapStop,
 }
 impl MailboxSourceStop {
+    #[cfg(test)]
+    pub(in crate::node) fn poison_writer_for_control(&self) {
+        std::thread::scope(|scope| {
+            let fault = scope.spawn(|| {
+                let _held = self.writer.lock().unwrap();
+                panic!("controlled original source writer poison");
+            });
+            assert!(fault.join().is_err());
+        });
+    }
     pub(in crate::node) fn is_stopped(&self) -> bool {
         !self.open.load(Ordering::SeqCst)
     }

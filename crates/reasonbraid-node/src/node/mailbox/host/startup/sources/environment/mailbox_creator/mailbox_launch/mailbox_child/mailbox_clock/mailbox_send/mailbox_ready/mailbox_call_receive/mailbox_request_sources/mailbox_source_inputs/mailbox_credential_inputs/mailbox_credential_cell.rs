@@ -1122,6 +1122,154 @@ mod tests {
     }
 
     #[test]
+    fn source_start_observer_returns_after_actual_publication_with_native_loan_still_held() {
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_time()
+            .build()
+            .unwrap();
+        runtime.block_on(async {
+            let (_fixture, key, jobs, _pair) =
+                source_start_fixture(Instant::now() + Duration::from_secs(5));
+            assert_eq!(
+                jobs.wait_start().await.unwrap_err().kind(),
+                std::io::ErrorKind::WouldBlock
+            );
+            jobs.start().unwrap();
+            let started = jobs.wait_start().await;
+            let repeated = jobs.wait_start().await;
+            let loan_held = key.borrower.lock().unwrap().is_some();
+            let before_wait = jobs.process().joined_status();
+            let clock = jobs.process().receive_clock(); // Startup observer did not consume clock.
+            let cleanup = jobs.cleanup().await;
+            let status = jobs.process().joined_status();
+            let closed = key.close();
+            assert!(started.is_ok() && repeated.is_ok() && loan_held && before_wait.is_none());
+            assert!(clock.is_ok() && cleanup.is_ok() && closed.is_ok());
+            assert!(matches!(status,Some(Some(value)) if value.code()==Some(1)));
+        });
+        println!("mailbox source startup witness: actual fixed Child/control publication acknowledged while same native thread/key loan remain held; observer is repeatable DATA, separate actual source clock still unread until consumed once; EOF/direct wait/native join before key close, no Call/Node/grant proof");
+    }
+
+    fn source_start_fixture(
+        cut: Instant,
+    ) -> (
+        Fixture,
+        Arc<CredentialCell>,
+        Arc<super::super::mailbox_source_jobs::MailboxSourceJobs>,
+        Arc<crate::node::host_admission::MailboxChannel>,
+    ) {
+        use crate::node::host_admission::{MailboxSourceEndpoint, MailboxSourceEnvironment};
+        use crate::node::mailbox::host::startup::sources::files::WorkerSources;
+        let (fixture, path) = setup();
+        let key = cell(&path, cut);
+        let environment = Arc::new(MailboxSourceEnvironment::open(cut).unwrap());
+        let (endpoint, pair) = MailboxSourceEndpoint::physical_for_control(cut).unwrap();
+        let jobs = super::super::mailbox_source_jobs::MailboxSourceJobs::prepare(
+            environment.prepare_builder().unwrap(),
+            endpoint,
+            Arc::new(WorkerSources::open_consumer(cut).unwrap()),
+            key.clone(),
+        )
+        .unwrap();
+        (fixture, key, jobs, pair)
+    }
+
+    #[test]
+    fn source_start_canceled_observer_keeps_original_native_job_and_publication_outcome() {
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_time()
+            .build()
+            .unwrap();
+        runtime.block_on(async {
+            let (_fixture, key, jobs, _pair) =
+                source_start_fixture(Instant::now() + Duration::from_secs(5));
+            let (entered_tx, entered_rx) = mpsc::sync_channel(1);
+            let (release_tx, release_rx) = mpsc::channel();
+            jobs.pause_for_control(true, entered_tx, release_rx);
+            jobs.start().unwrap();
+            let paused = entered_rx.recv_timeout(Duration::from_secs(2));
+            let mut observer = Box::pin(jobs.wait_start());
+            let pending = std::future::poll_fn(|cx| {
+                std::task::Poll::Ready(
+                    std::future::Future::poll(observer.as_mut(), cx).is_pending(),
+                )
+            })
+            .await;
+            drop(observer);
+            let held = key.borrower.lock().unwrap().is_some()
+                && jobs.process().startup_outcome().is_none();
+            let duplicate = jobs.start();
+            let released = release_tx.send(()); // Release before assertions/cleanup.
+            let recovered = jobs.wait_start().await;
+            let clock = jobs.process().receive_clock();
+            let cleanup = jobs.cleanup().await;
+            let closed = key.close();
+            assert!(paused.is_ok() && pending && held && duplicate.is_err() && released.is_ok());
+            assert!(recovered.is_ok() && clock.is_ok() && cleanup.is_ok() && closed.is_ok());
+        });
+    }
+
+    #[test]
+    fn source_start_observer_keeps_first_native_preparation_or_start_refusal() {
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_time()
+            .build()
+            .unwrap();
+        runtime.block_on(async {
+            for before_process in [false, true] {
+                let (_fixture, key, jobs, _pair) =
+                    source_start_fixture(Instant::now() + Duration::from_secs(5));
+                if before_process {
+                    key.stop();
+                } else {
+                    jobs.process().stop().unwrap();
+                }
+                jobs.start().unwrap();
+                let first = jobs.wait_start().await.unwrap_err();
+                let again = jobs.wait_start().await.unwrap_err();
+                let cleanup = jobs.cleanup().await.unwrap_err();
+                let closed = key.close();
+                assert!(Arc::ptr_eq(&first, &again) && Arc::ptr_eq(&first, &cleanup));
+                assert!(matches!(jobs.process().joined_status(), Some(None)) && closed.is_ok());
+                assert_eq!(jobs.process().startup_outcome().is_none(), before_process);
+            }
+        });
+    }
+
+    #[test]
+    fn source_start_observer_uses_first_actual_cut_and_preserves_timeout_before_late_native_start()
+    {
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_time()
+            .build()
+            .unwrap();
+        runtime.block_on(async {
+            let cut = Instant::now() + Duration::from_secs(1);
+            let (_fixture, key, jobs, _pair) = source_start_fixture(cut);
+            let (entered_tx, entered_rx) = mpsc::sync_channel(1);
+            let (release_tx, release_rx) = mpsc::channel();
+            jobs.pause_for_control(true, entered_tx, release_rx);
+            jobs.start().unwrap();
+            let paused = entered_rx.recv_timeout(Duration::from_secs(2));
+            tokio::time::sleep_until(tokio::time::Instant::from_std(
+                cut + Duration::from_millis(1),
+            ))
+            .await;
+            let first = jobs.wait_start().await.unwrap_err();
+            let held =
+                key.borrower.lock().unwrap().is_some() && !key.is_closed() && key.is_closing();
+            let released = release_tx.send(()); // Late native start must observe original stop/cut.
+            let cleanup = jobs.cleanup().await.unwrap_err();
+            let again = jobs.wait_start().await.unwrap_err();
+            let closed = key.close();
+            assert!(paused.is_ok() && held && released.is_ok() && closed.is_ok());
+            assert_eq!(first.kind(), std::io::ErrorKind::TimedOut);
+            assert!(Arc::ptr_eq(&first, &cleanup) && Arc::ptr_eq(&first, &again));
+            assert!(matches!(jobs.process().joined_status(), Some(None)));
+        });
+    }
+
+    #[test]
     fn terminal_active_key_loan_allows_independent_current_metadata_checks() {
         let (_fixture, path) = setup();
         let cell = cell(&path, Instant::now() + Duration::from_secs(5));

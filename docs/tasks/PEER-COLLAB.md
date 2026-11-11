@@ -37900,10 +37900,41 @@ silently promoted.
                             actual source/native jobs before key storage retire,
                             including incomplete claims and canceled cleanup.
                       - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.4`
-                        Status: `pending`
+                        Status: `active`
                         Goal: Original actual credential/endpoint consumer
                           factory and retained fixed source Child; no constructor
                           from rows/phase/FD/labels or foreign aliases.
+                        Decomposition:1 actual retained native startup result/
+                          await without consuming source lifetime;2 original
+                          credential/endpoint factory and sealed consumer alias.
+                        - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.4.1`
+                          Status: `done`
+                          Owner: REASONBRAID-REPAIR-1377 before code,
+                            clean9c67cedd/brief0/hooks0/209.839381s.
+                          Goal: actual fixed startup publication outcome retained
+                            before source direct wait, native factory can await
+                            it while actual Child/key loan remain held. Dropped
+                            await leaves same jobs/result, no new claim/cut;
+                            earlier failure/panic/expiry preserved. Outcome is
+                            physical DATA, no clock/Call/source grant. Focused
+                            actual startup/canceled await/first-refusal/expiry
+                            controls, original bound factory next2.
+                          Completion: R1377 actual publication/startup outcome
+                            retained before source wait, fixed observer retains
+                            native job/result across cancellation with same cut/
+                            first error. Four physical startup controls pass0/
+                            26.158652s; affected source jobs7 pass0/5.840133s.
+                            Native key loan/Child held after startup observation,
+                            clock separate, no original factory/grant. Three
+                            exact Rust hashes/selected473, records unchanged.
+                        - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.4.2`
+                          Status: `pending`
+                          Goal: no-argument original credential/endpoint factory
+                            claims before SQL waits, derives actual same original
+                            builder/files/key/pair/cut and retains fixed jobs
+                            before starting/waiting; sealed consumer alias/current
+                            original checks, no foreign selector/data constructor.
+                            Native jobs retain no original root/slot backrefs.
                       - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5`
                         Status: `pending`
                         Goal: Consume actual source clock before flooring tighter
@@ -41863,7 +41894,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.4` | `pending` | R1376 root stop/EOF/source-native-join/key ordering implemented with focused typed native and existing original-host recovery controls; next actual original credential/endpoint consumer factory, no grant/Call activation |
+| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.4.2` | `pending` | R1377 retained actual startup observer passes physical cancel/first-refusal/expiry controls; next no-argument original credential/endpoint consumer factory and sealed alias; no grant/Call activation |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -75094,3 +75125,77 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   consumer3.4. No push/other-repository/submodule write; actual original Call and
   composed/full verification remain owned.
 - Commit: REASONBRAID-REPAIR-1376 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3.3).
+
+
+## Change record — PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.4.1
+
+- Change record: 2026-11-11 | REASONBRAID-REPAIR-1377 | Observe actual source startup while its native key loan remains held
+- Behavior: actual fixed startup publication outcome retained after original
+  environment/endpoint rechecks before direct source wait. Fixed observer returns
+  while actual source Child/native key loan remain held; canceled observation
+  leaves same native handle/result, no new start/cut. Original first errors and
+  actual-cut expiry retained before later native refusal/cleanup.
+- Limits: physical startup event DATA, not actual source-clock acceptance,
+  original prepared Call/loaded-source/source-use/provider/unused/refund proof.
+  Source1 expected without preparation. Original bound factory next2, then clock/
+  preparation/eight leases/Ready/coupling/current grant/producer/composed/full
+  verification. Main remains unselected, qualification identifiers unchanged.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — actual9c67cedd/R1376/hooks0/209.839381000s,
+  brief0/untracked/Git clean consumed before R1377 ownership/code. Read actual
+  source run/publication/control retention/direct wait, fixed native loan job/
+  cancellation-safe NativeJob wait, original registry/opaque claim and pending
+  factory/book/roadmap14.3/14.6/17.4. Factory cannot await whole native source job:
+  that job must hold actual key/header through the source lifetime. Existing
+  control-published marker also precedes publication-result handling, so it is
+  insufficient to report successful physical startup. Retain actual outcome
+  before wait; no phase/exit/data constructor supplies consumer permission.
+- [x] **FIX** — source process retains actual startup Result after fixed role
+  publication and environment/endpoint rechecks, before direct Child wait. Actual
+  start refusal/independent-stop first error stored on process before publication
+  of error outcome; even failing control retained. Fixed observer requires actual
+  registered native job, checks first error and immutable original cut, then
+  retained event. Canceled observation preserves original handles/results; its
+  NativeJob wait is already cancellation-safe and keeps actual early panic
+  payload. Shared actual error Arc retained without wrapping away first identity.
+  Native completion is rechecked against retained startup outcome to handle a
+  concurrent completed source; no exit-alone success. Expiry remembers TimedOut
+  then requests original registration/key/EOF stop before return, no renewed cut.
+  Clock remains separate exact-once event, no source/provider grant introduced.
+- [x] **ADDRESSED / ACTUAL NATIVE** — canonical project_env cargo test -p
+  reasonbraid-node --lib source_start_ --jobs1 -- --nocapture --test-threads=1
+  exits0/26.158651834s at04:16:40Z, compilation23.80s,4 tests/255 filtered/1.59s,
+  no warnings. Actual fixed source/environment/original physical pair/50-file
+  guards and acquiring native key loan: wait before registration WouldBlock,
+  actual publication then repeatable observer returns while borrower held and
+  Child not joined; actual clock still unread until separately consumed. EOF/
+  direct source1/native join then key close. Actual native borrower paused before
+  start, observer polled Pending/dropped, duplicate start refused; release then
+  same observer recovers actual publication/clock and cleanup joins. No timing-
+  based cancellation claim, bounded release and joins before assertions.
+- [x] **NO REGRESSION / FIRST CAUSE** — same startup4 bank also proves actual
+  stopped key preparation before process entry (no startup outcome) and stopped
+  source start (retained refusal outcome) keep same first Arc on repeated waits/
+  cleanup, no Child. Actual first cut1s expires while actual native key loan is
+  paused before start; wait uses that original cut, stores timeout and stops
+  admission/EOF while storage held. After release later native refusal cannot
+  replace same TimedOut Arc; no Child, actual native/drain joins then key close.
+  Negative test name clarified to start refusal, unchanged body. Canonical cargo
+  test -p reasonbraid-node --lib source_jobs_ --jobs1 -- --nocapture --test-threads=1
+  exits0/5.840133458s at04:17:54Z,7 tests/252 filtered/0.88s, no warnings. Directly
+  affected actual source clock/EOF/key/alias/no-cycle, cancel/start/cleanup and
+  actual first writer-poison/panic loan-before-wait regression controls pass;
+  panic still original error/payload/credential uncertainty after source1 drain.
+  Full rust/jobs logs/native receipts in target/mailbox-source-startup_2026-11-11.
+  Admission04:16:38Z84% free, serial jobs1/testthreads1/planned<3GiB, no measured
+  peak/idle claim. No broad/full suite between implementation slices.
+- [x] **LOCKSTEP** — selected473 exactly three reviewed Rust hashes: terminal
+  source startup outcome/rechecks/shared first error, fixed native startup
+  observer and four focused physical controls. Both source records94/851425 and
+  50/369906 bytes/namespace303 unchanged, all other sources/profile/program/eight
+  qualification IDs preserved, no runtime renewal. Book describes independent
+  startup event/canceled observer/first refusal/immutable-cut expiry and limits;
+  actual original factory/Call/clock/grant/producer/full remain pending. Task/
+  frontier/index/MEMORY current, freeze/derive pages/normal hooks/brief0/clean
+  before original bound factory2. No push/other-repository/submodule write.
+- Commit: REASONBRAID-REPAIR-1377 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.4.1).

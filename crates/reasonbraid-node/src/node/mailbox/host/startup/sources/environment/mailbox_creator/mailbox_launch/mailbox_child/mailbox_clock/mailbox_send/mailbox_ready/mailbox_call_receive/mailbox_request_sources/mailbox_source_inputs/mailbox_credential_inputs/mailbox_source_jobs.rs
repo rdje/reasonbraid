@@ -161,6 +161,49 @@ impl MailboxSourceJobs {
             Err(error) => Err(error.clone()),
         }
     }
+    /// Await actual fixed publication while the native job keeps its Child/key
+    /// loan through direct wait. Dropping this observer loses no handle/result.
+    /// This physical event grants no clock/Call/provider/source-use permission.
+    pub(super) async fn wait_start(&self) -> Result<(), Arc<io::Error>> {
+        let job = match self.native.get() {
+            Some(Ok(job)) => job,
+            Some(Err(error)) => return Err(error.clone()),
+            None => {
+                return Err(Arc::new(io::Error::new(
+                    io::ErrorKind::WouldBlock,
+                    "original source native job not registered",
+                )))
+            }
+        };
+        loop {
+            if let Some(error) = self.process.first_error() {
+                return Err(error);
+            }
+            if std::time::Instant::now() >= self.process.deadline() {
+                let first = self
+                    .process
+                    .remember(io::Error::from(io::ErrorKind::TimedOut));
+                let _ = self.request_stop();
+                return Err(first);
+            }
+            if let Some(result) = self.process.startup_outcome() {
+                return result;
+            }
+            tokio::select! {
+                outcome = job.wait() => {
+                    // The original NativeJob retains its actual panic payload
+                    // even when failure happened before process.run could start.
+                    match outcome {
+                        Err(error) => return Err(self.process.remember_shared(error)),
+                        Ok(()) if self.process.startup_outcome().is_some() => continue,
+                        Ok(()) => return Err(self.process.remember(io::Error::other(
+                            "source job ended without original startup outcome"))),
+                    }
+                }
+                _ = tokio::time::sleep(std::time::Duration::from_millis(2)) => {}
+            }
+        }
+    }
     fn close_registration(&self) -> std::sync::MutexGuard<'_, ()> {
         let gate = match self.gate.lock() {
             Ok(gate) => gate,

@@ -18,6 +18,7 @@ pub(in crate::node) struct MailboxSourceProcess {
     clock_attempted: AtomicBool,
     state: Mutex<State>,
     first: Mutex<Option<Arc<io::Error>>>,
+    startup: OnceLock<Result<(), Arc<io::Error>>>,
     #[cfg(test)]
     panic_after_publish: AtomicBool,
 }
@@ -59,17 +60,21 @@ impl MailboxSourceProcess {
                 wait_lost: false,
             }),
             first: Mutex::new(None),
+            startup: OnceLock::new(),
             #[cfg(test)]
             panic_after_publish: AtomicBool::new(false),
         }))
     }
 
     pub(in crate::node) fn remember(&self, error: io::Error) -> Arc<io::Error> {
+        self.remember_shared(Arc::new(error))
+    }
+    pub(in crate::node) fn remember_shared(&self, error: Arc<io::Error>) -> Arc<io::Error> {
         let mut first = self
             .first
             .lock()
             .unwrap_or_else(|poison| poison.into_inner());
-        first.get_or_insert_with(|| Arc::new(error)).clone()
+        first.get_or_insert(error).clone()
     }
     pub(in crate::node) fn first_error(&self) -> Option<Arc<io::Error>> {
         self.first
@@ -135,7 +140,9 @@ impl MailboxSourceProcess {
         self.control
             .set(Arc::new(control))
             .map_err(|_| io::Error::other("source control already retained"))?;
-        published
+        published?;
+        self.environment.check()?;
+        self.endpoint.check()
     }
 
     /// Call only inside the acquiring native key-loan scope. Actual source wait
@@ -147,11 +154,19 @@ impl MailboxSourceProcess {
         if self.attempted.swap(true, Ordering::AcqRel) {
             return Err(io::Error::other("source start already attempted"));
         }
-        if let Err(error) = self.start(loan) {
-            self.remember(error);
-            if let Err(cleanup) = self.stop() {
-                self.remember(cleanup);
+        let startup = match self.start(loan) {
+            Ok(()) => Ok(()),
+            Err(error) => {
+                let first = self.remember(error);
+                if let Err(cleanup) = self.stop() {
+                    self.remember(cleanup);
+                }
+                Err(first)
             }
+        };
+        if self.startup.set(startup).is_err() {
+            self.remember(io::Error::other("original source startup already retained"));
+            let _ = self.stop();
         }
         #[cfg(test)]
         if self.control_published() && self.panic_after_publish.load(Ordering::Acquire) {
@@ -187,6 +202,13 @@ impl MailboxSourceProcess {
     }
     pub(in crate::node) fn control_published(&self) -> bool {
         self.control.get().is_some()
+    }
+    /// Actual publication outcome, not source clock acceptance or permission.
+    pub(in crate::node) fn startup_outcome(&self) -> Option<Result<(), Arc<io::Error>>> {
+        self.startup.get().cloned()
+    }
+    pub(in crate::node) fn deadline(&self) -> Instant {
+        self.environment.cut
     }
 
     #[cfg(test)]

@@ -4416,6 +4416,34 @@ original Call with source consumer remains pending its producer; composed/full
 verification remains separately owned. Ten Rust hashes change in the473 selected
 premises; both fixed source records and qualification identifiers stay unchanged.
 
+The fixed native source job now retains a distinct startup outcome after actual
+control publication and environment/endpoint rechecks, before direct source wait.
+Its observer can return while the actual Child and acquiring native key/stdin loan
+remain held. Waiting for startup therefore does not wait for the whole source
+lifetime or release its guards. This event is physical DATA: it does not consume
+the separate source clock or grant loaded-source/Call/provider permission.
+
+Dropping that observer future leaves the same native handle and retained result.
+Recovery observes the same publication; it cannot start a second job or renew a
+cut. Waiting before native registration refuses without consuming a start. First
+key-preparation/start failures remain the same original error object through
+repeated observation and cleanup, even when no startup outcome could be written.
+The existing cancellation-safe native wait preserves any actual early panic
+payload. If the original cut expires first, observation records that timeout and
+requests original admission/EOF stop; later native refusal cannot replace it.
+
+Four focused startup controls pass. Actual publication is observed while the key
+loan/source Child remain held, and the actual source clock is then read separately.
+A canceled observer recovers after a paused native borrower is released. Stopped
+key preparation and stopped source start preserve their first errors without a
+Child. Expiry at the immutable first cut retains the actual native loan/storage
+until release and join, creates no late Child, and keeps the same timeout object.
+The seven affected source-job/cleanup/panic controls also pass. These are physical
+native controls; the original bound credential/endpoint consumer factory is next,
+followed by clock/preparation/leases/Ready and original grant/producer/composed/full
+proof. Three Rust hashes change in the473 selected premises; both fixed source
+records and qualification identifiers remain unchanged.
+
 The six directly affected two-pipe controls pass as well. An owned test-instrument
 P2 was reproduced while checking that bank: its old `-I -B -S` probe could read
 adjacent stale bytecode. A disposable timestamp-valid cache returned VALUE1 after

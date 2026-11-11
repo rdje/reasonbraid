@@ -4671,6 +4671,62 @@ original endpoint/received-lease coupling and a fresh per-call grant. The native
 pair control passes physical bidirectional association; it establishes no
 original mailbox Call, received leases, Ready, key coupling or spending authority.
 
+The original mailbox profile-source owner now offers producer input preparation:
+
+```python
+# startup is the actual MailboxStartup after receive_input(), with files prepared.
+source = startup.retained_profile_sources()
+producer = source.prepare_producer_inputs()
+producer.check_preparation()
+retained = startup.retained_profile_sources().retained_producer_inputs()
+assert producer.is_same_inputs(retained)
+# Keep the original startup/source owners through all later consumers.
+# No request has been read and no Call or leases have been published here.
+```
+
+`prepare_producer_inputs()` takes no arguments. It requires that same original
+startup's prepared profiles, full mailbox input, work and VM file guards. The
+original source state claims the factory before inspection or opening and retains
+failed factories too. It acquires a native FileIO read interface for the actual
+still-held `inference.out` request FIFO through its `/dev/fd` alias, before
+publishing the numeric descriptor. This necessary read-only OS alias opens no
+new project store. The reader remains private, nonblocking and noninheritable.
+Its actual kernel object is compared with the original VM FIFO and current
+fixed name; original work/input/profile guards are rechecked before completion.
+No request bytes are consumed. A failed or canceled claim cannot be retried.
+`inference.out` carries guest requests; `inference.in` carries responses. The
+FileIO interface is read-only. On this macOS host its OS alias preserves the
+original FIFO's read/write descriptor access; this private host reader is not FD
+confinement. The eight exported regular-file leases retain their separate
+read-only descriptor requirements.
+
+`retained_producer_inputs()` returns the actual completed owner, including closed
+custody, without reconstructing it from labels or a phase. Losing a caller handle
+does not drop the root-retained reader. Metadata checks can inspect still-open
+files after cancellation; `check_preparation()` additionally requires the original
+current cut. A closed reader permits no check or new use. Source cleanup retires
+this reader before its outer VM/work/profile scopes. Each close is attempted
+once, with the original close error preserved; an ambiguously closed number is
+never retried after reuse.
+
+Seven isolated controls pass with actual native startup pipes, full413,136-byte
+mailbox input and real protected work/FIFO guards. Small controlled boot/runtime
+pins make these file-only tests: runtime query or product child start would fail
+them. They cover alias loss, unread request bytes, duplicate/failed claim, original
+cut/cancellation checks, changed reader flags/FIFO name, interruption before numeric bookkeeping, and native close failure
+followed by FD reuse. Their child interpreters use fresh private empty bytecode
+lookups and retain no descriptors or native test threads after cleanup. The
+process-wide bootstrap claim remains once-only.
+
+This prepares producer inputs only. The original request-read/staged Call,
+protocol5 Call/source-slot publication, publisher-side eight-lease export and
+original execution remain pending. The default mailbox main retains its existing
+preparation/EOF flow. The original worker review now contains95 sources/859,552
+bytes; the separate source main remains50 sources/369,906 bytes. Both namespace
+records include the304-entry local module namespace. Selected479 action premises
+and all runtime qualification identifiers stay unchanged; these static records
+confer no source-origin, Node, VM, provider or spending authority.
+
 Environment preparation claims before SQL waits and retains the installed program,
 private work/cache and actual `Command` before the final wait. Canceled or failed
 preparation cannot issue another environment; any constructed resources remain on

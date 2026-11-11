@@ -34,6 +34,7 @@ class _ProfileSources:
         self.signal = _Cancelled(startup, self.stop)
         self.runtime = self.provider = self.certificate = self.certificate_directory = None
         self.artifacts = self.boot = self.work = self.marker = self.vm = None
+        self.producer = None
         self.work_attempted = self.work_prepared = False
         self.prepared = self.closed = self.finished = False
         self.primary = None
@@ -60,6 +61,8 @@ class _ProfileSources:
         if self.work_attempted:
             from harness_mailbox_work import _check_work
             _check_work(self)
+        if self.producer is not None and self.producer._prepared and not self.producer._closed:
+            self.producer._check_files(self)
 
     def remember_close(self, error):
         if not any(prior is error for prior in self.errors):
@@ -70,6 +73,11 @@ class _ProfileSources:
         with self.lock:
             self.closed = True
             if not self.finished:
+                if self.producer is not None:
+                    try:
+                        self.producer.close()
+                    except BaseException as error:
+                        self.remember_close(error)
                 # The actual consumer closes before any borrowed source/work
                 # descriptor. A same-thread active consumer can refuse close;
                 # preserve its complete outer scopes until a later close.
@@ -206,6 +214,17 @@ class MailboxProfileSources(_PrivateOwner):
                 except BaseException as cleanup:
                     raise BaseExceptionGroup('mailbox work preparation and cleanup failed', [initial, cleanup]) from None
                 raise
+
+    def prepare_producer_inputs(self):
+        """Once retain original input/work and fixed request FIFO; no read/start."""
+        from harness_mailbox_producer_inputs import _prepare
+        return _prepare(self)
+
+    def retained_producer_inputs(self):
+        """Actual completed custody, including after close; never new permission."""
+        with self._state.lock:
+            owner = self._state.producer
+            return owner if owner is not None and owner._prepared else None
 
     @property
     def work_relative(self):

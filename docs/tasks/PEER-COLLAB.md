@@ -38198,7 +38198,12 @@ silently promoted.
               source-end Rust send/owner from DATA; bounded producer preparation
               split before consumer continuation, activation after original gates.
           - ID: `PEER-COLLAB.4.4.6.4.2`
-            Status: `pending`
+            Status: `active`
+            Decomposition before code:1 original startup/profile/work/request-
+              FIFO producer inputs;2 actual mailbox request read/staged Call;
+              3 original protocol5 Call/source-slot publication;4 actual once
+              publisher-side eight-lease export;5 focused retained interface
+              composition before actual execution4.3.
             Goal: original mailbox producer Call/source-input preparation and
               once publisher-side export interface from actual retained startup/
               input/profile/work/source-slot/cut. Decompose before code; no caller
@@ -38207,6 +38212,52 @@ silently promoted.
               plus original no-selector factory; no VM/provider execution before
               consumer/current coupling/fresh grants. Native positives separately
               scoped from original Call/consumer/composed/full qualification.
+            - ID: `PEER-COLLAB.4.4.6.4.2.1`
+              Status: `done`
+              Owner: REASONBRAID-REPAIR-1384 before code; clean d30a9909,
+                normal hooks99s green/brief0/main ahead103.
+              Completion: R1384 corrected inference.out request direction/
+                native FileIO acquisition, independent direction/acquisition RED
+                to GREEN. Seven focused controls pass0/3.914627s; no Call/read/
+                export/VM/key/provider activation. Worker95/859552, source50/
+                369906, namespace304; selected479 unchanged. OS alias preserves
+                RDWR here despite read-only FileIO interface, no FD confinement.
+              Goal: no-argument original source producer-input factory retains
+                actual startup/profile/VM input/work/fixed request FIFO before
+                final checks; claim before I/O, failed/canceled claim cannot
+                reissue. Native FileIO reader compared with same original VM
+                handles; root cleanup retires producer input before outer FDs.
+              Acceptance: actual startup and controlled real file/FIFO guards,
+                duplicate/alias/cancel/current/name/flags/once-close controls,
+                no runtime query/child/key/read/Call/export/grant activation.
+            - ID: `PEER-COLLAB.4.4.6.4.2.2`
+              Status: `pending`
+              Goal: original once raw mailbox request read and bounded private
+                per-Call work/request/selected-certificate staging from actual
+                producer inputs; no caller body/Call/path/cut/FD constructor.
+              Acceptance: original frame/whole input/schema/reflection/cancel/
+                expiry/partial/alias cleanup controls, actual original cuts.
+            - ID: `PEER-COLLAB.4.4.6.4.2.3`
+              Status: `pending`
+              Goal: claim actual original serial source slot and publish closed
+                protocol5 Call from retained prepared request/profile/input; fixed
+                original parent/cut/reply custody, no supplied Call/role selector.
+              Acceptance: actual slot/Call/native publication current and fault
+                controls; labels grant no Node/source-use/accounting authority.
+            - ID: `PEER-COLLAB.4.4.6.4.2.4`
+              Status: `pending`
+              Goal: actual mailbox-specific once eight-lease publisher from
+                original Call/input/source slot, no legacy sender widening;
+                retained source metadata/original custody and exact first errors.
+              Acceptance: actual receiver/equal-byte foreign/changed-name/cancel/
+                partial/fault/native joins, producer-to-source direction held.
+            - ID: `PEER-COLLAB.4.4.6.4.2.5`
+              Status: `pending`
+              Goal: focused original preparation/Call/export interface composition
+                before completing consumer lease coupling/Ready; no provider/VM/
+                original Node qualification without actual execution/gates.
+              Acceptance: one actual owning interface path and relevant refusal/
+                cancellation/cleanup, broader qualification remains separate.
           - ID: `PEER-COLLAB.4.4.6.4.3`
             Status: `pending`
             Goal: actual once producer execution/SDK/guest/native Call and reply
@@ -42117,7 +42168,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.2` | `pending` | R1383 native/source contract confirms guest publisher sends eight rights to source; prepare original mailbox producer/export owner before consumer continuation, no source-end Rust send/activation waiver |
+| 1 | `PEER-COLLAB.4.4.6.4.2.2` | `pending` | R1384 actual inference.out/native FileIO input custody passes7 focused controls after two independent RED/GREEN repairs; next once raw request/staged Call, daily cleanup due before continuation |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -75879,3 +75930,96 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   external repository/submodule write or push. Non-routine direction risk surfaced
   explicitly in session; this record owns the repair and scheduled implementation.
 - Commit: REASONBRAID-REPAIR-1383 (leaf PEER-COLLAB.4.4.6.4.1).
+
+
+## Change record — PEER-COLLAB.4.4.6.4.2.1
+
+- Change record: 2026-11-12 | REASONBRAID-REPAIR-1384 | Retain original mailbox producer input and native request reader
+- Behavior: no-argument source.prepare_producer_inputs claims and retains actual
+  producer state before I/O, acquires native FileIO on the still-held original
+  inference.out request FIFO before numeric bookkeeping, checks actual original
+  input/profile/work/name/FIFO, and completes custody only while current. Root
+  retains failed/completed owner and retires reader before outer VM/file scopes;
+  close errors stay exact and ambiguously closed numbers are never retried.
+- Limits: 7 isolated native startup/full-input/FIFO/file controls with small
+  controlled boot/runtime pins, not original mailbox Call/SDK/VM/provider/Node/
+  grant/accounting/composed/full qualification. Default main remains preparation/
+  EOF; request read4.2.2, Call publication4.2.3, publisher export4.2.4/composition
+  4.2.5, actual execution4.3 and original consumer/coupling/grant/full remain.
+  FileIO is a read-only Python interface; macOS /dev/fd alias preserves RDWR
+  descriptor access here. This is private host custody, no FD confinement. Eight
+  exported regular-file leases retain their separate readonly-FD contract.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — clean d30a9909/R1383 normal hooks99s green,
+  brief0/untracked/main ahead103 before R1384 ownership/code. Read actual native
+  mailbox startup, ProfileSources/root cleanup, VM/work/input/FIFOs, execution,
+  legacy request/Call/sender and then original GuestInferenceChannel. Existing
+  source owner had no actual mailbox producer-input factory. Decompose4.2 into
+  inputs1/staged actual request2/Call publication3/export4/composition5.
+  Before signoff found two own defects: incorrect inference.in direction and raw
+  os.open-to-field interruption window. Six initial self-authored controls missed
+  both because their direction matched implementation. Native legacy inference
+  reader independently reads inference.out and writes responses inference.in;
+  its native FileIO acquisition also supplies the existing interruption-safe
+  ownership pattern. Stop own pending commit before land and repair in this leaf.
+- [x] **REPRODUCE / INDEPENDENT RED** — change only normal control to write
+  actual guest request FIFO1/inference.out while old factory still reads FIFO0/
+  inference.in. Selected original_retained_reader test exits1/0.923528500s at
+  23:40:41Z, BlockingIOError EAGAIN at actual read. Separately trace exact actual
+  producer _reader bookkeeping line after raw acquisition, raise original
+  KeyboardInterrupt and test actual captured FD. Old factory strands native
+  reader: interrupted_acquisition test exits1/0.874015459s at23:41:20Z, exact
+  assertion names leak. Control explicitly closes only its captured acquisition
+  before failure so reproduction leaks no native FD. Exact receipts/logs below.
+- [x] **FIX** — sealed MailboxProducerInputs derives only from actual source
+  and matching root-retained state. Install spent owner before checks/open;
+  native FileIO acquires the actual original request FIFO via /dev/fd alias
+  directly, no Python opener returning an unowned integer. Store native owner
+  before numeric field publication; constructor unwind closes it even if numeric
+  publication is interrupted. Necessary OS alias is read-only external reference
+  to a held project-volume FIFO, never project output or another repository.
+  Check live original/current named FIFO, same-device/private/single-link/owner/
+  noninherit/nonblocking/ACL, FileIO identity and non-writable interface; accept
+  native RDONLY or original RDWR alias mode without claiming FD confinement.
+  Current full input/VM/work/profile/cut rechecks, weak original state ref, no
+  raw descriptor getter, supplied body/path/cut/selector, runtime query/key read.
+  Source check covers current reader, complete retained alias survives handle
+  loss, root closes reader before outer scopes; exact first failures retained.
+- [x] **ADDRESSED / FOCUSED CHECK** — canonical project_env python3 -B
+  scripts/run_python_tests.py discover -s scripts/tests -p
+  test_harness_mailbox_producer_inputs.py -v exits0/3.914627375s at
+  2026-11-11T23:47:00Z:7 tests/3.518s, all pass. Each child actually adopts4
+  startup imports/full413136-byte input, real protected work/FIFOs and controlled
+  small boot/8192-byte disk/runtime files. Product Popen/query attempts fail the
+  controls. Independent actual request output bytes remain unread by preparation;
+  original alias/FIFO identity, replacement/flags/current cancellation and spent
+  failed claim hold. Interruption before numeric publication now leaves actual
+  FD EBADF; native FileIO close/fault/reuse retains exact error without retry.
+  Root VM/file scopes close, actual test reader/writer join,0 FD leftovers, GC
+  sees no startup ownership retained. Actual mode field reports2 for completed
+  native macOS aliases, FileIO writable false; no readonly-FD claim inferred.
+- [x] **NO REGRESSION** — initial bank1/0.570252s passed first case and refused
+  next5 because independent native bootstraps reused one interpreter. Correct
+  test isolation to fresh -I/-B/-S child per case and explicit fresh private
+  empty -X pycache_prefix through join, checked empty before/after; no bootstrap
+  guard weakened or cache deleted. Initial6 bank0/3.467010s was insufficient for
+  the two later-discovered defects, not promoted as signoff. Own pending commit
+  PID7543/cwd verified, descendants interrupted; exec13903 returns130, HEAD stays
+  d30a9909. No bad commit landed. Native FileIO correction passes7/3.957939s;
+  /dev/fd native direct probe confirms macOS mode2 despite read-only interface.
+  Final seven above also persist observed access fields. All logs/receipts at
+  target/mailbox-producer-inputs_2026-11-12/{focused-52meh0yi,focused-a_k6w8qj,
+  direction-red-m1mrg1e9,acquisition-red-p68yddzg,corrected-f9afw0fb,
+  native-fileio-bdl94zob,final-dh6212sa}/. Mandatory affected Python controls and
+  normal hooks still required; broad feature verification remains separate.
+- [x] **LOCKSTEP** — final explicit original worker closure changes only
+  harness_mailbox_sources.py/new producer module:94/851425 to95/859552. Separate
+  source main50/369906 unchanged, both namespace303 to304 from one new module;
+  exact schema/profile/entrypoint and selected479 source premises unchanged.
+  No automatic record rewrite/qualification renewal. Messages documents actual
+  original usage, inference.out direction, native ownership/read-only-interface
+  limits, cut/close/unread bytes and physical-only proof. Task/frontier/index/
+  MEMORY current; derive book and normal integrity/Python controls before next
+  ownership. Cleanup due at next clean boundary. No external-repo/submodule
+  write, push or new source/Node/VM/provider/paid qualification.
+- Commit: REASONBRAID-REPAIR-1384 (leaf PEER-COLLAB.4.4.6.4.2.1).

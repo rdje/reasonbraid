@@ -439,6 +439,12 @@ impl PreparedMailboxHostCredentialInputs {
         }
         check(&self.inputs, &self.slot).await
     }
+    /// Stop original key use without a current admission check, waiting for a
+    /// native loan, or retiring storage. Coordinated cleanup must next request
+    /// source EOF and join actual native jobs before closing the stored key.
+    pub fn stop_credential_inputs(&self) {
+        self.slot.files.stop();
+    }
     /// Stop this actual lease without admission/cut checks. Waits for active
     /// terminal borrowed scopes before dropping actual key/FD storage. Native
     /// jobs must still be joined separately; no zeroization/unused/refund proof.

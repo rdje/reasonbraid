@@ -364,6 +364,16 @@ and original-input APIs type-check. Both fixed source records94/851425 and
 other premises/profile/program/qualification IDs preserved. Source/native jobs
 and key storage retirement, actual consumer/clock/coupling/current Node grant/
 producer/composed/full remain separate; main is still unselected.
+Original key admission stop is now separate from waiting/storage retirement.
+The no-argument atomic stop keeps actual key/stdin loan and file storage held
+while typed current checks refuse; separate close waits for actual native loan
+return before draining. Actual paused-loan/two-thread join proof and all9 focused
+cell/loan controls pass; prior same-thread/expiry/slot-loss/poison behavior remains.
+No source signal/Child/job join or storage drain from stop alone. Actual job/Child
+registry/root EOF-before-join-before-key retirement remain before activation.
+Both source records unchanged; selected470 exactly2 reviewed Rust hashes,
+profile/program/qualification IDs preserved. No original Call/Node/grant/full
+qualification or zeroization claim.
 A controlled legacy counterexample also reproduces old response
 facts rebinding to another valid request through a mutable lease field. The lease
 and stream now pin original request identity;10 response/9 completion/9 credential

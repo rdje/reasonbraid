@@ -43,6 +43,11 @@ impl CredentialCell {
     pub(super) fn is_closed(&self) -> bool {
         self.closed.load(Ordering::Acquire)
     }
+    /// Stop admission/current use without waiting for a native loan or
+    /// retiring its actual storage. Cleanup can now request source EOF/join.
+    pub(super) fn stop(&self) {
+        self.closing.store(true, Ordering::Release);
+    }
     fn open(&self) -> Result<(), MailboxHostError> {
         if self.is_closing() {
             return Err(MailboxHostError::CredentialInputsClosed);
@@ -130,7 +135,7 @@ impl CredentialCell {
         Ok(loan)
     }
     pub(super) fn close(&self) -> io::Result<()> {
-        self.closing.store(true, Ordering::Release);
+        self.stop();
         let (mut active, mut poison) = match self.borrower.lock() {
             Ok(active) => (active, false),
             Err(poison) => (poison.into_inner(), true),
@@ -302,6 +307,63 @@ mod tests {
         drop(loan);
         cell.close().unwrap();
         assert!(cell.is_closed() && cell.files.lock().unwrap().is_none());
+    }
+
+    #[test]
+    fn terminal_key_stop_keeps_native_loan_and_storage_until_later_close() {
+        let (_fixture, path) = setup();
+        let cell = cell(&path, Instant::now() + Duration::from_secs(5));
+        std::thread::scope(|scope| {
+            let (ready_tx, ready_rx) = mpsc::channel();
+            let (release_tx, release_rx) = mpsc::channel();
+            let (closing_tx, closing_rx) = mpsc::channel();
+            let (closed_tx, closed_rx) = mpsc::channel();
+            let native_cell = cell.clone();
+            let native = scope.spawn(move || {
+                let loan = native_cell.prepare_stdin().unwrap();
+                ready_tx.send(()).unwrap();
+                if release_rx.recv_timeout(Duration::from_secs(2)).is_err() {
+                    return false; // Always return the actual loan on a red run.
+                }
+                loan.check().is_err()
+                    && loan.borrowed.file.as_ref().unwrap().check().is_ok()
+                    && rustix::io::fcntl_getfd(&loan.reader).is_ok()
+            });
+            let ready = ready_rx.recv_timeout(Duration::from_secs(2)).is_ok();
+            cell.stop();
+            cell.stop(); // Idempotent; neither operation waits for the loan.
+            let retained = ready
+                && !native.is_finished()
+                && cell.is_closing()
+                && !cell.is_closed()
+                && cell.files.lock().unwrap().is_some()
+                && cell.borrower.lock().unwrap().is_some()
+                && cell.check().is_err();
+            let closing_cell = cell.clone();
+            let closer = scope.spawn(move || {
+                closing_tx.send(()).unwrap();
+                let result = closing_cell.close();
+                closed_tx.send(()).unwrap();
+                result
+            });
+            let entered = closing_rx.recv_timeout(Duration::from_secs(2)).is_ok();
+            let waits = closed_rx.recv_timeout(Duration::from_millis(20)).is_err()
+                && !cell.is_closed()
+                && cell.files.lock().unwrap().is_some();
+            // Release and join both actual threads before any assertion.
+            let _ = release_tx.send(());
+            let native_result = native.join();
+            let close_result = closer.join();
+            assert!(retained, "stop retired or waited for an actual native loan");
+            assert!(entered && waits, "close must wait for actual loan return");
+            assert!(
+                matches!(native_result, Ok(true)),
+                "held native file/stdin retired before cleanup"
+            );
+            assert!(matches!(close_result, Ok(Ok(()))));
+            assert!(cell.is_closed() && cell.files.lock().unwrap().is_none());
+        });
+        println!("mailbox key-stop witness: stop returns with actual native key/stdin loan and stored file held, current use refused; separate close waits then consumes storage after actual loan return and both thread joins; no source Child/Node/grant/zeroization proof");
     }
 
     #[test]

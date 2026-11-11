@@ -4151,13 +4151,36 @@ custody and recheck actual file/name/bytes/first cut while the native loan remai
 held. This avoids blocking the check needed by a consumer waiting for a grant.
 The cell and loan retain no original slot, Host or native-job backreference.
 
-Closing stops new/current use first, waits on a condition variable for the active
-native loan, then retires stored key custody. The native loan drops its actual
+`stop_credential_inputs()` first stops checked new/current key use with a
+nonblocking atomic state change. It keeps the actual native loan, stdin and key
+storage held. It performs no current SQL/admission check and remains available
+for cleanup after expiry or current refusal. The separate close operation stops
+admission too, waits on a condition variable for the active native loan, then
+retires stored key custody. The native loan drops its actual
 file Arc before clearing the active marker, so Closed does not precede that
 release. Panic uncertainty stays sticky; actual storage-mutex poison is recovered
 only for cleanup and still returns an error. Close from the borrowing thread
 returns WouldBlock instead of waiting on itself. Drop that loan before retrying
 close. This storage wait never replaces joining native consumer jobs.
+
+The cleanup sequence for a future registered source consumer is explicit:
+
+```rust
+credential.stop_credential_inputs(); // Reject checked use; retain actual storage.
+// Request source EOF and join its actual source/native jobs through their owner.
+credential.close_credential_inputs()?; // Only now wait/drain stored key custody.
+```
+
+Stop alone does not signal or join a source or retire storage. Root integration
+with actual source/native job ownership remains the next stage before activation.
+An actual native-thread control retains its private key/stdin loan through stop:
+current checks refuse, the held underlying key-file guard and stdin FD remain
+live, and separate close waits until actual loan return. Both actual threads are
+joined before assertions. All nine focused cell/loan controls pass, including the
+earlier same-thread close, original expiry, private-slot loss and poison cases.
+No timing bound, provider revocation, memory zeroization or original Call grant
+is inferred. Only two reviewed Rust hashes change in the470 selected premises;
+both fixed source records and qualification identifiers remain unchanged.
 
 An actual held credential adds `prepare_credential_stdin()`, accepting no key,
 descriptor, callback, command or replacement cut:

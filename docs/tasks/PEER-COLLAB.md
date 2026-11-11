@@ -37649,11 +37649,48 @@ silently promoted.
                           type-check. Both source records unchanged, selected470
                           exact5 reviewed Rust hashes/no qualification renewal.
                       - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3`
-                        Status: `pending`
+                        Status: `active`
                         Goal: Source/native jobs retained before waits, actual
                           source shutdown and joins before key-cell storage
                           retirement. Stop admission separately; never hold
                           metadata mutex across native/grant waits.
+                        Decomposition: nonblocking key admission stop1, actual
+                          terminal source/native job registry and Child custody2,
+                          original root stop/source EOF/job joins/key retirement3.
+                          No source activation until all three are complete.
+                        - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3.1`
+                          Status: `done`
+                          Owner: REASONBRAID-REPAIR-1370 before code,
+                            cleanba0f086a/brief0, actual hooks0/235.596965s.
+                          Goal: original key-cell nonblocking stop rejects new/
+                            current key use while retaining actual native loan/
+                            stored key file. Separate explicit close still waits
+                            for actual loan return then retires storage, preserving
+                            same-thread refusal/poison semantics. No new child.
+                          Acceptance: actual held key/stdin loan and paused native
+                            thread; stop returns before loan release, current use
+                            refuses, actual file/header still held, later close
+                            waits then consumes actual storage after return.
+                            Focused cell/loan checks and original APIs type-check;
+                            root/source job ordering remains next2/3 before use.
+                          Completion: R1370 actual native loan/key/stdin held
+                            through nonblocking stop; current checks refuse and
+                            storage stays live. Separate close waits then retires
+                            after actual loan return/both thread joins. Nine
+                            cell/loan controls0/20.131151s/type-check; both source
+                            records unchanged, selected470 exact2 reviewed hashes.
+                        - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3.2`
+                          Status: `pending`
+                          Goal: actual terminal source/native jobs and Child
+                            retained before wait; no supplied job/phase/Child from
+                            callers, no Host/root/slot ownership cycles. Consume
+                            same first failure/actual handles after canceled wait.
+                        - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3.3`
+                          Status: `pending`
+                          Goal: original cleanup closes registration/stops key
+                            admission/requests source EOF before waiting, joins
+                            actual source/native jobs before key storage retire,
+                            including incomplete claims and canceled cleanup.
                       - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.4`
                         Status: `pending`
                         Goal: Original actual credential/endpoint consumer
@@ -41618,7 +41655,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3` | `pending` | R1369 fixed source environment/untouched builder retained before final wait; next original source/native job registration and stop-versus-key-storage retirement, then actual consumer/clock; coupling/grant/producer later |
+| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3.2` | `pending` | R1370 nonblocking key stop/actual loan/storage retention complete; next actual terminal source/native jobs and Child custody, then original root source EOF/joins before key retirement; consumer/clock/grant later |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -74319,3 +74356,65 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   clean before jobs/key3. No other repository/submodule write or push. Original
   Call and composed/full proof keep their existing owners.
 - Commit: REASONBRAID-REPAIR-1369 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.2).
+
+
+## Change record — PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3.1
+
+- Change record: 2026-11-11 | REASONBRAID-REPAIR-1370 | Separate key admission stop from storage retirement
+- Behavior: no-argument stop_credential_inputs marks the actual original key cell
+  closing without a current admission check, native loan wait or storage drain.
+  Typed current/new key checks refuse; actual loan/stdin/file storage stay held.
+  Existing close stops admission then waits for actual loan return before drain.
+- Limits: actual key/stdin loan/thread/storage proof only; stop alone signals no
+  source, joins no Child/job, retires no key storage and proves no zeroization or
+  provider revocation. No runtime/Node/grant/source-use/paid/refund qualification.
+  Actual source/native job registry2/root EOF-join-key ordering3 remain before
+  activation; original consumer/clock/coupling/grant/producer/composed/full later.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — actualba0f086a/R1369/hooks0/235.596965417s,
+  brief0/untracked/Git clean consumed before R1370 ownership/code. Read actual
+  key-cell closing/borrower/condvar/file Arc/loan Drop, public original close,
+  original reader/native/root cleanup ordering, roadmap14.3/14.6/17.4/book.
+  Coordinated source cleanup needs to stop admission without first blocking on
+  the native key loan it must cancel/join. Existing close already stores closing
+  before waiting; expose that same bounded atomic operation separately, preserve
+  storage wait/poison/same-thread behavior. Decompose jobs/key3.3 into3 safe stages.
+- [x] **FIX** — terminal cell.stop performs original closing Release store only;
+  existing close calls it then unchanged borrower/condvar/storage drain. Public
+  original alias stop accepts no cell/FD/key/callback/deadline and performs no
+  current SQL/admission check. Cleanup remains available after expiry/current
+  refusal. Storage is retained until separate close; no command/reader/start/
+  cleanup job added and current metadata locks remain brief. Actual original
+  source EOF and native joins still need next2/3 before key storage retirement.
+- [x] **ADDRESSED / FOCUSED** — canonical project_env cargo test -p
+  reasonbraid-node --lib mailbox_credential_cell::tests:: --jobs1 -- --nocapture
+  --test-threads=1 exits0/20.131151041s at02:03:36Z, compilation18.52s,
+  9 tests/229 filtered/0.41s. New actual private key/stdin native loan pauses on
+  its acquiring thread. Stop twice returns before release with actual borrower/
+  key storage still retained, closing true/closed false/current check refused.
+  Separate closer enters/waits while actual file remains held; native observes
+  typed loan refusal but held underlying key-file guard/stdin FD remain live.
+  Release and consume both actual thread joins before assertions; closer then
+  succeeds/storage closed/actual file cell drained. No elapsed stop guarantee
+  inferred from timing. Native thread has bounded release wait for safe red runs.
+  Full rust.log/actual receipt retained under target/mailbox-key-stop_2026-11-11.
+  Actual admission02:03:13Z73% free, cargo jobs1/testthreads1/planned<3GiB, serial/
+  no measured peak/idle claim. No source/provider/VM Child started.
+- [x] **NO REGRESSION** — same focused9-case bank includes all8 prior actual
+  loan/cell controls: independent current metadata during native borrow, original
+  cut/one-shot header/EOF and512-byte key, same-thread close refusal, actual close
+  wait/storage drain, private-slot loss/native storage custody, storage poison
+  and borrower panic. Expected controlled panic/poison diagnostics retained;
+  all actual threads/FD scopes consumed, conservative poison unchanged. New
+  original API type-checks. No unrelated Rust/native/Python/full matrix repeated;
+  completed source environment and product Python scripts unchanged.
+- [x] **LOCKSTEP** — both fixed source records unchanged: preparation94/851425
+  bytes, consumer50/369906 bytes/namespace303. Selected470 exactly2 reviewed Rust
+  hashes only, original credential stop API and terminal cell/physical control.
+  All other source entries/profile/program/eight qualification IDs preserved;
+  no generic blessing/runtime renewal. Book documents stop/held-storage/later
+  EOF-join-close sequence and actual limits, task/frontier/index/MEMORY current.
+  Freeze/derive pages/normal commit/brief0/clean before terminal jobs/Child2.
+  No other repository/submodule write or push; original root integration/Call/
+  composed/full verification stay separately owned.
+- Commit: REASONBRAID-REPAIR-1370 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.3.1).

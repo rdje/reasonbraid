@@ -6,6 +6,7 @@ record must be listed below (the MEMORY-ARCH doctrine check enforces it). New re
 
 | Record | Type | One-line hook |
 | --- | --- | --- |
+| [2026-11-12 Mailbox input leases flow from publisher to source](2026-11-12_mailbox-input-leases-flow-from-publisher-to-source.md) | fact and dependency correction | Original guest publishes eight leases to the source endpoint; prepare the mailbox producer/export interface before consumer coupling, retaining all activation and qualification gates. |
 | [2026-11-10 Native key custody allows current checks](2026-11-10_key-custody-allows-current-metadata-checks.md) | repaired native custody design | R1347 preserves actual file/loan/close lifetime while current checks use a short lock; fixed native consumer/grant/joins remain separate. |
 | [2026-11-10 Current monitored host requires exact qualification](2026-11-10_current-monitored-host-qualification-gap.md) | exact-host prerequisite resolved | R1342 public counters/all8 monitored controls qualify exact27.2.1 before support; R1343 actual full mailbox synthetic TLS passes, original Node/source/VM/paid scope remains separate. |
 | [2026-11-08 Native GitHub authentication is read-only input](2026-11-08_native-github-auth-is-read-only-input.md) | fact and operational constraint | Project-local XDG isolation can hide an existing native gh login; reuse only that authorized profile read-only for the specific operation, keep writable stores local and forward credential get only. |

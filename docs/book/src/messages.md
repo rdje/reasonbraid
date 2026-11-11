@@ -4652,6 +4652,25 @@ remain separately owned. Three new Rust modules and13 reviewed Rust inputs move
 the selected premise set from476 to479; Python/source records and qualification
 identifiers remain unchanged.
 
+The eight input leases travel **from the original guest publisher to the source
+child**. Rust creates the pair and retains its actual association: the guest gets
+the publisher end, and the source inherits the opposite end on stdio1. Source
+input written at the guest end is read by the source; private replies use the
+separate reply pipe back to the guest. Sending an input capsule from Rust's
+source endpoint would reach the guest rather than the source child sharing that
+endpoint.
+
+The source's existing receiver retains its actual received capsule. The original
+mailbox producer must retain its Call/input files and exact publisher slot while
+performing the once export. That original producer/export interface is the next
+implementation prerequisite for consumer lease coupling. The legacy
+`GuestInputSender` requires its exact legacy `GuestBrokerCall`; protocol5 mailbox
+labels cannot substitute an original owner. Producer preparation may precede
+consumer continuation, while actual execution still requires completed consumer,
+original endpoint/received-lease coupling and a fresh per-call grant. The native
+pair control passes physical bidirectional association; it establishes no
+original mailbox Call, received leases, Ready, key coupling or spending authority.
+
 Environment preparation claims before SQL waits and retains the installed program,
 private work/cache and actual `Command` before the final wait. Canceled or failed
 preparation cannot issue another environment; any constructed resources remain on

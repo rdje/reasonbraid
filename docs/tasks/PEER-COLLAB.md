@@ -38110,18 +38110,21 @@ silently promoted.
                               original Call positive remains3.6/producer-owned.
                           - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.3.2`
                             Status: `pending`
-                            Goal: retain exact original eight terminal input
-                              leases/metadata from actual typed file owners,
+                            Goal: couple actual source-received eight input
+                              leases with original typed publisher/file owners,
                               including bound work certificate; no role/FD/label
-                              reconstruction. Current original key/cut/custody,
-                              fixed capsule bounds and actual receiver agreement.
+                              reconstruction. Publisher-side producer interface
+                              4.4.6.4.2 precedes continuation; no Rust input send
+                              from source endpoint. Current original key/cut/
+                              custody and actual receiver agreement required.
                           - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.3.3`
                             Status: `pending`
-                            Goal: fixed once native actual eight-lease handoff
-                              through original pair, retain handle before waits/
-                              I/O and consume before key storage. Focused actual
-                              transfer/cancel/expiry/refusal/current/joins; no
-                              Ready/use grant, original positive later producer.
+                            Goal: coordinate actual original publisher-side
+                              once eight-lease export/source adoption through
+                              original pair, actual producer/source native joins
+                              before key storage. Focused transfer/cancel/expiry/
+                              refusal/current/joins after producer interface;
+                              no Rust source-end send, Ready or source-use grant.
                         - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.4`
                           Status: `pending`
                           Goal: consume actual bounded source Ready after actual
@@ -38174,12 +38177,44 @@ silently promoted.
               receipt/terminal flag or copied usage proof; focused actual fault/
               cancel/replay/unknown holds then complete path6, broad9 later.
         - ID: `PEER-COLLAB.4.4.6.4`
-          Status: `pending`
+          Status: `active`
+          Dependency clarification: original producer preparation/export interface
+            must precede consumer8 continuation; actual execution/activation still
+            follows completed2/3 and original coupling/fresh grant. No source-side
+            Rust sender can publish to its own inherited producer endpoint.
           Goal: once-only actual mailbox producer/SDK/guest/source execution with
             retained original Child/native join/first errors/absolute cut/answers,
             current final admission and qualified action boundary before opt-in.
           Acceptance: decompose actual interfaces after2/3; selected native
             synthetic positive/refusal/cancel/join/unknown, no provider truth.
+          - ID: `PEER-COLLAB.4.4.6.4.1`
+            Status: `done`
+            Owner: REASONBRAID-REPAIR-1383 before documentation changes;
+              clean3fbe07ff/brief0/main ahead102, normal hooks227s green.
+            Goal: repair forward producer/consumer lease dependency and endpoint
+              direction before more code. Native pair/control plus actual Python
+              sender/receiver ancestry, durable contract and truthful book.
+            Acceptance: fixed publisher-to-source eight rights direction, no
+              source-end Rust send/owner from DATA; bounded producer preparation
+              split before consumer continuation, activation after original gates.
+          - ID: `PEER-COLLAB.4.4.6.4.2`
+            Status: `pending`
+            Goal: original mailbox producer Call/source-input preparation and
+              once publisher-side export interface from actual retained startup/
+              input/profile/work/source-slot/cut. Decompose before code; no caller
+              path/body/FD/call-label owner, no legacy GuestBrokerCall widening.
+            Acceptance: source custody and cancellation/expiry/alias/fault controls
+              plus original no-selector factory; no VM/provider execution before
+              consumer/current coupling/fresh grants. Native positives separately
+              scoped from original Call/consumer/composed/full qualification.
+          - ID: `PEER-COLLAB.4.4.6.4.3`
+            Status: `pending`
+            Goal: actual once producer execution/SDK/guest/native Call and reply
+              path after complete consumer/coupling/grant contracts; retain Child/
+              threads/first errors/cut/answers before original accounting/joins.
+            Acceptance: decompose actual runtime/Call interfaces after4.2/3,
+              focused synthetic positive/refusal/cancel/join/unknown and original
+              source custody, no provider/paid/full truth from DATA or phases.
         - ID: `PEER-COLLAB.4.4.6.5`
           Status: `pending`
           Goal: compose actual host seam with Node5.5.2.2.2 start phase under same
@@ -42082,7 +42117,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.3.2` | `pending` | R1382 original/work certificate binding passes4 physical controls; next actual original eight terminal leases/metadata, then fixed native handoff. Original Call/SQL/Ready/grant/full remain later |
+| 1 | `PEER-COLLAB.4.4.6.4.2` | `pending` | R1383 native/source contract confirms guest publisher sends eight rights to source; prepare original mailbox producer/export owner before consumer continuation, no source-end Rust send/activation waiver |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -75782,3 +75817,65 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   cross-cutting lesson. This is the planned input-binding feature, not a TLS or
   original source-origin finding established by equal bytes.
 - Commit: REASONBRAID-REPAIR-1382 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.3.1).
+
+
+## Change record — PEER-COLLAB.4.4.6.4.1
+
+- Change record: 2026-11-12 | REASONBRAID-REPAIR-1383 | Preserve publisher-to-source lease direction and prepare its original producer first
+- Behavior: execution plan now explicitly places original mailbox producer/input/
+  once publisher-side export interface before consumer eight-lease continuation.
+  Actual execution/activation still follows consumer/coupling/fresh grant gates.
+  A Rust send from the source endpoint is excluded: the source child inherits
+  that endpoint and reads bytes from the opposite guest publisher.
+- Limits: direction/dependency repair backed by focused native pair control and
+  actual source consumers/producers, not implemented mailbox producer/export,
+  original Call/SQL/eight-receive/Ready/key/source-origin/grant/runtime/full proof.
+  Remaining producer4.2/4.3, consumer3.5.3.2/3.5.3.3/3.5.4, exact coupling
+  PEER-COLLAB.4.4.6.3.2.4.2.2.3.2.2.2 and fresh grant
+  PEER-COLLAB.4.4.6.3.2.4.2.3 remain owned. No source protocol/authority change.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — clean3fbe07ff/R1382 normal hooks227s green,
+  brief0/untracked/main ahead102 consumed before R1383 documentation ownership.
+  During next-slice contract recovery, read actual SerialChannels publisher pool,
+  GuestSourceProducer.attach_source_stdio, source endpoint factory and native
+  assert_source_pair_for_test. Actual GuestInputSender._sources/publish borrows
+  exact GuestBrokerCall and sends eight rights from guest source slot; original
+  GuestCallExchange publishes Call then source export. Fixed mailbox source
+  receives on inherited stdio1; default mailbox main stays preparation/EOF.
+  Current MailboxCallData is DATA, not that legacy original sender owner.
+- [x] **REPRODUCE / DIRECTION** — existing original-pair assertion writes source
+  bytes at publisher.input and reads producer.input, then writes producer.reply
+  and reads publisher.reply; source stdio attaches a clone of producer.input.
+  Thus sending rights from the source endpoint reaches the guest rather than
+  the source child. This matters before implementing consumer8/native handoff;
+  a physical Rust file set/labels cannot create the missing original publisher.
+  Prior plan said producer interfaces after2/3 while consumer continuation needed
+  actual producer-owned source leases. Split forward preparation from activation
+  rather than invent a source-end sender or treat received pins as owners.
+- [x] **FIX / LOCKSTEP** — durable decision
+  docs/decisions/2026-11-12_mailbox-input-leases-flow-from-publisher-to-source.md
+  plus index/book explains actual direction and prerequisites. Producer parent4
+  becomes active with completed contract repair4.1, pending original preparation/
+  export4.2 and gated actual execution4.3. Consumer eight-lease goals now require
+  actual publisher interface/coupling and preserve key/cut/current/joins. Current
+  book usage keeps R1381 no-argument writer and R1382 work certificate useful;
+  producer/Ready/grant/full limits stay explicit. MEMORY/frontier/index advance
+  to4.2; derive book views. No executable or source-premise input changes.
+- [x] **ADDRESSED / FOCUSED NATIVE CONTROL** — canonical project_env cargo test
+  -p reasonbraid-node --lib
+  mailbox_source_endpoint_retains_exact_original_pairs_after_caller_alias_loss
+  --jobs1 -- --nocapture --test-threads=1 exits0/13.284125834s at
+  2026-11-11T23:22:03Z:1 passed/273 filtered,0.00s bank, no warnings. Actual two
+  original pairs preserve source and reply association after caller alias loss;
+  native helper exercises publisher-to-producer bytes and producer-to-publisher
+  reply. Evidence retained at
+  target/mailbox-source-direction_2026-11-12/focused-gih46h6b/. No copied DATA
+  constructor, synthetic new original Call or SDK/export permission inferred.
+- [x] **NO REGRESSION / LIMITS** — documentation-only execution correction;
+  completed R1381/R1382 code and selected479 source premises unchanged. No broad
+  suite between slices. Normal integrity hooks/book gates remain active. Original
+  mailbox producer API is next, not considered implemented by legacy sender or
+  this native pair check. No provider/VM/paid/accounting/qualification promotion,
+  external repository/submodule write or push. Non-routine direction risk surfaced
+  explicitly in session; this record owns the repair and scheduled implementation.
+- Commit: REASONBRAID-REPAIR-1383 (leaf PEER-COLLAB.4.4.6.4.1).

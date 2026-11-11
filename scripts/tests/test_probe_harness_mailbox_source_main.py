@@ -20,7 +20,8 @@ def report_data():
     report=original_data()
     report.pop('native_children')
     report.update(scope=probe.SCOPE,source_entrypoint=probe.ENTRY,work='target/private/main-example',
-        source_native_child_count=None,source_native_rows_observed=False,runtime_qualification_renewed=False)
+        source_native_child_count=None,source_native_rows_observed=False,runtime_qualification_renewed=False,
+        source_read_error_kind=None,source_error_log=None,response_not_created=False)
     body=probe.full_response(probe.ANSWER)
     report['source']={**dict.fromkeys(probe.SOURCE_FLAGS,True),'response_bytes':len(body),
         'response_sha256':hashlib.sha256(body).hexdigest(),'calls':1,'input_tokens':1,'output_tokens':1}

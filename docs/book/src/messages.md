@@ -3601,7 +3601,8 @@ through actual source scope cleanup: exiting immediately after reading completio
 labels correctly caused the source's final current check to refuse. This check
 and the original cut remain unchanged. The original Rust94-file custody control
 also passes. The actual full TLS main positive now passes as described next;
-protocol/TLS/reflection refusals and cancel/pending proof remain separate.
+the protocol refusals below also pass. TLS/reflection and cancel/pending-main
+proof remain separate.
 
 This main remains **unselected**. The reviewed flat closure still starts from
 the existing EOF-only preparation main, which is unchanged. It now includes the
@@ -3655,12 +3656,53 @@ faults and invented native rows/counts. DATA grading itself creates no owner or
 native authority.
 
 `diagnostic_qualified: true` applies to this bounded synthetic positive. The
-source main remains unselected; protocol/EOF/cut/TLS/reflection refusal and real
-cancel/pending-main proofs remain separately owned. Original Node/source/key/
+source main remains unselected; the protocol/EOF/cut refusals below now pass,
+while TLS/reflection and real cancel/pending-main proofs remain separately owned. Original Node/source/key/
 cut/fresh grant/producer/VM/paid/accounting/composed/full qualification is pending.
 Fixed94 files/851,425 bytes and selected470 whole source premises remain
 unchanged. Only the reviewed namespace grows297→298 for this diagnostic; no
 profile/program/qualification identifier is renewed.
+
+#### Refuse original protocol faults before a POST
+
+Run the fixed protocol diagnostic without selecting a case:
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/probe_harness_mailbox_source_main_protocol.py
+```
+
+It executes four closed cases against the same unchanged isolated main, actual
+three/eight-role publication and complete original input/request. Each source
+first publishes matching Ready. The parent keeps its key/input/fixture scopes
+through actual source exit and consumes source-group cleanup only afterward.
+
+| Case | Actual observation |
+| --- | --- |
+| Parent EOF before dispatch | Source exit0, no dispatch or private response/completion, no POST, no error log |
+| Zero dispatch length | Source exit1, bounded-frame refusal in the private source trace, no POST/body |
+| Foreign complete Call | Source exit1, original Call-label mismatch in the private trace, no POST/body |
+| Dispatch after original wait cut | Parent waits5.1s after Ready while its original key/overall cut stays live; source exit1 under the earlier captured dispatch cut, no POST/body |
+
+All four now pass with no fixture HTTP requests and no private response file.
+The three invalid/expired cases keep their actual `source-error.log`; the
+parent's source-exit-aware read records missing response bytes after actual
+unreaped source exit. It does not pretend to observe EOF while still holding
+original writer copies. Source internal native rows/counts stay unobserved.
+Missing response extent, SHA and usage remain null, not invented zero values.
+
+The eight parent-created native children across these cases, owned pipes/stdio
+copies, fixture threads, held input/key scopes are consumed. Key/request bytes
+remain unchanged, key is current through source join and the private lookup stays
+empty. Three DATA/selector controls and the directly affected positive bank pass;
+one actual full TLS positive also passes again. This is diagnostic evidence for
+protocol behavior, not known-unused accounting, refund, safe retry, current Node
+permission or an outer completed call. Even clean EOF/exit0 cannot supply those
+authorities. No source-main guard or timer is weakened.
+
+Only the reviewed protocol diagnostic is added to the namespace (298→299).
+Fixed94/851,425 bytes, selected470 sources/all hashes/profile/program/eight
+qualification identifiers remain unchanged. TLS/trust/reflection and actual
+held-POST cancellation/pending-cleanup main proofs are still separately owned.
 
 #### Exercise the source transport in an isolated process
 

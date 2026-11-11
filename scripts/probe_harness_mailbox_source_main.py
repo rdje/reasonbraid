@@ -37,6 +37,7 @@ from probe_harness_provider_tls import material, completed
 
 SCOPE='actual-fixed-source-main-full-mailbox-tls-diagnostic'
 ENTRY='scripts/harness_mailbox_source_worker.py'
+PROTOCOL_CASES=('parent-eof','zero-dispatch','foreign-call','expired-dispatch')
 PARENT_FLAGS=('validated_before_key_creation','raw_request_unchanged','key_file_unchanged',
     'parent_held_fds_closed','parent_children_reaped','parent_child_pipes_closed',
     'source_group_cleanup_confirmed','source_stdio_copies_closed','fixture_threads_consumed',
@@ -47,7 +48,8 @@ REPORT_FIELDS=frozenset(PARENT_FLAGS)|{'scope','case','source_entrypoint','work'
     'input_bytes','input_sha256','request_bytes','request_sha256','source_native_child_count',
     'source_native_rows_observed','live_provider_calls','vm_starts','original_node_qualified',
     'production_transport_qualified','launch_qualified','runtime_qualification_renewed',
-    'source','source_exit','http_requests','material','closed_key','closed_stdin','parent_native_children'}
+    'source','source_exit','http_requests','material','closed_key','closed_stdin','parent_native_children',
+    'source_read_error_kind','source_error_log','response_not_created'}
 
 
 class _SourceEnded(store.Refused):
@@ -87,11 +89,13 @@ def _message(fd,parser,child,cut):
     return parser(_read(fd,size,child,cut))
 
 
-def _exchange(profile,work,body,ca,key,source,port,call_value,cache):
+def _exchange(profile,work,body,ca,key,source,port,call_value,cache,case):
     owned.available()
     child,failure=None,None
     cleanup=[]
-    result={}
+    observed={**dict.fromkeys(SOURCE_FLAGS,False),'response_bytes':None,'response_sha256':None,
+              'calls':None,'input_tokens':None,'output_tokens':None}
+    result={'source':observed,'source_read_error_kind':None}
     with _channels() as (bootstrap,child_bootstrap,bridge,child_bridge,pairs):
         (incoming,node_write),(node_read,outgoing),(reply_read,reply_write)=pairs
         environment={'PATH':os.environ.get('PATH',os.defpath),'LANG':'C','LC_ALL':'C',
@@ -128,25 +132,42 @@ def _exchange(profile,work,body,ca,key,source,port,call_value,cache):
             ready=_message(node_read.fd,wire.parse_ready,child,key.deadline)
             if ready.call!=expected or ready.response_bytes!=wire.MAX_RESPONSE_BYTES:
                 raise store.Refused('complete original source-main Ready required')
+            observed['ready_matched']=True
             key.check();body.check();ca.check()
-            transfer(node_write.fd,wire.dispatch_frame({'protocol':5,'kind':wire.DISPATCH,
-                'call':call_value,'response_bytes':wire.MAX_RESPONSE_BYTES}),key.deadline,writing=True)
-            response=_message(reply_read.fd,wire.parse_response,child,key.deadline)
-            if response.call!=expected:
-                raise store.Refused('original source-main response Call required')
-            raw=_read(reply_read.fd,response.response_bytes,child,key.deadline)
-            if hashlib.sha256(raw).hexdigest()!=response.response_sha256:
-                raise store.Refused('complete original source-main body digest required')
-            complete=_message(node_read.fd,wire.parse_completed,child,key.deadline)
-            if (complete.call!=expected or complete.response_bytes!=len(raw)
-                    or complete.response_sha256!=response.response_sha256):
-                raise store.Refused('same original source-main completion required')
-            key.check()
-            work.create_file('source-response.raw',raw,maximum=wire.MAX_RESPONSE_BYTES)
-            result.update(source={'ready_matched':True,'dispatch_sent':True,'response_received':True,
-                'completion_received':True,'complete_call_matched':True,'response_bytes':len(raw),
-                'response_sha256':response.response_sha256,'calls':complete.calls,
-                'input_tokens':complete.input_tokens,'output_tokens':complete.output_tokens})
+            if case=='parent-eof':
+                node_write.close()
+            else:
+                dispatched=dict(call_value)
+                if case=='foreign-call':dispatched['request_sha256']='0'*64
+                frame=wire.dispatch_frame({'protocol':5,'kind':wire.DISPATCH,
+                    'call':dispatched,'response_bytes':wire.MAX_RESPONSE_BYTES})
+                if case=='zero-dispatch':frame=b'\0'*4
+                if case=='expired-dispatch':
+                    # Source captured its five-second wait before Ready I/O.
+                    # Parent key/overall cut remains live; no new source timer.
+                    time.sleep(5.1)
+                    key.check()
+                transfer(node_write.fd,frame,key.deadline,writing=True)
+                observed['dispatch_sent']=True
+                try:
+                    response=_message(reply_read.fd,wire.parse_response,child,key.deadline)
+                    if response.call!=expected:
+                        raise store.Refused('original source-main response Call required')
+                    raw=_read(reply_read.fd,response.response_bytes,child,key.deadline)
+                    if hashlib.sha256(raw).hexdigest()!=response.response_sha256:
+                        raise store.Refused('complete original source-main body digest required')
+                    complete=_message(node_read.fd,wire.parse_completed,child,key.deadline)
+                    if (complete.call!=expected or complete.response_bytes!=len(raw)
+                            or complete.response_sha256!=response.response_sha256):
+                        raise store.Refused('same original source-main completion required')
+                    key.check()
+                    work.create_file('source-response.raw',raw,maximum=wire.MAX_RESPONSE_BYTES)
+                    observed.update(response_received=True,completion_received=True,complete_call_matched=True,
+                        response_bytes=len(raw),response_sha256=response.response_sha256,calls=complete.calls,
+                        input_tokens=complete.input_tokens,output_tokens=complete.output_tokens)
+                except _SourceEnded as error:
+                    if case=='positive':raise
+                    result['source_read_error_kind']=type(error).__name__
             # Reading completion is earlier than the source's final current
             # check. Keep its actual control writer/key/inputs until source exit.
             while not owned.exited_unreaped(child):
@@ -196,6 +217,8 @@ def qualifies(report):
             and type(report['source_exit']) is int and report['source_exit']==0
             and type(report['parent_native_children']) is int and report['parent_native_children']==2
             and report['source_native_child_count'] is None and report['source_native_rows_observed'] is False
+            and report['source_read_error_kind'] is None and report['source_error_log'] is None
+            and report['response_not_created'] is False
             and type(report['input_bytes']) is int and report['input_bytes']==len(original)
             and report['input_sha256']==hashlib.sha256(original).hexdigest()
             and type(report['request_bytes']) is int and report['request_bytes']==len(raw)
@@ -215,10 +238,47 @@ def qualifies(report):
         return False
 
 
-def run():
+def qualifies_protocol(report):
+    """Protocol refusal DATA only, never known-unused/refund or replay authority."""
+    try:
+        if (type(report) is not dict or set(report) not in (REPORT_FIELDS,REPORT_FIELDS|{'diagnostic_qualified'})
+                or report['case'] not in PROTOCOL_CASES or type(report['source']) is not dict):
+            return False
+        case=report['case'];source=report['source'];original=sample_bytes();raw=request_bytes(original)
+        error_log=report['work']+'/attempts/call-1/source-error.log'
+        return (report['scope']==SCOPE and report['source_entrypoint']==ENTRY
+            and monitor.supported_host_profile(report['host_profile'])
+            and all(report[name] is True for name in PARENT_FLAGS if name!='response_readback_matches')
+            and report['response_readback_matches'] is False and report['response_not_created'] is True
+            and report['source_native_child_count'] is None and report['source_native_rows_observed'] is False
+            and type(report['parent_native_children']) is int and report['parent_native_children']==2
+            and type(report['source_exit']) is int and report['source_exit']==(0 if case=='parent-eof' else 1)
+            and report['source_read_error_kind']==(None if case=='parent-eof' else '_SourceEnded')
+            and report['source_error_log']==(None if case=='parent-eof' else error_log)
+            and type(report['http_requests']) is list and not report['http_requests']
+            and report['closed_key']['state']==report['closed_stdin']['state']=='closed'
+            and type(report['input_bytes']) is int and report['input_bytes']==len(original)
+            and report['input_sha256']==hashlib.sha256(original).hexdigest()
+            and type(report['request_bytes']) is int and report['request_bytes']==len(raw)
+            and report['request_sha256']==hashlib.sha256(raw).hexdigest()
+            and set(source)==set(SOURCE_FLAGS)|{'response_bytes','response_sha256','calls','input_tokens','output_tokens'}
+            and source['ready_matched'] is True and source['dispatch_sent'] is (case!='parent-eof')
+            and all(source[name] is False for name in ('response_received','completion_received','complete_call_matched'))
+            and all(source[name] is None for name in ('response_bytes','response_sha256','calls','input_tokens','output_tokens'))
+            and completed(report['material'],success=True)
+            and all(type(report[name]) is int and report[name]==0 for name in ('live_provider_calls','vm_starts'))
+            and all(report[name] is False for name in ('original_node_qualified','production_transport_qualified',
+                'launch_qualified','runtime_qualification_renewed')))
+    except (KeyError,TypeError,ValueError):
+        return False
+
+
+def _run_case(case):
+    if type(case) is not str or case not in ('positive',*PROTOCOL_CASES):
+        raise store.Refused('fixed source-main diagnostic case required')
     original=sample_bytes();raw=request_bytes(original)
     relative='target/harness-gateway-probes/mailbox-source-main/'+uuid.uuid4().hex
-    report={'scope':SCOPE,'case':'positive','source_entrypoint':ENTRY,'work':relative,
+    report={'scope':SCOPE,'case':case,'source_entrypoint':ENTRY,'work':relative,
         'host_profile':monitor.host_profile(),'input_bytes':len(original),'input_sha256':hashlib.sha256(original).hexdigest(),
         'request_bytes':len(raw),'request_sha256':hashlib.sha256(raw).hexdigest(),
         'source_native_child_count':None,'source_native_rows_observed':False,'live_provider_calls':0,'vm_starts':0,
@@ -265,9 +325,14 @@ def run():
                         CredentialStdin(key) as source:
                     held.extend((key.fd,body.fd,ca.fd,source.fd))
                     with server(call_work,request,value,'positive',mailbox_answer=ANSWER) as (port,state):
-                        report.update(_exchange(profile,call_work,body,ca,key,source,port,value_call,cache))
+                        report.update(_exchange(profile,call_work,body,ca,key,source,port,value_call,cache,case))
                     report.update(http_requests=state['requests'],fixture_threads_consumed=state['threads_consumed'])
-                    report['response_readback_matches']=call_work.read_file('source-response.raw',maximum=wire.MAX_RESPONSE_BYTES)==full_response(ANSWER)
+                    present=(store.ROOT/call_work.relative/'source-response.raw').exists()
+                    report['response_not_created']=not present
+                    report['response_readback_matches']=(present and
+                        call_work.read_file('source-response.raw',maximum=wire.MAX_RESPONSE_BYTES)==full_response(ANSWER))
+                    log=call_work.relative+'/source-error.log'
+                    report['source_error_log']=log if (store.ROOT/log).exists() else None
                     report['raw_request_unchanged']=call_work.read_file('request.json',maximum=MAX_REQUEST_BYTES)==raw
                     key.check()
                 report['closed_stdin']=source.receipt()
@@ -278,8 +343,12 @@ def run():
         report.update(parent_native_children=len(children),parent_children_reaped=all(child.returncode is not None for child in children),
             parent_child_pipes_closed=all(pipe is None or pipe.closed for child in children for pipe in (child.stdout,child.stderr)))
         if value in json.dumps(report):raise store.Refused('source-main public diagnostic material refused')
-    report['diagnostic_qualified']=qualifies(report)
+    report['diagnostic_qualified']=(qualifies(report) if case=='positive' else qualifies_protocol(report))
     return report
+
+
+def run():
+    return _run_case('positive')
 
 
 if __name__=='__main__':

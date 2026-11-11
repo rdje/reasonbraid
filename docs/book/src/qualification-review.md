@@ -296,6 +296,17 @@ Fixed94/851425 bytes and selected470 sources unchanged; namespace297->298 adds
 only the reviewed diagnostic, no profile/program/qualification renewal. Main
 protocol/TLS/reflection refusals, cancel/pending, original consumer/Node/fresh
 grant/producer/VM/paid/accounting/composed/full remain separately owned.
+Actual unchanged-main pre-dispatch EOF, zero frame, foreign Call and expired
+original wait-cut cases now pass too. All publish matching Ready, then no POST/
+private response; EOF exits0 without error, invalid/expired cases exit1 with
+actual private traces. All8 parent-created native children/pipes/stdio/fixture/
+key/input scopes consumed, key current through source exit-before-signals.
+Source-internal rows/counts remain unknown and missing usage stays null; no
+known-unused/refund authority inferred. Three new and three affected DATA/selector
+controls pass, plus one actual full TLS positive. Namespace298->299 adds only
+the protocol diagnostic; whole94/851425-byte and selected470 source premises/
+qualification IDs unchanged. Real TLS/reflection, cancel/pending-main and original
+consumer/Node/grant/producer/VM/paid/accounting/full proof remain later.
 A controlled legacy counterexample also reproduces old response
 facts rebinding to another valid request through a mutable lease field. The lease
 and stream now pin original request identity;10 response/9 completion/9 credential

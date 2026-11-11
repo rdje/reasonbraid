@@ -1,0 +1,288 @@
+#!/usr/bin/env python3
+"""Actual unchanged fixed-source main TLS diagnostic; no Node/VM/billing grant."""
+import hashlib
+import json
+import os
+import selectors
+import signal
+import socket
+import sys
+import time
+from unittest.mock import patch
+import uuid
+
+from harness_guest_assets import PROFILE_ID
+from harness_guest_input_capsule import encode_capsule, source_pin
+from harness_mailbox_call_wire import call_frame, parse_call
+from harness_mailbox_fixture import full_response
+from harness_mailbox_provider import MODEL, MAX_REQUEST_BYTES
+from harness_mailbox_request_inputs import MailboxValidatedRequest
+from harness_mailbox_source_channel import CLOCK_STARTED
+from harness_mailbox_source_startup import BOOTSTRAP
+from harness_mailbox_source_wire import preparation_frame
+import harness_mailbox_source_messages as wire
+import harness_monitored_worker as monitor
+import harness_owned_child as owned
+import harness_private_store as store
+from harness_provider_credentials import CredentialLease, guard
+import harness_provider_fixture as transport
+from harness_provider_profile import QualifiedProviderProfile
+from harness_provider_stdin import CredentialStdin
+from harness_runtime_dependencies import PublicCommandCleanupPending
+from probe_harness_mailbox_input import sample_bytes, ANSWER
+from probe_harness_mailbox_source_transport import _channels, _rights, _finish_child, request_bytes
+from probe_harness_mailbox_source_child import closed, transfer
+from probe_harness_provider_fixture import server
+from probe_harness_provider_tls import material, completed
+
+SCOPE='actual-fixed-source-main-full-mailbox-tls-diagnostic'
+ENTRY='scripts/harness_mailbox_source_worker.py'
+PARENT_FLAGS=('validated_before_key_creation','raw_request_unchanged','key_file_unchanged',
+    'parent_held_fds_closed','parent_children_reaped','parent_child_pipes_closed',
+    'source_group_cleanup_confirmed','source_stdio_copies_closed','fixture_threads_consumed',
+    'response_readback_matches','private_python_cache_empty','key_current_through_source_join',
+    'source_exited_before_parent_signals')
+SOURCE_FLAGS=('ready_matched','dispatch_sent','response_received','completion_received','complete_call_matched')
+REPORT_FIELDS=frozenset(PARENT_FLAGS)|{'scope','case','source_entrypoint','work','host_profile',
+    'input_bytes','input_sha256','request_bytes','request_sha256','source_native_child_count',
+    'source_native_rows_observed','live_provider_calls','vm_starts','original_node_qualified',
+    'production_transport_qualified','launch_qualified','runtime_qualification_renewed',
+    'source','source_exit','http_requests','material','closed_key','closed_stdin','parent_native_children'}
+
+
+class _SourceEnded(store.Refused):
+    """Actual unreaped source exit before complete bytes, never an unused proof."""
+
+
+def _read(fd,count,child,cut):
+    data=bytearray()
+    with selectors.DefaultSelector() as selector:
+        selector.register(fd,selectors.EVENT_READ)
+        while len(data)<count:
+            guard(cut,None)
+            try:
+                piece=os.read(fd,count-len(data))
+            except (BlockingIOError,InterruptedError):
+                piece=None
+            if piece:
+                data.extend(piece)
+                continue
+            if piece==b'' or owned.exited_unreaped(child):
+                # Exit can race the first nonblocking read; consume any final
+                # actual buffered bytes before declaring an incomplete frame.
+                try:piece=os.read(fd,count-len(data))
+                except (BlockingIOError,InterruptedError):piece=None
+                if piece:
+                    data.extend(piece)
+                    continue
+                raise _SourceEnded('source exited before complete private bytes')
+            selector.select(min(.02,max(0,cut-time.monotonic())))
+    return bytes(data)
+
+
+def _message(fd,parser,child,cut):
+    size=int.from_bytes(_read(fd,4,child,cut),'big')
+    if not 1<=size<=wire.MAX_FRAME_BYTES:
+        raise store.Refused('bounded original source-main metadata required')
+    return parser(_read(fd,size,child,cut))
+
+
+def _exchange(profile,work,body,ca,key,source,port,call_value,cache):
+    owned.available()
+    child,failure=None,None
+    cleanup=[]
+    result={}
+    with _channels() as (bootstrap,child_bootstrap,bridge,child_bridge,pairs):
+        (incoming,node_write),(node_read,outgoing),(reply_read,reply_write)=pairs
+        environment={'PATH':os.environ.get('PATH',os.defpath),'LANG':'C','LC_ALL':'C',
+            'HOME':str(store.ROOT/cache.relative),'TMPDIR':str(store.ROOT/cache.relative),
+            'XDG_CACHE_HOME':str(store.ROOT/cache.relative),'PYTHONNOUSERSITE':'1'}
+        command=[sys.executable,'-I','-B','-S','-X','pycache_prefix='+str(store.ROOT/cache.relative),
+                 str(store.ROOT/ENTRY)]
+        try:
+            saved=signal.pthread_sigmask(signal.SIG_BLOCK,
+                signal.valid_signals()-{signal.SIGKILL,signal.SIGSTOP})
+            try:
+                child=monitor.subprocess.Popen(command,stdin=child_bootstrap,stdout=child_bridge,
+                    stderr=reply_write.fd,close_fds=True,start_new_session=True,
+                    cwd=store.ROOT/work.relative,env=environment)
+            finally:
+                signal.pthread_sigmask(signal.SIG_SETMASK,saved)
+            child_bootstrap.close();child_bridge.close()
+            key.check();body.check();ca.check();profile.check();source.check()
+            _rights(bootstrap,BOOTSTRAP,[incoming.fd,outgoing.fd,source.fd],key.deadline)
+            bootstrap.shutdown(socket.SHUT_WR)
+            if _read(node_read.fd,len(CLOCK_STARTED),child,key.deadline)!=CLOCK_STARTED:
+                raise store.Refused('original source-main clock required')
+            key.check()
+            lifetime=int((key.deadline-time.monotonic())*1000)
+            transfer(node_write.fd,preparation_frame({'protocol':5,'kind':'prepare_mailbox_source',
+                'provider_profile':profile.relative,'fixture_port':port,'lifetime_ms':lifetime,
+                'call':call_value}),key.deadline,writing=True)
+            descriptors=[work.fd,body.fd,ca.fd,profile.fd,profile.directory.fd,
+                profile.credential_directory.fd,profile.attempts.fd,profile.root.fd]
+            pins=[source_pin(fd,role,work.device) for role,fd in enumerate(descriptors)]
+            _rights(bridge,encode_capsule(call_value['scope_id'],call_value['sequence'],pins),
+                descriptors,key.deadline)
+            expected=parse_call(call_frame(call_value)[4:])
+            ready=_message(node_read.fd,wire.parse_ready,child,key.deadline)
+            if ready.call!=expected or ready.response_bytes!=wire.MAX_RESPONSE_BYTES:
+                raise store.Refused('complete original source-main Ready required')
+            key.check();body.check();ca.check()
+            transfer(node_write.fd,wire.dispatch_frame({'protocol':5,'kind':wire.DISPATCH,
+                'call':call_value,'response_bytes':wire.MAX_RESPONSE_BYTES}),key.deadline,writing=True)
+            response=_message(reply_read.fd,wire.parse_response,child,key.deadline)
+            if response.call!=expected:
+                raise store.Refused('original source-main response Call required')
+            raw=_read(reply_read.fd,response.response_bytes,child,key.deadline)
+            if hashlib.sha256(raw).hexdigest()!=response.response_sha256:
+                raise store.Refused('complete original source-main body digest required')
+            complete=_message(node_read.fd,wire.parse_completed,child,key.deadline)
+            if (complete.call!=expected or complete.response_bytes!=len(raw)
+                    or complete.response_sha256!=response.response_sha256):
+                raise store.Refused('same original source-main completion required')
+            key.check()
+            work.create_file('source-response.raw',raw,maximum=wire.MAX_RESPONSE_BYTES)
+            result.update(source={'ready_matched':True,'dispatch_sent':True,'response_received':True,
+                'completion_received':True,'complete_call_matched':True,'response_bytes':len(raw),
+                'response_sha256':response.response_sha256,'calls':complete.calls,
+                'input_tokens':complete.input_tokens,'output_tokens':complete.output_tokens})
+            # Reading completion is earlier than the source's final current
+            # check. Keep its actual control writer/key/inputs until source exit.
+            while not owned.exited_unreaped(child):
+                key.check();guard(key.deadline,None);time.sleep(.01)
+        except BaseException as error:
+            failure=error
+        finally:
+            if child is not None:
+                for close in (node_write.close,bootstrap.close,bridge.close):
+                    try:close()
+                    except BaseException as error:cleanup.append(error)
+                try:_finish_child(child)
+                except BaseException as error:cleanup.append(error)
+        if child is None:
+            if failure is not None:raise failure
+            raise store.Refused('actual source-main child required')
+        try:key.check()
+        except BaseException as error:cleanup.append(error)
+        if cleanup:
+            if failure is not None:cleanup.insert(0,failure)
+            raise BaseExceptionGroup('source-main flow and joined cleanup failures',cleanup)
+        if failure is not None:raise failure
+        result.update(source_exit=child.returncode,source_group_cleanup_confirmed=True,
+            key_current_through_source_join=True,source_exited_before_parent_signals=True)
+    result['source_stdio_copies_closed']=(child_bootstrap.fileno()==child_bridge.fileno()==-1
+        and all(end.fd==-1 and end.error is None for end in (incoming,outgoing,reply_write)))
+    return result
+
+
+def qualifies(report):
+    """Grade closed diagnostic DATA only; run() supplies actual observations."""
+    try:
+        if type(report) is not dict or type(report.get('source')) is not dict:
+            return False
+        if set(report) not in (REPORT_FIELDS,REPORT_FIELDS|{'diagnostic_qualified'}):
+            return False
+        if (type(report.get('http_requests')) is not list or len(report['http_requests'])!=1
+                or type(report['http_requests'][0]) is not dict):
+            return False
+        original=sample_bytes();raw=request_bytes(original);body=full_response(ANSWER)
+        source=report['source'];request=report['http_requests'][0]
+        return (report['scope']==SCOPE and report['case']=='positive'
+            and report['source_entrypoint']==ENTRY and monitor.supported_host_profile(report['host_profile'])
+            and all(report[name] is True for name in PARENT_FLAGS)
+            and all(source[name] is True for name in SOURCE_FLAGS)
+            and set(source)==set(SOURCE_FLAGS)|{'response_bytes','response_sha256','calls','input_tokens','output_tokens'}
+            and type(report['source_exit']) is int and report['source_exit']==0
+            and type(report['parent_native_children']) is int and report['parent_native_children']==2
+            and report['source_native_child_count'] is None and report['source_native_rows_observed'] is False
+            and type(report['input_bytes']) is int and report['input_bytes']==len(original)
+            and report['input_sha256']==hashlib.sha256(original).hexdigest()
+            and type(report['request_bytes']) is int and report['request_bytes']==len(raw)
+            and report['request_sha256']==request['body_sha256']==hashlib.sha256(raw).hexdigest()
+            and type(source['response_bytes']) is int and source['response_bytes']==len(body)
+            and source['response_sha256']==hashlib.sha256(body).hexdigest()
+            and all(type(source[name]) is int and source[name]==1 for name in ('calls','input_tokens','output_tokens'))
+            and len(report['http_requests'])==1 and request['method']=='POST' and request['tls']=='TLSv1.3'
+            and request['credential_in_body'] is False and all(request[name] is True for name in
+                ('path_matches','host_matches','body_matches','content_type_matches','authorization_matches'))
+            and report['closed_key']['state']==report['closed_stdin']['state']=='closed'
+            and completed(report['material'],success=True)
+            and all(type(report[name]) is int and report[name]==0 for name in ('live_provider_calls','vm_starts'))
+            and all(report[name] is False for name in ('original_node_qualified','production_transport_qualified',
+                'launch_qualified','runtime_qualification_renewed')))
+    except (KeyError,TypeError,ValueError,IndexError):
+        return False
+
+
+def run():
+    original=sample_bytes();raw=request_bytes(original)
+    relative='target/harness-gateway-probes/mailbox-source-main/'+uuid.uuid4().hex
+    report={'scope':SCOPE,'case':'positive','source_entrypoint':ENTRY,'work':relative,
+        'host_profile':monitor.host_profile(),'input_bytes':len(original),'input_sha256':hashlib.sha256(original).hexdigest(),
+        'request_bytes':len(raw),'request_sha256':hashlib.sha256(raw).hexdigest(),
+        'source_native_child_count':None,'source_native_rows_observed':False,'live_provider_calls':0,'vm_starts':0,
+        'original_node_qualified':False,'production_transport_qualified':False,'launch_qualified':False,
+        'runtime_qualification_renewed':False}
+    with store.Directory.root() as root,root.walk(relative,create=True,private=True) as work:
+        for name in ('secrets','attempts'):os.mkdir(name,0o700,dir_fd=work.fd)
+        settings={'version':1,'profile':PROFILE_ID,'endpoint':transport.ENDPOINT,'model':MODEL,
+            'credential':{'path':work.relative+'/secrets/api-key.json','version':'synthetic-mailbox-v1'},
+            'attempts':work.relative+'/attempts','tls':{'minimum':'1.3','trust':'system'}}
+        work.create_file('provider.json',json.dumps(settings).encode(),maximum=4096)
+        work.create_file('original-input.json',original,maximum=len(original))
+        children,held,value=[],[],None
+        native_popen,native_engine=monitor.subprocess.Popen,monitor._run
+        def observed(arguments,**options):
+            if value is not None and value in str(arguments)+str(options.get('env')):
+                raise store.Refused('parent credential in arguments or environment')
+            child=native_popen(arguments,**options);children.append(child);return child
+        def consumed_engine(*args,**options):
+            try:return native_engine(*args,**options)
+            except monitor.CleanupPending as pending:
+                PublicCommandCleanupPending(pending.child,args[1],errors=pending.errors).finish_before_unwind()
+                raise store.Refused('source-main parent material cleanup was pending') from pending
+        with patch.object(monitor.subprocess,'Popen',side_effect=observed), \
+                patch.object(monitor,'_run',side_effect=consumed_engine), \
+                QualifiedProviderProfile(work.relative+'/provider.json') as profile, \
+                profile.attempts.walk('call-1',create=True,private=True) as call_work, \
+                call_work.walk('python-cache',create=True,private=True) as cache:
+            value_call={'protocol':5,'kind':'guest_mailbox_call','scope_id':'fixed_source_main_tls','sequence':1,
+                'work':call_work.relative,'request_bytes':len(raw),'output_tokens':2048,
+                'request_sha256':hashlib.sha256(raw).hexdigest(),'input_sha256':hashlib.sha256(original).hexdigest()}
+            call=parse_call(call_frame(value_call)[4:])
+            report['validated_before_key_creation']=not (store.ROOT/settings['credential']['path']).exists()
+            request=MailboxValidatedRequest(profile,raw,call);request.check(profile)
+            report['material']=material(call_work)
+            certificate=call_work.read_file('certificate.pem',maximum=4096)
+            value='synthetic-'+uuid.uuid4().hex
+            envelope=json.dumps({'kind':'api-key','version':'synthetic-mailbox-v1','value':value}).encode()
+            profile.credential_directory.create_file('api-key.json',envelope,maximum=1024)
+            with CredentialLease(profile,request,deadline=time.monotonic()+25) as key:
+                call_work.create_file('request.json',raw,maximum=MAX_REQUEST_BYTES)
+                with transport.HeldBytes(call_work,'request.json',raw,maximum=MAX_REQUEST_BYTES) as body, \
+                        transport.HeldBytes(call_work,'certificate.pem',certificate,maximum=4096) as ca, \
+                        CredentialStdin(key) as source:
+                    held.extend((key.fd,body.fd,ca.fd,source.fd))
+                    with server(call_work,request,value,'positive',mailbox_answer=ANSWER) as (port,state):
+                        report.update(_exchange(profile,call_work,body,ca,key,source,port,value_call,cache))
+                    report.update(http_requests=state['requests'],fixture_threads_consumed=state['threads_consumed'])
+                    report['response_readback_matches']=call_work.read_file('source-response.raw',maximum=wire.MAX_RESPONSE_BYTES)==full_response(ANSWER)
+                    report['raw_request_unchanged']=call_work.read_file('request.json',maximum=MAX_REQUEST_BYTES)==raw
+                    key.check()
+                report['closed_stdin']=source.receipt()
+            report['closed_key']=key.receipt()
+            report['parent_held_fds_closed']=closed(held)
+            report['key_file_unchanged']=profile.credential_directory.read_file('api-key.json',maximum=1024)==envelope
+            report['private_python_cache_empty']=not any((store.ROOT/cache.relative).iterdir())
+        report.update(parent_native_children=len(children),parent_children_reaped=all(child.returncode is not None for child in children),
+            parent_child_pipes_closed=all(pipe is None or pipe.closed for child in children for pipe in (child.stdout,child.stderr)))
+        if value in json.dumps(report):raise store.Refused('source-main public diagnostic material refused')
+    report['diagnostic_qualified']=qualifies(report)
+    return report
+
+
+if __name__=='__main__':
+    if len(sys.argv)!=1:raise SystemExit('fixed source-main diagnostic accepts no selectors')
+    os.umask(0o077)
+    result=run();print(json.dumps(result,sort_keys=True,indent=2));raise SystemExit(0 if result['diagnostic_qualified'] else 1)

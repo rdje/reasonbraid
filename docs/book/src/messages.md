@@ -3600,16 +3600,67 @@ all actual peer children/readers joined. The positive peer keeps its writer
 through actual source scope cleanup: exiting immediately after reading completion
 labels correctly caused the source's final current check to refuse. This check
 and the original cut remain unchanged. The original Rust94-file custody control
-also passes; actual unchanged-main TLS/refusal/cancel proof is still pending.
+also passes. The actual full TLS main positive now passes as described next;
+protocol/TLS/reflection refusals and cancel/pending proof remain separate.
 
 This main remains **unselected**. The reviewed flat closure still starts from
 the existing EOF-only preparation main, which is unchanged. It now includes the
 parent library (94 files/851,425 bytes); the new main is a reviewed namespace
 entry only. Original Rust factory integration must review and retain its actual
 main-rooted source closure before activation. Selected source premises470 and
-namespace297 preserve profile/program/eight qualification identifiers; static
+implementation namespace297 preserve profile/program/eight qualification identifiers; static
 inclusion renews no runtime qualification. Original Node/source/key/cut binding,
 fresh authorization, producer/VM/paid/accounting and full proof remain later.
+
+#### Exercise the unchanged fixed main through real TLS
+
+Run the fixed diagnostic without selectors:
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/probe_harness_mailbox_source_main.py
+```
+
+The parent creates and validates the complete original413,136-byte input and
+481,991-byte raw provider request before creating its synthetic key. It starts
+the exact unchanged `harness_mailbox_source_worker.py` with isolated Python,
+fixed stdio roles, no arguments and a fresh private bytecode lookup. Actual three-
+role bootstrap/eight-role input publication, source clock, complete Ready and
+matching dispatch all pass. The real source POST uses the fixed loopback HTTPS
+fixture with TLS1.3, exact authorization/host/path/content type/body and no key
+in the request body.
+
+The parent reads the private framed metadata and exact1,181,558-byte response,
+checks its SHA-256 and complete original Call, then checks matching completion
+extent/hash/Call and independently reported usage. The full escaped65,536-
+character answer survives unchanged. Completion reports one call and1/1 fixture
+token counts; these private reports establish no billing or outer completion.
+The parent stores the actual received body and independently reads it back.
+
+The positive now passes on actual darwin27.2.1arm64. Source exit0 follows the
+complete flow. The parent keeps the original control writer, key loan and held
+inputs until actual source exit; only afterward does its owned source-group
+cleanup signal/reap. The two native children directly created by this parent
+(material preparation and the source process), their pipes/stdio copies, fixture
+threads and held parent scopes are consumed. Key/request bytes remain unchanged,
+the key is current through join and the private Python lookup stays empty.
+
+The source protocol exports no internal native-child count, version-query row
+or monitored POST receipt. The diagnostic records `source_native_child_count:
+null` and `source_native_rows_observed: false`; it does not invent a total or
+copy another diagnostic's rows. Earlier component proofs cover those private
+library paths. This witness adds actual unchanged-main execution, full wire/HTTP/
+body/exit behavior and the observed parent lifetime boundary. Three closed DATA/
+selector controls reject false/missing observations, type/hash/HTTP/authority
+faults and invented native rows/counts. DATA grading itself creates no owner or
+native authority.
+
+`diagnostic_qualified: true` applies to this bounded synthetic positive. The
+source main remains unselected; protocol/EOF/cut/TLS/reflection refusal and real
+cancel/pending-main proofs remain separately owned. Original Node/source/key/
+cut/fresh grant/producer/VM/paid/accounting/composed/full qualification is pending.
+Fixed94 files/851,425 bytes and selected470 whole source premises remain
+unchanged. Only the reviewed namespace grows297→298 for this diagnostic; no
+profile/program/qualification identifier is renewed.
 
 #### Exercise the source transport in an isolated process
 

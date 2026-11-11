@@ -284,6 +284,18 @@ the main is namespace-only, unselected, and needs its actual closure reviewed by
 the original factory. No profile/program/qualification ID renewal. Actual fixed-
 main TLS/refusal/cancel/pending, original consumer/Node/fresh grant/producer/VM/
 paid/accounting/composed/full proof remain pending.
+The next actual unchanged-main full TLS positive now passes: real fixed stdio/
+three/eight imports/clock/Ready/dispatch, exact TLS1.3 POST with413136-byte original
+input/481991-byte raw request, full1181558-byte body and matching original Call/
+SHA/extent/completion/1-1 reported usage. Actual source exit0 precedes parent
+group signals/key retirement; both parent-created native children/pipes/fixture/
+held scopes are consumed, key current through join and files/cache unchanged.
+Source-internal child counts/rows are not exported by this protocol and remain
+null/unobserved, not copied or inferred. Three DATA/selector controls pass.
+Fixed94/851425 bytes and selected470 sources unchanged; namespace297->298 adds
+only the reviewed diagnostic, no profile/program/qualification renewal. Main
+protocol/TLS/reflection refusals, cancel/pending, original consumer/Node/fresh
+grant/producer/VM/paid/accounting/composed/full remain separately owned.
 A controlled legacy counterexample also reproduces old response
 facts rebinding to another valid request through a mutable lease field. The lease
 and stream now pin original request identity;10 response/9 completion/9 credential

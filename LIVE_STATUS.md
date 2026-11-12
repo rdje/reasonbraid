@@ -94,7 +94,12 @@ cases: foreign Node before claim, fresh central denial/post-capture local revoke
 canceled initial SQL with spent claim/no new central check or native Dispatch.
 Same first causes/incomplete custody survive root joins/key drain, full holds/
 maxima/zero reports retained. Positive source grant/Dispatch/TLS POST, protected
-response and composed/terminal/full qualification remain separately owned. No
+response and composed/terminal/full qualification remain separately owned. The
+owned armed/held TLS fixture now passes six actual native client controls with
+valid private CA, exact full diagnostic body, EOF/thread/socket/child cleanup and
+fresh lookup; it reads no selected provider key and mints no production owner.
+Legacy Rust TLS lookup gap is confirmed/owned next before affected qualification;
+positive original Node/Dispatch integration remains required. No
 production-runtime/accounting or public-selection qualification follows from
 these diagnostics, publication DATA or joined stop.
 Original private runtime/provider operator-file custody passes focused claim/

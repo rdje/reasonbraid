@@ -4868,6 +4868,52 @@ request and native transport lifetime. Later waited-cut/pair/epoch/native-writer
 cancellation and protected response/terminal/full verification stay separately
 owned. No successful source use is qualified by these refusals.
 
+The positive-boundary fixture now has an owned isolated test CLI at
+`scripts/tests/mailbox_source_tls_fixture.py`. It creates a private synthetic TLS
+certificate and listener before the VM request exists, then reports the selected
+port and repository-relative certificate. It uses only the fixed synthetic
+server expectation `synthetic-mailbox-only`; it never reads the selected provider
+credential file. Production credential validation/read/loan still belongs to
+the original source path.
+
+Its parent-side protocol is deliberately small:
+
+1. Retain the actual child and a fresh private empty Python lookup until join.
+   Launch with `-I -B -S` and explicit `-X pycache_prefix`; the CLI refuses an
+   absent/nonempty lookup before importing project helpers.
+2. Read `ready`, capture the actual VM request, and write that exact diagnostic
+   DATA to private `expected-request.json` beneath the same fixture root.
+3. Send one `A` and read `armed`. Fresh original Node admission remains a
+   separate obligation; the fixture creates no request/source/grant owner.
+4. The fixture independently checks the actual TLS1.3 POST, host/path/body/auth
+   and reports `post_arrived`. Its existing one-second response hold stays in
+   place until original stdin EOF releases it. Armed arrival has a three-second
+   bound and also observes EOF.
+5. Read the sanitized `stopped` observation and consume the actual child wait.
+   The server joins its threads and closes the listener; raw expected bytes,
+   TLS material and structured state stay private under the fixture root.
+
+Six native fixture controls pass: full65536-byte diagnostic body over actual
+TLS1.3 with a held response/EOF release, EOF before arm and during arrival,
+wrong arm, mismatched actual body, and missing/nonempty lookup refusal. They
+also check exact child statuses, empty lookup after joins, private certificate,
+retained state and refusal of a new connection after listener closure. These
+are fixture-client controls, not an original VM/Node source-grant pass.
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py \
+  --run test_mailbox_source_tls_fixture.py
+```
+
+The separate existing Rust `TlsFixture` launcher still uses `-I -B -S` without
+a fresh explicit lookup. A retained native counterexample confirms that these
+flags can read old adjacent bytecode after same-length source/mtime restoration;
+a fresh private `-X` lookup reads the new source and remains empty. The owned
+repair is `PEER-COLLAB.4.4.6.4.3.4.3.3.3.2.3`, next before affected legacy
+qualification. No historical TLS outcome is attributed to this risk. Original
+positive Dispatch integration remains required under sibling2; the new fixture
+already requires the fresh lookup and does not adopt that legacy launch path.
+
 Root cleanup now consumes the actual Dispatch handle along with all other
 source/reader jobs before key storage retires. Dropping a writer observer or
 cleanup future keeps the same native job and first cause. Closed registration

@@ -39757,7 +39757,71 @@ silently promoted.
                         code first, recheck headroom; request a concrete quiet
                         window if still needed, never infer user confirmation.
                     - ID: `PEER-COLLAB.4.4.6.4.3.4.3.3.3.2`
-                      Status: `pending`
+                      Status: `active`
+                      Decomposition before code: valid owned held/armed TLS
+                        fixture1 (certificate/port before actual request DATA),
+                        same-original Node/Ready/fresh Dispatch/actual POST2;
+                        encountered legacy isolated TLS bytecode-lookup repair3
+                        before affected legacy qualification. Fixture DATA never
+                        constructs a production request/source/grant owner.
+                      - ID: `PEER-COLLAB.4.4.6.4.3.4.3.3.3.2.1`
+                        Status: `done`
+                        Owner: REASONBRAID-REPAIR-1421 before changes; clean
+                          ce933c26/main ahead141/brief0/native handoff OK;
+                          previous goal turn committed native admission refusals,
+                          normal hooks251s and actual three-case control passes.
+                        Initial focused native-controls-6rjj0w5o passes6/2.328s.
+                          Before any original Node integration, review catches
+                          fixture pre-reading selected synthetic provider key;
+                          replace with fixed known synthetic server expectation
+                          and require successful native TLS with provider key
+                          directory absent. This preserves original credential
+                          factory's later read boundary. Retain final unit-native
+                          fixtures/state/requests/source hashes for independent
+                          readback; first executed source bank preserved.
+                        Goal: fresh isolated test process owns valid private TLS
+                          material/listener before VM request exists; immutable
+                          expected-body DATA arms once, actual bounded TLS1.3
+                          full-body request/auth/host/path facts, held response,
+                          EOF release and native/thread/socket cleanup. No source
+                          owner, credential getter or authorization from fixture.
+                        Acceptance: actual native TLS/body/held/EOF/refusal/cache
+                          controls with owned children/fresh empty lookup through
+                          join; script/stdin closed grammar, static sanitized
+                          output/private raw evidence, same-volume paths.
+                          Original Node positive integration remains required2.
+                      - ID: `PEER-COLLAB.4.4.6.4.3.4.3.3.3.2.2`
+                        Status: `pending`
+                        Goal: real original Node/source Ready/fresh CheckStart/
+                          native Dispatch and exact TLS POST under original
+                          full body/key/lease/cut with retained fixture ownership;
+                          held transport cancellation and exact joined outcomes.
+                        Acceptance: actual original consumer/native writer and
+                          request arrival/custody, full holds/no inferred terminal
+                          response/usage/refund/full9 proof from publication.
+                      - ID: `PEER-COLLAB.4.4.6.4.3.4.3.3.3.2.3`
+                        Status: `pending`
+                        Owner: repo-local engineering, encountered in R1421.
+                        Priority: P2; next after fixture1, before original TLS
+                          integration2/affected legacy qualification/full9.
+                        Finding: existing worker_delivery host_complete.rs
+                          TlsFixture launches host_turn_tls_fixture.py with
+                          -I -B -S and no explicit empty pycache_prefix; isolated
+                          Python ignores ambient prefix, -B permits cache reads.
+                          Actual retained native legacy-cache-pnim5z09 probe:
+                          same-length restored-mtime helper source now says new,
+                          legacy flags return old; fresh private -X lookup returns
+                          new. Both actual children exit0, old bytecode retained,
+                          fresh lookup empty. Counterexample confirmed; repair
+                          is next before affected legacy qualification, no
+                          historical TLS-result causal attribution.
+                        Goal: keep a fresh private empty lookup alive through
+                          actual fixture child join, preserve all public modes,
+                          no shared-cache deletion or unrelated source changes.
+                        Acceptance: actual RED/GREEN stale-bytecode control,
+                          focused Rust fixture compilation/native child cleanup,
+                          book and normal commit; no false TLS/native promotion.
+
                       Goal: actual same-original fresh source grant/Dispatch at
                         real TLS POST boundary with valid private fixture CA,
                         original full request/key/leases, held transport and
@@ -43749,7 +43813,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.3.3.2` | `pending` | Actual original source admission negative controls pass three optimized full-body native cases: foreign owner, fresh central denial/local post-capture revoke, canceled initial SQL, spent claim/no native writer/Dispatch, exact retained causes and joined key drain/full holds. Next actual positive fresh source grant/Dispatch at real TLS POST with owned valid certificate/port/request/transport fixture. Waited cut/pair/epoch/native cancellation3.3, agreement4/terminal5/full9/public selection remain open |
+| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.3.3.2.3` | `pending` | Owned armed/held fixture passes six actual native TLS1.3/full diagnostic-body/EOF/protocol/cache/child-thread-socket controls without reading selected provider key. Next fix confirmed existing Rust TLS fixture stale-bytecode lookup gap with fresh private lookup through actual join; then mandatory original Node/fresh Dispatch/real TLS POST integration2. Waited/pair/native controls3.3, agreement4/terminal5/full9/public selection remain open |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -44211,6 +44275,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-1421` (`PEER-COLLAB.4.4.6.4.3.4.3.3.3.2.1`): owned before-request armed TLS fixture, six native client/EOF/cache/cleanup controls pass; confirmed legacy lookup repair3 then original positive integration2, exact revision via Git.
 
 - `REASONBRAID-REPAIR-1420` (`PEER-COLLAB.4.4.6.4.3.4.3.3.3.1`): actual original fresh source refusal/canceled SQL, three native cases and exact first causes/no publisher/root joins; positive TLS grant next, exact revision via Git.
 
@@ -80784,3 +80850,98 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   grant3 remains active; agreement4/terminal5/full9 deferred. Derive book, normal
   hooks, commit/brief0/native handoff before next slice; no push/external write.
 - Commit: REASONBRAID-REPAIR-1420 (leaf PEER-COLLAB.4.4.6.4.3.4.3.3.3.1).
+
+## Commit acceptance — PEER-COLLAB.4.4.6.4.3.4.3.3.3.2.1
+
+- Change record: 2026-11-12 | REASONBRAID-REPAIR-1421 | Own an armed TLS fixture before original mailbox request production
+- Behavior: isolated test-only CLI owns private valid synthetic TLS material and
+  a listener before the VM request exists. Parent captures diagnostic expected
+  bytes once, sends A, then fixture independently observes exact TLS1.3 request/
+  auth/host/path/body and holds its response until stdin EOF. Fresh private empty
+  Python lookup is required before project imports and stays empty through
+  actual child join. Bounded arrival observes EOF, server joins actual threads/
+  closes listener; stdout is sanitized, raw bytes/material/state stay private.
+  Fixed synthetic server value avoids reading selected provider credentials.
+- Limits: fixture/client qualification only, no actual original VM/Node/source
+  grant/Dispatch/provider/response/answer/terminal/usage/refund/paid/real issuer/
+  full9/public selection proof. Expected bytes/port/certificate/observations
+  are DATA, never production owners or authority. Full65536 diagnostic body is
+  no maximum-envelope or actual SDK-request proof. Original positive sibling2
+  remains required. Confirmed legacy Rust TLS bytecode gap is owned sibling3/P2
+  next before affected qualification; no historical incident/TLS cause inferred.
+  No shared-cache deletion, external Git write or confinement/benchmark claim.
+- Documentation: current
+- [x] **ROOT CAUSE / REPRODUCE** — clean ce933c26/main ahead141/brief0/native
+  handoff OK before ownership, previous turn committed original refusal slice
+  with normal hooks251s. Read actual original dispatch/source/TLS contracts,
+  existing public provider server/material interfaces and book. Startup must
+  select certificate/port before actual VM Call creates its request; legacy
+  host-turn fixture assumes request already exists and smaller legacy grammar.
+  Existing server reads only diagnostic expected encoded bytes at POST, so a
+  once deferred expectation solves fixture ordering without constructing a
+  production request/source owner. Own fixture1 separately from required
+  original Node/Dispatch integration2 and newly encountered legacy lookup3.
+- [x] **FIX / ADDRESSED** — new test CLI enforces repository-relative/private
+  workspace and private empty same-volume lookup before project imports; public
+  OpenSSL material preparation retains and consumes any actual pending child
+  before TLS/work unwind. Closed A/EOF protocol and three-second arrival/
+  existing one-second held response use actual native stdin/thread ownership.
+  Initial native-controls-6rjj0w5o passes6/2.328s. Pre-integration review catches
+  fixture pre-read of selected synthetic provider key; replace with fixed server
+  DATA and require positive TLS with provider credential directory absent.
+  Preserve initial executed sources; final native bank below verifies exact
+  corrected code with retained fixtures. No Node/provider permission follows.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical project_env
+  python3 -B scripts/check_script_controls.py --run test_mailbox_source_tls_fixture.py
+  exits0, Ran6 tests/2.452s/OK. Native command/log/receipt/input hashes/admission/
+  executed sources/readback.py/independent-readback.json at
+  target/mailbox-tls-fixture_2026-11-12/native-controls-xjgx7csp/; guard completed/
+  child0,22:40:20–22:40:26Z. Actual isolated child/TLS1.3/CA/HTTP body/header,
+  held recv timeout before EOF, response release/write, parent EOF before arm/
+  during arrival, wrong-arm/mismatched-body/native refused status, missing or
+  nonempty lookup refusal before TLS setup all pass. Every exact child wait
+  consumed; listener new-connect refuses after join; empty private lookup and
+  threads_consumed verified, no provider-key directory exists. Native fixture
+  retention enabled only in this diagnostic run; ordinary controls clean up
+  their own private scratch. No extra VM/Rust/full-CI matrix; original2/full9
+  remain mandatory later owners.
+- [x] **CLAIM CHECK** — actual independent readback.py exits0 and freezes
+  exact two executed source hashes. Six retained scopes re-read; positive
+  target/mailbox-tls-fixture-controls/retained-8kvjy3wf has393235 saved expected
+  bytes, JSON rederives full65536 diagnostic body and exact expected/observed
+  SHA, TLSv1.3/host/path/auth/content-type/body flags true, no credential in raw
+  body, responses_written1 only after EOF, hold observed/released/not timed out,
+  native threads consumed and private certificate0600. One wrong-body scope
+  records mismatch and refused status; early EOF scopes have no requests;
+  invalid lookup scope creates no TLS setup and retains its unadopted cache
+  marker. All provider credential directories absent. Raw native state/material/
+  expected files/logs/receipts/source and this record preserve derivation;
+  mismatch/EOF/protocol/cache controls falsify broader authority/success claims.
+  Seven actual RAM samples74.930700–79.160436% used/pressure1; first three
+  available6.016632/5.583054/5.831970GiB exceed0.5GiB tiny-job peak+.5 reserve.
+  One own small job, unchanged above90-three-increasing policy/no stop/quiet
+  request. These readings do not admit a future6GiB release build or prove peak.
+- [x] **DEFECT OWNERSHIP** — actual legacy-cache-pnim5z09 retained native
+  counterexample under target/mailbox-tls-fixture_2026-11-12/: same-size helper
+  source changed old→new with restored timestamp, actual -I -B -S child returns
+  old; explicit fresh private -X pycache_prefix returns new. Both native exits0,
+  old adjacent bytecode retained, new lookup empty, source hash/receipt/logs
+  saved. Existing host_complete.rs TlsFixture uses precisely legacy flags and no
+  explicit lookup, so ambient canonical prefix cannot prevent cache reads.
+  Sibling3/P2 owns repair next before affected legacy qualification/original
+  integration2/full9; no assertion that an old TLS result was actually stale.
+  New fixture requires prefix before project helper imports and avoids this path.
+- [x] **LOCKSTEP** — book/current qualification describe fixture order/protocol,
+  diagnostic DATA/no selected-key read/empty lookup/native scope and still-required
+  original source integration; confirmed legacy defect explicitly scheduled.
+  Final CLI SHA61d5310abcc57886af3bfb1c5c7641fdaa0609e4d6d9ac37304fbff9b1dcdbb6,
+  control SHA40262348a3dd21e6764e23a5395fabbfa9cc2ef9b42943e2e41af532fb5570fe,
+  current bytes equal executed inputs, no edits after final native run.
+  New files are inside existing tests directory; canonical
+  check_mailbox_worker_sources.py and check_guest_action_premises.py both exit0:
+  worker107/source50/namespace317/selected500 unchanged, no source record/runtime/
+  profile/qualification-ID change or permit. Frontier/index/memory next legacy
+  lookup repair3 then positive original TLS/Dispatch2, parent2/3 remain active;
+  agreement4/terminal5/full9/public selection open. Derive book, normal hooks,
+  commit/brief0/native handoff before next slice; no push or external write.
+- Commit: REASONBRAID-REPAIR-1421 (leaf PEER-COLLAB.4.4.6.4.3.4.3.3.3.2.1).

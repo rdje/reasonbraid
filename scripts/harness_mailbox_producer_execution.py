@@ -39,6 +39,8 @@ def _execute(sources):
     state, startup = sources._state, sources._startup
     with state.lock:
         job = state.execution_job
+        if job is None and state.first_call is not None:
+            raise store.Refused('original first-Call controller owns its VM invocation')
         if job is not None and (job.thread is not threading.current_thread() or not job.entered.is_set()):
             raise store.Refused('original mailbox VM job owns its fixed invocation')
         if state.execution_attempted:
@@ -56,10 +58,10 @@ def _execute(sources):
             state.execution_result = result  # DATA may arrive after cut/stop.
         return result
     except BaseException as error:
-        state.stop.set()
         with state.lock:
             if state.primary is None:
                 state.primary = error
+            state.stop.set()  # Publish the cause before canceling another reader.
         raise
     finally:
         with state.lock:

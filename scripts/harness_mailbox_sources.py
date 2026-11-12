@@ -38,6 +38,7 @@ class _ProfileSources:
         self.execution_attempted = False
         self.execution_active = self.execution_result = None
         self.execution_job = None
+        self.first_call = None
         self.work_attempted = self.work_prepared = False
         self.prepared = self.closed = self.finished = False
         self.primary = None
@@ -76,6 +77,9 @@ class _ProfileSources:
         with self.lock:
             self.closed = True
             if not self.finished:
+                if self.first_call is not None:
+                    from harness_mailbox_first_call import _require_retired as first_call_retired
+                    first_call_retired(self)
                 if self.execution_job is not None:
                     from harness_mailbox_vm_job import _require_retired
                     _require_retired(self)  # No native join while state.lock is held.
@@ -211,7 +215,22 @@ class MailboxProfileSources(_PrivateOwner):
             for error in state.execution_job.causes():
                 if not any(prior is error for prior in causes):
                     causes.append(error)
+        if state.first_call is not None:
+            for error in state.first_call.causes():
+                if not any(prior is error for prior in causes):
+                    causes.append(error)
         return tuple(causes)
+
+    def run_first_call(self):
+        """Once coordinate the actual first Call and fixed VM job; no arguments."""
+        from harness_mailbox_first_call import _run
+        return _run(self)
+
+    def retained_first_call(self):
+        """Actual controller/result/error custody, including failed cleanup."""
+        from harness_mailbox_first_call import _alias
+        with self._state.lock:
+            return _alias(self._startup, self._state.first_call) if self._state.first_call is not None else None
 
     def prepare_execution_job(self):
         """Once retain the fixed original VM thread job; starts nothing."""

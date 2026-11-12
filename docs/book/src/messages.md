@@ -5112,8 +5112,8 @@ a publication phase grants no next-call permission. Original source coupling/
 fresh grant, actual-key reflection, provider execution,
 accounting and complete qualification remain separate. The default mailbox main
 retains its existing preparation/EOF flow. The original worker review now contains
-101 sources/924,435 bytes; the separate source main remains50 sources/369,906 bytes.
-Both records include the310-entry local module namespace. The
+102 sources/934,409 bytes; the separate source main remains50 sources/369,906 bytes.
+Both records include the311-entry local module namespace. The
 selected review contains494 inputs. Runtime qualification identifiers stay
 unchanged; these static records
 confer no source-origin, Node, VM, provider or spending authority.
@@ -5163,8 +5163,9 @@ same-thread close, active-child close and pending reaper recovery. Children and
 parent/caller threads are joined, with no descriptor leftovers. These controls
 execute no actual VM, firmware/SDK, Node/SQL admission or provider POST. The fixed
 main still uses preparation/EOF. The original Call/private-reply transport and
-retained VM job are implemented below. First-Call and parent/answer coordination
-remain next before activation and original producer-backed qualification.
+retained VM job and first-Call controller are implemented below. Sole parent
+reading and answer publication remain next before activation and original
+producer-backed qualification.
 
 The same original Call can now consume its private reply and write it to the
 guest response FIFO:
@@ -5294,9 +5295,84 @@ preflight failures, actual cut, close during construction/before entry/during an
 actual child, delayed uncertain start with no identity, an exception after a real
 child starts, same-thread cleanup and interrupted join after retained results.
 Every native thread/child is joined and descriptors drain. No actual VM/SDK,
-Node/SQL grant, source POST, paid call or accounting is qualified. First-Call
-controller composition and the sole parent reader/answer publisher remain next;
-the fixed main still uses preparation/EOF.
+Node/SQL grant, source POST, paid call or accounting is qualified. The first-Call
+controller is composed below; the sole parent reader/answer publisher remains
+next, and the fixed main still uses preparation/EOF.
+
+The original source now composes its first Call and VM job synchronously:
+
+```python
+# Actual original startup has completed input/work/Ready and received Execute.
+# This composed path derives its own producer and job; do not preclaim them.
+observed = source.run_first_call()  # No arguments.
+flow = source.retained_first_call()
+assert flow.result is observed
+assert flow.completed and flow.retired  # Historical local DATA, not permission.
+call = flow.call                       # Actual retained first Call, not copied labels.
+reply = call.retained_response()
+call.response_delivery.require_original(call, reply)
+```
+
+`run_first_call()` installs the once controller and retains its actual invoking
+thread before guards or any derived factory. That claim reserves producer/job
+preparation and synchronous execution: another caller refuses before consuming
+those factories or canceling the active flow. An already claimed component
+refuses rather than resetting or adopting its phase. The controller derives the
+original request reader and retained fixed VM job, starts that job, then reads
+the actual guest request, stages its complete canonical body/certificate, binds
+the original first Call, publishes its metadata, exports the eight sources,
+receives the full private response and writes its exact guest FIFO frame. The
+original VM thread joins before final current-source and original delivery/
+result checks. No caller supplies a callback, command, body, response, descriptor,
+port, sequence, result or replacement cut.
+
+The source retains every incomplete factory and actual Call through their
+existing root-owned interfaces. `retained_first_call()` returns that same
+controller, including failed and pending states; alias loss cannot reconstruct
+or restart it. `call` returns only the original completed Call binding, and
+`result` retains actual VM observation DATA even when a later fault prevents
+normal completion. `completed` records the local ordinary flow as of its final
+checks; it proves no source completion, successful guest outcome, usage,
+next-call permission or refund. `retired` means this synchronous scope ended
+and its actual VM job borrow was consumed. A preflight refusal can retire with
+no VM start and still proves no outer known-unused work.
+
+Source close sets stop and raises `MailboxFirstCallPending` while the controller
+is active or its VM start/join remains unresolved. It preserves all outer
+source/work/FIFO/startup imports. No source lock spans native waits or joins.
+The pending object retains the same actual controller/startup. Its
+`finish_cleanup()` stops admission, consumes only that original VM join and
+closes the same source scopes after the invocation ends; it cannot resume a
+Call or create a new allowance. If the library caller uses another thread for
+this synchronous API, it must retain and join that caller before finishing
+startup. The fixed-main composition is still separately owned.
+
+Faults retain their actual first cause on the shared root before publishing
+stop to sibling readers. A controlled interleaving exposed the earlier ordering:
+a VM query `OSError` set stop before recording itself, allowing its canceled
+request read to become primary. The affected VM/job/controller/request/Call/
+export/reply paths now record the cause before stop becomes visible. Exact
+original exception identity survives; independent subsequent causes remain
+private. Same-root pending-cleanup markers describe already retained custody,
+not an additional native cleanup failure. Cleanup success and later VM DATA
+cannot turn an interrupted flow into ordinary completion or rewrite uncertainty.
+
+Twelve focused native controls pass with full413,136-byte original input and
+real startup/file/FIFO/Call interfaces. A diagnostic guest child writes the
+request and reads the exact private reply before emitting controlled answer
+observations. A separate quiescent process adopts all eight actual leases,
+checks the original request length/hash and returns synthetic body bytes through
+the fixed reply-writer role; its actual exit is required for EOF. Both children
+and every controller/launcher thread join, and descriptors drain. Controls cover
+component-claim races, duplicate invocation, malformed requests, wrong response
+digest, actual cut, original query failure and forced cause/stop interleaving,
+active close, uncertain native start and interrupted join with retained DATA.
+Each interpreter uses its own fresh empty bytecode lookup. These are component
+controls with small controlled boot/runtime/metrics: no actual VM/firmware/SDK,
+Node/SQL admission, source provider POST, paid call or accounting is qualified.
+Only the first Call is coordinated. Parent stop/EOF and bounded answer/lifecycle
+publication remain the next slice; later ordered Calls retain their original
+completion dependencies. The fixed main still follows preparation/EOF.
 
 Environment preparation claims before SQL waits and retains the installed program,
 private work/cache and actual `Command` before the final wait. Canceled or failed

@@ -56,10 +56,10 @@ def _remember(owner, error):
         if not any(prior is error for prior in job.errors):
             job.errors.append(error)
     state = owner._sources()._state
-    state.stop.set()
     with state.lock:
         if state.primary is None:
             state.primary = error
+        state.stop.set()
 
 
 def _run(owner):
@@ -220,6 +220,8 @@ def _prepare(source):
     state, startup = source._state, source._startup
     job = _VmJob()
     with state.lock:
+        if state.first_call is not None and state.first_call.active is not threading.current_thread():
+            raise store.Refused('original first-Call controller owns VM job preparation')
         if state.execution_job is not None:
             raise store.Refused('original mailbox VM job factory already claimed')
         state.execution_job = job  # Root owns failed factories before any guard/constructor.

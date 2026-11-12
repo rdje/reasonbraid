@@ -159,6 +159,7 @@
     "scripts/harness_mailbox_execution.py",
     "scripts/harness_mailbox_firmware.py",
     "scripts/harness_mailbox_firmware_wire.py",
+    "scripts/harness_mailbox_first_call.py",
     "scripts/harness_mailbox_fixture.py",
     "scripts/harness_mailbox_images.py",
     "scripts/harness_mailbox_input.py",

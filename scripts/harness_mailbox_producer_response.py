@@ -81,7 +81,6 @@ def _operation(call, attempted, active):
         if not claimed:
             raise
         initial = error
-        state.stop.set()
         call._remember_failure(state, error)
         raise
     finally:

@@ -174,7 +174,6 @@ def _export(call):
         if not claimed:
             raise
         initial = error
-        state.stop.set()
         call._remember_failure(state, error)
         raise
     finally:

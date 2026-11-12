@@ -167,13 +167,13 @@ class MailboxProducerInputs(_PrivateOwner):
             if not claimed:
                 raise
             initial = error
-            state.stop.set()
             with state.lock, self._lock:
                 object.__setattr__(self, '_read_attempted', True)
                 if self._primary is None:
                     object.__setattr__(self, '_primary', error)
                 if state.primary is None:
                     state.primary = error
+                state.stop.set()
             raise
         finally:
             if claimed:
@@ -240,6 +240,8 @@ def _prepare(source):
                         ('_staged', None), ('_close_error', None)):
         object.__setattr__(owner, name, value)
     with state.lock:
+        if state.first_call is not None and state.first_call.active is not threading.current_thread():
+            raise store.Refused('original first-Call controller owns producer preparation')
         if state.producer is not None:
             raise store.Refused('original mailbox producer inputs already claimed')
         state.producer = owner  # Before checks/open: root owns failed factories too.

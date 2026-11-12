@@ -151,6 +151,7 @@ class MailboxProducerCall(_PrivateOwner):
                     object.__setattr__(owner, '_primary', initial)
             if state.primary is None:
                 state.primary = initial
+            state.stop.set()
 
     def _failed_cleanup(self, state, initial):
         self._remember_failure(state, initial)
@@ -211,7 +212,6 @@ class MailboxProducerCall(_PrivateOwner):
             if not claimed:
                 raise
             initial = error
-            state.stop.set()
             self._remember_failure(state, error)
             raise
         finally:

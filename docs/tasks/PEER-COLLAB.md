@@ -38780,13 +38780,54 @@ silently promoted.
                     Next2 bounded publisher then3 composition; default main
                     and original VM/SDK/Node qualification remain pending.
                 - ID: `PEER-COLLAB.4.4.6.4.3.3.3.2`
-                  Status: `pending`
+                  Status: `active`
                   Goal: derive bounded answer and closed lifecycle DATA from
                     actual retained original Call/VM/result and required joins,
                     original control/cut and once publication, no supplied body.
                   Acceptance: inspect actual original receive/wire contracts;
                     full/native bounded send/partial/refusal/cancel and retained
                     cause/uncertainty, no usage/completion credit from frames.
+                  Contract review before code: original MailboxChannel methods
+                    currently end at receive_call/check_call. Dedicated Rust
+                    guest_mailbox/answer and Python answer_wire already define
+                    strict protocol5 bounded answer/nonpublishable DATA codecs;
+                    no protocol5 lifecycle frame is currently defined there.
+                    Original Node terminal reception/composition remains5,
+                    not qualified by any Python publisher control. Do not reuse
+                    legacy protocol3 notices or imply missing native reception
+                    has passed. Decompose2 before code:1 actual derived answer
+                    publication;2 closed lifecycle DATA contract/publication.
+                  - ID: `PEER-COLLAB.4.4.6.4.3.3.3.2.1`
+                    Status: `done`
+                    Owner: REASONBRAID-REPAIR-1403 before code; clean3aedf68e,
+                      normal hooks412s/14 affected modules/brief0/handoff OK,
+                      main ahead123. Previous goal turn is progress, R1402.
+                    Goal: once no-argument source answer publication from
+                      actual retained completed first Call, delivered reply,
+                      joined VM/result and current original scopes/control/cut.
+                      Allow only original sole parent watcher concurrently;
+                      retain active publisher/token/errors across pending close
+                      and alias loss, no caller body/frame/FD/cut or retry.
+                    Acceptance: focused native actual original full input/
+                      diagnostic guest/quiescent peer and bounded answer pipe,
+                      max/nonpublishable/partial/fault/cancel/current/duplicate/
+                      pending cleanup controls, original caller threads joined.
+                      No lifecycle/Node/SDK/VM/paid/accounting qualification.
+                    Result: original completed Call/delivery/joined VM/result
+                      derive once bounded answer/nonpublishable frames, with
+                      original parent as sole reader and retained publisher/
+                      first errors/pending outer scopes. Fourteen native controls
+                      0/81.610449500s, full65536 answer/actual pipe/joins/no FDs;
+                      control restoration defect fixed, evidence below. No Node
+                      terminal reception/lifecycle/actual VM/SDK qualification.
+                  - ID: `PEER-COLLAB.4.4.6.4.3.3.3.2.2`
+                    Status: `pending`
+                    Goal: define closed bounded lifecycle DATA from actual
+                      original observations/required joins and publish once,
+                      retaining uncertainty and no invented completion/usage.
+                    Acceptance: matching strict codec/reader contracts and
+                      focused native bounded/fault/cancel cleanup controls;
+                      original Node terminal reception stays5 before full proof.
                 - ID: `PEER-COLLAB.4.4.6.4.3.3.3.3`
                   Status: `pending`
                   Goal: compose actual sole watcher/first-Call/VM cleanup and
@@ -42766,7 +42807,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.3.3.3.2` | `pending` | Original sole parent watcher implemented with18 native controls and repaired cut-crossing receive. Next bounded original answer/lifecycle publisher, then watcher/first-Call/cleanup composition before activation. Original VM/SDK/Node grant/handoff/agreement/composed/full proof remains separately owned; default preparation/EOF unchanged |
+| 1 | `PEER-COLLAB.4.4.6.4.3.3.3.2.2` | `pending` | Original derived answer publisher passes14 native controls. Next closed lifecycle DATA contract/publication, then watcher/first-Call/cleanup composition before activation. Original Node terminal reception remains5; actual VM/SDK/Node grant/handoff/agreement/composed/full proof remains separately owned; default preparation/EOF unchanged |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -78013,3 +78054,97 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   before next leaf. Serial small native controls, no memory-intensive job,
   benchmark, actual VM, broad between-slice CI, push, submodule or external write.
 - Commit: REASONBRAID-REPAIR-1402 (leaf PEER-COLLAB.4.4.6.4.3.3.3.1).
+
+
+## Commit acceptance — PEER-COLLAB.4.4.6.4.3.3.3.2.1
+
+- Change record: 2026-11-12 | REASONBRAID-REPAIR-1403 | Publish bounded answer DATA from the original completed first Call
+- Behavior: source.publish_answer takes no arguments and retains a once ledger/
+  actual invoking thread before guards/serialization/waits. Derive existing
+  strict protocol5 answer/nonpublishable frames from original completed first
+  Call/delivered reply/joined VM/result; actual scope/source labels only. Require
+  same original active parent watcher/sole read token and original control
+  publisher token. Recheck current source/Call/file/control/cut around waits,
+  stop/cut immediately before send and completion. Retain actual positive byte
+  count, same result, published DATA, first/private errors and pending cleanup
+  across alias loss. Active source close preserves all outer files/imports.
+- Limits: first answer DATA only. No caller body/frame/result/FD/cut/callback,
+  repeated send, lifecycle record, current grant, source completion/usage/refund
+  or next-Call permission. published is full local send DATA, not Node receive.
+  Original MailboxChannel currently ends at Call receive/check; original Node
+  terminal reception remains5. Lifecycle schema/publication2.2 and fixed flow
+  composition3 precede activation/original proof4; actual grant/handoff/agreement/
+  composed/full9 remain separately owned. Controls use diagnostic guest and
+  quiescent synthetic peer with small runtime/boot/metrics; no actual VM/SDK/
+  Node/SQL/provider/paid/accounting qualification. Fixed main preparation/EOF
+  unchanged. Caller joins its actual synchronous invoking thread, then watcher/
+  source/startup cleanup explicitly; no hard real-time syscall guarantee.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — clean3aedf68e/main ahead123/brief0/native handoff
+  OK, normal hooks412s/14 affected modules before ownership. Read actual original
+  Rust channel/guest_mailbox answer codec, Python codec/projection/VM immutable
+  result/first-Call/controller/job/parent/source cleanup/control, book/map/tree/
+  roadmap. MailboxChannel method inventory create through check_call contains no
+  terminal answer reader; guest_mailbox/answer defines strict complete DATA
+  decode, not native reception. Python answer_wire supplies matching bounded
+  DATA encode, not an original publisher. No protocol5 lifecycle schema exists
+  in these inspected channel/codec interfaces. Split2 before code into answer1
+  and lifecycle2, retain actual host receiver5, no legacy3 notice promotion.
+- [x] **ROOT CAUSE** — actual retained first-Call/VM result exists, but pure
+  caller-DATA answer_frames cannot retain original send/first cause/pending
+  outer scopes or choose actual source/result. Existing startup preparation I/O
+  rejects concurrent reader/publication, so it cannot compose with original
+  post-Execute parent watcher. An original once publisher needs its own retained
+  token while recognizing only that actual sole reader. No prior provider or
+  historical incident cause is inferred from this implementation requirement.
+- [x] **FIX** — root retains record before checks, reserves sole publication
+  token and derives original immutable result/Call/delivery/job identities.
+  Missing/failed/active/unjoined flow or absent/non-original parent refuses.
+  Bound complete serialization before send, preserve first cut/current physical
+  owner around native selector/write, retry only actual EAGAIN/EINTR and partial
+  current writes. Any failure retains actual primary before shared stop. Final
+  checks alone permit local published DATA; later token cleanup cannot rewrite
+  prior byte observations or erase errors. Body exit and token retirement are
+  distinct, with logical-only serialized cleanup that sends nothing. No source/
+  startup/publisher state lock spans a wait/send; source close raises actual
+  pending before retiring any outer file. Completed caller threads still join.
+- [x] **ADDRESSED / FOCUSED CHECK** — canonical project_env python3 -B
+  scripts/run_python_tests.py discover -s scripts/tests -p
+  test_harness_mailbox_answer_publish.py -v exits0/81.610449500s;
+  Ran14 tests in81.066s, OK. Full native log/receipt signoff-rujr1g1l under
+  target/mailbox-answer-publish_2026-11-12/. Complete65536-byte answer crosses
+  actual original pipe as138313 framed bytes and strict decoder reconstructs
+  exact complete bytes. Actual empty/NUL CLI final text yields named bounded
+  nonpublishable DATA. Full original413136-byte startup input/first Call/private
+  reply/eight received leases/actual result retained; synthetic credential unopened.
+- [x] **NO REGRESSION / FOCUSED CHECK** — same14-case bank proves short native
+  writes/EAGAIN/EINTR, zero-write refusal, actual first EIO after exactly7 bytes,
+  full187 bytes before cancellation with published:false, active-close pending
+  and held original descriptors, duplicate without cancellation, unchanged
+  original cut crossing after wait/no byte, changed pipe privacy/no byte,
+  absent original watcher/no byte, and interrupted logical token release.
+  Last control retains published:true as historical DATA plus same first
+  KeyboardInterrupt/pending token; cleanup under send mock refuses any repeated
+  send. Alias loss/copy/serialization controls preserve actual record/causes.
+  Each record reports all_threads_joined:true/leftovers0, one diagnostic guest
+  and one quiescent peer actually joined,8 leases received, fresh empty lookups,
+  actual_vm_qualified:false/node_qualified:false/default_worker_activated:false.
+- [x] **CONTROL DEFECT RESOLVED** — initial native-ul_foy24 exits1/79.137608667s,
+  Ran14/13 pass. Changed-privacy control tries to restore its deliberate invalid
+  flag through write_fileno(), which correctly checks/refuses. Preserve actual
+  original write FD before mutation; restore exactly that held descriptor, then
+  rerun same bank. No product guard bypass, failed control promoted to pass or
+  historical attribution. Final native receipt and full log consumed.
+- [x] **LOCKSTEP** — book gives original no-argument publish/retained API,
+  actual dependencies and current/first-cut/sole-reader rules, chunked/named
+  output, partial/canceled byte DATA, private first cause/pending logical cleanup,
+  caller/watcher/outer joins and explicit native receiver/lifecycle limits.
+  Single durable change record; memory/index/frontier resume lifecycle2.2 then
+  composition3. Trusted first-Call fixture only adds before/after inspection and
+  controlled console text; existing first-Call scenarios and actual thread/child
+  joins retained. Reviewed new publisher and changed source move worker103/945199
+  to104/955248 bytes; source50/369906 unchanged, namespace312 to313 both, no
+  removed sources/qualification-id changes. Selected494 checked by normal gates.
+  Derive book/normal hooks/commit/brief0/clean before next leaf. No broad local
+  CI, actual VM, benchmark/memory-intensive job, push/submodule/external write.
+- Commit: REASONBRAID-REPAIR-1403 (leaf PEER-COLLAB.4.4.6.4.3.3.3.2.1).

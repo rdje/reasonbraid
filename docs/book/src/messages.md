@@ -5112,8 +5112,8 @@ a publication phase grants no next-call permission. Original source coupling/
 fresh grant, actual-key reflection, provider execution,
 accounting and complete qualification remain separate. The default mailbox main
 retains its existing preparation/EOF flow. The original worker review now contains
-103 sources/945,199 bytes; the separate source main remains50 sources/369,906 bytes.
-Both records include the312-entry local module namespace. The
+104 sources/955,248 bytes; the separate source main remains50 sources/369,906 bytes.
+Both records include the313-entry local module namespace. The
 selected review contains494 inputs. Runtime qualification identifiers stay
 unchanged; these static records
 confer no source-origin, Node, VM, provider or spending authority.
@@ -5296,8 +5296,8 @@ actual child, delayed uncertain start with no identity, an exception after a rea
 child starts, same-thread cleanup and interrupted join after retained results.
 Every native thread/child is joined and descriptors drain. No actual VM/SDK,
 Node/SQL grant, source POST, paid call or accounting is qualified. The first-Call
-controller and sole parent reader are described below; bounded answer/lifecycle
-publication remains next, and the fixed main still uses preparation/EOF.
+controller, sole parent reader and bounded answer publisher are described below;
+lifecycle publication remains next, and the fixed main still uses preparation/EOF.
 
 The original source now composes its first Call and VM job synchronously:
 
@@ -5371,8 +5371,8 @@ Each interpreter uses its own fresh empty bytecode lookup. These are component
 controls with small controlled boot/runtime/metrics: no actual VM/firmware/SDK,
 Node/SQL admission, source provider POST, paid call or accounting is qualified.
 Only the first Call is coordinated. The original parent watcher is described
-below; bounded answer/lifecycle publication and its composition with the flow
-remain pending. Later ordered Calls retain their original completion dependencies.
+below, followed by bounded answer publication. Lifecycle publication and fixed
+composition remain pending. Later ordered Calls retain their original completion dependencies.
 The fixed main still follows preparation/EOF.
 
 After actual Ready and received Execute, the original startup can start its
@@ -5425,9 +5425,70 @@ start, same-thread close, interrupted join/token release and alias loss. A
 controlled physical-check delay first reproduced a receive after the original
 cut; the post-check guard now leaves both actual queued bytes unread and records
 deadline termination. All threads join and descriptors return to baseline.
-These controls qualify this reader component only. Bounded answer/lifecycle
-publication, full watcher/first-Call/cleanup composition, default-main activation
-and actual VM/SDK/Node/SQL/source/paid/accounting proof retain their separate owners.
+These controls qualify this reader component only. Bounded answer publication
+is described next. Lifecycle publication, full watcher/first-Call/cleanup
+composition, default-main activation and actual VM/SDK/Node/SQL/source/paid/
+accounting proof retain their separate owners.
+
+After the original first Call completes and its actual VM job joins, the same
+source can publish its bounded answer DATA:
+
+```python
+# Original startup's parent watcher started before run_first_call().
+publication = source.publish_answer()  # No supplied result, body, frame or cut.
+retained = source.retained_answer_publication()
+assert retained.is_same_publication(publication)
+assert publication.result is source.execution_result
+assert publication.published and publication.retired  # Local historical DATA.
+```
+
+The source retains a once publisher and its invoking thread before guards,
+serialization or any answer byte. An active duplicate refuses without canceling
+the original or taking its token. The publisher derives only the same original
+completed first Call, delivered private response, joined VM job and retained
+result. It requires the original active parent watcher as sole reader and the
+original typed control pair as sole writer. Current source/Call/file/control
+checks surround selector waits, followed by stop/deadline guards immediately
+before send. No source/startup/publisher state lock spans native waits or sends.
+The first cut is unchanged. These remain cooperative checks.
+
+The existing strict protocol5 answer codec carries scope/source labels from the
+actual Call and complete final text from the actual result. A valid65,536-byte
+answer is emitted in bounded chunks; genuine empty or NUL-containing final text
+becomes its named nonpublishable record. Malformed or incomplete CLI capture
+refuses rather than inventing a named outcome. No caller supplies the body or
+an outcome dictionary. `bytes_sent` records actual local positive writes, and
+`published` becomes true only after every frame and final current checks pass.
+All bytes may have crossed before cancellation while `published` remains false.
+Neither value proves original Node receipt, successful work, source completion,
+usage or known-unused accounting.
+
+Active publication makes source close raise `MailboxAnswerPending`, retaining
+original files and startup imports. That pending object keeps the actual
+publication/startup. `finish_cleanup()` stops admission and only releases an
+ended publisher's logical token; it sends no replacement frame and closes no
+outer scope. A still-active body remains pending. An interrupted token release
+retains its private first cause and can be retried after body exit without
+repeating send. A completed local send can remain historical `published` DATA
+while such cleanup is pending. The caller joins any invoking thread, separately
+stops/joins the watcher, closes source scopes and finishes startup. Actual first
+errors reach the shared source before stop, remain private across alias loss,
+and cannot be erased by later cleanup or the retained result.
+
+Fourteen native controls pass after an actual diagnostic guest first Call and a
+separate quiescent eight-lease peer. They cover the full65,536-byte answer,
+original empty/NUL output, short writes/EAGAIN/EINTR, zero/partial native error,
+full bytes before cancel, active close, duplicate invocation, original cut
+crossing after a wait, changed pipe privacy, absent parent watcher, and
+interrupted token release. Positive maximum output sends138,313 actual framed
+bytes; partial EIO preserves its original first error after exactly7 bytes.
+Every diagnostic guest/peer child and caller/reader thread joins, and descriptors
+drain. No actual VM/SDK, Node/SQL/source/provider/paid/accounting behavior is
+qualified. The original Node channel currently receives Ready and Call frames;
+its terminal answer reception remains owned under `PEER-COLLAB.4.4.6.5`.
+The strict answer codec alone does not implement that receiver. A closed
+protocol5 lifecycle schema/publication and fixed coordinator are still pending;
+legacy protocol3 notices are not reused. Default main remains preparation/EOF.
 
 Environment preparation claims before SQL waits and retains the installed program,
 private work/cache and actual `Command` before the final wait. Canceled or failed

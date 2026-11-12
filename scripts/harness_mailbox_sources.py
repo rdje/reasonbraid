@@ -39,6 +39,7 @@ class _ProfileSources:
         self.execution_active = self.execution_result = None
         self.execution_job = None
         self.first_call = None
+        self.answer = None
         self.work_attempted = self.work_prepared = False
         self.prepared = self.closed = self.finished = False
         self.primary = None
@@ -77,6 +78,9 @@ class _ProfileSources:
         with self.lock:
             self.closed = True
             if not self.finished:
+                if self.answer is not None:
+                    from harness_mailbox_answer_publish import _require_retired as answer_retired
+                    answer_retired(self)
                 if self.first_call is not None:
                     from harness_mailbox_first_call import _require_retired as first_call_retired
                     first_call_retired(self)
@@ -227,7 +231,22 @@ class MailboxProfileSources(_PrivateOwner):
             for error in self._startup._parent.causes():
                 if not any(prior is error for prior in causes):
                     causes.append(error)
+        if state.answer is not None:
+            for error in state.answer.causes():
+                if not any(prior is error for prior in causes):
+                    causes.append(error)
         return tuple(causes)
+
+    def publish_answer(self):
+        """Once send bounded answer DATA from this original completed flow."""
+        from harness_mailbox_answer_publish import _publish
+        return _publish(self)
+
+    def retained_answer_publication(self):
+        """Actual active/failed/retired publisher custody; never a new send."""
+        from harness_mailbox_answer_publish import _alias
+        with self._state.lock:
+            return _alias(self._startup, self._state.answer) if self._state.answer is not None else None
 
     def run_first_call(self):
         """Once coordinate the actual first Call and fixed VM job; no arguments."""

@@ -153,6 +153,7 @@
     "scripts/harness_gzip_stream.py",
     "scripts/harness_inference_broker.py",
     "scripts/harness_mailbox_answer.py",
+    "scripts/harness_mailbox_answer_publish.py",
     "scripts/harness_mailbox_answer_wire.py",
     "scripts/harness_mailbox_call_wire.py",
     "scripts/harness_mailbox_execute_wire.py",

@@ -126,7 +126,7 @@ def join_peer(child,cut):
     assert natural and child.returncode==0,('peer did not finish cleanly',child.returncode)
 
 
-def run_flow(case):
+def run_flow(case, *, before_flow=None, inspect_flow=None, answer_text='first Call response consumed'):
     saved=os.dup(0);startup=source=initial_task=parent_task=runner=launcher=None
     peer_child=None;vm_children=[];errors=[];failures=[];results=[];peer_records=[]
     stop=threading.Event();ready=threading.Event();release=threading.Event();launch_release=threading.Event()
@@ -219,8 +219,9 @@ def run_flow(case):
                 _finish_threads(initial_task);assert not errors,errors
                 request=request_frame(body(original)) if case!='bad-request' else b'{}'
                 for name,data in (('controlled.request',request),('controlled.response',RESPONSE),
-                                  ('controlled.console',console(events('first Call response consumed')))):
+                                  ('controlled.console',console(events(answer_text)))):
                     state.work.create_file(name,data,maximum=2*1024*1024)
+                if before_flow is not None:before_flow(startup,source,node_write,node_read)
                 if case=='preclaimed':source.prepare_producer_inputs()
                 if case=='expired':time.sleep(max(0,cut-time.monotonic())+.01)
                 held={fd:pin for fd,pin in live().items() if fd not in baseline
@@ -328,7 +329,8 @@ def run_flow(case):
                     else:
                         assert not failures and len(results)==1 and owner.completed,failures
                         assert results[0] is owner.result is source.execution_result
-                        assert owner.result.answer_data()=={'kind':'answer','body':b'first Call response consumed'}
+                        from harness_mailbox_answer_wire import classify_output
+                        assert owner.result.answer_data()==classify_output(answer_text.encode())
                         call=owner.call;reply=call.retained_response()
                         assert call.retained_input_export().published and reply.body_for(call)==RESPONSE
                         call.response_delivery.require_original(call,reply)
@@ -351,6 +353,9 @@ def run_flow(case):
                     assert len(vm_children)==1 and query.call_count==1 and peer_records[0]['received']==8
                 if case in ('preclaimed','expired','unknown-start'):assert not vm_children and not query.called
                 if case in ('query-fault','query-race'):assert not vm_children and query.call_count==1
+                inspected=inspect_flow(startup,source,node_write,node_read) if inspect_flow is not None else None
+                watch=startup.retained_parent_watch()
+                if watch is not None:watch.close()
                 source.close();startup.finish();peer.close();reply_writer.close()
                 assert state.finished and live()==baseline
                 assert list(lookup.iterdir())==list(vm_lookup.iterdir())==[]
@@ -359,12 +364,15 @@ def run_flow(case):
                     'vm_children_joined':len(vm_children),'source_peers_joined':int(peer_child is not None),
                     'received_leases':sum(row['received'] for row in peer_records),'full_input_bytes':len(original),
                     'all_threads_joined':True,'leftovers':0,'actual_vm_qualified':False,'node_qualified':False,
-                    'default_worker_activated':False}
+                    'default_worker_activated':False,'inspected':inspected}
     finally:
         stop.set();release.set();launch_release.set()
         if source is not None:source._state.stop.set()
         for task in (launcher,runner,parent_task,initial_task):
             if task is not None:_finish_threads(task)
+        if startup is not None:
+            watch=startup.retained_parent_watch()
+            if watch is not None:watch.close()
         if source is not None:
             owner=source.retained_first_call()
             if owner is not None:owner.finish_cleanup()

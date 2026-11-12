@@ -38286,12 +38286,62 @@ silently promoted.
                   root close. Worker96/874399, source50/369906, namespace305;
                   selected479 unchanged. No Call/slot/key/runtime activation.
             - ID: `PEER-COLLAB.4.4.6.4.2.3`
-              Status: `pending`
+              Status: `active`
+              Decomposition before source:1 first actual original slot/Call-bound
+                request and once native protocol5 publication;2 ordered later
+                calls after original predecessor completion/accounting3.3 and
+                actual execution4.3. Export4 follows first publication1 before
+                consumer continuation; no DATA phase permits later calls.
               Goal: claim actual original serial source slot and publish closed
                 protocol5 Call from retained prepared request/profile/input; fixed
                 original parent/cut/reply custody, no supplied Call/role selector.
               Acceptance: actual slot/Call/native publication current and fault
                 controls; labels grant no Node/source-use/accounting authority.
+              - ID: `PEER-COLLAB.4.4.6.4.2.3.1`
+                Status: `done`
+                Owner: REASONBRAID-REPAIR-1387 before source/tests; clean
+                  2e1ca505/hooks0/249s/seven Python modules/brief0/main ahead107.
+                  Read actual Rust original Call receive/closed labels/header-cut,
+                  native channel, Python serial startup/slot/data control, actual
+                  preparation clock/Ready/execution I/O and legacy publication,
+                  staged original request/physical validator and relevant book.
+                Goal: no-argument first original Call factory derives actual first
+                  root slot/sequence/frozen reply and physical Call-bound request
+                  from root-retained staging; once native bounded metadata send
+                  through actual original control after clock/Ready/execution.
+                  Inherited root cut only; Node receiver owns header-derived Call
+                  cut and fresh admission. Retain active binding/publication/root
+                  borrows before I/O, first causes, native thread joins at caller.
+                Acceptance: actual native original clock/input/Ready/execution/
+                  request/staging/slot/Call publication positive, exact wire/body
+                  association; alias/duplicate/foreign-slot/cancel/partial/fault/
+                  active close/first-cause controls. No Node/source/key/provider/
+                  next-call/accounting/full authority from metadata or phase.
+                Defect(P1, owned/fixed here): interrupted temporary socket
+                  metadata wrapper can close actual retained original bridge on
+                  failed-frame retirement. Original factory selected control
+                  proves EBADF; current checks now inspect actual retained Socket
+                  directly, quiescent blocked-mask bootstrap unchanged.
+                Completion:13 Call controls0/23.950377417s plus original serial
+                  startup1 test/16 native cases0/2.057374583s. Physical RED at
+                  slot-physical-red-uzsn66jf, fixed slot-fixed-s0azcuz0 under
+                  target/mailbox-producer-call_2026-11-12. Worker97/887367,
+                  source50/369906, namespace306; selected479 count stable with
+                  only shared serial-startup hash reviewed, no qualification
+                  renewal or attribution to historical unknown failures.
+              - ID: `PEER-COLLAB.4.4.6.4.2.3.2`
+                Status: `pending`
+                Dependency: actual predecessor completion/accounting3.3 and
+                  original producer execution4.3; not a barrier to first-call
+                  exporter4/consumer continuation. Own before eight-call feature
+                  qualification, repo-local engineering priorityP1.
+                Goal: ordered next original request/staging/slot/Call factories
+                  retain every earlier owner and derive actual next slot from
+                  original controller; no reset of a failed first factory, no
+                  supplied ordinal or permission from published/DATA flags.
+                Acceptance: original two distinct Calls then capacity8, current
+                  original predecessor/completion/refusal/cancel/alias controls;
+                  no copied labels, renewed cuts or inferred refunds.
             - ID: `PEER-COLLAB.4.4.6.4.2.4`
               Status: `pending`
               Goal: actual mailbox-specific once eight-lease publisher from
@@ -42277,7 +42327,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.2.3` | `pending` | Claim actual original source slot, construct Call-bound request from retained staging and publish closed protocol5 Call; no supplied sequence/Call/path/FD owner, then publisher export |
+| 1 | `PEER-COLLAB.4.4.6.4.2.4` | `pending` | First actual Call publisher/slot-probe ownership repair passes13 controls plus serial startup bank; next original publisher-side eight leases, then consumer coupling/Ready; later Calls3.2 await completion/execution |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -76333,3 +76383,114 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   integrity/Python hooks before next ownership. No external repository/submodule
   writes, push or unmeasured qualification.
 - Commit: REASONBRAID-REPAIR-1386 (leaf PEER-COLLAB.4.4.6.4.2.2.2).
+
+
+## Change record — PEER-COLLAB.4.4.6.4.2.3.1
+
+- Change record: 2026-11-12 | REASONBRAID-REPAIR-1387 | Bind first actual original mailbox slot and publish exact protocol5 Call metadata once
+- Behavior: no-argument staged.prepare_call retains claim before current checks,
+  requires actual original clock/Ready/execution receive and derives first actual
+  root slot/frozen reply, original scope/work/cut and Call-bound physical request
+  from retained staged files/profile/input. Call.publish once sends exact bounded
+  metadata on actual original control; partial/failure/cancel spends claim and
+  preserves first cause. Active binding/native publication keeps root/slot/reply/
+  reader/staged/VM/profile/import scopes until operation returns and caller join/
+  cleanup retry. Pending retains actual startup for recovery through alias loss.
+  Current shared serial-slot checks inspect the actual retained socket instead
+  of creating a temporary FD owner that could close the original on interruption.
+- Limits: 13 original native preparation/file/FIFO/slot/metadata controls with
+  controlled small boot/runtime pins, not original Node/SQL receive/admission,
+  source use/key/eight leases/provider/accounting/full qualification. First Call
+  only; ordered later calls3.2 wait for actual predecessor completion3.3 and
+  execution4.3. Local publication phase proves neither receipt nor known unused
+  work. Default main still EOF preparation; source coupling/grant and full9
+  remain separately owned. Shared file acquisition candidate9.4 unchanged/P2.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — clean2e1ca505/R1386 normal hooks0/249s/
+  seven Python modules/brief0/main ahead107 before R1387 source/tests. Read actual
+  Rust closed Call/header-cut/original receive/native channel, Python original
+  startup/slot/data-control/preparation/legacy publisher, staged physical request
+  validator and relevant book/task plan. Existing mailbox producer had no actual
+  first slot/Call factory or metadata publisher. Split first complete binding/
+  native publication1 from later ordered continuation2 before code; exporter4
+  follows1 before consumer continuation, no DATA phase authorizes next call.
+  Before signoff own P1 current metadata-probe defect: existing Slot.check wraps
+  actual held FD in another socket and then enters try/finally detach. Interrupt
+  before try leaves the wrapper in an exception frame; frame retirement closes
+  the original FD, leaving its original owner's integer stale. Actual independent
+  original-factory control confirms EBADF, not a guessed historical cause.
+- [x] **FIX** — sealed no-argument original factory derives actual first slot
+  from original root, claims that same slot and freezes its reply. Root-retained
+  stage/Call identity, original profiles/held canonical bytes/full input/cut and
+  physical MailboxValidatedRequest checked before completed binding. Metadata
+  labels/frame derived only here; no caller-supplied ordinal/Call/path/body/FD/
+  deadline constructor. Once publisher retains active scope before checks/I/O,
+  uses actual control with original cut and native partial writes, rechecks
+  actual source/slot/request around I/O, marks local completion only after final
+  current guard. Duplicate attempts do not cancel original active publication.
+  Pending close preserves outer scopes and startup imports; pending holds actual
+  startup strongly, original reader/stage pending types preserved. No outer
+  checks run while holding Call lock; keep lock order through staged guards.
+  Error unwind clears I/O flags before actual root cleanup, first cause stays
+  on actual Call/stage/producer/root; borrowed slot/reply retire only at startup
+  finish after callers join, never reconstructed or prematurely closed.
+  Shared slot fix separates metadata/shape predicates and queries the actual
+  retained Socket directly after adoption. Only quiescent bootstrap retains its
+  old temporary probe under the existing blocked signal mask; no guard relaxed.
+- [x] **ADDRESSED / FOCUSED CHECK** — canonical project_env python3 -B
+  scripts/run_python_tests.py discover -s scripts/tests -p
+  test_harness_mailbox_producer_call.py -v exits0/23.950377417s at
+  2026-11-12T00:53:24Z,13 tests/23.251s, all pass. Actual original native4 imports,
+  clock/full413136-byte input/Ready/execution receive, request FIFO/staged files/
+  original slot/reply and exact407-byte protocol5 native send. Actual parent
+  receives exact wire; closed parser compares original path/body/input digests; alias
+  loss retains original owner, constructor/copy/argument/replay/foreign already-
+  claimed slot and equal-byte replaced request refuse. Fragmented64-byte native
+  writes complete exact frame. Partial first7 bytes then exact OSError is spent,
+  zero write refuses, actual original cut elapses without renewal. Same-thread/
+  concurrent close keep all actual descriptors and actual pending.startup owner,
+  startup/repeated cleanup remain pending until publisher returns/joins. Original
+  failure retained, source/VM/outer cleanup finish, all parent/guest/publisher
+  native test threads join, FD leftovers0, key unopened. Complete native407 bytes
+  followed by cancellation yields local published=false with actual complete
+  parent frame; no phase-derived non-receipt/unused/refund permission.
+  Full native log/actual receipt: target/mailbox-producer-call_2026-11-12/
+  slot-fixed-s0azcuz0/. Fresh private empty isolated child bytecode lookups verified.
+  Selected original slot-probe control first1/1.297437500s only identifies retained
+  interruptible wrapper; refine it to release only the failed probe frame while
+  retaining original exception identity. Same original product then1/1.336153625s
+  at00:52:14Z: actual original bridge fd EBADF. Test retires only that proven-dead
+  original ledger before root finish, closes no unrelated FD. Fixed current
+  check never creates that wrapper; same control completes exact native frame,
+  original held FD lives until root finish. Separate direct serial startup bank
+  0/2.057374583s at00:57:11Z,1 unittest/16 native cases:1/8 slot positive plus
+  malformed/alias/blocking/failed-claim/close-reuse/reply-close-error refusals,
+  original FDs unchanged, signal mask restored and leftovers0 throughout.
+- [x] **NO REGRESSION** — initial focused12 pass0/20.089268750s under
+  focused-gehtpqts; two later targeted REDs retained under slot-red-pmnrbp2o and
+  slot-physical-red-uzsn66jf, direct startup pass under serial-focused-ere43dm3
+  in the same target parent. Initial12 were insufficient for the discovered
+  interruption defect, not promoted as signoff. Final13 and direct bank above.
+  Current typed/schema bounds, closed wire, selected profile/program and Node original header-cut/admission
+  logic unchanged. Strong actual startup locals hold native binding/publication;
+  shared pending now also retains original startup, no owner reconstructed from
+  DATA. Existing root/read/stage/caller-join protections remain, mandatory affected
+  Python controls run normally. No new actual grant/key/provider/VM activation
+  or accounting claim. Later ordered Calls remain explicitly owned, not inferred
+  from original slot capacity or a successful metadata send. Existing four
+  historical P1 causes remain unknown and unclosed; no actual foreign reused-FD
+  close or historical failure attribution is claimed. Current native meminfo/
+  capacity preflight59.041595% used/10554900480 bytes available/pressure1 at
+  2026-11-12T00:57:14Z, retained slot-fixed-s0azcuz0/memory-precommit.json;
+  point observation only, no measured job peak, trend or RAM-cause claim.
+- [x] **LOCKSTEP** — explicit source review changes producer inputs/staging/new
+  Call/shared serial startup in original worker96/874399 to97/887367, namespace
+  305 to306 in both records. Source main50/369906 source hashes/schema/entrypoint/
+  profile unchanged. Selected479 source count stable, exactly shared serial
+  startup hash reviewed/updated; profile/program/eight qualification fields
+  unchanged, no automatic qualification renewal. Book has original binding/
+  send/pending usage, actual
+  native controls/partial phase counterexample and first-only limits. Task/
+  frontier/index/MEMORY current; derive book and normal integrity/Python gates
+  before exporter4 ownership. No external-repo/submodule writes or push.
+- Commit: REASONBRAID-REPAIR-1387 (leaf PEER-COLLAB.4.4.6.4.2.3.1).

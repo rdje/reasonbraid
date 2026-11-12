@@ -1348,7 +1348,7 @@
       "sha256": "f759942cbd292aaf288d4540104c085bbaae462027e2da687293c469f111b306"
     },
     "scripts/harness_serial_startup.py": {
-      "sha256": "cea030f539971c955ff22fba6905c30b0fccd6a935d00275732c52c93b335d9a"
+      "sha256": "b53c4de893b8f1e5199e2b1987b2ef47b89ee32de39f6ac41788c9b077e545dd"
     },
     "scripts/harness_source_fixture_offer.py": {
       "sha256": "e7bc59284183368fd8fd930dbd89bc0158b00a52802b4b381346a118a3b69402"

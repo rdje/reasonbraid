@@ -4805,16 +4805,73 @@ runtime/query activation. Shared file-holder acquisition/registration interrupti
 qualification is separately owned in `PEER-COLLAB.4.4.9.4`; these ordinary
 constructor controls make no universal exception-atomic acquisition claim.
 
-This is staged request/certificate custody. The actual original controller still
-must claim its original slot and construct the Call-bound physical request,
-publish protocol5 Call metadata and export the eight leases from the publisher
-endpoint. Credential reflection against the actual key, source-use admission,
-provider execution, accounting and complete qualification remain separate.
-The default mailbox main retains its existing preparation/EOF flow. The original
-worker review now contains96 sources/874,399 bytes; the separate source main
-remains50 sources/369,906 bytes. Both namespace
-records include the305-entry local module namespace. Selected479 action premises
-and all runtime qualification identifiers stay unchanged; these static records
+The first original Call now binds and publishes through the retained request:
+
+```python
+# Actual startup clock/input/Ready/receive_execution and first staging completed.
+call = request.prepare_call()
+metadata = call.offer_frame()  # Checked DATA; this sends nothing.
+call.publish()                # Once, on the actual original control pipe.
+assert call.data.sequence == 1
+# call.published describes a completed local write, not Node admission or usage.
+```
+
+`prepare_call()` takes no arguments and retains the claim before checks. It
+requires the original clock, readiness and execution receive, claims the actual
+first startup source slot, freezes that slot's actual reply reader, and constructs
+the physical Call-bound request from the held staged body/profile. Scope, work,
+size, output ceiling and request/input digests derive from those original owners.
+The original slot cannot be re-created or skipped if another actor already
+claimed it. `retained_call()` returns completed actual binding after caller alias
+loss or close; `data` remains untrusted immutable labels.
+
+`publish()` accepts no channel, frame, ordinal or deadline. It sends the exact
+closed protocol5 metadata under the inherited root cut, retaining native I/O and
+all outer files before publication. The Node receiver separately fixes its
+per-call deadline at actual header receipt and performs current admission.
+Duplicate publication refuses without canceling the active original operation.
+Partial/failed writes spend the claim and preserve the first cause. Active
+binding/publication close raises `MailboxProducerCallPending`; actual root,
+slot/reply/control and outer file scopes remain held until the operation returns,
+the caller joins its thread and cleanup is retried. Pending exceptions retain
+the actual startup owner as `startup` for recovery, including earlier reader and
+staging pending types. The actual startup still needs its explicit final finish.
+No background thread is created by these methods.
+
+Thirteen focused controls pass through actual original clock/full input/Ready/
+execution pipes, request FIFO/staging, first source slot and metadata pipe.
+The normal and fragmented cases send an exact407-byte Call frame in this fixture.
+Controls cover alias loss, an already-claimed actual slot, missing execution,
+canceled/changed original sources, zero/partial/failing writes, actual inherited
+cut expiry and same-thread/concurrent close with every outer descriptor held.
+All native test threads join and no descriptors remain. A deliberate cancellation
+after all407 native bytes are written leaves `published` false while the parent
+has the complete frame: that flag cannot prove non-receipt or known unused work.
+These are file/native custody controls with small controlled runtime pins, not
+actual original Node/SQL admission, provider dispatch or accounting qualification.
+
+The interruption control also found and repaired an existing shared slot guard.
+It used to wrap the root's already-held socket FD in a temporary socket for
+inspection. An interruption before the detach cleanup could leave that wrapper
+in a failed frame; releasing the frame closed the original descriptor while its
+root still held the stale number. Current checks inspect the retained socket
+object directly. The quiescent bootstrap probe retains its original blocked-mask
+contract. The unchanged original-factory control proves actual descriptor closure
+before the repair and preserved ownership afterward. The directly affected
+startup bank also passes its16 native cases, including1/8 slots, refusal, failed
+claim and close/reuse controls. No historical incident cause is attributed to
+this reproduction, and actual foreign-FD closure is not claimed.
+
+Only the first Call is supported here. Ordered later calls require actual
+predecessor completion and original execution under `PEER-COLLAB.4.4.6.4.2.3.2`;
+a publication phase grants no next-call permission. Publisher-side eight-lease
+export, original source coupling/fresh grant, actual-key reflection, provider
+execution, accounting and complete qualification remain separate. The default
+mailbox main retains its existing preparation/EOF flow. The original worker review
+now contains97 sources/887,367 bytes; the separate source main remains50 sources/
+369,906 bytes. Both records include the306-entry local module namespace. The
+selected review still contains479 inputs; only its shared serial-startup hash
+changes. Runtime qualification identifiers stay unchanged; these static records
 confer no source-origin, Node, VM, provider or spending authority.
 
 Environment preparation claims before SQL waits and retains the installed program,

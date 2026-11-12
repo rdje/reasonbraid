@@ -21,6 +21,7 @@ class _MailboxProducerPending(RuntimeError):
     def __init__(self, owner):
         super().__init__('original mailbox producer still owns source scopes')
         self.owner = owner
+        self.startup = owner._state().startup()  # Actual original root, not a reconstructed alias.
 
     def finish_cleanup(self):
         self.owner._state().close()

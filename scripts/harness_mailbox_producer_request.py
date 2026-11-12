@@ -48,7 +48,7 @@ class MailboxProducerRequest(_PrivateOwner):
     """
     __slots__ = ('_state_ref', '_lock', '_stack', '_profile', '_frame', '_canonical',
                  '_work', '_body', '_certificate', '_deadline', '_preparing',
-                 '_prepared', '_complete', '_closed', '_finished', '_primary', '_errors')
+                 '_prepared', '_complete', '_closed', '_finished', '_primary', '_errors', '_call')
 
     def __init__(self):
         raise TypeError('original retained mailbox request preparation required')
@@ -85,6 +85,18 @@ class MailboxProducerRequest(_PrivateOwner):
             state.certificate.check()
             self._body.check()
             self._certificate.check()
+            if self._call is not None and self._call._request is not None and not self._call._closed:
+                self._call._check_bound(state)
+
+    def prepare_call(self):
+        """Bind the actual first original slot/Call; no supplied labels or send."""
+        from harness_mailbox_producer_call import _prepare
+        return _prepare(self)
+
+    def retained_call(self):
+        """Actual completed Call binding, including after close; no new permit."""
+        with self._lock:
+            return self._call if self._call is not None and self._call._complete else None
 
     def check(self):
         """Actual held file inspection after cancellation, never new permission."""
@@ -128,6 +140,8 @@ class MailboxProducerRequest(_PrivateOwner):
             object.__setattr__(self, '_closed', True)
             if self._preparing:
                 raise MailboxProducerStagePending(self)
+            if self._call is not None:
+                self._call.close()  # Active borrowed slot/control keeps all outer files held.
             if not self._finished:
                 try:
                     self._stack.close()
@@ -153,7 +167,7 @@ def _prepare(producer):
                         ('_stack', ExitStack()), ('_profile', state.provider), ('_frame', None),
                         ('_canonical', None), ('_work', None), ('_body', None), ('_certificate', None),
                         ('_deadline', state.deadline), ('_preparing', False), ('_prepared', False), ('_complete', False),
-                        ('_closed', False), ('_finished', False), ('_primary', None), ('_errors', [])):
+                        ('_closed', False), ('_finished', False), ('_primary', None), ('_errors', []), ('_call', None)):
         object.__setattr__(owner, name, value)
     with state.lock:
         if producer._staged is not None:

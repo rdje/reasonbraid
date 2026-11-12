@@ -164,6 +164,7 @@
     "scripts/harness_mailbox_input.py",
     "scripts/harness_mailbox_input_match.py",
     "scripts/harness_mailbox_input_wire.py",
+    "scripts/harness_mailbox_producer_call.py",
     "scripts/harness_mailbox_producer_inputs.py",
     "scripts/harness_mailbox_producer_request.py",
     "scripts/harness_mailbox_provider.py",
@@ -442,13 +443,17 @@
       "bytes": 4934,
       "sha256": "e1f6ee59b10c345398ef87fb3b9bf2f2c9ffa03612766b463955ec0f6437a34f"
     },
+    "scripts/harness_mailbox_producer_call.py": {
+      "bytes": 11605,
+      "sha256": "fef927649f6c95f6753ab32b744fe4b6d80476cf72af76a86e519d130979fa37"
+    },
     "scripts/harness_mailbox_producer_inputs.py": {
-      "bytes": 12175,
-      "sha256": "b0cb8b5de4f476de6819f11b8ef8bea63f2ac1c7a421cf6fc51305e991f16819"
+      "bytes": 12275,
+      "sha256": "7ffe0fa72de3c98f891dcf998ffe5a4e6a7d822544f6ac8871fc35e74d3963ca"
     },
     "scripts/harness_mailbox_producer_request.py": {
-      "bytes": 9587,
-      "sha256": "19e2e1881ae81d9321b25f3279350aa956d4fab24225f1cc35ff3b7219826949"
+      "bytes": 10327,
+      "sha256": "c059e283ebc593b529faec750ba64e75b46bbec010b9132d47fdf33547416c2d"
     },
     "scripts/harness_mailbox_provider.py": {
       "bytes": 4082,
@@ -599,8 +604,8 @@
       "sha256": "90b2acd433491a89e122c2734b1d3f4f1cc1e1c96f8cfd82f365ab7b95553da5"
     },
     "scripts/harness_serial_startup.py": {
-      "bytes": 17580,
-      "sha256": "cea030f539971c955ff22fba6905c30b0fccd6a935d00275732c52c93b335d9a"
+      "bytes": 18103,
+      "sha256": "b53c4de893b8f1e5199e2b1987b2ef47b89ee32de39f6ac41788c9b077e545dd"
     },
     "scripts/harness_startup_rights.py": {
       "bytes": 7104,

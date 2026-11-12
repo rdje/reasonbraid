@@ -33,19 +33,38 @@ class _Reader(_StartupRightsReader):
         self._channel, self._cut = channel, cut
 
 
-def _bridge_pin(fd):
+def _bridge_metadata(fd):
     held = os.fstat(fd)
     if (not stat.S_ISSOCK(held.st_mode) or held.st_uid != os.geteuid()
             or os.get_inheritable(fd) or os.get_blocking(fd)):
         raise store.Refused('original nonblocking serial source socket required')
+    return held.st_dev, held.st_ino, held.st_mode, held.st_uid
+
+
+def _bridge_shape(channel):
+    if (channel.family != socket.AF_UNIX or channel.type != socket.SOCK_STREAM
+            or channel.getsockname() not in ('', b'')):
+        raise store.Refused('anonymous serial source stream required')
+
+
+def _bridge_pin(fd):
+    """Quiescent bootstrap only, before adoption and under its blocked mask."""
+    pin = _bridge_metadata(fd)
     borrowed = socket.socket(fileno=fd)
     try:
-        if (borrowed.family != socket.AF_UNIX or borrowed.type != socket.SOCK_STREAM
-                or borrowed.getsockname() not in ('', b'')):
-            raise store.Refused('anonymous serial source stream required')
+        _bridge_shape(borrowed)
     finally:
         borrowed.detach()
-    return held.st_dev, held.st_ino, held.st_mode, held.st_uid
+    return pin
+
+
+def _held_bridge_pin(channel):
+    """Inspect the retained native owner; never create an alias that can close it."""
+    if type(channel) is not socket.socket:
+        raise store.Refused('actual original serial source socket required')
+    pin = _bridge_metadata(channel.fileno())
+    _bridge_shape(channel)
+    return pin
 
 
 class SerialSourceSlot(_PrivateOwner):
@@ -79,7 +98,7 @@ class SerialSourceSlot(_PrivateOwner):
     def check(self):
         with self._lock:
             if (self._closed or self._errors or self._bridge is None
-                    or _bridge_pin(self._bridge.fileno()) != self._pin
+                    or _held_bridge_pin(self._bridge) != self._pin
                     or self._bridge.getblocking()):
                 raise store.Refused('live original serial slot required')
             self._reply.check()

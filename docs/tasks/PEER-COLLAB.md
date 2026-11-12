@@ -39230,13 +39230,80 @@ silently promoted.
                         worker emits no Call; correct that stale current summary
                         to actual Python proof and distinct original Rust limits.
                     - ID: `PEER-COLLAB.4.4.6.4.3.4.2.2.2.2`
-                      Status: `pending`
+                      Status: `active`
+                      Owner: REASONBRAID-REPAIR-1411 before source; clean68c23e5e,
+                        normal R1410 hooks235s/brief0/native handoff OK/ahead131.
+                        Previous goal turn progress: actual parent-stop controls.
                       Goal: actual private-response/current-source refusal with
                         same fixed main, full SDK input/eight leases and native
                         joins; retain first cut and no answer/credit on failure.
                       Acceptance: bounded independent EOF/foreign or incomplete
                         response/current source cases, scoped before code,
                         per-job RAM admission and actual native receipts/logs.
+                      Decomposition before code:1 native private response EOF,
+                        foreign actual Call metadata and one missing declared
+                        byte, parent input held open through worker wait to
+                        exclude parent-stop confounding.2 changed-current-source
+                        refusal, based on these controls, scope before code.
+                      - ID: `PEER-COLLAB.4.4.6.4.3.4.2.2.2.2.1`
+                        Status: `done`
+                        Owner: REASONBRAID-REPAIR-1411 before source.
+                        Goal: actual pinned fixed-main source EOF/foreign Call/
+                          incomplete declared private body after full SDK input/
+                          request/eight leases; no answer and actual native joins.
+                        Acceptance: original main/VM/30s cut unchanged, parent
+                          input remains open through actual worker wait. Foreign
+                          metadata offers the same known-valid full SSE; truncated
+                          case offers all valid SSE but declares one extra byte,
+                          so guest-invalid SSE is not an alternative explanation.
+                          Retain actual bytes/partial write counts and false
+                          canceled output/final-CPU observations, worker1/peer0,
+                          joined/reaped VM and scopes. Focused falsification and
+                          fresh per-job RAM-admitted positive/three native cases.
+                          No original Node/source grant/paid/accounting/full proof.
+                        Result: native positive plus EOF/foreign Call/missing
+                          declared byte all pass with exact final source and
+                          fresh per-job RAM admission. Negative cases hold parent
+                          input through actual worker wait, one434-byte canceled
+                          lifecycle/no answer, actual VM joined/reaped, worker1/
+                          peer0/eight leases closed. Foreign writer records66179
+                          actual bytes before reader-close; incomplete case sends
+                          full valid1181558-byte SSE while declaring1181559.
+                          Positive still returns65536-byte answer.26 focused
+                          controls pass. Current-source child2 stays pending;
+                          original Node/source/grant/composed/terminal/full open.
+                      - ID: `PEER-COLLAB.4.4.6.4.3.4.2.2.2.2.2`
+                        Status: `pending`
+                        Goal: actual changed-current-source refusal through same
+                          original fixed main/VM/SDK path, no answer or credit.
+                        Acceptance: scope current-file mutation/identity checks
+                          before code, per-job fresh RAM admission and original
+                          cut, actual native errors/joins retained; no full9 or
+                          original Node/source-grant3 promotion.
+                      - ID: `PEER-COLLAB.4.4.6.4.3.4.2.2.2.2.3`
+                        Status: `pending`
+                        Owner/priority: repo-local workflow, P2; scheduled directly
+                          after current-source child2 and before parent closure.
+                        Finding: scripts/check_task_acceptance.sh header and task
+                          TEMPLATE describe mechanically gated evidence inside
+                          each checkbox; actual main lines590–619 check each
+                          label but only one SIG over the leaf section. Canonical
+                          DOCTRINE_ENFORCEMENT TASK-ACCEPTANCE row explicitly
+                          describes tool output in that leaf's own section, so
+                          code/registry agree and header/template overclaim.
+                        Reproduce/impact: read header/TEMPLATE versus main's
+                          grep SIG section.txt and registry row. A signature in
+                          one checkbox can support the leaf-level output test;
+                          per-checkbox provenance remains an author obligation,
+                          not a mechanically proven fact. Current R1411 evidence
+                          is real per box; no native proof is waived or altered.
+                        Goal: align exact enforced/manual evidence claims across
+                          checker header/template/current docs with canonical
+                          scope, preserving author obligations and gate behavior.
+                        Acceptance: inspect existing controls, demonstrate actual
+                          scoped behavior with its public interface, correct
+                          overclaims without changing policy or weakening code,
+                          focused existing checker controls and book sync.
               - ID: `PEER-COLLAB.4.4.6.4.3.4.3`
                 Status: `pending`
                 Goal: consume original producer-backed Node/SQL/fresh grant,
@@ -43209,7 +43276,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.3.4.2.2.2.2` | `pending` | Actual pinned fixed-main parent EOF/extra byte pass after full SDK request/eight leases, peer held until worker exit, canceled/reaped VM/no answer and preserved incomplete-output/final-CPU DATA;16 focused controls and native positive. Next private-response/current-source refusal with fresh RAM admission and original cut; scope before code. Original Node/source/SQL/grant/handoff/agreement/composed3/reception5/full9/public selection remain open |
+| 1 | `PEER-COLLAB.4.4.6.4.3.4.2.2.2.2.2` | `pending` | Actual pinned fixed-main source EOF/foreign Call/incomplete declared body pass with parent input held through worker wait, full SDK input/eight leases, canceled/reaped VM/no answer and consumed cleanup;26 focused controls and native positive. Next changed-current-source refusal, scope mutation/identity before code and fresh RAM admission/original cut. Original Node/source/SQL/grant/handoff/agreement/composed3/reception5/full9/public selection remain open |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -79234,3 +79301,104 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   remain unchanged; no source-permit or qualification-id updates. Derive book,
   normal mandatory hooks/commit/brief0 and clean native handoff before next slice.
 - Commit: REASONBRAID-REPAIR-1410 (leaf PEER-COLLAB.4.4.6.4.3.4.2.2.2.1).
+
+## Change record — PEER-COLLAB.4.4.6.4.3.4.2.2.2.2.1
+
+- Change record: 2026-11-12 | REASONBRAID-REPAIR-1411 | Prove actual fixed-main private-response refusals while parent input stays held
+- Behavior: Extend the retained driver with source EOF, foreign Call metadata and
+  an incomplete declared body. All reach actual pinned VM/SDK first request and
+  eight original leases before the stimulus. Keep the original parent input open
+  through actual worker wait; do not inject a parent stop. A closed diagnostic
+  response planner offers the same full valid SSE as the positive; only the
+  foreign request digest or declared byte count changes. Store actual metadata,
+  full intended body, precise partial write count and raw terminal transcript.
+  Expected reader-close is handled only for the foreign case after complete
+  metadata was written. Shared negative snapshot checks preserve original causal
+  ordering predicates; no positive facts are fabricated to judge a refusal.
+- Limits: Four actual native diagnostic cases and26 focused controls, not full
+  verification. Changed-current-source refusal remains child2, original Rust
+  Node/source/SQL/grant/handoff/agreement/composed3, reception5/full9/public
+  selection remain open. No main/runtime/image/metrics substitution, widened cut,
+  source spending grant, provider POST/key, paid/accounting or known-unused credit.
+  Intended SSE and a partial write are not full delivery/completion; lifecycle
+  remains DATA, distinct from actual native waits. Preserve canceled incomplete
+  output/final-CPU observations. Host RAM samples are not peak/benchmark claims.
+- Documentation: current
+- [x] **ROOT CAUSE (WHY + WHERE)** — after clean68c23e5e, original actual parent
+  stop is qualified but private-response/current-source frontier remains pending.
+  `git show HEAD:scripts/harness_mailbox_producer_response.py` with selected
+  `sed` lines exits0 and shows `if metadata.call != call.data`, its Refused
+  full-Call-match branch, then `body = exact(metadata.response_bytes)`, digest
+  comparison and EOF check before reply construction or guest delivery.
+  Existing unit/private-pipe controls
+  do not supply actual pinned VM/SDK integration. Decompose before code into
+  private response1 and changed-current-source2. Invalid SSE would confound a
+  native incomplete-body test; instead send all known-valid SSE with its correct
+  digest and declare one extra byte. Hold actual parent input through worker
+  wait to exclude parent EOF/extra input. No unexplained failing run is discarded.
+- [x] **ADDRESSED (verified)** — native guard scopes under
+  `target/mailbox-source-refusal_2026-11-12/`:
+  `positive-p9le35pd`17:49:03–17:49:34Z,
+  `source-eof-jhxy4anc`17:49:34–17:49:50Z,
+  `source-foreign-zg3_dtp9`17:49:50–17:50:07Z,
+  `source-truncated-hgdcz3bx`17:50:07–17:50:23Z;
+  all actual receipts completed/child_exit0 with exact final driver/main source
+  hashes matching scope records; actual four-case native command rc=0. Main
+  remains unchanged, original startup30000ms.
+  All full413136 inputs/511115 SDK requests independently match exact final user
+  text and actual8 leases. Positive worker/peer0/complete65536 answer and complete
+  VM flags pass. All3 refusals: worker1/peer0, actual VM joined/reaped/canceled,
+  one434-byte lifecycle/no answer file, false output-complete/final-CPU fields,
+  parent input still held through actual worker wait, no post-Execute bytes;
+  eight leases, fixture thread/socket and parent FDs consumed. EOF writes0;
+  foreign writes643 metadata bytes plus65536 body bytes,66179 total before actual
+  reader-close; incomplete case writes all1181558 valid SSE bytes plus643 metadata
+  bytes,1182201 total, while declaring1181559 body bytes. Independent rederivation
+  reads saved raw files and compares foreign/truncated bodies to actual accepted
+  positive bytes, confirms only foreign request digest differs, and parses each
+  sole raw lifecycle. All four print saved_bytes_rederive pass. Scope work ids:
+  c08dfeae2d2140a89a3d1933bea0821f,
+  b3eac554461b47318c40eb5b083c9af9,
+  b503276793b249629528b0ed3bcb125f,
+  ea7ca6ee2e744c629a3875008b6bdbde under
+  `target/harness-gateway-probes/mailbox-fixed-main/`.
+  Report SHAs in same order:
+  a2f8a572d7ee409c90a573fe6efebd5f71537b795450376ea8ded935c6f2d31c,
+  f3ed4c84f16a52d1741c56f365d9af3616b02e1512b2f5f02854283123c16554,
+  27b80486c114bc03a2eea5efec5ba0a5cba606c982a9e68d9bfe10916507c5c0,
+  6835a9ff92a7ab0d7ee70a4d9828b7c880a36545c5275828c0d17770c8363327.
+  Full scope/receipt/log/raw input/request/metadata/SSE/transcript/report retained
+  for durability; fresh refusal metadata is DATA, never original source authority.
+- [x] **NO REGRESSION** — canonical
+  `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_probe_harness_mailbox_worker.py`:
+  actual rc=0, `Ran 26 tests ... OK`. Existing16 retain positive/parent scope, ordering,
+  cleanup/foreign/strict scalar/bounded native-pipe/CLI path controls. Ten new
+  controls independently decode plans, compare full SSE and one-field metadata
+  mutation, verify missing declared byte with valid digest, empty cleanup/EOF,
+  unknown commands/cases before work, mixed parent/source stimuli, exact native
+  partial write2 before EPIPE, missing/forged write/metadata/answer/join/authority
+  observations, and metadata fully offered before accepted reader-close. Native
+  positive above exercises actual changed shared peer/ack/transcript code;
+  all3 new cases pass actual unchanged worker/VM/SDK. Per-job fresh first3
+  headroom minima9.993210/9.411575/9.376251/9.551559GiB exceed expected3.5+.5
+  reserve. Raw used ranges58.353488–66.008631%/31 samples,
+  60.539691–66.881498%/17,60.522779–67.438825%/17,
+  59.871737–66.070112%/17; all pressure1/no rising-above90 stop. No quiet/peak
+  guarantee, stress allocation, off-volume cache or unrelated-process intervention.
+  Ordinary focused checks only; full9 remains deferred.
+- [x] **FIX / LOCKSTEP** — ownership/decomposition precedes all source. Book adds
+  source scenarios/causal ordering/exact bytes and limits; qualification review
+  and LIVE_STATUS record current scoped refusal without promoting original Rust/
+  source grants or full runtime. Pointer/index advance to changed-current-source2.
+  Main/Rust/selected496 and both flat source records (107/993970,50/369906,
+  namespace317) remain unchanged, qualification ids unchanged. Terminal bound now
+  derives from both actual wire constants. Derive book and normal mandatory
+  hooks/commit/brief0/native clean handoff before next slice.
+- Finding/ownership: acceptance-contract readback exposes a documentation
+  overclaim: checker header/template say per-checkbox mechanical output, while
+  the canonical registry and code check signatures at leaf scope. Source header,
+  actual main and registry read with tools; no output fabricated to satisfy it.
+  P2 repair child3 is scheduled after current-source2/before parent closure to
+  align enforced/manual claims without policy change. All current evidence is
+  real per box; native/runtime scope remains unchanged.
+- Commit: REASONBRAID-REPAIR-1411 (leaf PEER-COLLAB.4.4.6.4.3.4.2.2.2.2.1).

@@ -30,7 +30,7 @@ def observations():
         'peer': {'leases': 8, 'scope_id': 'scope-a', 'sequence': 1, 'input_sha256': digest,
             'request_bytes': 100, 'request_sha256': 'b'*64,
             'response_bytes': len(probe.full_response(probe.ANSWER)),
-            'final_user_matches': True, 'leases_closed': True, 'cleanup_only': False},
+            'final_user_matches': True, 'leases_closed': True, 'cleanup_only': False, 'response_mode': 'response'},
         'lifecycle': {'protocol': 5, 'kind': 'guest_mailbox_lifecycle', 'scope_id': 'scope-a',
             'source_sequence': 1, 'vm_thread': 'joined', 'call_flow_completed': True,
             'answer_published': True, 'failure_observed': False, 'work_stopped': True,
@@ -67,12 +67,28 @@ def parent_observations(case):
     row.update(scope=probe.PARENT_SCOPE, parent_stop=case, worker_exit=1,
         answer_stream_bytes=0, terminal_frame_count=1)
     del row['answer_bytes']; del row['answer_sha256']
-    row['peer'].update(response_bytes=0, cleanup_only=True)
+    row['peer'].update(response_bytes=0, cleanup_only=True, response_mode='cleanup')
     row['lifecycle'].update(call_flow_completed=False, answer_published=False, failure_observed=True)
     row['lifecycle']['capture'].update(outcome='cancelled', output_complete=False, final_cpu_observed=False)
     for name in ('parent_stimulus_after_full_request', 'peer_alive_before_stimulus',
             'peer_alive_after_worker_join', 'peer_cleanup_after_worker_join'):
         row[name] = True
+    return row
+
+
+def source_observations(case):
+    """Fabricated source-report DATA; actual runtime qualification is separate."""
+    row = parent_observations('parent-eof')
+    for name in ('parent_stop', 'parent_stimulus_after_full_request', 'peer_alive_before_stimulus',
+            'peer_alive_after_worker_join', 'peer_cleanup_after_worker_join'):
+        del row[name]
+    row.update(scope=probe.SOURCE_SCOPE, source_refusal=case, source_stimulus_after_full_request=True,
+        parent_input_held_before_source=True, parent_input_held_after_worker_join=True, parent_post_execute_bytes=0)
+    mode, metadata, body = probe._response_plan(probe.SOURCE_CASES[case], row['call'])
+    row['peer'].update(response_bytes=len(body), cleanup_only=False, response_mode=mode,
+        response_metadata_hex=metadata.hex(), response_wire_bytes_written=len(metadata)+len(body),
+        response_write_outcome='sent' if metadata else 'empty',
+        response_sha256=hashlib.sha256(body).hexdigest() if body else None)
     return row
 
 
@@ -220,6 +236,107 @@ class FixedMainProbeControls(unittest.TestCase):
         for case in ('parent-retry', '', True, [], 1):
             with self.subTest(case=case), patch.object(store.Directory, 'root', side_effect=AssertionError('no work')):
                 with self.assertRaises(store.Refused): probe.probe('target/artifacts', parent_stop=case)
+
+    def test_response_plans_keep_full_known_valid_sse_and_only_one_foreign_call_field(self):
+        call = observations()['call']; before = copy.deepcopy(call)
+        _, good_frame, good_body = probe._response_plan(b'G', call)
+        _, bad_frame, bad_body = probe._response_plan(b'F', call)
+        good = probe.parse_response(good_frame[4:]); bad = probe.parse_response(bad_frame[4:])
+        self.assertEqual(good_body, probe.full_response(probe.ANSWER)); self.assertEqual(bad_body, good_body)
+        self.assertEqual(bad.response_bytes, len(good_body)); self.assertEqual(bad.response_sha256, good.response_sha256)
+        self.assertNotEqual(good.call.request_sha256, bad.call.request_sha256)
+        for name in ('scope_id', 'sequence', 'work', 'request_bytes', 'output_tokens', 'input_sha256'):
+            self.assertEqual(getattr(good.call, name), getattr(bad.call, name))
+        self.assertEqual(call, before)
+
+    def test_truncation_declares_one_missing_byte_while_sse_and_digest_stay_valid(self):
+        call = observations()['call']
+        _, good_frame, good_body = probe._response_plan(b'G', call)
+        _, frame, body = probe._response_plan(b'T', call)
+        good = probe.parse_response(good_frame[4:]); metadata = probe.parse_response(frame[4:])
+        self.assertEqual(body, good_body); self.assertEqual(metadata.call, good.call)
+        self.assertEqual(metadata.response_bytes, len(body)+1)
+        self.assertEqual(metadata.response_sha256, hashlib.sha256(body).hexdigest())
+
+    def test_eof_and_cleanup_generate_no_response_and_unknown_commands_refuse(self):
+        call = observations()['call']
+        with patch.object(probe, 'full_response', side_effect=AssertionError('no response work')):
+            self.assertEqual(probe._response_plan(b'E', call), ('eof', b'', b''))
+            self.assertEqual(probe._response_plan(b'C', call), ('cleanup', b'', b''))
+            for command in (b'X', b'', b'GG', 'G', []):
+                with self.subTest(command=command), self.assertRaises(store.Refused):
+                    probe._response_plan(command, call)
+
+    def test_partial_native_write_retains_exact_count_before_broken_pipe(self):
+        read, write = os.pipe(); native = os.write
+        calls = []
+        def close_after_first(fd, data):
+            if not calls:
+                calls.append(True); count = native(fd, data[:2]); os.close(read); return count
+            return native(fd, data)
+        try:
+            os.set_blocking(write, False)
+            with patch.object(probe.os, 'write', side_effect=close_after_first):
+                with self.assertRaises(BrokenPipeError) as caught:
+                    probe._write(write, b'abcdef', time.monotonic()+1)
+            self.assertEqual(caught.exception.diagnostic_written_bytes, 2)
+        finally:
+            if not calls: os.close(read)
+            os.close(write)
+
+    def test_source_report_judge_accepts_only_its_three_scoped_cases(self):
+        for case in probe.SOURCE_CASES:
+            row = source_observations(case)
+            self.assertTrue(probe.qualifies_source_refusal(row))
+            self.assertFalse(probe.qualifies(row)); self.assertFalse(probe.qualifies_parent_stop(row))
+
+    def test_source_missing_observations_and_competing_parent_stimulus_refuse(self):
+        good = source_observations('source-eof')
+        for name in good:
+            row = copy.deepcopy(good); del row[name]
+            with self.subTest(missing=name): self.assertFalse(probe.qualifies_source_refusal(row))
+        for name, bad in (('parent_input_held_before_source', False), ('parent_input_held_after_worker_join', False),
+                ('source_stimulus_after_full_request', False), ('parent_post_execute_bytes', 1),
+                ('parent_post_execute_bytes', False), ('parent_stop', 'parent-eof')):
+            row = copy.deepcopy(good); row[name] = bad
+            with self.subTest(parent=name): self.assertFalse(probe.qualifies_source_refusal(row))
+
+    def test_source_metadata_or_write_count_cannot_invent_the_refusal_stimulus(self):
+        for case, key, bad in (('source-eof', 'response_bytes', 1), ('source-eof', 'response_sha256', '0'*64),
+                ('source-eof', 'response_wire_bytes_written', False), ('source-foreign', 'response_metadata_hex', '00'),
+                ('source-foreign', 'response_mode', 'response'), ('source-foreign', 'response_sha256', 'f'*64),
+                ('source-foreign', 'response_wire_bytes_written', 1), ('source-foreign', 'response_write_outcome', 'empty'),
+                ('source-truncated', 'response_write_outcome', 'reader_closed'),
+                ('source-truncated', 'response_wire_bytes_written', 1)):
+            row = source_observations(case); row['peer'][key] = bad
+            with self.subTest(case=case, key=key): self.assertFalse(probe.qualifies_source_refusal(row))
+        for case in ('source-foreign', 'source-truncated'):
+            row = source_observations(case)
+            _, valid, _ = probe._response_plan(b'G', row['call'])
+            row['peer']['response_metadata_hex'] = valid.hex()
+            self.assertFalse(probe.qualifies_source_refusal(row))
+
+    def test_expected_reader_close_requires_full_foreign_metadata_to_have_been_written(self):
+        row = source_observations('source-foreign'); peer = row['peer']
+        size = len(bytes.fromhex(peer['response_metadata_hex']))
+        peer.update(response_write_outcome='reader_closed', response_wire_bytes_written=size)
+        self.assertTrue(probe.qualifies_source_refusal(row))
+        peer['response_wire_bytes_written'] = size-1
+        self.assertFalse(probe.qualifies_source_refusal(row))
+
+    def test_source_refusal_never_qualifies_answer_or_unjoined_native_work(self):
+        for key, value in (('worker_exit', 0), ('worker_joined', False), ('peer_joined', False),
+                ('answer_stream_bytes', 1), ('answer_bytes', 0), ('full_verification', True)):
+            row = source_observations('source-truncated'); row[key] = value
+            with self.subTest(key=key): self.assertFalse(probe.qualifies_source_refusal(row))
+
+    def test_unknown_or_combined_source_case_refuses_before_work(self):
+        with patch.object(store.Directory, 'root', side_effect=AssertionError('no work')):
+            for case in ('source-retry', '', True, [], 1):
+                with self.subTest(case=case), self.assertRaises(store.Refused):
+                    probe.probe('target/artifacts', source_refusal=case)
+            with self.assertRaises(store.Refused):
+                probe.probe('target/artifacts', source_refusal='source-eof', parent_stop='parent-eof')
 
 
 if __name__ == '__main__': unittest.main()

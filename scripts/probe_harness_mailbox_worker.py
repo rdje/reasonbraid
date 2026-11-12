@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Actual fixed-main VM/SDK positive and parent stop; diagnostic DATA, no Node grant."""
+"""Actual fixed-main VM/SDK diagnostic and refusal controls; DATA, no Node grant."""
 import array
 from contextlib import ExitStack, contextmanager
 import errno
@@ -27,9 +27,9 @@ from harness_mailbox_execute_wire import execution_frame
 from harness_mailbox_fixture import full_response, provider_fixture
 from harness_mailbox_input import MAX_MAILBOX_BYTES
 from harness_mailbox_input_wire import input_frames, MAX_FRAME_BYTES
-from harness_mailbox_lifecycle_wire import parse_lifecycle_frame
-from harness_mailbox_provider import MODEL, MAX_REQUEST_BYTES
-from harness_mailbox_source_messages import response_frame
+from harness_mailbox_lifecycle_wire import parse_lifecycle_frame, MAX_STREAM_BYTES as MAX_LIFECYCLE_BYTES
+from harness_mailbox_provider import MODEL, MAX_REQUEST_BYTES, MAX_RESPONSE_BYTES
+from harness_mailbox_source_messages import response_frame, parse_response
 from harness_mailbox_startup_channel import CLOCK_STARTED
 from harness_mailbox_startup_wire import parse_preparation
 from harness_owned_child import kill_and_reap
@@ -43,6 +43,9 @@ ROOT = Path(__file__).resolve().parents[1]
 SCOPE = 'actual-fixed-mailbox-main-vm-sdk-first-call'
 PARENT_SCOPE = 'actual-fixed-mailbox-main-vm-sdk-parent-stop'
 PARENT_CASES = frozenset(('parent-eof', 'parent-extra'))
+SOURCE_SCOPE = 'actual-fixed-mailbox-main-vm-sdk-source-refusal'
+SOURCE_CASES = {'source-eof': b'E', 'source-foreign': b'F', 'source-truncated': b'T'}
+MAX_TERMINAL_BYTES = MAX_STREAM_BYTES+MAX_LIFECYCLE_BYTES
 MAIN = 'scripts/harness_mailbox_worker.py'
 STARTUP_MS = 30000
 
@@ -79,9 +82,13 @@ def _write(fd, data, cut):
             count = os.write(fd, remaining[:65536])
         except (BlockingIOError, InterruptedError):
             continue
+        except BrokenPipeError as error:
+            error.diagnostic_written_bytes = len(data)-len(remaining)
+            raise
         if count <= 0:
             raise store.Refused('fixed-main diagnostic writer closed')
         remaining = remaining[count:]
+    return len(data)
 
 
 def _frame(fd, cut, *, eof=False):
@@ -99,6 +106,24 @@ def _json_frame(row):
     if not 1 <= len(raw) <= MAX_FRAME_BYTES:
         raise store.Refused('bounded diagnostic JSON required')
     return len(raw).to_bytes(4, 'big')+raw
+
+
+def _response_plan(command, call):
+    """Closed diagnostic bytes only. The original main/source grants nothing."""
+    modes = {b'G': 'response', b'C': 'cleanup', b'E': 'eof', b'F': 'foreign', b'T': 'truncated'}
+    if type(command) is not bytes or command not in modes:
+        raise store.Refused('diagnostic response continuation refused')
+    parse_call(_json_frame(call)[4:])
+    if command in (b'C', b'E'):
+        return modes[command], b'', b''
+    body = full_response(ANSWER)
+    labels = dict(call)
+    if command == b'F':
+        digest = labels['request_sha256']
+        labels['request_sha256'] = ('0' if digest[0] != '0' else '1')+digest[1:]
+    metadata = response_frame({'protocol': 5, 'kind': 'mailbox_source_response', 'call': labels,
+        'response_bytes': len(body)+(1 if command == b'T' else 0), 'response_sha256': hashlib.sha256(body).hexdigest()})
+    return modes[command], metadata, body
 
 
 @contextmanager
@@ -189,19 +214,27 @@ def _peer(bridge_fd, cut, relative):
                     'input_sha256': hashlib.sha256(original).hexdigest(), 'final_user_matches': True}
                 print(json.dumps(peer, separators=(',', ':')), flush=True)
                 command = _read(0, 1, cut)
-                if command not in (b'G', b'C'):
-                    raise store.Refused('diagnostic response continuation refused')
-                response = b''
-                if command == b'G':
-                    response = full_response(ANSWER)
-                    metadata = response_frame({'protocol': 5, 'kind': 'mailbox_source_response', 'call': row,
-                        'response_bytes': len(response), 'response_sha256': hashlib.sha256(response).hexdigest()})
-                    _write(writer._fd, metadata+response, cut)
+                mode, metadata, response = _response_plan(command, row)
+                written, outcome = 0, 'empty'
+                if metadata:
+                    work.create_file('diagnostic-response.frame', metadata, maximum=MAX_FRAME_BYTES+4)
+                    work.create_file('diagnostic-response.raw', response, maximum=MAX_RESPONSE_BYTES)
+                    try:
+                        written = _write(writer._fd, metadata+response, cut)
+                        outcome = 'sent'
+                    except BrokenPipeError as error:
+                        if command != b'F':
+                            raise
+                        written = error.diagnostic_written_bytes
+                        outcome = 'reader_closed'
                 capsule.check()
                 fds = list(capsule._fds); capsule.close(); capsule = None
                 if not _closed(fds):
                     raise store.Refused('diagnostic source leases remain open')
-                peer.update(response_bytes=len(response), leases_closed=True, cleanup_only=command == b'C')
+                peer.update(response_bytes=len(response), leases_closed=True, cleanup_only=command == b'C',
+                    response_mode=mode, response_metadata_hex=metadata.hex(),
+                    response_wire_bytes_written=written, response_write_outcome=outcome,
+                    response_sha256=hashlib.sha256(response).hexdigest() if response else None)
                 work.create_file('peer-observations.json', json.dumps(peer).encode(), maximum=4096)
         finally:
             if capsule is not None:
@@ -231,6 +264,7 @@ def qualifies(row):
             and call.work.startswith(row['work']+'/provider-attempts/mailbox-call-')
             and peer['final_user_matches'] is True and peer['leases_closed'] is True
             and peer['cleanup_only'] is False
+            and peer['response_mode'] == 'response'
             and life['vm_thread'] == 'joined' and life['source_sequence'] == 1
             and life['call_flow_completed'] is True and life['answer_published'] is True
             and life['failure_observed'] is False and life['work_stopped'] is True
@@ -245,19 +279,18 @@ def qualifies(row):
             and row['runtime_substitution'] is False and row['main_wrapper'] is False
             and row['node_original_qualified'] is False and row['source_grant_qualified'] is False
             and row['production_mailbox_qualified'] is False and row['full_verification'] is False
-            and 'error' not in row)
+            and 'error' not in row and 'parent_stop' not in row and 'source_refusal' not in row)
     except (KeyError, TypeError, ValueError, AttributeError, store.Refused):
         return False
 
 
-def qualifies_parent_stop(row):
-    """Judge two actual parent-stop diagnostics' DATA, never Node completion."""
+def _stopped_observations(row):
+    """Shared negative snapshot DATA. Cause/ordering remain the caller's checks."""
     try:
         life = row['lifecycle']; capture = life['capture']; peer = row['peer']
         call = parse_call(_json_frame(row['call'])[4:])
         parse_lifecycle_frame(call.scope_id, _json_frame(life))
-        return (row['scope'] == PARENT_SCOPE and row['parent_stop'] in PARENT_CASES
-            and type(row['input_bytes']) is int and row['input_bytes'] == MAX_MAILBOX_BYTES
+        return (type(row['input_bytes']) is int and row['input_bytes'] == MAX_MAILBOX_BYTES
             and row['input_sha256'] == hashlib.sha256(sample_bytes()).hexdigest()
             and type(row['worker_exit']) is int and row['worker_exit'] == 1
             and type(row['peer_exit']) is int and row['peer_exit'] == 0
@@ -267,8 +300,7 @@ def qualifies_parent_stop(row):
             and type(peer['request_bytes']) is int and peer['request_bytes'] == call.request_bytes
             and peer['request_sha256'] == call.request_sha256
             and call.work.startswith(row['work']+'/provider-attempts/mailbox-call-')
-            and peer['final_user_matches'] is True and peer['leases_closed'] is True and peer['cleanup_only'] is True
-            and type(peer['response_bytes']) is int and peer['response_bytes'] == 0
+            and peer['final_user_matches'] is True and peer['leases_closed'] is True
             and life['vm_thread'] == 'joined' and life['source_sequence'] == 1
             and life['call_flow_completed'] is False and life['answer_published'] is False
             and life['failure_observed'] is True and life['work_stopped'] is True
@@ -280,9 +312,7 @@ def qualifies_parent_stop(row):
             and type(row['terminal_frame_count']) is int and row['terminal_frame_count'] == 1
             and all(row[key] is True for key in ('worker_joined', 'peer_joined', 'fixture_thread_joined',
                 'fixture_socket_closed', 'parent_descriptors_closed', 'host_control_before', 'host_control_after',
-                'main_source_unchanged', 'private_lookups_empty', 'credential_unopened', 'ready_received',
-                'parent_stimulus_after_full_request', 'peer_alive_before_stimulus',
-                'peer_alive_after_worker_join', 'peer_cleanup_after_worker_join'))
+                'main_source_unchanged', 'private_lookups_empty', 'credential_unopened', 'ready_received'))
             and type(row['main_source_sha256']) is str and DIGEST.fullmatch(row['main_source_sha256']) is not None
             and type(row['provider_posts']) is int and row['provider_posts'] == 0
             and all(row[key] is False for key in ('runtime_substitution', 'main_wrapper',
@@ -292,20 +322,86 @@ def qualifies_parent_stop(row):
         return False
 
 
-def probe(artifact_relative, *, parent_stop=None):
+def qualifies_parent_stop(row):
+    """Judge actual parent stop while the reply remains held; no Node proof."""
+    try:
+        peer = row['peer']
+        return (_stopped_observations(row) and row['scope'] == PARENT_SCOPE and row['parent_stop'] in PARENT_CASES
+            and 'source_refusal' not in row
+            and peer['cleanup_only'] is True and peer['response_mode'] == 'cleanup'
+            and type(peer['response_bytes']) is int and peer['response_bytes'] == 0
+            and all(row[key] is True for key in ('parent_stimulus_after_full_request',
+                'peer_alive_before_stimulus', 'peer_alive_after_worker_join', 'peer_cleanup_after_worker_join')))
+    except (KeyError, TypeError, ValueError, AttributeError):
+        return False
+
+
+def qualifies_source_refusal(row):
+    """Judge actual source refusal while parent input stays open. No use grant."""
+    try:
+        if (not _stopped_observations(row) or row['scope'] != SOURCE_SCOPE or 'parent_stop' in row
+                or row['source_refusal'] not in SOURCE_CASES
+                or not all(row[key] is True for key in ('source_stimulus_after_full_request',
+                    'parent_input_held_before_source', 'parent_input_held_after_worker_join'))
+                or type(row['parent_post_execute_bytes']) is not int or row['parent_post_execute_bytes'] != 0):
+            return False
+        peer, case = row['peer'], row['source_refusal']
+        if (peer['cleanup_only'] is not False or type(peer['response_bytes']) is not int
+                or type(peer['response_wire_bytes_written']) is not int):
+            return False
+        if case == 'source-eof':
+            return (peer['response_mode'] == 'eof' and peer['response_bytes'] == 0
+                and peer['response_metadata_hex'] == '' and peer['response_sha256'] is None
+                and peer['response_wire_bytes_written'] == 0 and peer['response_write_outcome'] == 'empty')
+        encoded = peer['response_metadata_hex']
+        if type(encoded) is not str or not 10 <= len(encoded) <= 2*(MAX_FRAME_BYTES+4):
+            return False
+        frame = bytes.fromhex(encoded)
+        if len(frame) != int.from_bytes(frame[:4], 'big')+4:
+            return False
+        metadata = parse_response(frame[4:])
+        call = parse_call(_json_frame(row['call'])[4:])
+        response = full_response(ANSWER); digest = hashlib.sha256(response).hexdigest()
+        if (peer['response_bytes'] != len(response) or peer['response_sha256'] != digest
+                or metadata.response_sha256 != digest):
+            return False
+        total, written = len(frame)+len(response), peer['response_wire_bytes_written']
+        if case == 'source-truncated':
+            return (peer['response_mode'] == 'truncated' and metadata.call == call
+                and metadata.response_bytes == len(response)+1
+                and peer['response_write_outcome'] == 'sent' and written == total)
+        expected = dict(row['call']); current = call.request_sha256
+        expected['request_sha256'] = ('0' if current[0] != '0' else '1')+current[1:]
+        return (peer['response_mode'] == 'foreign' and metadata.call == parse_call(_json_frame(expected)[4:])
+            and metadata.response_bytes == len(response)
+            and ((peer['response_write_outcome'] == 'sent' and written == total)
+                or (peer['response_write_outcome'] == 'reader_closed' and len(frame) <= written < total)))
+    except (KeyError, TypeError, ValueError, AttributeError, store.Refused):
+        return False
+
+
+def probe(artifact_relative, *, parent_stop=None, source_refusal=None):
     relative_path(artifact_relative)
     if parent_stop is not None and (type(parent_stop) is not str or parent_stop not in PARENT_CASES):
         raise store.Refused('fixed diagnostic parent-stop case required')
+    if source_refusal is not None and (type(source_refusal) is not str or source_refusal not in SOURCE_CASES):
+        raise store.Refused('fixed diagnostic source-refusal case required')
+    if parent_stop is not None and source_refusal is not None:
+        raise store.Refused('one fixed diagnostic stimulus required')
     relative = 'target/harness-gateway-probes/mailbox-fixed-main/'+uuid.uuid4().hex
     raw = sample_bytes()
     source_hash = hashlib.sha256((ROOT/MAIN).read_bytes()).hexdigest()
-    report = {'scope': SCOPE if parent_stop is None else PARENT_SCOPE, 'work': relative, 'artifacts': artifact_relative,
+    scope_kind = SOURCE_SCOPE if source_refusal is not None else PARENT_SCOPE if parent_stop is not None else SCOPE
+    report = {'scope': scope_kind, 'work': relative, 'artifacts': artifact_relative,
         'input_bytes': len(raw), 'input_sha256': hashlib.sha256(raw).hexdigest(),
         'main_source_sha256': source_hash, 'runtime_substitution': False, 'main_wrapper': False,
         'node_original_qualified': False, 'source_grant_qualified': False,
         'production_mailbox_qualified': False, 'full_verification': False}
     if parent_stop is not None:
         report['parent_stop'] = parent_stop
+    if source_refusal is not None:
+        report['source_refusal'] = source_refusal
+        report['parent_post_execute_bytes'] = 0
     worker = peer = None
     worker_joined = False
     errors, parent_fds = [], []
@@ -328,6 +424,8 @@ def probe(artifact_relative, *, parent_stop=None):
             with _roles() as (bootstrap, incoming, outgoing, receiver, reply, publish, role_fds), \
                     provider_fixture(work, 'synthetic-'+uuid.uuid4().hex, ANSWER, deadline=time.monotonic()+50) as (_endpoint, fixture):
                 parent_fds.extend(role_fds)
+                held_parent = os.fstat(incoming.fileno())
+                parent_pin = (held_parent.st_dev, held_parent.st_ino, held_parent.st_mode)
                 scope = 'mailbox-'+uuid.uuid4().hex
                 port = fixture['port']
                 settings = {'protocol': 5, 'kind': 'prepare_mailbox', 'profile': 'darwin_arm64_serial_mailbox',
@@ -384,7 +482,12 @@ def probe(artifact_relative, *, parent_stop=None):
                             or ready_peer.get('final_user_matches') is not True):
                         raise store.Refused('actual full request/source peer acknowledgement required')
                     if parent_stop is None:
-                        _write(peer.stdin.fileno(), b'G', cut); peer.stdin.close()
+                        command = b'G' if source_refusal is None else SOURCE_CASES[source_refusal]
+                        if source_refusal is not None:
+                            report['parent_input_held_before_source'] = not incoming.closed
+                        _write(peer.stdin.fileno(), command, cut); peer.stdin.close()
+                        if source_refusal is not None:
+                            report['source_stimulus_after_full_request'] = True
                     else:
                         report['peer_alive_before_stimulus'] = peer.poll() is None
                         if parent_stop == 'parent-eof':
@@ -401,7 +504,7 @@ def probe(artifact_relative, *, parent_stop=None):
                             break
                         if lifecycle is not None:
                             raise store.Refused('no frame after diagnostic lifecycle allowed')
-                        if len(terminal)+len(frame) > MAX_STREAM_BYTES+1028:
+                        if len(terminal)+len(frame) > MAX_TERMINAL_BYTES:
                             raise store.Refused('bounded diagnostic terminal stream required')
                         terminal.extend(frame); frames += 1
                         if strict_json(frame[4:]).get('kind') == 'guest_mailbox_lifecycle':
@@ -411,9 +514,9 @@ def probe(artifact_relative, *, parent_stop=None):
                                 raise store.Refused('bounded complete diagnostic answer required')
                             answer.extend(frame)
                     report['lifecycle'] = lifecycle.as_value() if lifecycle is not None else None
-                    work.create_file('terminal.frames', bytes(terminal), maximum=MAX_STREAM_BYTES+1028)
+                    work.create_file('terminal.frames', bytes(terminal), maximum=MAX_TERMINAL_BYTES)
                     report.update(answer_stream_bytes=len(answer), terminal_frame_count=frames)
-                    if parent_stop is None:
+                    if parent_stop is None and source_refusal is None:
                         result = decode_answer_frames(scope, 1, bytes(answer))
                         if result['kind'] != 'answer':
                             raise store.Refused('actual diagnostic answer required')
@@ -422,9 +525,14 @@ def probe(artifact_relative, *, parent_stop=None):
                     else:
                         _finish(worker); worker_joined = True
                         report.update(worker_joined=True, worker_exit=worker.returncode)
-                        report['peer_alive_after_worker_join'] = peer.poll() is None
-                        _write(peer.stdin.fileno(), b'C', cut); peer.stdin.close()
-                        report['peer_cleanup_after_worker_join'] = True
+                        if parent_stop is not None:
+                            report['peer_alive_after_worker_join'] = peer.poll() is None
+                            _write(peer.stdin.fileno(), b'C', cut); peer.stdin.close()
+                            report['peer_cleanup_after_worker_join'] = True
+                        else:
+                            held_parent = os.fstat(incoming.fileno())
+                            report['parent_input_held_after_worker_join'] = (not incoming.closed
+                                and (held_parent.st_dev, held_parent.st_ino, held_parent.st_mode) == parent_pin)
                     report['host_control_after'] = host_positive(port, 'after')
                 finally:
                     original = sys.exception()
@@ -458,7 +566,8 @@ def probe(artifact_relative, *, parent_stop=None):
         report['private_lookups_empty'] = all(not list((ROOT/relative/name).iterdir()) for name in ('worker-lookup', 'peer-lookup'))
         report['credential_unopened'] = not (ROOT/relative/'credentials/unopened.key').exists()
     report['parent_descriptors_closed'] = _closed(parent_fds)
-    report['diagnostic_qualified'] = (qualifies if parent_stop is None else qualifies_parent_stop)(report)
+    judge = qualifies_source_refusal if source_refusal is not None else qualifies_parent_stop if parent_stop is not None else qualifies
+    report['diagnostic_qualified'] = judge(report)
     (ROOT/relative/'report.json').write_text(json.dumps(report, indent=2)+'\n')
     return report
 
@@ -475,8 +584,11 @@ if __name__ == '__main__':
     elif len(sys.argv) == 4 and sys.argv[1] == '--parent-stop':
         result = probe(sys.argv[3], parent_stop=sys.argv[2]); print(json.dumps(result, indent=2))
         raise SystemExit(0 if result['diagnostic_qualified'] else 1)
+    elif len(sys.argv) == 4 and sys.argv[1] == '--source-refusal':
+        result = probe(sys.argv[3], source_refusal=sys.argv[2]); print(json.dumps(result, indent=2))
+        raise SystemExit(0 if result['diagnostic_qualified'] else 1)
     elif len(sys.argv) == 2:
         result = probe(sys.argv[1]); print(json.dumps(result, indent=2))
         raise SystemExit(0 if result['diagnostic_qualified'] else 1)
     else:
-        raise SystemExit('mailbox artifact directory; optional --parent-stop parent-eof|parent-extra required')
+        raise SystemExit('mailbox artifact directory; optional --parent-stop CASE or --source-refusal CASE')

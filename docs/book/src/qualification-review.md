@@ -113,7 +113,10 @@ receives matched Execute and coordinates its original Python Call, answer and
 lifecycle. The separate unchanged-main pinned VM/firmware/SDK diagnostic passes
 with full input/request/answer and actual native joins. Its parent EOF/extra-byte
 controls also pass while the source reply stays held through worker exit,
-preserving canceled output/final-CPU uncertainty. Current original Rust
+preserving canceled output/final-CPU uncertainty. Actual private-response EOF/
+foreign Call/incomplete declared-body refusal controls also pass while keeping
+parent input open through worker exit. Changed-current-source refusal remains
+separately owned. Current original Rust
 publication/refusal/cancellation revalidation passes; successful original Rust
 Call receipt/source/grant/producer/composed/terminal and full qualification
 remain separately owned. See the [fixed-main native diagnostic](messages.md#exercise-the-unchanged-fixed-main-with-the-pinned-vm-and-sdk)

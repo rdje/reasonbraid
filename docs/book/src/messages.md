@@ -2626,8 +2626,9 @@ filtered. Its sampled observations and explicit limits are recorded under
 The control does not inspect whether a VM entered before stop or supply a
 successful VM/SDK first Call. The separate unchanged-main pinned VM/SDK diagnostic
 below now passes under `PEER-COLLAB.4.4.6.4.3.4.2.2.1`; native parent stop also
-passes as described below. Private-response/current-source refusal remains under
-`PEER-COLLAB.4.4.6.4.3.4.2.2.2.2`, with original source-use/grant and composed/terminal
+passes as described below. Private-response refusal also passes;
+changed-current-source refusal remains under `PEER-COLLAB.4.4.6.4.3.4.2.2.2.2.2`,
+with original source-use/grant and composed/terminal
 qualification still separately owned. Python diagnostic-main evidence remains
 distinct from this original Rust publication/cleanup result.
 
@@ -5808,16 +5809,16 @@ has 413,136 input bytes, a 511,115-byte SDK request, all eight source leases,
 1,181,558 fixed SSE bytes and the complete 65,536-byte answer. Worker and peer
 exit0; the lifecycle reports joined/reaped completed VM observations. Host
 network canaries pass before and after; the fixture receives zero provider
-POSTs, and no credential file is installed. Sixteen focused controls cover the
+POSTs, and no credential file is installed. Twenty-six focused controls cover the
 report judge, foreign/mismatched labels, false cleanup/authority claims, strict
 integer types, bounded/partial/expired pipe reads, the actual bootstrap roles
 and refusal of invalid peer paths before even an error-log write. They also
-falsify the parent-stop claims described next.
+falsify the parent-stop and source-refusal claims described below.
 
 This is one pinned native diagnostic positive, not an original Rust Node/source
 grant or a TLS/provider/paid/accounting qualification. Parent stop is covered
-next; private-response/current-source refusal remains under
-`PEER-COLLAB.4.4.6.4.3.4.2.2.2.2`. Original Node/SQL/source
+next, followed by private-response refusal. Changed-current-source refusal remains
+under `PEER-COLLAB.4.4.6.4.3.4.2.2.2.2.2`. Original Node/SQL/source
 coupling and fresh grants remain under child3, terminal reception under
 `PEER-COLLAB.4.4.6.5`, and post-feature full verification under `.4.4.9`.
 
@@ -5860,6 +5861,49 @@ observations. The raw `terminal.frames`, input, request and report remain in
 the private diagnostic directory. Copied lifecycle fields cannot grant source
 use, successful Node receipt, budget credit or a refund. Original source and
 full qualification remain under the separate owners above.
+
+#### Refuse private source responses through the actual VM
+
+The same driver has three source-refusal scenarios. After fresh RAM admission,
+run one case at a time against the current qualified artifact directory:
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/probe_harness_mailbox_worker.py \
+  --source-refusal source-foreign \
+  target/harness-gateway-probes/guest-composite/f7fa13e6ec564b42b6b6b700e6268427
+```
+
+| Case | Private response offered after the actual SDK request and eight leases |
+| --- | --- |
+| `source-eof` | Close the reply without sending metadata or body. |
+| `source-foreign` | Change only the metadata's Call request digest; offer the same complete valid SSE body as the positive. |
+| `source-truncated` | Send all of that valid SSE with its correct digest, while declaring one additional body byte. |
+
+The driver keeps the original parent input open through the actual worker wait
+and sends no post-Execute bytes. Parent EOF or unexpected parent input therefore
+cannot explain these refusals. The main remains the literal no-argument worker;
+runtime, firmware, metrics and the original 30-second cut stay unchanged.
+Each peer independently reads the actual request FD and matches the SDK's final
+user text to all 413,136 original bytes before it sends the selected stimulus.
+
+All three current native cases pass with one 434-byte canceled lifecycle frame,
+no answer, joined/reaped VM, worker exit1 and peer exit0. Input/boot verification
+and group-signal confirmation remain present; output-complete/final-CPU fields
+remain false. Eight leases, worker/peer waits, fixture-thread/socket and parent
+descriptors are consumed. The separate native positive still returns its full
+65,536-byte answer. These results qualify only these diagnostic paths; original
+Rust/source grants, changed-current-source guards and full feature qualification
+retain their separate owners.
+
+The foreign case offers all 643 metadata bytes and records 66,179 total bytes
+written before the reader closes. That expected `EPIPE` is accepted only for
+this scenario and only after complete metadata was written; its exact partial
+write count is retained. The incomplete-body case writes all 1,181,558 valid SSE
+bytes, with metadata declaring 1,181,559. Its refusal cannot be explained by
+invalid or shortened SSE supplied to the SDK: the producer first requires the
+complete declared private body. The raw metadata, intended body, actual write
+count and terminal transcript are retained beside each report. Intended bytes
+and partial writes establish no full response delivery or source completion.
 
 Environment preparation claims before SQL waits and retains the installed program,
 private work/cache and actual `Command` before the final wait. Canceled or failed

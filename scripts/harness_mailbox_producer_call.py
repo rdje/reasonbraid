@@ -29,7 +29,9 @@ class MailboxProducerCall(_PrivateOwner):
     __slots__ = ('_state_ref', '_lock', '_staged', '_source_slot', '_reply_reader',
                  '_labels', '_request', '_deadline', '_binding', '_complete',
                  '_publication_attempted', '_publishing', '_published', '_closed',
-                 '_finished', '_primary', '_cleanup_error', '_input_export')
+                 '_finished', '_primary', '_cleanup_error', '_input_export',
+                 '_response_attempted', '_response_active', '_response_cut', '_response',
+                 '_delivery_attempted', '_delivery_active', '_response_delivery')
 
     def __init__(self):
         raise TypeError('actual original mailbox Call preparation required')
@@ -121,6 +123,27 @@ class MailboxProducerCall(_PrivateOwner):
         with self._lock:
             return self._input_export if self._input_export is not None and self._input_export._published else None
 
+    def receive_response(self):
+        """Once consume this original Call's bounded protocol5 private reply."""
+        from harness_mailbox_producer_response import _receive
+        return _receive(self)
+
+    def retained_response(self):
+        """Actual complete reply DATA, including after close; no use permit."""
+        with self._lock:
+            return self._response
+
+    def deliver_response(self):
+        """Once write the exact retained reply to this original VM's guest FIFO."""
+        from harness_mailbox_producer_response import _deliver
+        return _deliver(self)
+
+    @property
+    def response_delivery(self):
+        """Actual completed local write binding, never guest-consumption proof."""
+        with self._lock:
+            return self._response_delivery
+
     def _remember_failure(self, state, initial):
         with state.lock:
             for owner in (self, self._staged, state.producer):
@@ -204,7 +227,7 @@ class MailboxProducerCall(_PrivateOwner):
     def close(self):
         with self._lock:
             object.__setattr__(self, '_closed', True)
-            if self._binding or self._publishing:
+            if self._binding or self._publishing or self._response_active or self._delivery_active:
                 raise MailboxProducerCallPending(self)
             if self._input_export is not None:
                 try:
@@ -232,7 +255,10 @@ def _prepare(staged):
                         ('_labels', None), ('_request', None), ('_deadline', state.deadline),
                         ('_binding', False), ('_complete', False), ('_publication_attempted', False),
                         ('_publishing', False), ('_published', False), ('_closed', False),
-                        ('_finished', False), ('_primary', None), ('_cleanup_error', None), ('_input_export', None)):
+                        ('_finished', False), ('_primary', None), ('_cleanup_error', None), ('_input_export', None),
+                        ('_response_attempted', False), ('_response_active', False),
+                        ('_response_cut', None), ('_response', None), ('_delivery_attempted', False),
+                        ('_delivery_active', False), ('_response_delivery', None)):
         object.__setattr__(owner, name, value)
     with state.lock:
         if staged._call is not None:

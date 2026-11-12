@@ -37,7 +37,8 @@ from test_harness_serial_broker_worker import roles, exact
 from test_harness_serial_startup import live
 
 
-def run_call(case, inspect_export=None, expected_close=None, inspect_source=None):
+def run_call(case, inspect_export=None, expected_close=None, inspect_source=None, startup_lifetime_ms=None,
+             closes_reply_writer=False):
     saved = os.dup(0)
     startup = source = controller = guest = publisher = None
     stop, release, entered, delivered, partial = (threading.Event() for _ in range(5))
@@ -59,8 +60,10 @@ def run_call(case, inspect_export=None, expected_close=None, inspect_source=None
             os.dup2(bootstrap.fileno(),0,inheritable=True)
             publish()
             baseline=live()
+            if closes_reply_writer: baseline.pop(_reply.fileno())  # This control owns its required EOF.
             startup=MailboxStartup.from_stdio()
             settings=preparation()
+            if startup_lifetime_ms is not None: settings['startup_lifetime_ms']=startup_lifetime_ms
             relative=parent.relative_to(ROOT).as_posix()
             for key,name in (('runtime_profile','runtime.json'),('provider_profile','provider.json'),
                              ('artifacts','artifacts'),('certificate','certificate.pem')):
@@ -269,6 +272,7 @@ def run_call(case, inspect_export=None, expected_close=None, inspect_source=None
                           else inspect_export(startup,call,_producer) if inspect_export is not None else None)
                 close_sources()
                 finish_startup()
+                assert not closes_reply_writer or _reply.closed
                 assert state.finished and live()==baseline
                 assert notices==[{'protocol':5,'kind':'guest_mailbox_ready','scope_id':settings['scope_id']}]
                 return {'case':case,'leftovers':0,'input_bytes':len(original),'published':call.published if call else False,

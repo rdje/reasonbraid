@@ -5112,8 +5112,8 @@ a publication phase grants no next-call permission. Original source coupling/
 fresh grant, actual-key reflection, provider execution,
 accounting and complete qualification remain separate. The default mailbox main
 retains its existing preparation/EOF flow. The original worker review now contains
-99 sources/901,481 bytes; the separate source main remains50 sources/369,906 bytes.
-Both records include the308-entry local module namespace. The
+100 sources/914,173 bytes; the separate source main remains50 sources/369,906 bytes.
+Both records include the309-entry local module namespace. The
 selected review contains494 inputs. Runtime qualification identifiers stay
 unchanged; these static records
 confer no source-origin, Node, VM, provider or spending authority.
@@ -5162,9 +5162,79 @@ once use, missing Execute, cut, cancellation, same-byte replacement, query error
 same-thread close, active-child close and pending reaper recovery. Children and
 parent/caller threads are joined, with no descriptor leftovers. These controls
 execute no actual VM, firmware/SDK, Node/SQL admission or provider POST. The fixed
-main still uses preparation/EOF. Original Call/private-reply transport and the
-retained thread coordinator remain the next execution slices before activation
+main still uses preparation/EOF. The original Call/private-reply transport is
+implemented below. The retained thread coordinator remains next before activation
 and original producer-backed qualification.
+
+The same original Call can now consume its private reply and write it to the
+guest response FIFO:
+
+```python
+# call is the actual published first Call, after its completed eight-lease export.
+# Keep original startup/source owners and join every caller-owned I/O thread.
+reply = call.receive_response()   # No FD, body, labels, or deadline arguments.
+assert call.retained_response() is reply
+body_data = reply.body_for(call)
+labels_data = reply.metadata_data
+assert labels_data.call == call.data
+
+delivery = call.deliver_response()  # Derives this reply and original inference.in.
+assert call.response_delivery is delivery
+delivery.require_original(call, reply)  # Object comparison, usable after close too.
+# Neither receipt nor delivery permits another Call or establishes accounting.
+```
+
+`receive_response()` claims once before guards or native reads and consumes only
+the actual Call's frozen `GuestReplyReader`. The Call must have completed its
+original metadata publication and eight-source export. The strict protocol5
+response decoder checks the complete nested Call, a1–2,097,152-byte body extent
+and lowercase SHA-256 label. Receipt requires all body bytes, their matching
+SHA-256, and EOF; truncated, foreign, malformed or extra bytes refuse. A source
+writer still held open prevents receipt even after the complete body arrives.
+No caller can construct a `MailboxProducerReply` from copied labels or bytes.
+`body_for()` accepts only its exact original Call, not equivalent Call DATA.
+
+The first positive pipe read freezes the lesser of the original cut and five
+seconds from that read. The same cut governs remaining metadata/body/EOF checks
+and guest delivery; delivery cannot renew it. Immutable request semantics are
+fully validated at the boundaries. Each actual native read/write is preceded by
+current original file/byte/name, slot, reply and exported-source pin checks;
+root/Call/cancellation/cut guards also run before waits and after byte progress.
+Final full checks precede publication. A consumed source bridge is checked by
+its retained object/identity and flags, without requiring the unused slot's
+original socket mode after directional shutdown.
+
+`deliver_response()` claims once and derives the retained reply and actual held
+`inference.in` FIFO. It takes no body, status, descriptor, channel or cut argument.
+It writes exactly `RBOUT1 200 <body-length>\n` followed by the same raw body, using
+bounded nonblocking progress and the original FIFO identity/name/flags. The
+`MailboxProducerDelivery` binding records a completed local write. Full bytes
+may reach the FIFO before a later cancellation refuses local completion; an
+unset delivery binding therefore proves no non-delivery. It establishes no guest
+consumption, VM result, provider acceptance, usage, next-call permission or refund.
+Separate original source completion/native joins and accounting remain required.
+
+An active receipt or delivery makes source close return the existing
+`MailboxProducerCallPending` with the same actual Call/startup. Stop is set, while
+all borrowed reply/FIFO and outer source scopes stay held until the I/O scope
+returns. No source lock spans a native wait. The caller retains and joins its
+actual invoking threads before finishing startup. Retrying pending cleanup only
+retires the same owners; it cannot retry the spent I/O operation. Exact first
+operation failures remain private, with cleanup failures retained separately.
+Complete reply DATA and any actual delivery binding remain inspectable after
+close, without granting further use.
+
+Seventeen focused native controls pass with original startup, full413,136-byte
+input, original first request/Call, actual eight received leases, private pipes
+and independent guest-side FIFO readers. They cover exact2MiB binary transport,
+fragmentation/EAGAIN/EINTR, digest/full-Call/truncation/extra/oversize refusal,
+retained writers, missing export, actual close races, seven-byte write then EIO,
+full bytes before cancellation, original cut/backpressure, replaced FIFO, and
+same-byte request replacement after a selector wait. Threads join and descriptors
+drain. Small controlled producer boot/runtime pins and synthetic reply bytes run
+no VM/firmware/SDK, Node/SQL grant, source POST or paid call. The default fixed
+main remains preparation/EOF; coordinator, activation and original qualification
+remain separately owned.
 
 Environment preparation claims before SQL waits and retains the installed program,
 private work/cache and actual `Command` before the final wait. Canceled or failed

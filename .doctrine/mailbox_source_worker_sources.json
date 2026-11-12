@@ -169,6 +169,7 @@
     "scripts/harness_mailbox_producer_execution.py",
     "scripts/harness_mailbox_producer_inputs.py",
     "scripts/harness_mailbox_producer_request.py",
+    "scripts/harness_mailbox_producer_response.py",
     "scripts/harness_mailbox_provider.py",
     "scripts/harness_mailbox_request_inputs.py",
     "scripts/harness_mailbox_source_channel.py",

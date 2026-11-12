@@ -38659,13 +38659,26 @@ silently promoted.
                 provider proof. FD-type control defect fixed and verified. Next2
                 original private reply transport;3 coordinator/4 activation pending.
             - ID: `PEER-COLLAB.4.4.6.4.3.2`
-              Status: `pending`
+              Status: `done`
+              Owner: REASONBRAID-REPAIR-1399 before code; clean c73f934c,
+                normal hooks297s/brief0/handoff OK/main ahead119. Previous goal
+                turn is progress: committed original synchronous VM bridge.
               Goal: once original Call/frozen private reply consumer and guest
                 FIFO response publication from actual retained full source bytes,
                 fixed bounds/digests/Call match/first errors/cut/outer custody.
               Acceptance: actual native pipe/full-body/partial/refusal/cancel/
                 alias/current/source/joins; no metadata-derived accounting or
                 completion credit and no legacy GuestBrokerCall widening.
+              Completion: no-argument Call.receive_response/deliver_response,
+                retained immutable original reply and exact local FIFO write
+                binding. Full Call/extent/digest/body/EOF, fixed first-byte5s
+                window reused through guest write. Active I/O retains outer
+                scopes; caller joins actual threads. Native17 controls0/
+                43.858105916s, full2MiB/changed-after-wait/partial/cancel/close/
+                expiry/backpressure/once/alias custody. New-path guard and test
+                defects diagnosed/fixed; evidence in single acceptance record.
+                No VM/SDK/Node/source POST/paid/accounting qualification; next3
+                retained coordinator, then4 activation/original producer proof.
             - ID: `PEER-COLLAB.4.4.6.4.3.3`
               Status: `pending`
               Goal: root-retained actual VM/controller/parent-reader threads
@@ -42646,7 +42659,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.3.2` | `pending` | Original no-argument synchronous VM bridge implemented with nine native lifecycle controls; caller joins its thread, actual VM/SDK/Node qualification pending. Next original Call-bound private-reply read/guest response transport, then retained coordinator and fixed main activation. Original grant/handoff/agreement/composed/full proof remains separately owned; default preparation/EOF unchanged |
+| 1 | `PEER-COLLAB.4.4.6.4.3.3` | `pending` | Original Call private-reply receipt/exact guest FIFO delivery implemented with17 native controls, including full2MiB under unchanged cut. Next decompose retained VM/controller/parent-reader threads and first-call coordination before activation. Original VM/SDK/Node grant/handoff/agreement/composed/full proof remains separately owned; default preparation/EOF unchanged |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -77547,3 +77560,92 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   commit/brief0/clean before next leaf. Small native child controls are serial;
   no actual VM/benchmark/full CI/push, submodule or external write.
 - Commit: REASONBRAID-REPAIR-1398 (leaf PEER-COLLAB.4.4.6.4.3.1).
+
+
+## Commit acceptance — PEER-COLLAB.4.4.6.4.3.2
+
+- Change record: 2026-11-12 | REASONBRAID-REPAIR-1399 | Consume the original mailbox private reply and deliver its exact guest response
+- Behavior: actual original Call.receive_response and deliver_response accept
+  no arguments, retain their once claims before guards/I/O, and use only the
+  original frozen reply pipe and held inference.in FIFO. Receipt requires actual
+  Call/export publication, strict protocol5 full Call match, bounded complete
+  body/digest and EOF. First positive read freezes min(original cut, now+5s),
+  reused through guest delivery. Full original semantic checks at boundaries,
+  current files/bytes/names/slot/reader/source pins before each native I/O and
+  actual root/Call/cancel/cut checks around waits/progress precede publication.
+  Active receipt/delivery makes outer close pending; exact first cause and
+  complete immutable reply/local delivery binding survive alias loss and close.
+- Limits: actual native original component transport; small controlled boot/
+  runtime pins and synthetic response bytes. No actual VM/firmware/SDK, Node/
+  SQL source grant, provider POST/paid call, guest consumption, usage/accounting/
+  next-call or cleanup permission from bytes/EOF/flags. Caller retains/joins
+  its invoking threads; coordinator3/activation4 remain pending. Original
+  grant3.2.4.2.3.3.2/handoff3.3.2/agreement/composed/full9 remain separately owned.
+  Default fixed main stays preparation/EOF; legacy GuestBrokerCall unchanged.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — clean c73f934c/brief0/main ahead119 before ownership.
+  Read actual original startup/Call/export/work/VM/reply roles, strict source
+  response codec/publication, legacy receipt/delivery contracts and book/map/
+  roadmap. Actual original Call already retains its slot's reply reader, but
+  has no protocol5 receipt or exact original guest delivery. Legacy constructors
+  cannot accept a mailbox Call, nor can copied response DATA grant original use.
+- [x] **ROOT CAUSE** — first new control setup uses unsupported lifetime_ms;
+  actual closed startup decoder refuses before reply API: focused-qtpedjjo
+  exits1/8.691906875s,16 failures. Correct optional startup_lifetime_ms only.
+  Native-y5wpo2ta exits1/80.843395959s: older fixture census expects external
+  writer retained, but new actual EOF requires its close. Add opt-in exact
+  writer retirement, keep every other baseline FD. Maximum/fragmented path
+  also expires; measured original _check wrapper in maximum-diagnostic.log
+  reports40 calls/5.605008043s/longest0.144205250s: repeated recursive immutable
+  request semantic validation consumes first-byte5s. A subsequent fast path
+  wrongly calls unused slot.check after terminal receive: slot-diagnostic.log
+  records same dev/ino, closed:false/errors0/blocking:false but socket mode
+  49590 to49298. Existing _require_claimed_slot explicitly supports consumed
+  bridges; use that association plus retained identity/flags/reply pins, without
+  relaxing the unused-slot validator. Boundary-zom1l4mw retains this refusal.
+  Maximum-htn1im_8 receives body but write expires; progress-diagnostic.log
+  measures read-full2/0.277349750s/read-progress106/0.778573415s and
+  write-full1/0.137606750s/write-progress530/3.946041217s. Redundant full
+  current-file checks between native writes spend the same unchanged window.
+  All paths are under target/mailbox-producer-response_2026-11-12/.
+- [x] **FIX** — keep full semantic checks at entry/publication and exact current
+  original files before each native read/write; cheap actual root/Call/stop/cut
+  checks surround waits and progress. Preserve all bounds and the original
+  first-byte5s cut. Root-retained Call holds claims, active scopes, actual reply
+  and actual delivery; no source/root lock spans selector/native I/O. Pending
+  Call close preserves all outer owners until return; failure poisons original
+  admission and retains the same first error before coordinated cleanup. Guest
+  write derives original FIFO and frozen reply, sends exact RBOUT1/200 bytes
+  with no caller selector. Controls stop their independent writer after actual
+  refusal, explicitly account for its necessary EOF close, and join all handles.
+- [x] **ADDRESSED / FOCUSED CHECK** — canonical project_env python3 -B
+  scripts/run_python_tests.py discover -s scripts/tests -p
+  test_harness_mailbox_producer_response.py -v exits0/43.858105916s;
+  Ran17 tests in43.319s, OK. Full log/receipt final-7f72rop3 under the same root.
+  Complete2,097,152-byte binary body passes actual original pipe/strict metadata/
+  hash/EOF and exact guest FIFO frame under unchanged response cut, including
+  inspection after close. Fragmented native reads/writes and EAGAIN/EINTR pass;
+  original private writer held open prevents receipt until actual close.
+- [x] **NO REGRESSION / FOCUSED CHECK** — same17-case bank proves missing actual
+  export reads no pipe byte; full foreign Call/digest/truncation/extra/oversize
+  refuse; same-byte request replacement after real selector wait reads no byte;
+  replaced guest FIFO refuses before write. Read/write close races keep original
+  FD identities and return actual Call/startup pending; duplicate cannot stop
+  active I/O. Seven actual FIFO bytes followed by EIO preserve same first cause;
+  full bytes before cancellation publish no delivery. Original first-byte expiry
+  and actual full FIFO backpressure send no new bytes or renewed cut. Original
+  startup input413136 and actual8 received leases remain distinct from Node
+  authority. Every case reports all_threads_joined:true/leftovers0/
+  node_admission:false; synthetic credentials unopened. No semantic/provider
+  result is inferred from arbitrary controlled reply bytes.
+- [x] **LOCKSTEP** — book gives actual no-argument methods, retained reply and
+  delivery DATA, full Call/digest/EOF/exact framing, first-byte cut, current
+  checks, pending cleanup/caller joins and limits. Single native evidence record;
+  memory/frontier/index resume coordinator3 before activation/original proof4.
+  Reviewed new response module plus changed Call move worker99/901481 to
+  100/914173 bytes; source50/369906 unchanged, namespace308 to309 for both.
+  Qualification ids unchanged; selected494 remains checked by normal gates.
+  Derive book, normal hooks/commit/brief0/clean before next leaf. Native controls
+  serial, no memory-intensive VM/benchmark, broad full9, push, submodule or
+  external write. Full CI remains before a future push.
+- Commit: REASONBRAID-REPAIR-1399 (leaf PEER-COLLAB.4.4.6.4.3.2).

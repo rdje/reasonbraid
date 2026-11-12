@@ -125,6 +125,7 @@ impl MailboxSourceControl {
         &self,
         ready: &MailboxSourceReadyData,
         cut: Instant,
+        check: impl Fn() -> io::Result<()>,
     ) -> io::Result<()> {
         if self.dispatch_attempted.swap(true, Ordering::AcqRel) {
             return Err(io::Error::new(
@@ -132,7 +133,8 @@ impl MailboxSourceControl {
                 "source dispatch write already attempted",
             ));
         }
-        self.control.write_all_until(&ready.dispatch_frame()?, cut)
+        self.control
+            .write_checked_until(&ready.dispatch_frame()?, cut, check)
     }
     pub(in crate::node) fn stop_handle(&self) -> MailboxSourceStop {
         MailboxSourceStop {
@@ -283,13 +285,26 @@ impl NodePipeControl {
         remaining(cut).map(|_| ())
     }
 
-    pub(super) fn write_all_until(&self, mut bytes: &[u8], cut: Instant) -> io::Result<()> {
+    pub(super) fn write_all_until(&self, bytes: &[u8], cut: Instant) -> io::Result<()> {
+        self.write_checked_until(bytes, cut, || Ok(()))
+    }
+
+    fn write_checked_until(
+        &self,
+        mut bytes: &[u8],
+        cut: Instant,
+        check: impl Fn() -> io::Result<()>,
+    ) -> io::Result<()> {
         if bytes.is_empty() || bytes.len() > MAX_BYTES {
             return Err(refused("bounded pipe control write required"));
         }
         let cut = cut.min(Instant::now() + MAX_WAIT);
         while !bytes.is_empty() {
             self.check_live()?;
+            remaining(cut)?;
+            // Check terminal current guards after each prior wait, before the
+            // next syscall. Never run file/lease checks under the writer lock.
+            check()?;
             remaining(cut)?;
             let write = {
                 // Only one nonblocking syscall under the lock. Cancellation
@@ -303,6 +318,7 @@ impl NodePipeControl {
                     .as_ref()
                     .ok_or_else(|| refused("pipe writer closed"))?;
                 writer.check()?;
+                remaining(cut)?;
                 rustix::io::write(&writer.fd, bytes)
             };
             self.check_live()?;
@@ -314,6 +330,8 @@ impl NodePipeControl {
                 Err(error) => return Err(error.into()),
             }
         }
+        remaining(cut)?;
+        check()?;
         remaining(cut).map(|_| ())
     }
 

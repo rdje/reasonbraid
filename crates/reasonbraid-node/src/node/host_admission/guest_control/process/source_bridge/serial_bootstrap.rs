@@ -237,6 +237,20 @@ impl SerialChannels {
     }
 
     #[cfg(test)]
+    pub(in crate::node::host_admission) fn attach_first_publisher_for_test(
+        &self,
+        command: &mut std::process::Command,
+    ) -> io::Result<()> {
+        use std::os::fd::OwnedFd;
+        let publishers = self.bootstrap.publishers.lock().map_err(|_| refused())?;
+        let publisher = &publishers.as_ref().ok_or_else(refused)?.borrowed_slots()[0];
+        command.stdin(std::process::Stdio::from(OwnedFd::from(
+            publisher.input.try_clone()?,
+        )));
+        Ok(())
+    }
+
+    #[cfg(test)]
     pub(in crate::node::host_admission) fn assert_source_pair_for_test(
         &self,
         sequence: u64,

@@ -4556,12 +4556,54 @@ later cut. Two native controls pass against the existing independent Python
 parser, alongside the three affected Ready controls, with actual pipe peers
 joined and their private bytecode lookup empty.
 
-This transport has no public consumer-use method. Its upcoming retained native
-owner and original fresh admission must bind the same actual source, Ready,
-input files, key, pair and current lease before invocation. A parsed Ready or
-successful physical write supplies no original permission, provider completion,
-known-unused evidence or refund. Actual source/Node/SQL/VM/provider execution is
-outside these transport controls.
+This transport has no public consumer-use method. Its retained native writer
+now derives the exact input set and Call from the same completed Ready job and
+uses that source process's actual retained Ready and immutable cut. The actual
+native handle is stored before registration releases I/O. Only terminal file,
+source, key, pair and captured channel-lease guards enter the native closure;
+it retains no original Host, slot or registry reference.
+
+Current guards run after retry waits before each write and after publication.
+The cut is checked again after guards and immediately before the syscall; a
+guard cannot extend the write window. Full checks run outside the short pipe
+writer lock. Actual pipe backpressure and cut-crossing controls pass: a changed
+guard refuses before any Dispatch bytes, and a later attempt cannot retry.
+A local completed-write flag still proves no non-delivery if a later check fails.
+
+Root cleanup now consumes the actual Dispatch handle along with all other
+source/reader jobs before key storage retires. Dropping a writer observer or
+cleanup future keeps the same native job and first cause. Closed registration
+starts no writer; missing Ready spends the claim and retains its first refusal.
+
+Three focused native-job controls pass. The unchanged fixed source receives the
+actual physical eight-file capsule and anonymous header, validates the complete
+typed mailbox request and emits Ready after its runtime version query. One
+control publishes Dispatch and joins the actual source, publisher and native
+jobs before key close. A second replaces the captured channel lease after job
+registration, cancels the observer and observes PermissionDenied before any
+write. Source EOF/direct wait and key-loan release finish while the writer is
+still paused; direct close keeps storage held until that actual writer joins.
+The exact first cause survives repeated observation and cleanup. The third
+control covers missing Ready and closed registration. The seven affected
+pipe/Ready controls and two existing Ready-reader cleanup controls pass too.
+
+The two controls needing the pinned provider runtime are explicit native opt-in.
+On an admitted host with curl8.22.0/OpenSSL3.6.4, run:
+
+```bash
+python3 -B scripts/project_env.py cargo test -p reasonbraid-node --lib mailbox_dispatch_job_ --jobs 1 -- --include-ignored --test-threads=1
+```
+
+These controls use physical typed input/key/source slots and a controlled channel
+lease. They issue no central admission request and qualify no original Node/SQL
+grant. A reserved non-listening loopback port admits no HTTP peer; consumed
+source exit1 after publication/cleanup and source exit0 after revoked/no-write
+EOF supply no completion or known-unused proof. Every actual child and native
+handle is joined. Each child uses a fresh private Python lookup, and the publisher
+lookup stays empty through its join. Original fresh central/local
+admission must still bind this same consumer before invocation. Parsed Ready,
+physical bytes and local flags grant no provider, VM, paid, accounting or refund
+authority. Original producer/execution, composed and full proof remain separate.
 
 Root cleanup stops the original source and consumes the Ready reader along with
 its other actual handles before retiring key storage. A focused control runs the

@@ -66,6 +66,17 @@ impl MailboxSourceEndpoint {
     }
 }
 impl MailboxChannel {
+    #[cfg(test)]
+    pub(in crate::node) fn attach_first_publisher_for_control(
+        &self,
+        command: &mut std::process::Command,
+    ) -> io::Result<()> {
+        self.state
+            .lock()
+            .map_err(|_| refused("physical source fixture lock"))?
+            .channels
+            .attach_first_publisher_for_test(command)
+    }
     /// Internal resource claim only. The actual original input factory derives
     /// every argument; its current authority checks remain separate.
     pub(in crate::node) fn claim_call_source(

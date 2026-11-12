@@ -206,6 +206,8 @@ impl PreparedMailboxHostConsumer {
 mod tests;
 
 mod ready;
+#[cfg(all(test, any(target_os = "macos", target_os = "linux")))]
+mod source_fixture;
 #[cfg(test)]
 impl BoundInputs {
     pub(in super::super::super) fn physical_for_control(

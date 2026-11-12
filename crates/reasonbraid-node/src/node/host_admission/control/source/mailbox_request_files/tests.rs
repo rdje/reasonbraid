@@ -20,7 +20,7 @@ fn run(body: &str) -> GuestMailboxRun {
         "policy_version":1,"authorization_id":"authz_ffffffff-ffff-7fff-8fff-ffffffffffff","lease_epoch":7})).unwrap();
     GuestMailboxRun::from_command(&command, end).unwrap()
 }
-fn write(path: &std::path::Path, bytes: &[u8]) {
+pub(super) fn write(path: &std::path::Path, bytes: &[u8]) {
     fs::write(path, bytes).unwrap();
     fs::set_permissions(path, fs::Permissions::from_mode(0o600)).unwrap();
 }

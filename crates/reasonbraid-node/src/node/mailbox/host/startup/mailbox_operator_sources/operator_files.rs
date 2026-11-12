@@ -64,6 +64,12 @@ fn overlap(left: &str, right: &str) -> bool {
             .is_some_and(|tail| tail.starts_with('/'))
 }
 impl OperatorFiles {
+    #[cfg(test)]
+    pub(in crate::node::mailbox::host::startup) fn open_for_control(
+        profile: &GuestMailboxProfile,
+    ) -> io::Result<Self> {
+        Self::open(profile)
+    }
     pub(super) fn open(profile: &GuestMailboxProfile) -> io::Result<Self> {
         let runtime = HeldConfiguration::open_private(profile.runtime_profile(), MAX_BYTES)?;
         let runtime_data: RuntimeData =

@@ -6,12 +6,14 @@ use std::io;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 
+mod dispatch;
 mod preparation;
 mod ready;
 use super::mailbox_consumer::BoundInputs;
 
 pub(super) struct MailboxSourceJobs {
     // Actual thread handle drops/joins before terminal guards and key storage.
+    dispatch: OnceLock<Result<NativeJob, Arc<io::Error>>>,
     ready: OnceLock<Result<NativeJob, Arc<io::Error>>>,
     preparation: OnceLock<Result<NativeJob, Arc<io::Error>>>,
     clock: OnceLock<Result<NativeJob, Arc<io::Error>>>,
@@ -20,6 +22,10 @@ pub(super) struct MailboxSourceJobs {
     ready_inputs: OnceLock<Arc<BoundInputs>>,
     ready_call: OnceLock<serde_json::Value>,
     ready_attempted: AtomicBool,
+    dispatch_attempted: AtomicBool,
+    dispatch_pin: OnceLock<Arc<crate::channel::MailboxLeasePin>>,
+    #[cfg(test)]
+    dispatch_pause: Mutex<[Option<NativePause>; 2]>,
     #[cfg(test)]
     ready_pause: Mutex<Option<NativePause>>,
     gate: Mutex<()>,
@@ -74,6 +80,11 @@ impl MailboxSourceJobs {
         files.check()?;
         let process = MailboxSourceProcess::prepare(builder, endpoint)?;
         Ok(Arc::new(Self {
+            dispatch: OnceLock::new(),
+            dispatch_attempted: AtomicBool::new(false),
+            dispatch_pin: OnceLock::new(),
+            #[cfg(test)]
+            dispatch_pause: Mutex::new([None, None]),
             ready: OnceLock::new(),
             ready_inputs: OnceLock::new(),
             ready_call: OnceLock::new(),
@@ -423,6 +434,10 @@ impl MailboxSourceJobs {
                 Ok(job) => job.is_joined(),
                 Err(_) => true,
             })
+            && self.dispatch.get().is_none_or(|entry| match entry {
+                Ok(job) => job.is_joined(),
+                Err(_) => true,
+            })
             && self.process.joined_status().is_some()
     }
     /// Retain the native drain before awaiting all actual handles. Cleanup
@@ -489,7 +504,20 @@ impl MailboxSourceJobs {
         if let Err(error) = &ready {
             self.process.remember_shared(error.clone());
         }
-        let result = native.and(clock).and(preparation).and(ready).and(joined);
+        let dispatch = match self.dispatch.get() {
+            Some(Ok(job)) => job.wait().await,
+            Some(Err(error)) => Err(error.clone()),
+            None => Ok(()),
+        };
+        if let Err(error) = &dispatch {
+            self.process.remember_shared(error.clone());
+        }
+        let result = native
+            .and(clock)
+            .and(preparation)
+            .and(ready)
+            .and(dispatch)
+            .and(joined);
         match self.process.first_error() {
             Some(error) => Err(error),
             None => result,

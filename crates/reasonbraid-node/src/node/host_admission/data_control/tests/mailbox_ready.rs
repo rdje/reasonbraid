@@ -86,9 +86,12 @@ fn mailbox_source_dispatch_writes_actual_ready_derived_frame_for_python_once() {
     let (probe, control) = probe(&writing);
     let cut = Instant::now() + MAX_WAIT;
     let ready = control.receive_ready(&expected, cut).unwrap();
-    control.send_dispatch(&ready, cut).unwrap();
+    control.send_dispatch(&ready, cut, || Ok(())).unwrap();
     assert_eq!(
-        control.send_dispatch(&ready, cut).unwrap_err().kind(),
+        control
+            .send_dispatch(&ready, cut, || Ok(()))
+            .unwrap_err()
+            .kind(),
         io::ErrorKind::AlreadyExists
     );
     drop(control);
@@ -116,7 +119,7 @@ fn mailbox_source_dispatch_expired_and_stopped_attempts_cannot_restart_or_send()
         let attempted_cut = if stopped { cut } else { Instant::now() };
         assert_eq!(
             control
-                .send_dispatch(&ready, attempted_cut)
+                .send_dispatch(&ready, attempted_cut, || Ok(()))
                 .unwrap_err()
                 .kind(),
             if stopped {
@@ -126,12 +129,105 @@ fn mailbox_source_dispatch_expired_and_stopped_attempts_cannot_restart_or_send()
             }
         );
         assert_eq!(
-            control.send_dispatch(&ready, cut).unwrap_err().kind(),
+            control
+                .send_dispatch(&ready, cut, || Ok(()))
+                .unwrap_err()
+                .kind(),
             io::ErrorKind::AlreadyExists
         );
         drop(control);
         probe.finish();
     }
+}
+
+#[test]
+fn mailbox_source_dispatch_rechecks_guard_after_backpressure_before_any_frame_bytes() {
+    let barrier =
+        reasonbraid_core::fixture::Fixture::create("dispatch-pipe-barrier", "guard").unwrap();
+    let path = serde_json::to_string(barrier.join("released").to_str().unwrap()).unwrap();
+    let expected = call();
+    let labels = serde_json::to_string(&expected).unwrap();
+    let writing = format!(
+        r#"    import json
+    from harness_mailbox_source_messages import ready_frame
+    call=json.loads({labels:?})
+    write(ready_frame({{'protocol':5,'kind':'mailbox_source_ready','call':call,'response_bytes':2*1024*1024}}))
+    release=Path(json.loads({path:?}))
+    while not release.exists():
+        assert time.monotonic()<cut
+        time.sleep(.005)
+    expected=int(release.read_text())
+    observed=0
+    while True:
+        piece=read(4096)
+        assert piece==b'x'*len(piece)
+        observed+=len(piece)
+        if not piece:break
+    assert observed==expected"#
+    );
+    let (probe, control) = probe(&writing);
+    let cut = Instant::now() + MAX_WAIT;
+    let ready = control.receive_ready(&expected, cut).unwrap();
+    let mut filled = 0;
+    {
+        let writer = control.control.writer.lock().unwrap();
+        let fd = &writer.as_ref().unwrap().fd;
+        loop {
+            match rustix::io::write(fd, &[b'x'; 512]) {
+                Ok(count) if count > 0 => filled += count,
+                Err(rustix::io::Errno::AGAIN) => break,
+                result => panic!("actual pipe fill failed: {result:?}"),
+            }
+            assert!(filled <= 4 * 1024 * 1024);
+        }
+    }
+    assert!(filled > 0);
+    let checks = std::sync::atomic::AtomicUsize::new(0);
+    let refused = control.send_dispatch(&ready, cut, || {
+        if checks.fetch_add(1, Ordering::SeqCst) == 0 {
+            Ok(())
+        } else {
+            Err(io::Error::from(io::ErrorKind::PermissionDenied))
+        }
+    });
+    let duplicate = control.send_dispatch(&ready, cut, || Ok(()));
+    // Release and consume the actual peer before testing the decisive result.
+    std::fs::write(barrier.join("released"), filled.to_string()).unwrap();
+    drop(control);
+    probe.finish();
+    assert_eq!(refused.unwrap_err().kind(), io::ErrorKind::PermissionDenied);
+    assert_eq!(duplicate.unwrap_err().kind(), io::ErrorKind::AlreadyExists);
+    assert_eq!(checks.load(Ordering::SeqCst), 2);
+}
+
+#[test]
+fn mailbox_source_dispatch_guard_cannot_cross_the_original_write_cut() {
+    let expected = call();
+    let labels = serde_json::to_string(&expected).unwrap();
+    let writing = format!(
+        r#"    import json
+    from harness_mailbox_source_messages import ready_frame
+    call=json.loads({labels:?})
+    write(ready_frame({{'protocol':5,'kind':'mailbox_source_ready','call':call,'response_bytes':2*1024*1024}}))
+    assert read(1)==b''"#
+    );
+    let (probe, control) = probe(&writing);
+    let ready = control
+        .receive_ready(&expected, Instant::now() + MAX_WAIT)
+        .unwrap();
+    let cut = Instant::now() + Duration::from_millis(100);
+    let entered = AtomicBool::new(false);
+    let refused = control.send_dispatch(&ready, cut, || {
+        entered.store(true, Ordering::SeqCst);
+        while Instant::now() < cut {
+            std::thread::sleep(cut.saturating_duration_since(Instant::now()));
+        }
+        Ok(())
+    });
+    drop(control);
+    probe.finish();
+    assert!(entered.load(Ordering::SeqCst));
+    assert_eq!(refused.unwrap_err().kind(), io::ErrorKind::TimedOut);
 }
 #[test]
 fn mailbox_source_ready_reads_actual_python_encoder_fragmented_frame_once() {

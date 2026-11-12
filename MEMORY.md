@@ -2,9 +2,9 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: REASONBRAID-REPAIR-1395 (exact hash via Git).
+- latest_commit: REASONBRAID-REPAIR-1396 (exact hash via Git).
 - run_state: Full PNT; focused slices, full verification separately owned.
-- active_work_unit: `PEER-COLLAB` → frontier `.4.4.6.3.2.4.2.3.2` (`pending`).
-- next_action: Retain same-process native Dispatch publication/current terminal guards and actual joins2, then original fresh central/local grant3. Private Ready-derived physical writer now passes five focused native codec/pipe controls. Original publisher/export already reaches unchanged fixed source Ready/EOF0 or partial refusal1 with source joined before key close. Original Node/SQL successful association3.3.2/agreement3.2.3/composed proof needs producer execution4.3 after grant contracts; fixed default remains preparation/EOF.
-- in_flight_uncommitted: none after normal R1395 commit/brief0/clean; focused checks only, full9 separately owned.
-- blockers: none known for interface continuation; no original source/Node/VM/provider/paid/accounting authority follows from physical Dispatch DATA or source Ready.
+- active_work_unit: `PEER-COLLAB` → frontier `.4.4.6.3.2.4.2.3.3` (`pending`).
+- next_action: Original fresh central/local admission and once source grant from same original consumer/Call/key/files/Ready3, registration before SQL/waits, derive actual channel pin and retain native publication before awaits. Private current Dispatch job now derives its same process Ready, rechecks terminal guards after retry waits, retains first error and joins before key retirement. Three focused native job controls plus seven affected pipe/Ready and two Ready-cleanup controls pass. Original Node/SQL association3.3.2/agreement3.2.3/composed proof needs producer execution4.3 after grant contracts; default still preparation/EOF.
+- in_flight_uncommitted: none after normal R1396 commit/brief0/clean; focused checks only, full9 separately owned.
+- blockers: none known for interface continuation; native source Ready/Dispatch/control leases do not establish original central admission, provider completion, unused/refund or full qualification.

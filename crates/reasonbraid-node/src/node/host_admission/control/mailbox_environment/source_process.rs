@@ -24,6 +24,7 @@ pub(in crate::node) struct MailboxSourceProcess {
     startup: OnceLock<Result<(), Arc<io::Error>>>,
     clock_received: OnceLock<Instant>,
     ready_received: OnceLock<MailboxSourceReadyData>,
+    dispatch_written: AtomicBool,
     #[cfg(test)]
     panic_after_publish: AtomicBool,
 }
@@ -70,6 +71,7 @@ impl MailboxSourceProcess {
             startup: OnceLock::new(),
             clock_received: OnceLock::new(),
             ready_received: OnceLock::new(),
+            dispatch_written: AtomicBool::new(false),
             #[cfg(test)]
             panic_after_publish: AtomicBool::new(false),
         }))
@@ -277,6 +279,26 @@ impl MailboxSourceProcess {
             .get()
             .ok_or_else(|| io::Error::from(io::ErrorKind::WouldBlock))?
             .check_call(expected)
+    }
+    /// Internal current native owner only; derive bytes from this process's
+    /// actual retained Ready. No supplied Ready/frame/source/cut is accepted.
+    pub(in crate::node) fn send_dispatch(
+        &self,
+        expected: &serde_json::Value,
+        check: impl Fn() -> io::Result<()>,
+    ) -> io::Result<()> {
+        self.check_ready(expected)?;
+        let ready = self.ready_received.get().expect("actual Ready checked");
+        self.control
+            .get()
+            .ok_or_else(|| io::Error::from(io::ErrorKind::WouldBlock))?
+            .send_dispatch(ready, self.deadline(), check)?;
+        self.check_ready(expected)?;
+        self.dispatch_written.store(true, Ordering::Release);
+        Ok(())
+    }
+    pub(in crate::node) fn dispatch_written(&self) -> bool {
+        self.dispatch_written.load(Ordering::Acquire)
     }
     pub(in crate::node) fn clock_received(&self) -> Option<Instant> {
         self.clock_received.get().copied()

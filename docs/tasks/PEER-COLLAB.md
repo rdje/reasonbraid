@@ -38178,7 +38178,7 @@ silently promoted.
                               original pair, actual producer/source native joins
                               before key storage. Focused transfer/cancel/expiry/
                               refusal/current/joins after producer interface;
-                              no Rust source-end send, Ready or source-use grant.
+                              no Rust source-end send or permission from Ready/source-use labels.
                             - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.3.3.1`
                               Status: `done`
                               Owner: REASONBRAID-REPAIR-1394 before changes;
@@ -38317,7 +38317,17 @@ silently promoted.
                     to current implementation and preserve original-positive
                     qualification limits in this same relevant prose update.
                 - ID: `PEER-COLLAB.4.4.6.3.2.4.2.3.2`
-                  Status: `pending`
+                  Status: `done`
+                  Owner: REASONBRAID-REPAIR-1396 before changes; cleanf28d5906/
+                    hooks225s/brief0/main ahead116. Previous turn progress:
+                    publisher/source assembly and private Dispatch transport
+                    committed, no unfinished/background work.
+                  Plan: terminal dispatch guards, exact process-retained Ready
+                    and once job registered before I/O; native guard recheck
+                    after waits immediately before writes, first cause before
+                    cleanup/pause, actual join in root/key-retire membership.
+                    Actual fixed-source/physical preparation where feasible;
+                    original fresh admission/positive remains3/4.3/composed.
                   Goal: same-process retained once native dispatch writer and
                     terminal current file/key/pair/source/lease-pin guards,
                     first failure and actual join before key retirement.
@@ -42539,7 +42549,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.3.2` | `pending` | Private Ready-derived Dispatch transport passes focused native checks. Next retained publication/current guards and original fresh grant3; original producer execution4.3 then successful Node/SQL association3.3.2/agreement/composed proof. No activation from DATA |
+| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.3.3` | `pending` | Retained same-source native Dispatch/current terminal guards and actual joins pass focused controls. Next original fresh central/local admission and once grant; producer execution4.3 then successful original Node/SQL association3.3.2/agreement/composed/full proof. No activation from DATA |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -77207,3 +77217,90 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   snapshots unchanged. Task/frontier/index/MEMORY resume retained publication2
   then fresh grant3. Derive book, normal commit/brief0/clean before next leaf.
 - Commit: REASONBRAID-REPAIR-1395 (leaf PEER-COLLAB.4.4.6.3.2.4.2.3.1).
+
+
+## Commit acceptance — PEER-COLLAB.4.4.6.3.2.4.2.3.2
+
+- Change record: 2026-11-12 | REASONBRAID-REPAIR-1396 | Retain the current native dispatch writer through actual cleanup
+- Behavior: private once native Dispatch job derives its terminal input set and
+  Call from the same completed actual Ready job, retains the actual native handle
+  before registration permits I/O, and uses this process's retained Ready/cut.
+  Terminal file/source/key/pair and actual channel lease pin are rechecked after
+  retry waits before each write. First failures and actual panic payload survive
+  canceled observers. Root cleanup consumes Dispatch with source/Ready/other
+  handles before credential storage retirement.
+- Limits: original fresh central/local grant3 is still absent; public consumer
+  cannot invoke dispatch. Actual source controls use physical typed input/key/
+  source slots and a controlled installed channel lease, not original Call/SQL
+  or signed/session/central admission. Native fixed main reaches actual Ready;
+  publication cleanup source1 and revoked/no-write source0 are consumed, no
+  source completion or precise child-exit cause inferred. Reserved non-listening
+  loopback port admits no HTTP peer. No provider POST, VM, paid, known-unused/
+  refund/accounting, original Node or full qualification. Producer4.3/composed
+  positives and full9 retain their owners.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — cleanf28d5906/ahead116/hooks225s/brief0 before
+  ownership. Private physical Dispatch exists but no retained current native
+  job/cleanup membership. Read original source/Ready/input/credential registry,
+  actual lease pin, Node CheckStart pattern, public Python source/capsule/header/
+  runtime/dispatch, task/roadmap decision and book. Previous turn committed two
+  units; no job or dirty implementation was inherited.
+- [x] **ROOT CAUSE** — a caller-local writer can be lost across cancellation;
+  a source/key-loan join does not join an independent writer. A current check
+  only before a generic pipe write does not recheck lease/files/key after native
+  backpressure. A physical Ready/channel alone supplies no original permission.
+  Complete current terminal ownership and actual handle membership must precede
+  the later fresh original grant. Original errors may not remain caller-local.
+  Review-owned candidate control risk: Publisher Drop called asserting finish;
+  a failed source/Ready assertion plus failed publisher could panic twice and
+  abort before other native destructors drain. Fix inside this owned slice.
+- [x] **FIX** — terminal guard bundle has no original Host/slot/registry backref.
+  Retain once claim/pin/job before I/O signal; derive exact Ready and immutable
+  cut from actual process, recheck guards before/after writes and each retry.
+  Full checks run outside the pipe writer lock; deadline is checked again after
+  guards and at syscall. Retain first failure before controlled pauses or awaits.
+  Cleanup and joined predicate include actual Dispatch; handles precede guards
+  in field drop order. Missing Ready spends claim and retains first WouldBlock;
+  closed registration starts no writer. Separate publisher native consumption
+  from assertions: exact child status is taken before output checks; Drop
+  consumes/logs cleanup errors without another assertion during source unwind.
+  No intentional abort/control fault is claimed as measured. Public source-use
+  methods unchanged.
+- [x] **ADDRESSED / FOCUSED CHECK** — canonical project_env cargo test -p
+  reasonbraid-node --lib mailbox_dispatch_job_ --jobs 1 -- --include-ignored
+  --nocapture --test-threads=1 exits0/16.371644s including compile,3 pass/
+  289 filtered, no warning. Exact fixed source adopts actual eight leases from
+  original physical opposite bridge and its anonymous header, validates complete
+  typed mailbox request, performs actual runtime version query and emits Ready.
+  Actual native Dispatch writes once; duplicate refuses and later joined source
+  fails current checks. Source/publisher/Ready/writer/drain join before key close;
+  weak refs show no input/pin cycle. Key reflection uses actual request bytes.
+- [x] **NO REGRESSION / FOCUSED CHECK** — revoke actual captured channel pin
+  after native registration while writer is paused; cancel observer, resume
+  guards and retain exact PermissionDenied before a second pause. Original source
+  EOF/direct/key-loan join completes while writer remains live. Canceled cleanup
+  and actual CredentialSlot close preserve real stored key until writer release/
+  join; repeated waits/cleanup preserve same first Arc. No Dispatch/source0.
+  Missing Ready and closed registration controls pass in the same3-case bank.
+  Final log/receipt target/mailbox-dispatch-job_2026-11-12/signoff-3h6gg_or/.
+- [x] **NO REGRESSION / FOCUSED CHECK** — affected private pipe/Ready bank exits0/
+  18.945215209s including compile,7 pass/285 filtered, no warning. Fill actual pipe
+  to AGAIN before Dispatch: second guard after retry refuses, real Python peer
+  observes only exact filler and no frame. Guard crossing actual cut also sends
+  no bytes. Existing independent Python grammar/once/cut/EOF controls remain green.
+  Existing2 actual Ready-reader/key-retention controls exit0/0.873526916s,290
+  filtered. Logs/receipt target/mailbox-dispatch-job_2026-11-12/guards-9fp4eewa/.
+  Native3 initial pass at native-f0aeeb6b; earlier compile errors at focused-zpi5ue1s
+  were result type and Darwin SocketFlags spelling, fixed before native execution.
+- [x] **LOCKSTEP** — book gives retained current writer/guard retries/native joins
+  and scoped native proof; no public original grant or completion promotion.
+  Code review keeps two pinned native host/curl/OpenSSL controls explicitly
+  ignored until selected; ordinary CI retains missing/closed case. Actual focused
+  command explicitly includes them; Linux/native runtime qualification not claimed.
+  Correct parent handoff wording so Ready is DATA, not forbidden interface work.
+  Fifteen reviewed Rust inputs (three new modules) move selected489 to492; other
+  premise/qualification fields and both Python records unchanged. Memory/frontier/
+  index resume original grant3. Canonical fmt0; derive book, normal hooks/commit/
+  brief0/clean before next leaf. Serial jobs1 after vm_stat; no peak/benchmark,
+  broad between-slice verification, push, submodule or external writes.
+- Commit: REASONBRAID-REPAIR-1396 (leaf PEER-COLLAB.4.4.6.3.2.4.2.3.2).

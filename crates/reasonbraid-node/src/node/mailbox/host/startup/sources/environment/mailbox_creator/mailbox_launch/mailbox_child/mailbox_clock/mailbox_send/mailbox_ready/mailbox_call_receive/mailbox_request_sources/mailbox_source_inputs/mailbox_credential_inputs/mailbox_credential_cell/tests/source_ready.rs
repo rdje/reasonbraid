@@ -11,7 +11,7 @@ fn labels() -> serde_json::Value {
         "work":"target/physical-ready-only/call","request_bytes":1,"output_tokens":1,
         "request_sha256":"a".repeat(64),"input_sha256":"b".repeat(64)})
 }
-fn slot(key: &Arc<CredentialCell>) -> Arc<CredentialSlot> {
+pub(super) fn slot(key: &Arc<CredentialCell>) -> Arc<CredentialSlot> {
     Arc::new(CredentialSlot {
         source_jobs: SourceRegistry::new(key.clone()),
         files: key.clone(),

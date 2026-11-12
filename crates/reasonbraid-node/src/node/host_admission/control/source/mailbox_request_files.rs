@@ -108,6 +108,27 @@ impl MailboxRequestFiles {
         let files = tests::open(&attempts, &work, &run, &bytes).unwrap();
         (fixture, std::sync::Arc::new(files))
     }
+    #[cfg(test)]
+    pub(in crate::node) fn source_preparation_for_control() -> (
+        reasonbraid_core::fixture::Fixture,
+        std::sync::Arc<Self>,
+        serde_json::Value,
+    ) {
+        use sha2::{Digest, Sha256};
+        let (fixture, attempts, work, run, bytes) = tests::setup();
+        let mut value: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+        value["stream"] = serde_json::json!(true);
+        value["store"] = serde_json::json!(false);
+        let bytes = serde_json::to_vec(&value).unwrap();
+        tests::write(&fixture.join("attempts/call-one/request.json"), &bytes);
+        let files = tests::open(&attempts, &work, &run, &bytes).unwrap();
+        let call = serde_json::json!({"protocol":5,"kind":"guest_mailbox_call",
+            "scope_id":"physical_native_dispatch_only","sequence":1,"work":work,
+            "request_bytes":bytes.len(),"output_tokens":1,
+            "request_sha256":format!("{:x}",Sha256::digest(&bytes)),
+            "input_sha256":format!("{:x}",Sha256::digest(run.encoded_payload()))});
+        (fixture, std::sync::Arc::new(files), call)
+    }
     pub(in crate::node) fn check(&self) -> io::Result<()> {
         let root = File::from(open(
             reasonbraid_core::repository_root()?,

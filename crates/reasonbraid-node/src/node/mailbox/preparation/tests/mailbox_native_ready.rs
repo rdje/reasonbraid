@@ -1,4 +1,4 @@
-//! Explicit protected-input native file preparation; no QEMU query/VM/provider.
+//! Native file preparation and explicit Execute publication/cleanup; no provider.
 use super::*;
 use sha2::Digest;
 use std::os::unix::fs::{DirBuilderExt, PermissionsExt};
@@ -37,7 +37,7 @@ enum ExecutionCase {
     CancelLocalWait,
 }
 #[tokio::test]
-#[ignore = "explicit pinned mailbox assets; actual execution bytes only, fixed worker rejects/never starts VM"]
+#[ignore = "explicit pinned assets/RAM admission; Execute may query/start VM before joined stop; current native revalidation pending"]
 async fn original_mailbox_execution_publication_requires_current_original_and_joins() {
     let artifacts = std::env::var("REASONBRAID_NATIVE_MAILBOX_ARTIFACTS")
         .expect("explicit pinned mailbox artifact");
@@ -375,7 +375,7 @@ async fn run_case(
                         2
                     }
                 );
-                println!("mailbox original execution-publication witness: actual Node/Ready/operator once claim, fresh post-marker central check/current local source gates, same-epoch pair fence, exact native frame/job/first cut/full hold; case={case:?}. Fixed EOF-only worker rejects published bytes/direct exit1; refusal/cancel sends no execution/direct exit0. Every native job/direct wait consumed, no VM/source/provider/paid/accounting permission from publication DATA");
+                println!("mailbox original execution-publication witness: actual Node/Ready/operator once claim, fresh post-marker central check/current local source gates, same-epoch pair fence, exact native frame/job/first cut/full hold; case={case:?}. Published Execute now reaches the fixed coordinator and may query/start VM before original joined stop/direct exit1; refusal/cancel sends no execution/direct exit0. Every native job/direct wait consumed; this control establishes no successful VM/SDK/source/provider/paid/accounting result from publication DATA");
             } else {
                 crate::node::mailbox::host::assert_native_canceled_mailbox_call_read(ready, &host)
                     .await;
@@ -402,7 +402,7 @@ async fn run_case(
         );
         assert!(!fixture.join("credentials/unopened.key").exists());
         writer.close().await;
-        println!("mailbox native-file-preparation witness: actual protected publisher/mailbox image pins and installed executable handle, bad_provider={bad_provider}; original receive/hold/fixed child/clock/full input/Ready or actual EOF refusal and direct cleanup. Positive case checks exact original input/owner readback; refusal leaves no work. No credential open/provider attempt/VM query/start or accounting credit; scoped controlled HTTP/SQLite file-preparation proof only");
+        println!("mailbox native preparation witness: actual protected publisher/mailbox image pins and installed executable handle, bad_provider={bad_provider}; original receive/hold/fixed child/clock/full input/Ready or actual EOF refusal and direct cleanup. Positive preparation checks exact original input/owner readback; refusal leaves no work. No credential open/provider attempt/accounting credit. Cases without Execute perform file preparation only; explicit Execute publication may query/start VM before stop and requires its own current native qualification");
     });
     let result = exercise.await;
     server.abort();

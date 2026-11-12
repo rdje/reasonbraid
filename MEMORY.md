@@ -2,9 +2,9 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: REASONBRAID-REPAIR-1406 (exact hash via Git).
+- latest_commit: REASONBRAID-REPAIR-1407 (exact hash via Git).
 - run_state: Full PNT; focused slices, full verification separately owned.
-- active_work_unit: `PEER-COLLAB` → frontier `.4.4.6.4.3.4` (`pending`).
-- next_action: Read/decompose fixed-main activation and original producer proof4 before code. Wire actual received Execute to no-argument retained coordinator while preserving preparation/EOF behavior, then consume original pinned VM/SDK/Node/source grant/handoff/agreement/composed evidence; honor current monitored-host qualification limits. startup.run_coordinator now retains actual fixed caller plus VM/sole parent, orders required joins before once lifecycle, keeps unknown/pending original scopes and first/late errors, and passes22 native controls. Cleanup starts no caller/VM/Call/answer, renews no cut and repeats no DATA/native closes. Default main remains preparation/EOF. Actual Node terminal reception PEER-COLLAB.4.4.6.5 and full9 remain separately owned; no source completion/accounting credit from DATA.
-- in_flight_uncommitted: none after normal R1406 commit/brief0/clean; focused checks only, full9 separately owned.
+- active_work_unit: `PEER-COLLAB` → frontier `.4.4.6.4.3.4.2` (`pending`).
+- next_action: Read/decompose actual pinned VM/firmware/SDK original first-Call proof2 through the now-wired fixed main. Check actual installed published assets/runtime and native host RAM before material jobs; current27.2.1 monitor calibration is qualified, not a blanket workload pass. Revalidate the changed original Rust execution-publication control under RAM admission: its assertions are unchanged but Execute can now query/start VM before joined stop. Fixed main preserves preparation EOF, receives matched Execute, retains coordinator/process/all scopes through unknown starts and joins, and passes19 directly affected native controls. Actual runtime/Node/SQL/source grant/handoff/agreement/composed proof3 and Node terminal reception PEER-COLLAB.4.4.6.5 remain; full9 separate, public selection closed. Fixture pre-clock fault traced to answer injection dereferencing absent sources; guarded at actual answer phase, original traces retained, no bootstrap incident attribution.
+- in_flight_uncommitted: none after normal R1407 commit/brief0/clean; focused checks only, full9 separately owned.
 - blockers: none known for implementation continuation; actual original VM/SDK/Node/SQL/provider/paid/accounting qualification still requires producer/composed evidence.

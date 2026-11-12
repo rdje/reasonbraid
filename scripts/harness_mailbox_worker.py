@@ -1,4 +1,4 @@
-"""Unselected fixed mailbox file-preparation main; no execution route.
+"""Unselected fixed mailbox main with original once execution and joined cleanup.
 
 Original Node/interpreter/source selection and native runtime qualification
 remain separate. No flags or arguments select a task, command or producer.
@@ -8,11 +8,13 @@ import os
 from pathlib import Path
 import stat
 import sys
+import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from harness_guest_source_bridge import require_fixed_stdio
 from harness_mailbox_sources import MailboxProfileSources
 from harness_mailbox_startup import MailboxStartup, MailboxStartupCleanupPending
+from harness_mailbox_coordinator import MailboxCoordinatorPending
 import harness_private_store as store
 
 
@@ -28,10 +30,11 @@ def _require_null_stdio():
 
 
 def run_preparation(startup):
-    """Retain all sources on actual startup through the EOF-only wait.
+    """Prepare/Ready, then receive original Execute or close on parent EOF.
 
     The fixed main owns cleanup, including failed factories whose returned
-    handle never reached this stack. This starts no command, VM or provider.
+    handle never reached this stack. Only the original coordinator derives
+    execution; neither matched DATA nor this return value grants Node use.
     """
     if type(startup) is not MailboxStartup:
         raise store.Refused('actual fixed mailbox startup required')
@@ -39,7 +42,34 @@ def run_preparation(startup):
     sources = MailboxProfileSources.from_startup(startup)
     sources.prepare_work()
     startup.announce_readiness()
-    return startup.wait_preparation_end()
+    if startup.receive_execution() is None:
+        return 'parent_closed'
+    coordinator = startup.run_coordinator()
+    return 'completed' if coordinator.completed else 'incomplete'
+
+
+def _finish_coordinator(coordinator, failures):
+    """Keep the real process/root until original native cleanup is consumed.
+
+    An attempted native start with no identity is unknown, never known unused.
+    Cleanup may outlive the first cut; it cannot start work or renew that cut.
+    Pending markers do not accumulate as extra failures on each observation.
+    """
+    while not coordinator.retired:
+        try:
+            coordinator.finish_cleanup()
+        except MailboxCoordinatorPending as error:
+            if error.startup is not coordinator._startup:
+                failures.append(error)
+        except BaseException as error:
+            if not any(prior is error for prior in failures):
+                failures.append(error)
+        if not coordinator.retired:
+            try:
+                time.sleep(.02)  # Observe original acknowledgement; never replace a job.
+            except BaseException as error:
+                if not any(prior is error for prior in failures):
+                    failures.append(error)
 
 
 def main():
@@ -54,23 +84,27 @@ def main():
         _require_null_stdio()
         startup = MailboxStartup.from_stdio()  # Before any thread or file preparation.
         startup.announce_clock()
-        status = 0 if run_preparation(startup) == 'parent_closed' else 1
+        status = 0 if run_preparation(startup) in ('parent_closed', 'completed') else 1
     except BaseException as error:
         failures.append(error)
         if startup is None and isinstance(error, MailboxStartupCleanupPending):
             startup = error.owner
     finally:
         if startup is not None:
-            try:
-                retained = startup.retained_profile_sources()
-                if retained is not None:
-                    retained.close()
-            except BaseException as error:
-                failures.append(error)
-            try:
-                startup.finish()  # All synchronous read/publish scopes have returned.
-            except BaseException as error:
-                failures.append(error)
+            coordinator = startup.retained_coordinator()
+            if coordinator is not None:
+                _finish_coordinator(coordinator, failures)
+            else:
+                try:
+                    retained = startup.retained_profile_sources()
+                    if retained is not None:
+                        retained.close()
+                except BaseException as error:
+                    failures.append(error)
+                try:
+                    startup.finish()  # No coordinator/native job was created.
+                except BaseException as error:
+                    failures.append(error)
     return status if not failures else 1
 
 

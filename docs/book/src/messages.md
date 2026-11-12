@@ -1914,8 +1914,8 @@ native runtime/producer/full qualification remain separately owned work.
 
 #### Receive the original execution publication
 
-A separate `startup.receive_execution()` API can replace the EOF-only wait in
-an explicitly owned integration. It accepts no bytes, descriptor, callback,
+A `startup.receive_execution()` API handles the fixed main's post-Ready wait.
+It accepts no bytes, descriptor, callback,
 scope or replacement deadline. After this startup has published actual Ready,
 it claims the same sole reader as `wait_preparation_end()` before waiting on
 the original retained control pipe. Choosing either path consumes that shared
@@ -1928,7 +1928,7 @@ if publication is None:
     pass  # Original parent EOF; no execution record received.
 else:
     assert publication is startup.execution_data  # Immutable received DATA only.
-    # Future source/consumer integration must use the retained original owners.
+    # The fixed coordinator must use the retained original owners.
 ```
 
 The reader handles fragmented four-byte length prefixes and payloads. It
@@ -1950,16 +1950,16 @@ channel: full413136-byte input, Ready, fragmented publication, EOF, duplicate/
 concurrent claims, changed raw-input digest/scope, malformed bounds/truncation,
 original cut, replaced profile bytes and active-read cancellation/cleanup. All
 original imports and threads are consumed with no leftovers; source slots stay
-unclaimed and the prepared VM remains unused. The actual fixed main below still
-uses the EOF-only path and rejects execution bytes. This receiver grants no
+unclaimed and the prepared VM remains unused in those receiver controls. The
+actual fixed main below now uses this receiver before its coordinator. The receiver grants no
 original Node/source origin, Call, VM/provider execution, spending or accounting
 authority. Actual source association, consumer/grant and producer integration
 remain separately owned.
 
-#### Fixed isolated mailbox preparation main
+#### Fixed isolated mailbox main
 
 `scripts/harness_mailbox_worker.py` is a distinct, currently unselected
-preparation entrypoint. It accepts no selector arguments and requires isolated
+entrypoint. It accepts no selector arguments and requires isolated
 Python, disabled site loading and environment import paths, and disabled
 bytecode writes (`-I -B -S`). This is a source contract, not a new user-facing
 activation command or a qualified runtime selection.
@@ -1972,21 +1972,36 @@ input; private files and diagnostic output stay on the repository volume.
 
 After native bootstrap it publishes the distinct mailbox clock, receives the
 complete original input, retains profiles and boot/private VM files, sends
-Ready and waits for parent EOF. It creates no watcher thread and consumes no
-Call/source slot. No query, command, VM, credential read, provider or network
-operation begins, and every byte after readiness refuses.
+Ready and receives one bounded matched protocol5 Execute or original parent EOF.
+EOF closes preparation without a watcher, runtime query or Call/source-slot
+claim. Malformed, partial, foreign-scope, wrong-input and legacy execution
+publications refuse before runtime. A matched publication invokes only the
+same startup's fixed retained coordinator, described below. That coordinator
+derives the original caller/VM/parent, first Call, reply, answer and lifecycle;
+no flag selects an alternate command, source, body, callback or cut.
 
-The main retains the actual startup until all synchronous I/O returns. Cleanup
-looks up its actual source state even if a factory failed before returning a
-handle, closes that state, then finishes the original pipes. Original exceptions
-remain held while both cleanup steps are attempted. Exit0 requires parent EOF
-and clean source/pipe cleanup. Any preparation, unexpected input or cleanup
+The main retains actual startup through synchronous I/O and coordinator cleanup.
+Before a coordinator exists, cleanup looks up retained source state even when a
+factory failed before returning a handle, closes it and finishes original pipes.
+Once a coordinator exists, the main consumes its original pending cleanup until
+actual retirement. Unknown caller/parent/VM starts preserve the process, files
+and control; missing thread identity proves no absence. Cleanup observes only
+original acknowledgement, joins, loan release, admissible first lifecycle and
+outer closes. It starts no caller/VM/Call/answer and renews no cut. Its observation
+can outlive the original work cut and remain pending without acknowledgement.
+Parent EOF alone does not retire unresolved native custody. An interruption of
+the observation wait is retained while cleanup continues. Same-root pending
+markers do not accumulate as a new failure on each observation.
+
+Original exceptions remain held through cleanup. Exit0 requires either original
+EOF with clean preparation cleanup or complete local coordinator flow/send/
+cleanup without retained failures. Any preparation, execution, unexpected input or cleanup
 failure returns1; invalid flags/arguments return2. These local exit statuses and
 Ready bytes grant no Node/Call, spending, completion or accounting permission.
 Stdout/stderr remain null, and participant input or private exception text is
 not emitted there.
 
-Four focused controls consume nine native children: four execute the actual
+Four preparation/refusal controls consume nine native children: four execute the actual
 fixed source file as the main module with controlled small assets/runtime/disk,
 one checks actual bootstrap/clock/stdio before a post-entry test seam, three
 check flags/argv/wrong stdio, and one checks an inherited-descriptor refusal
@@ -1999,12 +2014,31 @@ beyond its original stdio, no source slot is claimed and no VM has run. Every
 direct child is reaped. Test-only recording/asset patches provide scoped main
 and custody evidence; installed assets, actual Rust interpreter/private-work
 binding, original Node/channel/Call and native producer/full feature qualification
-remain separate work before activation.
+remain separate work before public Node selection.
+
+Fifteen additional controls execute this same fixed source file as the isolated
+main module, using original native bootstrap/full input/control, small controlled
+boot/runtime pins, a diagnostic first-Call guest and a separate quiescent
+eight-lease source peer. Together all19 focused controls pass. The complete
+route returns0 only after exact reply delivery, ordered answer/lifecycle and
+actual caller/VM/parent/source/root cleanup. Query and answer faults remain
+failed. Unknown caller/parent/VM starts keep the actual process and scopes alive
+before a separate diagnostic acknowledgement releases their native start.
+Interrupted caller and parent joins are consumed; a parent interruption after
+lifecycle sends nothing again. An interrupted cleanup-observation sleep keeps
+unknown scopes held. Actual parent EOF while a diagnostic guest awaits its reply
+stops and reaps that guest before failed terminal cleanup. Foreign scope, changed
+input digest, legacy/partial Execute and original expiry start no VM. All actual
+children/threads join; descriptors drain and private lookups remain empty.
+These are diagnostic-child controls, with actual VM/firmware/SDK, original
+Node/source/grant/provider/paid/accounting proof still pending under
+`PEER-COLLAB.4.4.6.4.3.4.2` and `PEER-COLLAB.4.4.6.4.3.4.3`. Node terminal
+reception remains under `PEER-COLLAB.4.4.6.5`; public selection stays closed.
 
 #### Record the unselected worker's source inputs
 
 `.doctrine/mailbox_worker_sources.json` is a separate, bounded static source
-snapshot for the fixed mailbox preparation worker. It records the fixed
+snapshot for the fixed mailbox worker. It records the fixed
 entrypoint, every file in its flat local Python import closure with exact byte
 length and SHA-256, and entry names in its actual `scripts/` search directory.
 Directory contents outside that search path are not added merely because they
@@ -2569,10 +2603,14 @@ claim, alias recovery, changed same-epoch token, canceled SQL check, post-server
 policy revocation and canceled initial SQL wait with full hold/cut unchanged.
 Use the explicit assets and canonical command above with test filter
 `original_mailbox_execution_publication_requires_current_original_and_joins`.
-The fixed worker is still EOF-only and rejects execution bytes with direct exit1;
-refusal/cancellation sends none and closes with exit0. All native jobs and direct
-waits are consumed. The decoder is not imported by that worker yet. Actual
-producer acceptance/VM/Call and composed source-use qualification remain pending.
+That earlier native pass used the then EOF-only worker: published bytes caused
+direct exit1; refusal/cancellation sent none and closed with exit0. The current
+fixed main receives Execute and may query/start its VM before original cleanup
+stops it. The ignored native control's label/witness now state that scope, and
+its current-revision revalidation is pending with original producer proof under
+`PEER-COLLAB.4.4.6.4.3.4.2`. Focused Python main controls do not substitute for
+that Rust/Node native result. Actual pinned VM/SDK/Call and composed source-use
+qualification remain pending.
 
 #### Clean up an incomplete original startup
 
@@ -2766,7 +2804,9 @@ The first new control incorrectly expected EOF; its retained diagnostic proved
 Successful native Call receipts, complete aliases/current checks, later ordinals,
 Call-bank poison and malformed/partial/expiry faults remain unqualified until
 their owned producer/composed controls run. The above code is the receiver
-interface, not evidence of a successful Call from the current EOF-only worker.
+interface, not evidence of a successful actual Rust/Node Call. The fixed Python
+main now produces its first Call in diagnostic-child controls; original pinned
+VM/SDK/Node producer-backed qualification remains pending.
 Held request/provider/credential association and actual source/paid-use admission
 remain separate work.
 
@@ -2820,8 +2860,8 @@ Five focused native **physical file** controls pass namespace/input/model/output
 digest/extent binding, file and directory replacement, unsafe paths/types/modes,
 whole-envelope metadata change/duplicates and the exact 2 MiB boundary. Four
 existing task-file controls pass against the shared reader. The original-Call
-factory compiles with those controls, but has no successful native Call receipt
-available from the current EOF-only worker. Its positive/foreign/current/canceled
+factory compiles with those controls, but its successful original Rust/Node
+Call receipt remains unqualified by Python diagnostic-main controls. Its positive/foreign/current/canceled
 factory/alias checks remain explicitly unqualified under the producer/composed
 owners; these file fixtures construct no original Call owner.
 
@@ -2955,8 +2995,9 @@ This is an as-of read-only comparison, returning no owner or use permit. The
 caller must retain every actual lease/opened owner through consumer cleanup and
 recheck after waits. It does not authenticate the bridge's peer, original Node,
 current source endpoint, key lease, cut, grant or native consumer. Those bindings
-remain separately owned before any original source use. The fixed mailbox main
-still uses the EOF-only path, and the new matcher is not imported by it.
+remain separately owned before any original source use. The matcher is included
+in the fixed mailbox main's reviewed import closure; inclusion and the new
+diagnostic-child execution path do not construct its original consumer/grant.
 
 #### Adopt the separate mailbox source bootstrap
 
@@ -3027,7 +3068,7 @@ retained consumer binding still own that proof before any use. Header validation
 and fixed mailbox transport are described below. The separate source main is
 implemented with focused checks; its actual end-to-end proof, original consumer/
 grant/jobs and full verification remain separately tracked. The existing
-EOF-only mailbox main does not select this source family. Its reviewed static
+mailbox producer main does not select this source family. Its reviewed static
 closure now includes these modules through the separate private engine branch.
 
 #### Receive original source preparation before material
@@ -3604,14 +3645,12 @@ also passes. The actual full TLS main positive now passes as described next;
 the protocol and TLS/reflection refusals below also pass. Actual held-POST
 cancellation and the separately instrumented pending-cleanup proof below also pass.
 
-This main remains **unselected**. The reviewed flat closure still starts from
-the existing EOF-only preparation main, which is unchanged. It now includes the
-parent library (94 files/851,425 bytes). A separate fixed consumer record now
-reviews the actual source main's50-file/369,906-byte closure, with original
-credential-owned native file custody described below. Original Rust factory
-integration must retain that actual closure through source jobs before activation. Selected source premises470 and
-implementation namespace297 preserve profile/program/eight qualification identifiers; static
-inclusion renews no runtime qualification. Original Node/source/key/cut binding,
+This source main remains **unselected**. Separate reviewed flat records cover the
+mailbox producer main and the source main, including the parent libraries.
+Current counts are stated with the producer composition below. Original Rust
+factory integration must retain the actual source closure through native jobs
+before activation. Static inclusion renews no runtime qualification; profile/
+program/qualification identifiers retain their original scope. Original Node/source/key/cut binding,
 fresh authorization, producer/VM/paid/accounting and full proof remain later.
 
 #### Exercise the unchanged fixed main through real TLS
@@ -5104,15 +5143,16 @@ assembly runs the actual source runtime version query, with small controlled
 producer boot pins and synthetic credentials. No VM or provider POST runs and no
 Dispatch is sent. It supplies native component evidence; original Node/SQL/file/
 key/Ready association and fresh source-use grants remain separately owned. The
-default mailbox worker continues its preparation/EOF behavior.
+fixed mailbox main now dispatches matched Execute to the original coordinator;
+EOF still performs preparation only. Actual producer qualification remains separate.
 
 Only the first Call is supported here. Ordered later calls require actual
 predecessor completion and original execution under `PEER-COLLAB.4.4.6.4.2.3.2`;
 a publication phase grants no next-call permission. Original source coupling/
 fresh grant, actual-key reflection, provider execution,
-accounting and complete qualification remain separate. The default mailbox main
-retains its existing preparation/EOF flow. The original worker review now contains
-107 sources/992,400 bytes; the separate source main remains50 sources/369,906 bytes.
+accounting and complete qualification remain separate. The fixed mailbox main
+now receives original Execute before its coordinator. The original worker review contains
+107 sources/993,970 bytes; the separate source main remains50 sources/369,906 bytes.
 Both records include the316-entry local module namespace. The
 selected review contains496 inputs. Runtime qualification identifiers stay
 unchanged; these static records
@@ -5162,10 +5202,9 @@ once use, missing Execute, cut, cancellation, same-byte replacement, query error
 same-thread close, active-child close and pending reaper recovery. Children and
 parent/caller threads are joined, with no descriptor leftovers. These controls
 execute no actual VM, firmware/SDK, Node/SQL admission or provider POST. The fixed
-main still uses preparation/EOF. The original Call/private-reply transport and
-retained VM job and first-Call controller are implemented below. Sole parent
-reading and answer publication remain next before activation and original
-producer-backed qualification.
+main now composes its retained first-Call/VM/parent and bounded publications,
+described below. Actual pinned runtime and original Node/source producer-backed
+qualification remain separate.
 
 The same original Call can now consume its private reply and write it to the
 guest response FIFO:
@@ -5234,8 +5273,8 @@ full bytes before cancellation, original cut/backpressure, replaced FIFO, and
 same-byte request replacement after a selector wait. Threads join and descriptors
 drain. Small controlled producer boot/runtime pins and synthetic reply bytes run
 no VM/firmware/SDK, Node/SQL grant, source POST or paid call. The default fixed
-main remains preparation/EOF; coordinator, activation and original qualification
-remain separately owned.
+main now uses the fixed coordinator below; original runtime/Node qualification
+and public selection remain separately owned.
 
 The profile-source owner now provides a retained VM thread job for the original
 coordinator:
@@ -5297,8 +5336,8 @@ child starts, same-thread cleanup and interrupted join after retained results.
 Every native thread/child is joined and descriptors drain. No actual VM/SDK,
 Node/SQL grant, source POST, paid call or accounting is qualified. The first-Call
 controller, sole parent reader and bounded answer/lifecycle publishers are
-described below, followed by their fixed coordinator. The main still uses
-preparation/EOF; activation and original runtime proof remain separately owned.
+described below, followed by their fixed coordinator. The main now dispatches
+matched Execute to that coordinator; actual runtime proof and public selection remain separate.
 
 The original source now composes its first Call and VM job synchronously:
 
@@ -5347,7 +5386,7 @@ closes the same source scopes after the invocation ends; it cannot resume a
 Call or create a new allowance. If the library caller uses another thread for
 this synchronous API, it must retain and join that caller before finishing
 startup. The fixed coordinator below owns that additional native caller thread;
-fixed-main activation is still separately owned.
+public Node selection is still separately owned.
 
 Faults retain their actual first cause on the shared root before publishing
 stop to sibling readers. A controlled interleaving exposed the earlier ordering:
@@ -5373,9 +5412,8 @@ Each interpreter uses its own fresh empty bytecode lookup. These are component
 controls with small controlled boot/runtime/metrics: no actual VM/firmware/SDK,
 Node/SQL admission, source provider POST, paid call or accounting is qualified.
 Only the first Call is coordinated. The original parent watcher is described
-below, followed by bounded answer/lifecycle publication. Fixed composition
-remains pending. Later ordered Calls retain their original completion dependencies.
-The fixed main still follows preparation/EOF.
+below, followed by bounded answer/lifecycle publication and the fixed coordinator
+now used by the main. Later ordered Calls retain their original completion dependencies.
 
 After actual Ready and received Execute, the original startup can start its
 sole parent reader, before the producer, VM job or first-Call factory is claimed:
@@ -5491,7 +5529,6 @@ its terminal answer reception remains owned under `PEER-COLLAB.4.4.6.5`.
 The strict answer codec alone does not implement that receiver. The closed
 protocol5 lifecycle DATA codec and original publisher are described next; the
 fixed coordinator is described after them. Legacy protocol3 notices are not reused.
-Default main remains preparation/EOF.
 
 The lifecycle codec encodes a historical snapshot in exactly one protocol5
 `guest_mailbox_lifecycle` frame. Its payload is at most1,024 bytes, plus the
@@ -5571,7 +5608,7 @@ record at1,025 refuses. Errors have fixed text without supplied values;
 snapshot debug output omits labels. The Rust controls use the public crate-root
 API and consume the actual independent Python child's exit/output. These are
 DATA codec checks, with no original publisher/receiver/VM/SDK/Node/source/paid/
-accounting qualification. Default main remains preparation/EOF.
+accounting qualification.
 
 The original source now publishes that lifecycle snapshot without supplied DATA:
 
@@ -5643,9 +5680,8 @@ source-close/partial-send cause sequence. All actual children and caller/reader/
 launcher threads join, and descriptors drain. Metadata-only cases query/spawn
 no runtime child. Fresh private lookups remain empty and synthetic credentials
 remain unopened. These controls qualify the publisher component. Its coordinator
-is described next; default-main activation, actual VM/SDK/Node/SQL/source/provider/
-paid/accounting and full verification retain their separate owners. Default main
-still follows preparation/EOF.
+is described next and now used by the fixed main. Actual VM/SDK/Node/SQL/source/
+provider/paid/accounting, public selection and full verification retain separate owners.
 
 The fixed coordinator consumes an original prepared startup after Ready and
 actual received Execute. Its API accepts no source, callback, body, command,
@@ -5711,9 +5747,9 @@ lifecycle failure, first-query/later-send ordering, interrupted lifecycle loan
 release, and consumed source/control close errors. All native threads and
 children join; descriptors drain, private lookups remain empty and credentials
 remain unopened. The two native close-error cases preserve distinct actual
-exceptions once while closing each original scope once. The default main still
-uses preparation/EOF. Activation and original VM/SDK/Node producer proof remain
-under `PEER-COLLAB.4.4.6.4.3.4`; actual Node terminal reception remains under
+exceptions once while closing each original scope once. The fixed main now
+dispatches matched Execute to this coordinator. Actual VM/SDK/Node producer
+proof remains under `PEER-COLLAB.4.4.6.4.3.4`; Node terminal reception remains under
 `PEER-COLLAB.4.4.6.5`, with post-feature full verification separately owned.
 
 Environment preparation claims before SQL waits and retains the installed program,
@@ -5768,8 +5804,9 @@ uses a valid accepted body with one asserted malformed metadata string, and the
 real pinned Ready/pending-reader cleanup regression passes. The actual original
 credential factory and registered-key drain compile but still await a successful
 native Call for their positive/foreign/current/cancellation/alias/cleanup proof.
-The fixed worker remains EOF-only and the route unselected; these tests grant
-no actual source/provider dispatch or full runtime qualification.
+The fixed main now has diagnostic-child first-Call controls, while the route
+stays publicly unselected. Those controls do not qualify this original Rust
+credential factory, actual source/provider dispatch or full runtime behavior.
 
 #### Validate raw mailbox requests for a private source consumer
 
@@ -5871,7 +5908,7 @@ exit0 and are reaped with closed pipes; fixture threads, held descriptor numbers
 credential lease and stdin close, with no private cause. Raw request/key files
 remain unchanged, and a second dispatch refuses. This is a fixed synthetic
 physical transport diagnostic; its report grants no original Node or spending
-authority. The fixed mailbox worker is still EOF-only; actual
+authority. Diagnostic-child execution in the fixed mailbox main does not qualify actual
 received Call/source FD matching, fixed source main, original consumer/grant,
 VM/paid/accounting/composed/full qualification remain separately owned.
 

@@ -38954,7 +38954,7 @@ silently promoted.
                     Next4 activation/original proof, default preparation/EOF;
                     actual Node reception5/composed/full9 remain pending.
             - ID: `PEER-COLLAB.4.4.6.4.3.4`
-              Status: `pending`
+              Status: `active`
               Goal: fixed no-argument main consumes actual received Execute
                 through completed coordinator, then actual original producer/
                 Node/SQL/source admission/handoff/joins qualification.
@@ -38962,6 +38962,89 @@ silently promoted.
                 native positive/refusal/stop/unknown controls. Consume original
                 grant3.2.4.2.3.3.2/handoff3.3.2/agreement/composed owners from
                 actual producer evidence; no source-only or old diagnostic promotion.
+              Decomposition before code:1 fixed main receives original Execute
+                after preparation/Ready or preserves EOF, dispatches retained
+                coordinator and keeps original process/root through pending
+                native cleanup; focused actual-entrypoint diagnostic controls.
+                2 actual pinned VM/firmware/SDK original first-Call producer
+                proof through this main, bounded current/refusal/stop/joins.
+                3 original producer-backed Node/SQL/source grant/handoff and
+                agreement/composed qualification, decomposed at entry against
+                exact interfaces and separate receiving composition5. Public
+                Node selection/opt-in waits for actual original proof; full9
+                remains separately scheduled after implementation.
+              - ID: `PEER-COLLAB.4.4.6.4.3.4.1`
+                Status: `done`
+                Owner: REASONBRAID-REPAIR-1407 before code; cleanaf7467e0,
+                  normal hooks573s/17 affected modules/brief0/handoff OK/main
+                  ahead127. Previous goal turn is progress, fixed coordinator.
+                Goal: fixed no-argument main receives original Execute after
+                  Ready, dispatches original coordinator and retains root/process
+                  through pending native cleanup. EOF prepares/closes without
+                  executing. No alternate main flags, caller callback/cut/body.
+                Acceptance: actual fixed isolated entrypoint/native bootstrap/
+                  full input/control/diagnostic guest and quiescent peer; positive,
+                  invalid/EOF, uncertain starts/interrupted joins and first/later
+                  faults. Actual process stays alive with original scopes until
+                  native acknowledgement/joins, no work or send retry in cleanup.
+                  Preserve existing fixed flags/stdio/EOF controls. Book/source
+                  review/current docs in same commit; actual runtime2/Node3 stay
+                  pending and no public selection/accounting qualification.
+                Observed control failure owned here: initial18 native main
+                  controls exit1/20.191767750s at native-8b7bsr1r under
+                  target/mailbox-worker-execution_2026-11-12/. Only answer-error
+                  ends before clock; intended answer injection has not been
+                  reached. Preserve original swallowed main causes/failed fixture
+                  before another run, trace exact injection stage, repair and
+                  verify. No runtime/bootstrap incident is classified from the
+                  parent EOF symptom alone; other17 controls including EOF,
+                  unknown starts and actual joined positive pass.
+                Resolution: capture-before-wzfseek8 exits1/1.034138041s and
+                  preserves actual main traceback: answer-injection wrapper reads
+                  state.answer during clock send while state is None. Exact
+                  AttributeError explains deterministic pre-clock EOF; later
+                  fixture readback also wrongly assumed sources existed. Guard
+                  injection by actual nonnull answer phase, preserve failed
+                  fixtures/original main causes. Final19 controls0/27.531399458s,
+                  including actual parent EOF while guest awaits reply, all
+                  native children/threads/FD scopes consumed. Main observation
+                  interruption retained once and pending markers do not grow.
+                  Current Rust label/witness no longer claims no VM on Execute;
+                  assertions unchanged, native revalidation stays2. Book/current
+                  status updated, public selection/original runtime remain open.
+                Commit-integrity correction: normal attempt60096 exits1;
+                  commit-r1407.log retains the full failure. Conservative selected
+                  premise record includes every node Rust test, so corrected
+                  mailbox_native_ready.rs strings require its reviewed hash too.
+                  Actual collector proves exactly that one source delta,496
+                  entries/profile/qualification ids unchanged. Review/update only
+                  that entry; canonical premise checker passes0. No runtime
+                  evidence or old no-VM assertion is promoted by this static fix.
+              - ID: `PEER-COLLAB.4.4.6.4.3.4.2`
+                Status: `pending`
+                Goal: actual pinned VM/firmware/SDK original first Call through
+                  fixed main/parent/producer/reply/answer/lifecycle and actual
+                  joined cleanup, with native current/refusal/stop controls.
+                Acceptance: inspect exact installed published runtime/assets/
+                  host RAM before material execution, retain actual full receipts/
+                  logs and original owners. No diagnostic-child/source-only or
+                  historical VM result promotion; Node/SQL/source factory3 and
+                  terminal reception5 retain their separate original proofs.
+                Directly affected native revalidation: rerun original Rust
+                  original_mailbox_execution_publication_requires_current_original_and_joins
+                  after RAM admission; fixed main now accepts Execute and may
+                  query/start VM before joined stop. R1407 changes only its old
+                  ignore/witness claims, not assertions; no current native pass
+                  is inferred from earlier EOF-only producer evidence or fmt.
+              - ID: `PEER-COLLAB.4.4.6.4.3.4.3`
+                Status: `pending`
+                Goal: consume original producer-backed Node/SQL/fresh grant,
+                  source handoff and agreement/composed obligations from exact
+                  original runtime evidence, decomposing before further code.
+                Acceptance: original/foreign/revoked/canceled/expired/SQL-wait/
+                  alias/native join and first-error controls close only actual
+                  qualified original owners. Coordinate receiving composition5;
+                  no DATA/grant/refund/public activation or full9 promotion.
         - ID: `PEER-COLLAB.4.4.6.5`
           Status: `pending`
           Goal: compose actual host seam with Node5.5.2.2.2 start phase under same
@@ -42925,7 +43008,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.3.4` | `pending` | Fixed original caller/VM/sole parent/answer/lifecycle/cleanup coordinator passes22 native controls. Next fixed-main activation and actual original producer proof; read/decompose before code. Node terminal reception remains5; original VM/SDK/Node/source grant/handoff/agreement/composed/full proof retains its owners, default preparation/EOF unchanged |
+| 1 | `PEER-COLLAB.4.4.6.4.3.4.2` | `pending` | Fixed main receives matched Execute and retains process/coordinator through original pending joins;19 native controls pass, preparation EOF preserved. Next actual pinned VM/SDK first Call and current Rust publication revalidation after RAM admission; read/decompose before material work. Original Node/source/SQL/grant/handoff/agreement/composed proof3 and reception5/full9 remain separate, public selection closed |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -78577,3 +78660,116 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   hooks, commit, brief0 and clean/native handoff before next leaf. Full9 remains
   separately scheduled after agreed feature implementation.
 - Commit: REASONBRAID-REPAIR-1406 (leaf PEER-COLLAB.4.4.6.4.3.3.3.3).
+
+
+## Commit acceptance — PEER-COLLAB.4.4.6.4.3.4.1
+
+- Change record: 2026-11-12 | REASONBRAID-REPAIR-1407 | Run the fixed mailbox main through original Execute and retain pending native cleanup
+- Behavior: same no-argument isolated main prepares original input/work/Ready,
+  receives bounded matched Execute or original EOF, then invokes only original
+  retained coordinator. EOF remains nonexecuting preparation/clean exit0.
+  Complete local coordinator flow/send/cleanup with no failure can exit0;
+  execution/preparation/cleanup failures exit1, invalid flags/arguments2. Actual
+  coordinator pending keeps main/process/startup/all scopes alive until native
+  acknowledgement/joins/logical releases/once lifecycle/outer close retire.
+  Cleanup starts no caller/VM/Call/answer, repeats no DATA/native closes and
+  renews no cut. Observe beyond cut when custody remains unknown; interrupted
+  observation wait stays held as an actual private main failure, while same-root
+  pending markers do not accumulate. Null stdout/stderr/fixed stdio stay intact.
+- Limits: main wiring and diagnostic-child focused evidence, no actual pinned
+  VM/firmware/SDK or original Rust Node/SQL/Call/source/grant/provider/paid/
+  accounting/full qualification. Public Node selection remains closed. Parent
+  EOF cannot retire unresolved native custody; absent acknowledgement may keep
+  process/outer scopes pending. Work guards retain their original cut; cleanup
+  observes no new use. Actual runtime2, original grant/handoff/agreement/composed3,
+  Node terminal reception PEER-COLLAB.4.4.6.5 and full9 retain their owners.
+  Changed Rust native publication control is not rerun at this revision; its
+  current explicit asset/RAM-admitted revalidation belongs to2. Earlier native
+  EOF-only results do not qualify new runtime behavior or guarantee no VM start.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — cleanaf7467e0/main ahead127/brief0/native handoff
+  OK, normal573s/17-module hooks before ownership. Previous goal turn progress,
+  original coordinator. Bootstrap/full README/pointer/leaf read; relevant map/
+  roadmap/book and actual main/coordinator/startup/receive/close paths reviewed.
+  Main previously called wait_preparation_end and refused every execution byte,
+  with no pending-native coordinator cleanup. Decompose parent4 before source:
+  main1, actual pinned VM/SDK2, original Node/source/grant/composed3. Read actual
+  original Rust publication/exit/current and fixed-command contracts too.
+- [x] **ROOT CAUSE** — actual initial18-bank failure is a test injection bug,
+  owned and diagnosed before repair. Native-8b7bsr1r exits1/20.191767750s;
+  only answer-error loses clock, other17 cases pass. Parent EOF symptom alone
+  does not identify a native/bootstrap issue. Capture-before-wzfseek8 exits1/
+  1.034138041s with original main traceback at clock send: send wrapper reads
+  absent source state.answer before preparation. Actual AttributeError is
+  followed by fixture readback of state.finished on None. Retained fixture
+  target/mailbox-main-execution-13sqflh2 includes main-failures.log and
+  worker-error.log; full canonical log/receipt remain under
+  target/mailbox-worker-execution_2026-11-12/. No lost historical incident cause,
+  OS change or production bootstrap defect is inferred from this deterministic
+  test-only stage error. Fixture now keeps unexpected evidence before deletion.
+- [x] **FIX** — main's existing helper receives original Execute and invokes
+  original coordinator, with no selector/command/body/FD/callback/cut input.
+  Main's final cleanup resolves retained coordinator before returning, even if
+  its actual invocation returned pending instead of a complete handle. No
+  premature source/root close; no copied marker/phase retires native loans.
+  Observe only actual cleanup acknowledgement, preserve private failures and
+  tolerate interrupted observation without losing root. No-coordinator factory/
+  EOF failures retain old original source/root cleanup. Guard diagnostic answer
+  injection until actual nonnull answer owner. Record original main exceptions
+  at actual main return and retain failed own fixtures; successful fixtures
+  remove only their own directory after native children/threads close.
+- [x] **ADDRESSED / FOCUSED CHECK** — canonical project_env python3 -B
+  scripts/run_python_tests.py discover -s scripts/tests -p
+  'test_harness_mailbox_worker*.py' -v exits0/27.531399458s, Ran19 tests
+  in27.021s, OK. Actual full receipt/log consumed from
+  target/mailbox-worker-execution_2026-11-12/signoff-78p2ehq2/. Four unchanged
+  EOF/flags/stdio controls plus15 actual-main execution controls. Full413136
+  input, actual bootstrap/control/first-Call/eight-lease peer/private reply,
+  diagnostic guest/answer/lifecycle and all joins; normal main exits0. Original
+  answer-error now reaches actual answer send, remains first and exits1 after
+  lifecycle/native cleanup. Observation interruption is the same retained object
+  once; each pending-main case has only its one original pending marker.
+- [x] **NO REGRESSION / FOCUSED CHECK** — same19 controls preserve EOF/no VM,
+  exact fixed flags/argv/stdout/stderr/stdio, provider-before-Ready refusal and
+  post-close error behavior. Foreign scope/wrong input/legacy/partial/expiry
+  refuse before runtime/coordinator. Uncertain caller/parent/VM starts keep
+  actual process/root/files/control alive and lifecycle unclaimed until actual
+  separately released native acknowledgement. Interrupted caller join completes
+  before lifecycle; interrupted parent join consumes prior lifecycle without
+  resend. Actual control EOF while diagnostic guest awaits reply stops/reaps it
+  and fails honestly, with no source peer/usage credit. Query/answer failures
+  preserve original first causes and all scopes close. Every actual child and
+  thread joins, FDs drain, cache prefixes empty, synthetic key unopened. All new
+  records actual_fixed_main_executed:true, actual_vm_qualified:false,
+  public_node_activated:false. No actual pinned native workload is promoted.
+- [x] **RUST / FOCUSED CHECK** — canonical project_env cargo fmt --all -- --check
+  exits0. Directly affected native Rust publication test retains its assertions;
+  only module/ignore/witness strings correct the old no-VM/EOF-only claim. Execute
+  may now query/start VM before the same original joined stop/expected exit1.
+  No changed Rust type or production logic, no compile/native runtime pass
+  claimed. Current native revalidation is explicit under2 with asset/RAM
+  admission, not silently reused or expanded into full CI between slices.
+- [x] **COMMIT INTEGRITY** — initial normal commit attempt60096 exits1 at
+  GUEST-ACTION-PREMISES after other integrity/self-test gates pass; full log
+  target/mailbox-worker-execution_2026-11-12/commit-r1407.log retained. The
+  conservative selected record covers every node Rust file, including this
+  ignored test, so its reviewed diagnostic-string change also moves its premise.
+  Actual collector comparison asserts exactly mailbox_native_ready.rs changed,
+  identical source keys/count496/profile/program/qualification ids and no other
+  metadata. Update only that reviewed SHA entry. Canonical project_env checker
+  check_guest_action_premises.py then exits0 with496 reviewed static inputs.
+  Runtime/Node qualification remains pending; no bypass or claim reuse.
+- [x] **LOCKSTEP** — current book's fixed main/receiver/producer/component
+  descriptions now reflect actual Execute/EOF/pending cleanup and remaining
+  original qualification. Remove stale EOF-only/coordinator-next/import claims;
+  source matcher is in the reviewed flat closure, without original consumer
+  permission. LIVE_STATUS's existing bounded qualification paragraph records
+  diagnostic first Call and current Rust native revalidation limit; no repeated
+  dated ledger. Memory/index/frontier resume actual runtime2, followed by original
+  proof3/reception5/full9. Reviewed source delta is only main: worker107/992400
+  to107/993970 bytes, source50/369906 and namespace316 unchanged; selected496
+  updates only the reviewed native-test hash, qualification ids unchanged.
+  No broad CI/crate/regression matrix, benchmark,
+  memory-intensive job, push, submodule or external write. Derive book, normal
+  hooks, commit, brief0 and native clean handoff before next owned slice.
+- Commit: REASONBRAID-REPAIR-1407 (leaf PEER-COLLAB.4.4.6.4.3.4.1).

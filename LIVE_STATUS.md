@@ -44,8 +44,12 @@ attachment-only incomplete cleanup passes focused original profile/source SQL
 and native start/cleanup cancellation controls with actual joins. Other factory/
 final-wait/cut/composed/runtime gates retain task-tree owners. Actual pending
 Call-read cancellation now joins every native job/direct child and preserves the
-transport refusal after real Ready; the EOF-only worker supplies no positive Call.
-Successful Call/source/producer qualification remains separate.
+transport refusal after real Ready. The fixed Python main now receives matched
+Execute and produces a first Call/answer/lifecycle in focused diagnostic-child
+controls, retaining original process/scopes through uncertain starts and actual
+joins; EOF still performs preparation only. Actual pinned VM/SDK/original Node/
+Call/source/producer and the changed Rust publication-control revalidation remain
+separately owned; no runtime/accounting or public-selection qualification follows.
 Original private runtime/provider operator-file custody passes focused claim/
 alias/current-SQL and file/name/schema/privacy controls; referenced paths stay
 unopened by that API. Request/namespace/key/source-use qualification stays open.

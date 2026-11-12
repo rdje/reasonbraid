@@ -578,8 +578,8 @@
       "sha256": "b6824b7bb35353a367e801cca5c236579c230a8cff88220901282bdae67ac0ba"
     },
     "scripts/harness_mailbox_worker.py": {
-      "bytes": 2912,
-      "sha256": "5caf048feff4dbb3bf259681d5a5e21e15d0f315aeec7d4cf74139acbd5e67c3"
+      "bytes": 4482,
+      "sha256": "4e1399425422f2246dfccae27ebd64265867cbe992608c0fcac16188ac44a3f4"
     },
     "scripts/harness_monitored_worker.py": {
       "bytes": 18280,

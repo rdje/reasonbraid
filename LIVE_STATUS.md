@@ -47,9 +47,12 @@ Call-read cancellation now joins every native job/direct child and preserves the
 transport refusal after real Ready. The fixed Python main now receives matched
 Execute and produces a first Call/answer/lifecycle in focused diagnostic-child
 controls, retaining original process/scopes through uncertain starts and actual
-joins; EOF still performs preparation only. Actual pinned VM/SDK/original Node/
-Call/source/producer and the changed Rust publication-control revalidation remain
-separately owned; no runtime/accounting or public-selection qualification follows.
+joins; EOF still performs preparation only. Current original Rust publication/
+stop/join revalidation passes its three actual Node/HTTP/SQLite/fixed-child
+publication/refusal/cancellation cases with original hold/cut preserved.
+Successful pinned VM/SDK first Call and original Node/Call/source/grant/producer
+qualification remain separately owned; no runtime/accounting or public-selection
+qualification follows from publication DATA or joined stop.
 Original private runtime/provider operator-file custody passes focused claim/
 alias/current-SQL and file/name/schema/privacy controls; referenced paths stay
 unopened by that API. Request/namespace/key/source-use qualification stays open.

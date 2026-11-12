@@ -2606,11 +2606,28 @@ Use the explicit assets and canonical command above with test filter
 That earlier native pass used the then EOF-only worker: published bytes caused
 direct exit1; refusal/cancellation sent none and closed with exit0. The current
 fixed main receives Execute and may query/start its VM before original cleanup
-stops it. The ignored native control's label/witness now state that scope, and
-its current-revision revalidation is pending with original producer proof under
-`PEER-COLLAB.4.4.6.4.3.4.2`. Focused Python main controls do not substitute for
-that Rust/Node native result. Actual pinned VM/SDK/Call and composed source-use
-qualification remain pending.
+stops it. Current native revalidation now passes the same selected Rust control:
+all three actual original Node/HTTP/SQLite/fixed-child cases: publication,
+revocation after the central check, and cancellation during the local SQL wait.
+Native jobs and direct waits are consumed.
+Foreign original/concurrent once claim, alias recovery, fresh central check,
+same-epoch pair fence, current SQL/policy gates, original cut and full hold remain
+checked. Published Execute ends with joined stop/exit1; no-publication refusal
+and cancellation end with exit0. The ignored label now states enduring explicit
+asset/RAM prerequisites rather than mutable progress status.
+
+Actual protected publisher/firmware-v2 pins and public QEMU11.1.1 are checked
+before the job. Cargo uses one build worker and one test thread, with fresh measured headroom and
+the existing native rising-above90 trend guard. Admission checks actual space
+for the conservative job peak plus reserve. The final native run passes one
+selected test with297
+filtered. Its sampled observations and explicit limits are recorded under
+`PEER-COLLAB.4.4.6.4.3.4.2.1`; these are not a peak-memory or benchmark claim.
+The control does not inspect whether a VM entered before stop or supply a
+successful VM/SDK first Call. That proof remains under
+`PEER-COLLAB.4.4.6.4.3.4.2.2`, with original source-use/grant and composed/terminal
+qualification still separately owned. Python diagnostic-main evidence remains
+distinct from this original Rust publication/cleanup result.
 
 #### Clean up an incomplete original startup
 

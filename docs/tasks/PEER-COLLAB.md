@@ -39021,7 +39021,10 @@ silently promoted.
                   that entry; canonical premise checker passes0. No runtime
                   evidence or old no-VM assertion is promoted by this static fix.
               - ID: `PEER-COLLAB.4.4.6.4.3.4.2`
-                Status: `pending`
+                Status: `active`
+                Owner: REASONBRAID-REPAIR-1408 before work; cleancf7fa557,
+                  normal retry273s/both affected modules/brief0/handoff OK/main
+                  ahead128. Previous goal turn progress, fixed main Execute.
                 Goal: actual pinned VM/firmware/SDK original first Call through
                   fixed main/parent/producer/reply/answer/lifecycle and actual
                   joined cleanup, with native current/refusal/stop controls.
@@ -39030,12 +39033,96 @@ silently promoted.
                   logs and original owners. No diagnostic-child/source-only or
                   historical VM result promotion; Node/SQL/source factory3 and
                   terminal reception5 retain their separate original proofs.
-                Directly affected native revalidation: rerun original Rust
+                Directly affected native revalidation: original Rust
                   original_mailbox_execution_publication_requires_current_original_and_joins
-                  after RAM admission; fixed main now accepts Execute and may
-                  query/start VM before joined stop. R1407 changes only its old
-                  ignore/witness claims, not assertions; no current native pass
-                  is inferred from earlier EOF-only producer evidence or fmt.
+                  now passes after RAM admission under child1. Fixed main accepts
+                  Execute and may query/start VM before joined stop. R1407
+                  changed old ignore/witness claims, not assertions; actual
+                  current evidence is required rather than earlier EOF-only or
+                  fmt inference. Successful VM/SDK first Call remains child2.
+                Decomposition before material execution:1 current original Rust
+                  publication/stop/joins native revalidation, then2 full pinned
+                  VM/SDK original first Call through fixed main with original
+                  reply/answer/lifecycle and scope/native joins. Direct runtime
+                  refusal/stop cases decompose2 as needed; full9 remains later.
+                Resource admission: actual2026-11-12T16:12:02–04Z native
+                  cache-excluding meter86.894480/86.893527/86.900457% used,
+                  available3377266688/3377512448/3375726592 bytes (~3.14GiB),
+                  pressure2; no three-increasing-above90 trend. Not a RAM-stop
+                  or pressure-cause claim. Planned single -j1 native job may
+                  query/start2048MiB VM with3GiB footprint guard, conservative
+                  driver/compiler/VM sequential expected peak3.5GiB. Current
+                  headroom is below that estimate, so no material job started.
+                  Request director quiet window per startup RAM policy; keep
+                  low-memory context/asset/source preparation moving meanwhile.
+                Subsequent actual preflight16:18:29Z verifies exact protected
+                  publisher/firmware-v2 pins and bounded public QEMU11.1.1 query,
+                  all held descriptors closed/no VM. Native headroom improves to
+                  6.011612/5.956070/5.947159GiB, used74.951617/75.183042/
+                  75.220172%, pressure1. Sufficient for conservative3.5GiB peak
+                  plus reserve; requested quiet window withdrawn on changed
+                  capacity, not treated as director confirmation. Fresh launch
+                  admission and native trend still required. Raw durable record:
+                  target/mailbox-native-execution_2026-11-12/preflight/admission.json.
+                - ID: `PEER-COLLAB.4.4.6.4.3.4.2.1`
+                  Status: `done`
+                  Owner: REASONBRAID-REPAIR-1408 before native revalidation.
+                  Goal: current original Rust execution publication, refusal/
+                    cancellation/actual joined cleanup after fixed main wiring.
+                  Acceptance: explicit pinned assets, one Cargo-j1/test-thread1
+                    job at a time, fresh confirmed RAM headroom before start and
+                    rolling native trend; actual complete receipt/log and original
+                    cleanup/full hold/first cut. Fix exposed failures in owned
+                    safe slices, no old EOF-only/native VM success promotion.
+                  Initial waiting prerequisite: requested15-minute quiet window from
+                    director, proposed start on confirmation with about6GiB
+                    cache-excluding available RAM (~75% used) for this one job;
+                    verify again before launch. Pressure alone does not block or
+                    stop; shortage versus conservative expected peak does.
+                  Current admission: request withdrawn after actual16:18:29Z
+                    sufficient headroom; source/boot pins and QEMU public version
+                    verified with bounded reads/query. Proceed only after fresh
+                    own-job expected-peak check; one -j1/test-thread1 job, actual
+                    raw samples/full receipt/log retained. No quiet-host or peak
+                    memory guarantee and no native success inferred from admission.
+                  Prelaunch wrapper correction: first attempted envelope at
+                    original-publication-zqbgs5ks exits1 before any child/PID.
+                    Actual available5.688522GiB/used76.297824%/pressure1 exceeds
+                    expected3.5GiB, but an added forecast<=90% rule rejects its
+                    projected90.881157%. This extra ceiling is not director
+                    policy and is removed. Check actual expected peak plus0.5GiB
+                    reserve before launch instead; rolling stop remains only
+                    three actual increasing samples above90%. Preserve raw
+                    rejected sample/scope/receipt; not a native test failure,
+                    RAM trend stop or reason to renew the withdrawn request.
+                  Native intermediate result: original-publication-fps51wr6
+                    guard completes/child0 in30.621345667s, compilation18.96s,
+                    selected test1 pass/297 filtered8.10s, all3 actual cases.
+                    Original jobs/waits/hold/cut/refusal/SQL/current/source checks
+                    retained; native handoff OK.31 samples68.710899–75.168419%,
+                    raw pressure1, no stop/peak-memory claim. Five-second warning
+                    is explicit OFFSET_MS=5000 in original fixture, not host drift.
+                  Final signoff: remove mutable pending-status phrase from
+                    ignored reason; enduring pinned-asset/RAM prerequisite stays,
+                    no assertion/product behavior change. Final exact-source
+                    signoff-publication-u0hhf7zp guard completed/child0 in
+                    17.344192417s; compile5.29s,1 pass/297 filtered8.14s, all3
+                    actual cases.18 raw samples76.801682–80.815442%, pressure1/2,
+                    no trend stop, no peak claim. Source SHA recorded in scope,
+                    selected review updates only this literal-source hash;
+                    profiles/qualification ids unchanged. Actual VM/SDK first
+                    Call2 is next; Node/source/grant3/reception5/full9 remain open.
+                - ID: `PEER-COLLAB.4.4.6.4.3.4.2.2`
+                  Status: `pending`
+                  Goal: exact current pinned VM/firmware/SDK first Call through
+                    unchanged fixed main and retained original producer, private
+                    response/answer/lifecycle and actual joins. Decompose before
+                    new driver code; no reused legacy broker owner or fabricated
+                    Node/source grant. Native job admission remains explicit.
+                  Acceptance: full original opaque input/current first cut,
+                    actual independent byte/input/answer observations and focused
+                    runtime refusal/stop, all actual native children/scopes joined.
+                    Source Node/SQL/grant3/reception5 and full9 remain separate.
               - ID: `PEER-COLLAB.4.4.6.4.3.4.3`
                 Status: `pending`
                 Goal: consume original producer-backed Node/SQL/fresh grant,
@@ -43008,7 +43095,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.3.4.2` | `pending` | Fixed main receives matched Execute and retains process/coordinator through original pending joins;19 native controls pass, preparation EOF preserved. Next actual pinned VM/SDK first Call and current Rust publication revalidation after RAM admission; read/decompose before material work. Original Node/source/SQL/grant/handoff/agreement/composed proof3 and reception5/full9 remain separate, public selection closed |
+| 1 | `PEER-COLLAB.4.4.6.4.3.4.2.2` | `pending` | Current original Rust publication/stop/join revalidation passes all3 cases, final1 selected test/297 filtered. Exact publisher/boot pins and public QEMU11.1.1 checked; one native RAM-monitored job, no peak/full-VM claim. Next actual pinned VM/SDK first Call through fixed main; read/decompose and admit RAM before material work. Original Node/source/SQL/grant/handoff/agreement/composed proof3/reception5/full9 and public selection remain open |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -78773,3 +78860,102 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   memory-intensive job, push, submodule or external write. Derive book, normal
   hooks, commit, brief0 and native clean handoff before next owned slice.
 - Commit: REASONBRAID-REPAIR-1407 (leaf PEER-COLLAB.4.4.6.4.3.4.1).
+
+
+## Commit acceptance — PEER-COLLAB.4.4.6.4.3.4.2.1
+
+- Change record: 2026-11-12 | REASONBRAID-REPAIR-1408 | Revalidate original mailbox publication and joined stop after fixed-main wiring
+- Behavior: actual current selected Rust native publication control passes after
+  fixed main receives Execute. Three original Node/HTTP/SQLite/fixed-child cases
+  preserve fresh central/local/current policy/pair gates, original once claim,
+  full hold, first cut and actual native jobs/direct waits through stop. Enduring
+  ignore reason requires explicit assets/RAM rather than stale pending status;
+  no assertion or production behavior changes. Exact protected publisher/boot
+  pins and bounded public QEMU11.1.1 query verified before material work.
+- Limits: publication/refusal/cancellation/current/cleanup evidence only. Successful
+  pinned VM/SDK first Call remains2.2; original source/Node/SQL/grant/handoff/
+  agreement/composed3, terminal reception PEER-COLLAB.4.4.6.5/full9 and public
+  selection remain open. The control does not observe whether VM entry occurs
+  before stop and cannot establish no VM, successful VM/SDK, source completion,
+  usage, known-unused/refund or provider truth. Native RAM guard/receipt alone
+  is not workload qualification; actual test assertions/log coverage establish
+  only this named scope. Sampled RAM is not a peak bound, benchmark or quiet-host
+  claim. No historical physical/legacy/full/remote result is promoted.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — cleancf7fa557/main ahead128/brief0/native handoff
+  OK before R1408 ownership. Normal R1407 retry273s/both affected modules passed.
+  Bootstrap/full README/pointer/frontier, relevant roadmap/map/book and original
+  Rust native publication/Ready/current/exit/cleanup plus fixed main/coordinator,
+  dedicated VM/images/runtime/publisher/guard interfaces reviewed. R1407 wires
+  Execute, making the old EOF-only native interpretation insufficient; exact
+  current original control required before full VM/SDK proof. Decompose parent
+  runtime2 into native revalidation1 and actual full producer first Call2.
+- [x] **ROOT CAUSE / RESOURCE ADMISSION** — native initial cache-excluding RAM
+  samples86.894480/86.893527/86.900457% used, about3.14GiB available, below
+  conservative3.5GiB job peak. Request quiet window per director; start no heavy
+  job. Actual low-memory protected asset/public query preflight later reports
+  6.011612/5.956070/5.947159GiB available. Withdraw request on sufficient changed
+  capacity, not assumed confirmation/elapsed time; all preflight FDs consumed,
+  actual host27.2.1 and QEMU11.1.1. Artifact:
+  target/mailbox-native-execution_2026-11-12/preflight/admission.json.
+  First material envelope original-publication-zqbgs5ks exits1 before any child:
+  an added forecast<=90% rule rejects projected90.881157% despite actual
+  available5.688522GiB/used76.297824%/pressure1. That rule adds an unauthorized
+  ceiling beyond headroom plus actual trend policy. Remove it; preserve original
+  rejected sample/scope/receipt. Not a native failure or RAM trend stop.
+- [x] **FIX** — scope admission to conservative3.5GiB expected peak plus0.5GiB
+  reserve in three fresh actual samples; one Cargo-j1/test-thread1 job, existing
+  three-actual-increasing-above90 guard unchanged. No pressure-only or forecast
+  abort, new work/cut or unrelated-process intervention. Original intermediate
+  native run0/30.621345667s, compile18.96s/1 pass/297 filtered8.10s; full log and
+  31 raw samples retained. Before final source signoff remove mutable pending
+  qualifier from ignored test reason; keep explicit asset/RAM prerequisite and
+  all original assertions. Review only changed Rust-test SHA in selected496
+  record, with source keys/profile/program/qualification identifiers unchanged.
+  Revalidate exact final source; no unchanged broad suite or new threshold bank.
+- [x] **ADDRESSED / FOCUSED NATIVE CHECK** — actual environment
+  REASONBRAID_NATIVE_MAILBOX_ARTIFACTS=target/harness-gateway-probes/guest-composite/f7fa13e6ec564b42b6b6b700e6268427
+  and REASONBRAID_NATIVE_GUEST_ASSETS=target/harness-gateway-probes/assets;
+  canonical project_env cargo test --locked -j1 -p reasonbraid-node --lib
+  original_mailbox_execution_publication_requires_current_original_and_joins
+  -- --ignored --nocapture --test-threads=1. Final run guarded by existing
+  run_guarded/native_memory plus actual headroom admission completes/child0 in
+  17.344192417s, compile5.29s;1 passed/0 failed/0 ignored/297 filtered8.14s.
+  Full source SHA/command/environment/scope/receipt/log and18 raw samples at
+  target/mailbox-native-execution_2026-11-12/signoff-publication-u0hhf7zp/.
+  Authoritative native exit/full log consumed; no repeated command after a
+  timeout/observation failure. Source stays unchanged afterward except records.
+- [x] **NO REGRESSION / FOCUSED NATIVE CHECK** — same selected test actually
+  exercises Publish, RevokeAfterCheck and CancelLocalWait. Foreign same-visible
+  Node refuses before claim; concurrent once invocation yields one publication
+  and one ExecutionClaimed; alias loss/current SQL wait/cancel and same-epoch
+  token change preserve actual pair. Independent Python decoder agrees with
+  complete original scope/input publication DATA. Fresh second central check
+  disables policy before post-wait local check: no native publication alias.
+  Canceled initial local SQL wait keeps claim/no reply/no retry. Expected
+  central counts2/2/1, first cut and full hold unchanged. Original write/all
+  registered native jobs/direct waits consumed; published Execute joined stop
+  exits1, refused/canceled no publication exits0. No key file/provider attempt.
+  Reported5s clock difference is fixture OFFSET_MS=5000/server_now, verified in
+  actual source, not inferred host drift. Source native no-background census0/
+  handoff OK after intermediate run; final census required before handoff too.
+- [x] **RESOURCE OBSERVATIONS** — exact source final preflight available
+  5.427551/5.370651/5.338501GiB meets expected peak+reserve.18 samples at nominal
+  1s record used76.801682–80.815442%/raw pressure1,2; completed/no stop or
+  cooperative-stop attempt. Intermediate31 samples68.710899–75.168419%/pressure1
+  retain their separate window. Neither sample range is peak/whole-tree memory
+  measurement or a pressure-color/duration claim. No actual observed90 trend,
+  stress allocation, cache flush, unrelated kill or off-volume project store.
+  Quiet request remains withdrawn; no material job remains after its result.
+- [x] **LOCKSTEP** — owning leaf is the single durable result/failure/fix
+  record. Book/current LIVE_STATUS now record current original native publication/
+  stop/join pass and exact remaining full VM/SDK/source/terminal/usage limits;
+  no change to existing qualification table labels or dated historical evidence.
+  Memory/index/frontier resume2.2 with fresh per-job RAM admission. Static selected
+  review updates only ignored-test literal hash; count496/profile/program/eight
+  qualification IDs and mailbox worker107/993970/source50/369906/namespace316
+  records unchanged. No broad CI/library/regression matrix, full/remote pass,
+  actual successful full VM/SDK, source provider/paid call, push, submodule or
+  external write. Derive book and normal commit/brief0/native clean handoff
+  before next owned slice; no incomplete runtime scope marked complete.
+- Commit: REASONBRAID-REPAIR-1408 (leaf PEER-COLLAB.4.4.6.4.3.4.2.1).

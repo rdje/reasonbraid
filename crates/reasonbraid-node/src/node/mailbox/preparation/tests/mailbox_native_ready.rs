@@ -37,7 +37,7 @@ enum ExecutionCase {
     CancelLocalWait,
 }
 #[tokio::test]
-#[ignore = "explicit pinned assets/RAM admission; Execute may query/start VM before joined stop; current native revalidation pending"]
+#[ignore = "explicit pinned assets/RAM admission; Execute may query/start VM before joined stop"]
 async fn original_mailbox_execution_publication_requires_current_original_and_joins() {
     let artifacts = std::env::var("REASONBRAID_NATIVE_MAILBOX_ARTIFACTS")
         .expect("explicit pinned mailbox artifact");

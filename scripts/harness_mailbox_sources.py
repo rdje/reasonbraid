@@ -79,6 +79,8 @@ class _ProfileSources:
         with self.lock:
             self.closed = True
             if not self.finished:
+                from harness_mailbox_coordinator import _require_retired as coordinator_retired
+                coordinator_retired(self.startup())
                 if self.lifecycle is not None:
                     from harness_mailbox_lifecycle_publish import _require_retired as lifecycle_retired
                     lifecycle_retired(self)
@@ -246,10 +248,16 @@ class MailboxProfileSources(_PrivateOwner):
             for error in state.lifecycle.causes():
                 if not any(prior is error for prior in causes):
                     causes.append(error)
+        if self._startup._coordinator is not None:
+            for error in self._startup._coordinator.causes():
+                if not any(prior is error for prior in causes):
+                    causes.append(error)
         return tuple(causes)
 
     def publish_lifecycle(self):
         """Once stop work and send actual bounded original lifecycle DATA."""
+        from harness_mailbox_coordinator import _require_invoker
+        _require_invoker(self._startup)
         from harness_mailbox_lifecycle_publish import _publish
         return _publish(self)
 
@@ -261,6 +269,8 @@ class MailboxProfileSources(_PrivateOwner):
 
     def publish_answer(self):
         """Once send bounded answer DATA from this original completed flow."""
+        from harness_mailbox_coordinator import _require_invoker
+        _require_invoker(self._startup)
         from harness_mailbox_answer_publish import _publish
         return _publish(self)
 
@@ -272,6 +282,8 @@ class MailboxProfileSources(_PrivateOwner):
 
     def run_first_call(self):
         """Once coordinate the actual first Call and fixed VM job; no arguments."""
+        from harness_mailbox_coordinator import _require_invoker
+        _require_invoker(self._startup, caller=True)
         from harness_mailbox_first_call import _run
         return _run(self)
 
@@ -283,6 +295,8 @@ class MailboxProfileSources(_PrivateOwner):
 
     def prepare_execution_job(self):
         """Once retain the fixed original VM thread job; starts nothing."""
+        from harness_mailbox_coordinator import _require_invoker
+        _require_invoker(self._startup, caller=True)
         from harness_mailbox_vm_job import _prepare
         return _prepare(self)
 
@@ -301,6 +315,8 @@ class MailboxProfileSources(_PrivateOwner):
         No command, port, body, descriptor, result or cut can be supplied.
         """
         from harness_mailbox_producer_execution import _execute
+        if self._startup._coordinator is not None and self._state.execution_job is None:
+            raise store.Refused('original coordinator owns fixed VM execution')
         return _execute(self)
 
     @property
@@ -338,6 +354,8 @@ class MailboxProfileSources(_PrivateOwner):
 
     def prepare_producer_inputs(self):
         """Once retain original input/work and fixed request FIFO; no read/start."""
+        from harness_mailbox_coordinator import _require_invoker
+        _require_invoker(self._startup, caller=True)
         from harness_mailbox_producer_inputs import _prepare
         return _prepare(self)
 

@@ -5112,8 +5112,8 @@ a publication phase grants no next-call permission. Original source coupling/
 fresh grant, actual-key reflection, provider execution,
 accounting and complete qualification remain separate. The default mailbox main
 retains its existing preparation/EOF flow. The original worker review now contains
-106 sources/976,726 bytes; the separate source main remains50 sources/369,906 bytes.
-Both records include the315-entry local module namespace. The
+107 sources/992,400 bytes; the separate source main remains50 sources/369,906 bytes.
+Both records include the316-entry local module namespace. The
 selected review contains496 inputs. Runtime qualification identifiers stay
 unchanged; these static records
 confer no source-origin, Node, VM, provider or spending authority.
@@ -5297,8 +5297,8 @@ child starts, same-thread cleanup and interrupted join after retained results.
 Every native thread/child is joined and descriptors drain. No actual VM/SDK,
 Node/SQL grant, source POST, paid call or accounting is qualified. The first-Call
 controller, sole parent reader and bounded answer/lifecycle publishers are
-described below. Fixed coordinator composition remains pending; the main still
-uses preparation/EOF.
+described below, followed by their fixed coordinator. The main still uses
+preparation/EOF; activation and original runtime proof remain separately owned.
 
 The original source now composes its first Call and VM job synchronously:
 
@@ -5346,7 +5346,8 @@ The pending object retains the same actual controller/startup. Its
 closes the same source scopes after the invocation ends; it cannot resume a
 Call or create a new allowance. If the library caller uses another thread for
 this synchronous API, it must retain and join that caller before finishing
-startup. The fixed-main composition is still separately owned.
+startup. The fixed coordinator below owns that additional native caller thread;
+fixed-main activation is still separately owned.
 
 Faults retain their actual first cause on the shared root before publishing
 stop to sibling readers. A controlled interleaving exposed the earlier ordering:
@@ -5489,7 +5490,7 @@ qualified. The original Node channel currently receives Ready and Call frames;
 its terminal answer reception remains owned under `PEER-COLLAB.4.4.6.5`.
 The strict answer codec alone does not implement that receiver. The closed
 protocol5 lifecycle DATA codec and original publisher are described next; the
-fixed coordinator remains pending. Legacy protocol3 notices are not reused.
+fixed coordinator is described after them. Legacy protocol3 notices are not reused.
 Default main remains preparation/EOF.
 
 The lifecycle codec encodes a historical snapshot in exactly one protocol5
@@ -5641,10 +5642,79 @@ close, duplicate invocation, interrupted token release and the actual consumed
 source-close/partial-send cause sequence. All actual children and caller/reader/
 launcher threads join, and descriptors drain. Metadata-only cases query/spawn
 no runtime child. Fresh private lookups remain empty and synthetic credentials
-remain unopened. These controls qualify the publisher component; fixed
-coordinator composition, default-main activation, actual VM/SDK/Node/SQL/source/
-provider/paid/accounting and full verification retain their separate owners.
-Default main still follows preparation/EOF.
+remain unopened. These controls qualify the publisher component. Its coordinator
+is described next; default-main activation, actual VM/SDK/Node/SQL/source/provider/
+paid/accounting and full verification retain their separate owners. Default main
+still follows preparation/EOF.
+
+The fixed coordinator consumes an original prepared startup after Ready and
+actual received Execute. Its API accepts no source, callback, body, command,
+descriptor, target, result or deadline:
+
+```python
+# Original preparation/Ready/received Execute are already complete.
+# Leave parent, producer, first Call, VM job and publishers unclaimed.
+coordinator = startup.run_coordinator()
+assert coordinator.caller_joined and coordinator.retired
+assert coordinator.completed  # Local flow/send/cleanup DATA only.
+assert coordinator.result is source.execution_result
+assert startup.retained_coordinator().is_same_coordinator(coordinator)
+```
+
+Startup retains the coordinator before guards or Thread construction. It retains
+a fixed actual first-Call caller thread before native start, distinct from the
+VM job and sole parent reader. Only that caller may claim the first-Call/producer/
+VM-job factories; only the active coordinator may claim its parent or answer/
+lifecycle publishers. Concurrent duplicates refuse without stopping or changing
+the original operation. Already-claimed components refuse before adoption or
+cancellation. Source close and startup finish preserve all scopes while the
+coordinator owns active or unresolved custody.
+
+The normal order is original parent start, fixed caller start, actual caller
+join, original first-Call/VM retirement, answer publication, once lifecycle,
+actual parent join, source close and physical startup finish. Native joins occur
+without holding source, startup or coordinator state locks. A caller exit event,
+retained result or previous interrupted join does not replace its consumed native
+join. Known caller-constructor failure proves no native attempt; a start exception
+after native attempt remains uncertain even while the thread has no identity.
+Uncertain caller, parent or VM custody returns before consuming the lifecycle
+attempt. No outer files or control descriptors are closed on that branch.
+
+`MailboxCoordinatorPending` retains the actual coordinator/startup across alias
+loss. Its `finish_cleanup()` stops work and consumes only original native joins,
+ended publisher loans, the first lifecycle attempt when retirement finally
+permits it, and outer closes. It never starts a caller, VM, Call or answer and
+never renews the original cut. A late actual native start can acknowledge the
+held thread; its original work guards still reject canceled work. Cleanup before
+acknowledgement stays pending. Interrupted parent join after a full lifecycle
+send resumes the join and closes without sending again. Repeated completed
+cleanup preserves and reports errors without another native start, send or close.
+
+Actual first causes precede shared stop, remain first by identity, and retain
+distinct later query/send/join/close failures. Same-root pending markers describe
+custody rather than extra native failures. A completed send remains historical
+DATA when a later loan release, parent join or native close fails. The earlier
+lifecycle snapshot then describes its earlier observation time; it is not
+rewritten to claim a later failure. `retired` means this coordinator's actual
+custody and closes were consumed, including consumed closes that reported errors.
+`completed` additionally requires no retained failures and complete local flow,
+answer and lifecycle sends. Neither establishes Node receipt, source completion,
+successful provider work, usage, known-unused accounting or a refund.
+
+Twenty-two focused native controls pass with full413,136-byte original input,
+actual original pipes, the diagnostic first-Call guest and separate quiescent
+eight-lease peer. They cover complete ordered output, active duplicates and
+close, missing Execute, original expiry, preclaimed components, parent EOF/extra
+input, caller constructor failure, delayed uncertain caller/parent/VM starts,
+interrupted caller/VM/parent joins, actual query and answer faults, partial
+lifecycle failure, first-query/later-send ordering, interrupted lifecycle loan
+release, and consumed source/control close errors. All native threads and
+children join; descriptors drain, private lookups remain empty and credentials
+remain unopened. The two native close-error cases preserve distinct actual
+exceptions once while closing each original scope once. The default main still
+uses preparation/EOF. Activation and original VM/SDK/Node producer proof remain
+under `PEER-COLLAB.4.4.6.4.3.4`; actual Node terminal reception remains under
+`PEER-COLLAB.4.4.6.5`, with post-feature full verification separately owned.
 
 Environment preparation claims before SQL waits and retains the installed program,
 private work/cache and actual `Command` before the final wait. Canceled or failed

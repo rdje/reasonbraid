@@ -99,6 +99,17 @@ def _join_cleanup(owner):
     return job.retired
 
 
+def _retire(owner):
+    """Consume only original body/VM custody, leaving outer close to its owner."""
+    with owner._record.lock:
+        if owner._record.active is not None:
+            raise MailboxFirstCallPending(owner)
+    if not _join_cleanup(owner):
+        raise MailboxFirstCallPending(owner)
+    with owner._record.lock:
+        owner._record.retired = True
+
+
 class MailboxFirstCall(_PrivateOwner):
     """Retained actual flow observations; cannot construct or restart a Call."""
     __slots__ = ('_startup', '_record')
@@ -152,13 +163,7 @@ class MailboxFirstCall(_PrivateOwner):
         """Stop and consume only original cleanup; do no new Call/VM work."""
         source = self._sources()
         source._state.stop.set()
-        with self._record.lock:
-            if self._record.active is not None:
-                raise MailboxFirstCallPending(self)
-        if not _join_cleanup(self):
-            raise MailboxFirstCallPending(self)
-        with self._record.lock:
-            self._record.retired = True
+        _retire(self)
         source.close()
 
     def __repr__(self):

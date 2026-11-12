@@ -38680,7 +38680,7 @@ silently promoted.
                 No VM/SDK/Node/source POST/paid/accounting qualification; next3
                 retained coordinator, then4 activation/original producer proof.
             - ID: `PEER-COLLAB.4.4.6.4.3.3`
-              Status: `active`
+              Status: `done`
               Goal: root-retained actual VM/controller/parent-reader threads
                 before starts, original first-request/Call/export/reply flow,
                 bounded answer DATA, actual joins and pending/unknown recovery.
@@ -38694,6 +38694,10 @@ silently promoted.
                 3 sole parent reader and bounded answer/lifecycle publication,
                 complete coordinator-focused controls. Default main activation
                 and actual VM/SDK/Node producer proof stay4; broad/full9 later.
+              Completion:1–3 implement retained actual VM/first-Call/caller/sole
+                parent threads and bounded answer/lifecycle/cleanup. Final fixed
+                coordinator22 native controls pass; activation/original proof4
+                and full9 remain pending, no runtime qualification promotion.
               - ID: `PEER-COLLAB.4.4.6.4.3.3.1`
                 Status: `done`
                 Owner: REASONBRAID-REPAIR-1400 before code; clean c92ae471,
@@ -38740,7 +38744,7 @@ silently promoted.
                   No actual VM/SDK/Node/POST/paid/accounting proof; default main
                   unchanged, next3 sole parent reader/answer publication.
               - ID: `PEER-COLLAB.4.4.6.4.3.3.3`
-                Status: `active`
+                Status: `done`
                 Goal: root-retained sole parent reader after actual Execute,
                   original stop/EOF/fault propagation, bounded answer/lifecycle
                   DATA publication only after actual required joins, then close.
@@ -38754,6 +38758,11 @@ silently promoted.
                   3 compose watcher/first-Call/cleanup/publication under original
                   cut with focused native controls. Default main activation and
                   actual original VM/SDK/Node proof stay4; broad/full9 later.
+                Completion: actual parent1, answer/lifecycle2 and fixed original
+                  coordinator3 done. Actual caller/VM/body/loan retirement gates
+                  once lifecycle; all scopes held on unknown native custody,
+                  cleanup starts/repeats no work/DATA/native closes. Native22
+                  controls pass, no activation/Node/runtime/accounting proof.
                 - ID: `PEER-COLLAB.4.4.6.4.3.3.3.1`
                   Status: `done`
                   Owner: REASONBRAID-REPAIR-1402 before code; cleanf7bb07d3,
@@ -38910,12 +38919,40 @@ silently promoted.
                         below. No actual VM/SDK/Node/accounting proof; next3
                         fixed composition, default main remains preparation/EOF.
                 - ID: `PEER-COLLAB.4.4.6.4.3.3.3.3`
-                  Status: `pending`
+                  Status: `done`
+                  Owner: REASONBRAID-REPAIR-1406 before code; cleand5eb34c8,
+                    normal R1405 hooks479s/12 affected modules/brief0/handoff OK,
+                    main ahead126. Previous goal turn is progress, lifecycle.
                   Goal: compose actual sole watcher/first-Call/VM cleanup and
                     bounded publication into fixed original coordinator flow.
                   Acceptance: focused native complete/refusal/EOF/unknown/join
                     controls, actual owners retained through all required joins;
                     leave original activation4/full9 explicit until actual proof.
+                  Scoped implementation: root retains fixed first-Call caller
+                    Thread before construction/start, separate from VM and sole
+                    parent reader. Once run consumes original received Execute/
+                    prepared source; ordered caller/body/VM/answer loan retirement
+                    precedes once lifecycle. Cleanup resumes only original joins/
+                    logical releases, first lifecycle attempt and outer closes;
+                    no new caller/VM/Call/answer or cut. Pending/unknown starts
+                    preserve actual root/all files; no native wait under locks.
+                  Verification plan: actual full input/diagnostic first-Call guest
+                    and quiescent eight-lease peer, bounded original output, EOF/
+                    refusal/constructor/unknown-start/interrupted native joins,
+                    pending outer custody, first/late errors and cleanup retries.
+                    Review actual roadmap/map/book/interfaces before changes;
+                    keep default main and original VM/SDK/Node proof pending4.
+                  Result: no-argument startup.run_coordinator retains actual
+                    fixed caller/VM/sole parent before native starts, ordered
+                    joins/loan retirement/once DATA and outer cleanup. Unknown
+                    caller/parent/VM start and interrupted joins keep all scopes
+                    pending; cleanup starts no work/answer and renews no cut.
+                    Actual first/later errors retained once, native close errors
+                    remain failed after consumed scopes, no native retry. Native22
+                    controls0/38.932023625s, guest/peer/all threads joined/FD drain;
+                    test static-nesting defect fixed, evidence in acceptance.
+                    Next4 activation/original proof, default preparation/EOF;
+                    actual Node reception5/composed/full9 remain pending.
             - ID: `PEER-COLLAB.4.4.6.4.3.4`
               Status: `pending`
               Goal: fixed no-argument main consumes actual received Execute
@@ -42888,7 +42925,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.3.3.3.3` | `pending` | Original lifecycle publisher passes22 native controls and verified close/send cause-dedup repair. Next fixed watcher/first-Call/answer/lifecycle/cleanup composition before activation. Original Node terminal reception remains5; actual VM/SDK/Node grant/handoff/agreement/composed/full proof remains separately owned; default preparation/EOF unchanged |
+| 1 | `PEER-COLLAB.4.4.6.4.3.4` | `pending` | Fixed original caller/VM/sole parent/answer/lifecycle/cleanup coordinator passes22 native controls. Next fixed-main activation and actual original producer proof; read/decompose before code. Node terminal reception remains5; original VM/SDK/Node/source grant/handoff/agreement/composed/full proof retains its owners, default preparation/EOF unchanged |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -78442,3 +78479,101 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   memory-intensive job, push, submodule or external write. Derive book/normal
   hooks/commit/brief0/clean before next leaf; full9 stays after implementation.
 - Commit: REASONBRAID-REPAIR-1405 (leaf PEER-COLLAB.4.4.6.4.3.3.3.2.2.2).
+
+
+## Commit acceptance — PEER-COLLAB.4.4.6.4.3.3.3.3
+
+- Change record: 2026-11-12 | REASONBRAID-REPAIR-1406 | Compose original caller, VM, sole parent and once DATA through actual ordered cleanup
+- Behavior: no-argument startup.run_coordinator retains actual ledger before
+  guards/Thread construction, fixed first-Call caller before native start, sole
+  original parent and actual VM job. Reserve component factories to original
+  invoking threads. Actual caller/body/VM retirement and ended answer loan
+  precede once lifecycle, then actual parent join/source/physical root close.
+  Retain original pending/unknown custody and first/later actual causes across
+  alias loss. Cleanup resumes only original joins/logical releases, first
+  lifecycle when finally admissible, and outer close; no new ordinary work,
+  answer, cut, repeated DATA or native close. Consumed close errors remain
+  failures while actual completed custody can be retired.
+- Limits: selected coordinator implementation/focused controls only. No caller-
+  supplied source, callback, command, body, descriptor, target, result or deadline.
+  No actual VM/SDK/Node/SQL/source grant/handoff/POST/provider/paid/accounting or
+  known-unused/refund qualification. Default main remains preparation/EOF;
+  activation/original producer proof4, Node terminal reception PEER-COLLAB.4.4.6.5,
+  agreement/composed/full9 remain pending. Local completed/retired/result/send
+  and snapshot flags are historical DATA, not actual Node receipt or successful
+  work. A later join/close error does not rewrite earlier lifecycle bytes.
+  Cooperative checks do not guarantee hard syscall-time cuts. Missing native
+  identity after a start attempt remains held until actual acknowledgement/join.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — cleand5eb34c8/main ahead126/brief0/native handoff
+  OK before ownership. Normal R1405 hooks479s/12 affected modules consumed.
+  Read bootstrap/full README/pointer/frontier, map/relevant roadmap/book and
+  actual source/startup/control/VM/job/first-Call/parent/answer/lifecycle paths.
+  Components existed but no fixed original caller-thread owner or ordered
+  coordinator consumed them. Individual first-Call cleanup closes source files;
+  coordinator requires VM/body retirement separately before parent/outer close.
+- [x] **ROOT CAUSE** — composition must distinguish actual caller native join,
+  first-Call scope exit, VM join, publisher logical release, parent native join
+  and physical outer cleanup. Neither result/event/phase nor an interrupted
+  native join proves all barriers. An early lifecycle call consumes its once
+  attempt; defer it on unknown caller/VM/parent rather than publish then retry.
+  New fixture defect separately reproduced: first20 native controls pass0/
+  33.829175959s at native-90fhdaso. Adding two close-error contexts exceeds
+  Python's static block limit; signoff-rpdavygn exits1/0.160246959s with exact
+  SyntaxError: too many statically nested blocks. Owned and repaired here by
+  ExitStack-managed patch contexts; no product failure or runtime incident
+  attribution is inferred from that test-import failure.
+- [x] **FIX** — retain coordinator on actual startup and allocate fixed caller
+  thread before native attempt. No source/root/record state lock spans native
+  joins. Source close/startup finish hold original scopes while coordinator is
+  active/pending; only its final closing phase can consume outer files/control.
+  Same original caller owns first-Call/producer/VM-job factories, active
+  coordinator owns parent/answer/lifecycle publication. Refuse duplicates and
+  preclaimed components without adopting/canceling prior owners. Extract
+  first-Call retirement without premature source close; preserve existing
+  standalone cleanup semantics. Once answer precedes terminal stop/lifecycle;
+  failed flow skips answer. Unknown/failed parent factory retires before any
+  lifecycle attempt. Actual pending joins return with original startup/files
+  held. Cleanup never starts caller/VM/Call/answer, renews a cut, or retries an
+  attempted publication. Preserve first before shared stop and identity-dedup
+  distinct late errors; same-root pending markers add no native failure.
+- [x] **ADDRESSED / FOCUSED CHECK** — canonical project_env python3 -B
+  scripts/run_python_tests.py discover -s scripts/tests -p
+  test_harness_mailbox_coordinator.py -v exits0/38.932023625s, Ran22 tests
+  in38.388s, OK. Actual complete log/receipt consumed at
+  target/mailbox-coordinator_2026-11-12/final-6r0rd6w0/. Full413136 original
+  input, actual fixed pipes/diagnostic first-Call guest and separate quiescent
+  eight-lease peer. Normal/duplicate cases retain original result, actual caller/
+  VM/parent joins and answer then lifecycle616 total framed bytes, all physical
+  source/root scopes consumed. Fresh private lookups empty, credentials unopened,
+  children/threads joined and FDs return to baseline; no actual VM/Node activation.
+- [x] **NO REGRESSION / FOCUSED CHECK** — same22 native cases cover active
+  duplicate/factory theft refusal without cancellation, active close pending
+  with original descriptors held, missing Execute/expiry/preclaimed components,
+  native parent EOF/extra byte and caller constructor fault. Delayed uncertain
+  caller/parent/VM start retains all scopes and consumes no lifecycle until
+  actual native acknowledgement/join. Interrupted actual caller join retains
+  before lifecycle despite body/result/previous wait; VM join fault keeps late
+  result and failed flow; interrupted parent join retains after prior complete
+  lifecycle then cleanup sends nothing again. Query/answer fault,7-byte partial
+  lifecycle error and first-query/later-send preserve actual errors, no retry.
+  Actual interrupted lifecycle token release retains full prior send/first
+  cause; cleanup only releases. Consumed source and control closes each run once,
+  retain distinct first/later exact exceptions once and retire actual scopes
+  without reporting completion. Repeated cleanup under native-start/send faults
+  restarts/resends nothing, close counts stay1. Alias loss/copy refusal retains
+  same record. Every case labels actual_vm_qualified:false, node_qualified:false,
+  default_worker_activated:false. No implementation-only pass implies full proof.
+- [x] **LOCKSTEP** — book gives no-argument API, exclusive original factories,
+  actual caller/VM/parent/loan/close order, pending native acknowledgement and
+  cleanup-only continuation, DATA/first/late/as-of distinctions and actual focused
+  limits. Single durable change/failure/fix/evidence record here; memory/index/
+  frontier resume4, completed coordinator ancestors close. Actual source review
+  adds coordinator and changed first-Call/source/startup: worker106/976726 to
+  107/992400 bytes, source50/369906 unchanged, namespace315 to316 both;
+  selected496/qualification identifiers unchanged. Existing fail-closed source
+  instrument validates records. No full CI/crate/regression matrix, benchmark,
+  memory-intensive job, push, submodule or external write. Derive book, normal
+  hooks, commit, brief0 and clean/native handoff before next leaf. Full9 remains
+  separately scheduled after agreed feature implementation.
+- Commit: REASONBRAID-REPAIR-1406 (leaf PEER-COLLAB.4.4.6.4.3.3.3.3).

@@ -156,6 +156,7 @@
     "scripts/harness_mailbox_answer_publish.py",
     "scripts/harness_mailbox_answer_wire.py",
     "scripts/harness_mailbox_call_wire.py",
+    "scripts/harness_mailbox_coordinator.py",
     "scripts/harness_mailbox_execute_wire.py",
     "scripts/harness_mailbox_execution.py",
     "scripts/harness_mailbox_firmware.py",

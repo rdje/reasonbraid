@@ -39,7 +39,7 @@ class MailboxStartup(_PrivateOwner):
                  '_stopped', '_finished', '_offer', '_input', '_deadline',
                  '_sources', '_cleanup_errors', '_publishing', '_clock_attempted',
                  '_clock_sent', '_ready_attempted', '_ready_sent', '_wait_attempted',
-                 '_execution', '_parent',
+                 '_execution', '_parent', '_coordinator',
                  '__weakref__')
 
     def __init__(self):
@@ -59,7 +59,7 @@ class MailboxStartup(_PrivateOwner):
                             ('_deadline', None), ('_sources', None), ('_cleanup_errors', []),
                             ('_publishing', False), ('_clock_attempted', False), ('_clock_sent', False),
                             ('_ready_attempted', False), ('_ready_sent', False), ('_wait_attempted', False),
-                            ('_execution', None), ('_parent', None)):
+                            ('_execution', None), ('_parent', None), ('_coordinator', None)):
             object.__setattr__(owner, name, value)
         root = SerialStartup.from_stdio()
         object.__setattr__(owner, '_root', root)
@@ -209,6 +209,8 @@ class MailboxStartup(_PrivateOwner):
 
     def start_parent_watch(self):
         """Once start the retained fixed parent reader after actual Execute."""
+        from harness_mailbox_coordinator import _require_invoker
+        _require_invoker(self)
         from harness_mailbox_parent import _start
         return _start(self)
 
@@ -217,6 +219,17 @@ class MailboxStartup(_PrivateOwner):
         from harness_mailbox_parent import _alias
         with self._lock:
             return _alias(self, self._parent) if self._parent is not None else None
+
+    def run_coordinator(self):
+        """Once run fixed original watcher/first Call/publication/cleanup, no args."""
+        from harness_mailbox_coordinator import _run
+        return _run(self)
+
+    def retained_coordinator(self):
+        """Actual pending/failed/retired coordinator, never a new execution route."""
+        from harness_mailbox_coordinator import _alias
+        with self._lock:
+            return _alias(self, self._coordinator) if self._coordinator is not None else None
 
     def _claim_profile_sources(self, state):
         from harness_mailbox_sources import _ProfileSources
@@ -251,6 +264,12 @@ class MailboxStartup(_PrivateOwner):
         """
         with self._lock:
             self.close()
+            if self._coordinator is not None:
+                from harness_mailbox_coordinator import _require_retired, MailboxCoordinatorPending
+                try:
+                    _require_retired(self)
+                except MailboxCoordinatorPending:
+                    raise MailboxStartupCleanupPending(self) from None
             if (self._receiving or self._publishing
                     or self._parent is not None and not self._parent.retired
                     or self._sources is not None and not self._sources.finished):

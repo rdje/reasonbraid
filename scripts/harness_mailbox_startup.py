@@ -39,7 +39,7 @@ class MailboxStartup(_PrivateOwner):
                  '_stopped', '_finished', '_offer', '_input', '_deadline',
                  '_sources', '_cleanup_errors', '_publishing', '_clock_attempted',
                  '_clock_sent', '_ready_attempted', '_ready_sent', '_wait_attempted',
-                 '_execution',
+                 '_execution', '_parent',
                  '__weakref__')
 
     def __init__(self):
@@ -59,7 +59,7 @@ class MailboxStartup(_PrivateOwner):
                             ('_deadline', None), ('_sources', None), ('_cleanup_errors', []),
                             ('_publishing', False), ('_clock_attempted', False), ('_clock_sent', False),
                             ('_ready_attempted', False), ('_ready_sent', False), ('_wait_attempted', False),
-                            ('_execution', None)):
+                            ('_execution', None), ('_parent', None)):
             object.__setattr__(owner, name, value)
         root = SerialStartup.from_stdio()
         object.__setattr__(owner, '_root', root)
@@ -207,6 +207,17 @@ class MailboxStartup(_PrivateOwner):
         with self._lock:
             return self._stopped or self._finished
 
+    def start_parent_watch(self):
+        """Once start the retained fixed parent reader after actual Execute."""
+        from harness_mailbox_parent import _start
+        return _start(self)
+
+    def retained_parent_watch(self):
+        """Actual failed/active/joined parent custody, never a new work permit."""
+        from harness_mailbox_parent import _alias
+        with self._lock:
+            return _alias(self, self._parent) if self._parent is not None else None
+
     def _claim_profile_sources(self, state):
         from harness_mailbox_sources import _ProfileSources
         with self._lock:
@@ -241,6 +252,7 @@ class MailboxStartup(_PrivateOwner):
         with self._lock:
             self.close()
             if (self._receiving or self._publishing
+                    or self._parent is not None and not self._parent.retired
                     or self._sources is not None and not self._sources.finished):
                 raise MailboxStartupCleanupPending(self)
             if not self._finished and self._root is not None:

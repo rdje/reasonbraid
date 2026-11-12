@@ -89,6 +89,10 @@ class _ProfileSources:
                     # must return before any borrowed profile/work FD retires.
                     raise MailboxProducerExecutionPending(
                         MailboxProfileSources._alias(self.startup(), self))
+                startup = self.startup()
+                if startup is not None and startup._parent is not None:
+                    from harness_mailbox_parent import _require_retired as parent_retired
+                    parent_retired(startup)
                 if self.producer is not None:
                     from harness_mailbox_producer_inputs import _MailboxProducerPending
                     try:
@@ -217,6 +221,10 @@ class MailboxProfileSources(_PrivateOwner):
                     causes.append(error)
         if state.first_call is not None:
             for error in state.first_call.causes():
+                if not any(prior is error for prior in causes):
+                    causes.append(error)
+        if self._startup._parent is not None:
+            for error in self._startup._parent.causes():
                 if not any(prior is error for prior in causes):
                     causes.append(error)
         return tuple(causes)

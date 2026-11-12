@@ -77,14 +77,15 @@ def native_body(state,case,parent):
             assert list(Path(lookup).iterdir())==[]
 
 
-def run_execution(case, inspect_job=None):
+def run_execution(case, inspect_job=None, *, parent_pipes=False):
     saved=os.dup(0);startup=source=controller=None
     stop=threading.Event();errors=[]
     try:
         with roles() as (bootstrap,node_write,node_read,_producer,_reply,publish), \
                 tempfile.TemporaryDirectory(dir=ROOT/'target',prefix='mailbox-execution-original-') as temporary:
             parent=Path(temporary);os.dup2(bootstrap.fileno(),0,inheritable=True);publish()
-            baseline=live();startup=MailboxStartup.from_stdio();settings=preparation()
+            baseline=live();parent_write_fd=node_write.fileno()
+            startup=MailboxStartup.from_stdio();settings=preparation()
             relative=parent.relative_to(ROOT).as_posix()
             for key,name in (('runtime_profile','runtime.json'),('provider_profile','provider.json'),
                     ('artifacts','artifacts'),('certificate','certificate.pem')):settings[key]=relative+'/'+name
@@ -120,10 +121,13 @@ def run_execution(case, inspect_job=None):
                 held={fd:pin for fd,pin in live().items() if fd not in baseline}
                 with native_body(state,case,parent) as (query,children,args,entered,release):
                     if inspect_job is not None:
-                        observed=inspect_job(startup,source,query,children,entered,release)
+                        arguments=(startup,source,query,children,entered,release)
+                        if parent_pipes:arguments+=((node_write,node_read),)
+                        observed=inspect_job(*arguments)
                         assert all(child.returncode is not None and child.stdout.closed
                                    and child.stderr.closed for child in children)
                         source.close();startup.finish()
+                        if parent_pipes and node_write.closed:baseline.pop(parent_write_fd)
                         assert state.finished and live()==baseline
                         assert not (parent/'credentials/unopened.key').exists()
                         return {'job':observed,'children_joined':len(children),'query_calls':query.call_count,

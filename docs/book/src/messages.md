@@ -5112,8 +5112,8 @@ a publication phase grants no next-call permission. Original source coupling/
 fresh grant, actual-key reflection, provider execution,
 accounting and complete qualification remain separate. The default mailbox main
 retains its existing preparation/EOF flow. The original worker review now contains
-102 sources/934,409 bytes; the separate source main remains50 sources/369,906 bytes.
-Both records include the311-entry local module namespace. The
+103 sources/945,199 bytes; the separate source main remains50 sources/369,906 bytes.
+Both records include the312-entry local module namespace. The
 selected review contains494 inputs. Runtime qualification identifiers stay
 unchanged; these static records
 confer no source-origin, Node, VM, provider or spending authority.
@@ -5296,8 +5296,8 @@ actual child, delayed uncertain start with no identity, an exception after a rea
 child starts, same-thread cleanup and interrupted join after retained results.
 Every native thread/child is joined and descriptors drain. No actual VM/SDK,
 Node/SQL grant, source POST, paid call or accounting is qualified. The first-Call
-controller is composed below; the sole parent reader/answer publisher remains
-next, and the fixed main still uses preparation/EOF.
+controller and sole parent reader are described below; bounded answer/lifecycle
+publication remains next, and the fixed main still uses preparation/EOF.
 
 The original source now composes its first Call and VM job synchronously:
 
@@ -5370,9 +5370,64 @@ active close, uncertain native start and interrupted join with retained DATA.
 Each interpreter uses its own fresh empty bytecode lookup. These are component
 controls with small controlled boot/runtime/metrics: no actual VM/firmware/SDK,
 Node/SQL admission, source provider POST, paid call or accounting is qualified.
-Only the first Call is coordinated. Parent stop/EOF and bounded answer/lifecycle
-publication remain the next slice; later ordered Calls retain their original
-completion dependencies. The fixed main still follows preparation/EOF.
+Only the first Call is coordinated. The original parent watcher is described
+below; bounded answer/lifecycle publication and its composition with the flow
+remain pending. Later ordered Calls retain their original completion dependencies.
+The fixed main still follows preparation/EOF.
+
+After actual Ready and received Execute, the original startup can start its
+sole parent reader, before the producer, VM job or first-Call factory is claimed:
+
+```python
+watch = startup.start_parent_watch()  # No supplied pipe, target or cut.
+retained = startup.retained_parent_watch()
+assert retained.is_same_watch(watch)
+```
+
+The factory claims its original read token and retains failed/active custody
+before guards or native Thread construction. It captures only the original
+typed control pair and stores the actual standard thread before attempting
+start. An existing Execute reader or duplicate watcher refuses before taking
+that reader's claim or canceling it. No second reader is created. The current
+protocol5 parent sends no post-Execute work message: actual EOF stops admission;
+one extra byte refuses, retaining no supplied byte in its private error. The
+reader checks the original pipe identities and unchanged first cut around
+selector waits, and rechecks stop/deadline after physical checks before receive.
+These are cooperative guards, not a hard real-time syscall guarantee.
+
+`watch.close()` stops admission and consumes the actual original native join
+outside source/startup/reader state locks. A body-exit flag, observed identity,
+or `reason` cannot retire the read token. Every exception after a native start
+attempt remains uncertain, including RuntimeError with no thread identity.
+Source close raises `MailboxParentPending` and preserves original work, FIFO,
+profile and startup imports while construction or actual join is unresolved.
+The pending object retains the same watch/startup; its `finish_cleanup()` only
+stops and joins that original watcher. The caller separately closes source and
+finishes startup after all other borrowers end. It also joins any caller thread
+used for synchronous APIs. A known preflight/constructor failure before any
+native attempt retires without claiming a join occurred.
+
+`retained_parent_watch()` recovers that same record after alias loss, including
+failed and retired states. `private_causes` preserves actual errors; the first
+cause reaches the shared root before sibling cancellation becomes visible.
+`reason`, `joined` and `retired` are historical local DATA and issue no work,
+completion, known-unused or accounting permission. Cleanup interruption after
+join but before token release retains the token; repeat cleanup releases it
+without repeating the completed native join. Startup finish remains pending
+until token release. Closing the watcher does not publish an answer or lifecycle
+frame, nor does it perform the outer source/root cleanup implicitly.
+
+Eighteen focused controls pass using original native pipes, full413,136-byte
+input and actual threads, without a runtime query or VM child. They cover the
+active Execute reader, missing Execute, original expiry, EOF, one-byte extra
+input, actual read failure, external stop, construction/pre-entry/uncertain
+start, same-thread close, interrupted join/token release and alias loss. A
+controlled physical-check delay first reproduced a receive after the original
+cut; the post-check guard now leaves both actual queued bytes unread and records
+deadline termination. All threads join and descriptors return to baseline.
+These controls qualify this reader component only. Bounded answer/lifecycle
+publication, full watcher/first-Call/cleanup composition, default-main activation
+and actual VM/SDK/Node/SQL/source/paid/accounting proof retain their separate owners.
 
 Environment preparation claims before SQL waits and retains the installed program,
 private work/cache and actual `Command` before the final wait. Canceled or failed

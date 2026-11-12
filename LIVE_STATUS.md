@@ -66,7 +66,12 @@ private request/operator custody with a full65536-byte body, original hold/cut,
 alias/current policy/canceled SQL and post-cut SQL refusal controls. The actual
 2048-token request refuses an original hold10; an explicitly sufficient finite
 hold admits it. Native jobs/direct waits are consumed, with no credential read.
-Original budget/credential/source/grant/producer/composed/terminal qualification
+Original request/budget/private-certificate association now also passes actual
+full-body positive and canceled-factory controls, foreign original refusal
+before claims, once/alias/current policy/canceled SQL/first-cut refusal and
+native joins. Both original journals retain full holds/per-call maxima; no key
+or source-use grant is created.
+Remaining original credential/source/grant/producer/composed/terminal qualification
 remains separately owned. No production-runtime/accounting or public-selection
 qualification follows from these diagnostics, publication DATA or joined stop.
 Original private runtime/provider operator-file custody passes focused claim/

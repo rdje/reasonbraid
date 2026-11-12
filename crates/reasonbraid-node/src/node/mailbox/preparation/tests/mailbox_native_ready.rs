@@ -37,6 +37,22 @@ enum ExecutionCase {
     CancelLocalWait,
     ReceiveCallRefused,
     ReceiveCall,
+    SourceInputs,
+    SourceInputsCanceled,
+}
+impl ExecutionCase {
+    fn receives_call(self) -> bool {
+        matches!(
+            self,
+            Self::ReceiveCallRefused
+                | Self::ReceiveCall
+                | Self::SourceInputs
+                | Self::SourceInputsCanceled
+        )
+    }
+    fn binds_inputs(self) -> bool {
+        matches!(self, Self::SourceInputs | Self::SourceInputsCanceled)
+    }
 }
 #[tokio::test]
 #[ignore = "explicit pinned assets/RAM admission; Execute may query/start VM before joined stop"]
@@ -73,13 +89,33 @@ async fn original_mailbox_received_call_retains_current_request_and_first_cut() 
     }
 }
 
-async fn assert_received_request(
+#[tokio::test]
+#[ignore = "explicit pinned assets/RAM admission; actual original Call/budget/input custody and joined stop"]
+async fn original_mailbox_source_inputs_bind_original_budget_and_keep_canceled_claims() {
+    let artifacts = std::env::var("REASONBRAID_NATIVE_MAILBOX_ARTIFACTS")
+        .expect("explicit pinned mailbox artifact");
+    let assets = std::env::var("REASONBRAID_NATIVE_GUEST_ASSETS")
+        .unwrap_or_else(|_| "target/harness-gateway-probes/assets".into());
+    crate::configuration_path::relative(&artifacts).unwrap();
+    crate::configuration_path::relative(&assets).unwrap();
+    for case in [
+        ExecutionCase::SourceInputs,
+        ExecutionCase::SourceInputsCanceled,
+    ] {
+        run_case(&assets, &artifacts, false, Some(case)).await;
+    }
+}
+
+async fn receive_request(
     ready: &crate::PreparedMailboxHostReady,
     operator: &crate::PreparedMailboxHostOperatorSources,
     writer: &sqlx::SqlitePool,
     policy_path: &Path,
     policy_data: &Value,
     expected_input: &[u8],
+) -> (
+    crate::PreparedMailboxHostReceivedCall,
+    crate::PreparedMailboxHostRequestSources,
 ) {
     let received = ready.receive_call().await.unwrap();
     let cut = received.monotonic_deadline();
@@ -155,6 +191,27 @@ async fn assert_received_request(
     drop(checking);
     block.rollback().await.unwrap();
     retained.check_local().await.unwrap();
+    (alias, retained)
+}
+
+async fn assert_received_request(
+    ready: &crate::PreparedMailboxHostReady,
+    operator: &crate::PreparedMailboxHostOperatorSources,
+    writer: &sqlx::SqlitePool,
+    policy_path: &Path,
+    policy_data: &Value,
+    expected_input: &[u8],
+) {
+    let (alias, retained) = receive_request(
+        ready,
+        operator,
+        writer,
+        policy_path,
+        policy_data,
+        expected_input,
+    )
+    .await;
+    let cut = retained.monotonic_deadline();
     let block = writer.begin_with("BEGIN IMMEDIATE").await.unwrap();
     let mut checking = Box::pin(retained.check_local());
     assert!(
@@ -187,8 +244,163 @@ async fn assert_received_request(
         .is_same_request_sources(&retained));
     println!(
         "mailbox original received-request witness: input_bytes={}, request_bytes={}, request_sha256={}, work={}; actual full-input pinned VM/SDK Call, original Node/Ready/operator/request, once claim/capacity refusal, complete aliases/handle loss/current policy revoke/restore/canceled SQLite check and actual SQL held across first Call cut; no credential/source-use/answer/usage/refund proof",
-        expected_input.len(), raw.len(), alias.data().request_sha256(), alias.data().work()
+        expected_input.len(), retained.request_bytes(), alias.data().request_sha256(), alias.data().work()
     );
+}
+
+async fn prepare_budget_binding(
+    intent: &crate::MailboxHostLocalIntent,
+) -> crate::PreparedMailboxHostCallSource {
+    let maximum = HostBudgetLimits::new(
+        reasonbraid_core::BudgetDimensions {
+            calls: Some(1),
+            input_tokens: Some(10),
+            output_tokens: Some(2048),
+            wall_clock_seconds: Some(40),
+        },
+        2 * 1024 * 1024,
+        2 * 1024 * 1024,
+    )
+    .unwrap();
+    let call = intent
+        .reserve_local_call(maximum)
+        .await
+        .unwrap()
+        .record_local_intent()
+        .await
+        .unwrap();
+    let binding = call.prepare_source_binding().await.unwrap();
+    assert!(call
+        .retained_source_binding()
+        .unwrap()
+        .is_same_source_binding(&binding));
+    assert!(matches!(
+        call.prepare_source_binding().await,
+        Err(MailboxHostError::CallSourceClaimed)
+    ));
+    binding
+}
+
+async fn assert_source_inputs(
+    request: &crate::PreparedMailboxHostRequestSources,
+    binding: &crate::PreparedMailboxHostCallSource,
+    foreign: &crate::PreparedMailboxHostCallSource,
+    writer: &sqlx::SqlitePool,
+    policy_path: &Path,
+    policy_data: &Value,
+    case: ExecutionCase,
+) {
+    use crate::MailboxHostSourceInputsPhase;
+    let hold = binding.hold().clone();
+    let budget_cut = binding.monotonic_deadline();
+    let cut = request.monotonic_deadline().min(budget_cut);
+    assert!(!binding.is_same_source_binding(foreign));
+    foreign.check_local().await.unwrap();
+    assert!(matches!(
+        request.prepare_source_inputs(foreign).await,
+        Err(MailboxHostError::ForeignOriginal)
+    ));
+    assert_eq!(
+        request.local_source_inputs_phase(),
+        MailboxHostSourceInputsPhase::Unclaimed
+    );
+    if case == ExecutionCase::SourceInputsCanceled {
+        let block = writer.begin_with("BEGIN IMMEDIATE").await.unwrap();
+        let mut preparing = Box::pin(request.prepare_source_inputs(binding));
+        assert!(
+            tokio::time::timeout(Duration::from_millis(10), &mut preparing)
+                .await
+                .is_err()
+        );
+        assert_eq!(
+            request.local_source_inputs_phase(),
+            MailboxHostSourceInputsPhase::Claimed
+        );
+        drop(preparing);
+        block.rollback().await.unwrap();
+        assert!(request.retained_source_inputs().is_none());
+        assert!(matches!(
+            request.prepare_source_inputs(binding).await,
+            Err(MailboxHostError::SourceInputsClaimed)
+        ));
+        binding.check_local().await.unwrap();
+        assert_eq!(binding.hold(), &hold);
+        assert_eq!(binding.monotonic_deadline(), budget_cut);
+        println!("mailbox original source-input canceled-factory witness: foreign original refused before claims; actual request/budget association claimed before SQLite wait, canceled factory retains no complete alias/no retry, whole original hold and first budget cut; no key/source use/refund");
+        return;
+    }
+    let (left, right) = tokio::join!(
+        request.prepare_source_inputs(binding),
+        request.prepare_source_inputs(binding)
+    );
+    assert_ne!(left.is_ok(), right.is_ok());
+    let (inputs, error) = if let Ok(inputs) = left {
+        (inputs, right.unwrap_err())
+    } else {
+        (right.unwrap(), left.unwrap_err())
+    };
+    assert!(matches!(error, MailboxHostError::SourceInputsClaimed));
+    assert_eq!(inputs.monotonic_deadline(), cut);
+    assert_eq!(
+        inputs.certificate_bytes(),
+        std::fs::metadata(policy_path.with_file_name("certificate.pem"))
+            .unwrap()
+            .len() as usize
+    );
+    let alias = request.retained_source_inputs().unwrap();
+    assert!(alias.is_same_source_inputs(&inputs));
+    drop(inputs);
+    let mut disabled = policy_data.clone();
+    disabled["enabled"] = json!(false);
+    private_json(policy_path, &disabled);
+    assert!(matches!(
+        alias.check_local().await,
+        Err(MailboxHostError::Budget(_))
+    ));
+    private_json(policy_path, policy_data);
+    alias.check_local().await.unwrap();
+    let block = writer.begin_with("BEGIN IMMEDIATE").await.unwrap();
+    let mut checking = Box::pin(alias.check_local());
+    assert!(
+        tokio::time::timeout(Duration::from_millis(10), &mut checking)
+            .await
+            .is_err()
+    );
+    drop(checking);
+    block.rollback().await.unwrap();
+    alias.check_local().await.unwrap();
+    let block = writer.begin_with("BEGIN IMMEDIATE").await.unwrap();
+    let mut checking = Box::pin(alias.check_local());
+    assert!(
+        tokio::time::timeout(Duration::from_millis(10), &mut checking)
+            .await
+            .is_err()
+    );
+    tokio::time::sleep_until(tokio::time::Instant::from_std(
+        cut + Duration::from_millis(1),
+    ))
+    .await;
+    block.rollback().await.unwrap();
+    match checking.await {
+        Err(MailboxHostError::Source(error)) => {
+            eprintln!("mailbox source-input physical check after held SQL: {error:?}");
+            assert_eq!(error.kind(), std::io::ErrorKind::TimedOut);
+        }
+        Err(MailboxHostError::Expired) => {}
+        other => panic!("original source-input cut refusal required: {other:?}"),
+    }
+    assert!(matches!(
+        alias.check_local().await,
+        Err(MailboxHostError::Expired)
+    ));
+    assert!(request
+        .retained_source_inputs()
+        .unwrap()
+        .is_same_source_inputs(&alias));
+    assert_eq!(alias.monotonic_deadline(), cut);
+    assert_eq!(binding.monotonic_deadline(), budget_cut);
+    assert_eq!(binding.hold(), &hold);
+    println!("mailbox original source-input witness: actual received request/once original budget/canonical validated body/private certificate; foreign before-claim refusal/concurrent claim/complete aliases/handle loss/current policy/canceled SQLite check/first-cut refusal after SQL wait; full original hold retained, no key/source grant/provider/usage/refund");
 }
 
 #[cfg(test)]
@@ -207,10 +419,7 @@ async fn run_case(
         },
     )
     .unwrap();
-    if matches!(
-        execution,
-        Some(ExecutionCase::ReceiveCall | ExecutionCase::ReceiveCallRefused)
-    ) {
+    if execution.is_some_and(ExecutionCase::receives_call) {
         // This explicit ignored native control produces original custody
         // evidence. Keep its actual input/request/journal for independent reads.
         fixture.retain();
@@ -255,7 +464,9 @@ async fn run_case(
     // ten-token fixture as a real above-hold refusal, then admit that same
     // fixed request under an explicitly sufficient original finite hold.
     let mut held_resources = resources();
-    if execution == Some(ExecutionCase::ReceiveCall) {
+    if execution
+        .is_some_and(|case| case.receives_call() && case != ExecutionCase::ReceiveCallRefused)
+    {
         held_resources["output_tokens"] = json!(2048);
     }
     let mut data = policy(tenant, role, sender);
@@ -267,10 +478,7 @@ async fn run_case(
     private_json(&fixture.join("policy.json"), &data);
     let issued = server_now() - TimeDelta::milliseconds(500);
     let expiry = server_now() + TimeDelta::minutes(10);
-    let receiving = matches!(
-        execution,
-        Some(ExecutionCase::ReceiveCall | ExecutionCase::ReceiveCallRefused)
-    );
+    let receiving = execution.is_some_and(ExecutionCase::receives_call);
     let body = if receiving {
         "\u{1}".repeat(65536)
     } else {
@@ -352,6 +560,31 @@ async fn run_case(
             .unwrap();
         let expected = host.run().encoded_payload().to_vec();
         let intent = host.record_local_start_intent().await.unwrap();
+        let mut bindings = if execution.is_some_and(ExecutionCase::binds_inputs) {
+            let original = prepare_budget_binding(&intent).await;
+            let foreign = foreign.as_ref().unwrap();
+            let MailboxClaimProgress::Original {
+                original: other, ..
+            } = foreign
+                .claim_mailbox_delivery(key, &policy_name)
+                .await
+                .unwrap()
+            else {
+                panic!("actual foreign original required")
+            };
+            let prepared = foreign
+                .prepare_mailbox_original(&other, &policy_name)
+                .await
+                .unwrap();
+            let attachment = foreign
+                .attach_mailbox_host(prepared, &policy_name)
+                .await
+                .unwrap();
+            let other_intent = attachment.record_local_start_intent().await.unwrap();
+            Some((original, prepare_budget_binding(&other_intent).await))
+        } else {
+            None
+        };
         let startup_name = format!("{base}/startup.json");
         private_json(
             &fixture.join("startup.json"),
@@ -388,7 +621,7 @@ async fn run_case(
                 0
             );
         } else {
-            let ready =
+            let mut ready =
                 crate::node::mailbox::host::assert_native_mailbox_ready(input, &writer).await;
             assert_eq!(ready.monotonic_deadline(), cut);
             let entries: Vec<_> = std::fs::read_dir(fixture.join("runtime-attempts"))
@@ -473,7 +706,9 @@ async fn run_case(
                     }
                     ExecutionCase::Publish
                     | ExecutionCase::ReceiveCallRefused
-                    | ExecutionCase::ReceiveCall => {
+                    | ExecutionCase::ReceiveCall
+                    | ExecutionCase::SourceInputs
+                    | ExecutionCase::SourceInputsCanceled => {
                         let (left, right) = tokio::join!(
                             node.publish_mailbox_execution(&ready, &operator),
                             node.publish_mailbox_execution(&ready, &operator)
@@ -531,6 +766,38 @@ async fn run_case(
                                 &expected,
                             )
                             .await;
+                        } else if case.binds_inputs() {
+                            let (binding, foreign_binding) = bindings.take().unwrap();
+                            let writer = writer.clone();
+                            let policy_path = fixture.join("policy.json");
+                            let policy_data = data.clone();
+                            let expected = expected.clone();
+                            // Poll the deeper owner independently and join it,
+                            // moving/returning the same original Ready object.
+                            ready = tokio::spawn(async move {
+                                let (_call, request) = receive_request(
+                                    &ready,
+                                    &operator,
+                                    &writer,
+                                    &policy_path,
+                                    &policy_data,
+                                    &expected,
+                                )
+                                .await;
+                                assert_source_inputs(
+                                    &request,
+                                    &binding,
+                                    &foreign_binding,
+                                    &writer,
+                                    &policy_path,
+                                    &policy_data,
+                                    case,
+                                )
+                                .await;
+                                ready
+                            })
+                            .await
+                            .unwrap();
                         } else if case == ExecutionCase::ReceiveCallRefused {
                             assert!(matches!(
                                 ready.receive_call().await,
@@ -573,12 +840,16 @@ async fn run_case(
                         ExecutionCase::Publish
                             | ExecutionCase::ReceiveCallRefused
                             | ExecutionCase::ReceiveCall
+                            | ExecutionCase::SourceInputs
+                            | ExecutionCase::SourceInputsCanceled
                     ),
                 );
                 assert_eq!(
                     checks.load(Ordering::SeqCst),
                     if case == ExecutionCase::CancelLocalWait {
                         1
+                    } else if case.binds_inputs() {
+                        3
                     } else {
                         2
                     }

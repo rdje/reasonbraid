@@ -3025,11 +3025,33 @@ received Call owner from DATA.
 
 Four physical certificate controls and the actual original terminal budget
 binding/maxima/once/current/expiry control pass. Real pinned Ready/pending Call
-cancellation and joined cleanup also pass. The successful native header-cut path
-and original received source-input factory compile but remain unqualified until
-the producer/composed owners supply a successful native Call. These tests create
-no receipt owner from copied DATA. Complete typed provider validation is now
-implemented before certificate use. **This source-input factory reads no key**
+cancellation and joined cleanup also pass. The original received source-input
+factory now passes a native control through the actual Node, fixed main, pinned
+VM and SDK with a full65,536-byte mailbox body. It accepts the actual request,
+original budget binding and selected private certificate after full typed
+provider validation. An independently received original on another actual Node
+has the same visible command but its own budget owner; supplying that binding
+refuses before claiming the request slot.
+
+The native positive covers concurrent once claims, complete aliases after handle
+loss, policy revoke/restore, a canceled current SQLite check and a check held
+past the first effective cut. The resumed physical check returns `TimedOut` and
+a fresh input check returns `Expired`; neither renews the native or budget cut.
+A separate actual factory canceled during its initial SQLite wait retains its
+claim, no complete alias and no retry. Both original journals retain their full
+holds and one per-call maximum/dispatch intent, with no new root or report.
+Rows remain historical DATA rather than original custody or usage proof.
+
+Use the same explicit asset environment and canonical Cargo command above with
+filter `original_mailbox_source_inputs_bind_original_budget_and_keep_canceled_claims`.
+It uses controlled central HTTP replies and actual SQLite, consumes native jobs
+and direct waits, and retains fixtures for independent input/request/journal
+readback. The certificate fixture is a checked private PEM-header file, not an
+X.509/TLS qualification. Exact evidence and sampled RAM admission are recorded
+under `PEER-COLLAB.4.4.6.4.3.4.3.2.1`. Original credential/consumer preparation,
+source handoff/grant and terminal/full qualification remain separate.
+These tests create no receipt owner from copied DATA.
+**This source-input factory reads no key**
 and grants no source use, provider dispatch or paid permission. The separate
 credential factory below performs private key preparation.
 

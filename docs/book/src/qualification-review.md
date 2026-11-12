@@ -148,9 +148,13 @@ assertions and stack settings. Source-input request/budget/private certificate
 association is now implemented and type-compiled. Four physical certificate
 controls and actual original terminal budget once/maxima/current/expiry controls
 pass; real Ready/pending Call cancellation/direct-join regression also passes.
-The native received-Call/request control now exercises the complete-header
-lifetime cut without SQL renewal. The successful received source-input factory
-still awaits its original budget/credential composition. Complete bounded closed
+The native received-Call/request control exercises the complete-header lifetime
+cut without SQL renewal. Original request/budget/private-certificate association
+now also passes actual pinned VM/SDK full-body positive and canceled-factory
+controls, foreign-original refusal before claims, once/alias/current policy/
+canceled SQL/first-cut expiry and consumed native joins. The two actual original
+journals retain full holds and per-call maxima; rows grant no custody or credit.
+Private credential/consumer composition remains separately owned. Complete bounded closed
 provider validation is now integrated before source-input certificate open:
 four DATA/Python-agreement controls and one actual protected request-file gate
 control pass, including the sole wider original text and matching-input remote

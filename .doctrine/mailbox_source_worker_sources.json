@@ -188,6 +188,7 @@
     "scripts/harness_mailbox_startup_wire.py",
     "scripts/harness_mailbox_transport.py",
     "scripts/harness_mailbox_vm.py",
+    "scripts/harness_mailbox_vm_job.py",
     "scripts/harness_mailbox_work.py",
     "scripts/harness_mailbox_worker.py",
     "scripts/harness_managed_control.py",

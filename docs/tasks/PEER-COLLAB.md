@@ -38680,13 +38680,61 @@ silently promoted.
                 No VM/SDK/Node/source POST/paid/accounting qualification; next3
                 retained coordinator, then4 activation/original producer proof.
             - ID: `PEER-COLLAB.4.4.6.4.3.3`
-              Status: `pending`
+              Status: `active`
               Goal: root-retained actual VM/controller/parent-reader threads
                 before starts, original first-request/Call/export/reply flow,
                 bounded answer DATA, actual joins and pending/unknown recovery.
               Acceptance: decompose before code; actual handles preserved through
                 failed/unknown starts and canceled observers, no wait under root
                 locks, original immutable cut, no source grant from phases.
+              Decomposition before code:1 original root-retained VM job with
+                fixed actual target/creation/start/join and pending cleanup;
+                2 original first-Call controller composing that job/request/
+                publish/export/private reply/exact FIFO under same first cut;
+                3 sole parent reader and bounded answer/lifecycle publication,
+                complete coordinator-focused controls. Default main activation
+                and actual VM/SDK/Node producer proof stay4; broad/full9 later.
+              - ID: `PEER-COLLAB.4.4.6.4.3.3.1`
+                Status: `done`
+                Owner: REASONBRAID-REPAIR-1400 before code; clean c92ae471,
+                  normal hooks318s/brief0/handoff OK/main ahead120. Previous
+                  goal turn is progress: original private reply transport.
+                Goal: no-argument original source job factory retains failed/
+                  complete job and actual standard Thread before native start.
+                  Only fixed source.execute target, actual VM/port/cut/cancel;
+                  no caller target/command/body/FD/result/time. Retain actual
+                  result/first error and all outer files until actual join.
+                Acceptance: real original startup/files and actual diagnostic
+                  child/thread, before-entry close, unknown delayed start,
+                  constructor/preflight/target/start errors, actual joins and
+                  interrupted join/caller alias loss. Missing ident alone never
+                  proves no native start; constructor/pre-native guard failure
+                  can prove no attempt. Source close never joins under its lock.
+                  No VM/SDK/Node/POST/accounting qualification or default change.
+                Completion: fixed original prepare_execution_job/start/join/
+                  pending cleanup; root stores ledger before Thread constructor,
+                  actual thread before native attempt, no missing-ident inference.
+                  Source holds outer scopes until actual join; result/errors DATA.
+                  Fourteen native controls0/16.145161s, actual diagnostic children/
+                  threads/first causes/cut/alias/unknown/close/join interruption;
+                  no leftovers, no actual VM/SDK/Node/paid qualification. Next2
+                  first-Call composition, then3 parent reader/answer publication.
+              - ID: `PEER-COLLAB.4.4.6.4.3.3.2`
+                Status: `pending`
+                Goal: original first-request/Call controller with retained VM
+                  job, actual once publication/eight-source export/private reply/
+                  guest FIFO delivery and first-error/stop/join composition.
+                Acceptance: fixed derived flow, current original cut and native
+                  component positive/refusal/cancel/unknown/outer custody;
+                  no later Call reset or completion credit from delivery DATA.
+              - ID: `PEER-COLLAB.4.4.6.4.3.3.3`
+                Status: `pending`
+                Goal: root-retained sole parent reader after actual Execute,
+                  original stop/EOF/fault propagation, bounded answer/lifecycle
+                  DATA publication only after actual required joins, then close.
+                Acceptance: decompose if necessary before code; actual native
+                  original control/body/joins, no concurrent readers/publishers,
+                  frozen uncertainty, no copied grants or accounting permission.
             - ID: `PEER-COLLAB.4.4.6.4.3.4`
               Status: `pending`
               Goal: fixed no-argument main consumes actual received Execute
@@ -42659,7 +42707,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.3.3` | `pending` | Original Call private-reply receipt/exact guest FIFO delivery implemented with17 native controls, including full2MiB under unchanged cut. Next decompose retained VM/controller/parent-reader threads and first-call coordination before activation. Original VM/SDK/Node grant/handoff/agreement/composed/full proof remains separately owned; default preparation/EOF unchanged |
+| 1 | `PEER-COLLAB.4.4.6.4.3.3.2` | `pending` | Original root-retained VM job implemented with14 native lifecycle controls; unknown starts and actual join preserve outer files. Next compose first-Call request/publish/export/reply flow, then parent reader/answer publication before activation. Original VM/SDK/Node grant/handoff/agreement/composed/full proof remains separately owned; default preparation/EOF unchanged |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -77649,3 +77697,85 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   serial, no memory-intensive VM/benchmark, broad full9, push, submodule or
   external write. Full CI remains before a future push.
 - Commit: REASONBRAID-REPAIR-1399 (leaf PEER-COLLAB.4.4.6.4.3.2).
+
+
+## Commit acceptance — PEER-COLLAB.4.4.6.4.3.3.1
+
+- Change record: 2026-11-12 | REASONBRAID-REPAIR-1400 | Retain the original VM thread through uncertain start and actual join
+- Behavior: actual source.prepare_execution_job takes no arguments, installs its
+  ledger before guards/Thread construction and retains the actual standard
+  Thread before native start. Its fixed target invokes only source.execute with
+  actual original VM/port/cut/cancel. Job start claims before checks/native I/O;
+  missing identity after any native attempt remains uncertain. Actual result,
+  first error, additional private causes and native join stay on root-retained
+  state across alias loss. Source close stops and preserves all outer files
+  until actual join, without joining under source locks. Known unattempted
+  constructor/preflight paths retire without pretending a join occurred.
+- Limits: once original VM job only, not complete coordinator. Small controlled
+  runtime/boot/metrics and actual local diagnostic children/native threads; no
+  actual VM/firmware/SDK/Node/SQL source grant, POST/paid/provider/accounting or
+  next-call qualification. Source synchronous execute remains available without
+  a job, but a prepared job reserves it for its fixed actual thread. First-Call
+  controller2 and parent/answer3 precede fixed main activation/original proof4;
+  grant/handoff/agreement/composed/full9 remain separately owned. Default main
+  stays preparation/EOF. No legacy ControlReader or diagnostic custody change.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — clean c92ae471/main ahead120/brief0/handoff OK before
+  ownership, previous goal turn is progress. Read original source/startup/VM/
+  native cleanup, preparation/Call/private reply, current thread/control owner
+  patterns and map/book/roadmap. Inspection of _ProfileSources.close shows its
+  existing execution_active barrier covers the synchronous invocation, not the
+  future coordinator's pre-entry or post-body thread join window. The source has
+  no fixed retained execution-job factory. Context recovery traced those exact
+  lifecycle dependencies; no repository-wide or history audit was substituted.
+- [x] **ROOT CAUSE** — a caller-local Thread/result/exit flag cannot retain
+  original outer scopes across a lost observer or unknown start. Native start
+  may have been attempted before an exception is observed; missing ident alone
+  proves no non-start. Work expiry does not end cleanup custody. Actual native
+  controls report before-entry query_calls0/joined:true and unknown-start
+  query_calls0/causes2/joined:true/retired:true, all_threads_joined:true/
+  leftovers0: the same delayed original thread is acknowledged and joined after
+  refusal, without starting a runtime query or manufacturing unused work.
+- [x] **FIX** — root stores failed/complete job before Thread constructor; actual
+  Thread args keep original startup until target entry. Native attempt recorded
+  before start call, no RuntimeError+ident inference. Fixed target rechecks same
+  original received Execute/files and keeps the first cut. Direct source.execute
+  reentry refuses before claim/stop when a job owns it. Active/preparing/unknown/
+  unjoined job makes source close return actual pending custody; only provably
+  unattempted or actually joined job retires. Actual join happens outside all
+  source/root/job state locks, with separate serialized join custody. Join faults
+  stop admission, preserve first causes and remain pending. Cleanup retries
+  only original join/source close; result/errors remain DATA after close.
+- [x] **ADDRESSED / FOCUSED CHECK** — canonical project_env python3 -B
+  scripts/run_python_tests.py discover -s scripts/tests -p
+  test_harness_mailbox_vm_job.py -v exits0/16.145161s;
+  Ran14 tests in15.524s, OK. Full native log/receipt
+  target/mailbox-vm-job_2026-11-12/focused-kfmh4hx6/.
+  Actual original startup/full413136-byte input/protected work/FIFO scopes,
+  fixed argv spy and native diagnostic children; completed result/body and
+  caller alias loss still require original uninterrupted thread.join before
+  retirement. Exact once query/child and same original result retained.
+- [x] **NO REGRESSION / FOCUSED CHECK** — same14-case bank covers constructor
+  failure/close during constructor/missing Execute/actual original cut/cancel
+  before native start, all with no runtime query or child. Source close before
+  target entry and after result keeps exact original FD identities and startup
+  imports. RuntimeError after delayed launch with no identity stays pending
+  until actual same-thread acknowledgement/join. Exception after actual child
+  spawn keeps the child and all files until join/reap, preserving first error.
+  Actual query error, same-thread cleanup and interrupted join after a retained
+  result keep their exact causes; no self-join or repeated start/query/command.
+  Every actual thread/child joins, child pipes close, final descriptor census
+  returns to baseline and synthetic credential remains unopened. Every record
+  explicitly reports actual_vm_qualified:false/default_worker_activated:false.
+- [x] **LOCKSTEP** — book gives job usage, ownership before construction/start,
+  reserved synchronous target, actual join versus observed DATA, unknown start,
+  pending cleanup/cut and qualification limits. Parent3.3 stays active with
+  explicit controller2/parent+answer3 owners; memory/index/frontier resume2.
+  Reviewed new job plus changed original execution/source owner move worker
+  100/914173 to101/924435 bytes; source50/369906 unchanged, both namespaces
+  309 to310. Only final join docstring clarified fault semantics after the
+  focused run; runtime implementation unchanged. Qualification ids unchanged;
+  selected494 checked by normal gates. Derive book, normal hooks/commit/brief0/
+  clean before next leaf. Native controls serial; no actual VM, memory-intensive
+  job/benchmark, broad between-slice verification/push/submodule/external write.
+- Commit: REASONBRAID-REPAIR-1400 (leaf PEER-COLLAB.4.4.6.4.3.3.1).

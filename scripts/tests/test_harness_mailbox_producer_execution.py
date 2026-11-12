@@ -77,7 +77,7 @@ def native_body(state,case,parent):
             assert list(Path(lookup).iterdir())==[]
 
 
-def run_execution(case):
+def run_execution(case, inspect_job=None):
     saved=os.dup(0);startup=source=controller=None
     stop=threading.Event();errors=[]
     try:
@@ -119,6 +119,16 @@ def run_execution(case):
                 assert startup.input==original and len(original)==413136
                 held={fd:pin for fd,pin in live().items() if fd not in baseline}
                 with native_body(state,case,parent) as (query,children,args,entered,release):
+                    if inspect_job is not None:
+                        observed=inspect_job(startup,source,query,children,entered,release)
+                        assert all(child.returncode is not None and child.stdout.closed
+                                   and child.stderr.closed for child in children)
+                        source.close();startup.finish()
+                        assert state.finished and live()==baseline
+                        assert not (parent/'credentials/unopened.key').exists()
+                        return {'job':observed,'children_joined':len(children),'query_calls':query.call_count,
+                            'full_input_bytes':len(original),'all_threads_joined':True,'leftovers':0,
+                            'default_worker_activated':False,'actual_vm_qualified':False}
                     for bad in (lambda:source.execute(4312),lambda:source.execute(start_paused=True)):
                         try:bad()
                         except TypeError:pass

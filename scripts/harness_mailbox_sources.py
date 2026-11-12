@@ -37,6 +37,7 @@ class _ProfileSources:
         self.producer = None
         self.execution_attempted = False
         self.execution_active = self.execution_result = None
+        self.execution_job = None
         self.work_attempted = self.work_prepared = False
         self.prepared = self.closed = self.finished = False
         self.primary = None
@@ -75,6 +76,9 @@ class _ProfileSources:
         with self.lock:
             self.closed = True
             if not self.finished:
+                if self.execution_job is not None:
+                    from harness_mailbox_vm_job import _require_retired
+                    _require_retired(self)  # No native join while state.lock is held.
                 if self.execution_active is not None:
                     from harness_mailbox_producer_execution import MailboxProducerExecutionPending
                     # No native wait under state.lock. The complete invocation
@@ -203,7 +207,23 @@ class MailboxProfileSources(_PrivateOwner):
             for error in state.vm.private_causes:
                 if not any(prior is error for prior in causes):
                     causes.append(error)
+        if state.execution_job is not None:
+            for error in state.execution_job.causes():
+                if not any(prior is error for prior in causes):
+                    causes.append(error)
         return tuple(causes)
+
+    def prepare_execution_job(self):
+        """Once retain the fixed original VM thread job; starts nothing."""
+        from harness_mailbox_vm_job import _prepare
+        return _prepare(self)
+
+    def retained_execution_job(self):
+        """Actual retained job, including failed/retired custody; never a new grant."""
+        from harness_mailbox_vm_job import _alias
+        with self._state.lock:
+            job = self._state.execution_job
+            return _alias(self._startup, job) if job is not None else None
 
     def execute(self):
         """Once execute this original's VM after actual execution reception.

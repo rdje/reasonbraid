@@ -18,27 +18,35 @@ class MailboxProducerExecutionPending(RuntimeError):
         self.owner.close()
 
 
+def _prepared_vm(sources):
+    """Check actual original preparation; return no reusable permission."""
+    state, startup = sources._state, sources._startup
+    with state.lock:
+        sources.check_preparation()
+        with startup._lock:
+            startup._guard()
+            if (startup._sources is not state or not startup._clock_sent
+                    or not startup._ready_sent or startup.execution_data is None
+                    or not state.work_prepared or type(state.vm) is not MailboxVmPreparation):
+                raise store.Refused('original mailbox received execution and prepared VM required')
+        return state.vm, state.offer.host_control_port
+
+
 def _execute(sources):
     from harness_mailbox_sources import MailboxProfileSources
     if type(sources) is not MailboxProfileSources:
         raise store.Refused('actual original mailbox profile sources required')
     state, startup = sources._state, sources._startup
     with state.lock:
+        job = state.execution_job
+        if job is not None and (job.thread is not threading.current_thread() or not job.entered.is_set()):
+            raise store.Refused('original mailbox VM job owns its fixed invocation')
         if state.execution_attempted:
             raise store.Refused('original mailbox producer execution already claimed')
         state.execution_attempted = True
         state.execution_active = threading.current_thread()  # Before checks/query/I/O.
     try:
-        with state.lock:
-            sources.check_preparation()
-            with startup._lock:
-                startup._guard()
-                if (startup._sources is not state or not startup._clock_sent
-                        or not startup._ready_sent or startup.execution_data is None
-                        or not state.work_prepared or type(state.vm) is not MailboxVmPreparation):
-                    raise store.Refused('original mailbox received execution and prepared VM required')
-            actual = state.vm
-            port = state.offer.host_control_port
+        actual, port = _prepared_vm(sources)
         # No source/root lock spans native runtime waits. This exact VM owns
         # actual Child/pending cleanup and retains boot/work through its return.
         result = actual.execute(port)

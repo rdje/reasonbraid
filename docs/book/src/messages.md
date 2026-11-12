@@ -5112,8 +5112,8 @@ a publication phase grants no next-call permission. Original source coupling/
 fresh grant, actual-key reflection, provider execution,
 accounting and complete qualification remain separate. The default mailbox main
 retains its existing preparation/EOF flow. The original worker review now contains
-100 sources/914,173 bytes; the separate source main remains50 sources/369,906 bytes.
-Both records include the309-entry local module namespace. The
+101 sources/924,435 bytes; the separate source main remains50 sources/369,906 bytes.
+Both records include the310-entry local module namespace. The
 selected review contains494 inputs. Runtime qualification identifiers stay
 unchanged; these static records
 confer no source-origin, Node, VM, provider or spending authority.
@@ -5162,9 +5162,9 @@ once use, missing Execute, cut, cancellation, same-byte replacement, query error
 same-thread close, active-child close and pending reaper recovery. Children and
 parent/caller threads are joined, with no descriptor leftovers. These controls
 execute no actual VM, firmware/SDK, Node/SQL admission or provider POST. The fixed
-main still uses preparation/EOF. The original Call/private-reply transport is
-implemented below. The retained thread coordinator remains next before activation
-and original producer-backed qualification.
+main still uses preparation/EOF. The original Call/private-reply transport and
+retained VM job are implemented below. First-Call and parent/answer coordination
+remain next before activation and original producer-backed qualification.
 
 The same original Call can now consume its private reply and write it to the
 guest response FIFO:
@@ -5235,6 +5235,68 @@ drain. Small controlled producer boot/runtime pins and synthetic reply bytes run
 no VM/firmware/SDK, Node/SQL grant, source POST or paid call. The default fixed
 main remains preparation/EOF; coordinator, activation and original qualification
 remain separately owned.
+
+The profile-source owner now provides a retained VM thread job for the original
+coordinator:
+
+```python
+# Same original source, after actual input/work/Ready and received Execute.
+job = source.prepare_execution_job()  # No arguments; constructs but starts nothing.
+assert source.retained_execution_job().is_same_job(job)
+job.start()                         # Only its fixed source.execute() target.
+# The original Call controller must service the VM's requests concurrently.
+observed = job.join()                # Actual native join before returning DATA.
+assert job.joined and job.result is observed
+```
+
+`prepare_execution_job()` claims and installs its ledger on the actual source
+before preparation checks or `Thread` construction. The completed job retains
+the actual standard thread before any native start, and that thread's arguments
+retain the original startup through target entry. Failed factories remain
+inspectable through `retained_execution_job()`; losing a caller job alias cannot
+replace the original job or its thread. No API accepts a callback, target, command,
+body, descriptor, result, port, thread name or new cut. Once a job is prepared,
+the source's synchronous `execute()` is reserved for that job's actual thread.
+Caller reentry refuses before consuming the execution or canceling the job.
+
+`start()` claims once before current checks and marks the native attempt before
+calling the actual thread's start. The target repeats the original execution
+checks and uses the same retained VM, original port, cut and cancellation. A
+constructor or preflight failure before the native attempt proves no native
+borrower; such an unused job can retire without a join. Once the native call has
+been attempted, a raised exception with no identity is uncertain, including a
+`RuntimeError`. Neither a missing identity nor an entry/exit flag, retained result
+or nonliving-thread observation substitutes the actual join. There is no start
+retry or detached reaper.
+
+Source `close()` sets stop and returns `MailboxVmJobPending` while native thread
+custody remains unresolved, including before target entry and after its body
+returns. It retains every outer file and startup import. It never joins under
+the source lock. `join()` uses the original thread's uninterrupted native join;
+a join failure records the exact cause, stops admission and returns pending
+custody. Concurrent or same-thread cleanup also remains pending. A successful
+join retires only this job's thread borrow. `joined`/`retired` are observation
+DATA, with no source-use, completion, known-unused or refund permission.
+
+The pending object retains the same actual job/startup. Its `finish_cleanup()`
+sets stop, consumes that original join and then closes the same source scopes;
+it cannot start or renew work. Unknown startup may require a later native
+acknowledgement or the original outer process owner; cleanup has no new work
+allowance or hard completion bound. Actual returned VM observations and the
+exact private first error remain retained, including when a start/join fault
+accompanies later VM DATA. Additional causes remain private and ordered on the
+job. Cleanup does not rewrite them or upgrade the original uncertainty.
+
+Fourteen focused controls pass with original native startup/full413,136-byte
+input/file scopes and actual diagnostic children/threads under small controlled
+boot/runtime/metric inputs. They cover alias loss, unused jobs, constructor and
+preflight failures, actual cut, close during construction/before entry/during an
+actual child, delayed uncertain start with no identity, an exception after a real
+child starts, same-thread cleanup and interrupted join after retained results.
+Every native thread/child is joined and descriptors drain. No actual VM/SDK,
+Node/SQL grant, source POST, paid call or accounting is qualified. First-Call
+controller composition and the sole parent reader/answer publisher remain next;
+the fixed main still uses preparation/EOF.
 
 Environment preparation claims before SQL waits and retains the installed program,
 private work/cache and actual `Command` before the final wait. Canceled or failed

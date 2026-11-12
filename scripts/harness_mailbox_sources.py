@@ -1,4 +1,4 @@
-"""Original protected mailbox profile/certificate sources; no key or execution."""
+"""Original protected mailbox sources/VM bridge; no key or Node authority."""
 from contextlib import ExitStack
 import threading
 import weakref
@@ -35,6 +35,8 @@ class _ProfileSources:
         self.runtime = self.provider = self.certificate = self.certificate_directory = None
         self.artifacts = self.boot = self.work = self.marker = self.vm = None
         self.producer = None
+        self.execution_attempted = False
+        self.execution_active = self.execution_result = None
         self.work_attempted = self.work_prepared = False
         self.prepared = self.closed = self.finished = False
         self.primary = None
@@ -73,6 +75,12 @@ class _ProfileSources:
         with self.lock:
             self.closed = True
             if not self.finished:
+                if self.execution_active is not None:
+                    from harness_mailbox_producer_execution import MailboxProducerExecutionPending
+                    # No native wait under state.lock. The complete invocation
+                    # must return before any borrowed profile/work FD retires.
+                    raise MailboxProducerExecutionPending(
+                        MailboxProfileSources._alias(self.startup(), self))
                 if self.producer is not None:
                     from harness_mailbox_producer_inputs import _MailboxProducerPending
                     try:
@@ -190,7 +198,27 @@ class MailboxProfileSources(_PrivateOwner):
     @property
     def private_causes(self):
         state = self._state
-        return tuple(([state.primary] if state.primary is not None else []) + state.errors)
+        causes = ([state.primary] if state.primary is not None else []) + state.errors
+        if state.execution_attempted and state.vm is not None:
+            for error in state.vm.private_causes:
+                if not any(prior is error for prior in causes):
+                    causes.append(error)
+        return tuple(causes)
+
+    def execute(self):
+        """Once execute this original's VM after actual execution reception.
+
+        Synchronous invocation; its caller retains/joins any calling thread.
+        Actual VM cleanup completes before return, and observations remain DATA.
+        No command, port, body, descriptor, result or cut can be supplied.
+        """
+        from harness_mailbox_producer_execution import _execute
+        return _execute(self)
+
+    @property
+    def execution_result(self):
+        """Actual retained VM observation DATA, including after source close."""
+        return self._state.execution_result
 
     def prepare_work(self):
         """Once prepare boot/private VM files from this actual startup only.

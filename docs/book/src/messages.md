@@ -4834,9 +4834,9 @@ source endpoint would reach the guest rather than the source child sharing that
 endpoint.
 
 The source's existing receiver retains its actual received capsule. The original
-mailbox producer must retain its Call/input files and exact publisher slot while
-performing the once export. That original producer/export interface is the next
-implementation prerequisite for consumer lease coupling. The legacy
+mailbox producer retains its Call/input files and exact publisher slot while
+performing the once export described below. Consumer lease coupling uses that
+original interface. The legacy
 `GuestInputSender` requires its exact legacy `GuestBrokerCall`; protocol5 mailbox
 labels cannot substitute an original owner. Producer preparation may precede
 consumer continuation, while actual execution still requires completed consumer,
@@ -5112,11 +5112,59 @@ a publication phase grants no next-call permission. Original source coupling/
 fresh grant, actual-key reflection, provider execution,
 accounting and complete qualification remain separate. The default mailbox main
 retains its existing preparation/EOF flow. The original worker review now contains
-98 sources/897,557 bytes; the separate source main remains50 sources/369,906 bytes.
-Both records include the307-entry local module namespace. The
-selected review now contains489 inputs; only its shared serial-startup hash
-changes. Runtime qualification identifiers stay unchanged; these static records
+99 sources/901,481 bytes; the separate source main remains50 sources/369,906 bytes.
+Both records include the308-entry local module namespace. The
+selected review contains494 inputs. Runtime qualification identifiers stay
+unchanged; these static records
 confer no source-origin, Node, VM, provider or spending authority.
+
+The original profile-source owner also exposes a synchronous execution bridge:
+
+```python
+# Actual startup has received the full input; the same source prepared its work.
+# The parent has received Ready and published the matched Execute frame.
+startup.receive_execution()
+source = startup.retained_profile_sources()
+observed = source.execute()  # No arguments; one original invocation only.
+assert source.execution_result is observed
+answer_data = observed.answer_data()  # Bounded observation DATA.
+```
+
+`source.execute()` claims the original attempt before checks or runtime query. It
+requires the actual startup's clock/Ready publications, received execution DATA,
+complete prepared work and same retained VM. It derives the host control port
+from that original offer and calls that VM under its inherited first cut and
+cancellation. No caller can supply command, port, files, result, pause mode or a
+replacement cut. Missing Execute, cancellation, expiry or changed original files
+refuses without starting a runtime query or child. A failed attempt stays spent;
+a duplicate cannot cancel or restart the original active invocation.
+
+The source retains the active invoking thread before checks. Source `close()`
+sets stop and raises `MailboxProducerExecutionPending` while that invocation is
+active, preserving all outer file and startup import scopes. It does not wait
+under the source lock. The pending object holds the same original source/startup;
+`finish_cleanup()` only retries cleanup after invocation return. Startup
+`finish()` likewise remains pending while those scopes are held. The caller must
+retain and join any thread it uses to invoke this synchronous API before retiring
+its borrowed owners; the source's invocation barrier does not perform that join.
+
+The actual VM consumes pending child cleanup before returning or raising. Source
+`private_causes` preserves the first actual exception and the VM's exact private
+causes. `execution_result` retains an actual returned `MailboxVmResult`, including
+observation DATA arriving after cancellation or the cut, and remains readable
+after source close. This cannot establish a fresh grant, known usage, completion
+or refundable work.
+
+Nine focused controls pass with original native startup pipes, complete413,136-byte
+input and real held work/FIFO files. Small controlled boot/runtime pins and
+metrics use actual diagnostic children to exercise normal execution, derived argv,
+once use, missing Execute, cut, cancellation, same-byte replacement, query error,
+same-thread close, active-child close and pending reaper recovery. Children and
+parent/caller threads are joined, with no descriptor leftovers. These controls
+execute no actual VM, firmware/SDK, Node/SQL admission or provider POST. The fixed
+main still uses preparation/EOF. Original Call/private-reply transport and the
+retained thread coordinator remain the next execution slices before activation
+and original producer-backed qualification.
 
 Environment preparation claims before SQL waits and retains the installed program,
 private work/cache and actual `Command` before the final wait. Canceled or failed

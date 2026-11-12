@@ -38610,13 +38610,79 @@ silently promoted.
                 Original consumer coupling3.2 resumes; later ordered calls4.2.3.2
                 remain pending on actual completion/execution, not qualified.
           - ID: `PEER-COLLAB.4.4.6.4.3`
-            Status: `pending`
+            Status: `active`
             Goal: actual once producer execution/SDK/guest/native Call and reply
               path after complete consumer/coupling/grant contracts; retain Child/
               threads/first errors/cut/answers before original accounting/joins.
             Acceptance: decompose actual runtime/Call interfaces after4.2/3,
               focused synthetic positive/refusal/cancel/join/unknown and original
               source custody, no provider/paid/full truth from DATA or phases.
+            Decomposition before code:1 original no-argument synchronous VM
+              execution bridge and active invocation/outer-scope cleanup;
+              2 original Call-bound private response read and exact guest reply
+              transport;3 retained VM/controller threads and first-call execution
+              coordination/parent stop/answer publication;4 fixed main activation
+              and focused actual original producer/Node/SQL/source/native proof.
+              Later ordered calls4.2.3.2 require actual completion/accounting3.3,
+              not a phase reset. Broad/full9 remains after feature implementation.
+            - ID: `PEER-COLLAB.4.4.6.4.3.1`
+              Status: `done`
+              Owner: REASONBRAID-REPAIR-1398 before code; clean4e788f9f/hooks225s/
+                brief0/main ahead118. Previous turn completed fresh original
+                source admission interface; actual original qualification pending.
+              Goal: no-argument original source VM execution after actual received
+                execution publication and complete original prepared inputs.
+                Claim/active scope before checks/query; derive actual VM/port/cut,
+                no caller command/body/FD/result/new cut. Root close stops and
+                retains all outer scopes until invocation returns; first causes
+                and actual result/capture remain DATA. Caller joins its actual
+                thread; coordinator3 later retains that thread before start.
+              Owned candidate control defect: first9-case run has one failure/
+                one timeout. Existing live() census records S_IFMT(mode), new
+                check compared full st_mode; false held-FD failure also occurs
+                before injected native reaper on every pending recovery retry.
+                Source reader contract/actual process census identify this as a
+                control defect, no product early-close or historical attribution.
+                Fix mode discriminator and consume native child before raising
+                any future cleanup-predicate failure; tighten refusal error types.
+                Before: target/mailbox-producer-execution_2026-11-12/focused-uht86d_k/.
+              Acceptance: real original startup/file/FIFO binding plus actual
+                owned diagnostic child with controlled small runtime pins/metrics;
+                duplicate/missing/canceled/replaced/cut/active-close/query/refusal/
+                pending cleanup controls, no full VM/SDK/Node/paid qualification.
+              Completion: original no-argument synchronous source.execute claims
+                before checks/query, derives actual retained VM/port/cut, retains
+                active invocation/first causes/result DATA. Active close stops and
+                keeps outer scopes until return; caller owns actual thread join.
+                Nine native controls0/12.224210916s; small controlled boot/runtime/
+                metrics, real diagnostic children/threads/reaps, no VM/SDK/Node/
+                provider proof. FD-type control defect fixed and verified. Next2
+                original private reply transport;3 coordinator/4 activation pending.
+            - ID: `PEER-COLLAB.4.4.6.4.3.2`
+              Status: `pending`
+              Goal: once original Call/frozen private reply consumer and guest
+                FIFO response publication from actual retained full source bytes,
+                fixed bounds/digests/Call match/first errors/cut/outer custody.
+              Acceptance: actual native pipe/full-body/partial/refusal/cancel/
+                alias/current/source/joins; no metadata-derived accounting or
+                completion credit and no legacy GuestBrokerCall widening.
+            - ID: `PEER-COLLAB.4.4.6.4.3.3`
+              Status: `pending`
+              Goal: root-retained actual VM/controller/parent-reader threads
+                before starts, original first-request/Call/export/reply flow,
+                bounded answer DATA, actual joins and pending/unknown recovery.
+              Acceptance: decompose before code; actual handles preserved through
+                failed/unknown starts and canceled observers, no wait under root
+                locks, original immutable cut, no source grant from phases.
+            - ID: `PEER-COLLAB.4.4.6.4.3.4`
+              Status: `pending`
+              Goal: fixed no-argument main consumes actual received Execute
+                through completed coordinator, then actual original producer/
+                Node/SQL/source admission/handoff/joins qualification.
+              Acceptance: existing EOF path, actual pinned VM/SDK first Call and
+                native positive/refusal/stop/unknown controls. Consume original
+                grant3.2.4.2.3.3.2/handoff3.3.2/agreement/composed owners from
+                actual producer evidence; no source-only or old diagnostic promotion.
         - ID: `PEER-COLLAB.4.4.6.5`
           Status: `pending`
           Goal: compose actual host seam with Node5.5.2.2.2 start phase under same
@@ -42580,7 +42646,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.3` | `pending` | Original same-consumer fresh CheckStart/once Dispatch API implemented/typechecked with focused claim/resource/refusal controls. Next decompose actual producer execution; successful original grant3.2.4.2.3.3.2 and handoff/agreement/composed/full proof require that actual producer. Default preparation/EOF unchanged |
+| 1 | `PEER-COLLAB.4.4.6.4.3.2` | `pending` | Original no-argument synchronous VM bridge implemented with nine native lifecycle controls; caller joins its thread, actual VM/SDK/Node qualification pending. Next original Call-bound private-reply read/guest response transport, then retained coordinator and fixed main activation. Original grant/handoff/agreement/composed/full proof remains separately owned; default preparation/EOF unchanged |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -77407,3 +77473,77 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   memory_pressure sampled before jobs1; no peak/benchmark or full qualification
   claim. Full9 deferred, no broad between-slice gate/push/external writes.
 - Commit: REASONBRAID-REPAIR-1397 (leaf PEER-COLLAB.4.4.6.3.2.4.2.3.3.1).
+
+
+## Commit acceptance — PEER-COLLAB.4.4.6.4.3.1
+
+- Change record: 2026-11-12 | REASONBRAID-REPAIR-1398 | Bind original received execution to the retained VM invocation
+- Behavior: MailboxProfileSources.execute takes no arguments and claims the
+  original attempt/active invoking thread before checks or runtime query. It
+  requires actual original clock/Ready/received Execute and complete prepared
+  files, derives the retained VM and original port, and preserves the first cut.
+  Active source close sets stop and returns typed cleanup pending without waiting
+  under the source lock; all startup/outer file scopes stay held until invocation
+  return. Actual VM child cleanup completes before return or raise. First causes
+  and any actual returned VM result remain retained observation DATA after close.
+- Limits: synchronous bridge only. Caller retains/joins its actual invoking
+  thread; coordinator3 later owns thread start/join. Nine native controls use
+  real original startup/file/FIFO owners and real diagnostic children, with small
+  controlled runtime/boot/metrics. No actual VM/firmware/SDK/Node/SQL/provider/
+  paid/accounting proof or fixed-main activation. Original Call-bound reply2,
+  coordinator3 and activation/original positive4 precede producer-backed grant/
+  handoff/agreement/composed qualification. Broad/full9 remains deferred.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — clean4e788f9f/main ahead118/hooks225s/brief0 before
+  task decomposition and code. Read original source/work/VM/startup/received
+  Execute contracts, pending native cleanup and existing real thread custody,
+  relevant book and roadmap. Existing VM library takes a port; original source
+  has no once no-argument bridge requiring its actual received Execute. A close
+  racing preflight could otherwise retire outer scopes before invocation return.
+- [x] **ROOT CAUSE** — original synchronous invocation spans runtime query,
+  file/metric checks and actual child cleanup; VM-internal custody alone cannot
+  retain the source's outer profile/work and startup imports before VM claim.
+  Source close must not wait while holding a lock needed by final checks. The
+  native final log reports all9 tests OK and execution_retained:true, no leftovers.
+  Initial control run exits1/36.148957250s at
+  target/mailbox-producer-execution_2026-11-12/focused-uht86d_k/:
+  existing live() stores S_IFMT(mode), but new control compared full st_mode.
+  That false assertion also preceded every injected reaper retry and caused a
+  timeout. Native process census found no remaining diagnostic child; no product
+  early-close or historical failure cause is inferred.
+- [x] **FIX** — source state retains claim/active thread before guard or wait;
+  exact original startup/files/VM and actual Execute checked before derived
+  execute(port). No root/source lock spans native runtime waits. Finally clears
+  active invocation only after actual return/raise; result DATA can survive stop.
+  Pending cleanup holds actual original aliases, retries cleanup only and renews
+  nothing. Duplicate refuses before error/stop mutation. First source cause and
+  actual VM private causes are identity-preserved. Repair control mode comparison,
+  require exact refusal class, and reap native child before propagating any
+  future cleanup-predicate assertion so a failed control cannot block reaping.
+- [x] **ADDRESSED / FOCUSED CHECK** — canonical project_env python3 -B
+  scripts/run_python_tests.py discover -s scripts/tests -p
+  test_harness_mailbox_producer_execution.py -v exits0/12.224210916s;
+  Ran9 tests in11.691s, OK. Log/receipt
+  target/mailbox-producer-execution_2026-11-12/final-9zkucmhy/.
+  Normal actual diagnostic child returns exact original input hash and answer;
+  argv spy observes only actual VM arguments/derived original port. Missing
+  Execute/cancel/expired cut/same-byte input replacement start no query/child.
+  Exact query error remains first, no retry. Duplicate cannot stop active call.
+- [x] **NO REGRESSION / FOCUSED CHECK** — same9-case bank passes same-thread
+  close and active-child close with original FD identities held, actual thread
+  join and confirmed native reaping before outer cleanup. Injected first reaper
+  failure retains same child and original files through actual second cleanup,
+  propagating same first error. Every case joins parent/caller threads, drains
+  descriptor census to baseline and leaves synthetic credential unopened.
+  Each interpreter has fresh private empty bytecode lookup. Final records show
+  actual_vm_qualified:false/default_worker_activated:false in every case.
+- [x] **LOCKSTEP** — book explains no-argument usage, pending cleanup, caller
+  join, exact private cause/result retention, DATA and qualification limits.
+  Correct encountered stale producer/export prerequisite text to the implemented
+  interface. Memory/index/frontier resume reply2; no parent execution closure.
+  Reviewed new bridge plus changed source owner move worker98/897557 to99/901481;
+  separate source50/369906 unchanged, both namespaces307 to308. Qualification ids
+  unchanged; normal static gates check selected494. Derive book; normal hooks,
+  commit/brief0/clean before next leaf. Small native child controls are serial;
+  no actual VM/benchmark/full CI/push, submodule or external write.
+- Commit: REASONBRAID-REPAIR-1398 (leaf PEER-COLLAB.4.4.6.4.3.1).

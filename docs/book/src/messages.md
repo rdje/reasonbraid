@@ -2625,8 +2625,9 @@ filtered. Its sampled observations and explicit limits are recorded under
 `PEER-COLLAB.4.4.6.4.3.4.2.1`; these are not a peak-memory or benchmark claim.
 The control does not inspect whether a VM entered before stop or supply a
 successful VM/SDK first Call. The separate unchanged-main pinned VM/SDK diagnostic
-below now passes under `PEER-COLLAB.4.4.6.4.3.4.2.2.1`; directly affected runtime
-stop/refusal remains under child2, with original source-use/grant and composed/terminal
+below now passes under `PEER-COLLAB.4.4.6.4.3.4.2.2.1`; native parent stop also
+passes as described below. Private-response/current-source refusal remains under
+`PEER-COLLAB.4.4.6.4.3.4.2.2.2.2`, with original source-use/grant and composed/terminal
 qualification still separately owned. Python diagnostic-main evidence remains
 distinct from this original Rust publication/cleanup result.
 
@@ -5807,16 +5808,58 @@ has 413,136 input bytes, a 511,115-byte SDK request, all eight source leases,
 1,181,558 fixed SSE bytes and the complete 65,536-byte answer. Worker and peer
 exit0; the lifecycle reports joined/reaped completed VM observations. Host
 network canaries pass before and after; the fixture receives zero provider
-POSTs, and no credential file is installed. Ten focused controls cover the
+POSTs, and no credential file is installed. Sixteen focused controls cover the
 report judge, foreign/mismatched labels, false cleanup/authority claims, strict
 integer types, bounded/partial/expired pipe reads, the actual bootstrap roles
-and refusal of invalid peer paths before even an error-log write.
+and refusal of invalid peer paths before even an error-log write. They also
+falsify the parent-stop claims described next.
 
 This is one pinned native diagnostic positive, not an original Rust Node/source
-grant or a TLS/provider/paid/accounting qualification. Runtime stop/refusal
-controls remain under `PEER-COLLAB.4.4.6.4.3.4.2.2.2`; original Node/SQL/source
+grant or a TLS/provider/paid/accounting qualification. Parent stop is covered
+next; private-response/current-source refusal remains under
+`PEER-COLLAB.4.4.6.4.3.4.2.2.2.2`. Original Node/SQL/source
 coupling and fresh grants remain under child3, terminal reception under
 `PEER-COLLAB.4.4.6.5`, and post-feature full verification under `.4.4.9`.
+
+#### Stop the actual VM through the original parent pipe
+
+The same diagnostic now accepts two driver scenarios, while its fixed worker
+main remains unchanged. After fresh RAM admission for each native job, use:
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/probe_harness_mailbox_worker.py \
+  --parent-stop parent-eof \
+  target/harness-gateway-probes/guest-composite/f7fa13e6ec564b42b6b6b700e6268427
+python3 -B scripts/project_env.py python3 -B scripts/probe_harness_mailbox_worker.py \
+  --parent-stop parent-extra \
+  target/harness-gateway-probes/guest-composite/f7fa13e6ec564b42b6b6b700e6268427
+```
+
+Both scenarios first receive the real SDK request and eight actual source
+leases and independently match the full original input. The peer keeps its
+reply writer and leases open without sending any response. The driver then
+closes the original parent input or writes one unexpected `!` byte. It reads
+the complete terminal stream and consumes the actual worker wait before
+releasing the peer with a cleanup-only command. This ordering excludes source
+EOF as the stop stimulus. Cleanup closes all eight leases and waits for the
+peer; fixture-thread/socket and parent-descriptor checks also pass.
+
+The two current native controls pass with one 434-byte lifecycle frame, zero
+answer bytes, worker exit1 and peer exit0. The VM thread is joined, its direct
+child is reaped and group signals are confirmed; its outcome is `cancelled`.
+The VM's own exit status is0 in both observations. That status alone cannot
+establish a completed answer, successful work or known-unused accounting.
+
+The lifecycle honestly retains `output_complete: false` and
+`final_cpu_observed: false`. The monitor checks cancellation before its next
+sample/drain, then signals and reaps; it does not invent completion observations
+after cancellation. The positive judge still requires completed output and a
+final CPU observation, while these stop controls require their actual false
+values. Both require the actual native joins and independent request/lease
+observations. The raw `terminal.frames`, input, request and report remain in
+the private diagnostic directory. Copied lifecycle fields cannot grant source
+use, successful Node receipt, budget credit or a refund. Original source and
+full qualification remain under the separate owners above.
 
 Environment preparation claims before SQL waits and retains the installed program,
 private work/cache and actual `Command` before the final wait. Canceled or failed

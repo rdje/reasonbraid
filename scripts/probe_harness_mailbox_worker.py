@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Actual fixed mailbox main/VM/SDK first Call; synthetic reply DATA, no Node grant."""
+"""Actual fixed-main VM/SDK positive and parent stop; diagnostic DATA, no Node grant."""
 import array
 from contextlib import ExitStack, contextmanager
 import errno
@@ -41,6 +41,8 @@ from probe_harness_mailbox_input import sample_bytes, ANSWER
 
 ROOT = Path(__file__).resolve().parents[1]
 SCOPE = 'actual-fixed-mailbox-main-vm-sdk-first-call'
+PARENT_SCOPE = 'actual-fixed-mailbox-main-vm-sdk-parent-stop'
+PARENT_CASES = frozenset(('parent-eof', 'parent-extra'))
 MAIN = 'scripts/harness_mailbox_worker.py'
 STARTUP_MS = 30000
 
@@ -186,17 +188,20 @@ def _peer(bridge_fd, cut, relative):
                     'request_bytes': len(request), 'request_sha256': hashlib.sha256(request).hexdigest(),
                     'input_sha256': hashlib.sha256(original).hexdigest(), 'final_user_matches': True}
                 print(json.dumps(peer, separators=(',', ':')), flush=True)
-                if _read(0, 1, cut) != b'G':
+                command = _read(0, 1, cut)
+                if command not in (b'G', b'C'):
                     raise store.Refused('diagnostic response continuation refused')
-                response = full_response(ANSWER)
-                metadata = response_frame({'protocol': 5, 'kind': 'mailbox_source_response', 'call': row,
-                    'response_bytes': len(response), 'response_sha256': hashlib.sha256(response).hexdigest()})
-                _write(writer._fd, metadata+response, cut)
+                response = b''
+                if command == b'G':
+                    response = full_response(ANSWER)
+                    metadata = response_frame({'protocol': 5, 'kind': 'mailbox_source_response', 'call': row,
+                        'response_bytes': len(response), 'response_sha256': hashlib.sha256(response).hexdigest()})
+                    _write(writer._fd, metadata+response, cut)
                 capsule.check()
                 fds = list(capsule._fds); capsule.close(); capsule = None
                 if not _closed(fds):
                     raise store.Refused('diagnostic source leases remain open')
-                peer.update(response_bytes=len(response), leases_closed=True)
+                peer.update(response_bytes=len(response), leases_closed=True, cleanup_only=command == b'C')
                 work.create_file('peer-observations.json', json.dumps(peer).encode(), maximum=4096)
         finally:
             if capsule is not None:
@@ -225,6 +230,7 @@ def qualifies(row):
             and type(peer['response_bytes']) is int and peer['response_bytes'] == len(full_response(ANSWER))
             and call.work.startswith(row['work']+'/provider-attempts/mailbox-call-')
             and peer['final_user_matches'] is True and peer['leases_closed'] is True
+            and peer['cleanup_only'] is False
             and life['vm_thread'] == 'joined' and life['source_sequence'] == 1
             and life['call_flow_completed'] is True and life['answer_published'] is True
             and life['failure_observed'] is False and life['work_stopped'] is True
@@ -244,17 +250,64 @@ def qualifies(row):
         return False
 
 
-def probe(artifact_relative):
+def qualifies_parent_stop(row):
+    """Judge two actual parent-stop diagnostics' DATA, never Node completion."""
+    try:
+        life = row['lifecycle']; capture = life['capture']; peer = row['peer']
+        call = parse_call(_json_frame(row['call'])[4:])
+        parse_lifecycle_frame(call.scope_id, _json_frame(life))
+        return (row['scope'] == PARENT_SCOPE and row['parent_stop'] in PARENT_CASES
+            and type(row['input_bytes']) is int and row['input_bytes'] == MAX_MAILBOX_BYTES
+            and row['input_sha256'] == hashlib.sha256(sample_bytes()).hexdigest()
+            and type(row['worker_exit']) is int and row['worker_exit'] == 1
+            and type(row['peer_exit']) is int and row['peer_exit'] == 0
+            and type(peer['leases']) is int and peer['leases'] == 8
+            and type(peer['sequence']) is int and peer['sequence'] == call.sequence == 1
+            and peer['scope_id'] == call.scope_id and peer['input_sha256'] == call.input_sha256 == row['input_sha256']
+            and type(peer['request_bytes']) is int and peer['request_bytes'] == call.request_bytes
+            and peer['request_sha256'] == call.request_sha256
+            and call.work.startswith(row['work']+'/provider-attempts/mailbox-call-')
+            and peer['final_user_matches'] is True and peer['leases_closed'] is True and peer['cleanup_only'] is True
+            and type(peer['response_bytes']) is int and peer['response_bytes'] == 0
+            and life['vm_thread'] == 'joined' and life['source_sequence'] == 1
+            and life['call_flow_completed'] is False and life['answer_published'] is False
+            and life['failure_observed'] is True and life['work_stopped'] is True
+            and capture['outcome'] == 'cancelled'
+            and all(capture[key] is True for key in ('direct_child_reaped', 'group_signals_confirmed',
+                'input_and_boot_reverified'))
+            and capture['output_complete'] is False and capture['final_cpu_observed'] is False
+            and type(row['answer_stream_bytes']) is int and row['answer_stream_bytes'] == 0
+            and type(row['terminal_frame_count']) is int and row['terminal_frame_count'] == 1
+            and all(row[key] is True for key in ('worker_joined', 'peer_joined', 'fixture_thread_joined',
+                'fixture_socket_closed', 'parent_descriptors_closed', 'host_control_before', 'host_control_after',
+                'main_source_unchanged', 'private_lookups_empty', 'credential_unopened', 'ready_received',
+                'parent_stimulus_after_full_request', 'peer_alive_before_stimulus',
+                'peer_alive_after_worker_join', 'peer_cleanup_after_worker_join'))
+            and type(row['main_source_sha256']) is str and DIGEST.fullmatch(row['main_source_sha256']) is not None
+            and type(row['provider_posts']) is int and row['provider_posts'] == 0
+            and all(row[key] is False for key in ('runtime_substitution', 'main_wrapper',
+                'node_original_qualified', 'source_grant_qualified', 'production_mailbox_qualified', 'full_verification'))
+            and 'answer_bytes' not in row and 'answer_sha256' not in row and 'error' not in row)
+    except (KeyError, TypeError, ValueError, AttributeError, store.Refused):
+        return False
+
+
+def probe(artifact_relative, *, parent_stop=None):
     relative_path(artifact_relative)
+    if parent_stop is not None and (type(parent_stop) is not str or parent_stop not in PARENT_CASES):
+        raise store.Refused('fixed diagnostic parent-stop case required')
     relative = 'target/harness-gateway-probes/mailbox-fixed-main/'+uuid.uuid4().hex
     raw = sample_bytes()
     source_hash = hashlib.sha256((ROOT/MAIN).read_bytes()).hexdigest()
-    report = {'scope': SCOPE, 'work': relative, 'artifacts': artifact_relative,
+    report = {'scope': SCOPE if parent_stop is None else PARENT_SCOPE, 'work': relative, 'artifacts': artifact_relative,
         'input_bytes': len(raw), 'input_sha256': hashlib.sha256(raw).hexdigest(),
         'main_source_sha256': source_hash, 'runtime_substitution': False, 'main_wrapper': False,
         'node_original_qualified': False, 'source_grant_qualified': False,
         'production_mailbox_qualified': False, 'full_verification': False}
+    if parent_stop is not None:
+        report['parent_stop'] = parent_stop
     worker = peer = None
+    worker_joined = False
     errors, parent_fds = [], []
     fixture = None
     with store.Directory.root() as root, root.walk(relative, create=True, private=True) as work:
@@ -323,14 +376,34 @@ def probe(artifact_relative):
                             raise store.Refused('bounded diagnostic peer acknowledgement required')
                         line.extend(_read(peer.stdout.fileno(), 1, cut))
                     report['peer_ready'] = strict_json(bytes(line))
-                    _write(peer.stdin.fileno(), b'G', cut); peer.stdin.close()
-                    answer = bytearray(); lifecycle = None
+                    ready_peer = report['peer_ready']
+                    if (ready_peer.get('scope_id') != call.scope_id or ready_peer.get('sequence') != call.sequence
+                            or ready_peer.get('leases') != 8 or ready_peer.get('request_bytes') != call.request_bytes
+                            or ready_peer.get('request_sha256') != call.request_sha256
+                            or ready_peer.get('input_sha256') != call.input_sha256
+                            or ready_peer.get('final_user_matches') is not True):
+                        raise store.Refused('actual full request/source peer acknowledgement required')
+                    if parent_stop is None:
+                        _write(peer.stdin.fileno(), b'G', cut); peer.stdin.close()
+                    else:
+                        report['peer_alive_before_stimulus'] = peer.poll() is None
+                        if parent_stop == 'parent-eof':
+                            incoming.close()
+                        else:
+                            _write(incoming.fileno(), b'!', cut)
+                        report['parent_stimulus_after_full_request'] = True
+                        # The peer still owns the reply writer and eight leases.
+                        # It receives no continuation until the actual worker wait.
+                    answer = bytearray(); terminal = bytearray(); lifecycle = None; frames = 0
                     while True:
                         frame = _frame(outgoing.fileno(), cut, eof=True)
                         if frame is None:
                             break
                         if lifecycle is not None:
                             raise store.Refused('no frame after diagnostic lifecycle allowed')
+                        if len(terminal)+len(frame) > MAX_STREAM_BYTES+1028:
+                            raise store.Refused('bounded diagnostic terminal stream required')
+                        terminal.extend(frame); frames += 1
                         if strict_json(frame[4:]).get('kind') == 'guest_mailbox_lifecycle':
                             lifecycle = parse_lifecycle_frame(scope, frame)
                         else:
@@ -338,16 +411,29 @@ def probe(artifact_relative):
                                 raise store.Refused('bounded complete diagnostic answer required')
                             answer.extend(frame)
                     report['lifecycle'] = lifecycle.as_value() if lifecycle is not None else None
-                    result = decode_answer_frames(scope, 1, bytes(answer))
-                    if result['kind'] != 'answer':
-                        raise store.Refused('actual diagnostic answer required')
-                    work.create_file('answer.raw', result['body'], maximum=65536)
-                    report.update(answer_bytes=len(result['body']), answer_sha256=hashlib.sha256(result['body']).hexdigest())
+                    work.create_file('terminal.frames', bytes(terminal), maximum=MAX_STREAM_BYTES+1028)
+                    report.update(answer_stream_bytes=len(answer), terminal_frame_count=frames)
+                    if parent_stop is None:
+                        result = decode_answer_frames(scope, 1, bytes(answer))
+                        if result['kind'] != 'answer':
+                            raise store.Refused('actual diagnostic answer required')
+                        work.create_file('answer.raw', result['body'], maximum=65536)
+                        report.update(answer_bytes=len(result['body']), answer_sha256=hashlib.sha256(result['body']).hexdigest())
+                    else:
+                        _finish(worker); worker_joined = True
+                        report.update(worker_joined=True, worker_exit=worker.returncode)
+                        report['peer_alive_after_worker_join'] = peer.poll() is None
+                        _write(peer.stdin.fileno(), b'C', cut); peer.stdin.close()
+                        report['peer_cleanup_after_worker_join'] = True
                     report['host_control_after'] = host_positive(port, 'after')
                 finally:
                     original = sys.exception()
                     incoming.close()  # Ends admission before any diagnostic cleanup wait.
+                    if peer is not None and peer.stdin is not None:
+                        peer.stdin.close()  # On failure, end a still-held continuation wait.
                     for child, name in ((peer, 'peer'), (worker, 'worker')):
+                        if name == 'worker' and worker_joined:
+                            continue
                         try:
                             _finish(child)
                             report[name+'_joined'] = child is not None
@@ -372,7 +458,7 @@ def probe(artifact_relative):
         report['private_lookups_empty'] = all(not list((ROOT/relative/name).iterdir()) for name in ('worker-lookup', 'peer-lookup'))
         report['credential_unopened'] = not (ROOT/relative/'credentials/unopened.key').exists()
     report['parent_descriptors_closed'] = _closed(parent_fds)
-    report['diagnostic_qualified'] = qualifies(report)
+    report['diagnostic_qualified'] = (qualifies if parent_stop is None else qualifies_parent_stop)(report)
     (ROOT/relative/'report.json').write_text(json.dumps(report, indent=2)+'\n')
     return report
 
@@ -386,8 +472,11 @@ if __name__ == '__main__':
         except BaseException:
             (ROOT/sys.argv[4]/'peer-error.log').write_text(traceback.format_exc())
             raise SystemExit(1) from None
+    elif len(sys.argv) == 4 and sys.argv[1] == '--parent-stop':
+        result = probe(sys.argv[3], parent_stop=sys.argv[2]); print(json.dumps(result, indent=2))
+        raise SystemExit(0 if result['diagnostic_qualified'] else 1)
     elif len(sys.argv) == 2:
         result = probe(sys.argv[1]); print(json.dumps(result, indent=2))
         raise SystemExit(0 if result['diagnostic_qualified'] else 1)
     else:
-        raise SystemExit('one repository-relative mailbox artifact directory required')
+        raise SystemExit('mailbox artifact directory; optional --parent-stop parent-eof|parent-extra required')

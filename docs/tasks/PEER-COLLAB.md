@@ -39171,13 +39171,72 @@ silently promoted.
                       FDs consumed.10 focused controls pass; runtime refusal/stop
                       child2 remains next. No original Node/source/paid/full grant.
                   - ID: `PEER-COLLAB.4.4.6.4.3.4.2.2.2`
-                    Status: `pending`
+                    Status: `active`
+                    Owner: REASONBRAID-REPAIR-1410 before source; clean742ed3e2,
+                      normal R1409 hooks233s/brief0/native handoff OK/ahead130.
+                      Previous goal turn made progress: actual pinned positive.
                     Goal: directly affected current runtime stop/refusal through
                       same fixed main with actual pinned VM, retaining first cut,
                       actual error/unknown observations and all native custody.
                     Acceptance: bounded source/current/refusal/parent-stop cases
                       based on completed positive, fresh RAM admission and actual
                       logs/joins; no full9 or original Node/source3 promotion.
+                    Decomposition before code:1 actual parent EOF/extra byte
+                      after the full SDK request and actual eight leases, with
+                      reply pipe held open until native main terminal/exit;
+                      proves parent stop without competing source EOF.2 actual
+                      private response/current source refusal controls, based on
+                      retained positive/parent-stop driver; decompose at entry.
+                    - ID: `PEER-COLLAB.4.4.6.4.3.4.2.2.2.1`
+                      Status: `done`
+                      Owner: REASONBRAID-REPAIR-1410 before source.
+                      Goal: actual pinned unmodified fixed-main parent EOF and
+                        unexpected byte after its real SDK Call/full input/eight
+                        leases, consumed original VM/worker/peer/fixture cleanup.
+                      Acceptance: peer keeps reply writer and actual leases open
+                        until main terminal/exit, so source EOF cannot be stop
+                        stimulus. Require no answer, joined/reaped canceled VM
+                        lifecycle, failure DATA, worker exit1, peer cleanup exit0,
+                        original30s cut/no runtime substitutions. Small judge/
+                        cleanup-command controls plus fresh RAM-admitted native
+                        positive and both stop cases. Source/grant/full stays open.
+                      Discovery/owned correction: initial parent-eof-5xvgqxhz
+                        native scope stops/reaps VM and worker while peer remains
+                        alive; lifecycle is canceled/no answer, but diagnostic
+                        judge wrongly requires completed-output/final-CPU flags.
+                        Actual harness_monitored_worker._run checks stop_reason
+                        before sampling/draining; cancel breaks before setting
+                        these flags, then kill_and_reap confirms group signals/
+                        actual wait. Preserve false/false uncertainty in the stop
+                        judge, keep true/true required for positive. VM exit0 is
+                        observed after cancellation, never successful work or
+                        known-unused credit. Initial batch stops before extra
+                        case; all actual jobs consumed, native handoff OK.
+                      Result: final fresh-admitted parent EOF and extra byte both
+                        pass actual full input/SDK Call/eight leases, main exit1,
+                        sole434-byte lifecycle/no answer and canceled/reaped VM
+                        with output/final-CPU false retained. Peer alive through
+                        actual worker wait, then cleanup command/exit0/leases
+                        closed; fixture/FD scopes consumed.16 focused controls
+                        and unchanged positive branch native pass; source/current
+                        refusal child2 remains pending, original grant/full open.
+                      Live-summary repair: read current LIVE_STATUS paragraph,
+                        still claims successful pinned VM/SDK first Call pending
+                        after R1409. Correct that stale aggregate qualification
+                        limit to actual scoped diagnostic positive/parent-stop,
+                        preserving original Rust/source/composed/terminal/full/
+                        production/accounting/public selection as unqualified.
+                        Qualification-review readback also still says fixed
+                        worker emits no Call; correct that stale current summary
+                        to actual Python proof and distinct original Rust limits.
+                    - ID: `PEER-COLLAB.4.4.6.4.3.4.2.2.2.2`
+                      Status: `pending`
+                      Goal: actual private-response/current-source refusal with
+                        same fixed main, full SDK input/eight leases and native
+                        joins; retain first cut and no answer/credit on failure.
+                      Acceptance: bounded independent EOF/foreign or incomplete
+                        response/current source cases, scoped before code,
+                        per-job RAM admission and actual native receipts/logs.
               - ID: `PEER-COLLAB.4.4.6.4.3.4.3`
                 Status: `pending`
                 Goal: consume original producer-backed Node/SQL/fresh grant,
@@ -43150,7 +43209,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.3.4.2.2.2` | `pending` | Unchanged fixed-main pinned VM/firmware/SDK positive passes with full input/request/answer, eight source leases and actual joins;10 focused driver controls. Next directly affected runtime stop/refusal under fresh RAM admission and unchanged first cut; decompose at entry. Original Node/source/SQL/grant/handoff/agreement/composed proof3/reception5/full9 and public selection remain open |
+| 1 | `PEER-COLLAB.4.4.6.4.3.4.2.2.2.2` | `pending` | Actual pinned fixed-main parent EOF/extra byte pass after full SDK request/eight leases, peer held until worker exit, canceled/reaped VM/no answer and preserved incomplete-output/final-CPU DATA;16 focused controls and native positive. Next private-response/current-source refusal with fresh RAM admission and original cut; scope before code. Original Node/source/SQL/grant/handoff/agreement/composed3/reception5/full9/public selection remain open |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -79088,3 +79147,90 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   stop/refusal successor. Update book examples/limits, derive review pages and
   advance MEMORY/index to child2; normal mandatory hooks remain enabled.
 - Commit: REASONBRAID-REPAIR-1409 (leaf PEER-COLLAB.4.4.6.4.3.4.2.2.1).
+
+## Change record — PEER-COLLAB.4.4.6.4.3.4.2.2.2.1
+
+- Change record: 2026-11-12 | REASONBRAID-REPAIR-1410 | Prove actual fixed-main parent stop while the source reply remains held
+- Behavior: Extend the retained diagnostic with `--parent-stop parent-eof` and
+  `parent-extra`, preserving the unchanged no-argument fixed main, pinned native
+  HVF/QEMU/firmware/SDK, full original input and original30s cut. Wait for actual
+  SDK Call/request and eight source leases before the only stop stimulus. The
+  peer holds its reply writer and leases until the actual worker has exited and
+  its native wait is consumed; then a cleanup-only command closes those leases
+  and the peer is waited. Native terminal frames are retained as raw bounded
+  DATA. Failed driver scopes end a pending peer continuation before joining.
+- Limits: Parent EOF/extra-byte diagnostic controls and existing positive only;
+  private-response/current-source refusal remains child2, original Rust Node/
+  source/SQL/grant/handoff/agreement/composed3, reception5/full9/public selection
+  remain open. No runtime/metrics/main substitution or widened cut, provider POST,
+  paid use, full CI, benchmark, peak-RAM or known-unused/refund qualification.
+  Canceled VM exit0 is observed in both cases but proves no successful work.
+  Preserve output-complete/final-CPU false uncertainty after cancellation;
+  native joins/reaping are separate observations. Pure report judges grant no
+  original permission and cannot replace actual process/FD custody.
+- Documentation: current
+- [x] **ROOT CAUSE (WHY + WHERE)** — Original positive did not qualify runtime
+  parent stop. Reading `scripts/harness_mailbox_parent.py` identifies the sole
+  original EOF/extra-byte watcher; source EOF must be excluded by retaining its
+  actual writer until after worker wait. First actual EOF scope
+  `target/mailbox-parent-stop_2026-11-12/parent-eof-5xvgqxhz/` reports no answer,
+  canceled/reaped VM and worker exit1/peer exit0, but diagnostic exits1 because
+  its new judge wrongly demanded completion-only observations. `rg`/`sed` of
+  `scripts/harness_monitored_worker.py` locates `stop_reason` cancellation check
+  before final sampling/draining, then `owned.kill_and_reap` in cleanup. False
+  output/final-CPU fields are correct DATA, not a product defect or permission
+  to rewrite uncertainty. Correct the stop judge, retaining positive's true/true
+  requirement. First failed batch stops before extra case; native
+  `bash scripts/check_no_background_jobs.sh` prints `handoff: OK`.
+- [x] **ADDRESSED (verified)** — Final separately RAM-admitted native scopes
+  `target/mailbox-parent-stop_2026-11-12/signoff-parent-eof-of5quia0/` and
+  `target/mailbox-parent-stop_2026-11-12/signoff-parent-extra-uh40u2wq/` have actual
+  guard receipts completed/child_exit0,17:28:40–17:28:56Z and17:28:56–17:29:13Z.
+  Raw reports/work retained at
+  `target/harness-gateway-probes/mailbox-fixed-main/af47c3a224954ebd8f2c144ce49168e1/`
+  and `target/harness-gateway-probes/mailbox-fixed-main/4d9216e8ebc04c728da355ca17078aa0/`.
+  Both `diagnostic_qualified: true`, full413136 original input/511115 request,
+  actual8 leases, independent exact SDK final-user match. Exactly434 terminal
+  bytes/one matching lifecycle, zero answer/response bytes, no answer file.
+  Actual worker wait exit1 precedes peer cleanup; peer alive before stimulus and
+  after that wait, then closes8 leases/exits0. VM thread joined, group signals
+  confirmed/direct child reaped, canceled outcome/child_exit0, verified input/boot;
+  output_complete/final_cpu_observed stay false. Fixture thread/socket and parent
+  FDs close, canaries before/after pass, no provider POST/key installed.
+  Independent saved-byte rederivation prints pass for both full inputs/requests
+  and raw lifecycle decodes. Request SHAs7f315dbd7eaafe1aeacfa47826b9b28a83f52e592a94d06f5e39d9454b61ef8d
+  and8f6ae0879b06d963979d060b119d08cea9fc129a54ab7d2e782cace9313e89ce;
+  report SHAs54b82f49bf3d653488cc66c0aa749de26dc9a1e61bcea35782c38088d337cadd
+  and00d78bddcef29fd9c5eb6f682a0fdceb0108412158c86880b5c725557f645fe9.
+  Raw scopes/receipts/reports/input/request/transcript retained for durability;
+  exact final stop-driver/main source hashes match scope records. No lifecycle
+  DATA is promoted to original Node/source completion or accounting.
+- [x] **NO REGRESSION** — Canonical
+  `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_probe_harness_mailbox_worker.py`:
+  `Ran 16 tests ... OK` after stop-judge correction. Existing10 plus6 new controls
+  falsify missing/foreign/invented parent-scope/ordering/source-response/answer/
+  completion/exit/cleanup/authority claims, bool exits/counts and unknown cases
+  before work. Native positive `positive-kikwosix` completes/child0 with full
+  65536 answer, actual VM completed/reaped/all completion flags true, worker/peer0;
+  saved bytes re-derive pass/report SHAe32ddf2032801d652c85a08dbc5667b70f7baa8cc243ae2e09f4b232b72faae7.
+  This runs new shared driver/peer/ack/transcript code before the stop-only judge
+  correction; its positive branch remains unchanged afterward. Final stop cases
+  use exact final source. Per-job fresh first3 headroom exceeds conservative
+  3.5GiB+.5 reserve; positive minimum10.806824GiB, EOF7.218307GiB,
+  extra7.031799GiB. Raw sampled used ranges54.654694–61.309497%/32 samples,
+  69.443512–75.708008%/17,66.176033–71.680069%/18; pressure1/no trend stop.
+  No peak or quiet-host claim. Full9 remains separately scheduled.
+- [x] **FIX / LOCKSTEP** — Task decomposition/ownership precedes code. Preserve
+  correct incomplete capture flags and explicit canceled-exit0 limit in book;
+  current LIVE_STATUS readback exposes its stale pre-R1409 pending VM/SDK first
+  Call claim. Correct only that live qualification paragraph with actual scoped
+  diagnostic/parent-stop proof and remaining original Rust/source/composed/full
+  limits; no table-label change or dated ledger. Book qualification-review also
+  still says fixed worker emits no Call: correct that summary and link the
+  precise native diagnostic/remaining original Rust limits. Roadmap refers to
+  that maintained view; it has no generated live-status copy.
+  advance pointer/index to source/current refusal child2. Product main, Rust,
+  selected496 and both flat source records (107/993970,50/369906,namespace317)
+  remain unchanged; no source-permit or qualification-id updates. Derive book,
+  normal mandatory hooks/commit/brief0 and clean native handoff before next slice.
+- Commit: REASONBRAID-REPAIR-1410 (leaf PEER-COLLAB.4.4.6.4.3.4.2.2.2.1).

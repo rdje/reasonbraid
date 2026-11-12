@@ -30,7 +30,7 @@ def observations():
         'peer': {'leases': 8, 'scope_id': 'scope-a', 'sequence': 1, 'input_sha256': digest,
             'request_bytes': 100, 'request_sha256': 'b'*64,
             'response_bytes': len(probe.full_response(probe.ANSWER)),
-            'final_user_matches': True, 'leases_closed': True},
+            'final_user_matches': True, 'leases_closed': True, 'cleanup_only': False},
         'lifecycle': {'protocol': 5, 'kind': 'guest_mailbox_lifecycle', 'scope_id': 'scope-a',
             'source_sequence': 1, 'vm_thread': 'joined', 'call_flow_completed': True,
             'answer_published': True, 'failure_observed': False, 'work_stopped': True,
@@ -59,6 +59,21 @@ def pipe(data):
         os.close(read)
         if write >= 0:
             os.close(write)
+
+
+def parent_observations(case):
+    """Fabricated negative-report DATA, not original native stop evidence."""
+    row = observations()
+    row.update(scope=probe.PARENT_SCOPE, parent_stop=case, worker_exit=1,
+        answer_stream_bytes=0, terminal_frame_count=1)
+    del row['answer_bytes']; del row['answer_sha256']
+    row['peer'].update(response_bytes=0, cleanup_only=True)
+    row['lifecycle'].update(call_flow_completed=False, answer_published=False, failure_observed=True)
+    row['lifecycle']['capture'].update(outcome='cancelled', output_complete=False, final_cpu_observed=False)
+    for name in ('parent_stimulus_after_full_request', 'peer_alive_before_stimulus',
+            'peer_alive_after_worker_join', 'peer_cleanup_after_worker_join'):
+        row[name] = True
+    return row
 
 
 class FixedMainProbeControls(unittest.TestCase):
@@ -154,6 +169,57 @@ class FixedMainProbeControls(unittest.TestCase):
                     patch.object(Path, 'write_text', side_effect=AssertionError('no error-log write')):
                 with self.assertRaises(store.Refused):
                     runpy.run_path(str(probe.ROOT/'scripts/probe_harness_mailbox_worker.py'), run_name='__main__')
+
+    def test_parent_report_judge_requires_distinct_scope_and_both_fixed_cases(self):
+        for case in probe.PARENT_CASES:
+            row = parent_observations(case)
+            self.assertTrue(probe.qualifies_parent_stop(row))
+            self.assertFalse(probe.qualifies(row))
+        self.assertFalse(probe.qualifies_parent_stop(observations()))
+
+    def test_parent_report_missing_observations_refuse(self):
+        good = parent_observations('parent-eof')
+        for name in good:
+            row = copy.deepcopy(good); del row[name]
+            with self.subTest(name=name):
+                self.assertFalse(probe.qualifies_parent_stop(row))
+
+    def test_parent_stimulus_cannot_be_attributed_after_peer_exit_or_source_response(self):
+        for name in ('parent_stimulus_after_full_request', 'peer_alive_before_stimulus',
+                'peer_alive_after_worker_join', 'peer_cleanup_after_worker_join'):
+            row = parent_observations('parent-extra'); row[name] = False
+            with self.subTest(name=name):
+                self.assertFalse(probe.qualifies_parent_stop(row))
+        for name, bad in (('response_bytes', 1), ('cleanup_only', False), ('leases_closed', False)):
+            row = parent_observations('parent-eof'); row['peer'][name] = bad
+            with self.subTest(peer=name):
+                self.assertFalse(probe.qualifies_parent_stop(row))
+
+    def test_parent_stop_cannot_claim_answer_or_successful_vm(self):
+        for owner, key, bad in (('lifecycle', 'answer_published', True),
+                ('lifecycle', 'call_flow_completed', True), ('lifecycle', 'failure_observed', False),
+                ('capture', 'outcome', 'completed'), ('capture', 'direct_child_reaped', False),
+                ('capture', 'output_complete', True), ('capture', 'final_cpu_observed', True),
+                (None, 'worker_exit', 0), (None, 'peer_exit', 1), (None, 'terminal_frame_count', 2),
+                (None, 'answer_stream_bytes', 1), (None, 'answer_bytes', 0),
+                (None, 'node_original_qualified', True), (None, 'full_verification', True)):
+            row = parent_observations('parent-extra')
+            target = row['lifecycle']['capture'] if owner == 'capture' else row if owner is None else row[owner]
+            target[key] = bad
+            with self.subTest(owner=owner, key=key):
+                self.assertFalse(probe.qualifies_parent_stop(row))
+
+    def test_parent_report_refuses_bool_exits_and_stream_counts(self):
+        for key, bad in (('worker_exit', True), ('peer_exit', False),
+                ('terminal_frame_count', True), ('answer_stream_bytes', False)):
+            row = parent_observations('parent-eof'); row[key] = bad
+            with self.subTest(key=key):
+                self.assertFalse(probe.qualifies_parent_stop(row))
+
+    def test_unknown_parent_case_refuses_before_work(self):
+        for case in ('parent-retry', '', True, [], 1):
+            with self.subTest(case=case), patch.object(store.Directory, 'root', side_effect=AssertionError('no work')):
+                with self.assertRaises(store.Refused): probe.probe('target/artifacts', parent_stop=case)
 
 
 if __name__ == '__main__': unittest.main()

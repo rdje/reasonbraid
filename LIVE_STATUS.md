@@ -50,9 +50,14 @@ controls, retaining original process/scopes through uncertain starts and actual
 joins; EOF still performs preparation only. Current original Rust publication/
 stop/join revalidation passes its three actual Node/HTTP/SQLite/fixed-child
 publication/refusal/cancellation cases with original hold/cut preserved.
-Successful pinned VM/SDK first Call and original Node/Call/source/grant/producer
-qualification remain separately owned; no runtime/accounting or public-selection
-qualification follows from publication DATA or joined stop.
+The separate unchanged-main diagnostic now passes the actual pinned VM/SDK
+first Call with full input/request/answer and consumed native joins. Its actual
+parent EOF/extra-byte controls also pass after full SDK request/eight leases,
+holding the reply pipe until worker exit: canceled/reaped VM, no answer and
+incomplete output/final-CPU observations preserved, even with VM exit0.
+Original Rust Node/Call/source/grant/producer/composed/terminal qualification
+remains separately owned. No production-runtime/accounting or public-selection
+qualification follows from these diagnostics, publication DATA or joined stop.
 Original private runtime/provider operator-file custody passes focused claim/
 alias/current-SQL and file/name/schema/privacy controls; referenced paths stay
 unopened by that API. Request/namespace/key/source-use qualification stays open.

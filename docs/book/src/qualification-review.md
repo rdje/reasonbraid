@@ -108,8 +108,16 @@ pending-read cancellation control after real pinned Ready: original claim/job
 retained, no complete alias/retry, transport cancellation refusal preserved,
 every native job/direct wait consumed with original hold/cut unchanged. A first
 fixture EOF expectation was diagnosed and corrected to the actual transport
-closed-flag refusal; no production defect was inferred. The fixed worker emits
-no Call, so successful Call receipt/source/producer scope remains unqualified.
+closed-flag refusal; no production defect was inferred. The fixed main now
+receives matched Execute and coordinates its original Python Call, answer and
+lifecycle. The separate unchanged-main pinned VM/firmware/SDK diagnostic passes
+with full input/request/answer and actual native joins. Its parent EOF/extra-byte
+controls also pass while the source reply stays held through worker exit,
+preserving canceled output/final-CPU uncertainty. Current original Rust
+publication/refusal/cancellation revalidation passes; successful original Rust
+Call receipt/source/grant/producer/composed/terminal and full qualification
+remain separately owned. See the [fixed-main native diagnostic](messages.md#exercise-the-unchanged-fixed-main-with-the-pinned-vm-and-sdk)
+for commands and the precise limits; the public route stays unselected.
 Original startup now retains selected private runtime/provider files with
 focused actual claim/alias/canceled-current-SQL and native file/name/schema/
 privacy controls passing. The shared reader's explicit private mode rejects

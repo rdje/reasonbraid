@@ -39456,7 +39456,7 @@ silently promoted.
                     prove complete preimage reconstruction from exact Git
                     predecessor. No threshold/policy/runtime change or pivot.
                 - ID: `PEER-COLLAB.4.4.6.4.3.4.3.2`
-                  Status: `active`
+                  Status: `done`
                   Goal: original received Call/request and same-original once
                     local budget/credential/input binding with foreign/current/
                     canceled/expired/alias controls and native custody retained.
@@ -39467,6 +39467,11 @@ silently promoted.
                     local budget/private certificate association;2 actual private
                     credential factory/borrow/close and fixed consumer inputs.
                     Actual source native launch/handoff/grant remains sibling3.
+                  Closure: native input/budget/certificate1 and actual original
+                    key/cell/consumer-preparation2 pass their scoped controls and
+                    retain full holds/first cuts/native joins. This closes local
+                    preparation only; source native handoff/grant/agreement3–4,
+                    terminal5/full9/public selection stay open.
                   - ID: `PEER-COLLAB.4.4.6.4.3.4.3.2.1`
                     Status: `done`
                     Owner: REASONBRAID-REPAIR-1415 before changes; clean690185bd,
@@ -39490,7 +39495,11 @@ silently promoted.
                       pass. Each real journal retains one root/call/intent and
                       whole maximum, no key or report/source-use/refund proof.
                   - ID: `PEER-COLLAB.4.4.6.4.3.4.3.2.2`
-                    Status: `pending`
+                    Status: `done`
+                    Owner: REASONBRAID-REPAIR-1416 before changes; clean d2cda8ae,
+                      R1415 normal hooks228s/brief0/native handoff OK/ahead136.
+                      Previous goal turn progress: actual original request/budget/
+                      certificate association and canceled factory committed.
                     Goal: actual original received source-input owner derives
                       private credential/fixed consumer files/environment, with
                       current/foreign/canceled/expired/alias/borrow/close custody
@@ -39499,6 +39508,80 @@ silently promoted.
                       storage survives canceled waits and actual cleanup; no
                       key-value/FD/receipt constructor or source-use/paid/refund
                       permission. Actual source launch/handoff/grant stays3.
+                    Scoped native control before code: actual original complete
+                      key/alias/current SQL plus fixed consumer files/untouched
+                      environment and checked once stdin/same-thread close;
+                      actual key/stdin borrowed on a joined native thread while
+                      current SQL crosses first cut, then original root drain;
+                      canceled initial key factory retains claim/no alias/retry.
+                      Synthetic private envelope only. Native borrower registered
+                      before waits and always released/joined on test failure.
+                      Separate credential test module, original Ready moved and
+                      returned through joined task; no supplied key/FD/cut owner.
+                    Admission observation: native-credential-xbtj8tz9 refuses
+                      before any Cargo/VM child (receipt child_exit null). Initial
+                      wrapper did not retain the rejected exact reading; do not
+                      invent it or attribute the shared-host change. Subsequent
+                      three native samples7.989914/7.750061/7.256683GiB available,
+                      pressure1, satisfy4GiB admission. Preserve receipt/raw
+                      follow-up samples and re-admit fresh before work; no quiet
+                      request is needed on this sufficient changed state. Next
+                      wrapper records every admission reading before comparison.
+                    First actual workload: signoff-credential-hb1ajvvt compiles,
+                      exits101/test25.66s at post-policy-restore current check
+                      with original Expired. Complete original key factory and
+                      same-owner alias precede refusal; no borrower started yet.
+                      Full log/receipt/failed original fixture retained, native
+                      census OK. Instrument original remaining cut at actual
+                      stages before classifying fixture versus product timing;
+                      no root cut renewal or grant follows a failed control.
+                    Measured cause: cut-trace-uvobt_fe exits101 at same stage;
+                      actual effective cut has1633ms after input preparation,
+                      320ms after key factory,196ms after policy refusal. Initial
+                      shared fixture25s startup/5s Call plus repeated request-
+                      and key-current checks exhausts its first cut. Guards
+                      correctly refuse; no product defect is established. Set
+                      credential cases' initial profile30s startup/15s Call,
+                      within unchanged max30s; perform current faults at actual
+                      key owner after common positive request preparation. Old
+                      request/source-input controls keep their current checks.
+                      All lifetimes fixed before VM; no renewal or cap change.
+                    Bounded-profile native run: positive key/50 consumer files/
+                      untouched environment/checked stdin/WouldBlock/root drain
+                      passes, remaining4428ms before final positive borrow.
+                      Expiry case refuses after held SQL as Budget rather than
+                      expected physical Expired/TimedOut; preserve exact budget
+                      cause before classification. Borrower failure guard releases
+                      and joins before root unwind; native census OK. Retain full
+                      bounded-profile-7vgdxazi log/receipt and both fixtures.
+                    Exact SQL cause resolved: sql-cause-q7ynrr1d exits101 at
+                      explicit diagnostic assertion, actual error is Budget/
+                      Journal/Storage/Database SQLite code5/database is locked.
+                      Own Journal config sets busy_timeout5s; selected expiry
+                      wait holds writer longer, so this real refusal precedes
+                      later physical cut. Borrower joins during failure cleanup,
+                      actual logged true. Accept only exact nested SQLite code5
+                      alongside physical cut refusals, never arbitrary Budget;
+                      preserve earlier cause and independently require fresh
+                      key/borrowed-stdin expiry then actual original root drain.
+                    Witness/doc precision repair owned here/P2 before signoff:
+                      passing final-credential-wwz954pa executes all3 cases,
+                      but common expiry witness still says physical TimedOut
+                      despite preceding exact SQLite5 log. Correct that string
+                      to actual retained held-SQL refusal; keep exact assertion
+                      and native cause. Preserve executed passing source files,
+                      then validate final wording/source. Affected book's current
+                      source paragraph also has stale worker94/851425/namespace303;
+                      actual manifests rederive107/993970 and50/369906, both317,
+                      shared49 identical/worker-only58/source-only1. Fix current
+                      prose now, no frozen historical record/count amendment.
+                    Result: exact final source passes all3 actual native cases:
+                      original key once/alias/current SQL/cancel;50 consumer
+                      files/untouched environment/checked stdin/WouldBlock;
+                      native borrower through cut/earlier SQLite5/fresh key
+                      expiry and joined cleanup; canceled factory/no alias/retry.
+                      Actual root drains complete/incomplete key cells after
+                      jobs/direct waits. Source launch/grant/paid/full stay open.
                 - ID: `PEER-COLLAB.4.4.6.4.3.4.3.3`
                   Status: `pending`
                   Goal: actual publisher/source eight-lease handoff, producer
@@ -43477,7 +43560,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.2.2` | `pending` | Actual original request/once budget/private-certificate binding now passes pinned VM/SDK full-body positive and canceled initial factory, foreign-before-claim refusal/aliases/current policy/SQL/cut/full holds/native joins. Next original private credential factory/borrow/close and fixed consumer files/environment; fresh RAM admission before material jobs. Source native handoff/grant/agreement3–4, terminal reception5/full9/public selection remain open |
+| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.3` | `pending` | Actual original key/cell/once stdin/consumer files and untouched environment now pass three native full-body cases, current SQL/expiry/canceled factory/borrower/root drain with full holds/cuts retained. Next actual publisher/source eight-lease handoff/preparation/Ready/fresh per-call Node grant; use fresh original credential for the source's first stdin borrow. Fresh RAM admission before material jobs. Agreement4/terminal5/full9/public selection remain open |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -79987,3 +80070,123 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   memory advance to original credential child2. Derive book, normal hooks,
   commit/brief0/native handoff before next slice; no push or external writes.
 - Commit: REASONBRAID-REPAIR-1415 (leaf PEER-COLLAB.4.4.6.4.3.4.3.2.1).
+
+
+## Commit acceptance — PEER-COLLAB.4.4.6.4.3.4.3.2.2
+
+- Change record: 2026-11-12 | REASONBRAID-REPAIR-1416 | Prove original credential factory, native loan expiry and root key drain
+- Behavior: actual original Node/fixed main/pinned VM/SDK full-body credential
+  control now passes three cases: complete once key factory/aliases/current
+  policy/canceled SQL plus50 fixed consumer files/untouched environment/once
+  stdin/same-thread close; joined native key/stdin loan through first cut;
+  canceled initial factory retaining claim/no alias/no retry. Original root
+  consumes registered jobs/direct waits before complete/incomplete cell drain.
+  Test-only fixture declares30s startup/15s Call before execution and retains
+  exact earlier SQL refusal. Production code, maximum startup30s, SDK/runtime/
+  images, wire and source snapshots remain unchanged. Correct affected current
+  book counts and misleading common diagnostic witness before signoff.
+- Limits: synthetic private envelope and original local preparation only. No
+  fixed source child/key transport, received source leases/Ready, per-call source
+  grant, protected response/answer/terminal/usage/refund/paid/real issuer/TLS/full9
+  or public-selection qualification. Controlled central HTTP/real SQLite and
+  full65536 body are not actual issuer/PG or maximum413136-envelope proof.
+  Closed/held aliases and retained rows are DATA; no key zeroization, physical
+  confinement, benchmark or sampled-RAM peak bound. Actual source handoff/grant
+  sibling3, agreement4 and terminal PEER-COLLAB.4.4.6.5 remain open.
+- Documentation: current
+- [x] **ROOT CAUSE / REPRODUCE** — clean d2cda8ae/main ahead136/brief0/native
+  handoff OK before ownership; prior goal turn progress. Actual
+  `git show d2cda8ae:crates/reasonbraid-node/src/node/mailbox/preparation/tests/mailbox_native_ready.rs | rg -n prepare_credential_inputs`
+  exits1/no matches: preceding native control does not invoke key factory.
+  Read original input/key/cell/source registry/current/root cleanup and book
+  contracts. Physical key/cell controls alone cannot prove this actual Node
+  factory/storage/loan/consumer association. Original inputs derive selected
+  file/version/canonical shadow and first cut; claim precedes SQL, cell stores
+  key before final waits. Registered native source jobs must join before key
+  retirement. New control uses only actual returned owners, no key/FD/row ctor.
+- [x] **FIX / RESOURCE EVIDENCE** — retain actual private synthetic envelope,
+  new separately scoped test module and same Ready moved/returned through joined
+  task. Borrower owns its real handle before waits; failure guard releases and
+  joins before root unwind. Initial native-credential-xbtj8tz9 admission refuses
+  before child, receipt child_exit null; exact initial reading was not retained.
+  Do not invent it or attribute change. Subsequent native samples show
+  7.989914/7.750061/7.256683GiB available, pressure1; fresh re-admission suffices,
+  no quiet request. Later wrapper persists each reading before its threshold
+  comparison. All raw scopes live under target/mailbox-original-credential_2026-11-12/.
+- [x] **FIX / EXACT REFUSALS** — first workload signoff-credential-hb1ajvvt
+  compiles25.14s, exits101/test25.66s at policy-restore current check Expired.
+  Actual cut-trace-uvobt_fe exits101/test25.83s: original effective remaining
+  time1633ms after input,320ms after key factory,196ms after policy refusal.
+  Shared25s/5s fixture and duplicated request/key currentness faults exhaust
+  its first cut; no product defect established. Declare credential profile
+  30s/15s before VM, within unchanged30s maximum; preserve old request/input
+  faults, exercise current faults at actual key owner. No renewal/new hold.
+  Bounded-profile-7vgdxazi positive completes with50 consumer files/untouched
+  builder but expiry assertion sees Budget. Sql-cause-q7ynrr1d captures exact
+  Budget/Journal/Storage/Database code5/database is locked. Own Journal config
+  busy_timeout5s precedes the longer selected writer wait. Preserve that earlier
+  cause, accept only exact SQLite5 or physical cut refusals, then independently
+  assert key/loan expiry. Diagnostic borrower actually joins during assertion
+  failure, logged true. Keep logs/receipts/failed fixtures. Passing candidate
+  final-credential-wwz954pa retains executed sources; fix its common witness
+  incorrectly saying physical TimedOut despite exact earlier SQLite5 log.
+- [x] **ADDRESSED / FOCUSED CHECK** — actual explicit environment
+  REASONBRAID_NATIVE_MAILBOX_ARTIFACTS=target/harness-gateway-probes/guest-composite/f7fa13e6ec564b42b6b6b700e6268427
+  and REASONBRAID_NATIVE_GUEST_ASSETS=target/harness-gateway-probes/assets;
+  canonical project_env cargo test --locked -j1 -p reasonbraid-node --lib
+  original_mailbox_credential_factory_borrow_expiry_and_cancellation_keep_custody
+  -- --ignored --nocapture --test-threads=1 exits0 exact final source,1 passed/
+  0 failed/300 filtered,88.42s test/9.15s compile. Native full command/log/
+  receipt/input SHAs/admission/raw memory/independent-readback.json consumed at
+  target/mailbox-original-credential_2026-11-12/signoff-final-dv08i2eb/.
+  Guard completed/child0,20:32:19–20:34:00Z; fresh first three available samples
+  9.823074/9.887268/9.824432GiB satisfy3.5GiB expected peak+0.5GiB reserve.
+  100 cache-excluding physical samples used58.634631–66.841825%, raw pressure1;
+  original three-actual-increasing-above90 policy unchanged. No pressure-only/
+  forecast rule, hidden started job, peak or quiet-host claim.
+- [x] **NO REGRESSION / FOCUSED CHECK** — same actual three cases preserve
+  original full-body Node/Ready/Execute/request/budget/private certificate and
+  foreign-before-input-claim refusal; exactly three controlled central checks
+  per case, original whole hold/per-call maximum/first cuts unchanged. Complete
+  key concurrent claim yields one owner/one CredentialInputsClaimed; original
+  alias survives handle loss/current policy/canceled SQLite check. Source files
+  and untouched environment prepare once; repeats return exact AlreadyExists.
+  Checked stdin is once/read-only/CLOEXEC; same-thread close WouldBlock keeps
+  loan/storage until return and root drain. Expiry preserves exact earlier
+  SQLite5; fresh key and still-borrowed loan return InvalidData, borrowed native
+  thread joins before root cleanup. Canceled key factory stays Claimed/no alias/
+  no retry; root drains its registered empty cell too. Actual root cleanup joins
+  all registered jobs/direct wait, Joined/exit1, then cells Closed and historical
+  aliases refuse; no source job is constructed. Canonical cargo fmt --all --
+  --check exits0. No broad unchanged bank/manual full CI; feature full9 separate.
+- [x] **CLAIM CHECK** — independent saved-byte/read-only SQLite rederive rc=0:
+  all3 input394410/request489416, exact full original final user and full65536
+  body; private envelope exactly synthetic v1/api-key, declared original profile
+  30000/15000. Each primary/foreign journal retains one original root, full hold,
+  one call maximum1/10/2048/40/2097152/2097152, one local dispatch intent and zero
+  reports; same command/different actual attempts. Complete fixture identities
+  and hashes in independent-readback.json; expiry fixture
+  target/mailbox-native-ready/prepared-01a1d176-44be-7380-b8d3-c1c1fac9273c,
+  complete fixture target/mailbox-native-ready/prepared-01a1d176-caec-78c2-9c37-56d00c5ea1ac,
+  canceled fixture target/mailbox-native-ready/prepared-01a1d177-424c-71f2-8eb3-f75cf883d07c.
+  Native actual once/policy/SQL/expiry/cancel/close refusals falsify broader use;
+  raw files, receipts/logs/executed sources and this record preserve derivation.
+  Rows/phase flags alone supply no private custody, usage or key erasure proof.
+- [x] **LOCKSTEP / PREMISES** — native key/cell/consumer preparation and limits
+  documented in book/current qualification/live status. Own/fix encountered P2
+  current book source-count overclaim: two actual manifests rederive worker107/
+  993970 and source50/369906, both namespace317, shared49 identical/worker-only58/
+  source-only1; current-source-records.json retained at passing candidate scope.
+  Correct stale94/851425/303/45 prose, not frozen historical task records. Actual
+  static collector review changes only native fixture hash to
+  2c7199ce18a425576cca144ce4844111e2b2fb1362bfe4f86a4281050b724228 and adds
+  credential test module SHA2a6d080e0e28a318e189817d64c62487b92158246f0c0e494ef8602a6dda7bf0;
+  all other inputs and runtime/profile/program/qualification identifiers unchanged.
+  Canonical check_guest_action_premises.py exits0/497 static inputs, no runtime
+  permit. Native source hashes equal final inputs.json; no code edits afterward.
+  Local preparation parent2 closes with children1–2's exact scoped evidence;
+  frontier/index/memory advance actual eight-lease source handoff/Ready/fresh
+  per-call grant3, using a fresh original key for its first real source borrow.
+  Agreement4/terminal5/full9/public selection remain open. Derive book, normal
+  hooks, commit/brief0/native handoff before next slice; no push/external writes.
+- Commit: REASONBRAID-REPAIR-1416 (leaf PEER-COLLAB.4.4.6.4.3.4.3.2.2).

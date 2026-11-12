@@ -3,6 +3,7 @@ use super::*;
 use sha2::Digest;
 use std::os::unix::fs::{DirBuilderExt, PermissionsExt};
 use std::path::Path;
+mod credential;
 
 fn private_json(path: &Path, data: &Value) {
     std::fs::write(path, serde_json::to_vec(data).unwrap()).unwrap();
@@ -39,6 +40,9 @@ enum ExecutionCase {
     ReceiveCall,
     SourceInputs,
     SourceInputsCanceled,
+    Credential,
+    CredentialExpired,
+    CredentialCanceled,
 }
 impl ExecutionCase {
     fn receives_call(self) -> bool {
@@ -48,10 +52,19 @@ impl ExecutionCase {
                 | Self::ReceiveCall
                 | Self::SourceInputs
                 | Self::SourceInputsCanceled
+                | Self::Credential
+                | Self::CredentialExpired
+                | Self::CredentialCanceled
         )
     }
     fn binds_inputs(self) -> bool {
-        matches!(self, Self::SourceInputs | Self::SourceInputsCanceled)
+        matches!(self, Self::SourceInputs | Self::SourceInputsCanceled) || self.uses_credential()
+    }
+    fn uses_credential(self) -> bool {
+        matches!(
+            self,
+            Self::Credential | Self::CredentialExpired | Self::CredentialCanceled
+        )
     }
 }
 #[tokio::test]
@@ -113,6 +126,7 @@ async fn receive_request(
     policy_path: &Path,
     policy_data: &Value,
     expected_input: &[u8],
+    check_current: bool,
 ) -> (
     crate::PreparedMailboxHostReceivedCall,
     crate::PreparedMailboxHostRequestSources,
@@ -172,6 +186,9 @@ async fn receive_request(
     let retained = alias.retained_request_sources().unwrap();
     assert!(retained.is_same_request_sources(&request));
     drop(request);
+    if !check_current {
+        return (alias, retained);
+    }
     let mut disabled = policy_data.clone();
     disabled["enabled"] = json!(false);
     private_json(policy_path, &disabled);
@@ -209,6 +226,7 @@ async fn assert_received_request(
         policy_path,
         policy_data,
         expected_input,
+        true,
     )
     .await;
     let cut = retained.monotonic_deadline();
@@ -432,6 +450,9 @@ async fn run_case(
             .create(fixture.join(name))
             .unwrap();
     }
+    if execution.is_some_and(ExecutionCase::uses_credential) {
+        credential::write_key(&fixture.join("credentials/unopened.key"));
+    }
     let profile_id = "codex-0.160.0-alpine-3.24.2-darwin-arm64-hvf-v1";
     private_json(
         &fixture.join("runtime.json"),
@@ -591,7 +612,8 @@ async fn run_case(
             &json!({"version":1,"profile":"darwin_arm64_serial_mailbox",
             "runtime_profile":format!("{base}/runtime.json"),"provider_profile":format!("{base}/provider.json"),
             "artifacts":artifacts,"certificate":format!("{base}/certificate.pem"),"host_control_port":4312,"fixture_port":4313,
-            "startup_lifetime_ms":25000,"call_lifetime_ms":if receiving {5000} else {1000}}),
+            "startup_lifetime_ms":if execution.is_some_and(ExecutionCase::uses_credential) {30000} else {25000},
+            "call_lifetime_ms":if execution.is_some_and(ExecutionCase::uses_credential) {15000} else if receiving {5000} else {1000}}),
         );
         let startup = intent.prepare_local_startup(&startup_name).await.unwrap();
         let cut = startup.monotonic_deadline();
@@ -621,6 +643,7 @@ async fn run_case(
                 0
             );
         } else {
+            let mut credential_observer = None;
             let mut ready =
                 crate::node::mailbox::host::assert_native_mailbox_ready(input, &writer).await;
             assert_eq!(ready.monotonic_deadline(), cut);
@@ -708,7 +731,10 @@ async fn run_case(
                     | ExecutionCase::ReceiveCallRefused
                     | ExecutionCase::ReceiveCall
                     | ExecutionCase::SourceInputs
-                    | ExecutionCase::SourceInputsCanceled => {
+                    | ExecutionCase::SourceInputsCanceled
+                    | ExecutionCase::Credential
+                    | ExecutionCase::CredentialExpired
+                    | ExecutionCase::CredentialCanceled => {
                         let (left, right) = tokio::join!(
                             node.publish_mailbox_execution(&ready, &operator),
                             node.publish_mailbox_execution(&ready, &operator)
@@ -774,7 +800,7 @@ async fn run_case(
                             let expected = expected.clone();
                             // Poll the deeper owner independently and join it,
                             // moving/returning the same original Ready object.
-                            ready = tokio::spawn(async move {
+                            let (returned, observer) = tokio::spawn(async move {
                                 let (_call, request) = receive_request(
                                     &ready,
                                     &operator,
@@ -782,22 +808,41 @@ async fn run_case(
                                     &policy_path,
                                     &policy_data,
                                     &expected,
+                                    !case.uses_credential(),
                                 )
                                 .await;
-                                assert_source_inputs(
-                                    &request,
-                                    &binding,
-                                    &foreign_binding,
-                                    &writer,
-                                    &policy_path,
-                                    &policy_data,
-                                    case,
-                                )
-                                .await;
-                                ready
+                                let observer = if case.uses_credential() {
+                                    Some(
+                                        credential::run(
+                                            &request,
+                                            &binding,
+                                            &foreign_binding,
+                                            &writer,
+                                            &policy_path,
+                                            &policy_data,
+                                            case,
+                                        )
+                                        .await,
+                                    )
+                                } else {
+                                    assert_source_inputs(
+                                        &request,
+                                        &binding,
+                                        &foreign_binding,
+                                        &writer,
+                                        &policy_path,
+                                        &policy_data,
+                                        case,
+                                    )
+                                    .await;
+                                    None
+                                };
+                                (ready, observer)
                             })
                             .await
                             .unwrap();
+                            ready = returned;
+                            credential_observer = observer;
                         } else if case == ExecutionCase::ReceiveCallRefused {
                             assert!(matches!(
                                 ready.receive_call().await,
@@ -833,16 +878,12 @@ async fn run_case(
                     host.local_startup_cleanup_phase(),
                     crate::MailboxHostStartupCleanupPhase::Joined
                 );
+                if let Some(inputs) = credential_observer {
+                    credential::assert_root_closed(&inputs, case).await;
+                }
                 crate::node::mailbox::host::assert_execution_native_exit(
                     &ready,
-                    matches!(
-                        case,
-                        ExecutionCase::Publish
-                            | ExecutionCase::ReceiveCallRefused
-                            | ExecutionCase::ReceiveCall
-                            | ExecutionCase::SourceInputs
-                            | ExecutionCase::SourceInputsCanceled
-                    ),
+                    case == ExecutionCase::Publish || case.receives_call(),
                 );
                 assert_eq!(
                     checks.load(Ordering::SeqCst),
@@ -879,9 +920,12 @@ async fn run_case(
                 .count(),
             usize::from(receiving)
         );
-        assert!(!fixture.join("credentials/unopened.key").exists());
+        assert_eq!(
+            fixture.join("credentials/unopened.key").exists(),
+            execution.is_some_and(ExecutionCase::uses_credential)
+        );
         writer.close().await;
-        println!("mailbox native preparation witness: actual protected publisher/mailbox image pins and installed executable handle, bad_provider={bad_provider}; original receive/hold/fixed child/clock/full input/Ready or actual EOF refusal and direct cleanup. Positive preparation checks exact original input/owner readback; refusal leaves no work. No credential open/provider attempt/accounting credit. Cases without Execute perform file preparation only; explicit Execute publication may query/start VM before stop and requires its own current native qualification");
+        println!("mailbox native preparation witness: actual protected publisher/mailbox image pins and installed executable handle, bad_provider={bad_provider}; original receive/hold/fixed child/clock/full input/Ready or actual EOF refusal and direct cleanup. Positive preparation checks exact original input/owner readback; refusal leaves no work. Synthetic key exists only in explicit credential controls; no provider transport/accounting credit. Cases without Execute perform file preparation only; explicit Execute publication may query/start VM before stop and requires its own current native qualification");
     });
     let result = exercise.await;
     server.abort();

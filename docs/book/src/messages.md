@@ -4326,8 +4326,35 @@ live, and separate close waits until actual loan return. Both actual threads are
 joined before assertions. All nine focused cell/loan controls pass, including the
 earlier same-thread close, original expiry, private-slot loss and poison cases.
 No timing bound, provider revocation, memory zeroization or original Call grant
-is inferred. Only two reviewed Rust hashes change in the470 selected premises;
-both fixed source records and qualification identifiers remain unchanged.
+is inferred. Those physical controls remain separate from the original native
+qualification described next.
+
+The original credential factory now also passes a native Node/fixed-main/pinned
+VM/SDK control with a full65,536-byte body and a private synthetic envelope. Its
+three cases cover concurrent once claims, complete aliases after handle loss,
+policy revoke/restore, cancellation of a current SQLite check, and cancellation
+of the initial factory. The incomplete factory retains its claim with no alias
+or retry; actual original root cleanup drains that registered cell.
+
+A native borrower holds the checked anonymous stdin and key through the first
+cut while the current SQLite check waits. The earlier database-busy refusal
+(SQLite code5) is retained when it wins; physical timeout/expiry remain valid
+cut refusals. A fresh key check and the still-held loan independently refuse
+physical expiry. The actual borrower joins before original root cleanup closes
+key storage. A separate successful case checks same-thread close returning
+`WouldBlock` while its loan remains live, followed by actual root drain after
+loan return. Complete aliases remain historical observations after `Closed`.
+
+Use the same explicit asset environment and canonical Cargo command above with
+filter `original_mailbox_credential_factory_borrow_expiry_and_cancellation_keep_custody`.
+The control declares30-second startup/15-second Call lifetimes before execution,
+within the unchanged30-second startup ceiling. Its currentness faults run at
+the credential owner; existing request/input controls retain their own checks.
+Initial shorter-fixture and exact SQLite-refusal diagnoses are retained in
+`PEER-COLLAB.4.4.6.4.3.4.3.2.2`. These are observed functional controls, not a
+timing benchmark. Actual fixed source launch, received leases, per-call grant,
+protected response/terminal/usage and full qualification remain separate. No
+key-memory zeroization or real credential/provider qualification follows.
 
 An actual held credential adds `prepare_credential_stdin()`, accepting no key,
 descriptor, callback, command or replacement cut:
@@ -4372,9 +4399,9 @@ Host, key or native-job backreference.
 
 The closed `.doctrine/mailbox_source_worker_sources.json` records the actual
 `harness_mailbox_source_worker.py` import closure:50 files/369,906 bytes and the
-same303-entry search namespace. The existing preparation record remains94 files/
-851,425 bytes, unchanged. Their49 shared files retain identical hashes; the source
-main is the one new input, and45 preparation-only inputs fall outside its import
+same317-entry search namespace. The current preparation record contains107 files/
+993,970 bytes. Their49 shared files retain identical hashes; the source
+main is its one distinct input, and58 preparation-only inputs fall outside its import
 walk. Native fixed constructors reject substituting either record for the other;
 they accept no caller record/entrypoint. Complete byte/hash checks, read-only/
 CLOEXEC descriptors, same-volume/name/stamp/ACL checks and namespace pinning use
@@ -4382,10 +4409,12 @@ the existing physical guard. The required source checker rederives both records.
 
 Seven source-record controls and five focused native source-guard tests pass,
 including actual installed main custody, expired cuts, record substitution and
-the existing replacement/permissions/namespace/descriptor falsifiers. The new
-original-input methods type-check; no successful original Call factory is claimed.
-Only three reviewed Rust hashes change in the470 selected premises; profile,
-program and eight qualification identifiers stay unchanged. Environment/builder,
+the existing replacement/permissions/namespace/descriptor falsifiers. The
+original-input methods now also pass the actual native credential control:
+all50 files and the fixed untouched environment/builder prepare under that same
+original key/input/cut. Repeated source and environment preparation refuse
+without another claim; no source child is started. Profile, program and
+qualification identifiers remain unchanged. Environment/builder,
 registered source/native jobs and key retirement are described below. Clock/eight
 leases/Ready and current grant/producer/VM/composed/full proof remain later.
 

@@ -850,7 +850,10 @@
       "sha256": "4d72d5b0e1a3f37ff5877550e921c9cb09c01df00bd94a99902ce6ba0d429354"
     },
     "crates/reasonbraid-node/src/node/mailbox/preparation/tests/mailbox_native_ready.rs": {
-      "sha256": "5631f9e08130a65bab7858179db087e299d4bafb5cec962873cf33ab4b15df44"
+      "sha256": "2c7199ce18a425576cca144ce4844111e2b2fb1362bfe4f86a4281050b724228"
+    },
+    "crates/reasonbraid-node/src/node/mailbox/preparation/tests/mailbox_native_ready/credential.rs": {
+      "sha256": "2a6d080e0e28a318e189817d64c62487b92158246f0c0e494ef8602a6dda7bf0"
     },
     "crates/reasonbraid-node/src/node/mailbox/tests.rs": {
       "sha256": "27ca7b76466ca87b26c7701497de3a28cdff776ee1ac79c8fc9875e3376bc9c7"

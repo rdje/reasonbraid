@@ -154,22 +154,26 @@ now also passes actual pinned VM/SDK full-body positive and canceled-factory
 controls, foreign-original refusal before claims, once/alias/current policy/
 canceled SQL/first-cut expiry and consumed native joins. The two actual original
 journals retain full holds and per-call maxima; rows grant no custody or credit.
-Private credential/consumer composition remains separately owned. Complete bounded closed
+Actual fixed source/producer composition remains separately owned. Complete bounded closed
 provider validation is now integrated before source-input certificate open:
 four DATA/Python-agreement controls and one actual protected request-file gate
 control pass, including the sole wider original text and matching-input remote
 reference/tool refusal. Private credential preparation/close and registered-cell
 cleanup are now implemented/type-compiled: five physical synthetic key/file/cell
 controls, the corrected isolated provider Unicode prerequisite and native
-pending-reader cleanup pass. Actual original credential factory/registered-key
-drain remains unqualified under composed/producer/full owners despite the now
-available original native Call/request proof. No native key consumer, source-use/provider/paid
-permission or zeroization claim is introduced. Terminal key-cell borrowing now
+pending-reader cleanup pass. Original credential factory/registered-key drain
+now also passes three actual Node/pinned VM/SDK controls: once/alias/current
+policy/canceled SQL and initial-factory cancellation, native stdin borrowing
+through first-cut expiry, exact earlier SQLite-busy refusal, and actual root
+drain of complete/incomplete cells. Same-thread close retains the live loan;
+all50 consumer files and untouched fixed environment prepare without source
+launch. The synthetic key remains private. No fixed source-child/key-transport,
+source-use/provider/paid permission or zeroization claim is introduced. Terminal key-cell borrowing now
 passes seven physical controls, including actual native borrow/close threads,
 storage held after private-slot loss, closing refusal, expiry without renewal
-and poison preserved after joined unwind. This establishes no original factory
-or provider-key transport consumer; those still await their owned implementation
-and producer/composed proof. The Python consumer's physical mailbox request/key
+and poison preserved after joined unwind. Those earlier physical controls retain
+their scope; actual provider-key transport still awaits original source/producer
+composition. The Python consumer's physical mailbox request/key
 validator now preserves exact raw request bytes, full-input/Call digest/extent/
 model/output binding and a separate canonical credential-reflection shadow.
 Seven focused physical request/key controls and nine existing credential controls

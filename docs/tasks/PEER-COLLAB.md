@@ -38343,12 +38343,29 @@ silently promoted.
                   original predecessor/completion/refusal/cancel/alias controls;
                   no copied labels, renewed cuts or inferred refunds.
             - ID: `PEER-COLLAB.4.4.6.4.2.4`
-              Status: `pending`
+              Status: `done`
+              Owner: REASONBRAID-REPAIR-1388 before code/tests; clean
+                5a7bb5aa/hooks0/307s/thirteen affected Python modules/brief0/
+                main ahead108. Read actual original Call/slot/staged sources,
+                legacy closed sender, public capsule2 receiver/pins/roles/2MiB
+                bounds/quiescent adoption, native current channel and relevant
+                book/endpoint direction/deferred coupling contracts.
+              Scope: no-argument first original Call export, exact actual slot
+                bridge and fixed eight original readonly sources, immutable
+                original stamp comparisons, once rights/first-byte transfer,
+                current/cut/active-root cleanup and conservative local data.
+                New mailbox-specific owner; legacy sender/type and capsule wire
+                unchanged. Caller joins sender/consumer; no Source/Node grant.
               Goal: actual mailbox-specific once eight-lease publisher from
                 original Call/input/source slot, no legacy sender widening;
                 retained source metadata/original custody and exact first errors.
               Acceptance: actual receiver/equal-byte foreign/changed-name/cancel/
                 partial/fault/native joins, producer-to-source direction held.
+              Completion:10 native/file controls0/24.176118500s, actual original
+                eight readonly rights/adoption/matching/first-byte/cancel/active
+                close/version/stop-error cleanup. Worker98/897557, source50/
+                369906, namespace307; selected479 unchanged. No Node/SQL/key/
+                provider/composed/full qualification. Next composition5.
             - ID: `PEER-COLLAB.4.4.6.4.2.5`
               Status: `pending`
               Goal: focused original preparation/Call/export interface composition
@@ -42327,7 +42344,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.2.4` | `pending` | First actual Call publisher/slot-probe ownership repair passes13 controls plus serial startup bank; next original publisher-side eight leases, then consumer coupling/Ready; later Calls3.2 await completion/execution |
+| 1 | `PEER-COLLAB.4.4.6.4.2.5` | `pending` | First original preparation/Call/eight-lease interface composition before source consumer coupling/Ready; current export passes10 focused native controls. Later Calls3.2 await actual completion/execution |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -76494,3 +76511,85 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   frontier/index/MEMORY current; derive book and normal integrity/Python gates
   before exporter4 ownership. No external-repo/submodule writes or push.
 - Commit: REASONBRAID-REPAIR-1387 (leaf PEER-COLLAB.4.4.6.4.2.3.1).
+
+
+## Change record — PEER-COLLAB.4.4.6.4.2.4
+
+- Change record: 2026-11-12 | REASONBRAID-REPAIR-1388 | Export first actual mailbox Call's eight original source leases once
+- Behavior: no-argument Call.export_inputs retains original export claim before
+  guards/I/O, derives canonical actual first-slot bridge and fixed eight readonly
+  original source descriptors, compares immutable original stamps and sends one
+  capsule2 with rights only on first successful byte. Root/Call/source scopes
+  remain held through active send and caller join; ordinary stop errors propagate
+  while staged files/reader/outer scopes still retire. Completed local export
+  remains inspectable after close, never receipt, use or known-unused proof.
+- Limits: 10 original native clock/input/Ready/execution/request/Call/SCM/file
+  controls with small controlled runtime pins, not actual original Node/SQL/
+  source use/key/provider/accounting/full qualification. First Call only; later
+  ordering3.2 requires actual completion/execution. Composition5 and original
+  consumer coupling/Ready/fresh grant remain owned. Legacy sender and capsule
+  wire/type guards unchanged; shared file acquisition candidate9.4 stays P2.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — clean5a7bb5aa/R1387 hooks0/307s/thirteen
+  affected Python modules/brief0/main ahead108 before R1388 code/tests. Read
+  original Call/slot/staging, public capsule2/pins/eight roles/2MiB limits/
+  quiescent adoption, legacy closed sender and relevant book/endpoint contracts.
+  Actual mailbox Call had no source exporter. Add dedicated actual owner rather
+  than broadening GuestBrokerCall sender; canonical publisher-to-source direction
+  remains. Source stop can now throw from a child: preserve its error while
+  draining actual staged files before outer scopes, rather than aborting close.
+- [x] **FIX** — actual root retains once export before guards/capture/send;
+  canonical root slot bridge retained before validation for early stop, never a
+  supplied or changed Call-field socket. Guard actual Call/current root/staged
+  full input/body/selected CA/profile, capture fixed readonly role tuple and
+  compare original file stamps before/between/after native writes. No accepted
+  version recapture. Original absolute cut, no new deadline/body/FD/roles bridge
+  constructor; first successful native byte carries8 rights, remaining plain
+  writes carry none. Failed claim stays spent. Active exporter close returns
+  actual-owner pending before native FD retirement; ordinary close ends each
+  bridge direction once, keeps borrowed descriptor with startup and freezes
+  exact stop error. Call/stage/producer close drain outer guards despite child
+  stop error; stable error objects prevent duplicate close uncertainty on retry.
+  Library starts no threads; caller owns sender and recipient-consumer joins.
+- [x] **ADDRESSED / FOCUSED CHECK** — canonical project_env python3 -B
+  scripts/run_python_tests.py discover -s scripts/tests -p
+  test_harness_mailbox_input_export.py -v exits0/24.176118500s at
+  2026-11-12T01:32:20Z,10 tests/23.409s. Each starts original4 native imports,
+  clock/full413136-byte input/Ready/execution, actual FIFO/staging/first Call/
+  exact407-byte publication, then joins controller before quiescent recipient
+  adoption. Actual8 received readonly/noninherit FD pins equal original sources;
+  mailbox match_inputs accepts exact actual profile/work/body/CA/request/Call.
+  Alias loss retains actual export; native copies remain valid metadata after
+  original guards close. First byte1+ordinary remainder sends rights exactly
+  once. Partial first byte+8 then exact OSError: original failure retained,
+  receiver drains actual8. Zero/cancel-before/equal-byte replaced source/version
+  race between guard and fstat export0 rights. Cancel after complete native send
+  and concurrent close retain actual8 observations with local export=false;
+  failed adoption drains all8, no unused/refund inference. Active root/pending
+  retains every actual descriptor until sender join. Interrupted first bridge
+  stop keeps exact KeyboardInterrupt, attempts each direction once across repeat
+  closes and still retires staged body/CA/work before outer scopes. All test
+  senders/controllers/guest writers join, root/VM finish, FD leftovers0, key
+  unopened. Full native log/actual receipt: target/mailbox-input-export_2026-11-12/
+  final-ht4nn6w0/. Fresh private empty isolated child bytecode lookups verified.
+- [x] **NO REGRESSION** — first9 bank1/28.860630375s under focused-m1j3qi2b
+  passes7; two controls expose cleared exception variable and expected Darwin
+  ENOTCONN on response half-shutdown after canceled sender. Retain pending alias
+  explicitly and accept only that published failed-adoption errno with actual
+  rights drain; receiver/guard contract unchanged. Also retain canonical root
+  bridge before validation so early refusal wakes peer promptly. Corrected9
+  bank0/20.505113083s under corrected-pqz996_x; add actual first-byte/plain
+  remainder positive, final10 above. No source/program/Node admission inferred
+  from descriptor shape or local flags. Test helper composes original Call flow
+  only after all parent actors join, then checks actual native receiver; no
+  production callback or selector added. Mandatory affected controls normal,
+  broader qualification remains separate, historical P1 causes unclosed.
+- [x] **LOCKSTEP** — explicit original worker source review changes only Call/
+  inputs/staging/new exporter97/887367 to98/897557. New exporter adds one namespace
+  entry306 to307 in both records; source main50/369906 source hashes/schema/
+  profile/entrypoint and entire selected479/eight qualification record unchanged.
+  No qualification renewal. Book documents exact original usage/roles/current
+  stamps/rights/active stop/independent copies and physical-only limits. Task/
+  frontier/index/MEMORY current; derive book and normal integrity/Python gates
+  before composition5. No external-repo/submodule writes or push.
+- Commit: REASONBRAID-REPAIR-1388 (leaf PEER-COLLAB.4.4.6.4.2.4).

@@ -47,7 +47,7 @@ class MailboxProducerInputs(_PrivateOwner):
     """
     __slots__ = ('_state_ref', '_lock', '_reader', '_file', '_prepared', '_closed',
                  '_deadline', '_primary', '_errors', '_stop', '_reading',
-                 '_read_attempted', '_request', '_finished', '_staged')
+                 '_read_attempted', '_request', '_finished', '_staged', '_close_error')
 
     def __init__(self):
         raise TypeError('original mailbox producer preparation required')
@@ -213,10 +213,11 @@ class MailboxProducerInputs(_PrivateOwner):
                 except BaseException as error:
                     self._errors.append(error)
             object.__setattr__(self, '_finished', True)
-            if len(self._errors) == 1:
-                raise self._errors[0]
             if self._errors:
-                raise BaseExceptionGroup('mailbox producer input close failures', self._errors)
+                if self._close_error is None:
+                    object.__setattr__(self, '_close_error', self._errors[0] if len(self._errors) == 1 else
+                                       BaseExceptionGroup('mailbox producer input close failures', self._errors))
+                raise self._close_error
 
     def __repr__(self):
         return '<MailboxProducerInputs original input/FIFO; no Call or use permit>'
@@ -236,7 +237,7 @@ def _prepare(source):
                         ('_deadline', state.deadline), ('_primary', None), ('_errors', []),
                         ('_stop', threading.Event()), ('_reading', False),
                         ('_read_attempted', False), ('_request', None), ('_finished', False),
-                        ('_staged', None)):
+                        ('_staged', None), ('_close_error', None)):
         object.__setattr__(owner, name, value)
     with state.lock:
         if state.producer is not None:

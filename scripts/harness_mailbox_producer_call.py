@@ -29,7 +29,7 @@ class MailboxProducerCall(_PrivateOwner):
     __slots__ = ('_state_ref', '_lock', '_staged', '_source_slot', '_reply_reader',
                  '_labels', '_request', '_deadline', '_binding', '_complete',
                  '_publication_attempted', '_publishing', '_published', '_closed',
-                 '_finished', '_primary', '_cleanup_error')
+                 '_finished', '_primary', '_cleanup_error', '_input_export')
 
     def __init__(self):
         raise TypeError('actual original mailbox Call preparation required')
@@ -110,6 +110,16 @@ class MailboxProducerCall(_PrivateOwner):
         data = self._request._labels
         self.check_preparation()
         return data
+
+    def export_inputs(self):
+        """Once export eight actual original readonly sources on this slot bridge."""
+        from harness_mailbox_input_export import _export
+        return _export(self)
+
+    def retained_input_export(self):
+        """Actual completed local export, including after close; no peer/use proof."""
+        with self._lock:
+            return self._input_export if self._input_export is not None and self._input_export._published else None
 
     def _remember_failure(self, state, initial):
         with state.lock:
@@ -196,6 +206,14 @@ class MailboxProducerCall(_PrivateOwner):
             object.__setattr__(self, '_closed', True)
             if self._binding or self._publishing:
                 raise MailboxProducerCallPending(self)
+            if self._input_export is not None:
+                try:
+                    self._input_export.close()
+                except _MailboxProducerPending:
+                    raise
+                except BaseException:
+                    object.__setattr__(self, '_finished', True)
+                    raise
             # Slot/reply/control are borrowed from actual startup, not closed here.
             object.__setattr__(self, '_finished', True)
 
@@ -214,7 +232,7 @@ def _prepare(staged):
                         ('_labels', None), ('_request', None), ('_deadline', state.deadline),
                         ('_binding', False), ('_complete', False), ('_publication_attempted', False),
                         ('_publishing', False), ('_published', False), ('_closed', False),
-                        ('_finished', False), ('_primary', None), ('_cleanup_error', None)):
+                        ('_finished', False), ('_primary', None), ('_cleanup_error', None), ('_input_export', None)):
         object.__setattr__(owner, name, value)
     with state.lock:
         if staged._call is not None:

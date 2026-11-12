@@ -37,11 +37,21 @@ from test_harness_serial_broker_worker import roles, exact
 from test_harness_serial_startup import live
 
 
-def run_call(case):
+def run_call(case, inspect_export=None, expected_close=None):
     saved = os.dup(0)
     startup = source = controller = guest = publisher = None
     stop, release, entered, delivered, partial = (threading.Event() for _ in range(5))
     errors, publication_errors, call_chunks, notices, counts = [], [], [], [], []
+    def close_sources():
+        if source is not None:
+            try: source.close()
+            except BaseException as error:
+                assert expected_close and error is expected_close[0], error
+    def finish_startup():
+        if startup is not None:
+            try: startup.finish()
+            except MailboxStartupCleanupPending as pending:
+                assert expected_close and pending.causes==tuple(expected_close),pending.causes
     try:
         with roles() as (bootstrap,node_write,node_read,_producer,_reply,publish), \
                 tempfile.TemporaryDirectory(dir=ROOT/'target',prefix='mailbox-call-control-') as temporary:
@@ -254,18 +264,20 @@ def run_call(case):
                 controller.join(2)
                 assert not controller.is_alive() and (publisher is None or not publisher.is_alive())
                 assert not errors,errors
-                source.close()
-                startup.finish()
+                exported=inspect_export(startup,call,_producer) if inspect_export is not None else None
+                close_sources()
+                finish_startup()
                 assert state.finished and live()==baseline
                 assert notices==[{'protocol':5,'kind':'guest_mailbox_ready','scope_id':settings['scope_id']}]
                 return {'case':case,'leftovers':0,'input_bytes':len(original),'published':call.published if call else False,
-                        'wire_bytes':len(b''.join(call_chunks)),'all_threads_joined':True,'node_admission':False}
+                        'wire_bytes':len(b''.join(call_chunks)),'all_threads_joined':True,'node_admission':False,
+                        'export':exported}
     finally:
         stop.set();release.set()
         for thread in (guest,publisher,controller):
             if thread is not None: thread.join(2)
-        if source is not None: source.close()
-        if startup is not None: startup.finish()
+        close_sources()
+        finish_startup()
         os.dup2(saved,0);os.close(saved)
 
 

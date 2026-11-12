@@ -4862,14 +4862,57 @@ startup bank also passes its16 native cases, including1/8 slots, refusal, failed
 claim and close/reuse controls. No historical incident cause is attributed to
 this reproduction, and actual foreign-FD closure is not claimed.
 
+After the actual first Call publication, its no-argument exporter transfers the
+original opened sources on that same slot's bridge:
+
+```python
+lease_export = call.export_inputs()
+assert call.retained_input_export() is lease_export
+# Local send completion only. The source independently adopts its eight leases.
+```
+
+The fixed order is work directory, request, certificate, provider profile,
+profile directory, credential directory, attempts directory and repository root.
+The credential file is excluded. All eight descriptors must be read-only and
+noninheritable; original held-file stamps are compared with captured pins so a
+changed source cannot become a newly accepted version. The existing bounded
+capsule2 transport carries pins/labels and exactly eight rights with the first
+successful byte, followed by ordinary writes. The mailbox-specific exporter
+accepts no alternate bridge, descriptor list, role, labels or cut. The legacy
+sender and receiver wire remain unchanged.
+
+The root retains the export claim before guards or native I/O. Early refusal
+stops the canonical original bridge; a failed attempt cannot be retried. Active
+send close raises `MailboxInputExportPending`, preserving actual startup, Call,
+slot, reader and all outer file/VM scopes until the sender returns and its caller
+joins. The exporter stops both bridge directions without closing its borrowed
+FD; startup owns the final native close. Source stop errors remain exact across
+cleanup retries, while staged files and outer guards still retire. The caller
+keeps original owners through the independent recipient's consumer cleanup.
+
+Ten focused controls pass through the original clock/full input/Ready/execution,
+first request/Call and actual eight-rights transfer. Quiescent recipient adoption
+checks every original kernel identity/pin and the mailbox-specific physical input
+comparison. A one-byte rights write plus ordinary remainder transfers the leases
+once. Received native copies remain inspectable after originals retire; that
+metadata permits no further original use. Other cases cover zero/partial writes,
+cancellation, equal-byte source replacement, version change between guard and
+pin capture, active close with all descriptors held, and an interrupted bridge
+stop that still closes staged files once. Partial/failed adoption drains all
+actual imports. Cancellation can leave eight rights observed while the local
+export flag is false; the flag proves no non-delivery or known-unused work.
+All test threads join and no descriptors remain. Controlled small runtime pins
+exclude product execution, keys remain unopened, and actual Node/source-use/
+provider/accounting qualification is still separate.
+
 Only the first Call is supported here. Ordered later calls require actual
 predecessor completion and original execution under `PEER-COLLAB.4.4.6.4.2.3.2`;
-a publication phase grants no next-call permission. Publisher-side eight-lease
-export, original source coupling/fresh grant, actual-key reflection, provider
-execution, accounting and complete qualification remain separate. The default
-mailbox main retains its existing preparation/EOF flow. The original worker review
-now contains97 sources/887,367 bytes; the separate source main remains50 sources/
-369,906 bytes. Both records include the306-entry local module namespace. The
+a publication phase grants no next-call permission. Retained interface composition,
+original source coupling/fresh grant, actual-key reflection, provider execution,
+accounting and complete qualification remain separate. The default mailbox main
+retains its existing preparation/EOF flow. The original worker review now contains
+98 sources/897,557 bytes; the separate source main remains50 sources/369,906 bytes.
+Both records include the307-entry local module namespace. The
 selected review still contains479 inputs; only its shared serial-startup hash
 changes. Runtime qualification identifiers stay unchanged; these static records
 confer no source-origin, Node, VM, provider or spending authority.

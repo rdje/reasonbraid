@@ -162,6 +162,7 @@
     "scripts/harness_mailbox_fixture.py",
     "scripts/harness_mailbox_images.py",
     "scripts/harness_mailbox_input.py",
+    "scripts/harness_mailbox_input_export.py",
     "scripts/harness_mailbox_input_match.py",
     "scripts/harness_mailbox_input_wire.py",
     "scripts/harness_mailbox_producer_call.py",

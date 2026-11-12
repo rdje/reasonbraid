@@ -48,7 +48,7 @@ class MailboxProducerRequest(_PrivateOwner):
     """
     __slots__ = ('_state_ref', '_lock', '_stack', '_profile', '_frame', '_canonical',
                  '_work', '_body', '_certificate', '_deadline', '_preparing',
-                 '_prepared', '_complete', '_closed', '_finished', '_primary', '_errors', '_call')
+                 '_prepared', '_complete', '_closed', '_finished', '_primary', '_errors', '_call', '_close_error')
 
     def __init__(self):
         raise TypeError('original retained mailbox request preparation required')
@@ -141,17 +141,24 @@ class MailboxProducerRequest(_PrivateOwner):
             if self._preparing:
                 raise MailboxProducerStagePending(self)
             if self._call is not None:
-                self._call.close()  # Active borrowed slot/control keeps all outer files held.
+                try:
+                    self._call.close()  # Active borrowed slot/control keeps all outer files held.
+                except _MailboxProducerPending:
+                    raise
+                except BaseException as error:
+                    if not any(prior is error for prior in self._errors):
+                        self._errors.append(error)
             if not self._finished:
                 try:
                     self._stack.close()
                 except BaseException as error:
                     self._errors.append(error)
                 object.__setattr__(self, '_finished', True)
-            if len(self._errors) == 1:
-                raise self._errors[0]
             if self._errors:
-                raise BaseExceptionGroup('mailbox request staging close failures', self._errors)
+                if self._close_error is None:
+                    object.__setattr__(self, '_close_error', self._errors[0] if len(self._errors) == 1 else
+                                       BaseExceptionGroup('mailbox request staging close failures', self._errors))
+                raise self._close_error
 
     def __repr__(self):
         return '<MailboxProducerRequest original private files; no Call or use permit>'
@@ -167,7 +174,8 @@ def _prepare(producer):
                         ('_stack', ExitStack()), ('_profile', state.provider), ('_frame', None),
                         ('_canonical', None), ('_work', None), ('_body', None), ('_certificate', None),
                         ('_deadline', state.deadline), ('_preparing', False), ('_prepared', False), ('_complete', False),
-                        ('_closed', False), ('_finished', False), ('_primary', None), ('_errors', []), ('_call', None)):
+                        ('_closed', False), ('_finished', False), ('_primary', None), ('_errors', []), ('_call', None),
+                        ('_close_error', None)):
         object.__setattr__(owner, name, value)
     with state.lock:
         if producer._staged is not None:

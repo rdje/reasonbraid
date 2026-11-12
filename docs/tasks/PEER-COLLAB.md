@@ -39113,7 +39113,10 @@ silently promoted.
                     profiles/qualification ids unchanged. Actual VM/SDK first
                     Call2 is next; Node/source/grant3/reception5/full9 remain open.
                 - ID: `PEER-COLLAB.4.4.6.4.3.4.2.2`
-                  Status: `pending`
+                  Status: `active`
+                  Owner: REASONBRAID-REPAIR-1409 before code; clean0c6bd227,
+                    normal hooks229s/brief0/handoff OK/main ahead129. Previous
+                    goal turn progress, current original publication revalidation.
                   Goal: exact current pinned VM/firmware/SDK first Call through
                     unchanged fixed main and retained original producer, private
                     response/answer/lifecycle and actual joins. Decompose before
@@ -39123,6 +39126,58 @@ silently promoted.
                     actual independent byte/input/answer observations and focused
                     runtime refusal/stop, all actual native children/scopes joined.
                     Source Node/SQL/grant3/reception5 and full9 remain separate.
+                  Decomposition before driver code:1 exact unpatched fixed-main
+                    positive with full opaque input, real pinned HVF VM/SDK,
+                    separate quiescent actual eight-lease diagnostic peer,
+                    bounded synthetic SSE/private reply/answer/lifecycle and
+                    actual waits; small driver refusal/judge controls plus native
+                    positive.2 directly affected actual runtime stop/refusal
+                    controls and closure, decomposed at entry if necessary.
+                  Contract: shared serial bootstrap is physical DATA only,
+                    original mailbox protocol5 Call and actual publisher-side
+                    source leases, no legacy broker owner or copied Node grant.
+                    Peer independently reads actual request FD and compares final
+                    SDK user bytes to full original input; fixed SSE is diagnostic
+                    response DATA, no TLS/provider/usage qualification. Main stays
+                    unchanged, original30s maximum startup cut is not widened.
+                  - ID: `PEER-COLLAB.4.4.6.4.3.4.2.2.1`
+                    Status: `done`
+                    Owner: REASONBRAID-REPAIR-1409 before source.
+                    Goal: retained native driver and actual positive through
+                      unchanged fixed main/actual boot/QEMU/SDK first Call,
+                      full original bytes, actual source leases/response/answer/
+                      lifecycle and consumed worker/peer/fixture cleanup.
+                    Acceptance: no runtime/image/metrics substitution or main
+                      wrapper; exact current pins and fresh per-job RAM admission.
+                      Small meaningful malformed/partial/bounded/judge controls,
+                      then actual full opaque input/answer and all original
+                      native handles joined; preserve raw failure evidence and
+                      root-cause/fix any exposed defect under this owner.
+                      Original Node/source grant/accounting/terminal remain open.
+                    Discovery/owned fix: positive-34foql2b (2026-11-12) reaches
+                      actual Ready/SDK Call, driver rejects its own incorrect
+                      runtime-attempts prefix. Actual producer_request._fresh_work
+                      stages Call request under provider-attempts/mailbox-call-*;
+                      runtime-attempts/mailbox-* belongs to VM input/disk. Driver
+                      now checks actual public Call/request contract and retains
+                      received Call before validation. First failed run consumed
+                      worker exit1, fixture thread/socket and parent FDs, native
+                      handoff OK; no positive qualification or peer was claimed.
+                    Result: exact unwrapped main/native HVF/QEMU11.1.1/firmware-v2/
+                      SDK positive passes; saved full413136 input,511115 request,
+                      actual eight source leases,1181558 fixed SSE bytes,65536
+                      answer and successful lifecycle. Worker/peer exit0, actual
+                      VM joined/reaped flags, fixture thread/socket and parent
+                      FDs consumed.10 focused controls pass; runtime refusal/stop
+                      child2 remains next. No original Node/source/paid/full grant.
+                  - ID: `PEER-COLLAB.4.4.6.4.3.4.2.2.2`
+                    Status: `pending`
+                    Goal: directly affected current runtime stop/refusal through
+                      same fixed main with actual pinned VM, retaining first cut,
+                      actual error/unknown observations and all native custody.
+                    Acceptance: bounded source/current/refusal/parent-stop cases
+                      based on completed positive, fresh RAM admission and actual
+                      logs/joins; no full9 or original Node/source3 promotion.
               - ID: `PEER-COLLAB.4.4.6.4.3.4.3`
                 Status: `pending`
                 Goal: consume original producer-backed Node/SQL/fresh grant,
@@ -43095,7 +43150,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.3.4.2.2` | `pending` | Current original Rust publication/stop/join revalidation passes all3 cases, final1 selected test/297 filtered. Exact publisher/boot pins and public QEMU11.1.1 checked; one native RAM-monitored job, no peak/full-VM claim. Next actual pinned VM/SDK first Call through fixed main; read/decompose and admit RAM before material work. Original Node/source/SQL/grant/handoff/agreement/composed proof3/reception5/full9 and public selection remain open |
+| 1 | `PEER-COLLAB.4.4.6.4.3.4.2.2.2` | `pending` | Unchanged fixed-main pinned VM/firmware/SDK positive passes with full input/request/answer, eight source leases and actual joins;10 focused driver controls. Next directly affected runtime stop/refusal under fresh RAM admission and unchanged first cut; decompose at entry. Original Node/source/SQL/grant/handoff/agreement/composed proof3/reception5/full9 and public selection remain open |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -78959,3 +79014,77 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   external write. Derive book and normal commit/brief0/native clean handoff
   before next owned slice; no incomplete runtime scope marked complete.
 - Commit: REASONBRAID-REPAIR-1408 (leaf PEER-COLLAB.4.4.6.4.3.4.2.1).
+
+## Change record — PEER-COLLAB.4.4.6.4.3.4.2.2.1
+
+- Change record: 2026-11-12 | REASONBRAID-REPAIR-1409 | Prove unchanged fixed mailbox main through actual pinned VM and SDK first Call
+- Behavior: Add retained `scripts/probe_harness_mailbox_worker.py` driver: actual
+  isolated no-argument unchanged main, physical bootstrap/full input/Execute,
+  original producer Call and eight-lease export, separate quiescent native peer,
+  independent request-FD/final SDK input comparison, fixed synthetic SSE on the
+  actual private reply, bounded answer/lifecycle and consumed native waits.
+  Bootstrap publication is inside worker cleanup custody; cleanup preserves the
+  original exception alongside later join failures. Peer gets an explicit script
+  import path under isolation; no main wrapper or runtime/metrics substitution.
+  Final review also locates a CLI failure-path defect: an invalid peer-relative
+  argument could reach the error-log pathname writer after refusal. Validate it
+  before entering that handler; the new real CLI-entry control invokes invalid
+  relative/absolute/Git paths with writes trapped and confirms Refused before
+  any error-log attempt. No external file was written or native input changed.
+- Limits: Current actual pinned diagnostic positives and ten focused controls;
+  no broad/full verification. Fixed SSE is DATA, not provider/TLS/paid use.
+  No key file is installed; host canary uses a distinct local HTTP fixture with
+  zero provider POSTs. Lifecycle is DATA, distinct from actual native child waits.
+  Original Rust Node/source/SQL/grant/handoff/agreement/composed proof3, terminal5,
+  full9 and public activation remain open. Next child2 owns actual runtime
+  stop/refusal; it remains pending until separately implemented and checked.
+- Documentation: current
+- [x] **ROOT CAUSE (WHY + WHERE)** — Original fixed main was wired but its actual
+  current VM/SDK positive remained pending. Native
+  `target/mailbox-fixed-main_2026-11-12/positive-34foql2b/receipt.json` completes
+  with child_exit1; retained report reaches Ready then driver Refused at its
+  incorrect runtime-work prefix. `rg`/`sed` of original
+  `scripts/harness_mailbox_producer_request.py` locates `_fresh_work` under actual
+  provider attempts with `mailbox-call-` prefix; VM files independently remain
+  under runtime attempts. Driver checks that actual contract now, saves the
+  received Call before validation, and falsifies the incorrect runtime prefix.
+  First failed run joins worker exit1 and fixture/FD scopes, no peer created;
+  native `bash scripts/check_no_background_jobs.sh` prints `handoff: OK`.
+- [x] **ADDRESSED (verified)** — Final native job
+  `target/mailbox-fixed-main_2026-11-12/signoff-positive-94szi029/receipt.json`:
+  reason completed, child_exit0, 17:12:22–17:12:53Z; original startup remains30000ms,
+  never renewed. Full report/work:
+  `target/harness-gateway-probes/mailbox-fixed-main/59c4ce2bdb8f427182c119b5932279dd/`.
+  Worker54403/peer56043 actual waits exit0; `diagnostic_qualified: true`, all
+  eight actual leases closed, joined/reaped completed VM flags, fixture-thread/
+  socket/parent-FDs consumed. Independent saved-byte rederivation prints pass:
+  original413136 bytes SHA3cf84c6eb973499b8c1f44d725dbea251810f9f21fff90c47ba51aaffa401e3b;
+  request511115 bytes SHA46e5c7e8ac8cf9604252c37fc1893b92b319c3c7c876dd51d68133fd40fbdffc;
+  final SDK user bytes equal original exactly; answer is65536 literal01 bytes,
+  SHA916b144867c340614f515c7b0e5415c74832d899c05264ded2a277a6e81d81ff.
+  Actual peer writes1181558 fixed response bytes; no provider POST. Main SHA
+  4e1399425422f2246dfccae27ebd64265867cbe992608c0fcac16188ac44a3f4 unchanged.
+  Report SHA48c7fd1db86fce7fa1bdad0871ba798fe75c39f4be41c347e859a48b2b2afa76
+  and full report/raw files retained for durability. Exact-source rederivation
+  also matches final driver SHA560bf9e339bc89df7d40e37c364d3445f152f474ec264526a39f62ae8524c4c2.
+  Earlier positive-n64qop2q also passes before the final peer-path guard; its raw
+  evidence remains retained. Re-derive uses saved actual
+  bytes, falsify uses independent malformed/foreign/cleanup/authority controls;
+  neither copied JSON nor known answer text creates original Node permission.
+- [x] **NO REGRESSION** — Canonical
+  `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_probe_harness_mailbox_worker.py`:
+  `Ran 10 tests ... OK` after prefix and peer error-log path repairs. Actual non-mocked pipes/SCM roles,
+  partial/zero/oversized frames, original expired cut, strict types and mismatched
+  Call/peer/lifecycle/input/answer/failure/cleanup flags refuse. Final native
+  positive above is on final driver source with original main unchanged and
+  pinned actual QEMU11.1.1/firmware-v2/SDK. Both flat source closures unchanged
+  (worker107/993970 bytes, consumer50/369906); namespace only adds reviewed probe,
+  316→317. Selected496 and qualification identifiers unchanged. Raw native RAM
+  has32 samples57.166417–63.350677% used, pressure1, no stop. Fresh first3 actual
+  headroom10.280060/10.139435/10.144852GiB exceeds expected3.5+.5 reserve; no
+  forecasted90% ceiling, peak-memory or benchmark claim. Full9 remains deferred.
+- [x] **FIX / LOCKSTEP** — Owning leaf was active before all driver source. Record
+  failed driver assumption and fix, unchanged-main positive and separate runtime
+  stop/refusal successor. Update book examples/limits, derive review pages and
+  advance MEMORY/index to child2; normal mandatory hooks remain enabled.
+- Commit: REASONBRAID-REPAIR-1409 (leaf PEER-COLLAB.4.4.6.4.3.4.2.2.1).

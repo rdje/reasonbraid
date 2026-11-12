@@ -2624,8 +2624,9 @@ selected test with297
 filtered. Its sampled observations and explicit limits are recorded under
 `PEER-COLLAB.4.4.6.4.3.4.2.1`; these are not a peak-memory or benchmark claim.
 The control does not inspect whether a VM entered before stop or supply a
-successful VM/SDK first Call. That proof remains under
-`PEER-COLLAB.4.4.6.4.3.4.2.2`, with original source-use/grant and composed/terminal
+successful VM/SDK first Call. The separate unchanged-main pinned VM/SDK diagnostic
+below now passes under `PEER-COLLAB.4.4.6.4.3.4.2.2.1`; directly affected runtime
+stop/refusal remains under child2, with original source-use/grant and composed/terminal
 qualification still separately owned. Python diagnostic-main evidence remains
 distinct from this original Rust publication/cleanup result.
 
@@ -5170,7 +5171,7 @@ fresh grant, actual-key reflection, provider execution,
 accounting and complete qualification remain separate. The fixed mailbox main
 now receives original Execute before its coordinator. The original worker review contains
 107 sources/993,970 bytes; the separate source main remains50 sources/369,906 bytes.
-Both records include the316-entry local module namespace. The
+Both records include the317-entry local module namespace. The
 selected review contains496 inputs. Runtime qualification identifiers stay
 unchanged; these static records
 confer no source-origin, Node, VM, provider or spending authority.
@@ -5765,9 +5766,57 @@ release, and consumed source/control close errors. All native threads and
 children join; descriptors drain, private lookups remain empty and credentials
 remain unopened. The two native close-error cases preserve distinct actual
 exceptions once while closing each original scope once. The fixed main now
-dispatches matched Execute to this coordinator. Actual VM/SDK/Node producer
-proof remains under `PEER-COLLAB.4.4.6.4.3.4`; Node terminal reception remains under
+dispatches matched Execute to this coordinator. Its actual pinned VM/SDK diagnostic
+positive is described next; original Node producer/source proof remains under
+`PEER-COLLAB.4.4.6.4.3.4`; Node terminal reception remains under
 `PEER-COLLAB.4.4.6.5`, with post-feature full verification separately owned.
+
+#### Exercise the unchanged fixed main with the pinned VM and SDK
+
+`scripts/probe_harness_mailbox_worker.py` now drives the literal no-argument
+`harness_mailbox_worker.py` in its own native process with the actual isolated
+interpreter, null stdout/stderr and fresh empty private lookup. It sends the
+physical bootstrap, full opaque input and matching Execute under one original
+30-second startup cut. It substitutes no runtime, VM image, metrics or main
+wrapper. The existing pinned HVF VM uses its actual firmware and SDK to issue
+the first request through the original producer and eight-descriptor export.
+
+A separate quiescent diagnostic peer receives those actual eight leases, reads
+the held request FD, checks the Call's length/digest and independently compares
+the SDK's final user text with all original input bytes. Its fixed SSE response
+returns on the private reply pipe. The actual main delivers that response to
+the VM, joins the VM job, publishes the bounded answer followed by lifecycle,
+and consumes its native cleanup. The driver waits for both worker and peer;
+it also checks fixture-thread, socket and parent-descriptor closure. The
+lifecycle fields remain snapshot DATA; the retained actual process waits and
+independent input/request/answer observations are separate evidence.
+
+After checking actual host RAM headroom and admitting one monitored VM job,
+run with the current qualified mailbox boot-artifact directory, for example:
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/probe_harness_mailbox_worker.py \
+  target/harness-gateway-probes/guest-composite/f7fa13e6ec564b42b6b6b700e6268427
+```
+
+The probe retains its report, full original input, received Call, SDK request,
+peer observations and answer under a fresh private
+`target/harness-gateway-probes/mailbox-fixed-main/<id>`. Nonzero exit or
+`diagnostic_qualified: false` refuses the diagnostic. The current actual positive
+has 413,136 input bytes, a 511,115-byte SDK request, all eight source leases,
+1,181,558 fixed SSE bytes and the complete 65,536-byte answer. Worker and peer
+exit0; the lifecycle reports joined/reaped completed VM observations. Host
+network canaries pass before and after; the fixture receives zero provider
+POSTs, and no credential file is installed. Ten focused controls cover the
+report judge, foreign/mismatched labels, false cleanup/authority claims, strict
+integer types, bounded/partial/expired pipe reads, the actual bootstrap roles
+and refusal of invalid peer paths before even an error-log write.
+
+This is one pinned native diagnostic positive, not an original Rust Node/source
+grant or a TLS/provider/paid/accounting qualification. Runtime stop/refusal
+controls remain under `PEER-COLLAB.4.4.6.4.3.4.2.2.2`; original Node/SQL/source
+coupling and fresh grants remain under child3, terminal reception under
+`PEER-COLLAB.4.4.6.5`, and post-feature full verification under `.4.4.9`.
 
 Environment preparation claims before SQL waits and retains the installed program,
 private work/cache and actual `Command` before the final wait. Canceled or failed

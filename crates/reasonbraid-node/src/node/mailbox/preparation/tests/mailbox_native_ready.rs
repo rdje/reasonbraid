@@ -1,10 +1,11 @@
-//! Native preparation, Execute and original Call/request custody; no provider.
+//! Native original preparation/Execute/Call/source custody; synthetic TLS only.
 use super::*;
 use sha2::Digest;
 use std::os::unix::fs::{DirBuilderExt, PermissionsExt};
 use std::path::Path;
 mod credential;
 mod source;
+mod tls;
 
 fn private_json(path: &Path, data: &Value) {
     std::fs::write(path, serde_json::to_vec(data).unwrap()).unwrap();
@@ -51,6 +52,7 @@ enum ExecutionCase {
     SourceDispatchDenied,
     SourceDispatchRevoked,
     SourceDispatchCanceled,
+    SourceDispatchTls,
 }
 impl ExecutionCase {
     fn receives_call(self) -> bool {
@@ -70,6 +72,7 @@ impl ExecutionCase {
                 | Self::SourceDispatchDenied
                 | Self::SourceDispatchRevoked
                 | Self::SourceDispatchCanceled
+                | Self::SourceDispatchTls
         )
     }
     fn binds_inputs(self) -> bool {
@@ -91,12 +94,16 @@ impl ExecutionCase {
                 | Self::SourceDispatchDenied
                 | Self::SourceDispatchRevoked
                 | Self::SourceDispatchCanceled
+                | Self::SourceDispatchTls
         )
     }
     fn uses_source_dispatch(self) -> bool {
         matches!(
             self,
-            Self::SourceDispatchDenied | Self::SourceDispatchRevoked | Self::SourceDispatchCanceled
+            Self::SourceDispatchDenied
+                | Self::SourceDispatchRevoked
+                | Self::SourceDispatchCanceled
+                | Self::SourceDispatchTls
         )
     }
     fn refuses_source_dispatch(self) -> bool {
@@ -489,6 +496,10 @@ async fn run_case(
             .create(fixture.join(name))
             .unwrap();
     }
+    // The fixture owns its CA/listener before original startup or key read.
+    let mut tls = (execution == Some(ExecutionCase::SourceDispatchTls))
+        .then(|| tls::TlsFixture::start(fixture.path()));
+    let fixture_port = tls.as_ref().map_or(4313, tls::TlsFixture::port);
     if execution.is_some_and(ExecutionCase::uses_credential) {
         credential::write_key(&fixture.join("credentials/unopened.key"));
     }
@@ -506,12 +517,14 @@ async fn run_case(
         "credential":{"path":format!("{base}/credentials/unopened.key"),"version":"v1"},
         "attempts":format!("{base}/provider-attempts"),"tls":{"minimum":"1.3","trust":"system"}}),
     );
-    std::fs::write(fixture.join("certificate.pem"), b"-----BEGIN CERTIFICATE-----\ncontrolled-file-preparation-data\n-----END CERTIFICATE-----\n").unwrap();
-    std::fs::set_permissions(
-        fixture.join("certificate.pem"),
-        std::fs::Permissions::from_mode(0o600),
-    )
-    .unwrap();
+    if tls.is_none() {
+        std::fs::write(fixture.join("certificate.pem"), b"-----BEGIN CERTIFICATE-----\ncontrolled-file-preparation-data\n-----END CERTIFICATE-----\n").unwrap();
+        std::fs::set_permissions(
+            fixture.join("certificate.pem"),
+            std::fs::Permissions::from_mode(0o600),
+        )
+        .unwrap();
+    }
     let (tenant, role, sender, id, key, command) = (
         TenantId::new(),
         AgentRoleId::new(),
@@ -653,7 +666,7 @@ async fn run_case(
             &fixture.join("startup.json"),
             &json!({"version":1,"profile":"darwin_arm64_serial_mailbox",
             "runtime_profile":format!("{base}/runtime.json"),"provider_profile":format!("{base}/provider.json"),
-            "artifacts":artifacts,"certificate":format!("{base}/certificate.pem"),"host_control_port":4312,"fixture_port":4313,
+            "artifacts":artifacts,"certificate":format!("{base}/certificate.pem"),"host_control_port":4312,"fixture_port":fixture_port,
             "startup_lifetime_ms":if execution.is_some_and(ExecutionCase::uses_credential) {30000} else {25000},
             "call_lifetime_ms":if execution.is_some_and(ExecutionCase::uses_credential) {15000} else if receiving {5000} else {1000}}),
         );
@@ -783,7 +796,8 @@ async fn run_case(
                     | ExecutionCase::SourceReadyCanceled
                     | ExecutionCase::SourceDispatchDenied
                     | ExecutionCase::SourceDispatchRevoked
-                    | ExecutionCase::SourceDispatchCanceled => {
+                    | ExecutionCase::SourceDispatchCanceled
+                    | ExecutionCase::SourceDispatchTls => {
                         let (left, right) = tokio::join!(
                             node.publish_mailbox_execution(&ready, &operator),
                             node.publish_mailbox_execution(&ready, &operator)
@@ -851,8 +865,8 @@ async fn run_case(
                             let source_foreign = foreign.as_ref().unwrap().clone();
                             // Poll the deeper owner independently and join it,
                             // moving/returning the same original Ready object.
-                            let (returned, observer) = tokio::spawn(async move {
-                                let (_call, request) = receive_request(
+                            let (returned, observer, returned_tls) = tokio::spawn(async move {
+                                let (call, request) = receive_request(
                                     &ready,
                                     &operator,
                                     &writer,
@@ -862,6 +876,19 @@ async fn run_case(
                                     !case.uses_credential(),
                                 )
                                 .await;
+                                if let Some(fixture) = tls.as_mut() {
+                                    let root = reasonbraid_core::repository_root().unwrap();
+                                    let raw = std::fs::read(
+                                        root.join(call.data().work()).join("request.json"),
+                                    )
+                                    .unwrap();
+                                    assert_eq!(raw.len(), request.request_bytes());
+                                    assert_eq!(
+                                        format!("{:x}", sha2::Sha256::digest(&raw)),
+                                        call.data().request_sha256()
+                                    );
+                                    fixture.expect_request(&raw);
+                                }
                                 let observer = if case.uses_source() {
                                     Some(
                                         source::run(
@@ -870,11 +897,12 @@ async fn run_case(
                                             &foreign_binding,
                                             &writer,
                                             case,
-                                            &source::Context {
+                                            &mut source::Context {
                                                 node: &source_node,
                                                 foreign: &source_foreign,
                                                 policy_path: &policy_path,
                                                 policy_data: &policy_data,
+                                                tls: tls.as_mut(),
                                             },
                                         )
                                         .await,
@@ -905,12 +933,13 @@ async fn run_case(
                                     .await;
                                     None
                                 };
-                                (ready, observer)
+                                (ready, observer, tls)
                             })
                             .await
                             .unwrap();
                             ready = returned;
                             credential_observer = observer;
+                            tls = returned_tls;
                         } else if case == ExecutionCase::ReceiveCallRefused {
                             assert!(matches!(
                                 ready.receive_call().await,
@@ -949,7 +978,42 @@ async fn run_case(
                             .source_dispatch_failure()
                     },
                 );
-                let cleanup = host.finish_local_startup_cleanup().await;
+                let cleanup = if let Some(tls) = tls.as_mut() {
+                    let inputs = credential_observer.as_ref().unwrap();
+                    let consumer = inputs
+                        .retained_credential_inputs()
+                        .unwrap()
+                        .retained_consumer()
+                        .unwrap();
+                    let release = async {
+                        // Observe the real source direct wait while the fixture
+                        // still holds its response. This bound does not extend
+                        // the fixture's one-second response hold or any cut.
+                        let cut = std::time::Instant::now() + Duration::from_millis(500);
+                        let exit = loop {
+                            let exit = consumer.source_exit_for_test();
+                            if exit.is_some() || std::time::Instant::now() >= cut {
+                                break exit;
+                            }
+                            tokio::time::sleep(Duration::from_millis(1)).await;
+                        };
+                        // Release even on a missed witness; consume original
+                        // root cleanup before asserting the observation.
+                        let stopped = tls.finish();
+                        (exit, stopped)
+                    };
+                    let (cleanup, (exit, stopped)) =
+                        tokio::join!(host.finish_local_startup_cleanup(), release);
+                    assert_eq!(
+                        exit,
+                        Some(1),
+                        "actual canceled source joined before fixture response release"
+                    );
+                    tls::assert_stopped(&stopped.unwrap());
+                    cleanup
+                } else {
+                    host.finish_local_startup_cleanup().await
+                };
                 if case.refuses_source_dispatch() {
                     match cleanup {
                         Err(MailboxHostError::Source(error)) => assert_eq!(
@@ -986,7 +1050,9 @@ async fn run_case(
                     checks.load(Ordering::SeqCst),
                     if case == ExecutionCase::CancelLocalWait {
                         1
-                    } else if case.refuses_source_dispatch() {
+                    } else if case.refuses_source_dispatch()
+                        || case == ExecutionCase::SourceDispatchTls
+                    {
                         4
                     } else if case.binds_inputs() {
                         3
@@ -1024,7 +1090,7 @@ async fn run_case(
             execution.is_some_and(ExecutionCase::uses_credential)
         );
         writer.close().await;
-        println!("mailbox native preparation witness: actual protected publisher/mailbox image pins and installed executable handle, bad_provider={bad_provider}; original receive/hold/fixed child/clock/full input/Ready or actual EOF refusal and direct cleanup. Positive preparation checks exact original input/owner readback; refusal leaves no work. Synthetic key exists only in explicit credential controls; no provider transport/accounting credit. Cases without Execute perform file preparation only; explicit Execute publication may query/start VM before stop and requires its own current native qualification");
+        println!("mailbox native preparation witness: actual protected publisher/mailbox image pins and installed executable handle, bad_provider={bad_provider}; original receive/hold/fixed child/clock/full input/Ready or actual EOF refusal and direct cleanup. Positive preparation checks exact original input/owner readback; refusal leaves no work. Synthetic key exists only in explicit credential controls; preparation/publication DATA alone grants no provider transport/accounting credit. Cases without Execute perform file preparation only; explicit Execute publication may query/start VM before stop and requires its own current native qualification");
     });
     let result = exercise.await;
     server.abort();

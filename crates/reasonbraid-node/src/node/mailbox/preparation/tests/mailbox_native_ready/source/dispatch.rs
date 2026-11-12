@@ -1,4 +1,4 @@
-//! Actual original admission refusals/cancellation; positive TLS boundary stays next.
+//! Actual original admission refusals and fresh Dispatch at an owned TLS boundary.
 use super::*;
 
 #[tokio::test]
@@ -19,10 +19,28 @@ async fn original_mailbox_source_admission_refusal_and_cancellation_keep_origina
     }
 }
 
+#[tokio::test]
+#[ignore = "optimized Rust, pinned assets/RAM admission; actual original source Dispatch/TLS POST/held cancellation"]
+async fn original_mailbox_source_fresh_dispatch_reaches_tls_and_cancels_before_response() {
+    let artifacts = std::env::var("REASONBRAID_NATIVE_MAILBOX_ARTIFACTS")
+        .expect("explicit pinned mailbox artifact");
+    let assets = std::env::var("REASONBRAID_NATIVE_GUEST_ASSETS")
+        .unwrap_or_else(|_| "target/harness-gateway-probes/assets".into());
+    crate::configuration_path::relative(&artifacts).unwrap();
+    crate::configuration_path::relative(&assets).unwrap();
+    run_case(
+        &assets,
+        &artifacts,
+        false,
+        Some(ExecutionCase::SourceDispatchTls),
+    )
+    .await;
+}
+
 pub(super) async fn run(
     consumer: &crate::PreparedMailboxHostConsumer,
     writer: &sqlx::SqlitePool,
-    context: &Context<'_>,
+    context: &mut Context<'_>,
     case: ExecutionCase,
 ) {
     let cut = consumer.monotonic_deadline();
@@ -40,6 +58,32 @@ pub(super) async fn run(
     assert!(consumer.source_dispatch_server_check_data().is_none());
     assert!(consumer.source_dispatch_failure().is_none());
     consumer.assert_no_dispatch_for_test();
+    if case == ExecutionCase::SourceDispatchTls {
+        context.tls.as_deref_mut().unwrap().arm();
+        context
+            .node
+            .publish_mailbox_source_dispatch(consumer)
+            .await
+            .expect("actual original fresh source Dispatch");
+        assert!(matches!(
+            consumer
+                .source_dispatch_server_check_data()
+                .unwrap()
+                .result(),
+            crate::MailboxWireMetadataResult::StartChecked { .. }
+        ));
+        consumer.check_source_dispatch().await.unwrap();
+        consumer.assert_dispatch_published_for_test();
+        assert!(consumer.source_dispatch_failure().is_none());
+        assert!(matches!(
+            context.node.publish_mailbox_source_dispatch(consumer).await,
+            Err(MailboxHostError::SourceDispatchClaimed)
+        ));
+        context.tls.as_deref_mut().unwrap().post_arrived();
+        assert_eq!(consumer.monotonic_deadline(), cut);
+        println!("mailbox original positive source admission witness: actual same-original Node/producer-backed Ready, foreign before-claim refusal, fresh fourth central CheckStart, joined native Dispatch writer/actual TLS POST under first cut/full hold; held response awaits original root cleanup, no response/terminal/accounting proof");
+        return;
+    }
     if case == ExecutionCase::SourceDispatchCanceled {
         let block = writer.begin_with("BEGIN IMMEDIATE").await.unwrap();
         let mut publishing = Box::pin(context.node.publish_mailbox_source_dispatch(consumer));
@@ -107,6 +151,12 @@ pub(super) fn assert_closed(
     case: ExecutionCase,
     first: Option<Arc<MailboxHostError>>,
 ) {
+    if case == ExecutionCase::SourceDispatchTls {
+        consumer.assert_dispatch_published_for_test();
+        assert!(first.is_none() && consumer.source_dispatch_failure().is_none());
+        println!("mailbox original positive Dispatch joined: actual published native writer/source/clock/preparation/Ready/drain consumed before key Closed; source canceled before held TLS response release, first cut/full hold preserved; no response/answer/unused/refund");
+        return;
+    }
     consumer.assert_no_dispatch_for_test();
     if case.refuses_source_dispatch() {
         assert!(Arc::ptr_eq(

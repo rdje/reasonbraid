@@ -1,4 +1,4 @@
-//! Actual original source startup/clock; preparation, Ready and grant stay later.
+//! Actual original source startup/clock/preparation/Ready and once admission controls.
 use super::*;
 use crate::MailboxHostCredentialInputsPhase as Phase;
 mod dispatch;
@@ -9,6 +9,7 @@ pub(super) struct Context<'a> {
     pub foreign: &'a crate::Node,
     pub policy_path: &'a Path,
     pub policy_data: &'a Value,
+    pub tls: Option<&'a mut tls::TlsFixture>,
 }
 
 #[tokio::test]
@@ -57,7 +58,7 @@ pub(super) async fn run(
     foreign: &crate::PreparedMailboxHostCallSource,
     writer: &sqlx::SqlitePool,
     case: ExecutionCase,
-    context: &Context<'_>,
+    context: &mut Context<'_>,
 ) -> crate::PreparedMailboxHostSourceInputs {
     assert!(matches!(
         request.prepare_source_inputs(foreign).await,
@@ -165,11 +166,14 @@ pub(super) async fn assert_root_closed(
             Err(MailboxHostError::CredentialInputsClosed)
         ));
     } else {
-        let expected_exit = if case.uses_source_dispatch()
+        let expected_exit = if case == ExecutionCase::SourceDispatchTls {
+            1
+        } else if case.uses_source_dispatch()
             || matches!(
                 case,
                 ExecutionCase::SourceReady | ExecutionCase::SourceReadyCanceled
-            ) {
+            )
+        {
             0
         } else {
             1

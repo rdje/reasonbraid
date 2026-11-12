@@ -1,0 +1,186 @@
+//! Owned diagnostic TLS child; bytes/port/state are DATA, never source authority.
+use super::*;
+use std::io::{Read, Write};
+use std::os::unix::fs::OpenOptionsExt;
+use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
+
+pub(super) struct TlsFixture {
+    child: Option<Child>,
+    input: Option<ChildStdin>,
+    output: ChildStdout,
+    pending: Vec<u8>,
+    lookup: reasonbraid_core::fixture::Fixture,
+    work: std::path::PathBuf,
+    port: u16,
+}
+impl TlsFixture {
+    pub(super) fn start(work: &Path) -> Self {
+        let root = reasonbraid_core::repository_root().unwrap();
+        let lookup =
+            reasonbraid_core::fixture::Fixture::create("mailbox-tls-python-lookup", "empty")
+                .unwrap();
+        let stderr = std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .mode(0o600)
+            .open(work.join("tls-fixture-stderr.log"))
+            .unwrap();
+        let mut child = Command::new("python3")
+            .args(["-I", "-B", "-S", "-X"])
+            .arg(format!("pycache_prefix={}", lookup.path().display()))
+            .args([
+                "scripts/tests/mailbox_source_tls_fixture.py",
+                &relative(work),
+            ])
+            .current_dir(&root)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(stderr)
+            .spawn()
+            .unwrap();
+        let input = child.stdin.take();
+        let output = child.stdout.take().unwrap();
+        // Retain exact Child/lookup before any fallible read or descriptor setup.
+        let mut fixture = Self {
+            child: Some(child),
+            input,
+            output,
+            pending: Vec::new(),
+            lookup,
+            work: work.to_path_buf(),
+            port: 0,
+        };
+        use rustix::fs::{fcntl_getfl, fcntl_setfl, OFlags};
+        fcntl_setfl(
+            &fixture.output,
+            fcntl_getfl(&fixture.output).unwrap() | OFlags::NONBLOCK,
+        )
+        .unwrap();
+        let ready = fixture.read().unwrap();
+        assert_eq!(
+            ready["phase"], "ready",
+            "owned TLS fixture startup: {ready}"
+        );
+        assert_eq!(
+            ready["certificate"],
+            relative(&work.join("certificate.pem"))
+        );
+        fixture.port = u16::try_from(ready["port"].as_u64().unwrap()).unwrap();
+        assert_ne!(fixture.port, 0);
+        fixture
+    }
+    pub(super) fn port(&self) -> u16 {
+        self.port
+    }
+    pub(super) fn expect_request(&self, raw: &[u8]) {
+        assert!(!raw.is_empty() && raw.len() <= 2 * 1024 * 1024);
+        let mut expected = std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .mode(0o600)
+            .open(self.work.join("expected-request.json"))
+            .unwrap();
+        expected.write_all(raw).unwrap();
+        expected.sync_all().unwrap();
+    }
+    pub(super) fn arm(&mut self) {
+        let input = self.input.as_mut().unwrap();
+        input.write_all(b"A").unwrap();
+        input.flush().unwrap();
+        assert_eq!(self.read().unwrap(), json!({"phase":"armed"}));
+    }
+    pub(super) fn post_arrived(&mut self) {
+        assert_eq!(self.read().unwrap(), json!({"phase":"post_arrived"}));
+    }
+    fn read(&mut self) -> std::io::Result<Value> {
+        let cut = std::time::Instant::now() + Duration::from_secs(15);
+        loop {
+            if let Some(index) = self.pending.iter().position(|byte| *byte == b'\n') {
+                let line: Vec<_> = self.pending.drain(..=index).collect();
+                return serde_json::from_slice(&line).map_err(std::io::Error::other);
+            }
+            if std::time::Instant::now() >= cut {
+                return Err(std::io::Error::from(std::io::ErrorKind::TimedOut));
+            }
+            let mut bytes = [0; 4096];
+            match self.output.read(&mut bytes) {
+                Ok(0) => return Err(std::io::Error::from(std::io::ErrorKind::UnexpectedEof)),
+                Ok(count) => {
+                    self.pending.extend_from_slice(&bytes[..count]);
+                    if self.pending.len() > 65536 {
+                        return Err(std::io::Error::from(std::io::ErrorKind::InvalidData));
+                    }
+                }
+                Err(error) if error.kind() == std::io::ErrorKind::Interrupted => {}
+                Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => {
+                    std::thread::sleep(Duration::from_millis(1))
+                }
+                Err(error) => return Err(error),
+            }
+        }
+    }
+    pub(super) fn finish(&mut self) -> std::io::Result<Value> {
+        drop(self.input.take());
+        let stopped = self.read();
+        let status = self
+            .wait()?
+            .ok_or_else(|| std::io::Error::other("actual TLS child already consumed"))?;
+        if !status.success() {
+            return Err(std::io::Error::other(format!(
+                "owned TLS fixture status={status}, observation={stopped:?}"
+            )));
+        }
+        if std::fs::read_dir(self.lookup.path())?.count() != 0 {
+            return Err(std::io::Error::from(std::io::ErrorKind::InvalidData));
+        }
+        stopped
+    }
+    fn wait(&mut self) -> std::io::Result<Option<std::process::ExitStatus>> {
+        let Some(mut child) = self.child.take() else {
+            return Ok(None);
+        };
+        loop {
+            match child.wait() {
+                Err(error) if error.kind() == std::io::ErrorKind::Interrupted => continue,
+                result => return result.map(Some),
+            }
+        }
+    }
+}
+impl Drop for TlsFixture {
+    fn drop(&mut self) {
+        drop(self.input.take());
+        let _ = self.wait();
+        // Fields (and the exclusive lookup guard) retire only after the wait.
+    }
+}
+
+pub(super) fn assert_stopped(stopped: &Value) {
+    assert_eq!(stopped["phase"], "stopped");
+    let state = &stopped["state"];
+    for field in [
+        "response_hold_observed",
+        "response_hold_released",
+        "threads_consumed",
+        "lookup_empty",
+    ] {
+        assert_eq!(state[field], true, "actual TLS {field}");
+    }
+    assert_eq!(state["response_hold_timed_out"], false);
+    assert_eq!(state["handler_errors"], 0);
+    assert_eq!(state["requests"].as_array().unwrap().len(), 1);
+    let request = &state["requests"][0];
+    assert_eq!(request["method"], "POST");
+    assert_eq!(request["tls"], "TLSv1.3");
+    for field in [
+        "path_matches",
+        "host_matches",
+        "body_matches",
+        "content_type_matches",
+        "authorization_matches",
+    ] {
+        assert_eq!(request[field], true, "actual TLS request {field}");
+    }
+    assert_eq!(request["credential_in_body"], false);
+    println!("mailbox original TLS witness: exact actual full VM request/auth/host/path/body over TLS1.3; response held until original source direct wait, fixture EOF release/native child/thread cleanup; responses_written={}, post_http_disconnects={}; no response/answer/usage/refund qualification",state["responses_written"],state["post_http_disconnects"]);
+}

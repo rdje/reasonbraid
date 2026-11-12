@@ -250,6 +250,14 @@ impl PreparedMailboxHostConsumer {
         self.jobs.assert_no_dispatch_for_control();
     }
     #[cfg(test)]
+    pub(in crate::node::mailbox) fn assert_dispatch_published_for_test(&self) {
+        self.jobs.assert_dispatch_published_for_control();
+    }
+    #[cfg(test)]
+    pub(in crate::node::mailbox) fn source_exit_for_test(&self) -> Option<i32> {
+        self.jobs.process().joined_status().flatten()?.code()
+    }
+    #[cfg(test)]
     pub(in crate::node::mailbox) fn assert_stopped_native_jobs_for_test(&self, expected_exit: i32) {
         assert!(self.jobs.cleanup_joined());
         assert!(self.jobs.source_and_drain_joined_for_control());

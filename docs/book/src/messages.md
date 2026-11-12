@@ -4868,6 +4868,21 @@ request and native transport lifetime. Later waited-cut/pair/epoch/native-writer
 cancellation and protected response/terminal/full verification stay separately
 owned. No successful source use is qualified by these refusals.
 
+The focused native control
+`original_mailbox_source_fresh_dispatch_reaches_tls_and_cancels_before_response`
+is now implemented; its type/runtime verification remains pending under
+`PEER-COLLAB.4.4.6.4.3.4.3.3.3.2.2.2` while native RAM admission and the
+required quiet-window confirmation are unavailable.
+It retains the real TLS child and lookup before startup, uses the valid selected
+CA and OS port, and arms only after the original source reaches Ready. It copies
+actual received request bytes solely as diagnostic expected DATA. Its intended
+proof is the original fresh fourth CheckStart, joined native Dispatch and real
+POST, followed by original source direct wait while the response remains held;
+only then does fixture EOF release the response. A 500-ms observation bound
+extends no product cut or the fixture's one-second hold. Cleanup is driven to
+completion before evaluating that observation. No positive original TLS result
+is claimed until this actual native check passes.
+
 The positive-boundary fixture now has an owned isolated test CLI at
 `scripts/tests/mailbox_source_tls_fixture.py`. It creates a private synthetic TLS
 certificate and listener before the VM request exists, then reports the selected

@@ -100,8 +100,10 @@ valid private CA, exact full diagnostic body, EOF/thread/socket/child cleanup an
 fresh lookup; it reads no selected provider key and mints no production owner.
 Legacy Rust TLS launcher now retains a fresh private lookup through the actual
 child join; one focused native control passes explicit finish/Drop/listener and
-lookup cleanup without a VM/POST. Positive original Node/Dispatch integration
-remains required. No
+lookup cleanup without a VM/POST. The positive original Node/Dispatch/TLS
+control is implemented with formatting/static checks only; type/runtime
+verification remains required, pending a confirmed quiet window and fresh RAM
+admission. No
 production-runtime/accounting or public-selection qualification follows from
 these diagnostics, publication DATA or joined stop.
 Original private runtime/provider operator-file custody passes focused claim/

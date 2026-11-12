@@ -39791,7 +39791,65 @@ silently promoted.
                           output/private raw evidence, same-volume paths.
                           Original Node positive integration remains required2.
                       - ID: `PEER-COLLAB.4.4.6.4.3.4.3.3.3.2.2`
-                        Status: `pending`
+                        Status: `active`
+                        Owner: REASONBRAID-REPAIR-1423 before changes; clean
+                          9f2cfcd3/main ahead143/brief0/native handoff OK from
+                          previous committed launcher repair. Prior turn is
+                          progress; native lifecycle1/.87s and normal hooks232s.
+                        Plan: positive original full-body case owns new armed
+                          fixture/valid CA/OS port before startup/key factory;
+                          capture actual received Call request DATA, arm after
+                          producer-backed Ready, publish from original Node
+                          after foreign-before-claim refusal, inspect actual
+                          fresh fourth CheckStart/native writer and real POST.
+                          Drive actual root cleanup while response stays held;
+                          observe actual source direct wait before fixture EOF
+                          release, then consume all original joins/key Closed.
+                          No owner from DATA/no response or terminal shortcut.
+                        Resource observation: fresh actual three available
+                          2.156464/2.156693/2.156219GiB, usage about91.015%,
+                          pressure1. No material job started. Prepare code/docs,
+                          recheck before run; required6GiB+.5 fresh admission.
+                          If headroom still unavailable, request quiet window
+                          with concrete start/duration and wait for confirmation.
+                        Quiet-window request:2026-11-12T23:17Z; proposed
+                          November13 00:20 Europe/Paris for10 minutes, at least
+                          6.5GiB available/prefer7, one Cargo-j1/codegen4/native
+                          VM/TLS control. Latest three4.461502/4.460480/4.460175
+                          GiB still insufficient. Await explicit user confirmation
+                          before material run; no job started and no inferred
+                          approval from elapsed time. Scope/type/runtime remain
+                          pending; formatting/static review alone qualify none.
+                        Decomposition at external RAM hold: implementation1,
+                          mandatory actual type/native integration2. COMMIT.md
+                          permits a format-gated implementation-only slice when
+                          compilation blocks feature flow; no proof requirement
+                          is removed and parent remains active until actual2.
+                        - ID: `PEER-COLLAB.4.4.6.4.3.4.3.3.3.2.2.1`
+                          Status: `done`
+                          Owner: R1423; parent2.2 owned all changes before code.
+                          Goal: coherent original positive TLS control/owned
+                            fixture integration with native cleanup observations;
+                            fixed fixture modes/cuts/authority preserved.
+                          Acceptance: implementation reviewed, formatting/static
+                            premise checks pass, current book honestly labels
+                            type/runtime unverified and mandatory sibling2.
+                        - ID: `PEER-COLLAB.4.4.6.4.3.4.3.3.3.2.2.2`
+                          Status: `pending`
+                          Owner: repo-local engineering; mandatory next, no
+                            positive source-use qualification before actual pass.
+                          Goal: consume quiet-window confirmation and fresh
+                            RAM admission, compile/run original full-body Node/
+                            source Ready/fresh Dispatch/real TLS POST/held stop
+                            control, diagnose/fix any actual failures and consume
+                            all native waits/first causes/private raw evidence.
+                          Acceptance: actual successful selected native receipt,
+                            full input/request/key/eight-lease/cut/central-count
+                            readback, actual writer/POST/source-before-release/
+                            original root joins before key Closed, full holds and
+                            no reports; book/normal commit. No answer/terminal/
+                            usage/refund/full9/public selection shortcut. Quiet
+                            window answer pending; no material job started.
                         Goal: real original Node/source Ready/fresh CheckStart/
                           native Dispatch and exact TLS POST under original
                           full body/key/lease/cut with retained fixture ownership;
@@ -43838,7 +43896,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.3.3.2.2` | `pending` | Legacy Rust TLS launcher now owns explicit fresh private lookup through actual child join; selected native finish/Drop control passes. Next mandatory original Node/source Ready/fresh CheckStart/Dispatch/real TLS POST integration with owned armed fixture and original full request/key/leases/cut. Waited/pair/native controls3.3, agreement4/terminal5/full9/public selection remain open |
+| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.3.3.2.2.2` | `pending` | Positive original Node/source Ready/fresh Dispatch/TLS POST control implemented with formatting/static checks only; type/runtime unverified. Mandatory native integration2 awaits required quiet-window confirmation and fresh6.5GiB RAM admission. Same full input/key/eight leases/first cut/held cancellation/native joins required; waited/pair/native3.3, agreement4/terminal5/full9/public selection remain open |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -81043,3 +81101,82 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   normal hooks/commit/brief0/native handoff before next slice; no push or other
   Git-repository write.
 - Commit: REASONBRAID-REPAIR-1422 (leaf PEER-COLLAB.4.4.6.4.3.4.3.3.3.2.3).
+
+
+## Commit acceptance — PEER-COLLAB.4.4.6.4.3.4.3.3.3.2.2.1
+
+- Change record: 2026-11-12 | REASONBRAID-REPAIR-1423 | Implement the original fresh Dispatch and held TLS integration control
+- Behavior: adds an ignored original-owner native control and owned Rust TLS
+  fixture adapter. Valid private CA/listener/OS port precede original startup
+  and synthetic key creation. Actual received Call/request bytes become private
+  diagnostic expected DATA; original source reaches Ready before fixture arm.
+  The same original Node then performs fresh admission/native Dispatch while a
+  different actual Node must refuse before claim. Control intends to observe
+  actual POST, current Dispatch and once refusal under the unchanged first cut,
+  then drives original root cleanup alongside actual source direct-wait
+  observation before fixture EOF releases the held response. Fixture child/
+  empty lookup remain owned through exact wait; bounded failed observation
+  still releases fixture and consumes root cleanup before its assertion.
+- Limits: implementation only, types and native runtime NOT verified. No
+  actual positive original TLS/Dispatch/cancellation pass, protected response/
+  answer/terminal/usage/refund/full9/public selection qualification claimed.
+  Mandatory actual compile/native evidence is sibling2; parent2.2 stays active.
+  Formatting/static source fingerprints do not prove runtime behavior, bounded
+  cancellation or successful child cleanup. Existing R1420 refusal and R1421
+  fixture-client results retain their original scopes; not reused as this pass.
+- Documentation: current
+- [x] **ROOT CAUSE / REQUIREMENT** — clean9f2cfcd3/main ahead143/brief0/native
+  handoff OK and previous normal hooks232s precede ownership under parent2.2.
+  Read original Node source Dispatch/Ready/input/key/source job/root cleanup,
+  fixed Python source main/parent watcher and public TLS fixture contracts,
+  actual request DATA/cut/central-check wiring and relevant book. Existing
+  actual refusal controls cannot qualify positive transport. Fixture must own
+  its valid CA/port before original startup, while expected request exists only
+  after actual VM Call. Native source wait must precede held response release
+  to distinguish cancellation from response-driven source completion.
+- [x] **FIX / IMPLEMENTED / OWNED NEXT** — positive case preserves all original source/
+  budget/request factories and full-body profile, no owner/frame/cut supplied.
+  Test-only TLS adapter launches the fixed CLI with fresh private explicit -X
+  lookup and closed A/EOF protocol, private expected bytes/stderr, bounded
+  nonblocking sanitized replies and exact retained Child. Only cfg(test)
+  observations expose actual joined native writer/Dispatch flag and already-
+  consumed direct source status. Root cleanup and response release use joined
+  futures; 500-ms observation extends neither original cut nor one-second TLS
+  hold. Expected source/worker outcomes remain test assertions, not measured
+  results until mandatory native2. No production code behavior changes.
+- [x] **NO REGRESSION / FOCUSED CHECK / IMPLEMENTATION ONLY** — canonical project_env cargo fmt
+  --all -- --check exits0; reviewed Rust source diff/private helper/ownership
+  and unchanged first cuts. No Rust compiler/test/VM/native run started: RAM
+  initially three2.156464/2.156693/2.156219GiB available (~91.015% used/pressure1),
+  later5.566315/5.596802/5.596802, then4.461502/4.460480/4.460175GiB, below the
+  reserved6GiB+.5. These small read-only observations are not job peak evidence.
+  User RAM policy23 requires a quiet window. Request23:17Z proposed November13
+  00:20 Europe/Paris for10 minutes/>=6.5GiB/prefer7; answer still pending, no
+  approval inferred from elapsed time or host variation. COMMIT.md's explicit
+  implementation-only format path preserves this coherent slice; sibling2
+  owns actual type/runtime check next and all failures through resolution.
+- [x] **PREMISES / DURABILITY** — canonical check_guest_action_premises.py exits0:
+  reviewed exactly five changed Rust inputs (native main/source/dispatch,
+  consumer/jobs cfg(test) observations) and one added native tls.rs, source
+  count500→501. All other source/runtime/profile/program/qualification fields
+  unchanged; static drift check grants no runtime permit. Wrapper with fixed
+  artifact/assets and frozen executed source capture prepared at
+  `target/mailbox-original-tls_2026-11-12/run-control.py native-positive`; it requires
+  three fresh native readings>=6.5GiB and uses release/codegen4/Cargo-j1/one
+  selected test. No receipt exists because no command has run. Book/memory/
+  frontier explicitly distinguish implemented/formatting from actual native
+  qualification. Mandatory evidence/fix sibling2 is next, then waited-cut/
+  pair/epoch/native controls3.3, agreement4/terminal5/full9. Derive review pages,
+  normal hooks/commit/brief0/native handoff; no push or external Git write.
+- [x] **COMMIT-INTEGRITY REPAIR** — first normal commit exits1: the
+  PROJECT-SPECIFIC gate refuses PLAN-STATES-TARGETS at LIVE_STATUS.md105 because
+  this change put a task-leaf ID inside its permanent Current status snapshot.
+  Actual rule33–40 keeps standing facts free of moving ownership pointers;
+  canonical task index/tree/book may name them. Remove only that misplaced ID,
+  retaining the factual implemented/type-runtime-pending/RAM state and exact
+  mandatory ownership elsewhere. No Rust/source/premise input changed. First
+  normal hooks' instrument bank passes103s; overall commit is NOT a pass until
+  corrected normal workflow completes. Focused check_plan_states_targets.py
+  then verifies the repaired standing snapshot; derive corrected review pages
+  and rerun normal commit without bypass.
+- Commit: REASONBRAID-REPAIR-1423 (leaf PEER-COLLAB.4.4.6.4.3.4.3.3.3.2.2.1).

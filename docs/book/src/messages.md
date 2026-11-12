@@ -4861,27 +4861,37 @@ failure. Prepared source EOF returns0 and stopped workers return1 in all three
 cases. Complete original/foreign holds and per-call maxima remain, with zero
 reports; no unused work, settlement or refund follows.
 
-These focused optimized controls exercise the negative admission boundary.
-Positive fresh admission/Dispatch at the real TLS POST boundary is explicitly
-required next, with a fixture owning the valid selected certificate, actual
-request and native transport lifetime. Later waited-cut/pair/epoch/native-writer
-cancellation and protected response/terminal/full verification stay separately
-owned. No successful source use is qualified by these refusals.
+Those three optimized controls exercise negative admission. A separate
+original-owner positive control now passes:
+`original_mailbox_source_fresh_dispatch_reaches_tls_and_cancels_before_response`.
+It retains the real TLS child and fresh private empty lookup before startup,
+uses the valid selected CA and OS port, and arms only after the original source
+reaches Ready with its eight received leases. The actual received VM request
+is copied solely as diagnostic expected DATA. A different actual Node refuses
+before claim; the original Node makes the fresh fourth controlled CheckStart,
+joins its actual native Dispatch writer, passes current inspection and refuses
+another publication. One TLS1.3 POST carries the exact original request (489,416 bytes), including
+the complete 65,536-byte body, synthetic authorization, Host, path and Content-Type.
 
-The focused native control
-`original_mailbox_source_fresh_dispatch_reaches_tls_and_cancels_before_response`
-is now implemented; its type/runtime verification remains pending under
-`PEER-COLLAB.4.4.6.4.3.4.3.3.3.2.2.2` while native RAM admission and the
-required quiet-window confirmation are unavailable.
-It retains the real TLS child and lookup before startup, uses the valid selected
-CA and OS port, and arms only after the original source reaches Ready. It copies
-actual received request bytes solely as diagnostic expected DATA. Its intended
-proof is the original fresh fourth CheckStart, joined native Dispatch and real
-POST, followed by original source direct wait while the response remains held;
-only then does fixture EOF release the response. A 500-ms observation bound
-extends no product cut or the fixture's one-second hold. Cleanup is driven to
-completion before evaluating that observation. No positive original TLS result
-is claimed until this actual native check passes.
+Original root cleanup runs while the fixture response stays held. The test
+observes the source's actual direct wait with exit code 1 before fixture EOF
+releases that response; a 500 ms observation bound extends neither the product cut nor the
+fixture's one-second hold. The root consumes all source/clock/preparation/Ready/
+Dispatch/drain and worker jobs before key Closed. Complete original/foreign
+holds and per-call maxima remain, with zero reports. The private source trace
+records the closed original startup guard after native use. It does not report
+successful response publication.
+
+In this run the fixture writes one response after the source has exited and
+EOF releases its hold. That socket-write counter establishes no client
+acceptance, answer or completion. This selected proof covers actual original
+synthetic transport and held stop, with controlled central HTTP and real
+SQLite. It qualifies no real provider/issuer/PG, response/answer/terminal,
+usage/refund or public selection. Later controls still need to cover SQL waits
+across the original cutoff, lease pair and epoch replacement, and canceled
+observers during native publication. Protected response, terminal accounting
+and full verification remain separately owned. Detailed actual receipts and readback are in
+`PEER-COLLAB.4.4.6.4.3.4.3.3.3.2.2.2`.
 
 The positive-boundary fixture now has an owned isolated test CLI at
 `scripts/tests/mailbox_source_tls_fixture.py`. It creates a private synthetic TLS

@@ -39757,7 +39757,7 @@ silently promoted.
                         code first, recheck headroom; request a concrete quiet
                         window if still needed, never infer user confirmation.
                     - ID: `PEER-COLLAB.4.4.6.4.3.4.3.3.3.2`
-                      Status: `active`
+                      Status: `done`
                       Decomposition before code: valid owned held/armed TLS
                         fixture1 (certificate/port before actual request DATA),
                         same-original Node/Ready/fresh Dispatch/actual POST2;
@@ -39791,7 +39791,7 @@ silently promoted.
                           output/private raw evidence, same-volume paths.
                           Original Node positive integration remains required2.
                       - ID: `PEER-COLLAB.4.4.6.4.3.4.3.3.3.2.2`
-                        Status: `active`
+                        Status: `done`
                         Owner: REASONBRAID-REPAIR-1423 before changes; clean
                           9f2cfcd3/main ahead143/brief0/native handoff OK from
                           previous committed launcher repair. Prior turn is
@@ -39835,11 +39835,28 @@ silently promoted.
                             premise checks pass, current book honestly labels
                             type/runtime unverified and mandatory sibling2.
                         - ID: `PEER-COLLAB.4.4.6.4.3.4.3.3.3.2.2.2`
-                          Status: `pending`
-                          Owner: repo-local engineering; mandatory next, no
-                            positive source-use qualification before actual pass.
-                          Goal: consume quiet-window confirmation and fresh
-                            RAM admission, compile/run original full-body Node/
+                          Status: `done`
+                          Owner: REASONBRAID-REPAIR-1424 before changes; clean
+                            5cf53a30/main ahead144/brief0/native handoff OK.
+                          Resource recovery: actual fresh three available
+                            11.182449/11.182281/11.182129GiB, pressure1, usage
+                            about53.408%. Do not attribute the host change.
+                            User policy23 requires a confirmed quiet window
+                            when necessary headroom is unavailable or measurement
+                            requires quiet; this nonbenchmark check now has
+                            headroom. Withdraw unconfirmed expired proposal;
+                            full PNT already authorizes this check. No elapsed
+                            time or automatic continuation is treated as an
+                            answer. Old resume pointer overstated a conditional
+                            quiet request as unconditional manual approval;
+                            correct it from actual policy/current evidence.
+                            Guard still admits its own fresh three>=6.5GiB,
+                            Cargo-j1/codegen4/one own material job and actual
+                            above90-three-increasing stop policy.
+                          Goal authority: mandatory next, no positive source-
+                            use qualification before actual selected pass.
+                          Goal: apply fresh RAM admission (confirmed quiet
+                            window when needed), compile/run original full-body Node/
                             source Ready/fresh Dispatch/real TLS POST/held stop
                             control, diagnose/fix any actual failures and consume
                             all native waits/first causes/private raw evidence.
@@ -39848,8 +39865,9 @@ silently promoted.
                             readback, actual writer/POST/source-before-release/
                             original root joins before key Closed, full holds and
                             no reports; book/normal commit. No answer/terminal/
-                            usage/refund/full9/public selection shortcut. Quiet
-                            window answer pending; no material job started.
+                            usage/refund/full9/public selection shortcut. Retain
+                            actual guarded command/receipt/full log; no permission
+                            inferred from expired unconfirmed window.
                         Goal: real original Node/source Ready/fresh CheckStart/
                           native Dispatch and exact TLS POST under original
                           full body/key/lease/cut with retained fixture ownership;
@@ -43896,7 +43914,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.3.3.2.2.2` | `pending` | Positive original Node/source Ready/fresh Dispatch/TLS POST control implemented with formatting/static checks only; type/runtime unverified. Mandatory native integration2 awaits required quiet-window confirmation and fresh6.5GiB RAM admission. Same full input/key/eight leases/first cut/held cancellation/native joins required; waited/pair/native3.3, agreement4/terminal5/full9/public selection remain open |
+| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.3.3.3` | `pending` | Actual original Node/source Ready/fresh fourth CheckStart/joined Dispatch writer/full VM request TLS1.3 POST/held stop control passes; source wait1 precedes fixture response release, root joins/key Closed/full holds/zero reports verified. Next original waited-cut/pair/epoch/native-observer controls; agreement4/terminal5/full9/public selection remain open. Prior RAM hold cleared from fresh11.7GiB admission, no quiet window needed or used |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -81180,3 +81198,92 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   then verifies the repaired standing snapshot; derive corrected review pages
   and rerun normal commit without bypass.
 - Commit: REASONBRAID-REPAIR-1423 (leaf PEER-COLLAB.4.4.6.4.3.4.3.3.3.2.2.1).
+
+
+## Commit acceptance — PEER-COLLAB.4.4.6.4.3.4.3.3.3.2.2.2
+
+- Change record: 2026-11-12 | REASONBRAID-REPAIR-1424 | Verify original fresh Dispatch at the real TLS POST boundary and held stop
+- Behavior: actual optimized original-owner control now passes from original
+  Node/preparation/pinned VM/full-input SDK Call through source Ready, fresh
+  fourth controlled central CheckStart, joined native Dispatch writer and exact
+  credential-bearing synthetic TLS1.3 POST. Foreign actual Node refuses before
+  claim; same original claim publishes once, current inspection succeeds and
+  another publication refuses. Source direct wait1 is observed while fixture
+  response remains held; EOF then releases fixture, actual child/threads join.
+  Original root joins source/clock/preparation/Ready/Dispatch/drain and stopped
+  worker1 before key Closed; complete holds and zero reports remain.
+- Limits: selected original synthetic transport/cancellation proof only. No
+  accepted protected response/answer/completion/terminal/usage/refund/real
+  credential/provider/issuer/PG/full9/public-selection qualification. Body is
+  full65536, not maximum-envelope/every-request proof. Fixture writes one response
+  after source direct wait/EOF; that counter proves no client acceptance or
+  completion. Private trace observes closed original startup guard after native
+  use; lower monitor's in-memory process receipt was not persisted or claimed.
+  Other waited-cut/pair/epoch/native-observer controls remain mandatory next.
+- Documentation: current
+- [x] **ROOT CAUSE / REQUIREMENT / RESOURCE CORRECTION** — prior turn is progress:
+  committed5cf53a30/main ahead144/brief0/native handoff OK, complete implementation
+  with formatting/static checks and mandatory actual native owner. Existing
+  refusal/fixture-client results cannot establish this positive original path.
+  New actual three host readings11.182449/11.182281/11.182129GiB available,
+  pressure1/~53.408% used, remove earlier headroom shortage. Prior resume pointer
+  incorrectly made a conditional quiet-window request an unconditional manual
+  gate after recovery. User policy23 needs a confirmed window when headroom
+  or measurement needs require it; this nonbenchmark check now has headroom
+  under existing full-PNT authorization. Withdraw expired unconfirmed proposal;
+  no user answer, elapsed time or automatic continuation is treated as approval.
+  No special quiet window was used or held; no cause attributed to host change.
+- [x] **FIX / SELECTED ORIGINAL PROOF** — unchanged R1423 actual Rust control
+  runs without substituting fixture/request/Ready/metadata DATA for production
+  owners. Valid private CA/OS port precede original startup/key creation; actual
+  received request is diagnostic expected bytes only, arm follows actual source
+  Ready/eight received leases. Correct Node performs fresh current admission,
+  captures its actual pin and joins the registered native writer. Root cleanup
+  and source-status observation share original owners; actual Some1 precedes
+  fixture EOF response release, within the500-ms observation bound and unchanged
+  one-second fixture hold/original cuts. Joined root and closed key refuse later
+  use; captured first cause remains absent for successfully published Dispatch.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical project_env cargo test
+  --release --locked -j1 -p reasonbraid-node --lib
+  original_mailbox_source_fresh_dispatch_reaches_tls_and_cancels_before_response
+  -- --ignored --nocapture --test-threads=1 exits0: one actual selected test
+  passes16.70s/304 filtered, optimized build1m21s/codegen4. Actual source Ready
+  check has12208ms left, original first cut unchanged. Source wait1 before TLS
+  release and worker1/root Joined/native handles/key Closed assertions pass;
+  fresh check count4 and current/foreign/once/native written/joined assertions
+  pass. Full command/bank.log/receipt/inputs/frozen executed sources/admission/
+  events/readback.py/independent-readback.json retained at
+  target/mailbox-original-tls_2026-11-12/native-positive-wb42xvsa/. Guard completed/
+  child0,23:35:31–23:37:14Z. Cached build-script warning PID33734 retained, not a
+  fresh LLVM failure or clean-stripping claim. No Rust/source edits or extra
+  VM/control rerun; full9 and remaining feature controls still separately owned.
+- [x] **CLAIM CHECK** — independent readback.py exits0: retained original
+  target/mailbox-native-ready/prepared-01a1d21f-1ba4-7193-a8fc-4fdfa00c8d6d has
+  input394410/request489416 bytes; complete original body65536 and actual final
+  user input rederive from private bytes. Expected fixture request is byte-exact
+  actual request; SHA matches observed TLS body. TLS1.3/POST/host/path/body/auth/
+  Content-Type flags true, credential absent from body, one request, hold
+  observed/released/no timeout, handler errors0/threads consumed/lookup empty.
+  Valid certificate/expected bytes private0600, original/work CA bytes equal,
+  fixture stderr empty. Both original/foreign journals retain root full hold
+  1/10/2048/60, call maximum1/10/2048/40/2097152/2097152, one dispatch intent and
+  zero reports; same command/distinct original attempt IDs. Startup30000/Call15000
+  unchanged. Private source-error.log is exact closed-startup guard after native
+  use, no synthetic key text. Native source wait-before-release/once/foreign/
+  held response observations falsify treating Ready/old metadata/publication
+  DATA or later fixture socket write as accepted response/refund. Raw actual
+  sources/receipts/private bytes/readback preserve derivation; DATA grants none.
+- [x] **RAM / LOCKSTEP** — guarded own first three available11.702835/11.707321/
+  11.703201GiB exceed6GiB peak+.5 reserve. Full101 actual samples47.672653–58.706474%
+  used/pressure1, no rising-above90 stop/quiet request. Samples are host trend,
+  not a memory peak bound or admission for a later job. Eight executed source
+  copies/hashes still equal current committed R1423 inputs; no implementation,
+  source census/premise/profile/program/qualification-ID or runtime permit
+  changed. Static selected501/worker107/source50/namespace317 remain unchanged.
+  Correct overbroad resume/conditional goal; book/live now distinguish actual
+  selected POST/stop proof from still-open response/admission/terminal/full
+  work. Close native child2.2.2/original integration2.2/positive fixture lane2,
+  keep admission parent3 active and frontier original waited/pair/native3.3.
+  Derive review pages/normal commit/brief0/native handoff before next slice;
+  no full CI/push/external Git write.
+- Commit: REASONBRAID-REPAIR-1424 (leaf PEER-COLLAB.4.4.6.4.3.4.3.3.3.2.2.2).

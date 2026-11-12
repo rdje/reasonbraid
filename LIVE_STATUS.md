@@ -93,17 +93,19 @@ source admission negative controls now also pass three actual original full-body
 cases: foreign Node before claim, fresh central denial/post-capture local revoke,
 canceled initial SQL with spent claim/no new central check or native Dispatch.
 Same first causes/incomplete custody survive root joins/key drain, full holds/
-maxima/zero reports retained. Positive source grant/Dispatch/TLS POST, protected
-response and composed/terminal/full qualification remain separately owned. The
-owned armed/held TLS fixture now passes six actual native client controls with
+maxima/zero reports retained. The actual positive original-owner control now
+also passes fresh fourth CheckStart/joined native Dispatch/exact full VM request
+TLS1.3 POST and source direct wait before held response release, with original
+root jobs/key closure/full holds/zero reports verified. Waited-cut/pair/epoch/
+native-observer, protected response/composed/terminal/full qualification remain
+separately owned. The armed/held TLS fixture passes six native client controls with
 valid private CA, exact full diagnostic body, EOF/thread/socket/child cleanup and
 fresh lookup; it reads no selected provider key and mints no production owner.
 Legacy Rust TLS launcher now retains a fresh private lookup through the actual
 child join; one focused native control passes explicit finish/Drop/listener and
-lookup cleanup without a VM/POST. The positive original Node/Dispatch/TLS
-control is implemented with formatting/static checks only; type/runtime
-verification remains required, pending a confirmed quiet window and fresh RAM
-admission. No
+lookup cleanup without a VM/POST. Actual positive original integration is now
+separately exercised as above. Its fixture writes a response only after source
+exit/EOF release; that counter establishes no accepted response or completion. No
 production-runtime/accounting or public-selection qualification follows from
 these diagnostics, publication DATA or joined stop.
 Original private runtime/provider operator-file custody passes focused claim/

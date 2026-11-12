@@ -38109,7 +38109,13 @@ silently promoted.
                               nested Git and current original checks after waits;
                               original Call positive remains3.6/producer-owned.
                           - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.3.2`
-                            Status: `pending`
+                            Status: `active`
+                            Decomposition before code:1 retain/check the complete
+                              physical original eight-source file set;2 claim
+                              that set on the original consumer before SQL and
+                              complete after current original checks. Python
+                              retains actual received SCM_RIGHTS; Rust retains
+                              its original opened owners. No Rust bridge send.
                             Goal: couple actual source-received eight input
                               leases with original typed publisher/file owners,
                               including bound work certificate; no role/FD/label
@@ -38117,6 +38123,31 @@ silently promoted.
                               4.4.6.4.2 precedes continuation; no Rust input send
                               from source endpoint. Current original key/cut/
                               custody and actual receiver agreement required.
+                            - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.3.2.1`
+                              Status: `done`
+                              Owner: REASONBRAID-REPAIR-1390 before code;
+                                clean7e09a34d/main ahead110/hooks active/brief0.
+                              Goal: physical retained original request/work/CA,
+                                provider file and profile/credential/attempts/root
+                                directories in the fixed eight-source order.
+                                No key read, raw FD getter, source bridge write,
+                                received-capsule claim or source-use grant.
+                              Acceptance: actual live owners retained together;
+                                checked same request/attempts/root association,
+                                equal-byte file/directory replacement, modes,
+                                links/nested Git and readonly/CLOEXEC refuse.
+                                Focused native controls; original consumer claim,
+                                receiver agreement and Ready stay later children.
+                            - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.3.2.2`
+                              Status: `pending`
+                              Goal: no-argument original consumer file-set claim
+                                before SQL; retain actual terminal owners before
+                                final waits, recheck original key/cut/pair/jobs
+                                and complete only current original custody.
+                              Acceptance: same/foreign/incomplete/canceled SQL/
+                                expiry/file replacement and retained root cleanup;
+                                actual receiver agreement/Ready and source-use
+                                grant remain separate, no owner from labels.
                           - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.3.3`
                             Status: `pending`
                             Goal: coordinate actual original publisher-side
@@ -42360,7 +42391,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.3.2` | `pending` | First publisher interfaces composed in actual source terminal mode; resume original consumer eight-lease/file-owner coupling, then handoff/Ready/fresh grant. Actual Node/SQL/later execution/full remain separate |
+| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.3.2.2` | `pending` | Retained physical eight-source file set complete; attach it to original consumer before SQL/current checks, then actual handoff/receiver agreement/Ready/grant. Node/SQL/execution/full separate |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -76662,3 +76693,60 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   derive pages/normal commit/brief0/clean before consumer coupling ownership.
   No external-repo/submodule writes, push or broad between-slice verification.
 - Commit: REASONBRAID-REPAIR-1389 (leaf PEER-COLLAB.4.4.6.4.2.5).
+
+## Commit acceptance — PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.3.2.1
+
+- Change record: 2026-11-12 | REASONBRAID-REPAIR-1390 | Retain the complete physical mailbox source file set
+- Behavior: one terminal file-set owner retains original request/work/CA,
+  operator/provider file and private profile/credential directories; checks the
+  configured attempts association and returns eight checked metadata observations
+  in the existing publisher/receiver order. No key read, FD getter or bridge send.
+- Limits: physical Rust file custody and focused controls only. Python owns actual
+  received SCM_RIGHTS. Original consumer claim, receiver agreement, handoff/Ready,
+  fresh grant, original Call/SQL/native source execution and full qualification
+  remain separately owned. Metadata is DATA and cannot construct those owners.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — git show 7e09a34d of the original consumer and
+  operator/request/work-certificate modules shows separate retained guards but no
+  complete eight-source set. Actual Python exporter _sources and mailbox matcher
+  both enumerate work/request/work CA/provider/profile-dir/credential-dir/attempts/
+  root. README/bootstrap/pointer/frontier and ROADMAP14.3/14.6/17.4, accepted
+  mailbox design and book source contracts reviewed before changes.
+- [x] **ROOT CAUSE** — OperatorFiles retained the private provider source but no
+  referenced directory guards; MailboxRequestFiles retained work/request/attempts/
+  root and MailboxWorkCertificate retained only the bound work CA. A copied label
+  cannot join that custody. Decompose physical set and original claimed consumer
+  into children before code; preserve publisher-to-source direction.
+- [x] **FIX** — retain actual Arc owners and two original readonly directory FDs;
+  derive paths from retained typed operator settings, bind CA to exact request,
+  require same configured attempts. Existing protected walks/current held/named
+  identity/bytes/ACL/volume/privacy/link checks remain. Checked metadata uses
+  original handles in fixed order and validates RDONLY/CLOEXEC; no descriptor,
+  secret, supplied pin or origin/grant API. Unsupported operator hosts refuse.
+- [x] **ADDRESSED / FOCUSED CHECK** — canonical project_env cargo test -p
+  reasonbraid-node --lib mailbox_eight_source_files --jobs 1 -- --nocapture
+  --test-threads=1 passes three actual file controls. Independent filesystem
+  metadata agrees for each fixed position; weak actual owners survive alias loss
+  and all retire after set drop. Foreign request/CA/operator attempts, equal-byte
+  file/directory replacement, hardlinks, symlink, private-mode loss and nested Git
+  refuse. Separate mailbox_input_directories_refuse_inheritable_actual_descriptor
+  passes, deliberately clears/restores CLOEXEC on each actual directory handle.
+  Logs/receipts target/mailbox-input-files_2026-11-12/final-pl8h7ckp/ record0/11.244s
+  and0/0.396s; warning-free. Final import/unsupported-host edits pass the same three-case check
+  warning-free0/4.108s; receipt/log at
+  target/mailbox-input-files_2026-11-12/signoff-tmadd1th/. No key file created/opened.
+- [x] **NO REGRESSION** — focused checks exercise existing actual request,
+  protected operator and bound work-certificate constructors; all tests compile.
+  Initial check exposed one unused reexport; removed before final pass. First
+  build result was not retained as evidence; no verdict inferred from it. Jobs1
+  and testthreads1 for retained runs, host vm_stat sampled before compilation;
+  no physical peak or benchmark claim. Existing wire/Python/source records stay
+  unchanged; normal mandatory hooks remain active, full9 remains deferred.
+- [x] **LOCKSTEP** — MEMORY.md, task index/frontier and book current. Reviewed
+  selected premise map changes only eleven Rust paths, adding three inputs
+  (479 to482); qualification records and both Python source snapshots unchanged.
+  Donor README neutral body/claim copy match, containment guide hash matches
+  adopted8f77fa39; daily cleanup remains within24h. Derived book views, normal
+  commit/brief0/clean required before next consumer child. No external repo or
+  submodule writes and no push/broad between-slice verification.
+- Commit: REASONBRAID-REPAIR-1390 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.3.2.1).

@@ -15,7 +15,9 @@ pub(in crate::node) use control::{
     MailboxSourceProcess, MailboxWorkerEnvironment,
 };
 #[cfg(unix)]
-pub(in crate::node) use control::{MailboxRequestFiles, MailboxWorkCertificate};
+pub(in crate::node) use control::{
+    MailboxInputDirectories, MailboxRequestFiles, MailboxWorkCertificate,
+};
 #[cfg(unix)]
 mod data_control;
 #[cfg(unix)]

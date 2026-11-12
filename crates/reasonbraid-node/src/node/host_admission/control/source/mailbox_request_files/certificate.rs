@@ -67,6 +67,10 @@ impl MailboxRequestFiles {
     }
 }
 impl MailboxWorkCertificate {
+    pub(in crate::node) fn source_metadata(&self) -> io::Result<Metadata> {
+        self.check()?;
+        self.file.metadata()
+    }
     pub(in crate::node) fn check(&self) -> io::Result<()> {
         self.request.check()?;
         let device = self.request.work.metadata()?.dev();

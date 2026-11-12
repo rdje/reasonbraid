@@ -31,6 +31,14 @@ impl HeldConfiguration {
         &[]
     }
 
+    #[cfg(unix)]
+    pub(crate) fn source_metadata(&self) -> std::io::Result<std::fs::Metadata> {
+        Err(std::io::Error::new(
+            std::io::ErrorKind::Unsupported,
+            "operator configuration file protection requires macOS or Linux",
+        ))
+    }
+
     pub(crate) fn check(&self) -> std::io::Result<()> {
         read("", 0).map(|_| ())
     }
@@ -181,6 +189,20 @@ mod supported {
 
         pub(crate) fn bytes(&self) -> &[u8] {
             &self.bytes
+        }
+
+        /// Checked observation of the retained source, never a descriptor or
+        /// permission. The original file remains owned by this guard.
+        pub(crate) fn source_metadata(&self) -> io::Result<Metadata> {
+            self.check()?;
+            if rustix::fs::fcntl_getfl(&self.file)? & OFlags::ACCMODE != OFlags::RDONLY
+                || !rustix::io::fcntl_getfd(&self.file)?.contains(rustix::io::FdFlags::CLOEXEC)
+            {
+                return Err(refused());
+            }
+            let metadata = self.file.metadata()?;
+            self.check()?;
+            Ok(metadata)
         }
 
         pub(crate) fn check(&self) -> io::Result<()> {

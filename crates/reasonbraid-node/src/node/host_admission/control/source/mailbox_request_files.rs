@@ -3,9 +3,12 @@ use super::request::{RequestFamily, RequestFile};
 use super::{directory, refused, same_directory, walk, DIRECTORY};
 use crate::GuestMailboxRun;
 use rustix::fs::{open, Mode};
-use std::fs::File;
+use std::fs::{File, Metadata};
 use std::io;
 use std::os::unix::fs::MetadataExt;
+
+pub(super) mod input_directories;
+pub(in crate::node) use input_directories::MailboxInputDirectories;
 
 mod certificate;
 pub(in crate::node) use certificate::MailboxWorkCertificate;
@@ -19,6 +22,22 @@ pub(in crate::node) struct MailboxRequestFiles {
     request: RequestFile,
 }
 impl MailboxRequestFiles {
+    /// Work, request, attempts and repository, from these actual held guards.
+    /// These observations cannot stand in for the guards or received rights.
+    pub(in crate::node) fn source_metadata(&self) -> io::Result<[Metadata; 4]> {
+        self.check()?;
+        for file in [&self.work, &self.attempts, &self.root] {
+            input_directories::readonly(file)?;
+        }
+        let result = [
+            self.work.metadata()?,
+            self.request.source_metadata(&self.work)?,
+            self.attempts.metadata()?,
+            self.root.metadata()?,
+        ];
+        self.check()?;
+        Ok(result)
+    }
     pub(in crate::node) fn open(
         attempts_relative: &str,
         work_relative: &str,

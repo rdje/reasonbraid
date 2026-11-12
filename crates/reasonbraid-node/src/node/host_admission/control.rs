@@ -42,7 +42,9 @@ pub(super) use source::{
     GuestWork, WorkerFiles, WorkerSource, GUEST_ACTIONS_BROKER_SCRIPT, GUEST_BROKER_SCRIPT,
     GUEST_SCRIPT, GUEST_SERIAL_BROKER_SCRIPT, GUEST_SOURCE_BROKER_SCRIPT, GUEST_TASK_BROKER_SCRIPT,
 };
-pub(in crate::node) use source::{MailboxRequestFiles, MailboxWorkCertificate};
+pub(in crate::node) use source::{
+    MailboxInputDirectories, MailboxRequestFiles, MailboxWorkCertificate,
+};
 
 pub(super) const MAX_WAIT: Duration = Duration::from_secs(5);
 

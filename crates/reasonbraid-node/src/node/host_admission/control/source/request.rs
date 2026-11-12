@@ -105,6 +105,11 @@ impl RequestFile {
     pub(super) fn bytes(&self) -> &[u8] {
         &self.bytes
     }
+    pub(super) fn source_metadata(&self, work: &File) -> io::Result<Metadata> {
+        self.check(work)?;
+        super::mailbox_request_files::input_directories::readonly(&self.file)?;
+        self.file.metadata()
+    }
     pub(super) fn check(&self, work: &File) -> io::Result<()> {
         let device = work.metadata()?.dev();
         let before = snapshot(&self.file, device, self.family)?;

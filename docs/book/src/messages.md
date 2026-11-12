@@ -4494,6 +4494,22 @@ consumer.check_work_certificate().await?;
 // Actual eight leases/Ready and source-use grants remain separate.
 ```
 
+A terminal Rust file-set owner now retains the complete physical input set:
+work directory, request, bound work certificate, original provider profile,
+profile directory, credential directory, provider attempts and repository root.
+It keeps the actual request, certificate and operator owners alive together,
+checks the same configured attempts, and validates private named directories
+against held descriptors. Equal-byte file replacements, replaced directories,
+links, nested repositories, changed permissions and inheritable descriptors
+refuse. Checked metadata follows that fixed order; it supplies no descriptors,
+received-capsule custody, key material or permission.
+
+Four focused physical controls pass, including an independent comparison with
+each actual named object and retained-owner release after alias loss. Attaching
+this set to the original consumer across SQL waits remains the next slice.
+The source process independently owns and matches its received eight leases;
+actual handoff/receiver agreement, Ready and source-use admission remain separate.
+
 Before handoff, `credential.check_consumer_environment()` checks an untouched
 builder. Handoff consumes that builder; use `consumer.check_local()` afterward.
 Those checks require the same actual key cell, registry job, environment, physical
@@ -4923,7 +4939,7 @@ accounting and complete qualification remain separate. The default mailbox main
 retains its existing preparation/EOF flow. The original worker review now contains
 98 sources/897,557 bytes; the separate source main remains50 sources/369,906 bytes.
 Both records include the307-entry local module namespace. The
-selected review still contains479 inputs; only its shared serial-startup hash
+selected review now contains482 inputs; only its shared serial-startup hash
 changes. Runtime qualification identifiers stay unchanged; these static records
 confer no source-origin, Node, VM, provider or spending authority.
 

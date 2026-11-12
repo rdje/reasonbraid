@@ -3,6 +3,8 @@ use crate::configuration_file::HeldConfiguration;
 use crate::GuestMailboxProfile;
 use serde::Deserialize;
 use std::io;
+use std::sync::Arc;
+pub(in crate::node::mailbox::host::startup) mod input_files;
 
 pub(super) const PROFILE: &str = "codex-0.160.0-alpine-3.24.2-darwin-arm64-hvf-v1";
 const MAX_BYTES: usize = 4096;
@@ -44,6 +46,7 @@ pub(in crate::node::mailbox::host::startup) struct OperatorFiles {
     provider: HeldConfiguration,
     runtime_data: RuntimeData,
     provider_data: ProviderData,
+    provider_relative: String,
 }
 fn refused() -> io::Error {
     io::Error::new(
@@ -107,6 +110,7 @@ impl OperatorFiles {
             provider,
             runtime_data,
             provider_data,
+            provider_relative: profile.provider_profile().to_owned(),
         };
         files.check()?;
         Ok(files)

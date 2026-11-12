@@ -4654,9 +4654,9 @@ The handle keeps original custody; native threads still capture terminal guards
 without original Host/root/slot references.
 
 The constructor sequence below requires inputs from a real original received
-Call. Native focused qualification now reaches the actual source clock. The
-later preparation/lease Ready/grant steps remain pending; this is not a qualified
-end-to-end example:
+Call. Native focused qualification now reaches actual preparation, the eight
+received leases and Ready with optimized Rust. Fresh source admission/Dispatch
+and composed completion remain pending; this is not a qualified end-to-end example:
 
 ```rust
 let credential = inputs.prepare_credential_inputs().await?;
@@ -4677,7 +4677,7 @@ consumer.receive_ready().await?; // Retains native reader/files before SQL waits
 consumer.check_ready().await?;
 node.publish_mailbox_source_dispatch(&consumer).await?; // Same original Node; fresh CheckStart.
 consumer.check_source_dispatch().await?; // As-of custody, no renewed server authorization.
-// Successful producer-backed original handoff/grant qualification remains pending.
+// Producer-backed preparation/Ready is exercised; fresh grant/completion remain pending.
 ```
 
 An explicit native original-owner control now runs the first part of this
@@ -4700,12 +4700,60 @@ direct exit1 is retained; the worker's native cleanup and direct exit1 are also
 observed. Exit1 follows stopping before source preparation and supplies no
 successful work, usage or refund evidence.
 
-These two cases qualify original startup/header/clock custody with controlled
-central HTTP and real SQLite. They do not qualify source-key value consumption,
-source preparation, the eight received leases/Ready, fresh source-use admission,
-protected response, terminal reception, real issuer/TLS, provider accounting or
-full feature verification. The synthetic key remains private; no raw key,
+Those startup-only cases qualify original startup/header/clock custody with
+controlled central HTTP and real SQLite. They do not qualify source-key value
+consumption, preparation or lease Ready; the subsequent control below exercises
+those stages. Fresh source admission, protected response, terminal reception,
+real issuer/TLS, provider accounting and full feature verification remain open. The synthetic key remains private; no raw key,
 descriptor, process or replacement owner is supplied to the constructor.
+
+A subsequent original-owner control now passes actual preparation, selected work
+certificate binding, all eight retained input files and the publisher-to-source
+eight-lease handoff. The unchanged source main matches its actual received
+capsule, consumes the original anonymous synthetic key header, qualifies its
+retained provider executable through a joined version query, and publishes
+Ready. The original Rust consumer receives that actual frame and rechecks its
+current files/key/budget/cut. It supplies no frame, key, FD or replacement owner.
+
+This complete control requires optimized Rust (`cargo test --release`) and fresh
+RAM admission. The unoptimized attempts retain an exact `BrokenPipe` during
+preparation with less than two seconds left on the first cut. The optimized
+control keeps every production check, full65536-byte body, pinned VM/SDK,
+startup30s/Call15s and source bootstrap5s; its positive Ready/current check has
+12122ms remaining. The comparison establishes the exercised optimized path, not
+the unobserved inner Python cause of either earlier refusal or a performance
+benchmark. No clock or cap is renewed to obtain a pass.
+
+A second case cancels `receive_ready()` while its current SQLite check is
+blocked. Its actual native reader and complete input guards were registered
+before that wait. The caller cannot retry the spent read or use received bytes
+to complete original Ready custody; `check_ready()` refuses incomplete custody.
+Original root cleanup consumes source/preparation/Ready/drain and worker jobs,
+then closes key storage. Both prepared sources' direct waits return0 on parent
+EOF; the workers return1 when stopped before an answer. The earlier startup-only
+source still returns1. These stage-specific statuses supply no work completion,
+usage, unused-spend or refund evidence.
+
+Reproduce only after admitting one material job with adequate host headroom:
+
+```bash
+REASONBRAID_NATIVE_MAILBOX_ARTIFACTS=target/harness-gateway-probes/guest-composite/f7fa13e6ec564b42b6b6b700e6268427 \
+REASONBRAID_NATIVE_GUEST_ASSETS=target/harness-gateway-probes/assets \
+CARGO_PROFILE_RELEASE_CODEGEN_UNITS=4 \
+python3 -B scripts/project_env.py cargo test --release --locked -j1 \
+  -p reasonbraid-node --lib \
+  original_mailbox_source_preparation_ready_and_canceled_observer_keep_custody \
+  -- --ignored --nocapture --test-threads=1
+```
+
+The final focused run passes both cases. Its cold optimized build also exposes
+a pinned-toolchain `rust-objcopy` loader warning while stripping debug info;
+Cargo continues unstripped. The repository-local repair is owned by
+`PEER-COLLAB.4.4.6.4.3.4.3.3.5` before further optimized source qualification;
+the shared toolchain remains read-only. This does not turn the native result
+into full verification. The certificate is synthetic header-only DATA, not
+X.509/TLS qualification. Ready still grants no source use or provider POST;
+fresh original Node/SQL/server admission and protected response remain next.
 
 A terminal Rust file-set owner now retains the complete physical input set:
 work directory, request, bound work certificate, original provider profile,
@@ -4728,8 +4776,11 @@ The terminal file owner has no reference back to the original Host or job regist
 
 Two new terminal controls and four affected certificate controls pass; both
 original methods compile. These checks establish resource binding and retention,
-including refusal of a same-byte replacement of the selected certificate. They
-do not establish a successful original Call or canceled SQL factory execution.
+including refusal of a same-byte replacement of the selected certificate. Those
+component controls do not establish an original Call or canceled SQL factory
+execution. The subsequent original-owner control above now covers the actual
+producer-backed input-file and Ready association; canceled file construction
+and broader composed faults remain separately owned.
 The physical source control now has a bounded, once-only Ready reader. It reads
 the four-byte length before allocating at most4096 bytes, requires the closed
 protocol5 Ready shape, matches every original captured Call label and requires

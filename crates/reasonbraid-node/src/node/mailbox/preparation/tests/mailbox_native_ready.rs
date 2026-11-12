@@ -46,6 +46,8 @@ enum ExecutionCase {
     CredentialCanceled,
     SourceStartup,
     SourceStartupCanceled,
+    SourceReady,
+    SourceReadyCanceled,
 }
 impl ExecutionCase {
     fn receives_call(self) -> bool {
@@ -60,6 +62,8 @@ impl ExecutionCase {
                 | Self::CredentialCanceled
                 | Self::SourceStartup
                 | Self::SourceStartupCanceled
+                | Self::SourceReady
+                | Self::SourceReadyCanceled
         )
     }
     fn binds_inputs(self) -> bool {
@@ -72,7 +76,13 @@ impl ExecutionCase {
         ) || self.uses_source()
     }
     fn uses_source(self) -> bool {
-        matches!(self, Self::SourceStartup | Self::SourceStartupCanceled)
+        matches!(
+            self,
+            Self::SourceStartup
+                | Self::SourceStartupCanceled
+                | Self::SourceReady
+                | Self::SourceReadyCanceled
+        )
     }
 }
 #[tokio::test]
@@ -744,7 +754,9 @@ async fn run_case(
                     | ExecutionCase::CredentialExpired
                     | ExecutionCase::CredentialCanceled
                     | ExecutionCase::SourceStartup
-                    | ExecutionCase::SourceStartupCanceled => {
+                    | ExecutionCase::SourceStartupCanceled
+                    | ExecutionCase::SourceReady
+                    | ExecutionCase::SourceReadyCanceled => {
                         let (left, right) = tokio::join!(
                             node.publish_mailbox_execution(&ready, &operator),
                             node.publish_mailbox_execution(&ready, &operator)

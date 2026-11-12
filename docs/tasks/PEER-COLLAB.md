@@ -39610,12 +39610,89 @@ silently promoted.
                       full holds/cuts retained. No preparation/lease Ready/grant,
                       source-key value consumption/provider/usage/refund/full claim.
                   - ID: `PEER-COLLAB.4.4.6.4.3.4.3.3.2`
-                    Status: `pending`
+                    Status: `done`
+                    Owner: REASONBRAID-REPAIR-1418 before changes; clean a0534328/
+                      main ahead138/brief0/native handoff OK. Prior goal turn
+                      progress: original source startup/clock and canceled
+                      construction committed with normal hooks216s.
+                    Scoped control before code: fresh actual original input/key/
+                      endpoint/source, full pinned VM/SDK body; actual preparation,
+                      work certificate, original eight input files, publisher
+                      eight-lease receipt and Ready agreement; separate canceled
+                      Ready observer under held SQLite with spent claim/root joins.
+                      Record stage timings under unchanged first cut/bootstrap5s;
+                      no shortcut owners, supplied frame, cap renewal or grant.
+                      Fixture certificate remains synthetic header-only, no TLS
+                      or provider-POST qualification. Diagnose exact failures
+                      with tools before attributing or repairing them.
+                    First actual workload: prepare-ready-byld7x2o compiles24.24s,
+                      fails101/test34.37s at send_preparation; clock has1587ms
+                      remaining (inputs10015/endpoint8590/key7215/environment4446/
+                      native startup2997). Display and Debug intentionally redact
+                      all Source errors to operator-source wording, so exact I/O
+                      cause is not yet established. Native census OK; retain
+                      complete log/receipt/failed fixture/executed sources. Add
+                      bounded source-kind/detail diagnostic before classification
+                      or fixture/product repair; no deadline renewal.
+                    Exact native refusal: exact-prepare-cause-l2enpt6w compiles,
+                      exits101/test34.09s; actual Source I/O BrokenPipe/broken pipe
+                      at preparation, clock remaining1955ms. Preserve it rather
+                      than falsely label it Expired. Debug/Display redaction is
+                      intentional; bounded match exposes only synthetic test I/O.
+                      Native source has independent startup5s, remaining-lifetime
+                      anchoring only tightens. Unoptimized host checks plus old
+                      nested fixture drills consume timing; exact inner Python
+                      startup cause is not observed yet. Compare same complete
+                      control in optimized Rust with unchanged real methods,
+                      frames/VM/body/first cut/5s window; no test-path removal.
+                      Fresh release admission6GiB expected peak+0.5GiB reserve,
+                      one Cargo worker/four release codegen units, no concurrent
+                      own material job. This is qualification-profile evidence,
+                      not a causal closure before an actual result.
+                    Optimized same-control observation: optimized-ready-f3hiksvp
+                      compiles release4m43s, test exits101/16.59s only at inherited
+                      startup-only source-exit1 assertion after actual preparation/
+                      certificate/eight input files/received leases/Ready/current
+                      checks succeed. Remaining cut after Ready check12074ms;
+                      actual global/5s deadlines and production methods unchanged.
+                      Source worker explicitly returns0 on prepared parent EOF;
+                      inherited test assertion wrongly assumes pre-preparation1.
+                      Make test helper compare actual direct status with exact
+                      stage-specific expected0/1 and log it; require optimized
+                      Rust in explicit Ready test/docs. All original failures/raw
+                      sources retained; do not infer original Python first cause
+                      or successful provider/unused work from this comparison.
+                      Separate read-only pinned-toolchain stripping warning owned
+                      sibling5/P2 before further optimized source qualification.
                     Goal: actual original source preparation/work certificate/
                       opened input files and publisher eight-lease receive/Ready
                       agreement, with current/foreign/cancel/refusal native joins.
                     Acceptance: only actual paired endpoint/received leases/
                       original key/cut/Call; no grant from Ready/hash/DATA.
+                  - ID: `PEER-COLLAB.4.4.6.4.3.4.3.3.5`
+                    Status: `pending`
+                    Owner: repo-local engineering, discovered during R1418.
+                    Priority: P2; next after current Ready leaf, before further
+                      optimized original-source qualification/fresh grant3.
+                    Finding: pinned Rust1.98 release build-script debug stripping
+                      invokes rust-objcopy, which aborts6 because @rpath/libLLVM.dylib
+                      cannot be loaded. Cargo warns and continues unstripped.
+                    Reproduce: optimized-ready-f3hiksvp/bank.log lines191–198,
+                      cold canonical cargo test --release -j1 under local caches,
+                      CARGO_PROFILE_RELEASE_CODEGEN_UNITS=4. Original optimized
+                      candidate later fails inherited source-exit1 assertion;
+                      exact-ready-cleanup-wat8ypx1 passes both actual Ready cases
+                      while build-script/lib-test loader warnings remain. Cargo
+                      warns and uses unstripped outputs; no clean-build claim.
+                    Goal: reproduce through public toolchain/Cargo interfaces,
+                      provide a repository-local supported build configuration or
+                      loader repair without writing the shared toolchain/other
+                      repositories. Verify clean stripping/build behavior and
+                      retained original error evidence; no silent warning waiver.
+                    Acceptance: actual loader diagnosis/minimal RED/GREEN and
+                      smallest affected optimized build check; document external
+                      read-only toolchain dependency, current book and normal
+                      commit. No qualification from absence of warnings alone.
                   - ID: `PEER-COLLAB.4.4.6.4.3.4.3.3.3`
                     Status: `pending`
                     Goal: fresh original per-call Node/SQL/server source grant
@@ -43595,7 +43672,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.3.2` | `pending` | Actual original native source startup/header/once clock and canceled initial constructor pass two full-body cases with original endpoint/key first loan/first cut/native source-clock-drain and worker joins/key closure. Next actual preparation/work certificate/opened files/eight received leases/Ready; fresh original key required. Fresh admission3/agreement4/terminal5/full9/public selection remain open |
+| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.3.5` | `pending` | Actual optimized original preparation/work certificate/eight files/publisher leases/Ready and canceled Ready observer pass two full-body native cases; exact prepared source0/worker1 and joins before key drain. Next repair pinned rust-objcopy LLVM loader/stripping warning through project-local configuration with shared toolchain read-only, then fresh source admission3. Original first cuts/holds retained; agreement4/terminal5/full9/public selection remain open |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -44057,6 +44134,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-1418` (`PEER-COLLAB.4.4.6.4.3.4.3.3.2`): actual optimized original preparation/eight received leases/Ready and canceled SQL, exact native source0/worker1/root key drain; loader repair5 next, exact revision via Git.
 
 - `REASONBRAID-REPAIR-1417` (`PEER-COLLAB.4.4.6.4.3.4.3.3.1`): actual original native source startup/clock and canceled constructor, two focused full-body native cases; preparation/Ready next, exact revision via Git.
 
@@ -80322,3 +80401,121 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   normal hooks, commit/brief0/native handoff before next slice. No push, submodule
   implementation access or external-repository writes.
 - Commit: REASONBRAID-REPAIR-1417 (leaf PEER-COLLAB.4.4.6.4.3.4.3.3.1).
+
+## Commit acceptance — PEER-COLLAB.4.4.6.4.3.4.3.3.2
+
+- Change record: 2026-11-12 | REASONBRAID-REPAIR-1418 | Prove original producer-backed preparation, eight leases and source Ready
+- Behavior: explicit optimized Rust/original Node/full-body pinned VM/SDK control
+  reaches actual original source preparation, selected work certificate/eight
+  input-file binding and publisher eight-lease handoff. Unchanged source main
+  matches actual capsule/key header, consumes a joined provider executable query
+  and publishes Ready; same original Rust consumer receives/current-checks it.
+  A canceled Ready observer during SQLite wait leaves the native reader/input
+  guards retained, claim spent/no retry/incomplete original custody. Root joins
+  source/clock/preparation/Ready/drain and worker jobs/direct waits before key
+  closure. Prepared source EOF is exact exit0; pre-preparation source remains1,
+  worker stopped before answer remains1. Adds ignored native controls and fixes
+  test-only cleanup status expectations; no production runtime/wire/cap change.
+- Limits: focused optimized original preparation/Ready only. No fresh per-call
+  source grant/Dispatch/protected response/answer/terminal/provider POST/usage/
+  refund/paid/real issuer/TLS/full9/public selection qualification. Header-only
+  synthetic certificate is no X.509 proof. Controlled central HTTP/real SQLite
+  are no actual issuer/PG proof; full65536 body is not maximum413136 envelope.
+  Optimized pass does not attribute unobserved inner Python causes of retained
+  unoptimized BrokenPipe refusals. Actual EOF exit0, historical aliases/Ready/
+  journal DATA grant no continuing use, zeroization, unused work or refund.
+  Pinned rust-objcopy loader warning remains owned next under sibling5/P2;
+  fresh source grant3/agreement4/terminal PEER-COLLAB.4.4.6.5/full9 stay open.
+- Documentation: current
+- [x] **ROOT CAUSE / REPRODUCE** — clean a0534328/main ahead138/brief0/native
+  handoff OK before ownership; prior goal turn completed native startup1.
+  Actual `rg -n 'send_preparation|receive_ready'` on preceding source.rs finds
+  no invocation (only later-stage scope prose): native startup/clock does not
+  prove original preparation/producer handoff. Read canonical publisher-to-
+  source decision, budgeted-mailbox design, mapped roadmap requirements, actual
+  original preparation/certificate/input-file/Ready/native jobs and unchanged
+  source main/header matching. Eight leases must originate from actual opposite
+  publisher endpoint; no Rust send from source endpoint or DATA-owned substitute.
+  Native handles retained before waits, claims spent before SQL, current checks
+  after waits and root join-before-key-retirement remain mandatory.
+- [x] **FIX / EXACT FAILURES** — prepare-ready-byld7x2o compiles24.24s, exits101/
+  test34.37s at preparation, clock remaining1587ms. Source error Display/Debug
+  intentionally redact I/O details; do not infer operator-file defect. Add
+  bounded synthetic I/O kind/detail diagnostic. exact-prepare-cause-l2enpt6w
+  exits101/test34.09s, actual Source BrokenPipe/broken pipe, clock1955ms. Native
+  census OK after both, actual failed fixtures/executed sources retained. Source
+  has independent5s bootstrap and remaining-lifetime anchoring only tightens;
+  no cap extension, shortened input or removed production checks. Compare same
+  complete control in optimized Rust. optimized-ready-f3hiksvp compiles4m43s,
+  passes actual preparation/certificate/eight files/Ready/current checks with
+  12074ms left, then exits101/test16.59s at inherited source-exit1 assertion.
+  Actual fixed source main returns0 on prepared parent EOF; fix stage-specific
+  test expectation to compare/log actual direct status0/1. Do not classify the
+  original inner Python startup cause from this different-profile comparison.
+- [x] **ADDRESSED / FOCUSED CHECK** — explicit artifacts
+  target/harness-gateway-probes/guest-composite/f7fa13e6ec564b42b6b6b700e6268427
+  and assets target/harness-gateway-probes/assets, CARGO_PROFILE_RELEASE_CODEGEN_UNITS=4;
+  canonical project_env cargo test --release --locked -j1 -p reasonbraid-node
+  --lib original_mailbox_source_preparation_ready_and_canceled_observer_keep_custody
+  -- --ignored --nocapture --test-threads=1 exits0,1 passed/0 failed/302 filtered,
+  two actual cases,32.19s test/1m22s compile. Complete command/log/receipt/input
+  SHAs/admission/readback.py/independent-readback.json/executed sources at
+  target/mailbox-original-ready_2026-11-12/exact-ready-cleanup-wat8ypx1/.
+  Actual native guard completed/child0,21:22:08–21:24:06Z. Positive first-cut
+  remaining milliseconds: inputs14511/endpoint14281/key14068/environment13640/
+  startup13414/clock13182/preparation12943/certificate12710/files12482/Ready12240/
+  current Ready12122. Canceled sequence reaches files12471ms then held SQL.
+- [x] **NO REGRESSION / FOCUSED CHECK** — same actual two cases preserve original
+  Node/central checks/real SQLite/Ready/Execute/Call/request/budget/certificate,
+  foreign-before-input-claim refusal and exact whole holds/maxima/first cuts;
+  three controlled central checks each. Actual endpoint/consumer/clock once
+  claims remain, source takes first stdin loan, preparation repeats exact Other/
+  source preparation already claimed; certificate/files repeat exact
+  CredentialInputsClaimed. Actual source receives publisher leases, matches
+  complete original files, reads anonymous synthetic key and joins its runtime
+  query before real Ready. Positive current Ready passes; canceled receive
+  registers native reader before current SQL, dropped future cannot retry
+  (AlreadyExists/source Ready job already attempted), check_ready refuses
+  CredentialInputsIncomplete despite possible received bytes. Actual root
+  cleanup joins every registered native handle/direct wait then key Closed;
+  both prepared sources' direct statuses0 and both workers'1 are asserted.
+  Canonical cargo fmt --all -- --check exits0. Full9/deferred composed faults
+  remain separately owned; no broad regression matrix between slices.
+- [x] **CLAIM CHECK** — actual independent readback.py checks exact executed
+  source hashes, release command/codegen/admission declaration and completed
+  receipt; both saved input394410/request489416 bytes, exact original final user/
+  body65536, request2048, original profile30000/15000 and private synthetic
+  envelope. Each original/foreign journal holds one root1/10/2048/60, one
+  per-call maximum1/10/2048/40/2097152/2097152, one dispatch intent/zero reports;
+  same command/distinct original attempts. Positive fixture
+  target/mailbox-native-ready/prepared-01a1d1a4-fffb-7f83-ab65-26bc4f77491c;
+  canceled fixture target/mailbox-native-ready/prepared-01a1d1a5-3f2e-7df0-b7cb-3155a411962b.
+  Actual canceled-SQL/once/incomplete/cleanup refusals bound broader use. Retained
+  raw commands/logs/receipts/sources/readback preserve derivation. Fresh three
+  available samples9.167099/9.178436/9.117798GiB exceed6GiB expected peak+0.5
+  reserve. All116 actual samples61.555227–69.226774% used/pressure1; unchanged
+  actual above90-three-increasing policy, one material job, no stop/quiet request.
+  Sampled values are not a peak or benchmark.
+- [x] **DEFECT OWNERSHIP** — actual release build warns rust-objcopy aborts6/
+  dyld cannot load @rpath/libLLVM.dylib for both build-script/lib-test stripping;
+  Cargo continues unstripped. Read-only toolchain census finds its lib/libLLVM.dylib
+  present while logged rpath searches rustlib target lib/deps instead. Preserve
+  exact warnings at optimized-ready-f3hiksvp and final log. Own sibling5/P2 next
+  before further optimized source qualification, reproduce through public tools
+  and repair project-local configuration/loader only, never shared toolchain or
+  another Git repo. No warning waiver or full clean-build qualification here.
+- [x] **LOCKSTEP / PREMISES** — book/current qualification now states actual
+  optimized preparation/eight-lease/Ready and canceled SQL scope, reproducible
+  release invocation, stage-specific direct statuses, unchanged deadlines,
+  pending source grant and loader repair. Static collector review changes only
+  native fixture be1e53deb45eb5742e33f7aeaddabac648d1d755e34b71b89d3a79263e15c6b9,
+  source.rs b334d587fb3623a93e29c304cd328ebbfb1270a1647419c7ed783cde86dd321a,
+  consumer cfg(test) cfb30339d575212f342cb403655cd7e9c1a70f22b8011939c1537c2a939c1f26,
+  adds ready.rs0083fcc9641938baa02a29bd7678265075619e8f5b41d8ac6ef4b93486cfb96c.
+  All other input/runtime/profile/program/qualification fields unchanged;
+  canonical check_guest_action_premises.py exits0/499 static inputs, no runtime
+  permit. No Rust edits after passing native run; current/executed hashes match.
+  Frontier/index/memory advance owned loader repair5 before fresh source grant3;
+  parent3/agreement4/terminal5/full9 remain open. Derive book, normal hooks,
+  commit/brief0/native handoff before next task; no push/external writes.
+- Commit: REASONBRAID-REPAIR-1418 (leaf PEER-COLLAB.4.4.6.4.3.4.3.3.2).

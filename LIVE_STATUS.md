@@ -81,8 +81,14 @@ native control now passes source startup/header/clock and canceled-constructor
 cases: actual retained endpoint/fresh key's first stdin loan/fixed builder,
 three published roles/once clock/first cut, no constructed job on canceled SQL,
 original source/clock/drain and worker native joins/direct exit1 before key drain.
-Source-key value consumption/preparation/eight received leases/Ready/fresh source
-use/grant/producer/composed/terminal qualification remains separately owned. No
+A subsequent optimized original-owner control now passes preparation, selected
+work certificate/eight input files, publisher eight received leases/anonymous
+synthetic key header/actual Ready/current check, and canceled Ready during SQL
+with retained native reader/no retry/incomplete original custody. Source direct
+exit0 on prepared EOF and worker exit1 precede root key drain. First cuts/holds
+remain; debug BrokenPipe attempts and release stripping-loader warning retained.
+The loader repair is owned next; fresh source-use grant, protected response,
+composed/terminal/full qualification remain separately owned. No
 production-runtime/accounting or public-selection qualification follows from
 these diagnostics, publication DATA or joined stop.
 Original private runtime/provider operator-file custody passes focused claim/

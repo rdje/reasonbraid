@@ -1,6 +1,7 @@
 //! Actual original source startup/clock; preparation, Ready and grant stay later.
 use super::*;
 use crate::MailboxHostCredentialInputsPhase as Phase;
+mod ready;
 
 #[tokio::test]
 #[ignore = "explicit pinned assets/RAM admission; original source startup/clock and joined native custody"]
@@ -120,6 +121,13 @@ pub(super) async fn run(
         other => panic!("original source clock once claim required: {other:?}"),
     }
     assert_eq!(inputs.monotonic_deadline(), cut);
+    if matches!(
+        case,
+        ExecutionCase::SourceReady | ExecutionCase::SourceReadyCanceled
+    ) {
+        ready::run(&alias, &inputs, writer, case).await;
+        return inputs;
+    }
     println!("mailbox original source startup witness: actual original Node/Call/input/budget/endpoint/key/{count} fixed files/builder, retained native source uses first stdin loan and publishes three roles; complete constructor/alias loss/once clock uses original first cut. No source preparation/Ready/grant/key-value consumption/provider/accounting credit");
     inputs
 }
@@ -142,14 +150,23 @@ pub(super) async fn assert_root_closed(
             Err(MailboxHostError::CredentialInputsClosed)
         ));
     } else {
+        let expected_exit = if matches!(
+            case,
+            ExecutionCase::SourceReady | ExecutionCase::SourceReadyCanceled
+        ) {
+            0
+        } else {
+            1
+        };
         credential
             .retained_consumer()
             .unwrap()
-            .assert_stopped_native_jobs_for_test();
+            .assert_stopped_native_jobs_for_test(expected_exit);
+        println!("mailbox original source direct-wait witness: actual native source exit={expected_exit}, case={case:?}");
         assert!(matches!(
             credential.prepare_credential_stdin(),
             Err(MailboxHostError::CredentialInputsClaimed)
         ));
     }
-    println!("mailbox original source root-cleanup witness: actual registered native source/clock/drain handles/direct source exit1 consumed before key cell Closed, or canceled constructor with no source constructed; historical alias grants no liveness/source use/refund; case={case:?}");
+    println!("mailbox original source root-cleanup witness: actual registered native source/clock/preparation/Ready/drain handles and direct source wait consumed before key cell Closed, or canceled constructor with no source constructed; historical alias grants no liveness/source use/refund; case={case:?}");
 }

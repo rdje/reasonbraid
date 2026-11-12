@@ -246,11 +246,19 @@ impl PreparedMailboxHostConsumer {
             && Arc::ptr_eq(&self.jobs, &other.jobs)
     }
     #[cfg(test)]
-    pub(in crate::node::mailbox) fn assert_stopped_native_jobs_for_test(&self) {
+    pub(in crate::node::mailbox) fn assert_stopped_native_jobs_for_test(&self, expected_exit: i32) {
         assert!(self.jobs.cleanup_joined());
         assert!(self.jobs.source_and_drain_joined_for_control());
-        assert!(
-            matches!(self.jobs.process().joined_status(), Some(Some(status)) if status.code() == Some(1))
+        let status = self
+            .jobs
+            .process()
+            .joined_status()
+            .flatten()
+            .expect("actual source direct wait consumed");
+        assert_eq!(
+            status.code(),
+            Some(expected_exit),
+            "actual source direct wait"
         );
     }
     pub async fn finish_child_cleanup(&self) -> Result<(), MailboxHostError> {

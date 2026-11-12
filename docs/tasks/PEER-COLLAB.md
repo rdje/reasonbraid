@@ -38821,13 +38821,62 @@ silently promoted.
                       control restoration defect fixed, evidence below. No Node
                       terminal reception/lifecycle/actual VM/SDK qualification.
                   - ID: `PEER-COLLAB.4.4.6.4.3.3.3.2.2`
-                    Status: `pending`
+                    Status: `active`
                     Goal: define closed bounded lifecycle DATA from actual
                       original observations/required joins and publish once,
                       retaining uncertainty and no invented completion/usage.
                     Acceptance: matching strict codec/reader contracts and
                       focused native bounded/fault/cancel cleanup controls;
                       original Node terminal reception stays5 before full proof.
+                    Decomposition before code:1 matched bounded Rust/Python
+                      lifecycle DATA codec and independent byte readers;
+                      2 actual no-argument original publisher after required
+                      VM/native-flow joins, including historical stopped/fault
+                      observations without renewed work or original cut.
+                    Contract: nullable actual Call sequence/capture are required
+                      fields, not inferred absence. Separate original VM thread
+                      not-created/not-attempted/joined observations from capture
+                      outcome, flow completion, local answer send, work stop and
+                      private-failure presence. No parent/source/all-jobs joined,
+                      source usage/completion, known-unused or refund claim.
+                      A full prior answer may coexist with later failure/stop.
+                      Actual writer may inspect cleanup DATA after logical work
+                      stop only while original physical transport/cut remains;
+                      no publication before uncertain native custody resolves.
+                    - ID: `PEER-COLLAB.4.4.6.4.3.3.3.2.2.1`
+                      Status: `done`
+                      Owner: REASONBRAID-REPAIR-1404 before code; clean8b35e264,
+                        hooks381s/11 affected modules/brief0/handoff OK/main
+                        ahead124. Previous goal turn is progress, R1402/R1403.
+                      Goal: closed bounded protocol5 lifecycle DATA and matching
+                        Rust/Python encoder/readers, fixed redacted errors,
+                        strict fields/types/nulls/enums/relationships and context.
+                      Acceptance: focused selected Rust/Python independent byte
+                        interchange and malformed/refusal controls, examples/
+                        limits in book. No native original publisher/receiver,
+                        runtime/Node/usage/accounting or actual join proof.
+                      Result: complete1024+4 closed protocol5 snapshot codec,
+                        matching public Rust/Python DATA API;3 Python0/0.252310667s,
+                        3 selected Rust0/4.967072708s/19 independent byte cases.
+                        Required nulls, enums/closed fields/relationships, valid
+                        exact/excess bounds and redacted errors pass. Initial
+                        unused-export warning fixed through actual crate root;
+                        final controls use that public path, no warning. Current
+                        original publisher/receiver/runtime proof stays next.
+                      Commit-gate issue resolved: new lifecycle.rs makes three
+                        dated positional shorthands ambiguous. Historical Git
+                        sources verify each original server target; qualify
+                        only those citations with repo-relative path/revision.
+                        Focused positional check0/0.430222834s; evidence below.
+                    - ID: `PEER-COLLAB.4.4.6.4.3.3.3.2.2.2`
+                      Status: `pending`
+                      Goal: derive lifecycle DATA solely from actual original
+                        retained first-Call/VM/job/answer/stop/error owners and
+                        once fixed native control publication after body/joins.
+                      Acceptance: actual original positive/stopped/fault/unknown/
+                        pending/partial/cut controls; no user-supplied data or
+                        copy-derived completion. Outer scopes and first causes
+                        survive cleanup; no renewed cut or work after stop.
                 - ID: `PEER-COLLAB.4.4.6.4.3.3.3.3`
                   Status: `pending`
                   Goal: compose actual sole watcher/first-Call/VM cleanup and
@@ -42807,7 +42856,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.3.3.3.2.2` | `pending` | Original derived answer publisher passes14 native controls. Next closed lifecycle DATA contract/publication, then watcher/first-Call/cleanup composition before activation. Original Node terminal reception remains5; actual VM/SDK/Node grant/handoff/agreement/composed/full proof remains separately owned; default preparation/EOF unchanged |
+| 1 | `PEER-COLLAB.4.4.6.4.3.3.3.2.2.2` | `pending` | Matched lifecycle DATA codec passes3 Rust/3 Python controls and19 independent byte cases. Next actual original lifecycle publisher, then watcher/first-Call/cleanup composition before activation. Original Node terminal reception remains5; actual VM/SDK/Node grant/handoff/agreement/composed/full proof remains separately owned; default preparation/EOF unchanged |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -78148,3 +78197,115 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   Derive book/normal hooks/commit/brief0/clean before next leaf. No broad local
   CI, actual VM, benchmark/memory-intensive job, push/submodule/external write.
 - Commit: REASONBRAID-REPAIR-1403 (leaf PEER-COLLAB.4.4.6.4.3.3.3.2.1).
+
+
+## Commit acceptance — PEER-COLLAB.4.4.6.4.3.3.3.2.2.1
+
+- Change record: 2026-11-12 | REASONBRAID-REPAIR-1404 | Define bounded lifecycle snapshot DATA across Rust and Python
+- Behavior: one closed protocol5 guest_mailbox_lifecycle frame with1024-byte
+  payload/1028 total bound, matching pure Rust public API and immutable Python
+  DATA reader/canonical encoder. Require complete exact frame/context and every
+  field, including explicit nullable actual Call sequence/capture. Keep VM
+  thread not-created/not-attempted/joined, local flow completion, prior answer
+  send, private-failure presence, work stop and body-free capture independent.
+  Strict string enums/types/fields/finite bounds and relationships; fixed
+  refusal text, redacted debug, no raw body/cause/usage. Full prior answer can
+  coexist with later failure/stop; missing capture cannot invent empty output.
+- Limits: pure caller DATA codecs only. No actual channel I/O, original publisher/
+  receiver, native join/custody, current grant, runtime/VM/SDK/Node/SQL/source
+  use/provider/paid/accounting/known-unused/refund/next-Call qualification. A
+  copied joined/not-attempted label is no original proof. Native publisher2.2.2
+  must derive actual retained owners after required body/VM joins, retain unknown
+  native starts/joins and original physical transport/cut, with no new work or
+  cut after logical stop. Fixed composition3 then main activation/original4 and
+  actual Node terminal reception PEER-COLLAB.4.4.6.5 remain pending; grant/
+  handoff/agreement/composed/full9 separately owned. Main stays preparation/EOF.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — clean8b35e264/main ahead124/brief0/native handoff
+  OK before ownership. Previous goal turn is progress, original parent/answer
+  slices committed. Read canonical bootstrap/full README/resume/frontier, map/
+  relevant roadmap/book/contracts and selected code dependencies. Actual monitor
+  assigns12 named capture outcomes; MailboxVmResult retains actual capture and
+  input/boot recheck independently of local Call completion/outer outcome.
+  Existing answer codec encodes no lifecycle snapshot. Existing channel's
+  original Ready/Call transport still has no terminal reader in its inspected
+  method inventory. Decompose before code into matched DATA contract1 and
+  actual publisher2; do not infer runtime reception from a pure reader.
+- [x] **ROOT CAUSE** — one synthetic success/terminal bit would conflate
+  completed local coordination, actual captured guest observations, a full
+  prior answer send and later stop/private cleanup failure. These are separate
+  facts in existing original owners, not a new failure class or permission.
+  Required nullable fields prevent missing capture/Call from being silently
+  invented. Repository knowledge records document serde unit-object acceptance
+  and missing-null behavior; use explicit string-backed enum decoding and
+  required-null deserializers before byte interoperability, not normalization
+  of malformed representations. No historical incident is attributed here.
+- [x] **FIX** — add public GuestMailboxLifecycleData and closed VM thread/
+  outcome/capture DATA types, strict single-frame decode/encode and matching
+  immutable Python values. Capture requires joined/reaped represented state;
+  local completed flow requires sequence/capture, but permits partial capture
+  observations without a published answer. Published answer requires completed
+  flow, capture exit0/completed and all capture flags, while failure/stop remain
+  independent. Only three VM thread and12 monitor string states accepted;
+  sequence1–8/int32 child exit exact, booleans stay booleans. No supplied usage,
+  private text or body field. Check field counts before Python key-set allocation,
+  validate before serialization/Rust bytes, bound input before parsing; wrong scope/missing/extra/
+  partial/multiple frames refuse with fixed text.
+- [x] **ADDRESSED / FOCUSED CHECK** — canonical project_env cargo test --locked
+  -p reasonbraid-node --lib guest_mailbox_lifecycle_ --jobs 1 -- --nocapture
+  --test-threads=1 exits0/4.967072708s; actual Rust Ran3 passed/295 filtered,
+  tests0.38s, no compiler warning. Separate canonical project_env python3 -B
+  scripts/run_python_tests.py discover -s scripts/tests -p
+  test_harness_mailbox_lifecycle_wire.py -v exits0/0.252310667s;
+  Ran3 tests in0.002s, OK.
+  Full native logs/receipts at target/mailbox-lifecycle-wire_2026-11-12/
+  final-lf9jo4sb/. Nineteen actual Rust/Python canonical byte cases cover3
+  thread states/12 outcomes, source8/int32 bounds and separate late failure/stop.
+  Public-root Rust reader checks each original frame, independent actual Python
+  child parses/re-encodes all, returned bytes match exactly; child waited/output
+  consumed. Fresh canonical Python bytecode lookup, no detached process/file.
+- [x] **NO REGRESSION / FOCUSED CHECK** — same3+3 controls prove required nulls
+  versus missing, every top/nested field's closure, duplicate keys, exact boolean/
+  integer/string representations, enum objects/unknown names refused, invalid
+  relationships/child range, wrong scope/invalid context and incomplete/extra/
+  duplicated frames. Valid JSON padded to exact1024 passes; same valid record
+  at1025 refuses, not an invalid-payload false positive. Historical full answer
+  plus later failure/stop remains all true. Local completed flow with partial
+  capture stays DATA with answer:false; no impossible completion is normalized.
+  Fixed Rust error text/source chain and Python refusal text; debug omits scope,
+  independent copied dictionary cannot mutate immutable parsed capture.
+- [x] **REVIEW DEFECT RESOLVED** — initial rust-p3evcpcl selected3 pass0/
+  29.138330708s, but compiler warns all new private-module reexports unused.
+  Tools show lib.rs declares guest_mailbox private and explicitly forwards
+  older codec API. Complete actual crate-root forwarding and make selected
+  controls use that public path; no lint suppression. Final same controls pass
+  without warning. Review also replaces an all-whitespace excess input with
+  valid padded JSON excess, so rejection genuinely tests the byte boundary.
+- [x] **COMMIT GATE REPAIR** — normal commit-r1404.log native exit1, all prior
+  gates green but PROJECT-SPECIFIC/POSITIONAL-REF finds3 dated basename-only
+  lifecycle.rs source positions now ambiguous after adding the new module.
+  Owned before edits; no dirty task pivot. Git blame traces original decision
+  citation to d36b5e178. Git show confirms server lifecycle quorum at503–510
+  in d36b5e178 and509 in12d3432f (DOC0128), and held/action-covering approval
+  at808 in d381767e (DOC0242). Qualify only those citations in the dated decision,
+  BOOK and SIGNOFF-REPAIR records with crates/reasonbraid-server/src/lifecycle.rs
+  and revision context. Preserve historical line/finding meaning; no server
+  runtime change. Canonical project_env python3 -B
+  scripts/census_positional_refs.py --check exits0/0.430222834s, POSITIONAL-REF:
+  OK/911 classified occurrences. Normal full hook retry still required; failed
+  first commit is not accepted or promoted to a completed gate.
+- [x] **LOCKSTEP** — book documents actual public codec API, caller-DATA example,
+  fields/nulls/closed states/bounds/relationships, independent stop/failure and
+  prior send, control evidence and explicit original publisher/receiver limits.
+  Single durable record; memory/index/frontier resume native publisher2.2.2;
+  three historical citation clarifications retain their original revision scope.
+  Reviewed two new Rust paths plus changed guest_mailbox/lib roots move selected
+  premises494 to496; qualification ids unchanged. New Python codec is not yet
+  imported by worker mains: worker104/955248/source50/369906 unchanged, both
+  namespaces313 to314. Explicit source review only; normal gates consume it.
+  One Rust worker after native host-memory snapshots with ample headroom;
+  incremental/serial rerun, no overlapping intensive job.
+  No full crate/workspace test/lint/CI matrix, benchmark, native VM, push,
+  submodule or external write. Derive book/normal hooks/commit/brief0/clean
+  before next leaf; full feature verification9 remains after implementation.
+- Commit: REASONBRAID-REPAIR-1404 (leaf PEER-COLLAB.4.4.6.4.3.3.3.2.2.1).

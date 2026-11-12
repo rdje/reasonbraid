@@ -5113,8 +5113,8 @@ fresh grant, actual-key reflection, provider execution,
 accounting and complete qualification remain separate. The default mailbox main
 retains its existing preparation/EOF flow. The original worker review now contains
 104 sources/955,248 bytes; the separate source main remains50 sources/369,906 bytes.
-Both records include the313-entry local module namespace. The
-selected review contains494 inputs. Runtime qualification identifiers stay
+Both records include the314-entry local module namespace. The
+selected review contains496 inputs. Runtime qualification identifiers stay
 unchanged; these static records
 confer no source-origin, Node, VM, provider or spending authority.
 
@@ -5486,9 +5486,90 @@ Every diagnostic guest/peer child and caller/reader thread joins, and descriptor
 drain. No actual VM/SDK, Node/SQL/source/provider/paid/accounting behavior is
 qualified. The original Node channel currently receives Ready and Call frames;
 its terminal answer reception remains owned under `PEER-COLLAB.4.4.6.5`.
-The strict answer codec alone does not implement that receiver. A closed
-protocol5 lifecycle schema/publication and fixed coordinator are still pending;
-legacy protocol3 notices are not reused. Default main remains preparation/EOF.
+The strict answer codec alone does not implement that receiver. The closed
+protocol5 lifecycle DATA codec is described next; its original publication and
+fixed coordinator are still pending. Legacy protocol3 notices are not reused.
+Default main remains preparation/EOF.
+
+The lifecycle codec encodes a historical snapshot in exactly one protocol5
+`guest_mailbox_lifecycle` frame. Its payload is at most1,024 bytes, plus the
+four-byte big-endian length prefix. The Rust crate root exports
+`GuestMailboxLifecycleData::frame()` and `decode_mailbox_lifecycle_frame(scope,
+stream)`; Python supplies `lifecycle_frame(value)` and
+`parse_lifecycle_frame(scope, stream)`. Both readers require the entire frame,
+including its exact length and matching scope label. Neither performs I/O,
+observes a native owner, or publishes a terminal outcome.
+
+For example, this caller-created DATA represents a stopped snapshot without a
+capture. It is not evidence that a real VM thread was absent:
+
+```python
+from harness_mailbox_lifecycle_wire import lifecycle_frame, parse_lifecycle_frame
+
+row = {
+    'protocol': 5, 'kind': 'guest_mailbox_lifecycle', 'scope_id': 'scope',
+    'source_sequence': None, 'vm_thread': 'not_created',
+    'call_flow_completed': False, 'answer_published': False,
+    'failure_observed': True, 'work_stopped': True, 'capture': None,
+}
+frame = lifecycle_frame(row)
+snapshot = parse_lifecycle_frame('scope', frame)
+assert snapshot.as_value() == row
+```
+
+All fields are required, including explicit nullable `source_sequence` and
+`capture`. Missing fields, unknown fields and duplicate fields refuse. Scope
+uses1–256 ASCII letters, digits, underscores or hyphens. An actual represented
+source sequence is an integer1–8; booleans, floats, zero and larger values refuse.
+Thread and monitor states must be literal strings; tagged enum objects such as
+`{'joined': None}` refuse. The snapshot fields remain distinct:
+
+| Field | Historical DATA meaning |
+| --- | --- |
+| `vm_thread` | `not_created`, `not_attempted` or `joined`, never an original custody or known-unused proof |
+| `call_flow_completed` | The local Call/VM coordination completed; this says nothing about successful guest output or source consumption |
+| `answer_published` | A complete prior local answer send, with no proof of Node receipt or later cleanup |
+| `failure_observed` | Private failure was present as of the snapshot; no raw cause, message or credential is carried |
+| `work_stopped` | Logical work admission was stopped as of the snapshot; this neither replaces failure nor grants cleanup credit |
+| `capture` | Explicit null for no represented capture, or a closed body-free observation object |
+
+A capture has signed32-bit `child_exit`, a closed monitor `outcome`, and exact
+boolean `direct_child_reaped`, `group_signals_confirmed`, `output_complete`,
+`final_cpu_observed` and `input_and_boot_reverified` fields. Its monitor vocabulary
+is `completed`, `child_failed`, `cancelled`, `deadline`, `cpu_guard`,
+`footprint_guard`, `output_limit`, `output_io_unknown`, `observation_unknown`,
+`interrupted`, `cleanup_unknown` and `input_or_output_identity_unknown`.
+These are monitor observations, not provider or outer mailbox outcomes.
+
+A represented capture requires `vm_thread: 'joined'` and
+`direct_child_reaped: True`. Local completed-flow DATA requires a represented
+Call sequence and capture. A published answer additionally requires completed
+flow, capture exit0/outcome `completed` and all five capture flags true.
+Partial capture observations can coexist with completed local-flow DATA when
+no answer is claimed. A full prior answer can coexist with later stop/failure:
+`answer_published`, `failure_observed` and `work_stopped` may all be true. The
+reader never overwrites one fact with another or invents a successful empty
+answer from null capture.
+
+The original publisher is still pending. It must derive these observations from
+the actual retained owners, consume required native/body joins, keep unknown or
+active native custody held, and use only the original physical control/cut.
+Cleanup DATA inspection after logical stop cannot admit new work or renew the
+cut. No snapshot represents all source/parent/caller jobs joined, nor can a
+copied `joined` label establish that proof. Actual Node terminal reception and
+conservative accounting remain under `PEER-COLLAB.4.4.6.5`.
+
+Three selected Rust and three Python controls pass. Nineteen independent
+Rust/Python canonical byte-interchange cases cover all three thread states, twelve
+monitor outcomes, signed exit bounds, nullable observations and a prior answer
+with later fault/stop. Controls reject malformed/missing/duplicate/open fields,
+wrong scalar representations, impossible answer claims, wrong context, partial
+and extra frames. Valid JSON padded to1,024 payload bytes passes; the same valid
+record at1,025 refuses. Errors have fixed text without supplied values;
+snapshot debug output omits labels. The Rust controls use the public crate-root
+API and consume the actual independent Python child's exit/output. These are
+DATA codec checks, with no original publisher/receiver/VM/SDK/Node/source/paid/
+accounting qualification. Default main remains preparation/EOF.
 
 Environment preparation claims before SQL waits and retains the installed program,
 private work/cache and actual `Command` before the final wait. Canceled or failed

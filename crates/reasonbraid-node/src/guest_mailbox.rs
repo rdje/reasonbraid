@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 use std::io::{self, Write};
 
 mod answer;
+mod lifecycle;
 mod source;
 pub use source::MAX_MAILBOX_SOURCE_REQUEST_BYTES;
 mod profile;
@@ -23,6 +24,11 @@ pub use answer::{
 pub use input::{
     decode_mailbox_input_frames, encode_mailbox_input_frames, MAILBOX_INPUT_MAX_FRAMES,
     MAILBOX_INPUT_MAX_STREAM_BYTES,
+};
+pub use lifecycle::{
+    decode_mailbox_lifecycle_frame, GuestMailboxLifecycleData, MailboxVmCaptureData,
+    MailboxVmOutcomeData, MailboxVmThreadData, MAILBOX_LIFECYCLE_MAX_FRAME_BYTES,
+    MAILBOX_LIFECYCLE_MAX_STREAM_BYTES,
 };
 
 /// Distinct internal run-spec name, not an installed or qualified runtime profile.

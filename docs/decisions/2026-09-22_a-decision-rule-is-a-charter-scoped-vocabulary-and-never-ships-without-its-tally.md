@@ -63,7 +63,7 @@ rule applied*, beside an outcome the same caller declares. Nothing interprets th
 `CloseOutcome::AcceptedByRule` is assertable although no rule was ever declared at creation.
 
 🔴 **Policy approval.** `lifecycle::ApprovalInput.quorum` is a `serde_json::Value`, and its
-only validation is that `quorum.participants` is a non-empty array (`lifecycle.rs:503`–`510`).
+only validation is that `quorum.participants` is a non-empty array (`crates/reasonbraid-server/src/lifecycle.rs:503`–`510` at `d36b5e178`).
 The caller declares who was in the quorum; nothing checks that those participants exist, are
 eligible, are non-recused, or that any threshold was met.
 

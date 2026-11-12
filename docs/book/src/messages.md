@@ -4905,10 +4905,20 @@ All test threads join and no descriptors remain. Controlled small runtime pins
 exclude product execution, keys remain unopened, and actual Node/source-use/
 provider/accounting qualification is still separate.
 
+The composed first-interface control also uses the source main's exact terminal
+`GuestInputReceiver.receive()` mode. That mode ends both bridge directions;
+the original frozen reply reader is a separate pipe and remains held. Two native
+controls pass: complete original preparation/request/Call/eight-lease adoption
+with actual mailbox input matching, and partial export failure with all eight
+imports drained. Parent/sender threads join before quiescent adoption and all
+source/reply owners remain tracked through cleanup. This exercises the interface
+used by the source, without launching that source main or qualifying Node/SQL/
+source-use/provider behavior.
+
 Only the first Call is supported here. Ordered later calls require actual
 predecessor completion and original execution under `PEER-COLLAB.4.4.6.4.2.3.2`;
-a publication phase grants no next-call permission. Retained interface composition,
-original source coupling/fresh grant, actual-key reflection, provider execution,
+a publication phase grants no next-call permission. Original source coupling/
+fresh grant, actual-key reflection, provider execution,
 accounting and complete qualification remain separate. The default mailbox main
 retains its existing preparation/EOF flow. The original worker review now contains
 98 sources/897,557 bytes; the separate source main remains50 sources/369,906 bytes.

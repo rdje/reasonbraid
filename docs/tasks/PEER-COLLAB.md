@@ -38367,12 +38367,28 @@ silently promoted.
                 369906, namespace307; selected479 unchanged. No Node/SQL/key/
                 provider/composed/full qualification. Next composition5.
             - ID: `PEER-COLLAB.4.4.6.4.2.5`
-              Status: `pending`
+              Status: `done`
+              Owner: REASONBRAID-REPAIR-1389 before tests/docs; clean
+                4c972711/hooks0/336s/five affected modules/brief0/main ahead109.
+                Read actual source main run_source: terminal capsule receive,
+                separate actual reply pipe, original preparation/Call/export
+                interfaces and public matcher/pins, relevant book/tasks.
+              Scope: compose actual first original interface with source main's
+                terminal receive() mode and preserved actual reply reader; normal
+                and partial export refusal, all actors joined before adoption.
+                No production change, original Node/SQL/runtime qualification or
+                later-call permission. Resume original consumer coupling next.
               Goal: focused original preparation/Call/export interface composition
                 before completing consumer lease coupling/Ready; no provider/VM/
                 original Node qualification without actual execution/gates.
               Acceptance: one actual owning interface path and relevant refusal/
                 cancellation/cleanup, broader qualification remains separate.
+              Completion:2 source-terminal composition controls0/4.527788750s,
+                complete original first interface/eight pins/mailbox match and
+                separate reply held; partial failure drains actual8. Product/
+                worker98/897557/source50/369906/namespace307/selected479 unchanged.
+                Original consumer coupling3.2 resumes; later ordered calls4.2.3.2
+                remain pending on actual completion/execution, not qualified.
           - ID: `PEER-COLLAB.4.4.6.4.3`
             Status: `pending`
             Goal: actual once producer execution/SDK/guest/native Call and reply
@@ -42344,7 +42360,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.2.5` | `pending` | First original preparation/Call/eight-lease interface composition before source consumer coupling/Ready; current export passes10 focused native controls. Later Calls3.2 await actual completion/execution |
+| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.3.2` | `pending` | First publisher interfaces composed in actual source terminal mode; resume original consumer eight-lease/file-owner coupling, then handoff/Ready/fresh grant. Actual Node/SQL/later execution/full remain separate |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -76593,3 +76609,56 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   frontier/index/MEMORY current; derive book and normal integrity/Python gates
   before composition5. No external-repo/submodule writes or push.
 - Commit: REASONBRAID-REPAIR-1388 (leaf PEER-COLLAB.4.4.6.4.2.4).
+
+
+## Change record — PEER-COLLAB.4.4.6.4.2.5
+
+- Change record: 2026-11-12 | REASONBRAID-REPAIR-1389 | Compose first original publisher interfaces with source-terminal capsule adoption
+- Behavior: focused composed control follows actual original startup clock/full
+  input/Ready/execution, request FIFO/staging, first actual slot/Call/native
+  metadata and eight source leases, then uses source main's terminal receive()
+  mode. Successful adoption/matching preserves the frozen independent reply
+  reader; partial export failure drains actual imports. Product behavior unchanged.
+- Limits: 2 original native/file composition controls with controlled small
+  runtime pins, not actual source main activation, original Node/SQL admission,
+  source coupling/grant/key/provider/accounting/full qualification. First Call
+  only; later ordered calls4.2.3.2 still depend on actual completion/execution.
+  Consumer eight-lease/file-owner coupling resumes next; no owner from DATA.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — clean4c972711/R1388 hooks0/336s/five
+  affected modules/brief0/main ahead109 before R1389 tests/docs. Read actual
+  source run_source uses GuestInputReceiver.receive(), not response-preserving
+  adoption, and has a separate reply pipe. Existing R1388 controls exercised
+  shared wire/pins via receive_for_response; qualify this exact terminal-mode
+  interface composition before continuing original consumer integration.
+- [x] **FIX / IMPLEMENTED** — test-only helper selects actual public terminal
+  receive without modifying product receiver/sender or supplying extra production
+  selectors. Root/Call/export interfaces remain original actual instances. Parent
+  and sender threads end before quiescent adoption. Positive checks no response
+  capsule retained, exact actual frozen reply object/native identity still held,
+  all eight actual files/profile/request/Call match. Negative first-byte rights
+  followed by original send error is consumed through terminal receiver/drain.
+- [x] **ADDRESSED / FOCUSED CHECK** — canonical project_env python3 -B
+  scripts/run_python_tests.py discover -s scripts/tests -p
+  test_harness_mailbox_interface_composition.py -v exits0/4.527788750s at
+  2026-11-12T01:46:55Z,2 tests/3.944s, all pass. Both actual original native4
+  imports/full413136-byte input/first407-byte Call and8 rights. Normal terminal
+  receive validates original pins and mailbox match_inputs and preserves separate
+  reply identity. Partial send retains source failure and recipient closes actual
+  eight imports. Root/file/VM cleanup closes every original, all native test
+  actors join, leftovers0, no key/query/product child. Full log/actual receipt
+  target/mailbox-interface-composition_2026-11-12/focused-wj7heo8e/; fresh private
+  empty isolated child bytecode lookups checked before/after actual child join.
+- [x] **NO REGRESSION** — no production/wire/profile/program/source-record
+  change. Default existing exporter tests still use their original response mode;
+  normal integrity hooks run directly affected test modules. This is focused
+  first-interface composition, not full mailbox/source or eight-Call behavior.
+  All existing original Node/SQL/source grant/execution/unknown-cause/full owners
+  remain, no phase-derived next call or unused/refund claim.
+- [x] **LOCKSTEP** — product/worker98/897557/source50/369906/namespace307 and
+  selected479 records unchanged; no qualification renewal. Book distinguishes
+  actual source terminal mode/independent reply from response-preserving test
+  adoption and states native-only proof. Task/frontier/index/MEMORY current;
+  derive pages/normal commit/brief0/clean before consumer coupling ownership.
+  No external-repo/submodule writes, push or broad between-slice verification.
+- Commit: REASONBRAID-REPAIR-1389 (leaf PEER-COLLAB.4.4.6.4.2.5).

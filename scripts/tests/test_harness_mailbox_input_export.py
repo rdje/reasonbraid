@@ -26,7 +26,7 @@ from test_harness_mailbox_producer_call import run_call
 from test_harness_serial_startup import live
 
 
-def run_export(case):
+def run_export(case, *, terminal=False):
     expected_close=[]
     def inspect(startup,call,peer):
         source=startup.retained_profile_sources()
@@ -37,6 +37,8 @@ def run_export(case):
                             for role,fd in enumerate(originals))
         baseline=live()
         receiver=GuestInputReceiver(peer,deadline=startup.deadline)
+        receive=receiver.receive if terminal else receiver.receive_for_response
+        reply_pin=os.fstat(call._reply_reader._fd)
         assert threading.active_count()==1
         native_sendmsg=socket.socket.sendmsg
         native_send=socket.socket.send
@@ -112,7 +114,7 @@ def run_export(case):
                 assert call._input_export._finished and not call._input_export.published
                 if case=='partial': assert failures[0] is error
                 with observe_rights() as (received,_):
-                    try: capsule=receiver.receive_for_response()
+                    try: capsule=receive()
                     except store.Refused:
                         assert case not in ('cancel-partial','close-active') or received
                     except OSError as stopped:
@@ -133,7 +135,7 @@ def run_export(case):
                     assert sends==['rights','plain'] and transfers==[1]
                 else:
                     assert sends==['rights'] and transfers[0]>4
-                with observe_rights() as (received,_): capsule=receiver.receive_for_response()
+                with observe_rights() as (received,_): capsule=receive()
                 assert len(received)==8 and tuple(capsule._pins)==original_pins
                 assert (capsule.scope_id,capsule.sequence)==(call.data.scope_id,call.data.sequence)
                 for original,actual in zip(originals,received):
@@ -142,6 +144,12 @@ def run_export(case):
                     assert not os.get_inheritable(actual)
                 match_inputs(capsule,profile=state.provider,work=staged._work,body=staged._body,
                              certificate=staged._certificate,request=call._request,call=call.data)
+                if terminal:
+                    assert receiver._response_capsule is None
+                    call._reply_reader.check()
+                    held_reply=os.fstat(call._reply_reader._fd)
+                    assert (held_reply.st_dev,held_reply.st_ino)==(reply_pin.st_dev,reply_pin.st_ino)
+                    assert call._reply_reader is call._source_slot._reply
                 for operation in (copy.copy,copy.deepcopy,pickle.dumps):
                     with unittest.TestCase().assertRaises(TypeError): operation(owner)
                 del owner;gc.collect();owner=call.retained_input_export()
@@ -175,7 +183,7 @@ def run_export(case):
                     assert owner.published and owner._finished
             with unittest.TestCase().assertRaises(store.Refused): call.export_inputs()
             assert not (ROOT/startup.offer.provider_profile).parent.joinpath('credentials/unopened.key').exists()
-            return {'case':case,'received':len(received),'sources_retired':state.finished,
+            return {'case':case,'received':len(received),'sources_retired':state.finished,'terminal':terminal,
                     'export_published':call._input_export.published,'all_sender_threads_joined':sender is None or not sender.is_alive()}
         finally:
             release.set()

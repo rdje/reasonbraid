@@ -4491,6 +4491,8 @@ let _preparation_data = consumer.preparation_frame().await?; // Optional DATA in
 consumer.send_preparation().await?; // Derives fresh DATA; accepts no frame argument.
 consumer.bind_work_certificate().await?; // Existing fixed work file, original selected bytes.
 consumer.check_work_certificate().await?;
+consumer.prepare_input_files().await?; // Original once claim before SQL waits.
+consumer.check_input_files().await?;
 // Actual eight leases/Ready and source-use grants remain separate.
 ```
 
@@ -4505,8 +4507,18 @@ refuse. Checked metadata follows that fixed order; it supplies no descriptors,
 received-capsule custody, key material or permission.
 
 Four focused physical controls pass, including an independent comparison with
-each actual named object and retained-owner release after alias loss. Attaching
-this set to the original consumer across SQL waits remains the next slice.
+each actual named object and retained-owner release after alias loss. The
+no-argument `prepare_input_files()` now claims this set on the original bound
+certificate before SQL waits. Constructed files and the selected certificate stay
+retained before final waits; only current original checks complete the claim.
+A canceled or failed claim cannot be reissued. `check_input_files()` requires that
+completed original custody and rechecks current key, source, pair and first cut.
+The terminal file owner has no reference back to the original Host or job registry.
+
+Two new terminal controls and four affected certificate controls pass; both
+original methods compile. These checks establish resource binding and retention,
+including refusal of a same-byte replacement of the selected certificate. They
+do not establish a successful original Call or canceled SQL factory execution.
 The source process independently owns and matches its received eight leases;
 actual handoff/receiver agreement, Ready and source-use admission remain separate.
 
@@ -4939,7 +4951,7 @@ accounting and complete qualification remain separate. The default mailbox main
 retains its existing preparation/EOF flow. The original worker review now contains
 98 sources/897,557 bytes; the separate source main remains50 sources/369,906 bytes.
 Both records include the307-entry local module namespace. The
-selected review now contains482 inputs; only its shared serial-startup hash
+selected review now contains484 inputs; only its shared serial-startup hash
 changes. Runtime qualification identifiers stay unchanged; these static records
 confer no source-origin, Node, VM, provider or spending authority.
 

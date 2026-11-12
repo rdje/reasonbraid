@@ -3,7 +3,7 @@ use super::{MailboxHostError, PreparedMailboxHostStartup};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
 use std::time::Instant;
-mod operator_files;
+pub(super) mod operator_files;
 pub(super) use operator_files::OperatorFiles;
 
 pub(super) struct OperatorSlot {

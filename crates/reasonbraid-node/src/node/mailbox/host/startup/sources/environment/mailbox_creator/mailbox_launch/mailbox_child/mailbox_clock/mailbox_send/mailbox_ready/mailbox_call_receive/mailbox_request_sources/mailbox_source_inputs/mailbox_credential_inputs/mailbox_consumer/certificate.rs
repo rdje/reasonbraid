@@ -5,13 +5,16 @@ use crate::node::host_admission::{MailboxRequestFiles, MailboxWorkCertificate};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
 
+mod input_files;
+
 pub(in super::super) struct CertificateSlot {
-    resource: OnceLock<BoundCertificate>,
+    inputs: OnceLock<Arc<input_files::InputFilesSlot>>,
+    resource: OnceLock<Arc<BoundCertificate>>,
     held: AtomicBool,
 }
 struct BoundCertificate {
     original: Arc<HeldMailboxCertificate>,
-    work: MailboxWorkCertificate,
+    work: Arc<MailboxWorkCertificate>,
 }
 impl BoundCertificate {
     fn open(
@@ -22,7 +25,10 @@ impl BoundCertificate {
         let work = request
             .bind_certificate(original.bytes())
             .map_err(MailboxHostError::Source)?;
-        let held = Self { original, work };
+        let held = Self {
+            original,
+            work: Arc::new(work),
+        };
         held.check()?;
         Ok(held)
     }
@@ -57,6 +63,7 @@ impl PreparedMailboxHostConsumer {
             .child;
         let startup = &child.launch.channel.environment.sources.startup;
         let slot = Arc::new(CertificateSlot {
+            inputs: OnceLock::new(),
             resource: OnceLock::new(),
             held: AtomicBool::new(false),
         });
@@ -110,7 +117,7 @@ impl PreparedMailboxHostConsumer {
                 .get()
                 .ok_or(MailboxHostError::RequestSourcesIncomplete)?;
             slot.resource
-                .set(BoundCertificate::open(original.clone(), request)?)
+                .set(Arc::new(BoundCertificate::open(original.clone(), request)?))
                 .map_err(|_| MailboxHostError::CredentialInputsIncomplete)?;
         }
         self.check_local().await?;

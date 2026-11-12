@@ -38139,15 +38139,28 @@ silently promoted.
                                 Focused native controls; original consumer claim,
                                 receiver agreement and Ready stay later children.
                             - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.3.2.2`
-                              Status: `pending`
+                              Status: `done`
+                              Owner: REASONBRAID-REPAIR-1391 before code;
+                                clean4aacd131/normal hooks222s/brief0/ahead111.
                               Goal: no-argument original consumer file-set claim
                                 before SQL; retain actual terminal owners before
                                 final waits, recheck original key/cut/pair/jobs
                                 and complete only current original custody.
-                              Acceptance: same/foreign/incomplete/canceled SQL/
-                                expiry/file replacement and retained root cleanup;
-                                actual receiver agreement/Ready and source-use
-                                grant remain separate, no owner from labels.
+                              Acceptance: original APIs typecheck; focused terminal
+                                same/foreign/replaced/retained-custody controls.
+                                Actual original Call/canceled SQL/expiry/cleanup
+                                qualification remains3.6/producer/composed before
+                                use, alongside receiver agreement/Ready/grant;
+                                no physical result promoted to original proof.
+                            - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.3.2.3`
+                              Status: `pending`
+                              Goal: consume actual original publisher export and
+                                source adoption/Ready agreement after handoff3
+                                and Ready4 interfaces, preserving original files,
+                                key/pair/cut and actual native joins before use.
+                              Acceptance: original receiver/canceled SQL/current/
+                                expiry/foreign/replaced inputs and cleanup under
+                                3.6/producer/composed; no physical-only promotion.
                           - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.3.3`
                             Status: `pending`
                             Goal: coordinate actual original publisher-side
@@ -42391,7 +42404,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.3.2.2` | `pending` | Retained physical eight-source file set complete; attach it to original consumer before SQL/current checks, then actual handoff/receiver agreement/Ready/grant. Node/SQL/execution/full separate |
+| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.3.3` | `pending` | Original no-argument file claim implemented with focused terminal controls; inspect actual publisher/source handoff and joins next, then Ready and original agreement. Actual Call/SQL/source-use/full remain separate |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -76750,3 +76763,59 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   commit/brief0/clean required before next consumer child. No external repo or
   submodule writes and no push/broad between-slice verification.
 - Commit: REASONBRAID-REPAIR-1390 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.3.2.1).
+
+## Commit acceptance — PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.3.2.2
+
+- Change record: 2026-11-12 | REASONBRAID-REPAIR-1391 | Claim the original consumer input files before SQL waits
+- Behavior: original consumer.prepare_input_files() claims once on its retained
+  certificate slot before SQL; constructed terminal files and selected/work CA
+  custody remain there before final waits. check_input_files() rechecks completed
+  original identity and current resources. No argument, raw FD, copied label,
+  bridge send, received capsule, Ready acceptance or use grant is supplied.
+- Limits: original APIs typechecked; two terminal resource controls and four
+  affected certificate controls pass. Successful original Call/consumer and
+  canceled SQL/expiry/native cleanup qualification remain3.6/producer/composed;
+  handoff/Ready and original receiver agreement3.2.3 precede source use. No full
+  feature, provider/VM/paid/accounting or unused/refund qualification.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — git show 4aacd131 of mailbox_consumer/certificate.rs
+  and operator_files/input_files.rs shows complete terminal file custody exists
+  but no original consumer file-set claim. Original CertificateSlot already
+  roots retained work/selected CA; use that owner instead of another global slot.
+  Prior commit normal hooks0/222s, brief0/untracked/clean main ahead111 confirmed.
+- [x] **ROOT CAUSE** — physical set alone cannot identify an original consumer or
+  survive its canceled SQL factory through a caller-local variable. Existing
+  original claim-before-await and current-after-waits patterns supply the seam.
+  Scope acceptance before code: implementation/typecheck plus terminal controls;
+  actual original Call/SQL qualification remains its existing scheduled owner.
+- [x] **FIX** — retain same bound certificate as an Arc; once file claim lives
+  inside original certificate slot. Derive actual operator/request/work CA from
+  the same original consumer. Terminal BoundInputs keeps selected original CA
+  and complete physical set with no Host/root/job backreference. Validate exact
+  Arc identities, current source/key/pair/jobs/cut and startup/child lifecycle
+  around waits and before held publication; failed/canceled claim cannot reissue.
+  Constructed resource is retained before final SQL, and final file checks end
+  with fresh native/current cut checks. No material/received owner from metadata.
+- [x] **ADDRESSED / FOCUSED CHECK** — canonical project_env cargo test -p
+  reasonbraid-node --lib mailbox_consumer_input_files --jobs 1 -- --nocapture
+  --test-threads=1 exits0/25.969469s,2 passed; actual terminal original/request/
+  operator/work guards match and foreign/equal-file-new-guard aliases refuse.
+  Dropped caller alias retains selected CA; equal-byte selected replacement
+  refuses. Original certificate slot retains incomplete constructed files after
+  caller loss, duplicate OnceLock set refuses, final drop releases actual owners
+  without a cycle. held flag manipulation in this terminal control proves no
+  actual original factory/SQL transition. Key remains absent/unopened.
+- [x] **NO REGRESSION / FOCUSED CHECK** — same canonical cargo command filtered
+  mailbox_work_certificate_binding exits0/0.233885s,4 passed; bounds, fixed names,
+  original/work replacement/link/mode/changed request protections stay green after
+  Arc retention change. All original public methods compile, no warnings. Both
+  native logs/receipts at target/mailbox-consumer-input-files_2026-11-12/
+  focused-33te929w/. vm_stat sampled before jobs1/testthreads1; no peak/benchmark
+  claim. Broad verification remains later9, normal hooks remain mandatory.
+- [x] **LOCKSTEP** — book sequence includes both no-argument methods and states
+  focused terminal scope/original Call and SQL limits. Task/frontier/index and
+  MEMORY.md current; original receiver agreement has explicit pending child3.2.3.
+  Selected static source review updated only for reviewed Rust changes; both
+  Python source snapshots and qualification identifiers unchanged. Derive book,
+  normal commit/brief0/clean before next handoff slice; no push or external writes.
+- Commit: REASONBRAID-REPAIR-1391 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.3.2.2).

@@ -9,7 +9,7 @@ fn write(path: &std::path::Path, bytes: &[u8]) {
     fs::write(path, bytes).unwrap();
     fs::set_permissions(path, fs::Permissions::from_mode(0o600)).unwrap();
 }
-fn setup() -> (
+pub(super) fn setup() -> (
     Fixture,
     Arc<OperatorFiles>,
     Arc<MailboxRequestFiles>,

@@ -55,6 +55,20 @@ impl MailboxInputFiles {
         self.directories.check()?;
         self.operator.check()
     }
+    pub(in crate::node::mailbox::host::startup) fn check_original(
+        &self,
+        operator: &Arc<OperatorFiles>,
+        request: &Arc<MailboxRequestFiles>,
+        certificate: &Arc<MailboxWorkCertificate>,
+    ) -> io::Result<()> {
+        if !Arc::ptr_eq(&self.operator, operator)
+            || !Arc::ptr_eq(&self.request, request)
+            || !Arc::ptr_eq(&self.certificate, certificate)
+        {
+            return Err(refused());
+        }
+        self.check()
+    }
     /// Work, request, CA, provider, profile directory, credential directory,
     /// attempts, repository. Fixed order from actual retained sources only.
     pub(in crate::node::mailbox::host::startup) fn source_metadata(
@@ -80,3 +94,13 @@ impl MailboxInputFiles {
 }
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+pub(in crate::node::mailbox::host::startup) fn physical_for_control() -> (
+    reasonbraid_core::fixture::Fixture,
+    Arc<OperatorFiles>,
+    Arc<MailboxRequestFiles>,
+    Arc<MailboxWorkCertificate>,
+) {
+    tests::setup()
+}

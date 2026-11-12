@@ -98,8 +98,10 @@ response and composed/terminal/full qualification remain separately owned. The
 owned armed/held TLS fixture now passes six actual native client controls with
 valid private CA, exact full diagnostic body, EOF/thread/socket/child cleanup and
 fresh lookup; it reads no selected provider key and mints no production owner.
-Legacy Rust TLS lookup gap is confirmed/owned next before affected qualification;
-positive original Node/Dispatch integration remains required. No
+Legacy Rust TLS launcher now retains a fresh private lookup through the actual
+child join; one focused native control passes explicit finish/Drop/listener and
+lookup cleanup without a VM/POST. Positive original Node/Dispatch integration
+remains required. No
 production-runtime/accounting or public-selection qualification follows from
 these diagnostics, publication DATA or joined stop.
 Original private runtime/provider operator-file custody passes focused claim/

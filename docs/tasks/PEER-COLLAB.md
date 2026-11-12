@@ -39800,20 +39800,45 @@ silently promoted.
                           request arrival/custody, full holds/no inferred terminal
                           response/usage/refund/full9 proof from publication.
                       - ID: `PEER-COLLAB.4.4.6.4.3.4.3.3.3.2.3`
-                        Status: `pending`
-                        Owner: repo-local engineering, encountered in R1421.
+                        Status: `done`
+                        Owner: REASONBRAID-REPAIR-1422 before code; clean
+                          0ce7dd4b/main ahead142/brief0/native handoff OK.
+                        Plan: existing exclusive same-volume Fixture guard owns
+                          one fresh private empty Python lookup per actual TLS
+                          child. Pass explicit -X pycache_prefix and retain guard
+                          through exact child wait/Drop. Selected native Rust
+                          control checks distinct private empty lookup, actual
+                          listener startup/EOF/finish/Drop and directory cleanup;
+                          retained native RED/GREEN counterexample is input.
+                          No script selector, shared-cache deletion or VM grant.
+                        Resource observation: actual three available10.069534/
+                          10.061172/10.060272GiB, pressure1; future guarded run
+                          re-admits from three fresh readings with6GiB+.5 reserve.
+                        Encountered in R1421; resolved by R1422 below.
+                        First guarded admission native-sfu683rt stops before
+                          spawning Cargo: fresh available6.872223/6.529922/
+                          5.845337GiB, third below reserved6+.5. Actual wrapper1,
+                          receipt child_exit null/no test/build started; no
+                          memory stop or test failure. Finish independent docs/
+                          premise review, recheck headroom before native check;
+                          request quiet time only if still unavailable.
+                        Independent review completed; subsequent actual three
+                          readings7.733994/7.731064/7.723190GiB, pressure1,
+                          recover headroom above6+.5 without a quiet request.
+                          Attribute no cause to unrelated host activity. Wrapper
+                          still re-admits fresh before starting the actual job.
                         Priority: P2; next after fixture1, before original TLS
                           integration2/affected legacy qualification/full9.
-                        Finding: existing worker_delivery host_complete.rs
-                          TlsFixture launches host_turn_tls_fixture.py with
+                        Finding before repair: worker_delivery host_complete.rs
+                          TlsFixture launched host_turn_tls_fixture.py with
                           -I -B -S and no explicit empty pycache_prefix; isolated
                           Python ignores ambient prefix, -B permits cache reads.
                           Actual retained native legacy-cache-pnim5z09 probe:
                           same-length restored-mtime helper source now says new,
                           legacy flags return old; fresh private -X lookup returns
                           new. Both actual children exit0, old bytecode retained,
-                          fresh lookup empty. Counterexample confirmed; repair
-                          is next before affected legacy qualification, no
+                          fresh lookup empty. Counterexample confirmed; repaired
+                          before affected legacy qualification below, no
                           historical TLS-result causal attribution.
                         Goal: keep a fresh private empty lookup alive through
                           actual fixture child join, preserve all public modes,
@@ -43813,7 +43838,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.3.3.2.3` | `pending` | Owned armed/held fixture passes six actual native TLS1.3/full diagnostic-body/EOF/protocol/cache/child-thread-socket controls without reading selected provider key. Next fix confirmed existing Rust TLS fixture stale-bytecode lookup gap with fresh private lookup through actual join; then mandatory original Node/fresh Dispatch/real TLS POST integration2. Waited/pair/native controls3.3, agreement4/terminal5/full9/public selection remain open |
+| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.3.3.2.2` | `pending` | Legacy Rust TLS launcher now owns explicit fresh private lookup through actual child join; selected native finish/Drop control passes. Next mandatory original Node/source Ready/fresh CheckStart/Dispatch/real TLS POST integration with owned armed fixture and original full request/key/leases/cut. Waited/pair/native controls3.3, agreement4/terminal5/full9/public selection remain open |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -80945,3 +80970,76 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   agreement4/terminal5/full9/public selection open. Derive book, normal hooks,
   commit/brief0/native handoff before next slice; no push or external write.
 - Commit: REASONBRAID-REPAIR-1421 (leaf PEER-COLLAB.4.4.6.4.3.4.3.3.3.2.1).
+
+
+## Commit acceptance — PEER-COLLAB.4.4.6.4.3.4.3.3.3.2.3
+
+- Change record: 2026-11-12 | REASONBRAID-REPAIR-1422 | Retain a fresh Python lookup through each legacy TLS fixture child join
+- Behavior: Rust TlsFixture creates an exclusive private empty same-volume
+  lookup per actual child, passes explicit -X pycache_prefix with -I -B -S,
+  and retains its Fixture guard through explicit finish or Drop's exact wait.
+  Successful owner drop removes only that lookup; failed tests retain their
+  own evidence through the existing guard. Helper script and modes unchanged.
+- Limits: test-launcher repair and selected native lifecycle evidence only;
+  no new TLS-mode/VM/Node/source-grant/Dispatch/POST/response/answer/terminal/
+  usage/refund/full9/public-selection qualification. Existing adjacent caches
+  remain intact. Historical TLS outcomes have no retrospective stale-code cause.
+  Original positive integration sibling2 remains mandatory next.
+- Documentation: current
+- [x] **ROOT CAUSE / REPRODUCE** — clean0ce7dd4b/main ahead142/brief0/native
+  handoff OK precedes ownership. Actual TlsFixture command uses isolated -I -B
+  -S without -X; -I ignores the canonical ambient prefix and -B still reads
+  timestamp-valid adjacent cache. Retained R1421 native counterexample under
+  target/mailbox-tls-fixture_2026-11-12/legacy-cache-pnim5z09 has current same-
+  length/restored-mtime source new but actual legacy child output old; explicit
+  fresh private prefix child output new, both exits0/old cache retained/lookup
+  empty. Existing public Fixture lifecycle and TLS helper/material/server,
+  relevant book and original integration requirements reviewed before code.
+- [x] **FIX / ADDRESSED** — keep the exclusive lookup guard as a TlsFixture
+  field, rather than a temporary removed while the child lives. Drop consumes
+  the exact existing Child before Rust drops its fields/lookup. Explicit finish
+  keeps the guard through actual wait and later owner drop; repeated wait sees
+  no owner. Same fixed Python entrypoint and mode argv, no command selector or
+  shared-cache deletion. No production owner/authority is fabricated.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical project_env cargo test
+  --release --locked -j1 -p reasonbraid-node --test worker_delivery
+  bound_host_tls_fixture_owns_fresh_lookup_through_finish_and_drop -- --ignored
+  --nocapture --test-threads=1 exits0: one selected test passes0.87s/165 filtered,
+  optimized build1m50s/codegen4. Actual two isolated TLS-helper children prepare
+  private synthetic material/listeners; distinct lookup roots are private0700/
+  same owner/device/empty before and after Ready. Explicit finish observes
+  stopped/threads_consumed/no requests and successful actual child wait, no
+  second child owner, lookup still held. Explicit finish and Drop both remove
+  only their lookup after join and actual listener new-connect refuses. No
+  VM/POST occurs. Canonical cargo fmt --all -- --check exits0. Cached original
+  strip-loader warning PID33734 and existing four in-progress library dead-code
+  warnings retained; no fresh stripping failure is inferred. No broad/full CI;
+  original positive2 and separately owned full9 still required.
+- [x] **CLAIM CHECK / RESOURCE** — actual guarded receipt completed/child0,
+  22:57:46–22:59:40Z; command/full bank.log/receipt/inputs/executed source copies/
+  admission/events/independent-readback.json retained under
+  target/legacy-tls-lookup_2026-11-12/native-s47p3ir2/. Readback verifies current
+  three source hashes equal executed copies and retained RED/GREEN outputs,
+  current counterexample source hash, old adjacent cache present/new lookup
+  empty. Native lifecycle assertions falsify premature lookup retirement,
+  shared lookup reuse, double wait and listener survival. Raw source/receipts
+  preserve derivation; this is no original source authority. First admission
+  native-sfu683rt correctly refuses before Cargo spawn/child_exit null when
+  third fresh sample5.845337GiB falls below6+.5 reserve; no test/build failure.
+  Later actual three7.745651/7.693375/7.668350GiB admit the one single-worker job.
+  Full113 native samples used67.726453–88.736280%/pressure1; no above90 trend,
+  cooperative stop or quiet request. Global headroom recovery has no attributed
+  cause, and these observations do not admit the next memory-intensive job.
+- [x] **LOCKSTEP / PREMISES** — reviewed static collector changes exactly
+  host_complete.rs SHA09e67e5d9638ae111cfd281c1e1c772a5979d708a09d9af67a52dc3a97e46e97;
+  source set500 and all other runtime/profile/qualification fields unchanged.
+  Canonical check_guest_action_premises.py exits0/static only, no runtime permit.
+  Unchanged Python helper SHA1b50773aed6d8bb6b983bdd12ea5b6031c496d1d5fe4ca6a109f2c47c34f4225
+  and core Fixture SHA4c06d38d6a4a1623638fa537d874656137d7be6a1c773d7672500948daebeaf4
+  match saved executed inputs; no Rust/source edit after native pass. Book/live
+  close only the launcher gap, not historical incidents or TLS qualification.
+  Frontier/index/memory select mandatory positive original integration2 next;
+  other admission/agreement/terminal/full work remains owned. Derive book,
+  normal hooks/commit/brief0/native handoff before next slice; no push or other
+  Git-repository write.
+- Commit: REASONBRAID-REPAIR-1422 (leaf PEER-COLLAB.4.4.6.4.3.4.3.3.3.2.3).

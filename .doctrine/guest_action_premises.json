@@ -1087,7 +1087,7 @@
       "sha256": "31cc5f8d87682f31cb2e1280285c77aa0b405c9ab21c545729ac5d063d25deea"
     },
     "crates/reasonbraid-node/tests/worker_delivery/host_complete.rs": {
-      "sha256": "4a07771a935616e94e98980b36853c0195778990f69ecb9c070e5de30ab77f68"
+      "sha256": "09e67e5d9638ae111cfd281c1e1c772a5979d708a09d9af67a52dc3a97e46e97"
     },
     "crates/reasonbraid-node/tests/worker_delivery/host_conservation.rs": {
       "sha256": "db7a86b4703b0da0a30e4d34f54c2e0270e40a20ea99e609e947aa23fbeb8bf0"

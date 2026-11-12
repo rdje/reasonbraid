@@ -4905,14 +4905,23 @@ python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py \
   --run test_mailbox_source_tls_fixture.py
 ```
 
-The separate existing Rust `TlsFixture` launcher still uses `-I -B -S` without
-a fresh explicit lookup. A retained native counterexample confirms that these
-flags can read old adjacent bytecode after same-length source/mtime restoration;
-a fresh private `-X` lookup reads the new source and remains empty. The owned
-repair is `PEER-COLLAB.4.4.6.4.3.4.3.3.3.2.3`, next before affected legacy
-qualification. No historical TLS outcome is attributed to this risk. Original
-positive Dispatch integration remains required under sibling2; the new fixture
-already requires the fresh lookup and does not adopt that legacy launch path.
+The separate existing Rust `TlsFixture` launcher now also passes an explicit
+`-X pycache_prefix` with `-I -B -S`. Each invocation owns a newly created private
+empty directory under `target/tls-fixture-python-lookup/`, with the directory
+guard held until the exact child has joined on explicit finish or Drop. Normal
+successful cleanup then removes that invocation's lookup; existing caches stay
+intact. The same fixed helper and all its existing mode arguments are preserved.
+
+A retained native counterexample confirms why `-B` alone is insufficient: after
+same-length source/mtime restoration, the old flags read adjacent stale bytecode;
+a fresh private `-X` lookup reads the new source and remains empty. No historical
+TLS outcome is attributed to this risk. The selected Rust fixture control passes with
+two real synthetic listeners without a VM or POST, checks distinct private empty
+lookups before/after readiness and through explicit finish, then checks lookup
+removal and listener closure after explicit finish and Drop. Its native runtime
+result is recorded in `PEER-COLLAB.4.4.6.4.3.4.3.3.3.2.3`; this repair does not
+qualify legacy TLS modes anew. Original positive Dispatch integration remains
+required under sibling2.
 
 Root cleanup now consumes the actual Dispatch handle along with all other
 source/reader jobs before key storage retires. Dropping a writer observer or

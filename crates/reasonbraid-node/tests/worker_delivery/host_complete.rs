@@ -10,19 +10,18 @@ pub(super) struct TlsFixture {
     child: Option<Child>,
     input: Option<ChildStdin>,
     output: BufReader<ChildStdout>,
+    // Drop joins the actual child before fields (including this guard) drop.
+    // -B suppresses writes but still reads timestamp-valid adjacent bytecode.
+    lookup: Fixture,
 }
 impl TlsFixture {
     pub(super) fn start(relative: &str, mode: &str) -> Self {
         let root = reasonbraid_core::repository_root().unwrap();
+        let lookup = Fixture::create("tls-fixture-python-lookup", "empty").unwrap();
         let mut child = Command::new("python3")
-            .args([
-                "-I",
-                "-B",
-                "-S",
-                "scripts/tests/host_turn_tls_fixture.py",
-                relative,
-                mode,
-            ])
+            .args(["-I", "-B", "-S", "-X"])
+            .arg(format!("pycache_prefix={}", lookup.path().display()))
+            .args(["scripts/tests/host_turn_tls_fixture.py", relative, mode])
             .current_dir(root)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
@@ -35,6 +34,7 @@ impl TlsFixture {
             child: Some(child),
             input,
             output,
+            lookup,
         }
     }
     pub(super) fn read(&mut self) -> Value {
@@ -76,6 +76,70 @@ impl Drop for TlsFixture {
         let _ = self.wait();
     }
 }
+
+#[test]
+#[ignore = "native Python and installed public TLS tools; owned synthetic listener only, no VM/provider request"]
+fn bound_host_tls_fixture_owns_fresh_lookup_through_finish_and_drop() {
+    use std::net::{Ipv4Addr, SocketAddr, TcpStream};
+    use std::os::unix::fs::{MetadataExt, PermissionsExt};
+
+    fn assert_lookup(path: &std::path::Path) {
+        let root = reasonbraid_core::repository_root().unwrap();
+        assert!(path.starts_with(&root));
+        let metadata = std::fs::symlink_metadata(path).unwrap();
+        assert!(metadata.is_dir() && !metadata.file_type().is_symlink());
+        assert_eq!(metadata.permissions().mode() & 0o777, 0o700);
+        assert_eq!(metadata.uid(), rustix::process::geteuid().as_raw());
+        assert_eq!(metadata.dev(), std::fs::metadata(root).unwrap().dev());
+        assert_eq!(std::fs::read_dir(path).unwrap().count(), 0);
+    }
+
+    let root = reasonbraid_core::repository_root().unwrap();
+    let mut lookups = Vec::new();
+    for finish in [true, false] {
+        let fixture = Fixture::create("tls-fixture-controls", "lookup").unwrap();
+        host_process::native_inputs(&fixture, None);
+        let relative = fixture
+            .path()
+            .strip_prefix(&root)
+            .unwrap()
+            .to_str()
+            .unwrap();
+        let mut tls = TlsFixture::start(relative, "positive");
+        let lookup = tls.lookup.path().to_path_buf();
+        assert_lookup(&lookup);
+        assert!(!lookups.contains(&lookup));
+        let ready = tls.read();
+        assert_eq!(ready["phase"], "ready", "fixture startup: {ready}");
+        let port = u16::try_from(ready["port"].as_u64().unwrap()).unwrap();
+        assert_lookup(&lookup);
+        if finish {
+            let stopped = tls.finish();
+            assert_eq!(stopped["phase"], "stopped");
+            assert_eq!(stopped["state"]["threads_consumed"], true);
+            assert_eq!(stopped["state"]["requests"], json!([]));
+            assert!(tls.child.is_none() && tls.input.is_none());
+            assert!(tls.wait().unwrap().is_none(), "actual child consumed once");
+            assert_lookup(&lookup);
+        }
+        drop(tls);
+        assert!(
+            !lookup.exists(),
+            "lookup removed only after owned child join"
+        );
+        let endpoint = SocketAddr::from((Ipv4Addr::LOCALHOST, port));
+        assert_eq!(
+            TcpStream::connect_timeout(&endpoint, Duration::from_secs(1))
+                .unwrap_err()
+                .kind(),
+            std::io::ErrorKind::ConnectionRefused,
+            "actual listener closed after fixture finish/Drop"
+        );
+        lookups.push(lookup);
+    }
+    println!("two distinct private empty TLS fixture lookups held through actual finish/Drop; exact child/listener and lookup cleanup consumed; no VM/POST");
+}
+
 fn limits(calls: u64, request: u64, response: u64) -> HostBudgetLimits {
     HostBudgetLimits::new(
         BudgetDimensions {

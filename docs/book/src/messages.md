@@ -4718,11 +4718,52 @@ followed by FD reuse. Their child interpreters use fresh private empty bytecode
 lookups and retain no descriptors or native test threads after cleanup. The
 process-wide bootstrap claim remains once-only.
 
-This prepares producer inputs only. The original request-read/staged Call,
-protocol5 Call/source-slot publication, publisher-side eight-lease export and
-original execution remain pending. The default mailbox main retains its existing
-preparation/EOF flow. The original worker review now contains95 sources/859,552
-bytes; the separate source main remains50 sources/369,906 bytes. Both namespace
+The same retained producer can now read its first original request frame:
+
+```python
+raw = producer.read_request()  # No arguments; may wait until the original cut.
+assert raw == producer.request_data
+# raw is untrusted DATA. It is not yet a validated or staged mailbox Call.
+```
+
+`read_request()` claims once before inspection or native I/O. It uses the existing
+RBINF1 framing with a positive length bounded at2,097,152 bytes, the inherited
+absolute deadline and original cancellation. It reads only that frame. A final
+current-source check precedes publication of complete bytes; a partial frame,
+malformed/oversize header, cancellation or expiry publishes no data and spends
+the claim. No caller supplies bytes, descriptors, deadline, scope or sequence.
+`request_data` is `None` until success and retains complete bytes after close.
+Those bytes are an observation, not a constructor for original Call custody.
+Subsequent per-call ordering remains with the future original Call controller;
+this first-request operation cannot be reset or retried.
+
+The caller owns and joins any thread it starts for this read. Close cancels
+without waiting under root locks. While a read is active, producer/source close
+raises `MailboxProducerReadPending`, retaining the actual reader and all outer
+VM/work/profile/import scopes. Startup finish also remains pending. After the
+reading thread returns and is joined, call the retained pending owner's
+`finish_cleanup()` (or source close again), then startup finish. Pending state
+is not saved as a permanent cleanup failure. The first read failure and actual
+native close failures remain separately inspectable; closed numeric descriptors
+are never retried. This also works when close is called from the reading thread.
+
+Eleven focused controls pass with native original startup, full413,136-byte input
+and protected file/FIFO guards. The normal case reads an exact481,888-byte raw
+frame containing that complete input, preserves a following frame unread and
+survives caller alias loss. Other cases exercise actual original-cut expiry,
+partial/canceled receive, cancellation after frame receipt but before final
+publication, failed headers, duplicate claims, interrupted read setup, and
+same-thread/concurrent close with all outer descriptors held until read return,
+and combined frame/close failure with exact first cause and no close retry.
+All test threads join and no descriptors remain. The raw payload deliberately
+has no validated provider schema; these controls establish framing and custody.
+Controlled small boot/runtime pins prohibit product child/query activation.
+
+Exact full-input/schema validation and private Call staging remain pending, as
+do protocol5 Call/source-slot publication, publisher-side eight-lease export and
+original execution. The default mailbox main retains its existing preparation/
+EOF flow. The original worker review now contains95 sources/863,690 bytes;
+the separate source main remains50 sources/369,906 bytes. Both namespace
 records include the304-entry local module namespace. Selected479 action premises
 and all runtime qualification identifiers stay unchanged; these static records
 confer no source-origin, Node, VM, provider or spending authority.

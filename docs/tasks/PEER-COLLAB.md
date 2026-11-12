@@ -38231,12 +38231,45 @@ silently promoted.
                 duplicate/alias/cancel/current/name/flags/once-close controls,
                 no runtime query/child/key/read/Call/export/grant activation.
             - ID: `PEER-COLLAB.4.4.6.4.2.2`
-              Status: `pending`
+              Status: `active`
+              Decomposition before source:1 meaningful original once frame read/
+                retained DATA plus active-read/root cleanup;2 exact full-input/
+                typed schema, private request/selected-certificate staging. Later
+                original Call controller3 owns ordered per-call continuation;
+                never reset a failed raw-read claim or build custody from bytes.
               Goal: original once raw mailbox request read and bounded private
                 per-Call work/request/selected-certificate staging from actual
                 producer inputs; no caller body/Call/path/cut/FD constructor.
               Acceptance: original frame/whole input/schema/reflection/cancel/
                 expiry/partial/alias cleanup controls, actual original cuts.
+              - ID: `PEER-COLLAB.4.4.6.4.2.2.1`
+                Status: `done`
+                Owner: REASONBRAID-REPAIR-1385 before source/tests; clean
+                  dfea0af0/hooks0/100s/brief0/main ahead105. Read actual canonical
+                  RBINF1 reader, mailbox root/inputs/work/VM cleanup, startup/
+                  serial slots, prior guest channel/call, relevant book/roadmap.
+                Goal: no-argument first original request read, bounded RBINF1
+                  under inherited cut/cancellation, claim before native I/O and
+                  retain complete raw DATA only. No caller body/FD/new cut.
+                  Track active scope before I/O; nonblocking pending cleanup keeps
+                  reader and all outer root/VM/work/profile/import scopes until
+                  read returns. Preserve first failure and spent claim.
+                Acceptance: actual original FIFO full-input frame, exact/no-extra
+                  bytes, duplicate/alias, partial cancel/cut/malformed/oversize,
+                  close during/same-thread read, all native test threads joined.
+                  No request schema/staging, slot/Call/leases/key/runtime/Node/
+                  provider permission or broad/full qualification from raw DATA.
+                Completion:11 native/file-only controls0/11.096407584s, exact
+                  first raw frame/partial/current/cut/alias/close scope checks;
+                  raw DATA only, no schema/staging/Call/source slot. Worker95/
+                  863690, source50/369906, namespace304/selected479 unchanged.
+              - ID: `PEER-COLLAB.4.4.6.4.2.2.2`
+                Status: `pending`
+                Goal: exact original full-input typed request/schema validation,
+                  private per-Call work/request/selected-certificate staging from
+                  actual retained read; no caller-supplied body/path/Call/cut.
+                Acceptance: whole original input/current profile association,
+                  schema/reflection/size/alias/fault cleanup controls; no key read.
             - ID: `PEER-COLLAB.4.4.6.4.2.3`
               Status: `pending`
               Goal: claim actual original serial source slot and publish closed
@@ -42212,7 +42245,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.2.2` | `pending` | Actual original request read/private staged Call after R1384 retained producer inputs and CLEANUP0015; then Call/source-slot publication/export before consumer continuation; no helper-only split |
+| 1 | `PEER-COLLAB.4.4.6.4.2.2.2` | `pending` | Exact original full-input/schema and private request/selected-certificate staging from retained raw first read; then original slot/Call publication/export |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -76112,3 +76145,79 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   advance frontier/index/MEMORY to producer request4.2.2, derive book/normal
   integrity hooks. Historical physical-use/peak and causes remain unclaimed.
 - Commit: REASONBRAID-CLEANUP-0015 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.14).
+
+
+## Change record — PEER-COLLAB.4.4.6.4.2.2.1
+
+- Change record: 2026-11-12 | REASONBRAID-REPAIR-1385 | Read first original bounded mailbox request while retaining active source scopes
+- Behavior: no-argument producer.read_request claims first original frame before
+  I/O, retains active reader and actual startup through native bounded RBINF1
+  receive, rechecks original/current source and publishes complete raw bytes
+  only. request_data retains success after close; a failure spends the claim,
+  preserves first cause and retires reader after read scope return. Root close
+  cancels without waiting under locks and stays pending before closing any outer
+  VM/work/profile/import scope. Explicit cleanup retry follows actual read join.
+- Limits: 11 native original startup/file/FIFO controls with small controlled
+  runtime/boot pins; not typed/schema/full-input provider-body validation or
+  private request staging, original Call/slot/leases/Node/key/source/provider/
+  composed/full qualification. Only first frame is supported until original
+  per-call controller; no resetting failed claims. Default main remains EOF
+  preparation. Schema/staging2, original publication3/export4/actual execution
+  4.3 and consumer/coupling/grant/full remain owned and unclaimed.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — clean dfea0af0/CLEANUP0015 normal hooks0/
+  100s/brief0/main ahead105 before R1385 code/tests. Review canonical broker
+  read_frame, original mailbox source/input/work/VM/startup cleanup, serial slots,
+  legacy guest reader/call/request and relevant book/task requirements. Existing
+  retained producer had no native frame read. Before adding I/O, decompose2 into
+  meaningful first read/active-root cleanup1 and exact schema/private staging2;
+  no bare helper-only commit. Root close must not wait for final read checks
+  while holding state.lock, nor close its borrowed descriptor/outer scopes.
+- [x] **FIX** — root retains read claim/active scope before checks/native I/O;
+  use actual retained request FIFO, fixed MAX_REQUEST_BYTES2MiB and original
+  deadline/cancellation, no supplied DATA constructor. Local scope retains actual
+  startup until return. Complete bytes are committed under state/owner locks
+  only after final current guards; partial/failed receive stays None. Duplicate
+  claim refuses without canceling the active original read. Producer close sets
+  cancellation then raises actual-owner pending while active; root propagates
+  pending before VM/ExitStack cleanup, without freezing it as a close error.
+  Read unwind clears active state and retires canceled/failed native reader;
+  pending.finish_cleanup delegates to actual retained root close after caller
+  join. Existing once-close/first native error/reused-number protections stay.
+- [x] **ADDRESSED / FOCUSED CHECK** — canonical project_env python3 -B
+  scripts/run_python_tests.py discover -s scripts/tests -p
+  test_harness_mailbox_producer_read.py -v exits0/11.096407584s at
+  2026-11-12T00:11:30Z,11 tests/10.521s. Original4 imports/full413136-byte input
+  and real private file/FIFO guards; exact481888-byte untrusted raw frame
+  returned/retained, following frame untouched, alias loss/duplicate claim held.
+  Actual original cut elapses unchanged; cancel-before, partial native consumed
+  prefix and cancel-after-complete/before-current-publication all retain no data.
+  Zero/oversize header refuses without body wait. Concurrent and same-thread
+  close retain all actual outer/import/reader descriptors, startup/second close
+  stay pending, no deadlock, actual read thread returns before outer cleanup.
+  Trace interruption after read claim unwinds active scope and keeps first error.
+  Combined native frame refusal/actual close failure keeps original first cause
+  and exact cleanup error; repeated root close attempts native retirement once.
+  All writer/reader threads join, root/VM close, FD leftovers0; raw DATA claims no
+  original serial slot, creates no provider attempt/key/query/product child.
+- [x] **NO REGRESSION** — initial9 bank1/5.151503375s fails control setup before
+  receive: nonexistent QualifiedProfile.fd observation sat before finally.
+  Correct control to enter cleanup protection before snapshotting actual live
+  descriptors, without changing product guards. Corrected9 bank0/10.222650792s;
+  add final-current guard case10 (0/10.464454667s), then combined read/close
+  failure case11 above. Driver's initial stdin import
+  refused before tests; add explicit scripts import and retain repo-relative
+  receipt log paths. Full native logs/actual receipts under
+  target/mailbox-producer-read_2026-11-12/{focused-7wmvw776,corrected-emhgtqtf,
+  final-dz4zz5rp,close-proof-qd003460}/. Book derivation initially refuses missing
+  space in Limits field; correct record syntax, keep guard unchanged.
+  Mandatory affected Python controls remain normal; broad qualification separate.
+- [x] **LOCKSTEP** — explicit reviewed source diff changes only producer input
+  and source cleanup modules in original worker flat closure95/859552 to95/
+  863690. Separate source main50/369906 and both namespace304 unchanged; selected
+  source479/profile/program/eight qualification fields unchanged. No automatic
+  qualification renewal. Book documents actual raw usage/first-frame bounds/
+  pending cleanup/joins and physical-only limits. Task/frontier/index/MEMORY
+  current; derive pages and normal integrity/Python hooks before next ownership.
+  No external repository/submodule writes, push or unmeasured qualification.
+- Commit: REASONBRAID-REPAIR-1385 (leaf PEER-COLLAB.4.4.6.4.2.2.1).

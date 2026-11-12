@@ -1,4 +1,4 @@
-"""Original mailbox producer input/FIFO custody; no Call, export or execution."""
+"""Original mailbox producer input/FIFO and raw frame custody; no Call or use grant."""
 import fcntl
 import io
 import os
@@ -7,21 +7,42 @@ import threading
 import weakref
 
 from harness_guest_input_capsule import _PrivateOwner
+import harness_inference_broker as broker
 import harness_private_store as store
+from harness_mailbox_provider import MAX_REQUEST_BYTES
 
 
 def _close_reader(handle):
     handle.close()
 
 
+class MailboxProducerReadPending(RuntimeError):
+    """Retain original reader and outer sources until active I/O returns."""
+    def __init__(self, owner):
+        super().__init__('original mailbox request read still owns source scopes')
+        self.owner = owner
+
+    def finish_cleanup(self):
+        self.owner._state().close()
+
+
+class _ReadCancellation:
+    def __init__(self, owner, state):
+        self.owner, self.state = owner, state
+
+    def is_set(self):
+        return self.owner._stop.is_set() or self.state.signal.is_set()
+
+
 class MailboxProducerInputs(_PrivateOwner):
     """Once-prepared original input and fixed request reader, retained by root.
 
-    No request has been read. There is no raw descriptor getter, new deadline,
+    Preparation reads no request. There is no raw descriptor getter, new deadline,
     Call/source-slot/lease export, runtime query, key read or execution grant.
     """
     __slots__ = ('_state_ref', '_lock', '_reader', '_file', '_prepared', '_closed',
-                 '_deadline', '_primary', '_errors')
+                 '_deadline', '_primary', '_errors', '_stop', '_reading',
+                 '_read_attempted', '_request', '_finished')
 
     def __init__(self):
         raise TypeError('original mailbox producer preparation required')
@@ -90,10 +111,74 @@ class MailboxProducerInputs(_PrivateOwner):
     def is_same_inputs(self, other):
         return type(other) is MailboxProducerInputs and other is self
 
+    @property
+    def request_data(self):
+        """Complete retained raw DATA, including after close; no Call or permission."""
+        with self._lock:
+            return self._request
+
+    def read_request(self):
+        """Once read the first original RBINF1 frame, accepting no bytes or cut.
+
+        The actual caller retains and joins its reading thread. Close cancels
+        without waiting under root locks, and refuses retirement while this
+        scope borrows native/outer descriptors. Schema and original Call
+        association remain separate; the returned raw bytes grant no use.
+        """
+        state = self._state()
+        # Keep the actual startup alive through the complete native read scope.
+        startup = state.startup()
+        initial = None
+        claimed = False
+        try:
+            with state.lock, self._lock:
+                if self._read_attempted:
+                    raise store.Refused('original mailbox first request already claimed')
+                claimed = True
+                object.__setattr__(self, '_read_attempted', True)
+                object.__setattr__(self, '_reading', True)  # Before checks/native I/O.
+            self.check_preparation()
+            frame = broker.read_frame(self._reader, MAX_REQUEST_BYTES, self._deadline,
+                                      _ReadCancellation(self, state))
+            with state.lock, self._lock:
+                self.check_preparation()
+                if state.startup() is not startup:
+                    raise store.Refused('same original mailbox startup required')
+                object.__setattr__(self, '_request', frame)
+                return frame
+        except BaseException as error:
+            if not claimed:
+                raise
+            initial = error
+            state.stop.set()
+            with state.lock, self._lock:
+                object.__setattr__(self, '_read_attempted', True)
+                if self._primary is None:
+                    object.__setattr__(self, '_primary', error)
+                if state.primary is None:
+                    state.primary = error
+            raise
+        finally:
+            if claimed:
+                with self._lock:
+                    object.__setattr__(self, '_reading', False)
+                    retire = initial is not None or self._closed
+                if retire:
+                    try:
+                        self.close()
+                    except BaseException as cleanup:
+                        if initial is not None:
+                            raise BaseExceptionGroup('mailbox request read and cleanup failed',
+                                                     [initial, cleanup]) from None
+                        raise
+
     def close(self):
         """Retire the one reader exactly once; preserve any original close error."""
+        self._stop.set()
         with self._lock:
             object.__setattr__(self, '_closed', True)
+            if self._reading:
+                raise MailboxProducerReadPending(self)
             handle = self._file
             object.__setattr__(self, '_file', None)
             object.__setattr__(self, '_reader', -1)  # Never retry an ambiguously closed number.
@@ -102,6 +187,7 @@ class MailboxProducerInputs(_PrivateOwner):
                     _close_reader(handle)
                 except BaseException as error:
                     self._errors.append(error)
+            object.__setattr__(self, '_finished', True)
             if len(self._errors) == 1:
                 raise self._errors[0]
             if self._errors:
@@ -122,7 +208,9 @@ def _prepare(source):
     owner = object.__new__(MailboxProducerInputs)
     for name, value in (('_state_ref', weakref.ref(state)), ('_lock', threading.RLock()),
                         ('_reader', -1), ('_file', None), ('_prepared', False), ('_closed', False),
-                        ('_deadline', state.deadline), ('_primary', None), ('_errors', [])):
+                        ('_deadline', state.deadline), ('_primary', None), ('_errors', []),
+                        ('_stop', threading.Event()), ('_reading', False),
+                        ('_read_attempted', False), ('_request', None), ('_finished', False)):
         object.__setattr__(owner, name, value)
     with state.lock:
         if state.producer is not None:

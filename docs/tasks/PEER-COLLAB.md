@@ -39715,7 +39715,63 @@ silently promoted.
                       read-only toolchain dependency, current book and normal
                       commit. No qualification from absence of warnings alone.
                   - ID: `PEER-COLLAB.4.4.6.4.3.4.3.3.3`
-                    Status: `pending`
+                    Status: `active`
+                    Decomposition before code: original admission refusals and
+                      canceled initial SQL1; actual positive fresh grant/Dispatch
+                      with owned real TLS POST fixture2; waited cut/pair/epoch/
+                      post-capture cancellation controls3. Positive transport is
+                      required, not replaced by early refusal; protected response
+                      and complete terminal/usage remain adjacent agreement4/5.
+                    - ID: `PEER-COLLAB.4.4.6.4.3.4.3.3.3.1`
+                      Status: `done`
+                      Owner: REASONBRAID-REPAIR-1420 before changes, clean05de8c9f/
+                        main ahead140/brief0/native handoff OK; previous turn
+                        committed loader repair, hooks430s/51 modules pass.
+                      Fresh resource recovery: before native launch, three actual
+                        samples13.125549/13.125381/13.125137GiB available, pressure1.
+                        State now exceeds reserved6+.5; no quiet request needed.
+                        Do not attribute unrelated host-memory change. Wrapper
+                        re-admits from its own fresh three recorded readings.
+                      First compiler check: admission-refusals-0l_yq9pv exits101
+                        before VM/test execution, E0533: public NotFound is a
+                        zero-field struct variant, not a unit variant. Actual
+                        enum definition confirms NotFound {}; correct only test
+                        pattern, preserve input hashes/log/executed sources.
+                        Native wrapper first3 actual headroom7.555984/7.497818/
+                        7.421310GiB meets6+.5; re-admit fresh before rerun. Prior
+                        build-script warning is retained Cargo cache output,
+                        not a newly executed helper failure.
+                      Goal: actual original source Ready refuses foreign Node
+                        before claim; fresh central NotFound and post-capture
+                        local revoke preserve exact first cause/spent claim;
+                        initial held-SQL cancellation retains incomplete claim
+                        with no fresh check/native writer/Dispatch bytes.
+                      Acceptance: native optimized full-body actual VM/producer/
+                        source cases, original source/clock/preparation/Ready/
+                        worker/drain joins before key Closed; exact first causes
+                        through root cleanup, full holds/cuts/no reports. No
+                        positive grant/POST/response/full qualification shortcut.
+                      Resource observation: three actual initial available
+                        5.080338/5.091110/5.067398GiB, pressure1; below reserved
+                        6GiB release peak+0.5GiB, no material job started. Prepare
+                        code first, recheck headroom; request a concrete quiet
+                        window if still needed, never infer user confirmation.
+                    - ID: `PEER-COLLAB.4.4.6.4.3.4.3.3.3.2`
+                      Status: `pending`
+                      Goal: actual same-original fresh source grant/Dispatch at
+                        real TLS POST boundary with valid private fixture CA,
+                        original full request/key/leases, held transport and
+                        joined native cleanup. Own fixture before any POST.
+                      Acceptance: actual fresh capture, original Node/consumer,
+                        current after waits, exact POST arrival/native writer
+                        and joins, no permission from Ready or copied metadata.
+                    - ID: `PEER-COLLAB.4.4.6.4.3.4.3.3.3.3`
+                      Status: `pending`
+                      Goal: actual source admission SQL waits through first cut,
+                        pair/epoch replacement and native registration/observer
+                        cancellation preserve original errors/custody and joins.
+                      Acceptance: native same-original cases and first outcomes,
+                        no cut renewal/retry/usage/refund or full9 promotion.
                     Goal: fresh original per-call Node/SQL/server source grant
                       at actual irreversible boundary, preserving cancellation,
                       pair/epoch/current policy/cut and original native custody.
@@ -43693,7 +43749,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.3.3` | `pending` | Actual original producer-backed preparation/eight leases/Ready passes focused optimized controls. Selected macOS compiler/helper loading and actual stripping now pass cold native RED/GREEN/12 launcher controls with read-only toolchain and source records reviewed. Next fresh original per-call Node/SQL/server source admission at actual boundary, with foreign/current/revoked/canceled/SQL-wait controls and native joins; no grant from Ready/DATA. Agreement4/terminal5/full9/public selection remain open |
+| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.3.3.2` | `pending` | Actual original source admission negative controls pass three optimized full-body native cases: foreign owner, fresh central denial/local post-capture revoke, canceled initial SQL, spent claim/no native writer/Dispatch, exact retained causes and joined key drain/full holds. Next actual positive fresh source grant/Dispatch at real TLS POST with owned valid certificate/port/request/transport fixture. Waited cut/pair/epoch/native cancellation3.3, agreement4/terminal5/full9/public selection remain open |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -44155,6 +44211,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-1420` (`PEER-COLLAB.4.4.6.4.3.4.3.3.3.1`): actual original fresh source refusal/canceled SQL, three native cases and exact first causes/no publisher/root joins; positive TLS grant next, exact revision via Git.
 
 - `REASONBRAID-REPAIR-1419` (`PEER-COLLAB.4.4.6.4.3.4.3.3.5`): selected Darwin toolchain LLVM fallback repairs actual release stripping; native RED/GREEN and12 launcher controls pass, source grant3 next; exact revision via Git.
 
@@ -80618,3 +80676,111 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   exact earlier scoped proof. Derive book, normal hooks, commit/brief0/native
   handoff before next slice. No push or external writes.
 - Commit: REASONBRAID-REPAIR-1419 (leaf PEER-COLLAB.4.4.6.4.3.4.3.3.5).
+
+## Commit acceptance — PEER-COLLAB.4.4.6.4.3.4.3.3.3.1
+
+- Change record: 2026-11-12 | REASONBRAID-REPAIR-1420 | Prove original fresh source admission refusals and canceled SQL custody
+- Behavior: actual original Node/producer-backed source Ready now passes three
+  optimized native full-body cases. A different actual Node with identical
+  visible labels refuses before claim. Correct Node claims before SQL: fresh
+  fourth central NotFound retains SourceDispatchRefused; fresh StartChecked
+  followed by local policy revocation retains Budget; canceled initial current
+  SQL keeps incomplete/spent claim with no fresh metadata/check/failure. Actual
+  native writer registry is empty and Dispatch unwritten in every case. Root
+  consumes source/clock/preparation/Ready/drain and worker handles/direct waits
+  before key Closed; exact original failure objects remain after drain. Adds
+  ignored native controls and cfg(test) native observations only; no production
+  behavior, wire, clocks or caps change.
+- Limits: actual negative admission boundary only, controlled central HTTP and
+  real SQLite/private synthetic header/certificate. Positive original source
+  grant/Dispatch/TLS POST is mandatory child3.2, not replaced by refusal. Waited
+  cut/pair/epoch/native-writer cancellation child3.3, agreement4/terminal
+  PEER-COLLAB.4.4.6.5/full9/public selection remain open. No real issuer/PG/TLS,
+  protected response/answer/usage/refund/paid/zeroization/confinement qualification.
+  Full65536 body is not the distinct413136 maximum-envelope control. Historical
+  Ready/metadata/aliases/rows and joined source exit0 grant no continuing use or
+  unused-spend credit. Retained old Cargo build-script warning is cached output,
+  no fresh helper failure or retroactive clean-build claim.
+- Documentation: current
+- [x] **ROOT CAUSE / REPRODUCE** — clean05de8c9f/main ahead140/brief0/native
+  handoff OK before ownership; previous turn committed loader fix, normal
+  hooks430s/51 modules pass. Read original Node dispatch/claim/current SQL/
+  metadata/pin/native writer/root cleanup contracts and actual source main,
+  prior physical claim controls and relevant book/canonical records. Actual
+  `rg -l 'publish_mailbox_source_dispatch'` locates only the implementation in
+  the preceding tree,
+  preceding native startup/Ready control has no original source admission call.
+  Its producer-backed Ready or earlier successful execution check cannot prove
+  fresh per-call permission. Decompose parent before code into refusal/cancel1,
+  positive original TLS boundary2 and waited cut/pair/native cancellation3.
+- [x] **FIX / RESOURCE EVIDENCE** — initial actual available samples
+  5.080338/5.091110/5.067398GiB are below6GiB expected release peak+.5 reserve;
+  no material job starts. Prepare code independently. Later actual readings
+  13.125549/13.125381/13.125137GiB suffice; no quiet request or invented cause
+  for host-memory change. First actual wrapper admission7.555984/7.497818/
+  7.421310GiB also suffices. admission-refusals-0l_yq9pv compile exits101 before
+  VM/test execution, E0533: NotFound is zero-field struct variant. Actual enum
+  declaration confirms NotFound {}; correct only test pattern. Keep complete
+  original inputs/log/receipt/executed sources; re-admit fresh before rerun.
+- [x] **ADDRESSED / FOCUSED CHECK** — explicit artifacts
+  target/harness-gateway-probes/guest-composite/f7fa13e6ec564b42b6b6b700e6268427
+  and assets target/harness-gateway-probes/assets, CARGO_PROFILE_RELEASE_CODEGEN_UNITS=4;
+  canonical project_env cargo test --release --locked -j1 -p reasonbraid-node
+  --lib original_mailbox_source_admission_refusal_and_cancellation_keep_original_claim
+  -- --ignored --nocapture --test-threads=1 exits0,1 passed/0 failed/303 filtered,
+  three actual cases,48.84s test/1m22s compile. Complete command/log/receipt/
+  admission/input SHAs/readback.py/independent-readback.json/executed sources:
+  target/mailbox-original-admission_2026-11-12/native-admission-5pc6ppb0/.
+  Native guard completed/child0,22:06:17–22:08:31Z. First three actual available
+  7.233215/7.198776/7.170547GiB exceed6+.5. All133 actual samples used
+  45.518303–83.658473%/pressure1; no above90-three-increasing stop, one own
+  material job, no quiet request, peak or benchmark claim.
+- [x] **NO REGRESSION / FOCUSED CHECK** — same actual three cases preserve
+  original full input/VM/SDK/Ready/Execute/Call/request/budget/certificate/key
+  first loan/endpoint/50 fixed files/producer eight leases/source Ready and
+  current first cut. Actual Node clones retain their original runtime; foreign
+  Node has separate real journal/runtime despite equal node/token/epoch/command.
+  Foreign publication returns ForeignOriginal before original claim. Source
+  inspection initially SourceDispatchIncomplete. Fresh central NotFound yields
+  original SourceDispatchRefused/metadata NotFound, post-capture local revoke
+  yields original Budget/metadata StartChecked, four actual central requests
+  each; policy restores without reissuing claim. Check_source_dispatch returns
+  SourceDispatchFailed with same Arc, repeated Node publication exactly
+  SourceDispatchClaimed. Canceled SQL has three total central checks, no source
+  metadata/failure, inspection incomplete and no retry. Test-only original
+  native registry/physical process observations assert no retained writer and
+  no Dispatch write before/after root drain. Root reaches Joined while reporting
+  PermissionDenied/Other for original refusals; exact first Arc stays retained.
+  Canceled root cleanup succeeds without invented cause. All sources' direct
+  waits0/workers1 and native handle joins precede original key Closed, closed
+  key refuses. Canonical cargo fmt --all -- --check exits0. No broad regression
+  matrix/full CI; full9 and required remaining admission controls separately owned.
+- [x] **CLAIM CHECK** — independent readback.py exits0: all3 input394410 and
+  request489416 bytes, exact full original final user/body65536/request2048,
+  original declared startup30000/Call15000, private synthetic envelope. Every
+  primary/foreign journal retains one root full hold1/10/2048/60, per-call
+  maximum1/10/2048/40/2097152/2097152, one dispatch intent/zero reports, same
+  command/distinct original attempts. Actual original fixtures: denied
+  target/mailbox-native-ready/prepared-01a1d1cd-68ef-7f33-9127-82953ef7401c,
+  revoked target/mailbox-native-ready/prepared-01a1d1cd-a940-73a0-b401-0a965cee30af,
+  canceled target/mailbox-native-ready/prepared-01a1d1cd-e927-76e2-ba24-1a24ccc57ff0.
+  Real foreign/fresh refusal/local revoke/canceled-SQL/once/incomplete/no-writer/
+  cleanup observations falsify treating Ready or prior StartChecked as source
+  authority. Complete raw sources/commands/receipts/readback preserve derivation;
+  DATA alone supplies no original owner, grant, unused work or refund.
+- [x] **LOCKSTEP / PREMISES** — current book/live qualification distinguish
+  exercised negative admission from explicitly required positive grant/TLS
+  boundary and later controls. Static collector review changes only native
+  fixture f5b3e23d5b6020668c9ec7dd76d3190515ffe748e01a7a3cb02305b349bc0812,
+  source.rs eb8d0d578295db362a41e37bd8bbff0adfd7c725214960f10af4a47a4d796c3c,
+  source jobs cfg(test)46afb374fb46da5bcff8f2ba7715f168b293924c2c28d062a2e8fefd57762ad9,
+  consumer cfg(test)4f534707354c918d0a370bdd762aa8d61e744ca419a511ee614a9a31a544ce87,
+  adds dispatch.rs a51daac5bfc7d393fc10911d6f9ac630cce22e59d0ca184554db9283af0c89fd.
+  Existing Ready module unchanged. All other input/runtime/source-record/profile/
+  program/qualification fields unchanged; canonical check_guest_action_premises.py
+  exits0/500 static inputs, no runtime permit. No Rust edit after passing native
+  control; current and saved input hashes match. Frontier/index/memory advance
+  positive TLS/Dispatch child3.2 before waited/pair/native controls3.3, parent
+  grant3 remains active; agreement4/terminal5/full9 deferred. Derive book, normal
+  hooks, commit/brief0/native handoff before next slice; no push/external write.
+- Commit: REASONBRAID-REPAIR-1420 (leaf PEER-COLLAB.4.4.6.4.3.4.3.3.3.1).

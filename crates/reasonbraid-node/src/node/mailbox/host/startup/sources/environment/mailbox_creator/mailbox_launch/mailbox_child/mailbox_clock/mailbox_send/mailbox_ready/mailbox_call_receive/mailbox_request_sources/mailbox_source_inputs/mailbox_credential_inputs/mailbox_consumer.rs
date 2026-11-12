@@ -246,6 +246,10 @@ impl PreparedMailboxHostConsumer {
             && Arc::ptr_eq(&self.jobs, &other.jobs)
     }
     #[cfg(test)]
+    pub(in crate::node::mailbox) fn assert_no_dispatch_for_test(&self) {
+        self.jobs.assert_no_dispatch_for_control();
+    }
+    #[cfg(test)]
     pub(in crate::node::mailbox) fn assert_stopped_native_jobs_for_test(&self, expected_exit: i32) {
         assert!(self.jobs.cleanup_joined());
         assert!(self.jobs.source_and_drain_joined_for_control());

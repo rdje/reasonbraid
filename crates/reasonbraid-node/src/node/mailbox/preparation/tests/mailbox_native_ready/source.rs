@@ -1,7 +1,15 @@
 //! Actual original source startup/clock; preparation, Ready and grant stay later.
 use super::*;
 use crate::MailboxHostCredentialInputsPhase as Phase;
+mod dispatch;
 mod ready;
+
+pub(super) struct Context<'a> {
+    pub node: &'a crate::Node,
+    pub foreign: &'a crate::Node,
+    pub policy_path: &'a Path,
+    pub policy_data: &'a Value,
+}
 
 #[tokio::test]
 #[ignore = "explicit pinned assets/RAM admission; original source startup/clock and joined native custody"]
@@ -49,6 +57,7 @@ pub(super) async fn run(
     foreign: &crate::PreparedMailboxHostCallSource,
     writer: &sqlx::SqlitePool,
     case: ExecutionCase,
+    context: &Context<'_>,
 ) -> crate::PreparedMailboxHostSourceInputs {
     assert!(matches!(
         request.prepare_source_inputs(foreign).await,
@@ -121,11 +130,16 @@ pub(super) async fn run(
         other => panic!("original source clock once claim required: {other:?}"),
     }
     assert_eq!(inputs.monotonic_deadline(), cut);
-    if matches!(
-        case,
-        ExecutionCase::SourceReady | ExecutionCase::SourceReadyCanceled
-    ) {
+    if case.uses_source_dispatch()
+        || matches!(
+            case,
+            ExecutionCase::SourceReady | ExecutionCase::SourceReadyCanceled
+        )
+    {
         ready::run(&alias, &inputs, writer, case).await;
+        if case.uses_source_dispatch() {
+            dispatch::run(&alias, writer, context, case).await;
+        }
         return inputs;
     }
     println!("mailbox original source startup witness: actual original Node/Call/input/budget/endpoint/key/{count} fixed files/builder, retained native source uses first stdin loan and publishes three roles; complete constructor/alias loss/once clock uses original first cut. No source preparation/Ready/grant/key-value consumption/provider/accounting credit");
@@ -135,6 +149,7 @@ pub(super) async fn run(
 pub(super) async fn assert_root_closed(
     inputs: &crate::PreparedMailboxHostSourceInputs,
     case: ExecutionCase,
+    first: Option<Arc<MailboxHostError>>,
 ) {
     assert_eq!(inputs.local_credential_inputs_phase(), Phase::Closed);
     let credential = inputs.retained_credential_inputs().unwrap();
@@ -150,10 +165,11 @@ pub(super) async fn assert_root_closed(
             Err(MailboxHostError::CredentialInputsClosed)
         ));
     } else {
-        let expected_exit = if matches!(
-            case,
-            ExecutionCase::SourceReady | ExecutionCase::SourceReadyCanceled
-        ) {
+        let expected_exit = if case.uses_source_dispatch()
+            || matches!(
+                case,
+                ExecutionCase::SourceReady | ExecutionCase::SourceReadyCanceled
+            ) {
             0
         } else {
             1
@@ -163,6 +179,9 @@ pub(super) async fn assert_root_closed(
             .unwrap()
             .assert_stopped_native_jobs_for_test(expected_exit);
         println!("mailbox original source direct-wait witness: actual native source exit={expected_exit}, case={case:?}");
+        if case.uses_source_dispatch() {
+            dispatch::assert_closed(&credential.retained_consumer().unwrap(), case, first);
+        }
         assert!(matches!(
             credential.prepare_credential_stdin(),
             Err(MailboxHostError::CredentialInputsClaimed)

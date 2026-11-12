@@ -4830,6 +4830,44 @@ writer lock. Actual pipe backpressure and cut-crossing controls pass: a changed
 guard refuses before any Dispatch bytes, and a later attempt cannot retry.
 A local completed-write flag still proves no non-delivery if a later check fails.
 
+An actual original-owner admission control now passes three refusal/cancellation
+cases after the pinned VM/SDK has produced its full-body Call and the original
+source has reached producer-backed Ready. Each case first refuses a different
+actual Node with the same visible node/token/epoch/command labels, before the
+original source claim is spent. The correct Node still creates its own claim;
+Ready and the earlier execution check supply no source permission.
+
+Two cases make a fresh fourth controlled central check after original local
+preparation, foreign preparation and execution admission. A fresh `not_found`
+retains `SourceDispatchRefused`; a fresh `start_checked` followed by local policy
+revocation retains the actual budget refusal. Neither constructs a native
+Dispatch writer or writes Dispatch. Repeated publication returns
+`SourceDispatchClaimed`; current inspection returns the same original failure.
+This is a controlled central HTTP result with real SQLite, not real issuer/PG
+authorization qualification.
+
+The third case holds SQLite while the original publication's first current
+check is pending, then drops the observer. The once claim remains spent, the
+central-check count stays at three, and there is no source metadata, first
+failure, native writer or Dispatch. `check_source_dispatch()` refuses incomplete
+custody. Cancellation cannot turn received Ready or old execution metadata into
+a new grant.
+
+Actual root cleanup consumes source/clock/preparation/Ready/drain and worker
+jobs before closing the original key cell. Refusal causes remain the same
+original error objects afterward; the root reports their I/O failure while
+still reaching Joined. The canceled claim stays incomplete without an invented
+failure. Prepared source EOF returns0 and stopped workers return1 in all three
+cases. Complete original/foreign holds and per-call maxima remain, with zero
+reports; no unused work, settlement or refund follows.
+
+These focused optimized controls exercise the negative admission boundary.
+Positive fresh admission/Dispatch at the real TLS POST boundary is explicitly
+required next, with a fixture owning the valid selected certificate, actual
+request and native transport lifetime. Later waited-cut/pair/epoch/native-writer
+cancellation and protected response/terminal/full verification stay separately
+owned. No successful source use is qualified by these refusals.
+
 Root cleanup now consumes the actual Dispatch handle along with all other
 source/reader jobs before key storage retires. Dropping a writer observer or
 cleanup future keeps the same native job and first cause. Closed registration

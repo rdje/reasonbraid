@@ -48,6 +48,9 @@ enum ExecutionCase {
     SourceStartupCanceled,
     SourceReady,
     SourceReadyCanceled,
+    SourceDispatchDenied,
+    SourceDispatchRevoked,
+    SourceDispatchCanceled,
 }
 impl ExecutionCase {
     fn receives_call(self) -> bool {
@@ -64,6 +67,9 @@ impl ExecutionCase {
                 | Self::SourceStartupCanceled
                 | Self::SourceReady
                 | Self::SourceReadyCanceled
+                | Self::SourceDispatchDenied
+                | Self::SourceDispatchRevoked
+                | Self::SourceDispatchCanceled
         )
     }
     fn binds_inputs(self) -> bool {
@@ -82,6 +88,21 @@ impl ExecutionCase {
                 | Self::SourceStartupCanceled
                 | Self::SourceReady
                 | Self::SourceReadyCanceled
+                | Self::SourceDispatchDenied
+                | Self::SourceDispatchRevoked
+                | Self::SourceDispatchCanceled
+        )
+    }
+    fn uses_source_dispatch(self) -> bool {
+        matches!(
+            self,
+            Self::SourceDispatchDenied | Self::SourceDispatchRevoked | Self::SourceDispatchCanceled
+        )
+    }
+    fn refuses_source_dispatch(self) -> bool {
+        matches!(
+            self,
+            Self::SourceDispatchDenied | Self::SourceDispatchRevoked
         )
     }
 }
@@ -566,13 +587,16 @@ async fn run_case(
                     assert_eq!(controller.mailbox_attempt(command).await.unwrap().unwrap().status,
                         if index==0 {ProviderAttemptState::Prepared} else {ProviderAttemptState::Dispatched});
                     assert!(index==0 || execution.is_some(),"fresh execution check is a separate post-marker request");
-                    if index==1 && execution==Some(ExecutionCase::RevokeAfterCheck) {
+                    if (index==1 && execution==Some(ExecutionCase::RevokeAfterCheck))
+                        || (index==3 && execution==Some(ExecutionCase::SourceDispatchRevoked)) {
                         let mut disabled=policy_data;disabled["enabled"]=json!(false);private_json(&policy_for_rpc,&disabled);
                     }
                     assert!(controller.mailbox_local_hold(command).await.unwrap().is_some());
-                    json!({"channel_version":9,"result":{"kind":"start_checked","command_id":command_id,
+                    if index==3 && execution==Some(ExecutionCase::SourceDispatchDenied) {
+                        json!({"channel_version":9,"result":{"kind":"not_found"}})
+                    } else { json!({"channel_version":9,"result":{"kind":"start_checked","command_id":command_id,
                         "tenant_id":tenant,"recipient_role":role,"node_id":id,"lease_epoch":7,"checked_at":server_now(),
-                        "handle_authorization_id":AuthorizationRecordId::new(),"send_authorization_id":AuthorizationRecordId::new()}}) },
+                        "handle_authorization_id":AuthorizationRecordId::new(),"send_authorization_id":AuthorizationRecordId::new()}}) } },
                 _ => panic!("unexpected native preparation operation"),
             };
             Json(value)
@@ -756,7 +780,10 @@ async fn run_case(
                     | ExecutionCase::SourceStartup
                     | ExecutionCase::SourceStartupCanceled
                     | ExecutionCase::SourceReady
-                    | ExecutionCase::SourceReadyCanceled => {
+                    | ExecutionCase::SourceReadyCanceled
+                    | ExecutionCase::SourceDispatchDenied
+                    | ExecutionCase::SourceDispatchRevoked
+                    | ExecutionCase::SourceDispatchCanceled => {
                         let (left, right) = tokio::join!(
                             node.publish_mailbox_execution(&ready, &operator),
                             node.publish_mailbox_execution(&ready, &operator)
@@ -820,6 +847,8 @@ async fn run_case(
                             let policy_path = fixture.join("policy.json");
                             let policy_data = data.clone();
                             let expected = expected.clone();
+                            let source_node = node.clone();
+                            let source_foreign = foreign.as_ref().unwrap().clone();
                             // Poll the deeper owner independently and join it,
                             // moving/returning the same original Ready object.
                             let (returned, observer) = tokio::spawn(async move {
@@ -841,6 +870,12 @@ async fn run_case(
                                             &foreign_binding,
                                             &writer,
                                             case,
+                                            &source::Context {
+                                                node: &source_node,
+                                                foreign: &source_foreign,
+                                                policy_path: &policy_path,
+                                                policy_data: &policy_data,
+                                            },
                                         )
                                         .await,
                                     )
@@ -906,14 +941,39 @@ async fn run_case(
                         }
                     }
                 }
-                host.finish_local_startup_cleanup().await.unwrap();
+                let source_failure = credential_observer.as_ref().and_then(
+                    |inputs: &crate::PreparedMailboxHostSourceInputs| {
+                        inputs
+                            .retained_credential_inputs()?
+                            .retained_consumer()?
+                            .source_dispatch_failure()
+                    },
+                );
+                let cleanup = host.finish_local_startup_cleanup().await;
+                if case.refuses_source_dispatch() {
+                    match cleanup {
+                        Err(MailboxHostError::Source(error)) => assert_eq!(
+                            error.kind(),
+                            if case == ExecutionCase::SourceDispatchDenied {
+                                std::io::ErrorKind::PermissionDenied
+                            } else {
+                                std::io::ErrorKind::Other
+                            }
+                        ),
+                        other => panic!(
+                            "original source refusal must survive joined root cleanup: {other:?}"
+                        ),
+                    }
+                } else {
+                    cleanup.unwrap();
+                }
                 assert_eq!(
                     host.local_startup_cleanup_phase(),
                     crate::MailboxHostStartupCleanupPhase::Joined
                 );
                 if let Some(inputs) = credential_observer {
                     if case.uses_source() {
-                        source::assert_root_closed(&inputs, case).await;
+                        source::assert_root_closed(&inputs, case, source_failure).await;
                     } else {
                         credential::assert_root_closed(&inputs, case).await;
                     }
@@ -926,6 +986,8 @@ async fn run_case(
                     checks.load(Ordering::SeqCst),
                     if case == ExecutionCase::CancelLocalWait {
                         1
+                    } else if case.refuses_source_dispatch() {
+                        4
                     } else if case.binds_inputs() {
                         3
                     } else {

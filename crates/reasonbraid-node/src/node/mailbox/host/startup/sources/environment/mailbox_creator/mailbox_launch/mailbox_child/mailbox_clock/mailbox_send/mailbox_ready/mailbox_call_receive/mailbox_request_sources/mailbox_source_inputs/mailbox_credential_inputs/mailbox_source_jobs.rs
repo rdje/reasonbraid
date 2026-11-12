@@ -179,6 +179,11 @@ impl MailboxSourceJobs {
         self.clock_panic.store(true, Ordering::Release);
     }
     #[cfg(test)]
+    pub(super) fn assert_no_dispatch_for_control(&self) {
+        assert!(self.dispatch.get().is_none());
+        assert!(!self.process.dispatch_written());
+    }
+    #[cfg(test)]
     pub(super) fn source_and_drain_joined_for_control(&self) -> bool {
         self.native
             .get()

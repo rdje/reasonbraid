@@ -89,8 +89,12 @@ exit0 on prepared EOF and worker exit1 precede root key drain. First cuts/holds
 remain; debug BrokenPipe attempts and release stripping-loader warning retained.
 A focused cold build/actual debug-strip control now verifies the repository-local
 macOS toolchain loader repair, with no stripping disabled or shared writes. Fresh
-source-use grant, protected response and composed/terminal/full qualification
-remain separately owned. No
+source admission negative controls now also pass three actual original full-body
+cases: foreign Node before claim, fresh central denial/post-capture local revoke,
+canceled initial SQL with spent claim/no new central check or native Dispatch.
+Same first causes/incomplete custody survive root joins/key drain, full holds/
+maxima/zero reports retained. Positive source grant/Dispatch/TLS POST, protected
+response and composed/terminal/full qualification remain separately owned. No
 production-runtime/accounting or public-selection qualification follows from
 these diagnostics, publication DATA or joined stop.
 Original private runtime/provider operator-file custody passes focused claim/

@@ -39273,13 +39273,47 @@ silently promoted.
                           controls pass. Current-source child2 stays pending;
                           original Node/source/grant/composed/terminal/full open.
                       - ID: `PEER-COLLAB.4.4.6.4.3.4.2.2.2.2.2`
-                        Status: `pending`
+                        Status: `done`
+                        Owner: REASONBRAID-REPAIR-1412 before source; cleanf97a024f,
+                          R1411 normal hooks229s/brief0/native handoff OK/ahead132.
+                          Previous goal turn progress: three native reply refusals.
                         Goal: actual changed-current-source refusal through same
                           original fixed main/VM/SDK path, no answer or credit.
                         Acceptance: scope current-file mutation/identity checks
                           before code, per-job fresh RAM admission and original
                           cut, actual native errors/joins retained; no full9 or
                           original Node/source-grant3 promotion.
+                        Scoped before code: two actual request-file cases after
+                          independent full SDK request/eight-lease verification.
+                          Replace named request atomically with identical bytes;
+                          separately rewrite same inode with same-length/equal-
+                          semantics JSON (top-level field order only). Only fresh
+                          private same-volume project request work is writable,
+                          independently matched to actual received work/request
+                          FDs. Preserve original/raw held/named bytes and identity
+                          observations; independently retained HeldBytes guard
+                          must refuse after mutation. Then offer the normal full
+                          valid response/matching Call, permitting expected reader
+                          close while retaining exact write count. Parent remains
+                          open through worker wait; actual canceled VM/no answer,
+                          worker1/peer0/eight leases and owned scopes consumed.
+                          Snapshot-current DATA may be false, never permission;
+                          close actual leases despite intentionally stale pins.
+                          Focused guard/identity/semantic/selector/judge controls
+                          plus fresh RAM-admitted native positive and both faults.
+                          Original main/VM/30s cut unchanged, no grant/full claims.
+                        Result: actual native positive and both file-current
+                          faults pass on exact final source;36 focused controls.
+                          Replacement preserves all bytes with new named inode/
+                          held old inode link0; rewrite preserves inode/extent/
+                          decoded JSON with changed bytes. Independent held guard
+                          refuses both; snapshot-current false remains DATA.
+                          Each offers matching Call/valid full SSE, writes65536
+                          before reader-close, parent held through worker wait;
+                          one434-byte canceled lifecycle/no answer, worker1/peer0,
+                          actual VM joined/reaped and all scopes/leases consumed.
+                          P2 acceptance-documentation child3 is next before
+                          parent closure; original Rust/source/grant/full remain.
                       - ID: `PEER-COLLAB.4.4.6.4.3.4.2.2.2.2.3`
                         Status: `pending`
                         Owner/priority: repo-local workflow, P2; scheduled directly
@@ -43276,7 +43310,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.3.4.2.2.2.2.2` | `pending` | Actual pinned fixed-main source EOF/foreign Call/incomplete declared body pass with parent input held through worker wait, full SDK input/eight leases, canceled/reaped VM/no answer and consumed cleanup;26 focused controls and native positive. Next changed-current-source refusal, scope mutation/identity before code and fresh RAM admission/original cut. Original Node/source/SQL/grant/handoff/agreement/composed3/reception5/full9/public selection remain open |
+| 1 | `PEER-COLLAB.4.4.6.4.3.4.2.2.2.2.3` | `pending` | Native current-request replacement/equivalent-JSON rewrite pass with full SDK input/eight leases, valid matching reply, parent held through worker wait, canceled/reaped VM/no answer and consumed scopes;36 focused controls and native positive. Next P2 acceptance-documentation contract alignment: header/template overstate per-checkbox mechanics while code/registry check leaf scope; preserve manual obligations and gate policy. Original Node/source/SQL/grant/composed3/reception5/full9/public selection remain open |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -79402,3 +79436,95 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   align enforced/manual claims without policy change. All current evidence is
   real per box; native/runtime scope remains unchanged.
 - Commit: REASONBRAID-REPAIR-1411 (leaf PEER-COLLAB.4.4.6.4.3.4.2.2.2.2.1).
+
+## Change record — PEER-COLLAB.4.4.6.4.3.4.2.2.2.2.2
+
+- Change record: 2026-11-12 | REASONBRAID-REPAIR-1412 | Prove actual current-request refusal for identical-byte replacement and equivalent-JSON rewrite
+- Behavior: Add two diagnostic current-request cases after actual full SDK
+  request/eight-lease receipt. Verify actual received work/request FD identity,
+  read-only/noninheritable lease, private same-volume project work and exact
+  preserved raw copy before any write. Atomically replace the named request by
+  identical bytes, or rewrite the same inode with equal-length/equal-semantics
+  JSON differing only in top-level field order. Retain held/named raw bytes,
+  identities/link count, independent current HeldBytes refusal and closed helper
+  scopes. Offer the normal valid SSE/matching original Call afterward; retain
+  exact partial writes/early reader-close while parent input remains held through
+  actual worker wait. Close actual eight leases despite intentionally stale pins.
+- Limits: Two selected current-request-file native faults and actual positive,
+  36 focused controls; no full matrix or feature qualification. Independent
+  diagnostic guard messages are distinct from the fixed main's private first
+  exception, which is not exposed by null stderr. Replacement unlinks the old
+  held inode; it is not a claim that only one identity predicate was exercised.
+  Lease-currentness DATA grants no source use or cleanup permission. Original
+  Rust/Node/source/SQL/grant/handoff/agreement/composed3, reception5/full9/public
+  selection/usage/accounting remain open. P2 acceptance-documentation child3 is
+  next before parent closure; no policy/gate change in this slice. No runtime/
+  image/metrics/main substitution, widened cut, provider POST/key, paid work,
+  known-unused/refund, full CI, peak memory or benchmark qualification.
+- Documentation: current
+- [x] **ROOT CAUSE (WHY + WHERE)** — after cleanf97a024f, private-reply faults
+  pass but current-file native refusal remains pending. Actual initial `sed`
+  reads of `scripts/harness_provider_fixture.py`, `scripts/harness_private_store.py`
+  and `scripts/harness_mailbox_producer_request.py` return rc=0: HeldBytes checks
+  held and named metadata stamps, exact expected bytes and current name; store
+  requires a single-link private regular file; the original request owner calls
+  that same actual guard. Replacing with invalid JSON or truncating a reply would
+  confound the target. Use identical-byte name replacement and same-inode equal-
+  semantics JSON spelling change, followed by a normal valid private response.
+  Initial source/contract/book reads and ownership precede all code changes.
+- [x] **ADDRESSED (verified)** — actual native command rc=0; fresh per-job RAM
+  guards under `target/mailbox-current-source_2026-11-12/`:
+  `positive-byk5404b`18:23:49–18:24:21Z,
+  `request-replaced-wnir4e3w`18:24:21–18:24:37Z,
+  `request-mutated-mhobma_s`18:24:37–18:24:53Z.
+  All receipts completed/child_exit0, exact final driver/main source hashes match
+  scopes; original main and startup30000ms unchanged. All receive full413136
+  input/511115 SDK request/eight actual leases with independently exact final
+  user text. Positive returns full65536 answer with completed VM/worker/peer0.
+  Both faults: actual worker1/peer0/VM joined/reaped/canceled, sole434-byte
+  lifecycle/no answer file, false output-complete/final-CPU fields, parent still
+  held through actual worker wait/no extra bytes. Matching Call/valid full SSE
+  offered; each writes65536 bytes before reader-close, all8 leases/owned helper/
+  fixture/socket/parent scopes consumed. Both source snapshots are false DATA.
+  Replacement keeps all held/named bytes equal to original; original held inode
+  [16777244,855274562] becomes link0, new named inode855274566. Independent guard
+  refuses `single-link regular file required`. Rewrite keeps held/named inode
+  [16777244,855274612]/link1/extent, equal decoded JSON, but raw SHA changes from
+  b0810d6aebc42f331a5a549e4d08dde7f4f51dd8fe50c52d7a8ca40567b16d1e
+  to d39f5b18ce4a03f3cdc18d29029234fe3eb69be6384e011cc68bd4b8ab4bf876;
+  independent guard refuses `held private fixture bytes changed`.
+  Independent saved-byte/metadata/raw lifecycle/identity rederivation prints pass
+  for all3. Work ids under `target/harness-gateway-probes/mailbox-fixed-main/`:
+  50ad859e6a3c41969712a10fe562d2ba,
+  2da70ad7c58940edab8566e1e7eb2989,
+  051ae188212c460bb247969744282407.
+  Report SHAs in that order:
+  ba9bb8544ef88e4756f75b85469112eed7a23c9be79bcba44cc2f5ae9db933ea,
+  2155ba4ff07733fccdf836f24afbb4fdbdc553c3b19c1820fc7d32afc96b8955,
+  80fc6ac37977c7217496c44f33fd1cf7a7bd757df5af09c41425116094e44d47.
+  Full native scopes/receipts/logs/input/request/SSE/metadata/held+named-after/
+  mutation/transcript/report preserved for durability; no Data/FD-label grant.
+- [x] **NO REGRESSION** — canonical
+  `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_probe_harness_mailbox_worker.py`
+  rc=0, `Ran 36 tests ... OK`. Existing26 preserve positive/parent/reply framing/
+  strict scalar/ordering/metadata/partial write/CLI refusal controls. Ten new
+  controls verify byte-identical positive reply plans, equivalent JSON/extent,
+  actual project-local atomic replacement and same-inode rewrite/refused retained
+  guards/closed scopes, foreign directory/non-readonly lease/missing copy/original
+  cut refusal before mutation, missing/forged identity/byte/link/count/guard/
+  order/parent/reply/join/authority facts and unknown/competing selectors before
+  work. Native positive and both faults above exercise exact final source under
+  actual pinned VM/firmware/SDK; no mocked runtime/metrics or main wrapper.
+  Per-job fresh first3 headroom minima9.344086/8.064880/8.330688GiB exceed expected
+  3.5GiB+.5 reserve. Raw used ranges60.937500–71.817017%/32 samples,
+  65.923564–71.371078%/17,63.957977–71.207174%/17; all pressure1/no trend stop.
+  No quiet/peak guarantee, cache flush/stress allocation, unrelated-process
+  intervention or off-volume store. Full9 remains separately deferred.
+- [x] **FIX / LOCKSTEP** — task scope/owner precedes helper/selector/guard code.
+  Update book scenarios, byte/identity/current-snapshot/early-close provenance and
+  exact limits; live qualification summaries agree. Advance memory/index to P2
+  documentation child3 before parent closure. Product main/Rust/selected496 and
+  both flat source records107/993970,50/369906/namespace317 remain unchanged;
+  qualification ids unchanged. Derive review pages, normal mandatory hooks/commit,
+  brief0 and clean native handoff before next slice; no original source/full claim.
+- Commit: REASONBRAID-REPAIR-1412 (leaf PEER-COLLAB.4.4.6.4.3.4.2.2.2.2.2).

@@ -2627,7 +2627,7 @@ The control does not inspect whether a VM entered before stop or supply a
 successful VM/SDK first Call. The separate unchanged-main pinned VM/SDK diagnostic
 below now passes under `PEER-COLLAB.4.4.6.4.3.4.2.2.1`; native parent stop also
 passes as described below. Private-response refusal also passes;
-changed-current-source refusal remains under `PEER-COLLAB.4.4.6.4.3.4.2.2.2.2.2`,
+two current-request file refusal controls also pass as described below,
 with original source-use/grant and composed/terminal
 qualification still separately owned. Python diagnostic-main evidence remains
 distinct from this original Rust publication/cleanup result.
@@ -5809,16 +5809,15 @@ has 413,136 input bytes, a 511,115-byte SDK request, all eight source leases,
 1,181,558 fixed SSE bytes and the complete 65,536-byte answer. Worker and peer
 exit0; the lifecycle reports joined/reaped completed VM observations. Host
 network canaries pass before and after; the fixture receives zero provider
-POSTs, and no credential file is installed. Twenty-six focused controls cover the
+POSTs, and no credential file is installed. Thirty-six focused controls cover the
 report judge, foreign/mismatched labels, false cleanup/authority claims, strict
 integer types, bounded/partial/expired pipe reads, the actual bootstrap roles
 and refusal of invalid peer paths before even an error-log write. They also
-falsify the parent-stop and source-refusal claims described below.
+falsify the parent-stop, source-refusal and current-request claims below.
 
 This is one pinned native diagnostic positive, not an original Rust Node/source
 grant or a TLS/provider/paid/accounting qualification. Parent stop is covered
-next, followed by private-response refusal. Changed-current-source refusal remains
-under `PEER-COLLAB.4.4.6.4.3.4.2.2.2.2.2`. Original Node/SQL/source
+next, followed by private-response and current-request refusal. Original Node/SQL/source
 coupling and fresh grants remain under child3, terminal reception under
 `PEER-COLLAB.4.4.6.5`, and post-feature full verification under `.4.4.9`.
 
@@ -5892,18 +5891,61 @@ and group-signal confirmation remain present; output-complete/final-CPU fields
 remain false. Eight leases, worker/peer waits, fixture-thread/socket and parent
 descriptors are consumed. The separate native positive still returns its full
 65,536-byte answer. These results qualify only these diagnostic paths; original
-Rust/source grants, changed-current-source guards and full feature qualification
-retain their separate owners.
+Rust/source grants and full feature qualification retain their separate owners.
+Two current-request file controls are described next.
 
 The foreign case offers all 643 metadata bytes and records 66,179 total bytes
-written before the reader closes. That expected `EPIPE` is accepted only for
-this scenario and only after complete metadata was written; its exact partial
+written before the reader closes. Among these three private-response scenarios,
+expected `EPIPE` is accepted only for the foreign case and only after complete
+metadata was written; its exact partial
 write count is retained. The incomplete-body case writes all 1,181,558 valid SSE
 bytes, with metadata declaring 1,181,559. Its refusal cannot be explained by
 invalid or shortened SSE supplied to the SDK: the producer first requires the
 complete declared private body. The raw metadata, intended body, actual write
 count and terminal transcript are retained beside each report. Intended bytes
 and partial writes establish no full response delivery or source completion.
+
+#### Refuse changed current request files
+
+After the actual SDK request and eight leases have been received and all input
+bytes independently matched, two more driver scenarios fault only that fresh
+private request file. After fresh RAM admission for each job, run one at a time:
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/probe_harness_mailbox_worker.py \
+  --current-source request-replaced \
+  target/harness-gateway-probes/guest-composite/f7fa13e6ec564b42b6b6b700e6268427
+```
+
+| Case | Change to the actual staged request |
+| --- | --- |
+| `request-replaced` | Atomically replace the named file with identical bytes in a fresh inode; the held old inode becomes unlinked. |
+| `request-mutated` | Rewrite the same inode with equal-length JSON that differs only in top-level field order; its decoded values stay equal. |
+
+The helper first verifies the actual received work/request FDs, read-only lease,
+same-volume private directory and preserved original raw copy. It writes only
+within this diagnostic's own request work. A separately retained `HeldBytes`
+guard refuses afterward: `single-link regular file required` for replacement,
+and `held private fixture bytes changed` for rewrite. These are that independent
+guard's observations; the fixed main's result is observed through its actual
+exit and lifecycle. The old and named bytes, inode identities and helper-scope
+closure observations remain in the report's `mutation` field and raw artifacts.
+
+Both cases offer the same valid SSE and matching Call metadata as the positive.
+The parent input remains open through actual worker wait, with no post-Execute
+bytes. Early reader-close is allowed here because the current-file guard can
+refuse before accepting reply bytes. The actual current controls each write
+65,536 bytes before reader-close, publish one 434-byte canceled lifecycle with
+no answer, and finish worker exit1/peer exit0 with the VM joined/reaped. All eight
+leases and mutation/fixture/parent descriptor scopes are consumed. The separate
+native positive still returns the complete 65,536-byte answer.
+
+The lease snapshot reports false currentness after these deliberate faults;
+that DATA grants no use or cleanup authority. Actual leases still close, and
+output-complete/final-CPU-observed flags stay false after cancellation. The original main, firmware,
+runtime and 30-second cut are unchanged. This qualifies these two request-file
+diagnostic refusals. Original Rust/source admission, usage, accounting and full
+feature verification remain under their separate owners.
 
 Environment preparation claims before SQL waits and retains the installed program,
 private work/cache and actual `Command` before the final wait. Canceled or failed

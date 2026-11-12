@@ -8,6 +8,7 @@ from pathlib import Path
 import runpy
 import socket
 import sys
+import tempfile
 import time
 import unittest
 from unittest.mock import patch
@@ -90,6 +91,44 @@ def source_observations(case):
         response_write_outcome='sent' if metadata else 'empty',
         response_sha256=hashlib.sha256(body).hexdigest() if body else None)
     return row
+
+
+def current_observations(case):
+    """Fabricated current-report DATA only; no actual guard or native proof."""
+    row = source_observations('source-truncated'); del row['source_refusal']
+    row.update(scope=probe.CURRENT_SCOPE, current_source=case)
+    mode, metadata, body = probe._response_plan(probe.CURRENT_CASES[case], row['call'])
+    row['peer'].update(response_mode=mode, response_metadata_hex=metadata.hex(),
+        response_wire_bytes_written=len(metadata)+len(body), response_write_outcome='sent')
+    digest = row['call']['request_sha256']; replacement = case == 'request-replaced'
+    row['mutation'] = {'kind': case, 'request_bytes': row['call']['request_bytes'],
+        'original_sha256': digest, 'held_after_sha256': digest if replacement else 'c'*64,
+        'named_after_sha256': digest if replacement else 'c'*64,
+        'original_identity': [1, 2], 'held_after_identity': [1, 2],
+        'named_after_identity': [1, 3] if replacement else [1, 2], 'held_after_links': 0 if replacement else 1,
+        'guard_refusal': 'single-link regular file required' if replacement else 'held private fixture bytes changed',
+        'lease_snapshot_current': False,
+        **{key: True for key in ('named_same_json', 'source_directory_matches', 'guard_refused',
+            'readonly_request_lease', 'mutation_before_response', 'mutation_scopes_closed')}}
+    return row
+
+
+@contextmanager
+def mutation_files():
+    """Actual private project-local request and read-only lease; no VM or capsule."""
+    with tempfile.TemporaryDirectory(dir=probe.ROOT/'target', prefix='mailbox-current-') as directory, \
+            store.Directory.root() as root:
+        relative = Path(directory).relative_to(probe.ROOT).as_posix()
+        with root.walk(relative, private=True) as outer, \
+                root.walk(relative+'/provider-attempts/mailbox-call-unit', create=True, private=True) as staged:
+            raw = b'{"model":"fixture","input":["opaque"],"stream":true}'
+            staged.create_file('request.json', raw)
+            outer.create_file('received-request.raw', raw)
+            value = observations()['call']; value.update(work=staged.relative,
+                request_bytes=len(raw), request_sha256=hashlib.sha256(raw).hexdigest())
+            call = probe.parse_call(probe._json_frame(value)[4:])
+            with probe.HeldBytes(staged, 'request.json', raw, maximum=probe.MAX_REQUEST_BYTES) as held:
+                yield outer, staged, held, call, raw
 
 
 class FixedMainProbeControls(unittest.TestCase):
@@ -337,6 +376,106 @@ class FixedMainProbeControls(unittest.TestCase):
                     probe.probe('target/artifacts', source_refusal=case)
             with self.assertRaises(store.Refused):
                 probe.probe('target/artifacts', source_refusal='source-eof', parent_stop='parent-eof')
+
+    def test_current_fault_reply_plan_is_byte_for_byte_the_valid_positive(self):
+        call = observations()['call']; _, expected, body = probe._response_plan(b'G', call)
+        for case, command in probe.CURRENT_CASES.items():
+            mode, frame, actual = probe._response_plan(command, call)
+            self.assertEqual(mode, case); self.assertEqual(frame, expected); self.assertEqual(actual, body)
+
+    def test_reordered_request_keeps_extent_and_full_decoded_values(self):
+        raw = b'{"model":"fixture","input":["\\u03a9 \\u0001 $(literal)"],"stream":true}'
+        changed = probe._reordered_request(raw)
+        self.assertEqual(len(changed), len(raw)); self.assertNotEqual(changed, raw)
+        self.assertEqual(probe.strict_json(changed), probe.strict_json(raw))
+        for bad in (None, b'[]', b'{"only":1}', b' {"x":1,"y":2} '):
+            with self.subTest(bad=bad), self.assertRaises(store.Refused): probe._reordered_request(bad)
+
+    def test_actual_replacement_keeps_bytes_changes_named_inode_and_refuses_retained_guard(self):
+        with mutation_files() as (outer, staged, held, call, raw):
+            before = probe._identity(held.fd)
+            row = probe._mutate_request(outer, call, staged.fd, held.fd, raw, b'R', time.monotonic()+2)
+            self.assertEqual(row['original_identity'], before); self.assertEqual(row['held_after_identity'], before)
+            self.assertNotEqual(row['named_after_identity'], before); self.assertEqual(row['held_after_links'], 0)
+            self.assertEqual(os.pread(held.fd, 4096, 0), staged.read_file('request.json'))
+            self.assertEqual(staged.read_file('request.json'), raw)
+            self.assertEqual(row['guard_refusal'], 'single-link regular file required')
+            self.assertIs(row['mutation_scopes_closed'], True)
+            with self.assertRaises(store.Refused): held.check()
+
+    def test_actual_inode_rewrite_changes_only_json_spelling_and_refuses_retained_guard(self):
+        with mutation_files() as (outer, staged, held, call, raw):
+            before = probe._identity(held.fd)
+            row = probe._mutate_request(outer, call, staged.fd, held.fd, raw, b'M', time.monotonic()+2)
+            self.assertEqual(row['original_identity'], row['named_after_identity']); self.assertEqual(row['held_after_links'], 1)
+            self.assertEqual(probe._identity(held.fd), before)
+            changed = staged.read_file('request.json'); self.assertNotEqual(changed, raw)
+            self.assertEqual(len(changed), len(raw)); self.assertEqual(probe.strict_json(changed), probe.strict_json(raw))
+            self.assertEqual(os.pread(held.fd, 4096, 0), changed)
+            self.assertEqual(row['guard_refusal'], 'held private fixture bytes changed')
+            self.assertIs(row['mutation_scopes_closed'], True)
+            with self.assertRaises(store.Refused): held.check()
+
+    def test_foreign_work_or_non_readonly_lease_cannot_mutate_request(self):
+        with mutation_files() as (outer, staged, held, call, raw):
+            with self.assertRaises(store.Refused):
+                probe._mutate_request(outer, call, outer.fd, held.fd, raw, b'R', time.monotonic()+2)
+            fd = os.open('request.json', os.O_WRONLY | os.O_CLOEXEC, dir_fd=staged.fd)
+            try:
+                with self.assertRaises(store.Refused):
+                    probe._mutate_request(outer, call, staged.fd, fd, raw, b'M', time.monotonic()+2)
+            finally: os.close(fd)
+            self.assertEqual(staged.read_file('request.json'), raw)
+
+    def test_missing_verified_copy_or_expired_cut_refuses_before_mutation(self):
+        with mutation_files() as (outer, staged, held, call, raw):
+            with self.assertRaises(store.Refused):
+                probe._mutate_request(outer, call, staged.fd, held.fd, raw, b'M', time.monotonic()-1)
+            with self.assertRaises(store.Refused):
+                probe._mutate_request(outer, call, staged.fd, held.fd, raw+b' ', b'R', time.monotonic()+2)
+            self.assertEqual(staged.read_file('request.json'), raw)
+
+    def test_current_report_judge_accepts_only_its_scoped_faults(self):
+        for case in probe.CURRENT_CASES:
+            row = current_observations(case)
+            self.assertTrue(probe.qualifies_current_source(row))
+            self.assertFalse(probe.qualifies(row)); self.assertFalse(probe.qualifies_source_refusal(row))
+            self.assertFalse(probe.qualifies_parent_stop(row))
+
+    def test_current_guard_identity_or_byte_claims_cannot_be_fabricated(self):
+        for case in probe.CURRENT_CASES:
+            good = current_observations(case)
+            for key in good['mutation']:
+                row = copy.deepcopy(good); del row['mutation'][key]
+                with self.subTest(case=case, key=key): self.assertFalse(probe.qualifies_current_source(row))
+        for case, key, bad in (('request-replaced', 'named_after_identity', [1, 2]),
+                ('request-replaced', 'named_after_sha256', 'c'*64), ('request-mutated', 'held_after_sha256', 'b'*64),
+                ('request-mutated', 'named_after_identity', [1, 3]), ('request-mutated', 'named_same_json', False),
+                ('request-mutated', 'guard_refused', False), ('request-mutated', 'held_after_links', True),
+                ('request-replaced', 'original_identity', [True, 2]), ('request-replaced', 'mutation_scopes_closed', False)):
+            row = current_observations(case); row['mutation'][key] = bad
+            with self.subTest(case=case, key=key): self.assertFalse(probe.qualifies_current_source(row))
+
+    def test_current_refusal_requires_normal_reply_and_held_parent(self):
+        good = current_observations('request-mutated')
+        for key, bad in (('parent_input_held_before_source', False), ('parent_input_held_after_worker_join', False),
+                ('parent_post_execute_bytes', 1), ('answer_bytes', 0), ('source_refusal', 'source-eof')):
+            row = copy.deepcopy(good); row[key] = bad
+            with self.subTest(key=key): self.assertFalse(probe.qualifies_current_source(row))
+        for key, bad in (('response_mode', 'foreign'), ('response_sha256', 'f'*64), ('response_wire_bytes_written', True)):
+            row = copy.deepcopy(good); row['peer'][key] = bad
+            with self.subTest(peer=key): self.assertFalse(probe.qualifies_current_source(row))
+        row = copy.deepcopy(good); row['peer'].update(response_write_outcome='reader_closed', response_wire_bytes_written=0)
+        self.assertTrue(probe.qualifies_current_source(row))
+
+    def test_current_selectors_refuse_unknown_or_competing_stimuli_before_work(self):
+        with patch.object(store.Directory, 'root', side_effect=AssertionError('no work')):
+            for case in ('profile', '', True, [], 1):
+                with self.subTest(case=case), self.assertRaises(store.Refused):
+                    probe.probe('target/artifacts', current_source=case)
+            for extra in ({'source_refusal': 'source-eof'}, {'parent_stop': 'parent-eof'}):
+                with self.assertRaises(store.Refused):
+                    probe.probe('target/artifacts', current_source='request-replaced', **extra)
 
 
 if __name__ == '__main__': unittest.main()

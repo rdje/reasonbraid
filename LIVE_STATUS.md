@@ -57,7 +57,10 @@ holding the reply pipe until worker exit: canceled/reaped VM, no answer and
 incomplete output/final-CPU observations preserved, even with VM exit0.
 Private response EOF, foreign Call metadata and an incomplete declared body
 also refuse with no answer and consumed native joins while parent input stays
-open through worker exit. Changed-current-source qualification remains owned.
+open through worker exit. Actual current-request name replacement with identical
+bytes and same-inode equivalent-JSON rewrite also refuse with valid matching
+replies, no answer and consumed native joins. These are scoped request-file
+controls; original source coupling and full qualification remain owned.
 Original Rust Node/Call/source/grant/producer/composed/terminal qualification
 remains separately owned. No production-runtime/accounting or public-selection
 qualification follows from these diagnostics, publication DATA or joined stop.

@@ -3,6 +3,7 @@
 import array
 from contextlib import ExitStack, contextmanager
 import errno
+import fcntl
 import hashlib
 import json
 import os
@@ -33,6 +34,7 @@ from harness_mailbox_source_messages import response_frame, parse_response
 from harness_mailbox_startup_channel import CLOCK_STARTED
 from harness_mailbox_startup_wire import parse_preparation
 from harness_owned_child import kill_and_reap
+from harness_provider_fixture import HeldBytes
 from harness_serial_startup import BOOTSTRAP
 from harness_runtime_profile import relative_path
 import harness_private_store as store
@@ -45,6 +47,8 @@ PARENT_SCOPE = 'actual-fixed-mailbox-main-vm-sdk-parent-stop'
 PARENT_CASES = frozenset(('parent-eof', 'parent-extra'))
 SOURCE_SCOPE = 'actual-fixed-mailbox-main-vm-sdk-source-refusal'
 SOURCE_CASES = {'source-eof': b'E', 'source-foreign': b'F', 'source-truncated': b'T'}
+CURRENT_SCOPE = 'actual-fixed-mailbox-main-vm-sdk-current-source-refusal'
+CURRENT_CASES = {'request-replaced': b'R', 'request-mutated': b'M'}
 MAX_TERMINAL_BYTES = MAX_STREAM_BYTES+MAX_LIFECYCLE_BYTES
 MAIN = 'scripts/harness_mailbox_worker.py'
 STARTUP_MS = 30000
@@ -110,7 +114,8 @@ def _json_frame(row):
 
 def _response_plan(command, call):
     """Closed diagnostic bytes only. The original main/source grants nothing."""
-    modes = {b'G': 'response', b'C': 'cleanup', b'E': 'eof', b'F': 'foreign', b'T': 'truncated'}
+    modes = {b'G': 'response', b'C': 'cleanup', b'E': 'eof', b'F': 'foreign', b'T': 'truncated',
+             b'R': 'request-replaced', b'M': 'request-mutated'}
     if type(command) is not bytes or command not in modes:
         raise store.Refused('diagnostic response continuation refused')
     parse_call(_json_frame(call)[4:])
@@ -124,6 +129,108 @@ def _response_plan(command, call):
     metadata = response_frame({'protocol': 5, 'kind': 'mailbox_source_response', 'call': labels,
         'response_bytes': len(body)+(1 if command == b'T' else 0), 'response_sha256': hashlib.sha256(body).hexdigest()})
     return modes[command], metadata, body
+
+
+def _reordered_request(raw):
+    """Change JSON spelling only, preserving exact extent and decoded values."""
+    try:
+        if type(raw) is not bytes or not 1 <= len(raw) <= MAX_REQUEST_BYTES:
+            raise ValueError()
+        body = strict_json(raw)
+        if type(body) is not dict or len(body) < 2:
+            raise ValueError()
+        changed = json.dumps(dict(reversed(tuple(body.items()))), allow_nan=False,
+                             separators=(',', ':')).encode('ascii')
+        if len(changed) != len(raw) or changed == raw or strict_json(changed) != body:
+            raise ValueError()
+        return changed
+    except (ValueError, TypeError, UnicodeError, OverflowError):
+        raise store.Refused('same-extent equivalent diagnostic JSON required') from None
+
+
+def _identity(fd):
+    row = os.fstat(fd)
+    return [row.st_dev, row.st_ino]
+
+
+def _mutate_request(outer, call, work_fd, request_fd, original, command, cut):
+    """Fault only this diagnostic's actual private request; never a grant API."""
+    if command not in (b'R', b'M') or not call.work.startswith(outer.relative+'/provider-attempts/mailbox-call-'):
+        raise store.Refused('same private diagnostic request work required')
+    if (len(original) != call.request_bytes or hashlib.sha256(original).hexdigest() != call.request_sha256
+            or outer.read_file('received-request.raw', maximum=MAX_REQUEST_BYTES) != original):
+        raise store.Refused('verified original request copy required before diagnostic mutation')
+    owned_fds = []
+    with store.Directory.root() as root, root.walk(call.work, private=True) as staged:
+        owned_fds.extend((root.fd, staged.fd))
+        if _identity(staged.fd) != _identity(work_fd):
+            raise store.Refused('actual received request directory required')
+        with HeldBytes(staged, 'request.json', original, maximum=MAX_REQUEST_BYTES) as guard:
+            owned_fds.append(guard.fd)
+            before = _identity(guard.fd)
+            if before != _identity(request_fd) or os.get_inheritable(request_fd):
+                raise store.Refused('actual original request lease required')
+            if fcntl.fcntl(request_fd, fcntl.F_GETFL) & os.O_ACCMODE != os.O_RDONLY:
+                raise store.Refused('read-only original request lease required')
+            if time.monotonic() >= cut:
+                raise store.Refused('original diagnostic mutation cut expired')
+            if command == b'R':
+                staged.create_file('request-replacement.json', original, maximum=MAX_REQUEST_BYTES)
+                guard.check(); staged.check()
+                # Atomic name replacement, no transient missing name. The original
+                # bytes were copied and verified above; its actual FD remains held.
+                os.replace('request-replacement.json', 'request.json',
+                           src_dir_fd=staged.fd, dst_dir_fd=staged.fd)
+                os.fsync(staged.fd)
+            else:
+                changed = _reordered_request(original)
+                staged.check(); guard.check()
+                fd = os.open('request.json', os.O_WRONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC,
+                             dir_fd=staged.fd)
+                owned_fds.append(fd)
+                try:
+                    store.validate(fd, staged.device, directory=False, private=True)
+                    if _identity(fd) != before:
+                        raise store.Refused('same actual request inode required before write')
+                    offset = 0
+                    while offset < len(changed):
+                        if time.monotonic() >= cut:
+                            raise store.Refused('original diagnostic mutation cut expired')
+                        try:
+                            count = os.pwrite(fd, changed[offset:offset+65536], offset)
+                        except InterruptedError:
+                            continue
+                        if not 0 < count <= min(65536, len(changed)-offset):
+                            raise store.Refused('diagnostic request mutation made no progress')
+                        offset += count
+                    os.fsync(fd)
+                finally:
+                    os.close(fd)
+            held = os.pread(request_fd, MAX_REQUEST_BYTES+1, 0)
+            named = staged.read_file('request.json', maximum=MAX_REQUEST_BYTES)
+            if len(held) != len(original) or len(named) != len(original) or strict_json(named) != strict_json(original):
+                raise store.Refused('complete equivalent diagnostic request mutation required')
+            refusal = None
+            try:
+                guard.check()
+            except store.Refused as error:
+                refusal = str(error)
+            if refusal is None:
+                raise store.Refused('actual current request guard did not refuse mutation')
+            named_stat = os.stat('request.json', dir_fd=staged.fd, follow_symlinks=False)
+            row = {'kind': 'request-replaced' if command == b'R' else 'request-mutated',
+                'request_bytes': len(original), 'original_sha256': hashlib.sha256(original).hexdigest(),
+                'held_after_sha256': hashlib.sha256(held).hexdigest(), 'named_after_sha256': hashlib.sha256(named).hexdigest(),
+                'original_identity': before, 'held_after_identity': _identity(request_fd),
+                'named_after_identity': [named_stat.st_dev, named_stat.st_ino],
+                'held_after_links': os.fstat(request_fd).st_nlink, 'named_same_json': True,
+                'source_directory_matches': True, 'guard_refused': True, 'guard_refusal': refusal,
+                'readonly_request_lease': fcntl.fcntl(request_fd, fcntl.F_GETFL) & os.O_ACCMODE == os.O_RDONLY,
+                'mutation_before_response': True}
+            outer.create_file('request-held-after.raw', held, maximum=MAX_REQUEST_BYTES)
+            outer.create_file('request-named-after.raw', named, maximum=MAX_REQUEST_BYTES)
+    row['mutation_scopes_closed'] = _closed(owned_fds)
+    return row
 
 
 @contextmanager
@@ -215,6 +322,14 @@ def _peer(bridge_fd, cut, relative):
                 print(json.dumps(peer, separators=(',', ':')), flush=True)
                 command = _read(0, 1, cut)
                 mode, metadata, response = _response_plan(command, row)
+                if command in (b'R', b'M'):
+                    mutation = _mutate_request(work, labels, capsule._fds[0], capsule._fds[1], request, command, cut)
+                    try:
+                        capsule.check()
+                        mutation['lease_snapshot_current'] = True
+                    except store.Refused:
+                        mutation['lease_snapshot_current'] = False
+                    work.create_file('request-mutation.json', json.dumps(mutation).encode(), maximum=4096)
                 written, outcome = 0, 'empty'
                 if metadata:
                     work.create_file('diagnostic-response.frame', metadata, maximum=MAX_FRAME_BYTES+4)
@@ -223,11 +338,12 @@ def _peer(bridge_fd, cut, relative):
                         written = _write(writer._fd, metadata+response, cut)
                         outcome = 'sent'
                     except BrokenPipeError as error:
-                        if command != b'F':
+                        if command not in (b'F', b'R', b'M'):
                             raise
                         written = error.diagnostic_written_bytes
                         outcome = 'reader_closed'
-                capsule.check()
+                if command not in (b'R', b'M'):
+                    capsule.check()
                 fds = list(capsule._fds); capsule.close(); capsule = None
                 if not _closed(fds):
                     raise store.Refused('diagnostic source leases remain open')
@@ -279,7 +395,7 @@ def qualifies(row):
             and row['runtime_substitution'] is False and row['main_wrapper'] is False
             and row['node_original_qualified'] is False and row['source_grant_qualified'] is False
             and row['production_mailbox_qualified'] is False and row['full_verification'] is False
-            and 'error' not in row and 'parent_stop' not in row and 'source_refusal' not in row)
+            and 'error' not in row and not any(key in row for key in ('parent_stop', 'source_refusal', 'current_source')))
     except (KeyError, TypeError, ValueError, AttributeError, store.Refused):
         return False
 
@@ -327,7 +443,7 @@ def qualifies_parent_stop(row):
     try:
         peer = row['peer']
         return (_stopped_observations(row) and row['scope'] == PARENT_SCOPE and row['parent_stop'] in PARENT_CASES
-            and 'source_refusal' not in row
+            and 'source_refusal' not in row and 'current_source' not in row
             and peer['cleanup_only'] is True and peer['response_mode'] == 'cleanup'
             and type(peer['response_bytes']) is int and peer['response_bytes'] == 0
             and all(row[key] is True for key in ('parent_stimulus_after_full_request',
@@ -339,7 +455,7 @@ def qualifies_parent_stop(row):
 def qualifies_source_refusal(row):
     """Judge actual source refusal while parent input stays open. No use grant."""
     try:
-        if (not _stopped_observations(row) or row['scope'] != SOURCE_SCOPE or 'parent_stop' in row
+        if (not _stopped_observations(row) or row['scope'] != SOURCE_SCOPE or 'parent_stop' in row or 'current_source' in row
                 or row['source_refusal'] not in SOURCE_CASES
                 or not all(row[key] is True for key in ('source_stimulus_after_full_request',
                     'parent_input_held_before_source', 'parent_input_held_after_worker_join'))
@@ -380,18 +496,75 @@ def qualifies_source_refusal(row):
         return False
 
 
-def probe(artifact_relative, *, parent_stop=None, source_refusal=None):
+def qualifies_current_source(row):
+    """Judge actual current-request faults, never original source permission."""
+    try:
+        if (not _stopped_observations(row) or row['scope'] != CURRENT_SCOPE
+                or any(key in row for key in ('parent_stop', 'source_refusal'))
+                or row['current_source'] not in CURRENT_CASES
+                or not all(row[key] is True for key in ('source_stimulus_after_full_request',
+                    'parent_input_held_before_source', 'parent_input_held_after_worker_join'))
+                or type(row['parent_post_execute_bytes']) is not int or row['parent_post_execute_bytes'] != 0):
+            return False
+        peer, mutation, case = row['peer'], row['mutation'], row['current_source']
+        call = parse_call(_json_frame(row['call'])[4:])
+        if (mutation['kind'] != case or mutation['original_sha256'] != call.request_sha256
+                or type(mutation['request_bytes']) is not int or mutation['request_bytes'] != call.request_bytes
+                or not all(mutation[key] is True for key in ('named_same_json', 'source_directory_matches',
+                    'guard_refused', 'readonly_request_lease', 'mutation_before_response', 'mutation_scopes_closed'))
+                or type(mutation['lease_snapshot_current']) is not bool
+                or type(mutation['held_after_links']) is not int):
+            return False
+        identities = [mutation[key] for key in ('original_identity', 'held_after_identity', 'named_after_identity')]
+        if any(type(value) is not list or len(value) != 2
+                or any(type(item) is not int or not 0 < item < 2**64 for item in value) for value in identities):
+            return False
+        if identities[0] != identities[1]:
+            return False
+        if case == 'request-replaced':
+            current = (identities[2] != identities[0] and mutation['held_after_links'] == 0
+                and mutation['held_after_sha256'] == mutation['named_after_sha256'] == call.request_sha256
+                and mutation['guard_refusal'] == 'single-link regular file required')
+        else:
+            current = (identities[2] == identities[0] and mutation['held_after_links'] == 1
+                and mutation['held_after_sha256'] == mutation['named_after_sha256'] != call.request_sha256
+                and type(mutation['named_after_sha256']) is str
+                and DIGEST.fullmatch(mutation['named_after_sha256']) is not None
+                and mutation['guard_refusal'] == 'held private fixture bytes changed')
+        encoded = peer['response_metadata_hex']
+        if (not current or type(encoded) is not str or not 10 <= len(encoded) <= 2*(MAX_FRAME_BYTES+4)
+                or peer['cleanup_only'] is not False or peer['response_mode'] != case
+                or type(peer['response_bytes']) is not int or type(peer['response_wire_bytes_written']) is not int):
+            return False
+        frame = bytes.fromhex(encoded)
+        if len(frame) != int.from_bytes(frame[:4], 'big')+4:
+            return False
+        metadata = parse_response(frame[4:]); body = full_response(ANSWER)
+        total, written = len(frame)+len(body), peer['response_wire_bytes_written']
+        return (metadata.call == call and metadata.response_bytes == peer['response_bytes'] == len(body)
+            and metadata.response_sha256 == peer['response_sha256'] == hashlib.sha256(body).hexdigest()
+            and ((peer['response_write_outcome'] == 'sent' and written == total)
+                or (peer['response_write_outcome'] == 'reader_closed' and 0 <= written < total)))
+    except (KeyError, TypeError, ValueError, AttributeError, store.Refused):
+        return False
+
+
+def probe(artifact_relative, *, parent_stop=None, source_refusal=None, current_source=None):
     relative_path(artifact_relative)
     if parent_stop is not None and (type(parent_stop) is not str or parent_stop not in PARENT_CASES):
         raise store.Refused('fixed diagnostic parent-stop case required')
     if source_refusal is not None and (type(source_refusal) is not str or source_refusal not in SOURCE_CASES):
         raise store.Refused('fixed diagnostic source-refusal case required')
-    if parent_stop is not None and source_refusal is not None:
+    if current_source is not None and (type(current_source) is not str or current_source not in CURRENT_CASES):
+        raise store.Refused('fixed diagnostic current-source case required')
+    if sum(value is not None for value in (parent_stop, source_refusal, current_source)) > 1:
         raise store.Refused('one fixed diagnostic stimulus required')
     relative = 'target/harness-gateway-probes/mailbox-fixed-main/'+uuid.uuid4().hex
     raw = sample_bytes()
     source_hash = hashlib.sha256((ROOT/MAIN).read_bytes()).hexdigest()
-    scope_kind = SOURCE_SCOPE if source_refusal is not None else PARENT_SCOPE if parent_stop is not None else SCOPE
+    private_fault = source_refusal is not None or current_source is not None
+    scope_kind = (CURRENT_SCOPE if current_source is not None else SOURCE_SCOPE if source_refusal is not None
+                  else PARENT_SCOPE if parent_stop is not None else SCOPE)
     report = {'scope': scope_kind, 'work': relative, 'artifacts': artifact_relative,
         'input_bytes': len(raw), 'input_sha256': hashlib.sha256(raw).hexdigest(),
         'main_source_sha256': source_hash, 'runtime_substitution': False, 'main_wrapper': False,
@@ -401,6 +574,9 @@ def probe(artifact_relative, *, parent_stop=None, source_refusal=None):
         report['parent_stop'] = parent_stop
     if source_refusal is not None:
         report['source_refusal'] = source_refusal
+    if current_source is not None:
+        report['current_source'] = current_source
+    if private_fault:
         report['parent_post_execute_bytes'] = 0
     worker = peer = None
     worker_joined = False
@@ -482,11 +658,12 @@ def probe(artifact_relative, *, parent_stop=None, source_refusal=None):
                             or ready_peer.get('final_user_matches') is not True):
                         raise store.Refused('actual full request/source peer acknowledgement required')
                     if parent_stop is None:
-                        command = b'G' if source_refusal is None else SOURCE_CASES[source_refusal]
-                        if source_refusal is not None:
+                        command = (CURRENT_CASES[current_source] if current_source is not None
+                                   else SOURCE_CASES[source_refusal] if source_refusal is not None else b'G')
+                        if private_fault:
                             report['parent_input_held_before_source'] = not incoming.closed
                         _write(peer.stdin.fileno(), command, cut); peer.stdin.close()
-                        if source_refusal is not None:
+                        if private_fault:
                             report['source_stimulus_after_full_request'] = True
                     else:
                         report['peer_alive_before_stimulus'] = peer.poll() is None
@@ -516,7 +693,7 @@ def probe(artifact_relative, *, parent_stop=None, source_refusal=None):
                     report['lifecycle'] = lifecycle.as_value() if lifecycle is not None else None
                     work.create_file('terminal.frames', bytes(terminal), maximum=MAX_TERMINAL_BYTES)
                     report.update(answer_stream_bytes=len(answer), terminal_frame_count=frames)
-                    if parent_stop is None and source_refusal is None:
+                    if parent_stop is None and not private_fault:
                         result = decode_answer_frames(scope, 1, bytes(answer))
                         if result['kind'] != 'answer':
                             raise store.Refused('actual diagnostic answer required')
@@ -552,6 +729,8 @@ def probe(artifact_relative, *, parent_stop=None, source_refusal=None):
                         raise BaseExceptionGroup('diagnostic native cleanup failed',
                             ([original] if original is not None else [])+errors)
                 report['peer'] = strict_json(work.read_file('peer-observations.json', maximum=4096))
+                if current_source is not None:
+                    report['mutation'] = strict_json(work.read_file('request-mutation.json', maximum=4096))
                 report['provider_posts'] = len(fixture['requests'])
         except BaseException as error:
             report['error'] = ''.join(traceback.format_exception(error))
@@ -566,7 +745,8 @@ def probe(artifact_relative, *, parent_stop=None, source_refusal=None):
         report['private_lookups_empty'] = all(not list((ROOT/relative/name).iterdir()) for name in ('worker-lookup', 'peer-lookup'))
         report['credential_unopened'] = not (ROOT/relative/'credentials/unopened.key').exists()
     report['parent_descriptors_closed'] = _closed(parent_fds)
-    judge = qualifies_source_refusal if source_refusal is not None else qualifies_parent_stop if parent_stop is not None else qualifies
+    judge = (qualifies_current_source if current_source is not None else qualifies_source_refusal
+             if source_refusal is not None else qualifies_parent_stop if parent_stop is not None else qualifies)
     report['diagnostic_qualified'] = judge(report)
     (ROOT/relative/'report.json').write_text(json.dumps(report, indent=2)+'\n')
     return report
@@ -587,8 +767,11 @@ if __name__ == '__main__':
     elif len(sys.argv) == 4 and sys.argv[1] == '--source-refusal':
         result = probe(sys.argv[3], source_refusal=sys.argv[2]); print(json.dumps(result, indent=2))
         raise SystemExit(0 if result['diagnostic_qualified'] else 1)
+    elif len(sys.argv) == 4 and sys.argv[1] == '--current-source':
+        result = probe(sys.argv[3], current_source=sys.argv[2]); print(json.dumps(result, indent=2))
+        raise SystemExit(0 if result['diagnostic_qualified'] else 1)
     elif len(sys.argv) == 2:
         result = probe(sys.argv[1]); print(json.dumps(result, indent=2))
         raise SystemExit(0 if result['diagnostic_qualified'] else 1)
     else:
-        raise SystemExit('mailbox artifact directory; optional --parent-stop CASE or --source-refusal CASE')
+        raise SystemExit('mailbox artifact directory; optional --parent-stop/--source-refusal/--current-source CASE')

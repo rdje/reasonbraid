@@ -69,6 +69,7 @@ fn mailbox_consumer_input_files_retain_incomplete_and_completed_claims_without_o
     let (fixture, operator, request, certificate) = setup();
     let slot = Arc::new(InputFilesSlot {
         resource: OnceLock::new(),
+        dispatch: OnceLock::new(),
         held: AtomicBool::new(false),
         ready_held: AtomicBool::new(false),
     });

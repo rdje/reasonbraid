@@ -10,6 +10,7 @@ use crate::node::mailbox::host::startup::mailbox_operator_sources::operator_file
 
 pub(super) struct InputFilesSlot {
     resource: OnceLock<Arc<BoundInputs>>,
+    dispatch: OnceLock<Arc<dispatch::DispatchSlot>>,
     ready_held: AtomicBool,
     held: AtomicBool,
 }
@@ -117,6 +118,7 @@ impl PreparedMailboxHostConsumer {
         let startup = &child.launch.channel.environment.sources.startup;
         let slot = Arc::new(InputFilesSlot {
             resource: OnceLock::new(),
+            dispatch: OnceLock::new(),
             held: AtomicBool::new(false),
             ready_held: AtomicBool::new(false),
         });
@@ -205,6 +207,7 @@ impl PreparedMailboxHostConsumer {
 #[cfg(all(test, any(target_os = "macos", target_os = "linux")))]
 mod tests;
 
+mod dispatch;
 mod ready;
 #[cfg(all(test, any(target_os = "macos", target_os = "linux")))]
 mod source_fixture;

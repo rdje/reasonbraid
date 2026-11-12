@@ -4499,7 +4499,9 @@ consumer.check_input_files().await?;
 // Requires the actual original publisher's export on its opposite endpoint.
 consumer.receive_ready().await?; // Retains native reader/files before SQL waits.
 consumer.check_ready().await?;
-// Original handoff qualification and fresh source-use grants remain separate.
+node.publish_mailbox_source_dispatch(&consumer).await?; // Same original Node; fresh CheckStart.
+consumer.check_source_dispatch().await?; // As-of custody, no renewed server authorization.
+// Successful producer-backed original handoff/grant qualification remains pending.
 ```
 
 A terminal Rust file-set owner now retains the complete physical input set:
@@ -4556,8 +4558,9 @@ later cut. Two native controls pass against the existing independent Python
 parser, alongside the three affected Ready controls, with actual pipe peers
 joined and their private bytecode lookup empty.
 
-This transport has no public consumer-use method. Its retained native writer
-now derives the exact input set and Call from the same completed Ready job and
+The Node's same-original publication method reaches this transport after fresh
+central/local checks. Its retained native writer derives the exact input set
+and Call from the same completed Ready job and
 uses that source process's actual retained Ready and immutable cut. The actual
 native handle is stored before registration releases I/O. Only terminal file,
 source, key, pair and captured channel-lease guards enter the native closure;
@@ -4600,10 +4603,54 @@ grant. A reserved non-listening loopback port admits no HTTP peer; consumed
 source exit1 after publication/cleanup and source exit0 after revoked/no-write
 EOF supply no completion or known-unused proof. Every actual child and native
 handle is joined. Each child uses a fresh private Python lookup, and the publisher
-lookup stays empty through its join. Original fresh central/local
-admission must still bind this same consumer before invocation. Parsed Ready,
-physical bytes and local flags grant no provider, VM, paid, accounting or refund
-authority. Original producer/execution, composed and full proof remain separate.
+lookup stays empty through its join. Parsed Ready, physical bytes and local
+flags grant no provider, VM, paid, accounting or refund authority. Original
+producer/execution, composed and full proof remain separate.
+
+The original admission/publication API is now implemented and typechecked.
+`node.publish_mailbox_source_dispatch(&consumer)` accepts only that same
+original consumer. Another Node refuses before consuming its claim. The actual
+original input slot retains the once claim before SQL or network waits. It
+derives command, tenant and recipient from the original command, captures the
+current channel pin, sends a fresh CheckStart and retains the actual reply.
+Caller-supplied metadata, Ready, labels, channel, key, descriptors or a new cut
+cannot enter this API.
+
+Current original Ready/input/key/budget/pair/source/cut checks surround waits
+and native publication. The registered writer and its resources stay retained
+if the observer is dropped. A successful return describes one completed local
+publication after actual writer join and final current checks; it is not a
+portable permit for another source or later use. An operation failure freezes
+its exact first cause and stops further key/source admission without retiring
+storage before actual jobs join.
+
+The consumer exposes retained inspection and an as-of check:
+
+```rust
+let check_data = consumer.source_dispatch_server_check_data(); // Actual reply DATA, including refusal.
+let first_failure = consumer.source_dispatch_failure();       // Same retained Arc, if any.
+consumer.check_source_dispatch().await?;                      // Requires completed original publication.
+consumer.finish_child_cleanup().await?;                      // Recovery uses the same root-owned jobs.
+```
+
+The check does not renew server authorization, and a later closing refusal does
+not rewrite the original publication's history. Failed operations return
+`MailboxHostError::SourceDispatchFailed`; its error source and the retained
+failure accessor preserve the original cause through cleanup. A spent claim
+returns `SourceDispatchClaimed`; incomplete prerequisites and a refused fresh
+check remain distinct causes. Metadata inspection cannot complete the claim.
+
+Three focused terminal claim/resource controls pass, and the five affected
+file/certificate controls remain green. Lost aliases retain the same actual job
+owner without a cycle, foreign jobs refuse, and the exact first refusal survives
+later errors and native cleanup. Copied StartChecked DATA plus a current
+controlled channel pin still cannot produce missing native Ready: the writer
+refuses, no Child or publication appears, and the claim remains spent.
+These controls do not execute an original Node/SQL admission or network
+CheckStart request. Successful producer-backed original grant, revoked/canceled/
+expired/SQL-wait paths and full qualification remain separately owned. The next
+implementation prerequisite is actual producer execution; the default mailbox
+worker still performs preparation and EOF cleanup.
 
 Root cleanup stops the original source and consumes the Ready reader along with
 its other actual handles before retiring key storage. A focused control runs the

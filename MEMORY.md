@@ -2,9 +2,9 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: REASONBRAID-REPAIR-1384 (exact hash via Git).
+- latest_commit: REASONBRAID-CLEANUP-0015 (exact hash via Git).
 - run_state: Full PNT; focused implementation slices, full verification separately owned.
 - active_work_unit: `PEER-COLLAB` → frontier `.4.4.6.4.2.2` (`pending`).
-- next_action: Original once raw mailbox request read and bounded private per-Call work/request/certificate staging from actual retained producer inputs, no caller body/path/Call/cut/FD owner. Retain original read/first errors/cleanup across cancellation. Then protocol5 Call/source-slot publication4.2.3, actual publisher eight-lease export4.2.4, composition4.2.5 and consumer continuation. Actual execution4.3 stays gated.
-- in_flight_uncommitted: none; R1384 corrected inference.out/native FileIO custody and seven focused controls recorded in owning leaf. Daily artifact cleanup is due at the next clean boundary before request staging.
+- next_action: Original producer request read/private staged Call4.4.6.4.2.2; first review canonical frame reader and decompose cohesive read-lifecycle/staging slices. Retain active I/O before read; cleanup must retain outer source/VM/file scopes until borrowed reader ends. Actual requests read inference.out, responses write inference.in. Then original Call/source-slot publication4.2.3 and publisher export4.2.4 before consumer continuation.
+- in_flight_uncommitted: none after CLEANUP0015 normal commit/brief0/clean; daily review clock2026-11-12T00:00:59Z, all artifacts retained. Two own RAM labels corrected; broader candidate review owned/P2 post-feature4.4.9.3.
 - blockers: No access blocker to next producer preparation slice. Guest publisher exports to source; never Rust source-end send. Original coupling `PEER-COLLAB.4.4.6.3.2.4.2.2.3.2.2.2`/fresh grant `PEER-COLLAB.4.4.6.3.2.4.2.3`, original Call/SQL positives, historical P1/VM/provider/paid/composed/full/remote scopes stay separately owned.

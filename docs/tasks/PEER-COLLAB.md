@@ -38326,6 +38326,20 @@ silently promoted.
             establish this larger composed fixture's new runtime result.
           Acceptance: consume actual native receipt/log; fix any exposed defect
             in owned slices before claiming twelve-family composed qualification.
+        - ID: `PEER-COLLAB.4.4.9.3`
+          Status: `pending`
+          Priority: P2 after agreed mailbox implementation, before broad RAM/
+            checkpoint qualification; repo-local engineering owns closure.
+          Trigger: CLEANUP0015 corrects own R1381/R1382 memory_pressure display
+            labels. Earlier candidate records may use similar language; their
+            metric and retained evidence have not yet been classified.
+          Goal: bounded review of retained mailbox RAM preflight claims against
+            the canonical macOS meminfo/physical-capacity decision. Correct any
+            confirmed misleading metric labels without reconstructing absent
+            historical samples or attributing failures to RAM without evidence.
+          Acceptance: exact candidate/evidence classifications and corrections
+            committed; native pressure percentages never imply physical usage.
+            No broad history audit between implementation slices (doctrine22).
       - ID: `PEER-COLLAB.4.4.10`
         Status: `done` — REPAIR-1063; source candidate falsified, existing
           permanent response/rollback qualified, no production repair
@@ -41962,6 +41976,36 @@ silently promoted.
                                     material retained, removed0 paths/0 bytes.
                                     Latest clock2026-11-10T23:47:57Z. Resume
                                     fixed source main/parent reader4.2.
+                                - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.14`
+                                  Status: `done` — CLEANUP0015; all retained,0 removed
+                                  Owner: REASONBRAID-CLEANUP-0015 before census/
+                                    generated output/docs; cleanb0a52fe7/brief0,
+                                    normal hooks247s/five Python modules green.
+                                  Goal: due daily safe artifact review before
+                                    continued producer request work; last cleanup
+                                    2026-11-10T23:47:57Z is now more than24h old.
+                                  Acceptance: unchanged public PG/fixture dry
+                                    censuses, legacy/current Rust/root bin/log
+                                    listings, native exits/lengths/hashes/NUL
+                                    extents consumed. Delete only proven safe;
+                                    preserve cited/ambiguous artifacts and record
+                                    actual clock/results/book/normal clean commit.
+                                  Documentation ownership: correct two own R1381/
+                                    R1382 pressure-display percentages mislabeled
+                                    as physical availability; no historical RAM
+                                    usage/peak or failure attribution is recoverable.
+                                    Schedule bounded remaining review after feature.
+                                  Scope: tracked November6 driver with fresh
+                                    repository-volume output under target/
+                                    cleanup_2026-11-12, native read-only OS process
+                                    visibility. No cargo clean, retirement flag,
+                                    manual PG deletion or other-repository write.
+                                  Result: four native exits0/empty stderr; receipts/
+                                    lengths/hashes/NUL/locality verified. PG386/0
+                                    retirable, browser22+console18/0 reducible;
+                                    cache2274/top2610 names, all retained. Latest
+                                    clock2026-11-12T00:00:59Z. Corrected two RAM
+                                    labels; bounded review deferred to4.4.9.3.
         - ID: `PEER-COLLAB.4.4.13.5`
           Status: `active`
           Owner: repo-local engineering; P2 after publication/browser repair.
@@ -42168,7 +42212,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.2.2` | `pending` | R1384 actual inference.out/native FileIO input custody passes7 focused controls after two independent RED/GREEN repairs; next once raw request/staged Call, daily cleanup due before continuation |
+| 1 | `PEER-COLLAB.4.4.6.4.2.2` | `pending` | Actual original request read/private staged Call after R1384 retained producer inputs and CLEANUP0015; then Call/source-slot publication/export before consumer continuation; no helper-only split |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -75783,8 +75827,11 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   unchanged. Corrected bank0/23.077858s; added explicit retain-before-I/O signal,
   final7 above. Full logs/native receipts retained under
   target/mailbox-source-preparation-writer_2026-11-12/{focused-jhcvipv1,
-  focused-chahbpkv,focused-seq585vi,final-ucprqjp9}/. Initial host available75%,
-  before build70%, jobs1/testthreads1; no measured peak or benchmark claim.
+  focused-chahbpkv,focused-seq585vi,final-ucprqjp9}/. Native memory_pressure
+  display was75% initially/70% before build; these are pressure-tool output,
+  not measured physical RAM availability or usage (label corrected by
+  CLEANUP0015,2026-11-12). Jobs1/testthreads1; historical physical-use/peak
+  samples were not captured. No benchmark or RAM-cause claim.
   Broad verification remains separately owned, no full suite between slices.
 - [x] **LOCKSTEP** — exactly8 reviewed Rust sources including one new native
   writer module advance selected475 to476. Scoped record diff changes only those
@@ -75853,8 +75900,11 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   new path supplied by a caller and writes no work material. Actual source/native
   writer behavior unchanged; existing field initializers merely gain empty once
   slot. Focused check native log/receipt retained at
-  target/mailbox-work-certificate_2026-11-12/focused-ubatr36l/. Host available72%
-  before compile, jobs1/testthreads1; no peak-memory or benchmark claim. No broad
+  target/mailbox-work-certificate_2026-11-12/focused-ubatr36l/. Native
+  memory_pressure display was72% before compile, not measured physical RAM
+  availability or usage (label corrected by CLEANUP0015,2026-11-12). Historical
+  physical-use/peak samples were not captured; jobs1/testthreads1, no benchmark
+  or RAM-cause claim. No broad
   between-slice verification; actual original canceled/current SQL positives and
   full checks remain owned and unclaimed.
 - [x] **LOCKSTEP** — exactly13 reviewed Rust inputs, three new modules; selected
@@ -76023,3 +76073,42 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   ownership. Cleanup due at next clean boundary. No external-repo/submodule
   write, push or new source/Node/VM/provider/paid qualification.
 - Commit: REASONBRAID-REPAIR-1384 (leaf PEER-COLLAB.4.4.6.4.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.14
+
+- Change record: 2026-11-12 | REASONBRAID-CLEANUP-0015 | Complete daily safe artifact review and correct two pressure-display labels
+- Behavior: due daily review retains all cited/ambiguous artifacts; no deletion.
+  Corrects two own R1381/R1382 memory_pressure percentages previously labeled
+  physical availability. Canonical meminfo/physical-capacity policy remains
+  unchanged; absent historical physical-use samples are not reconstructed.
+- Limits: read-only public censuses and name listings, not payload integrity,
+  repository-wide obsolescence proof or broader historical RAM audit. Candidate
+  older RAM labels remain unclassified, owned/P2 after feature under4.4.9.3.
+  No test failure is attributed to RAM; no qualification changes.
+- Documentation: current
+- [x] **OWNERSHIP / ROOT CAUSE** — cleanb0a52fe7/brief0 before selecting due
+  cleanup, latest prior clock2026-11-10T23:47:57Z. Existing unchanged tracked
+  November6 review driver with fresh target output and native read-only process
+  visibility supplies the public guard results. During review, canonical macOS
+  RAM decision exposes two own mislabeled pressure-tool percentages; own the
+  exact doc correction before editing, schedule bounded remaining review rather
+  than a between-slice history campaign.
+- [x] **FOCUSED CHECK / ADDRESSED** — four actual native commands exit0 with
+  empty stderr: PG dry census20.753917958s,386 kept/0 retirable/no modeled stray;
+  browser+console dry census0.190411458s,22+18 fixtures/2199124 retained bytes/
+  0 reproducible payload/0 reducible. Required legacy/current Rust names
+  2274/291507 bytes21.968437542s, top-level bin/log2610/118199 bytes0.024561500s.
+  Native receipts/logs, exact driver SHA/scope, root list and independent retained
+  lengths/SHA256/NUL/locality checks under target/cleanup_2026-11-12/
+  review-s94uu56r/. verified.json clock2026-11-12T00:00:59Z; all4 native statuses
+  and hashes/extents checked after completion. Five Rust roots present; optional
+  target/cargo-build/release explicitly absent. Removed0 paths/0 bytes.
+- [x] **NO REGRESSION / LOCKSTEP** — no retirement flag, cargo clean, manual PG
+  deletion, external-repo/submodule write, guard/source/premise change or push.
+  Names alone prove neither obsolescence nor payload integrity, so retain all.
+  Frozen reproduction docs/tasks/artifacts/peer-collab/cleanup_2026_11_12/README.md;
+  overwrite latest-only artifact clock, correct two exact RAM record labels,
+  advance frontier/index/MEMORY to producer request4.2.2, derive book/normal
+  integrity hooks. Historical physical-use/peak and causes remain unclaimed.
+- Commit: REASONBRAID-CLEANUP-0015 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.14).

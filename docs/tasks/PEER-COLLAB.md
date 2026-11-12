@@ -39385,7 +39385,7 @@ silently promoted.
                           book now distinguish actual mechanics from stronger
                           author duties. No gate/policy or runtime change.
               - ID: `PEER-COLLAB.4.4.6.4.3.4.3`
-                Status: `pending`
+                Status: `active`
                 Goal: consume original producer-backed Node/SQL/fresh grant,
                   source handoff and agreement/composed obligations from exact
                   original runtime evidence, decomposing before further code.
@@ -39393,6 +39393,91 @@ silently promoted.
                   alias/native join and first-error controls close only actual
                   qualified original owners. Coordinate receiving composition5;
                   no DATA/grant/refund/public activation or full9 promotion.
+                Decomposition before code:1 actual original Node received Call
+                  and held request/operator association;2 original budget and
+                  credential/input association;3 actual producer handoff/Ready
+                  and fresh per-call grant;4 composed original agreement and
+                  first-error/native-join controls. Terminal reception remains5.
+                - ID: `PEER-COLLAB.4.4.6.4.3.4.3.1`
+                  Status: `done`
+                  Owner: REASONBRAID-REPAIR-1414 before changes; cleanb1297a4a,
+                    R1413 normal hooks233s/brief0/native handoff OK/main ahead134.
+                    Previous goal turn progress: acceptance scope corrected and
+                    selected native proof2 closed with exact scoped evidence.
+                  Goal: actual original Node/fixed main/pinned VM/SDK full-input
+                    Call reception and same-original private request/operator
+                    custody, with original cut/hold and actual cleanup retained.
+                  Acceptance: selected native original received Call/current
+                    request, complete aliases/handle loss, policy revoke/restore,
+                    canceled SQLite current check and SQL held across immutable
+                    first call cut, duplicate/capacity refusal and joined stop.
+                    No copied Call constructor or diagnostic peer substitutes;
+                    no credential read, source-use grant, answer/accounting or
+                    full9/public activation claim. Review relevant tests/book.
+                  Native finding/owned repair: initial actual job exits101 at
+                    Call decode, not VM/bootstrap. Retained actual394404-byte
+                    input has original output hold10; actual489410-byte request
+                    asks2048 and final user exactly matches original. Rust's
+                    above-original-hold refusal is correct; initial new positive
+                    fixture was undersized for pinned synthetic SDK. Preserve
+                    explicit native low-cap refusal/no alias/no retry case and
+                    set only positive original policy/root/hold output to2048.
+                    No product cap/check changes. Full failed log/receipt/fixture
+                    and bounded cap-diagnosis.json under native-call-znhypqn8 in
+                    target/mailbox-original-call_2026-11-12/. Native census OK.
+                  Follow-up actual failure: signoff-call-xiurjmgb exits101;
+                    explicit low-cap refusal passes, sufficient-hold original
+                    receives Call/request and passes alias/policy/canceled SQL
+                    checks. Post-cut SQL check refuses but exact Expired-only
+                    assertion fails. Preserve real error on next run; Source
+                    refusal can precede local post-wait expiry as original child
+                    also stops at its cut. Do not erase that earlier cause or
+                    infer successful work. Require actual refusal across wait
+                    and fresh original check Expired; retain requested native
+                    fixtures for independent raw input/request/journal readback.
+                  Resolution: actual final narrow check reports Source IO
+                    TimedOut/original mailbox channel cut expired. After Ready's
+                    current SQL wait, received.check_local reaches physical
+                    check_call/remaining(cut), mapping that exact timeout to
+                    Source; fresh entry instead returns Expired. Earlier child
+                    stop was a hypothesis, not the established cause. Assert
+                    exact IO kind rather than accepting arbitrary source errors.
+                  Result: final selected native control passes both actual
+                    above-hold refusal and sufficient-hold Call/request custody;
+                    original full65536-body input394410/request489416 independently
+                    rederived, aliases/current policy/SQL cancellation/first-cut
+                    timeout/full hold/native joins preserved. No credential read
+                    or producer/source grant/answer/accounting qualification.
+                  Commit-integrity extension owned by same R1414 slice before
+                    rotation: first normal commit exits1 solely LEDGER-RUNWAY,
+                    LIVE_STATUS54982 bytes leaves18 under55000 versus p90 entry
+                    348. Existing public plan retires5 historical records to
+                    derived3480 runway; preserve current snapshot/prefix and
+                    prove complete preimage reconstruction from exact Git
+                    predecessor. No threshold/policy/runtime change or pivot.
+                - ID: `PEER-COLLAB.4.4.6.4.3.4.3.2`
+                  Status: `pending`
+                  Goal: original received Call/request and same-original once
+                    local budget/credential/input binding with foreign/current/
+                    canceled/expired/alias controls and native custody retained.
+                  Acceptance: actual original full hold/cut/once association,
+                    current files/private key and bounded concrete consumer;
+                    no source-use/paid/refund authority from phases or DATA.
+                - ID: `PEER-COLLAB.4.4.6.4.3.4.3.3`
+                  Status: `pending`
+                  Goal: actual publisher/source eight-lease handoff, producer
+                    preparation/Ready agreement and fresh original per-call
+                    Node/SQL/server grant, with native refusal/cancel joins.
+                  Acceptance: same actual original owners/endpoint/received
+                    leases/current key/cut; no grant from source Ready or hashes.
+                - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4`
+                  Status: `pending`
+                  Goal: compose original Node/request/budget/source agreement,
+                    protected response and first-error/native-join controls,
+                    coordinating original terminal receiver5 without substituting
+                    answer/lifecycle/sidecar DATA for original completion.
+                  Acceptance: actual consumed scoped native receipts and joins;
+                    no source usage/refund/full9/public qualification promotion.
         - ID: `PEER-COLLAB.4.4.6.5`
           Status: `pending`
           Goal: compose actual host seam with Node5.5.2.2.2 start phase under same
@@ -43356,7 +43441,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.3.4.3` | `pending` | Selected current Rust publication and actual pinned fixed-main VM/SDK positive/parent/private/current-request controls complete with scoped receipts/joins; supporting P2 documentation mismatch fixed, executable gate unchanged/15 controls pass. Next scope/decompose original producer-backed Node/SQL/fresh grant/source handoff/agreement/composed proof from actual owners; fresh RAM admission before material jobs. Terminal reception5/full9/public selection remain open |
+| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.2` | `pending` | Actual original Rust Node/fixed main/pinned VM/SDK Call and request/operator custody now pass full65536-body positive and above-original-hold refusal, alias/current policy/canceled SQL/first-cut timeout/full hold/native joins. Next original budget/credential/input association with foreign/current/cancel controls; fresh RAM admission before material jobs. Source handoff/grant/agreement3–4, terminal reception5/full9/public selection remain open |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -79641,3 +79726,123 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   Runtime/selected/mailbox source records and qualification ids remain unchanged.
   Normal mandatory hooks/commit/brief0/native clean handoff before next slice.
 - Commit: REASONBRAID-REPAIR-1413 (leaf PEER-COLLAB.4.4.6.4.3.4.2.2.2.2.3).
+
+
+## Commit acceptance — PEER-COLLAB.4.4.6.4.3.4.3.1
+
+- Change record: 2026-11-12 | REASONBRAID-REPAIR-1414 | Prove original Node Call and private request custody through the pinned VM/SDK
+- Behavior: add one explicit ignored native control using actual original Node,
+  controlled central HTTP/real SQLite, unchanged fixed main/pinned firmware/SDK
+  and original full65536-byte body. Real Call receipt and same-original private
+  request/operator factory pass, including once/concurrent claims, complete
+  aliases, policy revoke/restore, canceled current SQL and held SQL past the
+  immutable first Call cut. Native jobs/direct child waits are consumed. Keep
+  actual above-hold request refusal as the paired negative. Production code,
+  image/runtime/SDK pins, worker/source snapshots and protocol remain unchanged.
+- Limits: full body, not the separate413136 maximum-envelope diagnostic. These
+  controlled central replies are not actual issuer/PG/TLS authorization proof.
+  Received protocol Call/request custody is not original budget-call binding,
+  credential/source-use/producer grant, response/answer/terminal completion,
+  usage/refund, production/public selection or full9 verification. Original
+  source/input/credential binding2, handoff/fresh grant3/agreement4 and terminal
+  PEER-COLLAB.4.4.6.5 remain owned. Joined stop/direct exit1 does not prove VM
+  success, known unused work or accounting credit. Sampled RAM is no peak bound.
+- Documentation: current
+- [x] **ROOT CAUSE / REPRODUCE** — cleanb1297a4a/main ahead134/brief0/native
+  handoff OK before ownership. Read full README/bootstrap/pointer/frontier and
+  relevant roadmap10.6–10.7/11/14/17 mapping, original Call/request/operator/
+  native test/first-Call contracts and book. Selected Rust publication2.1 and
+  Python diagnostic2.2 did not establish original Rust Call/request factories.
+  Decompose original3 before code; all changes owned by child1. Initial canonical
+  native-call-znhypqn8 exits101, compile23.43s/test18.19s: initial positive fixture
+  wrongly retained preparation-only original hold10 while actual pinned SDK
+  asks2048. Independent saved input394404/request489410 comparison proves exact
+  final-user association and above-original-cap mismatch, credential absent.
+  Rust refusal is correct; do not weaken it. Retain failed log/receipt/fixture
+  and bounded cap-diagnosis.json under target/mailbox-original-call_2026-11-12/.
+- [x] **FIX / DIAGNOSE** — retain explicit native low-cap refusal/no complete
+  alias/no retry and admit positive only with original policy/root/hold output
+ 2048. No product limits change or post-refusal hold increase. Intermediate
+  signoff-call-xiurjmgb exits101: real positive Call/request/alias/policy/canceled
+  SQL checks pass, but the new Expired-only post-wait assertion fails. Capture
+  actual result in final-call-yew65mvk, selected test0/40.85s, then narrow its
+  Source branch to IO TimedOut and rerun exact final source. Actual final error
+  is original mailbox channel cut expired. Source read traces received.check_local
+  through Ready's awaited SQL to physical check_call, whose first remaining(cut)
+  returns TimedOut; the mapping preserves that actual IO cause. Fresh check
+  refuses Expired before the wait. This is an assertion correction, not an
+  established native child-stop cause or repaired product defect. Preserve
+  arbitrary source errors as failures. Both native cases explicitly retain
+  their actual input/request/journal fixtures for independent readback.
+- [x] **ADDRESSED / FOCUSED CHECK** — explicit
+  REASONBRAID_NATIVE_MAILBOX_ARTIFACTS=target/harness-gateway-probes/guest-composite/f7fa13e6ec564b42b6b6b700e6268427
+  and REASONBRAID_NATIVE_GUEST_ASSETS=target/harness-gateway-probes/assets;
+  canonical project_env cargo test --locked -j1 -p reasonbraid-node --lib
+  original_mailbox_received_call_retains_current_request_and_first_cut --
+  --ignored --nocapture --test-threads=1 exits0,1 passed/0 failed/298 filtered,
+  test40.81s/compile7.72s. Actual full log/command/input SHA/native receipt/raw
+  memory and independent-readback.json consumed at
+  target/mailbox-original-call_2026-11-12/final-timeout-dbu73cy6/.
+  Final source SHA98b3802e3a16f39fefcca3a7ed1b4ba2ed86ab9756d0ff32b3e56ba1ff4b92cf
+  equals preserved inputs.json; no code change afterward. Existing native
+  guard completed/child0,19:23:03–19:23:55Z. Fresh first three available samples
+  11.782349/11.948151/13.148361GiB satisfy3.5GiB expected peak+0.5GiB reserve;
+  52 samples/cache-excluding physical used45.215162–59.841092%, raw pressure1.
+  Existing three-actual-increasing-above90 rule unchanged, no forecast ceiling,
+  quiet-window/benchmark claim or intervention in other projects.
+- [x] **NO REGRESSION / FOCUSED CHECK** — same actual selected test retains
+  original foreign-Node refusal before execution claim, concurrent once execution,
+  fresh two central exchanges, same-epoch pair fence and first startup cut.
+  Receive capacity refuses extra call; concurrent request factory returns one
+  owner/one RequestSourcesClaimed. Actual aliases survive handle loss, policy
+  disables current check and restores, canceled SQL check preserves complete
+  custody, held SQL crosses first Call cut and returns exact physical TimedOut;
+  next check Expired, no renewed cut. Both cases consume all registered native
+  jobs/direct waits, joined stop/exit1, same full original hold/Dispatched state,
+  one request staging directory and unopened/absent credential. No source child
+  or provider transport starts. canonical cargo fmt --all -- --check exits0.
+  No broad crate/regression/CI matrix; full feature verification stays9.
+- [x] **CLAIM CHECK** — independent saved-byte readback rc=0 rederives both
+  actual input/request lengths/hashes, full65536-body bytes, exact final user,
+  matching original root/attempt/reservation limits, request cap2048 and absent
+  credential. Positive input394410/SHA982b34a2eb082a596f8d43e096e3e122f71155a3b987bed001b1b166fdf247de,
+  request489416/SHAf5dda52066fa9af410a084ae1bca0854e033473d8ea7d4b7d9ac919027a61f55.
+  Positive fixture target/mailbox-native-ready/prepared-01a1d137-1c63-7b80-b0e7-dde4b13df447;
+  low-cap fixture target/mailbox-native-ready/prepared-01a1d136-d63b-7702-bb9b-fa4b68194aee.
+  Actual above-hold/concurrent/current-policy/cut refusals falsify broader
+  admission claims; retained raw files/log/receipts and this record preserve
+  derivation. No diagnostic marker alone proves original runtime custody.
+- [x] **LOCKSTEP / PREMISES** — book documents original Call/request API,
+  header-origin immutable cut, cap/refusal, alias/currentness and separate budget/
+  credential/source/terminal limits. Current qualification prose corrects stale
+  no-successful-Call prerequisite; LIVE_STATUS records only this focused scope.
+  Review selected action-premise delta: exactly native-test SHA moves from
+  fd6b1a04bd73e371edff2615b157f9eb56628faa1fb881d4c969afa9087f5eb2
+  to final98b3802e3a16f39fefcca3a7ed1b4ba2ed86ab9756d0ff32b3e56ba1ff4b92cf;
+  actual collector confirms same496 source keys and unchanged qualification ids.
+  Canonical check_guest_action_premises.py exits0/static-only, no runtime permit.
+  Worker107/993970/source50/369906/namespace317 unchanged. Frontier/index/memory
+  resume original budget/credential/input child2. Derive book and normal hooks,
+  commit/brief0/native handoff before next slice; no push or external writes.
+- [x] **COMMIT INTEGRITY / LEDGER ROTATION** — first normal commit21303 exits1
+  solely LEDGER-RUNWAY; other mandatory groups pass, including unchanged
+  instrument bank96s/project-specific75s. Full log retained as
+  target/mailbox-original-call_2026-11-12/commit-r1414.log. Same leaf owns the
+  required live-status rotation before any edit; no dirty pivot. Read canonical
+  rotation/permanent-snapshot contracts and existing public tool. Canonical
+  project_env rotate_changelog.py --ledger live-status --plan exits0: p90 entry
+ 348/median215 over60, derived target3480, retire5. Public --apply
+  PEER-COLLAB.4.4.6.4.3.4.3.1 exits0: fifty-fourth rotation,5 retired/38 kept,
+ 54982 to51010 bytes,3990 headroom. Threshold55000 unchanged. Independent
+  reconstruction rc=0 retrieves exact predecessor Git blob
+  eceb1c71dc35235febd3e86c7e12ccb6437aa78a atb1297a4a2d8c3e4bea0f9964f9c6154ce15dd34e,
+  proves complete retired records/footer equal that predecessor, whole retained
+  prefix identical and all54982 preimage bytes recover from new prefix+Git.
+  Reconstructed/before SHA6459a3711c263f8627079e85f338bcd211da52539a3b4930b6ea8636dedd66f5;
+  complete permanent status section SHA
+  caf03471de7b00ff39c262014b24af35e644081656f2d97fdc1556cbdd97355d
+  unchanged. Before/predecessor bytes/metadata and verification.json retained in
+  target/mailbox-original-call_2026-11-12/rotation-r1414/. Public --ledger
+  live-status --check exits0. Derive book again; native code/inputs remain frozen,
+  normal commit retry consumes all mandatory gates without bypass.
+- Commit: REASONBRAID-REPAIR-1414 (leaf PEER-COLLAB.4.4.6.4.3.4.3.1).

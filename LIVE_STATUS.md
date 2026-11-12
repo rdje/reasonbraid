@@ -61,12 +61,18 @@ open through worker exit. Actual current-request name replacement with identical
 bytes and same-inode equivalent-JSON rewrite also refuse with valid matching
 replies, no answer and consumed native joins. These are scoped request-file
 controls; original source coupling and full qualification remain owned.
-Original Rust Node/Call/source/grant/producer/composed/terminal qualification
+The original Rust Node now also passes actual pinned VM/SDK Call reception and
+private request/operator custody with a full65536-byte body, original hold/cut,
+alias/current policy/canceled SQL and post-cut SQL refusal controls. The actual
+2048-token request refuses an original hold10; an explicitly sufficient finite
+hold admits it. Native jobs/direct waits are consumed, with no credential read.
+Original budget/credential/source/grant/producer/composed/terminal qualification
 remains separately owned. No production-runtime/accounting or public-selection
 qualification follows from these diagnostics, publication DATA or joined stop.
 Original private runtime/provider operator-file custody passes focused claim/
 alias/current-SQL and file/name/schema/privacy controls; referenced paths stay
-unopened by that API. Request/namespace/key/source-use qualification stays open.
+unopened by that API. Key/source-use qualification and the remaining composed
+request/namespace controls stay open.
 
 **Current monitored host — exact calibration passed:** on2026-11-10 the actual
 macOS27.2.1/arm64 public counters and all eight fixed monitored controls pass.
@@ -513,84 +519,23 @@ never starts an exchange or VM. Successful response4 and explicit Node startup
 remain separate. Public wire/SDK/macros unchanged. Details:
 docs/decisions/2026-10-27_retained-original-guest-call-exchange.md.
 
-## 2026-10-27 — Original parent and terminal call notice slot (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.2.1`)
-
-R0849 retains original parent channel/cut/Event and one exact before-publication
-Call slot. Sole bounded reader validates notice labels, cancels conservatively
-and allows one data take with no resource/hold release or retry/success advance.
-Seven actual socket/FIFO/file/thread controls pass after reproduced cancelled-
-reader linger fix; every reader joined. V2 preparation remains unarmed, v1/fixture
-parent unchanged. No VM/Node/provider/native claim. Composed lifetime follows;
-public wire/SDK/macros stable. Details:
-docs/decisions/2026-10-27_original-parent-and-terminal-call-notice-slot.md.
-
-## 2026-10-27 — Bounded guest call notice data (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.1`)
-
-R0848 adds bounded Rust protocol2 refused/unknown notice encoding and strict
-immutable Python parsing/original call-label comparison. Data inspection works
-after closure; no channel receive, slot/resource release, cleanup or budget facts
-from dispositions. Three Python controls and one selected Rust test pass both
-actual isolated Python frame decodes/exact child cleanup and hostile boundaries.
-No actual Node/VM/provider/native claim; serial owner follows. Current worker/
-public product wire/SDK/macros unchanged. Details:
-docs/decisions/2026-10-27_bounded-guest-call-notice-data.md.
-
-## 2026-10-27 — Original bounded guest call publication (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.2.3`)
-
-R0847 binds optional borrowed original control during preparation and adds one
-attempted Call publication with no caller FD. Original source/cancel/privacy/
-nonblocking guards and fixed send cut stay within root time; partial/failure
-closes bound channel, retains call/input scopes and never resets/retries. Five
-focused actual socket/FIFO/file controls pass exact send/once/source/partial/
-backpressure cases. No Node acceptance/hold/Dispatch or producer proof; current
-preparation loop never publishes. Serial exchange follows; macros/SDK stable.
-Details: docs/decisions/2026-10-27_original-bounded-guest-call-publication.md.
-Blocking hook recurrence also repairs first SCRIPT-CONTROLS diagnostic loss:
-retain full first checker/module native output/status, no diagnostic rerun;
-polarity controls and actual staged gate pass. Original lost cause remains unknown
-under existing P1; no timeout/test weakening. Details:
-docs/decisions/2026-10-27_first-script-control-failure-retention.md.
-
-
-## 2026-10-27 — Original guest broker call input custody (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.2.2`)
-
-R0846 consumes original FIFO input into held typed canonical request/private CA
-copy under exact parent Event/cut, host canonical caps before call work and
-original source guards. Readonly/noncopy owner closes only its own descriptors,
-retaining parent/files; no nested broker/session locks. Five focused actual FIFO/
-file controls pass including early refusal, replacement and cancellation during
-copy. No key/query/provider/channel send/Node hold or producer proof. Original
-private publication follows; public wire/SDK/macros stable. Details:
-docs/decisions/2026-10-27_original-guest-broker-call-input-custody.md.
-
-## 2026-10-27 — Original session lock protects broker metadata (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.2.1`)
-
-R0845 reproduces original guest source/work/FIFO/image FD release during broker
-metadata inspection: outer broker lock cannot serialize independent Session
-close. Use original session state lock, separate broker/session acquisition and
-final outer closed check. Same gated actual-file/thread control fails before fix
-and passes after; threads/FDs consumed. No VM/provider/Node/native/full-bank claim.
-DBIQNP semantic introspection proposal reaffirmed/durably captured without pivot
-or implementation. Public wire/SDK/macros stable; staged-call owner follows.
-Details: docs/decisions/2026-10-27_original-session-lock-protects-broker-metadata.md.
-
 The entries before those above were rotated into reachable Git history at the
-**fifty-third rotation** (`PEER-COLLAB.4.4.6.2.3.3.2.2.3.2.3.2`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**fifty-fourth rotation** (`PEER-COLLAB.4.4.6.4.3.4.3.1`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show 8d751c30a18cdd514756d21d38e88791dbc492ad:LIVE_STATUS.md
+git show b1297a4a2d8c3e4bea0f9964f9c6154ce15dd34e:LIVE_STATUS.md
 ```
 
-That snapshot is 54643 bytes and 605 lines, and contains 48 dated
-entries; its Git blob is `d39ac1afb69c5e6318a1692f3aed93016f70cbe5` and its SHA-256 is
-`b088a62862a8ae0eb8565f2fc6b918ef1a10b135b914b553444d6b87ea69f582`. It carries the fifty-second rotation's
+That snapshot is 54546 bytes and 598 lines, and contains 43 dated
+entries; its Git blob is `eceb1c71dc35235febd3e86c7e12ccb6437aa78a` and its SHA-256 is
+`56a4c1aab559b2c1ace9184e89a03c418ada98130046b111d9f767bbd61f1839`. It carries the fifty-third rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **5 record(s) rotated out, 43 kept, lossless** — every retired heading was retrieved from the
+⛔ **5 record(s) rotated out, 38 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

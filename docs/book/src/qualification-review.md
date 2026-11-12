@@ -119,21 +119,26 @@ parent input open through worker exit. Current-request name replacement with
 identical bytes and same-inode equivalent-JSON rewrite also pass actual native
 refusal controls with a valid matching reply and consumed cleanup. These remain
 scoped request-file diagnostics. Current original Rust
-publication/refusal/cancellation revalidation passes; successful original Rust
-Call receipt/source/grant/producer/composed/terminal and full qualification
-remain separately owned. See the [fixed-main native diagnostic](messages.md#exercise-the-unchanged-fixed-main-with-the-pinned-vm-and-sdk)
+publication/refusal/cancellation revalidation passes. Original Rust Call reception
+and request/operator custody now pass the actual pinned VM/SDK full-body control,
+including above-original-output-cap refusal, alias/current policy/canceled SQL
+and first-cut refusal after SQL wait, with actual joins and no credential read.
+Original budget/credential/source/grant/producer/composed/terminal and full
+qualification remain separately owned. See the [fixed-main native diagnostic](messages.md#exercise-the-unchanged-fixed-main-with-the-pinned-vm-and-sdk)
 for commands and the precise limits; the public route stays unselected.
 Original startup now retains selected private runtime/provider files with
 focused actual claim/alias/canceled-current-SQL and native file/name/schema/
 privacy controls passing. The shared reader's explicit private mode rejects
 parent drift while its ordinary protected mode remains compatible. Referenced
-attempts/assets/certificates/keys remain unopened by this API; actual request/
-namespace/credential/call association and source-use qualification remain pending.
+attempts/assets/certificates/keys remain unopened by this API; remaining composed
+namespace/credential/budget-call association and source-use qualification remain pending.
 Request-source factory is implemented and type-compiled with five physical
 mailbox namespace/request controls and four existing task-file controls passing.
-Its actual original-Call factory/alias/foreign/current/cancel verification remains
-unqualified until the producer/composed owners can supply successful receipts;
-no physical file fixture manufactures a Call owner. The original budget call
+Its actual original-Call factory, concurrent claim, complete alias/handle loss,
+current policy/canceled SQL and first-cut-after-SQL controls now pass through the
+actual Node/fixed child/pinned VM/SDK. Independent raw request/input comparison
+agrees; foreign/composed controls remain owned by the following leaves.
+No physical file fixture manufactures a Call owner. The original budget call
 now retains a once source-preparation binding and immutable call cut captured
 before reservation waits. Focused original concurrent/alias/canceled SQL/factory
 and expiry-after-SQL checks pass, with full hold/first cut unchanged. An exposed
@@ -143,8 +148,9 @@ assertions and stack settings. Source-input request/budget/private certificate
 association is now implemented and type-compiled. Four physical certificate
 controls and actual original terminal budget once/maxima/current/expiry controls
 pass; real Ready/pending Call cancellation/direct-join regression also passes.
-Native complete-header lifetime cut and successful received source-input factory
-remain unqualified until a producer emits a Call. Complete bounded closed
+The native received-Call/request control now exercises the complete-header
+lifetime cut without SQL renewal. The successful received source-input factory
+still awaits its original budget/credential composition. Complete bounded closed
 provider validation is now integrated before source-input certificate open:
 four DATA/Python-agreement controls and one actual protected request-file gate
 control pass, including the sole wider original text and matching-input remote
@@ -152,8 +158,8 @@ reference/tool refusal. Private credential preparation/close and registered-cell
 cleanup are now implemented/type-compiled: five physical synthetic key/file/cell
 controls, the corrected isolated provider Unicode prerequisite and native
 pending-reader cleanup pass. Actual original credential factory/registered-key
-drain has no successful native Call available and remains unqualified under
-composed/producer/full owners. No native key consumer, source-use/provider/paid
+drain remains unqualified under composed/producer/full owners despite the now
+available original native Call/request proof. No native key consumer, source-use/provider/paid
 permission or zeroization claim is introduced. Terminal key-cell borrowing now
 passes seven physical controls, including actual native borrow/close threads,
 storage held after private-slot loss, closing refusal, expiry without renewal

@@ -2632,6 +2632,69 @@ with original source-use/grant and composed/terminal
 qualification still separately owned. Python diagnostic-main evidence remains
 distinct from this original Rust publication/cleanup result.
 
+#### Receive the original Call and retain its private request
+
+After execution publication, the same original Ready can receive the next
+protocol5 Call from its fixed child. This is a physical bounded read, rather
+than a constructor from copied Call labels:
+
+```rust
+let received = ready.receive_call().await?;
+let first_call_cut = received.monotonic_deadline();
+let request = received.prepare_request_sources(&operator).await?;
+request.check_local().await?;
+assert_eq!(request.monotonic_deadline(), first_call_cut);
+let alias = received.retained_request_sources().expect("complete original request");
+assert!(alias.is_same_request_sources(&request));
+// Retain the original host and all descendants through actual native cleanup.
+host.finish_local_startup_cleanup().await?;
+```
+
+The first complete Call header fixes its deadline before payload reads and SQL
+waits: the held profile's call lifetime, capped by the original startup cut.
+The original receipt checks scope, sequence, whole-input digest and finite
+request/output limits. A failed receive keeps its claimed slot and grants no
+retry or complete alias. Slots remain bounded by the original held call count
+and the eight-slot transport ceiling.
+
+Request preparation claims once and borrows only that startup's original
+operator holder. It derives the attempts directory, work name, request extent,
+digest, model, output cap and full expected input from the actual retained
+owners. It opens and retains the private request through the existing checked
+namespace/file interface. Caller-supplied bytes, paths, descriptors or deadlines
+cannot create this owner. Complete aliases keep the same slot after handle loss;
+an alias does not preserve current permission after policy revocation or expiry.
+
+The explicit native control now covers this original Rust Node path with the
+actual fixed main, pinned firmware and SDK, a full65,536-byte mailbox body,
+controlled central HTTP replies and real SQLite. It independently compares the
+produced request's final user text with the complete original envelope. It also
+covers concurrent request claims, receive capacity, complete aliases, policy
+revoke/restore, cancellation during a current SQL check, and SQL held across the
+first Call cut. The resumed physical check can return a source I/O timeout;
+a fresh original check returns `Expired`. Both refuse without renewing time or
+releasing the full hold. All native jobs and direct child waits are consumed.
+
+The pinned synthetic SDK asks for2,048 output tokens. An original hold of10
+therefore refuses the actual Call and retains its incomplete claim. The positive
+case starts with an explicit finite2,048-token hold; the control does not change
+product limits or enlarge a refused hold. This measurement uses the maximum
+body, not the separate413,136-byte maximum-envelope diagnostic fixture.
+
+Use the same explicit asset environment and Cargo command above with test filter
+`original_mailbox_received_call_retains_current_request_and_first_cut`. Native
+fixtures are deliberately retained for independent input/request/journal reads.
+Fresh RAM admission and single-worker execution remain required. Exact results
+and original failed-fixture diagnoses live under
+`PEER-COLLAB.4.4.6.4.3.4.3.1`.
+
+This received protocol Call and request custody are distinct from a local
+budget-call binding. No credential is read and no source producer, protected
+response, answer or terminal reception is qualified here. Original budget/input/
+credential binding, fresh per-call grants and source agreement/composition remain
+owned by the following leaves; source usage, accounting, real issuer/provider,
+public selection and full verification remain separate.
+
 #### Clean up an incomplete original startup
 
 `host.finish_local_startup_cleanup().await` reaches that original host's

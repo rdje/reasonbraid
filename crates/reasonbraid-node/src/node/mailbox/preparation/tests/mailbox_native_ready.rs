@@ -1,4 +1,4 @@
-//! Native file preparation and explicit Execute publication/cleanup; no provider.
+//! Native preparation, Execute and original Call/request custody; no provider.
 use super::*;
 use sha2::Digest;
 use std::os::unix::fs::{DirBuilderExt, PermissionsExt};
@@ -35,6 +35,8 @@ enum ExecutionCase {
     Publish,
     RevokeAfterCheck,
     CancelLocalWait,
+    ReceiveCallRefused,
+    ReceiveCall,
 }
 #[tokio::test]
 #[ignore = "explicit pinned assets/RAM admission; Execute may query/start VM before joined stop"]
@@ -54,6 +56,141 @@ async fn original_mailbox_execution_publication_requires_current_original_and_jo
     }
 }
 
+#[tokio::test]
+#[ignore = "explicit pinned assets/RAM admission; actual full-input VM/SDK Call and joined stop"]
+async fn original_mailbox_received_call_retains_current_request_and_first_cut() {
+    let artifacts = std::env::var("REASONBRAID_NATIVE_MAILBOX_ARTIFACTS")
+        .expect("explicit pinned mailbox artifact");
+    let assets = std::env::var("REASONBRAID_NATIVE_GUEST_ASSETS")
+        .unwrap_or_else(|_| "target/harness-gateway-probes/assets".into());
+    crate::configuration_path::relative(&artifacts).unwrap();
+    crate::configuration_path::relative(&assets).unwrap();
+    for case in [
+        ExecutionCase::ReceiveCallRefused,
+        ExecutionCase::ReceiveCall,
+    ] {
+        run_case(&assets, &artifacts, false, Some(case)).await;
+    }
+}
+
+async fn assert_received_request(
+    ready: &crate::PreparedMailboxHostReady,
+    operator: &crate::PreparedMailboxHostOperatorSources,
+    writer: &sqlx::SqlitePool,
+    policy_path: &Path,
+    policy_data: &Value,
+    expected_input: &[u8],
+) {
+    let received = ready.receive_call().await.unwrap();
+    let cut = received.monotonic_deadline();
+    assert!(cut <= ready.monotonic_deadline());
+    assert_eq!(received.data().sequence(), 1);
+    assert_eq!(received.data().scope_id(), ready.data().scope_id());
+    assert_eq!(
+        received.data().input_sha256(),
+        format!("{:x}", sha2::Sha256::digest(expected_input))
+    );
+    let alias = ready.retained_received_call(1).unwrap();
+    assert!(alias.is_same_received_call(&received));
+    drop(received);
+    alias.check_local().await.unwrap();
+    assert!(matches!(
+        ready.receive_call().await,
+        Err(MailboxHostError::CallCapacity)
+    ));
+    let (left, right) = tokio::join!(
+        alias.prepare_request_sources(operator),
+        alias.prepare_request_sources(operator)
+    );
+    assert_ne!(left.is_ok(), right.is_ok());
+    let (request, error) = if let Ok(request) = left {
+        (request, right.unwrap_err())
+    } else {
+        (right.unwrap(), left.unwrap_err())
+    };
+    assert!(matches!(error, MailboxHostError::RequestSourcesClaimed));
+    assert_eq!(request.monotonic_deadline(), cut);
+    assert_eq!(request.request_bytes() as u64, alias.data().request_bytes());
+    // Inspect actual produced bytes independently; this read creates no owner.
+    let root = reasonbraid_core::repository_root().unwrap();
+    let raw = std::fs::read(root.join(alias.data().work()).join("request.json")).unwrap();
+    assert_eq!(raw.len(), request.request_bytes());
+    assert_eq!(
+        format!("{:x}", sha2::Sha256::digest(&raw)),
+        alias.data().request_sha256()
+    );
+    let body: Value = serde_json::from_slice(&raw).unwrap();
+    let user = body["input"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .rev()
+        .find(|item| item["role"] == "user")
+        .unwrap();
+    assert_eq!(
+        user["content"][0]["text"].as_str().unwrap().as_bytes(),
+        expected_input
+    );
+    assert_eq!(body["model"], "reasonbraid-probe-model");
+    assert_eq!(body["max_output_tokens"], alias.data().output_tokens());
+    let retained = alias.retained_request_sources().unwrap();
+    assert!(retained.is_same_request_sources(&request));
+    drop(request);
+    let mut disabled = policy_data.clone();
+    disabled["enabled"] = json!(false);
+    private_json(policy_path, &disabled);
+    assert!(matches!(
+        retained.check_local().await,
+        Err(MailboxHostError::Budget(_))
+    ));
+    private_json(policy_path, policy_data);
+    retained.check_local().await.unwrap();
+    let block = writer.begin_with("BEGIN IMMEDIATE").await.unwrap();
+    let mut checking = Box::pin(retained.check_local());
+    assert!(
+        tokio::time::timeout(Duration::from_millis(10), &mut checking)
+            .await
+            .is_err()
+    );
+    drop(checking);
+    block.rollback().await.unwrap();
+    retained.check_local().await.unwrap();
+    let block = writer.begin_with("BEGIN IMMEDIATE").await.unwrap();
+    let mut checking = Box::pin(retained.check_local());
+    assert!(
+        tokio::time::timeout(Duration::from_millis(10), &mut checking)
+            .await
+            .is_err()
+    );
+    tokio::time::sleep_until(tokio::time::Instant::from_std(
+        cut + Duration::from_millis(1),
+    ))
+    .await;
+    block.rollback().await.unwrap();
+    let after_wait = checking.await;
+    match after_wait {
+        Err(MailboxHostError::Source(error)) => {
+            eprintln!("mailbox request physical Call check after held SQL: {error:?}");
+            assert_eq!(error.kind(), std::io::ErrorKind::TimedOut);
+        }
+        Err(MailboxHostError::Expired) => {}
+        other => panic!("original Call-cut refusal required after held SQL: {other:?}"),
+    }
+    assert!(matches!(
+        retained.check_local().await,
+        Err(MailboxHostError::Expired)
+    ));
+    assert_eq!(retained.monotonic_deadline(), cut);
+    assert!(alias
+        .retained_request_sources()
+        .unwrap()
+        .is_same_request_sources(&retained));
+    println!(
+        "mailbox original received-request witness: input_bytes={}, request_bytes={}, request_sha256={}, work={}; actual full-input pinned VM/SDK Call, original Node/Ready/operator/request, once claim/capacity refusal, complete aliases/handle loss/current policy revoke/restore/canceled SQLite check and actual SQL held across first Call cut; no credential/source-use/answer/usage/refund proof",
+        expected_input.len(), raw.len(), alias.data().request_sha256(), alias.data().work()
+    );
+}
+
 #[cfg(test)]
 async fn run_case(
     assets: &str,
@@ -61,7 +198,7 @@ async fn run_case(
     bad_provider: bool,
     execution: Option<ExecutionCase>,
 ) {
-    let fixture = reasonbraid_core::fixture::Fixture::create(
+    let mut fixture = reasonbraid_core::fixture::Fixture::create(
         "mailbox-native-ready",
         if bad_provider {
             "provider-refusal"
@@ -70,6 +207,14 @@ async fn run_case(
         },
     )
     .unwrap();
+    if matches!(
+        execution,
+        Some(ExecutionCase::ReceiveCall | ExecutionCase::ReceiveCallRefused)
+    ) {
+        // This explicit ignored native control produces original custody
+        // evidence. Keep its actual input/request/journal for independent reads.
+        fixture.retain();
+    }
     std::fs::set_permissions(fixture.path(), std::fs::Permissions::from_mode(0o700)).unwrap();
     let base = relative(fixture.path());
     for name in ["runtime-attempts", "provider-attempts", "credentials"] {
@@ -106,19 +251,37 @@ async fn run_case(
         RequestId::new(),
         MailboxCommandId::new(),
     );
+    // The pinned synthetic SDK requests 2048 output tokens. Keep the original
+    // ten-token fixture as a real above-hold refusal, then admit that same
+    // fixed request under an explicitly sufficient original finite hold.
+    let mut held_resources = resources();
+    if execution == Some(ExecutionCase::ReceiveCall) {
+        held_resources["output_tokens"] = json!(2048);
+    }
     let mut data = policy(tenant, role, sender);
+    data["limits"]["per_attempt"] = held_resources.clone();
+    data["limits"]["per_root"] = held_resources.clone();
     data["runtime_profile"] = json!(format!("{base}/runtime.json"));
     data["provider_profile"] = json!(format!("{base}/provider.json"));
     let policy_name = format!("{base}/policy.json");
     private_json(&fixture.join("policy.json"), &data);
     let issued = server_now() - TimeDelta::milliseconds(500);
     let expiry = server_now() + TimeDelta::minutes(10);
+    let receiving = matches!(
+        execution,
+        Some(ExecutionCase::ReceiveCall | ExecutionCase::ReceiveCallRefused)
+    );
+    let body = if receiving {
+        "\u{1}".repeat(65536)
+    } else {
+        "actual original native mailbox file preparation".into()
+    };
     let frame = json!({"channel_version":9,"result":{"kind":"original","request_id":key,"command":{
         "command_id":command,"input":{"tenant_id":tenant,"message_id":"native-ready","sender_role":sender,"recipient_role":role,
-            "kind":"question","body":"actual original native mailbox file preparation","created_at":issued-TimeDelta::seconds(1),"expires_at":expiry},
-        "root":{"root_message_id":"native-ready","input_depth":0,"limits":{"per_attempt":resources(),"per_root":resources(),
+            "kind":"question","body":body,"created_at":issued-TimeDelta::seconds(1),"expires_at":expiry},
+        "root":{"root_message_id":"native-ready","input_depth":0,"limits":{"per_attempt":held_resources,"per_root":held_resources,
             "max_reply_depth":1,"max_concurrent":1,"issued_at":issued-TimeDelta::seconds(1),"expires_at":expiry}},
-        "reservation":{"reservation_id":reasonbraid_core::MailboxReservationId::new(),"held":resources(),"issued_at":issued,"expires_at":expiry},
+        "reservation":{"reservation_id":reasonbraid_core::MailboxReservationId::new(),"held":held_resources,"issued_at":issued,"expires_at":expiry},
         "policy_version":1,"authorization_id":AuthorizationRecordId::new(),"lease_epoch":7}}});
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let url = format!("http://{}", listener.local_addr().unwrap());
@@ -195,7 +358,7 @@ async fn run_case(
             &json!({"version":1,"profile":"darwin_arm64_serial_mailbox",
             "runtime_profile":format!("{base}/runtime.json"),"provider_profile":format!("{base}/provider.json"),
             "artifacts":artifacts,"certificate":format!("{base}/certificate.pem"),"host_control_port":4312,"fixture_port":4313,
-            "startup_lifetime_ms":25000,"call_lifetime_ms":1000}),
+            "startup_lifetime_ms":25000,"call_lifetime_ms":if receiving {5000} else {1000}}),
         );
         let startup = intent.prepare_local_startup(&startup_name).await.unwrap();
         let cut = startup.monotonic_deadline();
@@ -308,7 +471,9 @@ async fn run_case(
                         );
                         private_json(&fixture.join("policy.json"), &data);
                     }
-                    ExecutionCase::Publish => {
+                    ExecutionCase::Publish
+                    | ExecutionCase::ReceiveCallRefused
+                    | ExecutionCase::ReceiveCall => {
                         let (left, right) = tokio::join!(
                             node.publish_mailbox_execution(&ready, &operator),
                             node.publish_mailbox_execution(&ready, &operator)
@@ -356,6 +521,44 @@ async fn run_case(
                             .retained_execution_publication()
                             .unwrap()
                             .is_same_execution_publication(&alias));
+                        if case == ExecutionCase::ReceiveCall {
+                            assert_received_request(
+                                &ready,
+                                &operator,
+                                &writer,
+                                &fixture.join("policy.json"),
+                                &data,
+                                &expected,
+                            )
+                            .await;
+                        } else if case == ExecutionCase::ReceiveCallRefused {
+                            assert!(matches!(
+                                ready.receive_call().await,
+                                Err(MailboxHostError::StartupData)
+                            ));
+                            assert!(ready.retained_received_call(1).is_none());
+                            assert_eq!(
+                                ready.local_call_receive_phase(1).unwrap(),
+                                crate::MailboxHostCallReceivePhase::Claimed
+                            );
+                            assert!(matches!(
+                                ready.receive_call().await,
+                                Err(MailboxHostError::CallReceiveClaimed)
+                            ));
+                            let request_work = std::fs::read_dir(fixture.join("provider-attempts"))
+                                .unwrap()
+                                .next()
+                                .unwrap()
+                                .unwrap()
+                                .path();
+                            let request: Value = serde_json::from_slice(
+                                &std::fs::read(request_work.join("request.json")).unwrap(),
+                            )
+                            .unwrap();
+                            assert_eq!(request["max_output_tokens"], 2048);
+                            assert_eq!(hold.held.output_tokens, 10);
+                            println!("mailbox original Call cap refusal: actual pinned SDK request2048 exceeds original hold10; actual receive refuses, no complete alias/retry/request-source owner or credential read");
+                        }
                     }
                 }
                 host.finish_local_startup_cleanup().await.unwrap();
@@ -365,7 +568,12 @@ async fn run_case(
                 );
                 crate::node::mailbox::host::assert_execution_native_exit(
                     &ready,
-                    case == ExecutionCase::Publish,
+                    matches!(
+                        case,
+                        ExecutionCase::Publish
+                            | ExecutionCase::ReceiveCallRefused
+                            | ExecutionCase::ReceiveCall
+                    ),
                 );
                 assert_eq!(
                     checks.load(Ordering::SeqCst),
@@ -398,7 +606,7 @@ async fn run_case(
             std::fs::read_dir(fixture.join("provider-attempts"))
                 .unwrap()
                 .count(),
-            0
+            usize::from(receiving)
         );
         assert!(!fixture.join("credentials/unopened.key").exists());
         writer.close().await;

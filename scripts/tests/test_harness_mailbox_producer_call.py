@@ -37,7 +37,7 @@ from test_harness_serial_broker_worker import roles, exact
 from test_harness_serial_startup import live
 
 
-def run_call(case, inspect_export=None, expected_close=None):
+def run_call(case, inspect_export=None, expected_close=None, inspect_source=None):
     saved = os.dup(0)
     startup = source = controller = guest = publisher = None
     stop, release, entered, delivered, partial = (threading.Event() for _ in range(5))
@@ -264,7 +264,9 @@ def run_call(case, inspect_export=None, expected_close=None):
                 controller.join(2)
                 assert not controller.is_alive() and (publisher is None or not publisher.is_alive())
                 assert not errors,errors
-                exported=inspect_export(startup,call,_producer) if inspect_export is not None else None
+                assert inspect_export is None or inspect_source is None
+                exported=(inspect_source(startup,call,_producer,_reply) if inspect_source is not None
+                          else inspect_export(startup,call,_producer) if inspect_export is not None else None)
                 close_sources()
                 finish_startup()
                 assert state.finished and live()==baseline

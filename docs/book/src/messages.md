@@ -4981,6 +4981,24 @@ source/reply owners remain tracked through cleanup. This exercises the interface
 used by the source, without launching that source main or qualifying Node/SQL/
 source-use/provider behavior.
 
+Two further native component controls now launch the unchanged fixed source main
+with that actual first publisher's original bridge and separate reply counterpart.
+The source receives the original eight leases, consumes the synthetic anonymous
+header and validates the complete original input, then emits matching Ready.
+Closing its control without Dispatch yields source exit0. A one-byte eight-rights
+transfer followed by the original EIO yields source exit1 without Ready, retaining
+the same first publisher cause. The actual child is observed and joined while
+independent key/header descriptors retain their original identities, then those
+descriptors close. The frozen reply reader remains physically held on both paths;
+all original producer/controller threads join and final descriptors drain.
+
+Each source and parent interpreter uses a fresh empty bytecode lookup. This
+assembly runs the actual source runtime version query, with small controlled
+producer boot pins and synthetic credentials. No VM or provider POST runs and no
+Dispatch is sent. It supplies native component evidence; original Node/SQL/file/
+key/Ready association and fresh source-use grants remain separately owned. The
+default mailbox worker continues its preparation/EOF behavior.
+
 Only the first Call is supported here. Ordered later calls require actual
 predecessor completion and original execution under `PEER-COLLAB.4.4.6.4.2.3.2`;
 a publication phase grants no next-call permission. Original source coupling/

@@ -38162,7 +38162,13 @@ silently promoted.
                                 expiry/foreign/replaced inputs and cleanup under
                                 3.6/producer/composed; no physical-only promotion.
                           - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.3.3`
-                            Status: `pending`
+                            Status: `active`
+                            Decomposition before changes:1 compose actual
+                              original publisher Call/export and unchanged
+                              fixed source main through Ready/EOF or partial
+                              transfer, retaining key/outer owners through native
+                              joins;2 consume original Node/SQL association with
+                              the completed original consumer under3.2.3/3.6.
                             Prerequisite: actual publisher export interface is
                               R1388; source terminal receive is R1389. Compose
                               original handoff only after bounded Ready4 reader/
@@ -38173,6 +38179,30 @@ silently promoted.
                               before key storage. Focused transfer/cancel/expiry/
                               refusal/current/joins after producer interface;
                               no Rust source-end send, Ready or source-use grant.
+                            - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.3.3.1`
+                              Status: `done`
+                              Owner: REASONBRAID-REPAIR-1394 before changes;
+                                cleand2745abb/hooks230s/brief0/ahead114.
+                              Goal: actual first publisher Call uses its actual
+                                bridge and frozen reply counterpart with fixed
+                                isolated source main; actual eight-lease adoption,
+                                header/current full input and Ready without
+                                dispatch. Actual exporter/source/outer joins and
+                                key storage lifetime on success/partial refusal.
+                              Acceptance: native Ready/EOF0 plus partial rights
+                                source refusal1, original matching labels and
+                                retained reply, first error/actual joins/FD drain,
+                                private empty lookup; producer small boot pins,
+                                no VM/POST/Node/SQL/full qualification. Original
+                                successful factory still3.2.3/3.6/producer-owned.
+                            - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.3.3.2`
+                              Status: `pending`
+                              Goal: original Node producer/source association
+                                and cleanup ordering consume actual handoff,
+                                Rust retained files/key/Ready under3.2.3/3.6.
+                              Acceptance: actual original Call/SQL/current/cancel/
+                                expiry/refusal and both native lifetimes before
+                                key retirement; no component proof promoted.
                         - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.4`
                           Status: `done`
                           Completion scope: interface/focused native controls;
@@ -42466,7 +42496,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.3.3` | `pending` | Ready reader/retained job/original methods implemented with focused native refusal/key-retention controls; resume actual publisher/source handoff and joins, then original agreement/grant. No original Ready/Call/SQL/full positive claimed |
+| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.3.3.2` | `pending` | Actual publisher/export reaches fixed source Ready and joined shutdown, including partial refusal/key retention. Next original Node producer/source association with SQL/current guards, then agreement/grant; component controls do not qualify original Call/SQL/full use |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -77014,3 +77044,65 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   qualification identifiers unchanged. Derive book, normal commit/brief0/clean
   before next leaf; no broad between-slice verification, push or external writes.
 - Commit: REASONBRAID-REPAIR-1393 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.4.2).
+
+
+## Commit acceptance — PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.3.3.1
+
+- Change record: 2026-11-12 | REASONBRAID-REPAIR-1394 | Compose the actual publisher export with the fixed native source
+- Behavior: the original first publisher Call sends its actual eight leases to
+  the unchanged isolated fixed source main on its original bridge, using the
+  counterpart of its frozen separate reply reader. Actual original clock/full
+  input/Ready/Execute/request/Call publication precedes this assembly. Source
+  adopts the physical set, validates the original full input/header and sends
+  matching Ready; original control EOF finishes unused preparation. Partial
+  one-byte eight-rights transfer followed by exact EIO refuses without Ready.
+  Actual source join precedes independent key/header closure on both paths.
+- Limits: focused native component assembly only; actual source/runtime version
+  query runs, synthetic key/header and controlled small producer boot pins.
+  Producer child/query prohibition stays active except one exact unchanged
+  source main launched by this test. No VM, dispatch, provider POST, original
+  Node/SQL/consumer factory, source-use/known-unused/refund/paid/full qualification.
+  Original association remains3.3.2 then3.2.3/3.6; default mailbox main unchanged.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — d2745abb contains original first Call/export and
+  terminal source receive controls but no composed actual fixed source Ready
+  from that publisher. Clean/ahead114/brief0 and prior hooks230s confirmed
+  before ownership. Reviewed original publisher slot/reply/export, source main,
+  bootstrap/preparation/credential/input/runtime and actual child join contracts.
+- [x] **ROOT CAUSE** — quiescent terminal adoption cannot demonstrate that the
+  unchanged native source consumes the original publisher's leases, header and
+  matching Call through Ready or cleans up before original key retirement.
+  Native diagnostic confirms partial export retires original publisher file
+  guards (opened0, closed original files), so failed-path descriptor census
+  must permit those retirements while prohibiting new/reused descriptors. Outer
+  fixture still requires exact final baseline; no product leak inferred.
+- [x] **FIX** — extend existing original Call fixture with an optional test-only
+  callback exposing its actual opposite source/reply endpoints after all native
+  publisher/controller/guest threads join. New isolated per-case control starts
+  only the unchanged fixed source, passes actual bootstrap/control/header roles,
+  invokes actual once exporter and parses actual Ready. A non-listening reserved
+  local port prevents contact with any HTTP service; no Dispatch is sent. Observe
+  actual unreaped child before consuming its owned process group, retaining
+  original key/header identities through join and testing their actual closure.
+- [x] **ADDRESSED / FOCUSED CHECK** — canonical project_env run_python_tests.py
+  discover -s scripts/tests -p test_harness_mailbox_source_handoff.py -v exits0,
+  2 cases/5.569369667s including launcher. Actual413136-byte original input,
+  first Call407-byte wire, one eight-rights send; source Ready/exit0 or partial
+  EIO/source exit1. Both source joins precede key/header close; first partial
+  error object is retained, all original outer threads join and final FD census
+  returns to baseline. Fresh parent/source bytecode lookup stays empty.
+  Native log/receipt target/mailbox-source-handoff_2026-11-12/final-1v2re73n/.
+  Original sandbox run failed at port reservation with EPERM before source
+  creation; same authorized native control runs without weakening product checks.
+- [x] **NO REGRESSION** — normal hooks remain mandatory, including the staged
+  shared original Call control module and new native handoff module afresh.
+  Existing fixture defaults/export callback signatures preserved; no production
+  Python/Rust source, qualification identifier, snapshot, submodule or external
+  repository changes. Host memory sampled before serial low-memory controls.
+  Full9 remains separate, with no broad between-slice gate or push.
+- [x] **LOCKSTEP** — messages book describes actual fixed-source Ready/partial
+  refusal and actual key/child lifetime, preserving original Node/SQL/VM/POST/
+  grant/default-main limits. Parent3.3 stays active for original association2;
+  frontier/index/MEMORY point there. Derive book and normal commit/brief0/clean
+  before the next leaf. No new product feature or qualification claim inferred.
+- Commit: REASONBRAID-REPAIR-1394 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.3.3.1).

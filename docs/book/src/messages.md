@@ -4493,7 +4493,10 @@ consumer.bind_work_certificate().await?; // Existing fixed work file, original s
 consumer.check_work_certificate().await?;
 consumer.prepare_input_files().await?; // Original once claim before SQL waits.
 consumer.check_input_files().await?;
-// Actual eight leases/Ready and source-use grants remain separate.
+// Requires the actual original publisher's export on its opposite endpoint.
+consumer.receive_ready().await?; // Retains native reader/files before SQL waits.
+consumer.check_ready().await?;
+// Original handoff qualification and fresh source-use grants remain separate.
 ```
 
 A terminal Rust file-set owner now retains the complete physical input set:
@@ -4531,8 +4534,28 @@ Three native physical controls pass. The actual Python encoder sends a valid
 frame one byte at a time; malformed/foreign frames, length bounds, truncation,
 EOF, expiry and duplicate reads refuse. The test uses private generic control
 pipes and joins every actual child with a fresh empty Python bytecode lookup.
-It does not run the source main or the original Ready factory. Retained Ready
-jobs, current original completion and cleanup integration remain separate.
+It does not run the source main or the original Ready factory.
+
+The original consumer now also has no-argument `receive_ready()` and
+`check_ready()` methods. The receive method registers its native reader and
+complete terminal file guards before SQL/caller waits. It derives Call labels
+from the original received Call, checks actual completed preparation and input
+custody, and publishes completion only after read/join and current original
+checks. Dropping the observer keeps the same job and first outcome. No supplied
+Ready, frame, key, descriptor, Call label or renewed cut can complete this stage.
+Ready remains preparation DATA; it grants no source use or dispatch.
+
+Root cleanup stops the original source and consumes the Ready reader along with
+its other actual handles before retiring key storage. A focused control runs the
+actual fixed source through three-role header, clock and preparation, then closes
+the original publisher bridge without eight input leases. Ready reads real EOF.
+The source and key loan join while the Ready actor stays paused; canceled cleanup
+and direct root close keep key storage held until that reader actually joins.
+The exact first EOF cause survives repeats, and terminal files survive alias loss
+without an ownership cycle. A closed-registry control and the affected two input
+custody controls also pass. These checks establish the exercised refusal and
+lifetime path. Successful original Call/SQL/Ready and complete publisher/source
+composition remain separately required before source use.
 
 The source process independently owns and matches its received eight leases;
 actual handoff/receiver agreement, Ready and source-use admission remain separate.
@@ -4966,7 +4989,7 @@ accounting and complete qualification remain separate. The default mailbox main
 retains its existing preparation/EOF flow. The original worker review now contains
 98 sources/897,557 bytes; the separate source main remains50 sources/369,906 bytes.
 Both records include the307-entry local module namespace. The
-selected review now contains486 inputs; only its shared serial-startup hash
+selected review now contains489 inputs; only its shared serial-startup hash
 changes. Runtime qualification identifiers stay unchanged; these static records
 confer no source-origin, Node, VM, provider or spending authority.
 

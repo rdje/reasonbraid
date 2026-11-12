@@ -1,5 +1,6 @@
 //! Terminal actual source process. No original Host/slot/native-job backreference.
 use super::{MailboxSourceBuilder, MailboxSourceEnvironment};
+use crate::node::host_admission::MailboxSourceReadyData;
 use crate::node::host_admission::{MailboxSourceControl, MailboxSourceEndpoint, MailboxSourceStop};
 use crate::node::mailbox::PreparedMailboxHostCredentialStdin;
 use std::io;
@@ -22,6 +23,7 @@ pub(in crate::node) struct MailboxSourceProcess {
     first: Mutex<Option<Arc<io::Error>>>,
     startup: OnceLock<Result<(), Arc<io::Error>>>,
     clock_received: OnceLock<Instant>,
+    ready_received: OnceLock<MailboxSourceReadyData>,
     #[cfg(test)]
     panic_after_publish: AtomicBool,
 }
@@ -67,6 +69,7 @@ impl MailboxSourceProcess {
             first: Mutex::new(None),
             startup: OnceLock::new(),
             clock_received: OnceLock::new(),
+            ready_received: OnceLock::new(),
             #[cfg(test)]
             panic_after_publish: AtomicBool::new(false),
         }))
@@ -252,6 +255,28 @@ impl MailboxSourceProcess {
     }
     pub(in crate::node) fn preparation_written(&self) -> bool {
         self.preparation_written.load(Ordering::Acquire)
+    }
+    pub(in crate::node) fn receive_ready(&self, expected: &serde_json::Value) -> io::Result<()> {
+        self.check_started()?;
+        if !self.preparation_written() || self.clock_received().is_none() {
+            return Err(io::Error::from(io::ErrorKind::WouldBlock));
+        }
+        let ready = self
+            .control
+            .get()
+            .ok_or_else(|| io::Error::from(io::ErrorKind::WouldBlock))?
+            .receive_ready(expected, self.deadline())?;
+        self.check_started()?;
+        self.ready_received
+            .set(ready)
+            .map_err(|_| io::Error::other("source Ready already retained"))
+    }
+    pub(in crate::node) fn check_ready(&self, expected: &serde_json::Value) -> io::Result<()> {
+        self.check_started()?;
+        self.ready_received
+            .get()
+            .ok_or_else(|| io::Error::from(io::ErrorKind::WouldBlock))?
+            .check_call(expected)
     }
     pub(in crate::node) fn clock_received(&self) -> Option<Instant> {
         self.clock_received.get().copied()

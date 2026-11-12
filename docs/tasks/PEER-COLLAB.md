@@ -38174,7 +38174,9 @@ silently promoted.
                               refusal/current/joins after producer interface;
                               no Rust source-end send, Ready or source-use grant.
                         - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.4`
-                          Status: `active`
+                          Status: `done`
+                          Completion scope: interface/focused native controls;
+                            original positive stays3.3/3.2.3/3.6 before use.
                           Decomposition before code:1 bounded protocol5 Ready
                             physical reader;2 fixed native retained once job and
                             original consumer claim/current completion; original
@@ -38210,7 +38212,17 @@ silently promoted.
                               Physical protocol DATA only, no source job/Node/
                               original Call/grant/TLS qualification.
                           - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.4.2`
-                            Status: `pending`
+                            Status: `done`
+                            Owner: REASONBRAID-REPAIR-1393 before code;
+                              clean24336685/normal hooks226s/brief0/ahead113.
+                            Owned candidate cleanup defect: native control
+                              exits101 and observes paused Ready actor after
+                              source/key-loan join, storage_present=false and
+                              key_closed=true. Initial text edit put Ready join
+                              predicate in test helper, leaving production
+                              cleanup_joined unchanged. Fix actual gate now;
+                              exact before log target/mailbox-ready-job_2026-11-12/
+                              ready-key-gate-before.log. No bad commit landed.
                             Goal: retain actual once Ready native reader and
                               terminal input files before SQL/waits; original
                               complete input/preparation/current key/pair/cut
@@ -38219,6 +38231,12 @@ silently promoted.
                               cause and actual reader joins before key storage;
                               no source-use grant from Ready or labels. Original
                               publisher/source composition retains later owners.
+                            Scope: original no-argument methods typecheck;
+                              actual fixed source/refusal/canceled-reader/key
+                              retention controls plus R1392 physical positive.
+                              Successful original Call/SQL/Ready and complete
+                              publisher/source positive stay handoff3.3,
+                              agreement3.2.3 and3.6 before source use.
                       - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.6`
                         Status: `pending`
                         Goal: Focused actual consumer refusal/cancel/expiry/alias
@@ -42448,7 +42466,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.4.2` | `pending` | Bounded once source Ready physical reader passes focused native controls; register retained native reader/original consumer next, then publisher handoff/agreement/current grant. Shared Call string-kind grammar fixed |
+| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.3.3` | `pending` | Ready reader/retained job/original methods implemented with focused native refusal/key-retention controls; resume actual publisher/source handoff and joins, then original agreement/grant. No original Ready/Call/SQL/full positive claimed |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -76929,3 +76947,70 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   unchanged. Derive book, normal commit/brief0/clean before continuation; no push,
   external repository/submodule writes or broad verification between slices.
 - Commit: REASONBRAID-REPAIR-1392 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.4.1).
+
+## Commit acceptance — PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.4.2
+
+- Change record: 2026-11-12 | REASONBRAID-REPAIR-1393 | Retain the original Ready reader through cleanup and key custody
+- Behavior: no-argument consumer.receive_ready() registers the actual native
+  reader and terminal input-file guards before SQL/waits; complete original
+  preparation/input/current source/key/pair/cut checks surround read/join and
+  final publication. check_ready() requires completed original custody. Native
+  readers and all terminal guards survive caller cancellation; actual Ready
+  join is required before key storage retirement.
+- Limits: original public methods typechecked; two actual fixed-source/refusal/
+  retention controls plus two directly affected terminal input controls pass.
+  Source fixture consumes actual3-role header/clock/preparation, then publisher
+  bridge closes without eight leases: actual Ready read observes EOF, no Ready
+  positive/source grant/Call/SQL/provider/VM/paid/unused/refund/full qualification.
+  R1392 physical codec positive remains separate. Original successful publisher/
+  consumer/Ready and canceled SQL/current positives stay3.3/3.2.3/3.6 before use.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — git show 24336685 of source_process and
+  mailbox_source_jobs shows actual Ready physical reader but no retained Ready
+  native job, original consumer method or Ready cleanup membership. Clean/ahead113,
+  normal hooks0/226s/brief0 confirmed before R1393 ownership. Read affected actual
+  NativeJob Drop/wait, SourceRegistry/credential close and terminal file contracts.
+- [x] **ROOT CAUSE** — caller-local readers or file guards cannot survive canceled
+  observer/SQL waits. A complete source/key-loan join also does not join another
+  actual reader. New control initially exits101 and observes storage_present=false,
+  key_closed=true while Ready actor remains paused: initial text edit added its
+  predicate to a test helper, not production cleanup_joined. Exact real Root
+  CredentialSlot close/SourceRegistry path is exercised; fix actual predicate now.
+  Before log target/mailbox-ready-job_2026-11-12/ready-key-gate-before.log names
+  actual UnexpectedEof, missing storage and closed cell. No bad commit landed.
+- [x] **FIX** — retain actual Ready NativeJob before I/O registration signal,
+  complete terminal input Arc and immutable original captured Call labels; no
+  Host/root/slot backreference in native closure. Capture actual process Ready
+  receipt only after native receive/current source checks, retain first failure
+  before cleanup/pause and actual panic payload through NativeJob. Join membership
+  and cleanup consume Ready on every path before key storage can close. Actual
+  handles drop/join before terminal fields. Original claim/current checks use
+  startup/child gates and accept no supplied frame/labels/FD/cut or use permit.
+- [x] **ADDRESSED / FOCUSED CHECK** — canonical project_env cargo test -p
+  reasonbraid-node --lib mailbox_ready_job_ --jobs 1 -- --nocapture
+  --test-threads=1 exits0/6.474967792s,2 passed/283 filtered, no warnings. Actual
+  source receives fixed header/clock/preparation, native Ready read waits for
+  real source pipe output. Drop the actual publisher bridge without input rights;
+  Ready observes EOF and retains exact first cause. Cancel observer; actual source
+  and key loan join while Ready thread stays paused. Cancel cleanup observer;
+  root close now returns WouldBlock with real key storage held. Release reader,
+  consume its actual handle then close storage; repeated wait/cleanup keeps same
+  first error. Terminal file guards survive caller loss and retire without cycle.
+  Closed registration starts no reader and permits final no-child cleanup.
+- [x] **NO REGRESSION / FOCUSED CHECK** — same canonical cargo command filtered
+  mailbox_consumer_input_files exits0/0.242016166s,2 passed. Exact terminal original
+  identities, selected CA replacement and incomplete root-retained claim/drop
+  remain green after Arc custody. All original APIs/test slots compile. Native
+  logs/receipts target/mailbox-ready-job_2026-11-12/final-hy1iuw4t/; original2-case
+  failure at focused-fe175u55/ retained. Test always releases actor before the
+  decisive storage assertions; all source/reader/drain handles are consumed.
+  No actual eight-lease/Ready positive inferred. vm_stat sampled before jobs1;
+  no peak/benchmark claim. Normal hooks stay active; full9 remains separately owned.
+- [x] **LOCKSTEP** — book gives no-argument Ready sequence and actual physical
+  source/refusal/key-lifetime scope; original publisher/Call/SQL/Ready/grant limits
+  stay explicit. Task/frontier/index and MEMORY.md resume publisher handoff3.3;
+  parent Ready interface closes with qualification scope stated. Reviewed Rust
+  source changes update selected premise map only; Python snapshots and existing
+  qualification identifiers unchanged. Derive book, normal commit/brief0/clean
+  before next leaf; no broad between-slice verification, push or external writes.
+- Commit: REASONBRAID-REPAIR-1393 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.4.2).

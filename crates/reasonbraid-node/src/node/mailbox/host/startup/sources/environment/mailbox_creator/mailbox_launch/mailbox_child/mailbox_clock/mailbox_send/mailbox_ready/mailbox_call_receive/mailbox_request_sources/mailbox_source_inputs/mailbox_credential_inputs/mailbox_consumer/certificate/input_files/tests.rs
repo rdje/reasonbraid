@@ -9,7 +9,7 @@ fn write(path: &std::path::Path, bytes: &[u8]) {
     fs::write(path, bytes).unwrap();
     fs::set_permissions(path, fs::Permissions::from_mode(0o600)).unwrap();
 }
-fn setup() -> (
+pub(super) fn setup() -> (
     Fixture,
     Arc<OperatorFiles>,
     Arc<MailboxRequestFiles>,
@@ -70,6 +70,7 @@ fn mailbox_consumer_input_files_retain_incomplete_and_completed_claims_without_o
     let slot = Arc::new(InputFilesSlot {
         resource: OnceLock::new(),
         held: AtomicBool::new(false),
+        ready_held: AtomicBool::new(false),
     });
     let owner = CertificateSlot {
         inputs: OnceLock::new(),
@@ -82,7 +83,9 @@ fn mailbox_consumer_input_files_retain_incomplete_and_completed_claims_without_o
     assert!(!slot.held.load(Ordering::Acquire));
     let weak_certificate = Arc::downgrade(&certificate);
     slot.resource
-        .set(BoundInputs::open(certificate, operator, request).unwrap())
+        .set(Arc::new(
+            BoundInputs::open(certificate, operator, request).unwrap(),
+        ))
         .ok()
         .unwrap();
     drop(slot); // Canceled caller; original certificate slot keeps incomplete resource.

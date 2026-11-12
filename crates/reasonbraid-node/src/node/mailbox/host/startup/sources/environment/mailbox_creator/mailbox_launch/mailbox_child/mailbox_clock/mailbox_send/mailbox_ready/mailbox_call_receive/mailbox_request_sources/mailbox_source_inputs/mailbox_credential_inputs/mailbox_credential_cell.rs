@@ -199,6 +199,7 @@ impl CredentialBorrow<'_> {
 
 #[cfg(all(test, any(target_os = "macos", target_os = "linux")))]
 mod tests {
+    mod source_ready;
     use super::*;
     use reasonbraid_core::fixture::Fixture;
     use std::fs;

@@ -9,10 +9,11 @@ use crate::node::mailbox::host::startup::mailbox_operator_sources::operator_file
 };
 
 pub(super) struct InputFilesSlot {
-    resource: OnceLock<BoundInputs>,
+    resource: OnceLock<Arc<BoundInputs>>,
+    ready_held: AtomicBool,
     held: AtomicBool,
 }
-struct BoundInputs {
+pub(in super::super::super) struct BoundInputs {
     certificate: Arc<BoundCertificate>,
     physical: MailboxInputFiles,
 }
@@ -33,7 +34,7 @@ impl BoundInputs {
         held.check()?;
         Ok(held)
     }
-    fn check(&self) -> Result<(), MailboxHostError> {
+    pub(in super::super::super) fn check(&self) -> Result<(), MailboxHostError> {
         self.certificate.check()?;
         self.physical.check().map_err(MailboxHostError::Source)?;
         self.certificate.check()
@@ -117,6 +118,7 @@ impl PreparedMailboxHostConsumer {
         let slot = Arc::new(InputFilesSlot {
             resource: OnceLock::new(),
             held: AtomicBool::new(false),
+            ready_held: AtomicBool::new(false),
         });
         {
             let _startup = startup.startup.lifecycle.preparing()?;
@@ -165,7 +167,7 @@ impl PreparedMailboxHostConsumer {
                 .operator
                 .terminal_files()?;
             slot.resource
-                .set(BoundInputs::open(certificate, operator, request)?)
+                .set(Arc::new(BoundInputs::open(certificate, operator, request)?))
                 .map_err(|_| MailboxHostError::CredentialInputsIncomplete)?;
         }
         self.check_work_certificate().await?;
@@ -202,3 +204,16 @@ impl PreparedMailboxHostConsumer {
 }
 #[cfg(all(test, any(target_os = "macos", target_os = "linux")))]
 mod tests;
+
+mod ready;
+#[cfg(test)]
+impl BoundInputs {
+    pub(in super::super::super) fn physical_for_control(
+    ) -> (reasonbraid_core::fixture::Fixture, Arc<Self>) {
+        let (fixture, operator, request, certificate) = tests::setup();
+        (
+            fixture,
+            Arc::new(Self::open(certificate, operator, request).unwrap()),
+        )
+    }
+}

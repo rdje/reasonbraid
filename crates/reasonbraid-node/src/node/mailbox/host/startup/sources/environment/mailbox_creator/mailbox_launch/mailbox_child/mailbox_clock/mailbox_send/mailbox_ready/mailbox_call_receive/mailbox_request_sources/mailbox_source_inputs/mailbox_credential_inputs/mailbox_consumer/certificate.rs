@@ -5,7 +5,7 @@ use crate::node::host_admission::{MailboxRequestFiles, MailboxWorkCertificate};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
 
-mod input_files;
+pub(super) mod input_files;
 
 pub(in super::super) struct CertificateSlot {
     inputs: OnceLock<Arc<input_files::InputFilesSlot>>,

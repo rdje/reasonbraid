@@ -16,8 +16,12 @@ Blank lines and `#` comments are ignored in all of them.
 
 ## When to declare evidence tokens
 
-`TASK-ACCEPTANCE` requires each hard-gated checklist box to contain output from a tool that was
-actually run. It ships with signatures that are universal to any Rust project (`error[E1234]`,
+Authors must cite actual commands/results inside each required acceptance
+checkbox. Mechanically, `TASK-ACCEPTANCE` checks recognized tool-shaped text in
+the closing leaf's own/attached sections; it does not attribute a signature to
+every checkbox or prove execution/truth. Path-conditional evidence separately
+requires a matching citation in a ticked box. It ships with signatures that are
+universal to any Rust project (`error[E1234]`,
 `could not compile`, `clippy::…`, `test result: ok`, panics, profilers) and to any project's
 build-flow forensics (`git log -S`, `shellcheck`, `bash -n`, `make -n`, `ENOSPC`…).
 

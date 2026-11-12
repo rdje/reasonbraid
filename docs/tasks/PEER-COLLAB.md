@@ -39021,7 +39021,7 @@ silently promoted.
                   that entry; canonical premise checker passes0. No runtime
                   evidence or old no-VM assertion is promoted by this static fix.
               - ID: `PEER-COLLAB.4.4.6.4.3.4.2`
-                Status: `active`
+                Status: `done`
                 Owner: REASONBRAID-REPAIR-1408 before work; cleancf7fa557,
                   normal retry273s/both affected modules/brief0/handoff OK/main
                   ahead128. Previous goal turn progress, fixed main Execute.
@@ -39039,7 +39039,15 @@ silently promoted.
                   Execute and may query/start VM before joined stop. R1407
                   changed old ignore/witness claims, not assertions; actual
                   current evidence is required rather than earlier EOF-only or
-                  fmt inference. Successful VM/SDK first Call remains child2.
+                  fmt inference. Successful pinned VM/SDK first Call subsequently
+                  passes under child2, with its focused runtime controls.
+                Closure: R1408–R1412 retain actual current Rust publication/
+                  refusal/stop/joins and unchanged-main pinned VM/SDK/full input/
+                  request/answer/lifecycle proof with parent/private-reply/current-
+                  request controls and consumed native scopes. R1413 closes the
+                  supporting documentation mismatch; all child nodes done. This
+                  is selected focused native scope, not original Node/source/
+                  SQL/grant/composed3, terminal5, full9 or public activation.
                 Decomposition before material execution:1 current original Rust
                   publication/stop/joins native revalidation, then2 full pinned
                   VM/SDK original first Call through fixed main with original
@@ -39113,7 +39121,7 @@ silently promoted.
                     profiles/qualification ids unchanged. Actual VM/SDK first
                     Call2 is next; Node/source/grant3/reception5/full9 remain open.
                 - ID: `PEER-COLLAB.4.4.6.4.3.4.2.2`
-                  Status: `active`
+                  Status: `done`
                   Owner: REASONBRAID-REPAIR-1409 before code; clean0c6bd227,
                     normal hooks229s/brief0/handoff OK/main ahead129. Previous
                     goal turn progress, current original publication revalidation.
@@ -39140,6 +39148,11 @@ silently promoted.
                     SDK user bytes to full original input; fixed SSE is diagnostic
                     response DATA, no TLS/provider/usage qualification. Main stays
                     unchanged, original30s maximum startup cut is not widened.
+                  Closure: actual native positive R1409/R1411/R1412 and focused
+                    parent/private/current refusals R1410–R1412 meet selected
+                    native scope; all actual joins consumed, original cut intact.
+                    Child records retain exact evidence/limits; no Node/source
+                    grant, provider/paid/accounting, full9 or public selection.
                   - ID: `PEER-COLLAB.4.4.6.4.3.4.2.2.1`
                     Status: `done`
                     Owner: REASONBRAID-REPAIR-1409 before source.
@@ -39171,7 +39184,7 @@ silently promoted.
                       FDs consumed.10 focused controls pass; runtime refusal/stop
                       child2 remains next. No original Node/source/paid/full grant.
                   - ID: `PEER-COLLAB.4.4.6.4.3.4.2.2.2`
-                    Status: `active`
+                    Status: `done`
                     Owner: REASONBRAID-REPAIR-1410 before source; clean742ed3e2,
                       normal R1409 hooks233s/brief0/native handoff OK/ahead130.
                       Previous goal turn made progress: actual pinned positive.
@@ -39187,6 +39200,10 @@ silently promoted.
                       proves parent stop without competing source EOF.2 actual
                       private response/current source refusal controls, based on
                       retained positive/parent-stop driver; decompose at entry.
+                    Closure: both bounded native children complete, actual parent
+                      EOF/extra byte and private/current request refusal scopes
+                      pass with original cut, no answer on failure and consumed
+                      native custody. Full9/original source3 stay separate.
                     - ID: `PEER-COLLAB.4.4.6.4.3.4.2.2.2.1`
                       Status: `done`
                       Owner: REASONBRAID-REPAIR-1410 before source.
@@ -39230,7 +39247,7 @@ silently promoted.
                         worker emits no Call; correct that stale current summary
                         to actual Python proof and distinct original Rust limits.
                     - ID: `PEER-COLLAB.4.4.6.4.3.4.2.2.2.2`
-                      Status: `active`
+                      Status: `done`
                       Owner: REASONBRAID-REPAIR-1411 before source; clean68c23e5e,
                         normal R1410 hooks235s/brief0/native handoff OK/ahead131.
                         Previous goal turn progress: actual parent-stop controls.
@@ -39245,6 +39262,11 @@ silently promoted.
                         byte, parent input held open through worker wait to
                         exclude parent-stop confounding.2 changed-current-source
                         refusal, based on these controls, scope before code.
+                      Closure: R1411 private response and R1412 current-request
+                        controls pass actual fixed-main/VM/SDK and all joins;
+                        R1413 completes the supporting P2 documentation repair.
+                        Qualified scope remains exactly the child records, with
+                        original Node/source grants and full9 still open.
                       - ID: `PEER-COLLAB.4.4.6.4.3.4.2.2.2.2.1`
                         Status: `done`
                         Owner: REASONBRAID-REPAIR-1411 before source.
@@ -39315,10 +39337,14 @@ silently promoted.
                           P2 acceptance-documentation child3 is next before
                           parent closure; original Rust/source/grant/full remain.
                       - ID: `PEER-COLLAB.4.4.6.4.3.4.2.2.2.2.3`
-                        Status: `pending`
+                        Status: `done`
+                        Owner: REASONBRAID-REPAIR-1413 before any repair/demo;
+                          clean2d8628f2, R1412 normal hooks257s/brief0/native
+                          handoff OK/main ahead133. Previous turn progress:
+                          actual current-request native controls committed.
                         Owner/priority: repo-local workflow, P2; scheduled directly
                           after current-source child2 and before parent closure.
-                        Finding: scripts/check_task_acceptance.sh header and task
+                        Finding at discovery: scripts/check_task_acceptance.sh header and task
                           TEMPLATE describe mechanically gated evidence inside
                           each checkbox; actual main lines590–619 check each
                           label but only one SIG over the leaf section. Canonical
@@ -39338,6 +39364,26 @@ silently promoted.
                           scoped behavior with its public interface, correct
                           overclaims without changing policy or weakening code,
                           focused existing checker controls and book sync.
+                        Scope: comments/current documentation only; executable
+                          checker body and policy seams unchanged. Demonstrate
+                          public checker core signature scope with synthetic
+                          same-leaf/no-signature/foreign-leaf inputs using its
+                          existing project-local isolated fixture harness; never
+                          treat fixture markers as implementation evidence.
+                          Core lead-ins accept eligible plain bullets as well as
+                          ticked boxes, exclude unticked boxes; conditional path
+                          evidence requires a ticked box. State those exact
+                          mechanics and retain author per-checkbox obligations.
+                          Focus existing task-acceptance controls plus exact
+                          executable-body byte comparison and derive book.
+                        Result: actual public checker fixture accepts same-leaf
+                          note signature and refuses absent/foreign-leaf ones;
+                          all fixture inputs are synthetic, no implementation
+                          evidence.15 existing controls pass. Checker executable
+                          body34037 bytes/SHA167b31f79e867fbd470b47c49e0f22badceb535ced3375e582c47b85c66c3ad5
+                          unchanged; header/template/seam guide/registry prose/
+                          book now distinguish actual mechanics from stronger
+                          author duties. No gate/policy or runtime change.
               - ID: `PEER-COLLAB.4.4.6.4.3.4.3`
                 Status: `pending`
                 Goal: consume original producer-backed Node/SQL/fresh grant,
@@ -43310,7 +43356,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.3.4.2.2.2.2.3` | `pending` | Native current-request replacement/equivalent-JSON rewrite pass with full SDK input/eight leases, valid matching reply, parent held through worker wait, canceled/reaped VM/no answer and consumed scopes;36 focused controls and native positive. Next P2 acceptance-documentation contract alignment: header/template overstate per-checkbox mechanics while code/registry check leaf scope; preserve manual obligations and gate policy. Original Node/source/SQL/grant/composed3/reception5/full9/public selection remain open |
+| 1 | `PEER-COLLAB.4.4.6.4.3.4.3` | `pending` | Selected current Rust publication and actual pinned fixed-main VM/SDK positive/parent/private/current-request controls complete with scoped receipts/joins; supporting P2 documentation mismatch fixed, executable gate unchanged/15 controls pass. Next scope/decompose original producer-backed Node/SQL/fresh grant/source handoff/agreement/composed proof from actual owners; fresh RAM admission before material jobs. Terminal reception5/full9/public selection remain open |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -79528,3 +79574,70 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   qualification ids unchanged. Derive review pages, normal mandatory hooks/commit,
   brief0 and clean native handoff before next slice; no original source/full claim.
 - Commit: REASONBRAID-REPAIR-1412 (leaf PEER-COLLAB.4.4.6.4.3.4.2.2.2.2.2).
+
+## Change record — PEER-COLLAB.4.4.6.4.3.4.2.2.2.2.3
+
+- Change record: 2026-11-12 | REASONBRAID-REPAIR-1413 | Align acceptance documentation with actual leaf-scope mechanics and stronger author duties
+- Behavior: Correct checker comment header, task template, seam guide, doctrine
+  explanation and book: the core gate checks required eligible question lead-ins
+  and a recognized signature in the deepest closing leaf's own/attached sections.
+  Eligible plain bullets and ticked boxes answer core questions; unticked boxes
+  do not. Conditional path evidence separately requires a matching citation in a
+  ticked box. Authors still tick required checkboxes and put actual command/results
+  in each own bullet. Remove claims that the gate mechanically establishes
+  per-checkbox attribution, execution or truth. Clarify the related lockstep
+  explanation. No executable checker body or policy seam changes.
+- Limits: Documentation/structural-gate scope only; no runtime or original source
+  qualification. Synthetic fixture tokens are inputs to the checker, never real
+  implementation evidence. The mechanical gate remains weaker than the manual
+  author obligation. R1408–R1412 native evidence retains its exact scope/limits;
+  no broad/full CI, native VM rerun, push, paid call, source permit, refund or
+  historical cause closure. Original Node/source/SQL/grant/handoff/agreement/
+  composed3, terminal5/full9/public selection remain open.
+- Documentation: current
+- [x] **ROOT CAUSE (WHY + WHERE)** — read current header/template, actual main
+  and canonical DOCTRINE_ENFORCEMENT TASK-ACCEPTANCE row. The header/template and
+  seam guide overstate per-checkbox mechanics; code checks lead-ins then one
+  signature over the leaf section, matching the registry. Public actual checker
+  demonstration rc=0 uses the existing project-local isolated fixture harness
+  and actual unchanged project policy seams. Synthetic shell code avoids any
+  Rust-specific conditional demand. Three ticked questions contain no tool
+  signature; a note within their leaf supplies only a synthetic shape token.
+  Actual results: same_leaf_note rc=0/`task-acceptance: OK`; no_signature rc=1
+  and foreign_leaf_note rc=1/`leaf PROJ.1 ... cites no tool output`. Thus the
+  signature is leaf-scoped, while a foreign leaf cannot supply it. Full fixture
+  text/stdout/stderr/status/checker SHA/consumed fixture cleanup retained at
+  `target/acceptance-scope_2026-11-12/public-before-0u2ibf2z/receipt.json`.
+- [x] **ADDRESSED (verified)** — header now states actual question/signature/
+  conditional scope and author duties. Template/seam guide/doctrine prose and
+  book table distinguish mechanics from required actual per-checkbox evidence;
+  execution/truth claims removed. Executable-body comparison rc=0: all34037
+  bytes from `set -uo pipefail` onward equal HEAD, SHA
+  167b31f79e867fbd470b47c49e0f22badceb535ced3375e582c47b85c66c3ad5;
+  shebang unchanged, prefix only comments/blanks. Full checker SHA changes from
+  a9d055bd22f5d01766881b1106c05675b991de5c96630504a4313d276fc97806
+  to63a3fea8396dddcd2d1e09728d6f8a3010c1d57f81856831923492241b9ad593.
+  Actual comparison artifact:
+  `target/acceptance-scope_2026-11-12/executable-body.json`.
+  This re-derives unchanged code, while the public absent/foreign-signature
+  controls falsify a broader scope; artifacts/inputs and this record preserve
+  the evidence. No body/policy change is inferred from a passing fixture alone.
+- [x] **NO REGRESSION** — canonical
+  `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_task_acceptance.py`
+  rc=0, `Ran 15 tests ... OK`/7.588s. Existing actual checker controls cover valid
+  closing leaf, focused conditional Rust checks/diff-only refusal, deepest owner,
+  parent/unrelated/nested/template evidence refusal, unticked/missing output,
+  accepted plain prose labels, no-leaf/doc-only behavior and checker self-test.
+  `bash -n scripts/check_task_acceptance.sh` rc=0. No new mirrored tests or broad
+  verification campaign for comment/documentation changes. Exact checker body
+  identity above preserves behavior; actual output/author duties remain required.
+- [x] **FIX / LOCKSTEP** — scoped owner active before repair/demo. Single durable
+  record, book explanation and derived review pages, pointer/index move to
+  original producer-backed proof3. Authoritative leaf-reader closure audit rc=0:
+  all10 nodes under native proof2 are done after this supporting P2 leaf, reusing
+  the actual R1408–R1412 scoped evidence and preserving later Node/source/grant/
+  terminal/full limits. Historical records retain their original scope; native
+  qualification snapshots remain unchanged, so no LIVE_STATUS/table-label edit.
+  Runtime/selected/mailbox source records and qualification ids remain unchanged.
+  Normal mandatory hooks/commit/brief0/native clean handoff before next slice.
+- Commit: REASONBRAID-REPAIR-1413 (leaf PEER-COLLAB.4.4.6.4.3.4.2.2.2.2.3).

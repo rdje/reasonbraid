@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
-# TASK-ACCEPTANCE — a staged CODE change must be owned by a task-tree leaf that carries a ticked
-# acceptance checklist, and each hard-gated box must be backed by EVIDENCE INSIDE ITS OWN BULLET.
+# TASK-ACCEPTANCE — for staged CODE, check the deepest leaf this commit closes:
+# required question lead-ins, a tool signature in its own/attached sections, and
+# any path-conditional evidence in a ticked box. Core question lead-ins accept
+# eligible plain bullets as well as ticked boxes; unticked boxes answer nothing.
+# Authors must still tick their acceptance checkboxes and cite actual commands
+# and results inside each one's own bullet. This gate does not mechanically
+# bind every question to its own tool signature or establish execution/truth.
 #
 # ⭐ THE DISCIPLINE, stated with no project's nouns: a change lands with (a) the CAUSE located,
 # (b) the EFFECT measured, and (c) a statement that nothing regressed — each backed by output
@@ -12,8 +17,8 @@
 #   (1) cross-FILE leakage — the greps ran over ALL staged task files, so a co-staged, unrelated
 #       tree file could supply the signature for a leaf that carried none. That is exactly how
 #       one leaf passed: on tokens belonging to a different tree.
-#   (2) incidental-PROSE leakage — a whole-file grep matched a token mentioned anywhere in the
-#       leaf rather than inside the ticked box it was supposed to back.
+#   (2) incidental-PROSE leakage — a label mentioned in prose answered a question;
+#       the required family must instead lead an eligible acceptance bullet.
 #   (3) 🔴 cross-LEAF leakage — the extractor stopped at the FIRST box matching each label and
 #       exited. A project that keeps one tree file per work unit has many leaves in one file:
 #       measured at 194 `ROOT CAUSE` boxes, of which the gate read exactly ONE, at line 388, from
@@ -42,10 +47,11 @@
 # acceptance checklist is the artifact of a leaf CLOSING; a code change mid-leaf is legitimately
 # incomplete. Ownership of that change is a different doctrine's job, and it has one.
 #
-# ⚠️ HONEST LIMIT, stated rather than hidden: this verifies a box was TICKED and that
-# tool-shaped output sits inside it. It cannot verify the output is true. A ticked box is
-# leg 1 (presence); the un-fakeable leg is re-running the cited command in CI. Do not describe
-# this check as proving correctness — it proves the author cited something re-runnable.
+# ⚠️ HONEST LIMIT: question coverage and the core tool-signature check have leaf
+# scope, not per-checkbox attribution. Conditional evidence separately requires
+# a matching citation in a ticked box. Neither check proves a command ran or its
+# result is true. Authors/reviewers must consume actual checks and evidence under
+# COMMIT.md; a green result here is a structural check, not correctness proof.
 #
 # ── PROJECT SEAMS (this is what keeps the check neutral) ─────────────────────────────────────
 #   .doctrine/code_paths.txt       one extended regular expression per line — what counts as a

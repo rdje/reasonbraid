@@ -579,6 +579,27 @@ operations inside an unwaived trigger remain visible to the contraction guard.
 The committed budget-closure migration is also checked against native SQLite
 statement boundaries; its SQL is unchanged by this tooling correction.
 
+### Task acceptance and author evidence
+
+For a staged code change that closes task leaves, `TASK-ACCEPTANCE` checks the
+deepest newly closed leaf, including its own and attached sections. Its
+structural checks differ from the evidence an author must supply:
+
+| Requirement | Mechanical check | Author obligation |
+| --- | --- | --- |
+| Required questions | Configured question families lead eligible bullets; plain bullets and ticked boxes count, unticked boxes do not. | Tick the required acceptance checkboxes and answer each with actual evidence. |
+| Tool output | A recognized tool signature occurs within that leaf's sections. | Put each command and its real result inside its own checkbox bullet; consume the actual output and exit status. |
+| Path-specific evidence | When a staged path asks for a conditional evidence family, a ticked box cites a matching command. | Run the meaningful focused check required for the change and record its scope and limits. |
+
+The core signature check has leaf scope; it does not attribute a signature to
+each question or establish that a command ran or its result is true. A synthetic
+checker fixture can therefore pass with a signature in a note within its own
+leaf, while the same signature in another leaf is refused. Such fixture markers
+are checker inputs, never implementation evidence. The stronger per-checkbox
+author obligation remains in `docs/tasks/TEMPLATE.md` and
+`DOCTRINE_ENFORCEMENT.md`. Conditional evidence and normal commit checks retain
+their existing policy; full local CI still precedes a push.
+
 ## Cargo xtask
 
 Contributor automation is moving gradually into the repository's small Rust

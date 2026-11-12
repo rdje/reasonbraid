@@ -58,16 +58,25 @@ State the exact outcome this top-level task must deliver.
 
 ## Acceptance Checklist (required for any leaf that lands a CODE change)
 
-Enforced by the `TASK-ACCEPTANCE` doctrine (`scripts/check_task_acceptance.sh`). The three boxes
-below are **hard-gated**: each must be ticked **and** carry output from a tool you actually ran,
-**inside that box's own bullet**. A tick is a claim; the pasted output is the artifact someone
-else can re-run.
+For author signoff, tick the three boxes below and put each actual command and
+result **inside that box's own bullet**. A tick is a claim; consume the real
+output and exit status before recording it. This obligation remains stronger
+than the mechanical shape checks.
+
+`TASK-ACCEPTANCE` (`scripts/check_task_acceptance.sh`) selects the deepest leaf
+this staged code change closes, including its own and attached sections. It
+requires the configured question families as eligible bullet lead-ins and a
+recognized tool signature somewhere in that leaf's sections. Core question
+lead-ins accept plain bullets as well as ticked boxes; unticked boxes do not
+answer. Path-conditional evidence separately requires a matching citation in a
+ticked box. The gate does not bind a signature to every question or prove that
+any cited command ran or its output is true.
 
 - [ ] **ROOT CAUSE (WHY + WHERE)** — <the command you ran + its real output, naming the mechanism and the location>
 - [ ] **ADDRESSED (verified)** — <measured before → after on the symptom>
 - [ ] **NO REGRESSION** — <the suite/gate you re-ran + its result>
-- [ ] **FIX** — <the minimal change made> *(not hard-gated)*
-- [ ] **LOCKSTEP** — <docs / contracts / index updated, or N/A + reason> *(not hard-gated)*
+- [ ] **FIX** — <the minimal change made> *(not separately hard-gated; ADDRESSED supplies the required fix family)*
+- [ ] **LOCKSTEP** — <docs / contracts / index updated, or N/A + reason> *(not separately required by this gate)*
 
 ⚠️ If none of the built-in evidence signatures fit your defect class, do **not** fake one and do
 **not** quietly drop the box: declare your own tool's signature in `.doctrine/evidence_tokens.txt`

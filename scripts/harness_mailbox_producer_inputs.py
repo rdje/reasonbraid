@@ -16,14 +16,18 @@ def _close_reader(handle):
     handle.close()
 
 
-class MailboxProducerReadPending(RuntimeError):
-    """Retain original reader and outer sources until active I/O returns."""
+class _MailboxProducerPending(RuntimeError):
+    """Actual producer operation still borrows the original outer sources."""
     def __init__(self, owner):
-        super().__init__('original mailbox request read still owns source scopes')
+        super().__init__('original mailbox producer still owns source scopes')
         self.owner = owner
 
     def finish_cleanup(self):
         self.owner._state().close()
+
+
+class MailboxProducerReadPending(_MailboxProducerPending):
+    """Retain original reader and outer sources until active I/O returns."""
 
 
 class _ReadCancellation:
@@ -42,7 +46,7 @@ class MailboxProducerInputs(_PrivateOwner):
     """
     __slots__ = ('_state_ref', '_lock', '_reader', '_file', '_prepared', '_closed',
                  '_deadline', '_primary', '_errors', '_stop', '_reading',
-                 '_read_attempted', '_request', '_finished')
+                 '_read_attempted', '_request', '_finished', '_staged')
 
     def __init__(self):
         raise TypeError('original mailbox producer preparation required')
@@ -81,6 +85,8 @@ class MailboxProducerInputs(_PrivateOwner):
                     or not fcntl.fcntl(self._reader, fcntl.F_GETFL) & os.O_NONBLOCK):
                 raise store.Refused('private nonblocking mailbox request reader required')
             store.no_extended_acl(self._reader)
+            if self._staged is not None and self._staged._prepared and not self._staged._closed:
+                self._staged._check_files(state)
 
     def check(self):
         """Actual held metadata inspection; this permits no request read or use."""
@@ -116,6 +122,16 @@ class MailboxProducerInputs(_PrivateOwner):
         """Complete retained raw DATA, including after close; no Call or permission."""
         with self._lock:
             return self._request
+
+    def prepare_request(self):
+        """Once stage the actual retained first request and selected certificate."""
+        from harness_mailbox_producer_request import _prepare
+        return _prepare(self)
+
+    def retained_request(self):
+        """Actual completed staging, including after close; never a new permit."""
+        with self._lock:
+            return self._staged if self._staged is not None and self._staged._complete else None
 
     def read_request(self):
         """Once read the first original RBINF1 frame, accepting no bytes or cut.
@@ -179,6 +195,14 @@ class MailboxProducerInputs(_PrivateOwner):
             object.__setattr__(self, '_closed', True)
             if self._reading:
                 raise MailboxProducerReadPending(self)
+            if self._staged is not None:
+                try:
+                    self._staged.close()
+                except _MailboxProducerPending:
+                    raise
+                except BaseException as error:
+                    if not any(prior is error for prior in self._errors):
+                        self._errors.append(error)
             handle = self._file
             object.__setattr__(self, '_file', None)
             object.__setattr__(self, '_reader', -1)  # Never retry an ambiguously closed number.
@@ -210,7 +234,8 @@ def _prepare(source):
                         ('_reader', -1), ('_file', None), ('_prepared', False), ('_closed', False),
                         ('_deadline', state.deadline), ('_primary', None), ('_errors', []),
                         ('_stop', threading.Event()), ('_reading', False),
-                        ('_read_attempted', False), ('_request', None), ('_finished', False)):
+                        ('_read_attempted', False), ('_request', None), ('_finished', False),
+                        ('_staged', None)):
         object.__setattr__(owner, name, value)
     with state.lock:
         if state.producer is not None:

@@ -74,10 +74,10 @@ class _ProfileSources:
             self.closed = True
             if not self.finished:
                 if self.producer is not None:
-                    from harness_mailbox_producer_inputs import MailboxProducerReadPending
+                    from harness_mailbox_producer_inputs import _MailboxProducerPending
                     try:
                         self.producer.close()
-                    except MailboxProducerReadPending:
+                    except _MailboxProducerPending:
                         # No wait under state.lock: read completion rechecks this
                         # same lock. Keep all outer scopes until explicit retry.
                         raise

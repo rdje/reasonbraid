@@ -4759,12 +4759,61 @@ All test threads join and no descriptors remain. The raw payload deliberately
 has no validated provider schema; these controls establish framing and custody.
 Controlled small boot/runtime pins prohibit product child/query activation.
 
-Exact full-input/schema validation and private Call staging remain pending, as
-do protocol5 Call/source-slot publication, publisher-side eight-lease export and
-original execution. The default mailbox main retains its existing preparation/
-EOF flow. The original worker review now contains95 sources/863,690 bytes;
-the separate source main remains50 sources/369,906 bytes. Both namespace
-records include the304-entry local module namespace. Selected479 action premises
+After that actual first read, the producer offers original request staging:
+
+```python
+request = producer.prepare_request()  # Uses only the retained original frame.
+request.check_preparation()
+assert producer.retained_request() is request
+encoded = request.canonical_data  # Canonical body DATA, including after close.
+work_name = request.work_relative  # Path DATA; not file or source custody.
+```
+
+The no-argument factory is once-claimed and retained before validation or file
+creation, including failed attempts. It uses the existing fixed POST/route/model,
+streaming/nonstored typed-body and local-tool rules. The final user text must be
+exactly the complete original mailbox input, including its original whitespace;
+only that one value receives the wider mailbox bound. Equivalent JSON escapes
+are decoded before comparison and canonical encoding. The request remains
+bounded at2MiB with a default/max2,048 output tokens. A malformed route, duplicate
+JSON field, remote tool, changed input, missing read or cancellation refuses
+before new attempt work. Provider keys remain unopened.
+
+Successful staging creates exclusive private `mailbox-call-*` work under the
+original provider profile's attempts directory. It writes and holds exact
+`request.json` and `certificate.pem` files; the certificate comes from the
+still-held original selected certificate. Current source/input/profile/selected
+certificate and held/named staged-file guards run before completion. An existing
+attempt is never adopted or repaired. Files remain retained when guards close.
+`retained_request()` exposes only completed actual staging and remains available
+after close; it cannot reconstruct an owner from `canonical_data` or a path.
+Closing the producer/root retires staged guards before reader and outer scopes.
+A same-thread close during staging raises `MailboxProducerStagePending` and
+preserves all outer scopes until that factory returns and cleanup is retried.
+First preparation and cleanup errors remain retained, and failed factories
+cannot reissue. Metadata inspection after cancellation supplies no new use.
+
+Twelve focused native startup/full-input/file controls pass. A complete
+413,136-byte original input survives exact canonical482,192-byte request staging
+and selected-certificate copy, alias loss and cleanup. Refusal controls cover
+changed text, duplicate JSON, foreign route/remote tools, missing/canceled read,
+equal-byte replaced original input or staged request, partial copy failure and
+same-thread active staging close with actual descriptors retained. No original
+Call/source slot is claimed, no key is opened, all native writer threads join
+and no descriptors remain. Small controlled boot/runtime pins prohibit product
+runtime/query activation. Shared file-holder acquisition/registration interruption
+qualification is separately owned in `PEER-COLLAB.4.4.9.4`; these ordinary
+constructor controls make no universal exception-atomic acquisition claim.
+
+This is staged request/certificate custody. The actual original controller still
+must claim its original slot and construct the Call-bound physical request,
+publish protocol5 Call metadata and export the eight leases from the publisher
+endpoint. Credential reflection against the actual key, source-use admission,
+provider execution, accounting and complete qualification remain separate.
+The default mailbox main retains its existing preparation/EOF flow. The original
+worker review now contains96 sources/874,399 bytes; the separate source main
+remains50 sources/369,906 bytes. Both namespace
+records include the305-entry local module namespace. Selected479 action premises
 and all runtime qualification identifiers stay unchanged; these static records
 confer no source-origin, Node, VM, provider or spending authority.
 

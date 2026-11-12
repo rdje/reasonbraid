@@ -38231,7 +38231,7 @@ silently promoted.
                 duplicate/alias/cancel/current/name/flags/once-close controls,
                 no runtime query/child/key/read/Call/export/grant activation.
             - ID: `PEER-COLLAB.4.4.6.4.2.2`
-              Status: `active`
+              Status: `done`
               Decomposition before source:1 meaningful original once frame read/
                 retained DATA plus active-read/root cleanup;2 exact full-input/
                 typed schema, private request/selected-certificate staging. Later
@@ -38264,12 +38264,27 @@ silently promoted.
                   raw DATA only, no schema/staging/Call/source slot. Worker95/
                   863690, source50/369906, namespace304/selected479 unchanged.
               - ID: `PEER-COLLAB.4.4.6.4.2.2.2`
-                Status: `pending`
+                Status: `done`
+                Owner: REASONBRAID-REPAIR-1386 before code/tests; clean
+                  720679f9/hooks0/245s/six Python modules/brief0/main ahead106.
+                  Reviewed raw frame/root cleanup, fixed mailbox body validator,
+                  provider profile/limits, physical request/Call wire and legacy
+                  staging/HeldBytes/current file guards, relevant book/task plan.
+                Scope: no-argument factory from root-retained first raw frame;
+                  exact typed/full original input before work/key I/O, exclusive
+                  provider-attempt work, canonical request and actual selected
+                  certificate copies held through active preparation/consumers.
+                  Original Call/slot3 later constructs its physical Call-bound
+                  request from actual staged bytes; this stage grants no Call.
                 Goal: exact original full-input typed request/schema validation,
                   private per-Call work/request/selected-certificate staging from
                   actual retained read; no caller-supplied body/path/Call/cut.
                 Acceptance: whole original input/current profile association,
                   schema/reflection/size/alias/fault cleanup controls; no key read.
+                Completion:12 controls0/7.211414875s; exact original input/
+                  typed canonical request/selected-cert custody and active stage
+                  root close. Worker96/874399, source50/369906, namespace305;
+                  selected479 unchanged. No Call/slot/key/runtime activation.
             - ID: `PEER-COLLAB.4.4.6.4.2.3`
               Status: `pending`
               Goal: claim actual original serial source slot and publish closed
@@ -38373,6 +38388,23 @@ silently promoted.
           Acceptance: exact candidate/evidence classifications and corrections
             committed; native pressure percentages never imply physical usage.
             No broad history audit between implementation slices (doctrine22).
+        - ID: `PEER-COLLAB.4.4.9.4`
+          Status: `pending`
+          Priority: P2 after mailbox implementation, before full source/file
+            acquisition qualification; repo-local engineering owns investigation
+            and any confirmed repair, not the director or an upstream submodule.
+          Trigger: staging reuses existing HeldBytes public guards. Its native
+            open-to-field publication and returned-owner registration boundaries
+            need an explicit interruption control; no new universal exception-
+            atomic acquisition claim is made from ordinary constructor tests.
+          Goal: reproduce exact actual native descriptor ownership at those
+            boundaries using a focused controlled interruption and FD census.
+            If any descriptor is stranded, repair in a bounded native-owner
+            slice with directly affected controls before claiming qualification.
+          Acceptance: actual independent control/result, cleanup of only known
+            test descriptors, exact first errors and no retry of reused numbers.
+            Candidate is unclassified; do not infer other constructors defective
+            or run a broad between-slice audit (doctrine22).
       - ID: `PEER-COLLAB.4.4.10`
         Status: `done` — REPAIR-1063; source candidate falsified, existing
           permanent response/rollback qualified, no production repair
@@ -42245,7 +42277,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.2.2.2` | `pending` | Exact original full-input/schema and private request/selected-certificate staging from retained raw first read; then original slot/Call publication/export |
+| 1 | `PEER-COLLAB.4.4.6.4.2.3` | `pending` | Claim actual original source slot, construct Call-bound request from retained staging and publish closed protocol5 Call; no supplied sequence/Call/path/FD owner, then publisher export |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -76221,3 +76253,83 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   current; derive pages and normal integrity/Python hooks before next ownership.
   No external repository/submodule writes, push or unmeasured qualification.
 - Commit: REASONBRAID-REPAIR-1385 (leaf PEER-COLLAB.4.4.6.4.2.2.1).
+
+
+## Change record — PEER-COLLAB.4.4.6.4.2.2.2
+
+- Change record: 2026-11-12 | REASONBRAID-REPAIR-1386 | Stage exact original mailbox request and selected certificate before Call publication
+- Behavior: no-argument producer.prepare_request claims and retains original
+  staging before validation/I/O, validates fixed typed route/model/tool/output
+  limits and complete original mailbox user text, then creates exclusive private
+  provider-attempt work and holds canonical request/actual selected certificate
+  copies. Final current checks precede completed publication; retained_request
+  survives caller alias loss/close, exposing data without reconstructing custody.
+  Active staging close keeps root/reader/VM/work/profile/import scopes until
+  preparation returns, then closes staged guards before outer owners.
+- Limits: 12 actual native startup/full-input/file-only controls with controlled
+  small runtime/boot pins. No actual original Call/slot/publisher/lease/coupling/
+  grant/key/reflection-against-secret/source-use/provider/accounting/full proof.
+  Call3 later constructs its Call-bound physical request using actual staged
+  bytes and original slot. Default main remains preparation/EOF. Shared existing
+  file-holder native acquisition/registration interruption candidate remains
+  unclassified and owned/P2 post-feature4.4.9.4, before full file qualification;
+  no universal exception-atomic constructor claim or broad history audit.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — clean720679f9/R1385 normal hooks0/245s/
+  six Python control modules/brief0/main ahead106 before R1386 code/tests. Read
+  original native reader/root cleanup, fixed mailbox/body/provider profile/limits,
+  physical request/Call labels, legacy staged inputs/public held-file guards and
+  relevant book/task plan. Actual mailbox producer lacked an original request/
+  selected-certificate staging factory. Prepare exact files from retained raw
+  bytes before Call3; do not manufacture a Call-bound owner from chosen labels.
+- [x] **FIX** — sealed private MailboxProducerRequest derives only from actual
+  original retained producer. Claim before parse/open, same root/profile/cut,
+  actual full VM input and retained frame association; existing _safe_body uses
+  exact mailbox-only final-user projection without widening generic input. New
+  exclusive provider-attempt work, bounded canonical request/selected CA files,
+  original selected and staged held/named guards before completion. Internal
+  file-prepared state differs from completed publication: retained getter/data
+  remain empty until final checks pass. Root-retained pending base preserves
+  existing read type and also actual staging owner; root propagates ordinary
+  pending before native reader/VM/outer closure, no pending frozen as error.
+  First failure retained at stage/producer/root; cleanup attempts retire held
+  scopes, no factory retry or caller body/path/cut/Call/sequence constructor.
+- [x] **ADDRESSED / FOCUSED CHECK** — canonical project_env python3 -B
+  scripts/run_python_tests.py discover -s scripts/tests -p
+  test_harness_mailbox_producer_request.py -v exits0/7.211414875s at
+  2026-11-12T00:27:31Z,12 tests/6.640s. Actual4 native imports/full413136-byte
+  original input/real file+FIFO guards; normal equivalent JSON escape route
+  validates, canonical482192-byte body preserves exact full final text/2048 cap,
+  request and selected certificate bytes held/current, caller alias loss survives.
+  Changed text/remote tool/duplicate/foreign route/missing read/cancel/equal-byte
+  replaced original input refuse with0 new provider attempts. Equal-byte staged
+  request replacement refuses actual stage and root check. Partial cert-copy
+  OSError is exact first cause; native guards/root close while files retained.
+  Same-thread root close during preparation stays pending with every actual
+  descriptor still live; incomplete owner/data never published, canceled factory
+  returns then cleanup closes original scopes. Canceled metadata remains data,
+  current check refuses. Repeated factory refuses, no original slots/key/query/
+  product child; all writer threads join, source/VM finish, FD leftovers0.
+  Full native log/actual receipt at target/mailbox-producer-request_2026-11-12/
+  final-wqg5xrx1/. Fresh private empty isolated child bytecode lookups verified.
+- [x] **NO REGRESSION** — initial focused12 pass0/6.922217584s under
+  focused-gwtsd3qd in the same target parent. Add an explicit strong local actual
+  startup reference through native staging and final identity check; final12
+  above pass. Shared body validators,
+  generic bounds and existing HeldBytes contracts remain unchanged. Stage copies
+  only actual selected CA bytes and creates no private key, source grant or
+  dispatch. Completed data remains inspectable after actual guard close; bytes
+  cannot reopen it. Reader/root pending retains actual ReadPending identity;
+  mandatory affected Python controls run normally, full qualification deferred.
+  Explicit P2 candidate4.4.9.4 owns later bounded native acquisition boundary
+  check/any confirmed repair; no other constructor is classified defective.
+- [x] **LOCKSTEP** — explicit source review changes only producer inputs/source
+  cleanup/new staging module in original worker95/863690 to96/874399. New module
+  adds one namespace entry304 to305 in both separate records; source main50/
+  369906 source hashes/schema/profile/entrypoint unchanged, selected479/eight
+  qualification fields unchanged. No automatic qualification renewal. Book has
+  original no-argument staging usage, exact input/cert/current/cleanup controls
+  and honest limits. Task/frontier/index/MEMORY current; derive pages and normal
+  integrity/Python hooks before next ownership. No external repository/submodule
+  writes, push or unmeasured qualification.
+- Commit: REASONBRAID-REPAIR-1386 (leaf PEER-COLLAB.4.4.6.4.2.2.2).

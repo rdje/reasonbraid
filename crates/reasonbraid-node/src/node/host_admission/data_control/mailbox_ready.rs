@@ -54,6 +54,23 @@ impl MailboxSourceReadyData {
     pub(in crate::node) fn response_bytes(&self) -> u64 {
         self.data.response_bytes
     }
+    /// Derive fixed Dispatch DATA from this actual parsed Ready. Labels alone
+    /// still supply no original source/Node binding or current use grant.
+    pub(super) fn dispatch_frame(&self) -> io::Result<Vec<u8>> {
+        let call = self.data.call.source_labels().map_err(|_| refused())?;
+        self.check_call(&call)?;
+        let payload = serde_json::to_vec(&serde_json::json!({
+            "protocol":5,"kind":"mailbox_source_dispatch","call":call,
+            "response_bytes":self.data.response_bytes
+        }))
+        .map_err(|_| refused())?;
+        if !(1..=HOST_CONTROL_FRAME_BYTES).contains(&payload.len()) {
+            return Err(refused());
+        }
+        let mut frame = (payload.len() as u32).to_be_bytes().to_vec();
+        frame.extend(payload);
+        Ok(frame)
+    }
 }
 pub(super) fn read(
     control: &NodePipeControl,

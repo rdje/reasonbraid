@@ -38197,6 +38197,10 @@ silently promoted.
                                 successful factory still3.2.3/3.6/producer-owned.
                             - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.3.3.2`
                               Status: `pending`
+                              Dependency: fixed default producer still emits no
+                                Call. Actual positive requires execution4.3 after
+                                source coupling/fresh grant2.3 interfaces; resume
+                                these prerequisites first, no phase/data bypass.
                               Goal: original Node producer/source association
                                 and cleanup ordering consume actual handoff,
                                 Rust retained files/key/Ready under3.2.3/3.6.
@@ -38283,12 +38287,51 @@ silently promoted.
                         thread/Child joins, conservative first uncertainty; no
                         DATA permission or unmeasured paid/provider truth.
                 - ID: `PEER-COLLAB.4.4.6.3.2.4.2.3`
-                  Status: `pending`
+                  Status: `active`
                   Goal: fresh central/local original per-call admission and
                     once source grant after consumer preparation, fixed cut/
                     current pair/source/hold, no accounting from bytes.
                   Acceptance: focused grant/foreign/wait/revoked/canceled/expiry
                     controls; positive original composed after producer exists.
+                Decomposition before source:1 exact internal dispatch DATA
+                  from actual parsed Ready and physical once writer;2 retained
+                  native publication/cleanup keyed to same actual source;
+                  3 original fresh central/local claim plus terminal current
+                  pair/key/input/source guards and actual once grant. Positive
+                  original Node/SQL/VM waits for execution4.3 then3.3.2/composed.
+                - ID: `PEER-COLLAB.4.4.6.3.2.4.2.3.1`
+                  Status: `done`
+                  Owner: REASONBRAID-REPAIR-1395 before source; clean6270fe7a,
+                    normal hooks169s/three Python banks0/brief0/ahead115.
+                  Goal: derive bounded closed protocol5 Dispatch solely from
+                    actual parsed physical Ready; actual directional pipe once
+                    write spends attempt before checks, original cut/current
+                    pipe, duplicate/expiry/stop refusal. Internal DATA interface,
+                    no original/source/Node grant or public body/cut constructor.
+                  Acceptance: actual isolated Python parser agrees with exact
+                    Rust bytes/full Call/2MiB response; native success, expiry,
+                    failed/duplicate/stop attempts and exact child cleanup with
+                    fresh empty lookup. No actual source/POST activation.
+                  Owned book drift: cleanup prose still calls actual registered
+                    root consumer/stop/join/key-retire integration future; correct
+                    to current implementation and preserve original-positive
+                    qualification limits in this same relevant prose update.
+                - ID: `PEER-COLLAB.4.4.6.3.2.4.2.3.2`
+                  Status: `pending`
+                  Goal: same-process retained once native dispatch writer and
+                    terminal current file/key/pair/source/lease-pin guards,
+                    first failure and actual join before key retirement.
+                  Acceptance: current physical/refusal/canceled observer/native
+                    joins, no caller source/Ready/bytes/new cut; original grant3
+                    required before any original invocation.
+                - ID: `PEER-COLLAB.4.4.6.3.2.4.2.3.3`
+                  Status: `pending`
+                  Goal: original fresh central/local per-call claim and sealed
+                    once source grant after complete original Ready/current
+                    custody, registration before waits and retained native use.
+                  Acceptance: exact original/foreign/revoked/cancel/expiry/SQL/
+                    first-cause controls; original execution/positive composition
+                    remains4.3/3.3.2/3.2.4.3 before feature qualification.
               - ID: `PEER-COLLAB.4.4.6.3.2.4.3`
                 Status: `pending`
                 Goal: original source-boundary composed qualification after
@@ -42496,7 +42539,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.3.3.2` | `pending` | Actual publisher/export reaches fixed source Ready and joined shutdown, including partial refusal/key retention. Next original Node producer/source association with SQL/current guards, then agreement/grant; component controls do not qualify original Call/SQL/full use |
+| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.3.2` | `pending` | Private Ready-derived Dispatch transport passes focused native checks. Next retained publication/current guards and original fresh grant3; original producer execution4.3 then successful Node/SQL association3.3.2/agreement/composed proof. No activation from DATA |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -77106,3 +77149,61 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   frontier/index/MEMORY point there. Derive book and normal commit/brief0/clean
   before the next leaf. No new product feature or qualification claim inferred.
 - Commit: REASONBRAID-REPAIR-1394 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.3.3.1).
+
+
+## Commit acceptance — PEER-COLLAB.4.4.6.3.2.4.2.3.1
+
+- Change record: 2026-11-12 | REASONBRAID-REPAIR-1395 | Add private Ready-derived once dispatch transport
+- Behavior: internal physical control derives a bounded closed protocol5 Dispatch
+  frame only from actual parsed Ready, preserving all Call labels and exact2MiB
+  response ceiling. Its once write spends the attempt before frame/current
+  pipe/cut checks; successful, expired or stopped attempts cannot retry. No
+  public original consumer use method invokes it yet; actual grant owner must
+  independently bind same actual channel/Ready/current key/input/pair/source.
+- Limits: five focused native codec/pipe controls only, generic2-role private
+  bootstrap and independent existing Python codec. No fixed source main, key,
+  Node/SQL/VM/provider/POST dispatch, original grant/accounting/refund or full
+  qualification. Retained native/current owner2 and original fresh admission3
+  precede invocation; actual positive association3.3.2 requires execution4.3.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — clean6270fe7a/ahead115/hooks169s/brief0 before
+  ownership. Existing actual publisher/source assembly reaches Ready, but Rust
+  control has no closed Ready-derived Dispatch writer. Fixed producer still
+  emits no Call, so original Node/SQL positive3.3.2 depends on execution4.3 after
+  consumer/current/fresh grant interfaces; continue those owned prerequisites.
+  Read canonical budgeted-mailbox decision, lease-direction correction, actual
+  source grammar/Ready/control/process/cleanup and original CheckStart pattern.
+- [x] **ROOT CAUSE** — generic byte writer does not enforce fixed dispatch
+  shape, actual parsed Ready derivation or once attempt. Ready/data alone also
+  cannot grant original source use; transport must stay private and distinct
+  from upcoming retained current guards and fresh original admission.
+- [x] **FIX** — derive exact bounded frame from private validated Ready fields,
+  claim atomic attempt before any frame/check/write, delegate native I/O to
+  existing checked directional writer with supplied original internal cut.
+  No parser/caller frame or public key/FD/Call/cut constructor. Source receiver,
+  production invocation, fixed worker and public consumer methods unchanged.
+- [x] **ADDRESSED / FOCUSED CHECK** — canonical project_env cargo test -p
+  reasonbraid-node --lib data_control::tests::mailbox_ready --jobs 1 --
+  --nocapture --test-threads=1 exits0/32.660546500s including compile; five pass,
+  282 filtered, no warning, test runtime5.93s. New positive receives actual
+  Python-encoded Ready, sends derived frame on actual pipe and independent
+  Python parser checks complete Call/protocol/kind/response and closed field
+  set. Duplicate writes produce no second bytes. Expired and stopped first
+  writes refuse, later future-cut retries return AlreadyExists and actual peer
+  observes EOF with no bytes. Every real child joined, fresh lookup stays empty.
+  Log/receipt target/mailbox-source-dispatch_2026-11-12/focused-2mgdy22t/.
+- [x] **NO REGRESSION / FOCUSED CHECK** — same five-test run includes three
+  directly affected Ready controls: independent fragmented Python encoder,
+  exact scalar/closed schema/foreign Call, bounds/truncation/EOF/first-cut and
+  consumed read attempts remain green after shared fixture read helper.
+  Canonical cargo fmt --all exits0. One memory-intensive job/jobs1 after host
+  vm_stat; no benchmark/peak claim or broad between-slice gate. Normal commit
+  hooks retained; full9 and original/composed positives separately owned.
+- [x] **LOCKSTEP** — book gives private dispatch DATA scope/current/once refusal
+  and remaining original grant/producer/SQL obligations. Correct owned stale
+  cleanup prose: registered source/root stop/join/key retirement is implemented,
+  original positive qualification still pending. Three reviewed Rust hashes in
+  selected489 inputs updated; non-source/qualification fields and both Python
+  snapshots unchanged. Task/frontier/index/MEMORY resume retained publication2
+  then fresh grant3. Derive book, normal commit/brief0/clean before next leaf.
+- Commit: REASONBRAID-REPAIR-1395 (leaf PEER-COLLAB.4.4.6.3.2.4.2.3.1).

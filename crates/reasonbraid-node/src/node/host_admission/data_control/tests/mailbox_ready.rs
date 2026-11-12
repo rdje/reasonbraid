@@ -34,6 +34,18 @@ def write(data):
             except BlockingIOError:continue
             assert count>0
             data=data[count:]
+def read(count):
+    data=bytearray()
+    with selectors.DefaultSelector() as selector:
+        selector.register(owner,selectors.EVENT_READ)
+        while len(data)<count:
+            assert time.monotonic()<cut
+            if not selector.select(.05):continue
+            try:piece=owner.recv(count-len(data))
+            except BlockingIOError:continue
+            if not piece:break
+            data.extend(piece)
+    return bytes(data)
 try:
 {writing}
 finally:
@@ -46,8 +58,80 @@ finally:
     let control = MailboxSourceControl {
         control: probe.control.take().unwrap(),
         ready_attempted: AtomicBool::new(false),
+        dispatch_attempted: AtomicBool::new(false),
     };
     (probe, control)
+}
+
+#[test]
+fn mailbox_source_dispatch_writes_actual_ready_derived_frame_for_python_once() {
+    let expected = call();
+    let labels = serde_json::to_string(&expected).unwrap();
+    let writing = format!(
+        r#"    import json
+    from harness_mailbox_source_messages import ready_frame,parse_dispatch
+    from harness_mailbox_call_wire import call_frame,parse_call
+    call=json.loads({labels:?})
+    write(ready_frame({{'protocol':5,'kind':'mailbox_source_ready','call':call,'response_bytes':2*1024*1024}}))
+    size=int.from_bytes(read(4),'big')
+    assert 1<=size<=4096
+    payload=read(size)
+    assert len(payload)==size
+    dispatch=parse_dispatch(payload)
+    assert dispatch.call==parse_call(call_frame(call)[4:])
+    assert dispatch.response_bytes==2*1024*1024
+    assert json.loads(payload)=={{'protocol':5,'kind':'mailbox_source_dispatch','call':call,'response_bytes':2*1024*1024}}
+    assert read(1)==b''"#
+    );
+    let (probe, control) = probe(&writing);
+    let cut = Instant::now() + MAX_WAIT;
+    let ready = control.receive_ready(&expected, cut).unwrap();
+    control.send_dispatch(&ready, cut).unwrap();
+    assert_eq!(
+        control.send_dispatch(&ready, cut).unwrap_err().kind(),
+        io::ErrorKind::AlreadyExists
+    );
+    drop(control);
+    probe.finish();
+}
+
+#[test]
+fn mailbox_source_dispatch_expired_and_stopped_attempts_cannot_restart_or_send() {
+    let expected = call();
+    let labels = serde_json::to_string(&expected).unwrap();
+    let writing = format!(
+        r#"    import json
+    from harness_mailbox_source_messages import ready_frame
+    call=json.loads({labels:?})
+    write(ready_frame({{'protocol':5,'kind':'mailbox_source_ready','call':call,'response_bytes':2*1024*1024}}))
+    assert read(1)==b''"#
+    );
+    for stopped in [false, true] {
+        let (probe, control) = probe(&writing);
+        let cut = Instant::now() + MAX_WAIT;
+        let ready = control.receive_ready(&expected, cut).unwrap();
+        if stopped {
+            control.control.cancel().unwrap();
+        }
+        let attempted_cut = if stopped { cut } else { Instant::now() };
+        assert_eq!(
+            control
+                .send_dispatch(&ready, attempted_cut)
+                .unwrap_err()
+                .kind(),
+            if stopped {
+                io::ErrorKind::InvalidData
+            } else {
+                io::ErrorKind::TimedOut
+            }
+        );
+        assert_eq!(
+            control.send_dispatch(&ready, cut).unwrap_err().kind(),
+            io::ErrorKind::AlreadyExists
+        );
+        drop(control);
+        probe.finish();
+    }
 }
 #[test]
 fn mailbox_source_ready_reads_actual_python_encoder_fragmented_frame_once() {

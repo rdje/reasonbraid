@@ -4163,16 +4163,19 @@ only for cleanup and still returns an error. Close from the borrowing thread
 returns WouldBlock instead of waiting on itself. Drop that loan before retrying
 close. This storage wait never replaces joining native consumer jobs.
 
-The cleanup sequence for a future registered source consumer is explicit:
+The cleanup sequence for a registered original source consumer is explicit:
 
 ```rust
 credential.stop_credential_inputs(); // Reject checked use; retain actual storage.
-// Request source EOF and join its actual source/native jobs through their owner.
-credential.close_credential_inputs()?; // Only now wait/drain stored key custody.
+consumer.finish_child_cleanup().await?; // Actual root source/native joins and key drain.
+// Direct close also refuses key retirement until registered source jobs have joined.
+credential.close_credential_inputs()?;
 ```
 
-Stop alone does not signal or join a source or retire storage. Root integration
-with actual source/native job ownership remains the next stage before activation.
+Key stop alone does not signal or join a source or retire storage. Coordinated
+root cleanup stops the registered source and consumes its actual source/native
+handles before closing key storage, including incomplete claims. Successful
+original Call/SQL/source-use qualification remains separately required.
 An actual native-thread control retains its private key/stdin loan through stop:
 current checks refuse, the held underlying key-file guard and stdin FD remain
 live, and separate close waits until actual loan return. Both actual threads are
@@ -4544,6 +4547,21 @@ custody, and publishes completion only after read/join and current original
 checks. Dropping the observer keeps the same job and first outcome. No supplied
 Ready, frame, key, descriptor, Call label or renewed cut can complete this stage.
 Ready remains preparation DATA; it grants no source use or dispatch.
+
+The private physical control can also derive and send a bounded protocol5
+Dispatch from an actual parsed Ready. It preserves that Ready's complete Call
+and exact2MiB response ceiling. The first write attempt is spent before checks;
+expiry or a stopped pipe refuses without bytes and cannot be retried with a
+later cut. Two native controls pass against the existing independent Python
+parser, alongside the three affected Ready controls, with actual pipe peers
+joined and their private bytecode lookup empty.
+
+This transport has no public consumer-use method. Its upcoming retained native
+owner and original fresh admission must bind the same actual source, Ready,
+input files, key, pair and current lease before invocation. A parsed Ready or
+successful physical write supplies no original permission, provider completion,
+known-unused evidence or refund. Actual source/Node/SQL/VM/provider execution is
+outside these transport controls.
 
 Root cleanup stops the original source and consumes the Ready reader along with
 its other actual handles before retiring key storage. A focused control runs the

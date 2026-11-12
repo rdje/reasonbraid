@@ -73,6 +73,7 @@ pub(super) struct NodePipeControl {
 pub(in crate::node) struct MailboxSourceControl {
     control: NodePipeControl,
     ready_attempted: AtomicBool,
+    dispatch_attempted: AtomicBool,
 }
 /// Stop only this creator's original writers. Holds no reader, source/root,
 /// native job or key; dropping an alias neither stops nor authenticates work.
@@ -117,6 +118,22 @@ impl MailboxSourceControl {
         }
         mailbox_ready::read(&self.control, expected_call, cut)
     }
+    /// Physical DATA write only. The original grant owner must independently
+    /// bind this channel/Ready/current source before invoking it. No public
+    /// source-use API or permission follows from these bytes or their success.
+    pub(in crate::node) fn send_dispatch(
+        &self,
+        ready: &MailboxSourceReadyData,
+        cut: Instant,
+    ) -> io::Result<()> {
+        if self.dispatch_attempted.swap(true, Ordering::AcqRel) {
+            return Err(io::Error::new(
+                io::ErrorKind::AlreadyExists,
+                "source dispatch write already attempted",
+            ));
+        }
+        self.control.write_all_until(&ready.dispatch_frame()?, cut)
+    }
     pub(in crate::node) fn stop_handle(&self) -> MailboxSourceStop {
         MailboxSourceStop {
             writer: self.control.writer.clone(),
@@ -137,6 +154,7 @@ impl MailboxSourceControl {
         Ok(Self {
             control: NodePipeControl::create()?,
             ready_attempted: AtomicBool::new(false),
+            dispatch_attempted: AtomicBool::new(false),
         })
     }
     pub(in crate::node) fn take_stdin(&mut self) -> io::Result<Stdio> {

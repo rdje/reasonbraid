@@ -939,8 +939,13 @@ sets the configured local stores and execs a command from the checkout root. Wit
 --rust it reuses or provisions the exact numeric rust-toolchain.toml pin under
 .project-data/installed-toolchains, with rustfmt/clippy and no rustup self-update.
 Installed rustup/Python/OS tools are read-only inputs; downloads and scratch are
-local before installation starts. An installer failure, timeout or terminal signal
-is consumed before the launcher returns and prevents command dispatch.
+local before installation starts. On macOS the shared project environment now
+adds the selected toolchain's runtime library directory to the documented Cargo
+loader fallback, preserving caller/default paths without toolchain writes.
+Cold native build/actual debug stripping and loader controls pass locally;
+Linux loader variables remain unchanged. This inherits no remote CI result. An
+installer failure, timeout or terminal signal is consumed before the launcher
+returns and prevents command dispatch.
 
 ```bash
 python3 -B scripts/ci_env.py -- python3 -B -m unittest discover -s scripts/tests -p test_project_env.py -v

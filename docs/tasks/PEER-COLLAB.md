@@ -39670,7 +39670,28 @@ silently promoted.
                     Acceptance: only actual paired endpoint/received leases/
                       original key/cut/Call; no grant from Ready/hash/DATA.
                   - ID: `PEER-COLLAB.4.4.6.4.3.4.3.3.5`
-                    Status: `pending`
+                    Status: `done`
+                    Work ownership: REASONBRAID-REPAIR-1419 before changes;
+                      clean e695daeb/main ahead139/brief0/native handoff OK,
+                      prior goal turn progress with original Ready2 committed.
+                    Plan before edits: retained same-volume tiny public Rust/Cargo
+                      fixture, actual helper loader/strip RED and scoped loader
+                      environment comparison with executable behavior/sections
+                      checked; no warnings suppressed, no strip disabled, no
+                      toolchain writes. If supported loader repair succeeds,
+                      confine it to selected Darwin toolchain runtime library
+                      path in project launcher, preserve existing ambient value
+                      and non-Darwin behavior, focused Python/native controls.
+                      Do not assume profile/no-warning proves stripping.
+                    Source review before record edits: actual flat closures both
+                      include project_env.py through inference_broker importing
+                      unchanged local_directory only; no product caller invokes
+                      changed project_environment. Refresh only this helper's
+                      bytes/hash in both closed records and selected premises,
+                      preserve memberships/namespaces/entrypoints/qualification
+                      IDs, correct affected current book counts. No new runtime
+                      permit or need for repeated whole original Ready proof;
+                      fresh source-grant3/full9 retain their original owners.
                     Owner: repo-local engineering, discovered during R1418.
                     Priority: P2; next after current Ready leaf, before further
                       optimized original-source qualification/fresh grant3.
@@ -43672,7 +43693,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.3.5` | `pending` | Actual optimized original preparation/work certificate/eight files/publisher leases/Ready and canceled Ready observer pass two full-body native cases; exact prepared source0/worker1 and joins before key drain. Next repair pinned rust-objcopy LLVM loader/stripping warning through project-local configuration with shared toolchain read-only, then fresh source admission3. Original first cuts/holds retained; agreement4/terminal5/full9/public selection remain open |
+| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.3.3` | `pending` | Actual original producer-backed preparation/eight leases/Ready passes focused optimized controls. Selected macOS compiler/helper loading and actual stripping now pass cold native RED/GREEN/12 launcher controls with read-only toolchain and source records reviewed. Next fresh original per-call Node/SQL/server source admission at actual boundary, with foreign/current/revoked/canceled/SQL-wait controls and native joins; no grant from Ready/DATA. Agreement4/terminal5/full9/public selection remain open |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -44134,6 +44155,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-1419` (`PEER-COLLAB.4.4.6.4.3.4.3.3.5`): selected Darwin toolchain LLVM fallback repairs actual release stripping; native RED/GREEN and12 launcher controls pass, source grant3 next; exact revision via Git.
 
 - `REASONBRAID-REPAIR-1418` (`PEER-COLLAB.4.4.6.4.3.4.3.3.2`): actual optimized original preparation/eight received leases/Ready and canceled SQL, exact native source0/worker1/root key drain; loader repair5 next, exact revision via Git.
 
@@ -80519,3 +80542,79 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   parent3/agreement4/terminal5/full9 remain open. Derive book, normal hooks,
   commit/brief0/native handoff before next task; no push/external writes.
 - Commit: REASONBRAID-REPAIR-1418 (leaf PEER-COLLAB.4.4.6.4.3.4.3.3.2).
+
+## Commit acceptance — PEER-COLLAB.4.4.6.4.3.4.3.3.5
+
+- Change record: 2026-11-12 | REASONBRAID-REPAIR-1419 | Repair selected macOS toolchain loading for actual release stripping
+- Behavior: project launcher prepends the selected toolchain's runtime lib to
+  Darwin DYLD_FALLBACK_LIBRARY_PATH, preserving caller order/empty values or
+  Cargo's documented home/system defaults and deduplicating repeated selected
+  library entries. Other platforms retain their loader environment. Actual
+  helper load, cold release build/build-script and Mach-O debug-section removal
+  now work; stripping is neither disabled nor warned output suppressed. Compiler
+  and library inputs remain read-only, all fixture outputs remain on-volume.
+- Limits: focused launcher/native stripping repair only. No full workspace/
+  checkpoint/remote/native mailbox/source-grant/provider qualification follows.
+  Previously unstripped artifacts/cached warning output remain retained, not
+  retroactively rebuilt or qualified. The Mach-O native test runs only on macOS;
+  semantic platform/default/caller-path controls also exercise non-Darwin behavior.
+  No toolchain upgrade, global store modification, external Git write, cap change
+  or new runtime permit. Fresh grant3/composed4/terminal5/full9 stay open.
+- Documentation: current
+- [x] **ROOT CAUSE / REPRODUCE** — clean e695daeb/main ahead139/brief0/native
+  handoff OK before ownership; previous turn completed original Ready2. Read
+  launcher/selected toolchain/interface, affected controls/book and pinned public
+  Cargo environment documentation. Cargo extends DYLD_FALLBACK_LIBRARY_PATH;
+  selected helper's rpath misses the toolchain root lib. Actual public probe
+  target/rust-strip-loader_2026-11-12/public-probe-0037cd6w/ has direct helper
+  --version exit-6 and cold Cargo release build-script/bin stripping warnings,
+  while Cargo exits0 unstripped. Same fixture with selected root lib fallback:
+  helper0/cold Cargo0/no warnings/executable output unchanged. Read-only public
+  rustc sysroot/target-libdir and native loader error establish required paths;
+  no toolchain implementation or Git submodule source inspection.
+- [x] **FIX / ADDRESSED** — new native unittest first fails exactly -6 versus0
+  at helper load with original launcher: canonical project_env run_python_tests.py
+  scripts.tests.test_project_env.ProjectEnvironmentTests.test_public_release_stripping_uses_selected_toolchain_library
+  -v exits1/1 test/0.176s; full native-red.log retained. Add only scoped Darwin
+  fallback setup, leaving stripping enabled. Public native probe independently
+  compiles an actual debug object, otool sees __debug_info, real rust-objcopy
+  --strip-debug exits0, otool sees no __debug_* sections and object SHA differs.
+  All relevant native child statuses consumed; direct helper/library hashes
+  before/after identical in receipt.json. No shared toolchain repair or mutation.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical
+  python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py
+  --run test_project_env.py exits0, Ran12 tests/2.255s/OK, full focused-green.log
+  at target/rust-strip-loader_2026-11-12/. Native control uses actual selected
+  compiler/helper, cold private Cargo release/build script with explicit
+  debuginfo stripping, no warnings, same executable output, actual section
+  removal and unchanged helper/library hashes. Semantic controls cover unset
+  defaults, explicit empty/search order, repeated entry without duplication,
+  untouched caller mapping/toolchain directory and unchanged Linux variables.
+  Existing relocation, volume/link/Git-boundary, bytecode/hook, cache integrity
+  and public build-directory controls remain passing in same small bank.
+  No broad crate/native-mailbox/full verification campaign; full9 remains owned.
+- [x] **CLAIM CHECK** — same-volume public probe retains each native command,
+  log/status and actual before/after object sections, separate RED/GREEN cold
+  workspaces and complete receipt. Actual helper/library SHA preservation plus
+  executable output and debug-section removal falsify warning-only suppression.
+  Three initial available readings5272551424/5267800064/5282955264 bytes,
+  pressure1, exceed1GiB for this tiny sequential public compiler/strip probe;
+  no concurrent own material job, peak or benchmark claim. Installed toolchain
+  root lib and Cargo's existing home/system loader paths are explicitly required
+  read-only inputs; all outputs/stores remain repository-derived. No fixed or
+  persisted absolute project path or other-repository write.
+- [x] **LOCKSTEP / SOURCE REVIEW** — exact static collectors change only
+  scripts/project_env.py SHA77796b5d7ef1450c33b18454258a985f203f652a07388bd8a15585c940c4a3e2,
+  now13072 bytes, in both source records and selected499 premises. Both flat
+  memberships/namespace317/entrypoints/scopes and qualification IDs unchanged;
+  preparation107/994591 bytes, source50/370527. Public worker/source imports only
+  unchanged local_directory, not changed environment constructor. Reviewed
+  records at target/rust-strip-loader_2026-11-12/reviewed-sources.json; canonical
+  check_guest_action_premises.py and check_mailbox_worker_sources.py both exit0.
+  Correct current book counts without amending frozen prior task evidence.
+  Annex/build/CI/current qualification and Knowledge Map describe actual repair/
+  read-only dependencies/cold proof/limits, no retroactive artifact pass. Frontier/
+  index/memory resume fresh original per-call source grant3; Ready2 remains its
+  exact earlier scoped proof. Derive book, normal hooks, commit/brief0/native
+  handoff before next slice. No push or external writes.
+- Commit: REASONBRAID-REPAIR-1419 (leaf PEER-COLLAB.4.4.6.4.3.4.3.3.5).

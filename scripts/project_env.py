@@ -140,6 +140,16 @@ def project_environment(root: Path, ambient: dict[str, str], toolchain: Path) ->
         "PYTHONDONTWRITEBYTECODE": "1",
         "PATH": str(compiler_bin) + os.pathsep + ambient.get("PATH", os.defpath),
     })
+    if platform.system() == "Darwin":
+        # rust-objcopy needs the selected toolchain's LLVM library. Cargo
+        # extends this public loader variable; retain its defaults when unset.
+        library = str(toolchain / "lib")
+        fallback = ambient.get("DYLD_FALLBACK_LIBRARY_PATH")
+        paths = (fallback.split(os.pathsep) if fallback is not None else
+                 [str(Path(ambient.get("HOME", str(Path.home()))) / "lib"),
+                  "/usr/local/lib", "/usr/lib"])
+        env["DYLD_FALLBACK_LIBRARY_PATH"] = os.pathsep.join(
+            [library] + [path for path in paths if path != library])
     return env
 
 

@@ -67,6 +67,25 @@ Build output stays in `target/`; Cargo packages, temporary files, XDG data and C
 state live under ignored `.project-data/`. A symlink or volume escape in those
 store paths is refused. Moving the checkout does not require editing saved paths.
 
+On macOS the launcher also prepends the selected toolchain's `lib/` directory
+to `DYLD_FALLBACK_LIBRARY_PATH`. This lets its `rust-objcopy` load the same
+toolchain's LLVM library during release stripping. Caller search paths remain
+in order; when unset, Cargo's documented home/system defaults are retained.
+Repeated launcher entry does not duplicate the selected library directory.
+Other platforms retain their existing loader environment.
+
+The compiler, LLVM library and existing OS loader search locations are required
+read-only dependencies, derived from the installed toolchain and platform at
+runtime. The launcher writes no toolchain files or saved checkout-specific paths.
+A native cold Cargo/build-script control reproduces the old abort6/loader warning,
+then builds without warnings under the repair and preserves executable output.
+A separate actual object-strip operation removes the observed Mach-O debug
+sections; helper/library hashes stay unchanged. Stripping is enabled, not waived.
+The focused launcher bank passes12 tests on macOS; its native Mach-O control is
+platform-specific. This is no full workspace, native mailbox or remote CI pass.
+Earlier unstripped artifacts and Cargo's retained warning output remain evidence;
+the repair does not retroactively recompile or qualify those artifacts.
+
 Each canonical command environment now creates an exclusive empty
 `.project-data/python-cache/lookup-*` directory, with private permissions and
 same-volume/ownership/link/Git-boundary checks. Its `PYTHONPYCACHEPREFIX` is set

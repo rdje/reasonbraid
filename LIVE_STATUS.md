@@ -87,8 +87,10 @@ synthetic key header/actual Ready/current check, and canceled Ready during SQL
 with retained native reader/no retry/incomplete original custody. Source direct
 exit0 on prepared EOF and worker exit1 precede root key drain. First cuts/holds
 remain; debug BrokenPipe attempts and release stripping-loader warning retained.
-The loader repair is owned next; fresh source-use grant, protected response,
-composed/terminal/full qualification remain separately owned. No
+A focused cold build/actual debug-strip control now verifies the repository-local
+macOS toolchain loader repair, with no stripping disabled or shared writes. Fresh
+source-use grant, protected response and composed/terminal/full qualification
+remain separately owned. No
 production-runtime/accounting or public-selection qualification follows from
 these diagnostics, publication DATA or joined stop.
 Original private runtime/provider operator-file custody passes focused claim/

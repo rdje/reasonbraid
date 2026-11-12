@@ -4398,9 +4398,9 @@ its own await. No storage mutex spans a wait. Terminal source guards contain no
 Host, key or native-job backreference.
 
 The closed `.doctrine/mailbox_source_worker_sources.json` records the actual
-`harness_mailbox_source_worker.py` import closure:50 files/369,906 bytes and the
+`harness_mailbox_source_worker.py` import closure:50 files/370,527 bytes and the
 same317-entry search namespace. The current preparation record contains107 files/
-993,970 bytes. Their49 shared files retain identical hashes; the source
+994,591 bytes. Their49 shared files retain identical hashes; the source
 main is its one distinct input, and58 preparation-only inputs fall outside its import
 walk. Native fixed constructors reject substituting either record for the other;
 they accept no caller record/entrypoint. Complete byte/hash checks, read-only/
@@ -4746,12 +4746,15 @@ python3 -B scripts/project_env.py cargo test --release --locked -j1 \
   -- --ignored --nocapture --test-threads=1
 ```
 
-The final focused run passes both cases. Its cold optimized build also exposes
-a pinned-toolchain `rust-objcopy` loader warning while stripping debug info;
-Cargo continues unstripped. The repository-local repair is owned by
-`PEER-COLLAB.4.4.6.4.3.4.3.3.5` before further optimized source qualification;
-the shared toolchain remains read-only. This does not turn the native result
-into full verification. The certificate is synthetic header-only DATA, not
+The final focused Ready run passes both cases and retains its original
+`rust-objcopy` stripping-loader warnings. The subsequent repository-local repair
+now adds the selected macOS toolchain's runtime library directory to Cargo's
+loader fallback. A cold native build and actual debug-section removal pass;
+the shared toolchain remains read-only and stripping remains enabled. Only the
+unchanged `local_directory` helper is imported by the fixed worker/source paths;
+reviewed source records update that shared module's hash/bytes without renewing
+runtime qualification. Old artifacts/warnings remain evidence. This does not
+turn either focused result into full verification. The certificate is synthetic header-only DATA, not
 X.509/TLS qualification. Ready still grants no source use or provider POST;
 fresh original Node/SQL/server admission and protected response remain next.
 

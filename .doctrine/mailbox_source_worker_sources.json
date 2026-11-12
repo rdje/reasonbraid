@@ -519,8 +519,8 @@
       "sha256": "db53f1f44dc20a15f1ba7cc84ba5e1e4024d4442d314915d66a81b5eb2164c0f"
     },
     "scripts/project_env.py": {
-      "bytes": 12451,
-      "sha256": "d4c67ace85821b36cc8d7ce126242bbac8e0a84168825fe265e6d09b07628271"
+      "bytes": 13072,
+      "sha256": "77796b5d7ef1450c33b18454258a985f203f652a07388bd8a15585c940c4a3e2"
     }
   }
 }

@@ -5112,8 +5112,8 @@ a publication phase grants no next-call permission. Original source coupling/
 fresh grant, actual-key reflection, provider execution,
 accounting and complete qualification remain separate. The default mailbox main
 retains its existing preparation/EOF flow. The original worker review now contains
-104 sources/955,248 bytes; the separate source main remains50 sources/369,906 bytes.
-Both records include the314-entry local module namespace. The
+106 sources/976,726 bytes; the separate source main remains50 sources/369,906 bytes.
+Both records include the315-entry local module namespace. The
 selected review contains496 inputs. Runtime qualification identifiers stay
 unchanged; these static records
 confer no source-origin, Node, VM, provider or spending authority.
@@ -5296,8 +5296,9 @@ actual child, delayed uncertain start with no identity, an exception after a rea
 child starts, same-thread cleanup and interrupted join after retained results.
 Every native thread/child is joined and descriptors drain. No actual VM/SDK,
 Node/SQL grant, source POST, paid call or accounting is qualified. The first-Call
-controller, sole parent reader and bounded answer publisher are described below;
-lifecycle publication remains next, and the fixed main still uses preparation/EOF.
+controller, sole parent reader and bounded answer/lifecycle publishers are
+described below. Fixed coordinator composition remains pending; the main still
+uses preparation/EOF.
 
 The original source now composes its first Call and VM job synchronously:
 
@@ -5371,8 +5372,8 @@ Each interpreter uses its own fresh empty bytecode lookup. These are component
 controls with small controlled boot/runtime/metrics: no actual VM/firmware/SDK,
 Node/SQL admission, source provider POST, paid call or accounting is qualified.
 Only the first Call is coordinated. The original parent watcher is described
-below, followed by bounded answer publication. Lifecycle publication and fixed
-composition remain pending. Later ordered Calls retain their original completion dependencies.
+below, followed by bounded answer/lifecycle publication. Fixed composition
+remains pending. Later ordered Calls retain their original completion dependencies.
 The fixed main still follows preparation/EOF.
 
 After actual Ready and received Execute, the original startup can start its
@@ -5425,8 +5426,8 @@ start, same-thread close, interrupted join/token release and alias loss. A
 controlled physical-check delay first reproduced a receive after the original
 cut; the post-check guard now leaves both actual queued bytes unread and records
 deadline termination. All threads join and descriptors return to baseline.
-These controls qualify this reader component only. Bounded answer publication
-is described next. Lifecycle publication, full watcher/first-Call/cleanup
+These controls qualify this reader component only. Bounded answer/lifecycle
+publication is described next. Full watcher/first-Call/cleanup
 composition, default-main activation and actual VM/SDK/Node/SQL/source/paid/
 accounting proof retain their separate owners.
 
@@ -5487,8 +5488,8 @@ drain. No actual VM/SDK, Node/SQL/source/provider/paid/accounting behavior is
 qualified. The original Node channel currently receives Ready and Call frames;
 its terminal answer reception remains owned under `PEER-COLLAB.4.4.6.5`.
 The strict answer codec alone does not implement that receiver. The closed
-protocol5 lifecycle DATA codec is described next; its original publication and
-fixed coordinator are still pending. Legacy protocol3 notices are not reused.
+protocol5 lifecycle DATA codec and original publisher are described next; the
+fixed coordinator remains pending. Legacy protocol3 notices are not reused.
 Default main remains preparation/EOF.
 
 The lifecycle codec encodes a historical snapshot in exactly one protocol5
@@ -5551,9 +5552,9 @@ no answer is claimed. A full prior answer can coexist with later stop/failure:
 reader never overwrites one fact with another or invents a successful empty
 answer from null capture.
 
-The original publisher is still pending. It must derive these observations from
-the actual retained owners, consume required native/body joins, keep unknown or
-active native custody held, and use only the original physical control/cut.
+The original publisher described below derives observations from actual retained
+owners after required native/body retirement. Unknown or active native custody
+remains held, with only the original physical control/cut used for publication.
 Cleanup DATA inspection after logical stop cannot admit new work or renew the
 cut. No snapshot represents all source/parent/caller jobs joined, nor can a
 copied `joined` label establish that proof. Actual Node terminal reception and
@@ -5570,6 +5571,80 @@ snapshot debug output omits labels. The Rust controls use the public crate-root
 API and consume the actual independent Python child's exit/output. These are
 DATA codec checks, with no original publisher/receiver/VM/SDK/Node/source/paid/
 accounting qualification. Default main remains preparation/EOF.
+
+The original source now publishes that lifecycle snapshot without supplied DATA:
+
+```python
+# Complete original flow and actual VM join; publish any answer before this call.
+publication = source.publish_lifecycle()  # No body, result, pipe, target or cut.
+snapshot = publication.snapshot
+assert publication.published and publication.retired  # Local send/loan DATA only.
+assert snapshot.work_stopped
+assert source.retained_lifecycle_publication().is_same_publication(publication)
+```
+
+The once ledger and actual invoking thread are retained before guards or any
+byte. Entry ends work admission. Snapshot derivation requires retired original
+first-Call, fixed VM job and answer publisher, plus quiescent producer read/stage/
+Call/export operations when present. A proved unattempted VM job may retire without a native
+join; an attempted job requires its actual consumed join. Unknown VM/parent
+start, active body or unresolved loan raises the original pending custody before
+emitting. Calling too early consumes this once attempt with no frame; the fixed
+coordinator must finish the original custody before invoking it. This method
+does not perform native joins or retry a refused lifecycle publication.
+
+Only the actual retained Call/VM/job/answer/stop/error owners supply fields.
+Owner identities are pinned across selector waits. Capture metadata comes from
+the actual retained immutable VM result; incomplete raw failure capture stays
+available privately through the original VM's `captured_data()`, without an
+invented reaped/verified result. A failed query can yield a joined-thread
+snapshot with null Call/capture. A join fault can retain real completed capture
+while the local flow remains incomplete. Neither yields usage or completion
+credit. Snapshot flags describe their derivation time; a later send or cleanup
+fault stays private without rewriting bytes already sent.
+
+Logical work stop and closed source files permit only bounded cleanup DATA
+inspection. The publisher rechecks the original live typed control, Ready and
+received Execute, sole writer/read roles and unchanged first cut. It reopens no
+input, profile or work file and admits no command or source use. Both normal
+stopped work and already-closed source scopes can report through the still-held
+original control. Physical failure or original expiry refuses; no replacement
+cut is introduced. Checks remain cooperative, without a hard real-time syscall
+guarantee. An existing original parent reader can remain active; this snapshot
+claims no parent, caller, source or all-jobs join.
+
+While the lifecycle body or logical token is active, source close raises
+`MailboxLifecyclePending` and preserves still-open outer scopes. Startup finish
+also preserves the control. This pending type belongs to the existing producer
+pending family, so original coordinator error handling recognizes same-root
+custody. Its `finish_cleanup()` stops admission and releases only an ended
+original token. It sends nothing, performs no join and closes no outer scope.
+An interrupted post-send token release can leave historical `published: True`
+with pending cleanup; retry releases the token without sending again. The
+caller joins any invoking thread and separately stops/joins the parent, closes
+source scopes and finishes startup.
+
+The publisher retains the actual first/private causes across alias loss. A
+focused control found an error-list defect: promoting an earlier source-close
+exception to primary before a later partial-send error listed the same first
+object twice. Initial source-cause aggregation now deduplicates by identity,
+preserving the original close exception once and the distinct later send
+exception. No error is erased, replaced by its text, or turned into success.
+
+Twenty-two focused native controls pass with full413,136-byte original input,
+actual original pipes/threads and diagnostic first-Call guest/quiescent peer
+children. They cover prior answer, stopped/closed files with reopening disabled,
+query/join faults, unknown VM/parent starts, premature publication with no bytes,
+known absent/unattempted/constructor-failed jobs, short writes/EAGAIN/EINTR,
+zero/partial writes, privacy change, original cut crossing after wait, active
+close, duplicate invocation, interrupted token release and the actual consumed
+source-close/partial-send cause sequence. All actual children and caller/reader/
+launcher threads join, and descriptors drain. Metadata-only cases query/spawn
+no runtime child. Fresh private lookups remain empty and synthetic credentials
+remain unopened. These controls qualify the publisher component; fixed
+coordinator composition, default-main activation, actual VM/SDK/Node/SQL/source/
+provider/paid/accounting and full verification retain their separate owners.
+Default main still follows preparation/EOF.
 
 Environment preparation claims before SQL waits and retains the installed program,
 private work/cache and actual `Command` before the final wait. Canceled or failed

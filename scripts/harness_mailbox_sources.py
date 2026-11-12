@@ -40,6 +40,7 @@ class _ProfileSources:
         self.execution_job = None
         self.first_call = None
         self.answer = None
+        self.lifecycle = None
         self.work_attempted = self.work_prepared = False
         self.prepared = self.closed = self.finished = False
         self.primary = None
@@ -78,6 +79,9 @@ class _ProfileSources:
         with self.lock:
             self.closed = True
             if not self.finished:
+                if self.lifecycle is not None:
+                    from harness_mailbox_lifecycle_publish import _require_retired as lifecycle_retired
+                    lifecycle_retired(self)
                 if self.answer is not None:
                     from harness_mailbox_answer_publish import _require_retired as answer_retired
                     answer_retired(self)
@@ -214,7 +218,10 @@ class MailboxProfileSources(_PrivateOwner):
     @property
     def private_causes(self):
         state = self._state
-        causes = ([state.primary] if state.primary is not None else []) + state.errors
+        causes = []
+        for error in ([state.primary] if state.primary is not None else []) + state.errors:
+            if not any(prior is error for prior in causes):
+                causes.append(error)
         if state.execution_attempted and state.vm is not None:
             for error in state.vm.private_causes:
                 if not any(prior is error for prior in causes):
@@ -235,7 +242,22 @@ class MailboxProfileSources(_PrivateOwner):
             for error in state.answer.causes():
                 if not any(prior is error for prior in causes):
                     causes.append(error)
+        if state.lifecycle is not None:
+            for error in state.lifecycle.causes():
+                if not any(prior is error for prior in causes):
+                    causes.append(error)
         return tuple(causes)
+
+    def publish_lifecycle(self):
+        """Once stop work and send actual bounded original lifecycle DATA."""
+        from harness_mailbox_lifecycle_publish import _publish
+        return _publish(self)
+
+    def retained_lifecycle_publication(self):
+        """Actual active/failed/retired snapshot publisher; no new send or grant."""
+        from harness_mailbox_lifecycle_publish import _alias
+        with self._state.lock:
+            return _alias(self._startup, self._state.lifecycle) if self._state.lifecycle is not None else None
 
     def publish_answer(self):
         """Once send bounded answer DATA from this original completed flow."""

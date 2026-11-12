@@ -126,7 +126,8 @@ def join_peer(child,cut):
     assert natural and child.returncode==0,('peer did not finish cleanly',child.returncode)
 
 
-def run_flow(case, *, before_flow=None, inspect_flow=None, answer_text='first Call response consumed'):
+def run_flow(case, *, before_flow=None, inspect_flow=None, inspect_pending=None,
+             answer_text='first Call response consumed'):
     saved=os.dup(0);startup=source=initial_task=parent_task=runner=launcher=None
     peer_child=None;vm_children=[];errors=[];failures=[];results=[];peer_records=[]
     stop=threading.Event();ready=threading.Event();release=threading.Event();launch_release=threading.Event()
@@ -316,7 +317,11 @@ def run_flow(case, *, before_flow=None, inspect_flow=None, answer_text='first Ca
                         held_files()
                         with unittest.TestCase().assertRaises(module.MailboxFirstCallPending):source.close()
                         with unittest.TestCase().assertRaises(module.MailboxFirstCallPending):owner.finish_cleanup()
-                        launch_release.set();_finish_threads(launcher);owner.finish_cleanup()
+                        if inspect_pending is not None:inspect_pending(startup,source,node_write,node_read)
+                        launch_release.set();_finish_threads(launcher)
+                        watch=startup.retained_parent_watch()
+                        if watch is not None:watch.close()
+                        owner.finish_cleanup()
                     assert owner.retired
                     failed=case in ('bad-request','bad-reply','query-fault','query-race','close-active','preclaimed',
                                     'expired','unknown-start','join-fault')

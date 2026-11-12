@@ -39583,12 +39583,47 @@ silently promoted.
                       Actual root drains complete/incomplete key cells after
                       jobs/direct waits. Source launch/grant/paid/full stay open.
                 - ID: `PEER-COLLAB.4.4.6.4.3.4.3.3`
-                  Status: `pending`
+                  Status: `active`
                   Goal: actual publisher/source eight-lease handoff, producer
                     preparation/Ready agreement and fresh original per-call
                     Node/SQL/server grant, with native refusal/cancel joins.
                   Acceptance: same actual original owners/endpoint/received
                     leases/current key/cut; no grant from source Ready or hashes.
+                  Decomposition before code:1 actual original endpoint/consumer
+                    native startup/header/clock and canceled initial constructor;
+                    2 actual preparation/work-certificate/opened-file/eight-lease
+                    Ready agreement;3 fresh original per-call Node/SQL/server
+                    source grant. Protected response/composed first causes stay4.
+                  - ID: `PEER-COLLAB.4.4.6.4.3.4.3.3.1`
+                    Status: `done`
+                    Owner: REASONBRAID-REPAIR-1417 before changes; clean93222ccd,
+                      R1416 normal hooks226s/brief0/native handoff OK/ahead137.
+                      Previous goal turn progress: actual native original key/
+                      cell/consumer preparation and local parent2 closure.
+                    Goal: actual original Call/input/key/endpoint/fixed builder
+                      creates registered native source, publishes three roles
+                      and consumes actual clock under same first cut/key loan;
+                      canceled constructor retains claim/no native retry.
+                    Acceptance: actual pinned VM/SDK full body and fixed source
+                      main; complete consumer alias, once claims/canceled SQL,
+                      source and worker native joins/direct waits/key-cell drain,
+                      full holds/cuts retained. No preparation/lease Ready/grant,
+                      source-key value consumption/provider/usage/refund/full claim.
+                  - ID: `PEER-COLLAB.4.4.6.4.3.4.3.3.2`
+                    Status: `pending`
+                    Goal: actual original source preparation/work certificate/
+                      opened input files and publisher eight-lease receive/Ready
+                      agreement, with current/foreign/cancel/refusal native joins.
+                    Acceptance: only actual paired endpoint/received leases/
+                      original key/cut/Call; no grant from Ready/hash/DATA.
+                  - ID: `PEER-COLLAB.4.4.6.4.3.4.3.3.3`
+                    Status: `pending`
+                    Goal: fresh original per-call Node/SQL/server source grant
+                      at actual irreversible boundary, preserving cancellation,
+                      pair/epoch/current policy/cut and original native custody.
+                    Acceptance: actual original/foreign/revoked/canceled/SQL-wait
+                      controls and native joins; no phase/row/Ready/bytes permit,
+                      protected response/composed/terminal/full proof separate.
                 - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4`
                   Status: `pending`
                   Goal: compose original Node/request/budget/source agreement,
@@ -43560,7 +43595,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.3` | `pending` | Actual original key/cell/once stdin/consumer files and untouched environment now pass three native full-body cases, current SQL/expiry/canceled factory/borrower/root drain with full holds/cuts retained. Next actual publisher/source eight-lease handoff/preparation/Ready/fresh per-call Node grant; use fresh original credential for the source's first stdin borrow. Fresh RAM admission before material jobs. Agreement4/terminal5/full9/public selection remain open |
+| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.3.2` | `pending` | Actual original native source startup/header/once clock and canceled initial constructor pass two full-body cases with original endpoint/key first loan/first cut/native source-clock-drain and worker joins/key closure. Next actual preparation/work certificate/opened files/eight received leases/Ready; fresh original key required. Fresh admission3/agreement4/terminal5/full9/public selection remain open |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -44022,6 +44057,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-1417` (`PEER-COLLAB.4.4.6.4.3.4.3.3.1`): actual original native source startup/clock and canceled constructor, two focused full-body native cases; preparation/Ready next, exact revision via Git.
 
 - `REASONBRAID-REPAIR-1155` (`PEER-COLLAB.4.4.5.4.2`): see attached change record; exact revision via Git.
 - `REASONBRAID-REPAIR-1156` (`PEER-COLLAB.4.4.5.5.1.1`): see attached change record; exact revision via Git.
@@ -80190,3 +80227,98 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   Agreement4/terminal5/full9/public selection remain open. Derive book, normal
   hooks, commit/brief0/native handoff before next slice; no push/external writes.
 - Commit: REASONBRAID-REPAIR-1416 (leaf PEER-COLLAB.4.4.6.4.3.4.3.2.2).
+
+## Commit acceptance — PEER-COLLAB.4.4.6.4.3.4.3.3.1
+
+- Change record: 2026-11-12 | REASONBRAID-REPAIR-1417 | Prove original native source startup, clock and canceled construction
+- Behavior: explicit original Node/full-body pinned VM/SDK control now constructs
+  the actual fixed source from its retained endpoint, original synthetic key,
+  all50 fixed files and untouched builder. Native startup uses the key cell's
+  first stdin loan and publishes the three-role header; completed consumer and
+  endpoint aliases survive caller-handle loss, clock completes once, first cut
+  remains unchanged. A second case cancels initial construction during current
+  SQLite wait: registry remains claimed, direct test observation confirms no
+  native source job constructed, no completed alias/retry. Original root consumes
+  native source/clock/drain and worker handles/direct waits before key-cell drain.
+  Adds only ignored native controls and cfg(test) observations; no production
+  behavior, protected runtime, wire format or lifetime maximum changes.
+- Limits: source startup/header/clock custody only, controlled central HTTP and
+  real SQLite/private synthetic key. No key-value consumption/preparation/eight
+  received leases/Ready/fresh per-call source grant/protected response/terminal/
+  provider/usage/refund/paid/real issuer/TLS/full9/public-selection qualification.
+  Actual exit1 from stopped work is no successful work or unused-credit proof;
+  historical aliases, journals and phases are DATA. Full65536 body is not the
+  distinct413136 maximum-envelope control. No zeroization, confinement, peak-RAM
+  or benchmark claim. Preparation/Ready sibling2 and fresh admission3 stay next;
+  agreement4/terminal PEER-COLLAB.4.4.6.5/full9 remain separately owned.
+- Documentation: current
+- [x] **ROOT CAUSE / REPRODUCE** — clean93222ccd/main ahead137/brief0/native
+  handoff OK before ownership, previous PNT unit completed. Actual
+  `git show HEAD:crates/reasonbraid-node/src/node/mailbox/preparation/tests/mailbox_native_ready.rs | rg -n 'prepare_consumer\(|receive_clock\('`
+  exits1/no matches before code: native credential preparation does not invoke
+  this original constructor/clock. Read actual endpoint/consumer/registry/native
+  process/job/loan/root cleanup and book contracts. Claim precedes SQL; actual
+  terminal jobs are retained before native start/observer waits. A completed key
+  or copied endpoint/phase cannot stand in for original native construction.
+  Decompose parent3 into startup1/preparation-Ready2/fresh admission3 before code.
+- [x] **FIX / ADDRESSED** — initial native startup-clock-tk6oxyvr compiles27.07s,
+  passes1 test/two cases/60.00s; positive clock has3331ms remaining and root joins
+  source/direct exit1 before key closure. Canceled initial constructor refuses
+  retry. Retain its executed sources before adding direct cfg(test) no-job
+  observations for canceled construction and cleanup. No guard/clock extension
+  or changed body bypass is needed. Final native rerun below verifies those
+  exact extra observations; no code edits follow it.
+- [x] **ADDRESSED / FOCUSED CHECK** — explicit artifacts
+  target/harness-gateway-probes/guest-composite/f7fa13e6ec564b42b6b6b700e6268427
+  and assets target/harness-gateway-probes/assets; canonical project_env
+  cargo test --locked -j1 -p reasonbraid-node --lib
+  original_mailbox_source_startup_clock_and_canceled_constructor_keep_custody
+  -- --ignored --nocapture --test-threads=1 exits0,1 passed/0 failed/301 filtered,
+  two actual cases,58.59s test/12.11s compile. Complete final command/log/receipt/
+  admission/source SHAs/readback.py/independent-readback.json/executed sources:
+  target/mailbox-original-source_2026-11-12/signoff-final-8kdfid8o/.
+  Native guard completed/child0,20:59:18–21:00:32Z. Actual positive remaining cut
+  in milliseconds: inputs11420/endpoint10154/key8885/environment6323/native
+  startup5029/clock3753; canceled inputs11620/endpoint10349/key9084/environment6529.
+- [x] **NO REGRESSION / FOCUSED CHECK** — same actual two cases preserve original
+  full-body Ready/Execute/Call/request/input/budget/certificate and foreign
+  original refusal before input claim, exactly three controlled central checks
+  per case. Endpoint duplicate is SourceEndpointClaimed; consumer duplicate and
+  canceled retry retain exact Other/original source registry already claimed;
+  duplicate clock retains exact Other/source clock job already attempted.
+  Actual source owns the first stdin loan, caller duplicate refuses. Constructor
+  caller loss recovers same retained consumer. Actual Joined root cleanup
+  consumes source/clock/drain handles and direct source exit1 (direct test-only
+  observation), worker native joins/direct exit1, then key Closed. Canceled
+  registry has no native source job both before and after root drain. Closed
+  key refuses, historical consumer supplies no liveness. Canonical
+  cargo fmt --all -- --check exits0. No broad unchanged regression/CI campaign;
+  complete feature verification remains9.
+- [x] **CLAIM CHECK** — actual readback.py exits0: both saved input394410 and
+  request489416 bytes, exact full original final user/body65536 and selected
+  request2048; original declared startup30000/Call15000 and synthetic v1/api-key
+  envelope. Each primary/foreign SQLite journal retains one root full hold
+  1/10/2048/60, per-call maximum1/10/2048/40/2097152/2097152, one dispatch intent
+  and zero reports, same command/different original attempts. Complete original
+  fixture target/mailbox-native-ready/prepared-01a1d18f-05e4-75a1-ac12-0e6ca2104bf0;
+  canceled fixture target/mailbox-native-ready/prepared-01a1d18f-7dc4-7b21-be36-81143217b8f7.
+  Actual once/canceled-SQL/alias/cleanup refusals bound broader claims. Retained
+  raw receipts/files/sources/readback and this record preserve derivation; DATA
+  alone proves no owner, unused work, erasure or refund. Fresh three admission
+  samples10.604660/10.589813/10.723145GiB available exceed3.5GiB expected peak
+  plus0.5GiB reserve. All74 actual samples55.163701–61.789767% used/pressure1;
+  unchanged actual above90-three-increasing policy, no stop/quiet request.
+- [x] **LOCKSTEP / PREMISES** — book/current qualification now distinguishes
+  actual original startup/clock from still-pending preparation/Ready/grant.
+  Static collector review changes only native fixture SHA
+  a43b3b5d74f3101552b53e8cea93080242e444d36230b52fd7b99997ac3e9a45,
+  consumer cfg(test) observations SHA21cae7445e3636f5d5809abced5b613b81257290c9492a5a4b77b537fa17f544
+  and adds source.rs SHA84fbbb86a5c2037405398856486e1e1082ba94a432129afa714c004f049e7a46.
+  Every other input/runtime/profile/program/qualification identifier unchanged;
+  canonical check_guest_action_premises.py exits0/498 static inputs, no runtime
+  permit. Final native input hashes equal current/executed source bytes. Frontier/
+  index/memory advance actual preparation/work-certificate/opened-files/eight-
+  lease Ready sibling2, using fresh original key; full9 deferred. Derived book,
+  normal hooks, commit/brief0/native handoff before next slice. No push, submodule
+  implementation access or external-repository writes.
+- Commit: REASONBRAID-REPAIR-1417 (leaf PEER-COLLAB.4.4.6.4.3.4.3.3.1).

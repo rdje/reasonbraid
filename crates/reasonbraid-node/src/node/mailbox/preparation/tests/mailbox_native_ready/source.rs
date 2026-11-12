@@ -1,0 +1,155 @@
+//! Actual original source startup/clock; preparation, Ready and grant stay later.
+use super::*;
+use crate::MailboxHostCredentialInputsPhase as Phase;
+
+#[tokio::test]
+#[ignore = "explicit pinned assets/RAM admission; original source startup/clock and joined native custody"]
+async fn original_mailbox_source_startup_clock_and_canceled_constructor_keep_custody() {
+    let artifacts = std::env::var("REASONBRAID_NATIVE_MAILBOX_ARTIFACTS")
+        .expect("explicit pinned mailbox artifact");
+    let assets = std::env::var("REASONBRAID_NATIVE_GUEST_ASSETS")
+        .unwrap_or_else(|_| "target/harness-gateway-probes/assets".into());
+    crate::configuration_path::relative(&artifacts).unwrap();
+    crate::configuration_path::relative(&assets).unwrap();
+    for case in [
+        ExecutionCase::SourceStartup,
+        ExecutionCase::SourceStartupCanceled,
+    ] {
+        run_case(&assets, &artifacts, false, Some(case)).await;
+    }
+}
+
+fn claimed(error: MailboxHostError) {
+    match error {
+        MailboxHostError::Source(error) => {
+            assert_eq!(error.kind(), std::io::ErrorKind::Other);
+            assert_eq!(
+                error.to_string(),
+                "original source registry already claimed"
+            );
+        }
+        other => panic!("original source registry once claim required: {other:?}"),
+    }
+}
+
+fn remaining(inputs: &crate::PreparedMailboxHostSourceInputs, stage: &str) {
+    eprintln!(
+        "original source {stage}: remaining_ms={}",
+        inputs
+            .monotonic_deadline()
+            .saturating_duration_since(std::time::Instant::now())
+            .as_millis()
+    );
+}
+
+pub(super) async fn run(
+    request: &crate::PreparedMailboxHostRequestSources,
+    binding: &crate::PreparedMailboxHostCallSource,
+    foreign: &crate::PreparedMailboxHostCallSource,
+    writer: &sqlx::SqlitePool,
+    case: ExecutionCase,
+) -> crate::PreparedMailboxHostSourceInputs {
+    assert!(matches!(
+        request.prepare_source_inputs(foreign).await,
+        Err(MailboxHostError::ForeignOriginal)
+    ));
+    let inputs = request.prepare_source_inputs(binding).await.unwrap();
+    let cut = inputs.monotonic_deadline();
+    assert_eq!(
+        cut,
+        request
+            .monotonic_deadline()
+            .min(binding.monotonic_deadline())
+    );
+    remaining(&inputs, "inputs");
+    let endpoint = inputs.prepare_source_endpoint().await.unwrap();
+    assert_eq!(endpoint.monotonic_deadline(), cut);
+    assert!(inputs
+        .retained_source_endpoint()
+        .unwrap()
+        .is_same_source_endpoint(&endpoint));
+    assert!(matches!(
+        inputs.prepare_source_endpoint().await,
+        Err(MailboxHostError::SourceEndpointClaimed)
+    ));
+    drop(endpoint); // Constructor must derive retained actual custody itself.
+    remaining(&inputs, "endpoint");
+    let credential = inputs.prepare_credential_inputs().await.unwrap();
+    assert_eq!(credential.monotonic_deadline(), cut);
+    remaining(&inputs, "key");
+    let count = credential.prepare_consumer_sources().await.unwrap();
+    credential.prepare_consumer_environment().await.unwrap();
+    remaining(&inputs, "environment");
+    assert!(credential.retained_consumer().is_none());
+    if case == ExecutionCase::SourceStartupCanceled {
+        let block = writer.begin_with("BEGIN IMMEDIATE").await.unwrap();
+        let mut preparing = Box::pin(credential.prepare_consumer());
+        assert!(
+            tokio::time::timeout(Duration::from_millis(10), &mut preparing)
+                .await
+                .is_err()
+        );
+        drop(preparing);
+        block.rollback().await.unwrap();
+        assert!(credential.retained_consumer().is_none());
+        credential.assert_no_native_consumer_for_test();
+        claimed(credential.prepare_consumer().await.unwrap_err());
+        assert_eq!(credential.monotonic_deadline(), cut);
+        println!("mailbox original source canceled-constructor witness: actual endpoint/key/{count} fixed files/untouched builder, source registry claimed before SQLite wait; dropped observer has no completed consumer and cannot retry; original root retains key/empty job registry for drain, no source child/grant");
+        return inputs;
+    }
+    let consumer = credential.prepare_consumer().await.unwrap();
+    remaining(&inputs, "native startup");
+    claimed(credential.prepare_consumer().await.unwrap_err());
+    assert_eq!(consumer.monotonic_deadline(), cut);
+    let alias = credential.retained_consumer().unwrap();
+    assert!(alias.is_same_consumer(&consumer));
+    drop(consumer);
+    // The actual native source owns this original key cell's first stdin loan.
+    assert!(matches!(
+        credential.prepare_credential_stdin(),
+        Err(MailboxHostError::CredentialInputsClaimed)
+    ));
+    alias.receive_clock().await.unwrap();
+    remaining(&inputs, "clock");
+    match alias.receive_clock().await {
+        Err(MailboxHostError::Source(error)) => {
+            assert_eq!(error.kind(), std::io::ErrorKind::Other);
+            assert_eq!(error.to_string(), "source clock job already attempted");
+        }
+        other => panic!("original source clock once claim required: {other:?}"),
+    }
+    assert_eq!(inputs.monotonic_deadline(), cut);
+    println!("mailbox original source startup witness: actual original Node/Call/input/budget/endpoint/key/{count} fixed files/builder, retained native source uses first stdin loan and publishes three roles; complete constructor/alias loss/once clock uses original first cut. No source preparation/Ready/grant/key-value consumption/provider/accounting credit");
+    inputs
+}
+
+pub(super) async fn assert_root_closed(
+    inputs: &crate::PreparedMailboxHostSourceInputs,
+    case: ExecutionCase,
+) {
+    assert_eq!(inputs.local_credential_inputs_phase(), Phase::Closed);
+    let credential = inputs.retained_credential_inputs().unwrap();
+    assert!(matches!(
+        credential.check_local().await,
+        Err(MailboxHostError::CredentialInputsClosed)
+    ));
+    if case == ExecutionCase::SourceStartupCanceled {
+        credential.assert_no_native_consumer_for_test();
+        assert!(credential.retained_consumer().is_none());
+        assert!(matches!(
+            credential.prepare_credential_stdin(),
+            Err(MailboxHostError::CredentialInputsClosed)
+        ));
+    } else {
+        credential
+            .retained_consumer()
+            .unwrap()
+            .assert_stopped_native_jobs_for_test();
+        assert!(matches!(
+            credential.prepare_credential_stdin(),
+            Err(MailboxHostError::CredentialInputsClaimed)
+        ));
+    }
+    println!("mailbox original source root-cleanup witness: actual registered native source/clock/drain handles/direct source exit1 consumed before key cell Closed, or canceled constructor with no source constructed; historical alias grants no liveness/source use/refund; case={case:?}");
+}

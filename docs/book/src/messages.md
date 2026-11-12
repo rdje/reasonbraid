@@ -4589,9 +4589,10 @@ and storage drains without converting failure to success. The existing original
 host control also passes, including canceled real startup/input writes, incomplete
 SQL-blocked source claims and retained cuts/holds. These prove the exercised
 physical interfaces and existing original-host recovery path. The successful
-original Call with source consumer remains pending its producer; composed/full
-verification remains separately owned. Ten Rust hashes change in the473 selected
-premises; both fixed source records and qualification identifiers stay unchanged.
+original source startup/clock is now exercised by the native control below;
+preparation/lease Ready/grant/composed/full verification remains separately owned.
+That component change reviewed ten Rust hashes in the then473 selected premises;
+both fixed source records and qualification identifiers stayed unchanged.
 
 The fixed native source job now retains a distinct startup outcome after actual
 control publication and environment/endpoint rechecks, before direct source wait.
@@ -4616,10 +4617,11 @@ key preparation and stopped source start preserve their first errors without a
 Child. Expiry at the immutable first cut retains the actual native loan/storage
 until release and join, creates no late Child, and keeps the same timeout object.
 The seven affected source-job/cleanup/panic controls also pass. These are physical
-native controls; the original bound credential/endpoint consumer factory is next,
-followed by clock/preparation/leases/Ready and original grant/producer/composed/full
-proof. Three Rust hashes change in the473 selected premises; both fixed source
-records and qualification identifiers remain unchanged.
+native controls. The original bound credential/endpoint constructor and clock
+now also pass the native control below; preparation/leases/Ready and original
+grant/producer/composed/full proof remain separately owned. That startup component
+change reviewed three Rust hashes in the then473 selected premises; both fixed
+source records and qualification identifiers stayed unchanged.
 
 The six directly affected two-pipe controls pass as well. An owned test-instrument
 P2 was reproduced while checking that bank: its old `-I -B -S` probe could read
@@ -4652,8 +4654,9 @@ The handle keeps original custody; native threads still capture terminal guards
 without original Host/root/slot references.
 
 The constructor sequence below requires inputs from a real original received
-Call. That successful original Call/consumer path remains pending its producer;
-the sequence is not a qualified end-to-end example:
+Call. Native focused qualification now reaches the actual source clock. The
+later preparation/lease Ready/grant steps remain pending; this is not a qualified
+end-to-end example:
 
 ```rust
 let credential = inputs.prepare_credential_inputs().await?;
@@ -4676,6 +4679,33 @@ node.publish_mailbox_source_dispatch(&consumer).await?; // Same original Node; f
 consumer.check_source_dispatch().await?; // As-of custody, no renewed server authorization.
 // Successful producer-backed original handoff/grant qualification remains pending.
 ```
+
+An explicit native original-owner control now runs the first part of this
+sequence with the actual pinned VM/SDK and fixed source main. It derives the
+endpoint from the original received full-body Call, drops its caller handle,
+and constructs the source from the retained endpoint, selected synthetic key,
+all50 fixed source files and untouched builder. The actual native source takes
+that credential's first stdin loan and publishes the three startup roles. The
+completed consumer survives caller handle loss, receives its actual clock once,
+and preserves the first effective cut; repeated endpoint/constructor/clock
+claims refuse. No deadline is renewed.
+
+A second original-owner case holds the SQLite writer while the consumer
+constructor is pending, then drops the observer. The source registry stays
+claimed, no native source job was constructed, no completed consumer alias is
+available, and retry refuses. In both cases original root cleanup consumes its
+registered native handles and direct waits before closing the key cell. The
+positive source's actual native source/clock/drain handles are consumed and its
+direct exit1 is retained; the worker's native cleanup and direct exit1 are also
+observed. Exit1 follows stopping before source preparation and supplies no
+successful work, usage or refund evidence.
+
+These two cases qualify original startup/header/clock custody with controlled
+central HTTP and real SQLite. They do not qualify source-key value consumption,
+source preparation, the eight received leases/Ready, fresh source-use admission,
+protected response, terminal reception, real issuer/TLS, provider accounting or
+full feature verification. The synthetic key remains private; no raw key,
+descriptor, process or replacement owner is supplied to the constructor.
 
 A terminal Rust file-set owner now retains the complete physical input set:
 work directory, request, bound work certificate, original provider profile,

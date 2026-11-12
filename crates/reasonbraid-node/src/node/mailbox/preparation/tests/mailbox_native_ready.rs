@@ -4,6 +4,7 @@ use sha2::Digest;
 use std::os::unix::fs::{DirBuilderExt, PermissionsExt};
 use std::path::Path;
 mod credential;
+mod source;
 
 fn private_json(path: &Path, data: &Value) {
     std::fs::write(path, serde_json::to_vec(data).unwrap()).unwrap();
@@ -43,6 +44,8 @@ enum ExecutionCase {
     Credential,
     CredentialExpired,
     CredentialCanceled,
+    SourceStartup,
+    SourceStartupCanceled,
 }
 impl ExecutionCase {
     fn receives_call(self) -> bool {
@@ -55,6 +58,8 @@ impl ExecutionCase {
                 | Self::Credential
                 | Self::CredentialExpired
                 | Self::CredentialCanceled
+                | Self::SourceStartup
+                | Self::SourceStartupCanceled
         )
     }
     fn binds_inputs(self) -> bool {
@@ -64,7 +69,10 @@ impl ExecutionCase {
         matches!(
             self,
             Self::Credential | Self::CredentialExpired | Self::CredentialCanceled
-        )
+        ) || self.uses_source()
+    }
+    fn uses_source(self) -> bool {
+        matches!(self, Self::SourceStartup | Self::SourceStartupCanceled)
     }
 }
 #[tokio::test]
@@ -734,7 +742,9 @@ async fn run_case(
                     | ExecutionCase::SourceInputsCanceled
                     | ExecutionCase::Credential
                     | ExecutionCase::CredentialExpired
-                    | ExecutionCase::CredentialCanceled => {
+                    | ExecutionCase::CredentialCanceled
+                    | ExecutionCase::SourceStartup
+                    | ExecutionCase::SourceStartupCanceled => {
                         let (left, right) = tokio::join!(
                             node.publish_mailbox_execution(&ready, &operator),
                             node.publish_mailbox_execution(&ready, &operator)
@@ -811,7 +821,18 @@ async fn run_case(
                                     !case.uses_credential(),
                                 )
                                 .await;
-                                let observer = if case.uses_credential() {
+                                let observer = if case.uses_source() {
+                                    Some(
+                                        source::run(
+                                            &request,
+                                            &binding,
+                                            &foreign_binding,
+                                            &writer,
+                                            case,
+                                        )
+                                        .await,
+                                    )
+                                } else if case.uses_credential() {
                                     Some(
                                         credential::run(
                                             &request,
@@ -879,7 +900,11 @@ async fn run_case(
                     crate::MailboxHostStartupCleanupPhase::Joined
                 );
                 if let Some(inputs) = credential_observer {
-                    credential::assert_root_closed(&inputs, case).await;
+                    if case.uses_source() {
+                        source::assert_root_closed(&inputs, case).await;
+                    } else {
+                        credential::assert_root_closed(&inputs, case).await;
+                    }
                 }
                 crate::node::mailbox::host::assert_execution_native_exit(
                     &ready,

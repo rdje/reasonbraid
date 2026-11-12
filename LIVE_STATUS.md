@@ -76,10 +76,15 @@ actual full-body native positive/expiry/canceled-factory controls, including
 alias/current policy/SQL, earlier SQLite5 refusal, native borrower join,
 same-thread close refusal and complete/incomplete root key drain. All50 fixed
 consumer files and untouched environment prepare with a private synthetic key;
-no source child starts and no source-use/key-transport grant is qualified.
-Remaining original source/grant/producer/composed/terminal qualification
-remains separately owned. No production-runtime/accounting or public-selection
-qualification follows from these diagnostics, publication DATA or joined stop.
+those credential controls start no source child. A subsequent original-owner
+native control now passes source startup/header/clock and canceled-constructor
+cases: actual retained endpoint/fresh key's first stdin loan/fixed builder,
+three published roles/once clock/first cut, no constructed job on canceled SQL,
+original source/clock/drain and worker native joins/direct exit1 before key drain.
+Source-key value consumption/preparation/eight received leases/Ready/fresh source
+use/grant/producer/composed/terminal qualification remains separately owned. No
+production-runtime/accounting or public-selection qualification follows from
+these diagnostics, publication DATA or joined stop.
 Original private runtime/provider operator-file custody passes focused claim/
 alias/current-SQL and file/name/schema/privacy controls; referenced paths stay
 unopened by that API. Source-key transport/use qualification and the remaining composed

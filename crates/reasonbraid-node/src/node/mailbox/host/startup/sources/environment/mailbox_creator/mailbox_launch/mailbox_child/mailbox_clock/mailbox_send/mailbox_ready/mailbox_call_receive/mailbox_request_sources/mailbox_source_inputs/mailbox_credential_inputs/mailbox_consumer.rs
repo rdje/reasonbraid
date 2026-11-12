@@ -83,6 +83,10 @@ fn consumer_alias(
     }
 }
 impl PreparedMailboxHostCredentialInputs {
+    #[cfg(test)]
+    pub(in crate::node::mailbox) fn assert_no_native_consumer_for_test(&self) {
+        assert!(self.slot.source_jobs.retained_for_control().is_none());
+    }
     /// Derive this original input slot's fixed builder/files/key/endpoint/cut.
     /// Claim before SQL waits and retain actual jobs before start/observation.
     /// Cancellation leaves the same unreissuable claim/jobs for root cleanup.
@@ -240,6 +244,14 @@ impl PreparedMailboxHostConsumer {
     pub fn is_same_consumer(&self, other: &Self) -> bool {
         self.credential.is_same_credential_inputs(&other.credential)
             && Arc::ptr_eq(&self.jobs, &other.jobs)
+    }
+    #[cfg(test)]
+    pub(in crate::node::mailbox) fn assert_stopped_native_jobs_for_test(&self) {
+        assert!(self.jobs.cleanup_joined());
+        assert!(self.jobs.source_and_drain_joined_for_control());
+        assert!(
+            matches!(self.jobs.process().joined_status(), Some(Some(status)) if status.code() == Some(1))
+        );
     }
     pub async fn finish_child_cleanup(&self) -> Result<(), MailboxHostError> {
         self.credential.finish_child_cleanup().await

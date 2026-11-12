@@ -19,9 +19,19 @@ pub struct MailboxStartupCallData {
     input_sha256: String,
 }
 #[derive(Deserialize)]
+#[serde(try_from = "String")]
 enum CallKind {
-    #[serde(rename = "guest_mailbox_call")]
     Mailbox,
+}
+impl TryFrom<String> for CallKind {
+    type Error = &'static str;
+    fn try_from(value: String) -> Result<Self, Self::Error> {
+        if value == "guest_mailbox_call" {
+            Ok(Self::Mailbox)
+        } else {
+            Err("literal guest_mailbox_call string required")
+        }
+    }
 }
 impl std::fmt::Debug for MailboxStartupCallData {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {

@@ -38163,6 +38163,10 @@ silently promoted.
                                 3.6/producer/composed; no physical-only promotion.
                           - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.3.3`
                             Status: `pending`
+                            Prerequisite: actual publisher export interface is
+                              R1388; source terminal receive is R1389. Compose
+                              original handoff only after bounded Ready4 reader/
+                              retained-job interface exists; no source-end send.
                             Goal: coordinate actual original publisher-side
                               once eight-lease export/source adoption through
                               original pair, actual producer/source native joins
@@ -38170,11 +38174,51 @@ silently promoted.
                               refusal/current/joins after producer interface;
                               no Rust source-end send, Ready or source-use grant.
                         - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.4`
-                          Status: `pending`
+                          Status: `active`
+                          Decomposition before code:1 bounded protocol5 Ready
+                            physical reader;2 fixed native retained once job and
+                            original consumer claim/current completion; original
+                            handoff3.3/agreement3.2.3/3.6 qualify composition.
                           Goal: consume actual bounded source Ready after actual
                             preparation/leases/current guards, no grant/unused/
                             dispatch from labels; retained reader cleanup before
                             key storage and original factory proof3.6/producer.
+                          - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.4.1`
+                            Status: `done`
+                            Owner: REASONBRAID-REPAIR-1392 before code;
+                              clean7dec514c/hooks226s/brief0/main ahead112.
+                            Owned P2 grammar defect: new native closed-schema
+                              control exits101 and names two accepted malformed
+                              frames: object-shaped unit-enum kind at Ready and
+                              at existing MailboxStartupCallData. Python protocol
+                              requires strings; Serde external unit enum accepts
+                              both forms and source_labels normalizes the Call
+                              object. Fix both string boundaries now and retain
+                              independent Python encoder/refusal controls.
+                              Before log: target/mailbox-consumer-input-files_2026-11-12/
+                              ready-grammar-before.log. Related R1068 concerns
+                              internally tagged extra fields; this is a distinct
+                              external-tag scalar representation, no source-use
+                              or authorization bypass inferred.
+                            Goal: once bounded native source Ready frame read,
+                              strict closed protocol5/Call/response-bound match,
+                              no supplied receipt or original/source-use owner.
+                            Acceptance: actual Python-produced frame and private
+                              native pipes; fragmented, malformed, foreign Call,
+                              overbound/truncated/EOF/expiry/duplicate reads;
+                              exact child cleanup and fresh bytecode lookup.
+                              Physical protocol DATA only, no source job/Node/
+                              original Call/grant/TLS qualification.
+                          - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.4.2`
+                            Status: `pending`
+                            Goal: retain actual once Ready native reader and
+                              terminal input files before SQL/waits; original
+                              complete input/preparation/current key/pair/cut
+                              checks before and after actual read/native join.
+                            Acceptance: canceled observer/refusal/expiry/first
+                              cause and actual reader joins before key storage;
+                              no source-use grant from Ready or labels. Original
+                              publisher/source composition retains later owners.
                       - ID: `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.6`
                         Status: `pending`
                         Goal: Focused actual consumer refusal/cancel/expiry/alias
@@ -42404,7 +42448,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.3.3` | `pending` | Original no-argument file claim implemented with focused terminal controls; inspect actual publisher/source handoff and joins next, then Ready and original agreement. Actual Call/SQL/source-use/full remain separate |
+| 1 | `PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.4.2` | `pending` | Bounded once source Ready physical reader passes focused native controls; register retained native reader/original consumer next, then publisher handoff/agreement/current grant. Shared Call string-kind grammar fixed |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -76819,3 +76863,69 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   Python source snapshots and qualification identifiers unchanged. Derive book,
   normal commit/brief0/clean before next handoff slice; no push or external writes.
 - Commit: REASONBRAID-REPAIR-1391 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.3.2.2).
+
+## Commit acceptance — PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.4.1
+
+- Change record: 2026-11-12 | REASONBRAID-REPAIR-1392 | Read bounded source Ready and enforce string-only mailbox kinds
+- Behavior: internal fixed source control reads Ready once, including failed
+  attempts. Bounded length prefix precedes allocation, strict protocol5/schema/
+  complete Call labels and exact response ceiling precede returned DATA; inherited
+  cut is checked through I/O and after parsing. Object-shaped enum kinds now
+  refuse both at Ready and existing shared mailbox Call labels.
+- Limits: three physical native pipe/codec controls, not actual source bootstrap,
+  original Call/consumer/SQL or source Ready job/current admission qualification.
+  Test fixture uses actual generic two-role private pipes; three-role source/
+  original jobs remain4.2 before handoff3.3/agreement3.2.3/3.6. No source-use,
+  provider, VM, paid, usage, unused/refund or full verification claim from DATA.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — rg mailbox_source_ready/receive_ready over Rust
+  source process/control and actual Python messages shows Python producer has
+  fixed Ready but Rust has only actual clock/preparation. Clean7dec514c, hooks0/
+  226s/brief0/ahead112 before ownership. First native refusal control exits101
+  with both object-shaped kinds accepted; before log is
+  target/mailbox-consumer-input-files_2026-11-12/ready-grammar-before.log.
+- [x] **ROOT CAUSE** — externally tagged unit enums accept object-with-null and
+  string representations; MailboxStartupCallData::source_labels normalized either
+  into a string, so full label equality hid the malformed representation. This
+  differs from R1068's internally tagged unknown-field case, read before repair.
+  Existing string producer and actual Python ready_frame reject both objects.
+  No original/source authorization bypass is inferred. Own/fix both boundaries
+  here, before signoff, rather than weakening the new control.
+- [x] **FIX** — deserialize string kinds and compare exact literals in shared
+  Call validation and Ready. Physical control uses an atomic spent read claim,
+  bounded four-byte prefix/body reads on its own actual private pipe and exact
+  complete Call source-label comparison. Returned type exposes checked declared
+  capacity/label comparison only, redacted Debug and no native/source owner.
+  No original public API accepts supplied Ready, cut, frame or descriptor; later
+  original method/job will derive these internally. Existing wire remains5. String-to-closed-CallKind conversion keeps public
+  untrusted Call Deserialize rejecting unknown literals as well as object kinds;
+  direct DATA-deserializer controls pass alongside native Ready checks.
+- [x] **ADDRESSED / FOCUSED CHECK** — canonical project_env cargo test -p
+  reasonbraid-node --lib mailbox_source_ready_ --jobs 1 -- --nocapture
+  --test-threads=1 exits0/23.322353583s,3 passed/280 filtered, no warnings.
+  Actual independent Python encoder produces frame sent byte-by-byte over native
+  private pipes; both Python and Rust reject object kinds. Whole foreign Call,
+  bad scalar/schema/unknown/duplicate fields, response bound, UTF8 and trailing
+  JSON fail. Empty/overbound prefixes, partial prefix/body EOF, expired cut and
+  duplicate read after success/failure refuse; no retry or renewed cut.
+  Final native log/receipt: target/mailbox-source-ready_2026-11-12/signoff-6neiifuk/.
+- [x] **NO REGRESSION** — native generic control bootstrap/complete child joins
+  and fresh private empty Python cache lookups use existing Probe unchanged.
+  Initial corrected grammar bank exits101 with2 pass/1 expiry-fixture failure:
+  immediate return let parent close before child completed bootstrap shutdown
+  (native ENOTCONN from from_stdio). Add actual seven-byte fixture barrier before
+  the expired Ready read; retain strict child success/empty output checks, no
+  production bootstrap/cut change. Original failure log/receipt at
+  target/mailbox-source-ready_2026-11-12/focused-27b9fycc/. All native children
+  consumed on failed and passing runs. Existing Call API and source controls
+  typecheck; actual original Call/SQL/job controls stay separately owned.
+  vm_stat sampled before jobs1, no peak/benchmark claim; full9 deferred.
+- [x] **LOCKSTEP** — MEMORY.md and task frontier/index select retained Ready
+  job/original interface4.2 before handoff composition. Book explains physical
+  Ready DATA, exact kinds/ceiling and original limits. Existing knowledge card
+  distinguishes external-tag scalar representation from internally tagged extra
+  fields; hook derives Knowledge Map from staged card. Selected premise review
+  updates only reviewed Rust inputs; Python source snapshots/qualification ids
+  unchanged. Derive book, normal commit/brief0/clean before continuation; no push,
+  external repository/submodule writes or broad verification between slices.
+- Commit: REASONBRAID-REPAIR-1392 (leaf PEER-COLLAB.4.4.6.3.2.4.2.2.4.3.5.4.1).

@@ -12,6 +12,8 @@ use rustix::io::{fcntl_getfd, FdFlags};
 
 mod bootstrap;
 use bootstrap::Bootstrap;
+mod mailbox_ready;
+pub(in crate::node) use mailbox_ready::MailboxSourceReadyData;
 #[cfg(test)]
 mod tests;
 
@@ -70,6 +72,7 @@ pub(super) struct NodePipeControl {
 /// identity, original key/source binding, grant or provider permission.
 pub(in crate::node) struct MailboxSourceControl {
     control: NodePipeControl,
+    ready_attempted: AtomicBool,
 }
 /// Stop only this creator's original writers. Holds no reader, source/root,
 /// native job or key; dropping an alias neither stops nor authenticates work.
@@ -99,6 +102,21 @@ impl MailboxSourceStop {
     }
 }
 impl MailboxSourceControl {
+    /// Once physical read on this creator's actual pipe, including failed reads.
+    /// Internal expected labels confer no original source custody or use grant.
+    pub(in crate::node) fn receive_ready(
+        &self,
+        expected_call: &serde_json::Value,
+        cut: Instant,
+    ) -> io::Result<MailboxSourceReadyData> {
+        if self.ready_attempted.swap(true, Ordering::AcqRel) {
+            return Err(io::Error::new(
+                io::ErrorKind::AlreadyExists,
+                "source Ready read already attempted",
+            ));
+        }
+        mailbox_ready::read(&self.control, expected_call, cut)
+    }
     pub(in crate::node) fn stop_handle(&self) -> MailboxSourceStop {
         MailboxSourceStop {
             writer: self.control.writer.clone(),
@@ -118,6 +136,7 @@ impl MailboxSourceControl {
     pub(in crate::node) fn create() -> io::Result<Self> {
         Ok(Self {
             control: NodePipeControl::create()?,
+            ready_attempted: AtomicBool::new(false),
         })
     }
     pub(in crate::node) fn take_stdin(&mut self) -> io::Result<Stdio> {

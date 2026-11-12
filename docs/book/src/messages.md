@@ -4519,6 +4519,21 @@ Two new terminal controls and four affected certificate controls pass; both
 original methods compile. These checks establish resource binding and retention,
 including refusal of a same-byte replacement of the selected certificate. They
 do not establish a successful original Call or canceled SQL factory execution.
+The physical source control now has a bounded, once-only Ready reader. It reads
+the four-byte length before allocating at most4096 bytes, requires the closed
+protocol5 Ready shape, matches every original captured Call label and requires
+the declared2MiB response ceiling. Failed and expired reads also consume the
+attempt; another call cannot restart its cut. Both Ready and Call `kind` fields
+require JSON strings with exact literal values. An object containing the same
+variant name and null is refused, matching the Python producer's grammar.
+
+Three native physical controls pass. The actual Python encoder sends a valid
+frame one byte at a time; malformed/foreign frames, length bounds, truncation,
+EOF, expiry and duplicate reads refuse. The test uses private generic control
+pipes and joins every actual child with a fresh empty Python bytecode lookup.
+It does not run the source main or the original Ready factory. Retained Ready
+jobs, current original completion and cleanup integration remain separate.
+
 The source process independently owns and matches its received eight leases;
 actual handoff/receiver agreement, Ready and source-use admission remain separate.
 
@@ -4951,7 +4966,7 @@ accounting and complete qualification remain separate. The default mailbox main
 retains its existing preparation/EOF flow. The original worker review now contains
 98 sources/897,557 bytes; the separate source main remains50 sources/369,906 bytes.
 Both records include the307-entry local module namespace. The
-selected review now contains484 inputs; only its shared serial-startup hash
+selected review now contains486 inputs; only its shared serial-startup hash
 changes. Runtime qualification identifiers stay unchanged; these static records
 confer no source-origin, Node, VM, provider or spending authority.
 

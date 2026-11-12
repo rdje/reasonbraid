@@ -2,6 +2,8 @@ use super::*;
 use std::io::Read;
 use std::process::{Child, Command};
 
+mod mailbox_ready;
+
 struct Probe {
     control: Option<NodePipeControl>,
     child: Option<Child>,

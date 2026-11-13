@@ -7267,6 +7267,31 @@ certificate/input/Call/Node/session faults, outer accounting and full verificati
 retain their separate owners. No new file or copied labels can reissue the
 original owner or grant work/refund permission.
 
+#### Certificate checks after native completion: controls implemented
+
+Two ignored native controls are implemented for the selected certificate and
+its bound work copy. Each starts from the original accepted source and worker
+helpers, retains the old certificate file and creates a byte-identical private
+replacement on the same volume with a different inode. Their assertions require:
+
+| Replaced file | Expected current source and worker refusal |
+| --- | --- |
+| Selected `certificate.pem` | `Source InvalidInput`: invalid protected operator configuration source |
+| Actual work `certificate.pem` | `Source InvalidData`: bound private mailbox work certificate required |
+
+Both cases also assert unchanged accepted response, usage and answer, absent
+first failures, the same cutoff and spent claims, followed by actual root/native/
+key cleanup with full holds and zero outgoing reports. The saved
+`certificate-current-guard.json` contains relative paths, byte extent, SHA and
+actual old/new file identities for readback.
+
+**Validation is pending.** Formatting passes, but RAM admission refused before
+starting any Rust build or VM. Neither Rust types nor these native outcomes have
+been verified. The separately owned native task must consume the actual results
+before these assertions become qualified behavior. These are combined file
+replacement/version controls; isolated guard branches, original input/Call and
+Node/session faults, outer accounting and full verification remain open.
+
 ### Preserve a complete protected mailbox answer
 
 The fixed held TLS fixture has a closed `mailbox-ceiling` response case. It sends

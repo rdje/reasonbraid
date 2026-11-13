@@ -73,6 +73,8 @@ enum ExecutionCase {
     SourceUsageOverOutput,
     CompletedPolicyChanged,
     CompletedRequestReplaced,
+    CompletedSelectedCertificateReplaced,
+    CompletedWorkCertificateReplaced,
 }
 impl ExecutionCase {
     fn protected_response(self) -> bool {
@@ -87,6 +89,8 @@ impl ExecutionCase {
                 | Self::SourceUsageOverOutput
                 | Self::CompletedPolicyChanged
                 | Self::CompletedRequestReplaced
+                | Self::CompletedSelectedCertificateReplaced
+                | Self::CompletedWorkCertificateReplaced
         )
     }
     fn nullable_usage(self) -> bool {
@@ -970,6 +974,8 @@ async fn run_case(
                     | ExecutionCase::SourceUsageOverOutput
                     | ExecutionCase::CompletedPolicyChanged
                     | ExecutionCase::CompletedRequestReplaced
+                    | ExecutionCase::CompletedSelectedCertificateReplaced
+                    | ExecutionCase::CompletedWorkCertificateReplaced
                     | ExecutionCase::SourceDispatchPair
                     | ExecutionCase::SourceDispatchEpoch
                     | ExecutionCase::SourceDispatchWaitCut
@@ -1169,6 +1175,8 @@ async fn run_case(
                                         | ExecutionCase::SourceUsageOverOutput
                                         | ExecutionCase::CompletedPolicyChanged
                                         | ExecutionCase::CompletedRequestReplaced
+                                        | ExecutionCase::CompletedSelectedCertificateReplaced
+                                        | ExecutionCase::CompletedWorkCertificateReplaced
                                 ) {
                                     consumer.source_completion_failure()
                                 } else {
@@ -1192,6 +1200,8 @@ async fn run_case(
                         | ExecutionCase::SourceUsageOverOutput
                         | ExecutionCase::CompletedPolicyChanged
                         | ExecutionCase::CompletedRequestReplaced
+                        | ExecutionCase::CompletedSelectedCertificateReplaced
+                        | ExecutionCase::CompletedWorkCertificateReplaced
                 ) {
                     // The selected control already consumed the actual TLS
                     // wait. Complete/recover this same original root cleanup.
@@ -1282,6 +1292,8 @@ async fn run_case(
                             | ExecutionCase::SourceWorkerCompletionTls
                             | ExecutionCase::CompletedPolicyChanged
                             | ExecutionCase::CompletedRequestReplaced
+                            | ExecutionCase::CompletedSelectedCertificateReplaced
+                            | ExecutionCase::CompletedWorkCertificateReplaced
                     ) {
                     0
                 } else if case == ExecutionCase::Publish || case.receives_call() {

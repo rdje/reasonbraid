@@ -1,4 +1,4 @@
-//! Actual joined source/worker history remains DATA when current policy refuses.
+//! Joined source/worker history remains DATA when current policy or files refuse.
 use super::*;
 
 #[tokio::test]
@@ -177,4 +177,128 @@ pub(super) async fn request_replaced(
         Err(MailboxHostError::WorkerCompletionClaimed)
     ));
     println!("mailbox original joined current-request witness: actual source0/worker0/original accepted report+answer precede byte-identical named request replacement; same volume/different inode/private0600/exact original POST bytes retained, both current completions refuse Source InvalidData/request identity; source extent/digest/usage/answer unchanged/no invented first failure/same cut/spent claims, no new owner/work/Dispatch/hold/report/charge/refund; original and replacement retained for root/native/key cleanup readback");
+}
+
+#[tokio::test]
+#[ignore = "optimized Rust, pinned assets/RAM admission; selected certificate after actual source0/worker0"]
+async fn original_mailbox_current_certificate_selected_equal_bytes_cannot_replace_original() {
+    super::protected_response::native(ExecutionCase::CompletedSelectedCertificateReplaced).await;
+}
+
+#[tokio::test]
+#[ignore = "optimized Rust, pinned assets/RAM admission; work certificate after actual source0/worker0"]
+async fn original_mailbox_current_certificate_work_equal_bytes_cannot_replace_original() {
+    super::protected_response::native(ExecutionCase::CompletedWorkCertificateReplaced).await;
+}
+
+pub(super) async fn certificate_replaced(
+    consumer: &crate::PreparedMailboxHostConsumer,
+    context: &mut Context<'_>,
+    case: ExecutionCase,
+) {
+    use std::io::{ErrorKind, Write};
+    use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
+    let cut = consumer.monotonic_deadline();
+    super::completed::positive(consumer, context).await;
+    super::worker_terminal::accepted(consumer, context.node).await;
+    let report = consumer.source_completion_response_data().unwrap();
+    let usage = consumer.source_completion_usage_data().unwrap();
+    let original_answer = answer(consumer).unwrap();
+    let fixture = context.policy_path.parent().unwrap();
+    let selected = fixture.join("certificate.pem");
+    let entries: Vec<_> = std::fs::read_dir(fixture.join("provider-attempts"))
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .collect();
+    assert_eq!(entries.len(), 1, "exact actual original provider work");
+    let work = entries[0].join("certificate.pem");
+    let (path, kind, expected_kind, expected_message) = match case {
+        ExecutionCase::CompletedSelectedCertificateReplaced => (
+            &selected,
+            "selected",
+            ErrorKind::InvalidInput,
+            "invalid protected operator configuration source",
+        ),
+        ExecutionCase::CompletedWorkCertificateReplaced => (
+            &work,
+            "work",
+            ErrorKind::InvalidData,
+            "bound private mailbox work certificate required",
+        ),
+        _ => panic!("fixed selected/work certificate control required"),
+    };
+    let previous = path.with_file_name("certificate-before-current-guard.pem");
+    assert!(!previous.exists());
+    let before = std::fs::metadata(path).unwrap();
+    assert!(before.is_file() && (1..=4096).contains(&before.len()));
+    let bytes = std::fs::read(path).unwrap();
+    assert_eq!(bytes, std::fs::read(&selected).unwrap());
+    assert_eq!(bytes, std::fs::read(&work).unwrap());
+    assert_eq!(
+        bytes,
+        std::fs::read(fixture.join("fixture-tls/certificate.pem")).unwrap()
+    );
+    std::fs::rename(path, &previous).unwrap();
+    let mut replacement = std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .mode(0o600)
+        .open(path)
+        .unwrap();
+    replacement.write_all(&bytes).unwrap();
+    replacement.sync_all().unwrap();
+    drop(replacement);
+    let after = std::fs::metadata(path).unwrap();
+    assert_eq!(before.dev(), after.dev());
+    assert_ne!(before.ino(), after.ino());
+    assert_eq!(after.mode() & 0o777, 0o600);
+    assert_eq!(bytes, std::fs::read(path).unwrap());
+    assert_eq!(bytes, std::fs::read(&previous).unwrap());
+    private_json(
+        &fixture.join("certificate-current-guard.json"),
+        &json!({
+            "kind":kind, "certificate":relative(path), "previous":relative(&previous),
+            "bytes":bytes.len(), "sha256":format!("{:x}", sha2::Sha256::digest(&bytes)),
+            "device":before.dev(), "old_inode":before.ino(), "new_inode":after.ino()
+        }),
+    );
+    for (label, result) in [
+        (
+            "source completion",
+            consumer.check_source_completion().await,
+        ),
+        (
+            "worker completion",
+            consumer.check_worker_completion().await,
+        ),
+    ] {
+        match result {
+            Err(MailboxHostError::Source(error)) => {
+                assert_eq!(error.kind(), expected_kind, "{label}/{kind}");
+                assert_eq!(error.to_string(), expected_message, "{label}/{kind}");
+            }
+            other => panic!("{label} must refuse actual {kind} certificate: {other:?}"),
+        }
+    }
+    assert_eq!(consumer.source_completion_response_data(), Some(report));
+    assert_eq!(consumer.source_completion_usage_data(), Some(usage));
+    assert_eq!(answer(consumer), Some(original_answer));
+    assert!(consumer.source_completion_failure().is_none());
+    assert!(consumer.worker_completion_failure().is_none());
+    assert_eq!(consumer.monotonic_deadline(), cut);
+    assert!(matches!(
+        context
+            .node
+            .receive_mailbox_source_completion(consumer)
+            .await,
+        Err(MailboxHostError::SourceCompletionClaimed)
+    ));
+    assert!(matches!(
+        context
+            .node
+            .receive_mailbox_worker_completion(consumer)
+            .await,
+        Err(MailboxHostError::WorkerCompletionClaimed)
+    ));
+    println!("mailbox original joined current-certificate witness: kind={kind}; actual source0/worker0/original accepted report+answer precede same-byte named certificate replacement; same volume/different inode/private0600/exact original certificate bytes retained, both current completions refuse exact Source {expected_kind:?}/{expected_message}; historical source extent/digest/usage/answer unchanged/no invented first failure/same cut/spent claims, no new owner/work/Dispatch/hold/report/charge/refund; original and replacement retained for root/native/key cleanup readback");
 }

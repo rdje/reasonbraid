@@ -168,8 +168,10 @@ holds/zero reports. A joined same-byte request replacement control also passes:
 new private inode/same volume/exact original request bytes, both current checks
 refuse Source InvalidData/request identity, historical report/answer and absent
 first failures preserved; source0/worker0/root/key joins/full holds/zero reports.
-This is combined identity/version scope; certificate/input/Call/Node/session and
-first-cause faults remain open.
+This is combined identity/version scope. Selected/work certificate controls
+are implemented with formatting passing, but Rust type/native validation is
+pending: RAM admission refused before any build or VM started. Certificate/
+input/Call/Node/session and first-cause faults remain unqualified.
 Selected protected-response integration now passes
 full65536 UTF8 acceptance and original observer loss, plus a final selected partial
 TLS-response refusal after correcting its test cleanup assertion. Actual original

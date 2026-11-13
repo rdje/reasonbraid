@@ -250,6 +250,21 @@ impl PreparedMailboxHostConsumer {
         self.jobs.assert_no_dispatch_for_control();
     }
     #[cfg(test)]
+    pub(in crate::node::mailbox) fn pause_dispatch_for_test(
+        &self,
+        before_write: bool,
+        entered: std::sync::mpsc::SyncSender<()>,
+        release: std::sync::mpsc::Receiver<()>,
+    ) {
+        self.jobs
+            .pause_dispatch_for_control(before_write, entered, release);
+    }
+    #[cfg(test)]
+    pub(in crate::node::mailbox) fn assert_dispatch_refused_for_test(&self) {
+        assert!(self.jobs.dispatch_joined_for_control());
+        assert!(!self.jobs.process().dispatch_written());
+    }
+    #[cfg(test)]
     pub(in crate::node::mailbox) fn assert_dispatch_published_for_test(&self) {
         self.jobs.assert_dispatch_published_for_control();
     }

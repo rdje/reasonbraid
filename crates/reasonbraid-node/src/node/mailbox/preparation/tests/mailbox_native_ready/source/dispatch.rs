@@ -72,6 +72,79 @@ async fn original_mailbox_source_sql_wait_crosses_first_cut_without_renewing_cla
     .await;
 }
 
+#[tokio::test]
+#[ignore = "optimized Rust, pinned assets/RAM admission; original post-metadata native token/epoch fencing"]
+async fn original_mailbox_source_post_metadata_token_and_epoch_refuse_at_native_write() {
+    let artifacts = std::env::var("REASONBRAID_NATIVE_MAILBOX_ARTIFACTS")
+        .expect("explicit pinned mailbox artifact");
+    let assets = std::env::var("REASONBRAID_NATIVE_GUEST_ASSETS")
+        .unwrap_or_else(|_| "target/harness-gateway-probes/assets".into());
+    crate::configuration_path::relative(&artifacts).unwrap();
+    crate::configuration_path::relative(&assets).unwrap();
+    for case in [
+        ExecutionCase::SourceDispatchNativePair,
+        ExecutionCase::SourceDispatchNativeEpoch,
+    ] {
+        run_case(&assets, &artifacts, false, Some(case)).await;
+    }
+}
+
+async fn replace_after_native_registration(
+    consumer: &crate::PreparedMailboxHostConsumer,
+    node: &crate::Node,
+    case: ExecutionCase,
+) -> Result<(), MailboxHostError> {
+    let (entered, observing) = std::sync::mpsc::sync_channel(1);
+    let (release, proceed) = std::sync::mpsc::channel();
+    consumer.pause_dispatch_for_test(true, entered, proceed);
+    let mut publishing = Box::pin(node.publish_mailbox_source_dispatch(consumer));
+    let publication = &mut publishing;
+    let waiting = tokio::time::timeout(Duration::from_secs(2), async move {
+        loop {
+            if observing.try_recv().is_ok() {
+                break None;
+            }
+            tokio::select! {
+                result = publication.as_mut() => break Some(result),
+                _ = tokio::time::sleep(Duration::from_millis(1)) => {}
+            }
+        }
+    })
+    .await;
+    let registered = matches!(&waiting, Ok(None));
+    let metadata_accepted = matches!(
+        consumer
+            .source_dispatch_server_check_data()
+            .map(|data| data.result()),
+        Some(crate::MailboxWireMetadataResult::StartChecked { .. })
+    );
+    let no_failure_before_replacement = consumer.source_dispatch_failure().is_none();
+    if registered {
+        if case == ExecutionCase::SourceDispatchNativePair {
+            node.channel()
+                .install_lease_for_test("controlled-native-source-replacement-token".into(), 7);
+        } else {
+            node.channel().install_lease_for_test(TOKEN.into(), 8);
+        }
+    }
+    // Always release and consume the actual writer before asserting a missed
+    // observation. No callback supplies an owner, grant, frame or new cutoff.
+    let released = release.send(());
+    let result = match waiting {
+        Ok(Some(result)) => result,
+        _ => publishing.await,
+    };
+    assert!(
+        registered,
+        "actual registered native writer must reach its before-write pause"
+    );
+    assert!(metadata_accepted && no_failure_before_replacement);
+    assert!(released.is_ok());
+    consumer.assert_dispatch_refused_for_test();
+    println!("mailbox original native-write fence witness: fresh StartChecked accepted before actual registered native writer pause; only then same original token/epoch replaced, actual writer joined without Dispatch bytes; case={case:?}");
+    result
+}
+
 async fn wait_across_cut(
     consumer: &crate::PreparedMailboxHostConsumer,
     writer: &sqlx::SqlitePool,
@@ -177,6 +250,8 @@ pub(super) async fn run(
     } else {
         let result = if case == ExecutionCase::SourceDispatchWaitCut {
             wait_across_cut(consumer, writer, context.node).await
+        } else if case.native_dispatch_fence() {
+            replace_after_native_registration(consumer, context.node, case).await
         } else {
             context.node.publish_mailbox_source_dispatch(consumer).await
         };
@@ -200,6 +275,33 @@ pub(super) async fn run(
                 other => panic!("actual post-SQL physical Call timeout required: {other:?}"),
             }
             assert!(consumer.source_dispatch_server_check_data().is_none());
+        } else if case.native_dispatch_fence() {
+            let MailboxHostError::Source(error) = &*first else {
+                panic!("actual native source refusal required: {first:?}");
+            };
+            assert_eq!(error.kind(), std::io::ErrorKind::PermissionDenied);
+            let native = error
+                .get_ref()
+                .and_then(|cause| cause.downcast_ref::<Arc<std::io::Error>>())
+                .expect("retained actual native source error");
+            assert!(matches!(
+                native
+                    .get_ref()
+                    .and_then(|cause| cause.downcast_ref::<crate::MailboxExchangeError>()),
+                Some(crate::MailboxExchangeError::SessionChanged)
+            ));
+            assert!(matches!(
+                consumer
+                    .source_dispatch_server_check_data()
+                    .unwrap()
+                    .result(),
+                crate::MailboxWireMetadataResult::StartChecked { .. }
+            ));
+            context
+                .node
+                .channel()
+                .install_lease_for_test(TOKEN.into(), 7);
+            println!("mailbox original native-write first cause: actual inner SessionChanged retained as native PermissionDenied after accepted StartChecked; restoring fixture lease cannot replace first error or spent claim; case={case:?}");
         } else if matches!(
             case,
             ExecutionCase::SourceDispatchPair | ExecutionCase::SourceDispatchEpoch
@@ -242,9 +344,13 @@ pub(super) async fn run(
         context.node.publish_mailbox_source_dispatch(consumer).await,
         Err(MailboxHostError::SourceDispatchClaimed)
     ));
-    consumer.assert_no_dispatch_for_test();
+    if case.native_dispatch_fence() {
+        consumer.assert_dispatch_refused_for_test();
+    } else {
+        consumer.assert_no_dispatch_for_test();
+    }
     assert_eq!(consumer.monotonic_deadline(), cut);
-    println!("mailbox original source admission witness: actual original producer-backed Ready/Node; foreign same-label Node refuses before claim, original claim spent before SQL/fresh CheckStart, actual admission refusal/current cutoff retains first cause, canceled initial SQL has no fresh metadata/native writer/Dispatch bytes; first cut/full hold unchanged; case={case:?}");
+    println!("mailbox original source admission witness: actual original producer-backed Ready/Node; foreign same-label Node refuses before claim, original claim spent before SQL/fresh CheckStart, actual refusal retains first cause or canceled SQL stays incomplete as observed; no Dispatch bytes, any registered native writer actually joined; first cut/full hold unchanged; case={case:?}");
 }
 
 pub(super) fn assert_closed(
@@ -258,7 +364,11 @@ pub(super) fn assert_closed(
         println!("mailbox original positive Dispatch joined: actual published native writer/source/clock/preparation/Ready/drain consumed before key Closed; source canceled before held TLS response release, first cut/full hold preserved; no response/answer/unused/refund");
         return;
     }
-    consumer.assert_no_dispatch_for_test();
+    if case.native_dispatch_fence() {
+        consumer.assert_dispatch_refused_for_test();
+    } else {
+        consumer.assert_no_dispatch_for_test();
+    }
     if case.refuses_source_dispatch() {
         assert!(Arc::ptr_eq(
             &first.unwrap(),
@@ -267,5 +377,5 @@ pub(super) fn assert_closed(
     } else {
         assert!(first.is_none() && consumer.source_dispatch_failure().is_none());
     }
-    println!("mailbox original source refused/canceled admission joined: same original first cause/incomplete claim, no native publisher or Dispatch; root joins actual source/clock/preparation/Ready/drain and worker before key closure; case={case:?}");
+    println!("mailbox original source refused/canceled admission joined: same original first cause/incomplete claim, no Dispatch; any registered native writer actually joined; root joins actual source/clock/preparation/Ready/drain and worker before key closure; case={case:?}");
 }

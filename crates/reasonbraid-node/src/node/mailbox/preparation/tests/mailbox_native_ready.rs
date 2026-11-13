@@ -56,6 +56,8 @@ enum ExecutionCase {
     SourceDispatchPair,
     SourceDispatchEpoch,
     SourceDispatchWaitCut,
+    SourceDispatchNativePair,
+    SourceDispatchNativeEpoch,
 }
 impl ExecutionCase {
     fn receives_call(self) -> bool {
@@ -79,6 +81,8 @@ impl ExecutionCase {
                 | Self::SourceDispatchPair
                 | Self::SourceDispatchEpoch
                 | Self::SourceDispatchWaitCut
+                | Self::SourceDispatchNativePair
+                | Self::SourceDispatchNativeEpoch
         )
     }
     fn binds_inputs(self) -> bool {
@@ -104,6 +108,8 @@ impl ExecutionCase {
                 | Self::SourceDispatchPair
                 | Self::SourceDispatchEpoch
                 | Self::SourceDispatchWaitCut
+                | Self::SourceDispatchNativePair
+                | Self::SourceDispatchNativeEpoch
         )
     }
     fn uses_source_dispatch(self) -> bool {
@@ -116,6 +122,14 @@ impl ExecutionCase {
                 | Self::SourceDispatchPair
                 | Self::SourceDispatchEpoch
                 | Self::SourceDispatchWaitCut
+                | Self::SourceDispatchNativePair
+                | Self::SourceDispatchNativeEpoch
+        )
+    }
+    fn native_dispatch_fence(self) -> bool {
+        matches!(
+            self,
+            Self::SourceDispatchNativePair | Self::SourceDispatchNativeEpoch
         )
     }
     fn refuses_source_dispatch(self) -> bool {
@@ -126,6 +140,8 @@ impl ExecutionCase {
                 | Self::SourceDispatchPair
                 | Self::SourceDispatchEpoch
                 | Self::SourceDispatchWaitCut
+                | Self::SourceDispatchNativePair
+                | Self::SourceDispatchNativeEpoch
         )
     }
 }
@@ -842,7 +858,9 @@ async fn run_case(
                     | ExecutionCase::SourceDispatchTls
                     | ExecutionCase::SourceDispatchPair
                     | ExecutionCase::SourceDispatchEpoch
-                    | ExecutionCase::SourceDispatchWaitCut => {
+                    | ExecutionCase::SourceDispatchWaitCut
+                    | ExecutionCase::SourceDispatchNativePair
+                    | ExecutionCase::SourceDispatchNativeEpoch => {
                         let (left, right) = tokio::join!(
                             node.publish_mailbox_execution(&ready, &operator),
                             node.publish_mailbox_execution(&ready, &operator)
@@ -1064,7 +1082,9 @@ async fn run_case(
                         Err(MailboxHostError::Source(error)) => assert_eq!(
                             error.kind(),
                             match case {
-                                ExecutionCase::SourceDispatchDenied =>
+                                ExecutionCase::SourceDispatchDenied
+                                | ExecutionCase::SourceDispatchNativePair
+                                | ExecutionCase::SourceDispatchNativeEpoch =>
                                     std::io::ErrorKind::PermissionDenied,
                                 ExecutionCase::SourceDispatchWaitCut =>
                                     std::io::ErrorKind::TimedOut,

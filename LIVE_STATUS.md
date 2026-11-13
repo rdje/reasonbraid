@@ -103,8 +103,12 @@ root cleanup, full holds/zero reports. A further actual original publication
 stays pending in SQLite across its immutable first cutoff, then retains the
 physical Call TimedOut despite later request Expired. No new source check,
 metadata, native writer or Dispatch is created. The spent claim, original
-joins/key Closed, full holds and zero reports are verified. Post-metadata native write fencing/observer
-cancellation, protected response/composed/terminal/full
+joins/key Closed, full holds and zero reports are verified. Two post-metadata
+original token/epoch replacement cases also pass: accepted StartChecked,
+registered native writer, then native PermissionDenied/inner SessionChanged,
+joined writer/no Dispatch, same first error/spent claim/root joins/key Closed/
+full holds/zero reports. Native observer cancellation before/after write,
+protected response/composed/terminal/full
 qualification remain separately owned. The armed/held TLS fixture passes six native client controls with
 valid private CA, exact full diagnostic body, EOF/thread/socket/child cleanup and
 fresh lookup; it reads no selected provider key and mints no production owner.

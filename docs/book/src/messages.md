@@ -7202,8 +7202,9 @@ acceptance and original receive/cleanup observer loss. Foreign Node and missing
 accepted source refuse before the worker claim. A final selected positive also
 checks the accepted answer after root cleanup: key Closed and all jobs joined,
 current completion refuses, exact historical answer remains and no first
-failure is invented. The current local-policy guard has the focused composed
-control below; physical-input/Node/session and first-cause faults remain open.
+failure is invented. Focused local-policy, physical-input/Call and Node/session
+controls are described below, followed by native-first/later-current faults.
+Cut/observer composition and other guard branches remain separately owned.
 
 The answer getter is historical after actual acceptance. A later current check
 may refuse without rewriting those already accepted bytes. This local worker
@@ -7292,9 +7293,10 @@ SHA and actual identities are recorded in `certificate-current-guard.json`.
 Equal content cannot replace the held original file identity/version.
 
 These qualify two combined file replacement/version faults after native success.
-Individual held-stamp versus named-reopen branches, original input and other
-Call/Node/session associations, first-cause composition, outer accounting and full
-verification retain separate owners. Neither a new file nor accepted historical
+Selected original input and Call/Node/session controls are described below.
+Individual held-stamp versus named-reopen branches, other associations,
+cut/observer composition, outer accounting and full verification retain separate
+owners. Neither a new file nor accepted historical
 DATA reissues an owner, cutoff, work grant or refund permission.
 
 #### Recheck the received Call index after native completion
@@ -7318,9 +7320,9 @@ accepted answer remains historical, with full holds and zero outgoing reports.
 
 This qualifies the mismatched received-index branch after native success. The
 private test probe accepts no supplied owner, index, path or callback and exposes
-no production constructor. Original input association, other binding branches,
-Node/session faults, first-cause composition, outer accounting and full
-verification remain separately owned. Copying a label or reading accepted history
+no production constructor. Selected original input and Node/session controls
+follow below. Other binding branches, cut/observer faults, outer accounting and
+full verification remain separately owned. Copying a label or reading accepted history
 cannot substitute the original association or renew permission.
 
 #### Recheck actual input ownership after native completion
@@ -7355,8 +7357,8 @@ in `input-association-current-guard.json`.
 This qualifies the selected actual input association branches after native
 success, alongside the request, certificate and Call-index controls above.
 Selected Node/session controls are described below. First native causes, other
-guard branches, outer accounting and full verification remain separately owned. Neither input bytes nor accepted
-historical DATA constructs an original owner or renews permission.
+guard branches, outer accounting and full verification remain separately owned.
+Neither input bytes nor accepted historical DATA constructs an original owner or renews permission.
 
 #### Recheck Node schedulability and foreign ownership after native completion
 
@@ -7457,6 +7459,28 @@ fragments. These results establish selected synthetic integration under unchange
 startup30s/Call15s cuts. Original holds remain full and no outgoing report is
 created. They do not qualify outer terminal publication, nullable usage settlement,
 refunds, live providers, runtime selection, composed faults or full verification.
+
+#### Preserve an earlier native source error through later current faults
+
+The selected partial-TLS control now separately disables local policy, sets the
+original Node Offline, replaces its token at epoch7, and advances its epoch to8
+with the original token. These changes occur after the actual source EOF, and
+each is restored before assertions.
+
+Current source validation and the original worker-completion factory return
+`SourceCompletionFailed` with the same original failure object throughout.
+The source receive remains `SourceCompletionClaimed`; the worker stays unclaimed
+and its current check returns `WorkerCompletionIncomplete`. No response, usage
+or worker answer is accepted. The already successful Dispatch remains historical,
+and the original cutoff is unchanged.
+
+Root cleanup returns the same actual native `UnexpectedEof` object while joining
+source1, worker1 and every registered native job before key closure. Independent
+readback verifies the exact partial TLS response, redacted source refusal,
+restored policy and both journals' full holds and zero outgoing reports.
+This qualifies the selected later-current faults after a physical source error.
+Natural cutoff expiry, lost-observer recovery, other fault combinations, outer
+accounting and full verification remain separately owned.
 
 ### Match the complete original mailbox source input
 

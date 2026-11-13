@@ -222,6 +222,7 @@ pub(super) async fn run(
         consumer.check_worker_completion().await,
         Err(MailboxHostError::WorkerCompletionIncomplete)
     ));
+    super::completion_first_cause::run(consumer, context).await;
     context
         .tls
         .as_deref()

@@ -177,8 +177,8 @@ identity/version faults. One post-join private alias Call-index control also
 passes: same actual slot/decoded sequence1/jobs/cut but probe index2 makes both
 current completions CallReceiveIncomplete; history/no first failures unchanged,
 untouched original checks still pass/same claims/cut/root-key joins/full holds/
-zero reports. No registry or owner mutation. Other binding and first-cause composition
-remain open. The two-actual-input association
+zero reports. No registry or owner mutation. Other binding branches remain open.
+The two-actual-input association
 control now also passes: both actual input owners have identical394410-byte
 payloads/distinct scopes/inodes; mixed input directly InputIncomplete/current
 completion APIs ReadyIncomplete, same original clock/Call/jobs/cut/history/claims
@@ -198,8 +198,14 @@ pair does not clear that cause; accepted history/absent historical slot failures
 same cut/spent claims remain. Root cleanup returns the same cause while joining
 source0/worker0/all native jobs/key Closed/full holds/reports0. Controlled atomic
 pair changes only, not signed re-handshake. Selected current-guard scope closes;
-first native-I/O/cut/observer composition, other branches, outer accounting and
-full qualification remain open.
+one actual protected partial-TLS native-first/current control now also passes:
+source EOF UnexpectedEof precedes separate disabled-policy/Node Offline/token/
+epoch faults, each restored before assertions. Current source and original
+worker factory retain same completion first Arc/native error, source claim
+spent/worker unclaimed-incomplete/no accepted response-usage-answer/same cut.
+Root returns same actual native error while source1/worker1/all jobs join/key
+Closed/full holds/reports0. Remaining cut/observer composition, other branches,
+outer accounting and full qualification remain open.
 Selected protected-response integration now passes
 full65536 UTF8 acceptance and original observer loss, plus a final selected partial
 TLS-response refusal after correcting its test cleanup assertion. Actual original

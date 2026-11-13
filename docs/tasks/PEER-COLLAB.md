@@ -41036,10 +41036,58 @@ silently promoted.
                             after native observations; selected state/foreign1
                             supplies no session/lease substitution proof.
                     - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.5.4`
-                      Status: `pending`
+                      Status: `active`
+                      Decomposition before code:1 actual protected partial-TLS
+                        source EOF precedes later policy/Node/session faults;
+                        2 actual first cut expires after retained native cause;
+                        3 canceled original completion/cleanup observers retain
+                        native cause/handles/key until recovered real joins.
                       Goal: actual first native error wins later current/cut
                         or observer failures; spent/incomplete claims and same
                         native/key cleanup jobs survive caller loss/recovery.
+                      - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.5.4.1`
+                        Status: `done`
+                        Owner: REASONBRAID-REPAIR-1450 before code; clean
+                          1cb8e51e/main ahead171/brief0/native census0. Previous
+                          goal turn commits pair2/native2pass/readback0; selected
+                          current-guard3 closes, first-native-error4 next.
+                        Plan: strengthen existing actual partial-TLS source EOF
+                          control only. After original native UnexpectedEof,
+                          separately disable policy, set original Node Offline,
+                          change token at epoch7 and epoch8 with original token.
+                          Restore each fault before assertions; current source
+                          and worker factory must retain same original completion
+                          first Arc/native error, source claim stays spent,
+                          worker stays unclaimed/incomplete/no answer/report.
+                          Root returns same actual native error by identity while
+                          source1/worker1/all jobs join/key Closed/full holds/
+                          reports0. No new production behavior/cut/claim owner.
+                        Checks: one selected optimized original partial response
+                          native test, fresh3>=8GiB/node2/default4/Cargo-j1/test-
+                          threads1/one own material job/same guard; exact frozen
+                          sources/TLS partial trace/policy/journals/readback,
+                          aligned book/live/premise/normal commit. Unique private
+                          completion_first_cause module; intent-add before collect.
+                        Result: one actual optimized native1pass/16.26s/
+                          build1m15/67 frozen current sources/readback0. Original
+                          protected partial response/source EOF first UnexpectedEof
+                          stays same completion Arc/native error through all four
+                          separate later current faults/restoration/root cleanup;
+                          source spent/worker unclaimed-incomplete/no accepted
+                          DATA. Source1/worker1/all joins/key Closed/full holds/
+                          reports0. No production repair, cut2/observer3 next.
+                        Limits: later current-state refusal composition only;
+                          natural cut expiry2/observer recovery3/full9 remain.
+                      - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.5.4.2`
+                        Status: `pending`
+                        Goal: actual original cutoff expires after retained
+                          native cause, never renews or replaces first failure;
+                          actual joins/key closure/full holds remain possible.
+                      - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.5.4.3`
+                        Status: `pending`
+                        Goal: retain actual native error and once/incomplete
+                          ownership through lost completion/cleanup observers;
+                          recover same jobs/key/full holds with real joins.
                     Goal: composed changed owners/current gates/cut/refusal/
                       observer-loss/first-error native joins, coordinated with
                       actual terminal receiver5 and conservative full holds.
@@ -45040,7 +45088,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.4.5.4` | `pending` | Current selected guards3 close: actual token/epoch controls pass after source0/worker0, retained SessionChanged cause survives tuple restore/root cleanup, history/claims/cut/full holds/reports0 preserved. Next native-first-cause/cut/observer4; signed re-handshake/outer/full9/selection separate, matcher P2 before full9. Cleanup current2026-11-13T00:16:58Z |
+| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.4.5.4.2` | `pending` | Native-first-current1 passes: actual protected partial response/source EOF retains identical completion/native cause through four later current faults/restoration/root joins, source spent/worker unclaimed/no accepted DATA/full holds/reports0. Next actual cut expiry2 then observer recovery3; outer/full9/selection separate. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -84667,3 +84715,93 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   views/normal COMMIT.md hooks/brief0/clean/native census before next slice;
   cleanup current/no push/other-repository change.
 - Commit: REASONBRAID-REPAIR-1449 (leaf PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.3.2).
+
+
+## Commit acceptance — PEER-COLLAB.4.4.6.4.3.4.3.4.5.4.1
+
+- Change record: 2026-11-13 | REASONBRAID-REPAIR-1450 | Preserve the actual native source error before later current-state refusals
+- Behavior: strengthen the existing actual protected partial-TLS control. Its
+  source EOF produces UnexpectedEof before separate disabled-policy, original
+  Node Offline, same-epoch token and same-token epoch changes. Restore each
+  before assertions. Current source validation and original worker factory retain
+  the same completion first Arc and native io::Error object. Source receive stays
+  spent, worker stays unclaimed/incomplete, Dispatch historically successful;
+  no accepted response/usage/answer. Actual root cleanup returns that native
+  error by identity while source1/worker1/all jobs join/key Closed/full holds/
+  zero outgoing reports remain.
+- Limits: selected later-current faults after an already retained physical source
+  error only. No cut expiry2, lost observer3, full fault matrix, outer/accounting,
+  full9/runtime/public selection qualification. No production behavior or new
+  owner/claim/Dispatch/provider request/reservation/report/refund added.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — previous goal turn closes selected current-guard3
+  at1cb8e51e/main ahead171/brief0/clean/native census0. Inspect actual resume,
+  task frontier, accepted mailbox design/current book and source/worker original
+  factory/first-error/native cleanup paths. Parent4 decomposed current1/cut2/
+  observer3 and own1 before code. Prior individual current-fault passes did not
+  establish their ordering after an actual protected source failure.
+- [x] **ROOT CAUSE (WHY + WHERE)** — original completion slot imports retained
+  MailboxSourceProcess first error before a later observer refusal. Current
+  source check returns that first slot cause before current resource/SQL gates;
+  worker factory checks original accepted source before constructing its own
+  slot. Original source once claim is tested before current guards. Native
+  cleanup joins every actual handle then returns the same process first error.
+  This is selected missing composition coverage, no measured production bypass.
+- [x] **FIX / ADDRESSED** — new private completion_first_cause module observes
+  source validation/worker factory/source retry/worker current state under each
+  later fault and after full restoration. Require exact SourceCompletionFailed
+  first Arc, SourceCompletionClaimed and WorkerCompletionIncomplete/no worker
+  failure/answer/source response/usage, historical Dispatch success/same cut.
+  Bounded Error/io::Error/Arc/retained-wrapper traversal verifies actual native
+  error identity in both the original slot cause and root cleanup. Existing
+  partial case route only; no new production accessor/behavior or synthetic
+  process/slot/metadata owner. Restore all controlled state before assertions.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical project_env cargo test --config
+  profile.release.package.reasonbraid-node.codegen-units=2 --verbose --release
+  --locked -j1 -p reasonbraid-node --lib
+  original_mailbox_protected_response_partial_body_refuses_original_completion
+  -- --include-ignored --nocapture --test-threads=1 exits0:1pass/16.26s/
+  339filtered/build1m15. Actual source EOF/first UnexpectedEof precedes all four
+  later faults, each restored before assertions; identical first completion/
+  native cause, spent source/unclaimed worker/same cut/no accepted DATA/root
+  error identity/source1/worker1/key/all joins pass. Native census0/handoff OK.
+  No Rust edit after pass/new compiler warning/error. cargo fmt --all -- --check0;
+  check_guest_action_premises.py0:517 sources (516+one new module/three reviewed
+  existing Rust hashes), other fields/qualification IDs unchanged. No Python
+  product edit or repeated older banks; full9 remains separately owned.
+- [x] **CLAIM CHECK** — actual child0 receipt/full log/67 pre-run frozen selected
+  current source copies+hashes/admission/events/readback.py/readback.log/
+  independent-readback.json at target/mailbox-native-first-current_2026-11-13/partial-first-current-2w4ijc90/,
+  actual11:30:46–11:32:21Z. Independent readback0 checks every selected current
+  source against executed copy, full394410-byte envelope/65536 opaque input,
+  exact489416-byte original TLS1.3 POST/auth/host/path/body/request SHA recorded
+  in readback. Held partial response2023/SHA
+  cf010d957dc8fbe10e8982619a538ead7266c1b82221eb7acc79c4f4ce30c147,
+  one write/no disconnect/timeout/handler error, fixture child/threads/empty
+  lookup consumed. Exactly one bounded redacted source-error trace says protected
+  provider response refused, no invented success/report. Both journals preserve
+  root1/10/2048/60 and call1/10/2048/40/2097152/2097152, one intent/reports0/
+  same command/distinct attempts/exact restored founding policy bytes+SHA.
+  Four separate faults falsify later current-state error substitution; original
+  restoration falsifies retry/erasure. Error identity and claim/private state
+  are actual native Rust assertions; physical readback retains its own scope.
+- [x] **RAM / DURABILITY** — fresh headroom12.533539GiB; actual prelaunch samples
+  12.377914/12.379318/12.440125GiB.6GiB expected peak+2 reserve/node-only codegen2/
+  default4/Cargo-j1/test-threads1/one own material job/same above90-three-increasing
+  guard.94 samples48.166148–59.571902%used/pressure1/no stop. No quiet window
+  requested/held/reused. Frozen code/actual receipts/input bytes/readback retained;
+  static premise record grants no runtime permission. Cleanup current/not due.
+- [x] **OWNED DOC DEFECT / P2 FIXED** — reading the worker/certificate/Call
+  completion summaries reproduced stale blanket statements that selected
+  physical-input/Node/session faults remained open, despite their completed
+  controls below. This could understate actual qualification/frontier to the
+  director. Own/fix immediately in this leaf's required book sync: link those
+  selected scopes below and retain only other branches/cut/observer/outer/full
+  limits. Verify exact diff and normal book/frontier/lockstep hooks; no runtime
+  qualification expanded beyond the actual scoped receipts.
+- [x] **LOCKSTEP** — book/live snapshot distinguish actual native-first/later-
+  current composition from accepted-history controls and pending cut2/observer3/
+  outer/full9. Leaf1 closes/parent4 active, frontier/index/MEMORY cut2 next;
+  matcher P2/full9 prerequisite unchanged. Derive book views/normal COMMIT.md
+  hooks/brief0/clean/native census before next slice. No push/other-repo change.
+- Commit: REASONBRAID-REPAIR-1450 (leaf PEER-COLLAB.4.4.6.4.3.4.3.4.5.4.1).

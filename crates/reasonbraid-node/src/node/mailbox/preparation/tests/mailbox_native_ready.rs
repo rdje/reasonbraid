@@ -1332,10 +1332,16 @@ async fn run_case(
                 } else if case.over_bound_usage() {
                     assert!(matches!(cleanup, Err(MailboxHostError::Source(error))
                         if error.kind() == std::io::ErrorKind::InvalidData));
-                } else if matches!(
-                    case,
-                    ExecutionCase::SourceCompletionEof | ExecutionCase::SourceResponsePartial
-                ) {
+                } else if case == ExecutionCase::SourceResponsePartial {
+                    let consumer = credential_observer
+                        .as_ref()
+                        .unwrap()
+                        .retained_credential_inputs()
+                        .unwrap()
+                        .retained_consumer()
+                        .unwrap();
+                    source::assert_first_cause_cleanup(&consumer, cleanup);
+                } else if case == ExecutionCase::SourceCompletionEof {
                     assert!(matches!(cleanup, Err(MailboxHostError::Source(error))
                         if error.kind() == std::io::ErrorKind::UnexpectedEof));
                 } else if case.refuses_source_dispatch() {

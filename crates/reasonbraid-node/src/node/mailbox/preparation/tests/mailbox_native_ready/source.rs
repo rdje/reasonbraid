@@ -3,6 +3,7 @@ use super::*;
 use crate::MailboxHostCredentialInputsPhase as Phase;
 mod completed;
 mod completion_current_guards;
+mod completion_first_cause;
 mod completion_session_guards;
 mod dispatch;
 mod protected_response;
@@ -14,6 +15,13 @@ pub(super) fn assert_session_cleanup(
     result: Result<(), MailboxHostError>,
 ) {
     completion_session_guards::assert_cleanup(consumer, result);
+}
+
+pub(super) fn assert_first_cause_cleanup(
+    consumer: &crate::PreparedMailboxHostConsumer,
+    result: Result<(), MailboxHostError>,
+) {
+    completion_first_cause::assert_cleanup(consumer, result);
 }
 
 pub(super) struct Context<'a> {

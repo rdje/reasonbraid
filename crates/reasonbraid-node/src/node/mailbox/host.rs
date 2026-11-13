@@ -307,6 +307,8 @@ pub enum MailboxHostError {
     InputIncomplete,
     CallReceiveClaimed,
     CallReceiveIncomplete,
+    WorkerTerminalClaimed,
+    WorkerTerminalIncomplete,
     ReadyClaimed,
     ReadyIncomplete,
     ProfileMismatch,
@@ -402,6 +404,10 @@ impl std::fmt::Display for MailboxHostError {
             Self::InputIncomplete => "mailbox original full input send is incomplete",
             Self::CallReceiveClaimed => "mailbox original Call receive is already claimed",
             Self::CallReceiveIncomplete => "mailbox original Call receive is incomplete",
+            Self::WorkerTerminalClaimed => {
+                "mailbox original worker terminal read is already claimed"
+            }
+            Self::WorkerTerminalIncomplete => "mailbox original worker terminal read is incomplete",
             Self::ReadyClaimed => "mailbox original Ready receive is already claimed",
             Self::ReadyIncomplete => "mailbox original Ready receive is incomplete",
             Self::ProfileMismatch => "mailbox startup profile conflicts with original selections",

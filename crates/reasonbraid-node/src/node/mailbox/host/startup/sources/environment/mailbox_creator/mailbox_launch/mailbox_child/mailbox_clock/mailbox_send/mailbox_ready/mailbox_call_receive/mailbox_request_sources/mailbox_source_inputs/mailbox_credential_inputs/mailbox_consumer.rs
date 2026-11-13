@@ -292,6 +292,73 @@ impl PreparedMailboxHostConsumer {
         self.jobs.process().joined_status().flatten()?.code()
     }
     #[cfg(test)]
+    pub(in crate::node::mailbox) fn pause_worker_terminal_for_test(
+        &self,
+        entered: std::sync::mpsc::SyncSender<()>,
+        release: std::sync::mpsc::Receiver<()>,
+    ) {
+        self.credential
+            .inputs
+            .request
+            .received
+            .pause_worker_terminal_for_test(entered, release);
+    }
+    #[cfg(test)]
+    pub(in crate::node::mailbox) async fn receive_worker_terminal_for_test(
+        &self,
+    ) -> Result<(), MailboxHostError> {
+        self.credential
+            .inputs
+            .request
+            .received
+            .receive_worker_terminal()
+            .await
+    }
+    #[cfg(test)]
+    pub(in crate::node::mailbox) fn worker_terminal_pending_for_test(&self) -> bool {
+        self.credential
+            .inputs
+            .request
+            .received
+            .worker_terminal_pending_for_test()
+    }
+    #[cfg(test)]
+    pub(in crate::node::mailbox) fn assert_worker_terminal_data_for_test(&self, expected: &str) {
+        self.credential
+            .inputs
+            .request
+            .received
+            .assert_worker_terminal_data_for_test(expected);
+    }
+    #[cfg(test)]
+    pub(in crate::node::mailbox) fn worker_terminal_cleanup_retained_for_test(&self) -> bool {
+        let received = &self.credential.inputs.request.received;
+        if !received.worker_terminal_pending_for_test()
+            || !received.worker_terminal_child_waited_for_test()
+        {
+            return false;
+        }
+        matches!(self.credential.slot.close(),Err(error) if error.kind()==io::ErrorKind::WouldBlock)
+            && self
+                .credential
+                .slot
+                .files
+                .storage_retained_after_loan_for_control()
+    }
+    #[cfg(test)]
+    pub(in crate::node::mailbox) async fn assert_no_next_call_after_terminal_for_test(&self) {
+        assert!(matches!(
+            self.credential
+                .inputs
+                .request
+                .received
+                .ready
+                .receive_call()
+                .await,
+            Err(MailboxHostError::CallReceiveClaimed)
+        ));
+    }
+    #[cfg(test)]
     pub(in crate::node::mailbox) fn assert_stopped_native_jobs_for_test(&self, expected_exit: i32) {
         assert!(self.jobs.cleanup_joined());
         assert!(self.jobs.source_and_drain_joined_for_control());

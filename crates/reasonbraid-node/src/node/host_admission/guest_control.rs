@@ -35,7 +35,9 @@ pub use process::{
     GuestTurnUncertainty, HostGuestProcessError, HostGuestWorker, PreparedGuestSourceFixture,
     StoppedHostGuest,
 };
-pub(in crate::node::host_admission) use process::{GuestSourceProducer, SerialChannels};
+pub(in crate::node::host_admission) use process::{
+    GuestSourceInputGuard, GuestSourceProducer, SerialChannels,
+};
 
 fn guest_pair() -> io::Result<(UnixStream, UnixStream)> {
     UnixStream::pair()

@@ -40304,7 +40304,38 @@ silently promoted.
                         only; original SerialChannels/once claim/native/Node
                         custody mandatory2/3, no copied DATA as original receipt.
                     - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.4.2`
-                      Status: `pending`
+                      Status: `done`
+                      Owner: REASONBRAID-REPAIR-1435 before changes; clean
+                        c7b756c1/main ahead156/brief0/native handoff OK. Prior
+                        turn is progress: physical terminal assembler1 passes3
+                        controls/normal hooks237s, no original worker receipt.
+                      Plan: physical channel prepares an opaque fixed terminal
+                        reader from its actual sole received Call/full validated
+                        labels/first cut and shared terminal input guards. Claim
+                        before IO, no supplied source/frame/cut/status/callback.
+                        Read owner retains channels/result/first Arc without
+                        Host/slot/job/physical-child backreference. Original
+                        Call slot retains actual native reader before SQL waits;
+                        handshake precedes IO, canceled observer keeps claim/job.
+                        Block further Call readers once terminal claimed. Root
+                        stops reader without channel-state/wait lock and joins
+                        every registered reader before any key closes; field Drop
+                        order/explicit stop protect terminal input/key guards.
+                        Do not clone serial Arc before bootstrap Arc::get_mut.
+                      Focused control: actual original TLS/source0 then worker
+                        terminal reader paused after real DATA/EOF, observer
+                        dropped. Root actual worker0 wait/source loan returned
+                        while reader unjoined/key held/close WouldBlock; cancel
+                        cleanup observer/release reader/recover all joins/key
+                        Closed/same cut/full holds. No original Node/body/outer
+                        agreement3/4/5 qualification from decoded DTOs.
+                      Acceptance: actual three focused controls pass, including
+                        original source0/worker0/complete answer+lifecycle+EOF,
+                        canceled observers/reader-key retention/recovered joins.
+                        Closed P1 defects: unrelated four-second test witness
+                        and retained parent reply writer withholding source EOF.
+                        Exact causes/failures/temporary diagnostic restoration/
+                        verification evidence in R1435 acceptance record below.
                       Goal: actual same worker channel claims terminal read once
                         before IO/waits and derives Call/scope/first cut; retain
                         result/first cause/native reader under original child
@@ -44327,7 +44358,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.4.4.2` | `pending` | Physical worker answer/lifecycle/EOF assembler1 passes3 actual Python/private-pipe controls/full65536 answer/named/failure-only DATA and strict EOF/cut/stop refusals; no original receipt. Next actual serial worker channel once read/derived Call+cut/retained native reader/first cause/joins2, then original Node/source/worker agreement3/protected body+FIFO+full answer4. Composed5/original terminal5/full9/public selection open; cleanup current2026-11-13T00:16:58Z |
+| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.4.4.3` | `pending` | Actual original worker terminal once-read/native custody2 passes3 focused controls/source0+worker0/complete answer+lifecycle+EOF/canceled observers/key held until joins. Sole reply writer handoff repairs withheld EOF. Next original Node/source/worker receipt agreement3, then protected body/FIFO/full65536 answer4. Composed5/original terminal5/full9/public selection open; cleanup current2026-11-13T00:16:58Z |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -82637,3 +82668,96 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   next actual worker channel/native custody2; outer5/composed/full9/public
   selection remain open. Cleanup current/not due, no push/other repository writes.
 - Commit: REASONBRAID-REPAIR-1434 (leaf PEER-COLLAB.4.4.6.4.3.4.3.4.4.1).
+
+
+## Commit acceptance — PEER-COLLAB.4.4.6.4.3.4.3.4.4.2
+
+- Change record: 2026-11-13 | REASONBRAID-REPAIR-1435 | Retain the original mailbox worker terminal reader through observer loss and joined cleanup
+- Behavior: the actual physical worker channel derives a once-only terminal
+  reader from its sole received Call/full labels/immutable cut and held inputs.
+  Original Call stores the native job before waits/registration release. Logical
+  observer loss preserves reader, DATA, first cause and spent claim; subsequent
+  Call reception refuses. Root stops actual pipes without a Child-wait lock and
+  joins every terminal reader/source before credential storage closes. Sole
+  private reply writer now moves into retained source Command, allowing EOF
+  after source exit; actual original input guard stays held.
+- Limits: internal read stage and selected synthetic actual source0/worker0
+  control only. No original Node/source/worker agreement3 or protected body/
+  private reply/FIFO/full65536 integration4 signoff from decoded DATA. Outer
+  terminal/accounting/report/composed/full9/public selection remain open. No
+  new protocol, supplied reader/frame/status/cut, renewed allowance or refund.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — resume clean c7b756c1/main ahead156/brief0/native
+  handoff OK; read original channel/Call/source/native cleanup/private response/
+  coordinator/codecs and book contracts. Worker lacked original once terminal
+  reader and retained native custody. Own leaf2 before edits. Initial guarded
+  cargo test --release --locked -j1 -p reasonbraid-node --lib
+  mailbox_worker_terminal_custody_ -- --include-ignored --nocapture
+  --test-threads=1 gives cargo101: missing-Call control passes/source0 succeeds,
+  actual worker witness fails. Raw first actual-worker-reader-tyy_0247 and
+  error-chain actual-cause-chain-oufr8z3c retained under
+  target/mailbox-worker-terminal-custody_2026-11-13/; actual first channel cause
+  Other/sending on a closed channel, no guessed parser/liveness classification.
+- [x] **ROOT CAUSE (WHY + WHERE)** — labeled witness-cause-timing-ahdoarg3
+  confirms four-second witness expires at4001ms with7130ms on original cut,
+  drops receiver and causes after-read notification SendError. Use same actual
+  cut in timeout_at, never renew it. Original-cut-witness-x9xnxjn5 then reaches
+  actual DATA/native/key custody/recovered cleanup but finds no answer. Temporary
+  private fixed-worker cause capture with reviewed compiled snapshot in
+  compiled-private-cause-asutfgl8 proves full metadata/body read then
+  producer_response._receive read(1) expires waiting EOF; actual VM canceled/
+  worker1, no success inferred. GuestSourceProducer.attach_source_stdio cloned
+  reply while original endpoint retained its writer. Child0 and Command drop
+  cannot end that pipe with the parent writer alive. P1 cause owned/fixed now.
+  Earlier private-worker-cause-xeqg9s6p changed the diagnostic script before
+  updating its compiled snapshot and refused before startup; it captured no worker cause.
+- [x] **FIX / ADDRESSED** — opaque physical reader owns serial/input guards,
+  strict terminal DATA/first Arc and one native attempt, with no Host/slot/job/
+  Child owner cycle. Original Call retains TerminalSlot before fallible waits,
+  registration handshake before IO and historical DATA before later checks.
+  Cleanup stops before native join and orders all reader/source joins before
+  key close, including exclusive field Drop. Missing/failed read spends claim.
+  Consuming source stdio handoff moves sole reply writer to retained Command;
+  endpoint retains only exact original input guard after transfer. Once claim
+  remains spent through refusal. No raw-fd constructor/alternate producer or
+  authority from absent writer. Temporary Python worker and compiled snapshot
+  restored byte-for-byte before final run; no production Python change.
+- [x] **NO REGRESSION / FOCUSED CHECK** — same canonical cargo test command
+  above exits0: three selected controls/17.38s/320filtered/build1m18/codegen4.
+  Missing-Call physical claim/first Arc preserved; actual source Child0 writes
+  exact reply then EOF with original bridge/input guard still held. Actual
+  original TLS/source0 then complete synthetic answer/lifecycle/terminal EOF,
+  native reader paused after retained DATA, receive observer dropped/spent
+  claim/next Call refused. Root direct worker wait consumed while reader
+  unjoined, key loan returned yet storage held/close WouldBlock. Drop cleanup
+  observer/release/recover same actual jobs, key Closed/full holds, worker0,
+  unchanged cut; strict successful lifecycle/VM capture flags and exact answer
+  compared. No Rust edits after pass. No broad regression or CI between slices;
+  full feature9 remains separately deferred.
+- [x] **CLAIM CHECK** — raw34 pre-run frozen source copies/hashes/full log/
+  terminal completed child0 receipt/admission/events/readback.py and independent
+  readback0 at target/mailbox-worker-terminal-custody_2026-11-13/sole-reply-writer-brs8qq22/,
+  actual04:54:07–04:55:46Z. Current source bytes equal executed copies. Independent
+  readback verifies original394410-byte envelope/full65536 opaque body and
+  exact489416-byte request; one TLS1.3 POST/auth/path/host/body, response2024/
+  SHA9db12608c44a364c1731f3bf80222f57c1938a1ca9814fbe49c8c1e2817563ed,
+  reported1/Some1/Some1, fixture response hold/release/one write/no timeout or
+  disconnects/thread+child join/lookup empty/no source error. Original+foreign
+  journals retain full root1/10/2048/60 and call1/10/2048/40/2097152/2097152,
+  one intent/zero reports/same command/distinct attempts. New tracked EOF
+  control plus prior actual withheld-EOF failure falsify source0 alone as
+  response completion; no decoded DTO or local FIFO write promoted to grant.
+- [x] **RAM / PREMISES** — director five-minute quiet confirmation used for
+  original-cut witness; fresh13.1259GiB, job terminal04:45:24Z/window released.
+  Later jobs use fresh guard admission, no old window reused. Final admission
+  11.457413/11.521011/11.491028GiB above6+.5 reserve, one own material job,
+  release/Cargo-j1;98 samples51.995786–61.185074%used/pressure1/no trend stop.
+  Review3 new Rust paths/16 existing Rust hashes, selected509→512/other fields
+  and qualification IDs unchanged; canonical premise check0/static only.
+  Historical cached strip PID33734 warning remains, no fresh loader failure.
+- [x] **LOCKSTEP** — book explains original once read/native retention, observer
+  recovery/key join order and sole writer EOF repair, with original agreement/
+  protected full response/outer proof limits. Live snapshot/frontier/index/
+  MEMORY align, derive review pages/normal commit/brief0/native handoff. Parent4.4
+  active, next3; cleanup current/not due, no push or other repository writes.
+- Commit: REASONBRAID-REPAIR-1435 (leaf PEER-COLLAB.4.4.6.4.3.4.3.4.4.2).

@@ -438,7 +438,9 @@ pub(super) async fn run(
     consumer.assert_no_dispatch_for_test();
     if matches!(
         case,
-        ExecutionCase::SourceCompletionEof | ExecutionCase::SourceCompletionTls
+        ExecutionCase::SourceCompletionEof
+            | ExecutionCase::SourceCompletionTls
+            | ExecutionCase::SourceWorkerTerminalCanceled
     ) {
         super::completed::run(consumer, context, case).await;
         return;
@@ -604,7 +606,10 @@ pub(super) fn assert_closed(
     case: ExecutionCase,
     first: Option<Arc<MailboxHostError>>,
 ) {
-    if case == ExecutionCase::SourceCompletionTls {
+    if matches!(
+        case,
+        ExecutionCase::SourceCompletionTls | ExecutionCase::SourceWorkerTerminalCanceled
+    ) {
         consumer.assert_native_dispatch_written_for_test();
         assert!(first.is_none() && consumer.source_completion_failure().is_none());
         assert!(consumer.source_dispatch_failure().is_none());

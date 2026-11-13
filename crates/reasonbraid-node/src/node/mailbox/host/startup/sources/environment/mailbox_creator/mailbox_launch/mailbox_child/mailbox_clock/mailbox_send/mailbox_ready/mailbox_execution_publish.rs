@@ -368,7 +368,7 @@ pub(in crate::node::mailbox) async fn assert_execution_data_agreement(
 #[cfg(test)]
 pub(in crate::node::mailbox) fn assert_execution_native_exit(
     ready: &PreparedMailboxHostReady,
-    published: bool,
+    expected_exit: i32,
 ) {
     let physical = ready
         .input
@@ -380,10 +380,7 @@ pub(in crate::node::mailbox) fn assert_execution_native_exit(
         .channel
         .get()
         .unwrap();
-    assert_eq!(
-        physical.native_exit_code_for_test(),
-        Some(if published { 1 } else { 0 })
-    );
+    assert_eq!(physical.native_exit_code_for_test(), Some(expected_exit));
     if let Some(slot) = ready.slot.execution.get() {
         assert!(super::super::super::super::joined(&slot.native));
     }

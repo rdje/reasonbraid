@@ -1,0 +1,187 @@
+//! Terminal control/input guards only; no Host/slot/native-job/child owner cycle.
+use super::*;
+use crate::node::host_admission::data_control::mailbox_terminal;
+use crate::node::host_admission::MailboxWorkerTerminalData;
+use crate::MailboxStartupCallData;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::OnceLock;
+
+pub(in crate::node) struct MailboxWorkerTerminalRead {
+    channels: Arc<SerialChannels>,
+    inputs: Arc<MailboxWorkerInputs>,
+    call: MailboxStartupCallData,
+    cut: Instant,
+    attempted: AtomicBool,
+    data: OnceLock<MailboxWorkerTerminalData>,
+    first: Mutex<Option<Arc<io::Error>>>,
+}
+impl std::fmt::Debug for MailboxWorkerTerminalRead {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(
+            "MailboxWorkerTerminalRead { held physical reader; no original completion grant }",
+        )
+    }
+}
+impl MailboxWorkerTerminalRead {
+    pub(in crate::node) fn remember(&self, error: io::Error) -> Arc<io::Error> {
+        self.first
+            .lock()
+            .unwrap_or_else(|poison| poison.into_inner())
+            .get_or_insert_with(|| Arc::new(error))
+            .clone()
+    }
+    pub(in crate::node) fn first_error(&self) -> Option<Arc<io::Error>> {
+        self.first
+            .lock()
+            .unwrap_or_else(|poison| poison.into_inner())
+            .clone()
+    }
+    pub(in crate::node) fn failure_result(&self) -> io::Result<()> {
+        self.first_error().map_or(Ok(()), |first| {
+            Err(io::Error::new(first.kind(), RetainedError(first)))
+        })
+    }
+    fn check(&self) -> io::Result<()> {
+        self.failure_result()?;
+        remaining(self.cut)?;
+        self.inputs.check()?;
+        remaining(self.cut)
+    }
+    /// Compare retained full Call/cut only. Labels cannot construct this reader.
+    pub(in crate::node) fn check_call(
+        &self,
+        call: &serde_json::Value,
+        cut: Instant,
+    ) -> io::Result<()> {
+        if self.cut != cut || self.call.source_labels().map_err(io::Error::other)? != *call {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "same original worker Call and cutoff required",
+            ));
+        }
+        self.check()
+    }
+    /// Fixed native operation only. No caller frame, reader, status or new cut.
+    pub(in crate::node) fn run(&self) -> io::Result<()> {
+        if self.attempted.swap(true, Ordering::AcqRel) {
+            return Err(io::Error::new(
+                io::ErrorKind::AlreadyExists,
+                "worker terminal read already attempted",
+            ));
+        }
+        let result = (|| {
+            self.check()?;
+            let data = mailbox_terminal::read(
+                |bytes| self.channels.read_exact_until(bytes, self.cut),
+                self.call.scope_id(),
+                self.call.sequence(),
+                self.cut,
+            )?;
+            self.data
+                .set(data)
+                .map_err(|_| io::Error::other("worker terminal DATA already retained"))?;
+            self.check()
+        })();
+        if let Err(error) = result {
+            self.remember(error);
+            let _ = self.stop();
+        }
+        self.failure_result()
+    }
+    /// EOF request only; never waits while holding the channel's Child mutex.
+    pub(in crate::node) fn stop(&self) -> io::Result<()> {
+        self.channels.cancel().map_err(|error| {
+            let first = self.remember(error);
+            io::Error::new(first.kind(), RetainedError(first))
+        })
+    }
+    pub(in crate::node) fn data(&self) -> Option<&MailboxWorkerTerminalData> {
+        self.data.get()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn mailbox_worker_terminal_custody_missing_call_spends_physical_claim_without_new_reader() {
+        let channel = MailboxChannel::create(1, Instant::now() + Duration::from_secs(5)).unwrap();
+        assert_eq!(
+            channel.prepare_terminal_read().unwrap_err().kind(),
+            io::ErrorKind::WouldBlock
+        );
+        let first = channel.state.lock().unwrap().first_error.clone().unwrap();
+        assert_eq!(
+            channel.prepare_terminal_read().unwrap_err().kind(),
+            io::ErrorKind::AlreadyExists
+        );
+        let state = channel.state.lock().unwrap();
+        assert!(state.terminal_attempted && state.terminal.is_none() && state.child.is_none());
+        assert!(Arc::ptr_eq(&first, state.first_error.as_ref().unwrap()));
+    }
+}
+impl MailboxChannel {
+    #[cfg(test)]
+    pub(in crate::node) fn terminal_child_joined_for_test(&self) -> bool {
+        self.state
+            .try_lock()
+            .is_ok_and(|state| state.status.is_some() && state.child.is_none())
+    }
+    /// Claim the original worker direction before native I/O or caller waits.
+    /// This fixed first-Call coordinator has one terminal stream. Derive all
+    /// context from the actual received Call; no supplied bytes/clock/owner.
+    pub(in crate::node) fn prepare_terminal_read(
+        &self,
+    ) -> io::Result<Arc<MailboxWorkerTerminalRead>> {
+        let mut state = self
+            .state
+            .lock()
+            .map_err(|_| refused("original mailbox channel lock poisoned"))?;
+        if state.terminal_attempted {
+            return Err(io::Error::new(
+                io::ErrorKind::AlreadyExists,
+                "worker terminal reader already claimed",
+            ));
+        }
+        state.terminal_attempted = true;
+        let result = (|| {
+            state.check()?;
+            if !state.clock_received || !state.execution_sent || state.call_payloads.len() != 1 {
+                return Err(io::Error::from(io::ErrorKind::WouldBlock));
+            }
+            let actual = state.call_payloads[0]
+                .as_ref()
+                .ok_or_else(|| io::Error::from(io::ErrorKind::WouldBlock))?;
+            remaining(actual.cut)?;
+            let call: MailboxStartupCallData = serde_json::from_slice(&actual.bytes)
+                .map_err(|_| refused("actual bounded worker Call required"))?;
+            call.source_labels().map_err(io::Error::other)?;
+            if call.sequence() != 1 {
+                return Err(refused("actual first worker Call required"));
+            }
+            let inputs = state
+                .inputs
+                .as_ref()
+                .ok_or_else(|| refused("actual terminal worker inputs required"))?
+                .clone();
+            // Serial allocation must stay unique through stdio/bootstrap
+            // publication. Only this post-Call factory shares its actual Arc.
+            Ok(Arc::new(MailboxWorkerTerminalRead {
+                channels: state.channels.clone(),
+                inputs,
+                call,
+                cut: actual.cut,
+                attempted: AtomicBool::new(false),
+                data: OnceLock::new(),
+                first: Mutex::new(None),
+            }))
+        })();
+        match result {
+            Ok(read) => {
+                state.terminal = Some(read.clone());
+                Ok(read)
+            }
+            Err(error) => Err(state.retain_error(error)),
+        }
+    }
+}

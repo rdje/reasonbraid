@@ -62,6 +62,7 @@ enum ExecutionCase {
     SourceDispatchPostWriteCanceled,
     SourceCompletionEof,
     SourceCompletionTls,
+    SourceWorkerTerminalCanceled,
 }
 impl ExecutionCase {
     fn receives_call(self) -> bool {
@@ -85,6 +86,7 @@ impl ExecutionCase {
                 | Self::SourceDispatchPostWriteCanceled
                 | Self::SourceCompletionEof
                 | Self::SourceCompletionTls
+                | Self::SourceWorkerTerminalCanceled
                 | Self::SourceDispatchPair
                 | Self::SourceDispatchEpoch
                 | Self::SourceDispatchWaitCut
@@ -116,6 +118,7 @@ impl ExecutionCase {
                 | Self::SourceDispatchPostWriteCanceled
                 | Self::SourceCompletionEof
                 | Self::SourceCompletionTls
+                | Self::SourceWorkerTerminalCanceled
                 | Self::SourceDispatchPair
                 | Self::SourceDispatchEpoch
                 | Self::SourceDispatchWaitCut
@@ -134,6 +137,7 @@ impl ExecutionCase {
                 | Self::SourceDispatchPostWriteCanceled
                 | Self::SourceCompletionEof
                 | Self::SourceCompletionTls
+                | Self::SourceWorkerTerminalCanceled
                 | Self::SourceDispatchPair
                 | Self::SourceDispatchEpoch
                 | Self::SourceDispatchWaitCut
@@ -148,6 +152,7 @@ impl ExecutionCase {
             Self::SourceDispatchTls
                 | Self::SourceDispatchPostWriteCanceled
                 | Self::SourceCompletionTls
+                | Self::SourceWorkerTerminalCanceled
         )
     }
     fn native_dispatch_fence(self) -> bool {
@@ -885,6 +890,7 @@ async fn run_case(
                     | ExecutionCase::SourceDispatchPostWriteCanceled
                     | ExecutionCase::SourceCompletionEof
                     | ExecutionCase::SourceCompletionTls
+                    | ExecutionCase::SourceWorkerTerminalCanceled
                     | ExecutionCase::SourceDispatchPair
                     | ExecutionCase::SourceDispatchEpoch
                     | ExecutionCase::SourceDispatchWaitCut
@@ -1073,6 +1079,7 @@ async fn run_case(
                                     case,
                                     ExecutionCase::SourceCompletionEof
                                         | ExecutionCase::SourceCompletionTls
+                                        | ExecutionCase::SourceWorkerTerminalCanceled
                                 ) {
                                     consumer.source_completion_failure()
                                 } else {
@@ -1085,6 +1092,7 @@ async fn run_case(
                     case,
                     ExecutionCase::SourceDispatchPostWriteCanceled
                         | ExecutionCase::SourceCompletionTls
+                        | ExecutionCase::SourceWorkerTerminalCanceled
                 ) {
                     // The selected control already consumed the actual TLS
                     // wait. Complete/recover this same original root cleanup.
@@ -1161,9 +1169,16 @@ async fn run_case(
                         credential::assert_root_closed(&inputs, case).await;
                     }
                 }
+                let expected_worker_exit = if case == ExecutionCase::SourceWorkerTerminalCanceled {
+                    0
+                } else if case == ExecutionCase::Publish || case.receives_call() {
+                    1
+                } else {
+                    0
+                };
                 crate::node::mailbox::host::assert_execution_native_exit(
                     &ready,
-                    case == ExecutionCase::Publish || case.receives_call(),
+                    expected_worker_exit,
                 );
                 assert_eq!(
                     checks.load(Ordering::SeqCst),
@@ -1182,7 +1197,7 @@ async fn run_case(
                         2
                     }
                 );
-                println!("mailbox original execution-publication witness: actual Node/Ready/operator once claim, fresh post-marker central check/current local source gates, same-epoch pair fence, exact native frame/job/first cut/full hold; case={case:?}. Published Execute now reaches the fixed coordinator and may query/start VM before original joined stop/direct exit1; refusal/cancel sends no execution/direct exit0. Every native job/direct wait consumed; this control establishes no successful VM/SDK/source/provider/paid/accounting result from publication DATA");
+                println!("mailbox original execution-publication witness: actual Node/Ready/operator once claim, fresh post-marker central check/current local source gates, same-epoch pair fence, exact native frame/job/first cut/full hold; case={case:?}, actual worker exit={expected_worker_exit}. Published Execute reaches the fixed coordinator; every native job/direct wait consumed. Publication DATA alone establishes no successful VM/SDK/source/provider/paid/accounting result");
             } else {
                 crate::node::mailbox::host::assert_native_canceled_mailbox_call_read(ready, &host)
                     .await;

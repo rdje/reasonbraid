@@ -1,17 +1,21 @@
 //! Actual original producer pair, retained before outer checks; no source grant.
 use super::{refused, remaining, MailboxChannel};
-use crate::node::host_admission::guest_control::GuestSourceProducer;
+use crate::node::host_admission::guest_control::{GuestSourceInputGuard, GuestSourceProducer};
 use std::io;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
 /// Terminal physical pair only. No original Host/slot/Child backreference, DATA
 /// constructor, raw descriptor getter, clone or consumer/stdio handoff.
 pub(in crate::node) struct MailboxSourceEndpoint {
-    producer: GuestSourceProducer,
+    producer: Mutex<Option<EndpointStdio>>,
     cut: Instant,
     stdio_attempted: AtomicBool,
+}
+enum EndpointStdio {
+    Original(GuestSourceProducer),
+    Transferred(GuestSourceInputGuard),
 }
 impl MailboxSourceEndpoint {
     pub(in crate::node::host_admission) fn attach_source_stdio(
@@ -28,7 +32,17 @@ impl MailboxSourceEndpoint {
             return Err(refused("same original source endpoint cut required"));
         }
         self.check()?;
-        self.producer.attach_source_stdio(command)?;
+        let mut held = self
+            .producer
+            .lock()
+            .map_err(|_| refused("source stdio owner poisoned"))?;
+        let Some(EndpointStdio::Original(producer)) = held.take() else {
+            return Err(refused("original source stdio already transferred"));
+        };
+        *held = Some(EndpointStdio::Transferred(
+            producer.attach_source_stdio(command)?,
+        ));
+        drop(held);
         self.check()
     }
     #[cfg(test)]
@@ -61,7 +75,17 @@ impl MailboxSourceEndpoint {
     }
     pub(in crate::node) fn check(&self) -> io::Result<()> {
         remaining(self.cut)?;
-        self.producer.check()?;
+        let held = self
+            .producer
+            .lock()
+            .map_err(|_| refused("source stdio owner poisoned"))?;
+        match held
+            .as_ref()
+            .ok_or_else(|| refused("original source stdio handoff failed"))?
+        {
+            EndpointStdio::Original(producer) => producer.check()?,
+            EndpointStdio::Transferred(input) => input.check()?,
+        }
         remaining(self.cut)
     }
 }
@@ -124,7 +148,7 @@ fn retain_pair(
     cut: Instant,
 ) -> Arc<MailboxSourceEndpoint> {
     let endpoint = Arc::new(MailboxSourceEndpoint {
-        producer,
+        producer: Mutex::new(Some(EndpointStdio::Original(producer))),
         cut,
         stdio_attempted: AtomicBool::new(false),
     });
@@ -139,6 +163,18 @@ mod tests {
     use super::super::CallPayload;
     use super::*;
     use std::time::Duration;
+
+    fn assert_pair(
+        channels: &crate::node::host_admission::guest_control::SerialChannels,
+        sequence: u64,
+        endpoint: &MailboxSourceEndpoint,
+    ) {
+        let held = endpoint.producer.lock().unwrap();
+        let Some(EndpointStdio::Original(producer)) = held.as_ref() else {
+            panic!("untouched original source pair required");
+        };
+        channels.assert_source_pair_for_test(sequence, producer);
+    }
 
     fn call_data_for_physical_control(channel: &MailboxChannel, cut: Instant) {
         // Physical resource fixture only. This is deliberately not an original
@@ -219,15 +255,15 @@ mod tests {
         let second = retain_physical_pair(&channel, 2, cut);
         assert!(!Arc::ptr_eq(&first, &second));
         let channels = channel.state.lock().unwrap().channels.clone();
-        channels.assert_source_pair_for_test(1, &first.producer);
-        channels.assert_source_pair_for_test(2, &second.producer);
+        assert_pair(&channels, 1, &first);
+        assert_pair(&channels, 2, &second);
         let original = Arc::downgrade(&first);
         drop(first);
         let retained = original
             .upgrade()
             .expect("actual channel must retain moved source pair");
         assert_eq!(Arc::strong_count(&retained), 2);
-        channels.assert_source_pair_for_test(1, &retained.producer);
+        assert_pair(&channels, 1, &retained);
         retained.check().unwrap();
         assert!(channel.claim_call_source(1, cut, cut).is_err());
         println!("mailbox physical endpoint witness: two exact original source/reply pairs retain native I/O after caller alias loss; no original Call/Node/lease/consumer/paid proof");
@@ -274,6 +310,6 @@ mod tests {
         assert!(channel.claim_call_source(1, cut, cut).is_err());
         // A terminal FD observation outlives root close; it creates no new use.
         endpoint.check().unwrap();
-        channels.assert_source_pair_for_test(1, &endpoint.producer);
+        assert_pair(&channels, 1, &endpoint);
     }
 }

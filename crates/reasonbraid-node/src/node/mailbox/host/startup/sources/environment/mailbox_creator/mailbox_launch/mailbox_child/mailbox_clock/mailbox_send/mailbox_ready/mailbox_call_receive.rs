@@ -9,6 +9,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
 use std::time::Instant;
 mod mailbox_request_sources;
+mod mailbox_terminal;
 pub use mailbox_request_sources::{
     MailboxHostCredentialInputsPhase, MailboxHostRequestSourcesPhase,
     MailboxHostSourceEndpointPhase, MailboxHostSourceInputsPhase, PreparedMailboxHostConsumer,
@@ -22,6 +23,10 @@ pub(super) struct CallSlot {
     native: Job,
     data: OnceLock<MailboxStartupCallData>,
     cut: OnceLock<Instant>,
+    // Native terminal reader drops/joins before request/key terminal guards.
+    terminal: OnceLock<Arc<mailbox_terminal::TerminalSlot>>,
+    #[cfg(test)]
+    terminal_pause: std::sync::Mutex<Option<mailbox_terminal::NativePause>>,
     request: OnceLock<Arc<mailbox_request_sources::RequestSlot>>,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -99,6 +104,9 @@ impl PreparedMailboxHostReady {
             native: OnceLock::new(),
             data: OnceLock::new(),
             cut: OnceLock::new(),
+            terminal: OnceLock::new(),
+            #[cfg(test)]
+            terminal_pause: std::sync::Mutex::new(None),
             request: OnceLock::new(),
         });
         let sequence;
@@ -115,6 +123,9 @@ impl PreparedMailboxHostReady {
                 .calls
                 .lock()
                 .map_err(|_| MailboxHostError::CallReceiveIncomplete)?;
+            if calls.iter().any(|call| call.terminal.get().is_some()) {
+                return Err(MailboxHostError::CallReceiveClaimed);
+            }
             if calls
                 .last()
                 .is_some_and(|last| !last.received.load(Ordering::Acquire))
@@ -256,6 +267,9 @@ impl ReadySlot {
         let (calls, poison) = self.call_snapshot();
         let mut result = poison.map_or(Ok(()), Err);
         for slot in calls {
+            if let Some(terminal) = slot.terminal.get() {
+                result = result.and(terminal.stop());
+            }
             if let Some(request) = slot.request.get() {
                 let stopped = request.stop_source_jobs();
                 result = result.and(stopped);
@@ -273,6 +287,9 @@ impl ReadySlot {
                 let joined = wait(&slot.native).await;
                 result = result.and(joined);
             }
+            if let Some(terminal) = slot.terminal.get() {
+                result = result.and(terminal.join().await);
+            }
         }
         // All source/native jobs across all retained Calls join before closing
         // any key cell. Child close already stopped registration/key/source EOF;
@@ -286,13 +303,15 @@ impl ReadySlot {
         // A returned failure can include lost direct-wait ownership. Refuse
         // every key retirement unless all actual source joins are confirmed.
         if !calls.iter().all(|slot| {
-            slot.request
-                .get()
-                .is_none_or(|request| request.source_jobs_joined())
+            slot.terminal.get().is_none_or(|terminal| terminal.joined())
+                && slot
+                    .request
+                    .get()
+                    .is_none_or(|request| request.source_jobs_joined())
         }) {
             return result.and(Err(Arc::new(io::Error::new(
                 io::ErrorKind::WouldBlock,
-                "all original source jobs must join before credential storage closes",
+                "all original source and worker reader jobs must join before credential storage closes",
             ))));
         }
         for slot in calls {
@@ -306,6 +325,7 @@ impl ReadySlot {
     pub(in super::super) fn calls_joined(&self) -> bool {
         self.call_snapshot().0.iter().all(|slot| {
             super::super::super::super::joined(&slot.native)
+                && slot.terminal.get().is_none_or(|terminal| terminal.joined())
                 && slot
                     .request
                     .get()

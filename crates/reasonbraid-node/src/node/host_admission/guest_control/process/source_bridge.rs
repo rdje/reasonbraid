@@ -30,23 +30,35 @@ pub(in crate::node::host_admission) struct GuestSourceProducer {
     input: UnixStream,
     reply: PipeWriter,
 }
-impl GuestSourceProducer {
-    pub(in crate::node::host_admission) fn attach_source_stdio(
-        &self,
-        command: &mut std::process::Command,
-    ) -> io::Result<()> {
-        self.check()?;
-        let input = self.input.try_clone()?;
-        let reply = self.reply.try_clone()?;
-        if !fcntl_getfd(&input)?.contains(FdFlags::CLOEXEC)
-            || !fcntl_getfd(&reply)?.contains(FdFlags::CLOEXEC)
-        {
+/// Retained original input guard after its sole reply writer moves to stdio.
+/// Keeping this guard cannot keep the private response pipe open.
+pub(in crate::node::host_admission) struct GuestSourceInputGuard {
+    input: UnixStream,
+}
+impl GuestSourceInputGuard {
+    pub(in crate::node::host_admission) fn check(&self) -> io::Result<()> {
+        if !fcntl_getfd(&self.input)?.contains(FdFlags::CLOEXEC) {
             return Err(refused());
         }
+        Ok(())
+    }
+}
+impl GuestSourceProducer {
+    pub(in crate::node::host_admission) fn attach_source_stdio(
+        self,
+        command: &mut std::process::Command,
+    ) -> io::Result<GuestSourceInputGuard> {
+        self.check()?;
+        let input = self.input.try_clone()?;
+        if !fcntl_getfd(&input)?.contains(FdFlags::CLOEXEC) {
+            return Err(refused());
+        }
+        // The retained command owns the sole writer until spawn transfers it
+        // to the actual child. A parent copy would withhold EOF after exit0.
         command
             .stdout(Stdio::from(OwnedFd::from(input)))
-            .stderr(Stdio::from(reply));
-        self.check()
+            .stderr(Stdio::from(self.reply));
+        Ok(GuestSourceInputGuard { input: self.input })
     }
     pub(in crate::node::host_admission) fn check(&self) -> io::Result<()> {
         if !fcntl_getfd(&self.input)?.contains(FdFlags::CLOEXEC) {
@@ -127,6 +139,30 @@ impl GuestSourceBridge {
 mod tests {
     use super::*;
     use std::io::{Read, Write};
+
+    #[test]
+    fn mailbox_worker_terminal_custody_source_stdio_retires_parent_reply_writer() {
+        let mut original = GuestSourceBridge::create().unwrap();
+        let mut publisher = original.take_publisher().unwrap();
+        let producer = original.take_producer().unwrap();
+        let mut builder = Command::new("/bin/sh");
+        builder
+            .args(["-c", "printf reply >&2"])
+            .env_clear()
+            .stdin(Stdio::null());
+        let retained = producer.attach_source_stdio(&mut builder).unwrap();
+        let mut command = Some(builder);
+        let mut child = None;
+        spawn_command(&mut command, &mut child).unwrap();
+        assert!(child.as_mut().unwrap().wait().unwrap().success());
+        assert!(command.is_none());
+        let mut body = [0; 5];
+        publisher.reply.read_exact(&mut body).unwrap();
+        assert_eq!(&body, b"reply");
+        assert_eq!(publisher.reply.read(&mut [0; 1]).unwrap(), 0);
+        retained.check().unwrap();
+        original.check().unwrap();
+    }
 
     #[test]
     fn guest_source_bridge_moves_original_producer_once_and_keeps_endpoint_checks_local() {

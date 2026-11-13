@@ -134,9 +134,16 @@ despite source-liveness BrokenPipe, same cut/once/root joins/key Closed/full
 holds. A physical worker answer/lifecycle/EOF assembler now passes three actual
 Python/private-pipe controls, including full65536 answer/named/failure-only DATA,
 strict malformed/truncated/extra/context refusals and same-cut final EOF/stop.
-Actual serial worker once read/native/Node custody and protected body/FIFO/
-composed/outer terminal/full
-qualification remain separately owned. The armed/held TLS fixture passes six native client controls with
+Actual serial worker once-read/native custody now passes three focused
+controls: missing-Call spent claim, exact reply/EOF after source Child0 while
+original input guard remains, and actual original source0/worker0/complete
+synthetic answer+lifecycle+EOF with canceled receive/cleanup observers. Original
+reader/key storage stays retained until all actual joins; close WouldBlock
+before reader join, then key Closed/full holds/same cut. A retained parent
+reply writer that withheld EOF is repaired by sole-writer transfer into the
+source command. Original Node/source/worker agreement, protected body/FIFO/
+full65536 answer, composed/outer terminal/full qualification remain separately
+owned. The armed/held TLS fixture passes six native client controls with
 valid private CA, exact full diagnostic body, EOF/thread/socket/child cleanup and
 fresh lookup; it reads no selected provider key and mints no production owner.
 Legacy Rust TLS launcher now retains a fresh private lookup through the actual

@@ -7052,10 +7052,41 @@ UTF-8 answer reconstruction, named empty/nonpublishable and failure-only
 lifecycle, strict framing/context/schema/EOF refusals, stopped transport and a
 witnessed final-EOF wait under the first cutoff. Every peer child is consumed
 with its private empty Python lookup retained. These use the generic physical
-two-pipe probe. The assembler returns private DATA; wiring it to the actual
-serial worker channel, its once claim, original immutable cut, retained native
-reader, Node/worker joins and protected FIFO agreement remains required. It
-adds no outer completion, current grant, usage or refund authority.
+two-pipe probe and establish no original worker receipt.
+
+The internal original Call stage derives a terminal reader from its actual
+serial worker channel, complete received Call and immutable first cutoff. It
+claims that direction before I/O, without accepting caller frames, a reader,
+source labels, exit status or replacement cutoff. The original Call retains
+the native job before caller waits; dropping its observer leaves the same
+job, received DATA and first error in custody. Another terminal receive or
+subsequent Call receive cannot reissue that stream.
+
+For example, a reader can have received the complete answer, lifecycle and EOF
+while its native thread still awaits retirement. Losing the async observer
+does not join that thread. Root cleanup stops the original pipes and consumes
+the actual worker wait and every registered reader/source job before closing
+credential storage. Losing a cleanup observer likewise leaves those same jobs
+available for recovery. Terminal DATA remains historical after cleanup.
+
+The source handoff moves its sole private reply writer into the retained
+source command, while preserving the original input guard. A parent writer
+copy would withhold final EOF after a successful source exit, preventing the
+worker from accepting the complete private response. The command retains
+stdio until actual spawn/transfer or cleanup; no endpoint label can recreate
+that custody.
+
+Three focused controls pass for the original custody stage: missing-Call claim
+refusal, exact reply and EOF after source exit with the original input guard
+still held, and actual TLS/source0/worker0 completion through canceled receive
+and cleanup observers. The last control compares the complete synthetic answer
+and successful lifecycle/capture observations, witnesses credential close
+refusing while the native reader is unjoined, then recovers the same jobs and
+closed key storage under the unchanged cutoff.
+
+This internal stage adds no outer completion, current grant, usage or refund
+authority. Original Node/source/worker receipt agreement and protected
+response/private reply/FIFO/full-answer integration remain separately required.
 
 ### Match the complete original mailbox source input
 

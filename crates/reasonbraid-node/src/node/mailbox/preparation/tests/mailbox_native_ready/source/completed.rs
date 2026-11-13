@@ -115,7 +115,10 @@ pub(super) async fn run(
         Err(MailboxHostError::SourceDispatchIncomplete)
     ));
     // Missing Dispatch does not construct/spend a completion claim.
-    if case == ExecutionCase::SourceCompletionTls {
+    if matches!(
+        case,
+        ExecutionCase::SourceCompletionTls | ExecutionCase::SourceWorkerTerminalCanceled
+    ) {
         context.tls.as_deref_mut().unwrap().arm();
     }
     context
@@ -123,8 +126,14 @@ pub(super) async fn run(
         .publish_mailbox_source_dispatch(consumer)
         .await
         .unwrap();
-    if case == ExecutionCase::SourceCompletionTls {
+    if matches!(
+        case,
+        ExecutionCase::SourceCompletionTls | ExecutionCase::SourceWorkerTerminalCanceled
+    ) {
         positive(consumer, context).await;
+        if case == ExecutionCase::SourceWorkerTerminalCanceled {
+            super::worker_terminal::canceled(consumer).await;
+        }
         assert_eq!(consumer.monotonic_deadline(), cut);
         return;
     }

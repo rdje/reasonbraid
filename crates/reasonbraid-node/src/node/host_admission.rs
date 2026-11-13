@@ -12,7 +12,7 @@ mod control;
 #[cfg(unix)]
 pub(in crate::node) use control::{
     MailboxChannel, MailboxSourceBuilder, MailboxSourceEndpoint, MailboxSourceEnvironment,
-    MailboxSourceProcess, MailboxWorkerEnvironment,
+    MailboxSourceProcess, MailboxWorkerEnvironment, MailboxWorkerTerminalRead,
 };
 #[cfg(unix)]
 pub(in crate::node) use control::{
@@ -25,6 +25,8 @@ pub use control::{
     HostCallControl, HostControlCreateError, HostControlReady, HostFixtureConfig,
     HostFixturePrepareError, PreparedHostFixture, HOST_CONTROL_FRAME_BYTES,
 };
+#[cfg(unix)]
+pub(in crate::node) use data_control::mailbox_terminal::MailboxWorkerTerminalData;
 #[cfg(unix)]
 pub(in crate::node) use data_control::{
     MailboxSourceCompletedData, MailboxSourceControl, MailboxSourceReadyData, MailboxSourceStop,

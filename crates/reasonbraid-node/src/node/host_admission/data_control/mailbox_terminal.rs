@@ -8,7 +8,7 @@ use crate::{
 use std::io;
 use std::time::Instant;
 
-pub(in crate::node::host_admission) struct MailboxWorkerTerminalData {
+pub(in crate::node) struct MailboxWorkerTerminalData {
     answer: Option<GuestMailboxAnswer>,
     lifecycle: GuestMailboxLifecycleData,
 }
@@ -18,10 +18,10 @@ impl std::fmt::Debug for MailboxWorkerTerminalData {
     }
 }
 impl MailboxWorkerTerminalData {
-    pub(in crate::node::host_admission) fn answer(&self) -> Option<&GuestMailboxAnswer> {
+    pub(in crate::node) fn answer(&self) -> Option<&GuestMailboxAnswer> {
         self.answer.as_ref()
     }
-    pub(in crate::node::host_admission) fn lifecycle(&self) -> &GuestMailboxLifecycleData {
+    pub(in crate::node) fn lifecycle(&self) -> &GuestMailboxLifecycleData {
         &self.lifecycle
     }
 }

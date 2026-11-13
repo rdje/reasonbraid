@@ -6,10 +6,12 @@ use std::time::{Duration, Instant};
 
 use super::{refused, MailboxWorkerEnvironment};
 mod source_endpoint;
+mod terminal;
 use crate::node::host_admission::data_control::with_cleanup;
 use crate::node::host_admission::guest_control::SerialChannels;
 use crate::node::mailbox::{MailboxStartupFrames, MailboxWorkerInputs};
 pub(in crate::node) use source_endpoint::MailboxSourceEndpoint;
+pub(in crate::node) use terminal::MailboxWorkerTerminalRead;
 
 pub(in crate::node) struct MailboxChannel {
     state: Mutex<ChannelState>,
@@ -36,9 +38,11 @@ struct ChannelState {
     execution_payload: Option<Vec<u8>>,
     execution_sent: bool,
     call_payloads: Vec<Option<CallPayload>>,
+    terminal_attempted: bool,
+    terminal: Option<Arc<MailboxWorkerTerminalRead>>,
     // Terminal file/environment guards outlive native stdio/child consumers;
     // they retain no original Host/Startup/slot and create no root cycle.
-    inputs: Option<MailboxWorkerInputs>,
+    inputs: Option<Arc<MailboxWorkerInputs>>,
 }
 struct CallPayload {
     bytes: Vec<u8>,
@@ -171,6 +175,8 @@ impl MailboxChannel {
                 execution_payload: None,
                 execution_sent: false,
                 call_payloads: Vec::new(),
+                terminal_attempted: false,
+                terminal: None,
                 inputs: None,
             }),
         };
@@ -230,7 +236,7 @@ impl MailboxChannel {
             return Err(refused("original mailbox terminal inputs already claimed"));
         }
         // Store actual guards before any later fallible inspection or handoff.
-        state.inputs = Some(inputs);
+        state.inputs = Some(Arc::new(inputs));
         state
             .inputs
             .as_ref()
@@ -571,7 +577,8 @@ impl MailboxChannel {
                 .state
                 .lock()
                 .map_err(|_| refused("original mailbox channel lock poisoned"))?;
-            if sequence != state.call_payloads.len() as u64 + 1
+            if state.terminal_attempted
+                || sequence != state.call_payloads.len() as u64 + 1
                 || sequence > state.channels.capacity() as u64
                 || state.call_payloads.last().is_some_and(Option::is_none)
             {

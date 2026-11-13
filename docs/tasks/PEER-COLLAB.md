@@ -43754,6 +43754,30 @@ silently promoted.
                                     cache2274/top2610 names, all retained. Latest
                                     clock2026-11-12T00:00:59Z. Corrected two RAM
                                     labels; bounded review deferred to4.4.9.3.
+                                - ID: `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.15`
+                                  Status: `done`
+                                  Owner: REASONBRAID-CLEANUP-0016 before census/
+                                    generated output/docs, cleanb41f4cf3/main
+                                    ahead146/brief0/native handoff OK; previous
+                                    original captured-fence control/normal hooks
+                                    pass, all completed work committed.
+                                  Goal: due daily safe artifact review; last
+                                    record2026-11-12T00:00:59Z is over24h old.
+                                    Resume original source SQL-cutoff control
+                                    PEER-COLLAB.4.4.6.4.3.4.3.3.3.3.2 afterward.
+                                  Acceptance: unchanged public PG/browser/console
+                                    dry censuses, required legacy/current Rust
+                                    and top-level bin/log listings; exact native
+                                    statuses/full outputs/lengths/hashes/NUL
+                                    extents/locality checked. Only100% safe
+                                    disposal; preserve all cited/ambiguous input,
+                                    overwrite latest record/book/normal commit.
+                                  Scope: tracked November6 read-only driver,
+                                    only output-directory binding changes through
+                                    local_directory into fresh private target/
+                                    cleanup_2026-11-13. Native read-only process
+                                    visibility required. No compiler clean,
+                                    manual PG deletion or other-repository write.
         - ID: `PEER-COLLAB.4.4.13.5`
           Status: `active`
           Owner: repo-local engineering; P2 after publication/browser repair.
@@ -81418,3 +81442,54 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   Derive review pages/normal hooks/commit/brief0/native handoff; no push/external
   Git write or full9 claim.
 - Commit: REASONBRAID-REPAIR-1425 (leaf PEER-COLLAB.4.4.6.4.3.4.3.3.3.3.1).
+
+
+## Change record — PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.15
+
+- Change record: 2026-11-13 | REASONBRAID-CLEANUP-0016 | Complete the due daily safe artifact review
+- Behavior: daily public guarded review retains all inspected artifacts. No
+  PG cluster is retirable and browser/console fixtures have no reducible
+  payload. Required legacy/current Rust roots and root-level bin/log names are
+  reviewed; zero paths/bytes removed. Latest cleanup clock and book updated.
+- Limits: scoped read-only censuses/name listings, not full-volume obsolescence
+  or payload-integrity proof. Source runtime/qualification/first cuts/premises
+  remain unchanged. No production, provider or broader verification claim.
+- Documentation: current
+- [x] **OWNERSHIP / ROOT CAUSE** — previous turn is progress: cleanb41f4cf3/
+  main ahead146/brief0/native handoff OK after actual original captured-exchange
+  fencing controls/normal hooks241s. Last cleanup2026-11-12T00:00:59Z is older
+  than24h; finish/commit native slice before selecting this maintenance. New
+  active leaf owns census/generated output/docs before changes. Read exact
+  November6 tracked driver/November8 published binding procedure, prior latest
+  cleanup record, public census contracts and relevant book sections.
+- [x] **FOCUSED CHECK / ADDRESSED** — unchanged tracked review.py, configured
+  only with exclusive private repository-volume target/cleanup_2026-11-13/
+  review-7un695pr/capture output, runs four actual native commands. PG dry
+  census exits0/22.380306500s,386 kept/0 retirable; no strays within its depth2
+  target and registered target/mutants-wt/target bases. Browser/console dry
+  census exits0/0.195453958s,22+18 fixtures/2199124 retained bytes/0 reproducible
+  payload/0 reducible. All six legacy/current Rust roots are real same-volume
+  directories and present, including target/cargo-build/release. Bin/log
+  listings exit0:2274 names/291507 bytes/22.032836875s under Rust roots and
+  2610 names/118199 bytes/0.020864375s at root/target top level. All stderr empty.
+- [x] **CLAIM CHECK / NO REGRESSION** — after actual terminal0, independent
+  retained-file readback verifies all four native status/length/SHA256 pairs,
+  NUL termination/extents/nonabsolute names, regular same-volume outputs and
+  actual directory ancestry. Scope/driver SHA/head/output and complete raw
+  stdout/stderr/receipts/roots retained at target/cleanup_2026-11-13/
+  review-7un695pr/; verified.json clock2026-11-13T00:16:58Z. Actual driver SHA
+  f6d4f02ec17942e73746bc760b81c4d0bc575547f678cd5315c329903a952688
+  matches current tracked source. Public no-candidate results and names-only
+  scope falsify indiscriminate bin/log/cache deletion or full-volume safety
+  claims. No retirement flag/cargo clean/manual PG deletion, shared-cache
+  removal, other-repository/submodule write or source/premise change. All cited
+  and ambiguous evidence remains. Removed0 paths/0 bytes; no full CI needed.
+- [x] **LOCKSTEP / RESUME** — new tracked frozen reproduction pointer at
+  docs/tasks/artifacts/peer-collab/cleanup_2026_11_13/README.md uses unchanged
+  published procedure, latest-only cleanup record overwritten, current book
+  maintenance paragraph refreshed and review pages derived. No qualification
+  status change or repeated feature bank. Resume actual original source SQL
+  cutoff PEER-COLLAB.4.4.6.4.3.4.3.3.3.3.2; native post-metadata fencing/observer
+  cancellation, response/agreement/terminal/full9 remain mandatory. Normal
+  hooks/commit/brief0/native handoff before next ownership; no push.
+- Commit: REASONBRAID-CLEANUP-0016 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.15).

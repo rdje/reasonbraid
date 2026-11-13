@@ -1882,16 +1882,16 @@ Commands, exact custody and limits are in
 Review generated artifacts about once per day. The latest sweep and its retained
 evidence are recorded in `docs/ARTIFACT_CLEANUP.md`.
 
-The November 10, 2026 daily review found zero retirable PostgreSQL clusters and
-kept386 across the main checkout and its registered worktree population. The
-public stray scan found none within its printed depth2 bases. All40 retained
-browser/console fixtures have zero reducible payload. Required legacy Rust roots
-and the launcher's current `target/cargo-build` roots were listed for bin/log
-artifacts, alongside root-level artifacts; all were retained. Zero paths or
-bytes were removed. This is a scoped read-only maintenance result, not a
-full-volume or payload-integrity audit. The latest record and tracked driver
-are referenced by `docs/ARTIFACT_CLEANUP.md` and
-`docs/tasks/artifacts/peer-collab/cleanup_2026_11_10/README.md`.
+The November 13, 2026 daily review found zero retirable PostgreSQL clusters and
+kept 386 across the main checkout and its registered worktree population. The
+public stray scan found none within its printed depth-2 bases. All 40 retained
+browser/console fixtures have zero reducible payload. All six required legacy
+and current Rust roots were present, including `target/cargo-build/release`.
+Their bin/log names and the root-level artifacts were reviewed and retained.
+Zero paths or bytes were removed. This is a scoped read-only maintenance result,
+not a full-volume or payload-integrity audit. The latest record and tracked
+procedure are referenced by `docs/ARTIFACT_CLEANUP.md` and
+`docs/tasks/artifacts/peer-collab/cleanup_2026_11_13/README.md`.
 
 Latest compiler-output retirement (2026-10-31), requested by the director: guarded deps-only
 retirement removed 10,830 single-link compiler files, totaling 14,224,731,881

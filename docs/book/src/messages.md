@@ -7244,6 +7244,29 @@ remains historical. Full root/call holds and zero outgoing reports remain.
 This selected local-policy scope establishes no physical-input/Node/session fault
 qualification, outer terminal/accounting/refund proof or runtime selection.
 
+#### Recheck request identity after native completion
+
+A focused original-host control now starts from accepted source0/worker0
+agreement and replaces only the actual private `request.json` name. It retains
+the old file as evidence, creates a new private file on the same volume and
+verifies that every request byte and its SHA match the original TLS POST, while
+the replacement has a different inode.
+
+Both current completion checks refuse `Source InvalidData` with the original
+request identity cause. The accepted response extent/digest, usage and answer
+remain exact, with no invented first failure. Both original completion claims
+stay spent under the same first cutoff. Equal content does not supply the held
+original file identity/version.
+
+The original and replacement files remain available for independent readback.
+Actual root cleanup joins source0/worker0 and every registered reader/drain job
+before key closure; the exact historical answer remains, with full holds and
+zero outgoing reports. This qualifies the combined request replacement/version
+fault after native success. Individual stamp versus named-reopen branches,
+certificate/input/Call/Node/session faults, outer accounting and full verification
+retain their separate owners. No new file or copied labels can reissue the
+original owner or grant work/refund permission.
+
 ### Preserve a complete protected mailbox answer
 
 The fixed held TLS fixture has a closed `mailbox-ceiling` response case. It sends

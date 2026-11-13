@@ -72,6 +72,7 @@ enum ExecutionCase {
     SourceUsageOverInput,
     SourceUsageOverOutput,
     CompletedPolicyChanged,
+    CompletedRequestReplaced,
 }
 impl ExecutionCase {
     fn protected_response(self) -> bool {
@@ -85,6 +86,7 @@ impl ExecutionCase {
                 | Self::SourceUsageOverInput
                 | Self::SourceUsageOverOutput
                 | Self::CompletedPolicyChanged
+                | Self::CompletedRequestReplaced
         )
     }
     fn nullable_usage(self) -> bool {
@@ -967,6 +969,7 @@ async fn run_case(
                     | ExecutionCase::SourceUsageOverInput
                     | ExecutionCase::SourceUsageOverOutput
                     | ExecutionCase::CompletedPolicyChanged
+                    | ExecutionCase::CompletedRequestReplaced
                     | ExecutionCase::SourceDispatchPair
                     | ExecutionCase::SourceDispatchEpoch
                     | ExecutionCase::SourceDispatchWaitCut
@@ -1165,6 +1168,7 @@ async fn run_case(
                                         | ExecutionCase::SourceUsageOverInput
                                         | ExecutionCase::SourceUsageOverOutput
                                         | ExecutionCase::CompletedPolicyChanged
+                                        | ExecutionCase::CompletedRequestReplaced
                                 ) {
                                     consumer.source_completion_failure()
                                 } else {
@@ -1187,6 +1191,7 @@ async fn run_case(
                         | ExecutionCase::SourceUsageOverInput
                         | ExecutionCase::SourceUsageOverOutput
                         | ExecutionCase::CompletedPolicyChanged
+                        | ExecutionCase::CompletedRequestReplaced
                 ) {
                     // The selected control already consumed the actual TLS
                     // wait. Complete/recover this same original root cleanup.
@@ -1276,6 +1281,7 @@ async fn run_case(
                         ExecutionCase::SourceWorkerTerminalCanceled
                             | ExecutionCase::SourceWorkerCompletionTls
                             | ExecutionCase::CompletedPolicyChanged
+                            | ExecutionCase::CompletedRequestReplaced
                     ) {
                     0
                 } else if case == ExecutionCase::Publish || case.receives_call() {

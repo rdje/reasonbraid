@@ -40649,11 +40649,54 @@ silently promoted.
                           source/response/answer/policy/journal readback, aligned
                           book/live/task/static source premises/normal commit.
                       - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.2`
-                        Status: `pending`
+                        Status: `active`
+                        Decomposition before code:1 named request identity after
+                          source0/worker0;2 selected/work certificate versions;
+                          3 original input/Call binding after native observations.
                         Goal: actual current physical input/request/certificate
                           versions and original Call binding still refuse after
                           completed native observations; preserve accepted DATA
                           and original source/worker/key cleanup custody.
+                        - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.2.1`
+                          Status: `done`
+                          Owner: REASONBRAID-REPAIR-1442 before changes; clean
+                            e10dcaf5/main ahead163/brief0/native handoff OK. Prior
+                            goal turn progress: current local-policy1 control
+                            committed/verified after actual source0/worker0.
+                          Plan: same original accepted source/worker joins, then
+                            rename only actual private request.json to retained
+                            sibling and create new private same-byte request.json
+                            with distinct inode on same volume. Both current
+                            completions must refuse Source InvalidData/actual
+                            request identity cause, preserve exact report/usage/
+                            answer and absent first failures, same once claims/
+                            cut/native custody. Leave original+replacement as
+                            evidence; no attempt to manufacture a new owner or
+                            recover file authority from hash/byte equality.
+                          Result: guarded original native1pass/17.91s, exact
+                            same-byte/different-inode replacement after source0/
+                            worker0; both current checks Source InvalidData/
+                            request identity, historical report/usage/answer and
+                            absent first failures/once/cut preserved. Actual root
+                            worker0/key/all joins/full holds/zero reports, exact
+                            independent48-current-source/readback0. Combined
+                            identity/version fault only; branch isolation full9.
+                          Goal: actual original current request identity remains
+                            required after source0/worker0, with historical DATA
+                            retained through root/native/key cleanup/full holds.
+                          Checks: one fresh-RAM guarded optimized native control,
+                            independent equal-byte/different-inode/source/hash/
+                            journal readback, book/live/task/premises/normal commit.
+                        - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.2.2`
+                          Status: `pending`
+                          Goal: actual selected/work certificate identity and
+                            current version checks after native completion,
+                            preserving history/first causes/original root custody.
+                        - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.2.3`
+                          Status: `pending`
+                          Goal: actual original input/Call association still
+                            refuses changed bindings after native observations;
+                            no copied labels can replace original owner/history.
                       - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.3`
                         Status: `pending`
                         Goal: actual original Node/current session/lease and
@@ -44660,7 +44703,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.2` | `pending` | Joined source0/worker0 local-policy control1 passes exact current refusal/history preservation/restoration/same cut/full holds/zero reports. Next decompose physical input/request/certificate/Call guard2, then Node/session3/native-first-cause4; outer terminal5/full9/public selection separate. Cleanup current2026-11-13T00:16:58Z |
+| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.2.2` | `pending` | Joined same-byte request replacement1 passes both current identity refusals/history/first-cut/once/full-hold/root joins. Next selected/work certificate2 then input/Call3, Node/session3/native-first-cause4; outer terminal5/full9/public selection separate. Combined version/identity scope only; cleanup current2026-11-13T00:16:58Z |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -83636,3 +83679,86 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   Node/session3/native-first-cause4/outer5/full9/selection. Cleanup current,
   no push or other repository write; no production behavior changed.
 - Commit: REASONBRAID-REPAIR-1441 (leaf PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.1).
+
+
+## Commit acceptance — PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.2.1
+
+- Change record: 2026-11-13 | REASONBRAID-REPAIR-1442 | Verify original current request identity after source and worker joins with identical replacement bytes
+- Behavior: after actual original source0/worker0 agreement, retain actual private
+  request under a sibling name and create a byte-identical private request.json
+  on the same volume with another inode. Both current completion checks refuse
+  Source InvalidData with actual request identity cause. Accepted response/usage/
+  answer and absent first failures persist, same cutoff/once claims/full holds.
+  Actual root worker0/source0/all native joins/key Closed/zero reports verified.
+- Limits: one combined request identity/version replacement fault after native
+  success; it does not isolate held-stamp versus named-reopen branches. Selected/
+  work certificate2, original input/Call3, Node/session3/native-first-cause4,
+  outer terminal/accounting5/full9/runtime/public selection remain open. No new
+  owner, work, charge/refund permission or production semantic change.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — resume clean e10dcaf5/main ahead163/brief0/native
+  handoff OK, previous goal turn commits local-policy1 current refusal/history/
+  restoration after actual source0/worker0. Read original RequestFile stamp/
+  named read, MailboxRequestFiles/certificate/BoundInputs, current source/worker
+  methods, historical getter/once/root custody, existing native helpers and book
+  contracts. Physical2 decomposed1 request,2 certificate,3 input/Call before
+  edits; own1 before code. Primitive guards lack this actual post-join proof.
+- [x] **ROOT CAUSE (WHY + WHERE)** — original current completion resource path
+  rechecks the actual request through bound certificate/input resources.
+  RequestFile compares held version/stamp/bytes and the fixed named file, so
+  equal content cannot replace original identity/version. Successful original
+  source/worker joins and accepted historical getters do not skip that check.
+  No measured production bypass asserted; coverage gap only. Replacement can
+  change both named inode and held metadata version; do not claim branch isolation.
+- [x] **FIX / ADDRESSED** — new original native case in existing current-guard
+  module first accepts source0/worker0. Select exactly one actual fixture provider
+  work, require request bytes match original expected POST, rename original to
+  retained sibling, create_new private0600 replacement/write/sync/close, check
+  same device/different inode/equal bytes. Save relative-path identity/hash DATA
+  at fixture request-current-guard.json. Require both actual current checks
+  Source InvalidData/request identity, exact historical report/counts/answer,
+  no invented first failures/unchanged cut/spent claims. Original and replacement
+  stay as evidence; no path/data constructor or replacement capability introduced.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical project_env cargo test
+  --release --locked -j1 -p reasonbraid-node --lib original_mailbox_current_request_
+  -- --include-ignored --nocapture --test-threads=1 exits0:1pass/17.91s/
+  332filtered/build1m23/codegen4. Same actual TLS/source0/current original Node
+  and worker0 terminal read/wait/lifecycle/answer agreement before mutation;
+  both current source/worker checks refuse exact Source InvalidData with
+  original mailbox request identity diagnostic. Histories remain exact/first
+  failures absent, same cut/once claims. Root actual worker0/source0/all source/
+  reader/drain jobs joined/key Closed/current worker refuses/history remains,
+  full holds/zero outgoing reports. No Rust edit after pass, unchanged older
+  banks/broad CI not repeated; full9 remains separately deferred.
+- [x] **CLAIM CHECK** — full completed child0 receipt/log/48 pre-run frozen
+  selected sources+hashes/admission/events/readback.py/readback.log/independent-readback.json
+  at target/mailbox-current-request_2026-11-13/joined-request-identity-qighbii0/,
+  actual08:21:21–08:23:05Z. Independent readback0 checks every current selected
+  source equals executed copy. Recorded original/replacement paths are relative,
+  both actual same-volume regular private0600 single-link files, distinct actual
+  inodes and exactly489416 original request bytes/SHA
+  dda5e14018adec3a445beaca563312476d386d9c3c3929a87bbb815497ff2d0e.
+  Full394410-byte envelope/65536 opaque input corresponds to exact TLS1.3 POST/
+  auth/body/host/path; one held release/response write/no disconnect/error/timeout,
+  actual fixture child/threads/lookup consumed/no source error. Source response
+  2024/SHA9db12608c44a364c1731f3bf80222f57c1938a1ca9814fbe49c8c1e2817563ed,
+  calls1/inputSome1/outputSome1. Both journals retain root1/10/2048/60 and call
+  1/10/2048/40/2097152/2097152, one intent/zero reports/same command/distinct
+  attempts; policy unchanged/exact founder bytes/SHA. Actual success-before and
+  equal-bytes/refusal-after distinguish current identity/version checks from
+  hash-only acceptance, while unchanged getters falsify history as current grant.
+- [x] **RAM / PREMISES** — native fresh admission14.183105/14.093704/14.076752GiB
+  above6GiB+.5 reserve, one own material job/release/codegen4/Cargo-j1/
+  test-threads1/above90-three-increasing guard.103 samples40.903727–79.473686%
+  used/pressure1/no trend stop; no quiet window needed or reused. Review exactly
+  five existing test Rust hashes,515 source paths/other fields/qualification IDs
+  unchanged. Canonical check_guest_action_premises.py0/check_mailbox_worker_sources.py0;
+  worker107/source50 unchanged/static DATA only. Cached strip PID33734 warning
+  historical, no fresh compiler/loader failure.
+- [x] **LOCKSTEP** — book/live snapshot describe current request replacement
+  after native success versus unchanged historical DATA, with explicit combined
+  identity/version limit and remaining certificate/input/Call/Node/fault/outer
+  scopes. Task/frontier/index/MEMORY.md next certificate2, derive book views/
+  normal COMMIT.md workflow/brief0/native handoff. Physical2/current3 active,
+  no full/public promotion. Cleanup current/no push/other repository write.
+- Commit: REASONBRAID-REPAIR-1442 (leaf PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.2.1).

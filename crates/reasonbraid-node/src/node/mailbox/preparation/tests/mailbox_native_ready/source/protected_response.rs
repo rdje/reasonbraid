@@ -92,6 +92,10 @@ pub(super) async fn run(
         super::completion_current_guards::run(consumer, context).await;
         return;
     }
+    if case == ExecutionCase::CompletedRequestReplaced {
+        super::completion_current_guards::request_replaced(consumer, context).await;
+        return;
+    }
     if case.over_bound_usage() {
         let Err(MailboxHostError::SourceCompletionFailed(first)) =
             super::completed::receive_after_release(consumer, context).await

@@ -7,6 +7,12 @@ async fn original_mailbox_current_policy_refuses_after_source_and_worker_join() 
     super::protected_response::native(ExecutionCase::CompletedPolicyChanged).await;
 }
 
+#[tokio::test]
+#[ignore = "optimized Rust, pinned assets/RAM admission; current request identity after actual source0/worker0"]
+async fn original_mailbox_current_request_equal_bytes_cannot_replace_original_file() {
+    super::protected_response::native(ExecutionCase::CompletedRequestReplaced).await;
+}
+
 fn policy_refused(label: &str, result: Result<(), MailboxHostError>) {
     match result {
         Err(MailboxHostError::Budget(error)) => assert!(
@@ -77,4 +83,98 @@ pub(super) async fn run(consumer: &crate::PreparedMailboxHostConsumer, context: 
         Err(MailboxHostError::WorkerCompletionClaimed)
     ));
     println!("mailbox original joined current-policy witness: actual original source0/worker0/read/native joins and accepted report/answer precede disabled local policy; both current completions refuse exact Budget Refused(InputMismatch), historical response/usage/answer unchanged/no invented first failure; policy restored and same original checks recover under unchanged first cut/once claims, no new Dispatch/hold/provider work/report/charge/refund; actual root cleanup/key closure follows");
+}
+
+fn request_identity_refused(label: &str, result: Result<(), MailboxHostError>) {
+    match result {
+        Err(MailboxHostError::Source(error)) => {
+            assert_eq!(error.kind(), std::io::ErrorKind::InvalidData, "{label}");
+            let message = error.to_string();
+            assert!(
+                message.starts_with("original mailbox request ") && message.contains("identity"),
+                "{label} must name actual request identity: {message}"
+            );
+        }
+        other => panic!("{label} must refuse original request identity: {other:?}"),
+    }
+}
+
+pub(super) async fn request_replaced(
+    consumer: &crate::PreparedMailboxHostConsumer,
+    context: &mut Context<'_>,
+) {
+    use std::io::Write;
+    use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
+    let cut = consumer.monotonic_deadline();
+    super::completed::positive(consumer, context).await;
+    super::worker_terminal::accepted(consumer, context.node).await;
+    let report = consumer.source_completion_response_data().unwrap();
+    let usage = consumer.source_completion_usage_data().unwrap();
+    let original_answer = answer(consumer).unwrap();
+    let fixture = context.policy_path.parent().unwrap();
+    let entries: Vec<_> = std::fs::read_dir(fixture.join("provider-attempts"))
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .collect();
+    assert_eq!(entries.len(), 1, "exact actual original provider work");
+    let path = entries[0].join("request.json");
+    let previous = entries[0].join("request-before-current-guard.json");
+    assert!(!previous.exists());
+    let before = std::fs::metadata(&path).unwrap();
+    assert!(before.is_file() && before.len() <= 2 * 1024 * 1024);
+    let bytes = std::fs::read(&path).unwrap();
+    assert_eq!(
+        bytes,
+        std::fs::read(fixture.join("expected-request.json")).unwrap()
+    );
+    std::fs::rename(&path, &previous).unwrap();
+    let mut replacement = std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .mode(0o600)
+        .open(&path)
+        .unwrap();
+    replacement.write_all(&bytes).unwrap();
+    replacement.sync_all().unwrap();
+    drop(replacement);
+    let after = std::fs::metadata(&path).unwrap();
+    assert_eq!(before.dev(), after.dev());
+    assert_ne!(before.ino(), after.ino());
+    assert_eq!(after.mode() & 0o777, 0o600);
+    assert_eq!(bytes, std::fs::read(&path).unwrap());
+    assert_eq!(bytes, std::fs::read(&previous).unwrap());
+    let digest = format!("{:x}", sha2::Sha256::digest(&bytes));
+    private_json(
+        &fixture.join("request-current-guard.json"),
+        &json!({
+            "request": relative(&path), "previous": relative(&previous),
+            "bytes":bytes.len(), "sha256":digest,
+            "device":before.dev(), "old_inode":before.ino(), "new_inode":after.ino()
+        }),
+    );
+    let source = consumer.check_source_completion().await;
+    let worker = consumer.check_worker_completion().await;
+    request_identity_refused("source completion", source);
+    request_identity_refused("worker completion", worker);
+    assert_eq!(consumer.source_completion_response_data(), Some(report));
+    assert_eq!(consumer.source_completion_usage_data(), Some(usage));
+    assert_eq!(answer(consumer), Some(original_answer));
+    assert!(consumer.source_completion_failure().is_none());
+    assert!(consumer.worker_completion_failure().is_none());
+    assert_eq!(consumer.monotonic_deadline(), cut);
+    assert!(matches!(
+        context
+            .node
+            .receive_mailbox_source_completion(consumer)
+            .await,
+        Err(MailboxHostError::SourceCompletionClaimed)
+    ));
+    assert!(matches!(
+        context
+            .node
+            .receive_mailbox_worker_completion(consumer)
+            .await,
+        Err(MailboxHostError::WorkerCompletionClaimed)
+    ));
+    println!("mailbox original joined current-request witness: actual source0/worker0/original accepted report+answer precede byte-identical named request replacement; same volume/different inode/private0600/exact original POST bytes retained, both current completions refuse Source InvalidData/request identity; source extent/digest/usage/answer unchanged/no invented first failure/same cut/spent claims, no new owner/work/Dispatch/hold/report/charge/refund; original and replacement retained for root/native/key cleanup readback");
 }

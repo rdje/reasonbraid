@@ -192,6 +192,7 @@ pub(super) async fn assert_root_closed(
                     | ExecutionCase::SourceWorkerTerminalCanceled
                     | ExecutionCase::SourceWorkerCompletionTls
                     | ExecutionCase::CompletedPolicyChanged
+                    | ExecutionCase::CompletedRequestReplaced
             ) {
             0
         } else if case.uses_tls()
@@ -225,6 +226,7 @@ pub(super) async fn assert_root_closed(
         if case == ExecutionCase::SourceWorkerCompletionTls
             || case == ExecutionCase::SourceResponseFull
             || case == ExecutionCase::CompletedPolicyChanged
+            || case == ExecutionCase::CompletedRequestReplaced
         {
             let consumer = credential.retained_consumer().unwrap();
             assert!(consumer.check_worker_completion().await.is_err());

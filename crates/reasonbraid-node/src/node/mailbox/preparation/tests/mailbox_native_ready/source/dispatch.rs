@@ -442,6 +442,9 @@ pub(super) async fn run(
             | ExecutionCase::SourceCompletionTls
             | ExecutionCase::SourceWorkerTerminalCanceled
             | ExecutionCase::SourceWorkerCompletionTls
+            | ExecutionCase::SourceResponseFull
+            | ExecutionCase::SourceResponseFullCanceled
+            | ExecutionCase::SourceResponsePartial
     ) {
         super::completed::run(consumer, context, case).await;
         return;
@@ -606,21 +609,27 @@ pub(super) fn assert_closed(
     consumer: &crate::PreparedMailboxHostConsumer,
     case: ExecutionCase,
     first: Option<Arc<MailboxHostError>>,
+    tls_fixture: Option<&tls::TlsFixture>,
 ) {
-    if matches!(
-        case,
-        ExecutionCase::SourceCompletionTls
-            | ExecutionCase::SourceWorkerTerminalCanceled
-            | ExecutionCase::SourceWorkerCompletionTls
-    ) {
+    if case.full_answer()
+        || matches!(
+            case,
+            ExecutionCase::SourceCompletionTls
+                | ExecutionCase::SourceWorkerTerminalCanceled
+                | ExecutionCase::SourceWorkerCompletionTls
+        )
+    {
         consumer.assert_native_dispatch_written_for_test();
         assert!(first.is_none() && consumer.source_completion_failure().is_none());
         assert!(consumer.source_dispatch_failure().is_none());
-        super::completed::assert_report(consumer);
+        super::completed::assert_report(consumer, tls_fixture.unwrap());
         println!("mailbox original positive completion root witness: actual source0/reader/source/drain/root joins and key Closed; immutable source extent/digest/known nullable counts retained, first cut/full holds unchanged; historical DATA grants no continuing source use/FIFO/outer terminal/refund");
         return;
     }
-    if case == ExecutionCase::SourceCompletionEof {
+    if matches!(
+        case,
+        ExecutionCase::SourceCompletionEof | ExecutionCase::SourceResponsePartial
+    ) {
         consumer.assert_native_dispatch_written_for_test();
         assert!(consumer.source_dispatch_failure().is_none());
         assert!(Arc::ptr_eq(

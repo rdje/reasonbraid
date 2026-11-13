@@ -3,6 +3,7 @@ use super::*;
 use crate::MailboxHostCredentialInputsPhase as Phase;
 mod completed;
 mod dispatch;
+mod protected_response;
 mod ready;
 mod worker_terminal;
 
@@ -165,6 +166,7 @@ pub(super) async fn assert_root_closed(
     inputs: &crate::PreparedMailboxHostSourceInputs,
     case: ExecutionCase,
     first: Option<Arc<MailboxHostError>>,
+    tls_fixture: Option<&tls::TlsFixture>,
 ) {
     assert_eq!(inputs.local_credential_inputs_phase(), Phase::Closed);
     let credential = inputs.retained_credential_inputs().unwrap();
@@ -180,12 +182,13 @@ pub(super) async fn assert_root_closed(
             Err(MailboxHostError::CredentialInputsClosed)
         ));
     } else {
-        let expected_exit = if matches!(
-            case,
-            ExecutionCase::SourceCompletionTls
-                | ExecutionCase::SourceWorkerTerminalCanceled
-                | ExecutionCase::SourceWorkerCompletionTls
-        ) {
+        let expected_exit = if case.full_answer()
+            || matches!(
+                case,
+                ExecutionCase::SourceCompletionTls
+                    | ExecutionCase::SourceWorkerTerminalCanceled
+                    | ExecutionCase::SourceWorkerCompletionTls
+            ) {
             0
         } else if case.uses_tls()
             || case == ExecutionCase::SourceDispatchWaitCut
@@ -207,7 +210,9 @@ pub(super) async fn assert_root_closed(
             .unwrap()
             .assert_stopped_native_jobs_for_test(expected_exit);
         println!("mailbox original source direct-wait witness: actual native source exit={expected_exit}, case={case:?}");
-        if case == ExecutionCase::SourceWorkerCompletionTls {
+        if case == ExecutionCase::SourceWorkerCompletionTls
+            || case == ExecutionCase::SourceResponseFull
+        {
             let consumer = credential.retained_consumer().unwrap();
             assert!(consumer.check_worker_completion().await.is_err());
             assert!(consumer.worker_completion_failure().is_none());
@@ -216,7 +221,12 @@ pub(super) async fn assert_root_closed(
             else {
                 panic!("accepted worker answer DATA must survive key/root cleanup");
             };
-            assert_eq!(body.as_str(), "reasonbraid synthetic startup response");
+            let expected = if case == ExecutionCase::SourceResponseFull {
+                protected_response::full_answer()
+            } else {
+                "reasonbraid synthetic startup response".into()
+            };
+            assert_eq!(body.as_str(), expected);
             println!("mailbox original worker historical receipt witness: key Closed/all original jobs joined; current completion refuses, previously accepted exact answer DATA remains, no rewritten first failure or continuing grant");
         }
         if case == ExecutionCase::SourceDispatchPostWriteCanceled {
@@ -229,7 +239,10 @@ pub(super) async fn assert_root_closed(
                 Err(MailboxHostError::SourceDispatchIncomplete)
             ));
         }
-        if case == ExecutionCase::SourceCompletionEof {
+        if matches!(
+            case,
+            ExecutionCase::SourceCompletionEof | ExecutionCase::SourceResponsePartial
+        ) {
             let consumer = credential.retained_consumer().unwrap();
             let Err(MailboxHostError::SourceCompletionFailed(retained)) =
                 consumer.check_source_completion().await
@@ -239,7 +252,12 @@ pub(super) async fn assert_root_closed(
             assert!(Arc::ptr_eq(first.as_ref().unwrap(), &retained));
         }
         if case.uses_source_dispatch() {
-            dispatch::assert_closed(&credential.retained_consumer().unwrap(), case, first);
+            dispatch::assert_closed(
+                &credential.retained_consumer().unwrap(),
+                case,
+                first,
+                tls_fixture,
+            );
         }
         assert!(matches!(
             credential.prepare_credential_stdin(),

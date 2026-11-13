@@ -28,7 +28,7 @@ from probe_harness_prepared_guest import _ThreadCustody,_finish_threads
 
 
 def run_answer(case):
-    text='x'*65536 if case=='maximum' else '' if case=='empty' else 'a\0b' if case=='nul' else 'original answer'
+    text='x'*65536 if case in ('maximum','request-change','call-change') else '' if case=='empty' else 'a\0b' if case=='nul' else 'original answer'
     before={}
     def prepare(startup,source,_node_write,_node_read):
         before.update(live())
@@ -41,6 +41,7 @@ def run_answer(case):
         first=OSError('controlled original answer partial write failure')
         write_fd=startup._control.write_fileno()
         native_send=FixedDataControl.send;native_check=module._check
+        request_type=type(call._request);native_request_check=request_type.check
         received=bytearray();sent=[];checks=[];errors=[];results=[];reader_errors=[]
         done=threading.Event();entered=threading.Event();release=threading.Event()
         worker=reader=None;token_fault=KeyboardInterrupt('controlled answer token release interruption')
@@ -68,11 +69,23 @@ def run_answer(case):
             count=native_send(channel,data[:7] if case in ('short','partial-error') else data)
             if case=='cancel-full':source._state.stop.set()
             return count
-        def check(owner):
+        def request_check(request, profile):
+            owner=source.retained_answer_publication()
+            if (case=='maximum' and request is call._request and owner is not None
+                    and 0 < owner.bytes_sent < len(encoded)):
+                raise AssertionError('whole immutable request reparsed between answer writes')
+            return native_request_check(request, profile)
+        def check(owner, *, full=True):
             checks.append(True)
             if case=='physical' and len(checks)==3:
                 os.set_inheritable(write_fd,True);flag_changed.append(True)
-            answer=native_check(owner)
+            if case=='request-change' and len(checks)==5:
+                fd=os.open('request.json',os.O_WRONLY,dir_fd=call._staged._work.fd)
+                try:os.write(fd,b' ')
+                finally:os.close(fd)
+            if case=='call-change' and len(checks)==5:
+                object.__setattr__(call.data,'scope_id','changed-answer-scope')
+            answer=native_check(owner, full=full)
             if case=='guard-cut' and len(checks)==3:
                 time.sleep(max(0,startup.deadline-time.monotonic())+.01)
             return answer
@@ -99,7 +112,8 @@ def run_answer(case):
             for invalid in (module.MailboxAnswerPublication,lambda:source.publish_answer(b'caller body')):
                 with unittest.TestCase().assertRaises(TypeError):invalid()
             reader=_ThreadCustody(target=read,args=());reader.start()
-            with patch.object(FixedDataControl,'send',new=send),patch.object(module,'_check',side_effect=check):
+            with patch.object(FixedDataControl,'send',new=send),patch.object(module,'_check',side_effect=check), \
+                    patch.object(request_type,'check',new=request_check):
                 worker=_ThreadCustody(target=publish,args=());worker.start()
                 if case in ('duplicate','close-active'):
                     assert entered.wait(3)
@@ -130,7 +144,7 @@ def run_answer(case):
                 assert startup._publishing is False and owner.retired
             else:
                 assert owner.retired and startup._publishing is False
-            failed=case in ('zero','partial-error','cancel-full','close-active','guard-cut','physical','missing-watch')
+            failed=case in ('zero','partial-error','cancel-full','close-active','guard-cut','physical','missing-watch','request-change','call-change')
             if failed:
                 assert len(errors)==1 and not results and not owner.published,errors
                 assert owner.private_causes and owner.private_causes[0] is source.private_causes[0]
@@ -142,6 +156,10 @@ def run_answer(case):
                 assert decode_answer_frames(call.data.scope_id,call.data.sequence,bytes(received))==expected
             if case in ('zero','guard-cut','physical','missing-watch'):assert not received and not owner.published
             if case in ('guard-cut','physical','missing-watch'):assert not sent
+            if case in ('request-change','call-change'):
+                first_frame_bytes=4+int.from_bytes(encoded[:4],'big')
+                assert len(sent)==1 and bytes(received)==encoded[:first_frame_bytes]
+                assert not owner.published
             if case=='partial-error':
                 assert bytes(received)==encoded[:7] and owner.bytes_sent==7
                 assert owner.private_causes[0] is first
@@ -195,6 +213,8 @@ class MailboxAnswerPublicationControls(unittest.TestCase):
     def test_changed_original_pipe_flags_refuse_before_send(self):self.child('physical')
     def test_missing_actual_parent_watch_sends_no_byte(self):self.child('missing-watch')
     def test_interrupted_token_release_retries_no_send(self):self.child('token-interrupt')
+    def test_current_request_bytes_change_refuses_after_first_answer_fragment(self):self.child('request-change')
+    def test_current_original_call_labels_change_refuses_after_first_answer_fragment(self):self.child('call-change')
 
 
 if __name__=='__main__':

@@ -147,8 +147,16 @@ before claim, actual source0/worker0/terminal reader joins and current request/
 budget/pin/cut agree, exact synthetic answer is accepted once. A canceled
 original receive stays incomplete despite retained native DATA, with key held
 until joins. After root/key close, current agreement refuses while the accepted
-answer remains historical. Protected body/FIFO/full65536 answer, composed faults,
-outer terminal and full qualification remain separately owned. The armed/held TLS fixture passes six native client controls with
+answer remains historical. Selected protected-response integration now passes
+full65536 UTF8 acceptance and original observer loss, plus a final selected partial
+TLS-response refusal after correcting its test cleanup assertion. Actual original
+source/private reply/digest/FIFO/VM/worker joins preserve exact bytes and first
+causes under unchanged cuts; all holds remain full and reports absent. Repeated
+recursive request validation during answer writes is repaired with full semantic
+boundary checks and current physical/binding guards at every fragment; request/
+Call mutation controls refuse after the first frame. Composed faults, outer
+terminal and full qualification remain separately owned. The armed/held TLS
+fixture passes eight native client controls with
 valid private CA, exact full diagnostic body, EOF/thread/socket/child cleanup and
 fresh lookup; it reads no selected provider key and mints no production owner.
 Legacy Rust TLS launcher now retains a fresh private lookup through the actual

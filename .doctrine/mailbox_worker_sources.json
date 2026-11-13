@@ -415,8 +415,8 @@
       "sha256": "9d72455d5fd46939bbc4c70190575cbc60c0ecf59ee5d7b73d198bf2aa0b1be1"
     },
     "scripts/harness_mailbox_answer_publish.py": {
-      "bytes": 9131,
-      "sha256": "33b2bb612e2f958b057ea655d001c6ac29c189ebb845d472fbb218f8d40ddb58"
+      "bytes": 10439,
+      "sha256": "c9cad5ba091fb8ae82eac1854c7f221d9a4170076a51a81cec3e6154eae8c42c"
     },
     "scripts/harness_mailbox_answer_wire.py": {
       "bytes": 6008,

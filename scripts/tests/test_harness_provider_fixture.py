@@ -16,6 +16,7 @@ from harness_provider_credentials import CredentialLease, ValidatedRequest
 from harness_provider_stdin import CredentialStdin
 from probe_harness_provider_fixture import (
     consume_pending, missing_task_answer_response, FixedTaskResponses, TASK_ANSWERS, server,
+    MAILBOX_CEILING_ANSWER, mailbox_ceiling_response,
 )
 from probe_harness_startup import response_stream
 from test_harness_provider_credentials import key_fixture, frame, KEY
@@ -45,6 +46,25 @@ def inputs():
 
 
 class ProviderFixtureControls(unittest.TestCase):
+    def test_fixed_held_mailbox_answer_preserves_full_utf8_without_widening_generic_capture(self):
+        raw = MAILBOX_CEILING_ANSWER.encode('utf-8')
+        self.assertEqual(len(raw), 65536)
+        self.assertEqual(raw[:2], b'\r\n')
+        self.assertEqual(raw[-5:], b'\t x\r\n')
+        with self.assertRaises(UnicodeDecodeError):
+            raw[:1500].decode('utf-8')
+        packet = mailbox_ceiling_response()
+        self.assertEqual(transport.OUTPUT_BYTES, 16384)
+        self.assertGreater(len(packet), transport.OUTPUT_BYTES)
+        self.assertLessEqual(len(packet), 2*1024*1024)
+        events = [json.loads(line[6:]) for line in packet.decode().splitlines() if line.startswith('data: ')]
+        self.assertEqual(events[3]['delta'], MAILBOX_CEILING_ANSWER)
+        self.assertEqual(events[-1]['response']['output'][0]['content'][0]['text'], MAILBOX_CEILING_ANSWER)
+        for bad in (None, 1, 'full', True):
+            with self.assertRaises(store.Refused):
+                with server(None, object(), KEY, held_mailbox_ceiling=bad):
+                    self.fail('unheld or untyped full fixture selector accepted')
+
     def test_default_response_bytes_and_bounded_text_are_preserved(self):
         import hashlib
         self.assertEqual(hashlib.sha256(response_stream()).hexdigest(),

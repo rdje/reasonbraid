@@ -26,6 +26,14 @@ from probe_harness_startup import MODEL, response_stream
 RESPONSE_CASES = ('positive','raw-key','escaped-value','escaped-key','status','redirect','type','duplicate','partial','oversize')
 
 TASK_ANSWERS = ('reasonbraid alpha task response', 'reasonbraid beta task response')
+# Fixed held mailbox fixture DATA: exactly 65,536 UTF-8 bytes, including edge
+# whitespace and a multibyte scalar crossing a 1,500-byte wire-chunk boundary.
+MAILBOX_CEILING_ANSWER = '\r\n' + '\u20ac' * 21843 + '\t x\r\n'
+
+
+def mailbox_ceiling_response():
+    from harness_mailbox_fixture import full_response
+    return full_response(MAILBOX_CEILING_ANSWER)
 
 
 class FixedTaskResponses:
@@ -90,7 +98,12 @@ def redirect_location(case, port):
 
 
 @contextmanager
-def server(work, request, value, case='positive', *, tls_version='1.3', tls_directory=None, arrival=None, release=None, action_mode=None, redirect_port=None, missing_task_answer=False, distinct_task_answers=False, mailbox_answer=None):
+def server(work, request, value, case='positive', *, tls_version='1.3', tls_directory=None, arrival=None, release=None, action_mode=None, redirect_port=None, missing_task_answer=False, distinct_task_answers=False, mailbox_answer=None, held_mailbox_ceiling=False):
+    if (type(held_mailbox_ceiling) is not bool or held_mailbox_ceiling and
+            (case != 'positive' or tls_version != '1.3' or arrival is None or release is None
+             or action_mode is not None or redirect_port is not None
+             or missing_task_answer or distinct_task_answers or mailbox_answer is not None)):
+        raise store.Refused('fixed held full mailbox response fixture required')
     if mailbox_answer is not None:
         from harness_mailbox_request_inputs import MailboxValidatedRequest
         from harness_mailbox_fixture import full_response
@@ -115,6 +128,8 @@ def server(work, request, value, case='positive', *, tls_version='1.3', tls_dire
         response = missing_task_answer_response()
     if mailbox_response is not None:
         response = mailbox_response
+    if held_mailbox_ceiling:
+        response = mailbox_ceiling_response()
     location = redirect_location(case, redirect_port)
     if action_mode is not None and (type(action_mode) is not str
             or action_mode not in ('filesystem', 'network', 'configuration', 'unsupported-mcp')

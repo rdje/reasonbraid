@@ -76,6 +76,13 @@ pub(super) async fn unclaimed(
     assert!(consumer.worker_completion_failure().is_none());
 }
 pub(super) async fn accepted(consumer: &crate::PreparedMailboxHostConsumer, node: &crate::Node) {
+    accepted_answer(consumer, node, "reasonbraid synthetic startup response").await;
+}
+pub(super) async fn accepted_answer(
+    consumer: &crate::PreparedMailboxHostConsumer,
+    node: &crate::Node,
+    expected: &str,
+) {
     let cut = consumer.monotonic_deadline();
     let result = node.receive_mailbox_worker_completion(consumer).await;
     if result.is_err() {
@@ -90,7 +97,7 @@ pub(super) async fn accepted(consumer: &crate::PreparedMailboxHostConsumer, node
     else {
         panic!("accepted original complete answer DATA required");
     };
-    assert_eq!(body.as_str(), "reasonbraid synthetic startup response");
+    assert_eq!(body.as_str(), expected);
     consumer.assert_worker_terminal_data_for_test(body.as_str());
     assert!(consumer.worker_completion_failure().is_none());
     assert!(matches!(
@@ -101,6 +108,13 @@ pub(super) async fn accepted(consumer: &crate::PreparedMailboxHostConsumer, node
     println!("mailbox original worker-completion agreement witness: same original Node/consumer/accepted source0/Dispatch/pin/request/budget/first cut; actual terminal reader and worker0 direct wait joined before current original SQL recheck, strict complete answer/lifecycle/EOF/source/VM flags agree; source completion current without live source, original answer getter/once claim/full holds; no new grant/cut/body digest/FIFO/outer terminal/accounting/refund proof");
 }
 pub(super) async fn canceled(consumer: &crate::PreparedMailboxHostConsumer, node: &crate::Node) {
+    canceled_answer(consumer, node, "reasonbraid synthetic startup response").await;
+}
+pub(super) async fn canceled_answer(
+    consumer: &crate::PreparedMailboxHostConsumer,
+    node: &crate::Node,
+    expected: &str,
+) {
     let cut = consumer.monotonic_deadline();
     let (entered, observing) = std::sync::mpsc::sync_channel(1);
     let (release, proceed) = std::sync::mpsc::channel();
@@ -179,7 +193,7 @@ pub(super) async fn canceled(consumer: &crate::PreparedMailboxHostConsumer, node
             && consumer.worker_completion_failure().is_none()
     );
     assert!(!consumer.worker_terminal_pending_for_test());
-    consumer.assert_worker_terminal_data_for_test("reasonbraid synthetic startup response");
+    consumer.assert_worker_terminal_data_for_test(expected);
     assert_eq!(consumer.monotonic_deadline(), cut);
     println!("mailbox original worker-terminal custody witness: actual source0/TLS then original Node completion claim/Call/derived cut/full scope-bound answer+lifecycle+EOF read and retained DATA; actual native reader paused before join, observer dropped/spent original claim/next Call refused; original completion stays incomplete/no accepted answer/no invented first cause before and after root cleanup; original cleanup actual worker0 direct wait/source loan returned yet reader held/key storage retained/close WouldBlock; cleanup observer dropped/release/recover exact native reader+source+worker joins/key Closed/full holds; native DATA cannot finish canceled original agreement or grant body/outer/accounting/refund receipt");
 }

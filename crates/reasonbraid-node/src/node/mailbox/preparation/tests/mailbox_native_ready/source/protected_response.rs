@@ -1,0 +1,111 @@
+//! Actual protected body/private reply/FIFO/full answer; no outer accounting proof.
+use super::*;
+
+pub(super) fn full_answer() -> String {
+    let answer = format!("\r\n{}\t x\r\n", "\u{20ac}".repeat(21843));
+    assert_eq!(answer.len(), 65536);
+    assert!(std::str::from_utf8(&answer.as_bytes()[..1500]).is_err());
+    answer
+}
+
+async fn native(case: ExecutionCase) {
+    let artifacts = std::env::var("REASONBRAID_NATIVE_MAILBOX_ARTIFACTS")
+        .expect("explicit pinned mailbox artifact");
+    let assets = std::env::var("REASONBRAID_NATIVE_GUEST_ASSETS")
+        .unwrap_or_else(|_| "target/harness-gateway-probes/assets".into());
+    crate::configuration_path::relative(&artifacts).unwrap();
+    crate::configuration_path::relative(&assets).unwrap();
+    run_case(&assets, &artifacts, false, Some(case)).await;
+}
+
+#[tokio::test]
+#[ignore = "optimized Rust, pinned assets/RAM admission; original full protected response/65536 UTF8 answer"]
+async fn original_mailbox_protected_response_full_answer_preserves_every_byte() {
+    native(ExecutionCase::SourceResponseFull).await;
+}
+#[tokio::test]
+#[ignore = "optimized Rust, pinned assets/RAM admission; original full answer/canceled receipt/key joins"]
+async fn original_mailbox_protected_response_full_answer_observer_loss_retains_original_custody() {
+    native(ExecutionCase::SourceResponseFullCanceled).await;
+}
+#[tokio::test]
+#[ignore = "optimized Rust, pinned assets/RAM admission; actual partial TLS body/source EOF refusal"]
+async fn original_mailbox_protected_response_partial_body_refuses_original_completion() {
+    native(ExecutionCase::SourceResponsePartial).await;
+}
+
+pub(super) async fn run(
+    consumer: &crate::PreparedMailboxHostConsumer,
+    context: &mut Context<'_>,
+    case: ExecutionCase,
+) {
+    let cut = consumer.monotonic_deadline();
+    super::worker_terminal::unclaimed(consumer, context.node, context.foreign).await;
+    assert!(matches!(
+        consumer.check_source_completion().await,
+        Err(MailboxHostError::SourceCompletionIncomplete)
+    ));
+    assert!(matches!(
+        context
+            .foreign
+            .receive_mailbox_source_completion(consumer)
+            .await,
+        Err(MailboxHostError::ForeignOriginal)
+    ));
+    assert!(matches!(
+        context
+            .node
+            .receive_mailbox_source_completion(consumer)
+            .await,
+        Err(MailboxHostError::SourceDispatchIncomplete)
+    ));
+    assert!(consumer.source_completion_failure().is_none());
+    context.tls.as_deref_mut().unwrap().arm();
+    context
+        .node
+        .publish_mailbox_source_dispatch(consumer)
+        .await
+        .unwrap();
+    if case.full_answer() {
+        super::completed::positive(consumer, context).await;
+        let expected = full_answer();
+        let (response_bytes, response_sha256) = context.tls.as_deref().unwrap().response_data();
+        assert!(response_bytes > 65536);
+        if case == ExecutionCase::SourceResponseFull {
+            super::worker_terminal::accepted_answer(consumer, context.node, &expected).await;
+        } else {
+            super::worker_terminal::canceled_answer(consumer, context.node, &expected).await;
+        }
+        assert_eq!(consumer.monotonic_deadline(), cut);
+        println!("mailbox original protected full response witness: case={case:?}; actual TLS POST/held release/source0 and response packet bytes={response_bytes} sha256={response_sha256} match original source completion; original fixed worker private reply full digest/EOF and same VM FIFO/joins produce exact65536 UTF8 bytes including CRLF/tab/edge spaces and split scalar, worker0; accepted or canceled original claim as selected, actual native/key/root cleanup/full holds/no reports, same first cut; no outer terminal/accounting/refund proof");
+        return;
+    }
+    context.tls.as_deref_mut().unwrap().post_arrived();
+    let stopped = context.tls.as_deref_mut().unwrap().finish().unwrap();
+    tls::assert_stopped(&stopped);
+    super::completed::refused(consumer, context).await;
+    let source_first = consumer.source_completion_failure().unwrap();
+    let Err(MailboxHostError::SourceCompletionFailed(retained)) = context
+        .node
+        .receive_mailbox_worker_completion(consumer)
+        .await
+    else {
+        panic!("unaccepted source must refuse original worker claim");
+    };
+    assert!(Arc::ptr_eq(&source_first, &retained));
+    assert!(
+        consumer.worker_completion_answer_data().is_none()
+            && consumer.worker_completion_failure().is_none()
+    );
+    assert!(matches!(
+        consumer.check_worker_completion().await,
+        Err(MailboxHostError::WorkerCompletionIncomplete)
+    ));
+    context
+        .tls
+        .as_deref()
+        .unwrap()
+        .assert_partial_source_trace();
+    assert_eq!(consumer.monotonic_deadline(), cut);
+    println!("mailbox original partial protected response witness: exact actual TLS POST/partial response write then protected provider response refused in original source trace; actual source EOF first cause/spent source claim/Dispatch historical, no source report or original worker acceptance/answer, original key/native/root cleanup/full holds; no missing bytes classified as success/unused/refund");
+}

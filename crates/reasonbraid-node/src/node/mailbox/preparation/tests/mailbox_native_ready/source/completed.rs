@@ -36,16 +36,16 @@ async fn original_mailbox_source_completion_releases_tls_and_agrees_after_source
     .await;
 }
 
-pub(super) fn assert_report(consumer: &crate::PreparedMailboxHostConsumer) {
-    // Independently derived from the fixed public synthetic response_case/
-    // response_stream helpers before this control. Expected DATA is compared
-    // to the actual source report; no original owner accepts these labels.
+pub(super) fn assert_report(
+    consumer: &crate::PreparedMailboxHostConsumer,
+    fixture: &tls::TlsFixture,
+) {
+    // Independently hash the held fixture packet; these labels never enter an
+    // original receipt factory or construct source/worker provenance.
+    let (bytes, digest) = fixture.response_data();
     assert_eq!(
         consumer.source_completion_response_data(),
-        Some((
-            2024,
-            "9db12608c44a364c1731f3bf80222f57c1938a1ca9814fbe49c8c1e2817563ed"
-        ))
+        Some((bytes, digest.as_str()))
     );
     assert_eq!(
         consumer.source_completion_usage_data(),
@@ -53,7 +53,10 @@ pub(super) fn assert_report(consumer: &crate::PreparedMailboxHostConsumer) {
     );
 }
 
-async fn positive(consumer: &crate::PreparedMailboxHostConsumer, context: &mut Context<'_>) {
+pub(super) async fn positive(
+    consumer: &crate::PreparedMailboxHostConsumer,
+    context: &mut Context<'_>,
+) {
     context.tls.as_deref_mut().unwrap().post_arrived();
     let live_before_release = consumer.source_exit_for_test().is_none();
     let mut receiving = Box::pin(context.node.receive_mailbox_source_completion(consumer));
@@ -70,7 +73,7 @@ async fn positive(consumer: &crate::PreparedMailboxHostConsumer, context: &mut C
     result.expect("actual original source0 completion agreement");
     consumer.check_source_completion().await.unwrap();
     assert_eq!(consumer.source_exit_for_test(), Some(0));
-    assert_report(consumer);
+    assert_report(consumer, context.tls.as_deref().unwrap());
     // A joined successful source is no longer live. Terminal agreement must
     // remain valid without turning that liveness refusal into a first failure.
     assert!(
@@ -86,7 +89,8 @@ async fn positive(consumer: &crate::PreparedMailboxHostConsumer, context: &mut C
             .await,
         Err(MailboxHostError::SourceCompletionClaimed)
     ));
-    println!("mailbox original positive completion witness: held actual TLS POST with live original source; same original completion future registered/pending before fixture EOF release/actual fixture join; actual source0/native reader/source joins and current Node/request/budget/Dispatch/pin/first-cut agreement; response_bytes=2024 response_sha256=9db12608c44a364c1731f3bf80222f57c1938a1ca9814fbe49c8c1e2817563ed calls=1 input_tokens=Some(1) output_tokens=Some(1); source-liveness check BrokenPipe while current completion still succeeds, no new grant/hold/cut/FIFO/outer terminal/refund proof");
+    let (response_bytes, response_sha256) = context.tls.as_deref().unwrap().response_data();
+    println!("mailbox original positive completion witness: held actual TLS POST with live original source; same original completion future registered/pending before fixture EOF release/actual fixture join; actual source0/native reader/source joins and current Node/request/budget/Dispatch/pin/first-cut agreement; response_bytes={response_bytes} response_sha256={response_sha256} calls=1 input_tokens=Some(1) output_tokens=Some(1); source-liveness check BrokenPipe while current completion still succeeds, no new grant/hold/cut/FIFO/outer terminal/refund proof");
 }
 
 pub(super) async fn run(
@@ -95,6 +99,10 @@ pub(super) async fn run(
     case: ExecutionCase,
 ) {
     let cut = consumer.monotonic_deadline();
+    if case.protected_response() {
+        super::protected_response::run(consumer, context, case).await;
+        return;
+    }
     if matches!(
         case,
         ExecutionCase::SourceWorkerTerminalCanceled | ExecutionCase::SourceWorkerCompletionTls
@@ -149,6 +157,14 @@ pub(super) async fn run(
         assert_eq!(consumer.monotonic_deadline(), cut);
         return;
     }
+    refused(consumer, context).await;
+}
+
+pub(super) async fn refused(
+    consumer: &crate::PreparedMailboxHostConsumer,
+    context: &mut Context<'_>,
+) {
+    let cut = consumer.monotonic_deadline();
     let Err(MailboxHostError::SourceCompletionFailed(first)) = context
         .node
         .receive_mailbox_source_completion(consumer)

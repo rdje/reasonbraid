@@ -77,18 +77,23 @@ def await_arrival(arrival, input_stream):
     return True
 
 
-def run(relative):
+def run(relative, response_kind='positive'):
     lookup = checked_lookup()
     sys.path.insert(0, str(ROOT / 'scripts'))
     import harness_monitored_worker as monitor
     import harness_private_store as store
     from harness_runtime_dependencies import PublicCommandCleanupPending
     from harness_runtime_profile import relative_path
-    from probe_harness_provider_fixture import server
+    from probe_harness_provider_fixture import server, response_case, mailbox_ceiling_response
     from probe_harness_provider_tls import material
 
     relative_path(relative)
+    if response_kind not in ('positive', 'mailbox-ceiling', 'partial'):
+        raise store.Refused('fixed held mailbox response fixture required')
     with store.Directory.root() as root, root.walk(relative, private=True) as work:
+        packet = (mailbox_ceiling_response() if response_kind == 'mailbox-ceiling'
+                  else response_case(response_kind, SYNTHETIC_VALUE)[2])
+        work.create_file('fixture-response.raw', packet, maximum=MAX_REQUEST)
         os.mkdir('fixture-tls', 0o700, dir_fd=work.fd)
         with work.walk('fixture-tls', private=True) as tls:
             try:
@@ -101,7 +106,9 @@ def run(relative):
             arrival, release = threading.Event(), threading.Event()
             state = None
             try:
-                with server(work, expected, SYNTHETIC_VALUE, tls_directory=tls,
+                with server(work, expected, SYNTHETIC_VALUE,
+                            case='positive' if response_kind == 'mailbox-ceiling' else response_kind,
+                            held_mailbox_ceiling=response_kind == 'mailbox-ceiling', tls_directory=tls,
                             arrival=arrival, release=release) as (port, state):
                     print(json.dumps({'phase': 'ready', 'port': port,
                                       'certificate': relative+'/certificate.pem'}), flush=True)
@@ -130,6 +137,9 @@ def run(relative):
             finally:
                 if state is not None:
                     state['expected_bytes'] = 0 if expected._encoded is None else len(expected.encoded)
+                    state['response_kind'] = response_kind
+                    state['response_bytes'] = len(packet)
+                    state['response_sha256'] = hashlib.sha256(packet).hexdigest()
                     state['expected_sha256'] = None if expected._encoded is None else hashlib.sha256(expected.encoded).hexdigest()
                     state['lookup_empty'] = not any(lookup.iterdir())
                     work.create_file('tls-state.json', json.dumps(state, sort_keys=True).encode(), maximum=65536)
@@ -143,9 +153,9 @@ def run(relative):
 if __name__ == '__main__':
     os.umask(0o077)
     try:
-        if len(sys.argv) != 2:
-            raise ValueError('one repository-relative fixture required')
-        run(sys.argv[1])
+        if len(sys.argv) not in (2, 3):
+            raise ValueError('one repository-relative fixture and optional fixed response required')
+        run(sys.argv[1], sys.argv[2] if len(sys.argv) == 3 else 'positive')
     except Exception as error:
         print(json.dumps({'phase': 'refused', 'error_type': type(error).__name__}), flush=True)
         raise SystemExit(1) from None

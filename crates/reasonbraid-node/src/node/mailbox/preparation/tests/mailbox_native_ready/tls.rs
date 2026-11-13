@@ -15,6 +15,9 @@ pub(super) struct TlsFixture {
 }
 impl TlsFixture {
     pub(super) fn start(work: &Path) -> Self {
+        Self::start_with_response(work, "positive")
+    }
+    pub(super) fn start_with_response(work: &Path, response_kind: &'static str) -> Self {
         let root = reasonbraid_core::repository_root().unwrap();
         let lookup =
             reasonbraid_core::fixture::Fixture::create("mailbox-tls-python-lookup", "empty")
@@ -31,6 +34,7 @@ impl TlsFixture {
             .args([
                 "scripts/tests/mailbox_source_tls_fixture.py",
                 &relative(work),
+                response_kind,
             ])
             .current_dir(&root)
             .stdin(Stdio::piped())
@@ -71,6 +75,27 @@ impl TlsFixture {
     }
     pub(super) fn port(&self) -> u16 {
         self.port
+    }
+    pub(super) fn response_data(&self) -> (u64, String) {
+        use sha2::{Digest, Sha256};
+        let packet = std::fs::read(self.work.join("fixture-response.raw")).unwrap();
+        assert!(!packet.is_empty() && packet.len() <= 2 * 1024 * 1024);
+        (
+            packet.len() as u64,
+            format!("{:x}", Sha256::digest(&packet)),
+        )
+    }
+    pub(super) fn assert_partial_source_trace(&self) {
+        let attempts: Vec<_> = std::fs::read_dir(self.work.join("provider-attempts"))
+            .unwrap()
+            .map(|item| item.unwrap().path())
+            .collect();
+        assert_eq!(attempts.len(), 1);
+        let log = std::fs::read(attempts[0].join("source-error.log")).unwrap();
+        assert!(log.len() <= 2 * 1024 * 1024);
+        assert!(String::from_utf8(log)
+            .unwrap()
+            .contains("protected provider response refused"));
     }
     pub(super) fn expect_request(&self, raw: &[u8]) {
         assert!(!raw.is_empty() && raw.len() <= 2 * 1024 * 1024);

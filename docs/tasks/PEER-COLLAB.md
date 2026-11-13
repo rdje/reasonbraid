@@ -40277,7 +40277,7 @@ silently promoted.
                       response bounds and nullable usage; no DATA constructor,
                       renewed grant or settlement from source labels alone.
                   - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.4`
-                    Status: `active`
+                    Status: `done`
                     Decomposition before code:1 bounded physical existing
                       answer/lifecycle stream assembly,2 actual original worker
                       channel once read/retained native job/cut/first cause/joins,
@@ -40380,7 +40380,94 @@ silently promoted.
                         lifecycle/EOF/source association/current guards, no DTO
                         constructor/renewed cut/outer billing/refund shortcut.
                     - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.4.4`
-                      Status: `pending`
+                      Status: `done`
+                      Owner: REASONBRAID-REPAIR-1437 before changes; clean
+                        b0ff879a/main ahead158/brief0/native handoff OK. Prior
+                        turn is committed original worker agreement3 progress;
+                        actual source0/worker0/small answer and canceled original
+                        claim pass, protected full-body integration still due.
+                      Plan: extend only closed synthetic held TLS fixture cases
+                        with fixed65536-byte UTF8/edge whitespace answer, packet
+                        readback/extent/SHA DATA. Keep original body/Call/source/
+                        private reply/FIFO/current Node and native guards intact.
+                        New original full-answer acceptance and canceled receive
+                        controls must compare every byte/current+historical
+                        answer, actual source0/worker0/joins/key retirement/full
+                        holds. Actual partial TLS response refuses source
+                        completion/worker acceptance, first cause retained/spent
+                        claim/no answer/actual cleanup. No new wire/production
+                        selector or Node constructor from fixture labels.
+                      Checks: affected Python fixture controls, then one guarded
+                        optimized three-case original native bank after fresh
+                        RAM admission/Cargo-j1/codegen4. Independent expected
+                        UTF8 extent and actual saved TLS packet SHA vs source
+                        report; final original answer exact65536. Full/composed
+                        and outer accounting proof stay separately owned.
+                      Verifier invocation issue closed: first held TLS bank
+                       6fails/8 ran inside sandbox without localhost bind
+                        access. Isolated direct diagnostic under same restrictions
+                        recovers actual PermissionError/EPERM at socket.bind,
+                        not fixture validation or producer failure. Preserve4
+                        pre-run Python sources/full trace at target/mailbox-protected-response_2026-11-13/fixture-start-cause-bc6e2_gm/.
+                        Re-run same8 actual CLI controls with required native
+                        access:8pass/3.844s. Provider17/mailbox transport8/adverse9/
+                        lifecycle7 also pass; unchanged adverse case enum stays
+                        closed, new fixed held-only selector separate. No VM yet.
+                      Defects owned/P1/fix now: first guarded actual native
+                        bank0/3pass/cargo101, raw46 frozen inputs/full receipt/log
+                        at target/mailbox-protected-response_2026-11-13/full-original-three-_8847zlb/.
+                        Both full cases accept source0/395120 bytes/SHA
+                        043cf72cd987676d171124321fe0582adec964a7fc050dbc0f4b66305a918b71,
+                        then worker terminal reaches actual original cut; cause
+                        not attributed to host load/body size. Preserve all3
+                        failed fixtures and recover actual worker private cause/
+                        phase timing with temporary reviewed fixed-main tracing.
+                        Partial source correctly refuses with first EOF, but
+                        test expected inner SSE message from intentionally
+                        redacted trace. Actual source log contains protected
+                        provider response refused/AcceptedStream. Fix only that
+                        assertion to actual public diagnostic, no production
+                        redaction change or invented inner-cause attestation.
+                      Phase diagnostic actual-worker-phases-2lvng0pc/cargo101:
+                        private receive3.713s, FIFO delivery1.087s, VM join0.158s;
+                        actual VM completed0/all capture flags true, projected
+                        exact65536 expected UTF8 bytes. Publish_answer then
+                        lasts9.330s until actual closed original startup. Failure
+                        isolated to terminal publication; no guessed VM/body/
+                        host cause and no renewed bounds. Profile only that
+                        operation next under same original guards. Temporary
+                        main/snapshot still must restore before qualification.
+                      Causal profile answer-hotspots-k3i60hh1/cargo101 isolates
+                        answer publication:69 full guard calls recursively enter
+                        staged request checks558 times/20,632 path ancestry
+                        checks before original closure. Profiling overhead is
+                        diagnostic, not a performance benchmark. Source code
+                        confirms full canonical request validation repeats per
+                        fragment despite immutable captured input. Retain full
+                        start/end semantic checks and per-IO actual provenance/
+                        files/pins/cut/signal/channel/owner guards using existing
+                        response-current check, add stable typed Call snapshot
+                        comparison and actual between-fragment mutation controls.
+                        No deadline enlargement or guard removal. Temporary main
+                        and original compiled snapshot restored before repair.
+                      Focused native rerun current-publish-guards-d48bh2cy:
+                        full acceptance and full observer-loss controls pass
+                        under unchanged original cuts/source0/worker0. Partial
+                        refusal reaches correct retained first UnexpectedEof,
+                        then shared root harness incorrectly unwraps cleanup
+                        success: only older SourceCompletionEof was selected.
+                        Own P2 assertion fix now, include SourceResponsePartial
+                        in same expected source-error cleanup branch and rerun
+                        only that directly affected native case. No production
+                        cleanup semantics or response cutoff changes.
+                      Acceptance: full acceptance/loss pass inside2/3 bank;
+                        final selected partial1pass after test-only root branch
+                        fix. Exact65536 bytes/source0/worker0/current+historical
+                        agreement, canceled incomplete owner/native+key custody,
+                        source1/worker1/first Arc/full holds/no reports verified.
+                        Publisher current-fragment guards/semantic boundaries
+                        and two actual between-fragment mutation controls pass.
+                        Broader composed5/outer terminal5/full9 stay open.
                       Goal: actual protected TLS/full private reply/digest/FIFO/
                         complete65536 guest answer under same original owners
                         and joins; selected refusal/loss controls, no outer5
@@ -44391,7 +44478,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.4.4.4` | `pending` | Original Node/source0/worker0 receipt agreement3 passes4 focused controls and selected historical positives; canceled original stays incomplete/native+key custody recovered, no outer proof. Private module reference collision repaired/positional census0. Next protected TLS/body/private reply/digest/FIFO/full65536 answer4, then composed5/original terminal5/full9/public selection; cleanup current2026-11-13T00:16:58Z |
+| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.4.5` | `pending` | Protected full response/private reply/digest/FIFO/exact65536 answer4 passes selected acceptance/loss and final partial refusal; publication guard repetition repaired with current-fragment mutation controls. Next decompose composed nullable usage/current guards/first-error controls5, coordinated with original outer terminal5; full9/public selection separate. Cleanup current2026-11-13T00:16:58Z |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -82913,3 +83000,115 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   and selection remain separately owned; cleanup current/not due/no push or
   other repository writes.
 - Commit: REASONBRAID-REPAIR-1436 (leaf PEER-COLLAB.4.4.6.4.3.4.3.4.4.3).
+
+
+## Commit acceptance — PEER-COLLAB.4.4.6.4.3.4.3.4.4.4
+
+- Change record: 2026-11-13 | REASONBRAID-REPAIR-1437 | Preserve the complete protected mailbox answer through original source, private reply, FIFO and worker joins
+- Behavior: the closed held TLS fixture supplies a fixed65536-byte UTF8 answer
+  with CRLF/tab/edge spaces and a scalar split across wire chunks. Original
+  Node/source/private reply/digest/EOF/VM FIFO/worker terminal agreement preserves
+  every byte. Answer publication retains full semantic start/end validation and
+  reuses existing current-response physical/binding guards before each fragment,
+  with typed original Call snapshot checks. Observer loss stays incomplete with
+  native/key custody; actual partial protected response refuses with retained
+  first source cause and no accepted answer. Original cuts/holds unchanged.
+- Limits: selected synthetic focused integration, not full feature verification.
+  Both full cases pass inside an otherwise2/3 failing bank; final selected
+  partial passes after a test-only expected root-refusal correction. No claim
+  that the entire final three-case bank reran. Composed nullable usage/current
+  guards/first-error5, outer terminal/accounting/report5, full9 and runtime/public
+  selection remain open. No provider/billing/refund or hard deadline guarantee.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — resume b0ff879a/main ahead158/brief0/native handoff
+  OK; relevant original source/Call/worker/cuts, fixture/private reply/FIFO,
+  request guards, roadmap and book contracts read. Own4 before edits. Initial
+  guarded cargo test --release --locked -j1 -p reasonbraid-node --lib
+  original_mailbox_protected_response_ -- --include-ignored --nocapture
+  --test-threads=1: actual cargo101/0of3/72.78s/build1m22. Both full cases
+  accept source0/full response then reach original worker cut. Partial correctly
+  refuses, but expected trace names an intentionally redacted inner SSE cause.
+  Raw46 frozen inputs/full actual receipt/log retained at
+  target/mailbox-protected-response_2026-11-13/full-original-three-_8847zlb/.
+- [x] **ROOT CAUSE (WHY + WHERE)** — actual-worker-phases-2lvng0pc and
+  answer-hotspots-k3i60hh1 diagnostics under same raw parent isolate terminal
+  publication after full private reply/FIFO/VM completed0 with exact65536
+  projected bytes. Phase intervals receive3.713/FIFO1.087/join0.158/publish9.330s
+  are diagnostic, not benchmarks. cProfile shows69 full _check calls entering
+  staged validation558 times/20,632 path ancestry checks before original close.
+  Publisher recursively decoded/revalidated immutable request per fragment.
+  Existing private-response helper already supplies bounded current guards
+  without that recursive semantic work. No guessed host/VM/body attribution.
+- [x] **FIX / ADDRESSED** — retain actual completed first Call/joined VM/result,
+  original full semantic validation at both boundaries, and existing current
+  profiles/work/files/bytes/source-slot/reply/export pins/cut/signal guards for
+  every write. Also retain exact typed seven-field Call snapshot, parent watcher,
+  channel/owner identity and no-lock-across-IO rules. No cut enlarged, source
+  grant renewed or provider cap widened. Temporary tracing worker restored
+  byte-for-byte before repair; reviewed compiled worker snapshot changes only
+  answer publisher bytes/hash. Global adverse-response enum unchanged. New
+  fixed held-only TLS selector rejects arbitrary/combined modes, saves actual
+  packet comparison DATA. Test-only source report comparison independently
+  Rust-hashes that packet; original factories take no expected answer/labels.
+- [x] **NO REGRESSION / FOCUSED CHECK** — same canonical selected Rust command
+  after production repair: current-publish-guards-d48bh2cy/cargo101/build1m22/
+  55.59s/324filtered has both full controls pass; partial then fails at shared
+  test cleanup unwrap. Actual cause is expected retained source UnexpectedEof;
+  original root behavior is correct. Include partial in older EOF expectation,
+  rerun only original_mailbox_protected_response_partial_body_refuses_original_completion:
+  native0/1pass/17.07s/326filtered/build1m30, no subsequent Rust edit. Full
+  acceptance checks every byte/current/source0/worker0/once and historical answer
+  after root; loss checks incomplete original claim/no answer/no invented first
+  cause/spent claim/same retained reader/key close WouldBlock/recovered joins.
+  Partial checks original source1/worker1/no report/worker acceptance, exact same
+  first Arc after root. All cuts/holds unchanged. Full9 remains deferred.
+- [x] **PYTHON CHECKS** — relevant fixture controls: provider17, actual held TLS8,
+  mailbox transport8, adverse9, lifecycle7 pass. First held TLS sandbox6fails/8
+  is invocation admission: isolated native-cause tool recovers socket.bind
+  PermissionError/EPERM, retained4 frozen Python sources/full trace at
+  fixture-start-cause-bc6e2_gm/. Same actual CLI bank native8pass/3.844s, no
+  product workaround. Answer publisher16 pass60.996s before strengthening its
+  two mutation assertions; final selected request/Call mutations2pass5.912s,
+  log mutation-controls-final.log. Each changes actual input after first frame,
+  observes exactly3160 actual bytes/one send, refuses second fragment, retains
+  first cause and never publishes. Maximum control rejects recursive semantic
+  parsing between first/final writes. Normal hooks rerun all affected banks.
+- [x] **CLAIM CHECK** — readback.py/readback.log/independent-readback.json under
+  target/mailbox-protected-response_2026-11-13/ verify both actual logs/receipts,
+  each47 frozen inputs, final current bytes and only the exact test cleanup
+  conditional changed after full-case pass (saved final-partial-assertion.diff).
+  Actual full runs06:20:20–06:22:41Z and final partial06:24:13–06:26:04Z.
+  Independently derive65536 UTF8 bytes/SHA
+  bab93187c03db7e69ad8756e43f3b3db63398cab0c53f209fcd6df01500f6b13;
+  saved SSE delta matches every expected byte. Full response395120/SHA
+  043cf72cd987676d171124321fe0582adec964a7fc050dbc0f4b66305a918b71
+  agrees with original source report/reported1/Some1/Some1. Partial2023/SHA
+  cf010d957dc8fbe10e8982619a538ead7266c1b82221eb7acc79c4f4ce30c147
+  has redacted refusal/no source report. Across three accepted selected fixtures,
+  full394410-byte original envelope/65536 opaque input and exact489416-byte POST,
+  TLS1.3/auth/body/host/path, held response release/one write/no disconnect or
+  timeout, consumed fixture child/threads/lookup empty. Original+foreign journals
+  keep roots1/10/2048/60 and calls1/10/2048/40/2097152/2097152, one intent/zero
+  reports/same command/distinct attempts. Truncation/loss/current-mutation controls
+  falsify missing bytes/DATA/local writes as accepted original completion.
+- [x] **RAM / PREMISES** — fresh full admission11.375000/11.389572/11.197418GiB,
+  139samples52.543449–69.431814%used/pressure1. Final partial admission
+  8.796356/8.859451/9.242676GiB,109samples60.576185–83.518155%used/pressure1.
+  One own material job at a time/release/codegen4/Cargo-j1/test-threads1,
+  6GiB+.5 reserve/above90-three-increasing guard, no trend stop. New user quiet
+  confirmation arrives after full observer-loss run already terminal; acknowledge
+  and release window, final partial uses fresh admission, no stale approval.
+  Review one new Rust/six existing Rust plus fixture Python source hashes,
+  premise513→514; other fields/qualification IDs unchanged. Canonical
+  check_guest_action_premises.py0/check_mailbox_worker_sources.py0, static only.
+  Initial inline collector import lacked scripts/ lookup; corrected invocation
+  before manifest write, no source-policy waiver. Historical cached strip warning
+  PID33734 remains; no new compiler/loader failure.
+- [x] **LOCKSTEP** — book describes complete selected chain/byte preservation,
+  actual canceled/refused owner distinctions and publisher semantic/current
+  guard split; correct older statement that no original terminal receiver exists.
+  LIVE_STATUS.md/frontier/index/MEMORY.md align; derive book review pages/normal
+  COMMIT.md workflow/brief0/native handoff. All four protected-response children
+  complete, parent4.4 closes; next decompose composed5 before implementation,
+  coordinated with outer5/full9/selection. Cleanup current/no push/other repo write.
+- Commit: REASONBRAID-REPAIR-1437 (leaf PEER-COLLAB.4.4.6.4.3.4.3.4.4.4).

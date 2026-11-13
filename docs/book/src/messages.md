@@ -6006,7 +6006,13 @@ completed first Call, delivered private response, joined VM job and retained
 result. It requires the original active parent watcher as sole reader and the
 original typed control pair as sole writer. Current source/Call/file/control
 checks surround selector waits, followed by stop/deadline guards immediately
-before send. No source/startup/publisher state lock spans native waits or sends.
+before send. Full source and request semantic validation runs before the first
+frame and after the complete stream. Each intervening write checks current
+profiles, original file bytes, source/export and descriptor pins, reply/slot
+bindings, typed original Call fields, retained flow/VM/result identity, parent
+watcher, channel, cancellation and the same cutoff. It reuses the current private
+response guards without recursively decoding the immutable request for every
+fragment. No source/startup/publisher state lock spans native waits or sends.
 The first cut is unchanged. These remain cooperative checks.
 
 The existing strict protocol5 answer codec carries scope/source labels from the
@@ -6032,18 +6038,22 @@ stops/joins the watcher, closes source scopes and finishes startup. Actual first
 errors reach the shared source before stop, remain private across alias loss,
 and cannot be erased by later cleanup or the retained result.
 
-Fourteen native controls pass after an actual diagnostic guest first Call and a
+Sixteen native controls cover an actual diagnostic guest first Call and a
 separate quiescent eight-lease peer. They cover the full65,536-byte answer,
 original empty/NUL output, short writes/EAGAIN/EINTR, zero/partial native error,
 full bytes before cancel, active close, duplicate invocation, original cut
 crossing after a wait, changed pipe privacy, absent parent watcher, and
-interrupted token release. Positive maximum output sends138,313 actual framed
-bytes; partial EIO preserves its original first error after exactly7 bytes.
+interrupted token release. Two between-fragment mutation controls alter actual
+request bytes or original Call scope after the first frame: each refuses before
+the next write, retains its first cause and never marks publication successful.
+The maximum-answer control also refuses any recursive semantic request parse
+between its first and final writes. Positive maximum output sends138,313 actual
+framed bytes; partial EIO preserves its original first error after exactly7 bytes.
 Every diagnostic guest/peer child and caller/reader thread joins, and descriptors
 drain. No actual VM/SDK, Node/SQL/source/provider/paid/accounting behavior is
-qualified. The original Node channel currently receives Ready and Call frames;
-its terminal answer reception remains owned under `PEER-COLLAB.4.4.6.5`.
-The strict answer codec alone does not implement that receiver. The closed
+qualified. The original Node terminal receiver and current source/worker
+agreement are described below. Outer terminal publication and accounting remain
+owned under `PEER-COLLAB.4.4.6.5`; the strict codec alone supplies neither. The closed
 protocol5 lifecycle DATA codec and original publisher are described next; the
 fixed coordinator is described after them. Legacy protocol3 notices are not reused.
 
@@ -7086,8 +7096,8 @@ closed key storage under the unchanged cutoff.
 
 This internal stage adds no outer completion, current grant, usage or refund
 authority. The original Node/source/worker agreement stage follows below;
-protected response/private reply/FIFO/full-answer integration remains separately
-required.
+protected response/private reply/FIFO/full-answer integration is described after
+the original agreement stage.
 
 ### Agree with the original mailbox worker completion
 
@@ -7143,9 +7153,50 @@ with the composed controls.
 The answer getter is historical after actual acceptance. A later current check
 may refuse without rewriting those already accepted bytes. This local worker
 agreement supplies no outer terminal publication, usage settlement, unused-work
-or refund proof, and does not select a runtime. Protected-response digest/FIFO/
-full-answer integration, composed fault controls and full verification remain
-separately owned.
+or refund proof, and does not select a runtime. Selected protected-response
+integration follows below; composed faults and full verification remain separately
+owned.
+
+### Preserve a complete protected mailbox answer
+
+The fixed held TLS fixture has a closed `mailbox-ceiling` response case. It sends
+one synthetic response containing exactly 65,536 UTF-8 answer bytes:
+
+```rust,ignore
+let expected = format!("\r\n{}\t x\r\n", "€".repeat(21_843));
+assert_eq!(expected.len(), 65_536);
+```
+
+The leading CRLF, trailing tab/space/text/CRLF and a multibyte scalar crossing a
+1,500-byte answer chunk boundary must survive unchanged. This fixture keeps the
+generic provider capture ceiling unchanged and uses the existing mailbox response
+allowance. Its saved response packet is comparison DATA: it cannot create source,
+Call, private-response, VM or original Node provenance.
+
+Selected actual original-host controls now exercise the complete chain: exact
+original request over TLS1.3, held response release and fixture join, source0
+completion with matching response extent/digest, full private reply metadata/
+body/digest/final EOF, same original VM FIFO delivery and joined VM result, then
+original worker answer/lifecycle/final EOF and worker0. The accepted path compares
+every answer byte and checks current agreement. After root cleanup and key close,
+current agreement refuses while the exact accepted answer remains historical.
+
+A second full-answer control drops the original completion observer after native
+DATA arrives. The original claim stays spent and incomplete, with no accepted
+answer. The same native reader and key storage remain retained until recovered
+root cleanup consumes every join; the actual worker exits0. A partial protected
+TLS response instead produces the source's redacted refusal, source1 and the
+original retained UnexpectedEof. No source report or worker answer is accepted;
+the same first cause survives root cleanup and the actual worker exits1.
+
+Both full controls pass in one focused three-case run; that run's partial case
+then exposed a test cleanup assertion. After correcting only that expected
+refusal branch, the selected partial control passes through all root joins.
+Request/Call mutation controls separately preserve current guards between answer
+fragments. These results establish selected synthetic integration under unchanged
+startup30s/Call15s cuts. Original holds remain full and no outgoing report is
+created. They do not qualify outer terminal publication, nullable usage settlement,
+refunds, live providers, runtime selection, composed faults or full verification.
 
 ### Match the complete original mailbox source input
 

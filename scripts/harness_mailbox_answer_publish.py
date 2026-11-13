@@ -2,11 +2,14 @@
 import selectors
 import threading
 import time
+from dataclasses import fields
 
 from harness_data_control import FixedDataControl
 from harness_guest_input_capsule import _PrivateOwner
 from harness_mailbox_answer_wire import answer_frames
 from harness_mailbox_execution import MailboxVmResult
+from harness_mailbox_call_wire import MailboxCallData
+from harness_mailbox_producer_response import _check as _check_response_current
 from harness_mailbox_sources import MailboxProfileSources
 from harness_mailbox_startup import MailboxStartup
 from harness_worker_control import write_channel_fd
@@ -18,7 +21,7 @@ class _Answer:
         self.lock, self.finish_lock = threading.RLock(), threading.Lock()
         self.active = threading.current_thread()
         self.body_ended = self.retired = self.published = False
-        self.channel = self.context = self.result = None
+        self.channel = self.context = self.result = self.labels = None
         self.bytes_sent = 0
         self.errors = []
 
@@ -63,10 +66,23 @@ def _remember(owner, error):
                 record.errors.append(actual)
 
 
-def _check(owner):
+def _labels(call):
+    data = call.data
+    if type(data) is not MailboxCallData:
+        raise store.Refused('same original typed answer Call required')
+    return tuple((type(value), value) for value in
+                 (getattr(data, field.name) for field in fields(MailboxCallData)))
+
+
+def _check(owner, *, full=True):
     root, record = owner._startup, owner._record
     source = MailboxProfileSources._alias(root, root._sources)
-    source.check_preparation()
+    if full:
+        source.check_preparation()
+    else:
+        if record.context is None or record.labels is None:
+            raise store.Refused('original full answer binding required before native IO')
+        source._state.guard()
     flow, job = source.retained_first_call(), source.retained_execution_job()
     if (flow is None or job is None or not flow.completed or not flow.retired
             or flow._record.active is not None or flow.private_causes or job.private_causes
@@ -76,7 +92,15 @@ def _check(owner):
     if (call is None or type(result) is not MailboxVmResult
             or result is not source.execution_result or result is not job.result):
         raise store.Refused('same actual original Call and VM result required')
-    call.check_preparation()
+    if full:
+        call.check_preparation()
+    else:
+        # Reuse the fixed current private-response guards: original files and
+        # bytes, export/descriptor pins, profiles, slot, reply and first cut.
+        # Full semantic decoding of immutable request DATA stays at boundaries.
+        _check_response_current(call, source._state, call._deadline, full=False)
+    if record.labels is not None and _labels(call) != record.labels:
+        raise store.Refused('same original answer Call labels required')
     reply, delivery = call.retained_response(), call.response_delivery
     if reply is None or delivery is None:
         raise store.Refused('actual original delivered private response required')
@@ -96,7 +120,10 @@ def _check(owner):
             raise store.Refused('original sole parent reader and answer publisher required')
         record.channel.check()
         root._guard()
-    source.check_preparation()
+    if full:
+        source.check_preparation()
+    else:
+        source._state.guard()
     return context
 
 
@@ -192,6 +219,7 @@ def _publish(source):
             object.__setattr__(root, '_publishing', record)
             record.channel = root._control
         record.context = _check(owner)
+        record.labels = _labels(record.context[2])
         record.result = record.context[-1]
         call = record.context[2]
         frames = answer_frames(call.data.scope_id, call.data.sequence, record.result.answer_data())
@@ -200,10 +228,10 @@ def _publish(source):
             for frame in frames:
                 remaining = memoryview(frame)
                 while remaining:
-                    _check(owner)
+                    _check(owner, full=False)
                     if not selector.select(min(.02, max(0, root.deadline-time.monotonic()))):
                         continue
-                    _check(owner)
+                    _check(owner, full=False)
                     if state.signal.is_set() or time.monotonic() >= root.deadline:
                         raise store.Refused('original mailbox answer cut or cancellation')
                     try:

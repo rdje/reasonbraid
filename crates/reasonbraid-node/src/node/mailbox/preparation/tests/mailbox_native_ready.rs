@@ -64,38 +64,65 @@ enum ExecutionCase {
     SourceCompletionTls,
     SourceWorkerTerminalCanceled,
     SourceWorkerCompletionTls,
+    SourceResponseFull,
+    SourceResponseFullCanceled,
+    SourceResponsePartial,
 }
 impl ExecutionCase {
-    fn receives_call(self) -> bool {
+    fn protected_response(self) -> bool {
         matches!(
             self,
-            Self::ReceiveCallRefused
-                | Self::ReceiveCall
-                | Self::SourceInputs
-                | Self::SourceInputsCanceled
-                | Self::Credential
-                | Self::CredentialExpired
-                | Self::CredentialCanceled
-                | Self::SourceStartup
-                | Self::SourceStartupCanceled
-                | Self::SourceReady
-                | Self::SourceReadyCanceled
-                | Self::SourceDispatchDenied
-                | Self::SourceDispatchRevoked
-                | Self::SourceDispatchCanceled
-                | Self::SourceDispatchTls
-                | Self::SourceDispatchPostWriteCanceled
-                | Self::SourceCompletionEof
-                | Self::SourceCompletionTls
-                | Self::SourceWorkerTerminalCanceled
-                | Self::SourceWorkerCompletionTls
-                | Self::SourceDispatchPair
-                | Self::SourceDispatchEpoch
-                | Self::SourceDispatchWaitCut
-                | Self::SourceDispatchNativePair
-                | Self::SourceDispatchNativeEpoch
-                | Self::SourceDispatchNativeCanceled
+            Self::SourceResponseFull
+                | Self::SourceResponseFullCanceled
+                | Self::SourceResponsePartial
         )
+    }
+    fn full_answer(self) -> bool {
+        matches!(
+            self,
+            Self::SourceResponseFull | Self::SourceResponseFullCanceled
+        )
+    }
+    fn tls_response(self) -> &'static str {
+        if self.full_answer() {
+            "mailbox-ceiling"
+        } else if self == Self::SourceResponsePartial {
+            "partial"
+        } else {
+            "positive"
+        }
+    }
+    fn receives_call(self) -> bool {
+        self.protected_response()
+            || matches!(
+                self,
+                Self::ReceiveCallRefused
+                    | Self::ReceiveCall
+                    | Self::SourceInputs
+                    | Self::SourceInputsCanceled
+                    | Self::Credential
+                    | Self::CredentialExpired
+                    | Self::CredentialCanceled
+                    | Self::SourceStartup
+                    | Self::SourceStartupCanceled
+                    | Self::SourceReady
+                    | Self::SourceReadyCanceled
+                    | Self::SourceDispatchDenied
+                    | Self::SourceDispatchRevoked
+                    | Self::SourceDispatchCanceled
+                    | Self::SourceDispatchTls
+                    | Self::SourceDispatchPostWriteCanceled
+                    | Self::SourceCompletionEof
+                    | Self::SourceCompletionTls
+                    | Self::SourceWorkerTerminalCanceled
+                    | Self::SourceWorkerCompletionTls
+                    | Self::SourceDispatchPair
+                    | Self::SourceDispatchEpoch
+                    | Self::SourceDispatchWaitCut
+                    | Self::SourceDispatchNativePair
+                    | Self::SourceDispatchNativeEpoch
+                    | Self::SourceDispatchNativeCanceled
+            )
     }
     fn binds_inputs(self) -> bool {
         matches!(self, Self::SourceInputs | Self::SourceInputsCanceled) || self.uses_credential()
@@ -107,58 +134,61 @@ impl ExecutionCase {
         ) || self.uses_source()
     }
     fn uses_source(self) -> bool {
-        matches!(
-            self,
-            Self::SourceStartup
-                | Self::SourceStartupCanceled
-                | Self::SourceReady
-                | Self::SourceReadyCanceled
-                | Self::SourceDispatchDenied
-                | Self::SourceDispatchRevoked
-                | Self::SourceDispatchCanceled
-                | Self::SourceDispatchTls
-                | Self::SourceDispatchPostWriteCanceled
-                | Self::SourceCompletionEof
-                | Self::SourceCompletionTls
-                | Self::SourceWorkerTerminalCanceled
-                | Self::SourceWorkerCompletionTls
-                | Self::SourceDispatchPair
-                | Self::SourceDispatchEpoch
-                | Self::SourceDispatchWaitCut
-                | Self::SourceDispatchNativePair
-                | Self::SourceDispatchNativeEpoch
-                | Self::SourceDispatchNativeCanceled
-        )
+        self.protected_response()
+            || matches!(
+                self,
+                Self::SourceStartup
+                    | Self::SourceStartupCanceled
+                    | Self::SourceReady
+                    | Self::SourceReadyCanceled
+                    | Self::SourceDispatchDenied
+                    | Self::SourceDispatchRevoked
+                    | Self::SourceDispatchCanceled
+                    | Self::SourceDispatchTls
+                    | Self::SourceDispatchPostWriteCanceled
+                    | Self::SourceCompletionEof
+                    | Self::SourceCompletionTls
+                    | Self::SourceWorkerTerminalCanceled
+                    | Self::SourceWorkerCompletionTls
+                    | Self::SourceDispatchPair
+                    | Self::SourceDispatchEpoch
+                    | Self::SourceDispatchWaitCut
+                    | Self::SourceDispatchNativePair
+                    | Self::SourceDispatchNativeEpoch
+                    | Self::SourceDispatchNativeCanceled
+            )
     }
     fn uses_source_dispatch(self) -> bool {
-        matches!(
-            self,
-            Self::SourceDispatchDenied
-                | Self::SourceDispatchRevoked
-                | Self::SourceDispatchCanceled
-                | Self::SourceDispatchTls
-                | Self::SourceDispatchPostWriteCanceled
-                | Self::SourceCompletionEof
-                | Self::SourceCompletionTls
-                | Self::SourceWorkerTerminalCanceled
-                | Self::SourceWorkerCompletionTls
-                | Self::SourceDispatchPair
-                | Self::SourceDispatchEpoch
-                | Self::SourceDispatchWaitCut
-                | Self::SourceDispatchNativePair
-                | Self::SourceDispatchNativeEpoch
-                | Self::SourceDispatchNativeCanceled
-        )
+        self.protected_response()
+            || matches!(
+                self,
+                Self::SourceDispatchDenied
+                    | Self::SourceDispatchRevoked
+                    | Self::SourceDispatchCanceled
+                    | Self::SourceDispatchTls
+                    | Self::SourceDispatchPostWriteCanceled
+                    | Self::SourceCompletionEof
+                    | Self::SourceCompletionTls
+                    | Self::SourceWorkerTerminalCanceled
+                    | Self::SourceWorkerCompletionTls
+                    | Self::SourceDispatchPair
+                    | Self::SourceDispatchEpoch
+                    | Self::SourceDispatchWaitCut
+                    | Self::SourceDispatchNativePair
+                    | Self::SourceDispatchNativeEpoch
+                    | Self::SourceDispatchNativeCanceled
+            )
     }
     fn uses_tls(self) -> bool {
-        matches!(
-            self,
-            Self::SourceDispatchTls
-                | Self::SourceDispatchPostWriteCanceled
-                | Self::SourceCompletionTls
-                | Self::SourceWorkerTerminalCanceled
-                | Self::SourceWorkerCompletionTls
-        )
+        self.protected_response()
+            || matches!(
+                self,
+                Self::SourceDispatchTls
+                    | Self::SourceDispatchPostWriteCanceled
+                    | Self::SourceCompletionTls
+                    | Self::SourceWorkerTerminalCanceled
+                    | Self::SourceWorkerCompletionTls
+            )
     }
     fn native_dispatch_fence(self) -> bool {
         matches!(
@@ -564,9 +594,14 @@ async fn run_case(
             .unwrap();
     }
     // The fixture owns its CA/listener before original startup or key read.
-    let mut tls = execution
-        .is_some_and(ExecutionCase::uses_tls)
-        .then(|| tls::TlsFixture::start(fixture.path()));
+    let mut tls = execution.is_some_and(ExecutionCase::uses_tls).then(|| {
+        let case = execution.unwrap();
+        if case.protected_response() {
+            tls::TlsFixture::start_with_response(fixture.path(), case.tls_response())
+        } else {
+            tls::TlsFixture::start(fixture.path())
+        }
+    });
     let fixture_port = tls.as_ref().map_or(4313, tls::TlsFixture::port);
     if execution.is_some_and(ExecutionCase::uses_credential) {
         credential::write_key(&fixture.join("credentials/unopened.key"));
@@ -897,6 +932,9 @@ async fn run_case(
                     | ExecutionCase::SourceCompletionTls
                     | ExecutionCase::SourceWorkerTerminalCanceled
                     | ExecutionCase::SourceWorkerCompletionTls
+                    | ExecutionCase::SourceResponseFull
+                    | ExecutionCase::SourceResponseFullCanceled
+                    | ExecutionCase::SourceResponsePartial
                     | ExecutionCase::SourceDispatchPair
                     | ExecutionCase::SourceDispatchEpoch
                     | ExecutionCase::SourceDispatchWaitCut
@@ -1087,6 +1125,9 @@ async fn run_case(
                                         | ExecutionCase::SourceCompletionTls
                                         | ExecutionCase::SourceWorkerTerminalCanceled
                                         | ExecutionCase::SourceWorkerCompletionTls
+                                        | ExecutionCase::SourceResponseFull
+                                        | ExecutionCase::SourceResponseFullCanceled
+                                        | ExecutionCase::SourceResponsePartial
                                 ) {
                                     consumer.source_completion_failure()
                                 } else {
@@ -1101,6 +1142,9 @@ async fn run_case(
                         | ExecutionCase::SourceCompletionTls
                         | ExecutionCase::SourceWorkerTerminalCanceled
                         | ExecutionCase::SourceWorkerCompletionTls
+                        | ExecutionCase::SourceResponseFull
+                        | ExecutionCase::SourceResponseFullCanceled
+                        | ExecutionCase::SourceResponsePartial
                 ) {
                     // The selected control already consumed the actual TLS
                     // wait. Complete/recover this same original root cleanup.
@@ -1141,7 +1185,10 @@ async fn run_case(
                 } else {
                     host.finish_local_startup_cleanup().await
                 };
-                if case == ExecutionCase::SourceCompletionEof {
+                if matches!(
+                    case,
+                    ExecutionCase::SourceCompletionEof | ExecutionCase::SourceResponsePartial
+                ) {
                     assert!(matches!(cleanup, Err(MailboxHostError::Source(error))
                         if error.kind() == std::io::ErrorKind::UnexpectedEof));
                 } else if case.refuses_source_dispatch() {
@@ -1172,16 +1219,18 @@ async fn run_case(
                 );
                 if let Some(inputs) = credential_observer {
                     if case.uses_source() {
-                        source::assert_root_closed(&inputs, case, source_failure).await;
+                        source::assert_root_closed(&inputs, case, source_failure, tls.as_ref())
+                            .await;
                     } else {
                         credential::assert_root_closed(&inputs, case).await;
                     }
                 }
-                let expected_worker_exit = if matches!(
-                    case,
-                    ExecutionCase::SourceWorkerTerminalCanceled
-                        | ExecutionCase::SourceWorkerCompletionTls
-                ) {
+                let expected_worker_exit = if case.full_answer()
+                    || matches!(
+                        case,
+                        ExecutionCase::SourceWorkerTerminalCanceled
+                            | ExecutionCase::SourceWorkerCompletionTls
+                    ) {
                     0
                 } else if case == ExecutionCase::Publish || case.receives_call() {
                     1

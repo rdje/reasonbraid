@@ -39,10 +39,11 @@ class MailboxSourceTlsFixtureTests(unittest.TestCase):
         self.addCleanup(self.stderr.close)
         self.addCleanup(self.cleanup_child)
 
-    def start(self, *, prefix=True):
+    def start(self, *, prefix=True, response_kind=None):
         lookup = ['-X', 'pycache_prefix='+str(self.lookup)] if prefix else []
+        response = [] if response_kind is None else [response_kind]
         self.child = subprocess.Popen(
-            [sys.executable, '-I', '-B', '-S', *lookup, SCRIPT, self.relative],
+            [sys.executable, '-I', '-B', '-S', *lookup, SCRIPT, self.relative, *response],
             cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
             stderr=self.stderr, bufsize=0)
         return self.read()
@@ -142,6 +143,43 @@ class MailboxSourceTlsFixtureTests(unittest.TestCase):
         self.assertFalse(state['response_hold_timed_out'])
         self.assertEqual(json.loads((self.work / 'tls-state.json').read_text()), state)
         self.assert_closed_port(ready['port'])
+
+    def test_fixed_full_utf8_answer_packet_crosses_actual_held_tls_and_matches_saved_bytes(self):
+        from probe_harness_provider_fixture import MAILBOX_CEILING_ANSWER, mailbox_ceiling_response
+        ready = self.start(response_kind='mailbox-ceiling')
+        self.assertEqual(ready['phase'], 'ready')
+        body = b'{"fixture":"full-answer-only"}'
+        self.assertEqual(self.arm(body), {'phase':'armed'})
+        connection = self.tls_post(ready, body)
+        self.assertEqual(self.read(), {'phase':'post_arrived'})
+        self.eof()
+        response = bytearray()
+        while True:
+            piece = connection.recv(16384)
+            if not piece:
+                break
+            response.extend(piece)
+            self.assertLessEqual(len(response), 2*1024*1024+4096)
+        stopped = self.read()
+        self.wait()
+        packet = bytes(response).split(b'\r\n\r\n', 1)[1]
+        self.assertEqual(packet, mailbox_ceiling_response())
+        self.assertEqual((self.work/'fixture-response.raw').read_bytes(), packet)
+        state = stopped['state']
+        self.assertEqual(state['response_bytes'], len(packet))
+        self.assertEqual(state['response_sha256'], hashlib.sha256(packet).hexdigest())
+        self.assertEqual(state['responses_written'], 1)
+        self.assertTrue(state['threads_consumed'] and state['lookup_empty'])
+        events = [json.loads(line[6:]) for line in packet.decode().splitlines() if line.startswith('data: ')]
+        self.assertEqual(events[-1]['response']['output'][0]['content'][0]['text'], MAILBOX_CEILING_ANSWER)
+        self.assertEqual(len(MAILBOX_CEILING_ANSWER.encode()), 65536)
+        self.assert_closed_port(ready['port'])
+
+    def test_unknown_response_selector_refuses_before_material_or_listener(self):
+        self.assertEqual(self.start(response_kind='caller-selected')['phase'], 'refused')
+        self.wait(expected=1)
+        self.assertFalse((self.work/'fixture-tls').exists())
+        self.assertFalse((self.work/'fixture-response.raw').exists())
 
     def test_eof_before_arm_joins_listener_without_any_expected_request(self):
         ready = self.start()

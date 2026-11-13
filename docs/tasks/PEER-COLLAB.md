@@ -39931,7 +39931,53 @@ silently promoted.
                         current after waits, exact POST arrival/native writer
                         and joins, no permission from Ready or copied metadata.
                     - ID: `PEER-COLLAB.4.4.6.4.3.4.3.3.3.3`
-                      Status: `pending`
+                      Status: `active`
+                      Decomposition before code: actual captured token/epoch
+                        replacement1, original SQL wait across first cutoff2,
+                        native registration/publication observer cancellation3.
+                        All remain mandatory before admission parent closes;
+                        already-qualified positive TLS is not their substitute.
+                      - ID: `PEER-COLLAB.4.4.6.4.3.4.3.3.3.3.1`
+                        Status: `done`
+                        Owner: REASONBRAID-REPAIR-1425 before changes; clean
+                          89fcbf66/main ahead145/brief0/native handoff OK.
+                        Plan: original full-body source Ready; real fresh fourth
+                          CheckStart reaches controlled HTTP server, which changes
+                          same Node's token at epoch7 or epoch8 with same token
+                          before response. Expect actual Exchange SessionChanged,
+                          no accepted source metadata/native writer/Dispatch,
+                          same retained first cause/spent claim after restoring
+                          fixture lease and original root native joins/key Closed.
+                        Goal: qualify actual original captured-pair fence at
+                          exchange boundary, not reconstructed channel metadata.
+                        Acceptance: native two-case selected test, unchanged
+                          full holds/first cuts/no reports, exact error/once/
+                          foreign-before-claim/current/cleanup observations;
+                          book/static premises/normal commit, no full9 promotion.
+                        Resource: actual fresh available11.338333/11.338348/
+                          11.338196GiB, pressure1; wrapper still re-admits three
+                          fresh>=6.5GiB, release/codegen4/Cargo-j1/one own job.
+                      - ID: `PEER-COLLAB.4.4.6.4.3.4.3.3.3.3.2`
+                        Status: `pending`
+                        Goal: actual original source admission waits in SQLite
+                          through its immutable first cutoff, then refuses with
+                          exact retained first outcome, spent claim/no new cut,
+                          no native Dispatch and all original joins/full holds.
+                        Acceptance: actual selected source Ready/held-SQL/cut
+                          crossing/current/once/root cleanup evidence, diagnose
+                          real physical timeout versus caller expiry honestly;
+                          no manufactured source owner or deadline extension.
+                      - ID: `PEER-COLLAB.4.4.6.4.3.4.3.3.3.3.3`
+                        Status: `pending`
+                        Goal: actual original native Dispatch registration/write
+                          observer loss and token/epoch replacement after accepted
+                          metadata retain same actual job/guards/first cause
+                          before original root joins/key retirement.
+                        Acceptance: actual same-original controlled native pause,
+                          post-metadata pair/epoch refusal before syscall and
+                          cancellation before/after write; custody/once/cut/
+                          actual joins/full holds and post-write uncertainty,
+                          no DATA/acknowledgment permit or unused/refund claim.
                       Goal: actual source admission SQL waits through first cut,
                         pair/epoch replacement and native registration/observer
                         cancellation preserve original errors/custody and joins.
@@ -43914,7 +43960,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.3.3.3` | `pending` | Actual original Node/source Ready/fresh fourth CheckStart/joined Dispatch writer/full VM request TLS1.3 POST/held stop control passes; source wait1 precedes fixture response release, root joins/key Closed/full holds/zero reports verified. Next original waited-cut/pair/epoch/native-observer controls; agreement4/terminal5/full9/public selection remain open. Prior RAM hold cleared from fresh11.7GiB admission, no quiet window needed or used |
+| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.3.3.3.2` | `pending` | Two actual original captured-exchange token/epoch replacement cases pass SessionChanged/no accepted metadata/native Dispatch/same first cause and spent claim through root joins/key Closed; full inputs/holds/zero reports retained. Next original SQL wait across first cutoff2, then native post-metadata write fencing/observer cancellation3. Protected response/agreement4/terminal5/full9/public selection remain open; perform daily cleanup first if24h has elapsed |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -81287,3 +81333,88 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   Derive review pages/normal commit/brief0/native handoff before next slice;
   no full CI/push/external Git write.
 - Commit: REASONBRAID-REPAIR-1424 (leaf PEER-COLLAB.4.4.6.4.3.4.3.3.3.2.2.2).
+
+
+## Commit acceptance — PEER-COLLAB.4.4.6.4.3.4.3.3.3.3.1
+
+- Change record: 2026-11-12 | REASONBRAID-REPAIR-1425 | Exercise original captured token and epoch fencing before source Dispatch
+- Behavior: two actual original-owner controls reach source Ready from the
+  pinned full-input VM/SDK. A fresh fourth CheckStart reaches the controlled
+  server with the captured original token/epoch. That server replaces either
+  the same Node's token at epoch7 or epoch7→8 with the same token before replying.
+  Actual exchange returns SessionChanged, accepting no source metadata and
+  starting no native Dispatch writer. Restoring fixture lease preserves the
+  same first original error and spent claim. Root joins source/clock/preparation/
+  Ready/drain and worker before key Closed, preserving full holds/zero reports.
+- Limits: selected original captured-exchange boundary only. SQL waits through
+  original cutoff, post-metadata native-write pair/epoch fences and registration/
+  write observer cancellation remain mandatory siblings2/3; this earlier refusal
+  does not qualify those later boundaries. No provider POST/response/answer/
+  terminal/usage/refund/real issuer/PG/full9/public selection qualification from
+  these controls. Earlier positive TLS result retains its separate scope.
+- Documentation: current
+- [x] **ROOT CAUSE / REQUIREMENT** — previous turn is progress:89fcbf66/main
+  ahead145/brief0/native handoff OK, actual original positive TLS/held-stop
+  control passes and normal hooks101s. Read original same-Node Dispatch slot/
+  channel capture/final atomic pair check/ready/current/native job/root cleanup
+  contracts, existing actual control driver and book. A normal fresh response
+  cannot qualify source use after that captured pair changes. Raw channel tests
+  alone cannot establish original source failure identity/root custody/holds.
+  Own parent3 breakdown before code: captured-exchange pair1, SQL cutoff2,
+  native post-metadata fencing/observer cancellation3, all mandatory.
+- [x] **FIX / ADDRESSED** — extend only native test driver/dispatch controls.
+  Controlled handler retains a clone of the same actual Node and mutates its
+  lease only after parsing the fourth CheckStart request, whose original token/
+  epoch7 is independently asserted. Distinct cases isolate token and epoch;
+  successful response still contains the captured original labels. Actual
+  original publication refuses Exchange(SessionChanged) before accepting source
+  metadata/native writer; physical no-Dispatch and original claim assertions
+  remain. Reset only fixture lease after failure; same original Arc error
+  survives inspection and later root cleanup, repeated publication stays claimed.
+  No production code/consumer constructor/cut/profile/authorization changed.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical project_env cargo test
+  --release --locked -j1 -p reasonbraid-node --lib
+  original_mailbox_source_captured_token_and_epoch_refuse_before_native_dispatch
+  -- --ignored --nocapture --test-threads=1 exits0: one selected test/two actual
+  original cases pass32.59s/305 filtered, optimized build1m26s/codegen4.
+  Real controlled HTTP mutations/four central checks per case are observed;
+  same first Exchange SessionChanged/absent source metadata/no native writer/
+  no Dispatch/spent claim survive lease restore and root cleanup. Root returns
+  source I/O Other while still Joined; actual source waits0/workers1 and all
+  registered original native joins precede key Closed/closed-key refusal. Source
+  Ready check remaining12054/12047ms, immutable first cuts unchanged. No Rust
+  edits after native pass; no repeated prior banks/full regression/full CI.
+  Full command/bank.log/receipt/inputs/frozen executed sources/admission/events/
+  readback.py/independent-readback.json retained at
+  target/mailbox-original-fencing_2026-11-12/captured-pair-ji1ifp47/; guard
+  completed/child0,23:55:31–23:57:33Z. Cached old strip warning PID33734 retained;
+  no fresh LLVM failure or new cold-stripping qualification inferred.
+- [x] **CLAIM CHECK** — actual independent readback.py exits0: both retained
+  original fixtures have input394410/request489416 bytes/full original65536 body,
+  exact final user input/request2048 and valid private synthetic envelope.
+  Actual token case is target/mailbox-native-ready/prepared-01a1d231-7ab6-7811-849f-da1148bd453c;
+  epoch case target/mailbox-native-ready/prepared-01a1d231-bab9-76f0-8387-678cabef0266.
+  All four original/foreign journals retain full root1/10/2048/60 and per-call
+  max1/10/2048/40/2097152/2097152, one intent/zero reports; same command/distinct
+  original attempt IDs. Startup30000/Call15000 unchanged. No TLS fixture/state/
+  expected request or private source-error.log created. Actual post-capture
+  mutations, unchanged first error after fixture restore, absent native writer
+  and original native waits falsify accepting response DATA or restoring a
+  lease as a new source grant. Raw source/receipts/readback retain derivation,
+  never reconstruct production owners or grant unused/refund authority.
+- [x] **RAM / PREMISES / LOCKSTEP** — initial three11.338333/11.338348/11.338196GiB
+  available, actual guarded first three11.318375/11.266769/11.315872GiB exceed
+  expected6GiB+.5 reserve, one own material job/Cargo-j1/codegen4. Full121 samples
+  used52.840106–65.121651%/pressure1, no above90 trend/stop/quiet request. Host
+  observations are no peak bound or future-job admission. Static collector
+  reviews exactly main driver SHA37b55bcac2f0973040fb4a0882e3d54621e13d223bbcfae5508d8480ad45f139
+  and source/dispatch.rs SHA6671c3f0c9c06a499cfe6d5afd5a2f2c1bcf031440c2f491f69cd1fb9175ae79;
+  no source membership/other fields change, selected501 unchanged. Canonical
+  check_guest_action_premises.py exits0/static only/no runtime permit. Current
+  hashes equal frozen executed inputs. Book/live distinguish this exchange
+  fence from still-required native-write and SQL/observer boundaries; frontier/
+  index/memory advance sibling2 while parent3 stays active. Daily cleanup due
+  after2026-11-13T00:00:59Z, own it first after this slice if due; no dirty pivot.
+  Derive review pages/normal hooks/commit/brief0/native handoff; no push/external
+  Git write or full9 claim.
+- Commit: REASONBRAID-REPAIR-1425 (leaf PEER-COLLAB.4.4.6.4.3.4.3.3.3.3.1).

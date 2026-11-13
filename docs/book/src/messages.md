@@ -4861,7 +4861,20 @@ failure. Prepared source EOF returns0 and stopped workers return1 in all three
 cases. Complete original/foreign holds and per-call maxima remain, with zero
 reports; no unused work, settlement or refund follows.
 
-Those three optimized controls exercise negative admission. A separate
+Two more original-owner cases exercise the captured exchange's final lease
+fence. The controlled server receives the fresh fourth CheckStart under the
+original token and epoch, then changes either the same Node's token at epoch 7
+or its epoch from 7 to 8 while keeping the token. Its successful response still
+carries the captured labels. The actual exchange refuses `SessionChanged`;
+no source metadata is accepted and no native Dispatch writer starts or writes.
+Restoring the fixture lease preserves the same first original error and spent
+claim. Cleanup still joins the source and worker jobs before key Closed, with
+full original/foreign holds and zero reports. These are exchange-boundary
+controls; SQL cutoff waits and lease replacement during native writing, along
+with observer cancellation, remain required.
+
+Those three earlier optimized controls and these two exchange-fence cases
+exercise negative admission. A separate
 original-owner positive control now passes:
 `original_mailbox_source_fresh_dispatch_reaches_tls_and_cancels_before_response`.
 It retains the real TLS child and fresh private empty lookup before startup,
@@ -4888,8 +4901,8 @@ acceptance, answer or completion. This selected proof covers actual original
 synthetic transport and held stop, with controlled central HTTP and real
 SQLite. It qualifies no real provider/issuer/PG, response/answer/terminal,
 usage/refund or public selection. Later controls still need to cover SQL waits
-across the original cutoff, lease pair and epoch replacement, and canceled
-observers during native publication. Protected response, terminal accounting
+across the original cutoff, lease pair and epoch replacement after metadata
+acceptance at the native write boundary, and canceled publication observers. Protected response, terminal accounting
 and full verification remain separately owned. Detailed actual receipts and readback are in
 `PEER-COLLAB.4.4.6.4.3.4.3.3.3.2.2.2`.
 

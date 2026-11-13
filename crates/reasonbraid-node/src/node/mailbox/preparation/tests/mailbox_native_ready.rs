@@ -53,6 +53,8 @@ enum ExecutionCase {
     SourceDispatchRevoked,
     SourceDispatchCanceled,
     SourceDispatchTls,
+    SourceDispatchPair,
+    SourceDispatchEpoch,
 }
 impl ExecutionCase {
     fn receives_call(self) -> bool {
@@ -73,6 +75,8 @@ impl ExecutionCase {
                 | Self::SourceDispatchRevoked
                 | Self::SourceDispatchCanceled
                 | Self::SourceDispatchTls
+                | Self::SourceDispatchPair
+                | Self::SourceDispatchEpoch
         )
     }
     fn binds_inputs(self) -> bool {
@@ -95,6 +99,8 @@ impl ExecutionCase {
                 | Self::SourceDispatchRevoked
                 | Self::SourceDispatchCanceled
                 | Self::SourceDispatchTls
+                | Self::SourceDispatchPair
+                | Self::SourceDispatchEpoch
         )
     }
     fn uses_source_dispatch(self) -> bool {
@@ -104,12 +110,17 @@ impl ExecutionCase {
                 | Self::SourceDispatchRevoked
                 | Self::SourceDispatchCanceled
                 | Self::SourceDispatchTls
+                | Self::SourceDispatchPair
+                | Self::SourceDispatchEpoch
         )
     }
     fn refuses_source_dispatch(self) -> bool {
         matches!(
             self,
-            Self::SourceDispatchDenied | Self::SourceDispatchRevoked
+            Self::SourceDispatchDenied
+                | Self::SourceDispatchRevoked
+                | Self::SourceDispatchPair
+                | Self::SourceDispatchEpoch
         )
     }
 }
@@ -575,13 +586,14 @@ async fn run_case(
     let check_count = checks.clone();
     let policy_for_rpc = fixture.join("policy.json");
     let policy_data = data.clone();
+    let rpc_node = node.clone();
     let foreign = if execution.is_some() {
         Some(open(&fixture.join("foreign.db"), &url, id).await)
     } else {
         None
     };
     let router = Router::new().route("/v1/nodes/mailbox",post(move |request: Request| {
-        let frame = frame.clone(); let controller = controller.clone();
+        let frame = frame.clone(); let controller = controller.clone(); let rpc_node=rpc_node.clone();
         let check_count=check_count.clone();let policy_for_rpc=policy_for_rpc.clone();let policy_data=policy_data.clone();
         async move {
             let bytes = to_bytes(request.into_body(),crate::MAX_MAILBOX_WIRE_REQUEST_JSON_BYTES).await.unwrap();
@@ -597,6 +609,19 @@ async fn run_case(
                         "exposed_at":issued,"received_at":server_now(),"replayed":false}}) },
                 MailboxWireOperation::CheckStart{command_id} => { assert_eq!(command_id,command);
                     let index=check_count.fetch_add(1,Ordering::SeqCst);
+                    if index==3 {
+                        match execution {
+                            Some(ExecutionCase::SourceDispatchPair) => {
+                                rpc_node.channel().install_lease_for_test("controlled-source-replacement-token".into(),7);
+                                println!("mailbox actual fresh source CheckStart: original token replaced at same epoch7 after request capture");
+                            },
+                            Some(ExecutionCase::SourceDispatchEpoch) => {
+                                rpc_node.channel().install_lease_for_test(TOKEN.into(),8);
+                                println!("mailbox actual fresh source CheckStart: original epoch7 replaced by8 with same token after request capture");
+                            },
+                            _ => {},
+                        }
+                    }
                     assert_eq!(controller.mailbox_attempt(command).await.unwrap().unwrap().status,
                         if index==0 {ProviderAttemptState::Prepared} else {ProviderAttemptState::Dispatched});
                     assert!(index==0 || execution.is_some(),"fresh execution check is a separate post-marker request");
@@ -797,7 +822,9 @@ async fn run_case(
                     | ExecutionCase::SourceDispatchDenied
                     | ExecutionCase::SourceDispatchRevoked
                     | ExecutionCase::SourceDispatchCanceled
-                    | ExecutionCase::SourceDispatchTls => {
+                    | ExecutionCase::SourceDispatchTls
+                    | ExecutionCase::SourceDispatchPair
+                    | ExecutionCase::SourceDispatchEpoch => {
                         let (left, right) = tokio::join!(
                             node.publish_mailbox_execution(&ready, &operator),
                             node.publish_mailbox_execution(&ready, &operator)

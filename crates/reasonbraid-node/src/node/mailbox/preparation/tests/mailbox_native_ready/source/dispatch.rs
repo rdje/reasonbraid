@@ -37,6 +37,23 @@ async fn original_mailbox_source_fresh_dispatch_reaches_tls_and_cancels_before_r
     .await;
 }
 
+#[tokio::test]
+#[ignore = "optimized Rust, pinned assets/RAM admission; original source captured token/epoch fencing"]
+async fn original_mailbox_source_captured_token_and_epoch_refuse_before_native_dispatch() {
+    let artifacts = std::env::var("REASONBRAID_NATIVE_MAILBOX_ARTIFACTS")
+        .expect("explicit pinned mailbox artifact");
+    let assets = std::env::var("REASONBRAID_NATIVE_GUEST_ASSETS")
+        .unwrap_or_else(|_| "target/harness-gateway-probes/assets".into());
+    crate::configuration_path::relative(&artifacts).unwrap();
+    crate::configuration_path::relative(&assets).unwrap();
+    for case in [
+        ExecutionCase::SourceDispatchPair,
+        ExecutionCase::SourceDispatchEpoch,
+    ] {
+        run_case(&assets, &artifacts, false, Some(case)).await;
+    }
+}
+
 pub(super) async fn run(
     consumer: &crate::PreparedMailboxHostConsumer,
     writer: &sqlx::SqlitePool,
@@ -115,6 +132,22 @@ pub(super) async fn run(
                     .result(),
                 crate::MailboxWireMetadataResult::NotFound {}
             ));
+        } else if matches!(
+            case,
+            ExecutionCase::SourceDispatchPair | ExecutionCase::SourceDispatchEpoch
+        ) {
+            assert!(matches!(
+                &*first,
+                MailboxHostError::Exchange(crate::MailboxExchangeError::SessionChanged)
+            ));
+            assert!(consumer.source_dispatch_server_check_data().is_none());
+            // Restoring fixture state cannot replace the first original cause,
+            // recreate its spent claim or qualify the stale central response.
+            context
+                .node
+                .channel()
+                .install_lease_for_test(TOKEN.into(), 7);
+            println!("mailbox original captured-pair fence witness: actual fresh HTTP response rejected as SessionChanged after original token/epoch replacement, no accepted metadata/native writer/Dispatch; restoring fixture lease cannot replace same first cause or spent claim; case={case:?}");
         } else {
             assert!(matches!(&*first, MailboxHostError::Budget(_)));
             assert!(matches!(
@@ -143,7 +176,7 @@ pub(super) async fn run(
     ));
     consumer.assert_no_dispatch_for_test();
     assert_eq!(consumer.monotonic_deadline(), cut);
-    println!("mailbox original source admission witness: actual original producer-backed Ready/Node; foreign same-label Node refuses before claim, original claim spent before SQL/fresh CheckStart, actual central denial or post-capture local revoke retains first cause, canceled initial SQL has no fresh metadata/native writer/Dispatch bytes; first cut/full hold unchanged; case={case:?}");
+    println!("mailbox original source admission witness: actual original producer-backed Ready/Node; foreign same-label Node refuses before claim, original claim spent before SQL/fresh CheckStart, actual central denial/local revoke/captured-pair replacement retains first cause, canceled initial SQL has no fresh metadata/native writer/Dispatch bytes; first cut/full hold unchanged; case={case:?}");
 }
 
 pub(super) fn assert_closed(

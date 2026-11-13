@@ -14,6 +14,8 @@ mod bootstrap;
 use bootstrap::Bootstrap;
 mod mailbox_ready;
 pub(in crate::node) use mailbox_ready::MailboxSourceReadyData;
+mod mailbox_completed;
+pub(in crate::node) use mailbox_completed::MailboxSourceCompletedData;
 #[cfg(test)]
 mod tests;
 
@@ -74,6 +76,7 @@ pub(in crate::node) struct MailboxSourceControl {
     control: NodePipeControl,
     ready_attempted: AtomicBool,
     dispatch_attempted: AtomicBool,
+    completed_attempted: AtomicBool,
 }
 /// Stop only this creator's original writers. Holds no reader, source/root,
 /// native job or key; dropping an alias neither stops nor authenticates work.
@@ -103,6 +106,21 @@ impl MailboxSourceStop {
     }
 }
 impl MailboxSourceControl {
+    /// One terminal metadata frame from this actual held pipe. This physical
+    /// DATA read supplies no original completion, source/body or billing proof.
+    pub(in crate::node) fn receive_completed(
+        &self,
+        expected_call: &serde_json::Value,
+        cut: Instant,
+    ) -> io::Result<MailboxSourceCompletedData> {
+        if self.completed_attempted.swap(true, Ordering::AcqRel) {
+            return Err(io::Error::new(
+                io::ErrorKind::AlreadyExists,
+                "source completion read already attempted",
+            ));
+        }
+        mailbox_completed::read(&self.control, expected_call, cut)
+    }
     /// Once physical read on this creator's actual pipe, including failed reads.
     /// Internal expected labels confer no original source custody or use grant.
     pub(in crate::node) fn receive_ready(
@@ -157,6 +175,7 @@ impl MailboxSourceControl {
             control: NodePipeControl::create()?,
             ready_attempted: AtomicBool::new(false),
             dispatch_attempted: AtomicBool::new(false),
+            completed_attempted: AtomicBool::new(false),
         })
     }
     pub(in crate::node) fn take_stdin(&mut self) -> io::Result<Stdio> {

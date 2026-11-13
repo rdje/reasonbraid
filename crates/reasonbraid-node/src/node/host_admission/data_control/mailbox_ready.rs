@@ -7,7 +7,7 @@ use std::time::Instant;
 
 // Existing protocol5 source producer's exact declaration, independently checked
 // against its real encoder by the native pipe controls below.
-const RESPONSE_BYTES: u64 = 2 * 1024 * 1024;
+pub(super) const RESPONSE_BYTES: u64 = 2 * 1024 * 1024;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]

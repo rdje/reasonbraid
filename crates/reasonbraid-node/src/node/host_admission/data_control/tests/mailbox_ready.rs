@@ -2,7 +2,7 @@
 use super::*;
 use serde_json::{json, Value};
 
-fn call() -> Value {
+pub(super) fn call() -> Value {
     json!({"protocol":5,"kind":"guest_mailbox_call","scope_id":"physical_ready_scope",
         "sequence":1,"work":"target/physical-ready/work","request_bytes":1,"output_tokens":1,
         "request_sha256":"a".repeat(64),"input_sha256":"b".repeat(64)})
@@ -15,7 +15,7 @@ fn frame(call: &Value) -> Vec<u8> {
     frame.extend(bytes);
     frame
 }
-fn probe(writing: &str) -> (Probe, MailboxSourceControl) {
+pub(super) fn probe(writing: &str) -> (Probe, MailboxSourceControl) {
     let script = format!(
         r#"
 import sys,time,selectors
@@ -59,6 +59,7 @@ finally:
         control: probe.control.take().unwrap(),
         ready_attempted: AtomicBool::new(false),
         dispatch_attempted: AtomicBool::new(false),
+        completed_attempted: AtomicBool::new(false),
     };
     (probe, control)
 }

@@ -2,6 +2,7 @@ use super::*;
 use std::io::Read;
 use std::process::{Child, Command};
 
+mod mailbox_completed;
 mod mailbox_ready;
 
 struct Probe {

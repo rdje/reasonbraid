@@ -32,7 +32,8 @@ reasonbraid-adapter = { path = "../reasonbraid-adapter", version = "0.1.0" }
 # mTLS streaming profile is ADR-006/ADR-007, Phase 2).
 reqwest = { version = "0.12", default-features = false, features = ["json"] }
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+# Preserve the original JSON syntax of required nullable source token counts.
+serde_json = { version = "1", features = ["raw_value"] }
 # Hash the actual protected task source request against its original Call.
 # Same already-resolved SHA-256 release used by the core crate.
 sha2 = "0.10"

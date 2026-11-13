@@ -3320,8 +3320,34 @@ Three focused codec controls and four existing Call controls pass. These are
 pure DATA tests with no pipes, key read, child, runtime or HTTP. Actual once
 readiness/dispatch I/O is described after source-call preparation below; private
 body/completion publication and the implemented isolated main follow afterward,
-with their distinct focused evidence and actual qualification still pending.
+with their distinct focused evidence and original-host qualification limits.
 These codecs do not select a new runtime route.
+
+The Rust physical source control now has a once-only completion-metadata read.
+It claims before validation or native waits, bounds the prefix to 1–4,096 bytes
+before allocating, checks every completion field and the complete nested Call,
+then requires terminal EOF under the same supplied cutoff. An extra byte,
+truncation, a writer that remains open past the cutoff, or a stopped control
+refuses; every attempted read remains spent.
+
+The fixed response ceiling remains 2,097,152 bytes. The received extent and SHA
+are labels: this reader does not receive or hash the separately owned response
+body. Reported token fields are required even when unknown:
+
+| Wire token count | Preserved result |
+| --- | --- |
+| `null` | Unknown, distinct from zero |
+| `0` or integer `-0` | Known zero |
+| Integer 1 through 2^63−1 | Exact reported count |
+| Missing, Boolean, string, fractional/exponent syntax or overflow | Refused |
+
+Three focused physical controls pass with actual Python encoding, fragmented
+private pipes, strict scalar/duplicate/nested/extent/EOF refusals, nullable
+counts and a witnessed EOF wait through the first cutoff. Every peer child is
+joined with its private empty Python lookup retained. These are physical DATA
+controls; retained native-job reception, original Node/request/budget/source
+agreement, protected-response integration and composed failures remain required.
+No original completion, source use, usage charge or refund follows from labels.
 
 #### Prepare matched anonymous header custody
 
@@ -4677,7 +4703,7 @@ consumer.receive_ready().await?; // Retains native reader/files before SQL waits
 consumer.check_ready().await?;
 node.publish_mailbox_source_dispatch(&consumer).await?; // Same original Node; fresh CheckStart.
 consumer.check_source_dispatch().await?; // As-of custody, no renewed server authorization.
-// Producer-backed preparation/Ready is exercised; fresh grant/completion remain pending.
+// Selected original preparation/Ready/admission controls pass; response/terminal proof is separate.
 ```
 
 An explicit native original-owner control now runs the first part of this
@@ -4703,8 +4729,9 @@ successful work, usage or refund evidence.
 Those startup-only cases qualify original startup/header/clock custody with
 controlled central HTTP and real SQLite. They do not qualify source-key value
 consumption, preparation or lease Ready; the subsequent control below exercises
-those stages. Fresh source admission, protected response, terminal reception,
-real issuer/TLS, provider accounting and full feature verification remain open. The synthetic key remains private; no raw key,
+those stages. Later sections record selected original admission and synthetic
+TLS controls; protected response, terminal reception, real issuer/provider
+accounting and full feature verification remain separate. The synthetic key remains private; no raw key,
 descriptor, process or replacement owner is supplied to the constructor.
 
 A subsequent original-owner control now passes actual preparation, selected work
@@ -4755,8 +4782,9 @@ unchanged `local_directory` helper is imported by the fixed worker/source paths;
 reviewed source records update that shared module's hash/bytes without renewing
 runtime qualification. Old artifacts/warnings remain evidence. This does not
 turn either focused result into full verification. The certificate is synthetic header-only DATA, not
-X.509/TLS qualification. Ready still grants no source use or provider POST;
-fresh original Node/SQL/server admission and protected response remain next.
+X.509/TLS qualification. Ready still grants no source use or provider POST.
+Independent original Node/SQL/server admission and synthetic TLS controls are
+described below; protected response and original completion agreement remain separate.
 
 A terminal Rust file-set owner now retains the complete physical input set:
 work directory, request, bound work certificate, original provider profile,

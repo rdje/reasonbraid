@@ -116,7 +116,11 @@ no non-delivery/refund. Actual post-write observer loss also passes with exact
 original TLS POST, incomplete spent publication/no invented first error despite
 native written bytes, source1/drain joined while writer/key storage remain held,
 close WouldBlock and recovered original joins/key Closed/full holds/zero reports.
-Required selected startup/Ready/admission controls are complete; protected response/composed/terminal/full
+Required selected startup/Ready/admission controls are complete. A Rust physical
+source-completion metadata reader now passes three selected actual Python/
+private-pipe controls, with closed full-Call/nullable count validation, terminal
+EOF and spent read through cutoff/stop/refusal. Physical DATA only; original
+native-job reception/agreement, protected response/composed/terminal/full
 qualification remain separately owned. The armed/held TLS fixture passes six native client controls with
 valid private CA, exact full diagnostic body, EOF/thread/socket/child cleanup and
 fresh lookup; it reads no selected provider key and mints no production owner.

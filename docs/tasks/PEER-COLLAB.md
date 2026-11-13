@@ -40130,7 +40130,73 @@ silently promoted.
                       controls and native joins; no phase/row/Ready/bytes permit,
                       protected response/composed/terminal/full proof separate.
                 - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4`
-                  Status: `pending`
+                  Status: `active`
+                  Decomposition before code:1 bounded source completion wire/
+                    physical once read,2 original retained native reception/jobs,
+                    3 original Node/request/budget/source agreement owner,
+                    4 actual protected response/TLS/producer integration,
+                    5 composed current/refusal/cancellation/first-error joins.
+                    Terminal receiver5 remains separate and coordinated; none
+                    can be replaced by copied response/answer/lifecycle DATA.
+                  - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.1`
+                    Status: `done`
+                    Owner: REASONBRAID-REPAIR-1430 before changes; clean
+                      93936d22/main ahead151/brief0/native handoff OK.
+                      Previous turn is progress: original post-write loss/TLS
+                      control passes; required admission parents close/normal
+                      hooks226s, no full9 promotion.
+                    Plan: private closed protocol5 completed DATA uses existing
+                      full Call decoder/fixed2MiB response ceiling/calls1/
+                      lowercase64hex/required nullable0..i64MAX counts. Keep
+                      null distinct from zero and integer syntax distinct from
+                      floats, including JSON -0. Enable existing serde_json
+                      raw_value feature (same locked version1.0.151) for count
+                      tokens; no package upgrade/new public owner constructor.
+                      Source control claims once before parsing/native waits,
+                      reads bounded prefix/payload and requires terminal EOF
+                      under same supplied cut, matching complete Call labels.
+                      Focused actual Python-encoder/two-pipe controls plus
+                      malformed/foreign/extent/EOF/cut/once refusals and joins.
+                    Defect owned/P2/scheduled now: earlier book example/comments
+                      at source startup/Ready still say admission pending after
+                      R1420–1429 qualify it. Reproduce search for fresh grant/
+                      admission pending/next around source Ready examples.
+                      Root cause: earlier incremental qualification prose not
+                      aligned after later admission closure. Correct scope while
+                      adding current response receiver limits; no historical
+                      component-only result promoted.
+                    Initial compile: actual guard terminal cargo101 before tests,
+                      E0382 at test marker descriptor setup: by-value AsFd calls
+                      move mutable stdout reference before reuse. Use shared
+                      stdout descriptor borrows; actual Child/FD owner retained,
+                      production reader unchanged. Fourteen frozen inputs/full
+                      compiler log/receipt at target/mailbox-completed-physical_2026-11-13/physical-wew0tv_l/.
+                    Acceptance: focused selected controls/normal docs/static
+                      hashes/commit; physical DATA only, no original Node/key/
+                      source/TLS/response-body/usage/terminal/refund proof yet.
+                  - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.2`
+                    Status: `pending`
+                    Goal: actual original source process/registered native
+                      completion reader retains result/first error/guards before
+                      awaits; stop/cancel/root cleanup consume actual handle
+                      before key retirement, no Host/slot backreference in job.
+                  - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.3`
+                    Status: `pending`
+                    Goal: same original Node/request/budget/source completion
+                      agreement/custody, source0/actual native joins/first cut/
+                      response bounds and nullable usage; no DATA constructor,
+                      renewed grant or settlement from source labels alone.
+                  - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.4`
+                    Status: `pending`
+                    Goal: actual original protected response after real TLS
+                      release, same source/private producer response/guest FIFO
+                      and original source receipt, with exact body/digest/joins;
+                      no copied worker answer/lifecycle as outer completion.
+                  - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.5`
+                    Status: `pending`
+                    Goal: composed changed owners/current gates/cut/refusal/
+                      observer-loss/first-error native joins, coordinated with
+                      actual terminal receiver5 and conservative full holds.
                   Goal: compose original Node/request/budget/source agreement,
                     protected response and first-error/native-join controls,
                     coordinating original terminal receiver5 without substituting
@@ -44124,7 +44190,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.4` | `pending` | Actual post-write observer loss passes: exact original TLS POST despite incomplete spent publication/no first error/native written bytes; source1/drain joined with writer held/key storage/close WouldBlock, recovered original joins/key Closed/full holds/zero reports. Required selected startup/Ready/admission descendants complete. Next protected response/agreement4 with original terminal receiver5 coordination; full9/public selection remain open; cleanup current2026-11-13T00:16:58Z |
+| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.4.2` | `pending` | Physical once-only source-completion reader passes3 actual Python/private-pipe tests: closed full Call/count/digest/extent validation, terminal EOF/same cutoff/spent read after refusal/stop; DATA only. Next original retained native reception/jobs2, then original agreement3/protected response4/composed faults5, coordinated with terminal receiver5. Full9/public selection remain open; cleanup current2026-11-13T00:16:58Z |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -81992,3 +82058,95 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   still-open response/agreement4/terminal5/full9. Derive review pages/normal
   hooks/commit/brief0/native handoff; no push or other-repository write.
 - Commit: REASONBRAID-REPAIR-1429 (leaf PEER-COLLAB.4.4.6.4.3.4.3.3.3.3.3.3).
+
+
+## Commit acceptance — PEER-COLLAB.4.4.6.4.3.4.3.4.1
+
+- Change record: 2026-11-13 | REASONBRAID-REPAIR-1430 | Read closed terminal source-completion metadata from the actual private pipe
+- Behavior: private physical source control claims one completion read before
+  validation/native waits, bounds1–4096 byte frame before allocation, reuses
+  complete nested Call validation and requires exact expected labels/protocol5/
+  completed kind/response extent1–2097152/lowercase64hex/calls1/required nullable
+  integer0..i64MAX counts. Null stays unknown, zero/-0 known zero; floats/exponents
+  refuse. Terminal EOF and unchanged supplied cut required; all failures/stop/
+  cutoff spend claim. No public deserialize/clone/owner constructor or permit.
+- Limits: physical DATA receipt only; no protected body read/hash, original
+  source/key/bootstrap/Node custody, TLS, accepted response/answer, source0/native
+  original joins, completion/billing/unused/refund/full9/public proof. Original
+  source-process/native-job reception2, Node/request/budget agreement3, actual
+  protected response integration4 and composed failures5 remain mandatory under
+  active parent4, coordinated with terminal receiver5. Private receive API is
+  not yet wired into the original factory; no source publication shortcut.
+- Documentation: current
+- [x] **ROOT CAUSE / REQUIREMENT** — previous turn is progress: clean93936d22/
+  main ahead151/brief0/native handoff OK, selected original admission parents
+  done/normal hooks226s, protected response4 pending. Read Python source Completed
+  publication, protected body/producer reply/FIFO custody, existing protocol5
+  schema/full Call decoder, Rust source process/control/private pipes/Ready
+  reader/test probe/native joins and relevant book/roadmap task requirements.
+  Rust lacks source-completion reception; no completion can come from copied
+  answer/lifecycle/metadata. Decompose parent4 before code into physical1,
+  retained native2, original agreement3, actual response4, composed failures5.
+- [x] **FIX / ADDRESSED** — new closed serde wire struct/immutable private DATA
+  view; required raw count fields distinguish null/missing and lexical integer
+  -0 versus floats without f64 conversion. Enable existing raw_value feature
+  at locked serde_json1.0.151, Cargo.lock unchanged/no upgrade/new package.
+  Public RawValue API docs checked read-only; compiled pinned API is actual
+  evidence (latest documentation is not a dependency-version claim).
+  Shared Ready response ceiling only gains sibling visibility; full Call parser
+  reused. Once atomic claim precedes all I/O; same original pipe prefix/payload/
+  EOF reads share one supplied cutoff, extra/truncated/open writer refuse.
+  Reuse existing private/fresh-empty-lookup Python probe with held actual Child;
+  no raw source/key/FD or new grant owner accepted. Next2 owns actual job custody.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical project_env cargo test
+  --release --locked -j1 -p reasonbraid-node --lib
+  mailbox_source_completed_physical_ -- --nocapture --test-threads=1 exits0:
+  three selected tests pass7.70s/310 filtered, optimized build1m20s/codegen4.
+  Actual Python completed encoder/strict parser and fragmented private pipes
+  preserve null/zero/max counts and lexical integer -0; full Call/digest/extent/
+  family/duplicate/missing/Boolean/string/float/exponent/overflow/UTF8/extra byte/
+  truncated prefix/body refusals retain spent claims. Independent stdout marker
+  proves full metadata was written before the40ms first cut; actual withheld
+  EOF times out, later cut cannot retry. Stopped control refuses/spends too.
+  Every actual peer child direct wait0/stdout+stderr consumed/lookup empty through
+  native join. No Rust edits after pass/no older bank rerun/broad regression/CI.
+- [x] **INITIAL FAILURES / REPAIR** — first source-review guard expected four
+  changed Rust hashes, but collector's explicit FIXED inputs also include the
+  intentionally changed Cargo.toml. Inspect collector/manifest, review the
+  same-version feature and include five intended changed records plus two new
+  paths; no native job/manifest update from the failed assertion. First actual
+  native run then terminal cargo101 before tests: E0382 on test marker's mutable
+  stdout reference consumed by by-value AsFd calls. Shared descriptor borrows
+  fix only test setup; actual Child/FD owner remains retained. Failed fourteen
+  frozen inputs/full compiler log/receipt at
+  target/mailbox-completed-physical_2026-11-13/physical-wew0tv_l/.
+- [x] **CLAIM CHECK** — successful full bank.log/completed child0 receipt/inputs/
+  fourteen frozen sources/admission/events/readback.py/independent-readback.json
+  at target/mailbox-completed-physical_2026-11-13/shared-fd-v6jte9gq/,
+  actual02:22:25–02:23:56Z. Independent readback0: current fourteen source bytes/
+  hashes equal pre-run copies, selected3 test names/verdict, Cargo.lock unchanged,
+  serde_json1.0.151 and exact feature declaration confirmed. Actual Python wire
+  interoperability and paired malformed/EOF controls falsify trusting valid
+  prefix alone, missing as null, unknown as zero, float syntax as integer or
+  a new caller cutoff as retry. Physical DATA supplies no original receipt or
+  body digest proof. All raw failed/successful inputs retained, no source/
+  provider/runtime qualification IDs rewritten or old proof reinterpreted.
+- [x] **OWNED DOC DRIFT / LOCKSTEP** — fix earlier source startup/Ready example
+  comments/prose that still said fresh admission pending/next after R1420–1429.
+  Preserve those earlier component-only limits and point to later independent
+  original admission/synthetic TLS proof. New book table explains nullable
+  counts/EOF/cut/once and still-required original jobs/agreement/response stages;
+  live snapshot/frontier/index/memory reflect physical-only1 done, next2 pending.
+  No historical Ready/header-only certificate promoted to TLS/provider proof.
+- [x] **RAM / PREMISES** — initial three native available12.519363/12.511566/
+  12.562103GiB/pressure1. Successful guarded fresh9.773453/9.703629/9.938522GiB
+  exceeds expected6+.5 reserve; one own material job/Cargo-j1/codegen4.90 samples
+  used51.996358–86.065102%/pressure1/no above90 rising stop/quiet request; no
+  future admission or peak bound inferred. Static collector adds exactly two
+  owned tracked Rust paths, reviews four existing Rust hashes plus Cargo.toml,
+  selected501→503; source membership otherwise/other fields/qualification IDs
+  unchanged/no runtime permit. Canonical check0, no Python namespace changes.
+  Cached strip warning PID33734 remains old build output, no fresh LLVM failure.
+  Derive review pages/normal hooks/commit/brief0/native handoff; no push/other
+  repository write/full9 promotion. Latest cleanup2026-11-13T00:16:58Z/not due.
+- Commit: REASONBRAID-REPAIR-1430 (leaf PEER-COLLAB.4.4.6.4.3.4.3.4.1).

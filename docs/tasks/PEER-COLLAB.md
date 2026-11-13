@@ -40028,7 +40028,50 @@ silently promoted.
                             No production guard/policy/cut/API alteration or earlier
                             exchange refusal accepted as native-write proof.
                         - ID: `PEER-COLLAB.4.4.6.4.3.4.3.3.3.3.3.2`
-                          Status: `pending`
+                          Status: `done`
+                          Owner: REASONBRAID-REPAIR-1428 before code; clean
+                            7cd3b33f/main ahead149/brief0/native handoff OK.
+                            Previous turn is progress: original post-metadata
+                            token/epoch native fences pass; normal hooks225s.
+                          Plan: actual original Call/source Ready and accepted
+                            fourth StartChecked, actual registered writer's
+                            existing before/after pauses. Drop original publication
+                            future at before-write pause, observe incomplete claim/
+                            no first error/no retry, then replace fixture lease
+                            to exercise native SessionChanged/PermissionDenied
+                            while original observer is absent. At after pause,
+                            import same native cause; restore fixture lease.
+                            Drive actual original child cleanup, cancel its wait
+                            with source/drain joined but writer still held; actual
+                            CredentialSlot close must refuse WouldBlock and key
+                            storage/returned loan remain retained. Always release
+                            actual writer before final assertions, recover same
+                            child/root joins/key Closed/full holds/zero reports.
+                          Resource: initial native14.399124/13.950180/
+                            14.610977GiB available/pressure1; actual guarded
+                            admission later refuses before child launch at
+                            5464489984B available (about5.089GiB), no pid/Cargo/VM.
+                            Receipt/inputs/sample at target/mailbox-original-prewrite-loss_2026-11-13/native-loss-5_nid1sd/.
+                            Fresh native headroom remains below6.5GiB; request
+                            five-minute quiet window starting on confirmation,
+                            one own optimized6GiB peak+.5 reserve job. Do not
+                            treat silence/elapsed time as approval. If host
+                            headroom recovers independently, withdraw no-longer-
+                            needed quiet request explicitly and re-admit fresh;
+                            no unconditional user gate when resource need clears.
+                          Quiet window confirmed by director for five minutes,
+                            readiness check starts2026-11-13T01:25:24Z (end by
+                            01:30:24Z); actual native initial available12.363GiB.
+                            Consume remaining readings and wrapper fresh admission
+                            before launch; notify director promptly when finished.
+                          Limits: cancellation is not itself a stop/non-delivery
+                            proof; later fixture revocation supplies the refusal.
+                            Root recovery remains actual original, no manufactured
+                            owner/cut. Post-write observer3/full9 stay mandatory.
+                          Acceptance: one selected optimized native control,
+                            exact first error identity/spent claim/actual joins/
+                            cutoff/current bounds/storage ordering, source0/
+                            worker1/counter4; book/static hashes/normal commit.
                           Goal: lose actual original publication observer after
                             native registration/before write; retain same jobs/
                             claim/metadata/cut through original joined cleanup,
@@ -44054,7 +44097,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.3.3.3.3.2` | `pending` | Actual original post-metadata token/epoch cases pass: accepted StartChecked then registered native writer pause/replacement, native PermissionDenied with inner SessionChanged/joined writer/no Dispatch, same first error/spent claim/root joins/key Closed/full holds/zero reports. Next native pre-write observer loss2, then post-write3. Protected response/agreement4/terminal5/full9/public selection remain open; cleanup current2026-11-13T00:16:58Z |
+| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.3.3.3.3.3` | `pending` | Original pre-write publication observer loss/later fixture revocation passes: incomplete spent claim/native first cause without caller; canceled child cleanup with actual source/drain joined/writer held/key storage retained/slot close WouldBlock, recovered original joins/key Closed/full holds/zero reports. Next actual post-write observer loss3 with honest uncertainty/owned TLS. Protected response/agreement4/terminal5/full9/public selection remain open; cleanup current2026-11-13T00:16:58Z |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -81734,3 +81777,90 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   terminal5/full9. Derive review pages, normal hooks/commit/brief0/native handoff;
   no push/other-repository writes or full9 promotion.
 - Commit: REASONBRAID-REPAIR-1427 (leaf PEER-COLLAB.4.4.6.4.3.4.3.3.3.3.3.1).
+
+
+## Commit acceptance — PEER-COLLAB.4.4.6.4.3.4.3.3.3.3.3.2
+
+- Change record: 2026-11-13 | REASONBRAID-REPAIR-1428 | Retain original native source jobs and key storage after pre-write observer loss
+- Behavior: actual original full-body VM Call/source Ready/fresh fourth accepted
+  StartChecked reaches the registered native writer's before-write pause. Drop
+  the actual publication observer: incomplete spent claim/no first error/no
+  retry. Later fixture lease replacement supplies native PermissionDenied with
+  inner SessionChanged while no caller waits. Cancel original child cleanup
+  while actual source/drain are joined but writer remains held; returned key
+  loan/storage retained and actual CredentialSlot close WouldBlock observed.
+  Release writer/recover same actual joins; original root Joined/key Closed/
+  same first Arc/full holds/zero reports, no Dispatch written.
+- Limits: selected original observer-loss-plus-later-lease-replacement case;
+  cancellation itself proves no stop/non-delivery/unused/refund. No post-write
+  observer-loss qualification (mandatory sibling3), production guard/cut/policy/
+  API change, TLS/provider POST/response/answer/terminal/usage/real issuer/PG/
+  full9/public-selection proof. Parent3.3/parent3 remain active.
+- Documentation: current
+- [x] **ROOT CAUSE / REQUIREMENT** — previous turn is progress: clean7cd3b33f/
+  main ahead149/brief0/native handoff OK, original native token/epoch fences
+  pass and normal hooks225s. Read original publication/slot/registered native
+  before/after pause/first-error registry/loan-storage/key close guards, original
+  child and root cleanup ordering and affected book. Existing component-only
+  canceled writer/cleanup is not original Call/SQL custody qualification. Own
+  R1428 before code; daily cleanup current2026-11-13T00:16:58Z/not due.
+- [x] **FIX / ADDRESSED** — add one ignored actual-original native case using
+  existing pauses, same actively polled original publication, accepted metadata
+  before observer loss and known subsequent fixture revocation. No replacement
+  observer completes publication. Import exact native first cause via original
+  slot; restore only fixture lease, compare same error identity. Drive/drop
+  original child-cleanup future while writer's after pause holds actual native
+  guards, then inspect actual source/drain joined, writer unjoined, returned loan,
+  retained storage and actual slot close WouldBlock. Always release/recover
+  actual writer before final assertions; same original root later consumes
+  retained cleanup/results. Only cfgtest observation/control passthroughs and
+  test driver changed, no owner/grant/frame/key-byte/cut constructor.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical project_env cargo test
+  --release --locked -j1 -p reasonbraid-node --lib
+  original_mailbox_source_prewrite_observer_loss_retains_job_and_key_until_join
+  -- --ignored --nocapture --test-threads=1 exits0: one selected test passes
+  18.77s/308 filtered, optimized build1m23s/codegen4. Actual Ready remaining
+  11798ms/original first cut unchanged, four central checks. Exact incomplete/
+  once/native SessionChanged/PermissionDenied/same first Arc, canceled cleanup
+  pending2s with actual source/drain joined and writer held/storage retained/
+  close WouldBlock, recovered actual writer join/no Dispatch pass. Original
+  root returns Source PermissionDenied while reaching Joined, actual source0/
+  worker1/all original native handles before key Closed. No Rust edits after
+  pass/no repeated older banks/full regression/CI.
+- [x] **CLAIM CHECK** — full log/completed child0 receipt/inputs/ten frozen
+  sources/admission/events/readback.py/independent-readback.json retained at
+  target/mailbox-original-prewrite-loss_2026-11-13/confirmed-window-c83_wm8c/,
+  actual01:25:52–01:27:37Z. Independent readback exits0: all ten current source
+  bytes/hashes equal pre-run copies. Actual original fixture
+  target/mailbox-native-ready/prepared-01a1d284-2689-7e22-b6ee-006d43458367
+  retains input394410/request489416/full body65536/exact final user/max output
+  2048/private synthetic key/startup30000/Call15000. Both original/foreign
+  journals retain root1/10/2048/60 and call maxima1/10/2048/40/2097152/2097152,
+  same command/distinct original attempts/one intent/zero reports. No TLS state/
+  expected request/source-error.log. The actual no-error/incomplete observation
+  before later revocation falsifies treating cancellation as a failure or grant;
+  actual returned loan plus held storage/close refusal/source joins versus
+  unjoined writer falsifies equating process exit with native cleanup/key close.
+  Root/first error/full holds falsify retry, success or refund from lost observers.
+- [x] **RAM / QUIET WINDOW** — initial three14.399124/13.950180/14.610977GiB
+  available/pressure1. Actual first admission later refuses before launch at
+  5464489984B available; receipt child_exit null/no pid/no Cargo/VM, raw
+  target/mailbox-original-prewrite-loss_2026-11-13/native-loss-5_nid1sd/.
+  Fresh three4.842072/4.873657/4.839584GiB remain insufficient; request five-minute
+  quiet window with>=6.5GiB available, starting on confirmation. Director
+  explicitly answers Ready now for five minutes. Native readiness check starts
+  01:25:24Z/end01:30:24Z,12.363098/14.432190/14.127625GiB available. Actual guard
+  freshly admits8.065735/8.034546/7.901062GiB, expected6+.5 reserve, one own
+  material job/Cargo-j1/codegen4.104 samples used66.392771–82.697296%/pressure1,
+  no above90 trend/stop. Native terminal0 at01:27:37Z; director notified window
+  no longer needed immediately on observed completion, by01:28:11Z. No cause
+  attributed to host memory changes/no future-window or peak-bound inference.
+- [x] **PREMISES / LOCKSTEP** — review exactly four changed static Rust hashes
+  (main/dispatch/consumer/cell); selected501/source membership/other fields and
+  qualification IDs unchanged/no runtime permit. Canonical premise check0;
+  cached strip warning PID33734 is old output, not fresh LLVM failure. Book/live
+  snapshot/frontier/index/memory distinguish this selected pre-write observer
+  loss plus later revocation from still-mandatory post-write observer3 and
+  response4/terminal5/full9. Derive review pages/normal hooks/commit/brief0/
+  native handoff; no push or other-repository write.
+- Commit: REASONBRAID-REPAIR-1428 (leaf PEER-COLLAB.4.4.6.4.3.4.3.3.3.3.3.2).

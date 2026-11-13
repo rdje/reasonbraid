@@ -4898,8 +4898,22 @@ Dispatch bytes. Accepted metadata remains inspection DATA. Restoring the
 fixture lease cannot replace the first original error or recreate the spent
 claim. Source exit0, worker exit1 and the other original native joins precede
 key Closed; complete original/foreign holds and zero reports remain.
-Cancellation of publication observers before and after native writing still
-requires separate original-owner controls.
+
+An original-owner pre-write observer-loss control also passes. It accepts the
+fresh `StartChecked`, observes actual native registration, then drops the
+publication future while the writer is paused before its guards. The claim
+stays spent and incomplete, with no first failure yet. A subsequent fixture
+lease replacement supplies this run's native `PermissionDenied` with inner
+`SessionChanged`, retained even though the publication observer is gone.
+
+The control then drops an actual original child-cleanup observer while the
+source and drain are joined but the writer remains paused. The key loan has
+returned, actual key storage remains held, and attempting the original slot's
+close returns `WouldBlock`. Releasing the writer lets the same cleanup recover
+its joins; the original root reaches Joined and key Closed with the same first
+error, full holds and zero reports. No Dispatch is written. Cancellation alone
+establishes no non-delivery or refund; the later lease replacement supplies
+this refusal. Post-write publication observer loss remains separately owned.
 
 These selected controls exercise negative admission. A separate
 original-owner positive control now passes:
@@ -4928,7 +4942,7 @@ acceptance, answer or completion. This selected proof covers actual original
 synthetic transport and held stop, with controlled central HTTP and real
 SQLite. It qualifies no real provider/issuer/PG, response/answer/terminal,
 usage/refund or public selection. Later controls still need to cover canceled
-publication observers before and after native writing. Protected response, terminal accounting
+publication observers after native writing. Protected response, terminal accounting
 and full verification remain separately owned. Detailed actual receipts and readback are in
 `PEER-COLLAB.4.4.6.4.3.4.3.3.3.2.2.2`.
 

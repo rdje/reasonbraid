@@ -107,8 +107,12 @@ joins/key Closed, full holds and zero reports are verified. Two post-metadata
 original token/epoch replacement cases also pass: accepted StartChecked,
 registered native writer, then native PermissionDenied/inner SessionChanged,
 joined writer/no Dispatch, same first error/spent claim/root joins/key Closed/
-full holds/zero reports. Native observer cancellation before/after write,
-protected response/composed/terminal/full
+full holds/zero reports. Original pre-write publication observer loss followed
+by lease replacement also passes: incomplete spent claim, retained native first
+error without its observer, canceled child cleanup/source and drain joined/
+writer still held/key storage retained/slot close WouldBlock, then recovered
+original joins/key Closed/full holds/zero reports. Cancellation alone proves
+no non-delivery/refund. Post-write observer loss, protected response/composed/terminal/full
 qualification remain separately owned. The armed/held TLS fixture passes six native client controls with
 valid private CA, exact full diagnostic body, EOF/thread/socket/child cleanup and
 fresh lookup; it reads no selected provider key and mints no production owner.

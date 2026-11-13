@@ -58,6 +58,7 @@ enum ExecutionCase {
     SourceDispatchWaitCut,
     SourceDispatchNativePair,
     SourceDispatchNativeEpoch,
+    SourceDispatchNativeCanceled,
 }
 impl ExecutionCase {
     fn receives_call(self) -> bool {
@@ -83,6 +84,7 @@ impl ExecutionCase {
                 | Self::SourceDispatchWaitCut
                 | Self::SourceDispatchNativePair
                 | Self::SourceDispatchNativeEpoch
+                | Self::SourceDispatchNativeCanceled
         )
     }
     fn binds_inputs(self) -> bool {
@@ -110,6 +112,7 @@ impl ExecutionCase {
                 | Self::SourceDispatchWaitCut
                 | Self::SourceDispatchNativePair
                 | Self::SourceDispatchNativeEpoch
+                | Self::SourceDispatchNativeCanceled
         )
     }
     fn uses_source_dispatch(self) -> bool {
@@ -124,6 +127,7 @@ impl ExecutionCase {
                 | Self::SourceDispatchWaitCut
                 | Self::SourceDispatchNativePair
                 | Self::SourceDispatchNativeEpoch
+                | Self::SourceDispatchNativeCanceled
         )
     }
     fn native_dispatch_fence(self) -> bool {
@@ -142,6 +146,7 @@ impl ExecutionCase {
                 | Self::SourceDispatchWaitCut
                 | Self::SourceDispatchNativePair
                 | Self::SourceDispatchNativeEpoch
+                | Self::SourceDispatchNativeCanceled
         )
     }
 }
@@ -860,7 +865,8 @@ async fn run_case(
                     | ExecutionCase::SourceDispatchEpoch
                     | ExecutionCase::SourceDispatchWaitCut
                     | ExecutionCase::SourceDispatchNativePair
-                    | ExecutionCase::SourceDispatchNativeEpoch => {
+                    | ExecutionCase::SourceDispatchNativeEpoch
+                    | ExecutionCase::SourceDispatchNativeCanceled => {
                         let (left, right) = tokio::join!(
                             node.publish_mailbox_execution(&ready, &operator),
                             node.publish_mailbox_execution(&ready, &operator)
@@ -1084,7 +1090,8 @@ async fn run_case(
                             match case {
                                 ExecutionCase::SourceDispatchDenied
                                 | ExecutionCase::SourceDispatchNativePair
-                                | ExecutionCase::SourceDispatchNativeEpoch =>
+                                | ExecutionCase::SourceDispatchNativeEpoch
+                                | ExecutionCase::SourceDispatchNativeCanceled =>
                                     std::io::ErrorKind::PermissionDenied,
                                 ExecutionCase::SourceDispatchWaitCut =>
                                     std::io::ErrorKind::TimedOut,

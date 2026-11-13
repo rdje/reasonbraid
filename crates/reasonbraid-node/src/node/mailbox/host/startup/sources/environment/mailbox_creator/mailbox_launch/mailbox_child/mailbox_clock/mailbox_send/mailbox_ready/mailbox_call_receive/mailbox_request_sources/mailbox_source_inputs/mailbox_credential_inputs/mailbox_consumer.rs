@@ -265,6 +265,21 @@ impl PreparedMailboxHostConsumer {
         assert!(!self.jobs.process().dispatch_written());
     }
     #[cfg(test)]
+    pub(in crate::node::mailbox) fn dispatch_cleanup_retained_for_test(&self) -> bool {
+        let writer_pending = !self.jobs.dispatch_joined_for_control();
+        let source_joined = self.jobs.source_and_drain_joined_for_control();
+        let refused = matches!(self.credential.slot.close(),
+            Err(error) if error.kind() == io::ErrorKind::WouldBlock);
+        writer_pending
+            && source_joined
+            && refused
+            && self
+                .credential
+                .slot
+                .files
+                .storage_retained_after_loan_for_control()
+    }
+    #[cfg(test)]
     pub(in crate::node::mailbox) fn assert_dispatch_published_for_test(&self) {
         self.jobs.assert_dispatch_published_for_control();
     }

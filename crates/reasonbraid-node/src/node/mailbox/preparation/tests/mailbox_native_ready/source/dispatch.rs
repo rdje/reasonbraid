@@ -89,6 +89,129 @@ async fn original_mailbox_source_post_metadata_token_and_epoch_refuse_at_native_
     }
 }
 
+#[tokio::test]
+#[ignore = "optimized Rust, pinned assets/RAM admission; original native pre-write observer loss and retained cleanup"]
+async fn original_mailbox_source_prewrite_observer_loss_retains_job_and_key_until_join() {
+    let artifacts = std::env::var("REASONBRAID_NATIVE_MAILBOX_ARTIFACTS")
+        .expect("explicit pinned mailbox artifact");
+    let assets = std::env::var("REASONBRAID_NATIVE_GUEST_ASSETS")
+        .unwrap_or_else(|_| "target/harness-gateway-probes/assets".into());
+    crate::configuration_path::relative(&artifacts).unwrap();
+    crate::configuration_path::relative(&assets).unwrap();
+    run_case(
+        &assets,
+        &artifacts,
+        false,
+        Some(ExecutionCase::SourceDispatchNativeCanceled),
+    )
+    .await;
+}
+
+async fn cancel_before_native_write(
+    consumer: &crate::PreparedMailboxHostConsumer,
+    node: &crate::Node,
+) {
+    let cut = consumer.monotonic_deadline();
+    let (before, before_wait) = std::sync::mpsc::sync_channel(1);
+    let (proceed, before_release) = std::sync::mpsc::channel();
+    let (after, after_wait) = std::sync::mpsc::sync_channel(1);
+    let (release, after_release) = std::sync::mpsc::channel();
+    consumer.pause_dispatch_for_test(true, before, before_release);
+    consumer.pause_dispatch_for_test(false, after, after_release);
+    let mut publishing = Box::pin(node.publish_mailbox_source_dispatch(consumer));
+    let publication = &mut publishing;
+    let waiting = tokio::time::timeout(Duration::from_secs(2), async move {
+        loop {
+            if before_wait.try_recv().is_ok() {
+                break None;
+            }
+            tokio::select! {
+                result = publication.as_mut() => break Some(result),
+                _ = tokio::time::sleep(Duration::from_millis(1)) => {}
+            }
+        }
+    })
+    .await;
+    match waiting {
+        Ok(None) => {}
+        other => {
+            let _ = proceed.send(());
+            let _ = release.send(());
+            let result = match other {
+                Ok(Some(result)) => result,
+                _ => publishing.await,
+            };
+            panic!("actual registered pre-write pause required: {result:?}");
+        }
+    }
+    let accepted = matches!(
+        consumer
+            .source_dispatch_server_check_data()
+            .map(|data| data.result()),
+        Some(crate::MailboxWireMetadataResult::StartChecked { .. })
+    );
+    drop(publishing); // The actual original observer is lost; no substitute waiter.
+    let initially_no_failure = consumer.source_dispatch_failure().is_none();
+    let incomplete = matches!(
+        consumer.check_source_dispatch().await,
+        Err(MailboxHostError::SourceDispatchIncomplete)
+    );
+    let spent = matches!(
+        node.publish_mailbox_source_dispatch(consumer).await,
+        Err(MailboxHostError::SourceDispatchClaimed)
+    );
+    // Cancellation is not a stop or non-delivery proof. This subsequent
+    // fixture revocation drives a known native failure while nobody awaits it.
+    node.channel()
+        .install_lease_for_test("controlled-lost-observer-token".into(), 8);
+    let proceeded = proceed.send(());
+    let after_entered = tokio::time::timeout(Duration::from_secs(2), async move {
+        while after_wait.try_recv().is_err() {
+            tokio::time::sleep(Duration::from_millis(1)).await;
+        }
+    })
+    .await;
+    let first = consumer.source_dispatch_failure();
+    node.channel().install_lease_for_test(TOKEN.into(), 7);
+    let inspected = match consumer.check_source_dispatch().await {
+        Err(MailboxHostError::SourceDispatchFailed(cause)) => Some(cause),
+        _ => None,
+    };
+    let mut cleanup = Box::pin(consumer.finish_child_cleanup());
+    let pending = tokio::time::timeout(Duration::from_secs(2), &mut cleanup).await;
+    drop(cleanup); // Original registry retains its actual drain/writer handles.
+    let retained = consumer.dispatch_cleanup_retained_for_test();
+    let released = release.send(());
+    let recovered = consumer.finish_child_cleanup().await;
+    // Release and consume the original writer before asserting any witness.
+    assert!(accepted && initially_no_failure && incomplete && spent);
+    assert!(proceeded.is_ok() && after_entered.is_ok() && pending.is_err());
+    assert!(retained && released.is_ok() && recovered.is_err());
+    let first = first.expect("native failure retained despite lost publication observer");
+    let MailboxHostError::Source(error) = &*first else {
+        panic!("actual native source refusal required: {first:?}");
+    };
+    assert_eq!(error.kind(), std::io::ErrorKind::PermissionDenied);
+    let native = error
+        .get_ref()
+        .and_then(|cause| cause.downcast_ref::<Arc<std::io::Error>>())
+        .expect("actual retained native source error");
+    assert!(matches!(
+        native
+            .get_ref()
+            .and_then(|cause| cause.downcast_ref::<crate::MailboxExchangeError>()),
+        Some(crate::MailboxExchangeError::SessionChanged)
+    ));
+    assert!(Arc::ptr_eq(&first, &inspected.unwrap()));
+    assert!(Arc::ptr_eq(
+        &first,
+        &consumer.source_dispatch_failure().unwrap()
+    ));
+    consumer.assert_dispatch_refused_for_test();
+    assert_eq!(consumer.monotonic_deadline(), cut);
+    println!("mailbox original pre-write observer-loss witness: actual accepted StartChecked/registered native pause, publication observer dropped with incomplete spent claim/no first failure; later fixture revocation retains exact native PermissionDenied/SessionChanged without caller; cleanup observer dropped while source/drain actually joined, native writer still held, key storage retained after loan return/actual slot close WouldBlock; release/recovered original joins, no Dispatch/retry/new cut/refund");
+}
+
 async fn replace_after_native_registration(
     consumer: &crate::PreparedMailboxHostConsumer,
     node: &crate::Node,
@@ -205,6 +328,10 @@ pub(super) async fn run(
     assert!(consumer.source_dispatch_server_check_data().is_none());
     assert!(consumer.source_dispatch_failure().is_none());
     consumer.assert_no_dispatch_for_test();
+    if case == ExecutionCase::SourceDispatchNativeCanceled {
+        cancel_before_native_write(consumer, context.node).await;
+        return;
+    }
     if case == ExecutionCase::SourceDispatchTls {
         context.tls.as_deref_mut().unwrap().arm();
         context
@@ -364,7 +491,7 @@ pub(super) fn assert_closed(
         println!("mailbox original positive Dispatch joined: actual published native writer/source/clock/preparation/Ready/drain consumed before key Closed; source canceled before held TLS response release, first cut/full hold preserved; no response/answer/unused/refund");
         return;
     }
-    if case.native_dispatch_fence() {
+    if case.native_dispatch_fence() || case == ExecutionCase::SourceDispatchNativeCanceled {
         consumer.assert_dispatch_refused_for_test();
     } else {
         consumer.assert_no_dispatch_for_test();

@@ -43,6 +43,12 @@ impl CredentialCell {
     pub(super) fn is_closed(&self) -> bool {
         self.closed.load(Ordering::Acquire)
     }
+    #[cfg(test)]
+    pub(super) fn storage_retained_after_loan_for_control(&self) -> bool {
+        !self.is_closed()
+            && self.borrower.lock().unwrap().is_none()
+            && self.files.lock().unwrap().is_some()
+    }
     /// Stop admission/current use without waiting for a native loan or
     /// retiring its actual storage. Cleanup can now request source EOF/join.
     pub(super) fn stop(&self) {

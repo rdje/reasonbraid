@@ -61,6 +61,7 @@ enum ExecutionCase {
     SourceDispatchNativeCanceled,
     SourceDispatchPostWriteCanceled,
     SourceCompletionEof,
+    SourceCompletionTls,
 }
 impl ExecutionCase {
     fn receives_call(self) -> bool {
@@ -83,6 +84,7 @@ impl ExecutionCase {
                 | Self::SourceDispatchTls
                 | Self::SourceDispatchPostWriteCanceled
                 | Self::SourceCompletionEof
+                | Self::SourceCompletionTls
                 | Self::SourceDispatchPair
                 | Self::SourceDispatchEpoch
                 | Self::SourceDispatchWaitCut
@@ -113,6 +115,7 @@ impl ExecutionCase {
                 | Self::SourceDispatchTls
                 | Self::SourceDispatchPostWriteCanceled
                 | Self::SourceCompletionEof
+                | Self::SourceCompletionTls
                 | Self::SourceDispatchPair
                 | Self::SourceDispatchEpoch
                 | Self::SourceDispatchWaitCut
@@ -130,6 +133,7 @@ impl ExecutionCase {
                 | Self::SourceDispatchTls
                 | Self::SourceDispatchPostWriteCanceled
                 | Self::SourceCompletionEof
+                | Self::SourceCompletionTls
                 | Self::SourceDispatchPair
                 | Self::SourceDispatchEpoch
                 | Self::SourceDispatchWaitCut
@@ -141,7 +145,9 @@ impl ExecutionCase {
     fn uses_tls(self) -> bool {
         matches!(
             self,
-            Self::SourceDispatchTls | Self::SourceDispatchPostWriteCanceled
+            Self::SourceDispatchTls
+                | Self::SourceDispatchPostWriteCanceled
+                | Self::SourceCompletionTls
         )
     }
     fn native_dispatch_fence(self) -> bool {
@@ -878,6 +884,7 @@ async fn run_case(
                     | ExecutionCase::SourceDispatchTls
                     | ExecutionCase::SourceDispatchPostWriteCanceled
                     | ExecutionCase::SourceCompletionEof
+                    | ExecutionCase::SourceCompletionTls
                     | ExecutionCase::SourceDispatchPair
                     | ExecutionCase::SourceDispatchEpoch
                     | ExecutionCase::SourceDispatchWaitCut
@@ -1062,7 +1069,11 @@ async fn run_case(
                             .retained_credential_inputs()?
                             .retained_consumer()
                             .and_then(|consumer| {
-                                if case == ExecutionCase::SourceCompletionEof {
+                                if matches!(
+                                    case,
+                                    ExecutionCase::SourceCompletionEof
+                                        | ExecutionCase::SourceCompletionTls
+                                ) {
                                     consumer.source_completion_failure()
                                 } else {
                                     consumer.source_dispatch_failure()
@@ -1070,9 +1081,13 @@ async fn run_case(
                             })
                     },
                 );
-                let cleanup = if case == ExecutionCase::SourceDispatchPostWriteCanceled {
-                    // The same original child cleanup and actual TLS wait were
-                    // consumed while its native writer was observed below.
+                let cleanup = if matches!(
+                    case,
+                    ExecutionCase::SourceDispatchPostWriteCanceled
+                        | ExecutionCase::SourceCompletionTls
+                ) {
+                    // The selected control already consumed the actual TLS
+                    // wait. Complete/recover this same original root cleanup.
                     host.finish_local_startup_cleanup().await
                 } else if let Some(tls) = tls.as_mut() {
                     let inputs = credential_observer.as_ref().unwrap();

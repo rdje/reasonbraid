@@ -436,8 +436,11 @@ pub(super) async fn run(
     assert!(consumer.source_dispatch_server_check_data().is_none());
     assert!(consumer.source_dispatch_failure().is_none());
     consumer.assert_no_dispatch_for_test();
-    if case == ExecutionCase::SourceCompletionEof {
-        super::completed::run(consumer, context).await;
+    if matches!(
+        case,
+        ExecutionCase::SourceCompletionEof | ExecutionCase::SourceCompletionTls
+    ) {
+        super::completed::run(consumer, context, case).await;
         return;
     }
     if case == ExecutionCase::SourceDispatchNativeCanceled {
@@ -601,6 +604,14 @@ pub(super) fn assert_closed(
     case: ExecutionCase,
     first: Option<Arc<MailboxHostError>>,
 ) {
+    if case == ExecutionCase::SourceCompletionTls {
+        consumer.assert_native_dispatch_written_for_test();
+        assert!(first.is_none() && consumer.source_completion_failure().is_none());
+        assert!(consumer.source_dispatch_failure().is_none());
+        super::completed::assert_report(consumer);
+        println!("mailbox original positive completion root witness: actual source0/reader/source/drain/root joins and key Closed; immutable source extent/digest/known nullable counts retained, first cut/full holds unchanged; historical DATA grants no continuing source use/FIFO/outer terminal/refund");
+        return;
+    }
     if case == ExecutionCase::SourceCompletionEof {
         consumer.assert_native_dispatch_written_for_test();
         assert!(consumer.source_dispatch_failure().is_none());

@@ -40196,7 +40196,7 @@ silently promoted.
                       awaits; stop/cancel/root cleanup consume actual handle
                       before key retirement, no Host/slot backreference in job.
                   - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.3`
-                    Status: `active`
+                    Status: `done`
                     Decomposition before code:1 original once reception factory/
                       terminal current checks/retained agreement state and actual
                       source EOF refusal,2 actual positive source0/nullable report
@@ -40246,7 +40246,28 @@ silently promoted.
                         future frozen inputs. Failed16-source copies/full log/
                         receipt retained at target/mailbox-original-completed-eof_2026-11-13/recovered-headroom-ylvalqo2/.
                     - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.3.2`
-                      Status: `pending`
+                      Status: `done`
+                      Owner: REASONBRAID-REPAIR-1433 before changes; clean
+                        3a65b560/main ahead154/brief0/native handoff OK. Previous
+                        turn is progress: original EOF factory1/native control
+                        passes, normal hook retry258s after owned pointer-word
+                        repair; original positive source0 remains unqualified.
+                      Plan: add one actual original positive completion case;
+                        same Node/request/budget/source/Ready/Dispatch/TLS POST,
+                        register original completion future while response held,
+                        EOF-release actual TLS fixture/consume its child, await
+                        same original factory and actual source0/reader joins.
+                        Compare retained metadata to independently derived fixed
+                        synthetic stream bytes/digest and known1/1 counts as
+                        nullable Some values. Prove current completion succeeds
+                        although continuing source-liveness check now refuses;
+                        same cut/first error absent/claim spent/root joins/key
+                        Closed/full holds retained. Do not infer FIFO/guest or
+                        outer terminal5/accounting/unused/refund proof. Correct
+                        shared TLS diagnostic text to avoid claiming stop-before-
+                        release for this new positive case; old cases retain
+                        their own explicit ordering assertions. Parent3 closes
+                        only on actual positive pass; parent4 stays active.
                       Goal: real TLS release/actual fixed source0 and completed
                         metadata under original factory, nullable counts/extent/
                         digest/first cut/current budget agreement and actual
@@ -40263,6 +40284,10 @@ silently promoted.
                       no copied worker answer/lifecycle as outer completion.
                   - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.5`
                     Status: `pending`
+                    Include original nullable unknown/known-zero/over-bound
+                      report agreement and changed guard/first-error cases;
+                      physical wire coverage does not promote these as tested
+                      original-host faults. Full verification9 remains later.
                     Goal: composed changed owners/current gates/cut/refusal/
                       observer-loss/first-error native joins, coordinated with
                       actual terminal receiver5 and conservative full holds.
@@ -44259,7 +44284,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.4.3.2` | `pending` | Original completion factory passes1 actual EOF control: foreign/missing-Dispatch before claim, original source EOF/first cause/spent claim/all joins/key Closed/full holds/no completed report; published Dispatch remains historical success. Parent3 stays active for positive actual source0/nullable metadata agreement2. Protected body/FIFO4/composed5/original terminal5/full9/public selection separate; no quiet window needed after actual RAM recovery. Cleanup current2026-11-13T00:16:58Z |
+| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.4.4` | `pending` | Original completion agreement3 done: EOF refusal plus positive actual TLS/source0/native joins/current original factory, matching2024-byte SHA/Some1 counts/same cut/once/full holds/key Closed; source-liveness refusal does not invalidate terminal agreement. Next actual protected body/private producer reply/FIFO4; source metadata is not guest/outer terminal proof. Composed5/original terminal5/full9/public selection remain open. Cleanup current2026-11-13T00:16:58Z |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -82405,3 +82430,88 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   Retain failed full hook log commit-r1432.log, normal staged workflow retry
   required; runtime evidence unchanged.
 - Commit: REASONBRAID-REPAIR-1432 (leaf PEER-COLLAB.4.4.6.4.3.4.3.4.3.1).
+
+
+## Commit acceptance — PEER-COLLAB.4.4.6.4.3.4.3.4.3.2
+
+- Change record: 2026-11-13 | REASONBRAID-REPAIR-1433 | Qualify original source0 completion after actual held TLS release
+- Behavior: one original positive control registers/polls the same completion
+  future while actual source is live and TLS response held, EOF-releases and
+  joins actual fixture, then awaits unchanged future. Original source0/reader/
+  source native joins/current Node/request/budget/Dispatch/pin/first-cut agreement
+  yields matching fixed response extent/digest and known nullable counts1/1.
+  Source-liveness BrokenPipe after source0 coexists with successful current
+  terminal agreement. Same once claim/first cut/no first error; root remaining
+  jobs/worker1/key Closed/full holds/historical report retained. Production
+  factory/guards/protocol/limits unchanged, only five Rust test files changed.
+- Limits: source agreement only, synthetic fixed2024-byte response/knownSome1
+  counts. No private producer/body/FIFO/guest consumption/outer terminal5/
+  settlement/unused/refund/full9/public selection proof. Unknown/null/zero
+  physical wire controls remain separate; composed5 owns original report faults.
+  Parent3's required children1/2 done, parent4 active/next protected body4.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — previous turn is progress: clean3a65b560/main
+  ahead154/brief0/native handoff OK, original EOF factory1 passes/normal retry
+  hooks258s after owned pointer grammar repair. Read actual source publication/
+  CompletedResponse/native transport, original factory/current checks, selected
+  integration/TLS fixture EOF/hold/Child cleanup and relevant book/task scope.
+  Original source0/current agreement had no positive native proof; EOF/Dispatch
+  or copied labels cannot supply it. Own child2 before test changes.
+- [x] **ROOT CAUSE (WHY + WHERE)** — old original TLS controls intentionally
+  stop the source before fixture response release; they cannot qualify source0
+  or actual completion metadata. Existing TlsFixture.finish already releases
+  response through EOF and consumes exact child, so use it while source lives.
+  Shared TLS diagnostic text also implied stop-before-release for all calls;
+  make its wording ordering-neutral while old cases keep explicit assertions.
+- [x] **FIX / ADDRESSED** — new SourceCompletionTls case selects actual original
+  construction/Ready/Dispatch and valid private TLS fixture. Register/poll
+  actual Node completion future before response release, keep that exact future
+  through fixture EOF/actual native wait, require original completion and current
+  recheck, actual source0. Compare report with independently derived fixed
+  public response_case/response_stream2024 bytes/SHA, known Some1 counts. Demand
+  BrokenPipe from continuing source liveness while completion still checks;
+  no invented first error/changed cut/retry. Root path avoids double fixture
+  wait, checks source0/other actual joins/key Closed and immutable report.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical project_env cargo test
+  --release --locked -j1 -p reasonbraid-node --lib
+  original_mailbox_source_completion_releases_tls_and_agrees_after_source_exit
+  -- --ignored --nocapture --test-threads=1 exits0: one selected native case
+  passes17.32s/316filtered/build1m19/codegen4. Original factory positive/current
+  recheck/actual source0/native joins/claimed retry/absence of first error pass.
+  Root actual worker1/other joins precede key Closed; historical report remains
+  and full holds/zero reports unchanged. No Rust edits after pass/no broad
+  regression/CI/older native banks rerun between implementation slices.
+- [x] **CLAIM CHECK** — seventeen frozen inputs/full log/completed child0
+  receipt/admission/events/readback.py/independent-readback.json retained at
+  target/mailbox-original-completed-positive_2026-11-13/actual-source-zero-a12g1w1r/,
+  actual03:33:29–03:35:09Z. Independent readback0 matches current bytes/hashes to
+  pre-run copies, re-derives fixed response2024/SHA
+  9db12608c44a364c1731f3bf80222f57c1938a1ca9814fbe49c8c1e2817563ed
+  and compares actual source report/Some1 counts. Actual input394410/request489416
+  with complete65536 user body/maxoutput2048/startup30000/Call15000; exact TLS1.3
+  POST/body/auth/host/path/digest, one written response/no pre/post disconnects/
+  hold observed+released/no timeout/handler error/actual child+threads/lookup
+  consumed. No source error log. Both original/foreign read-only journals retain
+  root1/10/2048/60 and call1/10/2048/40/2097152/2097152, one intent/zero reports,
+  distinct actual attempts under same command. Fixture:
+  target/mailbox-native-ready/prepared-01a1d2f8-f104-7bd2-adb7-f818430d5955.
+  Actual source0 after held release and successful current completion despite
+  failed source liveness falsify treating continuing liveness/Dispatch alone as
+  terminal agreement. Metadata/fixture DATA still cannot prove FIFO/outer5.
+- [x] **RAM / PREMISES** — fresh native12.106461/12.099991/12.099060GiB,
+  guard11.827820/11.800262/11.852966GiB above6+.5 reserve; one own material job,
+  99 samples50.057030–57.929993%used/pressure1/no stop/quiet window required.
+  No earlier window approval reused. Exact five reviewed Rust test hashes,
+  selected507 membership/other fields/qualification IDs unchanged; canonical
+  premise check0/static only/no runtime permit. Cached PID33734 strip warning
+  remains historical output, no fresh loader/compiler failure.
+- [x] **LOCKSTEP / PARENT CLOSURE** — both required original agreement3 children
+  done with their own original EOF and actual positive source0 evidence; close
+  parent3 only. Parent4 active, next actual protected body/private producer/
+  FIFO4 before composed5/original terminal5/full host6/full9/public selection.
+  Book/live snapshot distinguish earlier canceled Dispatch TLS from new accepted
+  source metadata, known report counts from physical unknown/zero semantics,
+  source agreement from body/guest/outer/accounting proof. Update frontier/index/
+  MEMORY (literal frontier retained), derive pages/normal commit/brief0/native
+  handoff. Cleanup record current/not due, no push/other repository writes.
+- Commit: REASONBRAID-REPAIR-1433 (leaf PEER-COLLAB.4.4.6.4.3.4.3.4.3.2).

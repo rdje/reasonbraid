@@ -179,7 +179,9 @@ pub(super) async fn assert_root_closed(
             Err(MailboxHostError::CredentialInputsClosed)
         ));
     } else {
-        let expected_exit = if case.uses_tls()
+        let expected_exit = if case == ExecutionCase::SourceCompletionTls {
+            0
+        } else if case.uses_tls()
             || case == ExecutionCase::SourceDispatchWaitCut
             || case == ExecutionCase::SourceCompletionEof
         {

@@ -182,5 +182,5 @@ pub(super) fn assert_stopped(stopped: &Value) {
         assert_eq!(request[field], true, "actual TLS request {field}");
     }
     assert_eq!(request["credential_in_body"], false);
-    println!("mailbox original TLS witness: exact actual full VM request/auth/host/path/body over TLS1.3; response held until original source direct wait, fixture EOF release/native child/thread cleanup; responses_written={}, post_http_disconnects={}; no response/answer/usage/refund qualification",state["responses_written"],state["post_http_disconnects"]);
+    println!("mailbox original TLS witness: exact actual full VM request/auth/host/path/body over TLS1.3; response hold observed, fixture EOF release/native child/thread cleanup; responses_written={}, post_http_disconnects={}; this fixture observation grants no original response/answer/usage/refund qualification",state["responses_written"],state["post_http_disconnects"]);
 }

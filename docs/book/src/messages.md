@@ -3361,10 +3361,9 @@ key loan has returned while the paused reader still prevents key closure. The
 same retained reader then joins before storage closes. This refusal control
 observes source exit1, no completed metadata and no protected response.
 
-Original Node/request/budget/source agreement, positive source0 completion,
-protected-response integration and composed failures remain required. The
-original completion factory below passes one focused original-host EOF control;
-positive source0 agreement remains open.
+The original completion factory below now passes an original-host EOF control
+and a positive source0 agreement control. Protected-body/FIFO integration,
+composed failures and outer terminal completion remain required.
 No original completion, source use, usage charge or refund follows from labels.
 
 The Node's once-only completion factory takes the same original consumer:
@@ -3391,8 +3390,8 @@ Losing the observer leaves an incomplete spent claim and the original native
 jobs for cleanup. A later completion failure does not relabel an already
 published Dispatch as a failed publication. The optional response and usage
 tuples are historical DATA after agreement; they neither hash the protected
-body nor prove guest receipt, accounting, unused work or a refund. Positive
-source0 agreement and protected-body/FIFO qualification remain separately open.
+body nor prove guest receipt, accounting, unused work or a refund. Protected-body/
+FIFO qualification and outer terminal completion remain separately open.
 
 The original EOF control uses an actual Node, received Call, full request,
 budget binding, private source inputs, Ready and freshly published Dispatch.
@@ -3404,6 +3403,24 @@ first failure and every hold. The published Dispatch remains historical success.
 No completion response/usage tuple is returned. This control observes source
 exit1 and no TLS response fixture; it establishes no accepted protected response,
 positive source0 agreement, guest receipt, billing or refund.
+
+The positive control keeps the same source live while the TLS fixture holds
+its response. It registers and polls the original completion future, releases
+the fixture through EOF and joins that actual fixture child, then awaits the
+same completion future. The actual source exits zero and both original reader
+and source native jobs join before agreement. The report matches the fixed
+2,024-byte synthetic response and its independently derived SHA-256, with
+`Some((1, Some(1), Some(1)))` for calls, input and output counts. The first cutoff
+does not change and another receive remains claimed.
+
+After source exit, the continuing source-liveness check returns `BrokenPipe`;
+the original current completion check still succeeds. Root cleanup then joins
+the remaining jobs before closing the key, retains the historical report and
+leaves every original hold intact. This focused case exercises known counts of
+one; unknown/null/zero wire behavior has its separate physical controls, and
+composed original report faults remain scheduled. Protected body/FIFO delivery,
+guest consumption, outer terminal accounting and refunds are not established
+by source agreement.
 
 #### Prepare matched anonymous header custody
 

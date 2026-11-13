@@ -126,16 +126,22 @@ until the reader joins despite source/drain join and returned key loan. Source1/
 no completion DATA. The original Node completion factory now passes one actual
 EOF control: foreign-before-claim/missing-Dispatch refusal, retained first error/
 spent claim, source1/all root joins/key Closed/full holds/no response or usage
-tuple. Published Dispatch stays historical success. Positive source0 agreement,
-protected response/composed/terminal/full
+tuple. Published Dispatch stays historical success. One positive original source
+completion control also passes: same future pending while live source/TLS
+response held, fixture EOF release/join, actual source0/reader/source joins,
+matching2024-byte response digest and reported1/1 counts, current completion
+despite source-liveness BrokenPipe, same cut/once/root joins/key Closed/full
+holds. Protected body/FIFO/composed/outer terminal/full
 qualification remain separately owned. The armed/held TLS fixture passes six native client controls with
 valid private CA, exact full diagnostic body, EOF/thread/socket/child cleanup and
 fresh lookup; it reads no selected provider key and mints no production owner.
 Legacy Rust TLS launcher now retains a fresh private lookup through the actual
 child join; one focused native control passes explicit finish/Drop/listener and
 lookup cleanup without a VM/POST. Actual positive original integration is now
-separately exercised as above. Its fixture writes a response only after source
-exit/EOF release; that counter establishes no accepted response or completion. No
+separately exercised as above. The earlier Dispatch-only controls release their
+fixture response after canceled source exit; that counter establishes no
+accepted response. The new original source-completion control independently
+receives matching completion metadata after response release and source0. No
 production-runtime/accounting or public-selection qualification follows from
 these diagnostics, publication DATA or joined stop.
 Original private runtime/provider operator-file custody passes focused claim/

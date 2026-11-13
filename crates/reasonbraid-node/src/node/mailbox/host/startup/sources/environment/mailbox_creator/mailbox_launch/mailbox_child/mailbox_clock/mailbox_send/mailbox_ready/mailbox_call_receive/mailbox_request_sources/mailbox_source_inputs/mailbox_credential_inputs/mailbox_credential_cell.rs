@@ -205,6 +205,7 @@ impl CredentialBorrow<'_> {
 
 #[cfg(all(test, any(target_os = "macos", target_os = "linux")))]
 mod tests {
+    mod source_completed;
     mod source_dispatch;
     mod source_ready;
     use super::*;

@@ -6,6 +6,7 @@ use std::io;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 
+mod completed;
 mod dispatch;
 mod preparation;
 mod ready;
@@ -13,6 +14,10 @@ use super::mailbox_consumer::BoundInputs;
 
 pub(super) struct MailboxSourceJobs {
     // Actual thread handle drops/joins before terminal guards and key storage.
+    completed: OnceLock<Result<NativeJob, Arc<io::Error>>>,
+    completed_attempted: AtomicBool,
+    #[cfg(test)]
+    completed_pause: Mutex<Option<NativePause>>,
     dispatch: OnceLock<Result<NativeJob, Arc<io::Error>>>,
     ready: OnceLock<Result<NativeJob, Arc<io::Error>>>,
     preparation: OnceLock<Result<NativeJob, Arc<io::Error>>>,
@@ -80,6 +85,10 @@ impl MailboxSourceJobs {
         files.check()?;
         let process = MailboxSourceProcess::prepare(builder, endpoint)?;
         Ok(Arc::new(Self {
+            completed: OnceLock::new(),
+            completed_attempted: AtomicBool::new(false),
+            #[cfg(test)]
+            completed_pause: Mutex::new(None),
             dispatch: OnceLock::new(),
             dispatch_attempted: AtomicBool::new(false),
             dispatch_pin: OnceLock::new(),
@@ -448,6 +457,10 @@ impl MailboxSourceJobs {
                 Ok(job) => job.is_joined(),
                 Err(_) => true,
             })
+            && self.completed.get().is_none_or(|entry| match entry {
+                Ok(job) => job.is_joined(),
+                Err(_) => true,
+            })
             && self.process.joined_status().is_some()
     }
     /// Retain the native drain before awaiting all actual handles. Cleanup
@@ -522,11 +535,20 @@ impl MailboxSourceJobs {
         if let Err(error) = &dispatch {
             self.process.remember_shared(error.clone());
         }
+        let completed = match self.completed.get() {
+            Some(Ok(job)) => job.wait().await,
+            Some(Err(error)) => Err(error.clone()),
+            None => Ok(()),
+        };
+        if let Err(error) = &completed {
+            self.process.remember_shared(error.clone());
+        }
         let result = native
             .and(clock)
             .and(preparation)
             .and(ready)
             .and(dispatch)
+            .and(completed)
             .and(joined);
         match self.process.first_error() {
             Some(error) => Err(error),

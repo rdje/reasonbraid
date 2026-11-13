@@ -3345,8 +3345,25 @@ Three focused physical controls pass with actual Python encoding, fragmented
 private pipes, strict scalar/duplicate/nested/extent/EOF refusals, nullable
 counts and a witnessed EOF wait through the first cutoff. Every peer child is
 joined with its private empty Python lookup retained. These are physical DATA
-controls; retained native-job reception, original Node/request/budget/source
-agreement, protected-response integration and composed failures remain required.
+controls. The actual source process also has a retained native completion
+reader. It derives the Call and immutable cutoff from the same Ready/Dispatch
+path, registers its handle before reading, and retains metadata or its first
+failure before an observer can disappear. Only terminal file, input, key, lease
+and process guards enter its thread. Reception permits a naturally exited
+source; continuing process liveness is not a terminal receipt requirement.
+
+Cleanup closes registration, stops the physical source and joins this reader
+alongside the other actual jobs before key storage can retire. Two selected
+controls pass: missing Dispatch/closed registration cannot start a reader; an
+actual fixed source's incomplete completion stream preserves the first EOF
+failure after its observer is dropped. The source and drain have joined and the
+key loan has returned while the paused reader still prevents key closure. The
+same retained reader then joins before storage closes. This refusal control
+observes source exit1, no completed metadata and no protected response.
+
+Original Node/request/budget/source agreement, positive source0 completion,
+protected-response integration and composed failures remain required. The
+original consumer factory does not yet expose a completion owner.
 No original completion, source use, usage charge or refund follows from labels.
 
 #### Prepare matched anonymous header custody

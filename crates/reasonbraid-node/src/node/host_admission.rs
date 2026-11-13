@@ -27,7 +27,7 @@ pub use control::{
 };
 #[cfg(unix)]
 pub(in crate::node) use data_control::{
-    MailboxSourceControl, MailboxSourceReadyData, MailboxSourceStop,
+    MailboxSourceCompletedData, MailboxSourceControl, MailboxSourceReadyData, MailboxSourceStop,
 };
 
 mod finish;

@@ -119,8 +119,12 @@ close WouldBlock and recovered original joins/key Closed/full holds/zero reports
 Required selected startup/Ready/admission controls are complete. A Rust physical
 source-completion metadata reader now passes three selected actual Python/
 private-pipe controls, with closed full-Call/nullable count validation, terminal
-EOF and spent read through cutoff/stop/refusal. Physical DATA only; original
-native-job reception/agreement, protected response/composed/terminal/full
+EOF and spent read through cutoff/stop/refusal. A retained native completion
+reader now passes two selected controls: missing/closed registration and actual
+fixed-source EOF with observer loss, retained first cause and key storage held
+until the reader joins despite source/drain join and returned key loan. Source1/
+no completion DATA; original factory/agreement, positive source0 completion,
+protected response/composed/terminal/full
 qualification remain separately owned. The armed/held TLS fixture passes six native client controls with
 valid private CA, exact full diagnostic body, EOF/thread/socket/child cleanup and
 fresh lookup; it reads no selected provider key and mints no production owner.

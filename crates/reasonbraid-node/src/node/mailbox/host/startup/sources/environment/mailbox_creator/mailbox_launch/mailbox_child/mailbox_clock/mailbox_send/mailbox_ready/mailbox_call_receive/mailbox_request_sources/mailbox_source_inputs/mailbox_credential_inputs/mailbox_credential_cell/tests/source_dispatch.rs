@@ -37,7 +37,7 @@ with ExitStack() as inputs:
     bridge=inputs.enter_context(socket.socket(fileno=0))
     _rights(bridge,encode_capsule(call['scope_id'],call['sequence'],pins),fds,time.monotonic()+5)
 "#;
-struct Publisher {
+pub(super) struct Publisher {
     child: Option<Child>,
     wait_lost: bool,
     lookup: Fixture,
@@ -104,7 +104,7 @@ impl Publisher {
             stderr,
         }))
     }
-    fn finish(&mut self) {
+    pub(super) fn finish(&mut self) {
         if let Some(output) = self.consume().unwrap() {
             assert!(
                 output.status.success(),
@@ -133,7 +133,7 @@ impl Drop for Publisher {
     }
 }
 
-fn pin(channel: &NodeChannel) -> Arc<crate::channel::MailboxLeasePin> {
+pub(super) fn pin(channel: &NodeChannel) -> Arc<crate::channel::MailboxLeasePin> {
     Arc::new(
         channel
             .prepare_mailbox_exchange(
@@ -147,7 +147,7 @@ fn pin(channel: &NodeChannel) -> Arc<crate::channel::MailboxLeasePin> {
             .lease_pin(),
     )
 }
-fn source_key(path: &str, call: &Value, cut: Instant) -> Arc<CredentialCell> {
+pub(super) fn source_key(path: &str, call: &Value, cut: Instant) -> Arc<CredentialCell> {
     let root = reasonbraid_core::repository_root().unwrap();
     let raw = fs::read(
         root.join(call["work"].as_str().unwrap())
@@ -159,12 +159,12 @@ fn source_key(path: &str, call: &Value, cut: Instant) -> Arc<CredentialCell> {
         .unwrap();
     key
 }
-fn channel() -> NodeChannel {
+pub(super) fn channel() -> NodeChannel {
     let channel = NodeChannel::for_enrollment("http://127.0.0.1:1", NodeId::new().to_string());
     channel.install_lease_for_test("controlled-mailbox-dispatch-token".into(), 7);
     channel
 }
-fn port() -> (std::os::fd::OwnedFd, u16) {
+pub(super) fn port() -> (std::os::fd::OwnedFd, u16) {
     use rustix::net::{AddressFamily, SocketFlags, SocketType};
     let reserved = rustix::net::socket_with(
         AddressFamily::INET,
@@ -183,7 +183,7 @@ fn port() -> (std::os::fd::OwnedFd, u16) {
         std::net::SocketAddrV4::try_from(rustix::net::getsockname(&reserved).unwrap()).unwrap();
     (reserved, address.port()) // No listener/service: a Dispatch cannot reach HTTP.
 }
-async fn ready(
+pub(super) async fn ready(
     key: &Arc<CredentialCell>,
     fixture: &Fixture,
     inputs: Arc<BoundInputs>,

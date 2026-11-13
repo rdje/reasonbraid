@@ -1,6 +1,6 @@
 //! Terminal actual source process. No original Host/slot/native-job backreference.
 use super::{MailboxSourceBuilder, MailboxSourceEnvironment};
-use crate::node::host_admission::MailboxSourceReadyData;
+use crate::node::host_admission::{MailboxSourceCompletedData, MailboxSourceReadyData};
 use crate::node::host_admission::{MailboxSourceControl, MailboxSourceEndpoint, MailboxSourceStop};
 use crate::node::mailbox::PreparedMailboxHostCredentialStdin;
 use std::io;
@@ -24,6 +24,7 @@ pub(in crate::node) struct MailboxSourceProcess {
     startup: OnceLock<Result<(), Arc<io::Error>>>,
     clock_received: OnceLock<Instant>,
     ready_received: OnceLock<MailboxSourceReadyData>,
+    completed_received: OnceLock<MailboxSourceCompletedData>,
     dispatch_written: AtomicBool,
     #[cfg(test)]
     panic_after_publish: AtomicBool,
@@ -71,6 +72,7 @@ impl MailboxSourceProcess {
             startup: OnceLock::new(),
             clock_received: OnceLock::new(),
             ready_received: OnceLock::new(),
+            completed_received: OnceLock::new(),
             dispatch_written: AtomicBool::new(false),
             #[cfg(test)]
             panic_after_publish: AtomicBool::new(false),
@@ -299,6 +301,51 @@ impl MailboxSourceProcess {
     }
     pub(in crate::node) fn dispatch_written(&self) -> bool {
         self.dispatch_written.load(Ordering::Acquire)
+    }
+    /// Terminal reception uses the retained Ready/Dispatch, not continuing
+    /// process liveness: the actual source may already have exited normally.
+    pub(in crate::node) fn check_completion_call(
+        &self,
+        expected: &serde_json::Value,
+    ) -> io::Result<()> {
+        self.failure_result()?;
+        match self.startup_outcome() {
+            Some(Ok(())) => {}
+            Some(Err(error)) => return Err(io::Error::new(error.kind(), Retained(error))),
+            None => return Err(io::Error::from(io::ErrorKind::WouldBlock)),
+        }
+        if self.stop.is_stopped() {
+            return Err(io::Error::from(io::ErrorKind::BrokenPipe));
+        }
+        if !self.dispatch_written() {
+            return Err(io::Error::from(io::ErrorKind::WouldBlock));
+        }
+        self.ready_received
+            .get()
+            .ok_or_else(|| io::Error::from(io::ErrorKind::WouldBlock))?
+            .check_call(expected)?;
+        self.environment.check()?;
+        self.endpoint.check()
+    }
+    /// Fixed native reader only; retain physical DATA before its observer can
+    /// disappear. This does not establish source0, body agreement or accounting.
+    pub(in crate::node) fn receive_completed(
+        &self,
+        expected: &serde_json::Value,
+    ) -> io::Result<()> {
+        self.check_completion_call(expected)?;
+        let data = self
+            .control
+            .get()
+            .ok_or_else(|| io::Error::from(io::ErrorKind::WouldBlock))?
+            .receive_completed(expected, self.deadline())?;
+        self.completed_received
+            .set(data)
+            .map_err(|_| io::Error::other("source completion already retained"))?;
+        self.check_completion_call(expected)
+    }
+    pub(in crate::node) fn completed_data(&self) -> Option<&MailboxSourceCompletedData> {
+        self.completed_received.get()
     }
     pub(in crate::node) fn clock_received(&self) -> Option<Instant> {
         self.clock_received.get().copied()

@@ -40791,10 +40791,75 @@ silently promoted.
                               current frozen inputs and readback.py, do not reuse
                               older quiet permission. Full9 remains separate.
                         - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.2.3`
-                          Status: `pending`
+                          Status: `active`
+                          Decomposition before code:1 actual completed Call
+                            index association through mismatched private alias;
+                            2 original input association after native joins.
                           Goal: actual original input/Call association still
                             refuses changed bindings after native observations;
                             no copied labels can replace original owner/history.
+                          - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.2.3.1`
+                            Status: `done`
+                            Owner: REASONBRAID-REPAIR-1445 before code; clean
+                              450f3101/main ahead166/brief0/native handoff OK.
+                              Previous goal turn closes certificate native2 with
+                              actual two-case pass/readback0/quiet window released.
+                            Plan: accept actual original source0/worker0, derive
+                              only the existing private consumer alias, change
+                              its received-Call index from actual1 to absent2.
+                              Same actual Call slot/DATA/request/resources/jobs/
+                              original cutoff remain. Both current completions
+                              must CallReceiveIncomplete; report/usage/answer/no
+                              first failures remain. Original consumer checks
+                              still pass, claims stay spent, actual root/native/
+                              key/full holds/zero reports cleanup follows.
+                              No new slot/owner, registry mutation/raw FD/path
+                              constructor/callback or production behavior change.
+                            Result: native1pass/18.18s/build1m16; actual original
+                              source0/worker0 then fixed private alias index2/
+                              same actual Call slot/decoded sequence1/jobs/cut;
+                              both current completions CallReceiveIncomplete,
+                              exact historical data/no first errors preserved.
+                              Original current checks still pass, same once/cut/
+                              root/source0/worker0/key/all joins/full holds/reports0.
+                              Independent56-current-input/fixture/journal readback0.
+                              Wrong index only, original input2 remains pending.
+                            Checks: focused optimized ignored native case with
+                              node-only codegen2/default4/Cargo-j1/test-threads1/
+                              fresh3>=8GiB/guard/quiet only if needed; independent
+                              current source/fixture/journal readback and normal
+                              book/live/task/premise/commit workflow. Wrong Call
+                              index only; input2/other pointer branches separate.
+                            - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.2.3.1.1`
+                              Status: `deferred`
+                              Priority: P2; engineering owned, fix scheduled
+                                after current feature batch and before full9.
+                              Trigger: next affected acceptance-instrument work
+                                or full9 activation, whichever comes first.
+                              Defect: conditional FOCUSED CHECK evidence regex
+                                requires cargo immediately followed by test/
+                                check/clippy/fmt/build. A valid cargo --config
+                                ... test invocation is missed despite actual
+                                native success; R1445 normal hook blocks only
+                                TASK-ACCEPTANCE. Reproduce grep -E with the exact
+                                conditional pattern: native form exits1, actual
+                                cargo fmt form exits0. Impact: false refusal of
+                                qualified focused-check evidence, no runtime bug.
+                              Goal: recognize valid Cargo global-option command
+                                forms in their actual checked bullet, with
+                                controls retaining negative unticked/incidental/
+                                wrong-leaf refusals and normal doctrine schedule.
+                              Evidence: target/mailbox-current-call_2026-11-13/
+                                commit-workflow.log and
+                                evidence-signature-diagnostic.json. Current
+                                slice retains real native command/result and
+                                cites fresh cargo fmt --all -- --check0; no
+                                waiver, fabricated command or matcher weakening.
+                          - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.2.3.2`
+                            Status: `pending`
+                            Goal: actual original input association after native
+                              observations remains mandatory; wrong Call index1
+                              establishes no substitute input-owner proof.
                       - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.3`
                         Status: `pending`
                         Goal: actual original Node/current session/lease and
@@ -40844,6 +40909,10 @@ silently promoted.
           refusal/replay control; no real-provider/semantic/repository repair claim.
       - ID: `PEER-COLLAB.4.4.9`
         Status: `pending`
+        Prerequisite: close P2 acceptance Cargo-global-option recognition
+          repair PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.2.3.1.1 before activation;
+          actual passing native commands must be recognized without fabricated
+          invocations, weakened checked-bullet ownership or guard waivers.
         Goal: post-feature native/window/old-journal/recovery/rollback/fault
           qualification after agreed mailbox feature implementation, not between
           its slices. Broad CI/API/source38.3, remote38.4 and live4.3.4/4.6 separate.
@@ -44801,7 +44870,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.2.3` | `pending` | Selected/work certificate2 done: actual source0/worker0 then both current checks refuse exact resource causes, unchanged history/cut/once/root/key/full holds/zero reports. Quiet lower-concurrency native2pass/readback0, window released. Next original input/Call3, Node/session3/native-first-cause4; outer terminal/full9/public selection separate. Cleanup current2026-11-13T00:16:58Z |
+| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.2.3.2` | `pending` | Wrong Call-index1 passes after actual source0/worker0: both mismatched-alias current checks refuse/unchanged history/original checks still pass/root-key joins/full holds/reports0. Next original input association2, Node/session3/native-first-cause4; physical2/current3/outer terminal/full9/public selection stay open. Cleanup current2026-11-13T00:16:58Z |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -84010,3 +84079,95 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   runtime selection unqualified. Derive book views/normal COMMIT.md hooks/brief0/
   clean/native handoff before next slice. Cleanup current, no push due.
 - Commit: REASONBRAID-REPAIR-1444 (leaf PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.2.2.2).
+
+
+## Commit acceptance — PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.2.3.1
+
+- Change record: 2026-11-13 | REASONBRAID-REPAIR-1445 | Verify actual completed consumer refuses a mismatched received Call index
+- Behavior: one original native control accepts actual source0/worker0 first,
+  then probes a private alias retaining the same actual Call slot/decoded DATA/
+  native source jobs/cut, changing only its received index1 to absent2. Both
+  current completion checks refuse CallReceiveIncomplete, with exact historical
+  response/usage/answer and no invented first failures. Untouched original checks
+  still pass, same first cutoff/spent claims/root native joins/key closure/full
+  holds/zero outgoing reports. Fixed negative helper is cfg(test) only.
+- Limits: wrong received-Call index branch only. Original input association2 and
+  other binding branches, Node/session3/native-first-cause4, outer terminal/
+  accounting5/full9/runtime/public selection remain separately owned. No actual
+  registry mutation, synthetic slot/owner, raw FD/path/callback constructor,
+  production behavior change or new permission/refund authority.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — previous goal turn closes certificate native2 in
+  clean450f3101/main ahead166/brief0/native handoff OK. Read current MEMORY/task,
+  physical input/BoundInputs/Call receive/index/current source+worker guards,
+  alias construction, Call budget association, native fixture/root paths and
+  book limits. Decompose input/Call3 into wrong Call index1 and original input2
+  before code; own1 first. Sealed actual owner associations require a negative
+  alias probe, not a new owner constructed from copied labels or fake slots.
+- [x] **ROOT CAUSE (WHY + WHERE)** — PreparedMailboxHostReceivedCall.check_local
+  requires its actual retained slot at calls[sequence-1] after the original
+  source/worker native observations. The alias's scalar index is no substitute
+  for that original association. Current source completion reaches this through
+  original credential/input checks; worker completion also rechecks original
+  source and current credential/input resources. Historical getters retain
+  accepted DATA independently. No production bypass found; post-join coverage gap.
+- [x] **FIX / ADDRESSED** — add CompletedCallIndexChanged to existing native
+  protected-response and actual worker0/source0 root routes. Fixed cfg(test)
+  consumer probe uses existing consumer_alias with the actual source jobs, proves
+  same Call slot/DATA pointer/cut and actual decoded sequence1, changes only its
+  local handle index to2, asserts both actual current methods CallReceiveIncomplete.
+  Exact response/counts/answer pointer/no first failures remain. Caller verifies
+  original current checks still pass and claims/cut stay spent/unchanged. No
+  actual registry or original consumer state is modified; no restore needed.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical project_env cargo --config
+  profile.release.package.reasonbraid-node.codegen-units=2 test --verbose
+  --release --locked -j1 -p reasonbraid-node --lib original_mailbox_current_call_
+  -- --include-ignored --nocapture --test-threads=1 exits0:1pass/18.18s/
+  335filtered/build1m16. Actual source0/worker0/terminal-read/current Node/report/
+  answer agreement before probe; exact CallReceiveIncomplete for both mismatched
+  checks/history remains, original checks still pass/same cutoff/once claims.
+  Root actual source0/worker0/all reader/drain jobs join/key Closed/current worker
+  refuses while answer remains historical/full holds/zero reports. No Rust edit
+  after pass, no new compiler/loader warning/error. Broader banks not repeated;
+  full9 stays separately deferred. Fresh canonical project_env cargo fmt --all
+  -- --check exits0 after normal hook misses the valid global-option test form;
+  real native command/result above remain unchanged. Static check_guest_action_premises.py exits0:
+  515 unchanged paths/six reviewed Rust hashes (five tests/one cfg(test) helper),
+  other fields/qualification IDs unchanged; worker Python source hashes unchanged.
+- [x] **CLAIM CHECK** — completed child0 receipt/full log/56 pre-run frozen
+  selected source copies+hashes/admission/events/readback.py/readback.log/
+  independent-readback.json at target/mailbox-current-call_2026-11-13/joined-call-index-jsvm_w8p/,
+  actual09:15:10–09:16:48Z. Readback0 verifies all current selected inputs match
+  executed copies, full394410-byte envelope/65536 opaque input and exact489416-byte
+  TLS1.3 POST/auth/host/path/body/request SHA
+  413be2a77bc69c341c6e759f8fd489a6386387b79feea6c668afd0b211ea9826.
+  One held response/release/write/no disconnect/timeout/handler error, fixture
+  child/thread/empty lookup consumed/no source error. Response2024/SHA
+  9db12608c44a364c1731f3bf80222f57c1938a1ca9814fbe49c8c1e2817563ed,
+  usage1/Some1/Some1. Both journals retain full root1/10/2048/60 and call
+  1/10/2048/40/2097152/2097152, one intent/zero reports/same command/distinct
+  attempts/exact founding policy bytes+SHA. Alias refusal and original success
+  falsify copying its index as original permission; historical DATA equality
+  supplies no current authority. Private-state outcome is actual native Rust
+  assertion evidence; independent readback covers physical sources/TLS/journals.
+- [x] **RAM / TOOLING** — fresh admission12.964005/13.000198/12.960266GiB,
+  6GiB peak+2 reserve/node-only codegen2/release default4/Cargo-j1/test-threads1/
+  one own material job/above90-three-increasing guard.97 samples45.832507–
+  55.769539%used/pressure1/no stop. No quiet window held/reused. Wrapper preparation
+  initially appends already-frozen Call source twice and trips unique-input
+  assertion (exit1), then missing-wrapper invocation exits2 before cargo/VM.
+  Owned/fixed by adding only absent paths; successful wrapper/readback prove56
+  unique selected inputs. No native attempt/result claimed for those two errors.
+- [x] **LOCKSTEP** — book/live snapshot explain this exact wrong-index private
+  alias control and preserved originals/history/cleanup, with input2/other
+  branches/outer/full9 scope retained. Task/frontier/index/MEMORY next original
+  input2, physical2/input-Call3/current3 active. Derive book views and normal
+  COMMIT.md workflow/hooks/brief0/clean/native handoff before next slice.
+  Cleanup current, no push due, no other repository changes. Initial normal
+  hook exits1 only TASK-ACCEPTANCE; diagnostic proves Cargo-global-option
+  recognition gap. P2 repair owned at child1.1/scheduled before full9; fresh
+  formatting evidence fixes this slice's citation with no guard waiver. Retry1
+  passes acceptance but TREE-CLOSURE correctly requires the new deferred child
+  in qualification-review.md; add its exact limit/owner/trigger there and retain
+  both hook diagnostics. No code/native-result change or enforcement bypass.
+- Commit: REASONBRAID-REPAIR-1445 (leaf PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.2.3.1).

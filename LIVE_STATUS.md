@@ -173,8 +173,12 @@ then byte-identical private replacement/distinct inode: both current checks
 refuse their exact selected InvalidInput/work InvalidData resource causes,
 with historical report/usage/answer/no first failure/same cut/claims preserved;
 actual root/source0/worker0/key joins/full holds/zero reports. These are combined
-identity/version faults; isolated branches/input/Call/Node/session and first-
-cause composition remain open.
+identity/version faults. One post-join private alias Call-index control also
+passes: same actual slot/decoded sequence1/jobs/cut but probe index2 makes both
+current completions CallReceiveIncomplete; history/no first failures unchanged,
+untouched original checks still pass/same claims/cut/root-key joins/full holds/
+zero reports. No registry or owner mutation. Original input/other binding/Node/
+session and first-cause composition remain open.
 Selected protected-response integration now passes
 full65536 UTF8 acceptance and original observer loss, plus a final selected partial
 TLS-response refusal after correcting its test cleanup assertion. Actual original

@@ -7263,8 +7263,8 @@ Actual root cleanup joins source0/worker0 and every registered reader/drain job
 before key closure; the exact historical answer remains, with full holds and
 zero outgoing reports. This qualifies the combined request replacement/version
 fault after native success. Individual stamp versus named-reopen branches,
-certificate/input/Call/Node/session faults, outer accounting and full verification
-retain their separate owners. No new file or copied labels can reissue the
+remaining input/Call/Node/session faults, outer accounting and full verification
+retain their separate owners; selected certificate outcomes follow below. No new file or copied labels can reissue the
 original owner or grant work/refund permission.
 
 #### Recheck selected and work certificates after native completion
@@ -7292,10 +7292,36 @@ SHA and actual identities are recorded in `certificate-current-guard.json`.
 Equal content cannot replace the held original file identity/version.
 
 These qualify two combined file replacement/version faults after native success.
-Individual held-stamp versus named-reopen branches, original input/Call and
-Node/session faults, first-cause composition, outer accounting and full
+Individual held-stamp versus named-reopen branches, original input and other
+Call/Node/session associations, first-cause composition, outer accounting and full
 verification retain separate owners. Neither a new file nor accepted historical
 DATA reissues an owner, cutoff, work grant or refund permission.
+
+#### Recheck the received Call index after native completion
+
+One focused original-host control now accepts actual source0/worker0 first,
+then probes a private alias of that same completed consumer. The alias retains
+the actual Call slot, decoded sequence1 DATA, source jobs and original cutoff.
+Only its received Call index changes from1 to absent2; it creates no new slot or
+owner and changes no registry or original handle.
+
+| Handle after native completion | Current source and worker checks | Accepted history |
+| --- | --- | --- |
+| Actual original received index1 | Pass | Retained |
+| Private probe index2, same actual slot/DATA/jobs | Both refuse `CallReceiveIncomplete` | Unchanged |
+| Untouched original after the probe | Still pass under the same cutoff | Unchanged |
+
+The control verifies identical response extent/digest, usage and answer, with no
+invented first failure and both completion claims still spent. Root cleanup
+joins actual source0/worker0 and all registered jobs before key closure. Its
+accepted answer remains historical, with full holds and zero outgoing reports.
+
+This qualifies the mismatched received-index branch after native success. The
+private test probe accepts no supplied owner, index, path or callback and exposes
+no production constructor. Original input association, other binding branches,
+Node/session faults, first-cause composition, outer accounting and full
+verification remain separately owned. Copying a label or reading accepted history
+cannot substitute the original association or renew permission.
 
 ### Preserve a complete protected mailbox answer
 

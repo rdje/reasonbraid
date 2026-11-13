@@ -82,6 +82,49 @@ fn consumer_alias(
         jobs,
     }
 }
+#[cfg(test)]
+impl PreparedMailboxHostConsumer {
+    /// Fixed negative probe of existing actual owners only. No supplied owner,
+    /// index, path, callback or replacement slot; original registry is untouched.
+    pub(in crate::node::mailbox) async fn assert_completed_call_index_refused_for_test(&self) {
+        let mut mismatched = consumer_alias(&self.credential, self.jobs.clone());
+        let original = &self.credential.inputs.request.received;
+        let probe = &mut mismatched.credential.inputs.request.received;
+        assert_eq!(original.sequence, 1);
+        assert_eq!(original.data().sequence(), 1);
+        assert!(original.is_same_received_call(probe));
+        assert!(std::ptr::eq(original.data(), probe.data()));
+        probe.sequence = 2;
+        assert_eq!(
+            probe.data().sequence(),
+            1,
+            "actual decoded DATA is untouched"
+        );
+        assert_eq!(probe.monotonic_deadline(), original.monotonic_deadline());
+        assert!(Arc::ptr_eq(&self.jobs, &mismatched.jobs));
+        let report = self.source_completion_response_data().unwrap();
+        let usage = self.source_completion_usage_data().unwrap();
+        let answer = self.worker_completion_answer_data().unwrap();
+        for result in [
+            mismatched.check_source_completion().await,
+            mismatched.check_worker_completion().await,
+        ] {
+            assert!(
+                matches!(result, Err(MailboxHostError::CallReceiveIncomplete)),
+                "wrong original Call index must refuse: {result:?}"
+            );
+        }
+        assert_eq!(mismatched.source_completion_response_data(), Some(report));
+        assert_eq!(mismatched.source_completion_usage_data(), Some(usage));
+        assert!(std::ptr::eq(
+            mismatched.worker_completion_answer_data().unwrap(),
+            answer
+        ));
+        assert!(mismatched.source_completion_failure().is_none());
+        assert!(mismatched.worker_completion_failure().is_none());
+    }
+}
+
 impl PreparedMailboxHostCredentialInputs {
     #[cfg(test)]
     pub(in crate::node::mailbox) fn assert_no_native_consumer_for_test(&self) {

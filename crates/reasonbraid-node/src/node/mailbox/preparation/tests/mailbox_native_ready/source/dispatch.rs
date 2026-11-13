@@ -453,6 +453,7 @@ pub(super) async fn run(
             | ExecutionCase::CompletedRequestReplaced
             | ExecutionCase::CompletedSelectedCertificateReplaced
             | ExecutionCase::CompletedWorkCertificateReplaced
+            | ExecutionCase::CompletedCallIndexChanged
     ) {
         super::completed::run(consumer, context, case).await;
         return;
@@ -649,6 +650,7 @@ pub(super) fn assert_closed(
                 | ExecutionCase::CompletedRequestReplaced
                 | ExecutionCase::CompletedSelectedCertificateReplaced
                 | ExecutionCase::CompletedWorkCertificateReplaced
+                | ExecutionCase::CompletedCallIndexChanged
         )
     {
         consumer.assert_native_dispatch_written_for_test();

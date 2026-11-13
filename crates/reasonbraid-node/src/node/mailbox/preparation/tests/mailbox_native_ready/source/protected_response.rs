@@ -104,6 +104,10 @@ pub(super) async fn run(
         super::completion_current_guards::certificate_replaced(consumer, context, case).await;
         return;
     }
+    if case == ExecutionCase::CompletedCallIndexChanged {
+        super::completion_current_guards::call_index_changed(consumer, context).await;
+        return;
+    }
     if case.over_bound_usage() {
         let Err(MailboxHostError::SourceCompletionFailed(first)) =
             super::completed::receive_after_release(consumer, context).await

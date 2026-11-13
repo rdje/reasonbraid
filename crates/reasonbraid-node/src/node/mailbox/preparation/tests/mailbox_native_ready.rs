@@ -75,6 +75,7 @@ enum ExecutionCase {
     CompletedRequestReplaced,
     CompletedSelectedCertificateReplaced,
     CompletedWorkCertificateReplaced,
+    CompletedCallIndexChanged,
 }
 impl ExecutionCase {
     fn protected_response(self) -> bool {
@@ -91,6 +92,7 @@ impl ExecutionCase {
                 | Self::CompletedRequestReplaced
                 | Self::CompletedSelectedCertificateReplaced
                 | Self::CompletedWorkCertificateReplaced
+                | Self::CompletedCallIndexChanged
         )
     }
     fn nullable_usage(self) -> bool {
@@ -976,6 +978,7 @@ async fn run_case(
                     | ExecutionCase::CompletedRequestReplaced
                     | ExecutionCase::CompletedSelectedCertificateReplaced
                     | ExecutionCase::CompletedWorkCertificateReplaced
+                    | ExecutionCase::CompletedCallIndexChanged
                     | ExecutionCase::SourceDispatchPair
                     | ExecutionCase::SourceDispatchEpoch
                     | ExecutionCase::SourceDispatchWaitCut
@@ -1177,6 +1180,7 @@ async fn run_case(
                                         | ExecutionCase::CompletedRequestReplaced
                                         | ExecutionCase::CompletedSelectedCertificateReplaced
                                         | ExecutionCase::CompletedWorkCertificateReplaced
+                                        | ExecutionCase::CompletedCallIndexChanged
                                 ) {
                                     consumer.source_completion_failure()
                                 } else {
@@ -1202,6 +1206,7 @@ async fn run_case(
                         | ExecutionCase::CompletedRequestReplaced
                         | ExecutionCase::CompletedSelectedCertificateReplaced
                         | ExecutionCase::CompletedWorkCertificateReplaced
+                        | ExecutionCase::CompletedCallIndexChanged
                 ) {
                     // The selected control already consumed the actual TLS
                     // wait. Complete/recover this same original root cleanup.
@@ -1294,6 +1299,7 @@ async fn run_case(
                             | ExecutionCase::CompletedRequestReplaced
                             | ExecutionCase::CompletedSelectedCertificateReplaced
                             | ExecutionCase::CompletedWorkCertificateReplaced
+                            | ExecutionCase::CompletedCallIndexChanged
                     ) {
                     0
                 } else if case == ExecutionCase::Publish || case.receives_call() {

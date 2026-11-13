@@ -39583,7 +39583,7 @@ silently promoted.
                       Actual root drains complete/incomplete key cells after
                       jobs/direct waits. Source launch/grant/paid/full stay open.
                 - ID: `PEER-COLLAB.4.4.6.4.3.4.3.3`
-                  Status: `active`
+                  Status: `done`
                   Goal: actual publisher/source eight-lease handoff, producer
                     preparation/Ready agreement and fresh original per-call
                     Node/SQL/server grant, with native refusal/cancel joins.
@@ -39715,7 +39715,7 @@ silently promoted.
                       read-only toolchain dependency, current book and normal
                       commit. No qualification from absence of warnings alone.
                   - ID: `PEER-COLLAB.4.4.6.4.3.4.3.3.3`
-                    Status: `active`
+                    Status: `done`
                     Decomposition before code: original admission refusals and
                       canceled initial SQL1; actual positive fresh grant/Dispatch
                       with owned real TLS POST fixture2; waited cut/pair/epoch/
@@ -39931,7 +39931,7 @@ silently promoted.
                         current after waits, exact POST arrival/native writer
                         and joins, no permission from Ready or copied metadata.
                     - ID: `PEER-COLLAB.4.4.6.4.3.4.3.3.3.3`
-                      Status: `active`
+                      Status: `done`
                       Decomposition before code: actual captured token/epoch
                         replacement1, original SQL wait across first cutoff2,
                         native registration/publication observer cancellation3.
@@ -39992,7 +39992,7 @@ silently promoted.
                           real physical timeout versus caller expiry honestly;
                           no manufactured source owner or deadline extension.
                       - ID: `PEER-COLLAB.4.4.6.4.3.4.3.3.3.3.3`
-                        Status: `active`
+                        Status: `done`
                         Decomposition before code: post-metadata native token/
                           epoch fence1, native pre-write observer loss2, native
                           post-write observer loss3. All remain mandatory; earlier
@@ -40077,7 +40077,34 @@ silently promoted.
                             claim/metadata/cut through original joined cleanup,
                             without inventing successful publication or refund.
                         - ID: `PEER-COLLAB.4.4.6.4.3.4.3.3.3.3.3.3`
-                          Status: `pending`
+                          Status: `done`
+                          Owner: REASONBRAID-REPAIR-1429 before code; clean
+                            8455df79/main ahead150/brief0/native handoff OK.
+                            Previous turn is progress: actual pre-write observer
+                            loss/cleanup/storage control passes; normal hooks228s.
+                            Prior five-minute quiet window released, no standing
+                            approval for another material job/window.
+                          Plan: own existing valid TLS fixture/CA/listener before
+                            startup/key, same full VM Call/source Ready/fresh
+                            fourth StartChecked. Pause actual registered writer
+                            after native write/guards, drop original publication
+                            future; assert accepted metadata/native bytes but
+                            original claim incomplete/spent/no first error.
+                            Observe exact TLS POST after observer loss, hold
+                            response, drive actual original child cleanup until
+                            source1/drain joined but writer still held/key storage
+                            retained/slot close WouldBlock. Cancel cleanup wait,
+                            release actual writer/fixture EOF, consume fixture/
+                            same original joins; root Joined/key Closed while
+                            original publication remains incomplete/no first
+                            failure/full holds/zero reports. Native bytes/POST
+                            never reconstruct publication or grant refund.
+                          Acceptance: one selected optimized native run, exact
+                            input/TLS/readback/actual jobs/cut/current/once/storage
+                            ordering; no response/client acceptance/accounting/
+                            full9/public-selection shortcut. Close satisfied
+                            admission ancestors only from their actual required
+                            children/evidence; response/agreement4 remains next.
                           Goal: lose actual original publication observer after
                             native write; retain same jobs/first cause/uncertainty/
                             full holds through actual joins/key retirement, with
@@ -44097,7 +44124,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.3.3.3.3.3` | `pending` | Original pre-write publication observer loss/later fixture revocation passes: incomplete spent claim/native first cause without caller; canceled child cleanup with actual source/drain joined/writer held/key storage retained/slot close WouldBlock, recovered original joins/key Closed/full holds/zero reports. Next actual post-write observer loss3 with honest uncertainty/owned TLS. Protected response/agreement4/terminal5/full9/public selection remain open; cleanup current2026-11-13T00:16:58Z |
+| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.4` | `pending` | Actual post-write observer loss passes: exact original TLS POST despite incomplete spent publication/no first error/native written bytes; source1/drain joined with writer held/key storage/close WouldBlock, recovered original joins/key Closed/full holds/zero reports. Required selected startup/Ready/admission descendants complete. Next protected response/agreement4 with original terminal receiver5 coordination; full9/public selection remain open; cleanup current2026-11-13T00:16:58Z |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -81864,3 +81891,104 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   response4/terminal5/full9. Derive review pages/normal hooks/commit/brief0/
   native handoff; no push or other-repository write.
 - Commit: REASONBRAID-REPAIR-1428 (leaf PEER-COLLAB.4.4.6.4.3.4.3.3.3.3.3.2).
+
+
+## Commit acceptance — PEER-COLLAB.4.4.6.4.3.4.3.3.3.3.3.3
+
+- Change record: 2026-11-13 | REASONBRAID-REPAIR-1429 | Preserve original publication uncertainty after native Dispatch and observer loss
+- Behavior: actual original full-body VM Call/source Ready/fresh fourth accepted
+  StartChecked reaches registered writer's after-write pause. Drop original
+  publication observer: accepted metadata/native written bytes yet original
+  claim incomplete/spent/no first error. Exact original TLS POST arrives.
+  Original child cleanup observes source1/drain joined while writer/key storage
+  remain held/slot close WouldBlock; cancel cleanup observer, release writer/
+  fixture EOF and recover actual joins. Original root Joined/key Closed while
+  check_source_dispatch remains incomplete/no invented first error/full holds/
+  zero reports. Selected startup/Ready/admission required descendants close.
+- Limits: selected synthetic original transport/observer-loss mechanics with
+  controlled central HTTP/real SQLite. Fixture response write1 after source
+  join/EOF proves no client acceptance. No response/answer/completion/terminal/
+  usage/refund/real provider/issuer/PG/full9/public-selection qualification;
+  protected response/agreement4 and terminal receiver5 remain mandatory.
+- Documentation: current
+- [x] **ROOT CAUSE / REQUIREMENT** — previous turn is progress: clean8455df79/
+  main ahead150/brief0/native handoff OK, actual pre-write observer-loss/storage
+  control passes and normal hooks228s; previous confirmed window released.
+  Read original DispatchSlot published flag, actual NativeJob retained handle/
+  result, before/after writer guards, current/cut/first-error/key storage gates,
+  original child/root cleanup and unchanged TLS fixture CLI/one-second hold.
+  Earlier positive TLS with publication observer retained and earlier pre-write
+  observer loss cannot establish actual post-write loss. R1429 owns before code;
+  read source-admission parent requirements/required descendants and book.
+- [x] **FIX / ADDRESSED** — extend only ignored native driver/cfgtest probes.
+  Reuse valid TLS fixture/CA/OS port before startup/key creation; diagnostic
+  expected request comes from actual original VM Call, never a source owner.
+  Actively poll same publication to actual after-write pause, observe written
+  unjoined writer, then drop future before original slot publication. Check
+  incomplete/spent/no first error before real TLS arrival. Drive/drop actual
+  original child cleanup with<=500ms witness (renews no cut or fixture hold),
+  source/drain actually joined but writer held/key loan returned/storage held/
+  original slot close WouldBlock. Release actual writer and fixture before
+  assertions, consume actual fixture wait/lookup/thread cleanup/recover same
+  original joins. Rename private native-written assertion to avoid implying
+  original publication completion; production guards/policies/APIs unchanged.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical project_env cargo test
+  --release --locked -j1 -p reasonbraid-node --lib
+  original_mailbox_source_postwrite_observer_loss_preserves_uncertainty_through_tls_and_join
+  -- --ignored --nocapture --test-threads=1 exits0: one selected test passes
+  16.60s/309 filtered, optimized build1m23s/codegen4. Actual source Ready
+  remaining12268ms/immutable cuts unchanged/four central checks. Native write
+  before observer drop, accepted metadata/incomplete once/no first error, exact
+  TLS arrival/source1-before-release/retained storage/WouldBlock/canceled cleanup/
+  recovered native writer and original root joins pass. Root cleanup succeeds
+  as cleanup only, original publication stays SourceDispatchIncomplete after
+  root/key Closed; no invented native first failure. Source1/worker1, all actual
+  original jobs consumed. No Rust edits after pass/no repeated earlier banks/
+  full regression/CI; source private trace is read, not inferred.
+- [x] **CLAIM CHECK** — full bank.log/completed child0 receipt/inputs/eleven
+  frozen sources/admission/events/readback.py/independent-readback.json retained
+  at target/mailbox-original-postwrite-loss_2026-11-13/postwrite-loss-44vbbqks/,
+  actual01:44:48–01:46:30Z. Independent readback exits0: all eleven current
+  source bytes/hashes equal pre-run copies. Actual fixture
+  target/mailbox-native-ready/prepared-01a1d295-7b91-7352-8aa2-e80370f25687
+  retains input394410/request489416/full body65536/exact original final user/
+  max output2048/private synthetic envelope/startup30000/Call15000. One actual
+  TLSv1.3 POST matches auth/path/Host/content-type/body; request/expected/TLS
+  body SHA d1ef33521e10a18cf77da4febb42c65fa44fea3fc844df223d67aadf929ac148.
+  Private CA/expected permissions600, fixture stderr empty/lookup empty/all
+  threads consumed/hold released/no timeout/errors. State responses_written1/
+  post_http_disconnects0 only after observed original source join/EOF release,
+  no client response accepted. Private source trace at dispatch_completed
+  retains Refused live original mailbox source startup required; no persisted
+  lower monitor disposition/no invented native first error. Both original/
+  foreign journals retain root1/10/2048/60 and call maxima1/10/2048/40/2097152/
+  2097152, same command/distinct attempts/one intent/zero reports. Native writer
+  joined/written with original publication still incomplete falsifies bytes/
+  metadata as completion; actual joins/full holds falsify unused/refund.
+- [x] **PARENT ACCEPTANCE / NEXT** — bounded current subtree review identifies
+  all required children. R1417 actual original endpoint/header/clock/startup
+  cancellation; R1418 actual prep/work certificate/eight files/producer Ready;
+  R1419 loader repair; R1420 original denial/revoke/canceled SQL; R1421–1424
+  owned TLS fixture/lookup repair/actual positive grant/POST/held stop; R1425
+  captured-exchange token/epoch fences; R1426 actual SQL wait across first cut;
+  R1427 native post-metadata token/epoch fences; R1428 original pre-write
+  observer loss/later revocation/retained key and R1429 actual post-write loss.
+  Each has its own consumed focused receipt/limits; no old bank rerun or broad
+  verification claimed. Required leaf3.3.3 and admission ancestors3.3/3/outer
+  source startup-Ready-admission parent close on these scoped records. Original
+  response/agreement PEER-COLLAB.4.4.6.4.3.4.3.4 is next; broader composition/
+  terminal5/complete host6/full9 and public selection remain open.
+- [x] **RAM / PREMISES / LOCKSTEP** — initial native6.313950/6.333221/6.301468GiB
+  below6.5, no material job then. Independent preparation followed by fresh
+  native7.252136/7.239258/7.241516GiB recovers headroom; actual guard re-admits
+  8.381821/8.421692/8.393280GiB, expected6+.5 reserve/one own material job/
+  Cargo-j1/codegen4.102 samples used41.888364–78.664335%/pressure1/no above90
+  trend/stop. No quiet request needed or old approval reused; no cause/peak
+  bound/future admission inferred. Review exactly four static hashes (main/
+  source/dispatch/consumer), selected501/source membership/other fields and
+  qualification IDs unchanged/no runtime permit. Canonical static check0;
+  cached strip warning PID33734 is old output, not fresh LLVM failure.
+  Book/live snapshot/frontier/index/memory align selected parent closure with
+  still-open response/agreement4/terminal5/full9. Derive review pages/normal
+  hooks/commit/brief0/native handoff; no push or other-repository write.
+- Commit: REASONBRAID-REPAIR-1429 (leaf PEER-COLLAB.4.4.6.4.3.4.3.3.3.3.3.3).

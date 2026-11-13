@@ -280,8 +280,12 @@ impl PreparedMailboxHostConsumer {
                 .storage_retained_after_loan_for_control()
     }
     #[cfg(test)]
-    pub(in crate::node::mailbox) fn assert_dispatch_published_for_test(&self) {
+    pub(in crate::node::mailbox) fn assert_native_dispatch_written_for_test(&self) {
         self.jobs.assert_dispatch_published_for_control();
+    }
+    #[cfg(test)]
+    pub(in crate::node::mailbox) fn native_dispatch_pending_write_for_test(&self) -> bool {
+        !self.jobs.dispatch_joined_for_control() && self.jobs.process().dispatch_written()
     }
     #[cfg(test)]
     pub(in crate::node::mailbox) fn source_exit_for_test(&self) -> Option<i32> {

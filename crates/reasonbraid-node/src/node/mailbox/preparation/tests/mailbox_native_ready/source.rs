@@ -178,10 +178,7 @@ pub(super) async fn assert_root_closed(
             Err(MailboxHostError::CredentialInputsClosed)
         ));
     } else {
-        let expected_exit = if matches!(
-            case,
-            ExecutionCase::SourceDispatchTls | ExecutionCase::SourceDispatchWaitCut
-        ) {
+        let expected_exit = if case.uses_tls() || case == ExecutionCase::SourceDispatchWaitCut {
             1
         } else if case.uses_source_dispatch()
             || matches!(
@@ -198,6 +195,16 @@ pub(super) async fn assert_root_closed(
             .unwrap()
             .assert_stopped_native_jobs_for_test(expected_exit);
         println!("mailbox original source direct-wait witness: actual native source exit={expected_exit}, case={case:?}");
+        if case == ExecutionCase::SourceDispatchPostWriteCanceled {
+            assert!(matches!(
+                credential
+                    .retained_consumer()
+                    .unwrap()
+                    .check_source_dispatch()
+                    .await,
+                Err(MailboxHostError::SourceDispatchIncomplete)
+            ));
+        }
         if case.uses_source_dispatch() {
             dispatch::assert_closed(&credential.retained_consumer().unwrap(), case, first);
         }

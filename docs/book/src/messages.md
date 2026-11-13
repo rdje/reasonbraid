@@ -4913,7 +4913,7 @@ close returns `WouldBlock`. Releasing the writer lets the same cleanup recover
 its joins; the original root reaches Joined and key Closed with the same first
 error, full holds and zero reports. No Dispatch is written. Cancellation alone
 establishes no non-delivery or refund; the later lease replacement supplies
-this refusal. Post-write publication observer loss remains separately owned.
+this refusal.
 
 These selected controls exercise negative admission. A separate
 original-owner positive control now passes:
@@ -4941,10 +4941,37 @@ EOF releases its hold. That socket-write counter establishes no client
 acceptance, answer or completion. This selected proof covers actual original
 synthetic transport and held stop, with controlled central HTTP and real
 SQLite. It qualifies no real provider/issuer/PG, response/answer/terminal,
-usage/refund or public selection. Later controls still need to cover canceled
-publication observers after native writing. Protected response, terminal accounting
-and full verification remain separately owned. Detailed actual receipts and readback are in
+usage/refund or public selection. Detailed actual receipts and readback are in
 `PEER-COLLAB.4.4.6.4.3.4.3.3.3.2.2.2`.
+
+A separate original-owner post-write observer-loss control now passes. It owns
+the same valid TLS fixture before startup/key creation, accepts the fresh fourth
+`StartChecked`, then pauses the actual registered writer after Dispatch bytes
+and its write guards. Dropping the publication future leaves the original
+claim spent and incomplete, with no invented first error. The exact original
+TLS1.3 POST still arrives; native bytes cannot finish the lost publication.
+
+While the fixture holds its response, actual original child cleanup observes
+source exit1 and joined drain, with the native writer still held. The key loan
+has returned but storage remains; actual slot close refuses `WouldBlock`.
+The cleanup observer is dropped, then the writer and fixture are released.
+The same original jobs are recovered and joined before key Closed. After root
+cleanup, `check_source_dispatch()` still returns `SourceDispatchIncomplete`;
+full original/foreign holds and zero reports remain. In this run the fixture
+writes one response after the source has joined and EOF releases its hold;
+that counter establishes no client acceptance or completion.
+
+| Observation in the post-write loss control | What it establishes |
+| --- | --- |
+| Native writer joined with Dispatch written | Actual native I/O occurred. |
+| Exact TLS POST arrived | The original request reached the fixture. |
+| Original publication remains incomplete | Written bytes do not reconstruct the lost publication. |
+| All original jobs joined and key Closed | Cleanup completed; full holds still represent uncertainty. |
+
+The required selected source startup, Ready and admission controls are now
+complete. Protected response/agreement, terminal accounting, full verification
+and public selection remain separately owned. No usage or refund follows from
+these native transport and cleanup observations.
 
 The positive-boundary fixture now has an owned isolated test CLI at
 `scripts/tests/mailbox_source_tls_fixture.py`. It creates a private synthetic TLS

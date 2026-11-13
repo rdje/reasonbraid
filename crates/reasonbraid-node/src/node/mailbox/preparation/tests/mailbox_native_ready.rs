@@ -59,6 +59,7 @@ enum ExecutionCase {
     SourceDispatchNativePair,
     SourceDispatchNativeEpoch,
     SourceDispatchNativeCanceled,
+    SourceDispatchPostWriteCanceled,
 }
 impl ExecutionCase {
     fn receives_call(self) -> bool {
@@ -79,6 +80,7 @@ impl ExecutionCase {
                 | Self::SourceDispatchRevoked
                 | Self::SourceDispatchCanceled
                 | Self::SourceDispatchTls
+                | Self::SourceDispatchPostWriteCanceled
                 | Self::SourceDispatchPair
                 | Self::SourceDispatchEpoch
                 | Self::SourceDispatchWaitCut
@@ -107,6 +109,7 @@ impl ExecutionCase {
                 | Self::SourceDispatchRevoked
                 | Self::SourceDispatchCanceled
                 | Self::SourceDispatchTls
+                | Self::SourceDispatchPostWriteCanceled
                 | Self::SourceDispatchPair
                 | Self::SourceDispatchEpoch
                 | Self::SourceDispatchWaitCut
@@ -122,12 +125,19 @@ impl ExecutionCase {
                 | Self::SourceDispatchRevoked
                 | Self::SourceDispatchCanceled
                 | Self::SourceDispatchTls
+                | Self::SourceDispatchPostWriteCanceled
                 | Self::SourceDispatchPair
                 | Self::SourceDispatchEpoch
                 | Self::SourceDispatchWaitCut
                 | Self::SourceDispatchNativePair
                 | Self::SourceDispatchNativeEpoch
                 | Self::SourceDispatchNativeCanceled
+        )
+    }
+    fn uses_tls(self) -> bool {
+        matches!(
+            self,
+            Self::SourceDispatchTls | Self::SourceDispatchPostWriteCanceled
         )
     }
     fn native_dispatch_fence(self) -> bool {
@@ -534,7 +544,8 @@ async fn run_case(
             .unwrap();
     }
     // The fixture owns its CA/listener before original startup or key read.
-    let mut tls = (execution == Some(ExecutionCase::SourceDispatchTls))
+    let mut tls = execution
+        .is_some_and(ExecutionCase::uses_tls)
         .then(|| tls::TlsFixture::start(fixture.path()));
     let fixture_port = tls.as_ref().map_or(4313, tls::TlsFixture::port);
     if execution.is_some_and(ExecutionCase::uses_credential) {
@@ -861,6 +872,7 @@ async fn run_case(
                     | ExecutionCase::SourceDispatchRevoked
                     | ExecutionCase::SourceDispatchCanceled
                     | ExecutionCase::SourceDispatchTls
+                    | ExecutionCase::SourceDispatchPostWriteCanceled
                     | ExecutionCase::SourceDispatchPair
                     | ExecutionCase::SourceDispatchEpoch
                     | ExecutionCase::SourceDispatchWaitCut
@@ -1047,7 +1059,11 @@ async fn run_case(
                             .source_dispatch_failure()
                     },
                 );
-                let cleanup = if let Some(tls) = tls.as_mut() {
+                let cleanup = if case == ExecutionCase::SourceDispatchPostWriteCanceled {
+                    // The same original child cleanup and actual TLS wait were
+                    // consumed while its native writer was observed below.
+                    host.finish_local_startup_cleanup().await
+                } else if let Some(tls) = tls.as_mut() {
                     let inputs = credential_observer.as_ref().unwrap();
                     let consumer = inputs
                         .retained_credential_inputs()
@@ -1126,9 +1142,7 @@ async fn run_case(
                         1
                     } else if case == ExecutionCase::SourceDispatchWaitCut {
                         3
-                    } else if case.refuses_source_dispatch()
-                        || case == ExecutionCase::SourceDispatchTls
-                    {
+                    } else if case.refuses_source_dispatch() || case.uses_tls() {
                         4
                     } else if case.binds_inputs() {
                         3

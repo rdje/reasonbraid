@@ -40688,7 +40688,7 @@ silently promoted.
                             independent equal-byte/different-inode/source/hash/
                             journal readback, book/live/task/premises/normal commit.
                         - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.2.2`
-                          Status: `active`
+                          Status: `done`
                           Owner: REASONBRAID-REPAIR-1443 before changes; clean
                             11b5d130/main ahead164/brief0/native handoff OK.
                           Plan: two original native cases accept actual source0/
@@ -40701,10 +40701,10 @@ silently promoted.
                             once claims/first cutoff/root joins/full holds persist.
                             Combined replacement/version scope, no branch-isolation
                             or original ownership reconstructed from equal bytes.
-                          Admission:08:40:45Z guarded wrapper refuses before
+                          Historical admission:08:40:45Z wrapper refuses before
                             child spawn (child_exit null), first headroom5.262
                             GiB then followup3.974GiB. No cargo/VM test attempted.
-                            Fresh five-minute quiet-window request pending; older
+                            Fresh five-minute quiet request was pending; older
                             reply acknowledged/released, never reused as a grant.
                             Raw receipt target/mailbox-current-certificate_2026-11-13/
                             joined-certificates-w0gw40xb/ and followup retained.
@@ -40732,17 +40732,60 @@ silently promoted.
                               all other fields unchanged/check0. Types/native
                               runtime pending2; no cargo child ever spawned.
                           - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.2.2.2`
-                            Status: `blocked`
-                            Owner: next REASONBRAID-REPAIR-1444 before execution.
+                            Status: `done`
+                            Owner: REASONBRAID-REPAIR-1444 before execution;
+                              clean c10a4f5a/main ahead165/brief0/prior native
+                              handoff OK. Previous goal turn made progress:
+                              implementation1 committed/formatting0 only.
+                            Defect owned/fixed here: recorded retry label
+                              joined-certificates-retry exceeds the wrapper's
+                              24-character limit; invocation exits1 before
+                              output directory/admission/child. Correct both
+                              resume pointers to joined-certs-retry (18 chars);
+                              actual invocation below must verify the repair.
+                            First admitted attempt:08:52:35–08:54:00Z,
+                              admission13.272156/13.217453/13.323654GiB;
+                              guard85 samples stops after90.929286/91.089694/
+                              91.110166% used, child-2/cooperative stop/no tests.
+                              Native census0/no project jobs. Post-stop3.142GiB/
+                              pressure2; two other clippy-driver processes still
+                              present (read-only snapshot, no interference).
+                              Raw joined-certs-retry-snqrim1p/ and
+                              post-stop-host.json retained at parent.
+                            Quiet retry: user confirms fresh five-minute window
+                              with>=8GiB/other Rust builds paused. Lower only
+                              node package codegen4→2, retain dependency4/Cargo-j1/
+                              test-threads1. Offline cargo metadata with package
+                              config exits0; retry wrapper run-control-two-codegen.py
+                              uses fresh3>=8GiB/6GiB peak+2GiB reserve/same guard.
+                              Actual receipt/log must prove outcome; no pass yet.
+                            Admission recovery:08:51:52Z actual8.644821GiB/
+                              pressure1; fresh three samples still required.
+                              Pending quiet request withdrawn, no window held
+                              or old permission reused. Material run remains
+                              single-worker/guarded under original bounds.
                             Goal: run exact two ignored certificate controls with
                               actual source0/worker0, both current refusals and
                               unchanged history/root/key/full-hold/zero-report
                               joins; consume native receipt/log/fixture readback.
-                            Blocker: fresh three samples>=6.5GiB required; first
+                            Result: optimized native2pass/37.02s/build1m22,
+                              actual source0/worker0 before each same-byte
+                              certificate replacement; selected current checks
+                              Source InvalidInput/exact protected-source cause,
+                              work current checks Source InvalidData/exact bound
+                              certificate cause. Histories/no first failures/cut/
+                              once/root/key/full holds/zero reports preserved.
+                              Independent53-current-input/fixture/journal readback0.
+                              Quiet window released09:00:26Z/all jobs consumed.
+                              No production change, combined version/identity
+                              fault only; isolated branches/full9 remain separate.
+                            Historical blocker (resolved by quiet/lower retry):
+                              fresh three samples>=6.5GiB required; first
                               admission5.262GiB/no child, later3.974 then3.710GiB/
-                              pressure2. Fresh five-minute window asked; pending.
-                            Resume: wrapper target/mailbox-current-certificate_2026-11-13/
-                              run-control.py label joined-certificates-retry;
+                              pressure2. Window was pending before quiet retry.
+                            Historical pre-retry recipe (superseded by result):
+                              target/mailbox-current-certificate_2026-11-13/
+                              run-control.py label joined-certs-retry;
                               release/codegen4/Cargo-j1/test-threads1/one own
                               material job/above90-three-increasing guard. Review
                               current frozen inputs and readback.py, do not reuse
@@ -44758,7 +44801,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.2.2.2` | `blocked` | Certificate controls implemented/formatting0 only; native type/runtime2 blocked by RAM (<6.5GiB), no child spawned. Fresh five-minute window pending. Then input/Call3, Node/session3/native-first-cause4; outer terminal/full9/public selection separate. Cleanup current2026-11-13T00:16:58Z |
+| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.2.3` | `pending` | Selected/work certificate2 done: actual source0/worker0 then both current checks refuse exact resource causes, unchanged history/cut/once/root/key/full holds/zero reports. Quiet lower-concurrency native2pass/readback0, window released. Next original input/Call3, Node/session3/native-first-cause4; outer terminal/full9/public selection separate. Cleanup current2026-11-13T00:16:58Z |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -83879,3 +83922,91 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   normal COMMIT.md hook/brief0/clean/native handoff before waiting. Cleanup
   current, no push, full9/public/runtime/outer accounting qualification unchanged.
 - Commit: REASONBRAID-REPAIR-1443 (leaf PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.2.2.1).
+
+
+## Commit acceptance — PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.2.2.2
+
+- Change record: 2026-11-13 | REASONBRAID-REPAIR-1444 | Verify selected and work certificate identity after original source and worker completion
+- Behavior: both implemented certificate controls now pass actual optimized native
+  execution. Source0/worker0 and accepted original report/answer precede equal-byte
+  selected/work name replacement. Both current completion checks refuse exact
+  resource causes; report/usage/answer and absent first failures remain unchanged,
+  with the same cutoff/spent claims and actual root/native/key cleanup/full holds/
+  zero outgoing reports. Certificate implementation1/native2/parent2 close.
+- Limits: two combined identity/version replacement faults, not isolated held-stamp
+  versus named-reopen branches. Original input/Call3, Node/session3/native-first-
+  cause4, outer terminal/accounting5/full9/runtime/public selection remain open.
+  No production source changes or new grant/owner/charge/refund permission.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — previous goal turn makes implementation progress:
+  c10a4f5a/main ahead165/brief0/native handoff OK, Rust type/runtime still pending.
+  Re-read actual MEMORY/frontier/Git and host RAM. Own native2 before execution,
+  reactivate only after observed8.644821GiB/pressure1 and fresh guarded samples.
+  The old quiet request is withdrawn rather than reused. Correct the recorded
+  25-character retry label (helper refuses before output/admission/child) to
+  joined-certs-retry, which reaches actual guarded admission; both pointers fixed.
+- [x] **ROOT CAUSE (WHY + WHERE)** — original physical guards are rechecked after
+  accepted native completion: selected HeldConfiguration refuses InvalidInput/
+  invalid protected operator configuration source; bound MailboxWorkCertificate
+  refuses InvalidData/bound private mailbox work certificate required. Equal
+  certificate bytes supply no retained identity/version. No production bypass
+  found. First admitted compilation hits the documented host RAM stop condition;
+  post-stop census proves own jobs gone while two other clippy-driver processes
+  remain. This diagnoses host contention without attributing all memory to them.
+- [x] **FIX / ADDRESSED** — user confirms a fresh five-minute quiet window with
+  >=8GiB/other Rust builds paused. Retry lowers only the node package to two
+  codegen units, retaining release default4/Cargo-j1/test-threads1/same pinned
+  artifacts/same two tests/same first runtime cuts/above90-three-increasing guard.
+  Offline cargo metadata accepts the package override without compiling. Actual
+  verbose rustc invocation confirms -C codegen-units=2;195 dependencies Fresh,
+  current full logs contain no fresh compiler/loader warning/error. No Rust
+  source edits since implementation commit. No memory-performance comparison
+  claimed: host quietness and compiler concurrency both changed.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical project_env cargo --config
+  profile.release.package.reasonbraid-node.codegen-units=2 test --verbose
+  --release --locked -j1 -p reasonbraid-node --lib
+  original_mailbox_current_certificate_ -- --include-ignored --nocapture
+  --test-threads=1 exits0:2pass/37.02s/333filtered/build1m22. Each actual original
+  source0/worker0/terminal reader/current Node agreement passes before mutation;
+  both current checks then refuse exact selected/work resource causes. Historical
+  report/usage/answer remain exact, no first failure invented, cutoff unchanged/
+  both claims spent. Root source0/worker0/all actual native/read/drain jobs join
+  before key Closed; current worker refuses/history remains/full holds/reports0.
+  No repeated older banks/broad CI; full9 stays separately deferred.
+- [x] **CLAIM CHECK** — actual completed child0 receipt/full log/53 pre-run frozen
+  selected sources+hashes/admission/events/independent-readback.json/readback.py/
+  readback.log at target/mailbox-current-certificate_2026-11-13/joined-certs-low-htriljcz/,
+  actual08:58:18–09:00:21Z. Independent readback0 checks all current selected inputs
+  against executed copies. Each actual1135-byte selected/work certificate equals
+  its original TLS fixture and retained original/replacement files; relative
+  paths, same repository volume/private0600/single link/distinct actual inodes
+  match recorded certificate-current-guard.json. Selected certificate SHA
+  a90b4bcfb9fb59bed12efcca32a212cc41454526878072e69be8fbba1a8f4b22;
+  work-case certificate SHA
+  f63dcc730f4742da30c563f77d781b87eda802220951cc8a3020166c3ecef2da.
+  Each full394410-byte original envelope/65536 opaque input matches its exact
+  489416-byte TLS1.3 POST/auth/host/path/body, one response release/write/no
+  disconnect/timeout/handler error/empty lookup+thread joins/no source error.
+  Response2024/SHA9db12608c44a364c1731f3bf80222f57c1938a1ca9814fbe49c8c1e2817563ed,
+  calls1/inputSome1/outputSome1. Both journals retain full root1/10/2048/60 and
+  call1/10/2048/40/2097152/2097152, one intent/zero outgoing reports/same command/
+  distinct attempts and exact immutable founding policy bytes/SHA. Equal-byte
+  rejection falsifies content-only acceptance; unchanged history falsifies it
+  as continuing current authority. Combined replacement/version scope only.
+- [x] **RAM / DURABILITY** — first admitted run joined-certs-retry-snqrim1p/
+  actually starts08:52:35Z with13.272156/13.217453/13.323654GiB, stops08:54:00Z
+  after90.929286/91.089694/91.110166% rising used,85 samples/child-2/cooperative
+  stop/no test results. Full receipt/log/events retained and native census0;
+  post-stop-host.json records3.142212GiB/pressure2 and read-only process totals.
+  User-confirmed quiet retry fresh samples13.711685/13.697906/13.686691GiB meet
+  6GiB+2 reserve/one own material job/node2/default4/Cargo-j1/test-threads1;
+  122 samples42.867978–70.995776% used/pressure1/no stop. Quiet window released
+  immediately09:00:26Z. Native census exits0/handoff OK/all project jobs gone.
+  No old approval reused, no other repository/process changed. Static premise
+  record/code hashes unchanged from R1443; no new manifest churn or runtime permit.
+- [x] **LOCKSTEP** — book/live snapshot replace implementation-only pending claims
+  with these actual two focused outcomes and retained limits. Advance task/index/
+  MEMORY to original input/Call3, keep physical2/current3 active and full9/outer/
+  runtime selection unqualified. Derive book views/normal COMMIT.md hooks/brief0/
+  clean/native handoff before next slice. Cleanup current, no push due.
+- Commit: REASONBRAID-REPAIR-1444 (leaf PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.2.2.2).

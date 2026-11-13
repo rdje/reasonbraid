@@ -7267,30 +7267,35 @@ certificate/input/Call/Node/session faults, outer accounting and full verificati
 retain their separate owners. No new file or copied labels can reissue the
 original owner or grant work/refund permission.
 
-#### Certificate checks after native completion: controls implemented
+#### Recheck selected and work certificates after native completion
 
-Two ignored native controls are implemented for the selected certificate and
-its bound work copy. Each starts from the original accepted source and worker
-helpers, retains the old certificate file and creates a byte-identical private
-replacement on the same volume with a different inode. Their assertions require:
+Two focused original-host controls now pass for the selected certificate and
+its bound work copy. Each accepts the actual original source0 report and worker0
+answer, retains the old certificate file and creates a byte-identical private
+replacement on the same volume with a different inode.
 
-| Replaced file | Expected current source and worker refusal |
+| Replaced file | Observed current source and worker refusal |
 | --- | --- |
 | Selected `certificate.pem` | `Source InvalidInput`: invalid protected operator configuration source |
 | Actual work `certificate.pem` | `Source InvalidData`: bound private mailbox work certificate required |
 
-Both cases also assert unchanged accepted response, usage and answer, absent
-first failures, the same cutoff and spent claims, followed by actual root/native/
-key cleanup with full holds and zero outgoing reports. The saved
-`certificate-current-guard.json` contains relative paths, byte extent, SHA and
-actual old/new file identities for readback.
+The accepted response extent/digest, usage and answer remain unchanged, with
+absent first failures, the same first cutoff and spent completion claims. Actual
+root cleanup consumes source0/worker0 and every registered reader/drain job before
+key closure; current worker agreement then refuses while its answer remains
+historical. Both journals retain their full holds and zero outgoing reports.
 
-**Validation is pending.** Formatting passes, but RAM admission refused before
-starting any Rust build or VM. Neither Rust types nor these native outcomes have
-been verified. The separately owned native task must consume the actual results
-before these assertions become qualified behavior. These are combined file
-replacement/version controls; isolated guard branches, original input/Call and
-Node/session faults, outer accounting and full verification remain open.
+Independent readback verifies each 1,135-byte certificate against the selected,
+work and original TLS fixture content, with private0600 single-link files on the
+repository volume and distinct old/new inodes. Saved relative paths, byte extent,
+SHA and actual identities are recorded in `certificate-current-guard.json`.
+Equal content cannot replace the held original file identity/version.
+
+These qualify two combined file replacement/version faults after native success.
+Individual held-stamp versus named-reopen branches, original input/Call and
+Node/session faults, first-cause composition, outer accounting and full
+verification retain separate owners. Neither a new file nor accepted historical
+DATA reissues an owner, cutoff, work grant or refund permission.
 
 ### Preserve a complete protected mailbox answer
 

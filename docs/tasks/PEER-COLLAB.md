@@ -40519,10 +40519,74 @@ silently promoted.
                         Node agreement and root cleanup, with no invented usage
                         from totals/details or implicit hold release.
                     - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.5.2`
-                      Status: `pending`
+                      Status: `active`
+                      Owner: REASONBRAID-REPAIR-1439 before changes; clean
+                        52c8658a/main ahead160/brief0/native handoff OK. Previous
+                        goal turn progress: actual unknown/zero original source
+                        agreement1 and required lossless status rotation committed.
+                      Plan: closed held TLS reports input11/output1 or input1/
+                        output2049 against actual original10/2048 maxima. Actual
+                        source0/native report keeps exact unclamped values/extent/
+                        digest; original Node completion must refuse with first
+                        SourceCompletionRefused, spent claim/no accepted getters.
+                        Worker factory returns same source first Arc before its
+                        claim, root retains cause through key close/native joins,
+                        full holds/one intent/zero outgoing reports. Add only
+                        cfg(test) observation of actual retained physical report;
+                        no source/status/count/receipt constructor or policy change.
+                      Checks: focused fixed packet/TLS controls, then guarded
+                        optimized two-case original bank/fresh6GiB+.5 reserve/
+                        Cargo-j1, independent saved SSE/current-source/journal
+                        readback. Current guards3/native-first-fault4/full9 and
+                        outer terminal/report/accounting5 remain separately owned.
+                      Resource admission: original-over-bounds-fih2656a refuses
+                        at first native reading2.651718GiB, actual receipt
+                        child_exit null/no Cargo/VM at2026-11-13T07:11:08Z.
+                        Fresh follow-up2.674545/2.674255/2.675873GiB remains
+                        below6+.5 reserve. Requested five-minute quiet window
+                        starting on confirmation; do not reuse earlier released
+                        window or treat elapsed time as approval. Provider19/
+                        actual new TLS2 pass; Rust format0, type/runtime pending.
+                        Review7 existing Rust+fixture Python hashes/514 paths/
+                        other fields unchanged; source-premise and worker-source
+                        checks0, compiled worker107/source50 snapshots unchanged.
                       Goal: actual over-bound source report refuses original
                         completion with first cause/spent claim/native joins,
                         full holds/no report/no worker acceptance; no clamping.
+                      Resource-driven decomposition before commit: implementation
+                        1 can complete with focused actual fixture checks and
+                        Rust syntax; actual original type/native verification2
+                        remains blocked by RAM. COMMIT.md explicitly permits
+                        implementation-only syntax gating with named later owner.
+                        Parent2 stays active and unqualified; this does not close
+                        the original-refusal objective or substitute fixture DATA.
+                      - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.5.2.1`
+                        Status: `done`
+                        Owner: REASONBRAID-REPAIR-1439, implementation transferred
+                          from parent2's pre-edit ownership after actual resource
+                          refusal; no work was unowned. Fixed over-input/output
+                          packets, actual TLS controls, candidate original Node/
+                          source refusal tests and cfg(test) physical observation.
+                        Goal: implement exact over-bound fixture/test support
+                          without production source/Node/budget semantics change.
+                        Acceptance: provider19/new actual TLS2 and Rust syntax
+                          pass; type/runtime explicitly pending child2. Book and
+                          memory retain original-host qualification as unproven.
+                      - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.5.2.2`
+                        Status: `blocked`
+                        Blocker: host RAM2.65–2.81GiB available, below6.5GiB
+                          guarded admission; requested five-minute quiet window,
+                          response pending. No Cargo/VM child started. Fresh
+                          admission still mandatory after confirmation; earlier
+                          quiet window cannot be reused.
+                        Goal: compile/run actual original input11/output2049
+                          controls; consume real receipt/log/native joins and
+                          independently read saved SSE/physical report/holds,
+                          diagnose/fix any failure before parent2 qualification.
+                        Resume: target/mailbox-over-bound-usage_2026-11-13/run-control.py
+                          with one new output label after genuine RAM admission;
+                          first rejected attempt is terminal with child_exit null,
+                          so no existing native job is available to resume.
                     - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.5.3`
                       Status: `pending`
                       Goal: original current input/policy/Node/Call guards still
@@ -44529,7 +44593,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.4.5.2` | `pending` | Original nullable/zero source agreement1 passes2 actual TLS/source0/Node controls, full holds/zero reports/history after key close; no worker/outer/refund proof. Next over-bound report refusal2, then changed-current3/first-cause4; outer terminal5/full9/public selection separate. Cleanup current2026-11-13T00:16:58Z |
+| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.4.5.2.2` | `blocked` | Over-bound implementation1 passes provider19/actual TLS2/Rust syntax; type/native original refusal proof unrun. Host RAM2.65–2.81GiB below6.5 admission; quiet-window reply pending. Resume guarded original2 then current3/first-cause4; parent2/outer terminal5/full9/public selection unqualified. Cleanup current2026-11-13T00:16:58Z |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -83269,3 +83333,76 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   exactly unchanged, retained prefix identical, entire retired suffix/previous
   notice byte-exact in predecessor fe33b8e5. Public --ledger live-status --check0.
   No source/test changes or task-tree pivot; retry normal commit without waiver.
+
+
+## Commit acceptance — PEER-COLLAB.4.4.6.4.3.4.3.4.5.2.1
+
+- Change record: 2026-11-13 | REASONBRAID-REPAIR-1439 | Implement exact over-bound mailbox report fixtures and pending original refusal controls
+- Behavior: fixed held TLS usage-over-input/output cases preserve input11/output1
+  and input1/output2049 exactly. Provider19 and actual new TLS2 controls pass.
+  Candidate original Node/source completion controls require SourceCompletionRefused,
+  unchanged physical report/first Arc/spent claim/no accepted getters or worker
+  claim/full holds/native joins. Add only a cfg(test) observer of retained actual
+  physical metadata; production source/Node/budget semantics stay unchanged.
+- Limits: implementation-only. Rust syntax/format passes; Rust type/runtime
+  verification has NOT run. Guard refused before any Cargo/VM child because RAM
+  is below6.5GiB. Actual original refusal proof remains blocked under
+  PEER-COLLAB.4.4.6.4.3.4.3.4.5.2.2; parent2 is active/unqualified. Current3/
+  first-cause4/outer terminal5/full9/runtime/public selection remain separate.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — resume clean52c8658a/main ahead160/brief0/native
+  handoff OK. Previous goal turn commits original unknown/zero source agreement1
+  and lossless live-status rotation56. Read parent5/report goals, original
+  CompletionSlot/permits_completion_report/worker prerequisite/native reader/
+  cleanup/physical metadata and book contracts. Existing source controls cover
+  ones/null/zero, not original over-bound reports. Own parent2 before edits,
+  then split implementation1/native verification2 after measured RAM refusal.
+- [x] **ROOT CAUSE (WHY + WHERE)** — original production check_completion_report
+  already requires each known count within actual original maximum, with a
+  separate received Call output limit. Source-completed wire can retain exact
+  larger counts; parsing bytes is not original acceptance. Coverage gap is
+  fixed actual TLS cases and original refusal/custody observations. No measured
+  product normalization defect or original over-bound success is asserted.
+- [x] **FIX / ADDRESSED** — extend one closed MAILBOX_USAGE_CASES producer set
+  and derive CLI usage selectors from it. Fixed over-input11/1 total12 and
+  over-output1/2049 total2050, zero breakdowns; no arbitrary caller usage/body.
+  Unheld/invalid/combined selections still refuse, adverse enum/generic caps
+  unchanged. Candidate Rust cases reuse same original completion future held
+  across real TLS EOF release/fixture join. cfg(test) observer only compares
+  actual retained counts/extent/digest. Require exact SourceCompletionRefused/
+  same first Arc/no accepted source/worker DATA/spent source claim/root joins;
+  those native assertions remain unexecuted until child2 passes.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical project_env
+  check_script_controls.py --run test_harness_provider_fixture.py exits0:
+  19pass/0.209s, including default byte compatibility and exact closed over-bound
+  packets. Canonical run_python_tests.py selected actual held TLS input/output
+  over-bound methods exits0:2pass/1.030s, independently parses reported counts,
+  checks saved packet/hash/one actual response/fixture child/threads/listener
+  cleanup. cargo fmt --all -- --check exits0; syntax is implementation evidence
+  only. No Cargo type/native run occurred, no original refusal/first-cause/join
+  qualification implied. COMMIT.md permits this explicitly named later owner;
+  normal hooks stay active, full9 remains deferred.
+- [x] **RESOURCE BLOCKER / CLAIM LIMIT** — guarded original-over-bounds-fih2656a
+  at target/mailbox-over-bound-usage_2026-11-13/ retains47 frozen selected sources,
+  inputs/admission and actual07:11:08Z receipt: child_exit null,
+  observation_or_run_failed from first2.651718GiB reading below6+.5 reserve.
+  No Cargo/VM spawned, no live native job to resume, no test failure classified.
+  Three fresh native follow-ups2.674545/2.674255/2.675873GiB and later
+  2.807159/2.806931/2.806519GiB confirm insufficient headroom, pressure1.
+  Requested five-minute quiet window starting on confirmation with6.5GiB;
+  answer pending, no old window reused. Native2 must fresh-admit and consume
+  actual logs/receipt/readback/fix failures before parent2 closes. Fixture
+  counts/format agreement supplies no original Node/source/runtime proof.
+- [x] **PREMISE REVIEW** — review7 existing Rust hashes (six native test paths
+  plus cfg(test) consumer observer) and fixed provider fixture Python hash;
+  514 source paths/other fields/qualification IDs unchanged. Canonical
+  check_guest_action_premises.py0/check_mailbox_worker_sources.py0; compiled
+  worker107/source50 snapshots unchanged. Static DATA/no runtime permit.
+- [x] **LOCKSTEP** — book and LIVE_STATUS.md distinguish implemented fixture/
+  candidate tests from unrun original type/native proof. Parent2 stays active;
+  child1 done/child2 blocked on RAM/quiet reply, current3/first-cause4/outer5/
+  full9 unchanged. Frontier/index/MEMORY.md name exact pending command/receipt/
+  input/admission, derive book views/normal COMMIT.md workflow/brief0/native
+  handoff before waiting. No push, other repository write or artifact cleanup
+  due; previous cleanup2026-11-13T00:16:58Z remains current.
+- Commit: REASONBRAID-REPAIR-1439 (leaf PEER-COLLAB.4.4.6.4.3.4.3.4.5.2.1).

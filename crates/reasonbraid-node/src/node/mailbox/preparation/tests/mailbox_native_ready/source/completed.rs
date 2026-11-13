@@ -53,10 +53,10 @@ pub(super) fn assert_report(
     );
 }
 
-pub(super) async fn positive(
+pub(super) async fn receive_after_release(
     consumer: &crate::PreparedMailboxHostConsumer,
     context: &mut Context<'_>,
-) {
+) -> Result<(), MailboxHostError> {
     context.tls.as_deref_mut().unwrap().post_arrived();
     let live_before_release = consumer.source_exit_for_test().is_none();
     let mut receiving = Box::pin(context.node.receive_mailbox_source_completion(consumer));
@@ -70,7 +70,16 @@ pub(super) async fn positive(
     };
     tls::assert_stopped(&stopped.unwrap());
     assert!(live_before_release && was_pending);
-    result.expect("actual original source0 completion agreement");
+    result
+}
+
+pub(super) async fn positive(
+    consumer: &crate::PreparedMailboxHostConsumer,
+    context: &mut Context<'_>,
+) {
+    receive_after_release(consumer, context)
+        .await
+        .expect("actual original source0 completion agreement");
     consumer.check_source_completion().await.unwrap();
     assert_eq!(consumer.source_exit_for_test(), Some(0));
     assert_report(consumer, context.tls.as_deref().unwrap());

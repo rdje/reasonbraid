@@ -29,6 +29,7 @@ TASK_ANSWERS = ('reasonbraid alpha task response', 'reasonbraid beta task respon
 # Fixed held mailbox fixture DATA: exactly 65,536 UTF-8 bytes, including edge
 # whitespace and a multibyte scalar crossing a 1,500-byte wire-chunk boundary.
 MAILBOX_CEILING_ANSWER = '\r\n' + '\u20ac' * 21843 + '\t x\r\n'
+MAILBOX_USAGE_CASES = ('unknown', 'zero', 'over-input', 'over-output')
 
 
 def mailbox_ceiling_response():
@@ -38,12 +39,18 @@ def mailbox_ceiling_response():
 
 def mailbox_usage_response(case):
     """Fixed held report DATA; totals/details never fill absent dimensions."""
-    if type(case) is not str or case not in ('unknown', 'zero'):
+    if type(case) is not str or case not in MAILBOX_USAGE_CASES:
         raise store.Refused('fixed mailbox usage fixture required')
     usage = {'total_tokens': 73, 'input_tokens_details': {'cached_tokens': 7},
              'output_tokens_details': {'reasoning_tokens': 11}}
     if case == 'zero':
         usage.update(input_tokens=0, output_tokens=0)
+    elif case in ('over-input', 'over-output'):
+        input_tokens, output_tokens = (11, 1) if case == 'over-input' else (1, 2049)
+        usage = {'input_tokens': input_tokens, 'output_tokens': output_tokens,
+                 'total_tokens': input_tokens+output_tokens,
+                 'input_tokens_details': {'cached_tokens': 0},
+                 'output_tokens_details': {'reasoning_tokens': 0}}
     events = [json.loads(line[6:]) for line in response_stream().decode().splitlines()
               if line.startswith('data: ')]
     for event in events:
@@ -123,7 +130,7 @@ def server(work, request, value, case='positive', *, tls_version='1.3', tls_dire
              or held_mailbox_usage is not None)):
         raise store.Refused('fixed held full mailbox response fixture required')
     if held_mailbox_usage is not None and (
-            type(held_mailbox_usage) is not str or held_mailbox_usage not in ('unknown', 'zero')
+            type(held_mailbox_usage) is not str or held_mailbox_usage not in MAILBOX_USAGE_CASES
             or case != 'positive' or tls_version != '1.3' or arrival is None or release is None
             or action_mode is not None or redirect_port is not None or missing_task_answer
             or distinct_task_answers or mailbox_answer is not None or held_mailbox_ceiling):

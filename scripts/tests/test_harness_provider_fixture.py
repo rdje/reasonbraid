@@ -47,6 +47,20 @@ def inputs():
 
 
 class ProviderFixtureControls(unittest.TestCase):
+    def test_fixed_over_bound_usage_retains_exact_counts_without_clamping(self):
+        for case, expected in (('over-input', (11, 1)), ('over-output', (1, 2049))):
+            packet = mailbox_usage_response(case)
+            events = [json.loads(line[6:]) for line in packet.decode().splitlines()
+                      if line.startswith('data: ')]
+            usage = events[-1]['response']['usage']
+            self.assertEqual((usage['input_tokens'], usage['output_tokens']), expected)
+            self.assertTrue(all(type(usage[k]) is int for k in ('input_tokens', 'output_tokens')))
+            self.assertEqual(usage['total_tokens'], sum(expected))
+            self.assertEqual(events[3]['delta'], 'reasonbraid synthetic startup response')
+            with self.assertRaises(store.Refused):
+                with server(None, object(), KEY, held_mailbox_usage=case):
+                    self.fail('unheld over-bound response selector accepted')
+
     def test_fixed_held_usage_keeps_unknown_and_zero_independent_of_totals_and_details(self):
         for case in ('unknown', 'zero'):
             packet = mailbox_usage_response(case)

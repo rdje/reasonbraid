@@ -136,7 +136,10 @@ dimensions remain None despite nonzero totals/details, integer0/0 stays reported
 zero, source0/current original agreement and exact response digest match.
 Historical counts survive root/key close while current agreement refuses;
 actual worker cleanup1/all joins/full holds/zero reports, no worker acceptance
-or refund. Over-bound and changed-current/first-cause scopes remain open.
+or refund. Fixed input/output over-bound fixture support and candidate original
+refusal controls are implemented; provider/actual TLS/syntax checks pass, with
+Rust type/native verification blocked by RAM admission. No original over-bound
+refusal qualification is claimed. Changed-current/first-cause scopes remain open.
 A physical worker answer/lifecycle/EOF assembler now passes three actual
 Python/private-pipe controls, including full65536 answer/named/failure-only DATA,
 strict malformed/truncated/extra/context refusals and same-cut final EOF/stop.

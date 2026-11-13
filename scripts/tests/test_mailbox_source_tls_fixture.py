@@ -175,7 +175,7 @@ class MailboxSourceTlsFixtureTests(unittest.TestCase):
         self.assertEqual(len(MAILBOX_CEILING_ANSWER.encode()), 65536)
         self.assert_closed_port(ready['port'])
 
-    def assert_usage_packet(self, case, expected):
+    def assert_usage_packet(self, case, expected, *, total=73):
         from probe_harness_provider_fixture import mailbox_usage_response
         ready = self.start(response_kind='usage-'+case)
         self.assertEqual(ready['phase'], 'ready')
@@ -202,7 +202,7 @@ class MailboxSourceTlsFixtureTests(unittest.TestCase):
                   if line.startswith('data: ')]
         usage = events[-1]['response']['usage']
         self.assertEqual([usage.get(k) for k in ('input_tokens', 'output_tokens')], expected)
-        self.assertEqual(usage['total_tokens'], 73)
+        self.assertEqual(usage['total_tokens'], total)
         self.assert_closed_port(ready['port'])
 
     def test_unknown_token_dimensions_cross_actual_tls_without_inferred_zero(self):
@@ -210,6 +210,12 @@ class MailboxSourceTlsFixtureTests(unittest.TestCase):
 
     def test_reported_zero_token_dimensions_cross_actual_tls_unchanged(self):
         self.assert_usage_packet('zero', [0, 0])
+
+    def test_input_over_bound_count_crosses_actual_tls_without_clamping(self):
+        self.assert_usage_packet('over-input', [11, 1], total=12)
+
+    def test_output_over_bound_count_crosses_actual_tls_without_clamping(self):
+        self.assert_usage_packet('over-output', [1, 2049], total=2050)
 
     def test_unknown_response_selector_refuses_before_material_or_listener(self):
         self.assertEqual(self.start(response_kind='caller-selected')['phase'], 'refused')

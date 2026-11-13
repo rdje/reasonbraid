@@ -69,6 +69,8 @@ enum ExecutionCase {
     SourceResponsePartial,
     SourceUsageUnknown,
     SourceUsageZero,
+    SourceUsageOverInput,
+    SourceUsageOverOutput,
 }
 impl ExecutionCase {
     fn protected_response(self) -> bool {
@@ -79,10 +81,18 @@ impl ExecutionCase {
                 | Self::SourceResponsePartial
                 | Self::SourceUsageUnknown
                 | Self::SourceUsageZero
+                | Self::SourceUsageOverInput
+                | Self::SourceUsageOverOutput
         )
     }
     fn nullable_usage(self) -> bool {
         matches!(self, Self::SourceUsageUnknown | Self::SourceUsageZero)
+    }
+    fn over_bound_usage(self) -> bool {
+        matches!(
+            self,
+            Self::SourceUsageOverInput | Self::SourceUsageOverOutput
+        )
     }
     fn full_answer(self) -> bool {
         matches!(
@@ -99,6 +109,10 @@ impl ExecutionCase {
             "usage-unknown"
         } else if self == Self::SourceUsageZero {
             "usage-zero"
+        } else if self == Self::SourceUsageOverInput {
+            "usage-over-input"
+        } else if self == Self::SourceUsageOverOutput {
+            "usage-over-output"
         } else {
             "positive"
         }
@@ -948,6 +962,8 @@ async fn run_case(
                     | ExecutionCase::SourceResponsePartial
                     | ExecutionCase::SourceUsageUnknown
                     | ExecutionCase::SourceUsageZero
+                    | ExecutionCase::SourceUsageOverInput
+                    | ExecutionCase::SourceUsageOverOutput
                     | ExecutionCase::SourceDispatchPair
                     | ExecutionCase::SourceDispatchEpoch
                     | ExecutionCase::SourceDispatchWaitCut
@@ -1143,6 +1159,8 @@ async fn run_case(
                                         | ExecutionCase::SourceResponsePartial
                                         | ExecutionCase::SourceUsageUnknown
                                         | ExecutionCase::SourceUsageZero
+                                        | ExecutionCase::SourceUsageOverInput
+                                        | ExecutionCase::SourceUsageOverOutput
                                 ) {
                                     consumer.source_completion_failure()
                                 } else {
@@ -1162,6 +1180,8 @@ async fn run_case(
                         | ExecutionCase::SourceResponsePartial
                         | ExecutionCase::SourceUsageUnknown
                         | ExecutionCase::SourceUsageZero
+                        | ExecutionCase::SourceUsageOverInput
+                        | ExecutionCase::SourceUsageOverOutput
                 ) {
                     // The selected control already consumed the actual TLS
                     // wait. Complete/recover this same original root cleanup.
@@ -1202,7 +1222,10 @@ async fn run_case(
                 } else {
                     host.finish_local_startup_cleanup().await
                 };
-                if matches!(
+                if case.over_bound_usage() {
+                    assert!(matches!(cleanup, Err(MailboxHostError::Source(error))
+                        if error.kind() == std::io::ErrorKind::InvalidData));
+                } else if matches!(
                     case,
                     ExecutionCase::SourceCompletionEof | ExecutionCase::SourceResponsePartial
                 ) {

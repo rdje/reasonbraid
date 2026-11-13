@@ -184,6 +184,7 @@ pub(super) async fn assert_root_closed(
     } else {
         let expected_exit = if case.full_answer()
             || case.nullable_usage()
+            || case.over_bound_usage()
             || matches!(
                 case,
                 ExecutionCase::SourceCompletionTls
@@ -248,10 +249,12 @@ pub(super) async fn assert_root_closed(
                 Err(MailboxHostError::SourceDispatchIncomplete)
             ));
         }
-        if matches!(
-            case,
-            ExecutionCase::SourceCompletionEof | ExecutionCase::SourceResponsePartial
-        ) {
+        if case.over_bound_usage()
+            || matches!(
+                case,
+                ExecutionCase::SourceCompletionEof | ExecutionCase::SourceResponsePartial
+            )
+        {
             let consumer = credential.retained_consumer().unwrap();
             let Err(MailboxHostError::SourceCompletionFailed(retained)) =
                 consumer.check_source_completion().await

@@ -447,6 +447,8 @@ pub(super) async fn run(
             | ExecutionCase::SourceResponsePartial
             | ExecutionCase::SourceUsageUnknown
             | ExecutionCase::SourceUsageZero
+            | ExecutionCase::SourceUsageOverInput
+            | ExecutionCase::SourceUsageOverOutput
     ) {
         super::completed::run(consumer, context, case).await;
         return;
@@ -613,6 +615,25 @@ pub(super) fn assert_closed(
     first: Option<Arc<MailboxHostError>>,
     tls_fixture: Option<&tls::TlsFixture>,
 ) {
+    if case.over_bound_usage() {
+        consumer.assert_native_dispatch_written_for_test();
+        assert!(consumer.source_dispatch_failure().is_none());
+        let retained = consumer.source_completion_failure().unwrap();
+        assert!(matches!(
+            &*retained,
+            MailboxHostError::SourceCompletionRefused
+        ));
+        assert!(Arc::ptr_eq(&first.unwrap(), &retained));
+        assert!(consumer.source_completion_response_data().is_none());
+        assert!(consumer.source_completion_usage_data().is_none());
+        assert!(consumer.worker_completion_answer_data().is_none());
+        assert!(consumer.worker_completion_failure().is_none());
+        let fixture = tls_fixture.unwrap();
+        let (bytes, digest) = fixture.response_data();
+        consumer.assert_physical_source_report_for_test(fixture.expected_usage(), (bytes, &digest));
+        println!("mailbox original over-bound root witness: source0/reader/source/drain/worker joins/key Closed, unchanged physical report retained as DATA only, same SourceCompletionRefused Arc/spent original claim/no accepted source or worker report, Dispatch historical success/full holds/no reports/refund");
+        return;
+    }
     if case.full_answer()
         || case.nullable_usage()
         || matches!(

@@ -85,14 +85,15 @@ def run(relative, response_kind='positive'):
     from harness_runtime_dependencies import PublicCommandCleanupPending
     from harness_runtime_profile import relative_path
     from probe_harness_provider_fixture import (
-        server, response_case, mailbox_ceiling_response, mailbox_usage_response,
+        server, response_case, mailbox_ceiling_response, mailbox_usage_response, MAILBOX_USAGE_CASES,
     )
     from probe_harness_provider_tls import material
 
     relative_path(relative)
-    if response_kind not in ('positive', 'mailbox-ceiling', 'partial', 'usage-unknown', 'usage-zero'):
+    usage_cases = tuple('usage-'+case for case in MAILBOX_USAGE_CASES)
+    if response_kind not in ('positive', 'mailbox-ceiling', 'partial') + usage_cases:
         raise store.Refused('fixed held mailbox response fixture required')
-    usage = response_kind.removeprefix('usage-') if response_kind in ('usage-unknown', 'usage-zero') else None
+    usage = response_kind.removeprefix('usage-') if response_kind in usage_cases else None
     with store.Directory.root() as root, root.walk(relative, private=True) as work:
         packet = (mailbox_usage_response(usage) if usage is not None
                   else mailbox_ceiling_response() if response_kind == 'mailbox-ceiling'

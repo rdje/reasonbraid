@@ -348,6 +348,23 @@ impl PreparedMailboxHostConsumer {
         ));
     }
     #[cfg(test)]
+    pub(in crate::node::mailbox) fn assert_physical_source_report_for_test(
+        &self,
+        expected: (u64, Option<u64>, Option<u64>),
+        response: (u64, &str),
+    ) {
+        let data = self
+            .jobs
+            .process()
+            .completed_data()
+            .expect("actual physical source report");
+        assert_eq!(
+            (data.calls(), data.input_tokens(), data.output_tokens()),
+            expected
+        );
+        assert_eq!((data.response_bytes(), data.response_sha256()), response);
+    }
+    #[cfg(test)]
     pub(in crate::node::mailbox) fn assert_stopped_native_jobs_for_test(&self, expected_exit: i32) {
         assert!(self.jobs.cleanup_joined());
         assert!(self.jobs.source_and_drain_joined_for_control());

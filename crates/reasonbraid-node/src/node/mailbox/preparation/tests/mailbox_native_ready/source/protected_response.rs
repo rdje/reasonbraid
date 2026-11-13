@@ -45,6 +45,17 @@ async fn original_mailbox_nullable_usage_zero_remains_reported_zero_without_refu
     native(ExecutionCase::SourceUsageZero).await;
 }
 
+#[tokio::test]
+#[ignore = "optimized Rust, pinned assets/RAM admission; original input over-bound report/refusal/joins"]
+async fn original_mailbox_over_bound_usage_input_refuses_original_completion() {
+    native(ExecutionCase::SourceUsageOverInput).await;
+}
+#[tokio::test]
+#[ignore = "optimized Rust, pinned assets/RAM admission; original output over-bound report/refusal/joins"]
+async fn original_mailbox_over_bound_usage_output_refuses_original_completion() {
+    native(ExecutionCase::SourceUsageOverOutput).await;
+}
+
 pub(super) async fn run(
     consumer: &crate::PreparedMailboxHostConsumer,
     context: &mut Context<'_>,
@@ -77,6 +88,55 @@ pub(super) async fn run(
         .publish_mailbox_source_dispatch(consumer)
         .await
         .unwrap();
+    if case.over_bound_usage() {
+        let Err(MailboxHostError::SourceCompletionFailed(first)) =
+            super::completed::receive_after_release(consumer, context).await
+        else {
+            panic!("actual over-bound original report must refuse");
+        };
+        assert!(matches!(&*first, MailboxHostError::SourceCompletionRefused));
+        assert_eq!(consumer.source_exit_for_test(), Some(0));
+        let expected = if case == ExecutionCase::SourceUsageOverInput {
+            (1, Some(11), Some(1))
+        } else {
+            (1, Some(1), Some(2049))
+        };
+        let (response_bytes, response_sha256) = context.tls.as_deref().unwrap().response_data();
+        consumer
+            .assert_physical_source_report_for_test(expected, (response_bytes, &response_sha256));
+        let Err(MailboxHostError::SourceCompletionFailed(retained)) =
+            consumer.check_source_completion().await
+        else {
+            panic!("first original completion refusal must remain");
+        };
+        assert!(Arc::ptr_eq(&first, &retained));
+        assert!(matches!(
+            context
+                .node
+                .receive_mailbox_source_completion(consumer)
+                .await,
+            Err(MailboxHostError::SourceCompletionClaimed)
+        ));
+        let Err(MailboxHostError::SourceCompletionFailed(worker_first)) = context
+            .node
+            .receive_mailbox_worker_completion(consumer)
+            .await
+        else {
+            panic!("unaccepted source must refuse original worker claim");
+        };
+        assert!(Arc::ptr_eq(&first, &worker_first));
+        assert!(consumer.source_completion_response_data().is_none());
+        assert!(consumer.source_completion_usage_data().is_none());
+        assert!(consumer.worker_completion_answer_data().is_none());
+        assert!(consumer.worker_completion_failure().is_none());
+        assert!(matches!(
+            consumer.check_worker_completion().await,
+            Err(MailboxHostError::WorkerCompletionIncomplete)
+        ));
+        assert_eq!(consumer.monotonic_deadline(), cut);
+        println!("mailbox original over-bound usage witness: case={case:?}; actual TLS/source0/joined physical report={expected:?} response_bytes={response_bytes} response_sha256={response_sha256} preserved without clamping; same original Node/completion refuses SourceCompletionRefused/first Arc/spent claim/no accepted source response or usage; worker factory retains same source cause before claim/no answer/worker failure, unchanged cut/full holds/no reports/settlement/refund");
+        return;
+    }
     if case.nullable_usage() {
         super::completed::positive(consumer, context).await;
         let expected = if case == ExecutionCase::SourceUsageUnknown {

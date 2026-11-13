@@ -3443,8 +3443,21 @@ the complete original root and per-call holds. Root cleanup consumes the stopped
 worker and every original job; no worker completion is accepted and no outgoing
 report is created. Reported calls remains one even when both token counts are
 zero. This selected source-report scope supplies no known-unused work, charge
-reduction, settlement or refund. Over-bound reports, changed-current/first-cause
-faults and full verification remain separately scheduled.
+reduction, settlement or refund. Changed-current/first-cause faults and full
+verification remain separately scheduled.
+
+The fixture also implements the closed `usage-over-input` and `usage-over-output`
+cases. They preserve reported input11/output1 and input1/output2049 respectively,
+without clamping either count. Focused provider and actual held TLS controls pass.
+Candidate original-host controls compare those reports against original maxima
+10/2048, require `SourceCompletionRefused`, retain the same first error and spent
+claim through cleanup, and accept no source/worker report or hold release.
+
+These new original-host controls are implementation-only: Rust syntax passes,
+but type/runtime verification is pending sufficient host RAM under
+`PEER-COLLAB.4.4.6.4.3.4.3.4.5.2.2`. The guarded run refused before starting Cargo
+or a VM. Fixture byte preservation supplies no original-host refusal proof;
+parent over-bound qualification remains open.
 
 #### Prepare matched anonymous header custody
 

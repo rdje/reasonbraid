@@ -91,6 +91,8 @@ impl TlsFixture {
         match self.response_kind {
             "usage-unknown" => (1, None, None),
             "usage-zero" => (1, Some(0), Some(0)),
+            "usage-over-input" => (1, Some(11), Some(1)),
+            "usage-over-output" => (1, Some(1), Some(2049)),
             _ => (1, Some(1), Some(1)),
         }
     }

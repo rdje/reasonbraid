@@ -7204,7 +7204,8 @@ checks the accepted answer after root cleanup: key Closed and all jobs joined,
 current completion refuses, exact historical answer remains and no first
 failure is invented. Focused local-policy, physical-input/Call and Node/session
 controls are described below, followed by native-first/later-current faults.
-Cut/observer composition and other guard branches remain separately owned.
+Selected cut/observer controls follow below; other guard branches remain
+separately owned.
 
 The answer getter is historical after actual acceptance. A later current check
 may refuse without rewriting those already accepted bytes. This local worker
@@ -7294,9 +7295,9 @@ Equal content cannot replace the held original file identity/version.
 
 These qualify two combined file replacement/version faults after native success.
 Selected original input and Call/Node/session controls are described below.
-Individual held-stamp versus named-reopen branches, other associations,
-cut/observer composition, outer accounting and full verification retain separate
-owners. Neither a new file nor accepted historical
+Selected cut/observer controls also follow below. Individual held-stamp versus
+named-reopen branches, other associations, outer accounting and full verification
+retain separate owners. Neither a new file nor accepted historical
 DATA reissues an owner, cutoff, work grant or refund permission.
 
 #### Recheck the received Call index after native completion
@@ -7321,8 +7322,8 @@ accepted answer remains historical, with full holds and zero outgoing reports.
 This qualifies the mismatched received-index branch after native success. The
 private test probe accepts no supplied owner, index, path or callback and exposes
 no production constructor. Selected original input and Node/session controls
-follow below. Other binding branches, cut/observer faults, outer accounting and
-full verification remain separately owned. Copying a label or reading accepted history
+follow below, along with selected cut/observer faults. Other binding branches,
+outer accounting and full verification remain separately owned. Copying a label or reading accepted history
 cannot substitute the original association or renew permission.
 
 #### Recheck actual input ownership after native completion
@@ -7356,8 +7357,9 @@ in `input-association-current-guard.json`.
 
 This qualifies the selected actual input association branches after native
 success, alongside the request, certificate and Call-index controls above.
-Selected Node/session controls are described below. First native causes, other
-guard branches, outer accounting and full verification remain separately owned.
+Selected Node/session and native-first/current/cut/observer controls are described
+below. Other guard branches, outer accounting and full verification remain
+separately owned.
 Neither input bytes nor accepted historical DATA constructs an original owner or renews permission.
 
 #### Recheck Node schedulability and foreign ownership after native completion
@@ -7384,8 +7386,9 @@ before key closure. Its accepted answer remains historical, with full holds and
 zero outgoing reports. Independent source/TLS/policy/journal readback passes.
 
 This qualifies the controlled in-memory state and foreign-runtime branches.
-Signed reconciliation and session re-handshakes, other guard branches, first
-native causes, outer accounting and full verification retain separate owners.
+Signed reconciliation and session re-handshakes, other guard branches, outer
+accounting and full verification retain separate owners. Selected native-first
+controls follow below.
 Restoring the test flag establishes no signed-state or new spending authority.
 
 #### Recheck the captured session pair after native completion
@@ -7416,8 +7419,9 @@ policy and journal readback passes for both cases.
 
 These controls qualify atomic test changes to the actual captured token/epoch
 pair. They do not exercise a signed re-handshake or live session reconciliation.
-First native-I/O error priority, cut/observer composition, outer accounting and
-full verification retain separate owners.
+Selected native-I/O priority and cut/observer controls follow below. Outer
+accounting, other fault combinations and full verification retain separate
+owners.
 
 ### Preserve a complete protected mailbox answer
 
@@ -7479,8 +7483,8 @@ source1, worker1 and every registered native job before key closure. Independent
 readback verifies the exact partial TLS response, redacted source refusal,
 restored policy and both journals' full holds and zero outgoing reports.
 This qualifies the selected later-current faults after a physical source error.
-Selected natural Call-cut expiry is described next. Lost-observer recovery,
-other cutoff branches and fault combinations, outer accounting and full
+Selected natural Call-cut expiry and lost-observer recovery are described next.
+Other cutoff branches and fault combinations, outer accounting and full
 verification remain separately owned.
 
 #### Let the original Call cutoff expire after a source error
@@ -7503,8 +7507,37 @@ holds and zero outgoing reports remain. Expiry creates no retry, automatic
 release or refund.
 
 This qualifies the selected request/consumer Call-cut branch using real time.
-Other startup or budget cutoffs, lost-observer recovery, outer accounting and
-full verification retain separate owners.
+Lost-observer recovery is described next. Other startup or budget cutoffs,
+outer accounting and full verification retain separate owners.
+
+#### Recover original observers after a native source error
+
+A second actual partial-response control registers the original completion
+reader, then holds its real SQLite check pending. The reader stores the physical
+`UnexpectedEof` before the completion caller disappears. Reading the first failure
+after caller loss imports that same native cause; it does not accept metadata or
+restart the original receive.
+
+| Observed boundary | Retained custody and result |
+| --- | --- |
+| Completion caller dropped after native EOF | Same reader/error; source claim spent, worker still unclaimed/incomplete; no accepted response, usage or answer |
+| Original host cleanup caller dropped | Source and drain joined, completed reader still unjoined; key close refuses `WouldBlock` and storage remains held |
+| Same host cleanup recovered after reader release | Source1/worker1/all registered jobs joined, key Closed, same native error returned |
+
+The host alias comes from the original intent's public attachment method and
+retains that same physical owner. It creates no new host or cleanup scope. Root
+cleanup remains Closing while its observer is absent; recovering it consumes the
+same handles. A repeated original root cleanup still returns the same EOF error.
+Historical Dispatch success remains intact, with unchanged cutoff, full holds
+and zero outgoing reports. Independent source/TLS/policy/journal readback passes
+for this case and the directly affected original partial/expiry case.
+
+The observer control uses the existing five-second reader test pause, without a
+deliberate expiry wait. The separate control above qualifies natural Call expiry.
+These selected controls close original first-call producer/source agreement and
+its current/cut/first-error/observer branches. Original terminal publication,
+report/local accounting, later ordered calls, whole-host composition, other fault
+combinations and full verification remain pending before runtime selection.
 
 ### Match the complete original mailbox source input
 

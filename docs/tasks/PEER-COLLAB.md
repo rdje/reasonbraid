@@ -38610,7 +38610,13 @@ silently promoted.
                 Original consumer coupling3.2 resumes; later ordered calls4.2.3.2
                 remain pending on actual completion/execution, not qualified.
           - ID: `PEER-COLLAB.4.4.6.4.3`
-            Status: `active`
+            Status: `done`
+            Closure: R1452 completes selected original first-Call producer/
+              Node/source agreement and native-first/current/cut/observer joins.
+              Focused actual controls only, full9 remains deferred. Broader4
+              stays active for later ordered calls4.2.3.2, which need actual
+              terminal/accounting composition5 before activation; next frontier5.
+              No whole mailbox execution/selection/accounting qualification.
             Goal: actual once producer execution/SDK/guest/native Call and reply
               path after complete consumer/coupling/grant contracts; retain Child/
               threads/first errors/cut/answers before original accounting/joins.
@@ -38954,7 +38960,7 @@ silently promoted.
                     Next4 activation/original proof, default preparation/EOF;
                     actual Node reception5/composed/full9 remain pending.
             - ID: `PEER-COLLAB.4.4.6.4.3.4`
-              Status: `active`
+              Status: `done`
               Goal: fixed no-argument main consumes actual received Execute
                 through completed coordinator, then actual original producer/
                 Node/SQL/source admission/handoff/joins qualification.
@@ -39385,7 +39391,7 @@ silently promoted.
                           book now distinguish actual mechanics from stronger
                           author duties. No gate/policy or runtime change.
               - ID: `PEER-COLLAB.4.4.6.4.3.4.3`
-                Status: `active`
+                Status: `done`
                 Goal: consume original producer-backed Node/SQL/fresh grant,
                   source handoff and agreement/composed obligations from exact
                   original runtime evidence, decomposing before further code.
@@ -40130,7 +40136,7 @@ silently promoted.
                       controls and native joins; no phase/row/Ready/bytes permit,
                       protected response/composed/terminal/full proof separate.
                 - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4`
-                  Status: `active`
+                  Status: `done`
                   Decomposition before code:1 bounded source completion wire/
                     physical once read,2 original retained native reception/jobs,
                     3 original Node/request/budget/source agreement owner,
@@ -40477,7 +40483,7 @@ silently promoted.
                       and original source receipt, with exact body/digest/joins;
                       no copied worker answer/lifecycle as outer completion.
                   - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.5`
-                    Status: `active`
+                    Status: `done`
                     Decomposition before code:1 actual original nullable unknown
                       and known-zero source reports;2 over-bound report refusal;
                       3 changed current guards after native completion;4 native
@@ -41036,7 +41042,7 @@ silently promoted.
                             after native observations; selected state/foreign1
                             supplies no session/lease substitution proof.
                     - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.5.4`
-                      Status: `active`
+                      Status: `done`
                       Decomposition before code:1 actual protected partial-TLS
                         source EOF precedes later policy/Node/session faults;
                         2 actual first cut expires after retained native cause;
@@ -41115,10 +41121,76 @@ silently promoted.
                           native cause, never renews or replaces first failure;
                           actual joins/key closure/full holds remain possible.
                       - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.5.4.3`
-                        Status: `pending`
+                        Status: `done` — pending follow-up `PEER-COLLAB.4.4.6.4.3.4.3.4.5.4.3.1`.
+                        Owner: REASONBRAID-REPAIR-1452 before code; clean
+                          b955de7b/main ahead173/brief0/native census0. Previous
+                          goal turn closes actual Call-cut2/native1pass/readback0;
+                          observer/native-key recovery3 remains.
+                        Plan: one coherent actual partial-TLS cancellation trace,
+                          new fixed observer-loss case. Original completion job
+                          stores actual EOF then pauses before join; original
+                          receive stays pending on actual held SQL and is dropped
+                          after native cause exists. First failure/once/no DATA
+                          remain. Drop actual original host cleanup after source/
+                          drain joins while same reader unjoined/key close refuses
+                          WouldBlock/storage retained; release reader within its
+                          existing five-second test pause, recover same host root
+                          all joins/source1/worker1/key Closed/first native cause/
+                          full holds/reports0. Actual public intent attachment
+                          supplies only another alias of that original host.
+                        Checks: new observer control plus directly affected old
+                          partial/cut case, focused optimized two-case run, fresh3
+                          >=8GiB/node2/default4/Cargo-j1/test-threads1/one own
+                          material job/same RAM guard; exact source freeze/TLS
+                          partial/refusal/policy/journals/readback, aligned book/
+                          live/premise/normal commit. Unique private module
+                          completion_observer_loss, intent-add before collect.
+                        Result: final corrected-diagnostic optimized native
+                          2pass/43.79s/build1m14;
+                          new observer case stores real EOF before dropped SQL-
+                          pending completion, then drops actual host-root cleanup
+                          after source/drain joins while completed reader unjoined/
+                          key close WouldBlock/storage retained. Release/recover
+                          same full host root/native first error/source1/worker1/
+                          key Closed/full holds/reports0. Old original partial/
+                          natural-cut control passes too;72-source/readback0.
+                        Limits: observer trace uses existing five-second reader
+                          pause with no deliberate expiry wait; natural expiry
+                          remains separately checked by2. No production behavior/new owner/cut/IO data or
+                          broad matrix/outer/accounting/full9 qualification.
                         Goal: retain actual native error and once/incomplete
                           ownership through lost completion/cleanup observers;
                           recover same jobs/key/full holds with real joins.
+                        - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.5.4.3.1`
+                          Status: `pending`
+                          Priority: P2 small defect; fix immediately next after
+                            R1452 clean commit, before terminal5/full9/push.
+                          Owner: repo-local engineering; R1452 owns discovery,
+                            planned repair unit R1453 before instrument edits.
+                          Defect: public rotation preview reports final size/
+                            headroom using the retained old footer, while apply
+                            rewrites its ordinal/predecessor/count metadata.
+                            R1452 actual LIVE plan49930B versus apply49924B;
+                            old footer1520/new1514, exact6B overestimate. Current
+                            snapshot/data preservation and actual runway pass;
+                            public numeric preview is not exact.
+                          Reproduce: canonical project_env import rotate_changelog,
+                            plan(LIVE_STATUS, saved live-status-before.md,466)
+                            under target/mailbox-native-first-observer_2026-11-13/;
+                            compare retained prefix plus old footer to actual
+                            rewritten footer; rotation-preview-diagnostic.json
+                            records exact proof. Plan source retains old footer,
+                            apply calls render_footer before measuring output.
+                          Goal: footer-aware exact public planned size/headroom
+                            and derived-target behavior, preserving whole-record
+                            retirement/Git retrieval/ordinal/current snapshot and
+                            unchanged policy thresholds. Focused synthetic footer
+                            growth/shrink/retention controls plus actual retained
+                            R1452 witness; normal affected instrument workflow.
+                          Acceptance: actual public preview/projection agrees
+                            with rendered output and cannot silently miss target;
+                            existing losslessness/current snapshot guards stay.
+                            This is tool precision, no native/runtime promotion.
                     Goal: composed changed owners/current gates/cut/refusal/
                       observer-loss/first-error native joins, coordinated with
                       actual terminal receiver5 and conservative full holds.
@@ -41162,6 +41234,9 @@ silently promoted.
           repair PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.2.3.1.1 before activation;
           actual passing native commands must be recognized without fabricated
           invocations, weakened checked-bullet ownership or guard waivers.
+        Prerequisite: close owned ledger-preview footer projection repair
+          PEER-COLLAB.4.4.6.4.3.4.3.4.5.4.3.1 before activation;
+          public planned size/headroom must match rendered rotation output.
         Goal: post-feature native/window/old-journal/recovery/rollback/fault
           qualification after agreed mailbox feature implementation, not between
           its slices. Broad CI/API/source38.3, remote38.4 and live4.3.4/4.6 separate.
@@ -45119,7 +45194,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.4.5.4.3` | `pending` | Native-first cut2 passes: EOF retained before actual request/consumer cutoff, natural expiry/request Expired preserves same completion/native cause/claims and actual root joins/source1/worker1/key/full holds/reports0. Next lost-observer/native-key cleanup recovery3; outer/full9/selection separate. |
+| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.4.5.4.3.1` | `pending` | R1452 observer/native/source branch closes; fix owned small ledger-preview footer projection6B error immediately next after clean commit, then original terminal/accounting5 before ordered calls4.2.3.2/whole-host6/full9. Current snapshot preserved, actual runway passes; no qualification promotion. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -84921,3 +84996,138 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   matcher P2/full9 prerequisite unchanged. Derive book views/normal COMMIT.md
   hooks/brief0/clean/native census before next slice. No push/other-repo change.
 - Commit: REASONBRAID-REPAIR-1451 (leaf PEER-COLLAB.4.4.6.4.3.4.3.4.5.4.2).
+
+
+## Commit acceptance — PEER-COLLAB.4.4.6.4.3.4.3.4.5.4.3
+
+- Change record: 2026-11-13 | REASONBRAID-REPAIR-1452 | Recover the same native reader and host cleanup after source-error observers disappear
+- Behavior: new actual protected partial-TLS observer-loss control registers the
+  original completion reader before its real SQL wait. Native EOF/UnexpectedEof
+  exists while that receive is still pending, then its caller disappears. The
+  original first failure/source spent claim/worker unclaimed-incomplete/no DATA
+  persist. Actual original host cleanup is also dropped after source/drain joins
+  while the same completed reader is unjoined, key close refuses WouldBlock and
+  storage remains retained. Release reader/recover same host root; original
+  native error/source1/worker1/all jobs joined/key Closed/full holds/reports0.
+  Directly affected original partial/real Call-expiry case passes alongside it.
+- Limits: selected real synthetic first-Call/current/cut/observer composition,
+  not a full fault matrix. New observer case uses the existing five-second
+  reader pause without deliberate expiry wait; old case separately qualifies
+  natural expiry. No production behavior/new owner/claim/cut/IO data/Dispatch/
+  request/reservation/report/refund added. Actual terminal/report/accounting5,
+  later ordered calls4.2.3.2, whole-host6/full9/public selection stay open.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — previous goal turn closes actual Call-cut2 at
+  b955de7b/main ahead173/brief0/clean/native census0. Read actual resume/frontier,
+  Node original completion registration/SQL/first-error import, fixed native
+  after-read pause/five-second bound, actual root lifecycle/retained cleanup/key
+  close, current canceled-worker and lower-level source custody controls/book.
+  Own3 before code. Those earlier scopes did not prove original completion and
+  actual host-root observer loss after protected source EOF in one owned trace.
+- [x] **ROOT CAUSE (WHY + WHERE)** — actual completion reader stores physical
+  source error before returning/join. Original receive claims/registers it before
+  SQL; losing its future cannot take that handle/cause. Failure getter imports
+  original process first cause without completing accepted metadata. Host root
+  stores closing state; source jobs retain drain/reader handles across canceled
+  waits. Key close refuses until those jobs join, even after source/direct wait
+  and drain have already completed. Selected coverage gap, no production bypass.
+- [x] **FIX / ADDRESSED** — unique private completion_observer_loss module and
+  SourceResponsePartialObserverLost case. Real SQLite writer transaction blocks
+  original receiving future before/after native EOF; drop future/rollback, retain
+  same source failure and original claim/worker incompleteness. Public original
+  intent.attachment supplies another actual host alias only for this case.
+  Root cleanup observer is driven until exact source/drain-joined/reader-unjoined/
+  storage-retained/close-WouldBlock witness, dropped, then release/recover same
+  root. Assertions follow cleanup so missed witnesses cannot strand actual jobs.
+  cfg(test) pause/pending/custody probes only; receiver moves into its await scope
+  like existing Send-safe controls. Shared root assertion requires expiry only
+  for the separate original partial case, never bypasses error identity/joins.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical project_env cargo test --config
+  profile.release.package.reasonbraid-node.codegen-units=2 --verbose --release
+  --locked -j1 -p reasonbraid-node --lib original_mailbox_protected_response_partial_
+  -- --include-ignored --nocapture --test-threads=1 exits0:2pass/43.79s/
+  339filtered/build1m14. Original partial/current/actual-expiry case passes with
+  11805ms floored pre-expiry diagnostic. New native EOF precedes dropped real-SQL-
+  pending completion; same completion first Arc/native error/claims/no DATA,
+  actual host cleanup Closing after source/drain joins/reader unjoined/key close
+  WouldBlock/storage held, caller loss/release/recovered host Joined/native error
+  identity/source1/worker1/key/all joins/full holds/reports0 pass. Native census0/
+  handoff OK. No Rust edit after pass/new compiler warning/error. cargo fmt --all0;
+  check_guest_action_premises.py0:518 (517+one module/six reviewed existing Rust
+  hashes), other fields/qualification IDs unchanged. No Python product behavior
+  change/older bank repeats/full9 promotion.
+- [x] **CLAIM CHECK** — actual child0 receipt/full log/72 pre-run frozen selected
+  current sources+hashes/admission/events/readback.py/readback.log/
+  independent-readback.json at target/mailbox-native-first-observer_2026-11-13/corrected-observer-4mf2sa4d/,
+  actual12:16:57–12:18:59Z. Readback0 checks every current source against executed
+  copy including actual host cleanup/key-cell/credential slot paths, two full
+  394410-byte envelopes/65536 opaque inputs and exact489416-byte original TLS1.3
+  POST/auth/host/path/body/request SHA per fixture. Each partial response2023/SHA
+  cf010d957dc8fbe10e8982619a538ead7266c1b82221eb7acc79c4f4ce30c147,
+  one write/no disconnect/timeout/handler error, exactly one bounded redacted
+  protected-provider-refusal trace, fixture child/threads/empty lookup consumed.
+  Both journals per case preserve root1/10/2048/60 and call1/10/2048/40/2097152/
+  2097152, one intent/reports0/same command/distinct attempts/exact founding policy
+  bytes/SHA. Real SQL-pending receive after native EOF falsifies first-cause
+  synthesis from a completed caller. Source/drain-joined versus reader-unjoined/
+  WouldBlock/storage witness falsifies source exit or cleanup-future loss as key
+  release; same-host recovery/identity falsifies replacement cleanup/owner.
+  Error identity/phase/custody are actual Rust assertions, physical readback has
+  its own scope. Snapshot DATA creates no native completion or permission.
+- [x] **RAM / DURABILITY** — initial fresh headroom10.178787GiB; final actual
+  admission11.159607/11.128860/11.128540GiB.6GiB expected peak+2 reserve/node-only codegen2/
+  default4/Cargo-j1/test-threads1/one own material job/same above90-three-increasing
+  guard.120 samples53.501638–64.258575%used/pressure1/no stop. No quiet request/
+  window held/reused. Existing five-second native pause unchanged; natural-cut
+  wait stays only in the separate case. Frozen code/actual receipts/input bytes/
+  readback retained; static source record grants no runtime. Cleanup current.
+- [x] **OWNED DIAGNOSTIC DEFECT / P2 FIXED** — final diff review reproduces
+  shared root witness saying restored current faults for the new observer-only
+  case, although only the separate original partial case exercises those faults.
+  Actual assertions/native2pass remain valid, but this overstates that diagnostic
+  scope. Shared root wording is now generic, with the same actual assertions.
+  Initial behavior2pass/45.29s/build1m19/current-source readback0 is preserved at
+  target/mailbox-native-first-observer_2026-11-13/partial-observer-roots-k4qm5ny4/.
+  Review the one additional diagnostic hash, run the final two directly affected
+  cases2pass/43.79s/build1m14/current-source readback0 above before closure. No
+  Rust edit after final pass/production/assertion weakening.
+  Initial preparation asserted against a heading repeated twice in historical
+  records before any write; dependent manifest update also refused unchanged
+  inputs. Orchestration wrongly continued to duplicate unchanged-source run
+  target/mailbox-native-first-observer_2026-11-13/partial-observer-trace-ixe2nr5s/.
+  Owned wrapper61657 SIGINT triggers existing guard cooperation: actual receipt
+  interrupted/child-2/wrapper130,12:13:25–12:15:08Z; no pass/qualification, log/
+  receipt/stop request retained and native census0. Fix targets exact owning
+  acceptance region and gates each subsequent step on actual exit0.
+- [x] **OWNED LIVE CONTAINMENT / P2 FIXED** — initial normal commit hook
+  exits1 solely LEDGER-RUNWAY: LIVE_STATUS headroom147B under unchanged55000B
+  threshold, measured p90 entry466B/median263B over60 non-rotation commits.
+  Full actual initial log retained at target/mailbox-native-first-observer_2026-11-13/commit-workflow.log;
+  all other normal checks including native source/premise/format/self-tests/
+  project checks pass. Own routine required live-doc containment in this leaf.
+  Read public rotation policy/tool; plan0 derives4660B target/retire6 records/
+  predicted49930B/5070B headroom. Capture complete permanent Current status bytes,
+  rotate through existing Git terminal. Actual fifty-seventh rotation retires6,
+  keeps20 records, file54853→49924B/headroom5076B; public ledger check0. Complete
+  permanent35325B snapshot is byte-identical/SHA
+  6c3eea4179c4ba54b79a7834c1902837cac825a4d5e1107a815874df09e322e0
+  before/after, proved with public permanent_section and saved exact bytes/
+  live-status-rotation-proof.json in the same target directory. No threshold/
+  instrument/Rust/qualification change, native checks stay valid. Preview49930B
+  differs from actual49924B because plan retains1520B old footer while apply
+  renders1514B new footer; retained prefix identical/exact6B diagnostic at
+  rotation-preview-diagnostic.json. Own small numeric-preview defect as next
+  PEER-COLLAB.4.4.6.4.3.4.3.4.5.4.3.1, before terminal5/full9/push, with
+  explicit qualification-review limit. No dirty pivot: finish this commit first.
+- [x] **LOCKSTEP / PARENT CLOSURE** — canonical scoped task readback proves all
+  selected first-Call4.3 descendants done/deferred after this leaf; close native-
+  first4/composed5/agreement4/source-proof3/main-activation4/first-Call4.3 parents.
+  Retain separately owned deferred matcher P2 in its nearest done ancestor and
+  qualification review/full9 prerequisite. Broader execution4 stays active for
+  later ordered calls4.2.3.2. First finish the small owned rotation-preview follow-
+  up above from a clean commit, then original terminal/report/local-accounting5
+  precedes those calls/whole-host6/full9. Book/live state actual observer custody and scoped
+  closures, not whole feature/public/accounting signoff. Derive book views/check
+  tree closure/normal COMMIT.md hooks/brief0/clean/native census before next leaf;
+  no push/other-repository change.
+- Commit: REASONBRAID-REPAIR-1452 (leaf PEER-COLLAB.4.4.6.4.3.4.3.4.5.4.3).

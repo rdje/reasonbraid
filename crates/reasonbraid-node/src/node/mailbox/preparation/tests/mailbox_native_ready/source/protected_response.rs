@@ -56,6 +56,12 @@ async fn original_mailbox_over_bound_usage_output_refuses_original_completion() 
     native(ExecutionCase::SourceUsageOverOutput).await;
 }
 
+#[tokio::test]
+#[ignore = "optimized Rust, pinned assets/RAM admission; actual source EOF/canceled completion and host cleanup observers"]
+async fn original_mailbox_protected_response_partial_observer_loss_retains_native_error() {
+    native(ExecutionCase::SourceResponsePartialObserverLost).await;
+}
+
 pub(super) async fn run(
     consumer: &crate::PreparedMailboxHostConsumer,
     context: &mut Context<'_>,
@@ -199,6 +205,10 @@ pub(super) async fn run(
         }
         assert_eq!(consumer.monotonic_deadline(), cut);
         println!("mailbox original protected full response witness: case={case:?}; actual TLS POST/held release/source0 and response packet bytes={response_bytes} sha256={response_sha256} match original source completion; original fixed worker private reply full digest/EOF and same VM FIFO/joins produce exact65536 UTF8 bytes including CRLF/tab/edge spaces and split scalar, worker0; accepted or canceled original claim as selected, actual native/key/root cleanup/full holds/no reports, same first cut; no outer terminal/accounting/refund proof");
+        return;
+    }
+    if case == ExecutionCase::SourceResponsePartialObserverLost {
+        super::completion_observer_loss::run(consumer, context).await;
         return;
     }
     context.tls.as_deref_mut().unwrap().post_arrived();

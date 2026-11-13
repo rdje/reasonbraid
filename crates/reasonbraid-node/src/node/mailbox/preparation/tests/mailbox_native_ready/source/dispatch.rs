@@ -445,6 +445,7 @@ pub(super) async fn run(
             | ExecutionCase::SourceResponseFull
             | ExecutionCase::SourceResponseFullCanceled
             | ExecutionCase::SourceResponsePartial
+            | ExecutionCase::SourceResponsePartialObserverLost
             | ExecutionCase::SourceUsageUnknown
             | ExecutionCase::SourceUsageZero
             | ExecutionCase::SourceUsageOverInput
@@ -670,7 +671,9 @@ pub(super) fn assert_closed(
     }
     if matches!(
         case,
-        ExecutionCase::SourceCompletionEof | ExecutionCase::SourceResponsePartial
+        ExecutionCase::SourceCompletionEof
+            | ExecutionCase::SourceResponsePartial
+            | ExecutionCase::SourceResponsePartialObserverLost
     ) {
         consumer.assert_native_dispatch_written_for_test();
         assert!(consumer.source_dispatch_failure().is_none());

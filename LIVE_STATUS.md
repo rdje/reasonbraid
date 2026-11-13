@@ -210,8 +210,17 @@ future, then same cutoff expires/original request Expired. Current source and
 worker factory retain identical first completion/native error/source spent/
 worker unclaimed-incomplete/no accepted DATA; root after Call expiry returns
 same native error/source1/worker1/all jobs/key Closed/full holds/reports0.
-Selected Call-cut branch only. Lost-observer recovery, other cutoff/fault
-branches, outer accounting and full qualification remain open.
+Selected Call-cut branch only. An actual native-error observer-loss control now
+also passes: EOF exists before dropped original completion during real SQL wait,
+same source first cause/spent claim/worker unclaimed/no accepted DATA retained.
+Actual host-root cleanup dropped after source/drain joins while same reader is
+unjoined/key close WouldBlock/storage retained; release/recover same root/error/
+source1/worker1/all joins/key Closed/full holds/reports0. Directly affected original
+partial/natural-expiry control passes alongside. Selected original first-Call
+producer/source agreement closes with focused checks; broader execution remains
+open for later ordered calls. Next original terminal/report/local-accounting
+composition before those calls/whole-host/full9/selection. Other cutoff/fault
+matrices and broad qualification remain open.
 Selected protected-response integration now passes
 full65536 UTF8 acceptance and original observer loss, plus a final selected partial
 TLS-response refusal after correcting its test cleanup assertion. Actual original
@@ -469,94 +478,23 @@ Original input stays intact until fixed controller allocation/launch4; actual
 positive Node/VM/provider remains later. Wire/SDK/schema/macros stable. Details:
 docs/decisions/2026-10-27_original-source-preparation-frame.md.
 
-## 2026-10-27 — Original input fixed source preparation (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.3.1`)
-
-R0867 adds no-argument prepare_fixture on actual GuestProducerInput. It keeps the
-whole original input, derives config from retained policy/call and holds fixed
-source/private work with one absolute contained cut. Claim before checks/opens;
-recovery retains the spent attempt. Two selected library controls and one Node
-control (premature/foreign original pending custody, two reaped children) pass.
-No positive original call/VM/provider qualification. Frame/control handoff follows;
-macro/wire/SDK/schema stable. Details: docs/decisions/2026-10-27_original-input-fixed-source-preparation.md.
-
-## 2026-10-27 — Fixed source producer receipt/cleanup (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.2`)
-
-R0866 adds fixed isolated source producer startup: bounded prepare data and
-actual source rights before watcher/exec, paired protected input matching before
-key/runtime, original dispatch/response-bound completion loop. Session then source
-leases close before completion; parent survives both, borrowed stdio wrapper
-detaches. Seven source controls and3legacy+3bridge controls pass, including six
-actual CLI refusals and synthetic issuer/runtime/response flow. Closed-peer OS
-refusal and invalid-argument cleanup masking reproduced/fixed before signoff.
-No actual Node marker/provider/VM qualification. Rust original source preparation
-follows; wire/SDK/macros stable. Details: docs/decisions/2026-10-27_fixed-source-producer-receipt-and-cleanup-order.md.
-
-## 2026-10-27 — Source fixture preparation data (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.1`)
-
-R0865 adds strict bounded protocol2 prepare_source_fixture data nesting the
-existing fixture configuration and original guest-call labels. Require exact
-scope/work agreement and first sequence; reject descriptor/extra fields and
-legacy selection. Frozen private-repr data carries no source/dispatch authority.
-Two focused controls pass success, schema/bounds/duplicate/scalar/mismatch and
-legacy-family refusal. No protected input, channel, query, child or producer is
-started. Fixed source receiver/producer startup follows; wire/SDK/macros stable.
-Details: docs/decisions/2026-10-27_source-fixture-preparation-data-contract.md.
-
-## 2026-10-27 — Fresh original producer reservation (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.3`)
-
-R0864 adds no-argument reserve_producer_input: original received call/policy/cut,
-one private attempt across await, fresh actual Node reservation, existing input
-custody after recheck. Drop of an incomplete attempt cancels control; errors
-preserve original root and any known pending/endpoint owner without retry/refund
-inference. Selected reservation+affected input controls pass 2tests/4Node cases;
-actual held maxima unchanged on premature/wrong-family/repeated refusal. First
-compile caught borrowed error-source lifetime; expose original inner I/O cause,
-same selected checks pass. Positive actual broker call/combined reservation/
-producer/uncertainty qualification remains4/4.4. Fixed producer work follows;
-wire/SDK/macros stable. Details: docs/decisions/2026-10-27_fresh-original-producer-reservation-and-once-attempt.md.
-
-## 2026-10-27 — Original producer input and pending-call custody (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.2.3`)
-
-R0863 consumes actual PendingHostCall into an opaque input owner with its
-original worker loan. Require exact turn pointer, original ready/call and
-configured maximum; claim one handoff before checks, move producer endpoint
-under a small mutex and retain pending/endpoint in every error owner. No public
-FD/command/label constructor or dispatch. Standalone endpoint-once and selected
-two-case Node refusal controls pass; two real source children reaped, no facts/
-events/added root debit. Existing reservations remain held. Library bridge/input
-parents complete within scope; actual successful broker-call handoff/producer
-startup/native qualification remain later. Fresh original hold binding follows.
-Wire/SDK/macros stable. Details: docs/decisions/2026-10-27_original-producer-input-and-pending-call-custody.md.
-
-## 2026-10-27 — Original Node source bridge and launch family (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.2.2`)
-
-R0862 explicitly holds/launches the fixed source-broker family. Original Node
-creates both anonymous endpoints, moves publisher once to fixed stdout, checks
-held CLOEXEC flags and retains exact producer endpoint through successful direct
-cleanup; errors retain original owner. Existing modes stay separate. Selected
-actual Node control passes four cases, including pending-turn loan, one fixed
-missing-input child and three family mismatches. No rights received by Node,
-producer handoff, positive protected readiness, VM/provider or new budget facts.
-Original handoff under loans follows; wire/SDK/macros stable. Details:
-docs/decisions/2026-10-27_original-node-source-bridge-and-launch-family.md.
-
 The entries before those above were rotated into reachable Git history at the
-**fifty-sixth rotation** (`PEER-COLLAB.4.4.6.4.3.4.3.4.5.1`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**fifty-seventh rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show fe33b8e5f08e5d935c867dec753fe694af3a92fb:LIVE_STATUS.md
+git show b955de7bad67a60690913880a3773ebeb298d3d7:LIVE_STATUS.md
 ```
 
-That snapshot is 54129 bytes and 573 lines, and contains 32 dated
-entries; its Git blob is `3555882f672877d623aace1f71848d0db20a5d19` and its SHA-256 is
-`37dd977a79e384feeddcebe15ffdb53e3213ac5d63eba41eb49995c8d8342ac3`. It carries the fifty-fifth rotation's
+That snapshot is 54145 bytes and 564 lines, and contains 26 dated
+entries; its Git blob is `4710aa8b45b60ca0033fc069caa5f9ab8dce5652` and its SHA-256 is
+`037f81391c2024c242bff628f385bc1ea322b04d9b838806a84369e409d5d96f`. It carries the fifty-sixth rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **6 record(s) rotated out, 26 kept, lossless** — every retired heading was retrieved from the
+⛔ **6 record(s) rotated out, 20 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

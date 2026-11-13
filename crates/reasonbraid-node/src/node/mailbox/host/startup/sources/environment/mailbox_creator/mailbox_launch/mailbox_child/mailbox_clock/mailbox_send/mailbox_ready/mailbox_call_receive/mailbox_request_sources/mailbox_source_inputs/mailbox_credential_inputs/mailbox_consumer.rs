@@ -381,6 +381,29 @@ impl PreparedMailboxHostConsumer {
         !self.jobs.dispatch_joined_for_control() && self.jobs.process().dispatch_written()
     }
     #[cfg(test)]
+    pub(in crate::node::mailbox) fn pause_source_completion_for_test(
+        &self,
+        entered: std::sync::mpsc::SyncSender<()>,
+        release: std::sync::mpsc::Receiver<()>,
+    ) {
+        self.jobs.pause_completed_for_control(entered, release);
+    }
+    #[cfg(test)]
+    pub(in crate::node::mailbox) fn source_completion_pending_for_test(&self) -> bool {
+        !self.jobs.completed_joined_for_control()
+    }
+    #[cfg(test)]
+    pub(in crate::node::mailbox) fn source_completion_cleanup_retained_for_test(&self) -> bool {
+        !self.jobs.completed_joined_for_control()
+            && self.jobs.source_and_drain_joined_for_control()
+            && matches!(self.credential.slot.close(), Err(error) if error.kind() == io::ErrorKind::WouldBlock)
+            && self
+                .credential
+                .slot
+                .files
+                .storage_retained_after_loan_for_control()
+    }
+    #[cfg(test)]
     pub(in crate::node::mailbox) fn source_native_failure_for_test(
         &self,
     ) -> Option<Arc<io::Error>> {

@@ -4,6 +4,7 @@ use crate::MailboxHostCredentialInputsPhase as Phase;
 mod completed;
 mod completion_current_guards;
 mod completion_first_cause;
+mod completion_observer_loss;
 mod completion_session_guards;
 mod dispatch;
 mod protected_response;
@@ -20,11 +21,14 @@ pub(super) fn assert_session_cleanup(
 pub(super) fn assert_first_cause_cleanup(
     consumer: &crate::PreparedMailboxHostConsumer,
     result: Result<(), MailboxHostError>,
+    expired: bool,
 ) {
-    completion_first_cause::assert_cleanup(consumer, result);
+    completion_first_cause::assert_cleanup(consumer, result, expired);
 }
 
 pub(super) struct Context<'a> {
+    pub cleanup_host: Option<&'a crate::MailboxHostAttachment>,
+    pub writer: &'a sqlx::SqlitePool,
     pub node: &'a crate::Node,
     pub foreign: &'a crate::Node,
     pub policy_path: &'a Path,
@@ -327,7 +331,9 @@ pub(super) async fn assert_root_closed(
         if case.over_bound_usage()
             || matches!(
                 case,
-                ExecutionCase::SourceCompletionEof | ExecutionCase::SourceResponsePartial
+                ExecutionCase::SourceCompletionEof
+                    | ExecutionCase::SourceResponsePartial
+                    | ExecutionCase::SourceResponsePartialObserverLost
             )
         {
             let consumer = credential.retained_consumer().unwrap();

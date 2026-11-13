@@ -35,7 +35,7 @@ fn assert_observation(label: &str, row: Observation, first: &Arc<MailboxHostErro
     );
 }
 
-fn assert_native_cause(error: &io::Error, expected: &Arc<io::Error>) {
+pub(super) fn assert_native_cause(error: &io::Error, expected: &Arc<io::Error>) {
     assert_eq!(error.kind(), io::ErrorKind::UnexpectedEof);
     let mut cause: Option<&(dyn Error + 'static)> = Some(error);
     let mut retained = false;
@@ -184,8 +184,11 @@ pub(super) async fn expired(
 pub(super) fn assert_cleanup(
     consumer: &crate::PreparedMailboxHostConsumer,
     result: Result<(), MailboxHostError>,
+    expired: bool,
 ) {
-    assert!(std::time::Instant::now() >= consumer.monotonic_deadline());
+    if expired {
+        assert!(std::time::Instant::now() >= consumer.monotonic_deadline());
+    }
     let native = consumer.source_native_failure_for_test().unwrap();
     let first = consumer.source_completion_failure().unwrap();
     let MailboxHostError::Source(error) = first.as_ref() else {
@@ -198,6 +201,8 @@ pub(super) fn assert_cleanup(
     assert_native_cause(&error, &native);
     assert_eq!(consumer.source_exit_for_test(), Some(1));
     assert!(consumer.worker_completion_failure().is_none());
-    println!("mailbox original native-first-cut root witness: actual original cutoff remains expired, same native UnexpectedEof returned through root cleanup/all native jobs joined/key Closed/full holds/reports0/no accepted DATA");
-    println!("mailbox original native-first-current root witness: same actual retained UnexpectedEof/native error identity and completion first cause survive restored current faults and root cleanup; actual source1/worker1/all native jobs joined/key Closed/full holds/zero reports/no accepted response-usage-answer");
+    if expired {
+        println!("mailbox original native-first-cut root witness: actual original cutoff remains expired, same native UnexpectedEof returned through root cleanup/all native jobs joined/key Closed/full holds/reports0/no accepted DATA");
+    }
+    println!("mailbox original native-first-current root witness: same actual retained UnexpectedEof/native error identity and completion first cause survive root cleanup; actual source1/worker1/all native jobs joined/key Closed/full holds/zero reports/no accepted response-usage-answer");
 }

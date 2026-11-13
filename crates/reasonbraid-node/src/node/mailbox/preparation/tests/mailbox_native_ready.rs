@@ -67,6 +67,7 @@ enum ExecutionCase {
     SourceResponseFull,
     SourceResponseFullCanceled,
     SourceResponsePartial,
+    SourceResponsePartialObserverLost,
     SourceUsageUnknown,
     SourceUsageZero,
     SourceUsageOverInput,
@@ -88,6 +89,7 @@ impl ExecutionCase {
             Self::SourceResponseFull
                 | Self::SourceResponseFullCanceled
                 | Self::SourceResponsePartial
+                | Self::SourceResponsePartialObserverLost
                 | Self::SourceUsageUnknown
                 | Self::SourceUsageZero
                 | Self::SourceUsageOverInput
@@ -124,10 +126,16 @@ impl ExecutionCase {
             Self::SourceResponseFull | Self::SourceResponseFullCanceled
         )
     }
+    fn partial_response(self) -> bool {
+        matches!(
+            self,
+            Self::SourceResponsePartial | Self::SourceResponsePartialObserverLost
+        )
+    }
     fn tls_response(self) -> &'static str {
         if self.full_answer() {
             "mailbox-ceiling"
-        } else if self == Self::SourceResponsePartial {
+        } else if self.partial_response() {
             "partial"
         } else if self == Self::SourceUsageUnknown {
             "usage-unknown"
@@ -1026,6 +1034,7 @@ async fn run_case(
                     | ExecutionCase::SourceResponseFull
                     | ExecutionCase::SourceResponseFullCanceled
                     | ExecutionCase::SourceResponsePartial
+                    | ExecutionCase::SourceResponsePartialObserverLost
                     | ExecutionCase::SourceUsageUnknown
                     | ExecutionCase::SourceUsageZero
                     | ExecutionCase::SourceUsageOverInput
@@ -1110,6 +1119,9 @@ async fn run_case(
                             let expected = expected.clone();
                             let source_node = node.clone();
                             let source_foreign = foreign.as_ref().unwrap().clone();
+                            let source_cleanup_host = (case
+                                == ExecutionCase::SourceResponsePartialObserverLost)
+                                .then(|| intent.attachment());
                             // Poll the deeper owner independently and join it,
                             // moving/returning the same original Ready object.
                             let (returned, observer, returned_tls, returned_probe) =
@@ -1146,6 +1158,8 @@ async fn run_case(
                                                 &writer,
                                                 case,
                                                 &mut source::Context {
+                                                    cleanup_host: source_cleanup_host.as_ref(),
+                                                    writer: &writer,
                                                     node: &source_node,
                                                     foreign: &source_foreign,
                                                     policy_path: &policy_path,
@@ -1237,6 +1251,7 @@ async fn run_case(
                                         | ExecutionCase::SourceResponseFull
                                         | ExecutionCase::SourceResponseFullCanceled
                                         | ExecutionCase::SourceResponsePartial
+                                        | ExecutionCase::SourceResponsePartialObserverLost
                                         | ExecutionCase::SourceUsageUnknown
                                         | ExecutionCase::SourceUsageZero
                                         | ExecutionCase::SourceUsageOverInput
@@ -1267,6 +1282,7 @@ async fn run_case(
                         | ExecutionCase::SourceResponseFull
                         | ExecutionCase::SourceResponseFullCanceled
                         | ExecutionCase::SourceResponsePartial
+                        | ExecutionCase::SourceResponsePartialObserverLost
                         | ExecutionCase::SourceUsageUnknown
                         | ExecutionCase::SourceUsageZero
                         | ExecutionCase::SourceUsageOverInput
@@ -1332,7 +1348,7 @@ async fn run_case(
                 } else if case.over_bound_usage() {
                     assert!(matches!(cleanup, Err(MailboxHostError::Source(error))
                         if error.kind() == std::io::ErrorKind::InvalidData));
-                } else if case == ExecutionCase::SourceResponsePartial {
+                } else if case.partial_response() {
                     let consumer = credential_observer
                         .as_ref()
                         .unwrap()
@@ -1340,7 +1356,11 @@ async fn run_case(
                         .unwrap()
                         .retained_consumer()
                         .unwrap();
-                    source::assert_first_cause_cleanup(&consumer, cleanup);
+                    source::assert_first_cause_cleanup(
+                        &consumer,
+                        cleanup,
+                        case == ExecutionCase::SourceResponsePartial,
+                    );
                 } else if case == ExecutionCase::SourceCompletionEof {
                     assert!(matches!(cleanup, Err(MailboxHostError::Source(error))
                         if error.kind() == std::io::ErrorKind::UnexpectedEof));

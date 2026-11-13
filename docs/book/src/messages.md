@@ -4870,10 +4870,28 @@ no source metadata is accepted and no native Dispatch writer starts or writes.
 Restoring the fixture lease preserves the same first original error and spent
 claim. Cleanup still joins the source and worker jobs before key Closed, with
 full original/foreign holds and zero reports. These are exchange-boundary
-controls; SQL cutoff waits and lease replacement during native writing, along
-with observer cancellation, remain required.
+controls; lease replacement during native writing and observer cancellation
+remain required.
 
-Those three earlier optimized controls and these two exchange-fence cases
+A further original-owner control keeps the same actual publication future
+actively polled while a SQLite writer holds its first current check. Only this
+case declares a valid five-second Call lifetime when creating the original
+startup; other source cases retain fifteen seconds. The shorter initial value
+lets the actual wait cross the first cutoff before SQLite's five-second busy
+timeout. No received deadline is replaced or renewed.
+
+The operation remains pending until 21 ms after that immutable cutoff. Only
+then does the control release SQLite. Publication retains the physical Call's
+`TimedOut` as its first failure; a fresh original request check reports
+`Expired` without replacing that earlier error. The claim stays spent, the
+central-check count stays at three, and no source metadata, native writer or
+Dispatch is created. Root cleanup joins the actual source (exit1), worker
+(exit1) and other original jobs before key Closed. Complete original/foreign
+holds and maxima remain, with zero reports. This selected SQL-wait proof grants
+no transport, completion, usage or refund authority.
+
+Those three earlier optimized controls, two exchange-fence cases and the SQL
+cutoff control
 exercise negative admission. A separate
 original-owner positive control now passes:
 `original_mailbox_source_fresh_dispatch_reaches_tls_and_cancels_before_response`.
@@ -4900,8 +4918,8 @@ EOF releases its hold. That socket-write counter establishes no client
 acceptance, answer or completion. This selected proof covers actual original
 synthetic transport and held stop, with controlled central HTTP and real
 SQLite. It qualifies no real provider/issuer/PG, response/answer/terminal,
-usage/refund or public selection. Later controls still need to cover SQL waits
-across the original cutoff, lease pair and epoch replacement after metadata
+usage/refund or public selection. Later controls still need to cover lease
+pair and epoch replacement after metadata
 acceptance at the native write boundary, and canceled publication observers. Protected response, terminal accounting
 and full verification remain separately owned. Detailed actual receipts and readback are in
 `PEER-COLLAB.4.4.6.4.3.4.3.3.3.2.2.2`.

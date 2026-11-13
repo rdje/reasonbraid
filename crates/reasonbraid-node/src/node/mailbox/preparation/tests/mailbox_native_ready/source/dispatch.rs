@@ -54,6 +54,63 @@ async fn original_mailbox_source_captured_token_and_epoch_refuse_before_native_d
     }
 }
 
+#[tokio::test]
+#[ignore = "optimized Rust, pinned assets/RAM admission; actual original SQL wait across first Call cutoff"]
+async fn original_mailbox_source_sql_wait_crosses_first_cut_without_renewing_claim() {
+    let artifacts = std::env::var("REASONBRAID_NATIVE_MAILBOX_ARTIFACTS")
+        .expect("explicit pinned mailbox artifact");
+    let assets = std::env::var("REASONBRAID_NATIVE_GUEST_ASSETS")
+        .unwrap_or_else(|_| "target/harness-gateway-probes/assets".into());
+    crate::configuration_path::relative(&artifacts).unwrap();
+    crate::configuration_path::relative(&assets).unwrap();
+    run_case(
+        &assets,
+        &artifacts,
+        false,
+        Some(ExecutionCase::SourceDispatchWaitCut),
+    )
+    .await;
+}
+
+async fn wait_across_cut(
+    consumer: &crate::PreparedMailboxHostConsumer,
+    writer: &sqlx::SqlitePool,
+    node: &crate::Node,
+) -> Result<(), MailboxHostError> {
+    let cut = consumer.monotonic_deadline();
+    let started = std::time::Instant::now();
+    assert!(
+        started < cut,
+        "original source must still be current before SQL wait"
+    );
+    let block = writer.begin_with("BEGIN IMMEDIATE").await.unwrap();
+    let mut publishing = Box::pin(node.publish_mailbox_source_dispatch(consumer));
+    // Keep actively polling this same actual operation. An error that arrived
+    // earlier but was merely left unobserved cannot satisfy the cutoff witness.
+    let waiting = tokio::time::timeout_at(
+        tokio::time::Instant::from_std(cut + Duration::from_millis(20)),
+        &mut publishing,
+    )
+    .await;
+    let observed = std::time::Instant::now();
+    block.rollback().await.unwrap();
+    let (still_waiting, result) = match waiting {
+        Ok(result) => (false, result),
+        Err(_) => (true, publishing.await),
+    };
+    assert!(
+        still_waiting,
+        "actual SQL operation must stay pending through cutoff; result={result:?}"
+    );
+    assert!(observed >= cut);
+    assert_eq!(consumer.monotonic_deadline(), cut);
+    println!("mailbox original SQL-cut wait witness: same actual operation actively polled while SQLite writer held, still pending after immutable cutoff; initial_remaining_ms={}, observed_past_cut_ms={}, wait_ms={}; only then actual SQL released",
+        cut.saturating_duration_since(started).as_millis(),
+        observed.saturating_duration_since(cut).as_millis(),
+        observed.duration_since(started).as_millis());
+    result
+}
+
 pub(super) async fn run(
     consumer: &crate::PreparedMailboxHostConsumer,
     writer: &sqlx::SqlitePool,
@@ -118,9 +175,12 @@ pub(super) async fn run(
             Err(MailboxHostError::SourceDispatchIncomplete)
         ));
     } else {
-        let Err(MailboxHostError::SourceDispatchFailed(first)) =
+        let result = if case == ExecutionCase::SourceDispatchWaitCut {
+            wait_across_cut(consumer, writer, context.node).await
+        } else {
             context.node.publish_mailbox_source_dispatch(consumer).await
-        else {
+        };
+        let Err(MailboxHostError::SourceDispatchFailed(first)) = result else {
             panic!("actual fresh original source admission refusal required");
         };
         if case == ExecutionCase::SourceDispatchDenied {
@@ -132,6 +192,14 @@ pub(super) async fn run(
                     .result(),
                 crate::MailboxWireMetadataResult::NotFound {}
             ));
+        } else if case == ExecutionCase::SourceDispatchWaitCut {
+            match &*first {
+                MailboxHostError::Source(error) => {
+                    assert_eq!(error.kind(), std::io::ErrorKind::TimedOut)
+                }
+                other => panic!("actual post-SQL physical Call timeout required: {other:?}"),
+            }
+            assert!(consumer.source_dispatch_server_check_data().is_none());
         } else if matches!(
             case,
             ExecutionCase::SourceDispatchPair | ExecutionCase::SourceDispatchEpoch
@@ -176,7 +244,7 @@ pub(super) async fn run(
     ));
     consumer.assert_no_dispatch_for_test();
     assert_eq!(consumer.monotonic_deadline(), cut);
-    println!("mailbox original source admission witness: actual original producer-backed Ready/Node; foreign same-label Node refuses before claim, original claim spent before SQL/fresh CheckStart, actual central denial/local revoke/captured-pair replacement retains first cause, canceled initial SQL has no fresh metadata/native writer/Dispatch bytes; first cut/full hold unchanged; case={case:?}");
+    println!("mailbox original source admission witness: actual original producer-backed Ready/Node; foreign same-label Node refuses before claim, original claim spent before SQL/fresh CheckStart, actual admission refusal/current cutoff retains first cause, canceled initial SQL has no fresh metadata/native writer/Dispatch bytes; first cut/full hold unchanged; case={case:?}");
 }
 
 pub(super) fn assert_closed(

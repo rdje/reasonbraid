@@ -99,8 +99,12 @@ TLS1.3 POST and source direct wait before held response release, with original
 root jobs/key closure/full holds/zero reports verified. Two further actual
 original captured-exchange token/epoch replacements pass SessionChanged/no
 accepted metadata/native writer/Dispatch, same first cause/spent claim through
-root cleanup, full holds/zero reports. SQL cutoff waits, post-metadata native
-write fencing/observer cancellation, protected response/composed/terminal/full
+root cleanup, full holds/zero reports. A further actual original publication
+stays pending in SQLite across its immutable first cutoff, then retains the
+physical Call TimedOut despite later request Expired. No new source check,
+metadata, native writer or Dispatch is created. The spent claim, original
+joins/key Closed, full holds and zero reports are verified. Post-metadata native write fencing/observer
+cancellation, protected response/composed/terminal/full
 qualification remain separately owned. The armed/held TLS fixture passes six native client controls with
 valid private CA, exact full diagnostic body, EOF/thread/socket/child cleanup and
 fresh lookup; it reads no selected provider key and mints no production owner.
@@ -492,92 +496,23 @@ provider/VM. Native rights/inheritance constraint and owned capsule plan capture
 capsule implementation remains next, no shipped bridge claim. Macros/SDK stable.
 Details: docs/decisions/2026-10-27_claim-source-descriptors-before-ambiguous-close.md.
 
-## 2026-10-27 — Guest control under original turn loans (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.1`)
-
-R0855 reproduces mutable-control E0502 while PendingHostCall borrows the original
-turn. Shared original endpoint operations, atomic attempt/cancel flags and once-
-stored data now permit control/refusal/cancellation through that loan. Shutdown
-retains descriptor/source/root; exclusive finish closes/waits after loans end.
-One actual Node control and three affected stream controls pass; incorrect Mac
-post-shutdown address-as-liveness assertion was diagnosed and replaced with
-actual FD identity. No provider/VM/full concurrency claim; exact opened-input/
-hold binding follows. Product wire/SDK/macros stable. Details:
-docs/decisions/2026-10-27_guest-control-under-original-turn-loans.md.
-
-## 2026-10-27 — Original terminal Node broker notice (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4.2.3`)
-
-R0854 sends one refused/unknown frame from retained original call/worker custody,
-under unchanged work/source checks and contained nonblocking send cut. Errors
-close control retaining child/root; local send diagnostics prove no peer receipt,
-cleanup, usage or release. Focused actual-stream control passes exact bytes,
-expired-before-bytes and real backpressure after correcting blocking-helper reuse;
-no timeout weakening. Original body/hold binding follows. No automatic VM/provider
-or positive Node/VM exchange claim; product wire/SDK/macros stable. Details:
-docs/decisions/2026-10-27_original-terminal-node-broker-notice-publication.md.
-
-## 2026-10-27 — Retained original Node broker-call reception (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4.2.2`)
-
-R0853 adds one original selected/ready worker receive under retained launched
-cut/source/policy, matching original scope/first sequence and storing bounded data.
-Any refusal closes control and retains child/root; labels remain inspectable and
-prove no body custody, hold/Dispatch or producer permission. One focused actual
-anonymous-stream control passes exact bytes/unread tail, size/partial/EOF/root
-cut cases; library compiles. No automatic call/VM or positive Node integration
-claim. Original terminal notice send follows; product wire/SDK/macros stable.
-Details: docs/decisions/2026-10-27_retained-original-node-broker-call-reception.md.
-
-## 2026-10-27 — Original contained guest control clock (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4.2.1`)
-
-R0852 claims one private launched work cut before spawn, bounded by configured
-guest lifetime and original remaining root wall. Startup publication/receive
-uses its minimum with the original readiness cut; reads never renew time. One
-focused clock invariant control passes exact expiry, root/guest/startup bounds,
-once start and invalid inputs; production library compiles. No new child/VM/
-provider/native qualification or permission follows. Original call reception is
-next; public product wire/SDK/macros stable. Details:
-docs/decisions/2026-10-27_original-contained-guest-control-clock.md.
-
-## 2026-10-27 — Explicit fixed Node broker startup (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.4.1`)
-
-R0851 adds explicit held protocol2 source/host-policy startup with original Node,
-channel, private environment and direct-child custody. Cross-family launch refuses
-before spawn; once readiness requires the exact selected family/original scope.
-The fixed isolated broker main still performs preparation only. One selected Node
-control passes six cases; six Python controls pass including actual CLI refusal.
-Original root remains held after errors/cleanup, with no hold/Dispatch/refund or
-VM/provider/default execution. Actual call receiving/body/producer binding follows;
-public product wire/SDK/macros stable. Details:
-docs/decisions/2026-10-27_explicit-fixed-node-broker-startup.md.
-
-## 2026-10-27 — Retained original guest call exchange (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.2.3.3.3.3.1`)
-
-R0850 composes the exact original inputs/parent into a prepared owner returned
-before publication. One run arms, publishes and takes a matching terminal notice
-under the original cut; notices and errors retain original call/input descriptors
-until explicit caller cleanup. Five focused socket/FIFO/file/thread controls pass,
-including post-send cancellation/notice ordering and peer/source/foreign refusal.
-No automatic retry, producer cleanup or budget fact follows; current preparation
-never starts an exchange or VM. Successful response4 and explicit Node startup
-remain separate. Public wire/SDK/macros unchanged. Details:
-docs/decisions/2026-10-27_retained-original-guest-call-exchange.md.
-
 The entries before those above were rotated into reachable Git history at the
-**fifty-fourth rotation** (`PEER-COLLAB.4.4.6.4.3.4.3.1`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**fifty-fifth rotation** (`PEER-COLLAB.4.4.6.4.3.4.3.3.3.3.2`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show b1297a4a2d8c3e4bea0f9964f9c6154ce15dd34e:LIVE_STATUS.md
+git show 4172a2c5dec8d47e14a6a62b02488015a89e52cf:LIVE_STATUS.md
 ```
 
-That snapshot is 54546 bytes and 598 lines, and contains 43 dated
-entries; its Git blob is `eceb1c71dc35235febd3e86c7e12ccb6437aa78a` and its SHA-256 is
-`56a4c1aab559b2c1ace9184e89a03c418ada98130046b111d9f767bbd61f1839`. It carries the fifty-third rotation's
+That snapshot is 54281 bytes and 585 lines, and contains 38 dated
+entries; its Git blob is `63e3ce7625710c785f07e73577c06c7cf14e664f` and its SHA-256 is
+`f5d84de066182204d4a276203b49417b2335f760c0882c72ca7396106a6f5e8a`. It carries the fifty-fourth rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **5 record(s) rotated out, 38 kept, lossless** — every retired heading was retrieved from the
+⛔ **6 record(s) rotated out, 32 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

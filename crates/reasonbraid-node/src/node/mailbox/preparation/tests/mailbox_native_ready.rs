@@ -55,6 +55,7 @@ enum ExecutionCase {
     SourceDispatchTls,
     SourceDispatchPair,
     SourceDispatchEpoch,
+    SourceDispatchWaitCut,
 }
 impl ExecutionCase {
     fn receives_call(self) -> bool {
@@ -77,6 +78,7 @@ impl ExecutionCase {
                 | Self::SourceDispatchTls
                 | Self::SourceDispatchPair
                 | Self::SourceDispatchEpoch
+                | Self::SourceDispatchWaitCut
         )
     }
     fn binds_inputs(self) -> bool {
@@ -101,6 +103,7 @@ impl ExecutionCase {
                 | Self::SourceDispatchTls
                 | Self::SourceDispatchPair
                 | Self::SourceDispatchEpoch
+                | Self::SourceDispatchWaitCut
         )
     }
     fn uses_source_dispatch(self) -> bool {
@@ -112,6 +115,7 @@ impl ExecutionCase {
                 | Self::SourceDispatchTls
                 | Self::SourceDispatchPair
                 | Self::SourceDispatchEpoch
+                | Self::SourceDispatchWaitCut
         )
     }
     fn refuses_source_dispatch(self) -> bool {
@@ -121,6 +125,7 @@ impl ExecutionCase {
                 | Self::SourceDispatchRevoked
                 | Self::SourceDispatchPair
                 | Self::SourceDispatchEpoch
+                | Self::SourceDispatchWaitCut
         )
     }
 }
@@ -687,13 +692,25 @@ async fn run_case(
             None
         };
         let startup_name = format!("{base}/startup.json");
+        // This cutoff-crossing case must still be waiting inside SQLite before
+        // its five-second busy timeout. Mint the shorter valid original Call
+        // lifetime here, never replace a received owner's cutoff later.
+        let call_lifetime_ms = if execution == Some(ExecutionCase::SourceDispatchWaitCut) {
+            5000
+        } else if execution.is_some_and(ExecutionCase::uses_credential) {
+            15000
+        } else if receiving {
+            5000
+        } else {
+            1000
+        };
         private_json(
             &fixture.join("startup.json"),
             &json!({"version":1,"profile":"darwin_arm64_serial_mailbox",
             "runtime_profile":format!("{base}/runtime.json"),"provider_profile":format!("{base}/provider.json"),
             "artifacts":artifacts,"certificate":format!("{base}/certificate.pem"),"host_control_port":4312,"fixture_port":fixture_port,
             "startup_lifetime_ms":if execution.is_some_and(ExecutionCase::uses_credential) {30000} else {25000},
-            "call_lifetime_ms":if execution.is_some_and(ExecutionCase::uses_credential) {15000} else if receiving {5000} else {1000}}),
+            "call_lifetime_ms":call_lifetime_ms}),
         );
         let startup = intent.prepare_local_startup(&startup_name).await.unwrap();
         let cut = startup.monotonic_deadline();
@@ -824,7 +841,8 @@ async fn run_case(
                     | ExecutionCase::SourceDispatchCanceled
                     | ExecutionCase::SourceDispatchTls
                     | ExecutionCase::SourceDispatchPair
-                    | ExecutionCase::SourceDispatchEpoch => {
+                    | ExecutionCase::SourceDispatchEpoch
+                    | ExecutionCase::SourceDispatchWaitCut => {
                         let (left, right) = tokio::join!(
                             node.publish_mailbox_execution(&ready, &operator),
                             node.publish_mailbox_execution(&ready, &operator)
@@ -1045,10 +1063,12 @@ async fn run_case(
                     match cleanup {
                         Err(MailboxHostError::Source(error)) => assert_eq!(
                             error.kind(),
-                            if case == ExecutionCase::SourceDispatchDenied {
-                                std::io::ErrorKind::PermissionDenied
-                            } else {
-                                std::io::ErrorKind::Other
+                            match case {
+                                ExecutionCase::SourceDispatchDenied =>
+                                    std::io::ErrorKind::PermissionDenied,
+                                ExecutionCase::SourceDispatchWaitCut =>
+                                    std::io::ErrorKind::TimedOut,
+                                _ => std::io::ErrorKind::Other,
                             }
                         ),
                         other => panic!(
@@ -1077,6 +1097,8 @@ async fn run_case(
                     checks.load(Ordering::SeqCst),
                     if case == ExecutionCase::CancelLocalWait {
                         1
+                    } else if case == ExecutionCase::SourceDispatchWaitCut {
+                        3
                     } else if case.refuses_source_dispatch()
                         || case == ExecutionCase::SourceDispatchTls
                     {

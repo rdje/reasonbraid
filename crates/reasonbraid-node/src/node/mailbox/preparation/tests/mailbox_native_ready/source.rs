@@ -140,6 +140,18 @@ pub(super) async fn run(
         ready::run(&alias, &inputs, writer, case).await;
         if case.uses_source_dispatch() {
             dispatch::run(&alias, writer, context, case).await;
+            if case == ExecutionCase::SourceDispatchWaitCut {
+                let first = alias.source_dispatch_failure().unwrap();
+                assert!(matches!(
+                    request.check_local().await,
+                    Err(MailboxHostError::Expired)
+                ));
+                assert!(Arc::ptr_eq(
+                    &first,
+                    &alias.source_dispatch_failure().unwrap()
+                ));
+                println!("mailbox original SQL-cut first cause: fresh original request now reports Expired; original publication still retains its earlier physical Call TimedOut");
+            }
         }
         return inputs;
     }
@@ -166,7 +178,10 @@ pub(super) async fn assert_root_closed(
             Err(MailboxHostError::CredentialInputsClosed)
         ));
     } else {
-        let expected_exit = if case == ExecutionCase::SourceDispatchTls {
+        let expected_exit = if matches!(
+            case,
+            ExecutionCase::SourceDispatchTls | ExecutionCase::SourceDispatchWaitCut
+        ) {
             1
         } else if case.uses_source_dispatch()
             || matches!(

@@ -39958,7 +39958,31 @@ silently promoted.
                           11.338196GiB, pressure1; wrapper still re-admits three
                           fresh>=6.5GiB, release/codegen4/Cargo-j1/one own job.
                       - ID: `PEER-COLLAB.4.4.6.4.3.4.3.3.3.3.2`
-                        Status: `pending`
+                        Status: `done`
+                        Owner: REASONBRAID-REPAIR-1426 before changes; clean
+                          4172a2c5/main ahead147/brief0/native handoff OK.
+                          Previous turn completed daily cleanup, four native
+                          commands0, normal hooks104s; no payload removed.
+                        Plan: only this native case declares valid Call5000ms
+                          before original startup/Call; other cases retain15000.
+                          Root startup30000/full body/key/holds remain unchanged.
+                          Actual node journal has one connection/busy timeout5s;
+                          source Dispatch wait is min(original source cut,5s).
+                          Drive same actual publication future under held SQLite
+                          to original cutoff+20ms, requiring it still pending,
+                          then release SQL and inspect exact original physical
+                          Call TimedOut/first cause/spent claim/no metadata or
+                          native writer/joins/key Closed. No withheld earlier
+                          error masquerading as a crossing wait, no cut renewal.
+                        Resource: initial native three available5.679047/
+                          5.679001/5.677979GiB, pressure1, below6GiB+.5 reserve.
+                          No material job started. Prepare code/docs then fresh
+                          admission; request a quiet window only if needed.
+                        Headroom recovery before material run: actual fresh
+                          three12.683441/12.671204/12.663773GiB, pressure1,
+                          enough6+.5. No quiet window needed/requested; attribute
+                          no cause to host change. Wrapper still re-admits its
+                          own three fresh readings and monitors the actual job.
                         Goal: actual original source admission waits in SQLite
                           through its immutable first cutoff, then refuses with
                           exact retained first outcome, spent claim/no new cut,
@@ -43984,7 +44008,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.3.3.3.2` | `pending` | Two actual original captured-exchange token/epoch replacement cases pass SessionChanged/no accepted metadata/native Dispatch/same first cause and spent claim through root joins/key Closed; full inputs/holds/zero reports retained. Next original SQL wait across first cutoff2, then native post-metadata write fencing/observer cancellation3. Protected response/agreement4/terminal5/full9/public selection remain open; perform daily cleanup first if24h has elapsed |
+| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.3.3.3.3` | `pending` | Actual original SQL publication stays pending through first cutoff, then retains physical Call TimedOut despite fresh request Expired; spent claim/no new source check/metadata/native Dispatch, original joins/key Closed/full holds/zero reports pass. Next native post-metadata write fencing/observer cancellation3. Protected response/agreement4/terminal5/full9/public selection remain open; cleanup current2026-11-13T00:16:58Z |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -81493,3 +81517,93 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   cancellation, response/agreement/terminal/full9 remain mandatory. Normal
   hooks/commit/brief0/native handoff before next ownership; no push.
 - Commit: REASONBRAID-CLEANUP-0016 (leaf PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.16.15).
+
+
+## Commit acceptance — PEER-COLLAB.4.4.6.4.3.4.3.3.3.3.2
+
+- Change record: 2026-11-13 | REASONBRAID-REPAIR-1426 | Keep original source admission pending in SQLite across its first cutoff
+- Behavior: actual original full-body VM/SDK Call and producer-backed source
+  Ready reach a held SQLite current check. The same actively polled publication
+  remains pending across its immutable cutoff; only then SQL is released.
+  Original physical Call TimedOut remains the first failure despite a later
+  original request Expired. Claim stays spent, no fresh source check/metadata/
+  native writer/Dispatch; original native joins precede key Closed/full holds.
+- Limits: selected original SQL-cutoff control with controlled central HTTP and
+  real SQLite, valid initial Call5000ms only this case; other source cases15000,
+  startup30000 unchanged. No received-cut replacement/renewal, production policy
+  change, TLS/provider/response/answer/terminal/usage/refund/real issuer/PG/full9
+  or public-selection qualification. Post-metadata native pair/epoch fencing
+  and observer loss remain mandatory sibling3; parent3 stays active.
+- Documentation: current
+- [x] **ROOT CAUSE / REQUIREMENT** — clean4172a2c5/main ahead147/brief0/native
+  handoff OK after daily cleanup. Read journal's one-connection/five-second
+  SQLite busy timeout, original received Call/current-check ordering, source
+  Dispatch bound, claim/error/native cleanup contracts and existing book.
+  Earlier canceled SQL and exchange refusals do not prove an actual SQL wait
+  crosses the original cutoff. Leaving an earlier error unobserved is no proof.
+  R1426 owns leaf2 before source changes; parent breakdown retains sibling3.
+- [x] **FIX / ADDRESSED** — declare the shorter valid original Call lifetime at
+  startup creation in this case, never mutate a received owner/cut. Actively
+  poll the same actual publication future under timeout_at(original cut+20ms),
+  retaining it by mutable reference. Require pending through that instant,
+  rollback SQLite before any result assertion, then await the actual outcome.
+  Match inner Source TimedOut exactly, no metadata; fresh request Expired must
+  preserve identical original Arc. Existing physical no-Dispatch/once/foreign
+  before claim/root cleanup assertions remain. Only test driver changes.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical project_env cargo test
+  --release --locked -j1 -p reasonbraid-node --lib
+  original_mailbox_source_sql_wait_crosses_first_cut_without_renewing_claim
+  -- --ignored --nocapture --test-threads=1 exits0: one selected test passes
+  18.75s/306 filtered, optimized build1m43s/codegen4. Actual Ready check has
+  1635ms remaining; same publication stays pending1656ms until21ms past cut.
+  Exact first physical Call TimedOut survives inspection/fresh request Expired
+  and root cleanup; repeated publication remains SourceDispatchClaimed.
+  Central checks3/no accepted metadata/native writer/Dispatch. Root returns
+  Source TimedOut while reaching Joined; actual source1/worker1 and all original
+  native handles consumed before key Closed/closed-key refusal. Private source
+  trace records finite credential lease deadline required during receive_dispatch,
+  consistent with source expiry; it supplies no invented Rust failure cause.
+  No Rust edits after native pass, no repeated prior banks/full CI.
+- [x] **CLAIM CHECK** — full native bank.log/terminal receipt/inputs/frozen eight
+  executed sources/admission/events and independent readback.py/json retained
+  at target/mailbox-original-sql-cut_2026-11-13/original-cut-oc38j0og/.
+  Guard completed/child0,00:42:23–00:44:29Z. Readback exits0: current eight
+  source bytes match pre-run copies/hashes; retained actual fixture
+  target/mailbox-native-ready/prepared-01a1d25c-a783-7a61-afd9-7c75e006deac
+  contains input394410/request489416/full body65536/exact original final user/
+  max output2048/private synthetic envelope/startup30000/Call5000.
+  Both original/foreign journals retain root1/10/2048/60 and per-call maxima
+  1/10/2048/40/2097152/2097152, one intent/zero reports, same command/distinct
+  original attempt IDs. No TLS fixture/state/expected request. Active polling
+  falsifies a buffered earlier refusal; exact inner cause versus later Expired
+  falsifies replacing the original failure; original joins/holds falsify unused
+  work or refund. Cached strip warning PID33734 is old build output, no fresh
+  LLVM failure or new cold-strip qualification inferred.
+- [x] **RAM / PREMISES / LOCKSTEP** — fresh guarded admission available
+  10.024261/9.989105/6.973831GiB exceeds expected6+.5 reserve. One own material
+  job/Cargo-j1/codegen4;124 native samples used58.232244–78.250249%/pressure1,
+  no above90 trend/stop or quiet-window need. These observations are no future
+  admission/peak bound. Review exactly three changed Rust source hashes in
+  static premises; selected501/other fields/source membership unchanged, no
+  runtime permit or qualification-ID change. Book/current snapshot/task index/
+  memory distinguish this actual cutoff proof from still-pending native write
+  fencing/observer cancellation3 and protected response4/terminal5/full9.
+  Derive review pages/normal hooks/commit/brief0/native handoff; no push or other
+  repository write. Daily cleanup current2026-11-13T00:16:58Z.
+- [x] **COMMIT GATE REPAIR** — first actual normal commit exits1: sole breach
+  LEDGER-RUNWAY, LIVE_STATUS headroom414B below historical p90 entry443B.
+  Instrument bank110s/project checks75s and remaining doctrine checks pass.
+  Same R1426 leaf owns prescribed public live-status rotation before retry.
+  Actual --ledger live-status --apply with this leaf exits0: fifty-fifth
+  rotation retires6 whole records/keeps32,50032B/headroom4968B against derived
+  target4430B (p90443/median223/60 non-rotation commits). Independent readback
+  exits0: original54586B preimage reconstructs exactly from retained48509B and
+  retrieved6077B predecessor suffix/previous notice; complete Current status
+  snapshot byte-exact. Git show and cat-file agree on4172a2c5 predecessor/blob
+  63e3ce7625710c785f07e73577c06c7cf14e664f. Public live-status --check exits0.
+  No raised threshold/Rust change, no historical record lost. Raw before/frozen
+  rotation/source identity/apply log/readback.py/verified.json retained at
+  target/mailbox-original-sql-cut_2026-11-13/status-rotation/; first complete
+  hook log commit-r1426.log retained in its parent. Derive review pages/restage
+  corrected live status and retry normal hooks; native pass inputs unchanged.
+- Commit: REASONBRAID-REPAIR-1426 (leaf PEER-COLLAB.4.4.6.4.3.4.3.3.3.3.2).

@@ -34,6 +34,17 @@ async fn original_mailbox_protected_response_partial_body_refuses_original_compl
     native(ExecutionCase::SourceResponsePartial).await;
 }
 
+#[tokio::test]
+#[ignore = "optimized Rust, pinned assets/RAM admission; original unknown usage/source0/joins/full holds"]
+async fn original_mailbox_nullable_usage_unknown_remains_unknown_after_original_completion() {
+    native(ExecutionCase::SourceUsageUnknown).await;
+}
+#[tokio::test]
+#[ignore = "optimized Rust, pinned assets/RAM admission; original reported zero/source0/joins/full holds"]
+async fn original_mailbox_nullable_usage_zero_remains_reported_zero_without_refund() {
+    native(ExecutionCase::SourceUsageZero).await;
+}
+
 pub(super) async fn run(
     consumer: &crate::PreparedMailboxHostConsumer,
     context: &mut Context<'_>,
@@ -66,6 +77,24 @@ pub(super) async fn run(
         .publish_mailbox_source_dispatch(consumer)
         .await
         .unwrap();
+    if case.nullable_usage() {
+        super::completed::positive(consumer, context).await;
+        let expected = if case == ExecutionCase::SourceUsageUnknown {
+            (1, None, None)
+        } else {
+            (1, Some(0), Some(0))
+        };
+        assert_eq!(consumer.source_completion_usage_data(), Some(expected));
+        assert!(consumer.worker_completion_answer_data().is_none());
+        assert!(consumer.worker_completion_failure().is_none());
+        assert!(matches!(
+            consumer.check_worker_completion().await,
+            Err(MailboxHostError::WorkerCompletionIncomplete)
+        ));
+        assert_eq!(consumer.monotonic_deadline(), cut);
+        println!("mailbox original nullable usage witness: case={case:?}; actual held TLS/source0/native/current original Node completion reports={expected:?}; totals/details do not fill missing counts, integer zero stays reported zero; same original Call/cut, no worker acceptance/outer terminal/report/settlement/refund, full holds retained through actual root joins");
+        return;
+    }
     if case.full_answer() {
         super::completed::positive(consumer, context).await;
         let expected = full_answer();

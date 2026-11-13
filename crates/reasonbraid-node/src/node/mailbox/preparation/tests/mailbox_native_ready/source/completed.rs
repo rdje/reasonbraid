@@ -49,7 +49,7 @@ pub(super) fn assert_report(
     );
     assert_eq!(
         consumer.source_completion_usage_data(),
-        Some((1, Some(1), Some(1)))
+        Some(fixture.expected_usage())
     );
 }
 
@@ -90,7 +90,8 @@ pub(super) async fn positive(
         Err(MailboxHostError::SourceCompletionClaimed)
     ));
     let (response_bytes, response_sha256) = context.tls.as_deref().unwrap().response_data();
-    println!("mailbox original positive completion witness: held actual TLS POST with live original source; same original completion future registered/pending before fixture EOF release/actual fixture join; actual source0/native reader/source joins and current Node/request/budget/Dispatch/pin/first-cut agreement; response_bytes={response_bytes} response_sha256={response_sha256} calls=1 input_tokens=Some(1) output_tokens=Some(1); source-liveness check BrokenPipe while current completion still succeeds, no new grant/hold/cut/FIFO/outer terminal/refund proof");
+    let (calls, input_tokens, output_tokens) = context.tls.as_deref().unwrap().expected_usage();
+    println!("mailbox original positive completion witness: held actual TLS POST with live original source; same original completion future registered/pending before fixture EOF release/actual fixture join; actual source0/native reader/source joins and current Node/request/budget/Dispatch/pin/first-cut agreement; response_bytes={response_bytes} response_sha256={response_sha256} calls={calls} input_tokens={input_tokens:?} output_tokens={output_tokens:?}; source-liveness check BrokenPipe while current completion still succeeds, no new grant/hold/cut/FIFO/outer terminal/refund proof");
 }
 
 pub(super) async fn run(

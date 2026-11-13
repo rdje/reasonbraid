@@ -445,6 +445,8 @@ pub(super) async fn run(
             | ExecutionCase::SourceResponseFull
             | ExecutionCase::SourceResponseFullCanceled
             | ExecutionCase::SourceResponsePartial
+            | ExecutionCase::SourceUsageUnknown
+            | ExecutionCase::SourceUsageZero
     ) {
         super::completed::run(consumer, context, case).await;
         return;
@@ -612,6 +614,7 @@ pub(super) fn assert_closed(
     tls_fixture: Option<&tls::TlsFixture>,
 ) {
     if case.full_answer()
+        || case.nullable_usage()
         || matches!(
             case,
             ExecutionCase::SourceCompletionTls

@@ -17,6 +17,7 @@ from harness_provider_stdin import CredentialStdin
 from probe_harness_provider_fixture import (
     consume_pending, missing_task_answer_response, FixedTaskResponses, TASK_ANSWERS, server,
     MAILBOX_CEILING_ANSWER, mailbox_ceiling_response,
+    mailbox_usage_response,
 )
 from probe_harness_startup import response_stream
 from test_harness_provider_credentials import key_fixture, frame, KEY
@@ -46,6 +47,36 @@ def inputs():
 
 
 class ProviderFixtureControls(unittest.TestCase):
+    def test_fixed_held_usage_keeps_unknown_and_zero_independent_of_totals_and_details(self):
+        for case in ('unknown', 'zero'):
+            packet = mailbox_usage_response(case)
+            events = [json.loads(line[6:]) for line in packet.decode().splitlines()
+                      if line.startswith('data: ')]
+            usage = events[-1]['response']['usage']
+            self.assertEqual(usage['total_tokens'], 73)
+            self.assertEqual(usage['input_tokens_details'], {'cached_tokens': 7})
+            self.assertEqual(usage['output_tokens_details'], {'reasoning_tokens': 11})
+            for field in ('input_tokens', 'output_tokens'):
+                if case == 'unknown':
+                    self.assertNotIn(field, usage)
+                else:
+                    self.assertIs(type(usage[field]), int)
+                    self.assertEqual(usage[field], 0)
+            with self.assertRaises(store.Refused):
+                with server(None, object(), KEY, held_mailbox_usage=case):
+                    self.fail('unheld mailbox usage selector accepted')
+        for bad in (None, True, 0, {}, 'caller'):
+            with self.assertRaises(store.Refused):
+                mailbox_usage_response(bad)
+        for bad in (True, 0, {}, 'caller'):
+            with self.assertRaises(store.Refused):
+                with server(None, object(), KEY, held_mailbox_usage=bad):
+                    self.fail('untyped mailbox usage selector accepted')
+        with self.assertRaises(store.Refused):
+            with server(None, object(), KEY, arrival=threading.Event(), release=threading.Event(),
+                        held_mailbox_usage='zero', held_mailbox_ceiling=True):
+                self.fail('combined held response modes accepted')
+
     def test_fixed_held_mailbox_answer_preserves_full_utf8_without_widening_generic_capture(self):
         raw = MAILBOX_CEILING_ANSWER.encode('utf-8')
         self.assertEqual(len(raw), 65536)

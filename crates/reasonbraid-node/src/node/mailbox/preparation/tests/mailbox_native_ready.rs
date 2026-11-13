@@ -67,6 +67,8 @@ enum ExecutionCase {
     SourceResponseFull,
     SourceResponseFullCanceled,
     SourceResponsePartial,
+    SourceUsageUnknown,
+    SourceUsageZero,
 }
 impl ExecutionCase {
     fn protected_response(self) -> bool {
@@ -75,7 +77,12 @@ impl ExecutionCase {
             Self::SourceResponseFull
                 | Self::SourceResponseFullCanceled
                 | Self::SourceResponsePartial
+                | Self::SourceUsageUnknown
+                | Self::SourceUsageZero
         )
+    }
+    fn nullable_usage(self) -> bool {
+        matches!(self, Self::SourceUsageUnknown | Self::SourceUsageZero)
     }
     fn full_answer(self) -> bool {
         matches!(
@@ -88,6 +95,10 @@ impl ExecutionCase {
             "mailbox-ceiling"
         } else if self == Self::SourceResponsePartial {
             "partial"
+        } else if self == Self::SourceUsageUnknown {
+            "usage-unknown"
+        } else if self == Self::SourceUsageZero {
+            "usage-zero"
         } else {
             "positive"
         }
@@ -935,6 +946,8 @@ async fn run_case(
                     | ExecutionCase::SourceResponseFull
                     | ExecutionCase::SourceResponseFullCanceled
                     | ExecutionCase::SourceResponsePartial
+                    | ExecutionCase::SourceUsageUnknown
+                    | ExecutionCase::SourceUsageZero
                     | ExecutionCase::SourceDispatchPair
                     | ExecutionCase::SourceDispatchEpoch
                     | ExecutionCase::SourceDispatchWaitCut
@@ -1128,6 +1141,8 @@ async fn run_case(
                                         | ExecutionCase::SourceResponseFull
                                         | ExecutionCase::SourceResponseFullCanceled
                                         | ExecutionCase::SourceResponsePartial
+                                        | ExecutionCase::SourceUsageUnknown
+                                        | ExecutionCase::SourceUsageZero
                                 ) {
                                     consumer.source_completion_failure()
                                 } else {
@@ -1145,6 +1160,8 @@ async fn run_case(
                         | ExecutionCase::SourceResponseFull
                         | ExecutionCase::SourceResponseFullCanceled
                         | ExecutionCase::SourceResponsePartial
+                        | ExecutionCase::SourceUsageUnknown
+                        | ExecutionCase::SourceUsageZero
                 ) {
                     // The selected control already consumed the actual TLS
                     // wait. Complete/recover this same original root cleanup.

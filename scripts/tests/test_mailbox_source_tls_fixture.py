@@ -175,6 +175,42 @@ class MailboxSourceTlsFixtureTests(unittest.TestCase):
         self.assertEqual(len(MAILBOX_CEILING_ANSWER.encode()), 65536)
         self.assert_closed_port(ready['port'])
 
+    def assert_usage_packet(self, case, expected):
+        from probe_harness_provider_fixture import mailbox_usage_response
+        ready = self.start(response_kind='usage-'+case)
+        self.assertEqual(ready['phase'], 'ready')
+        body = b'{"fixture":"usage-only"}'
+        self.assertEqual(self.arm(body), {'phase': 'armed'})
+        connection = self.tls_post(ready, body)
+        self.assertEqual(self.read(), {'phase': 'post_arrived'})
+        self.eof()
+        response = bytearray()
+        while piece := connection.recv(16384):
+            response.extend(piece)
+            self.assertLessEqual(len(response), 2*1024*1024+4096)
+        stopped = self.read()
+        self.wait()
+        packet = bytes(response).split(b'\r\n\r\n', 1)[1]
+        self.assertEqual(packet, mailbox_usage_response(case))
+        self.assertEqual((self.work/'fixture-response.raw').read_bytes(), packet)
+        state = stopped['state']
+        self.assertEqual(state['response_sha256'], hashlib.sha256(packet).hexdigest())
+        self.assertEqual(state['response_bytes'], len(packet))
+        self.assertEqual(state['responses_written'], 1)
+        self.assertTrue(state['threads_consumed'] and state['lookup_empty'])
+        events = [json.loads(line[6:]) for line in packet.decode().splitlines()
+                  if line.startswith('data: ')]
+        usage = events[-1]['response']['usage']
+        self.assertEqual([usage.get(k) for k in ('input_tokens', 'output_tokens')], expected)
+        self.assertEqual(usage['total_tokens'], 73)
+        self.assert_closed_port(ready['port'])
+
+    def test_unknown_token_dimensions_cross_actual_tls_without_inferred_zero(self):
+        self.assert_usage_packet('unknown', [None, None])
+
+    def test_reported_zero_token_dimensions_cross_actual_tls_unchanged(self):
+        self.assert_usage_packet('zero', [0, 0])
+
     def test_unknown_response_selector_refuses_before_material_or_listener(self):
         self.assertEqual(self.start(response_kind='caller-selected')['phase'], 'refused')
         self.wait(expected=1)

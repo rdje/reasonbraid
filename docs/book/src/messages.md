@@ -3361,9 +3361,10 @@ key loan has returned while the paused reader still prevents key closure. The
 same retained reader then joins before storage closes. This refusal control
 observes source exit1, no completed metadata and no protected response.
 
-The original completion factory below now passes an original-host EOF control
-and a positive source0 agreement control. Protected-body/FIFO integration,
-composed failures and outer terminal completion remain required.
+The original completion factory below passes an original-host EOF control,
+positive source0 agreement and two selected original nullable/zero-report
+controls. Selected protected-body/FIFO integration is described later;
+composed faults and outer terminal completion remain separately required.
 No original completion, source use, usage charge or refund follows from labels.
 
 The Node's once-only completion factory takes the same original consumer:
@@ -3390,8 +3391,9 @@ Losing the observer leaves an incomplete spent claim and the original native
 jobs for cleanup. A later completion failure does not relabel an already
 published Dispatch as a failed publication. The optional response and usage
 tuples are historical DATA after agreement; they neither hash the protected
-body nor prove guest receipt, accounting, unused work or a refund. Protected-body/
-FIFO qualification and outer terminal completion remain separately open.
+body nor prove guest receipt, accounting, unused work or a refund. Selected
+protected-body/FIFO integration has its own original-owner controls below;
+outer terminal completion and full qualification retain separate owners.
 
 The original EOF control uses an actual Node, received Call, full request,
 budget binding, private source inputs, Ready and freshly published Dispatch.
@@ -3416,11 +3418,33 @@ does not change and another receive remains claimed.
 After source exit, the continuing source-liveness check returns `BrokenPipe`;
 the original current completion check still succeeds. Root cleanup then joins
 the remaining jobs before closing the key, retains the historical report and
-leaves every original hold intact. This focused case exercises known counts of
-one; unknown/null/zero wire behavior has its separate physical controls, and
-composed original report faults remain scheduled. Protected body/FIFO delivery,
-guest consumption, outer terminal accounting and refunds are not established
-by source agreement.
+leaves every original hold intact. This first focused case exercises known
+counts of one. Source agreement alone establishes no protected body/FIFO delivery,
+guest consumption, outer terminal accounting or refund.
+
+Two additional original-host controls use the closed held TLS cases
+`usage-unknown` and `usage-zero`. They preserve these distinct historical tuples:
+
+| Actual final response token fields | Original accepted source usage DATA |
+| --- | --- |
+| Both token dimensions absent | `Some((1, None, None))` |
+| Both token dimensions integer zero | `Some((1, Some(0), Some(0)))` |
+
+Both packets deliberately retain nonzero total/detail values. The source does
+not use those other fields to infer either token dimension. The actual TLS
+response extent and digest agree with the original source report; the same
+original completion future, Node, request, budget, Dispatch, key, native reader
+and source joins remain required. Current agreement succeeds after source0,
+then refuses after root cleanup closes the key. The exact nullable or zero tuple
+remains historical without acquiring current permission.
+
+Both native controls pass under unchanged startup30s/Call15s cutoffs and retain
+the complete original root and per-call holds. Root cleanup consumes the stopped
+worker and every original job; no worker completion is accepted and no outgoing
+report is created. Reported calls remains one even when both token counts are
+zero. This selected source-report scope supplies no known-unused work, charge
+reduction, settlement or refund. Over-bound reports, changed-current/first-cause
+faults and full verification remain separately scheduled.
 
 #### Prepare matched anonymous header custody
 

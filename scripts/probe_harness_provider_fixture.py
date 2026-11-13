@@ -36,6 +36,23 @@ def mailbox_ceiling_response():
     return full_response(MAILBOX_CEILING_ANSWER)
 
 
+def mailbox_usage_response(case):
+    """Fixed held report DATA; totals/details never fill absent dimensions."""
+    if type(case) is not str or case not in ('unknown', 'zero'):
+        raise store.Refused('fixed mailbox usage fixture required')
+    usage = {'total_tokens': 73, 'input_tokens_details': {'cached_tokens': 7},
+             'output_tokens_details': {'reasoning_tokens': 11}}
+    if case == 'zero':
+        usage.update(input_tokens=0, output_tokens=0)
+    events = [json.loads(line[6:]) for line in response_stream().decode().splitlines()
+              if line.startswith('data: ')]
+    for event in events:
+        if type(event.get('response')) is dict:
+            event['response']['usage'] = usage
+    return ''.join(f'event: {event["type"]}\ndata: {json.dumps(event)}\n\n'
+                   for event in events).encode()
+
+
 class FixedTaskResponses:
     """Two fixed fixture data responses, never a source grant or callback."""
     def __init__(self):
@@ -98,12 +115,19 @@ def redirect_location(case, port):
 
 
 @contextmanager
-def server(work, request, value, case='positive', *, tls_version='1.3', tls_directory=None, arrival=None, release=None, action_mode=None, redirect_port=None, missing_task_answer=False, distinct_task_answers=False, mailbox_answer=None, held_mailbox_ceiling=False):
+def server(work, request, value, case='positive', *, tls_version='1.3', tls_directory=None, arrival=None, release=None, action_mode=None, redirect_port=None, missing_task_answer=False, distinct_task_answers=False, mailbox_answer=None, held_mailbox_ceiling=False, held_mailbox_usage=None):
     if (type(held_mailbox_ceiling) is not bool or held_mailbox_ceiling and
             (case != 'positive' or tls_version != '1.3' or arrival is None or release is None
              or action_mode is not None or redirect_port is not None
-             or missing_task_answer or distinct_task_answers or mailbox_answer is not None)):
+             or missing_task_answer or distinct_task_answers or mailbox_answer is not None
+             or held_mailbox_usage is not None)):
         raise store.Refused('fixed held full mailbox response fixture required')
+    if held_mailbox_usage is not None and (
+            type(held_mailbox_usage) is not str or held_mailbox_usage not in ('unknown', 'zero')
+            or case != 'positive' or tls_version != '1.3' or arrival is None or release is None
+            or action_mode is not None or redirect_port is not None or missing_task_answer
+            or distinct_task_answers or mailbox_answer is not None or held_mailbox_ceiling):
+        raise store.Refused('fixed held mailbox usage response fixture required')
     if mailbox_answer is not None:
         from harness_mailbox_request_inputs import MailboxValidatedRequest
         from harness_mailbox_fixture import full_response
@@ -130,6 +154,8 @@ def server(work, request, value, case='positive', *, tls_version='1.3', tls_dire
         response = mailbox_response
     if held_mailbox_ceiling:
         response = mailbox_ceiling_response()
+    if held_mailbox_usage is not None:
+        response = mailbox_usage_response(held_mailbox_usage)
     location = redirect_location(case, redirect_port)
     if action_mode is not None and (type(action_mode) is not str
             or action_mode not in ('filesystem', 'network', 'configuration', 'unsupported-mcp')

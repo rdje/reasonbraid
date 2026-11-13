@@ -131,7 +131,13 @@ completion control also passes: same future pending while live source/TLS
 response held, fixture EOF release/join, actual source0/reader/source joins,
 matching2024-byte response digest and reported1/1 counts, current completion
 despite source-liveness BrokenPipe, same cut/once/root joins/key Closed/full
-holds. A physical worker answer/lifecycle/EOF assembler now passes three actual
+holds. Two additional original nullable/zero source controls pass: absent token
+dimensions remain None despite nonzero totals/details, integer0/0 stays reported
+zero, source0/current original agreement and exact response digest match.
+Historical counts survive root/key close while current agreement refuses;
+actual worker cleanup1/all joins/full holds/zero reports, no worker acceptance
+or refund. Over-bound and changed-current/first-cause scopes remain open.
+A physical worker answer/lifecycle/EOF assembler now passes three actual
 Python/private-pipe controls, including full65536 answer/named/failure-only DATA,
 strict malformed/truncated/extra/context refusals and same-cut final EOF/stop.
 Actual serial worker once-read/native custody now passes three focused
@@ -156,7 +162,7 @@ recursive request validation during answer writes is repaired with full semantic
 boundary checks and current physical/binding guards at every fragment; request/
 Call mutation controls refuse after the first frame. Composed faults, outer
 terminal and full qualification remain separately owned. The armed/held TLS
-fixture passes eight native client controls with
+fixture passes ten native client controls with
 valid private CA, exact full diagnostic body, EOF/thread/socket/child cleanup and
 fresh lookup; it reads no selected provider key and mints no production owner.
 Legacy Rust TLS launcher now retains a fresh private lookup through the actual
@@ -475,97 +481,23 @@ producer handoff, positive protected readiness, VM/provider or new budget facts.
 Original handoff under loans follows; wire/SDK/macros stable. Details:
 docs/decisions/2026-10-27_original-node-source-bridge-and-launch-family.md.
 
-## 2026-10-27 — Fixed source-bridge broker bootstrap (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.2.1`)
-
-R0861 adds an explicit isolated argument-free Python entrypoint requiring a
-dedicated anonymous source bridge in stdio1. Reject control aliases, mark bridge
-noninheritable before watcher/query startup, retain it through original input
-cleanup/watcher join, and detach its borrowed stdio wrapper on every exit.
-Prelude/read share earliest preparation cut; old CLI unchanged. Six focused
-controls pass including six real CLI children, actual bridge lifetime/alias and
-borrowed physical ownership. No call/export/VM/provider or Node bridge wiring;
-Node endpoint creation/retention follows. Wire/SDK/macros stable. Details:
-docs/decisions/2026-10-27_fixed-source-bridge-broker-bootstrap.md.
-
-## 2026-10-27 — Compare actual producer inputs before key/queries (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.2.2.3`)
-
-R0860 compares all eight actual protected producer source handles with received
-original leases, plus strict original call labels and canonical body data. The
-explicit paired capsule/offer Session option checks before runtime queries,
-again before key access and on later session checks. Default fixture flow stays
-unchanged; no permit is returned. Five focused controls pass: equal-byte work/
-profile copies and foreign/closed inputs refuse before query/key construction;
-positive case reads one synthetic local key after matching and uses simulated
-runtimes. Pending-query cleanup retains sources. Capsule library complete within
-this scope; original Node bridge/hold/producer entrypoint/native qualification
-remain pending. Product wire/SDK/macros stable. Details:
-docs/decisions/2026-10-27_actual-producer-input-comparison-before-key-and-queries.md.
-
-## 2026-10-27 — Original-call opened-input publication (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.2.2.2`)
-
-R0859 exports only the exact GuestBrokerCall's eight held source roles. Claim
-one export on the original call before checks/I/O, compare original file stamps,
-hold call/provider scopes across bounded send, and attach rights only to the
-first successful byte write. Refusal shuts down the borrowed dedicated bridge
-and retains original sources. Seven focused actual FIFO/file/socket controls pass,
-including source/cancel refusal, partial rights, backpressure and original close
-coordination. Receiver final-shutdown interruption leak reproduced and fixed by
-retaining custody through shutdown. No key/query/VM/provider/Node integration.
-Actual producer-input
-comparison follows; wire/SDK/macros stable. Details:
-docs/decisions/2026-10-27_original-call-opened-input-publication.md.
-
-## 2026-10-27 — Startup-only opened-input capsule receiver (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.2.2.1`)
-
-R0858 adds bounded protocol2 source-lease receipt before Python watcher threads
-or exec. Eight fixed roles, original file-version pins, root/volume/private/ACL/
-read-only checks and immediate noninheritability; all refusal paths drain rights,
-including unexpected later ancillary handles. Single attempt and one contained
-cut; close claims every fd before draining/preserving errors. Six actual socket/
-file controls pass after normalizing malformed JSON refusal types. No key/query/
-VM/provider/Node integration; guarded original sender and actual producer match
-follow. Product wire/SDK/macros stable. Details:
-docs/decisions/2026-10-27_startup-only-opened-input-capsule-receiver.md.
-
-## 2026-10-27 — Dependent source close custody (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.2.1`)
-
-R0857 reproduces the same released-fd retry in six named dependent owners and
-credential-stdin constructor writer cleanup. Claim descriptors/closed state
-before native close; VM Images drains both disk slots/stack and retains every
-failure. Same fd-reuse bank passes all named cases; added multiple-error control
-passes after preserving the group, and four existing pending-image lifetime
-controls pass. No key read/query/VM/provider. Capsule implementation remains next;
-product wire/SDK/macros stable. Details:
-docs/decisions/2026-10-27_dependent-source-close-custody-and-error-draining.md.
-
-## 2026-10-27 — Claim source descriptors before ambiguous close (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.3.2.1.1`)
-
-R0856 reproduces a P1 source-integrity hazard: HeldBytes/Directory leave their fd
-stored when native close releases it then reports failure; repeat/context cleanup
-can close an unrelated file reusing that number. Claim the fd before native close,
-preserve its error and never retry the ambiguous integer. Same actual private-file/
-fd-reuse control fails both wrappers before fix and passes after. No key/query/
-provider/VM. Native rights/inheritance constraint and owned capsule plan captured;
-capsule implementation remains next, no shipped bridge claim. Macros/SDK stable.
-Details: docs/decisions/2026-10-27_claim-source-descriptors-before-ambiguous-close.md.
-
 The entries before those above were rotated into reachable Git history at the
-**fifty-fifth rotation** (`PEER-COLLAB.4.4.6.4.3.4.3.3.3.3.2`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**fifty-sixth rotation** (`PEER-COLLAB.4.4.6.4.3.4.3.4.5.1`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood at the commit named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show 4172a2c5dec8d47e14a6a62b02488015a89e52cf:LIVE_STATUS.md
+git show fe33b8e5f08e5d935c867dec753fe694af3a92fb:LIVE_STATUS.md
 ```
 
-That snapshot is 54281 bytes and 585 lines, and contains 38 dated
-entries; its Git blob is `63e3ce7625710c785f07e73577c06c7cf14e664f` and its SHA-256 is
-`f5d84de066182204d4a276203b49417b2335f760c0882c72ca7396106a6f5e8a`. It carries the fifty-fourth rotation's
+That snapshot is 54129 bytes and 573 lines, and contains 32 dated
+entries; its Git blob is `3555882f672877d623aace1f71848d0db20a5d19` and its SHA-256 is
+`37dd977a79e384feeddcebe15ffdb53e3213ac5d63eba41eb49995c8d8342ac3`. It carries the fifty-fifth rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **6 record(s) rotated out, 32 kept, lossless** — every retired heading was retrieved from the
+⛔ **6 record(s) rotated out, 26 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

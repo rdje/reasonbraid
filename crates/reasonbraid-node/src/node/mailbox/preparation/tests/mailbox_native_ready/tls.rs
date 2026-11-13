@@ -12,6 +12,7 @@ pub(super) struct TlsFixture {
     lookup: reasonbraid_core::fixture::Fixture,
     work: std::path::PathBuf,
     port: u16,
+    response_kind: &'static str,
 }
 impl TlsFixture {
     pub(super) fn start(work: &Path) -> Self {
@@ -53,6 +54,7 @@ impl TlsFixture {
             lookup,
             work: work.to_path_buf(),
             port: 0,
+            response_kind,
         };
         use rustix::fs::{fcntl_getfl, fcntl_setfl, OFlags};
         fcntl_setfl(
@@ -84,6 +86,13 @@ impl TlsFixture {
             packet.len() as u64,
             format!("{:x}", Sha256::digest(&packet)),
         )
+    }
+    pub(super) fn expected_usage(&self) -> (u64, Option<u64>, Option<u64>) {
+        match self.response_kind {
+            "usage-unknown" => (1, None, None),
+            "usage-zero" => (1, Some(0), Some(0)),
+            _ => (1, Some(1), Some(1)),
+        }
     }
     pub(super) fn assert_partial_source_trace(&self) {
         let attempts: Vec<_> = std::fs::read_dir(self.work.join("provider-attempts"))

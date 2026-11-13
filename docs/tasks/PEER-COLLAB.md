@@ -40477,11 +40477,62 @@ silently promoted.
                       and original source receipt, with exact body/digest/joins;
                       no copied worker answer/lifecycle as outer completion.
                   - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.5`
-                    Status: `pending`
+                    Status: `active`
+                    Decomposition before code:1 actual original nullable unknown
+                      and known-zero source reports;2 over-bound report refusal;
+                      3 changed current guards after native completion;4 native
+                      first-error/caller-loss/cut priority and recovered joins.
+                      These compose existing primitives, not a broad regression
+                      matrix. Outer terminal/report/accounting5 stays separate.
                     Include original nullable unknown/known-zero/over-bound
                       report agreement and changed guard/first-error cases;
                       physical wire coverage does not promote these as tested
                       original-host faults. Full verification9 remains later.
+                    - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.5.1`
+                      Status: `done`
+                      Owner: REASONBRAID-REPAIR-1438 before changes; clean
+                        fe33b8e5/main ahead159/brief0/native handoff OK. Previous
+                        goal turn progress: protected full-answer integration4
+                        and publication guard repair committed, hooks all green.
+                      Plan: add only closed held TLS usage-unknown/usage-zero
+                        packets from fixed positive response. Unknown omits both
+                        token dimensions despite present total/details; zero
+                        reports actual integer0/0. Actual original source/Node
+                        completion must preserve Some((1,None,None)) versus
+                        Some((1,Some0,Some0)), exact response extent/digest and
+                        current agreement/historical facts after root close.
+                        No copied Completed/source/usage/report constructor;
+                        original Call/full input/hold/cut/joins stay intact.
+                      Checks: minimal fixed fixture controls plus two guarded
+                        optimized actual original completion cases, independent
+                        saved SSE/journal readback. Full holds/one intent/zero
+                        outgoing reports, no worker/outer completion or refund
+                        promoted from source counts. Full9 remains deferred.
+                      Result: both actual original cases pass/source0/current
+                        agreement, then root/key close refuses current check but
+                        preserves exact nullable/zero tuple. Full holds/one intent/
+                        zero reports/no worker acceptance, actual worker cleanup1
+                        and all source/reader/native joins consumed. No production
+                        source/report/budget semantics changed; composed2–4 open.
+                      Goal: distinguish original unknown dimensions and known
+                        reported zero through actual source0/native/current
+                        Node agreement and root cleanup, with no invented usage
+                        from totals/details or implicit hold release.
+                    - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.5.2`
+                      Status: `pending`
+                      Goal: actual over-bound source report refuses original
+                        completion with first cause/spent claim/native joins,
+                        full holds/no report/no worker acceptance; no clamping.
+                    - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.5.3`
+                      Status: `pending`
+                      Goal: original current input/policy/Node/Call guards still
+                        refuse after actual native source/worker observations,
+                        preserve historical facts and original native custody.
+                    - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.5.4`
+                      Status: `pending`
+                      Goal: actual first native error wins later current/cut
+                        or observer failures; spent/incomplete claims and same
+                        native/key cleanup jobs survive caller loss/recovery.
                     Goal: composed changed owners/current gates/cut/refusal/
                       observer-loss/first-error native joins, coordinated with
                       actual terminal receiver5 and conservative full holds.
@@ -44478,7 +44529,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.4.5` | `pending` | Protected full response/private reply/digest/FIFO/exact65536 answer4 passes selected acceptance/loss and final partial refusal; publication guard repetition repaired with current-fragment mutation controls. Next decompose composed nullable usage/current guards/first-error controls5, coordinated with original outer terminal5; full9/public selection separate. Cleanup current2026-11-13T00:16:58Z |
+| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.4.5.2` | `pending` | Original nullable/zero source agreement1 passes2 actual TLS/source0/Node controls, full holds/zero reports/history after key close; no worker/outer/refund proof. Next over-bound report refusal2, then changed-current3/first-cause4; outer terminal5/full9/public selection separate. Cleanup current2026-11-13T00:16:58Z |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -83112,3 +83163,109 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   complete, parent4.4 closes; next decompose composed5 before implementation,
   coordinated with outer5/full9/selection. Cleanup current/no push/other repo write.
 - Commit: REASONBRAID-REPAIR-1437 (leaf PEER-COLLAB.4.4.6.4.3.4.3.4.4.4).
+
+
+## Commit acceptance — PEER-COLLAB.4.4.6.4.3.4.3.4.5.1
+
+- Change record: 2026-11-13 | REASONBRAID-REPAIR-1438 | Preserve original unknown and reported-zero mailbox source usage through actual completion and cleanup
+- Behavior: closed held TLS usage-unknown/usage-zero cases drive the actual
+  original source and Node completion. Missing token dimensions stay unknown
+  despite nonzero totals/details; integer0/0 remains reported zero. Actual source0,
+  original reader/source joins/current request/budget/Dispatch/key/cut checks and
+  exact response extent/digest precede agreement. After root/key close current
+  agreement refuses while exact historical counts remain; full holds retained.
+- Limits: two selected synthetic original source-completion controls only.
+  No accepted worker completion/outer terminal/report/settlement/unused/refund
+  proof. Over-bound report2, changed-current3/native first-cause4, outer terminal5,
+  full9 and runtime/public selection remain open. No production source/Node/
+  budget/report semantics or wire schema changed.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — resume clean fe33b8e5/main ahead159/brief0/native
+  handoff OK. Prior goal turn is progress: protected full-answer integration4
+  committed. Read roadmap/parent source/report goals, fixed TLS fixture/response
+  generator, CompletedResponse/measured_count, source publication/protocol,
+  original CompletionSlot/budget permits_completion_report/current/native/root
+  paths, existing focused tests and book source agreement. Existing original
+  positive asserts only1/Some1/Some1; nullable/zero wire controls cannot establish
+  actual original completion. Decompose parent5 and own1 before edits.
+- [x] **ROOT CAUSE (WHY + WHERE)** — provider completion independently preserves
+  only exact nonnegative integer dimensions; totals/details never fill absent
+  fields. Source publication emits those actual retained facts with calls1.
+  Original Node accepts unknown dimensions within unchanged original maximum,
+  while getter requires actual received agreement and keeps historical DATA.
+  Missing proof is fixed fixture coverage/current original path, not a measured
+  production count-normalization defect. Shared original test oracle hardcodes
+  ones; generalize only its finite expected fixture report values.
+- [x] **FIX / ADDRESSED** — add strict held-only unknown/zero selectors with
+  original positive event shape, explicit nonzero total73/cached7/reasoning11.
+  Unknown omits both dimensions; zero has actual int0/0. Invalid/unheld/combined
+  modes refuse before material/listener; generic adverse enum/capture caps stay
+  unchanged. Exact saved SSE packet extent/hash is independent comparison DATA.
+  Two original Rust cases use same full request/Node/source/Call/budget/native
+  reader; no supplied usage/status/Completed object enters a factory. Verify
+  Some((1,None,None)) versus Some((1,Some0,Some0)), source0/current agreement/
+  once claim, no worker answer/claim, same historical tuple after key close.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical project_env cargo test
+  --release --locked -j1 -p reasonbraid-node --lib original_mailbox_nullable_usage_
+  -- --include-ignored --nocapture --test-threads=1 exits0:2pass/34.69s/
+  327filtered/build1m23/codegen4. Actual original source live while TLS held,
+  original completion pending before EOF release/fixture join, source0/reader/
+  source joins then exact native/current Node agreement. Continuing source
+  liveness BrokenPipe leaves accepted current completion valid. Root joins
+  worker cleanup1/all native jobs before key Closed; current refuses with no
+  invented first failure, exact nullable/zero tuple persists. No accepted worker
+  answer or outgoing report, full holds/same cuts/once claim. No Rust edit after
+  pass; no broad local regression/CI matrix, deferred full9 remains open.
+- [x] **PYTHON CHECKS** — new actual TLS unknown/zero controls both pass inside
+  initial three-test invocation, whose provider module fails before execution
+  because named-module loading omitted existing sibling-test import path.
+  This is invocation admission, not a product import or TLS failure. Correct
+  canonical project_env check_script_controls.py --run test_harness_provider_fixture.py
+  discovery exits0:18pass/0.222s, including fixed usage selectors/nonzero total/
+  details/typed zero/absent dimensions and default byte compatibility. Normal
+  hooks run affected complete banks afresh; no cache/guard waiver or unrelated
+  test-import edit. The separate physical decoder controls remain previous scope.
+- [x] **CLAIM CHECK** — full log/completed child0 receipt/47 pre-run frozen
+  sources+hashes/admission/events/readback.py/readback.log/independent-readback.json
+  retained at target/mailbox-nullable-usage_2026-11-13/original-unknown-zero-4b1lqtbs/,
+  actual06:44:41–06:46:42Z. Independent readback0 verifies every current input
+  equals executed copy; saved actual SSE has absent versus typed zero fields,
+  nonzero total/details and exact source report digest. Unknown response1950/SHA
+  d29696419ea1f4f68084724d15d727b28ec5313a40fa824fccbc46b4a67d115d;
+  zero2028/SHA8325f31f3f2ebe36c7c75dd4ba54e02e60928bc4bf0a96a34a726fc2cecbffb6.
+  Both full394410-byte envelopes/65536 opaque original input/exact489416-byte
+  TLS1.3 POST with expected auth/body/host/path match, one held response released/
+  written/no disconnect/error/timeout/source-error log, fixture child/threads/
+  empty lookup consumed. Both original+foreign journals retain full root
+  1/10/2048/60 and call1/10/2048/40/2097152/2097152, one intent/zero reports,
+  same command/distinct attempts. Paired absent/zero and nonzero-total/detail
+  controls falsify inferring zero from missing fields or usage from aggregates.
+- [x] **RAM / PREMISES** — fresh admission7.723602/7.703720/7.736343GiB above
+  6GiB+.5 reserve, one own material job/release/codegen4/Cargo-j1/test-threads1,
+  above90-three-increasing guard.119 samples42.435265–78.815269%used/pressure1,
+  no trend stop/quiet window needed or reused. Review exactly6 existing test
+  Rust hashes plus fixed provider fixture Python hash;514 source paths unchanged,
+  other record fields/qualification IDs unchanged. Canonical
+  check_guest_action_premises.py0/check_mailbox_worker_sources.py0; preparation107/
+  consumer50 snapshots unchanged, static DATA only/no runtime permit. Cached
+  strip warning PID33734 remains historical, no new compiler/loader failure.
+- [x] **LOCKSTEP** — book documents original nullable/zero tuples with examples,
+  exact source-versus-worker/outer limits and history after key close; replace
+  older source-section statement that unknown/zero had only physical coverage
+  and cross-reference selected protected integration. LIVE_STATUS.md/frontier/
+  index/MEMORY.md align; derive review pages/normal COMMIT.md workflow/brief0/
+  native handoff. Parent5 active/next over-bound2 before current/first-error3–4,
+  outer5/full9/public selection separate. Cleanup current/no push/other repo write.
+- Commit: REASONBRAID-REPAIR-1438 (leaf PEER-COLLAB.4.4.6.4.3.4.3.4.5.1).
+- [x] **COMMIT-INTEGRITY REPAIR** — first normal hook exits1 only LEDGER-RUNWAY:
+  LIVE_STATUS.md418-byte headroom versus measured p90464. All13 affected Python
+  banks and other normal checks pass, raw commit-workflow-runway-failed.log at
+  target/mailbox-nullable-usage_2026-11-13/. Own before repair; public canonical
+  rotate_changelog.py --ledger live-status --apply with this exact leaf exits0:
+  fifty-sixth rotation/six retired records/26 kept, final49682 bytes/headroom5318
+  under unchanged55000 cap, derived target4640. Independent rotation-readback.json
+  verifies permanent30154 bytes/SHA
+  dbbf319d48594824ff445eb5b32930d32358b2437126f7e5d7342733e5d5e33d
+  exactly unchanged, retained prefix identical, entire retired suffix/previous
+  notice byte-exact in predecessor fe33b8e5. Public --ledger live-status --check0.
+  No source/test changes or task-tree pivot; retry normal commit without waiver.

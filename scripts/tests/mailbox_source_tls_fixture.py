@@ -84,14 +84,18 @@ def run(relative, response_kind='positive'):
     import harness_private_store as store
     from harness_runtime_dependencies import PublicCommandCleanupPending
     from harness_runtime_profile import relative_path
-    from probe_harness_provider_fixture import server, response_case, mailbox_ceiling_response
+    from probe_harness_provider_fixture import (
+        server, response_case, mailbox_ceiling_response, mailbox_usage_response,
+    )
     from probe_harness_provider_tls import material
 
     relative_path(relative)
-    if response_kind not in ('positive', 'mailbox-ceiling', 'partial'):
+    if response_kind not in ('positive', 'mailbox-ceiling', 'partial', 'usage-unknown', 'usage-zero'):
         raise store.Refused('fixed held mailbox response fixture required')
+    usage = response_kind.removeprefix('usage-') if response_kind in ('usage-unknown', 'usage-zero') else None
     with store.Directory.root() as root, root.walk(relative, private=True) as work:
-        packet = (mailbox_ceiling_response() if response_kind == 'mailbox-ceiling'
+        packet = (mailbox_usage_response(usage) if usage is not None
+                  else mailbox_ceiling_response() if response_kind == 'mailbox-ceiling'
                   else response_case(response_kind, SYNTHETIC_VALUE)[2])
         work.create_file('fixture-response.raw', packet, maximum=MAX_REQUEST)
         os.mkdir('fixture-tls', 0o700, dir_fd=work.fd)
@@ -107,8 +111,9 @@ def run(relative, response_kind='positive'):
             state = None
             try:
                 with server(work, expected, SYNTHETIC_VALUE,
-                            case='positive' if response_kind == 'mailbox-ceiling' else response_kind,
+                            case='positive' if response_kind == 'mailbox-ceiling' or usage is not None else response_kind,
                             held_mailbox_ceiling=response_kind == 'mailbox-ceiling', tls_directory=tls,
+                            held_mailbox_usage=usage,
                             arrival=arrival, release=release) as (port, state):
                     print(json.dumps({'phase': 'ready', 'port': port,
                                       'certificate': relative+'/certificate.pem'}), flush=True)

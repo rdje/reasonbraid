@@ -183,6 +183,7 @@ pub(super) async fn assert_root_closed(
         ));
     } else {
         let expected_exit = if case.full_answer()
+            || case.nullable_usage()
             || matches!(
                 case,
                 ExecutionCase::SourceCompletionTls
@@ -210,6 +211,14 @@ pub(super) async fn assert_root_closed(
             .unwrap()
             .assert_stopped_native_jobs_for_test(expected_exit);
         println!("mailbox original source direct-wait witness: actual native source exit={expected_exit}, case={case:?}");
+        if case.nullable_usage() {
+            let consumer = credential.retained_consumer().unwrap();
+            assert!(consumer.check_source_completion().await.is_err());
+            assert!(consumer.source_completion_failure().is_none());
+            completed::assert_report(&consumer, tls_fixture.unwrap());
+            assert!(consumer.worker_completion_answer_data().is_none());
+            println!("mailbox original nullable historical witness: key Closed/all root native joins consumed; original nullable/zero usage DATA unchanged after current agreement refuses, no worker answer/report/credit/refund");
+        }
         if case == ExecutionCase::SourceWorkerCompletionTls
             || case == ExecutionCase::SourceResponseFull
         {

@@ -7085,8 +7085,67 @@ refusing while the native reader is unjoined, then recovers the same jobs and
 closed key storage under the unchanged cutoff.
 
 This internal stage adds no outer completion, current grant, usage or refund
-authority. Original Node/source/worker receipt agreement and protected
-response/private reply/FIFO/full-answer integration remain separately required.
+authority. The original Node/source/worker agreement stage follows below;
+protected response/private reply/FIFO/full-answer integration remains separately
+required.
+
+### Agree with the original mailbox worker completion
+
+After accepting the same original source completion, the Node can receive its
+original worker completion:
+
+```rust,ignore
+node.receive_mailbox_source_completion(&consumer).await?;
+node.receive_mailbox_worker_completion(&consumer).await?;
+consumer.check_worker_completion().await?;
+let outcome_labels = consumer.worker_completion_answer_data();
+```
+
+A foreign Node refuses before claiming anything. Missing accepted source
+completion likewise leaves the worker-completion claim available. The factory
+retains its original claim before caller waits and starts the same Call's fixed
+native terminal reader. That job receives strict answer/lifecycle/EOF DATA and
+consumes the actual worker wait; a supplied exit status or copied lifecycle
+cannot replace it. Root cleanup can consume that same direct wait first, and
+the native reader still retires through its original retained job.
+
+Current resource checks can retain a successful terminal wait instead of an
+unwaited Child only when it belongs to this same physical read. This describes
+custody, not process liveness or permission for more work. Current SQL checks
+run after the native join so they cannot confuse its Child-wait mutex with a
+lost resource. The original Node, request, budget, accepted source completion,
+Dispatch/pin, held files and immutable cutoff are rechecked before acceptance.
+No allowance or source authorization is renewed.
+
+The received answer may be valid text or a named nonpublishable result. It must
+have the same scope/source as the complete original Call, alongside a completed
+flow, published answer, stopped work, joined VM and successful complete capture
+observations. Failure or missing answer DATA cannot establish agreement. Those
+flags participate only alongside the actual original read, source and worker
+owners and joins; they cannot construct a receipt.
+
+For example, canceling the original receive after its native reader stores DATA
+leaves the claim spent and the original agreement incomplete. Another receive
+cannot finish it, and the public answer getter stays absent. Root cleanup still
+retains the key while the reader is unjoined, then consumes the same jobs before
+storage closes. Successful native DATA does not silently finish a canceled
+original agreement. Its first actual failure, if any, remains available through
+`worker_completion_failure`; cancellation alone invents no failure or success.
+
+Four focused controls pass for this stage, including actual source0/worker0
+acceptance and original receive/cleanup observer loss. Foreign Node and missing
+accepted source refuse before the worker claim. A final selected positive also
+checks the accepted answer after root cleanup: key Closed and all jobs joined,
+current completion refuses, exact historical answer remains and no first
+failure is invented. Changed-guard and first-cause fault qualification remains
+with the composed controls.
+
+The answer getter is historical after actual acceptance. A later current check
+may refuse without rewriting those already accepted bytes. This local worker
+agreement supplies no outer terminal publication, usage settlement, unused-work
+or refund proof, and does not select a runtime. Protected-response digest/FIFO/
+full-answer integration, composed fault controls and full verification remain
+separately owned.
 
 ### Match the complete original mailbox source input
 

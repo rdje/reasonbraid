@@ -12,6 +12,7 @@ pub(super) struct InputFilesSlot {
     resource: OnceLock<Arc<BoundInputs>>,
     dispatch: OnceLock<Arc<dispatch::DispatchSlot>>,
     completed: OnceLock<Arc<completed::CompletionSlot>>,
+    worker: OnceLock<Arc<worker_completion::WorkerCompletionSlot>>,
     ready_held: AtomicBool,
     held: AtomicBool,
 }
@@ -138,6 +139,7 @@ impl PreparedMailboxHostConsumer {
             resource: OnceLock::new(),
             dispatch: OnceLock::new(),
             completed: OnceLock::new(),
+            worker: OnceLock::new(),
             held: AtomicBool::new(false),
             ready_held: AtomicBool::new(false),
         });
@@ -231,6 +233,7 @@ mod dispatch;
 mod ready;
 #[cfg(all(test, any(target_os = "macos", target_os = "linux")))]
 mod source_fixture;
+mod worker_completion;
 #[cfg(test)]
 impl BoundInputs {
     pub(in super::super::super) fn physical_for_control(

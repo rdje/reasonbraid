@@ -273,6 +273,10 @@ pub enum MailboxHostError {
     SourceCompletionIncomplete,
     SourceCompletionRefused,
     SourceCompletionFailed(Arc<MailboxHostError>),
+    WorkerCompletionClaimed,
+    WorkerCompletionIncomplete,
+    WorkerCompletionRefused,
+    WorkerCompletionFailed(Arc<MailboxHostError>),
     Exchange(crate::MailboxExchangeError),
     StartupClaimed,
     StartupIncomplete,
@@ -364,6 +368,14 @@ impl std::fmt::Display for MailboxHostError {
             Self::SourceCompletionIncomplete => "mailbox original source completion is incomplete",
             Self::SourceCompletionRefused => "mailbox original source completion report refused",
             Self::SourceCompletionFailed(_) => "mailbox original source completion did not agree",
+            Self::WorkerCompletionClaimed => {
+                "mailbox original worker completion is already claimed"
+            }
+            Self::WorkerCompletionIncomplete => "mailbox original worker completion is incomplete",
+            Self::WorkerCompletionRefused => {
+                "mailbox original worker terminal observations refused"
+            }
+            Self::WorkerCompletionFailed(_) => "mailbox original worker completion did not agree",
             Self::Exchange(_) => "mailbox original execution exchange did not complete",
             Self::StartupClaimed => "mailbox host original startup is already claimed",
             Self::StartupIncomplete => "mailbox host original startup preparation is incomplete",
@@ -440,6 +452,7 @@ impl std::error::Error for MailboxHostError {
             Self::Exchange(e) => Some(e),
             Self::SourceDispatchFailed(e) => Some(&**e),
             Self::SourceCompletionFailed(e) => Some(&**e),
+            Self::WorkerCompletionFailed(e) => Some(&**e),
             _ => None,
         }
     }

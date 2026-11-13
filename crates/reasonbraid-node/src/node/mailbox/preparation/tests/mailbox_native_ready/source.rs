@@ -182,7 +182,9 @@ pub(super) async fn assert_root_closed(
     } else {
         let expected_exit = if matches!(
             case,
-            ExecutionCase::SourceCompletionTls | ExecutionCase::SourceWorkerTerminalCanceled
+            ExecutionCase::SourceCompletionTls
+                | ExecutionCase::SourceWorkerTerminalCanceled
+                | ExecutionCase::SourceWorkerCompletionTls
         ) {
             0
         } else if case.uses_tls()
@@ -205,6 +207,18 @@ pub(super) async fn assert_root_closed(
             .unwrap()
             .assert_stopped_native_jobs_for_test(expected_exit);
         println!("mailbox original source direct-wait witness: actual native source exit={expected_exit}, case={case:?}");
+        if case == ExecutionCase::SourceWorkerCompletionTls {
+            let consumer = credential.retained_consumer().unwrap();
+            assert!(consumer.check_worker_completion().await.is_err());
+            assert!(consumer.worker_completion_failure().is_none());
+            let Some(crate::GuestMailboxAnswer::Answer(body)) =
+                consumer.worker_completion_answer_data()
+            else {
+                panic!("accepted worker answer DATA must survive key/root cleanup");
+            };
+            assert_eq!(body.as_str(), "reasonbraid synthetic startup response");
+            println!("mailbox original worker historical receipt witness: key Closed/all original jobs joined; current completion refuses, previously accepted exact answer DATA remains, no rewritten first failure or continuing grant");
+        }
         if case == ExecutionCase::SourceDispatchPostWriteCanceled {
             assert!(matches!(
                 credential

@@ -63,6 +63,7 @@ enum ExecutionCase {
     SourceCompletionEof,
     SourceCompletionTls,
     SourceWorkerTerminalCanceled,
+    SourceWorkerCompletionTls,
 }
 impl ExecutionCase {
     fn receives_call(self) -> bool {
@@ -87,6 +88,7 @@ impl ExecutionCase {
                 | Self::SourceCompletionEof
                 | Self::SourceCompletionTls
                 | Self::SourceWorkerTerminalCanceled
+                | Self::SourceWorkerCompletionTls
                 | Self::SourceDispatchPair
                 | Self::SourceDispatchEpoch
                 | Self::SourceDispatchWaitCut
@@ -119,6 +121,7 @@ impl ExecutionCase {
                 | Self::SourceCompletionEof
                 | Self::SourceCompletionTls
                 | Self::SourceWorkerTerminalCanceled
+                | Self::SourceWorkerCompletionTls
                 | Self::SourceDispatchPair
                 | Self::SourceDispatchEpoch
                 | Self::SourceDispatchWaitCut
@@ -138,6 +141,7 @@ impl ExecutionCase {
                 | Self::SourceCompletionEof
                 | Self::SourceCompletionTls
                 | Self::SourceWorkerTerminalCanceled
+                | Self::SourceWorkerCompletionTls
                 | Self::SourceDispatchPair
                 | Self::SourceDispatchEpoch
                 | Self::SourceDispatchWaitCut
@@ -153,6 +157,7 @@ impl ExecutionCase {
                 | Self::SourceDispatchPostWriteCanceled
                 | Self::SourceCompletionTls
                 | Self::SourceWorkerTerminalCanceled
+                | Self::SourceWorkerCompletionTls
         )
     }
     fn native_dispatch_fence(self) -> bool {
@@ -891,6 +896,7 @@ async fn run_case(
                     | ExecutionCase::SourceCompletionEof
                     | ExecutionCase::SourceCompletionTls
                     | ExecutionCase::SourceWorkerTerminalCanceled
+                    | ExecutionCase::SourceWorkerCompletionTls
                     | ExecutionCase::SourceDispatchPair
                     | ExecutionCase::SourceDispatchEpoch
                     | ExecutionCase::SourceDispatchWaitCut
@@ -1080,6 +1086,7 @@ async fn run_case(
                                     ExecutionCase::SourceCompletionEof
                                         | ExecutionCase::SourceCompletionTls
                                         | ExecutionCase::SourceWorkerTerminalCanceled
+                                        | ExecutionCase::SourceWorkerCompletionTls
                                 ) {
                                     consumer.source_completion_failure()
                                 } else {
@@ -1093,6 +1100,7 @@ async fn run_case(
                     ExecutionCase::SourceDispatchPostWriteCanceled
                         | ExecutionCase::SourceCompletionTls
                         | ExecutionCase::SourceWorkerTerminalCanceled
+                        | ExecutionCase::SourceWorkerCompletionTls
                 ) {
                     // The selected control already consumed the actual TLS
                     // wait. Complete/recover this same original root cleanup.
@@ -1169,7 +1177,11 @@ async fn run_case(
                         credential::assert_root_closed(&inputs, case).await;
                     }
                 }
-                let expected_worker_exit = if case == ExecutionCase::SourceWorkerTerminalCanceled {
+                let expected_worker_exit = if matches!(
+                    case,
+                    ExecutionCase::SourceWorkerTerminalCanceled
+                        | ExecutionCase::SourceWorkerCompletionTls
+                ) {
                     0
                 } else if case == ExecutionCase::Publish || case.receives_call() {
                     1

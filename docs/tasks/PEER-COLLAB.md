@@ -40341,7 +40341,40 @@ silently promoted.
                         result/first cause/native reader under original child
                         before awaits and include all joins in cleanup.
                     - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.4.3`
-                      Status: `pending`
+                      Status: `done`
+                      Owner: REASONBRAID-REPAIR-1436 before changes; clean
+                        2264aa3d/main ahead157/brief0/native handoff OK. Prior
+                        turn is progress: actual worker custody2 committed,
+                        three focused controls pass; no original agreement yet.
+                      Plan: same Node/consumer claims original worker-completion
+                        slot only after accepted same source completion, before
+                        SQL/native waits. Actual reader job also consumes exact
+                        natural worker wait after terminal EOF, retaining handle
+                        across observer loss; root cleanup still joins it and
+                        may consume same Child first. Physical current custody
+                        accepts only actual successful terminal wait plus same
+                        read/input/Call guards, never caller status/labels or
+                        new allowance. Existing current checks never supplied
+                        running-process proof; block later Calls remains intact.
+                        Retain source completion/Dispatch/pin/request/budget/
+                        original Node agreement, exact answer/lifecycle/scope/
+                        source/VM successful capture flags, first native cause
+                        before later observer failure. Historical answer getter
+                        only after actual agreement; no outer/accounting proof.
+                      Focused: actual source0/TLS/worker0 accepted receipt and
+                        current recheck/once/getter/full holds; foreign-before-
+                        claim/missing-source refusal; canceled original receive
+                        after native DATA stays incomplete/spent/native retained,
+                        key storage held until all joins/recovered root cleanup.
+                        Reuse directly affected custody/sole-writer controls;
+                        broader faults remain composed5/full9, not this slice.
+                      Acceptance: four focused controls pass, then selected
+                        positive after test-only historical-root assertion passes.
+                        Actual source0/worker0/original receipt/current recheck,
+                        foreign/missing prerequisite/once refusal, canceled
+                        incomplete claim/key retention and historical answer
+                        after closed root verified. First-error/changed-gate
+                        fault controls remain composed5/full9; no outer proof.
                       Goal: actual original Node/request/budget/source0/worker0
                         and retained terminal receipt agreement, strict answer/
                         lifecycle/EOF/source association/current guards, no DTO
@@ -44358,7 +44391,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.4.4.3` | `pending` | Actual original worker terminal once-read/native custody2 passes3 focused controls/source0+worker0/complete answer+lifecycle+EOF/canceled observers/key held until joins. Sole reply writer handoff repairs withheld EOF. Next original Node/source/worker receipt agreement3, then protected body/FIFO/full65536 answer4. Composed5/original terminal5/full9/public selection open; cleanup current2026-11-13T00:16:58Z |
+| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.4.4.4` | `pending` | Original Node/source0/worker0 receipt agreement3 passes4 focused controls and selected historical positives; canceled original stays incomplete/native+key custody recovered, no outer proof. Private module reference collision repaired/positional census0. Next protected TLS/body/private reply/digest/FIFO/full65536 answer4, then composed5/original terminal5/full9/public selection; cleanup current2026-11-13T00:16:58Z |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -82761,3 +82794,122 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   MEMORY align, derive review pages/normal commit/brief0/native handoff. Parent4.4
   active, next3; cleanup current/not due, no push or other repository writes.
 - Commit: REASONBRAID-REPAIR-1435 (leaf PEER-COLLAB.4.4.6.4.3.4.3.4.4.2).
+
+
+## Commit acceptance — PEER-COLLAB.4.4.6.4.3.4.3.4.4.3
+
+- Change record: 2026-11-13 | REASONBRAID-REPAIR-1436 | Agree the original Node source and joined worker completion without promoting DATA to outer proof
+- Behavior: Node.receive_mailbox_worker_completion takes only its same original
+  consumer, requires accepted original source completion and retains its once
+  claim before native/SQL waits. Original Call reader now also consumes the
+  actual natural worker wait, or its already consumed exact root wait. Current
+  custody accepts successful bound terminal wait, never caller status. Exact
+  source completion/Dispatch/pin/request/budget/Call/cut and successful terminal
+  answer/lifecycle/VM observations agree before acceptance. Historical answer
+  getter appears only after original acceptance. Cancellation leaves an
+  incomplete spent claim, native DATA/jobs and first cause retained for cleanup.
+- Limits: implemented with selected focused synthetic checks, not full feature
+  verification. New factory first-native-versus-later-current-error and changed
+  guard faults remain composed5/full9. Protected body/digest/private reply/FIFO/
+  full65536 answer integration4 and outer terminal/accounting/report/selection
+  remain open. No actual provider/key/live model/billing/refund or hard-cap proof.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — resume clean2264aa3d/main ahead157/brief0/native
+  handoff OK, previous turn is committed progress. Read exact physical channel,
+  retained terminal reader, original Call/child cleanup/Node source-completion/
+  request/budget/key/pin and book contracts. Existing terminal read yields
+  private DATA with native custody but no original Node agreement; worker wait
+  occurs only during closing cleanup, which also closes the key/current guards.
+  Own3 before edits; no dirty pivot or unrelated history audit.
+- [x] **ROOT CAUSE (WHY + WHERE)** — CallSlot terminal owns read/job/first cut;
+  original accepted source completion sits separately under InputFilesSlot.
+  No fixed Node factory links them and consumes successful actual worker wait
+  while current registration/key/request/budget checks remain valid.
+  ChannelState.check expects a Child, so preserve exact bound successful
+  terminal-wait custody when that Child is naturally reaped. Child.check_local
+  already documents custody/no running-process proof. Do not substitute a
+  lifecycle flag/status/label for the actual wait or relax next-Call once rules.
+- [x] **FIX / ADDRESSED** — new private InputFilesSlot worker completion owner
+  retains same accepted source Arc/first cause/received flag. Foreign Node and
+  missing accepted source refuse before claim; claim precedes caller waits,
+  actual native reader registration precedes its first await. That same fixed
+  job receives EOF then consumes direct worker wait, retaining all terminal
+  guards without original Host/slot backreference. Root cleanup can already
+  have consumed the identical wait; there is no second Child or PID reaper.
+  Native wait may outlive cut for cleanup, never renews work. Current SQL runs
+  after join, avoiding a false try_lock refusal while wait owns Child mutex.
+  Final current original source/request/budget/pin checks and strict complete
+  answer/lifecycle/same scope+source/joined VM/successful capture precede
+  received=true. Implement native first cause priority and retained errors;
+  new failure-path native qualification stays explicitly composed5. Historical
+  getter supplies only DATA; copied values cannot construct original owner.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical project_env cargo test
+  --release --locked -j1 -p reasonbraid-node --lib mailbox_worker_terminal_custody_
+  -- --include-ignored --nocapture --test-threads=1 exits0:4 selected/37.29s/
+  320filtered/build1m23/codegen4. Existing physical missing-Call/first Arc and
+  sole-writer source Child0/exact reply/EOF controls pass. Updated actual
+  original cancellation control: foreign-before-claim/missing-source refusal,
+  same source0/TLS then original Node claim/retained DATA, observer loss stays
+  incomplete/no public answer/no invented first cause/spent claim/next Call
+  refused before and after root cleanup. Actual worker0 wait/source loan
+  returned while reader held/key storage retained/close WouldBlock, canceled
+  cleanup observer/release/recover actual joins/key Closed/full holds/same cut.
+  New positive actual source0/worker0/current original agreement accepts exact
+  synthetic answer, strict lifecycle/capture flags, current source recheck and
+  spent claim. No fresh CheckStart/reservation/cut is created.
+- [x] **CLOSING CHECK** — add only positive historical-after-root assertion,
+  then run same canonical cargo command filtered to
+  mailbox_worker_terminal_custody_original_completion_agrees_after_actual_worker_wait:
+  native0/1 selected/18.71s/323filtered/build1m23. After actual root joins/key
+  Closed, current worker completion refuses while accepted exact answer DATA
+  remains and first failure stays absent. No production Rust change after the
+  four-control pass; final positive uses current test-only addition. Final namespace repair and selected recheck follow below; no broad
+  regression/CI/matrix between slices.
+- [x] **CLAIM CHECK** — two guarded completed child0 receipts/full logs/each39
+  pre-run frozen input copies+hashes/admission/events and independent readback0:
+  target/mailbox-worker-original-agreement_2026-11-13/source-worker-agreement-xrwyzy8y/
+  actual05:15:32–05:17:36Z, then historical-after-close-_tbc_eqp/actual05:20:03–
+  05:21:49Z under same parent. Final current copies/readback are recorded after the module rename below;
+  earlier banks precede only that rename and historical assertion. Across4 actual
+  original fixtures, independent readback verifies full394410-byte envelope/
+  full65536 opaque input and489416-byte request, one exact TLS1.3 POST each,
+  protected hold/release/one response write/no disconnect/timeout/error/lookup
+  residue, consumed fixture child+threads. Reported response2024/SHA
+   9db12608c44a364c1731f3bf80222f57c1938a1ca9814fbe49c8c1e2817563ed,
+  calls1/inputSome1/outputSome1. Original+foreign journals retain full roots
+  1/10/2048/60 and calls1/10/2048/40/2097152/2097152, one intent/zero reports,
+  same command/distinct attempts. Canceled versus accepted owner controls
+  falsify native DATA alone as original agreement; closed current check versus
+  retained accepted bytes falsifies history as continuing authority.
+- [x] **COMMIT-INTEGRITY REPAIR** — normal first hook rejects POSITIONAL-REF:
+  new private worker.rs duplicates crates/reasonbraid-node/src/worker.rs and
+  makes12 existing Markdown source-position references ambiguous. Actual full
+  failure log retained at target/mailbox-worker-original-agreement_2026-11-13/commit-workflow-positional-ref-failed.log.
+  P2 closed: rename private module to worker_completion.rs (no existing tracked
+  basename collision), same module bytes/public behavior, containing module
+  linkage only. Canonical project_env python3 -B scripts/census_positional_refs.py
+  exits0/ambiguous0/unresolved0/dependency-stale0; no historical reference edits
+  or gate waiver. Re-run only same selected positive after layout change:
+  native0/1 passed/29.59s/323filtered/build1m36. Raw39 frozen inputs/full receipt/
+  log/readback0 at unique-completion-module-_n9closk/ under same diagnostic parent,
+  actual05:31:24–05:33:33Z. All39 current sources match these final copies;
+  no Rust edits after pass. Review renamed static path with identical module
+  content and linkage hash only; canonical premise check513 inputs0. Final
+  admission8.271774/8.338562/8.277481GiB,124 samples63.526408–84.053040%used/
+  pressure1/no trend stop, one own job. Normal hooks retry before next leaf.
+- [x] **RAM / PREMISES** — historical-check admission9.973801/9.970383/9.958267GiB
+  above6+.5 reserve, one material job/release/Cargo-j1. Its104 samples
+  56.030528–81.342697%used/pressure1/no above90 increasing trend; first bank122
+  samples54.305013–65.767606%used/admission10.966797/10.934341/10.906250GiB.
+  No quiet window needed/reused; previous release remains04:45:24Z. Review one
+  new Rust module/14 existing Rust hashes, selected512→513/other fields and
+  qualification IDs unchanged, canonical premise check0/static only. Final
+  test-only hash refreshed after selected positive. Cached PID33734 strip
+  warning stays historical; no fresh loader/compiler failure.
+- [x] **LOCKSTEP** — book gives fixed Node factory/current-versus-historical
+  example/once cancellation/native joins and proof limits. Live snapshot and
+  frontier/index/MEMORY advance to protected-body/full-answer4 only, parent4.4
+  active; derive pages/normal commit/brief0/native handoff. Full/composed/outer
+  and selection remain separately owned; cleanup current/not due/no push or
+  other repository writes.
+- Commit: REASONBRAID-REPAIR-1436 (leaf PEER-COLLAB.4.4.6.4.3.4.3.4.4.3).

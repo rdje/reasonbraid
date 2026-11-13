@@ -105,6 +105,7 @@ impl PreparedMailboxHostReceivedCall {
             #[cfg(test)]
             let pause = self.slot.terminal_pause.lock().unwrap().take();
             let read = slot.read.clone();
+            let physical = physical.clone();
             let (registered, signal) = std::sync::mpsc::channel();
             let made = NativeJob::spawn("rb-mailbox-worker-terminal", move || {
                 let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
@@ -123,6 +124,7 @@ impl PreparedMailboxHostReceivedCall {
                             .map_err(io::Error::other)?;
                     }
                     result?;
+                    physical.wait_terminal_child(&read)?;
                     read.failure_result()
                 }));
                 match outcome {
@@ -163,9 +165,9 @@ impl PreparedMailboxHostReceivedCall {
             }
             slot
         };
-        self.check_local()
-            .await
-            .map_err(|error| host_failure(&slot, error))?;
+        // Read/join is terminal observation, not a new work grant. Recheck
+        // current SQL after it finishes so an actual Child wait cannot make a
+        // concurrent resource try_lock look like a terminal failure.
         slot.join().await.map_err(|error| failure(error, None))?;
         self.check_local()
             .await
@@ -199,6 +201,47 @@ impl PreparedMailboxHostReceivedCall {
     /// Actual retained DATA only. A copied value cannot recreate its read/job.
     pub(in crate::node) fn worker_terminal_data(&self) -> Option<&MailboxWorkerTerminalData> {
         self.slot.terminal.get()?.read.data()
+    }
+    pub(in crate::node) fn worker_terminal_failure(&self) -> Option<Arc<io::Error>> {
+        self.slot.terminal.get()?.read.first_error()
+    }
+    pub(in crate::node) fn fail_worker_terminal(&self, error: MailboxHostError) {
+        if let Some(slot) = self.slot.terminal.get() {
+            let _ = host_failure(slot, error);
+        }
+    }
+    pub(in crate::node) fn check_worker_terminal(
+        &self,
+    ) -> Result<&MailboxWorkerTerminalData, MailboxHostError> {
+        let slot = self
+            .slot
+            .terminal
+            .get()
+            .ok_or(MailboxHostError::WorkerTerminalIncomplete)?;
+        slot.read
+            .failure_result()
+            .map_err(MailboxHostError::Source)?;
+        if !slot.joined() {
+            return Err(MailboxHostError::WorkerTerminalIncomplete);
+        }
+        self.ready
+            .input
+            .clock
+            .child
+            .launch
+            .channel
+            .slot
+            .channel
+            .get()
+            .ok_or(MailboxHostError::ChannelIncomplete)?
+            .check_terminal_child(&slot.read)
+            .map_err(MailboxHostError::Source)?;
+        slot.read
+            .check_call(&self.data().source_labels()?, self.monotonic_deadline())
+            .map_err(MailboxHostError::Source)?;
+        slot.read
+            .data()
+            .ok_or(MailboxHostError::WorkerTerminalIncomplete)
     }
     #[cfg(test)]
     pub(in crate::node::mailbox) fn pause_worker_terminal_for_test(

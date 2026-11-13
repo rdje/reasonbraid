@@ -141,9 +141,14 @@ synthetic answer+lifecycle+EOF with canceled receive/cleanup observers. Original
 reader/key storage stays retained until all actual joins; close WouldBlock
 before reader join, then key Closed/full holds/same cut. A retained parent
 reply writer that withheld EOF is repaired by sole-writer transfer into the
-source command. Original Node/source/worker agreement, protected body/FIFO/
-full65536 answer, composed/outer terminal/full qualification remain separately
-owned. The armed/held TLS fixture passes six native client controls with
+source command. Original Node/source/worker agreement now passes four focused controls plus a
+selected historical-after-root positive: foreign and missing-source refuse
+before claim, actual source0/worker0/terminal reader joins and current request/
+budget/pin/cut agree, exact synthetic answer is accepted once. A canceled
+original receive stays incomplete despite retained native DATA, with key held
+until joins. After root/key close, current agreement refuses while the accepted
+answer remains historical. Protected body/FIFO/full65536 answer, composed faults,
+outer terminal and full qualification remain separately owned. The armed/held TLS fixture passes six native client controls with
 valid private CA, exact full diagnostic body, EOF/thread/socket/child cleanup and
 fresh lookup; it reads no selected provider key and mints no production owner.
 Legacy Rust TLS launcher now retains a fresh private lookup through the actual

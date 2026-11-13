@@ -95,6 +95,12 @@ pub(super) async fn run(
     case: ExecutionCase,
 ) {
     let cut = consumer.monotonic_deadline();
+    if matches!(
+        case,
+        ExecutionCase::SourceWorkerTerminalCanceled | ExecutionCase::SourceWorkerCompletionTls
+    ) {
+        super::worker_terminal::unclaimed(consumer, context.node, context.foreign).await;
+    }
     assert!(matches!(
         consumer.check_source_completion().await,
         Err(MailboxHostError::SourceCompletionIncomplete)
@@ -117,7 +123,9 @@ pub(super) async fn run(
     // Missing Dispatch does not construct/spend a completion claim.
     if matches!(
         case,
-        ExecutionCase::SourceCompletionTls | ExecutionCase::SourceWorkerTerminalCanceled
+        ExecutionCase::SourceCompletionTls
+            | ExecutionCase::SourceWorkerTerminalCanceled
+            | ExecutionCase::SourceWorkerCompletionTls
     ) {
         context.tls.as_deref_mut().unwrap().arm();
     }
@@ -128,11 +136,15 @@ pub(super) async fn run(
         .unwrap();
     if matches!(
         case,
-        ExecutionCase::SourceCompletionTls | ExecutionCase::SourceWorkerTerminalCanceled
+        ExecutionCase::SourceCompletionTls
+            | ExecutionCase::SourceWorkerTerminalCanceled
+            | ExecutionCase::SourceWorkerCompletionTls
     ) {
         positive(consumer, context).await;
         if case == ExecutionCase::SourceWorkerTerminalCanceled {
-            super::worker_terminal::canceled(consumer).await;
+            super::worker_terminal::canceled(consumer, context.node).await;
+        } else if case == ExecutionCase::SourceWorkerCompletionTls {
+            super::worker_terminal::accepted(consumer, context.node).await;
         }
         assert_eq!(consumer.monotonic_deadline(), cut);
         return;

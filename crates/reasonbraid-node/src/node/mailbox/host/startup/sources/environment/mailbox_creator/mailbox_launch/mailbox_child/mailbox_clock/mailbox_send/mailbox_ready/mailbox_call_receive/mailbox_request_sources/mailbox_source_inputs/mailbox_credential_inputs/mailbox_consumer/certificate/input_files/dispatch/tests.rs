@@ -45,6 +45,7 @@ fn inputs(physical: Arc<BoundInputs>, ready: bool) -> InputFilesSlot {
         resource: OnceLock::new(),
         dispatch: OnceLock::new(),
         completed: OnceLock::new(),
+        worker: OnceLock::new(),
         held: AtomicBool::new(true),
         ready_held: AtomicBool::new(ready),
     };

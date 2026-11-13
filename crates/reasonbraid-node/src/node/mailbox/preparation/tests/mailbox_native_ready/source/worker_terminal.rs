@@ -35,12 +35,77 @@ async fn mailbox_worker_terminal_custody_original_canceled_observer_keeps_key_un
     )
     .await;
 }
-pub(super) async fn canceled(consumer: &crate::PreparedMailboxHostConsumer) {
+#[tokio::test]
+#[ignore = "optimized Rust, pinned assets/RAM admission; actual original Node/source/worker completion"]
+async fn mailbox_worker_terminal_custody_original_completion_agrees_after_actual_worker_wait() {
+    let artifacts = std::env::var("REASONBRAID_NATIVE_MAILBOX_ARTIFACTS")
+        .expect("explicit pinned mailbox artifact");
+    let assets = std::env::var("REASONBRAID_NATIVE_GUEST_ASSETS")
+        .unwrap_or_else(|_| "target/harness-gateway-probes/assets".into());
+    crate::configuration_path::relative(&artifacts).unwrap();
+    crate::configuration_path::relative(&assets).unwrap();
+    run_case(
+        &assets,
+        &artifacts,
+        false,
+        Some(ExecutionCase::SourceWorkerCompletionTls),
+    )
+    .await;
+}
+pub(super) async fn unclaimed(
+    consumer: &crate::PreparedMailboxHostConsumer,
+    node: &crate::Node,
+    foreign: &crate::Node,
+) {
+    assert!(matches!(
+        consumer.check_worker_completion().await,
+        Err(MailboxHostError::WorkerCompletionIncomplete)
+    ));
+    assert!(
+        consumer.worker_completion_answer_data().is_none()
+            && consumer.worker_completion_failure().is_none()
+    );
+    assert!(matches!(
+        foreign.receive_mailbox_worker_completion(consumer).await,
+        Err(MailboxHostError::ForeignOriginal)
+    ));
+    assert!(matches!(
+        node.receive_mailbox_worker_completion(consumer).await,
+        Err(MailboxHostError::SourceCompletionIncomplete)
+    ));
+    assert!(consumer.worker_completion_failure().is_none());
+}
+pub(super) async fn accepted(consumer: &crate::PreparedMailboxHostConsumer, node: &crate::Node) {
+    let cut = consumer.monotonic_deadline();
+    let result = node.receive_mailbox_worker_completion(consumer).await;
+    if result.is_err() {
+        let cleanup = consumer.finish_child_cleanup().await;
+        diagnose_error("original agreement", &result);
+        diagnose_error("original agreement cleanup", &cleanup);
+        panic!("actual original worker agreement required: {result:?}, cleanup={cleanup:?}");
+    }
+    consumer.check_worker_completion().await.unwrap();
+    consumer.check_source_completion().await.unwrap();
+    let Some(crate::GuestMailboxAnswer::Answer(body)) = consumer.worker_completion_answer_data()
+    else {
+        panic!("accepted original complete answer DATA required");
+    };
+    assert_eq!(body.as_str(), "reasonbraid synthetic startup response");
+    consumer.assert_worker_terminal_data_for_test(body.as_str());
+    assert!(consumer.worker_completion_failure().is_none());
+    assert!(matches!(
+        node.receive_mailbox_worker_completion(consumer).await,
+        Err(MailboxHostError::WorkerCompletionClaimed)
+    ));
+    assert_eq!(consumer.monotonic_deadline(), cut);
+    println!("mailbox original worker-completion agreement witness: same original Node/consumer/accepted source0/Dispatch/pin/request/budget/first cut; actual terminal reader and worker0 direct wait joined before current original SQL recheck, strict complete answer/lifecycle/EOF/source/VM flags agree; source completion current without live source, original answer getter/once claim/full holds; no new grant/cut/body digest/FIFO/outer terminal/accounting/refund proof");
+}
+pub(super) async fn canceled(consumer: &crate::PreparedMailboxHostConsumer, node: &crate::Node) {
     let cut = consumer.monotonic_deadline();
     let (entered, observing) = std::sync::mpsc::sync_channel(1);
     let (release, proceed) = std::sync::mpsc::channel();
     consumer.pause_worker_terminal_for_test(entered, proceed);
-    let mut receiving = Box::pin(consumer.receive_worker_terminal_for_test());
+    let mut receiving = Box::pin(node.receive_mailbox_worker_completion(consumer));
     let receive = &mut receiving;
     let observing_since = std::time::Instant::now();
     let observed = tokio::time::timeout_at(tokio::time::Instant::from_std(cut), async move {
@@ -75,8 +140,16 @@ pub(super) async fn canceled(consumer: &crate::PreparedMailboxHostConsumer) {
     let pending = consumer.worker_terminal_pending_for_test();
     drop(receiving); // Logical caller loss cannot take actual reader/first result.
     let spent = matches!(
-        consumer.receive_worker_terminal_for_test().await,
-        Err(MailboxHostError::WorkerTerminalClaimed)
+        node.receive_mailbox_worker_completion(consumer).await,
+        Err(MailboxHostError::WorkerCompletionClaimed)
+    );
+    assert!(matches!(
+        consumer.check_worker_completion().await,
+        Err(MailboxHostError::WorkerCompletionIncomplete)
+    ));
+    assert!(
+        consumer.worker_completion_answer_data().is_none()
+            && consumer.worker_completion_failure().is_none()
     );
     consumer.assert_no_next_call_after_terminal_for_test().await;
     let mut cleanup = Box::pin(consumer.finish_child_cleanup());
@@ -97,8 +170,16 @@ pub(super) async fn canceled(consumer: &crate::PreparedMailboxHostConsumer) {
     let recovered = consumer.finish_child_cleanup().await;
     assert!(pending && spent && matches!(witness, Ok(None)) && released.is_ok());
     recovered.expect("same actual worker/source/reader cleanup joins before key close");
+    assert!(matches!(
+        consumer.check_worker_completion().await,
+        Err(MailboxHostError::WorkerCompletionIncomplete)
+    ));
+    assert!(
+        consumer.worker_completion_answer_data().is_none()
+            && consumer.worker_completion_failure().is_none()
+    );
     assert!(!consumer.worker_terminal_pending_for_test());
     consumer.assert_worker_terminal_data_for_test("reasonbraid synthetic startup response");
     assert_eq!(consumer.monotonic_deadline(), cut);
-    println!("mailbox original worker-terminal custody witness: actual source0/TLS then original Call/derived cut/full scope-bound answer+lifecycle+EOF read and retained DATA; actual native reader paused before join, observer dropped/spent claim/next Call refused; original cleanup actual worker0 direct wait/source loan returned yet reader held/key storage retained/close WouldBlock; cleanup observer dropped/release/recover exact native reader+source+worker joins/key Closed/full holds; decoded terminal DATA grants no original Node/body/outer/accounting/refund receipt");
+    println!("mailbox original worker-terminal custody witness: actual source0/TLS then original Node completion claim/Call/derived cut/full scope-bound answer+lifecycle+EOF read and retained DATA; actual native reader paused before join, observer dropped/spent original claim/next Call refused; original completion stays incomplete/no accepted answer/no invented first cause before and after root cleanup; original cleanup actual worker0 direct wait/source loan returned yet reader held/key storage retained/close WouldBlock; cleanup observer dropped/release/recover exact native reader+source+worker joins/key Closed/full holds; native DATA cannot finish canceled original agreement or grant body/outer/accounting/refund receipt");
 }

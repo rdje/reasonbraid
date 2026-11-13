@@ -441,6 +441,7 @@ pub(super) async fn run(
         ExecutionCase::SourceCompletionEof
             | ExecutionCase::SourceCompletionTls
             | ExecutionCase::SourceWorkerTerminalCanceled
+            | ExecutionCase::SourceWorkerCompletionTls
     ) {
         super::completed::run(consumer, context, case).await;
         return;
@@ -608,7 +609,9 @@ pub(super) fn assert_closed(
 ) {
     if matches!(
         case,
-        ExecutionCase::SourceCompletionTls | ExecutionCase::SourceWorkerTerminalCanceled
+        ExecutionCase::SourceCompletionTls
+            | ExecutionCase::SourceWorkerTerminalCanceled
+            | ExecutionCase::SourceWorkerCompletionTls
     ) {
         consumer.assert_native_dispatch_written_for_test();
         assert!(first.is_none() && consumer.source_completion_failure().is_none());

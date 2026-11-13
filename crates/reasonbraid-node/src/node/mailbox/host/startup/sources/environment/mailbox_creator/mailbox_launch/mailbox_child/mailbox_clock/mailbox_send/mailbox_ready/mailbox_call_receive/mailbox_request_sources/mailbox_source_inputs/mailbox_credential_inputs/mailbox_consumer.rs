@@ -304,17 +304,6 @@ impl PreparedMailboxHostConsumer {
             .pause_worker_terminal_for_test(entered, release);
     }
     #[cfg(test)]
-    pub(in crate::node::mailbox) async fn receive_worker_terminal_for_test(
-        &self,
-    ) -> Result<(), MailboxHostError> {
-        self.credential
-            .inputs
-            .request
-            .received
-            .receive_worker_terminal()
-            .await
-    }
-    #[cfg(test)]
     pub(in crate::node::mailbox) fn worker_terminal_pending_for_test(&self) -> bool {
         self.credential
             .inputs

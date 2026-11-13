@@ -70,6 +70,26 @@ impl InputFilesSlot {
     }
 }
 impl PreparedMailboxHostConsumer {
+    /// Same accepted source owner and current terminal resources, without SQL
+    /// or continuing source liveness. Only the original worker factory uses it.
+    pub(super) fn original_source_completion(
+        &self,
+    ) -> Result<Arc<CompletionSlot>, MailboxHostError> {
+        let inputs = self.dispatch_inputs()?;
+        let slot = inputs
+            .completed
+            .get()
+            .ok_or(MailboxHostError::SourceCompletionIncomplete)?;
+        if let Some(first) = self.source_completion_failure() {
+            return Err(MailboxHostError::SourceCompletionFailed(first));
+        }
+        if !slot.received.load(Ordering::Acquire) {
+            return Err(MailboxHostError::SourceCompletionIncomplete);
+        }
+        self.check_completion_resources(inputs, slot)?;
+        self.check_completion_report()?;
+        Ok(slot.clone())
+    }
     fn check_completion_resources(
         &self,
         inputs: &Arc<InputFilesSlot>,

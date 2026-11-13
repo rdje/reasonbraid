@@ -40,6 +40,7 @@ struct ChannelState {
     call_payloads: Vec<Option<CallPayload>>,
     terminal_attempted: bool,
     terminal: Option<Arc<MailboxWorkerTerminalRead>>,
+    terminal_waited: bool,
     // Terminal file/environment guards outlive native stdio/child consumers;
     // they retain no original Host/Startup/slot and create no root cycle.
     inputs: Option<Arc<MailboxWorkerInputs>>,
@@ -50,6 +51,15 @@ struct CallPayload {
     source: Option<Arc<MailboxSourceEndpoint>>,
 }
 impl ChannelState {
+    fn terminal_child_joined(&self) -> bool {
+        self.terminal_waited
+            && self.child.is_none()
+            && self.status.is_some_and(|status| status.success())
+            && self
+                .terminal
+                .as_ref()
+                .is_some_and(|read| read.data().is_some() && read.first_error().is_none())
+    }
     fn check(&self) -> io::Result<()> {
         if self.closed || self.wait_lost || self.first_error.is_some() {
             return Err(refused("original mailbox channel stopped or failed"));
@@ -59,7 +69,7 @@ impl ChannelState {
         }
         if self.prepared {
             let owner_missing = if self.started {
-                self.child.is_none() || self.command.is_some()
+                (self.child.is_none() && !self.terminal_child_joined()) || self.command.is_some()
             } else {
                 self.command.is_none() || self.child.is_some()
             };
@@ -92,36 +102,37 @@ impl ChannelState {
     fn stop_and_wait(&mut self) -> io::Result<()> {
         self.closed = true;
         let close_error = self.channels.cancel().err();
-        let result = (|| {
-            if self.wait_lost {
-                return Err(refused("original mailbox child wait ownership lost"));
-            }
-            if let Some(child) = self.child.as_mut() {
-                loop {
-                    match child.wait() {
-                        Ok(status) => {
-                            self.status = Some(status);
-                            self.child = None;
-                            break;
-                        }
-                        Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
-                        Err(error) => {
-                            self.wait_lost = true;
-                            return Err(error);
-                        }
-                    }
-                }
-            }
-            // A failed spawn leaves its actual stdin in this builder. Only
-            // confirmed no child or successful direct wait permits its release.
-            self.command.take();
-            Ok(())
-        })();
+        let result = self.wait_child();
         let result = match result {
             Err(primary) => Err(with_cleanup(primary, close_error)),
             Ok(()) => close_error.map_or(Ok(()), Err),
         };
         result.map_err(|error| self.retain_error(error))
+    }
+    fn wait_child(&mut self) -> io::Result<()> {
+        if self.wait_lost {
+            return Err(refused("original mailbox child wait ownership lost"));
+        }
+        if let Some(child) = self.child.as_mut() {
+            loop {
+                match child.wait() {
+                    Ok(status) => {
+                        self.status = Some(status);
+                        self.child = None;
+                        break;
+                    }
+                    Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
+                    Err(error) => {
+                        self.wait_lost = true;
+                        return Err(error);
+                    }
+                }
+            }
+        }
+        // A failed spawn leaves its actual stdin in this builder. Only
+        // confirmed no child or successful direct wait permits its release.
+        self.command.take();
+        Ok(())
     }
 }
 
@@ -177,6 +188,7 @@ impl MailboxChannel {
                 call_payloads: Vec::new(),
                 terminal_attempted: false,
                 terminal: None,
+                terminal_waited: false,
                 inputs: None,
             }),
         };
@@ -280,11 +292,12 @@ impl MailboxChannel {
         })();
         result.map_err(|error| state.retain_error(error))
     }
-    /// Current resource observation of an actual unwaited direct Child only.
+    /// Current original custody: actual Child, or its successful terminal wait
+    /// bound to the original read. Neither branch is running-process proof.
     pub(in crate::node) fn check_child(&self, cut: Instant) -> io::Result<()> {
         remaining(cut)?;
         let state = self.current_state()?;
-        if !state.started || state.child.is_none() {
+        if !state.started || (state.child.is_none() && !state.terminal_child_joined()) {
             return Err(refused("original mailbox direct child missing"));
         }
         state.check()?;

@@ -121,6 +121,54 @@ mod tests {
     }
 }
 impl MailboxChannel {
+    /// Fixed native tail only: read original EOF first, then consume the same
+    /// direct Child. This cleanup join may outlive the cut; no new work starts.
+    /// Root cleanup may already have consumed that exact wait while paused.
+    pub(in crate::node) fn wait_terminal_child(
+        &self,
+        read: &Arc<MailboxWorkerTerminalRead>,
+    ) -> io::Result<()> {
+        let mut state = self
+            .state
+            .lock()
+            .map_err(|_| refused("terminal child lock poisoned"))?;
+        let result = (|| {
+            if !state.started
+                || !state
+                    .terminal
+                    .as_ref()
+                    .is_some_and(|actual| Arc::ptr_eq(actual, read))
+                || read.data().is_none()
+            {
+                return Err(refused("actual original worker terminal read required"));
+            }
+            read.failure_result()?;
+            state.wait_child()?;
+            if !state.status.is_some_and(|status| status.success()) {
+                return Err(refused("actual original completed worker exit0 required"));
+            }
+            state.terminal_waited = true;
+            Ok(())
+        })();
+        result.map_err(|error| state.retain_error(error))
+    }
+    pub(in crate::node) fn check_terminal_child(
+        &self,
+        read: &Arc<MailboxWorkerTerminalRead>,
+    ) -> io::Result<()> {
+        read.check()?;
+        let state = self.current_state()?;
+        state.check()?;
+        if !state.terminal_child_joined()
+            || !state
+                .terminal
+                .as_ref()
+                .is_some_and(|actual| Arc::ptr_eq(actual, read))
+        {
+            return Err(io::Error::from(io::ErrorKind::WouldBlock));
+        }
+        read.check()
+    }
     #[cfg(test)]
     pub(in crate::node) fn terminal_child_joined_for_test(&self) -> bool {
         self.state

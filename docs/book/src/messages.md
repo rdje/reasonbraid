@@ -7479,8 +7479,32 @@ source1, worker1 and every registered native job before key closure. Independent
 readback verifies the exact partial TLS response, redacted source refusal,
 restored policy and both journals' full holds and zero outgoing reports.
 This qualifies the selected later-current faults after a physical source error.
-Natural cutoff expiry, lost-observer recovery, other fault combinations, outer
-accounting and full verification remain separately owned.
+Selected natural Call-cut expiry is described next. Lost-observer recovery,
+other cutoff branches and fault combinations, outer accounting and full
+verification remain separately owned.
+
+#### Let the original Call cutoff expire after a source error
+
+The same actual partial-response control now captures its original source EOF
+while the request and consumer share a still-future Call cutoff. It waits for
+real monotonic time to cross that exact cutoff, then checks the original request:
+`check_local()` refuses `Expired`.
+
+The already failed completion keeps its first `UnexpectedEof`. Current source
+validation and the original worker factory return the same completion failure
+object and native error. The source receive stays spent, and the worker remains
+unclaimed/incomplete with no accepted answer, response or usage. Both original
+cutoff values stay unchanged.
+
+Root cleanup runs after that Call cutoff has expired. It returns the same native
+error while joining source1, worker1 and every registered job before key closure.
+Independent frozen-source, partial-TLS, policy and journal readback passes; full
+holds and zero outgoing reports remain. Expiry creates no retry, automatic
+release or refund.
+
+This qualifies the selected request/consumer Call-cut branch using real time.
+Other startup or budget cutoffs, lost-observer recovery, outer accounting and
+full verification retain separate owners.
 
 ### Match the complete original mailbox source input
 

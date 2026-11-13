@@ -204,8 +204,14 @@ epoch faults, each restored before assertions. Current source and original
 worker factory retain same completion first Arc/native error, source claim
 spent/worker unclaimed-incomplete/no accepted response-usage-answer/same cut.
 Root returns same actual native error while source1/worker1/all jobs join/key
-Closed/full holds/reports0. Remaining cut/observer composition, other branches,
-outer accounting and full qualification remain open.
+Closed/full holds/reports0. Actual natural Call-cut expiry now also passes:
+source EOF/native cause retained while original request/consumer cutoff still
+future, then same cutoff expires/original request Expired. Current source and
+worker factory retain identical first completion/native error/source spent/
+worker unclaimed-incomplete/no accepted DATA; root after Call expiry returns
+same native error/source1/worker1/all jobs/key Closed/full holds/reports0.
+Selected Call-cut branch only. Lost-observer recovery, other cutoff/fault
+branches, outer accounting and full qualification remain open.
 Selected protected-response integration now passes
 full65536 UTF8 acceptance and original observer loss, plus a final selected partial
 TLS-response refusal after correcting its test cleanup assertion. Actual original

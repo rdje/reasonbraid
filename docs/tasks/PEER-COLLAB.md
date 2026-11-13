@@ -41079,7 +41079,38 @@ silently promoted.
                         Limits: later current-state refusal composition only;
                           natural cut expiry2/observer recovery3/full9 remain.
                       - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.5.4.2`
-                        Status: `pending`
+                        Status: `done`
+                        Owner: REASONBRAID-REPAIR-1451 before code; clean
+                          af7a8f97/main ahead172/brief0/native census0. Previous
+                          goal turn closes later-current1/native1pass/readback0;
+                          actual cutoff2 and lost-observer3 remain.
+                        Plan: strengthen existing actual protected partial-TLS
+                          case after native-first/current observations. Capture
+                          same actual EOF/native+completion first errors while
+                          original request/consumer Call cutoff still future;
+                          let real monotonic time pass that unchanged cutoff.
+                          Original request must now Expired while current source/
+                          worker factory retain same first cause, source spent/
+                          worker unclaimed-incomplete/no accepted DATA. Actual
+                          root returns same native error after expiry/source1/
+                          worker1/all jobs/key Closed/full holds/reports0.
+                        Checks: one focused optimized partial native test,
+                          fresh3>=8GiB/node2/default4/Cargo-j1/test-threads1/one
+                          own material job/same RAM guard; current source freeze,
+                          actual before/after-cut and request Expired assertions,
+                          exact partial TLS/source trace/policy/journal readback,
+                          book/live/premise/normal commit. No production or
+                          cutoff mutation/new selector or resource reservation.
+                        Result: actual optimized native1pass/27.93s/build1m15,
+                          EOF/native+completion errors retained with original cut
+                          still future (11860ms floor). Same request/consumer cut
+                          naturally expires, actual request Expired; source and
+                          worker factory keep same first Arc/native error, once/
+                          incomplete/no DATA/cut unchanged. Root after Call expiry
+                          source1/worker1/all joins/key Closed/full holds/reports0,
+                          68-current-source/partial/policy/journal readback0.
+                        Limits: actual fixture Call-cut branch after physical
+                          EOF, no lost observer3/full9/outer/accounting promotion.
                         Goal: actual original cutoff expires after retained
                           native cause, never renews or replaces first failure;
                           actual joins/key closure/full holds remain possible.
@@ -45088,7 +45119,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.4.5.4.2` | `pending` | Native-first-current1 passes: actual protected partial response/source EOF retains identical completion/native cause through four later current faults/restoration/root joins, source spent/worker unclaimed/no accepted DATA/full holds/reports0. Next actual cut expiry2 then observer recovery3; outer/full9/selection separate. |
+| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.4.5.4.3` | `pending` | Native-first cut2 passes: EOF retained before actual request/consumer cutoff, natural expiry/request Expired preserves same completion/native cause/claims and actual root joins/source1/worker1/key/full holds/reports0. Next lost-observer/native-key cleanup recovery3; outer/full9/selection separate. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -84805,3 +84836,88 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   matcher P2/full9 prerequisite unchanged. Derive book views/normal COMMIT.md
   hooks/brief0/clean/native census before next slice. No push/other-repo change.
 - Commit: REASONBRAID-REPAIR-1450 (leaf PEER-COLLAB.4.4.6.4.3.4.3.4.5.4.1).
+
+
+## Commit acceptance — PEER-COLLAB.4.4.6.4.3.4.3.4.5.4.2
+
+- Change record: 2026-11-13 | REASONBRAID-REPAIR-1451 | Preserve the native source error after the original Call cutoff expires
+- Behavior: extend the actual partial-TLS source EOF control after its selected
+  later-current faults. First native UnexpectedEof and original completion cause
+  exist while the unchanged request/consumer Call cutoff is still future. Let
+  actual monotonic time cross that cutoff; the original request now refuses
+  Expired. Current source and original worker factory retain identical first
+  completion Arc/native error, source spent/worker unclaimed-incomplete/no
+  accepted response/usage/answer. Actual root after Call expiry returns the same
+  native error by identity while source1/worker1/all jobs join/key Closed/full
+  holds/zero outgoing reports remain.
+- Limits: selected actual fixture request/consumer Call-cut branch only, not
+  every differently bounded startup/budget cutoff. No lost-observer3, other
+  fault combinations, outer terminal/accounting, full9/runtime/public selection
+  qualification. No production behavior or deadline/grant/owner/reservation/
+  Dispatch/provider request/report/refund added or renewed.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — previous goal turn closes native-first/later-current1
+  ataf7a8f97/main ahead172/brief0/clean/native census0. Inspect actual MEMORY/
+  task/book, original received-Call/request and source-binding cut derivation,
+  request current guard ordering, first-error source/worker checks and native
+  cleanup paths. Own2 before edits. Existing before/after-current controls did
+  not prove original native cause priority after actual Call expiry.
+- [x] **ROOT CAUSE (WHY + WHERE)** — request check uses the received Call's
+  captured monotonic cut. Original source slot imports actual process first
+  failure before current guards; source once claim precedes revalidation and
+  worker factory consults accepted original source before claiming its slot.
+  Native cleanup explicitly needs no live source cut, joins all retained jobs,
+  then returns the retained native cause. Selected missing composition coverage,
+  no measured production defect or deadline renewal.
+- [x] **FIX / ADDRESSED** — existing partial case calls private expired helper
+  with its actual retained consumer/request/Node. Assert equal original cuts,
+  actual first UnexpectedEof and nonzero future duration before waiting. Real
+  sleep targets just after that same cut; no clock pause/replacement execution
+  deadline. Assert current request Expired, original source/worker-factory first
+  Arc, spent source/unclaimed-incomplete worker, native pointer identity/no DATA/
+  unchanged cuts. Existing root cause traversal now also asserts Call cut stays
+  expired and all joins/key/full-hold/zero-report controls still pass. Only two
+  existing private test Rust files change; no production path or new accessor.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical project_env cargo test --config
+  profile.release.package.reasonbraid-node.codegen-units=2 --verbose --release
+  --locked -j1 -p reasonbraid-node --lib
+  original_mailbox_protected_response_partial_body_refuses_original_completion
+  -- --include-ignored --nocapture --test-threads=1 exits0:1pass/27.93s/
+  339filtered/build1m15. Before-cut EOF/nonzero11860ms floor, actual natural
+  request/consumer expiry/request Expired, unchanged native/completion first
+  identities/source spent/worker unclaimed-incomplete/no DATA, root-after-Call-
+  expiry/source1/worker1/all jobs/key Closed/full holds/reports0 pass. Native
+  census0/handoff OK. No Rust edit after pass/new compiler warning/error.
+  cargo fmt --all0; check_guest_action_premises.py0:517 same source paths/two
+  reviewed existing test Rust hashes, other fields/qualification IDs unchanged.
+  No Python product change/repeated older banks; full9 separately owned.
+- [x] **CLAIM CHECK** — actual child0 receipt/full log/68 pre-run frozen selected
+  current source copies+hashes/admission/events/readback.py/readback.log/
+  independent-readback.json retained at target/mailbox-native-first-cut_2026-11-13/partial-original-cut-zhkmem7j/,
+  actual11:43:20–11:45:06Z. Readback0 checks every selected current source against
+  executed copy, full394410-byte envelope/65536 opaque input, exact489416-byte
+  original TLS1.3 POST/auth/host/path/body and request SHA in readback. Partial
+  response2023/SHA cf010d957dc8fbe10e8982619a538ead7266c1b82221eb7acc79c4f4ce30c147,
+  one write/no disconnect/timeout/handler error; exactly one bounded redacted
+  protected-provider-refusal trace, fixture child/threads/empty lookup consumed.
+  Both journals preserve root1/10/2048/60 and call1/10/2048/40/2097152/2097152,
+  one intent/reports0/same command/distinct attempts/exact founding policy bytes/
+  SHA. Real before/after-cut/request Expired falsifies an unexpired/fake-cut
+  substitute; exact native/error/once invariants falsify expiry rewriting history
+  or creating retry/unused/refund. Those private outcomes are actual Rust
+  assertions; independent physical source/TLS/policy/journal readback has its
+  own scope. Remaining11860ms is floored diagnostic duration, not a benchmark.
+- [x] **RAM / DURABILITY** — fresh host headroom13.049255GiB, actual admission
+  13.015884/13.012466/12.993683GiB.6GiB expected peak+2 reserve/node-only codegen2/
+  default4/Cargo-j1/test-threads1/one own material job/same above90-three-increasing
+  guard.105 samples45.767148–55.272929%used/pressure1/no stop. No quiet window
+  requested/held/reused. Same original cuts remain; post-cut observation target
+  grants no extra execution time. Frozen current source/actual receipts/input/
+  readback retained, static premise record grants no runtime. Cleanup current.
+- [x] **LOCKSTEP** — book/live snapshot record natural selected Call expiry with
+  actual request Expired and native first cause/claims/cleanup/full holds intact;
+  other startup/budget cuts and lost-observer3/outer/full9 limits stay explicit.
+  Leaf2 closes/parent4 active; frontier/index/MEMORY observer recovery3 next,
+  matcher P2/full9 prerequisite unchanged. Derive book views/normal COMMIT.md
+  hooks/brief0/clean/native census before next slice. No push/other-repo change.
+- Commit: REASONBRAID-REPAIR-1451 (leaf PEER-COLLAB.4.4.6.4.3.4.3.4.5.4.2).

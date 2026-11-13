@@ -134,10 +134,58 @@ pub(super) async fn run(consumer: &crate::PreparedMailboxHostConsumer, context: 
     println!("mailbox original native-first-current witness: actual protected partial TLS/source EOF first UnexpectedEof precedes separate disabled-policy, Node Offline, same-epoch token and same-token epoch faults; each restored before assertions; current source and original worker factory retain same completion first Arc and actual native error, source claim spent/worker unclaimed-incomplete/no accepted response-usage-answer/Dispatch historical/same cut; no new request/hold/report/retry/refund; original root/native/key joins follow");
 }
 
+pub(super) async fn expired(
+    consumer: &crate::PreparedMailboxHostConsumer,
+    request: &crate::PreparedMailboxHostRequestSources,
+    node: &crate::Node,
+) {
+    let cut = consumer.monotonic_deadline();
+    assert_eq!(request.monotonic_deadline(), cut);
+    let first = consumer.source_completion_failure().unwrap();
+    let native = consumer.source_native_failure_for_test().unwrap();
+    assert_eq!(native.kind(), io::ErrorKind::UnexpectedEof);
+    let remaining = cut
+        .checked_duration_since(std::time::Instant::now())
+        .expect("actual source EOF retained before original request/consumer cutoff");
+    assert!(!remaining.is_zero());
+    // Observe the actual captured cut. No paused clock, replacement deadline,
+    // source job, reservation or new completion claim enters this control.
+    tokio::time::sleep_until(tokio::time::Instant::from_std(
+        cut + Duration::from_millis(1),
+    ))
+    .await;
+    assert!(std::time::Instant::now() >= cut);
+    assert!(matches!(
+        request.check_local().await,
+        Err(MailboxHostError::Expired)
+    ));
+    assert_observation(
+        "actual original cutoff expired",
+        observe(consumer, node).await,
+        &first,
+    );
+    assert!(Arc::ptr_eq(
+        &first,
+        &consumer.source_completion_failure().unwrap()
+    ));
+    assert!(Arc::ptr_eq(
+        &native,
+        &consumer.source_native_failure_for_test().unwrap()
+    ));
+    assert_eq!(consumer.monotonic_deadline(), cut);
+    assert_eq!(request.monotonic_deadline(), cut);
+    assert!(consumer.source_completion_response_data().is_none());
+    assert!(consumer.source_completion_usage_data().is_none());
+    assert!(consumer.worker_completion_answer_data().is_none());
+    assert!(consumer.worker_completion_failure().is_none());
+    println!("mailbox original native-first-cut witness: actual source EOF/first UnexpectedEof retained with original_cut_remaining_ms={}; unchanged actual request/consumer cutoff naturally expires and original request check returns Expired; current source/worker factory retain identical completion first Arc/native error, source claim spent/worker unclaimed-incomplete/no accepted response-usage-answer/same cut; root cleanup after expiry follows, no deadline renewal/new work/hold/report/refund", remaining.as_millis());
+}
+
 pub(super) fn assert_cleanup(
     consumer: &crate::PreparedMailboxHostConsumer,
     result: Result<(), MailboxHostError>,
 ) {
+    assert!(std::time::Instant::now() >= consumer.monotonic_deadline());
     let native = consumer.source_native_failure_for_test().unwrap();
     let first = consumer.source_completion_failure().unwrap();
     let MailboxHostError::Source(error) = first.as_ref() else {
@@ -150,5 +198,6 @@ pub(super) fn assert_cleanup(
     assert_native_cause(&error, &native);
     assert_eq!(consumer.source_exit_for_test(), Some(1));
     assert!(consumer.worker_completion_failure().is_none());
+    println!("mailbox original native-first-cut root witness: actual original cutoff remains expired, same native UnexpectedEof returned through root cleanup/all native jobs joined/key Closed/full holds/reports0/no accepted DATA");
     println!("mailbox original native-first-current root witness: same actual retained UnexpectedEof/native error identity and completion first cause survive restored current faults and root cleanup; actual source1/worker1/all native jobs joined/key Closed/full holds/zero reports/no accepted response-usage-answer");
 }

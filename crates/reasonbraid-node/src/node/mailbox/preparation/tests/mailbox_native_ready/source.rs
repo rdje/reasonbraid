@@ -197,6 +197,9 @@ pub(super) async fn run(
         ready::run(&alias, &inputs, writer, case).await;
         if case.uses_source_dispatch() {
             dispatch::run(&alias, writer, context, case).await;
+            if case == ExecutionCase::SourceResponsePartial {
+                completion_first_cause::expired(&alias, request, context.node).await;
+            }
             if case == ExecutionCase::SourceDispatchWaitCut {
                 let first = alias.source_dispatch_failure().unwrap();
                 assert!(matches!(

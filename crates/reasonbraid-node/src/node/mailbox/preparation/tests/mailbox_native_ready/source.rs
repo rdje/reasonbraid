@@ -2,6 +2,7 @@
 use super::*;
 use crate::MailboxHostCredentialInputsPhase as Phase;
 mod completed;
+mod completion_current_guards;
 mod dispatch;
 mod protected_response;
 mod ready;
@@ -190,6 +191,7 @@ pub(super) async fn assert_root_closed(
                 ExecutionCase::SourceCompletionTls
                     | ExecutionCase::SourceWorkerTerminalCanceled
                     | ExecutionCase::SourceWorkerCompletionTls
+                    | ExecutionCase::CompletedPolicyChanged
             ) {
             0
         } else if case.uses_tls()
@@ -222,6 +224,7 @@ pub(super) async fn assert_root_closed(
         }
         if case == ExecutionCase::SourceWorkerCompletionTls
             || case == ExecutionCase::SourceResponseFull
+            || case == ExecutionCase::CompletedPolicyChanged
         {
             let consumer = credential.retained_consumer().unwrap();
             assert!(consumer.check_worker_completion().await.is_err());

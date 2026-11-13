@@ -449,6 +449,7 @@ pub(super) async fn run(
             | ExecutionCase::SourceUsageZero
             | ExecutionCase::SourceUsageOverInput
             | ExecutionCase::SourceUsageOverOutput
+            | ExecutionCase::CompletedPolicyChanged
     ) {
         super::completed::run(consumer, context, case).await;
         return;
@@ -641,6 +642,7 @@ pub(super) fn assert_closed(
             ExecutionCase::SourceCompletionTls
                 | ExecutionCase::SourceWorkerTerminalCanceled
                 | ExecutionCase::SourceWorkerCompletionTls
+                | ExecutionCase::CompletedPolicyChanged
         )
     {
         consumer.assert_native_dispatch_written_for_test();

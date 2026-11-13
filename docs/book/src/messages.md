@@ -7202,8 +7202,8 @@ acceptance and original receive/cleanup observer loss. Foreign Node and missing
 accepted source refuse before the worker claim. A final selected positive also
 checks the accepted answer after root cleanup: key Closed and all jobs joined,
 current completion refuses, exact historical answer remains and no first
-failure is invented. Changed-guard and first-cause fault qualification remains
-with the composed controls.
+failure is invented. The current local-policy guard has the focused composed
+control below; physical-input/Node/session and first-cause faults remain open.
 
 The answer getter is historical after actual acceptance. A later current check
 may refuse without rewriting those already accepted bytes. This local worker
@@ -7211,6 +7211,38 @@ agreement supplies no outer terminal publication, usage settlement, unused-work
 or refund proof, and does not select a runtime. Selected protected-response
 integration follows below; composed faults and full verification remain separately
 owned.
+
+#### Recheck local policy after native completion
+
+One focused original-host control now accepts the actual source0 report and
+worker0 answer after both original native paths join, then changes only `enabled`
+to `false` in the same complete local policy. Both current completion checks
+return exact `Budget Refused(InputMismatch)`. The retained response extent/digest,
+reported counts and answer remain byte-identical, with no invented first failure.
+
+| Same original state | Current source/worker agreement | Historical report and answer |
+| --- | --- | --- |
+| Source0/worker0 joined; policy enabled | Both checks pass | Retained |
+| That policy disabled | Both refuse `InputMismatch` | Unchanged |
+| Original policy restored before original cutoff | Both checks pass again | Unchanged |
+
+For example, reading the accepted answer remains a separate operation from
+checking current agreement:
+
+```rust,ignore
+let historical = consumer.worker_completion_answer_data();
+consumer.check_source_completion().await?;
+consumer.check_worker_completion().await?;
+```
+
+The control restores the policy before assertions and verifies recovery through
+those same original checks. It renews no cutoff, claim, Dispatch, work or hold.
+Independent fixture/journal readback confirms the restored bytes match the
+immutable founding policy. Root cleanup still consumes all actual jobs before
+key closure; current worker agreement then refuses while its accepted answer
+remains historical. Full root/call holds and zero outgoing reports remain.
+This selected local-policy scope establishes no physical-input/Node/session fault
+qualification, outer terminal/accounting/refund proof or runtime selection.
 
 ### Preserve a complete protected mailbox answer
 

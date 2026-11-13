@@ -40607,10 +40607,58 @@ silently promoted.
                           first rejected attempt is terminal with child_exit null,
                           so no existing native job is available to resume.
                     - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.5.3`
-                      Status: `pending`
+                      Status: `active`
+                      Decomposition before code:1 current local policy after
+                        source0/worker0 original agreement;2 current physical
+                        input/request/certificate/Call binding after observations;
+                        3 current original Node/session/lease and foreign-owner
+                        checks after native completion. Original first-native-
+                        error/cut/observer priority remains sibling4, full9 later.
                       Goal: original current input/policy/Node/Call guards still
                         refuse after actual native source/worker observations,
                         preserve historical facts and original native custody.
+                      - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.1`
+                        Status: `done`
+                        Owner: REASONBRAID-REPAIR-1441 before changes; clean
+                          da1e2d83/main ahead162/brief0/native handoff OK. Previous
+                          goal turn progress: original over-bound2 verified and
+                          committed, RAM recovered/quiet request withdrawn.
+                        Plan: same actual original TLS/source0/worker0 accepted
+                          report+answer, disable only original local policy, then
+                          both source/worker current completion checks must return
+                          exact Budget Refused(InputMismatch). Preserve historical
+                          source extent/digest/counts/answer and absent first
+                          failures during refusal; always restore policy before
+                          assertions, then both same-original checks recover
+                          under unchanged first cut/once claims. Actual root
+                          worker0/all native joins/key Closed/full holds/zero
+                          reports. No production semantics or cut changes.
+                        Result: actual original native1pass/17.83s/build1m21;
+                          source0/worker0 agreement then both current checks
+                          return exact Budget Refused(InputMismatch), preserve
+                          historical DATA/no first failure, restored same-owner
+                          checks recover under unchanged cut/once claims. Root
+                          worker0/all joins/key Closed/full holds/zero reports;
+                          independent48-current-source/readback0/policy exact
+                          founder bytes in both journals. No production repair.
+                        Goal: current policy remains mandatory after native
+                          success while historical original DATA never acts as
+                          continuing permission or a new grant/refund.
+                        Checks: one guarded optimized original native control,
+                          fresh6GiB+.5/Cargo-j1/codegen4/test-threads1; exact raw
+                          source/response/answer/policy/journal readback, aligned
+                          book/live/task/static source premises/normal commit.
+                      - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.2`
+                        Status: `pending`
+                        Goal: actual current physical input/request/certificate
+                          versions and original Call binding still refuse after
+                          completed native observations; preserve accepted DATA
+                          and original source/worker/key cleanup custody.
+                      - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.3`
+                        Status: `pending`
+                        Goal: actual original Node/current session/lease and
+                          foreign owner checks remain after native observations,
+                          with historical DATA/once claims/cleanup unchanged.
                     - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.5.4`
                       Status: `pending`
                       Goal: actual first native error wins later current/cut
@@ -44612,7 +44660,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.4.5.3` | `pending` | Actual original over-bound report2 passes2 source0/Node refusal controls; unchanged physical counts/first cause/spent claim/full holds/no accepted report or worker DATA, all root joins/key close. Next decompose changed-current guards3, then native-first-cause4; outer terminal5/full9/public selection separate. RAM recovered/quiet request withdrawn; cleanup current2026-11-13T00:16:58Z |
+| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.2` | `pending` | Joined source0/worker0 local-policy control1 passes exact current refusal/history preservation/restoration/same cut/full holds/zero reports. Next decompose physical input/request/certificate/Call guard2, then Node/session3/native-first-cause4; outer terminal5/full9/public selection separate. Cleanup current2026-11-13T00:16:58Z |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -83506,3 +83554,85 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   Derive book views/normal COMMIT.md workflow/brief0/native handoff. Cleanup
   current/no push/other repository write; quiet request withdrawn.
 - Commit: REASONBRAID-REPAIR-1440 (leaf PEER-COLLAB.4.4.6.4.3.4.3.4.5.2.2).
+
+
+## Commit acceptance — PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.1
+
+- Change record: 2026-11-13 | REASONBRAID-REPAIR-1441 | Verify current local policy after original source and worker completion while preserving accepted history
+- Behavior: after actual original source0/worker0 agreement and joins, disabling
+  only local policy makes both current completion checks return exact Budget
+  Refused(InputMismatch). Accepted source response/usage and exact answer remain
+  unchanged with no invented first failure. Restoring original policy recovers
+  both same-original checks under unchanged cutoff/once claims. Root/key cleanup
+  consumes actual worker0/all native jobs, full holds/zero reports preserved.
+- Limits: one selected synthetic original current-policy control. Physical
+  input/request/certificate/Call guards2 and Node/session/lease3 remain open;
+  first-native-I/O-cause/cut/observer faults4, outer terminal/accounting5, full9
+  and runtime/public selection separate. No new work/source/paid/refund grant.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — resume clean da1e2d83/main ahead162/brief0/native
+  handoff OK. Previous goal turn commits original over-bound2 verification and
+  clears temporary RAM blocker. Read original current source/worker methods,
+  native/Child terminal custody, original request/operator/budget policy path,
+  matches_input_data/serialized boundary, existing actual positive controls and
+  book source/worker history/current contract. Parent3 decomposed1 policy,
+  2 physical/Call,3 Node/session before code; own1 before edits. Existing actual
+  worker tests prove history after root close, not changed policy while current.
+- [x] **ROOT CAUSE (WHY + WHERE)** — current checks require actual accepted slots
+  and terminal resources then credential.check_local; budget boundary freshly
+  loads original local policy and matches the original input. enabled=false
+  produces exact Refused(InputMismatch). Historical getters use original
+  accepted flags/immutable DATA, independently of later permission. Pure current
+  refusal must not mutate accepted DATA/first cause or retry a once factory.
+  Coverage gap only; no reproduced production bypass asserted.
+- [x] **FIX / ADDRESSED** — new unique completion_current_guards.rs test module
+  reuses original held TLS/source0 and actual worker0 agreement helpers. Capture
+  accepted report/counts/answer, disable actual same local policy, collect both
+  current results/history flags, always restore policy before assertions. Require
+  exact typed refusal, unchanged historical bytes/counts/answer/absent first
+  causes, then both checks succeed again and both factories stay claimed under
+  identical first cut. No supplied report/status/reader/Node/Call/cut constructor
+  or production semantic change. Original root assertions check history after
+  key close/native worker0/source0 joins.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical project_env cargo test
+  --release --locked -j1 -p reasonbraid-node --lib original_mailbox_current_policy_
+  -- --include-ignored --nocapture --test-threads=1 exits0:1pass/17.83s/
+  331filtered/build1m21/codegen4. Actual source0/TLS report2024/known1 counts,
+  original Node/worker0 terminal read/wait/lifecycle/answer/current agreement;
+  both disabled-policy current checks return exact Budget Refused(InputMismatch),
+  source/worker historical getters stay exact and first failures absent. Original
+  policy restored, current checks recover without new claim/hold/Dispatch/work/
+  cut. Root worker0/all actual source/reader/drain jobs join/key Closed, current
+  worker check then refuses while exact accepted answer stays historical. No
+  Rust edit after pass or unchanged older bank repeated; full9 deferred.
+- [x] **CLAIM CHECK** — full completed child0 receipt/log/48 pre-run frozen input
+  copies+hashes/admission/events/readback.py/readback.log/independent-readback.json
+  at target/mailbox-current-policy_2026-11-13/joined-policy-refusal-6c8squfz/,
+  actual07:53:40–07:55:22Z. Independent readback0 checks every current selected
+  source equals executed copy, all exact native/current/refusal/history markers
+  and no changed Rust. Actual full394410-byte original envelope/65536 opaque
+  input and489416-byte request correlate through one exact TLS1.3 POST/auth/
+  body/host/path, held response release/one write/no disconnect/error/timeout,
+  joined child/threads/empty lookup/no source error. Response2024/SHA
+  9db12608c44a364c1731f3bf80222f57c1938a1ca9814fbe49c8c1e2817563ed,
+  calls1/inputSome1/outputSome1. Original+foreign journals retain full root
+  1/10/2048/60 and call1/10/2048/40/2097152/2097152, one intent/zero reports,
+  same command/distinct attempts. Restored policy bytes exactly equal immutable
+  founding_policy and its SHA in both journals. Accepted-before/disabled-refusal/
+  restored-success under same owner/cut falsifies cached permission or history
+  as current grant; a no-op current check would fail the typed-refusal assertion.
+- [x] **RAM / PREMISES** — fresh actual admission12.453384/12.432755/12.421570GiB
+  above6GiB+.5 reserve, one own material job/release/codegen4/Cargo-j1/
+  test-threads1/above90-three-increasing guard.101 samples47.658094–55.362574%
+  used/pressure1/no trend stop. No quiet window held/reused. Review exactly one
+  new Rust path/four existing test Rust hashes, selected514→515; all other
+  fields/qualification IDs unchanged. Canonical check_guest_action_premises.py0/
+  check_mailbox_worker_sources.py0, worker107/source50 unchanged/static only.
+  Cached strip PID33734 warning historical, no new compiler/loader failure.
+- [x] **LOCKSTEP** — book/live snapshot describe exact current-policy refusal/
+  recovery versus immutable history with API example/table and narrower limits.
+  Task/frontier/index/MEMORY.md align; derive pages/normal COMMIT.md workflow/
+  brief0/native handoff. Current3 remains active, next physical/Call2 before
+  Node/session3/native-first-cause4/outer5/full9/selection. Cleanup current,
+  no push or other repository write; no production behavior changed.
+- Commit: REASONBRAID-REPAIR-1441 (leaf PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.1).

@@ -159,7 +159,13 @@ before claim, actual source0/worker0/terminal reader joins and current request/
 budget/pin/cut agree, exact synthetic answer is accepted once. A canceled
 original receive stays incomplete despite retained native DATA, with key held
 until joins. After root/key close, current agreement refuses while the accepted
-answer remains historical. Selected protected-response integration now passes
+answer remains historical. One actual joined source0/worker0 current-policy
+control passes: disabling only local policy makes both current completion checks
+return exact Budget Refused(InputMismatch), with identical historical report/
+answer and no invented first failure. Restoring the original policy recovers
+same-original checks under unchanged cut/claims, then actual root/key joins/full
+holds/zero reports. Physical-input/Node/session and first-cause faults remain open.
+Selected protected-response integration now passes
 full65536 UTF8 acceptance and original observer loss, plus a final selected partial
 TLS-response refusal after correcting its test cleanup assertion. Actual original
 source/private reply/digest/FIFO/VM/worker joins preserve exact bytes and first

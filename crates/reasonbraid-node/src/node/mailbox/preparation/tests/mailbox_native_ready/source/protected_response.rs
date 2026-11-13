@@ -8,7 +8,7 @@ pub(super) fn full_answer() -> String {
     answer
 }
 
-async fn native(case: ExecutionCase) {
+pub(super) async fn native(case: ExecutionCase) {
     let artifacts = std::env::var("REASONBRAID_NATIVE_MAILBOX_ARTIFACTS")
         .expect("explicit pinned mailbox artifact");
     let assets = std::env::var("REASONBRAID_NATIVE_GUEST_ASSETS")
@@ -88,6 +88,10 @@ pub(super) async fn run(
         .publish_mailbox_source_dispatch(consumer)
         .await
         .unwrap();
+    if case == ExecutionCase::CompletedPolicyChanged {
+        super::completion_current_guards::run(consumer, context).await;
+        return;
+    }
     if case.over_bound_usage() {
         let Err(MailboxHostError::SourceCompletionFailed(first)) =
             super::completed::receive_after_release(consumer, context).await

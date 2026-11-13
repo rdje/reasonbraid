@@ -3,10 +3,18 @@ use super::*;
 use crate::MailboxHostCredentialInputsPhase as Phase;
 mod completed;
 mod completion_current_guards;
+mod completion_session_guards;
 mod dispatch;
 mod protected_response;
 mod ready;
 mod worker_terminal;
+
+pub(super) fn assert_session_cleanup(
+    consumer: &crate::PreparedMailboxHostConsumer,
+    result: Result<(), MailboxHostError>,
+) {
+    completion_session_guards::assert_cleanup(consumer, result);
+}
 
 pub(super) struct Context<'a> {
     pub node: &'a crate::Node,
@@ -235,6 +243,8 @@ pub(super) async fn assert_root_closed(
                     | ExecutionCase::CompletedCallIndexChanged
                     | ExecutionCase::CompletedInputOwnerChanged
                     | ExecutionCase::CompletedNodeOffline
+                    | ExecutionCase::CompletedSessionTokenChanged
+                    | ExecutionCase::CompletedSessionEpochChanged
             ) {
             0
         } else if case.uses_tls()
@@ -274,6 +284,8 @@ pub(super) async fn assert_root_closed(
             || case == ExecutionCase::CompletedCallIndexChanged
             || case == ExecutionCase::CompletedInputOwnerChanged
             || case == ExecutionCase::CompletedNodeOffline
+            || case == ExecutionCase::CompletedSessionTokenChanged
+            || case == ExecutionCase::CompletedSessionEpochChanged
         {
             let consumer = credential.retained_consumer().unwrap();
             assert!(consumer.check_worker_completion().await.is_err());

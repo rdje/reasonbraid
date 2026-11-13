@@ -456,6 +456,8 @@ pub(super) async fn run(
             | ExecutionCase::CompletedCallIndexChanged
             | ExecutionCase::CompletedInputOwnerChanged
             | ExecutionCase::CompletedNodeOffline
+            | ExecutionCase::CompletedSessionTokenChanged
+            | ExecutionCase::CompletedSessionEpochChanged
     ) {
         super::completed::run(consumer, context, case).await;
         return;
@@ -655,6 +657,8 @@ pub(super) fn assert_closed(
                 | ExecutionCase::CompletedCallIndexChanged
                 | ExecutionCase::CompletedInputOwnerChanged
                 | ExecutionCase::CompletedNodeOffline
+                | ExecutionCase::CompletedSessionTokenChanged
+                | ExecutionCase::CompletedSessionEpochChanged
         )
     {
         consumer.assert_native_dispatch_written_for_test();

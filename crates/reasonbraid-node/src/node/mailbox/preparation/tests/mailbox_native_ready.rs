@@ -78,6 +78,8 @@ enum ExecutionCase {
     CompletedCallIndexChanged,
     CompletedInputOwnerChanged,
     CompletedNodeOffline,
+    CompletedSessionTokenChanged,
+    CompletedSessionEpochChanged,
 }
 impl ExecutionCase {
     fn protected_response(self) -> bool {
@@ -97,6 +99,14 @@ impl ExecutionCase {
                 | Self::CompletedCallIndexChanged
                 | Self::CompletedInputOwnerChanged
                 | Self::CompletedNodeOffline
+                | Self::CompletedSessionTokenChanged
+                | Self::CompletedSessionEpochChanged
+        )
+    }
+    fn completed_session_change(self) -> bool {
+        matches!(
+            self,
+            Self::CompletedSessionTokenChanged | Self::CompletedSessionEpochChanged
         )
     }
     fn nullable_usage(self) -> bool {
@@ -1027,6 +1037,8 @@ async fn run_case(
                     | ExecutionCase::CompletedCallIndexChanged
                     | ExecutionCase::CompletedInputOwnerChanged
                     | ExecutionCase::CompletedNodeOffline
+                    | ExecutionCase::CompletedSessionTokenChanged
+                    | ExecutionCase::CompletedSessionEpochChanged
                     | ExecutionCase::SourceDispatchPair
                     | ExecutionCase::SourceDispatchEpoch
                     | ExecutionCase::SourceDispatchWaitCut
@@ -1236,6 +1248,8 @@ async fn run_case(
                                         | ExecutionCase::CompletedCallIndexChanged
                                         | ExecutionCase::CompletedInputOwnerChanged
                                         | ExecutionCase::CompletedNodeOffline
+                                        | ExecutionCase::CompletedSessionTokenChanged
+                                        | ExecutionCase::CompletedSessionEpochChanged
                                 ) {
                                     consumer.source_completion_failure()
                                 } else {
@@ -1264,6 +1278,8 @@ async fn run_case(
                         | ExecutionCase::CompletedCallIndexChanged
                         | ExecutionCase::CompletedInputOwnerChanged
                         | ExecutionCase::CompletedNodeOffline
+                        | ExecutionCase::CompletedSessionTokenChanged
+                        | ExecutionCase::CompletedSessionEpochChanged
                 ) {
                     // The selected control already consumed the actual TLS
                     // wait. Complete/recover this same original root cleanup.
@@ -1304,7 +1320,16 @@ async fn run_case(
                 } else {
                     host.finish_local_startup_cleanup().await
                 };
-                if case.over_bound_usage() {
+                if case.completed_session_change() {
+                    let consumer = credential_observer
+                        .as_ref()
+                        .unwrap()
+                        .retained_credential_inputs()
+                        .unwrap()
+                        .retained_consumer()
+                        .unwrap();
+                    source::assert_session_cleanup(&consumer, cleanup);
+                } else if case.over_bound_usage() {
                     assert!(matches!(cleanup, Err(MailboxHostError::Source(error))
                         if error.kind() == std::io::ErrorKind::InvalidData));
                 } else if matches!(
@@ -1359,6 +1384,8 @@ async fn run_case(
                             | ExecutionCase::CompletedCallIndexChanged
                             | ExecutionCase::CompletedInputOwnerChanged
                             | ExecutionCase::CompletedNodeOffline
+                            | ExecutionCase::CompletedSessionTokenChanged
+                            | ExecutionCase::CompletedSessionEpochChanged
                     ) {
                     0
                 } else if case == ExecutionCase::Publish || case.receives_call() {

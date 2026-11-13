@@ -7354,8 +7354,8 @@ in `input-association-current-guard.json`.
 
 This qualifies the selected actual input association branches after native
 success, alongside the request, certificate and Call-index controls above.
-Node/session faults, first native causes, other guard branches, outer accounting
-and full verification remain separately owned. Neither input bytes nor accepted
+Selected Node/session controls are described below. First native causes, other
+guard branches, outer accounting and full verification remain separately owned. Neither input bytes nor accepted
 historical DATA constructs an original owner or renews permission.
 
 #### Recheck Node schedulability and foreign ownership after native completion
@@ -7382,9 +7382,40 @@ before key closure. Its accepted answer remains historical, with full holds and
 zero outgoing reports. Independent source/TLS/policy/journal readback passes.
 
 This qualifies the controlled in-memory state and foreign-runtime branches.
-Signed reconciliation, current session/lease checks, other guard branches, first
+Signed reconciliation and session re-handshakes, other guard branches, first
 native causes, outer accounting and full verification retain separate owners.
 Restoring the test flag establishes no signed-state or new spending authority.
+
+#### Recheck the captured session pair after native completion
+
+Two focused original-host controls accept source0/worker0 and their report and
+answer before changing the channel pair. One replaces only the token at epoch7;
+the other keeps the original token and advances the epoch to8. Both current
+completion APIs refuse `Source` with `PermissionDenied` and a typed
+`SessionChanged` cause.
+
+| Pair observed after native joins | Current source and worker checks | Accepted history |
+| --- | --- | --- |
+| Original token and epoch7, before mutation | Pass | Retained |
+| Different token at epoch7 | Both refuse the retained session guard error | Unchanged |
+| Original token at epoch8 | Both refuse the retained session guard error | Unchanged |
+| Original pair restored after refusal | Both still refuse the same retained error | Unchanged |
+
+The original process retains the first guard error. Restoring the old pair before
+assertions does not clear it or recover current validation. The source response,
+usage and worker answer remain exact, and their already accepted historical
+completion slots acquire no new first failure. Both original receive claims stay
+spent under the same cutoff.
+
+Root cleanup returns the same retained error while joining the actual source0,
+worker0 and registered reader/drain jobs, then closing the key. Both journals
+retain full holds and zero outgoing reports. Independent frozen-source, TLS,
+policy and journal readback passes for both cases.
+
+These controls qualify atomic test changes to the actual captured token/epoch
+pair. They do not exercise a signed re-handshake or live session reconciliation.
+First native-I/O error priority, cut/observer composition, outer accounting and
+full verification retain separate owners.
 
 ### Preserve a complete protected mailbox answer
 

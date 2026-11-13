@@ -40607,7 +40607,7 @@ silently promoted.
                           first rejected attempt is terminal with child_exit null,
                           so no existing native job is available to resume.
                     - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.5.3`
-                      Status: `active`
+                      Status: `done`
                       Decomposition before code:1 current local policy after
                         source0/worker0 original agreement;2 current physical
                         input/request/certificate/Call binding after observations;
@@ -40958,7 +40958,7 @@ silently promoted.
                                 belong to the pre-spawn proposal only.
                                 No previous quiet permission reused/full9 separate.
                       - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.3`
-                        Status: `active`
+                        Status: `done`
                         Decomposition before code:1 original schedulability/
                           foreign Node after source0/worker0;2 current session/
                           lease after those actual native observations.
@@ -40996,7 +40996,42 @@ silently promoted.
                             normal commit workflow. No signed-state/session or
                             lease qualification inferred from test-state toggle.
                         - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.3.2`
-                          Status: `pending`
+                          Status: `done`
+                          Owner: REASONBRAID-REPAIR-1449 before code; clean
+                            a1d44932/main ahead170/brief0/native census0. Prior
+                            goal turn closes state/foreign1 with native pass/
+                            readback0; actual pair fence remains next.
+                          Plan: two original native cases accept source0/worker0,
+                            then change only channel token at epoch7 or epoch to8
+                            with same original token. Both current completions
+                            must Source PermissionDenied/typed SessionChanged;
+                            accepted history/absent historical first failures/
+                            once/cut remain. Restore original tuple before
+                            assertions, require retained original guard failure
+                            still refuses rather than reminting validation. Root
+                            cleanup retains PermissionDenied while joining actual
+                            source0/worker0/all jobs/key/full holds/reports0.
+                          Result: actual native2pass/37.00s/build1m24; token
+                            at epoch7 and epoch8 with same token both refuse
+                            Source PermissionDenied/typed SessionChanged/same
+                            retained guard cause after source0/worker0. Restoring
+                            old tuple does not clear that cause or restore current
+                            validation. Accepted history/absent historical first
+                            failures/once/cut unchanged; root cleanup retains same
+                            cause while all jobs join/source0/worker0/key Closed/
+                            full holds/reports0.66-current-source/readback0.
+                          Source contract: actual Dispatch holds MailboxLeasePin,
+                            CompletionGuards.check_current checks token AND epoch,
+                            process.remember retains first guard error. Local
+                            budget SQL alone has no current-session authority.
+                            No new production repair assumed/signed handshake
+                            qualification inferred; broad9 remains separate.
+                          Checks: focused optimized two-case native run, current
+                            pin/process/job source freeze, fresh RAM>=8GiB/node2/
+                            default4/Cargo-j1/test-threads1/one own material job/
+                            same guard, exact source/TLS/policy/journal readback,
+                            book/live/premise/normal commit. Unique private module
+                            completion_session_guards; intent-add before collect.
                           Goal: actual current session/lease pair still required
                             after native observations; selected state/foreign1
                             supplies no session/lease substitution proof.
@@ -45005,7 +45040,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.3.2` | `pending` | Original Offline state/foreign1 passes after actual source0/worker0: current NotSchedulable/history preserved/restore-recovery/foreign-before-claim/same cut/once/root-key joins/full holds/reports0. Next current session/lease2, native-first-cause4; controlled state supplies no signed-session/lease proof. Outer/full9/selection separate; matcher P2 before full9, cleanup current2026-11-13T00:16:58Z |
+| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.4.5.4` | `pending` | Current selected guards3 close: actual token/epoch controls pass after source0/worker0, retained SessionChanged cause survives tuple restore/root cleanup, history/claims/cut/full holds/reports0 preserved. Next native-first-cause/cut/observer4; signed re-handshake/outer/full9/selection separate, matcher P2 before full9. Cleanup current2026-11-13T00:16:58Z |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -84548,3 +84583,87 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   unchanged. Derive book views/normal COMMIT.md hooks/brief0/clean/native census
   before next slice; cleanup current/no push/other-repository change.
 - Commit: REASONBRAID-REPAIR-1448 (leaf PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.3.1).
+
+
+## Commit acceptance — PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.3.2
+
+- Change record: 2026-11-13 | REASONBRAID-REPAIR-1449 | Verify the original current session pair and retained guard cause after native completion
+- Behavior: two actual original-host controls accept source0/worker0/report/answer,
+  then change only token at epoch7 or epoch to8 with the same token. Both current
+  completion checks refuse Source PermissionDenied with typed SessionChanged and
+  the same actual retained guard error. Restoring the old pair before assertions
+  does not clear that error. Accepted report/usage/answer and absent historical
+  slot failures remain unchanged, with same cut/spent claims. Actual root cleanup
+  returns that cause while joining source0/worker0/all jobs/key Closed; full holds
+  and zero outgoing reports remain.
+- Limits: controlled atomic channel-pair mutations only, not signed re-handshake,
+  live session reconciliation or a full guard matrix. No production behavior,
+  new owner/receive/Dispatch/provider request/reservation/report/refund added.
+  First native-I/O/cut/observer priority4, outer terminal/accounting5, full9 and
+  runtime/public selection retain separate owners.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — previous goal turn closes Node-state/foreign1 at
+  a1d44932/main ahead170/brief0/clean/native census0. Read actual resume/task,
+  captured channel pair/lease pin, completion-dispatch/current source/worker
+  guards, retained process cause/cleanup, accepted history and book. Own pair2
+  before code. The selected post-join token and epoch controls were missing.
+- [x] **ROOT CAUSE (WHY + WHERE)** — MailboxLeasePin.check_current compares both
+  captured token and epoch under the actual shared lease lock. CompletionGuards
+  maps SessionChanged to PermissionDenied; MailboxSourceJobs remembers that
+  actual error on MailboxSourceProcess. Restoring values cannot erase its first
+  cause. Previously accepted completion slots remain historical and do not
+  acquire a new first failure. No observed production bypass; coverage gap only.
+- [x] **FIX / ADDRESSED** — add unique private completion_session_guards module,
+  fixed token/epoch cases and accepted-history/root-join classification. Add
+  cfg(test) read-only retained-error accessor, no production branch/constructor.
+  Assert exact typed first cause and its actual io::Error identity through both
+  current APIs, old-pair restoration and root cleanup, including private retained
+  wrapper chains. Assert actual source0/worker0 before mutation, unchanged
+  report/usage/answer identity/no historical slot failures/same cut/spent claims.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical project_env cargo test --config
+  profile.release.package.reasonbraid-node.codegen-units=2 --verbose --release
+  --locked -j1 -p reasonbraid-node --lib original_mailbox_current_session_
+  -- --include-ignored --nocapture --test-threads=1 exits0:2pass/37.00s/
+  338filtered/build1m24. Both current typed refusals/same retained cause persist
+  after original pair restoration; original root returns same cause while all
+  actual native waits/reader/drain jobs join/key Closed/history retained. Native
+  census0/handoff OK. No Rust edit after pass/new compiler warning or error.
+  Earlier formatter output was truncated; native census proved no old job and
+  recovered cargo fmt --all -- --check exits0. Premise census516 (515+one new
+  module/five reviewed existing Rust hashes), other fields/qualification IDs
+  unchanged; check_guest_action_premises.py0. Full9 remains separately owned.
+- [x] **CLAIM CHECK** — actual child0 receipt/full log/66 pre-run frozen selected
+  current source copies+hashes/events/admission/readback.py/readback.log/
+  independent-readback.json retained at target/mailbox-current-session_2026-11-13/joined-session-pair-julzczfq/,
+  actual11:17:01–11:19:06Z. Independent readback0 checks every selected source
+  against executed copy, two complete394410-byte envelopes/65536 opaque inputs,
+  exact489416-byte original TLS1.3 POST/auth/host/path/body; request SHAs
+  6e3f51f9eaa76d195f0b50b93d702acf5602596ed8b306a99b500a237de3a426
+  and431bbbe4f186d8b0c800fc021c4862d3d29696e9db45c51a6b5050412a9f611e.
+  Each held response release/write/no disconnect/timeout/handler/source error;
+  fixture child/threads/empty lookup consumed. Response2024/SHA
+  9db12608c44a364c1731f3bf80222f57c1938a1ca9814fbe49c8c1e2817563ed,
+  usage1/Some1/Some1. Both journals per case retain root1/10/2048/60 and call
+  1/10/2048/40/2097152/2097152, one intent/reports0/same command/distinct
+  attempts/exact founding policy bytes+SHA. Token-only and epoch-only controls
+  falsify single-value/current-history substitution; old-pair restoration
+  falsifies error erasure. Error identity/private outcomes are actual Rust
+  assertions; independent physical readback has its own scope.
+- [x] **RAM / DURABILITY** — first fresh headroom7.545GiB below8; requested fresh
+  five-minute quiet window, withdrew it after recovery to8.119629GiB without an
+  answer/window held. Actual prelaunch3 samples9.258942/9.856598/12.399597GiB,
+  6GiB expected peak+2 reserve/node-only codegen2/default4/Cargo-j1/test-threads1/
+  one own material job/above90-three-increasing guard.123 samples46.516864–
+  84.208616%used/pressure1/no stop. No earlier quiet confirmation reused. Initial
+  wrapper preparation asserted a wrong source-registry path before any child;
+  rg located actual mailbox_source_registry, corrected/froze66 current sources.
+  Raw receipts/inputs/source copies retained; static drift record grants no
+  runtime permission. Same original cuts/claims/holds throughout.
+- [x] **LOCKSTEP** — book/live snapshot explain controlled token/epoch refusal,
+  retained guard cause through restoration and root cleanup, distinct accepted
+  historical slot state. Selected Node/session3 and current-guard3 close;
+  frontier/index/MEMORY native-first-cause4 next. Signed re-handshake/outer/full9/
+  public selection and matcher P2/full9 prerequisite remain open. Derive book
+  views/normal COMMIT.md hooks/brief0/clean/native census before next slice;
+  cleanup current/no push/other-repository change.
+- Commit: REASONBRAID-REPAIR-1449 (leaf PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.3.2).

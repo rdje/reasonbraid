@@ -381,6 +381,12 @@ impl PreparedMailboxHostConsumer {
         !self.jobs.dispatch_joined_for_control() && self.jobs.process().dispatch_written()
     }
     #[cfg(test)]
+    pub(in crate::node::mailbox) fn source_native_failure_for_test(
+        &self,
+    ) -> Option<Arc<io::Error>> {
+        self.jobs.process().first_error()
+    }
+    #[cfg(test)]
     pub(in crate::node::mailbox) fn source_exit_for_test(&self) -> Option<i32> {
         self.jobs.process().joined_status().flatten()?.code()
     }

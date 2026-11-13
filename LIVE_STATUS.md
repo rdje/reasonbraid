@@ -178,10 +178,14 @@ passes: same actual slot/decoded sequence1/jobs/cut but probe index2 makes both
 current completions CallReceiveIncomplete; history/no first failures unchanged,
 untouched original checks still pass/same claims/cut/root-key joins/full holds/
 zero reports. No registry or owner mutation. Original input/other binding/Node/
-session and first-cause composition remain open. A two-actual-input association
-control is implemented with formatting passing; Rust types/native behavior stay
-pending because RAM admission refused before compiler/VM spawn. No new input-
-association outcome is qualified.
+session and first-cause composition remain open. The two-actual-input association
+control now also passes: both actual input owners have identical394410-byte
+payloads/distinct scopes/inodes; mixed input directly InputIncomplete/current
+completion APIs ReadyIncomplete, same original clock/Call/jobs/cut/history/claims
+preserved and untouched original checks still pass. Both roots join/original
+source0/worker0/key/other worker0/no other Execute/provider request/full holds/
+zero reports. Selected physical/input-Call scope closes; Node/session/other guard
+branches/native-first-cause/outer/full qualification remain open.
 Selected protected-response integration now passes
 full65536 UTF8 acceptance and original observer loss, plus a final selected partial
 TLS-response refusal after correcting its test cleanup assertion. Actual original

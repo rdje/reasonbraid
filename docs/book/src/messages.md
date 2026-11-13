@@ -7323,32 +7323,40 @@ Node/session faults, first-cause composition, outer accounting and full
 verification remain separately owned. Copying a label or reading accepted history
 cannot substitute the original association or renew permission.
 
-#### Original input association: control implemented, validation pending
+#### Recheck actual input ownership after native completion
 
-A further ignored native control is implemented to obtain a second actual
-sent-input/Ready owner from the existing other host through public startup APIs.
-It prepares that owner before the original startup, without publishing Execute
-or starting another provider request.
+One focused original-host control now prepares a second actual sent-input/Ready
+owner through the other original host's public startup APIs, without Execute or
+a second provider request. It then accepts original source0/worker0 and probes a
+private alias that substitutes only that other actual sent-input slot. The
+original clock, Call, source jobs and first cutoff remain unchanged.
 
-After the original source and worker completion helpers, a private negative
-probe substitutes only the other actual sent-input slot into an alias of the
-completed consumer. It retains the original clock, Call, source jobs and cutoff.
-The assertions require the other input itself to be current, both mixed-alias
-completion checks to return `ReadyIncomplete` at the earlier Ready/input
-association guard, the direct input check to return `InputIncomplete`, accepted
-history to remain exact
-and the untouched original checks to keep passing. Both actual roots must drain;
-the second worker is expected to exit0 with no Execute/provider request. The
-fixture records both runtime scopes, relative work paths and input byte extents/
-SHA in `input-association-current-guard.json` for independent readback.
+| Checked object | Observed result |
+| --- | --- |
+| Other actual sent input under its own clock | Current check passes |
+| Mixed input under the original clock | Direct check refuses `InputIncomplete` |
+| Completed consumer containing that mixed input | Both current completion APIs refuse `ReadyIncomplete` at the earlier Ready/input association guard |
+| Untouched original consumer after the probe | Both current checks still pass |
 
-**Type and native validation are pending.** Formatting passes, but RAM admission
-refused before any compiler or VM started. These expected outcomes are unrun
-assertions. The owning native task must consume the actual result and both cleanup
-scopes before this control supplies qualification. Input/Call/current guard
-composition, Node/session faults, first native causes, outer accounting and full
-verification remain open. No synthetic slot, registry mutation or constructor
-from data supplies either input owner.
+Historical response extent/digest, usage and answer remain exact, with no
+invented first failure and both completion claims still spent. Actual original
+root cleanup consumes source0/worker0, reader/drain jobs and key closure. The
+second actual root also joins worker0 while Execute remains unclaimed. Both
+journals retain full holds and zero outgoing reports.
+
+Independent readback confirms distinct actual runtime scopes and private input
+files on the repository volume. Their complete 394,410-byte input envelopes are
+byte-identical, with the same SHA and different inodes. This is expected: the
+shared command is serialized into the envelope, while the local deadline is
+retained separately. Equal input data cannot substitute the clock/input/Ready
+association. Saved scopes, relative work paths, byte extents and SHA are recorded
+in `input-association-current-guard.json`.
+
+This qualifies the selected actual input association branches after native
+success, alongside the request, certificate and Call-index controls above.
+Node/session faults, first native causes, other guard branches, outer accounting
+and full verification remain separately owned. Neither input bytes nor accepted
+historical DATA constructs an original owner or renews permission.
 
 ### Preserve a complete protected mailbox answer
 

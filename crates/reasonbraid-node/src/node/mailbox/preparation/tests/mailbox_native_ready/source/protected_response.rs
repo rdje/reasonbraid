@@ -112,6 +112,10 @@ pub(super) async fn run(
         super::completion_current_guards::input_owner_changed(consumer, context).await;
         return;
     }
+    if case == ExecutionCase::CompletedNodeOffline {
+        super::completion_current_guards::node_offline(consumer, context).await;
+        return;
+    }
     if case.over_bound_usage() {
         let Err(MailboxHostError::SourceCompletionFailed(first)) =
             super::completed::receive_after_release(consumer, context).await

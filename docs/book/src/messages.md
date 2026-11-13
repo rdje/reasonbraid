@@ -7358,6 +7358,34 @@ Node/session faults, first native causes, other guard branches, outer accounting
 and full verification remain separately owned. Neither input bytes nor accepted
 historical DATA constructs an original owner or renews permission.
 
+#### Recheck Node schedulability and foreign ownership after native completion
+
+One focused original-host control now accepts source0/worker0 and their report/
+answer, then changes only the original shared in-memory Node state to `Offline`.
+Both current completion checks return `NotSchedulable`. The accepted response,
+usage and answer remain exact, with no invented first failure.
+
+| Original state after native joins | Current source and worker checks | Historical data |
+| --- | --- | --- |
+| Schedulable | Pass | Retained |
+| Offline | Both refuse `NotSchedulable` | Unchanged |
+| Original state restored before the original cutoff | Both pass again | Unchanged |
+
+The control restores the original state before assertions. Both actual foreign-
+Node completion factories also refuse `ForeignOriginal` before claim despite
+matching node/session labels. The original factories remain spent under the
+same first cutoff. Neither restored state nor matching labels create another
+owner, receive, Dispatch, hold or provider request.
+
+Actual root cleanup joins source0/worker0 and all registered reader/drain jobs
+before key closure. Its accepted answer remains historical, with full holds and
+zero outgoing reports. Independent source/TLS/policy/journal readback passes.
+
+This qualifies the controlled in-memory state and foreign-runtime branches.
+Signed reconciliation, current session/lease checks, other guard branches, first
+native causes, outer accounting and full verification retain separate owners.
+Restoring the test flag establishes no signed-state or new spending authority.
+
 ### Preserve a complete protected mailbox answer
 
 The fixed held TLS fixture has a closed `mailbox-ceiling` response case. It sends

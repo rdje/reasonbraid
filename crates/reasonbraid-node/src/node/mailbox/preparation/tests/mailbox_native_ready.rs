@@ -77,6 +77,7 @@ enum ExecutionCase {
     CompletedWorkCertificateReplaced,
     CompletedCallIndexChanged,
     CompletedInputOwnerChanged,
+    CompletedNodeOffline,
 }
 impl ExecutionCase {
     fn protected_response(self) -> bool {
@@ -95,6 +96,7 @@ impl ExecutionCase {
                 | Self::CompletedWorkCertificateReplaced
                 | Self::CompletedCallIndexChanged
                 | Self::CompletedInputOwnerChanged
+                | Self::CompletedNodeOffline
         )
     }
     fn nullable_usage(self) -> bool {
@@ -1024,6 +1026,7 @@ async fn run_case(
                     | ExecutionCase::CompletedWorkCertificateReplaced
                     | ExecutionCase::CompletedCallIndexChanged
                     | ExecutionCase::CompletedInputOwnerChanged
+                    | ExecutionCase::CompletedNodeOffline
                     | ExecutionCase::SourceDispatchPair
                     | ExecutionCase::SourceDispatchEpoch
                     | ExecutionCase::SourceDispatchWaitCut
@@ -1232,6 +1235,7 @@ async fn run_case(
                                         | ExecutionCase::CompletedWorkCertificateReplaced
                                         | ExecutionCase::CompletedCallIndexChanged
                                         | ExecutionCase::CompletedInputOwnerChanged
+                                        | ExecutionCase::CompletedNodeOffline
                                 ) {
                                     consumer.source_completion_failure()
                                 } else {
@@ -1259,6 +1263,7 @@ async fn run_case(
                         | ExecutionCase::CompletedWorkCertificateReplaced
                         | ExecutionCase::CompletedCallIndexChanged
                         | ExecutionCase::CompletedInputOwnerChanged
+                        | ExecutionCase::CompletedNodeOffline
                 ) {
                     // The selected control already consumed the actual TLS
                     // wait. Complete/recover this same original root cleanup.
@@ -1353,6 +1358,7 @@ async fn run_case(
                             | ExecutionCase::CompletedWorkCertificateReplaced
                             | ExecutionCase::CompletedCallIndexChanged
                             | ExecutionCase::CompletedInputOwnerChanged
+                            | ExecutionCase::CompletedNodeOffline
                     ) {
                     0
                 } else if case == ExecutionCase::Publish || case.receives_call() {

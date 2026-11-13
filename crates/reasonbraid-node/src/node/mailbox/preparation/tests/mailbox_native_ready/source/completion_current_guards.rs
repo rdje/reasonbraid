@@ -390,3 +390,78 @@ pub(super) async fn input_owner_changed(
     ));
     println!("mailbox original joined current-input witness: actual original source0/worker0/accepted DATA and second actual public sent-input/Ready owner precede private alias substitution of only the input slot; original clock/Call/source jobs/cut retained, other input itself current; direct input InputIncomplete; both current completions ReadyIncomplete, historical report/usage/answer/no first failures unchanged; untouched original current checks still pass/same cut/spent claims, no fake slot/owner/registry mutation/new Execute/provider work/Dispatch/hold/report/refund; both actual root/native cleanup scopes follow");
 }
+
+#[tokio::test]
+#[ignore = "optimized Rust, pinned assets/RAM admission; current Node state/foreign owner after actual source0/worker0"]
+async fn original_mailbox_current_node_state_and_foreign_owner_after_native_join() {
+    super::protected_response::native(ExecutionCase::CompletedNodeOffline).await;
+}
+
+pub(super) async fn node_offline(
+    consumer: &crate::PreparedMailboxHostConsumer,
+    context: &mut Context<'_>,
+) {
+    let cut = consumer.monotonic_deadline();
+    super::completed::positive(consumer, context).await;
+    super::worker_terminal::accepted(consumer, context.node).await;
+    let report = consumer.source_completion_response_data().unwrap();
+    let usage = consumer.source_completion_usage_data().unwrap();
+    let original_answer = answer(consumer).unwrap();
+    let original_state = context.node.state().await;
+    assert_eq!(original_state, crate::NodeState::Schedulable);
+    *context.node.state.write().await = crate::NodeState::Offline;
+    let source = consumer.check_source_completion().await;
+    let worker = consumer.check_worker_completion().await;
+    let retained = consumer.source_completion_response_data() == Some(report)
+        && consumer.source_completion_usage_data() == Some(usage)
+        && answer(consumer) == Some(original_answer);
+    let no_failure = consumer.source_completion_failure().is_none()
+        && consumer.worker_completion_failure().is_none();
+    // Restore before assertions so the original root never inherits the fault.
+    *context.node.state.write().await = original_state;
+    for result in [source, worker] {
+        assert!(
+            matches!(result, Err(MailboxHostError::NotSchedulable)),
+            "Offline original must refuse current completion: {result:?}"
+        );
+    }
+    assert!(retained && no_failure);
+    consumer.check_source_completion().await.unwrap();
+    consumer.check_worker_completion().await.unwrap();
+    assert!(matches!(
+        context
+            .foreign
+            .receive_mailbox_source_completion(consumer)
+            .await,
+        Err(MailboxHostError::ForeignOriginal)
+    ));
+    assert!(matches!(
+        context
+            .foreign
+            .receive_mailbox_worker_completion(consumer)
+            .await,
+        Err(MailboxHostError::ForeignOriginal)
+    ));
+    assert_eq!(consumer.source_completion_response_data(), Some(report));
+    assert_eq!(consumer.source_completion_usage_data(), Some(usage));
+    assert_eq!(answer(consumer), Some(original_answer));
+    assert!(consumer.source_completion_failure().is_none());
+    assert!(consumer.worker_completion_failure().is_none());
+    assert_eq!(consumer.monotonic_deadline(), cut);
+    assert_eq!(context.node.state().await, crate::NodeState::Schedulable);
+    assert!(matches!(
+        context
+            .node
+            .receive_mailbox_source_completion(consumer)
+            .await,
+        Err(MailboxHostError::SourceCompletionClaimed)
+    ));
+    assert!(matches!(
+        context
+            .node
+            .receive_mailbox_worker_completion(consumer)
+            .await,
+        Err(MailboxHostError::WorkerCompletionClaimed)
+    ));
+    println!("mailbox original joined current-Node witness: actual source0/worker0 and accepted original report/answer precede only original shared Node state Offline; both current completions NotSchedulable/history/no first failures unchanged, Schedulable restored before assertions and same original checks recover; actual foreign Node with matching labels refuses both completion factories ForeignOriginal before claim, original factories remain spent/same cut/no outcome rewrite; no signed-state/session/lease/new grant/work/hold/report/refund proof; actual root/native/key joins/full holds follow");
+}

@@ -40958,10 +40958,48 @@ silently promoted.
                                 belong to the pre-spawn proposal only.
                                 No previous quiet permission reused/full9 separate.
                       - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.3`
-                        Status: `pending`
+                        Status: `active`
+                        Decomposition before code:1 original schedulability/
+                          foreign Node after source0/worker0;2 current session/
+                          lease after those actual native observations.
                         Goal: actual original Node/current session/lease and
                           foreign owner checks remain after native observations,
                           with historical DATA/once claims/cleanup unchanged.
+                        - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.3.1`
+                          Status: `done`
+                          Owner: REASONBRAID-REPAIR-1448 before code; clean
+                            9926f993/main ahead169/brief0/native census0. Previous
+                            goal turn closes actual input association native2/
+                            physical2 with actual pass/readback0/both root joins.
+                          Plan: actual original source0/worker0/accepted DATA,
+                            set only original shared Node state to Offline,
+                            capture both current refusals/history/no first error,
+                            restore Schedulable before assertions, require exact
+                            NotSchedulable/recovery/same cut/spent claims. Actual
+                            foreign Node with matching labels still refuses both
+                            receive factories ForeignOriginal before claim, no
+                            original outcome change. Root native/key joins/full
+                            holds/zero reports. Session/lease2 stays separate.
+                          Result: native1pass/18.80s/build1m23; actual source0/
+                            worker0 then both current checks NotSchedulable
+                            under original Offline state, history/no first errors
+                            unchanged. State restored before assertions, original
+                            checks recover/same cut/claims, both foreign factories
+                            ForeignOriginal before claim. Actual root/source0/
+                            worker0/key/all joins/full holds/reports0; independent
+                            60-current-source/fixture/journal readback0. Controlled
+                            state only, session/lease2/signed state remain open.
+                          Checks: one focused optimized native control, fresh3
+                            >=8GiB/node-only codegen2/default4/Cargo-j1/test-
+                            threads1/same RAM guard/one own material job; exact
+                            source/fixture/journal readback, book/live/premise/
+                            normal commit workflow. No signed-state/session or
+                            lease qualification inferred from test-state toggle.
+                        - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.3.2`
+                          Status: `pending`
+                          Goal: actual current session/lease pair still required
+                            after native observations; selected state/foreign1
+                            supplies no session/lease substitution proof.
                     - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.5.4`
                       Status: `pending`
                       Goal: actual first native error wins later current/cut
@@ -44967,7 +45005,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.3` | `pending` | Physical/input-Call2 complete with selected request/cert/index/input branches: actual two current sent-input owners/equal complete bytes, direct InputIncomplete/current ReadyIncomplete/history/original checks/both root joins/full holds/reports0. Next Node/session3 then native-first-cause4; outer terminal/full9/public selection separate. Matcher P2 remains before full9. Cleanup current2026-11-13T00:16:58Z |
+| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.3.2` | `pending` | Original Offline state/foreign1 passes after actual source0/worker0: current NotSchedulable/history preserved/restore-recovery/foreign-before-claim/same cut/once/root-key joins/full holds/reports0. Next current session/lease2, native-first-cause4; controlled state supplies no signed-session/lease proof. Outer/full9/selection separate; matcher P2 before full9, cleanup current2026-11-13T00:16:58Z |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -84430,3 +84468,83 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   COMMIT.md hooks/brief0/clean/native census before next slice. Cleanup current,
   no push due, no other repository/process changes.
 - Commit: REASONBRAID-REPAIR-1447 (leaf PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.2.3.2.2).
+
+
+## Commit acceptance — PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.3.1
+
+- Change record: 2026-11-13 | REASONBRAID-REPAIR-1448 | Verify current Node schedulability and foreign ownership after source and worker completion
+- Behavior: one actual original native control accepts source0/worker0/report/
+  answer, then sets only the original shared Node state Offline. Both current
+  completion checks return NotSchedulable, with historical data/no first failures
+  unchanged. Restore Schedulable before assertions; original checks recover under
+  the same cut/spent claims. Both actual foreign-Node completion factories refuse
+  ForeignOriginal before claim despite matching labels. Root/native/key joins,
+  full holds and zero outgoing reports remain.
+- Limits: controlled in-memory Node-state and foreign-runtime branches only, not
+  signed reconciliation/current session/lease2 or a full guard matrix. Current3/
+  native-first-cause4/outer terminal/accounting5/full9/runtime/public selection
+  remain separate. No production logic, owner, grant, renewal or refund added.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — previous goal turn commits selected physical/input
+  controls9926f993/main ahead169/brief0/native census0. Read actual MEMORY/task,
+  Host.Context shared state/first-final checks, source/worker current resources/
+  factories/history/claim ordering, existing state controls/native routes/book.
+  Decompose Node/session3 into state+foreign1 and session+lease2 before code;
+  own1 before changes. Actual post-join state/foreign proof was missing.
+- [x] **ROOT CAUSE (WHY + WHERE)** — Host.Context.check_local reads original
+  shared state and refuses non-Schedulable before local budget SQL and again
+  after waits. Completed native history does not skip this path. Node receive
+  factories first check actual retained Runtime ownership, independently of
+  matching node/session labels or spent original completion claims. No measured
+  production bypass; focused coverage gap only.
+- [x] **FIX / ADDRESSED** — add CompletedNodeOffline and fixed ignored native
+  case to existing protected-response/current-guard routes, preserving accepted
+  source/worker0 and root cleanup classification. Capture typed refusals/history
+  booleans under Offline, restore exact original state before assertions; require
+  both NotSchedulable and retained report/usage/answer/no first error. Recheck
+  original success, foreign Source/Worker ForeignOriginal before claim, original
+  SourceCompletionClaimed/WorkerCompletionClaimed/same cut. No shared file,
+  journal row, actual registry, lease or token is altered by this control.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical project_env cargo test --config
+  profile.release.package.reasonbraid-node.codegen-units=2 --verbose --release
+  --locked -j1 -p reasonbraid-node --lib original_mailbox_current_node_
+  -- --include-ignored --nocapture --test-threads=1 exits0:1pass/18.80s/
+  337filtered/build1m23. Actual source0/worker0/terminal read/current Node/report/
+  answer agree before state toggle; both current NotSchedulable/history unchanged/
+  no invented first cause, exact state restoration/recovered original checks/
+  foreign factory refusals/spent claims/cut pass. Original root source0/worker0/
+  reader/drain jobs/key Closed/full holds/reports0; native census0/handoff OK.
+  No Rust changes after pass/no new compiler-loader warning/error. Older banks
+  not repeated; broad verification remains full9. check_guest_action_premises.py0:
+  515 same paths/five reviewed existing test Rust hashes, other fields and
+  qualification IDs unchanged; no Python worker or production-source change.
+- [x] **CLAIM CHECK** — actual completed child0 receipt/full log/60 pre-run frozen
+  selected current source copies+hashes/admission/events/readback.py/readback.log/
+  independent-readback.json at target/mailbox-current-node_2026-11-13/joined-node-state-auggyfyv/,
+  actual10:43:38–10:45:23Z. Independent readback0 checks every selected current
+  source against executed copy, full394410-byte envelope/65536 opaque input and
+  exact489416-byte original TLS1.3 POST/auth/host/path/body/request SHA
+  b080f4370c942d4fd6b3b457a165c4973cfa693ea5ec01872b69c316a1d06750.
+  One held response release/write/no disconnect/timeout/handler error, fixture
+  child/thread/empty lookup consumed/no source error. Response2024/SHA
+  9db12608c44a364c1731f3bf80222f57c1938a1ca9814fbe49c8c1e2817563ed,
+  usage1/Some1/Some1. Both journals retain root1/10/2048/60 and call
+  1/10/2048/40/2097152/2097152, one intent/reports0/same command/distinct attempts,
+  exact unchanged founding policy bytes/SHA. Offline refusal then restoration
+  falsifies accepted history as current permission; matching-label foreign
+  refusal falsifies value equality as original runtime. Node-state/private
+  outcomes are actual native Rust assertions; physical readback has its own scope.
+- [x] **RAM / DURABILITY** — fresh samples12.019806/11.845322/11.807922GiB,
+  6GiB peak+2 reserve/node-only codegen2/default4/Cargo-j1/test-threads1/one own
+  material job/above90-three-increasing guard.104 samples49.917475–60.389328%
+  used/pressure1/no stop. No quiet window requested/held/reused. Same first
+  startup/Call cuts, no new Dispatch/provider request/reservation/report. Raw
+  code/input/receipt/readback retained; static source record grants no runtime.
+- [x] **LOCKSTEP** — book/live snapshot state actual controlled Offline/refusal/
+  restore/recovery and foreign-before-claim proof after joins, with history/
+  claims/cut/root cleanup preserved. Current Node/session3 remains active;
+  frontier/index/MEMORY session/lease2 next, native-first-cause4/outer/full9/
+  selection remain open. Matcher P2/qualification review/full9 prerequisite
+  unchanged. Derive book views/normal COMMIT.md hooks/brief0/clean/native census
+  before next slice; cleanup current/no push/other-repository change.
+- Commit: REASONBRAID-REPAIR-1448 (leaf PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.3.1).

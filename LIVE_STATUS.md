@@ -184,8 +184,14 @@ payloads/distinct scopes/inodes; mixed input directly InputIncomplete/current
 completion APIs ReadyIncomplete, same original clock/Call/jobs/cut/history/claims
 preserved and untouched original checks still pass. Both roots join/original
 source0/worker0/key/other worker0/no other Execute/provider request/full holds/
-zero reports. Selected physical/input-Call scope closes; Node/session/other guard
-branches/native-first-cause/outer/full qualification remain open.
+zero reports. Selected physical/input-Call scope closes. One post-join Node-state/
+foreign-runtime control also passes: Offline makes both current checks
+NotSchedulable with exact history/no first failures; original state restored
+before assertions, same original checks recover/cut/claims unchanged. Both
+foreign factories ForeignOriginal before claim despite matching labels; actual
+root/source0/worker0/key joins/full holds/reports0. Controlled flag only: signed
+state/current session-lease/other branches/native-first-cause/outer/full
+qualification remain open.
 Selected protected-response integration now passes
 full65536 UTF8 acceptance and original observer loss, plus a final selected partial
 TLS-response refusal after correcting its test cleanup assertion. Actual original

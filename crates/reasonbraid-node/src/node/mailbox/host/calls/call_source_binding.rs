@@ -308,4 +308,21 @@ impl BoundCallSource {
         };
         check(&intent, &self.slot).await
     }
+    /// Pure report bounds against this retained original maximum. Unknown
+    /// counts remain unknown; this supplies no settlement/refund authority.
+    pub(in crate::node::mailbox::host) fn permits_completion_report(
+        &self,
+        calls: u64,
+        input: Option<u64>,
+        output: Option<u64>,
+        response_bytes: u64,
+    ) -> bool {
+        let maximum = self.call.maximum.dimensions();
+        calls == 1
+            && maximum.calls.is_some_and(|cap| calls <= cap)
+            && input.is_none_or(|count| maximum.input_tokens.is_some_and(|cap| count <= cap))
+            && output.is_none_or(|count| maximum.output_tokens.is_some_and(|cap| count <= cap))
+            && response_bytes > 0
+            && response_bytes <= self.call.maximum.response_bytes()
+    }
 }

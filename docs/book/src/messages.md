@@ -3363,8 +3363,47 @@ observes source exit1, no completed metadata and no protected response.
 
 Original Node/request/budget/source agreement, positive source0 completion,
 protected-response integration and composed failures remain required. The
-original consumer factory does not yet expose a completion owner.
+original completion factory below passes one focused original-host EOF control;
+positive source0 agreement remains open.
 No original completion, source use, usage charge or refund follows from labels.
+
+The Node's once-only completion factory takes the same original consumer:
+
+```rust,ignore
+node.publish_mailbox_source_dispatch(&consumer).await?;
+node.receive_mailbox_source_completion(&consumer).await?;
+consumer.check_source_completion().await?;
+let response_labels = consumer.source_completion_response_data();
+let reported_usage = consumer.source_completion_usage_data();
+```
+
+The original claim and actual native reader are retained before SQL waits.
+The factory checks the original Node runtime, request, budget, input files,
+accepted Dispatch and lease pin under the first cutoff; it accepts no supplied
+frame, source, deadline, status or usage. Successful agreement requires the
+actual reader and source native jobs to join with source exit zero, matching
+completion metadata and reported counts/extent within the original maximum.
+Unknown token counts remain unknown. Current original checks after SQL waits
+do not demand a still-running source after its natural exit. A native failure
+retained during a SQL wait takes precedence over a later observer error.
+
+Losing the observer leaves an incomplete spent claim and the original native
+jobs for cleanup. A later completion failure does not relabel an already
+published Dispatch as a failed publication. The optional response and usage
+tuples are historical DATA after agreement; they neither hash the protected
+body nor prove guest receipt, accounting, unused work or a refund. Positive
+source0 agreement and protected-body/FIFO qualification remain separately open.
+
+The original EOF control uses an actual Node, received Call, full request,
+budget binding, private source inputs, Ready and freshly published Dispatch.
+A foreign Node refuses before claim, and missing Dispatch does not spend a
+completion claim. The actual source's incomplete completion stream retains
+`UnexpectedEof`; another receive cannot retry it. Original root cleanup joins
+the reader, source and other jobs before key closure, preserving that same
+first failure and every hold. The published Dispatch remains historical success.
+No completion response/usage tuple is returned. This control observes source
+exit1 and no TLS response fixture; it establishes no accepted protected response,
+positive source0 agreement, guest receipt, billing or refund.
 
 #### Prepare matched anonymous header custody
 

@@ -25,6 +25,92 @@ impl CompletionGuards {
     }
 }
 impl MailboxSourceJobs {
+    pub(in super::super) fn check_completion_dispatch(
+        &self,
+        pin: &Arc<MailboxLeasePin>,
+    ) -> Result<(), Arc<io::Error>> {
+        if self.closing.load(Ordering::Acquire) {
+            return Err(Arc::new(io::Error::from(io::ErrorKind::BrokenPipe)));
+        }
+        if !self
+            .dispatch_pin
+            .get()
+            .is_some_and(|actual| Arc::ptr_eq(actual, pin))
+        {
+            return Err(Arc::new(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "same original completion dispatch pin required",
+            )));
+        }
+        self.completion_guards()?
+            .check()
+            .map_err(|error| self.process.remember(error))
+    }
+    /// Actual reader and original source wait, never a supplied status. The
+    /// first cut bounds observation; cleanup still owns all handles on refusal.
+    pub(in super::super) async fn wait_completed_source(
+        &self,
+    ) -> Result<&MailboxSourceCompletedData, Arc<io::Error>> {
+        self.wait_completed().await?;
+        let native = match self.native.get() {
+            Some(Ok(job)) => job,
+            Some(Err(error)) => return Err(error.clone()),
+            None => {
+                return Err(self
+                    .process
+                    .remember(io::Error::from(io::ErrorKind::WouldBlock)))
+            }
+        };
+        match tokio::time::timeout_at(
+            tokio::time::Instant::from_std(self.process.deadline()),
+            native.wait(),
+        )
+        .await
+        {
+            Ok(Ok(())) => {}
+            Ok(Err(error)) => return Err(self.process.remember_shared(error)),
+            Err(_) => {
+                let first = self
+                    .process
+                    .remember(io::Error::from(io::ErrorKind::TimedOut));
+                let _ = self.request_stop();
+                return Err(first);
+            }
+        }
+        self.check_completed_source()
+    }
+    pub(in super::super) fn check_completed_source(
+        &self,
+    ) -> Result<&MailboxSourceCompletedData, Arc<io::Error>> {
+        if let Some(error) = self.process.first_error() {
+            return Err(error);
+        }
+        if !self
+            .native
+            .get()
+            .is_some_and(|entry| entry.as_ref().is_ok_and(NativeJob::is_joined))
+            || !self
+                .completed
+                .get()
+                .is_some_and(|entry| entry.as_ref().is_ok_and(NativeJob::is_joined))
+        {
+            return Err(Arc::new(io::Error::from(io::ErrorKind::WouldBlock)));
+        }
+        if !matches!(self.process.joined_status(), Some(Some(status)) if status.success()) {
+            return Err(self.process.remember(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "actual completed source exit0 required",
+            )));
+        }
+        self.completion_guards()?
+            .check()
+            .map_err(|error| self.process.remember(error))?;
+        self.process.completed_data().ok_or_else(|| {
+            self.process.remember(io::Error::other(
+                "actual source completion metadata missing after source join",
+            ))
+        })
+    }
     fn completion_guards(&self) -> Result<CompletionGuards, Arc<io::Error>> {
         let missing = || {
             self.process

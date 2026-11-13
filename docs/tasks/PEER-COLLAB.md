@@ -40196,7 +40196,61 @@ silently promoted.
                       awaits; stop/cancel/root cleanup consume actual handle
                       before key retirement, no Host/slot backreference in job.
                   - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.3`
-                    Status: `pending`
+                    Status: `active`
+                    Decomposition before code:1 original once reception factory/
+                      terminal current checks/retained agreement state and actual
+                      source EOF refusal,2 actual positive source0/nullable report
+                      agreement under the same original guards. Parent stays
+                      open until2; protected body/FIFO association remains4.
+                    - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.3.1`
+                      Status: `done`
+                      Owner: REASONBRAID-REPAIR-1432 before changes; clean
+                        5467e0cf/main ahead153/brief0/native handoff OK.
+                      Plan: Node verifies actual original runtime before claim;
+                        root retains once completion slot before native/SQL waits.
+                        Derive same original request/input/budget/Ready/Dispatch/
+                        pin/cut, current terminal file/key/SQL checks without
+                        source liveness, actual reader/source0 joins and bounded
+                        nullable report agreement before complete flag. No new
+                        CheckStart/hold/cut or settlement. Native closure retains
+                        terminal guards only. First failure/canceled observer
+                        preserve slot/native custody; original factory no supplied
+                        metadata/usage/frame/source. Qualify actual original EOF
+                        refusal/foreign-before-claim/spent claim/root joins/full
+                        holds, positive source0 remains2. Later completion failure
+                        must not relabel already-published Dispatch as failed.
+                      Resource admission before test: fresh native available
+                        4.828217/4.827972/4.827789GiB/pressure1, below expected
+                        6GiB+.5 reserve. No material job started; requested new
+                        five-minute quiet window with6.5GiB on confirmation.
+                        Earlier R1428 window ended/released, not reused. Current
+                        format check passes/type+runtime pending. Prepared
+                        target/mailbox-original-completed-eof_2026-11-13/run-control.py
+                        freezes16 inputs only when actual run starts; source
+                        collector candidate505→507/two new/nine changed Rust
+                        paths reviewed, refresh after final inputs/test repair.
+                      New native headroom observation removes capacity blocker:
+                        7.030319/7.030167/7.029953GiB/pressure1. This is a
+                        functional control, not a timing measurement requiring
+                        quiet conditions. Withdraw pending quiet-window request;
+                        ordinary PNT job remains authorized, guard must freshly
+                        admit6GiB+.5 reserve before spawn. No elapsed-time or
+                        earlier-window approval inferred; actual external RAM
+                        state changed. No material job before these observations.
+                      Initial guarded compile: fresh admission12.602234/
+                        12.871353/12.732529GiB, completed cargo101 before any
+                        runtime test. E0004 omitted new SourceCompletionEof from
+                        central exhaustive execution match; E0063 omitted new
+                        completed field in existing input-slot test initializer.
+                        Fix both test sites, add that existing test file to
+                        future frozen inputs. Failed16-source copies/full log/
+                        receipt retained at target/mailbox-original-completed-eof_2026-11-13/recovered-headroom-ylvalqo2/.
+                    - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.3.2`
+                      Status: `pending`
+                      Goal: real TLS release/actual fixed source0 and completed
+                        metadata under original factory, nullable counts/extent/
+                        digest/first cut/current budget agreement and actual
+                        reader/native source joins; protected body/FIFO4 separate.
                     Goal: same original Node/request/budget/source completion
                       agreement/custody, source0/actual native joins/first cut/
                       response bounds and nullable usage; no DATA constructor,
@@ -44205,7 +44259,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.4.3` | `pending` | Retained native source-completion reader passes2 selected controls: missing/closed registration, actual fixed-source EOF/observer loss/first error/key storage retained until reader join. Physical DATA/refusal only, source1/no completed metadata. Next original Node/request/budget/source agreement3, protected response4/composed faults5 coordinated with terminal receiver5; positive source0/full9/public selection open. Cleanup current2026-11-13T00:16:58Z |
+| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.4.3.2` | `pending` | Original completion factory passes1 actual EOF control: foreign/missing-Dispatch before claim, original source EOF/first cause/spent claim/all joins/key Closed/full holds/no completed report; published Dispatch remains historical success. Parent3 stays active for positive actual source0/nullable metadata agreement2. Protected body/FIFO4/composed5/original terminal5/full9/public selection separate; no quiet window needed after actual RAM recovery. Cleanup current2026-11-13T00:16:58Z |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -82243,3 +82297,111 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   full9/public selection remain open. No unrelated repository/submodule writes
   or push; cleanup record2026-11-13T00:16:58Z current/not due.
 - Commit: REASONBRAID-REPAIR-1431 (leaf PEER-COLLAB.4.4.6.4.3.4.3.4.2).
+
+
+## Commit acceptance — PEER-COLLAB.4.4.6.4.3.4.3.4.3.1
+
+- Change record: 2026-11-13 | REASONBRAID-REPAIR-1432 | Bind once source-completion reception to the original Node and retain EOF failure through root joins
+- Behavior: Node verifies actual original runtime before claim; same original
+  consumer retains completion slot and actual native reader before SQL waits.
+  Derive request/input/budget/Ready/Dispatch/pin/first cut, terminal file/key/
+  current original SQL checks; no supplied source/frame/status/usage/deadline,
+  no renewed CheckStart/hold/cut. Actual reader/source0 native joins and bounded
+  nullable report agreement precede complete flag. First native failure during
+  SQL precedes later observer errors, original claim stays spent after loss.
+  Terminal checks do not demand continuing source liveness; published Dispatch
+  is not reclassified by a later completion error. Historical reported extent/
+  digest/calls/input/output tuple getters grant no body/accounting authority.
+- Limits: selected actual control proves original source1/EOF refusal, not
+  positive source0 agreement. Parent3 active, positive original source0/nullable
+  report child2 mandatory next; protected response/body/FIFO4/composed5/original
+  terminal5/full host6/full9/public selection remain open. No accepted protected
+  body/answer/guest consumption/settlement/unused/refund or production activation.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — previous turn is progress: 5467e0cf/main ahead153/
+  brief0/native handoff OK, retained native reception2 done. Read original
+  consumer/credential/request/input/budget bindings, original Ready/Dispatch
+  factory/current checks, SourceRegistry/native joins/physical DATA, main actual
+  source integration/TLS fixture and book/task contracts. rg shows no original
+  completion factory/claim/agreement; physical native DATA cannot reconstruct
+  original Node/request/budget/source custody. Decompose3 before code into
+  factory/EOF1 and required actual positive source0 agreement2.
+- [x] **ROOT CAUSE (WHY + WHERE)** — check_input_resources and source Dispatch
+  checks include live check_started/check_ready; terminal completion may follow
+  natural source exit. Share actual file/certificate identity checks while
+  retaining source-live checks for existing stages; original credential SQL/
+  request/budget/current-cut checks already accept historical child custody.
+  Native source metadata alone does not require actual source0/native join or
+  original report bounds, and no original once completion slot exists.
+- [x] **FIX / ADDRESSED** — add completion slot/factory/current agreement and
+  report DATA getters to the same original consumer, with no new DATA owner
+  constructor or portable permit. Derive original accepted Dispatch/pin, fixed
+  reader/cut/current terminal guards; join original source with unchanged cut
+  and demand actual successful native status. Bounds preserve nullable unknown
+  counts and reject known counts/extent beyond retained original maximum or
+  original requested output. Original claim survives observer loss; first
+  native cause imported before later SQL error, failures stop admission while
+  root retains actual native handles. Already-published Dispatch keeps its
+  historical first result rather than importing later completion failures.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical project_env cargo test
+  --release --locked -j1 -p reasonbraid-node --lib
+  original_mailbox_source_completion_eof_preserves_original_claim_and_full_holds
+  -- --ignored --nocapture --test-threads=1 exits0: one selected control16.62s/
+  315filtered/build1m22/codegen4. Actual protected pinned VM/received original
+  Call/full request/budget/input/key/eight leases/source Ready/fresh Dispatch.
+  Foreign Node refuses before claim; missing Dispatch does not spend claim.
+  Actual source EOF retains native UnexpectedEof/first original Arc, no response/
+  usage report and no retry. Root actual source1/reader/other jobs/worker joins
+  precede key Closed; same original completion first cause survives root join,
+  published Dispatch has no invented failure. Full holds/zero reports unchanged.
+  No Rust edits after pass; no broad regression/full CI between feature slices.
+- [x] **INITIAL FAILURES / REPAIR** — actual first guard completed cargo101
+  before tests, E0004 omitted new case from central exhaustive test match and
+  E0063 omitted completed field in existing input-slot test initializer. Fix
+  only these two test sites, add changed initializer to future frozen inputs.
+  Failed sixteen frozen sources/full log/receipt remain at
+  target/mailbox-original-completed-eof_2026-11-13/recovered-headroom-ylvalqo2/.
+  No failure is relabeled a runtime pass or discarded before retry.
+- [x] **CLAIM CHECK** — successful seventeen frozen source copies/inputs/full
+  log/completed child0 receipt/admission/events/readback.py/independent-readback
+  at target/mailbox-original-completed-eof_2026-11-13/complete-test-sites-wsok303d/,
+  actual03:12:05–03:13:47Z. Independent readback0: current bytes/hashes equal
+  pre-run copies, exact original input394410/request489416/full65536 user body/
+  maxoutput2048/startup30000/Call15000. Both original/foreign read-only journals
+  retain root1/10/2048/60 and call max1/10/2048/40/2097152/2097152, one intent/
+  zero reports, distinct actual attempts despite same original command labels.
+  Fixture target/mailbox-native-ready/prepared-01a1d2e5-61ab-7480-959b-35047c4060ea.
+  Actual private source trace ends protected provider response refused; no TLS
+  fixture/accepted stream/completion or unrecorded lower curl cause/status
+  inferred. EOF/no report/spent claim falsifies treating Dispatch or labels as
+  completion; original foreign refusal/actual joins/full holds preserve scope.
+- [x] **RAM / PREMISES** — initial4.828217/4.827972/4.827789GiB/pressure1 is
+  below6+.5 reserve, no job then; request quiet window. Fresh7.030319/7.030167/
+  7.029953GiB removes capacity blocker; functional control requires no timing
+  quietness, request withdrawn. No answer/old window/elapsed-time permission
+  inferred; actual external memory changed and ordinary PNT control remains
+  authorized. First compile guard12.602234/12.871353/12.732529GiB; successful
+  fresh13.597733/13.471573/13.382385GiB, one own material job,101 samples
+  43.342781–83.849843%used/pressure1/no trend stop. Review two new/ten changed
+  Rust hashes, selected505→507/other fields/qualification IDs unchanged;
+  canonical static premise check0/no runtime permit. Cached strip PID33734
+  warning remains historical output, no new LLVM failure.
+- [x] **LOCKSTEP** — book describes factory/no-argument inputs/terminal checks/
+  once claim/historical nullable reports and focused actual EOF limits; live
+  snapshot/frontier/index/MEMORY align, derive review pages/normal commit/brief0/
+  native handoff. Parent3 stays active until positive source0 child2; no scope
+  reduction or copied terminal/answer promotion. Cleanup record current/not due,
+  no push/other repository or submodule implementation writes.
+- [x] **POINTER FORMAT REPAIR** — first normal commit attempt exits1:
+  all gates except SELF-TEST pass; check_pointer_currency.py live-file positive
+  control refuses an unparsed pointer. Read imported classify_frontier in
+  census_memory_pointer_drift.py: literal frontier must precede the backticked
+  leaf to avoid historical done-token misreads. This update omitted that word;
+  restore MEMORY's established active_work_unit grammar, no parser/gate changes
+  or Rust edits. First focused invocation before staging still reads old index
+  (announced), so stage corrected MEMORY before qualifying it. Focused pointer
+  self-test then exits0/17 controls and ordinary staged pointer check exits0;
+  task record has unchanged frontier while its new failure note awaits staging.
+  Retain failed full hook log commit-r1432.log, normal staged workflow retry
+  required; runtime evidence unchanged.
+- Commit: REASONBRAID-REPAIR-1432 (leaf PEER-COLLAB.4.4.6.4.3.4.3.4.3.1).

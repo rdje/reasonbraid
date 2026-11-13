@@ -1,6 +1,7 @@
 //! Actual original source startup/clock/preparation/Ready and once admission controls.
 use super::*;
 use crate::MailboxHostCredentialInputsPhase as Phase;
+mod completed;
 mod dispatch;
 mod ready;
 
@@ -178,7 +179,10 @@ pub(super) async fn assert_root_closed(
             Err(MailboxHostError::CredentialInputsClosed)
         ));
     } else {
-        let expected_exit = if case.uses_tls() || case == ExecutionCase::SourceDispatchWaitCut {
+        let expected_exit = if case.uses_tls()
+            || case == ExecutionCase::SourceDispatchWaitCut
+            || case == ExecutionCase::SourceCompletionEof
+        {
             1
         } else if case.uses_source_dispatch()
             || matches!(
@@ -204,6 +208,15 @@ pub(super) async fn assert_root_closed(
                     .await,
                 Err(MailboxHostError::SourceDispatchIncomplete)
             ));
+        }
+        if case == ExecutionCase::SourceCompletionEof {
+            let consumer = credential.retained_consumer().unwrap();
+            let Err(MailboxHostError::SourceCompletionFailed(retained)) =
+                consumer.check_source_completion().await
+            else {
+                panic!("original completion first failure required after root join");
+            };
+            assert!(Arc::ptr_eq(first.as_ref().unwrap(), &retained));
         }
         if case.uses_source_dispatch() {
             dispatch::assert_closed(&credential.retained_consumer().unwrap(), case, first);

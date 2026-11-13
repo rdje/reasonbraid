@@ -17,6 +17,27 @@ pub(super) struct DispatchSlot {
     published: AtomicBool,
 }
 impl DispatchSlot {
+    pub(super) fn check_completion_origin(
+        &self,
+        jobs: &Arc<MailboxSourceJobs>,
+    ) -> Result<(), MailboxHostError> {
+        if !Arc::ptr_eq(&self.jobs, jobs) {
+            return Err(MailboxHostError::ForeignOriginal);
+        }
+        if let Some(first) = self.first() {
+            return Err(MailboxHostError::SourceDispatchFailed(first));
+        }
+        if !self.published.load(Ordering::Acquire) {
+            return Err(MailboxHostError::SourceDispatchIncomplete);
+        }
+        self.check_metadata()?;
+        jobs.check_completion_dispatch(
+            self.pin
+                .get()
+                .ok_or(MailboxHostError::SourceDispatchIncomplete)?,
+        )
+        .map_err(native)
+    }
     fn first(&self) -> Option<Arc<MailboxHostError>> {
         self.first
             .lock()
@@ -93,7 +114,7 @@ impl InputFilesSlot {
     }
 }
 impl PreparedMailboxHostConsumer {
-    fn dispatch_inputs(&self) -> Result<&Arc<InputFilesSlot>, MailboxHostError> {
+    pub(super) fn dispatch_inputs(&self) -> Result<&Arc<InputFilesSlot>, MailboxHostError> {
         self.input_certificate()?
             .inputs
             .get()
@@ -131,8 +152,10 @@ impl PreparedMailboxHostConsumer {
     /// is already retained on the job even when its observer was canceled.
     pub fn source_dispatch_failure(&self) -> Option<Arc<MailboxHostError>> {
         let slot = self.dispatch_inputs().ok()?.dispatch.get()?;
-        if let Some(error) = slot.jobs.process().first_error() {
-            let _ = slot.remember(native(error));
+        if !slot.published.load(Ordering::Acquire) {
+            if let Some(error) = slot.jobs.process().first_error() {
+                let _ = slot.remember(native(error));
+            }
         }
         slot.first()
     }

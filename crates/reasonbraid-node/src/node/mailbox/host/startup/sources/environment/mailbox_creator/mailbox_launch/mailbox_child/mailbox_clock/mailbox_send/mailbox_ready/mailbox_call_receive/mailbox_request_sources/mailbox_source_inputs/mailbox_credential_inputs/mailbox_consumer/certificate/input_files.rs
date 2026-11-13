@@ -11,6 +11,7 @@ use crate::node::mailbox::host::startup::mailbox_operator_sources::operator_file
 pub(super) struct InputFilesSlot {
     resource: OnceLock<Arc<BoundInputs>>,
     dispatch: OnceLock<Arc<dispatch::DispatchSlot>>,
+    completed: OnceLock<Arc<completed::CompletionSlot>>,
     ready_held: AtomicBool,
     held: AtomicBool,
 }
@@ -64,7 +65,7 @@ impl PreparedMailboxHostConsumer {
             .filter(|slot| slot.held.load(Ordering::Acquire))
             .ok_or(MailboxHostError::CredentialInputsIncomplete)
     }
-    fn check_input_resources(&self, slot: &Arc<InputFilesSlot>) -> Result<(), MailboxHostError> {
+    fn check_input_bindings(&self, slot: &Arc<InputFilesSlot>) -> Result<(), MailboxHostError> {
         let certificate = self.input_certificate()?;
         if !certificate
             .inputs
@@ -88,6 +89,19 @@ impl PreparedMailboxHostConsumer {
             .slot
             .operator
             .terminal_files()?;
+        certificate
+            .resource
+            .get()
+            .ok_or(MailboxHostError::CredentialInputsIncomplete)?
+            .check_original(
+                self.credential
+                    .inputs
+                    .slot
+                    .certificate
+                    .get()
+                    .ok_or(MailboxHostError::SourceInputsIncomplete)?,
+                request,
+            )?;
         slot.resource
             .get()
             .ok_or(MailboxHostError::CredentialInputsIncomplete)?
@@ -99,6 +113,10 @@ impl PreparedMailboxHostConsumer {
                 &operator,
                 request,
             )?;
+        Ok(())
+    }
+    fn check_input_resources(&self, slot: &Arc<InputFilesSlot>) -> Result<(), MailboxHostError> {
+        self.check_input_bindings(slot)?;
         super::super::check_started(&self.credential, &self.jobs)?;
         super::super::super::current(self.monotonic_deadline())
     }
@@ -119,6 +137,7 @@ impl PreparedMailboxHostConsumer {
         let slot = Arc::new(InputFilesSlot {
             resource: OnceLock::new(),
             dispatch: OnceLock::new(),
+            completed: OnceLock::new(),
             held: AtomicBool::new(false),
             ready_held: AtomicBool::new(false),
         });
@@ -207,6 +226,7 @@ impl PreparedMailboxHostConsumer {
 #[cfg(all(test, any(target_os = "macos", target_os = "linux")))]
 mod tests;
 
+mod completed;
 mod dispatch;
 mod ready;
 #[cfg(all(test, any(target_os = "macos", target_os = "linux")))]

@@ -60,6 +60,7 @@ enum ExecutionCase {
     SourceDispatchNativeEpoch,
     SourceDispatchNativeCanceled,
     SourceDispatchPostWriteCanceled,
+    SourceCompletionEof,
 }
 impl ExecutionCase {
     fn receives_call(self) -> bool {
@@ -81,6 +82,7 @@ impl ExecutionCase {
                 | Self::SourceDispatchCanceled
                 | Self::SourceDispatchTls
                 | Self::SourceDispatchPostWriteCanceled
+                | Self::SourceCompletionEof
                 | Self::SourceDispatchPair
                 | Self::SourceDispatchEpoch
                 | Self::SourceDispatchWaitCut
@@ -110,6 +112,7 @@ impl ExecutionCase {
                 | Self::SourceDispatchCanceled
                 | Self::SourceDispatchTls
                 | Self::SourceDispatchPostWriteCanceled
+                | Self::SourceCompletionEof
                 | Self::SourceDispatchPair
                 | Self::SourceDispatchEpoch
                 | Self::SourceDispatchWaitCut
@@ -126,6 +129,7 @@ impl ExecutionCase {
                 | Self::SourceDispatchCanceled
                 | Self::SourceDispatchTls
                 | Self::SourceDispatchPostWriteCanceled
+                | Self::SourceCompletionEof
                 | Self::SourceDispatchPair
                 | Self::SourceDispatchEpoch
                 | Self::SourceDispatchWaitCut
@@ -873,6 +877,7 @@ async fn run_case(
                     | ExecutionCase::SourceDispatchCanceled
                     | ExecutionCase::SourceDispatchTls
                     | ExecutionCase::SourceDispatchPostWriteCanceled
+                    | ExecutionCase::SourceCompletionEof
                     | ExecutionCase::SourceDispatchPair
                     | ExecutionCase::SourceDispatchEpoch
                     | ExecutionCase::SourceDispatchWaitCut
@@ -1055,8 +1060,14 @@ async fn run_case(
                     |inputs: &crate::PreparedMailboxHostSourceInputs| {
                         inputs
                             .retained_credential_inputs()?
-                            .retained_consumer()?
-                            .source_dispatch_failure()
+                            .retained_consumer()
+                            .and_then(|consumer| {
+                                if case == ExecutionCase::SourceCompletionEof {
+                                    consumer.source_completion_failure()
+                                } else {
+                                    consumer.source_dispatch_failure()
+                                }
+                            })
                     },
                 );
                 let cleanup = if case == ExecutionCase::SourceDispatchPostWriteCanceled {
@@ -1099,7 +1110,10 @@ async fn run_case(
                 } else {
                     host.finish_local_startup_cleanup().await
                 };
-                if case.refuses_source_dispatch() {
+                if case == ExecutionCase::SourceCompletionEof {
+                    assert!(matches!(cleanup, Err(MailboxHostError::Source(error))
+                        if error.kind() == std::io::ErrorKind::UnexpectedEof));
+                } else if case.refuses_source_dispatch() {
                     match cleanup {
                         Err(MailboxHostError::Source(error)) => assert_eq!(
                             error.kind(),
@@ -1142,7 +1156,10 @@ async fn run_case(
                         1
                     } else if case == ExecutionCase::SourceDispatchWaitCut {
                         3
-                    } else if case.refuses_source_dispatch() || case.uses_tls() {
+                    } else if case.refuses_source_dispatch()
+                        || case.uses_tls()
+                        || case == ExecutionCase::SourceCompletionEof
+                    {
                         4
                     } else if case.binds_inputs() {
                         3

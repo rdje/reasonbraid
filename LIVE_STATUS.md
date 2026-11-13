@@ -131,7 +131,11 @@ completion control also passes: same future pending while live source/TLS
 response held, fixture EOF release/join, actual source0/reader/source joins,
 matching2024-byte response digest and reported1/1 counts, current completion
 despite source-liveness BrokenPipe, same cut/once/root joins/key Closed/full
-holds. Protected body/FIFO/composed/outer terminal/full
+holds. A physical worker answer/lifecycle/EOF assembler now passes three actual
+Python/private-pipe controls, including full65536 answer/named/failure-only DATA,
+strict malformed/truncated/extra/context refusals and same-cut final EOF/stop.
+Actual serial worker once read/native/Node custody and protected body/FIFO/
+composed/outer terminal/full
 qualification remain separately owned. The armed/held TLS fixture passes six native client controls with
 valid private CA, exact full diagnostic body, EOF/thread/socket/child cleanup and
 fresh lookup; it reads no selected provider key and mints no production owner.

@@ -4,6 +4,7 @@ use std::process::{Child, Command};
 
 mod mailbox_completed;
 mod mailbox_ready;
+mod mailbox_terminal;
 
 struct Probe {
     control: Option<NodePipeControl>,

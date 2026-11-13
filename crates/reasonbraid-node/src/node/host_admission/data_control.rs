@@ -15,6 +15,7 @@ use bootstrap::Bootstrap;
 mod mailbox_ready;
 pub(in crate::node) use mailbox_ready::MailboxSourceReadyData;
 mod mailbox_completed;
+pub(super) mod mailbox_terminal;
 pub(in crate::node) use mailbox_completed::MailboxSourceCompletedData;
 #[cfg(test)]
 mod tests;

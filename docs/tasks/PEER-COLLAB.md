@@ -40277,7 +40277,50 @@ silently promoted.
                       response bounds and nullable usage; no DATA constructor,
                       renewed grant or settlement from source labels alone.
                   - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.4`
-                    Status: `pending`
+                    Status: `active`
+                    Decomposition before code:1 bounded physical existing
+                      answer/lifecycle stream assembly,2 actual original worker
+                      channel once read/retained native job/cut/first cause/joins,
+                      3 original Node/source/worker receipt agreement without
+                      promoting DTOs to outer completion,4 actual protected
+                      body/private reply/FIFO/full answer/joins integration.
+                      Existing closed protocol5 frames suffice; no new wire
+                      family or message-derived authority. Terminal receiver5
+                      shares these prerequisites, accounting/report5 separate.
+                    - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.4.1`
+                      Status: `done`
+                      Owner: REASONBRAID-REPAIR-1434 before changes; clean
+                        93bea54b/main ahead155/brief0/native handoff OK.
+                      Plan: bounded physical answer frames then one lifecycle
+                        and terminal EOF under one supplied cut; reuse canonical
+                        strict complete decoders, no duplicate content schema.
+                        Allow lifecycle-only failure DATA without inventing empty
+                        answer. Bound frame/count/aggregate buffers before growth;
+                        reject unknown families/truncation/trailing data/foreign
+                        scope/sequence/malformed strict frames. Focused actual
+                        Python codec/private pipe controls/full65536 answer,
+                        named nonpublishable/lifecycle-only/cut/EOF faults and
+                        exact peer joins. Internal transport adapter returns DATA
+                        only; original SerialChannels/once claim/native/Node
+                        custody mandatory2/3, no copied DATA as original receipt.
+                    - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.4.2`
+                      Status: `pending`
+                      Goal: actual same worker channel claims terminal read once
+                        before IO/waits and derives Call/scope/first cut; retain
+                        result/first cause/native reader under original child
+                        before awaits and include all joins in cleanup.
+                    - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.4.3`
+                      Status: `pending`
+                      Goal: actual original Node/request/budget/source0/worker0
+                        and retained terminal receipt agreement, strict answer/
+                        lifecycle/EOF/source association/current guards, no DTO
+                        constructor/renewed cut/outer billing/refund shortcut.
+                    - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.4.4`
+                      Status: `pending`
+                      Goal: actual protected TLS/full private reply/digest/FIFO/
+                        complete65536 guest answer under same original owners
+                        and joins; selected refusal/loss controls, no outer5
+                        accounting proof inferred from local write or DTO flags.
                     Goal: actual original protected response after real TLS
                       release, same source/private producer response/guest FIFO
                       and original source receipt, with exact body/digest/joins;
@@ -44284,7 +44327,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.4.4` | `pending` | Original completion agreement3 done: EOF refusal plus positive actual TLS/source0/native joins/current original factory, matching2024-byte SHA/Some1 counts/same cut/once/full holds/key Closed; source-liveness refusal does not invalidate terminal agreement. Next actual protected body/private producer reply/FIFO4; source metadata is not guest/outer terminal proof. Composed5/original terminal5/full9/public selection remain open. Cleanup current2026-11-13T00:16:58Z |
+| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.4.4.2` | `pending` | Physical worker answer/lifecycle/EOF assembler1 passes3 actual Python/private-pipe controls/full65536 answer/named/failure-only DATA and strict EOF/cut/stop refusals; no original receipt. Next actual serial worker channel once read/derived Call+cut/retained native reader/first cause/joins2, then original Node/source/worker agreement3/protected body+FIFO+full answer4. Composed5/original terminal5/full9/public selection open; cleanup current2026-11-13T00:16:58Z |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -82515,3 +82558,82 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   MEMORY (literal frontier retained), derive pages/normal commit/brief0/native
   handoff. Cleanup record current/not due, no push/other repository writes.
 - Commit: REASONBRAID-REPAIR-1433 (leaf PEER-COLLAB.4.4.6.4.3.4.3.4.3.2).
+
+
+## Commit acceptance — PEER-COLLAB.4.4.6.4.3.4.3.4.4.1
+
+- Change record: 2026-11-13 | REASONBRAID-REPAIR-1434 | Assemble bounded physical mailbox worker answer and lifecycle through terminal EOF
+- Behavior: private DATA reader bounds every prefix/payload, answer record count
+  and aggregate before growth, routes only JSON kind then reuses canonical strict
+  complete answer/lifecycle decoders. Matching scope/source, answer presence for
+  published-answer lifecycle and final EOF under same supplied cut required.
+  Explicit lifecycle-only failure preserves None, never an invented empty answer.
+  Unknown/malformed/truncated/extra/foreign streams refuse; internal transport
+  adapter returns immutable private DATA, no original owner/status/capability.
+- Limits: generic private two-pipe controls only, no actual serial worker
+  bootstrap/once owner/native reader/worker join/Node/key/source/VM/FIFO/body/
+  guest receipt/outer terminal/accounting/unused/refund/public proof. Original
+  SerialChannels/once native custody2, original Node/source/worker agreement3,
+  actual protected body/private reply/FIFO/full answer4 mandatory next. Parent4.4
+  active; outer terminal5/accounting/report/composed5/full9 separate. No new wire.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — previous turn is progress: clean93bea54b/main
+  ahead155/brief0/native handoff OK, original source0 agreement3 closes/normal
+  hooks234s. Read exact private producer reply/digest/EOF/FIFO guards, first-Call
+  VM join and original answer/lifecycle/coordinator publication, canonical Rust/
+  Python codecs, serial/control IO/native jobs and book/task contracts. Python
+  answer publisher already requires actual matching private reply/delivery and
+  joined VM; Rust has no physical terminal stream reader. Do not invent a new
+  wire family or accept copied DTOs as original completion. Decompose4 before
+  code into bounded assembly1/actual channel+native custody2/original agreement3/
+  protected body+FIFO+full integration4, coordinated with outer receiver5.
+- [x] **ROOT CAUSE (WHY + WHERE)** — mailbox_channel.rs currently receives Ready/
+  Call but no answer/lifecycle/EOF; pure answer/lifecycle decoders accept complete
+  caller buffers and cannot bound actual IO or retain original native custody.
+  Add physical bounded assembly first; actual original registry/once read and
+  Node/worker joins remain required before this DATA can participate in receipt.
+- [x] **FIX / ADDRESSED** — new private mailbox_terminal data module/internal
+  transport adapter, strict canonical validators reused without duplicated
+  content schema. JSON Value kind routes only; duplicate fields/types remain
+  checked by final canonical parsers. Frame<=4096 before allocation; canonical
+  answer count/aggregate ceilings, lifecycle decoder<=1024, exact same cut at
+  every prefix/payload/final EOF. Optional answer stays absent only with explicit
+  lifecycle; published-answer flag with no actual answer refuses. Prior answer
+  DATA can coexist with later failure snapshot, supplying no success inference.
+  No original factory or runtime selection accepts this callback/DATA/labels.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical project_env cargo test
+  --release --locked -j1 -p reasonbraid-node --lib mailbox_worker_terminal_physical_
+  -- --nocapture --test-threads=1 exits0: three selected controls3.24s/317filtered,
+  build1m20/codegen4. Actual Python answer/lifecycle encoders/fragmented private
+  pipes preserve65536-byte UTF8 answer, named Empty and failure-only None.
+  Closed prefix/oversize/truncation/missing lifecycle/unknown family/duplicate/
+  foreign scope/source/extra field/trailing-byte/published-without-answer refusals
+  pass; expected source_sequence=0 refuses before IO. Independent stdout marker follows
+  complete lifecycle frame, actual withheld EOF stays pending through40ms first
+  cut then TimedOut; stopped transport refuses. Every actual peer direct wait0/
+  stdout+stderr consumed/private lookup empty. No Rust edits after pass, no broad
+  regression/CI/unchanged older bank repeated between feature slices.
+- [x] **CLAIM CHECK** — full log/completed child0 receipt/fifteen frozen input
+  copies+hashes/admission/events/readback.py/independent-readback.json retained
+  at target/mailbox-worker-terminal-physical_2026-11-13/bounded-stream-sfj83gnu/,
+  actual03:53:39–03:55:05Z. Independent readback0 verifies current bytes/hashes
+  equal pre-run copies/exact three names/verdict and re-derives full UTF8 body
+  extent65536. Paired lifecycle-only/published-without-answer and truncated/
+  extra/withheld EOF controls falsify turning missing wire into Empty/success
+  or accepting a complete lifecycle prefix without terminal EOF. Physical
+  generic peer encoding and direct waits establish no original worker/VM owner;
+  no receipt/usage/refund proof is promoted from these checks.
+- [x] **RAM / PREMISES** — native fresh12.118942/12.115692/12.114975GiB,
+  actual guard11.040482/11.022156/11.041046GiB above6+.5 reserve, one own
+  material job/release/Cargo-j1.86 samples53.995641–63.041941%used/pressure1,
+  no trend stop/quiet window needed/no previous approval reused. Review exactly
+  two new Rust paths/two existing Rust hashes, selected507→509/other fields/
+  qualification IDs unchanged; canonical premise check0/static only/no permit.
+  Cached strip PID33734 warning remains historical output, no fresh failure.
+- [x] **LOCKSTEP** — book explains bounded physical assembly/optional failure
+  DATA/strict decoder reuse/EOF/cut and absent original serial/native custody;
+  live snapshot/frontier/index/MEMORY align, derive pages/normal commit/brief0/
+  native handoff. No new protocol or original owner shortcut. Parent4.4 active,
+  next actual worker channel/native custody2; outer5/composed/full9/public
+  selection remain open. Cleanup current/not due, no push/other repository writes.
+- Commit: REASONBRAID-REPAIR-1434 (leaf PEER-COLLAB.4.4.6.4.3.4.3.4.4.1).

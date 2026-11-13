@@ -7032,6 +7032,31 @@ private completion and accounting proof remain separate. No frame/label releases
 a hold, supplies usage, ACKs input or activates a runtime/profile. Contribution4,
 input5 and public8/7 retain their contracts.
 
+The Rust host also has a bounded physical terminal-stream assembler. It reads
+zero or more answer records, exactly one lifecycle record and terminal EOF
+under one supplied cutoff. Every payload is bounded to 4,096 bytes before
+allocation; answer record count and aggregate growth use the canonical limits
+above. The existing strict answer and lifecycle decoders remain the content
+validators. A JSON kind lookup only routes records and grants no acceptance.
+Lifecycle decoding retains its separate 1,024-byte payload ceiling.
+
+An explicit failure-only lifecycle can return no answer. Missing/truncated
+records cannot turn into an empty answer or a known nonpublishable outcome.
+A published-answer lifecycle without received answer records refuses, as do
+foreign scope/source labels, unknown families, duplicates, extra fields,
+trailing bytes and an EOF withheld through the cutoff. Received answer DATA
+may remain alongside a later failure snapshot; it supplies no success proof.
+
+Three focused actual Python/private-pipe controls pass: complete 65,536-byte
+UTF-8 answer reconstruction, named empty/nonpublishable and failure-only
+lifecycle, strict framing/context/schema/EOF refusals, stopped transport and a
+witnessed final-EOF wait under the first cutoff. Every peer child is consumed
+with its private empty Python lookup retained. These use the generic physical
+two-pipe probe. The assembler returns private DATA; wiring it to the actual
+serial worker channel, its once claim, original immutable cut, retained native
+reader, Node/worker joins and protected FIFO agreement remains required. It
+adds no outer completion, current grant, usage or refund authority.
+
 ### Match the complete original mailbox source input
 
 `GuestMailboxRun::matches_source_request(request_bytes)` compares the source

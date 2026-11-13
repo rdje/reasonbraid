@@ -346,3 +346,47 @@ pub(super) async fn call_index_changed(
     ));
     println!("mailbox original joined current-Call witness: actual source0/worker0 and accepted original DATA precede fixed wrong-index private alias probe; same actual original Call slot/DATA/source jobs/cut, received index1 changed only on probe to absent2; both current completions CallReceiveIncomplete, historical report/usage/answer/no first failures unchanged; untouched original current checks still pass/same cut/spent claims, no new owner/registry mutation/work/Dispatch/hold/report/refund; actual root/native/key cleanup follows");
 }
+
+#[tokio::test]
+#[ignore = "optimized Rust, pinned assets/RAM admission; actual foreign sent-input association after source0/worker0"]
+async fn original_mailbox_current_input_other_actual_sent_slot_cannot_replace_original() {
+    super::protected_response::native(ExecutionCase::CompletedInputOwnerChanged).await;
+}
+
+pub(super) async fn input_owner_changed(
+    consumer: &crate::PreparedMailboxHostConsumer,
+    context: &mut Context<'_>,
+) {
+    let cut = consumer.monotonic_deadline();
+    super::completed::positive(consumer, context).await;
+    super::worker_terminal::accepted(consumer, context.node).await;
+    let report = consumer.source_completion_response_data().unwrap();
+    let usage = consumer.source_completion_usage_data().unwrap();
+    let original_answer = answer(consumer).unwrap();
+    consumer
+        .assert_completed_input_owner_refused_for_test(context.input_probe.unwrap())
+        .await;
+    consumer.check_source_completion().await.unwrap();
+    consumer.check_worker_completion().await.unwrap();
+    assert_eq!(consumer.source_completion_response_data(), Some(report));
+    assert_eq!(consumer.source_completion_usage_data(), Some(usage));
+    assert_eq!(answer(consumer), Some(original_answer));
+    assert!(consumer.source_completion_failure().is_none());
+    assert!(consumer.worker_completion_failure().is_none());
+    assert_eq!(consumer.monotonic_deadline(), cut);
+    assert!(matches!(
+        context
+            .node
+            .receive_mailbox_source_completion(consumer)
+            .await,
+        Err(MailboxHostError::SourceCompletionClaimed)
+    ));
+    assert!(matches!(
+        context
+            .node
+            .receive_mailbox_worker_completion(consumer)
+            .await,
+        Err(MailboxHostError::WorkerCompletionClaimed)
+    ));
+    println!("mailbox original joined current-input witness: actual original source0/worker0/accepted DATA and second actual public sent-input/Ready owner precede private alias substitution of only the input slot; original clock/Call/source jobs/cut retained, other input itself current; direct input InputIncomplete; both current completions ReadyIncomplete, historical report/usage/answer/no first failures unchanged; untouched original current checks still pass/same cut/spent claims, no fake slot/owner/registry mutation/new Execute/provider work/Dispatch/hold/report/refund; both actual root/native cleanup scopes follow");
+}

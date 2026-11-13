@@ -76,6 +76,7 @@ enum ExecutionCase {
     CompletedSelectedCertificateReplaced,
     CompletedWorkCertificateReplaced,
     CompletedCallIndexChanged,
+    CompletedInputOwnerChanged,
 }
 impl ExecutionCase {
     fn protected_response(self) -> bool {
@@ -93,6 +94,7 @@ impl ExecutionCase {
                 | Self::CompletedSelectedCertificateReplaced
                 | Self::CompletedWorkCertificateReplaced
                 | Self::CompletedCallIndexChanged
+                | Self::CompletedInputOwnerChanged
         )
     }
     fn nullable_usage(self) -> bool {
@@ -788,6 +790,7 @@ async fn run_case(
             .unwrap();
         let expected = host.run().encoded_payload().to_vec();
         let intent = host.record_local_start_intent().await.unwrap();
+        let mut input_probe_intent = None;
         let mut bindings = if execution.is_some_and(ExecutionCase::binds_inputs) {
             let original = prepare_budget_binding(&intent).await;
             let foreign = foreign.as_ref().unwrap();
@@ -809,7 +812,11 @@ async fn run_case(
                 .await
                 .unwrap();
             let other_intent = attachment.record_local_start_intent().await.unwrap();
-            Some((original, prepare_budget_binding(&other_intent).await))
+            let other_binding = prepare_budget_binding(&other_intent).await;
+            if execution == Some(ExecutionCase::CompletedInputOwnerChanged) {
+                input_probe_intent = Some(other_intent);
+            }
+            Some((original, other_binding))
         } else {
             None
         };
@@ -834,6 +841,11 @@ async fn run_case(
             "startup_lifetime_ms":if execution.is_some_and(ExecutionCase::uses_credential) {30000} else {25000},
             "call_lifetime_ms":call_lifetime_ms}),
         );
+        let mut input_probe = if let Some(other) = input_probe_intent.as_ref() {
+            Some(source::prepare_input_association_probe(other, &startup_name).await)
+        } else {
+            None
+        };
         let startup = intent.prepare_local_startup(&startup_name).await.unwrap();
         let cut = startup.monotonic_deadline();
         let writer = sqlx::sqlite::SqlitePoolOptions::new()
@@ -870,12 +882,44 @@ async fn run_case(
                 .unwrap()
                 .map(|entry| entry.unwrap().path())
                 .collect();
-            assert_eq!(entries.len(), 1);
-            let work = &entries[0];
+            assert_eq!(entries.len(), 1 + usize::from(input_probe.is_some()));
+            let work_for_scope = |scope: &str| {
+                let matching: Vec<_> = entries
+                    .iter()
+                    .filter(|path| {
+                        let owner: Value = serde_json::from_slice(
+                            &std::fs::read(path.join("owner.json")).unwrap(),
+                        )
+                        .unwrap();
+                        owner["scope_id"] == scope
+                    })
+                    .collect();
+                assert_eq!(matching.len(), 1, "one actual runtime for scope");
+                matching[0].to_path_buf()
+            };
+            let work = work_for_scope(ready.data().scope_id());
+            if let Some(probe) = &input_probe {
+                assert_ne!(probe.ready.data().scope_id(), ready.data().scope_id());
+                let other_work = work_for_scope(probe.ready.data().scope_id());
+                assert_eq!(
+                    std::fs::read(other_work.join("mailbox-input.json")).unwrap(),
+                    probe.encoded
+                );
+                private_json(
+                    &fixture.join("input-association-current-guard.json"),
+                    &json!({
+                        "original_scope":ready.data().scope_id(),"other_scope":probe.ready.data().scope_id(),
+                        "original_work":relative(&work),"other_work":relative(&other_work),
+                        "original_bytes":expected.len(),"other_bytes":probe.encoded.len(),
+                        "original_sha256":format!("{:x}",sha2::Sha256::digest(&expected)),
+                        "other_sha256":format!("{:x}",sha2::Sha256::digest(&probe.encoded))
+                    }),
+                );
+            }
             let owner: Value =
                 serde_json::from_slice(&std::fs::read(work.join("owner.json")).unwrap()).unwrap();
             assert_eq!(owner["scope_id"], ready.data().scope_id());
-            assert_eq!(owner["work"], relative(work));
+            assert_eq!(owner["work"], relative(&work));
             assert_eq!(
                 owner["input_sha256"],
                 format!("{:x}", sha2::Sha256::digest(&expected))
@@ -979,6 +1023,7 @@ async fn run_case(
                     | ExecutionCase::CompletedSelectedCertificateReplaced
                     | ExecutionCase::CompletedWorkCertificateReplaced
                     | ExecutionCase::CompletedCallIndexChanged
+                    | ExecutionCase::CompletedInputOwnerChanged
                     | ExecutionCase::SourceDispatchPair
                     | ExecutionCase::SourceDispatchEpoch
                     | ExecutionCase::SourceDispatchWaitCut
@@ -1052,51 +1097,67 @@ async fn run_case(
                             let source_foreign = foreign.as_ref().unwrap().clone();
                             // Poll the deeper owner independently and join it,
                             // moving/returning the same original Ready object.
-                            let (returned, observer, returned_tls) = tokio::spawn(async move {
-                                let (call, request) = receive_request(
-                                    &ready,
-                                    &operator,
-                                    &writer,
-                                    &policy_path,
-                                    &policy_data,
-                                    &expected,
-                                    !case.uses_credential(),
-                                )
-                                .await;
-                                if let Some(fixture) = tls.as_mut() {
-                                    let root = reasonbraid_core::repository_root().unwrap();
-                                    let raw = std::fs::read(
-                                        root.join(call.data().work()).join("request.json"),
+                            let (returned, observer, returned_tls, returned_probe) =
+                                tokio::spawn(async move {
+                                    let (call, request) = receive_request(
+                                        &ready,
+                                        &operator,
+                                        &writer,
+                                        &policy_path,
+                                        &policy_data,
+                                        &expected,
+                                        !case.uses_credential(),
                                     )
-                                    .unwrap();
-                                    assert_eq!(raw.len(), request.request_bytes());
-                                    assert_eq!(
-                                        format!("{:x}", sha2::Sha256::digest(&raw)),
-                                        call.data().request_sha256()
-                                    );
-                                    fixture.expect_request(&raw);
-                                }
-                                let observer = if case.uses_source() {
-                                    Some(
-                                        source::run(
-                                            &request,
-                                            &binding,
-                                            &foreign_binding,
-                                            &writer,
-                                            case,
-                                            &mut source::Context {
-                                                node: &source_node,
-                                                foreign: &source_foreign,
-                                                policy_path: &policy_path,
-                                                policy_data: &policy_data,
-                                                tls: tls.as_mut(),
-                                            },
+                                    .await;
+                                    if let Some(fixture) = tls.as_mut() {
+                                        let root = reasonbraid_core::repository_root().unwrap();
+                                        let raw = std::fs::read(
+                                            root.join(call.data().work()).join("request.json"),
                                         )
-                                        .await,
-                                    )
-                                } else if case.uses_credential() {
-                                    Some(
-                                        credential::run(
+                                        .unwrap();
+                                        assert_eq!(raw.len(), request.request_bytes());
+                                        assert_eq!(
+                                            format!("{:x}", sha2::Sha256::digest(&raw)),
+                                            call.data().request_sha256()
+                                        );
+                                        fixture.expect_request(&raw);
+                                    }
+                                    let observer = if case.uses_source() {
+                                        Some(
+                                            source::run(
+                                                &request,
+                                                &binding,
+                                                &foreign_binding,
+                                                &writer,
+                                                case,
+                                                &mut source::Context {
+                                                    node: &source_node,
+                                                    foreign: &source_foreign,
+                                                    policy_path: &policy_path,
+                                                    policy_data: &policy_data,
+                                                    tls: tls.as_mut(),
+                                                    input_probe: input_probe
+                                                        .as_ref()
+                                                        .map(|probe| &probe.ready),
+                                                },
+                                            )
+                                            .await,
+                                        )
+                                    } else if case.uses_credential() {
+                                        Some(
+                                            credential::run(
+                                                &request,
+                                                &binding,
+                                                &foreign_binding,
+                                                &writer,
+                                                &policy_path,
+                                                &policy_data,
+                                                case,
+                                            )
+                                            .await,
+                                        )
+                                    } else {
+                                        assert_source_inputs(
                                             &request,
                                             &binding,
                                             &foreign_binding,
@@ -1105,28 +1166,17 @@ async fn run_case(
                                             &policy_data,
                                             case,
                                         )
-                                        .await,
-                                    )
-                                } else {
-                                    assert_source_inputs(
-                                        &request,
-                                        &binding,
-                                        &foreign_binding,
-                                        &writer,
-                                        &policy_path,
-                                        &policy_data,
-                                        case,
-                                    )
-                                    .await;
-                                    None
-                                };
-                                (ready, observer, tls)
-                            })
-                            .await
-                            .unwrap();
+                                        .await;
+                                        None
+                                    };
+                                    (ready, observer, tls, input_probe)
+                                })
+                                .await
+                                .unwrap();
                             ready = returned;
                             credential_observer = observer;
                             tls = returned_tls;
+                            input_probe = returned_probe;
                         } else if case == ExecutionCase::ReceiveCallRefused {
                             assert!(matches!(
                                 ready.receive_call().await,
@@ -1181,6 +1231,7 @@ async fn run_case(
                                         | ExecutionCase::CompletedSelectedCertificateReplaced
                                         | ExecutionCase::CompletedWorkCertificateReplaced
                                         | ExecutionCase::CompletedCallIndexChanged
+                                        | ExecutionCase::CompletedInputOwnerChanged
                                 ) {
                                     consumer.source_completion_failure()
                                 } else {
@@ -1207,6 +1258,7 @@ async fn run_case(
                         | ExecutionCase::CompletedSelectedCertificateReplaced
                         | ExecutionCase::CompletedWorkCertificateReplaced
                         | ExecutionCase::CompletedCallIndexChanged
+                        | ExecutionCase::CompletedInputOwnerChanged
                 ) {
                     // The selected control already consumed the actual TLS
                     // wait. Complete/recover this same original root cleanup.
@@ -1300,6 +1352,7 @@ async fn run_case(
                             | ExecutionCase::CompletedSelectedCertificateReplaced
                             | ExecutionCase::CompletedWorkCertificateReplaced
                             | ExecutionCase::CompletedCallIndexChanged
+                            | ExecutionCase::CompletedInputOwnerChanged
                     ) {
                     0
                 } else if case == ExecutionCase::Publish || case.receives_call() {
@@ -1357,6 +1410,20 @@ async fn run_case(
             fixture.join("credentials/unopened.key").exists(),
             execution.is_some_and(ExecutionCase::uses_credential)
         );
+        if let Some(probe) = input_probe.take() {
+            assert_eq!(
+                probe.ready.local_execution_phase(),
+                crate::MailboxHostExecutionPhase::Unclaimed
+            );
+            probe.host.finish_local_startup_cleanup().await.unwrap();
+            assert_eq!(
+                probe.host.local_startup_cleanup_phase(),
+                crate::MailboxHostStartupCleanupPhase::Joined
+            );
+            crate::node::mailbox::host::assert_execution_native_exit(&probe.ready, 0);
+            assert!(probe.ready.check_local().await.is_err());
+            println!("mailbox original input-probe cleanup witness: second actual original input/Ready only, no Execute/source/provider request; actual worker0/root native joins consumed, same full holds/zero reports; other scope={}", probe.ready.data().scope_id());
+        }
         writer.close().await;
         println!("mailbox native preparation witness: actual protected publisher/mailbox image pins and installed executable handle, bad_provider={bad_provider}; original receive/hold/fixed child/clock/full input/Ready or actual EOF refusal and direct cleanup. Positive preparation checks exact original input/owner readback; refusal leaves no work. Synthetic key exists only in explicit credential controls; preparation/publication DATA alone grants no provider transport/accounting credit. Cases without Execute perform file preparation only; explicit Execute publication may query/start VM before stop and requires its own current native qualification");
     });

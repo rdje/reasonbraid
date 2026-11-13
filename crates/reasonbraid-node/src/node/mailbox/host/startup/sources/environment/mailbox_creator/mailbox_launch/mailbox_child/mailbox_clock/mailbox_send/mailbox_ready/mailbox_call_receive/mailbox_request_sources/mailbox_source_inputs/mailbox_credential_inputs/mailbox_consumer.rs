@@ -84,6 +84,56 @@ fn consumer_alias(
 }
 #[cfg(test)]
 impl PreparedMailboxHostConsumer {
+    /// Another actual sent input is not this original clock's input owner.
+    pub(in crate::node::mailbox) async fn assert_completed_input_owner_refused_for_test(
+        &self,
+        other: &crate::PreparedMailboxHostReady,
+    ) {
+        other.input.check_local().await.unwrap();
+        let original = &self.credential.inputs.request.received.ready.input;
+        assert!(!original.is_same_input(&other.input));
+        let mut mismatched = consumer_alias(&self.credential, self.jobs.clone());
+        let probe = &mut mismatched.credential.inputs.request.received.ready.input;
+        probe.slot = other.input.slot.clone();
+        assert!(Arc::ptr_eq(&probe.clock.slot, &original.clock.slot));
+        assert!(probe.is_same_input(&other.input));
+        assert_eq!(probe.monotonic_deadline(), original.monotonic_deadline());
+        assert!(
+            matches!(
+                probe.check_local().await,
+                Err(MailboxHostError::InputIncomplete)
+            ),
+            "the mixed input itself must refuse its original clock association"
+        );
+        assert!(self
+            .credential
+            .inputs
+            .request
+            .received
+            .is_same_received_call(&mismatched.credential.inputs.request.received));
+        assert!(Arc::ptr_eq(&self.jobs, &mismatched.jobs));
+        let report = self.source_completion_response_data().unwrap();
+        let usage = self.source_completion_usage_data().unwrap();
+        let answer = self.worker_completion_answer_data().unwrap();
+        for result in [
+            mismatched.check_source_completion().await,
+            mismatched.check_worker_completion().await,
+        ] {
+            assert!(
+                matches!(result, Err(MailboxHostError::ReadyIncomplete)),
+                "current completion must refuse the earlier Ready/input association: {result:?}"
+            );
+        }
+        assert_eq!(mismatched.source_completion_response_data(), Some(report));
+        assert_eq!(mismatched.source_completion_usage_data(), Some(usage));
+        assert!(std::ptr::eq(
+            mismatched.worker_completion_answer_data().unwrap(),
+            answer
+        ));
+        assert!(mismatched.source_completion_failure().is_none());
+        assert!(mismatched.worker_completion_failure().is_none());
+    }
+
     /// Fixed negative probe of existing actual owners only. No supplied owner,
     /// index, path, callback or replacement slot; original registry is untouched.
     pub(in crate::node::mailbox) async fn assert_completed_call_index_refused_for_test(&self) {

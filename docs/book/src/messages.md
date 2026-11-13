@@ -7323,6 +7323,33 @@ Node/session faults, first-cause composition, outer accounting and full
 verification remain separately owned. Copying a label or reading accepted history
 cannot substitute the original association or renew permission.
 
+#### Original input association: control implemented, validation pending
+
+A further ignored native control is implemented to obtain a second actual
+sent-input/Ready owner from the existing other host through public startup APIs.
+It prepares that owner before the original startup, without publishing Execute
+or starting another provider request.
+
+After the original source and worker completion helpers, a private negative
+probe substitutes only the other actual sent-input slot into an alias of the
+completed consumer. It retains the original clock, Call, source jobs and cutoff.
+The assertions require the other input itself to be current, both mixed-alias
+completion checks to return `ReadyIncomplete` at the earlier Ready/input
+association guard, the direct input check to return `InputIncomplete`, accepted
+history to remain exact
+and the untouched original checks to keep passing. Both actual roots must drain;
+the second worker is expected to exit0 with no Execute/provider request. The
+fixture records both runtime scopes, relative work paths and input byte extents/
+SHA in `input-association-current-guard.json` for independent readback.
+
+**Type and native validation are pending.** Formatting passes, but RAM admission
+refused before any compiler or VM started. These expected outcomes are unrun
+assertions. The owning native task must consume the actual result and both cleanup
+scopes before this control supplies qualification. Input/Call/current guard
+composition, Node/session faults, first native causes, outer accounting and full
+verification remain open. No synthetic slot, registry mutation or constructor
+from data supplies either input owner.
+
 ### Preserve a complete protected mailbox answer
 
 The fixed held TLS fixture has a closed `mailbox-ceiling` response case. It sends

@@ -40856,10 +40856,83 @@ silently promoted.
                                 cites fresh cargo fmt --all -- --check0; no
                                 waiver, fabricated command or matcher weakening.
                           - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.2.3.2`
-                            Status: `pending`
+                            Status: `active`
+                            Owner: REASONBRAID-REPAIR-1446 before code; clean
+                              254c2bd3/main ahead167/brief0/native handoff OK.
+                              Previous turn closes wrong Call index1 with native
+                              pass/readback0, schedules acceptance matcher P2
+                              before full9 and names it in qualification review.
+                            Plan: use existing second actual original host intent
+                              and public startup/clock/send/Ready APIs before
+                              the original startup. Retain its actual sent-input
+                              owner/no Execute/provider request. Accept original
+                              source0/worker0, then private consumer alias replaces
+                              only its sent-input slot with the other actual slot,
+                              retaining original clock/Call/source jobs/cut.
+                              Other input itself current/Sent; same original
+                              clock's input association must refuse both current
+                              completions ReadyIncomplete at earlier Ready/input
+                              association; direct input InputIncomplete/history unchanged.
+                              Original checks still pass, once/cut/full holds/
+                              zero reports preserved; drain both actual roots/
+                              workers/native jobs. Record both runtime scopes/
+                              work/input bytes for independent readback.
+                            Admission:09:53:26Z first6.098038GiB/pressure1,
+                              wrapper refuses before compiler/VM spawn, receipt
+                              child_exit null/reason observation_or_run_failed.
+                              Raw58 selected frozen sources at target/mailbox-current-input_2026-11-13/
+                              two-actual-inputs-jyfk6vg7/. Fresh five-minute quiet
+                              window/>=8GiB/other Rust builds paused requested.
+                              Types/native results pending; no pass claimed.
+                            Checks: one focused optimized native case/fresh RAM/
+                              node-only codegen2/default4/Cargo-j1/test-threads1/
+                              same guard, source/fixture/journal readback, book/
+                              live/premise/normal commit. Cargo test with global
+                              options after verb is valid evidence; keep P2 owner.
                             Goal: actual original input association after native
                               observations remains mandatory; wrong Call index1
                               establishes no substitute input-owner proof.
+                            Guard review after admission: Ready.check_local
+                              checks its input/Ready Arc first. Correct unrun
+                              expectations to direct InputIncomplete and both
+                              completions ReadyIncomplete; original clock/Call/
+                              jobs/cut retained. Initial58 pre-admission source
+                              copies remain historical; native2 freezes fresh
+                              current sources. No executed result was changed.
+                            Resource split: implementation1 can close with
+                              formatting only; native2 remains blocked by RAM.
+                            - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.2.3.2.1`
+                              Status: `done`
+                              Owner: REASONBRAID-REPAIR-1446; parent owned before
+                                all code, resource split before commit.
+                              Goal: implement the actual second-host sent-input
+                                owner probe, both-root cleanup and exact scoped
+                                readback, with type/native qualification pending.
+                              Checks: canonical cargo fmt --all -- --check0;
+                                premise515 same paths/six reviewed Rust hashes/
+                                other fields unchanged/check0. Native/compiler
+                                never started; actual RAM admission below8GiB.
+                            - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.2.3.2.2`
+                              Status: `blocked`
+                              Owner: repo engineer; next R1447 before execution.
+                              Goal: consume actual type/native result of both
+                                input owners/current alias refusal/original
+                                success/source0/worker0/both root joins/full
+                                holds/zero reports and independent readback.
+                              Blocker: fresh3>=8GiB required; first6.098038 then
+                                followup4.192490GiB/pressure1. Another rustc still
+                                present4.25GiB RSS, not ours/no interference.
+                                Fresh five-minute quiet request pending.
+                              Resume: target/mailbox-current-input_2026-11-13/
+                                run-control.py two-inputs-retry; set exact owner
+                                to this native2 before running. Node-only codegen2/
+                                default4/Cargo-j1/test-threads1/one own material
+                                job/6GiB+2 reserve/above90-three-increasing guard.
+                                Review prepared readback.py for two runtime
+                                scopes and59 fresh selected current inputs
+                                including Ready association. Initial58 copies
+                                belong to the pre-spawn proposal only.
+                                No previous quiet permission reused/full9 separate.
                       - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.3`
                         Status: `pending`
                         Goal: actual original Node/current session/lease and
@@ -44870,7 +44943,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.2.3.2` | `pending` | Wrong Call-index1 passes after actual source0/worker0: both mismatched-alias current checks refuse/unchanged history/original checks still pass/root-key joins/full holds/reports0. Next original input association2, Node/session3/native-first-cause4; physical2/current3/outer terminal/full9/public selection stay open. Cleanup current2026-11-13T00:16:58Z |
+| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.2.3.2.2` | `blocked` | Original input-owner control implementation1 formatting0 only; type/native2 blocked by RAM<8GiB/fresh quiet request pending, no compiler/VM started. Then Node/session3/native-first-cause4/outer terminal/full9/public selection. Matcher P2 separately scheduled before full9. Cleanup current2026-11-13T00:16:58Z |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -84171,3 +84244,78 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   in qualification-review.md; add its exact limit/owner/trigger there and retain
   both hook diagnostics. No code/native-result change or enforcement bypass.
 - Commit: REASONBRAID-REPAIR-1445 (leaf PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.2.3.1).
+
+
+## Commit acceptance — PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.2.3.2.1
+
+- Change record: 2026-11-13 | REASONBRAID-REPAIR-1446 | Implement two-actual-input association control; type and native validation await RAM
+- Behavior: implemented ignored native case prepares the existing second actual
+  host through public profile/operator/source/environment/channel/child/clock/
+  send/Ready APIs before original startup. A fixed cfg(test) probe substitutes
+  only its actual sent-input slot into a private alias after original source0/
+  worker0, retaining original clock/Call/jobs/cut. Assertions require both current
+  completions ReadyIncomplete at the earlier Ready/input guard, direct input
+  InputIncomplete, and unchanged history/original success/once/cut.
+  Fixture selects each runtime by actual scope, records both inputs and drains
+  both roots, including second worker0/no Execute/provider request.
+- Limits: implementation/formatting only; no Rust types or native outcomes
+  qualified. Admission refused before compiler/VM spawn. Exact expected refusal/
+  root outcomes are assertions awaiting native2, not observed results. Physical2/
+  input-Call3/current3/Node-session/native-first-cause/outer/accounting/full9/
+  selection remain open. No production behavior or authority constructor added.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — resume clean254c2bd3/main ahead167/brief0/native
+  handoff OK; previous goal turn closes wrong Call index1 and owns matcher P2
+  before full9 with qualification-review reference. Read actual input/clock/Ready
+  associations, consumer aliases/current resources, second real host budget setup,
+  public startup pipeline, native exit/root cleanup and relevant book. Own input2
+  before edits; split implementation1/native2 only after resource refusal.
+- [x] **ROOT CAUSE (WHY + WHERE)** — PreparedMailboxHostInput.check_local requires
+  actual Sent state and the identical input Arc retained by its original clock.
+  Another actual current/Sent input cannot supply that association. Need a second
+  real owner from public APIs to probe this after native observations; a fabricated
+  slot or changed sent flag would not establish the intended pointer branch.
+  Ready.check_local checks its input/Ready association before the deeper input
+  check, so whole completion refuses ReadyIncomplete. Direct input check covers
+  the clock/input branch. Production bypass not measured; native2 still pending.
+- [x] **FIX / ADDRESSED** — add CompletedInputOwnerChanged and actual source/worker0
+  cleanup routes. Retain existing foreign original intent, prepare its input/Ready
+  before original startup without Execute. Private probe checks other input current,
+  distinct actual input owners, then changes only alias input slot; original clock/
+  Call/jobs/cut assertions stay. Expected direct InputIncomplete and both current
+  checks ReadyIncomplete,
+  unchanged report/usage/answer pointer/no first failures; original checks/claims
+  remain. Scope-keyed runtime selection replaces one-directory assumption for
+  this two-owner case, records relative paths/input SHA/extent, preserves handles
+  through deeper task and explicitly joins second actual root/worker0. No fake
+  owner/registry mutation/raw descriptor or caller-data constructor exposed.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical project_env cargo fmt --all
+  -- --check exits0 after formatting the new control. Rust type/runtime validation
+  remains native2. Guarded cargo test --config
+  profile.release.package.reasonbraid-node.codegen-units=2 --verbose --release
+  --locked -j1 -p reasonbraid-node --lib original_mailbox_current_input_
+  -- --include-ignored --nocapture --test-threads=1 is refused before child spawn:
+  child_exit null/reason observation_or_run_failed09:53:26Z. No test result or
+  behavior pass claimed. No broad suites run; full9 separately deferred. Actual
+  check_guest_action_premises.py0:515 same paths/six reviewed Rust hashes (five
+  tests/one cfg(test) consumer helper), other fields/qualification IDs unchanged.
+  No Python worker source changes, no runtime permit from the static record.
+- [x] **RAM / DURABILITY** — target/mailbox-current-input_2026-11-13/
+  two-actual-inputs-jyfk6vg7/ retains actual admission/receipt/58 frozen selected
+  pre-admission proposal sources+hashes; guard-order expectations corrected
+  afterward without changing an executed result, fresh native2 freeze required.
+  First6.098038GiB/pressure1 below6GiB+2 reserve, no
+  compiler/VM spawned. Followup admission-followup.json records4.192490GiB/
+  pressure1 and read-only other rustc4355.6MiB RSS; no interference. Fresh
+  five-minute quiet request/>=8GiB/other Rust builds paused pending. Native2
+  requires fresh3>=8GiB/node-only codegen2/default4/Cargo-j1/test-threads1/
+  one own material job/above90-three-increasing guard. Prepared readback.py
+  checks two real runtime scopes/inputs, original TLS/current sources/policy/
+  journals and second cleanup witnesses after actual success; it has not run.
+- [x] **LOCKSTEP** — book/live snapshot explicitly state implementation-only,
+  native/compiler pending admission. Frontier/index/MEMORY native2 blocked;
+  keep input2/physical2/current3 active and broader scopes open. Existing matcher
+  P2 owner/qualification-review/full9 prerequisite unchanged. Derive book views/
+  normal COMMIT.md hooks/brief0/clean/native handoff before waiting. Cleanup
+  current, no push due, no other repository/process changes.
+- Commit: REASONBRAID-REPAIR-1446 (leaf PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.2.3.2.1).

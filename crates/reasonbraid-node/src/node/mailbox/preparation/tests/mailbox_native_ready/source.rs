@@ -14,6 +14,43 @@ pub(super) struct Context<'a> {
     pub policy_path: &'a Path,
     pub policy_data: &'a Value,
     pub tls: Option<&'a mut tls::TlsFixture>,
+    pub input_probe: Option<&'a crate::PreparedMailboxHostReady>,
+}
+
+pub(super) struct InputAssociationProbe {
+    pub host: crate::MailboxHostAttachment,
+    pub ready: crate::PreparedMailboxHostReady,
+    pub encoded: Vec<u8>,
+}
+
+pub(super) async fn prepare_input_association_probe(
+    intent: &crate::MailboxHostLocalIntent,
+    profile: &str,
+) -> InputAssociationProbe {
+    let host = intent.attachment();
+    let encoded = host.run().encoded_payload().to_vec();
+    let startup = intent.prepare_local_startup(profile).await.unwrap();
+    let _operator = startup.prepare_operator_sources().await.unwrap();
+    let sources = startup.prepare_source_files().await.unwrap();
+    let environment = sources.prepare_environment().await.unwrap();
+    let channel = environment.prepare_channel().await.unwrap();
+    let launch = channel.prepare_launch().await.unwrap();
+    let child = launch.start_child().await.unwrap();
+    let clock = child.receive_startup_clock().await.unwrap();
+    let input = clock.send_startup_input().await.unwrap();
+    input.check_local().await.unwrap();
+    let ready = input.receive_ready().await.unwrap();
+    ready.check_local().await.unwrap();
+    assert_eq!(ready.data().scope_id(), host.scope_id());
+    assert_eq!(
+        ready.local_execution_phase(),
+        crate::MailboxHostExecutionPhase::Unclaimed
+    );
+    InputAssociationProbe {
+        host,
+        ready,
+        encoded,
+    }
 }
 
 #[tokio::test]
@@ -196,6 +233,7 @@ pub(super) async fn assert_root_closed(
                     | ExecutionCase::CompletedSelectedCertificateReplaced
                     | ExecutionCase::CompletedWorkCertificateReplaced
                     | ExecutionCase::CompletedCallIndexChanged
+                    | ExecutionCase::CompletedInputOwnerChanged
             ) {
             0
         } else if case.uses_tls()
@@ -233,6 +271,7 @@ pub(super) async fn assert_root_closed(
             || case == ExecutionCase::CompletedSelectedCertificateReplaced
             || case == ExecutionCase::CompletedWorkCertificateReplaced
             || case == ExecutionCase::CompletedCallIndexChanged
+            || case == ExecutionCase::CompletedInputOwnerChanged
         {
             let consumer = credential.retained_consumer().unwrap();
             assert!(consumer.check_worker_completion().await.is_err());

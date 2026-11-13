@@ -3453,11 +3453,29 @@ Candidate original-host controls compare those reports against original maxima
 10/2048, require `SourceCompletionRefused`, retain the same first error and spent
 claim through cleanup, and accept no source/worker report or hold release.
 
-These new original-host controls are implementation-only: Rust syntax passes,
-but type/runtime verification is pending sufficient host RAM under
-`PEER-COLLAB.4.4.6.4.3.4.3.4.5.2.2`. The guarded run refused before starting Cargo
-or a VM. Fixture byte preservation supplies no original-host refusal proof;
-parent over-bound qualification remains open.
+Both original-host controls now compile and pass in one focused native run:
+
+| Fixed TLS case | Reported input/output | Original maximum | Original result |
+| --- | --- | --- | --- |
+| `usage-over-input` | `11 / 1` | `10 / 2048` | `SourceCompletionRefused` |
+| `usage-over-output` | `1 / 2049` | `10 / 2048` | `SourceCompletionRefused` |
+
+The actual source exits0 and its original native reader/source jobs join. Its
+physical report keeps the exact larger count, response extent and digest, while
+the original source-completion claim stays spent and returns no accepted response
+or usage tuple. The worker-completion factory returns that same retained source
+cause before claiming worker completion; its answer and first-failure getters
+remain absent. A valid physical report and source0 supply no original acceptance.
+
+Root cleanup consumes the stopped worker and every original reader/source/drain
+job before key storage closes. The same `SourceCompletionRefused` identity and
+unclamped physical report remain; Dispatch stays historical success, the full
+original root/call holds remain, and no outgoing report is created. These are
+selected input/output over-bound refusal controls under unchanged cutoffs.
+Changed-current/first-native-cause faults, outer completion/accounting and full
+verification retain separate owners. The earlier resource refusal started no
+Cargo/VM child; it supplies no test evidence. Fresh RAM admission enabled this
+actual native run without a quiet window or any deadline/cap change.
 
 #### Prepare matched anonymous header custody
 

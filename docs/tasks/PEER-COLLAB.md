@@ -40519,7 +40519,7 @@ silently promoted.
                         Node agreement and root cleanup, with no invented usage
                         from totals/details or implicit hold release.
                     - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.5.2`
-                      Status: `active`
+                      Status: `done`
                       Owner: REASONBRAID-REPAIR-1439 before changes; clean
                         52c8658a/main ahead160/brief0/native handoff OK. Previous
                         goal turn progress: actual unknown/zero original source
@@ -40573,12 +40573,31 @@ silently promoted.
                           pass; type/runtime explicitly pending child2. Book and
                           memory retain original-host qualification as unproven.
                       - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.5.2.2`
-                        Status: `blocked`
+                        Status: `done`
+                        Owner: REASONBRAID-REPAIR-1440 before native run; clean
+                          68fd2e84/main ahead161/brief0/native handoff OK. Prior
+                          goal turn is progress: implementation1 committed with
+                          provider19/TLS2/syntax and normal13-bank hooks passing,
+                          no original type/native proof claimed.
                         Blocker: host RAM2.65–2.81GiB available, below6.5GiB
                           guarded admission; requested five-minute quiet window,
                           response pending. No Cargo/VM child started. Fresh
                           admission still mandatory after confirmation; earlier
                           quiet window cannot be reused.
+                        Admission recovery2026-11-13T07:29:44Z: actual fresh
+                          14.537445/14.536835/14.536942GiB available/pressure1.
+                          Withdraw pending quiet request; current headroom removes
+                          need for that window. Same guarded runner still takes
+                          three fresh readings before Cargo, one own material job,
+                          release/codegen4/Cargo-j1/test-threads1/unchanged cuts.
+                        Result: actual guarded source0/original Node refusal
+                          controls2pass/35.14s/type compile1m29. Exact unclamped
+                          physical counts/extent/digest, first SourceCompletionRefused
+                          Arc/spent claim/no accepted source or worker DATA,
+                          key Closed/all root native joins/full holds/zero reports
+                          verified with independent47-current-source readback.
+                          No production code edit needed; parent2 closes only
+                          selected token over-bound scope, current3/first4 open.
                         Goal: compile/run actual original input11/output2049
                           controls; consume real receipt/log/native joins and
                           independently read saved SSE/physical report/holds,
@@ -44593,7 +44612,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.4.5.2.2` | `blocked` | Over-bound implementation1 passes provider19/actual TLS2/Rust syntax; type/native original refusal proof unrun. Host RAM2.65–2.81GiB below6.5 admission; quiet-window reply pending. Resume guarded original2 then current3/first-cause4; parent2/outer terminal5/full9/public selection unqualified. Cleanup current2026-11-13T00:16:58Z |
+| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.4.5.3` | `pending` | Actual original over-bound report2 passes2 source0/Node refusal controls; unchanged physical counts/first cause/spent claim/full holds/no accepted report or worker DATA, all root joins/key close. Next decompose changed-current guards3, then native-first-cause4; outer terminal5/full9/public selection separate. RAM recovered/quiet request withdrawn; cleanup current2026-11-13T00:16:58Z |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -83406,3 +83425,84 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
   handoff before waiting. No push, other repository write or artifact cleanup
   due; previous cleanup2026-11-13T00:16:58Z remains current.
 - Commit: REASONBRAID-REPAIR-1439 (leaf PEER-COLLAB.4.4.6.4.3.4.3.4.5.2.1).
+
+
+## Commit acceptance — PEER-COLLAB.4.4.6.4.3.4.3.4.5.2.2
+
+- Change record: 2026-11-13 | REASONBRAID-REPAIR-1440 | Verify original input and output over-bound source refusal with exact retained reports and joined cleanup
+- Behavior: actual original source0 and joined physical report retain input11/
+  output1 or input1/output2049 against original10/2048 maxima. Original Node
+  completion refuses SourceCompletionRefused, preserving first Arc/spent claim
+  and accepting no source response/usage tuple. Worker factory returns that same
+  source cause before its claim. Root joins/key close preserve raw physical DATA,
+  first cause/full holds/zero reports. No code repair or bound/cut change needed.
+- Limits: two selected synthetic original token over-bound controls, not full
+  feature qualification. Current guards3/native first-I/O-cause4, outer terminal/
+  report/accounting5, full9 and runtime/public selection remain open. Physical
+  report/source0 supplies no accepted worker completion, charge, unused or refund.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — resume clean68fd2e84/main ahead161/brief0/native
+  handoff OK. Previous goal turn progress: implementation1 committed, provider19/
+  TLS2/syntax and normal13-bank hooks pass, original type/native unrun. Same
+  original factory/report bounds/retained native/current/root contracts and
+  candidate controls reviewed. Child2 already owns required proof; activate it
+  before actual native command after fresh memory recovery. No dirty pivot.
+- [x] **ROOT CAUSE (WHY + WHERE)** — earlier original-over-bounds-fih2656a is
+  terminal admission refusal with child_exit null at2.651718GiB, no Cargo/VM.
+  It establishes no code/test failure. New07:29:44Z samples14.537445/14.536835/
+  14.536942GiB/pressure1 clear the real resource blocker. Withdraw pending quiet
+  request; runner re-admits fresh, never reuses older quiet approval. Source
+  report bounds and first-cause/once logic remain original production code.
+- [x] **FIX / ADDRESSED** — execute committed implementation unchanged through
+  same original held TLS/fixed source/Call/Node/SQL/budget/Dispatch/key/native
+  reader/source wait. Independent cfg(test) observation compares real retained
+  counts/extent/digest only; it cannot create a report or owner. Both original
+  token excesses refuse with exact SourceCompletionRefused before received flag,
+  preserving absent accepted getters and worker prerequisite refusal. No Rust,
+  Python, source-manifest or runtime/selection code changed in this leaf.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical project_env cargo test
+  --release --locked -j1 -p reasonbraid-node --lib original_mailbox_over_bound_usage_
+  -- --include-ignored --nocapture --test-threads=1 exits0:2pass/35.14s/
+  329filtered/build1m29/codegen4. Same original receive future pending while TLS
+  held; release/consume actual fixture, source0/reader/source native joins, exact
+  unclamped report, first SourceCompletionRefused Arc/current recheck/spent
+  completion claim/no accepted source getters. Worker factory returns same source
+  Arc before claim, incomplete/no answer/no invented worker failure. Root
+  cleanup returns source InvalidData, actual worker1/all registered source/
+  reader/drain/root jobs join/key Closed; same first Arc and physical report
+  remain, Dispatch historical success/full holds/zero outgoing reports. No
+  source edit after pass or unchanged earlier bank repeated; full9 deferred.
+- [x] **CLAIM CHECK** — full completed child0 receipt/log/47 pre-run frozen
+  sources+hashes/admission/events/readback.py/readback.log/independent-readback.json
+  retained at target/mailbox-over-bound-usage_2026-11-13/native-original-refusal-999lyazz/,
+  actual07:30:24–07:32:33Z. Independent readback0 checks every current source
+  equals executed copy, actual saved SSE has typed11/1 or1/2049/consistent totals,
+  exact raw physical report and response digest match both native witnesses.
+  Input-over response2028/SHA
+  d92e9d132f8a8e6397a0da1484da8f13aec4c86cee29a6da85d8048575908740;
+  output-over2036/SHAc5a8f0b4867be8b08be5f10fc6f517fa4ab80c823ed57951aba9cd7ac1beef03.
+  Both actual full394410-byte original envelope/65536 opaque input and exact
+  489416-byte TLS1.3 POST/auth/body/host/path match; one held response release/
+  write/no disconnect/error/timeout/source-error log, child/threads/lookup empty
+  consumed. Original+foreign journals keep full root1/10/2048/60 and call
+  1/10/2048/40/2097152/2097152, one intent/zero reports/same command/distinct
+  attempts. One excess dimension with other valid and source0 distinguishes
+  original bound refusal from malformed wire; exact retained counts falsify
+  silent clamping while absent original getters falsify DATA as acceptance.
+- [x] **RAM / PREMISES** — actual job admission14.290710/14.290176/14.314194GiB
+  above6GiB+.5 reserve, one own material job/release/codegen4/Cargo-j1/
+  test-threads1, above90-three-increasing guard.127 samples40.352758–57.016246%
+  used/pressure1/no trend stop. No quiet window held; job terminal07:32:33Z.
+  Existing reviewed source-premise514/worker107/source50 records and code bytes
+  remain unchanged from R1439; current47-source readback0, no static DATA
+  promoted to runtime/source/selection permission. Cached strip PID33734 warning
+  stays historical; no fresh compiler/loader failure.
+- [x] **LOCKSTEP** — book/live snapshot replace implementation-only pending
+  original proof with actual selected refusal/first-Arc/raw report/full-hold/
+  joined cleanup scope and examples. Remove ageing fixture-bank count while
+  retaining its concrete qualified behaviors. Parent over-bound2/verification
+  child2 done, composed5 stays active; frontier/index/MEMORY.md next decompose
+  changed-current3 before native first-cause4/outer5/full9/public selection.
+  Derive book views/normal COMMIT.md workflow/brief0/native handoff. Cleanup
+  current/no push/other repository write; quiet request withdrawn.
+- Commit: REASONBRAID-REPAIR-1440 (leaf PEER-COLLAB.4.4.6.4.3.4.3.4.5.2.2).

@@ -136,10 +136,13 @@ dimensions remain None despite nonzero totals/details, integer0/0 stays reported
 zero, source0/current original agreement and exact response digest match.
 Historical counts survive root/key close while current agreement refuses;
 actual worker cleanup1/all joins/full holds/zero reports, no worker acceptance
-or refund. Fixed input/output over-bound fixture support and candidate original
-refusal controls are implemented; provider/actual TLS/syntax checks pass, with
-Rust type/native verification blocked by RAM admission. No original over-bound
-refusal qualification is claimed. Changed-current/first-cause scopes remain open.
+or refund. Two selected original over-bound controls now compile/pass: actual
+source0/native report retains input11 or output2049 against maxima10/2048,
+original Node refuses SourceCompletionRefused/same first cause/spent claim/no
+accepted source or worker DATA. Root joins/key Closed preserve unclamped physical
+report/full holds/zero outgoing reports. Fresh RAM admission clears the earlier
+resource blocker without a quiet window; changed-current/first-cause scopes
+remain open.
 A physical worker answer/lifecycle/EOF assembler now passes three actual
 Python/private-pipe controls, including full65536 answer/named/failure-only DATA,
 strict malformed/truncated/extra/context refusals and same-cut final EOF/stop.
@@ -165,7 +168,7 @@ recursive request validation during answer writes is repaired with full semantic
 boundary checks and current physical/binding guards at every fragment; request/
 Call mutation controls refuse after the first frame. Composed faults, outer
 terminal and full qualification remain separately owned. The armed/held TLS
-fixture passes ten native client controls with
+fixture control bank passes with
 valid private CA, exact full diagnostic body, EOF/thread/socket/child cleanup and
 fresh lookup; it reads no selected provider key and mints no production owner.
 Legacy Rust TLS launcher now retains a fresh private lookup through the actual

@@ -39,6 +39,45 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     write_node_channel_schemas and core envelope/work writers regenerate tracked
     schemas; include_str consumers prevent simply deleting their local copies.
 
+- ID: `GENERATED-ARTIFACTS.2.1`
+  Status: `pending`
+  Goal: migrate the two current core envelope schema outputs to ignored local
+    generation and remove compile-time golden dependencies. Preserve wire types,
+    useful authority/fixture/schema checks and byte-identical current exports.
+    Reconcile ROADMAP §19.1 in a source-only departure record before edits.
+  Acceptance: cold core envelope tests and explicit export pass without tracked
+    current output files; exported schemas match the retained pre-change bytes.
+  Priority: next after the clean cleanup commit; no historical/frozen migration.
+
+- ID: `GENERATED-ARTIFACTS.2.2`
+  Status: `pending`
+  Goal: migrate server command-body/catalogue and read-schema outputs/consumers,
+    preserving operation coverage, client paths and explicit export recipes.
+  Acceptance: focused command/read schema and description controls plus cold
+    generation pass, with generated destinations ignored and untracked.
+
+- ID: `GENERATED-ARTIFACTS.2.3`
+  Status: `pending`
+  Goal: migrate current channel-message/work-payload generation and consumers
+    while retaining meaningful wire/description/compatibility controls.
+  Acceptance: focused current-channel controls and exact export comparison pass;
+    historical contracts remain owned by2.4 with no implied replay qualification.
+
+- ID: `GENERATED-ARTIFACTS.2.4`
+  Status: `pending`
+  Goal: recover source-driven recipes for frozen historical envelope/channel
+    schemas, preserve unique required inputs and verify exact replay before
+    removing tracking. Disclose any unavailable historical replay honestly.
+  Acceptance: each removed historical output has an authored source/recipe and
+    an actual replay result or a specific unresolved blocker; no fabricated data.
+
+- ID: `GENERATED-ARTIFACTS.2.5`
+  Status: `pending`
+  Goal: integrate schema export recipes, cold-checkout builds, client docs and
+    CI artifact distribution so external implementers can obtain contracts.
+  Acceptance: focused build/export/publication controls pass without tracked
+    generated schemas. Final broad verification remains separately owned by6.
+
 - ID: `GENERATED-ARTIFACTS.1.1`
   Status: `done`
   Goal: preserve the portable spine's optional book dependency, carry the source-only
@@ -70,21 +109,52 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Priority: publication hold; current source publication remains blocked here.
 
 - ID: `GENERATED-ARTIFACTS.5`
-  Status: `pending`
+  Status: `done`
   Goal: perform the due daily safe artifact cleanup, overwrite the cleanup record,
     and check README/claim/containment donor revisions as read-only inputs.
   Priority: this session after the active source-only workflow repair.
+
+- ID: `GENERATED-ARTIFACTS.4.1`
+  Status: `pending`
+  Goal: preserve or explicitly replace canonical history retrieval before any
+    filtered-history candidate or publication. Rotation notices name predecessor
+    commit/blob identities; rewriting ancestors invalidates those addresses.
+  Diagnosis: rotate_changelog.render_footer emits `git show <commit>:<ledger>`;
+    current CHANGELOG names predecessor e4d89b309372931989fc63f6a73fec449b4f8159.
+    Local origin/main already contains all four derived documentation views.
+    Tip deletion alone therefore does not resolve published artifact lineage,
+    and an uncoordinated filter could strand authored ledger history.
+  Acceptance: a concrete reviewed history plan demonstrates source/document
+    retrieval after filtering, preserves authored work and unique source data,
+    and identifies any unavailable historical replay. No published rewrite
+    without explicit coordination and authority; generated maps stay out of Git.
+  Priority: P1 dependency of4, before candidate acceptance or publication.
+
+- ID: `GENERATED-ARTIFACTS.6`
+  Status: `pending`
+  Goal: after source-only implementation and history-candidate preparation,
+    run the full clean regeneration/checkpoint/gates before any authorized
+    publication, then consume actual remote CI. Request a quiet host if needed.
+  Acceptance: actual complete logs/native receipts and clean source-only index;
+    distinguish unavailable historical replay and every unqualified feature.
+  Priority: deferred verification; activate only after2/3 and history preparation4.
 
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.5` | `pending` | Finish overdue cleanup/policy review before schema work. |
-| 2 | `GENERATED-ARTIFACTS.2` | `pending` | Preserve schema consumers while removing generated goldens. |
-| 3 | `GENERATED-ARTIFACTS.3` | `pending` | Producer-based classification preserves authored work. |
-| 4 | `GENERATED-ARTIFACTS.4` | `pending` | Required before any publication. |
-| 5 | `GENERATED-ARTIFACTS.1.1` | `done` | Portable gate/scaffold and hook-helper control reach repaired. |
-| 6 | `GENERATED-ARTIFACTS.1` | `done` | Local views are untracked and regenerated; declared index safety enforced. |
+| 1 | `GENERATED-ARTIFACTS.2.1` | `pending` | First bounded current-schema migration after clean cleanup commit. |
+| 2 | `GENERATED-ARTIFACTS.2.2` | `pending` | Server command/read outputs. |
+| 3 | `GENERATED-ARTIFACTS.2.3` | `pending` | Current channel outputs. |
+| 4 | `GENERATED-ARTIFACTS.2.4` | `pending` | Source-driven historical replay before removal. |
+| 5 | `GENERATED-ARTIFACTS.2.5` | `pending` | Cold builds, docs and external artifact distribution. |
+| 6 | `GENERATED-ARTIFACTS.3` | `pending` | Producer-based proof/source-snapshot classification preserves authored work. |
+| 7 | `GENERATED-ARTIFACTS.4.1` | `pending` | Preserve canonical retrieval before history rewriting. |
+| 8 | `GENERATED-ARTIFACTS.4` | `pending` | Inspect unpublished history and coordinate published rewrites. |
+| 9 | `GENERATED-ARTIFACTS.6` | `pending` | Full verification after implementation, before publication. |
+| 10 | `GENERATED-ARTIFACTS.5` | `done` | Due cleanup/policy review completed; no safe deletion candidates. |
+| 11 | `GENERATED-ARTIFACTS.1.1` | `done` | Portable gate/scaffold and hook-helper control reach repaired. |
+| 12 | `GENERATED-ARTIFACTS.1` | `done` | Local views untracked/regenerated; declared index safety enforced. |
 
 ## Decisions
 
@@ -123,5 +193,18 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **FIX / ADDRESSED** — make only the optional book dependency conditional, register index safety universally, ship policy/checker and executable mode through NEUTRAL, and include .githooks in source-name/control selection. Actual helper-only probe now selects exactly test_generated_artifacts.py. `check_scaffold_coverage.sh`0 and its self-test pass; ROUTE-CONTROL0 keeps the authored assertion attached to the universal registration.
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_workflow_gate.py`: rc=0, 3 tests, OK; this includes a present producer's exit9 stopping checks and the absent producer reaching an actual failing doctrine. The same command with `--run test_generated_artifacts.py`: rc=0, 5 tests, OK. `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --self-test`: rc=0, script/hook/import/native/dotted-name cases pass. No Rust change in this follow-up;1's native docs command controls remain the applicable result. Normal commit hooks remain required.
 - [x] **LOCKSTEP** — universal registry/mirror, policy routing/adjudication, scaffold list, book contributor contract, task record and MEMORY.md updated. Source-only artifact scope and separate publication hold remain explicit; no other repository was modified.
-- [x] **COMMIT INTEGRITY** — initial follow-up hook returns1 only because this record abbreviates its actual native results without a recognized signature. All other26 checks pass, including the full self-test bank and five affected Python modules. Add the actual commands/rc=0 above; retain original log at target/source-only-policy_2026-11-18/commit-portability.log and retry the normal hook. No gate change or bypass.
+- [x] **COMMIT INTEGRITY** — initial follow-up hook returns1 only because this record abbreviates its actual native results without a recognized signature. All other26 checks pass, including the full self-test bank and five affected Python modules. Add the actual commands/rc=0 above; retain original log at target/source-only-policy_2026-11-18/commit-portability.log and retry the normal hook. Final retry returns0/all27 doctrines green/five affected Python modules pass; commitc17b4107, brief0/untracked and clean. Final log: target/source-only-policy_2026-11-18/commit-portability-final.log. No gate change or bypass.
 - Commit: REASONBRAID-POLICY-0002 (leaf GENERATED-ARTIFACTS.1.1).
+
+## Change record — GENERATED-ARTIFACTS.5
+
+- Change record: 2026-11-18 | REASONBRAID-CLEANUP-0017 | Complete the overdue guarded artifact review
+- Behavior: Refresh the cleanup clock after the existing November 6 driver/November 8 public recipe checks PG, browser/console fixtures, all six legacy/current Rust output roots, and top-level bin/log names. Retain everything because the guarded censuses prove no safe deletion candidate. Read-only source-policy review finds no donor revision to adopt. Split schema migration into bounded source-owned leaves, with final broad verification separately deferred.
+- Limits: No deletion, full-volume audit, payload-integrity assertion, runtime promotion or complete artifact-remediation claim. The source-only policy repair continues; generated schemas, proof/source snapshots and old history remain separately owned. A historical running receipt is already retained host-crash evidence in PEER-COLLAB, not a new live-process finding.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — previous cleanup clock 2026-11-13 is overdue at November 18 startup. Existing public recipe now runs from clean c17b4107 through canonical project_env, using only a fresh target/cleanup_2026-11-18/review-4qmozwy8/ namespace and native read-only process visibility.
+- [x] **ROOT CAUSE / SCOPE** — retained fixtures are protected by actual census predicates, not filenames/age. Public PG output: 386 clusters/7,854,956,786 bytes; retirable 0/kept 386, no stray within its declared depth-2 bases. Complete KEEP reason census finds 256 reduced receipt sets and 130 cited clusters, one also retaining the known running crash receipt. Its exact run-n0u5sj_7 ownership/disposition is already recorded in PEER-COLLAB's October 8 host-crash recovery; no stale PID is signaled.
+- [x] **ADDRESSED** — native `python3 -B scripts/census_pg_test_clusters.py`: rc=0; `python3 -B scripts/census_retained_fixtures.py --population browser --population console`: rc=0, 22 browser plus 18 console fixtures, zero reducible payload. Both Rust/root listings: rc=0, empty stderr, NUL-terminated; 2283 incremental bin paths and 2610 top-level target paths (2609 logs/1 bin) retained. All six roots present; removed 0 paths/0 bytes. Completion 2026-11-18T20:43:02Z.
+- [x] **NO REGRESSION** — all four actual receipts exit 0; independent readback of every retained stdout/stderr verifies lengths/SHA256, empty stderr and NUL extents. The tracked driver and guards are unchanged. README policy neutral bodies both hash c8b8505acff189ff05cb01c4829142ebf7a270918a00e09f8931cca61d56cc19; claim-policy copies are byte-equal; containment-guide hash 8f77fa39c9bcb9cfc43166259a627a6ced64682030088400b727dccc5d674a53 matches the adopted record. No other-repository write or historical replay was performed.
+- [x] **LOCKSTEP** — overwrite docs/ARTIFACT_CLEANUP.md, correct the dated book cleanup description, update this task's frontier and MEMORY.md. Raw reports stay ignored; retain the existing authored driver/recipe. Full checkpoint remains deferred to `.6` after implementation; normal commit integrity remains active.
+- Commit: REASONBRAID-CLEANUP-0017 (leaf GENERATED-ARTIFACTS.5).

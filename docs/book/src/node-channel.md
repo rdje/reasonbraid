@@ -146,9 +146,14 @@ to channel7 plus only the optional call count; its lightweight
 `python3 -B scripts/project_env.py cargo test -p reasonbraid-core --lib write_channel_8_work_schemas -- --ignored`
 command exports just the two work payloads, without requiring the other fourteen
 files. The [response strictness limitation](protocol.md#the-two-protocols)
-remains an open contract repair. Version7's messages and work payloads are frozen
-in `node-channel/7/`.
-The older6/5 publications remain in their directories for historical evidence.
+remains an open contract repair. Version7's messages and work payloads are
+regenerated into ignored `node-channel/7/` with the
+`write_historical_channel_7_schemas` recipe in the protocol guide. Their authored
+source profile is preserved separately from current message fields and shared
+with the compatibility tests. Exact publication replay and cold compilation of
+the affected PostgreSQL test suites pass; live window qualification remains
+subject to the limits above. The older6/5 publications still supply historical
+comparisons while their source migration proceeds.
 
 ### Every request is bounded
 

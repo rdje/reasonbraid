@@ -73,6 +73,7 @@ python3 -B scripts/project_env.py cargo test -p reasonbraid-core --lib write_his
 python3 -B scripts/project_env.py cargo test -p reasonbraid-server --lib write_command_schemas -- --ignored
 python3 -B scripts/project_env.py cargo test -p reasonbraid-server --lib write_read_schemas -- --ignored
 python3 -B scripts/project_env.py cargo test -p reasonbraid-server --lib write_node_channel_schemas -- --ignored
+python3 -B scripts/project_env.py cargo test -p reasonbraid-server --lib write_historical_channel_7_schemas -- --ignored
 ```
 
 The core envelope and server schema controls compile and run without the
@@ -81,9 +82,14 @@ ignored export, regenerated from preserved pre-extension declarations in
 `crates/reasonbraid-core/src/envelope/v0_4.rs`. Its vocabulary, required fields
 and rejection of extension/authority fields have focused controls. The generated
 bytes reproduce the old publication; this is no replay of the old server binary.
-Historical channel schema inputs remain necessary until their source migration
-is complete. Authored vocabulary, requiredness and strictness checks cover
-command/read contracts; the server also checks operation/endpoint coverage,
+Channel `7` is also generated from preserved authored declarations in
+`crates/reasonbraid-server/src/node_channel/schema_history/v7.rs`, shared with
+its unit and integration-test consumers. The sixteen exports reproduce the old
+publication exactly. The two affected PostgreSQL suites compile without those
+JSON files; this does not establish live PostgreSQL/window qualification.
+Historical channel `6`/`5` JSON inputs remain necessary until their source
+migration is complete. Authored vocabulary, requiredness and strictness checks
+cover command/read contracts; the server also checks operation/endpoint coverage,
 public descriptions and the command example. The explicit writers
 locate the current repository at runtime and retain the listed paths. Historical
 schema controls still use their frozen publications while their source-only
@@ -96,8 +102,8 @@ version or its compatibility window.
 | The command envelope, `reasonbraid/0.4`, regenerated from preserved historical source | `crates/reasonbraid-core/schema/0.4/command-envelope.schema.json` |
 | Each command's body, and the catalogue of operations | `crates/reasonbraid-server/schema/command/` (`thread.create.schema.json` … `thread.cancel.schema.json`, `catalogue.json`) |
 | The node channel's 14 messages, version `8` | `crates/reasonbraid-server/schema/node-channel/` (`enroll-request` … `heartbeat-response`) |
-| The node channel's 14 messages and two work payloads, version `7`, frozen as published | `crates/reasonbraid-server/schema/node-channel/7/` |
-| The work a node is handed and the report it sends back, the two payloads inside the channel's commands and events, current channel `8` (with frozen7 copies beside it) | `crates/reasonbraid-server/schema/node-channel/` (`work-item`, `work-report`); [the node channel](node-channel.md#the-work-a-node-is-handed-and-what-it-reports) explains them |
+| The node channel's 14 messages and two work payloads, version `7`, regenerated from historical source | `crates/reasonbraid-server/schema/node-channel/7/` |
+| The work a node is handed and the report it sends back, the two payloads inside the channel's commands and events, current channel `8` (with historical7 exports beside it) | `crates/reasonbraid-server/schema/node-channel/` (`work-item`, `work-report`); [the node channel](node-channel.md#the-work-a-node-is-handed-and-what-it-reports) explains them |
 | A thread's event history, as the events read serves it | `crates/reasonbraid-server/schema/reads/thread-events.schema.json` |
 
 ⚠️ `crates/reasonbraid-core/schema/committed-event.schema.json` describes a

@@ -54,6 +54,22 @@ mod tests {
     use serde_json::json;
 
     #[test]
+    fn schema_writer_refuses_parent_root_and_file_path_escapes() {
+        for directory in ["", "/", "..", "node-channel/../reads"] {
+            assert!(std::panic::catch_unwind(|| {
+                write_schema(directory, "schema.json", &Value::Null);
+            })
+            .is_err());
+        }
+        for name in ["", "/schema.json", "../schema.json", "nested/schema.json"] {
+            assert!(std::panic::catch_unwind(|| {
+                write_schema("node-channel/7", name, &Value::Null);
+            })
+            .is_err());
+        }
+    }
+
+    #[test]
     fn object_contract_refuses_wrong_fields_requiredness_type_and_strictness() {
         let valid = json!({
             "type": "object", "additionalProperties": false,
@@ -143,26 +159,32 @@ pub(crate) fn assert_object_contract(schema: &Value, fields: &[&str], required: 
 }
 
 /// Export one ignored server schema from the current checkout at runtime.
-/// Only simple directory/file names are accepted. Refuse symlinks, nested Git
-/// repositories and (on Unix) other volumes in this trusted source tree.
+/// Only relative normal directory components and a simple file name are accepted.
+/// Refuse symlinks, nested Git repositories and (on Unix) other volumes in this
+/// trusted source tree.
 /// This is a local developer writer, not protection against concurrent mutation.
 pub(crate) fn write_schema(directory: &str, name: &str, value: &impl serde::Serialize) {
     #[cfg(unix)]
     use std::os::unix::fs::MetadataExt;
     use std::path::{Component, Path};
 
-    for name in [directory, name] {
-        let mut components = Path::new(name).components();
-        assert!(
-            matches!(components.next(), Some(Component::Normal(_))) && components.next().is_none()
-        );
-    }
+    assert!(
+        !directory.is_empty()
+            && Path::new(directory)
+                .components()
+                .all(|component| matches!(component, Component::Normal(_)))
+    );
+    let mut filename = Path::new(name).components();
+    assert!(matches!(filename.next(), Some(Component::Normal(_))) && filename.next().is_none());
     let root = reasonbraid_core::repository_root().expect("run the exporter inside the repository");
     #[cfg(unix)]
     let source_device = std::fs::metadata(&root).unwrap().dev();
     let mut path = root;
-    for component in ["crates", "reasonbraid-server", "schema", directory] {
-        path.push(component);
+    let components = Path::new("crates/reasonbraid-server/schema")
+        .components()
+        .chain(Path::new(directory).components());
+    for component in components {
+        path.push(component.as_os_str());
         let metadata = match std::fs::symlink_metadata(&path) {
             Ok(metadata) => metadata,
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => {

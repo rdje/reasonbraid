@@ -94,9 +94,15 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Priority: first bounded historical slice after the clean .2.3 commit.
 
 - ID: `GENERATED-ARTIFACTS.2.4.2`
-  Status: `pending`
+  Status: `done`
   Goal: recover and preserve authored channel 7 message/payload contract sources,
     migrate their consumers and verify exact replay before removing outputs.
+    Extend the test-only server writer for checked relative subdirectories,
+    preserving existing simple destinations and adding focused invalid-path
+    controls. Share the pure preserved-source profile with node_channel and
+    node_enrollment integration consumers; cold-compile those targets without
+    historical JSON. Live PG/window execution remains deferred to6. Keep original
+    publication bytes locally for exact comparison.
   Acceptance: cold focused compatibility/publication controls and exact replay
     pass without tracked channel 7 JSON; any missing source has an explicit owner.
 
@@ -222,7 +228,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.2.4.2` | `pending` | Recover authored channel7 sources and replay before removing its outputs. |
+| 1 | `GENERATED-ARTIFACTS.2.4.3` | `pending` | Recover channel6 sources and exact replay before removing its outputs. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -350,3 +356,18 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **RAM / CUSTODY** — three fresh native samples give at least 12.100 GiB available, above 8 GiB admission (6 GiB expected plus 2 GiB reserve); one own Cargo job at a time, j1 / package codegen 2 / default 4 / test threads 1. Cold/export 10/4 observations peak 52.17/49.79% used, completed/native 0, no rising-above-90% intervention and no quiet window held. All own jobs consumed; retained outputs remain ignored on the repository volume.
 - [x] **LOCKSTEP** — decompose historical work into four bounded leaves; advance this tree/frontier, MEMORY.md and task index to .2.4.2. Correct the protocol recipe/table, original envelope decision's obsolete golden workflow and source-only decision. Authored historical inputs stay in Git, generated JSON/proofs stay out. Normal commit/brief-clear/clean-tree boundary precedes the next leaf; no publication or history rewrite.
 - Commit: REASONBRAID-POLICY-0006 (leaf GENERATED-ARTIFACTS.2.4.1).
+
+## Change record — GENERATED-ARTIFACTS.2.4.2
+
+- Change record: 2026-11-18 | REASONBRAID-POLICY-0007 | Replay channel7 schemas from preserved authored contracts
+- Behavior: Preserve the pre-channel8 message/work-item declarations in a pure test-only source profile; reuse the existing versioned core WorkReportV7 contract. Unit comparisons and both PostgreSQL test consumers generate version7 schemas directly instead of embedding JSON. Keep the published paths and exact bytes through an explicit historical writer. Support checked relative export subdirectories while retaining simple current destinations. Untrack/ignore all sixteen historical7 outputs only after exact replay and cold consumer compilation pass.
+- Limits: Schema/type/export controls and cold compilation only. No live PostgreSQL/window, old-server binary, upgrade or runtime qualification claim; full execution remains deferred to .6 and the saved feature owners. Current wire types, server/node APIs, protocol versions and authorization are unchanged. Historical6/5 migration remains .2.4.3/.2.4.4; distribution .2.5, response repair .2.6 and proof/history remediation remain required. Four existing node-library warnings remain .6.1. Local writers assume a trusted tree without concurrent mutation.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — git log shows one version7 publication freeze, 6abd87cb. Its predecessor 5dd969899ccef3707d254554b914f04bcd0eadd4 retains authored node-channel source blob 8f034e1ac653acc73839245daa4471439604b6f6 and work source blob 77f85107fd11a65693880bfc563af431a0a50e86. The original sixteen JSON files are verified against HEAD and retained locally under target/historical-channel7-source-only_2026-11-18/replay-a19tjk50/originals/. All 24 selected declaration/transform blocks are preserved, apart from two explicit auxiliary Serialize derives; no schema-to-code conversion or generated Rust input.
+- [x] **ROOT CAUSE (WHY + WHERE)** — node_channel.rs plus tests/node_channel.rs and tests/node_enrollment.rs embed historical7 outputs. Source profiles must be shared with integration crates without pulling in unit-only writers/controls, so the profile and its tests are separate files. The old report golden equality becomes authored three-variant/field/usage controls; historical work-item comparison now uses the preserved7 declaration rather than today's WorkItem. No generated output is treated as source.
+- [x] **FIX / ADDRESSED** — add the pure preserved profile and source-driven getter/export, migrate every discovered 7 JSON consumer, and extend the shared writer to normal relative directory components with a simple filename. Keep volume, symlink and nested-repository checks. First native profile run exposes unread PollRequest fields; auxiliary test-only serializers on poll/enrollment requests allow clean cross-target reuse without warning suppression or publication changes. Final builds emit only the four previously owned node warnings. Exact replay still matches every original byte.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical project_env cargo test --config profile.test.codegen-units=4 --config profile.test.package.reasonbraid-server.codegen-units=2 --config profile.test.package.reasonbraid-core.codegen-units=2 -p reasonbraid-server -j1 with --test node_channel --test node_enrollment --no-run returns native rc=0 and produces both executables with all sixteen 7 files absent. This is compilation, not skipped/passing live tests. Final --lib filters node_channel::schema_history::v7_tests:: and node_channel::published_schemas:: return native rc=0: 2/4 pass, 0 fail, one ignored writer each. Exact ignored historical7/current 8 writers each pass 1/native 0; sixteen 7 exports total 47,203 bytes and equal originals byte-for-byte, while all sixteen current 8 files stay unchanged. Full final logs/receipts/comparison: target/historical-channel7-source-only_2026-11-18/final-cold-0j045t8m/. Canonical cargo fmt --all -- --check rc=0; complete-index artifact checker rc=0 after untracking. No Rust implementation edit follows final validation.
+- [x] **FALSIFICATION / CHECK** — focused published::tests:: -- --nocapture --test-threads=1 returns native 0, 3 pass: eight invalid directory/filename inputs visibly panic before filesystem traversal, five malformed schema contracts still fail their expected assertions, valid contract/description controls pass. Historical7 report controls refuse planted calls in both result and failure usage; keep all three strict variants and the three legacy usage dimensions. Actual full initial logs/receipts: target/historical-channel7-source-only_2026-11-18/focused-ouhiosbm/. After safely removing only verified generated files and their empty 7 directory, the exact historical writer recreates the directory and all sixteen exact outputs, native 0 / 1 pass; full log/receipt at target/historical-channel7-source-only_2026-11-18/missing-directory-mrxdrvfc/.
+- [x] **RAM / CUSTODY** — native three-sample available minima 10.832 GiB initial / 11.012 GiB final-cold / 11.591 GiB missing-directory, above 8 GiB admission (6 GiB expected plus 2 GiB reserve). Cargo -j1 / package codegen 2 / default 4 / test threads 1; one own material job at a time. Final consumer/source runs 61/49 observations peak 61.02/76.89% used; completed/native 0 with no rising-above-90% intervention. All own jobs consumed, no quiet window held; captures/outputs remain ignored on the repository volume. Normal source-path/volume/Git-boundary checks precede publication writes.
+- [x] **LOCKSTEP** — advance this tree/frontier, MEMORY.md and task index to .2.4.3; update protocol/node-channel recipes and source-only/publication decisions. Source/profile/control files are authored inputs; outputs/proofs remain ignored. Historical0.4/7 generation is current-toolchain replay, with remaining history and qualification work explicit. Normal commit/empty brief/clean-tree boundary precedes channel6; no push or history rewrite.
+- Commit: REASONBRAID-POLICY-0007 (leaf GENERATED-ARTIFACTS.2.4.2).

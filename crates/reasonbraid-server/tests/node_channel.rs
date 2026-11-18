@@ -16,6 +16,9 @@
 //! renew the lease, a newer handshake fences the old token, and expiry flips
 //! presence to `offline` and refuses channel traffic.
 
+#[path = "../src/node_channel/schema_history/v7.rs"]
+mod channel_7_schema_source;
+
 #[path = "support/mod.rs"]
 mod pg_test_support;
 
@@ -1668,22 +1671,13 @@ async fn handshake_rejects_version_mismatch_and_unknown_fields() {
     server.crash();
 }
 
-/// Version 7's published schema for `message`, frozen as it was published.
+/// Version 7's schema for `message`, generated from preserved authored contracts.
 fn frozen_version_7(message: &str) -> Value {
-    let text = match message {
-        "handshake-response" => {
-            include_str!("../schema/node-channel/7/handshake-response.schema.json")
-        }
-        "rotate-response" => include_str!("../schema/node-channel/7/rotate-response.schema.json"),
-        "poll-response" => include_str!("../schema/node-channel/7/poll-response.schema.json"),
-        "events-receipt" => include_str!("../schema/node-channel/7/events-receipt.schema.json"),
-        "ack-response" => include_str!("../schema/node-channel/7/ack-response.schema.json"),
-        "heartbeat-response" => {
-            include_str!("../schema/node-channel/7/heartbeat-response.schema.json")
-        }
-        other => panic!("no frozen version-7 schema is read for `{other}`"),
-    };
-    serde_json::from_str(text).expect("a frozen schema is JSON")
+    let (_, schema) = channel_7_schema_source::schemas()
+        .into_iter()
+        .find(|(name, _)| *name == message)
+        .unwrap_or_else(|| panic!("no version-7 schema source for `{message}`"));
+    serde_json::to_value(schema).unwrap()
 }
 
 /// `answer` holds exactly the vocabulary of `message`'s frozen version-7 schema:

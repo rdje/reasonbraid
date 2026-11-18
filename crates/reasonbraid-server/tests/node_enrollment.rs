@@ -10,6 +10,9 @@
 //! `the_enrolment_serves_one_version_back` covers both vocabularies, incompatible
 //! versions and legacy-key removal. These tests skip without `DATABASE_URL`.
 
+#[path = "../src/node_channel/schema_history/v7.rs"]
+mod channel_7_schema_source;
+
 #[path = "support/mod.rs"]
 mod pg_test_support;
 
@@ -317,10 +320,11 @@ async fn the_enrolment_serves_one_version_back() {
     let base = server.base();
     let client = reqwest::Client::new();
     let (tenant, alice) = bootstrap_admin(&client, &base).await;
-    let frozen: Value = serde_json::from_str(include_str!(
-        "../schema/node-channel/7/enroll-response.schema.json"
-    ))
-    .unwrap();
+    let (_, frozen) = channel_7_schema_source::schemas()
+        .into_iter()
+        .find(|(name, _)| *name == "enroll-response")
+        .unwrap();
+    let frozen = serde_json::to_value(frozen).unwrap();
     for (version, node_id) in [
         (7, "nod_00000000-0000-7000-8000-000000000751"),
         (8, "nod_00000000-0000-7000-8000-000000000852"),

@@ -71,6 +71,9 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sqlx::{PgPool, Postgres};
 
+#[cfg(test)]
+mod schema_history;
+
 /// The node channel's wire protocol version. History, as
 /// `docs/book/src/node-channel.md` states it: 1 the cursor-resuming channel
 /// (`PHASE-0.3.2`); 2 the key-proof handshake, fencing-token leases and heartbeats
@@ -3737,66 +3740,9 @@ mod published_schemas {
         ]
     }
 
-    /// Version7's exact published envelope shapes, retained for the window.
-    fn frozen_version_7() -> Vec<(&'static str, &'static str)> {
-        vec![
-            (
-                "enroll-request",
-                include_str!("../schema/node-channel/7/enroll-request.schema.json"),
-            ),
-            (
-                "enroll-response",
-                include_str!("../schema/node-channel/7/enroll-response.schema.json"),
-            ),
-            (
-                "handshake-request",
-                include_str!("../schema/node-channel/7/handshake-request.schema.json"),
-            ),
-            (
-                "handshake-response",
-                include_str!("../schema/node-channel/7/handshake-response.schema.json"),
-            ),
-            (
-                "rotate-request",
-                include_str!("../schema/node-channel/7/rotate-request.schema.json"),
-            ),
-            (
-                "rotate-response",
-                include_str!("../schema/node-channel/7/rotate-response.schema.json"),
-            ),
-            (
-                "events-request",
-                include_str!("../schema/node-channel/7/events-request.schema.json"),
-            ),
-            (
-                "events-receipt",
-                include_str!("../schema/node-channel/7/events-receipt.schema.json"),
-            ),
-            (
-                "ack-request",
-                include_str!("../schema/node-channel/7/ack-request.schema.json"),
-            ),
-            (
-                "ack-response",
-                include_str!("../schema/node-channel/7/ack-response.schema.json"),
-            ),
-            (
-                "poll-request",
-                include_str!("../schema/node-channel/7/poll-request.schema.json"),
-            ),
-            (
-                "poll-response",
-                include_str!("../schema/node-channel/7/poll-response.schema.json"),
-            ),
-            (
-                "heartbeat-request",
-                include_str!("../schema/node-channel/7/heartbeat-request.schema.json"),
-            ),
-            (
-                "heartbeat-response",
-                include_str!("../schema/node-channel/7/heartbeat-response.schema.json"),
-            ),
-        ]
+    /// Version7's contract is preserved as authored source and regenerated locally.
+    fn frozen_version_7() -> Vec<(&'static str, Schema)> {
+        schema_history::v7::messages()
     }
 
     /// What version 6 changed in one message (ADR-036): the fields it added, the
@@ -3909,7 +3855,7 @@ mod published_schemas {
         for ((name, generated), (_, frozen)) in
             frozen_version_7().into_iter().zip(frozen_version_6())
         {
-            let mut current: Value = serde_json::from_str(generated).unwrap();
+            let mut current = serde_json::to_value(generated).unwrap();
             let mut previous: Value = serde_json::from_str(frozen).unwrap();
             if name == "enroll-request" {
                 current["properties"]["channel_version"]
@@ -3935,7 +3881,7 @@ mod published_schemas {
             "../schema/node-channel/6/work-item.schema.json"
         ))
         .unwrap();
-        let current_item = serde_json::to_value(schema_for!(reasonbraid_core::WorkItem)).unwrap();
+        let current_item = serde_json::to_value(schema_history::v7::work_item_schema()).unwrap();
         // Correct the old false "always false" explanation, not the vocabulary.
         assert_ne!(
             frozen_item["properties"]["allow_possible_duplicate"]["description"],
@@ -3958,22 +3904,12 @@ mod published_schemas {
         for ((name, generated), (_, frozen)) in current.into_iter().zip(previous) {
             assert_eq!(
                 serde_json::to_value(generated).unwrap(),
-                serde_json::from_str::<Value>(frozen).unwrap(),
+                serde_json::to_value(frozen).unwrap(),
                 "{name}: envelope vocabulary unchanged"
             );
         }
         assert_eq!(
-            serde_json::from_str::<Value>(include_str!(
-                "../schema/node-channel/7/work-report.schema.json"
-            ))
-            .unwrap(),
-            serde_json::to_value(schema_for!(reasonbraid_core::WorkReportV7)).unwrap()
-        );
-        assert_eq!(
-            serde_json::from_str::<Value>(include_str!(
-                "../schema/node-channel/7/work-item.schema.json"
-            ))
-            .unwrap(),
+            serde_json::to_value(schema_history::v7::work_item_schema()).unwrap(),
             serde_json::to_value(schema_for!(reasonbraid_core::WorkItem)).unwrap()
         );
     }

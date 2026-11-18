@@ -16,6 +16,8 @@ git_message_brief.txt
 # Current core schema exports; authored wire types and contract tests are sources.
 /crates/reasonbraid-core/schema/command-envelope.schema.json
 /crates/reasonbraid-core/schema/committed-event.schema.json
+# Historical envelope export; preserved authored declarations are its source.
+/crates/reasonbraid-core/schema/0.4/command-envelope.schema.json
 # Current server command/catalogue and events-read schema exports.
 /crates/reasonbraid-server/schema/command/
 /crates/reasonbraid-server/schema/reads/

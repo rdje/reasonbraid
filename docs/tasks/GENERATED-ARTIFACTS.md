@@ -71,12 +71,48 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     historical contracts remain owned by2.4 with no implied replay qualification.
 
 - ID: `GENERATED-ARTIFACTS.2.4`
-  Status: `pending`
+  Status: `active`
   Goal: recover source-driven recipes for frozen historical envelope/channel
     schemas, preserve unique required inputs and verify exact replay before
     removing tracking. Disclose any unavailable historical replay honestly.
   Acceptance: each removed historical output has an authored source/recipe and
     an actual replay result or a specific unresolved blocker; no fabricated data.
+
+- ID: `GENERATED-ARTIFACTS.2.4.1`
+  Status: `done`
+  Goal: recover the authored pre-extension command-envelope source, provide a
+    source-driven 0.4 schema recipe and strict legacy-input controls, then untrack
+    its generated publication only after exact cold replay succeeds.
+  Diagnosis: 8770788a freezes the 0.4 output when adding 0.5 extensions; the
+    preceding envelope source remains available. Current schema minus only the
+    extensions property/definition equals the frozen JSON value, a read-only
+    diagnostic rather than historical replay proof. Preserve the original authored
+    envelope/context declarations, independent of the current envelope's fields.
+  Acceptance: no generated historical JSON needed to compile/run its focused
+    controls; native export exactly reproduces retained 0.4 bytes; paths ignored
+    and untracked; authored inputs/recipes and documented limits remain durable.
+  Priority: first bounded historical slice after the clean .2.3 commit.
+
+- ID: `GENERATED-ARTIFACTS.2.4.2`
+  Status: `pending`
+  Goal: recover and preserve authored channel 7 message/payload contract sources,
+    migrate their consumers and verify exact replay before removing outputs.
+  Acceptance: cold focused compatibility/publication controls and exact replay
+    pass without tracked channel 7 JSON; any missing source has an explicit owner.
+
+- ID: `GENERATED-ARTIFACTS.2.4.3`
+  Status: `pending`
+  Goal: recover channel 6 sources, migrate historical comparisons and verify exact
+    replay before untracking its sixteen generated outputs.
+  Acceptance: authored historical sources and focused cold/replay checks pass;
+    preserve the strict vocabulary and actual historical description differences.
+
+- ID: `GENERATED-ARTIFACTS.2.4.4`
+  Status: `pending`
+  Goal: recover channel 5 sources, migrate its historical comparisons and verify
+    exact replay before untracking the fourteen remaining historical outputs.
+  Acceptance: source-driven cold controls and exact replay pass; explicitly own
+    any unavailable historical source/replay without recreating old proof output.
 
 - ID: `GENERATED-ARTIFACTS.2.5`
   Status: `pending`
@@ -186,7 +222,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.2.4` | `pending` | Recover historical contract sources and replay before removing tracking. |
+| 1 | `GENERATED-ARTIFACTS.2.4.2` | `pending` | Recover authored channel7 sources and replay before removing its outputs. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -299,3 +335,18 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **RAM / CUSTODY** — three fresh native available minima 11.006 GiB focused / 13.147 GiB falsification exceed 8 GiB admission (6 GiB expected plus 2 GiB reserve). Cargo -j1, package codegen 2 / default 4, test threads 1, one own material job at a time. Core/channel observations 10/55 peak 64.46/82.31% used; injected/restored 39/37 peak 62.94/63.85%; all consumed without rising-above-90% intervention, no quiet window held. Native receipts and full logs consumed; no broad CI or live activation implied.
 - [x] **LOCKSTEP** — update this tree/frontier, task index, MEMORY.md, protocol/node-channel/qualification chapters, current-publication follow-through and source-only decision. Generated schemas and proofs remain ignored/local; canonical schema sources are preserved. Continue .2.4 after the normal per-leaf commit, empty brief and clean-tree boundary.
 - Commit: REASONBRAID-POLICY-0005 (leaf GENERATED-ARTIFACTS.2.3).
+
+## Change record — GENERATED-ARTIFACTS.2.4.1
+
+- Change record: 2026-11-18 | REASONBRAID-POLICY-0006 | Replay the historical command envelope from preserved source
+- Behavior: Preserve the authored pre-extension envelope and context declarations in the test-only envelope/v0_4.rs module. Generate the ignored 0.4 publication through write_historical_envelope_schemas with the same path and exact bytes. Ordinary source-driven controls hold historical vocabulary/requiredness and strict input behavior; no historical JSON is needed to compile or run them. Untrack the output after successful exact replay.
+- Limits: This replays schema generation under the current pinned toolchain, not the old server binary or a historical runtime qualification. Identifier/target-selector contracts reuse shared core sources, verified by the exact export comparison. Other historical channel recipes remain .2.4.2–.2.4.4; distribution .2.5, response strictness .2.6 and full verification .6 remain required. The writer assumes a trusted tree without concurrent mutation. No production decoder, protocol version or authority rule changes.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — git log identifies 8770788a as the 0.4 freeze when extensions arrive. Inspect its predecessor 64c6e28e91ca626024426282f9ddef27c2848620, envelope.rs source blob 97990a645c69da7961d3285cc01f882f5fa9fcc7. The preserved CommandEnvelope/AuthorityContext/ClientContext declaration block matches that authored source exactly after rustfmt; no schema-to-code conversion or JSON-as-source workaround. Retain the pre-migration output at target/historical-envelope-source-only_2026-11-18/replay-fd430wkc/original.schema.json, verified equal to HEAD.
+- [x] **ROOT CAUSE (WHY + WHERE)** — the old 0.4 publication had no retained explicit generator after current CommandEnvelope gained extensions. Preserving the original authored field/context declarations makes replay independent of current envelope fields and of old generated JSON. The current-minus-extensions equality was only a read-only diagnosis; the native export below supplies actual generation evidence.
+- [x] **FIX / ADDRESSED** — add a private cfg(test) historical source module and ordinary contract/strict-example controls; add its explicit runtime-root writer with real directory/regular output, nested Git marker and Unix volume checks. Generate the old path, then remove tracking and declare it ignored. Project builders do not read Git history or outputs to construct these types; the source provenance is retained for review.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical project_env cargo test --config profile.test.codegen-units=4 --config profile.test.package.reasonbraid-server.codegen-units=2 --config profile.test.package.reasonbraid-core.codegen-units=2 -p reasonbraid-core -j1 --lib envelope:: -- --test-threads=1 returns native rc=0: 6 pass / 0 fail / 2 ignored, including four existing and two historical controls. The historical JSON file is absent before and after this cold check. Exact ignored envelope::v0_4::write_historical_envelope_schemas then returns native rc=0: 1 pass, recreating 5,241 bytes byte-identical to the retained publication; SHA256 8f529659e7fda3928d415e53984f3d66692d5662469e52917a5969017ffd50ff. Actual full logs, native receipts and comparison: target/historical-envelope-source-only_2026-11-18/focused-tlegod15/. Canonical cargo fmt --all -- --check rc=0; complete-index artifact check rc=0 after untracking.
+- [x] **FALSIFICATION / INPUT** — the existing authored 0.4 command example round-trips. Three planted fields (extensions, actor_principal_id, thread_sequence) each fail with the named unknown-field error in the same passing native test. The historical schema keeps all eight fields, six required names and additionalProperties=false. Type, writer and control implementations are unchanged after validation; only the new module's provenance comment is clarified afterward.
+- [x] **RAM / CUSTODY** — three fresh native samples give at least 12.100 GiB available, above 8 GiB admission (6 GiB expected plus 2 GiB reserve); one own Cargo job at a time, j1 / package codegen 2 / default 4 / test threads 1. Cold/export 10/4 observations peak 52.17/49.79% used, completed/native 0, no rising-above-90% intervention and no quiet window held. All own jobs consumed; retained outputs remain ignored on the repository volume.
+- [x] **LOCKSTEP** — decompose historical work into four bounded leaves; advance this tree/frontier, MEMORY.md and task index to .2.4.2. Correct the protocol recipe/table, original envelope decision's obsolete golden workflow and source-only decision. Authored historical inputs stay in Git, generated JSON/proofs stay out. Normal commit/brief-clear/clean-tree boundary precedes the next leaf; no publication or history rewrite.
+- Commit: REASONBRAID-POLICY-0006 (leaf GENERATED-ARTIFACTS.2.4.1).

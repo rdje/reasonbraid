@@ -21,7 +21,8 @@ authorization-record reference, and a schema version. Both envelopes use
 silently ignored or trusted (`ROADMAP.md` §9.1: "client-supplied actor/timestamp/authority/
 sequence/tenant ignored or rejected").
 
-The wire protocol version is `"reasonbraid/0.4"` (`PROTOCOL_VERSION`). Envelope-scoped
+At adoption, the wire protocol version was `"reasonbraid/0.4"`; ADR-036 now
+defines the current version and compatibility window. Envelope-scoped
 identifiers add five families to `crates/reasonbraid-core/src/id.rs`:
 
 | Family | Alias | Prefix | Role |
@@ -49,11 +50,16 @@ stays a single canonical shape.
   authoritative fields belong on `CommittedEvent` (server-assigned) only.
 - Keep `deny_unknown_fields` on both envelopes and on `ClientContext`; the acceptance test
   `command_rejects_client_supplied_authoritative_fields` in `envelope.rs` is the guard.
-- Every wire payload the demo uses must have a golden fixture under
-  `crates/reasonbraid-core/fixtures/` and a matching schema under
-  `crates/reasonbraid-core/schema/`; regenerate schemas after a type change with
-  `cargo test -p reasonbraid-core -- --ignored write_schema_goldens` (the drift test
-  `schema_goldens_are_in_sync_with_types` fails CI otherwise).
+- Keep authored conformance fixtures under `crates/reasonbraid-core/fixtures/`
+  and contract types/tests in source. JSON Schema exports under
+  `crates/reasonbraid-core/schema/` are ignored outputs under the director's
+  2026-11-18 source-only policy. Generate current envelopes with
+  `python3 -B scripts/project_env.py cargo test -p reasonbraid-core --lib write_schema_goldens -- --ignored`;
+  generate the historical `0.4` envelope with `write_historical_envelope_schemas`
+  instead. The latter preserves authored pre-extension declarations; focused
+  contract checks run without either export. See
+  `docs/decisions/2026-11-18_source-only-contract-generation.md` for the storage
+  amendment. No protocol or authority rule is relaxed.
 - Timestamps are `String` (RFC 3339) for now; ADR-010 will pin the exact time type and
   then only this module's `occurred_at`/`committed_at` change.
 - `ActorPrincipalId` is deliberately opaque: which principal kind (`hpr`/`rol`) an `agt`

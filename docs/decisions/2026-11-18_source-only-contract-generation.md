@@ -44,8 +44,14 @@ writer retains all sixteen paths, and the lightweight core writer exports just
 the work pair. The ordinary core schema check compares authored report types;
 server compatibility checks retain their historical inputs until that migration.
 
-Historical schemas, cold-build integration, external artifact distribution and
-the response strictness repair remain owned by other `GENERATED-ARTIFACTS.2`
+The historical `0.4` envelope now has a preserved authored source module and an
+explicit `write_historical_envelope_schemas` recipe. Its export reproduces the
+original publication exactly under the current toolchain, without depending on
+a historical JSON file. Shared identifier/target-selector definitions remain core
+contract sources; old-server runtime replay is not implied.
+
+Historical channel schemas, cold-build integration, external artifact
+distribution and the response strictness repair remain owned by other `GENERATED-ARTIFACTS.2`
 leaves.
 The initial slice does not complete that migration or qualify a new protocol.
 Full verification remains separately owned by `GENERATED-ARTIFACTS.6`.

@@ -69,17 +69,22 @@ them before using their paths below:
 
 ```bash
 python3 -B scripts/project_env.py cargo test -p reasonbraid-core --lib write_schema_goldens -- --ignored
+python3 -B scripts/project_env.py cargo test -p reasonbraid-core --lib write_historical_envelope_schemas -- --ignored
 python3 -B scripts/project_env.py cargo test -p reasonbraid-server --lib write_command_schemas -- --ignored
 python3 -B scripts/project_env.py cargo test -p reasonbraid-server --lib write_read_schemas -- --ignored
 python3 -B scripts/project_env.py cargo test -p reasonbraid-server --lib write_node_channel_schemas -- --ignored
 ```
 
 The core envelope and server schema controls compile and run without the
-current export files. Historical schema inputs remain necessary until their
-source-driven replay migration is complete. Authored vocabulary, requiredness
-and strictness checks cover command/read contracts; the server also checks
-operation/endpoint
-coverage, public descriptions and the command example. The explicit writers
+current export files. The historical `reasonbraid/0.4` envelope is also an
+ignored export, regenerated from preserved pre-extension declarations in
+`crates/reasonbraid-core/src/envelope/v0_4.rs`. Its vocabulary, required fields
+and rejection of extension/authority fields have focused controls. The generated
+bytes reproduce the old publication; this is no replay of the old server binary.
+Historical channel schema inputs remain necessary until their source migration
+is complete. Authored vocabulary, requiredness and strictness checks cover
+command/read contracts; the server also checks operation/endpoint coverage,
+public descriptions and the command example. The explicit writers
 locate the current repository at runtime and retain the listed paths. Historical
 schema controls still use their frozen publications while their source-only
 migration proceeds. This storage change does not change a protocol
@@ -88,7 +93,7 @@ version or its compatibility window.
 | What | Files |
 | --- | --- |
 | The command envelope, `reasonbraid/0.5` | `crates/reasonbraid-core/schema/command-envelope.schema.json` |
-| The command envelope, `reasonbraid/0.4`, frozen as it was published | `crates/reasonbraid-core/schema/0.4/command-envelope.schema.json` |
+| The command envelope, `reasonbraid/0.4`, regenerated from preserved historical source | `crates/reasonbraid-core/schema/0.4/command-envelope.schema.json` |
 | Each command's body, and the catalogue of operations | `crates/reasonbraid-server/schema/command/` (`thread.create.schema.json` … `thread.cancel.schema.json`, `catalogue.json`) |
 | The node channel's 14 messages, version `8` | `crates/reasonbraid-server/schema/node-channel/` (`enroll-request` … `heartbeat-response`) |
 | The node channel's 14 messages and two work payloads, version `7`, frozen as published | `crates/reasonbraid-server/schema/node-channel/7/` |

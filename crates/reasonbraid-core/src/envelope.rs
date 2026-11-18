@@ -16,6 +16,9 @@ use crate::id::{
     ActorPrincipalId, AuthorizationRecordId, CorrelationId, EventId, RequestId, TenantId, ThreadId,
 };
 
+#[cfg(test)]
+mod v0_4;
+
 /// The command-protocol version this build speaks (ADR-036): `reasonbraid/0.5`
 /// added the envelope's `extensions` slot.
 pub const PROTOCOL_VERSION: &str = "reasonbraid/0.5";

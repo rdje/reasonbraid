@@ -56,19 +56,24 @@ ignored, so a misspelled field fails loudly instead of being silently dropped.
 
 Each message is published as a JSON Schema (draft 2020-12), generated from the
 types the server reads and writes. The book's examples are checked against the
-same types. Current core envelope schemas are ignored local exports; generate
-them before using the paths below:
+same types. Current core envelopes, command bodies, the operation catalogue and
+events-read schemas are ignored local exports. Generate them before using their
+paths below:
 
 ```bash
 python3 -B scripts/project_env.py cargo test -p reasonbraid-core --lib write_schema_goldens -- --ignored
+python3 -B scripts/project_env.py cargo test -p reasonbraid-server --lib write_command_schemas -- --ignored
+python3 -B scripts/project_env.py cargo test -p reasonbraid-server --lib write_read_schemas -- --ignored
 ```
 
-The core envelope tests compile and run without either export file. Authored
-vocabulary, requiredness
-and strictness controls enforce the published envelope contract alongside its
-round-trip and hostile-input examples. Server/channel schema controls still use
-their existing publications while their source-only migration proceeds. This
-storage change does not change a protocol version or its compatibility window.
+The core envelope tests and server command/read schema tests compile and run
+without those export files. Authored vocabulary, requiredness and strictness
+checks enforce their contracts; the server also checks operation/endpoint
+coverage, public descriptions and the command example. The explicit writers
+locate the current repository at runtime and retain the listed paths. Channel
+and historical schema controls still use their existing publications while their
+source-only migration proceeds. This storage change does not change a protocol
+version or its compatibility window.
 
 | What | Files |
 | --- | --- |

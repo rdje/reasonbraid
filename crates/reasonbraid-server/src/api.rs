@@ -12903,8 +12903,8 @@ mod fuzz_principal {
     }
 }
 
-/// `PHASE-8.6.3.3` (ADR-036): the events read's published schema, held to the
-/// type the handler serves. Regenerate with `cargo test -p reasonbraid-server
+/// The events read's schema, derived from the type the handler serves (ADR-036).
+/// Regenerate ignored local files with `cargo test -p reasonbraid-server
 /// --lib write_read_schemas -- --ignored`.
 #[cfg(test)]
 mod published_read_schemas {
@@ -12912,23 +12912,36 @@ mod published_read_schemas {
     use schemars::schema_for;
 
     #[test]
-    fn the_published_events_page_is_the_served_type() {
-        let published: Value =
-            serde_json::from_str(include_str!("../schema/reads/thread-events.schema.json"))
-                .expect("the published schema is JSON");
-        assert_eq!(
-            serde_json::to_value(schema_for!(ThreadEventsPage)).unwrap(),
-            published,
-            "the published events-page schema is not the served type's; regenerate it"
+    fn the_events_page_schema_keeps_the_published_vocabulary_strict() {
+        let schema = serde_json::to_value(schema_for!(ThreadEventsPage)).unwrap();
+        crate::published::assert_object_contract(
+            &schema,
+            &["thread_id", "tenant_id", "events", "next_cursor"],
+            &["thread_id", "tenant_id", "events"],
+        );
+        crate::published::assert_object_contract(
+            &schema["$defs"]["ServedEvent"],
+            &[
+                "event_id",
+                "event_type",
+                "aggregate_version",
+                "committed_at",
+                "body",
+            ],
+            &[
+                "event_id",
+                "event_type",
+                "aggregate_version",
+                "committed_at",
+                "body",
+            ],
         );
     }
 
     /// `PHASE-8.6.3.6`: the descriptions speak to someone without this repository.
     #[test]
     fn the_published_events_page_speaks_to_an_outside_reader() {
-        let published: Value =
-            serde_json::from_str(include_str!("../schema/reads/thread-events.schema.json"))
-                .expect("the published schema is JSON");
+        let published = serde_json::to_value(schema_for!(ThreadEventsPage)).unwrap();
         let internal = crate::published::internal_references(&published);
         assert!(
             internal.is_empty(),
@@ -12939,10 +12952,11 @@ mod published_read_schemas {
     #[test]
     #[ignore = "writes the published schema; run after changing the events page"]
     fn write_read_schemas() {
-        let directory = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("schema/reads");
-        std::fs::create_dir_all(&directory).unwrap();
-        let text = serde_json::to_string_pretty(&schema_for!(ThreadEventsPage)).unwrap() + "\n";
-        std::fs::write(directory.join("thread-events.schema.json"), text).unwrap();
+        crate::published::write_schema(
+            "reads",
+            "thread-events.schema.json",
+            &schema_for!(ThreadEventsPage),
+        );
     }
 }
 

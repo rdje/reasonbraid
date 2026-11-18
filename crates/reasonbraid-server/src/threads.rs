@@ -3323,84 +3323,31 @@ mod tests {
     }
 }
 
-/// `PHASE-8.6.3.2` (ADR-036): the command protocol's published schemas. Each
-/// operation's body has a JSON Schema in `crates/reasonbraid-server/schema/command/`,
-/// generated from the body type and held to it here, and `catalogue.json` there
-/// lists every operation with its endpoint and the protocol version it belongs
-/// to. The envelope that carries a body is `reasonbraid-core`'s, published in
-/// `crates/reasonbraid-core/schema/`. After changing a body, regenerate with
-/// `cargo test -p reasonbraid-server --lib write_command_schemas -- --ignored`;
-/// under ADR-036 a changed core field is also a new `PROTOCOL_VERSION`.
+/// Command schemas and the operation catalogue, derived from authored body types.
+/// Export ignored local files with `cargo test -p reasonbraid-server --lib
+/// write_command_schemas -- --ignored`. ADR-036 still requires a new
+/// `PROTOCOL_VERSION` when a core field changes.
 #[cfg(test)]
 mod published_schemas {
     use super::*;
     use schemars::{schema_for, Schema};
     use serde_json::{json, Value};
 
-    /// Each operation: its name, its published body schema, and the schema its
-    /// body type generates now.
-    fn operations() -> Vec<(&'static str, &'static str, Schema)> {
+    /// Each operation and the schema its body type generates now.
+    fn operations() -> Vec<(&'static str, Schema)> {
         vec![
-            (
-                OP_CREATE,
-                include_str!("../schema/command/thread.create.schema.json"),
-                schema_for!(CreateBody),
-            ),
-            (
-                OP_INVITE,
-                include_str!("../schema/command/thread.invite.schema.json"),
-                schema_for!(InviteBody),
-            ),
-            (
-                OP_ACCEPT_INVITATION,
-                include_str!("../schema/command/thread.accept_invitation.schema.json"),
-                schema_for!(AcceptInvitationBody),
-            ),
-            (
-                OP_DECLINE_INVITATION,
-                include_str!("../schema/command/thread.decline_invitation.schema.json"),
-                schema_for!(DeclineInvitationBody),
-            ),
-            (
-                OP_REMOVE_PARTICIPANT,
-                include_str!("../schema/command/thread.remove_participant.schema.json"),
-                schema_for!(RemoveParticipantBody),
-            ),
-            (
-                OP_JOIN,
-                include_str!("../schema/command/thread.join.schema.json"),
-                schema_for!(JoinBody),
-            ),
-            (
-                OP_ADVANCE_ROUND,
-                include_str!("../schema/command/thread.advance_round.schema.json"),
-                schema_for!(AdvanceRoundBody),
-            ),
-            (
-                OP_CONTRIBUTE,
-                include_str!("../schema/command/thread.contribute.schema.json"),
-                schema_for!(ContributeBody),
-            ),
-            (
-                OP_CHALLENGE,
-                include_str!("../schema/command/thread.challenge.schema.json"),
-                schema_for!(ChallengeBody),
-            ),
-            (
-                OP_REVISE,
-                include_str!("../schema/command/thread.revise.schema.json"),
-                schema_for!(ReviseBody),
-            ),
-            (
-                OP_CLOSE,
-                include_str!("../schema/command/thread.close.schema.json"),
-                schema_for!(CloseBody),
-            ),
-            (
-                OP_CANCEL,
-                include_str!("../schema/command/thread.cancel.schema.json"),
-                schema_for!(CancelBody),
-            ),
+            (OP_CREATE, schema_for!(CreateBody)),
+            (OP_INVITE, schema_for!(InviteBody)),
+            (OP_ACCEPT_INVITATION, schema_for!(AcceptInvitationBody)),
+            (OP_DECLINE_INVITATION, schema_for!(DeclineInvitationBody)),
+            (OP_REMOVE_PARTICIPANT, schema_for!(RemoveParticipantBody)),
+            (OP_JOIN, schema_for!(JoinBody)),
+            (OP_ADVANCE_ROUND, schema_for!(AdvanceRoundBody)),
+            (OP_CONTRIBUTE, schema_for!(ContributeBody)),
+            (OP_CHALLENGE, schema_for!(ChallengeBody)),
+            (OP_REVISE, schema_for!(ReviseBody)),
+            (OP_CLOSE, schema_for!(CloseBody)),
+            (OP_CANCEL, schema_for!(CancelBody)),
         ]
     }
 
@@ -3409,7 +3356,7 @@ mod published_schemas {
     fn catalogue() -> Value {
         let operations: Vec<Value> = operations()
             .into_iter()
-            .map(|(operation, _, _)| {
+            .map(|(operation, _)| {
                 let endpoint = if operation == OP_CREATE {
                     "POST /v1/threads"
                 } else {
@@ -3435,25 +3382,96 @@ mod published_schemas {
     }
 
     #[test]
-    fn the_published_schemas_are_the_body_types() {
-        for (operation, published, generated) in operations() {
-            let published: Value = serde_json::from_str(published)
-                .unwrap_or_else(|error| panic!("`{operation}.schema.json` is not JSON: {error}"));
-            assert_eq!(
-                serde_json::to_value(&generated).unwrap(),
-                published,
-                "the published schema of `{operation}` is not its body type's; regenerate \
-                 it, and bump PROTOCOL_VERSION if a core field changed (ADR-036)"
+    fn command_schemas_keep_the_published_vocabulary_strict() {
+        let contracts: &[(&str, &[&str], &[&str])] = &[
+            (
+                OP_CREATE,
+                &[
+                    "tenant_id",
+                    "subject",
+                    "objective",
+                    "budget",
+                    "classification",
+                    "workflow_profile",
+                    "routing_class",
+                    "participant_rules",
+                    "decision_rule",
+                    "expected_artifact",
+                ],
+                &["tenant_id", "subject", "objective"],
+            ),
+            (
+                OP_INVITE,
+                &["tenant_id", "agent_role", "expires_in_seconds", "seat"],
+                &["tenant_id", "agent_role"],
+            ),
+            (OP_ACCEPT_INVITATION, &["tenant_id"], &["tenant_id"]),
+            (OP_DECLINE_INVITATION, &["tenant_id"], &["tenant_id"]),
+            (
+                OP_REMOVE_PARTICIPANT,
+                &["tenant_id", "participant"],
+                &["tenant_id", "participant"],
+            ),
+            (OP_JOIN, &["tenant_id"], &["tenant_id"]),
+            (OP_ADVANCE_ROUND, &["tenant_id"], &["tenant_id"]),
+            (
+                OP_CONTRIBUTE,
+                &[
+                    "tenant_id",
+                    "content",
+                    "kind",
+                    "evidence_refs",
+                    "claims",
+                    "target_claim_digest",
+                    "verdict",
+                    "assessment",
+                    "ref_event_id",
+                    "synthesis",
+                    "ballot",
+                    "nul_positions",
+                ],
+                &["tenant_id", "content"],
+            ),
+            (
+                OP_CHALLENGE,
+                &["tenant_id", "target_event_id", "content", "claim_digest"],
+                &["tenant_id", "target_event_id", "content"],
+            ),
+            (
+                OP_REVISE,
+                &["tenant_id", "target_event_id", "content", "nul_positions"],
+                &["tenant_id", "target_event_id", "content"],
+            ),
+            (
+                OP_CLOSE,
+                &[
+                    "tenant_id",
+                    "reason",
+                    "outcome",
+                    "unresolved",
+                    "minority_report",
+                ],
+                &["tenant_id", "reason"],
+            ),
+            (
+                OP_CANCEL,
+                &["tenant_id", "reason"],
+                &["tenant_id", "reason"],
+            ),
+        ];
+        let generated = operations();
+        assert_eq!(generated.len(), contracts.len());
+        for (operation, fields, required) in contracts {
+            let (_, schema) = generated
+                .iter()
+                .find(|(name, _)| name == operation)
+                .expect("each authored contract has a schema");
+            crate::published::assert_object_contract(
+                &serde_json::to_value(schema).unwrap(),
+                fields,
+                required,
             );
         }
-        let published: Value =
-            serde_json::from_str(include_str!("../schema/command/catalogue.json"))
-                .expect("the catalogue is JSON");
-        assert_eq!(
-            catalogue(),
-            published,
-            "the published catalogue is not the operations'"
-        );
     }
 
     /// `PHASE-8.6.3.6`: the descriptions speak to someone without this
@@ -3461,9 +3479,8 @@ mod published_schemas {
     #[test]
     fn the_published_descriptions_speak_to_an_outside_reader() {
         let mut internal = Vec::new();
-        for (operation, published, _) in operations() {
-            let published: Value =
-                serde_json::from_str(published).expect("a published schema is JSON");
+        for (operation, schema) in operations() {
+            let published = serde_json::to_value(schema).unwrap();
             internal.extend(
                 crate::published::internal_references(&published)
                     .into_iter()
@@ -3488,9 +3505,52 @@ mod published_schemas {
             .filter_map(|line| line.strip_prefix("pub const OP_"))
             .filter_map(|rest| rest.split('"').nth(1))
             .collect();
-        let published: std::collections::BTreeSet<&str> = operations()
-            .into_iter()
-            .map(|(operation, _, _)| operation)
+        let catalogue = catalogue();
+        assert_eq!(
+            catalogue["protocol_version"],
+            reasonbraid_core::PROTOCOL_VERSION
+        );
+        assert_eq!(
+            catalogue["serves"]["min"],
+            reasonbraid_core::PREVIOUS_PROTOCOL_VERSION
+        );
+        assert_eq!(
+            catalogue["serves"]["max"],
+            reasonbraid_core::PROTOCOL_VERSION
+        );
+        assert_eq!(
+            catalogue["envelope_schema"],
+            "crates/reasonbraid-core/schema/command-envelope.schema.json"
+        );
+        assert_eq!(
+            catalogue["previous_envelope_schema"],
+            "crates/reasonbraid-core/schema/0.4/command-envelope.schema.json"
+        );
+        let entries = catalogue["operations"].as_array().unwrap();
+        assert_eq!(entries.len(), defined.len());
+        let published: std::collections::BTreeSet<&str> = entries
+            .iter()
+            .map(|entry| {
+                let operation = entry["operation"].as_str().unwrap();
+                let endpoint = match operation {
+                    "thread.create" => "POST /v1/threads",
+                    "thread.invite"
+                    | "thread.accept_invitation"
+                    | "thread.decline_invitation"
+                    | "thread.remove_participant"
+                    | "thread.join"
+                    | "thread.advance_round"
+                    | "thread.contribute"
+                    | "thread.challenge"
+                    | "thread.revise"
+                    | "thread.close"
+                    | "thread.cancel" => "POST /v1/threads/{thread_id}/commands",
+                    _ => panic!("operation has no published endpoint: {operation}"),
+                };
+                assert_eq!(entry["endpoint"], endpoint);
+                assert_eq!(entry["body_schema"], format!("{operation}.schema.json"));
+                operation
+            })
             .collect();
         assert_eq!(
             defined.len(),
@@ -3529,14 +3589,14 @@ mod published_schemas {
     #[test]
     #[ignore = "writes the published schemas; run after changing an operation's body"]
     fn write_command_schemas() {
-        let directory = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("schema/command");
-        std::fs::create_dir_all(&directory).unwrap();
-        for (operation, _, generated) in operations() {
-            let text = serde_json::to_string_pretty(&generated).unwrap() + "\n";
-            std::fs::write(directory.join(format!("{operation}.schema.json")), text).unwrap();
+        for (operation, generated) in operations() {
+            crate::published::write_schema(
+                "command",
+                &format!("{operation}.schema.json"),
+                &generated,
+            );
         }
-        let text = serde_json::to_string_pretty(&catalogue()).unwrap() + "\n";
-        std::fs::write(directory.join("catalogue.json"), text).unwrap();
+        crate::published::write_schema("command", "catalogue.json", &catalogue());
     }
 }
 

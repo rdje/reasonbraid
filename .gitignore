@@ -16,6 +16,9 @@ git_message_brief.txt
 # Current core schema exports; authored wire types and contract tests are sources.
 /crates/reasonbraid-core/schema/command-envelope.schema.json
 /crates/reasonbraid-core/schema/committed-event.schema.json
+# Current server command/catalogue and events-read schema exports.
+/crates/reasonbraid-server/schema/command/
+/crates/reasonbraid-server/schema/reads/
 # mdBook HTML output (`make book` → docs/book/book/); the source is docs/book/src/
 docs/book/book/
 

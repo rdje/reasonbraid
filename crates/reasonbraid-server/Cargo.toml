@@ -51,9 +51,9 @@ chrono = { version = "0.4", default-features = false, features = ["clock", "std"
 clap = { version = "4", features = ["derive", "env"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-# The node channel's published schemas (`PHASE-8.6.3.1`, ADR-036): derived from the wire
-# types and golden-checked, as `reasonbraid-core` already does for the envelopes. The
-# version and both features are the ones the lockfile already resolves.
+# JSON Schema derived from wire types for the node channel and command/read
+# contracts (ADR-036). The version and both features are the ones the lockfile
+# already resolves; export recipes live in the protocol documentation.
 schemars = { version = "1", features = ["derive", "chrono04"] }
 # Opaque v7 identifiers for the separately issued site authority and its audit.
 uuid = { version = "1", features = ["v7"] }

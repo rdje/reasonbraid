@@ -457,8 +457,10 @@ the twelve operations' bodies, from `thread.create` to `thread.cancel`, is a JSO
 Schema in `crates/reasonbraid-server/schema/command/`, and `catalogue.json` there
 lists every operation with its endpoint (`POST /v1/threads` for a create,
 `POST /v1/threads/{thread_id}/commands` for the rest). They are generated from the
-types the server reads, and a test fails if one drifts or an operation is left out
-(`PHASE-8.6.3.2`, ADR-036).
+types the server reads. Generate these ignored local files with the recipes in
+[the published protocol](protocol.md#where-the-schemas-are). Authored contract
+checks cover field vocabulary, requiredness, strictness and the catalogue's
+operation coverage and endpoints (ADR-036).
 
 ## Inspecting
 

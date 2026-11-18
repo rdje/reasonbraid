@@ -50,9 +50,12 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Priority: next after the clean cleanup commit; no historical/frozen migration.
 
 - ID: `GENERATED-ARTIFACTS.2.2`
-  Status: `pending`
+  Status: `done`
   Goal: migrate server command-body/catalogue and read-schema outputs/consumers,
     preserving operation coverage, client paths and explicit export recipes.
+    Replace generated-file equality with authored vocabulary/requiredness and
+    route checks; share the runtime-root export helper between the two server
+    writers. Preserve baseline bytes locally and compare explicit cold exports.
   Acceptance: focused command/read schema and description controls plus cold
     generation pass, with generated destinations ignored and untracked.
 
@@ -139,13 +142,28 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     distinguish unavailable historical replay and every unqualified feature.
   Priority: deferred verification; activate only after2/3 and history preparation4.
 
+- ID: `GENERATED-ARTIFACTS.6.1`
+  Status: `pending`
+  Goal: resolve the four existing node-library dead-code warnings before the
+    deferred strict-lint checkpoint, by completing their owned callers or removing
+    obsolete code with focused verification; do not suppress the warnings.
+  Diagnosis: server schema baseline Cargo test compiles the node dependency and
+    warns for MailboxSourceProcess::control_published,
+    MailboxInputDirectories::source_metadata, MailboxSourceReadyData::response_bytes
+    and MailboxInputFiles::source_metadata. PEER-COLLAB's November12 record already
+    acknowledges four in-progress library warnings; source migration changes none
+    of these methods. Check the existing feature plans before choosing removal.
+  Priority: P2 prerequisite of .6's strict lint, after source-only implementation.
+  Acceptance: the four warnings are absent for the same native build and strict
+    lint passes at .6; preserve any still-required feature behavior and task ownership.
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.2.2` | `pending` | Server command/read outputs after the clean core-schema commit. |
-| 2 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
-| 3 | `GENERATED-ARTIFACTS.2.3` | `pending` | Current channel outputs. |
+| 1 | `GENERATED-ARTIFACTS.2.3` | `pending` | Current channel outputs after the clean server-schema commit. |
+| 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
+| 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.4` | `pending` | Source-driven historical replay before removal. |
 | 5 | `GENERATED-ARTIFACTS.2.5` | `pending` | Cold builds, docs and external artifact distribution. |
 | 6 | `GENERATED-ARTIFACTS.3` | `pending` | Producer-based proof/source-snapshot classification preserves authored work. |
@@ -223,3 +241,18 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **RAM / CUSTODY** — fresh three-sample available minima 11.618GiB baseline / 11.562GiB focused / 11.901GiB falsification, above the existing conservative 8 GiB admission (6 GiB expected peak plus 2 GiB reserve). One own Cargo job at a time, package codegen 2/default 4/test threads 1. Native guard receipts completed with actual exits; baseline/focused/export samples 24/10/4, pressure 1, no rising-above 90 intervention. Own jobs consumed; no quiet window held.
 - [x] **LOCKSTEP** — update this leaf/frontier, MEMORY.md, task index, protocol guidance, qualification departure table, ADR-036 amendment, decision/index and ignore rules. Generated outputs/proofs stay ignored. Source-only migration continues with `.2.2` after this commit; no push and no historical rewrite.
 - Commit: REASONBRAID-POLICY-0003 (leaf GENERATED-ARTIFACTS.2.1).
+
+## Change record — GENERATED-ARTIFACTS.2.2
+
+- Change record: 2026-11-18 | REASONBRAID-POLICY-0004 | Generate server command and read schemas locally
+- Behavior: Untrack and ignore the twelve command-body schemas, catalogue and events-read schema. Command/read controls derive schemas directly from authored types; authored field/requiredness/strictness expectations replace generated-file equality. Preserve public-description and book-example controls, and check actual catalogue coverage, endpoints, filenames and version window. Both existing explicit export commands use one runtime-root writer at their established paths.
+- Limits: Current server command/read migration with focused verification only. No wire type, protocol version, route, authorization or compatibility-window change. Current channel/historical exports and external distribution remain owned by .2.3–.2.5; proof/source snapshots and history remain .3/.4. Full clean checkpoint .6 remains deferred. The four existing node-library warnings now have explicit repair owner .6.1 before strict lint. The trusted-tree writer is not a concurrent hostile-filesystem boundary.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — at f32e7cab, threads.rs includes thirteen generated JSON files and api.rs includes the generated read schema; their writers use the build-time manifest directory. The baseline focused modules return native rc=0 with 4 and 2 tests passing, respectively, plus one ignored writer each. Retain the original 14 files locally under target/server-schema-source-only_2026-11-18/baseline-elj77z93/originals/.
+- [x] **ROOT CAUSE (WHY + WHERE)** — generated-output include_str! calls make cold test compilation depend on committed artifacts. The command catalogue's coverage check previously read the intermediate operation list; it now checks the produced catalogue itself, including 12 authored operation routes. ThreadEventsPage and ServedEvent already deny unknown fields; their fresh schemas retain both strict object contracts.
+- [x] **FIX / ADDRESSED** — remove the 14 paths from the index, declare ignored directories and remove all command/read output embeds. Retain body types and generator order. The shared test-only writer accepts simple directory/file names, discovers repository_root at runtime, checks real directories/regular files and Unix device locality, and refuses nested Git markers. Source parents inspected before export; no other repository or off-volume write. Public API/dependencies unchanged.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical project_env cargo test --config profile.test.codegen-units=4 --config profile.test.package.reasonbraid-server.codegen-units=2 --config profile.test.package.reasonbraid-core.codegen-units=2 -p reasonbraid-server -j1 --lib with filters threads::published_schemas:: and api::published_read_schemas::, test threads 1: native rc=0: 4 and 2 pass, 0 fail, one ignored writer each. All 14 output files were absent before and after these cold controls. Exact write_command_schemas and write_read_schemas filters with --ignored --exact then each pass 1/native rc=0; all 14 regenerated files (37,618 bytes) equal the retained originals byte-for-byte. Full logs/receipts and local comparison remain in target/server-schema-source-only_2026-11-18/focused-_co7abhq/. Canonical cargo fmt --all -- --check rc=0; complete-index artifact checker rc=0 after untracking.
+- [x] **FALSIFICATION / CHECK** — the same canonical Cargo configuration with published::tests:: -- --nocapture --test-threads=1 returns native rc=0: 2 pass. A valid authored object contract passes; five deliberately bad schemas visibly trigger the expected field-set, requiredness, strictness or object-type assertion, caught by the control. The existing public-description rule also passes. Full actual log and native receipt: target/server-schema-source-only_2026-11-18/guard-controls-b7h6fbuy/. No generator or contract-helper implementation edit follows its focused validation; Cargo.toml's final edit is comment-only.
+- [x] **RAM / CUSTODY** — native three-sample available minima 11.883 GiB baseline / 11.812 GiB cold / 11.215 GiB helper, above 8 GiB admission (6 GiB expected plus 2 GiB reserve). One own material job at a time; Cargo-j1, package codegen2/default4/test threads 1. Baseline 301 observations peak 84.34% used; cold 51 peak 66.93%; all completed without a rising-above-90% intervention. Own children consumed, no quiet window held. Initial wrapper argument error occurs before allocating a capture or starting Cargo; corrected local_directory(root, relative), with no failed product check implied.
+- [x] **LOCKSTEP** — update this task/frontier, MEMORY.md, task index, protocol and CLI recipes, source-only decision and ignored destinations. Generated outputs/proofs remain local and untracked. Next .2.3 starts after this leaf's normal commit/brief-clear/clean-tree boundary; no publication or history rewrite.
+- Commit: REASONBRAID-POLICY-0004 (leaf GENERATED-ARTIFACTS.2.2).

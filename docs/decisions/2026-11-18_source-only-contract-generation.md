@@ -34,8 +34,13 @@ the envelope tests before exporting either schema. Required historical source da
 and compatibility controls must survive each later migration; an unavailable
 historical replay is a stated blocker, never recreated as supposed old evidence.
 
-Server/current-channel/historical schemas, cold-build integration and external
-artifact distribution remain owned by the other `GENERATED-ARTIFACTS.2` leaves.
+The server command/catalogue and events-read migration follows the same rule:
+its focused controls derive schemas directly, and the explicit
+`write_command_schemas` and `write_read_schemas` tests export ignored local files
+at their existing paths. Their shared writer locates the current root at runtime.
+
+Current-channel/historical schemas, cold-build integration and external artifact
+distribution remain owned by the other `GENERATED-ARTIFACTS.2` leaves.
 The initial slice does not complete that migration or qualify a new protocol.
 Full verification remains separately owned by `GENERATED-ARTIFACTS.6`.
 

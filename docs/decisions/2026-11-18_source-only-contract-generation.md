@@ -39,8 +39,14 @@ its focused controls derive schemas directly, and the explicit
 `write_command_schemas` and `write_read_schemas` tests export ignored local files
 at their existing paths. Their shared writer locates the current root at runtime.
 
-Current-channel/historical schemas, cold-build integration and external artifact
-distribution remain owned by the other `GENERATED-ARTIFACTS.2` leaves.
+Current channel schemas also become ignored local exports. The full server
+writer retains all sixteen paths, and the lightweight core writer exports just
+the work pair. The ordinary core schema check compares authored report types;
+server compatibility checks retain their historical inputs until that migration.
+
+Historical schemas, cold-build integration, external artifact distribution and
+the response strictness repair remain owned by other `GENERATED-ARTIFACTS.2`
+leaves.
 The initial slice does not complete that migration or qualify a new protocol.
 Full verification remains separately owned by `GENERATED-ARTIFACTS.6`.
 

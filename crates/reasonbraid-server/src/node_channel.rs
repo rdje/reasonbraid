@@ -3568,93 +3568,33 @@ mod book_examples {
     }
 }
 
-/// `PHASE-8.6.3.1` (ADR-036): the node channel's published schemas. Every
-/// top-level channel message has a JSON Schema beside this crate, in
-/// `crates/reasonbraid-server/schema/node-channel/`, generated from its wire type
-/// and held to it here, so an implementation written without this repository's
-/// Rust types builds against the messages the server actually reads and writes.
-/// After changing a message, regenerate them with `cargo test -p
-/// reasonbraid-server --lib write_node_channel_schemas -- --ignored`; under
-/// ADR-036 a changed core field is also a new `CHANNEL_VERSION`.
+/// Current channel schemas are ignored local exports derived from wire types.
+/// Regenerate with `cargo test -p reasonbraid-server --lib
+/// write_node_channel_schemas -- --ignored`. ADR-036 still requires a new
+/// `CHANNEL_VERSION` when a core field changes. Historical comparisons below
+/// retain their frozen inputs until the source-only historical migration.
 #[cfg(test)]
 mod published_schemas {
     use super::*;
     use schemars::{schema_for, Schema};
 
-    /// Each published message: its file name, the published text, and the schema
-    /// its wire type generates now.
-    fn messages() -> Vec<(&'static str, &'static str, Schema)> {
+    /// Each current message name and the schema its wire type generates now.
+    fn messages() -> Vec<(&'static str, Schema)> {
         vec![
-            (
-                "enroll-request",
-                include_str!("../schema/node-channel/enroll-request.schema.json"),
-                schema_for!(NodeEnrollRequest),
-            ),
-            (
-                "enroll-response",
-                include_str!("../schema/node-channel/enroll-response.schema.json"),
-                schema_for!(NodeEnrollResponse),
-            ),
-            (
-                "handshake-request",
-                include_str!("../schema/node-channel/handshake-request.schema.json"),
-                schema_for!(HandshakeRequest),
-            ),
-            (
-                "handshake-response",
-                include_str!("../schema/node-channel/handshake-response.schema.json"),
-                schema_for!(HandshakeResponse),
-            ),
-            (
-                "rotate-request",
-                include_str!("../schema/node-channel/rotate-request.schema.json"),
-                schema_for!(RotateRequest),
-            ),
-            (
-                "rotate-response",
-                include_str!("../schema/node-channel/rotate-response.schema.json"),
-                schema_for!(RotateResponse),
-            ),
-            (
-                "events-request",
-                include_str!("../schema/node-channel/events-request.schema.json"),
-                schema_for!(EventSubmission),
-            ),
-            (
-                "events-receipt",
-                include_str!("../schema/node-channel/events-receipt.schema.json"),
-                schema_for!(EventReceipt),
-            ),
-            (
-                "ack-request",
-                include_str!("../schema/node-channel/ack-request.schema.json"),
-                schema_for!(AckRequest),
-            ),
-            (
-                "ack-response",
-                include_str!("../schema/node-channel/ack-response.schema.json"),
-                schema_for!(AckResponse),
-            ),
-            (
-                "poll-request",
-                include_str!("../schema/node-channel/poll-request.schema.json"),
-                schema_for!(PollRequest),
-            ),
-            (
-                "poll-response",
-                include_str!("../schema/node-channel/poll-response.schema.json"),
-                schema_for!(PollResponse),
-            ),
-            (
-                "heartbeat-request",
-                include_str!("../schema/node-channel/heartbeat-request.schema.json"),
-                schema_for!(HeartbeatRequest),
-            ),
-            (
-                "heartbeat-response",
-                include_str!("../schema/node-channel/heartbeat-response.schema.json"),
-                schema_for!(HeartbeatResponse),
-            ),
+            ("enroll-request", schema_for!(NodeEnrollRequest)),
+            ("enroll-response", schema_for!(NodeEnrollResponse)),
+            ("handshake-request", schema_for!(HandshakeRequest)),
+            ("handshake-response", schema_for!(HandshakeResponse)),
+            ("rotate-request", schema_for!(RotateRequest)),
+            ("rotate-response", schema_for!(RotateResponse)),
+            ("events-request", schema_for!(EventSubmission)),
+            ("events-receipt", schema_for!(EventReceipt)),
+            ("ack-request", schema_for!(AckRequest)),
+            ("ack-response", schema_for!(AckResponse)),
+            ("poll-request", schema_for!(PollRequest)),
+            ("poll-response", schema_for!(PollResponse)),
+            ("heartbeat-request", schema_for!(HeartbeatRequest)),
+            ("heartbeat-response", schema_for!(HeartbeatResponse)),
         ]
     }
 
@@ -3665,18 +3605,10 @@ mod published_schemas {
     /// payloads are. They were published without a channel version change, so
     /// version 5 has no frozen copy. Previous publications stay frozen;
     /// current8 adds independently measured calls to the strict7 vocabulary.
-    fn payloads() -> Vec<(&'static str, &'static str, Schema)> {
+    fn payloads() -> Vec<(&'static str, Schema)> {
         vec![
-            (
-                "work-item",
-                include_str!("../schema/node-channel/work-item.schema.json"),
-                schema_for!(reasonbraid_core::WorkItem),
-            ),
-            (
-                "work-report",
-                include_str!("../schema/node-channel/work-report.schema.json"),
-                schema_for!(reasonbraid_core::WorkReportV8),
-            ),
+            ("work-item", schema_for!(reasonbraid_core::WorkItem)),
+            ("work-report", schema_for!(reasonbraid_core::WorkReportV8)),
         ]
     }
 
@@ -4016,7 +3948,14 @@ mod published_schemas {
 
     #[test]
     fn version_8_preserves_version_7_envelopes_and_frozen_payloads() {
-        for ((name, _, generated), (_, frozen)) in messages().into_iter().zip(frozen_version_7()) {
+        let current = messages();
+        let previous = frozen_version_7();
+        assert_eq!(
+            current.iter().map(|(name, _)| *name).collect::<Vec<_>>(),
+            previous.iter().map(|(name, _)| *name).collect::<Vec<_>>(),
+            "compare every published message before pairing schemas"
+        );
+        for ((name, generated), (_, frozen)) in current.into_iter().zip(previous) {
             assert_eq!(
                 serde_json::to_value(generated).unwrap(),
                 serde_json::from_str::<Value>(frozen).unwrap(),
@@ -4039,28 +3978,13 @@ mod published_schemas {
         );
     }
 
-    #[test]
-    fn the_published_schemas_are_the_wire_types() {
-        for (name, published, generated) in messages().into_iter().chain(payloads()) {
-            let published: Value = serde_json::from_str(published)
-                .unwrap_or_else(|error| panic!("`{name}.schema.json` is not JSON: {error}"));
-            assert_eq!(
-                serde_json::to_value(&generated).unwrap(),
-                published,
-                "the published schema `{name}` is not its wire type's; regenerate it, \
-                 and bump CHANNEL_VERSION if a core field changed (ADR-036)"
-            );
-        }
-    }
-
     /// `PHASE-8.6.3.6`: the descriptions speak to someone without this
     /// repository: no task leaf, backlog number or Rust item (`crate::published`).
     #[test]
     fn the_published_descriptions_speak_to_an_outside_reader() {
         let mut internal = Vec::new();
-        for (name, published, _) in messages().into_iter().chain(payloads()) {
-            let published: Value =
-                serde_json::from_str(published).expect("a published schema is JSON");
+        for (name, schema) in messages().into_iter().chain(payloads()) {
+            let published = serde_json::to_value(schema).unwrap();
             internal.extend(
                 crate::published::internal_references(&published)
                     .into_iter()
@@ -4078,13 +4002,12 @@ mod published_schemas {
     #[test]
     #[ignore = "writes the published schemas; run after changing a channel message"]
     fn write_node_channel_schemas() {
-        let directory = reasonbraid_core::repository_root()
-            .expect("run the schema writer within the repository")
-            .join("crates/reasonbraid-server/schema/node-channel");
-        std::fs::create_dir_all(&directory).unwrap();
-        for (name, _, generated) in messages().into_iter().chain(payloads()) {
-            let text = serde_json::to_string_pretty(&generated).unwrap() + "\n";
-            std::fs::write(directory.join(format!("{name}.schema.json")), text).unwrap();
+        for (name, generated) in messages().into_iter().chain(payloads()) {
+            crate::published::write_schema(
+                "node-channel",
+                &format!("{name}.schema.json"),
+                &generated,
+            );
         }
     }
 }

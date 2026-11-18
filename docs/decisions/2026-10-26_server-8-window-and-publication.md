@@ -76,3 +76,15 @@ charge no tokens; related clauses now distinguish historical review evidence
 from subsequent implementations and pending native qualification. This is
 scoped parity, not a whole-book/history audit or a new G8 signoff. Macro statuses
 and historical G8 limits remain unchanged; no generic lesson promoted.
+
+## Source-only export follow-through — 2026-11-18
+
+GENERATED-ARTIFACTS.2.3 replaces tracked current publications with ignored local
+exports, keeping their paths and bytes. The lightweight core writer exports only
+the work pair; its schema-boundary assertion is now an ordinary test against the
+authored channel7 report type, with no exported file dependency. The server
+retains the fourteen-envelope/previous-payload comparisons and generates all
+sixteen current outputs directly from their types. Historical input migration
+remains separately owned; none of the earlier runtime qualification limits is
+removed. Regeneration recipes and response-schema limitations are in the protocol
+and node-channel chapters.

@@ -99,21 +99,11 @@ mod tests {
     use crate::{WorkReport, WorkReportV7};
     use serde_json::json;
 
-    /// Publish the current work pair and check the frozen boundary without
-    /// compiling the server. The fourteen envelopes have no vocabulary change.
+    /// Channel8 adds only the independent optional call count to the authored
+    /// channel7 report contract. No exported file is needed for this check.
     #[test]
-    #[ignore = "writes current work schemas and verifies the frozen7 boundary"]
-    fn write_channel_8_work_schemas() {
-        let dir = crate::repository_root()
-            .unwrap()
-            .join("crates/reasonbraid-server/schema/node-channel");
-        let previous: Value =
-            serde_json::from_slice(&std::fs::read(dir.join("7/work-report.schema.json")).unwrap())
-                .unwrap();
-        assert_eq!(
-            previous,
-            serde_json::to_value(schemars::schema_for!(WorkReportV7)).unwrap()
-        );
+    fn channel_8_schema_adds_only_optional_calls() {
+        let previous = serde_json::to_value(schemars::schema_for!(WorkReportV7)).unwrap();
         let current = serde_json::to_value(schemars::schema_for!(WorkReportV8)).unwrap();
         let calls = &current["$defs"]["WorkUsageV8"]["properties"]["calls"];
         assert_eq!(calls["type"], json!(["integer", "null"]));
@@ -149,32 +139,67 @@ mod tests {
             wire(&previous),
             "only optional calls changes the wire vocabulary"
         );
+    }
+
+    /// Export just the current work pair without compiling the server or
+    /// requiring its fourteen other current exports. The server's schema tests
+    /// retain the envelope/historical comparisons.
+    #[test]
+    #[ignore = "writes the current work schemas; never stage these outputs"]
+    fn write_channel_8_work_schemas() {
+        #[cfg(unix)]
+        use std::os::unix::fs::MetadataExt;
+
+        let root = crate::repository_root().expect("run the exporter inside the repository");
+        #[cfg(unix)]
+        let source_device = std::fs::metadata(&root).unwrap().dev();
+        let mut dir = root;
+        for component in ["crates", "reasonbraid-server", "schema", "node-channel"] {
+            dir.push(component);
+            let metadata = match std::fs::symlink_metadata(&dir) {
+                Ok(metadata) => metadata,
+                Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+                    std::fs::create_dir(&dir).unwrap();
+                    std::fs::symlink_metadata(&dir).unwrap()
+                }
+                Err(error) => panic!("inspect schema directory: {error}"),
+            };
+            assert!(metadata.is_dir(), "schema directory must be real");
+            match std::fs::symlink_metadata(dir.join(".git")) {
+                Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+                _ => panic!("schema directory crosses a Git repository boundary"),
+            }
+            #[cfg(unix)]
+            assert_eq!(
+                metadata.dev(),
+                source_device,
+                "schema directory left the volume"
+            );
+        }
         for (name, schema) in [
             ("work-report", schemars::schema_for!(WorkReportV8)),
             ("work-item", schemars::schema_for!(crate::WorkItem)),
         ] {
+            let path = dir.join(format!("{name}.schema.json"));
+            match std::fs::symlink_metadata(&path) {
+                Ok(metadata) => {
+                    assert!(metadata.is_file(), "schema output must be a regular file");
+                    #[cfg(unix)]
+                    assert_eq!(
+                        metadata.dev(),
+                        source_device,
+                        "schema output left the volume"
+                    );
+                }
+                Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+                Err(error) => panic!("inspect schema output: {error}"),
+            }
             std::fs::write(
-                dir.join(format!("{name}.schema.json")),
+                path,
                 format!("{}\n", serde_json::to_string_pretty(&schema).unwrap()),
             )
             .unwrap();
         }
-        let mut count = 0;
-        for entry in std::fs::read_dir(dir.join("7")).unwrap() {
-            let path = entry.unwrap().path();
-            if path.extension().is_some_and(|ext| ext == "json") {
-                count += 1;
-                if path.file_name().unwrap() != "work-report.schema.json" {
-                    assert!(
-                        std::fs::read(&path).unwrap()
-                            == std::fs::read(dir.join(path.file_name().unwrap())).unwrap(),
-                        "unchanged publication {} differs",
-                        path.file_name().unwrap().to_string_lossy()
-                    );
-                }
-            }
-        }
-        assert_eq!(count, 16, "the whole published7 vocabulary stays frozen");
     }
 
     #[test]

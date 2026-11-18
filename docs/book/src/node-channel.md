@@ -137,9 +137,17 @@ the message it shows.
 `rotate-response`, `events-request`, `events-receipt`, `ack-request`,
 `ack-response`, `poll-request`, `poll-response`, `heartbeat-request` and
 `heartbeat-response`. They are generated from the types the server reads and
-writes, and a test fails if one drifts from its type, so a node written without
-this repository's code can be built against them (`PHASE-8.6.3.1`, ADR-036).
-Version7's messages and work payloads are frozen in `node-channel/7/`.
+writes. These current exports are ignored local files: generate all sixteen
+message/work schemas with the `write_node_channel_schemas` recipe in
+[the protocol guide](protocol.md#where-the-schemas-are). Tests compare current
+message vocabulary with the previous channel contract and check public
+schema descriptions. The core's ordinary schema check holds channel8's report
+to channel7 plus only the optional call count; its lightweight
+`python3 -B scripts/project_env.py cargo test -p reasonbraid-core --lib write_channel_8_work_schemas -- --ignored`
+command exports just the two work payloads, without requiring the other fourteen
+files. The [response strictness limitation](protocol.md#the-two-protocols)
+remains an open contract repair. Version7's messages and work payloads are frozen
+in `node-channel/7/`.
 The older6/5 publications remain in their directories for historical evidence.
 
 ### Every request is bounded

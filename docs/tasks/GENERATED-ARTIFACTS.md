@@ -60,9 +60,13 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     generation pass, with generated destinations ignored and untracked.
 
 - ID: `GENERATED-ARTIFACTS.2.3`
-  Status: `pending`
+  Status: `done`
   Goal: migrate current channel-message/work-payload generation and consumers
     while retaining meaningful wire/description/compatibility controls.
+    Preserve the full server writer and lightweight core work writer; move the
+    latter's schema-boundary assertions into an ordinary source-driven test.
+    Retain server checks against frozen historical contracts until .2.4 migrates
+    their source recipes; cold current exports must not depend on one another.
   Acceptance: focused current-channel controls and exact export comparison pass;
     historical contracts remain owned by2.4 with no implied replay qualification.
 
@@ -80,6 +84,27 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     CI artifact distribution so external implementers can obtain contracts.
   Acceptance: focused build/export/publication controls pass without tracked
     generated schemas. Final broad verification remains separately owned by6.
+
+- ID: `GENERATED-ARTIFACTS.2.6`
+  Status: `pending`
+  Goal: align enrollment/rotation response-schema strictness with the actual
+    node readers and ADR-036, after the exact-byte source-only migration.
+  Diagnosis: server NodeEnrollResponse and RotateResponse derive Serialize and
+    JsonSchema without deny_unknown_fields; their current and frozen7 JSON
+    schemas omit additionalProperties and therefore allow extra properties.
+    The node RotateResponse reader in src/channel.rs denies unknown fields,
+    whereas enroll/enroll_with_facts return serde_json::Value and accept extra
+    properties. The book's blanket strict-message guidance does not expose either
+    the rotation schema/reader mismatch or the permissive enrollment response.
+  Reproduction: generate enroll-response/rotate-response schemas, inspect the
+    missing additionalProperties restriction, and submit a planted field to each actual
+    node response path. No receiving boundary has been weakened by source-only storage.
+  Priority: P2 after .2.5 and before final verification .6; own the compatibility
+    adjudication, implementation and accurate book description, preserving
+    historical contracts and the explicit version policy.
+  Acceptance: focused schema/reader controls demonstrate the intended contract
+    and refuse a planted field; current schema guidance is accurate, and any
+    compatibility change follows ADR-036 rather than silently changing history.
 
 - ID: `GENERATED-ARTIFACTS.1.1`
   Status: `done`
@@ -161,18 +186,20 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.2.3` | `pending` | Current channel outputs after the clean server-schema commit. |
+| 1 | `GENERATED-ARTIFACTS.2.4` | `pending` | Recover historical contract sources and replay before removing tracking. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
-| 4 | `GENERATED-ARTIFACTS.2.4` | `pending` | Source-driven historical replay before removal. |
+| 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
 | 5 | `GENERATED-ARTIFACTS.2.5` | `pending` | Cold builds, docs and external artifact distribution. |
-| 6 | `GENERATED-ARTIFACTS.3` | `pending` | Producer-based proof/source-snapshot classification preserves authored work. |
-| 7 | `GENERATED-ARTIFACTS.4.1` | `pending` | Preserve canonical retrieval before history rewriting. |
-| 8 | `GENERATED-ARTIFACTS.4` | `pending` | Inspect unpublished history and coordinate published rewrites. |
-| 9 | `GENERATED-ARTIFACTS.6` | `pending` | Full verification after implementation, before publication. |
-| 10 | `GENERATED-ARTIFACTS.5` | `done` | Due cleanup/policy review completed; no safe deletion candidates. |
-| 11 | `GENERATED-ARTIFACTS.1.1` | `done` | Portable gate/scaffold and hook-helper control reach repaired. |
-| 12 | `GENERATED-ARTIFACTS.1` | `done` | Local views untracked/regenerated; declared index safety enforced. |
+| 6 | `GENERATED-ARTIFACTS.2.6` | `pending` | Repair the two response contract exceptions under the compatibility policy. |
+| 7 | `GENERATED-ARTIFACTS.3` | `pending` | Producer-based proof/source-snapshot classification preserves authored work. |
+| 8 | `GENERATED-ARTIFACTS.4.1` | `pending` | Preserve canonical retrieval before history rewriting. |
+| 9 | `GENERATED-ARTIFACTS.4` | `pending` | Inspect unpublished history and coordinate published rewrites. |
+| 10 | `GENERATED-ARTIFACTS.6` | `pending` | Full verification after implementation, before publication. |
+| 11 | `GENERATED-ARTIFACTS.5` | `done` | Due cleanup/policy review completed; no safe deletion candidates. |
+| 12 | `GENERATED-ARTIFACTS.1.1` | `done` | Portable gate/scaffold and hook-helper control reach repaired. |
+| 13 | `GENERATED-ARTIFACTS.1` | `done` | Local views untracked/regenerated; declared index safety enforced. |
+
 
 ## Decisions
 
@@ -256,3 +283,19 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **RAM / CUSTODY** — native three-sample available minima 11.883 GiB baseline / 11.812 GiB cold / 11.215 GiB helper, above 8 GiB admission (6 GiB expected plus 2 GiB reserve). One own material job at a time; Cargo-j1, package codegen2/default4/test threads 1. Baseline 301 observations peak 84.34% used; cold 51 peak 66.93%; all completed without a rising-above-90% intervention. Own children consumed, no quiet window held. Initial wrapper argument error occurs before allocating a capture or starting Cargo; corrected local_directory(root, relative), with no failed product check implied.
 - [x] **LOCKSTEP** — update this task/frontier, MEMORY.md, task index, protocol and CLI recipes, source-only decision and ignored destinations. Generated outputs/proofs remain local and untracked. Next .2.3 starts after this leaf's normal commit/brief-clear/clean-tree boundary; no publication or history rewrite.
 - Commit: REASONBRAID-POLICY-0004 (leaf GENERATED-ARTIFACTS.2.2).
+
+## Change record — GENERATED-ARTIFACTS.2.3
+
+- Change record: 2026-11-18 | REASONBRAID-POLICY-0005 | Regenerate current channel and work schemas outside Git
+- Behavior: Untrack and ignore all sixteen current channel/work schema outputs. Server description/compatibility checks derive current schemas directly; preserve frozen version5/6/7 comparisons for their separately owned historical migration. The full server writer retains all sixteen paths through the shared runtime-root writer. The lightweight core writer exports just the work pair; move its optional-call schema-boundary check into an ordinary test against authored report types, eliminating current-file dependencies.
+- Limits: Focused schema/type/publication and book-example checks only; no channel version, payload type, authorization, HTTP route or production qualification change. Historical outputs remain tracked until .2.4 supplies source recipes and actual replay. External distribution .2.5, response repair .2.6, proof/source snapshots .3, retrieval/history .4 and full verification .6 remain required. Four existing node-library warnings remain owned by .6.1. Export path checks assume a trusted tree without concurrent hostile mutation.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — at 17a2495f, the server embeds sixteen generated current schema files. The ignored core writer reads a frozen report plus fourteen other current exports and combines writing with the optional-call contract check, so an isolated cold work-pair export cannot succeed. Retain and verify all sixteen pre-change bytes against HEAD under target/channel-schema-source-only_2026-11-18/migration-id9rlgrv/originals/.
+- [x] **ROOT CAUSE (WHY + WHERE)** — node_channel.rs messages/payloads include_str! calls and work_v8.rs write_channel_8_work_schemas couple controls to generated output. The old directory-count check also held whole-publication coverage while the server's zip comparison could truncate. Move coverage to a complete ordered-name equality before pairing current/previous schemas. Keep direct Schema serialization; converting through Value would change bytes as the earlier publication decision records.
+- [x] **FIX / ADDRESSED** — remove current output tracking/embeds and declare only direct current schema files ignored; frozen directories remain distinct. Retain ordinary server historical comparisons, all public-description checks and book work examples. The core ordinary test checks optional/nonnegative calls and exact normalized schema equality to authored WorkReportV7 after removing calls; its exporter checks runtime root, real parents, nested Git markers, regular outputs and Unix device locality before writing the pair.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical project_env cargo test --config profile.test.codegen-units=4 --config profile.test.package.reasonbraid-server.codegen-units=2 --config profile.test.package.reasonbraid-core.codegen-units=2 -j1 with package/core filter work_v8::tests:: and server filters node_channel::published_schemas:: / node_channel::book_work_examples::, test threads 1: native rc=0, respectively 3/4/1 tests pass, 0 fail. All sixteen current outputs are absent through these controls. Exact ignored core and server writers each pass 1/native rc=0; the core creates just two exports with fourteen still absent, then the server recreates all sixteen. Every exported byte equals the retained originals: sixteen files, 46,775 bytes. Actual logs/receipts/comparison: target/channel-schema-source-only_2026-11-18/focused-2zg25hg8/. Neither wire types nor generators change afterward; only the server coverage assertion is strengthened. Canonical cargo fmt --all -- --check rc=0; complete-index artifact check rc=0 after untracking.
+- [x] **FALSIFICATION / CHECK** — omit the first current message only at the compatibility-test input; the exact version8 comparison returns native 101 with 0 pass / 1 fail at the new complete-name assertion, showing all thirteen versus fourteen names. Restore the exact source, rerun the whole focused channel-schema module: native 0, 4 pass / 0 fail / 1 ignored. Full logs/receipts and restore proof stay at target/channel-schema-source-only_2026-11-18/coverage-control-ai77cmev/; source SHA256 3177591aa4f06b1e76dfb11616d4c98d82d4b30ff0073532b1708f6030501e56. No Rust edit follows restoration. The book work-example control also exercises its planted unknown-field refusal.
+- [x] **OWNED FINDING** — inspect both current/frozen7 response outputs and actual source paths: server NodeEnrollResponse/RotateResponse lack schema closure, node RotateResponse denies unknown fields, but NodeChannel::enroll/enroll_with_facts return generic JSON. Correct the initial over-broad assumption that both node readers are strict. Record reproducible P2 repair .2.6 after .2.5 and before final verification, including compatibility adjudication; correct the book/qualification claims immediately. No wire or generated-schema change is smuggled into the exact-byte migration.
+- [x] **RAM / CUSTODY** — three fresh native available minima 11.006 GiB focused / 13.147 GiB falsification exceed 8 GiB admission (6 GiB expected plus 2 GiB reserve). Cargo -j1, package codegen 2 / default 4, test threads 1, one own material job at a time. Core/channel observations 10/55 peak 64.46/82.31% used; injected/restored 39/37 peak 62.94/63.85%; all consumed without rising-above-90% intervention, no quiet window held. Native receipts and full logs consumed; no broad CI or live activation implied.
+- [x] **LOCKSTEP** — update this tree/frontier, task index, MEMORY.md, protocol/node-channel/qualification chapters, current-publication follow-through and source-only decision. Generated schemas and proofs remain ignored/local; canonical schema sources are preserved. Continue .2.4 after the normal per-leaf commit, empty brief and clean-tree boundary.
+- Commit: REASONBRAID-POLICY-0005 (leaf GENERATED-ARTIFACTS.2.3).

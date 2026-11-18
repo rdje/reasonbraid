@@ -49,30 +49,40 @@ version it came in, so a server can be upgraded before its clients and nodes.
   stub controls pass; real server/window/accounting qualification remains pending
   before live use. See [the node channel](node-channel.md#versions-and-compatibility).
 
-**Every message is strict.** A field the server does not know is refused, not
-ignored, so a misspelled field fails loudly instead of being silently dropped.
+**Command envelopes and typed request bodies are strict.** A field the server
+does not know is refused, so a misspelled field fails loudly.
+
+Two response publications have an open contract repair: the enrollment and
+rotation JSON Schemas currently permit extra properties. The Rust node's typed
+rotation reader denies them, while its enrollment path returns generic JSON.
+Schema validation alone therefore does not establish that a response meets the
+node reader's contract. Source-only export preserves this existing behavior;
+its correction must follow the compatibility policy.
 
 ## Where the schemas are
 
 Each message is published as a JSON Schema (draft 2020-12), generated from the
 types the server reads and writes. The book's examples are checked against the
 same types. Current core envelopes, command bodies, the operation catalogue and
-events-read schemas are ignored local exports. Generate them before using their
-paths below:
+events-read and current channel schemas are ignored local exports. Generate
+them before using their paths below:
 
 ```bash
 python3 -B scripts/project_env.py cargo test -p reasonbraid-core --lib write_schema_goldens -- --ignored
 python3 -B scripts/project_env.py cargo test -p reasonbraid-server --lib write_command_schemas -- --ignored
 python3 -B scripts/project_env.py cargo test -p reasonbraid-server --lib write_read_schemas -- --ignored
+python3 -B scripts/project_env.py cargo test -p reasonbraid-server --lib write_node_channel_schemas -- --ignored
 ```
 
-The core envelope tests and server command/read schema tests compile and run
-without those export files. Authored vocabulary, requiredness and strictness
-checks enforce their contracts; the server also checks operation/endpoint
+The core envelope and server schema controls compile and run without the
+current export files. Historical schema inputs remain necessary until their
+source-driven replay migration is complete. Authored vocabulary, requiredness
+and strictness checks cover command/read contracts; the server also checks
+operation/endpoint
 coverage, public descriptions and the command example. The explicit writers
-locate the current repository at runtime and retain the listed paths. Channel
-and historical schema controls still use their existing publications while their
-source-only migration proceeds. This storage change does not change a protocol
+locate the current repository at runtime and retain the listed paths. Historical
+schema controls still use their frozen publications while their source-only
+migration proceeds. This storage change does not change a protocol
 version or its compatibility window.
 
 | What | Files |

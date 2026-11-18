@@ -72,6 +72,20 @@ fn run() -> Result<ExitCode, String> {
 }
 
 fn build_book(root: &Path) -> Result<ExitCode, String> {
+    let prepared = Command::new("python3")
+        .args([
+            "-B",
+            "scripts/project_env.py",
+            "python3",
+            "-B",
+            "scripts/build_book_pages.py",
+        ])
+        .current_dir(root)
+        .status()
+        .map_err(|error| format!("prepare book views: {error}"))?;
+    if !prepared.success() {
+        return Ok(exit_code(prepared));
+    }
     let status = Command::new("python3")
         .args([
             "-B",

@@ -39,6 +39,9 @@ class WorkflowGateControls(unittest.TestCase):
     def test_actual_driver_full_fast_failure_and_invalid_mode(self):
         source = (ROOT / "scripts/check_doctrines.sh").read_text()
         self.write("scripts/check_doctrines.sh", source)
+        self.write("scripts/build_book_pages.py", "from pathlib import Path\n"
+                   "with Path('calls').open('a') as stream:\n"
+                   "    stream.write('views|prepared\\n')\n")
         registry = source.split("DOCTRINES=(\n", 1)[1].split("\n)", 1)[0]
         paths = re.findall(r'^  "[^|\n]+\|[^|\n]+\|([^"\n]+)"', registry, re.M)
         paths.append("scripts/check_doctrines.project.sh")
@@ -52,7 +55,8 @@ class WorkflowGateControls(unittest.TestCase):
                 (self.root / "calls").unlink(missing_ok=True)
                 result = self.run_command(["bash", "scripts/check_doctrines.sh", *args])
                 calls = (self.root / "calls").read_text().splitlines()
-                self.assertEqual(len(calls), len(paths))
+                self.assertEqual(len(calls), len(paths) + 1)
+                self.assertEqual(calls[0], "views|prepared")
                 self.assertIn(f"scripts/check_self_tests.sh|{self_args}", calls)
                 self.assertIn(f"scripts/check_doctrines.project.sh|{project_args}", calls)
                 self.assertIn("elapsed", result.stdout)
@@ -62,6 +66,10 @@ class WorkflowGateControls(unittest.TestCase):
         before = (self.root / "calls").read_bytes()
         self.run_command(["bash", "scripts/check_doctrines.sh", "--unknown"], 2)
         self.assertEqual((self.root / "calls").read_bytes(), before)
+        self.write("scripts/build_book_pages.py", "import sys\nsys.exit(9)\n")
+        self.run_command(["bash", "scripts/check_doctrines.sh", "--fast"], 9)
+        self.assertEqual((self.root / "calls").read_bytes(), before,
+                         "failed view preparation must stop before checks")
 
     def test_actual_self_test_runner_defers_unchanged_and_falls_back_for_scripts(self):
         self.write("scripts/check_self_tests.sh", (ROOT / "scripts/check_self_tests.sh").read_text())

@@ -24,6 +24,13 @@ case "${1:-}" in
 esac
 [ "$#" -le 1 ] || { echo "doctrine enforcement: extra arguments" >&2; exit 2; }
 
+# Local views are disposable, ignored outputs. Prepare them on cold checkouts
+# before any navigation/content check; never stage them (GENERATED_ARTIFACTS.md).
+if [ -x knowledge-map/scripts/gen_knowledge_map.sh ]; then
+  knowledge-map/scripts/gen_knowledge_map.sh > KNOWLEDGE_MAP.md || exit $?
+fi
+python3 -B scripts/build_book_pages.py || exit $?
+
 # --- Self-guard: the registry is DATA, so it must not be executable ----------
 #
 # Each entry below is a bash DOUBLE-quoted string, so a backtick or a `$(...)`

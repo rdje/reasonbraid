@@ -118,8 +118,8 @@ def render(records: list[Record]) -> str:
     return "\n".join(lines).rstrip() + "\n"
 
 
-def check_staged(root: Path, records: list[Record], expected: str) -> None:
-    """Newly closed deepest leaves need their own staged record and book view.
+def check_staged(root: Path, records: list[Record]) -> None:
+    """Newly closed deepest leaves need their own staged source record.
 
     Historical closed leaves are never backfilled. Compare statuses through the
     same leaf reader used by acceptance, and use index blobs, not working text.
@@ -149,8 +149,8 @@ def check_staged(root: Path, records: list[Record], expected: str) -> None:
     for path, leaf in closed:
         if leaf.count(".") == deepest and (path, leaf) not in recorded:
             raise ValueError(f"{leaf}: newly closed leaf needs its own change record")
-    if git("show", f":{OUTPUT}") != expected:
-        raise ValueError(f"{OUTPUT}: stage the generated change view with its record")
+    if str(OUTPUT) in git("ls-files", "--", str(OUTPUT)).splitlines():
+        raise ValueError(f"{OUTPUT}: generated change view must be untracked")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -167,7 +167,7 @@ def main(argv: list[str] | None = None) -> int:
             raise ValueError("finish pending documentation before qualification or push")
         expected = render(records)
         if args.staged:
-            check_staged(ROOT, records, expected)
+            check_staged(ROOT, records)
         output = ROOT / OUTPUT
         if args.check or args.complete or args.staged:
             if not output.is_file() or output.read_text() != expected:

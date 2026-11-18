@@ -13,6 +13,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 import build_change_views as views
+import build_book_pages as book_pages
 import project_env
 
 
@@ -32,6 +33,21 @@ def record(leaf="FLOW.1", *, documentation="current", form="heading"):
 
 
 class ChangeViewsTests(unittest.TestCase):
+    def test_cold_book_views_equal_regeneration_with_existing_outputs(self):
+        parent = project_env.local_directory(ROOT, "target/doctrine_scratch/book-views")
+        with tempfile.TemporaryDirectory(dir=parent) as directory:
+            book = Path(directory)
+            (book / "SUMMARY.md").write_text(
+                "# Summary\n\n- [Contents](contents.md)\n- [Index](book-index.md)\n"
+                "- [Glossary](glossary.md)\n")
+            (book / "glossary.md").write_text("# Glossary\n\n### Term\n\nA definition.\n")
+            with patch.object(book_pages, "BOOK", book):
+                cold = book_pages.derive()
+                for name, text in cold.items():
+                    (book / name).write_text(text)
+                self.assertEqual(book_pages.derive(), cold)
+                self.assertIn("every term", cold["contents.md"].lower())
+
     def test_both_leaf_forms_and_attached_evidence_render_once(self):
         for form in ("heading", "list"):
             with self.subTest(form=form):
@@ -108,7 +124,7 @@ class ChangeViewsTests(unittest.TestCase):
                 self.assertEqual(views.main(["--check"]), 0)
                 self.assertEqual(views.main(["--complete"]), 1)
 
-    def test_staged_guard_requires_own_record_and_matching_staged_view(self):
+    def test_staged_guard_requires_own_record_and_untracked_view(self):
         parent = project_env.local_directory(ROOT, "target/doctrine_scratch/change-views")
         with tempfile.TemporaryDirectory(dir=parent) as directory:
             root = Path(directory)
@@ -129,20 +145,20 @@ class ChangeViewsTests(unittest.TestCase):
             tree.write_text("### FLOW.1 — No record\n- Status: `done`.\n")
             git("add", "docs/tasks/FLOW.md")
             with self.assertRaisesRegex(ValueError, "needs its own change record"):
-                views.check_staged(root, [], views.render([]))
+                views.check_staged(root, [])
             tree.write_text(record())
             found = views.collect({"docs/tasks/FLOW.md": tree.read_text()})
             expected = views.render(found)
             (root / views.OUTPUT).write_text("stale\n")
             git("add", "docs/tasks/FLOW.md", str(views.OUTPUT))
-            with self.assertRaisesRegex(ValueError, "stage the generated change view"):
-                views.check_staged(root, found, expected)
+            with self.assertRaisesRegex(ValueError, "must be untracked"):
+                views.check_staged(root, found)
+            git("rm", "--cached", str(views.OUTPUT))
             (root / views.OUTPUT).write_text(expected)
-            git("add", str(views.OUTPUT))
-            views.check_staged(root, found, expected)
+            views.check_staged(root, found)
             tree.write_text(tree.read_text() + "\nUnstaged change.\n")
             with self.assertRaisesRegex(ValueError, "differs from staged"):
-                views.check_staged(root, found, expected)
+                views.check_staged(root, found)
 
 
 if __name__ == "__main__":

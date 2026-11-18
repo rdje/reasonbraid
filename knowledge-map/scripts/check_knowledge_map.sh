@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # knowledge-map/scripts/check_knowledge_map.sh — KNOWLEDGE-MAP doctrine.
-# Verify the committed KNOWLEDGE_MAP.md equals a fresh render of its sources. The pre-commit
-# hook regenerates+stages the map, so this always passes locally; it catches drift where the
-# hook did not run (CI, a hand edit, a --no-verify commit).
+# Verify the ignored local map equals a fresh render of its staged sources.
+# The doctrine driver prepares it before checks, including on a cold CI checkout.
+# The map is never staged; only its authored sources belong in Git.
 set -uo pipefail
 ROOT="$(git rev-parse --show-toplevel)"; cd "$ROOT"
 gen="$ROOT/knowledge-map/scripts/gen_knowledge_map.sh"

@@ -520,7 +520,20 @@ the frontier and overwrite the resume pointer. Generate the book's review view:
 python3 -B scripts/project_env.py python3 -B scripts/build_book_pages.py
 ```
 
-This generates recent changes as well as the contents and index. Correct any
+This generates recent changes as well as the contents and index as ignored local
+views. Commit their authored task records, chapters and generators. The commit
+hook and CI regenerate the views before checking them; `make book`, `cargo xtask
+book` and `cargo xtask docs` prepare them before rendering a cold checkout.
+The local Knowledge Map is likewise regenerated from staged sources.
+
+The director's source-only policy, `GENERATED_ARTIFACTS.md`, prohibits tracking
+outputs, including forced additions. The normal hook and CI check the complete
+index with `python3 -B .githooks/check_generated_artifacts.py`. Initial schema,
+proof/source-snapshot and history migration is still owned by
+`GENERATED-ARTIFACTS.2`–`GENERATED-ARTIFACTS.4`; publication remains held, and this
+view migration does not establish complete artifact remediation. Historical
+output that cannot be replayed will be disclosed rather than reconstructed as
+new evidence. Correct any
 existing book claim made false by the code in the same commit. Extended examples
 may follow under a named documentation leaf; the generated view shows that debt
 until it is resolved. Qualification remains in the authoritative status and

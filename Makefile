@@ -53,6 +53,7 @@ secret-scan:
 	$(PROJECT_RUN) gitleaks detect --source . --redact
 
 book:
+	$(PROJECT_RUN) python3 -B scripts/build_book_pages.py
 	$(PROJECT_RUN) mdbook build docs/book
 
 docs:

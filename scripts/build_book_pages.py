@@ -19,7 +19,7 @@ Usage:
     python3 -B scripts/build_book_pages.py --self-test
     python3 -B scripts/build_book_pages.py --renderer   # anchors against the built book
 
-`--check` refuses when a committed page differs from what this derives now, and
+`--check` refuses when an ignored local page differs from what this derives now, and
 (`BOOK.6.5`) when a chapter does not open with an *In short* a newcomer can read:
 every page `SUMMARY.md` lists but the derived pages and the glossary opens with
 one, and it carries no work-tracking reference, no roadmap section number and no
@@ -290,10 +290,14 @@ def glued_rows(pages: dict[str, str]) -> list[str]:
 
 def derive() -> dict[str, str]:
     summary = (BOOK / "SUMMARY.md").read_text()
-    pages = {path.name: path.read_text() for path in BOOK.glob("*.md")}
-    derived = {CONTENTS: contents(summary, pages)}
+    pages = {path.name: path.read_text() for path in BOOK.glob("*.md")
+             if path.name not in DERIVED}
+    derived = {}
     if GLOSSARY in pages:
         derived[INDEX] = index(pages[GLOSSARY], summary, pages)
+    # Contents also describes the derived index. Read its fresh text, so a cold
+    # checkout and a second invocation produce exactly the same page.
+    derived[CONTENTS] = contents(summary, {**pages, **derived})
     return derived
 
 

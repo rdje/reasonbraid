@@ -226,7 +226,7 @@ ADJUDICATION: dict[str, tuple[Claim, ...]] = {
     ),
     "TOOLBOX.md": (),
     "KNOWLEDGE_MAP.md": (
-        Claim("doctrine", "KNOWLEDGE-MAP doctrine checks sync against sources", "KNOWLEDGE-MAP"),
+        Claim("doctrine", "KNOWLEDGE-MAP doctrine checks sync against staged sources", "KNOWLEDGE-MAP"),
     ),
     "knowledge-map/": (
         Claim("doctrine", "KNOWLEDGE-MAP doctrine checks sync", "KNOWLEDGE-MAP"),
@@ -280,6 +280,9 @@ ADJUDICATION: dict[str, tuple[Claim, ...]] = {
     "docs/risks.md": (),
     "docs/parking-lot.md": (),
     "docs/ARTIFACT_CLEANUP.md": (),
+    "GENERATED_ARTIFACTS.md": (
+        Claim("doctrine", "PROJECT-SPECIFIC runs the index check", "PROJECT-SPECIFIC"),
+    ),
     "deploy/": (
         Claim("build_target", "the binaries `make release` produces", "release"),
     ),

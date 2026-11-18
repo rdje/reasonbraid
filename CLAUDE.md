@@ -1,5 +1,8 @@
 # Agent bootstrap (read this first — whatever AI / harness you are: Claude Code, Codex, Gemini, Cursor, Aider, a custom runner, …)
 
+Read `GENERATED_ARTIFACTS.md`: generated artifacts stay out of Git (director,
+2026-11-18). This supersedes older staged-view, snapshot and proof instructions.
+
 This repository is built on a **portable discipline spine**: durable memory, task-tree
 tracking, a strict commit workflow, and mechanical doctrine enforcement. The spine is
 enforced at the **git level** (hooks + CI), so it holds regardless of which agent or

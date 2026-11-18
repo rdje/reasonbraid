@@ -32,6 +32,13 @@ impl Fixture {
             })
             .unwrap();
         fs::create_dir(root.join("scripts")).unwrap();
+        // The renderer is a stand-in below. Require the preceding view producer
+        // to run too, without copying the real book into this command fixture.
+        fs::write(
+            root.join("scripts/build_book_pages.py"),
+            b"from pathlib import Path\nPath('views-prepared').write_text('prepared\\n')\n",
+        )
+        .unwrap();
         fs::copy(
             repository.join("scripts/project_env.py"),
             root.join("scripts/project_env.py"),
@@ -232,6 +239,7 @@ from pathlib import Path
 root = Path.cwd()
 mode = os.environ['API_CONTROL_MODE']
 assert sys.argv[1:] == ['build', 'docs/book']
+assert (root/'views-prepared').read_text() == 'prepared\n'
 assert (root/'target/api-reference-build/.xtask-api.lock').is_file()
 contender = subprocess.run([os.environ['XTASK_CONTROL_BINARY'], 'api'], capture_output=True)
 assert contender.returncode == 1 and b'cannot lock API output' in contender.stderr

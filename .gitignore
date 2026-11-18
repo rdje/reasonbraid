@@ -8,6 +8,11 @@ git_message_brief.txt
 
 # Generated artifacts are regenerated locally, never tracked (see COMMIT.md)
 /generated
+# Derived documentation views; retain their authored generators and inputs.
+/KNOWLEDGE_MAP.md
+/docs/book/src/contents.md
+/docs/book/src/book-index.md
+/docs/book/src/recent-changes.md
 # mdBook HTML output (`make book` → docs/book/book/); the source is docs/book/src/
 docs/book/book/
 

@@ -1,5 +1,9 @@
 # AGENTS.md — harness-neutral entrypoint
 
+Generated artifacts must never be Git tracked or committed. Read
+`GENERATED_ARTIFACTS.md`, the canonical source-only policy (director, 2026-11-18).
+It supersedes older instructions to commit generated views, snapshots or proof.
+
 Different AI harnesses auto-read different bootstrap files (`CLAUDE.md`, `AGENTS.md`,
 `.cursorrules`, `GEMINI.md`, …). They all point to the same place.
 

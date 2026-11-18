@@ -22,9 +22,8 @@ code change (Rust sources, `Cargo.toml`, build scripts, generated artifacts, con
 alters behavior) unless it is first tracked/owned by a task-tree leaf. Create/extend the
 leaf, implement only that leaf, then run this workflow.
 
-Pure live-docs/workflow-doc edits (a one-shot doc fix not promoted to a tree) may use the
-work-unit-id convention alone and skip the `docs/tasks/` update. This carve-out does NOT
-apply to code changes.
+Every change, including documentation and workflow changes, needs task-tree
+ownership under the director's current instructions.
 
 ## Tracked files to keep in lockstep
 
@@ -53,8 +52,9 @@ apply to code changes.
   closure. This is a batch limit, not a measured quality threshold.
 - `git_message_brief.txt` — MUST stay untracked; used with `git commit -F`; cleared to 0
   bytes after commit.
-- Generated artifacts (`generated/`, `target/`) — NOT tracked; regenerate locally, never
-  `git add` them.
+- Generated artifacts — never tracked or committed, including derived book pages,
+  indexes, snapshots, reports and proof archives. `GENERATED_ARTIFACTS.md` is the
+  canonical policy. Keep authored sources and recipes; regenerate ignored outputs.
 - Markdown path policy — repo-internal references are repo-root-relative, never
   checkout-specific absolute paths (the DOCPATH doctrine gate enforces this).
 
@@ -85,7 +85,9 @@ apply to code changes.
    separate commits merely for each helper or bookkeeping field. Information must
    be durable immediately; prose expansion can be batched under its named owner.
 4. Write a concise message to `git_message_brief.txt`.
-5. Stage only the intended tracked files (`git add <files>`).
+5. Stage only the intended authored files (`git add <files>`). Review the complete
+   staged diff, then run `python3 -B .githooks/check_generated_artifacts.py`; it
+   checks the complete index, including forced additions. Never stage local views.
 6. Commit: `git commit -F git_message_brief.txt` (the pre-commit hook runs the doctrine
    enforcer; the commit-msg hook checks the subject shape).
 7. Clear the message file: `: > git_message_brief.txt`.

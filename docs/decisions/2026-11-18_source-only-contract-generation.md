@@ -1,0 +1,47 @@
+answers: where are generated JSON schemas stored; how are protocol contracts versioned without tracked goldens; does source-only storage change the compatibility window
+
+# Version contract sources and regenerate their outputs
+
+- **Type:** decision
+- **Date:** 2026-11-18
+- **Status:** active; migration owned by `GENERATED-ARTIFACTS.2`
+- **Owner / source:** director's 2026-11-18 generated-artifact instruction;
+  `GENERATED_ARTIFACTS.md`
+- **Departs from:** `ROADMAP.md` §19.1 — recorded in the book's qualification review
+
+## Decision
+
+Version authored contract sources, generators, conformance examples and tests.
+Regenerate JSON Schema into ignored repository-derived destinations; generated
+schemas and goldens never enter Git. This replaces ADR-036's golden-storage
+procedure, while preserving its strict vocabulary, version-bump rule and
+one-version compatibility window.
+
+## Application
+
+The first slice removes only the two current core envelope outputs from the
+index. Their paths and exported bytes stay the same. Core tests check authored
+vocabulary/requiredness and strictness directly against the generated schema,
+alongside the existing serialization and hostile-input controls. The explicit
+export command is:
+
+```bash
+python3 -B scripts/project_env.py cargo test -p reasonbraid-core --lib write_schema_goldens -- --ignored
+```
+
+The writer locates the current repository at runtime. A fresh checkout can run
+the envelope tests before exporting either schema. Required historical source data
+and compatibility controls must survive each later migration; an unavailable
+historical replay is a stated blocker, never recreated as supposed old evidence.
+
+Server/current-channel/historical schemas, cold-build integration and external
+artifact distribution remain owned by the other `GENERATED-ARTIFACTS.2` leaves.
+The initial slice does not complete that migration or qualify a new protocol.
+Full verification remains separately owned by `GENERATED-ARTIFACTS.6`.
+
+## Consequences
+
+Consumers obtain fresh generated schemas through the export recipes and later
+artifact distribution rather than treating a checked-in output as the authority.
+A core field or meaning change still requires the ADR-036 process. Source-only
+storage does not authorize a protocol change, historical rewrite or publication.

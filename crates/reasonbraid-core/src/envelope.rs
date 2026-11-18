@@ -129,8 +129,6 @@ mod tests {
     const COMMAND_FIXTURE: &str = include_str!("../fixtures/command-thread-create.json");
     const EVENT_FIXTURE: &str = include_str!("../fixtures/event-thread-created.json");
     const REJECT_FIXTURE: &str = include_str!("../fixtures/command-with-authoritative-fields.json");
-    const COMMAND_SCHEMA: &str = include_str!("../schema/command-envelope.schema.json");
-    const EVENT_SCHEMA: &str = include_str!("../schema/committed-event.schema.json");
 
     #[test]
     fn command_fixture_round_trips_canonically() {
@@ -172,57 +170,148 @@ mod tests {
     }
 
     #[test]
-    fn schema_goldens_are_in_sync_with_types() {
-        let got: serde_json::Value = serde_json::to_value(schema_for!(CommandEnvelope)).unwrap();
-        let golden: serde_json::Value = serde_json::from_str(COMMAND_SCHEMA).unwrap();
-        assert_eq!(
-            got, golden,
-            "CommandEnvelope schema drifted from checked-in golden"
-        );
+    fn envelope_schemas_keep_the_published_vocabulary_strict() {
+        use std::collections::BTreeSet;
 
-        let got: serde_json::Value = serde_json::to_value(schema_for!(CommittedEvent)).unwrap();
-        let golden: serde_json::Value = serde_json::from_str(EVENT_SCHEMA).unwrap();
-        assert_eq!(
-            got, golden,
-            "CommittedEvent schema drifted from checked-in golden"
-        );
+        // ADR-036 freezes a version's vocabulary and requiredness. These are
+        // authored protocol expectations, independent of disposable exports.
+        let cases: [(schemars::Schema, &[&str], &[&str]); 2] = [
+            (
+                schema_for!(CommandEnvelope),
+                &[
+                    "authority_context",
+                    "body",
+                    "client_context",
+                    "expected_aggregate_version",
+                    "extensions",
+                    "idempotency_key",
+                    "operation",
+                    "protocol_version",
+                    "request_id",
+                ],
+                &[
+                    "body",
+                    "client_context",
+                    "idempotency_key",
+                    "operation",
+                    "protocol_version",
+                    "request_id",
+                ],
+            ),
+            (
+                schema_for!(CommittedEvent),
+                &[
+                    "actor_principal_id",
+                    "aggregate_id",
+                    "aggregate_version",
+                    "authorization_record_id",
+                    "body",
+                    "causation_id",
+                    "committed_at",
+                    "correlation_id",
+                    "event_id",
+                    "event_type",
+                    "occurred_at",
+                    "protocol_version",
+                    "schema_version",
+                    "tenant_id",
+                    "thread_sequence",
+                ],
+                &[
+                    "actor_principal_id",
+                    "aggregate_id",
+                    "aggregate_version",
+                    "authorization_record_id",
+                    "body",
+                    "committed_at",
+                    "event_id",
+                    "event_type",
+                    "occurred_at",
+                    "protocol_version",
+                    "schema_version",
+                    "tenant_id",
+                    "thread_sequence",
+                ],
+            ),
+        ];
+        for (schema, fields, required) in cases {
+            let schema = serde_json::to_value(schema).unwrap();
+            assert_eq!(schema["type"], "object");
+            assert_eq!(schema["additionalProperties"], false);
+            let actual_fields: BTreeSet<_> = schema["properties"]
+                .as_object()
+                .unwrap()
+                .keys()
+                .map(String::as_str)
+                .collect();
+            let actual_required: BTreeSet<_> = schema["required"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|value| value.as_str().unwrap())
+                .collect();
+            assert_eq!(
+                actual_fields,
+                fields.iter().copied().collect::<BTreeSet<_>>()
+            );
+            assert_eq!(
+                actual_required,
+                required.iter().copied().collect::<BTreeSet<_>>()
+            );
+        }
     }
 
-    /// Regenerates the checked-in golden schema files. Run manually after changing an
-    /// envelope type:
-    /// `cargo test -p reasonbraid-core -- --ignored write_schema_goldens`.
+    /// Export ignored local schemas from the current authored envelope types:
+    /// `cargo test -p reasonbraid-core --lib write_schema_goldens -- --ignored`.
+    /// The historical command name remains compatible; never stage its outputs.
     #[test]
     #[ignore]
     fn write_schema_goldens() {
-        let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/schema");
-        std::fs::create_dir_all(dir).unwrap();
-        // Emit a final newline: a golden the writer produces without one drifts
-        // from every other tracked text file, and a hand-fixed file would be
-        // silently reverted by the next regeneration. The sync check compares
-        // parsed values, so this changes no comparison.
-        let cmd = format!(
-            "{}\n",
-            serde_json::to_string_pretty(&schema_for!(CommandEnvelope)).unwrap()
-        );
-        std::fs::write(
-            concat!(
-                env!("CARGO_MANIFEST_DIR"),
-                "/schema/command-envelope.schema.json"
-            ),
-            cmd,
-        )
-        .unwrap();
-        let evt = format!(
-            "{}\n",
-            serde_json::to_string_pretty(&schema_for!(CommittedEvent)).unwrap()
-        );
-        std::fs::write(
-            concat!(
-                env!("CARGO_MANIFEST_DIR"),
-                "/schema/committed-event.schema.json"
-            ),
-            evt,
-        )
-        .unwrap();
+        #[cfg(unix)]
+        use std::os::unix::fs::MetadataExt;
+
+        let root = crate::repository_root().expect("run the exporter inside the repository");
+        #[cfg(unix)]
+        let source_device = std::fs::metadata(&root).unwrap().dev();
+        let mut directory = root;
+        for component in ["crates", "reasonbraid-core", "schema"] {
+            directory.push(component);
+            let metadata = match std::fs::symlink_metadata(&directory) {
+                Ok(metadata) => metadata,
+                Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+                    std::fs::create_dir(&directory).unwrap();
+                    std::fs::symlink_metadata(&directory).unwrap()
+                }
+                Err(error) => panic!("inspect schema directory: {error}"),
+            };
+            assert!(metadata.is_dir(), "schema directory must be real");
+            #[cfg(unix)]
+            assert_eq!(
+                metadata.dev(),
+                source_device,
+                "schema directory left the volume"
+            );
+        }
+        for (name, schema) in [
+            ("command-envelope.schema.json", schema_for!(CommandEnvelope)),
+            ("committed-event.schema.json", schema_for!(CommittedEvent)),
+        ] {
+            let destination = directory.join(name);
+            match std::fs::symlink_metadata(&destination) {
+                Ok(metadata) => {
+                    assert!(metadata.is_file(), "schema output must be a regular file");
+                    #[cfg(unix)]
+                    assert_eq!(
+                        metadata.dev(),
+                        source_device,
+                        "schema output left the volume"
+                    );
+                }
+                Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+                Err(error) => panic!("inspect schema output: {error}"),
+            }
+            let text = serde_json::to_string_pretty(&schema).unwrap() + "\n";
+            std::fs::write(destination, text).unwrap();
+        }
     }
 }

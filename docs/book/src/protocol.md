@@ -55,8 +55,20 @@ ignored, so a misspelled field fails loudly instead of being silently dropped.
 ## Where the schemas are
 
 Each message is published as a JSON Schema (draft 2020-12), generated from the
-types the server reads and writes. A test fails if a schema drifts from its type,
-and the book's examples are checked against the same types.
+types the server reads and writes. The book's examples are checked against the
+same types. Current core envelope schemas are ignored local exports; generate
+them before using the paths below:
+
+```bash
+python3 -B scripts/project_env.py cargo test -p reasonbraid-core --lib write_schema_goldens -- --ignored
+```
+
+The core envelope tests compile and run without either export file. Authored
+vocabulary, requiredness
+and strictness controls enforce the published envelope contract alongside its
+round-trip and hostile-input examples. Server/channel schema controls still use
+their existing publications while their source-only migration proceeds. This
+storage change does not change a protocol version or its compatibility window.
 
 | What | Files |
 | --- | --- |

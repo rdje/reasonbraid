@@ -235,3 +235,18 @@ The full schema writer now derives its write root at runtime, replacing its
 compile-time checkout destination; actual full-writer relocation proof remains
 separately pending. Method, first failed publication and exact limits:
 docs/decisions/2026-10-26_server-8-window-and-publication.md.
+
+## Source-only storage follow-through (2026-11-18)
+
+The director's generated-artifact rule supersedes §5's instruction to commit
+updated generated goldens. Version authored contract sources, generators and
+conformance inputs; export schemas into ignored repository-local storage. The
+current core envelopes migrate first, with authored vocabulary/requiredness and
+strictness checks plus existing round-trip/refusal controls. The exporter keeps
+its paths and command name and locates the repository at runtime.
+
+This changes storage, with no vocabulary/version/window change. Historical
+contracts, server/channel exporters and external artifact distribution remain
+separately owned; no historical replay or new compatibility qualification is
+implied. Decision and migration ownership:
+`docs/decisions/2026-11-18_source-only-contract-generation.md`.

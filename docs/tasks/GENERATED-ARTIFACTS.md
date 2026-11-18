@@ -30,7 +30,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     page. build_book_pages derives contents/index. These contradict the new rule.
 
 - ID: `GENERATED-ARTIFACTS.2`
-  Status: `pending`
+  Status: `active`
   Goal: migrate generated JSON Schema goldens/catalogues and all compile-time,
     runtime, documentation and independent-client consumers to source-driven
     generation; retain required historical wire inputs and verify cold rebuild.
@@ -40,7 +40,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     schemas; include_str consumers prevent simply deleting their local copies.
 
 - ID: `GENERATED-ARTIFACTS.2.1`
-  Status: `pending`
+  Status: `done`
   Goal: migrate the two current core envelope schema outputs to ignored local
     generation and remove compile-time golden dependencies. Preserve wire types,
     useful authority/fixture/schema checks and byte-identical current exports.
@@ -143,8 +143,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.2.1` | `pending` | First bounded current-schema migration after clean cleanup commit. |
-| 2 | `GENERATED-ARTIFACTS.2.2` | `pending` | Server command/read outputs. |
+| 1 | `GENERATED-ARTIFACTS.2.2` | `pending` | Server command/read outputs after the clean core-schema commit. |
+| 2 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 3 | `GENERATED-ARTIFACTS.2.3` | `pending` | Current channel outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.4` | `pending` | Source-driven historical replay before removal. |
 | 5 | `GENERATED-ARTIFACTS.2.5` | `pending` | Cold builds, docs and external artifact distribution. |
@@ -208,3 +208,18 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — all four actual receipts exit 0; independent readback of every retained stdout/stderr verifies lengths/SHA256, empty stderr and NUL extents. The tracked driver and guards are unchanged. README policy neutral bodies both hash c8b8505acff189ff05cb01c4829142ebf7a270918a00e09f8931cca61d56cc19; claim-policy copies are byte-equal; containment-guide hash 8f77fa39c9bcb9cfc43166259a627a6ced64682030088400b727dccc5d674a53 matches the adopted record. No other-repository write or historical replay was performed.
 - [x] **LOCKSTEP** — overwrite docs/ARTIFACT_CLEANUP.md, correct the dated book cleanup description, update this task's frontier and MEMORY.md. Raw reports stay ignored; retain the existing authored driver/recipe. Full checkpoint remains deferred to `.6` after implementation; normal commit integrity remains active.
 - Commit: REASONBRAID-CLEANUP-0017 (leaf GENERATED-ARTIFACTS.5).
+
+## Change record — GENERATED-ARTIFACTS.2.1
+
+- Change record: 2026-11-18 | REASONBRAID-POLICY-0003 | Regenerate current core envelope schemas outside Git
+- Behavior: Untrack and ignore the two current core envelope schemas while preserving their paths, exact exported bytes and historical export command. The core envelope tests compile/run without those files; authored root vocabulary/requiredness/strictness checks replace the generated-file equality dependency, with existing round-trip and authoritative-field refusal controls retained. The exporter derives the current repository root at runtime and checks real directories/regular outputs and Unix volume locality. Record the director-authorized ROADMAP §19.1/ADR-036 storage change in the decision, ADR follow-through and book.
+- Limits: Current core command/event exports only; public wire types, protocol versions and compatibility window unchanged. Checks cover the stated root contract and existing typed fixtures, not exhaustive schema/serde conformance. Historical/server/channel schemas, distribution, history migration and full verification remain separately owned. No product/runtime/publication qualification is promoted; no source outside this repository was changed.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — at clean 60a4d4a5 the index tracks both generated JSON outputs and envelope.rs includes them at test compilation; the old writer's concat/env! destination selects the build checkout. Baseline exact schema_goldens_are_in_sync_with_types native test returns rc=0, test result: ok. 1 passed. Original bytes are retained locally under target/core-schema-source-only_2026-11-18/baseline-fytm4gbz/ before removing tracking and deleting the two local outputs for the cold check.
+- [x] **ROOT CAUSE (WHY + WHERE)** — source read/`rg -n` pins the two include_str constants and the ignored writer's compile-time path. The snapshots serve as a second copy of generated data; authored types, semantic vocabulary and examples are the maintained inputs. Generated storage contradicts the director's source-only rule; the new canonical decision explicitly reconciles the frozen roadmap's §19.1 rather than silently editing it.
+- [x] **FIX / ADDRESSED** — remove only those two index entries, declare ignores, keep the three authored JSON fixtures, replace equality against files with authored vocabulary/requiredness and closed-object checks, and export from the runtime root. Actual export recreates 6163 B command and 3844 B event files, both byte-identical to the retained originals and untracked. SHA256 respectively 59cd53bf1466781e0463b0953bbdf9d51ef80c33003805ef1f7145205a1a6a38 and bf9e98bc2e6d2c941822b4e2d1fd61802ecf57cff8b9eded651b7d7ecdaf2f96. Existing export name/paths stay compatible.
+- [x] **NO REGRESSION / FOCUSED CHECK** — through project_env and the existing native RAM guard, `cargo test --config profile.test.codegen-units=4 --config profile.test.package.reasonbraid-core.codegen-units=2 -p reasonbraid-core -j 1 --lib envelope::tests -- --test-threads=1`: rc=0, test result: ok. 4 passed/0 failed/1 ignored, with both local schema files absent before compilation. Same command prefix with `--lib write_schema_goldens -- --ignored --test-threads=1`: rc=0, test result: ok. 1 passed/0 failed; both exports match original bytes. Current actual outputs/receipts: target/core-schema-source-only_2026-11-18/focused-wmkjbh_w/. `cargo fmt --all -- --check`: rc=0 after formatting; complete-index artifact check rc=0. Full package/workspace/remote verification remains under `.6` after implementation.
+- [x] **FALSIFICATION / RESTORE** — inject unexpected_field into the freshly derived CommandEnvelope schema inside the new test, assert the injection exists, then run that exact named test: native 101, 0 passed/1 failed at the field-set equality, with unexpected_field in the actual left set. A finally block restores exact authored bytes; restored named test rc=0, 1 passed. Retained proof under target/core-schema-source-only_2026-11-18/vocabulary-control-60hbbcar/; restored source SHA256 a688dc1e8fcfc151c2650652ef09ebfd5485783c6d4adfc139e0e22faa0d7a22, byte-identical to the source used by the four-case run. No Rust edit follows restoration.
+- [x] **RAM / CUSTODY** — fresh three-sample available minima 11.618GiB baseline / 11.562GiB focused / 11.901GiB falsification, above the existing conservative 8 GiB admission (6 GiB expected peak plus 2 GiB reserve). One own Cargo job at a time, package codegen 2/default 4/test threads 1. Native guard receipts completed with actual exits; baseline/focused/export samples 24/10/4, pressure 1, no rising-above 90 intervention. Own jobs consumed; no quiet window held.
+- [x] **LOCKSTEP** — update this leaf/frontier, MEMORY.md, task index, protocol guidance, qualification departure table, ADR-036 amendment, decision/index and ignore rules. Generated outputs/proofs stay ignored. Source-only migration continues with `.2.2` after this commit; no push and no historical rewrite.
+- Commit: REASONBRAID-POLICY-0003 (leaf GENERATED-ARTIFACTS.2.1).

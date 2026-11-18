@@ -33,8 +33,9 @@ GET  /v1/nodes/presence    observable online/offline state
 POST /v1/nodes/enroll      the one-time-token enrollment (`.1.2.1`)
 ```
 
-Every message carries a `channel_version` (current protocol **8**) and rejects
-unknown fields, so a forged authoritative field or a misspelling fails loudly.
+Current channel requests carry a `channel_version` (protocol **8**). Typed
+request readers reject unknown fields, so a forged authoritative field or a
+misspelling fails loudly. Response exceptions are described in the protocol guide.
 Version8 adds independently measured `usage.calls`. Version7 added known-failure
 receipts and removed the four legacy ignored work-report fields. The history: version 6 added the `extensions` slot and the served range
 (below, `PHASE-8.6.4.4`); version 5 the lease epoch (`PHASE-2.2.2`) and the
@@ -48,9 +49,9 @@ version 2 the key-proof handshake, fencing-token leases and heartbeats
 The server implementation serves **8 and 7**, answering each request in its
 own version, as ADR-036 requires. Version7 keeps its strict success/failure
 reports, one-call legacy accounting, extension slot, range and enrollment
-vocabulary. Its sixteen exact message/payload schemas are frozen in
-`crates/reasonbraid-server/schema/node-channel/7/`. Versions6 and5 remain as
-historical publications outside the served window.
+vocabulary. Its sixteen message/payload schemas regenerate from preserved
+sources into ignored `crates/reasonbraid-server/schema/node-channel/7/`.
+Versions6 and5 remain historical contracts outside the served window.
 
 - Both versions accept bounded `extensions`: at most16 namespaced keys, each at
   most64 bytes, and4,096 bytes of compact JSON. Invalid slots get
@@ -152,8 +153,13 @@ regenerated into ignored `node-channel/7/` with the
 source profile is preserved separately from current message fields and shared
 with the compatibility tests. Exact publication replay and cold compilation of
 the affected PostgreSQL test suites pass; live window qualification remains
-subject to the limits above. The older6/5 publications still supply historical
-comparisons while their source migration proceeds.
+subject to the limits above. Version6 also regenerates from archived sources
+with `write_historical_channel_6_schemas`. This reproduces its old work-item
+sentence that the server sends `false`; that wording was corrected in7 and is
+not a statement about current authorized possible-duplicate dispatch. The
+four compatibility fields accepted by its legacy report reader are deliberately
+absent from published schemas. Version5's JSON still supplies historical
+comparisons while its source migration proceeds.
 
 ### Every request is bounded
 

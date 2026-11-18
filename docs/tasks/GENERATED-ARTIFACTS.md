@@ -107,9 +107,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     pass without tracked channel 7 JSON; any missing source has an explicit owner.
 
 - ID: `GENERATED-ARTIFACTS.2.4.3`
-  Status: `pending`
+  Status: `done`
   Goal: recover channel 6 sources, migrate historical comparisons and verify exact
     replay before untracking its sixteen generated outputs.
+    Compare primary6/7 declarations before choosing shared archived sources.
+    Their twenty message/nested declarations differ only in the enrollment
+    version-field description; preserve that original authored text and the
+    original6 work-item description while reusing the archived field models
+    and the existing legacy core report contract. Correct existing chapter
+    wording about version/strictness against the already owned response
+    exceptions without changing schemas or protocol behavior.
   Acceptance: authored historical sources and focused cold/replay checks pass;
     preserve the strict vocabulary and actual historical description differences.
 
@@ -228,7 +235,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.2.4.3` | `pending` | Recover channel6 sources and exact replay before removing its outputs. |
+| 1 | `GENERATED-ARTIFACTS.2.4.4` | `pending` | Recover the remaining fourteen channel5 message publications from source. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -371,3 +378,18 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **RAM / CUSTODY** — native three-sample available minima 10.832 GiB initial / 11.012 GiB final-cold / 11.591 GiB missing-directory, above 8 GiB admission (6 GiB expected plus 2 GiB reserve). Cargo -j1 / package codegen 2 / default 4 / test threads 1; one own material job at a time. Final consumer/source runs 61/49 observations peak 61.02/76.89% used; completed/native 0 with no rising-above-90% intervention. All own jobs consumed, no quiet window held; captures/outputs remain ignored on the repository volume. Normal source-path/volume/Git-boundary checks precede publication writes.
 - [x] **LOCKSTEP** — advance this tree/frontier, MEMORY.md and task index to .2.4.3; update protocol/node-channel recipes and source-only/publication decisions. Source/profile/control files are authored inputs; outputs/proofs remain ignored. Historical0.4/7 generation is current-toolchain replay, with remaining history and qualification work explicit. Normal commit/empty brief/clean-tree boundary precedes channel6; no push or history rewrite.
 - Commit: REASONBRAID-POLICY-0007 (leaf GENERATED-ARTIFACTS.2.4.2).
+
+## Change record — GENERATED-ARTIFACTS.2.4.3
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0008 | Regenerate historical channel6 from archived sources
+- Behavior: Reuse preserved historical message/field models after comparing their primary 6/7 declarations; retain the two original authored description differences and the existing legacy core report contract. Source-driven compatibility checks replace all sixteen 6 output embeds. The explicit historical writer recreates an absent versioned directory and all 16 exact files. Untrack/ignore outputs after native replay; keep source recipes and original wording provenance.
+- Limits: Current-toolchain schema generation and focused data/compatibility controls only, without old-server binary, live PostgreSQL/window or runtime qualification. The old work-item description is historical text, not current dispatch behavior. Legacy compatibility fields are read but deliberately unpublished. Channel5 remains .2.4.4, distribution/response repair .2.5/.2.6, and proof/history/full verification remain required. No production wire, API, version-window or authority change. Four existing node-library warnings remain .6.1.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — source revision 069617244f6b061ac752c586ded77ca3fb71ff61 precedes 6cad3ccf's version6 freeze. Compare twenty message/nested declarations against archived 7: only NodeEnrollRequest's version description changes. Original blobs e1ffc306ffae39b8ab1b6d8cdd9ddcd13e49df3b (server node_channel.rs) and a3ac2181aa26cee6446fbea7fb87f6b44a6cee72 (core work.rs) retain the two exact comment strings used by the recipe. Sixteen original outputs verified against HEAD stay local at target/historical-channel6-source-only_2026-11-18/replay-bho83300/originals/.
+- [x] **ROOT CAUSE (WHY + WHERE)** — frozen_version_6 and the legacy work comparisons embed generated JSON. The archived 7 field models are the same primary source vocabulary; only enrollment-version and work duplicate descriptions need their historical 6 text, while WorkReport remains the legacy source type. Compose schemas directly without converting generated JSON into source or changing serializer ordering.
+- [x] **FIX / ADDRESSED** — add the historical 6 generator and focused legacy-reader/publication control, switch consumers to fresh schemas and preserve all existing version5/6/7/8 comparisons. First native source check returns 101 at the new test's incorrect expectation that accepted legacy fields are published. Inspect work.rs serde(skip_serializing)/schemars(skip): all four were intentionally accepted/ignored and never published, also recorded by the existing book. Correct the test to assert publication absence while preserving legacy acceptance and version7 rejection. No product workaround or changed output. Initial full log/receipt retained at target/historical-channel6-source-only_2026-11-18/focused-k_8q0d6j/source/.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical project_env cargo test --config profile.test.codegen-units=4 --config profile.test.package.reasonbraid-server.codegen-units=2 --config profile.test.package.reasonbraid-core.codegen-units=2 -p reasonbraid-server -j1 --lib with filters node_channel::schema_history::v6_tests:: and node_channel::published_schemas::, test threads 1: native rc=0: 1/4 tests pass, 0 fail, one ignored writer each. The entire 6 output directory is absent through these cold controls. Exact ignored node_channel::schema_history::v6_tests::write_historical_channel_6_schemas returns native rc=0: 1 pass, creating the directory and all 16 exports; every byte equals the retained originals, 46,544 bytes total. Full logs/receipts/comparison: target/historical-channel6-source-only_2026-11-18/corrected-eruajant/. Canonical cargo fmt --all -- --check rc=0; complete-index artifact checker rc=0 after untracking. No Rust implementation edit follows final native validation.
+- [x] **FALSIFICATION / INPUT** — legacy payload with all four unpublished compatibility fields is accepted by WorkReport and refused by WorkReportV7; a planted work_failed discriminator is refused by the legacy report. The source schema retains two variants and excludes all four fields and counted calls. Existing version comparisons still require exact additive 6 changes, unchanged 7 envelopes/work fields after the known description correction, and current 8/7 parity. The initial false test expectation is resolved against producer attributes, not by weakening a receiver or changing a publication.
+- [x] **RAM / CUSTODY** — three fresh native available minima 11.411 GiB initial / 10.852 GiB corrected exceed 8 GiB admission (6 GiB expected plus 2 GiB reserve). Cargo -j1 / package codegen 2 / default 4/test threads 1, one own material job at a time. Corrected source 48 observations peak 71.23% used; compatibility/export 4 each peak 54.78/54.82%; completed/native 0 with no rising-above-90% intervention. All own jobs consumed; outputs/proofs stay ignored on this volume, no quiet window held.
+- [x] **LOCKSTEP** — advance this tree/frontier, MEMORY.md and task index to .2.4.4; update protocol/node-channel recipes and source-only/publication decisions. Correct old blanket claims that every response carries a version and is strict; the already-owned enrollment/rotation exceptions remain .2.6 and wire shapes stay unchanged. Record the known historical 6 wording as historical, not current behavior. Normal commit/brief-clear/clean-tree boundary precedes channel5; no publication/history rewrite.
+- Commit: REASONBRAID-POLICY-0008 (leaf GENERATED-ARTIFACTS.2.4.3).

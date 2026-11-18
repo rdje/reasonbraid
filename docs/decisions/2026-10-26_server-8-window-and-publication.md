@@ -89,6 +89,8 @@ pre-transition declarations are now preserved as a separate schema profile;
 compatibility and both affected PostgreSQL test consumers share that profile
 without generated JSON dependencies. Its sixteen exports reproduce exactly.
 The two PostgreSQL targets cold-compile; live PostgreSQL/window execution is
-still deferred. Historical6/5 input migration remains separately owned; none of
-the earlier runtime qualification limits is removed. Regeneration recipes and
+still deferred. Historical6's source recipe also reproduces its sixteen exports,
+including the original description differences; its legacy ignored fields are
+read-compatible but unpublished. Historical5 input migration remains separately
+owned; none of the earlier runtime qualification limits is removed. Regeneration recipes and
 response-schema limitations are in the protocol and node-channel chapters.

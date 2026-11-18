@@ -55,6 +55,7 @@ does not know is refused, so a misspelled field fails loudly.
 Two response publications have an open contract repair: the enrollment and
 rotation JSON Schemas currently permit extra properties. The Rust node's typed
 rotation reader denies them, while its enrollment path returns generic JSON.
+These two response bodies carry no `channel_version` field.
 Schema validation alone therefore does not establish that a response meets the
 node reader's contract. Source-only export preserves this existing behavior;
 its correction must follow the compatibility policy.
@@ -74,6 +75,7 @@ python3 -B scripts/project_env.py cargo test -p reasonbraid-server --lib write_c
 python3 -B scripts/project_env.py cargo test -p reasonbraid-server --lib write_read_schemas -- --ignored
 python3 -B scripts/project_env.py cargo test -p reasonbraid-server --lib write_node_channel_schemas -- --ignored
 python3 -B scripts/project_env.py cargo test -p reasonbraid-server --lib write_historical_channel_7_schemas -- --ignored
+python3 -B scripts/project_env.py cargo test -p reasonbraid-server --lib write_historical_channel_6_schemas -- --ignored
 ```
 
 The core envelope and server schema controls compile and run without the
@@ -87,9 +89,11 @@ Channel `7` is also generated from preserved authored declarations in
 its unit and integration-test consumers. The sixteen exports reproduce the old
 publication exactly. The two affected PostgreSQL suites compile without those
 JSON files; this does not establish live PostgreSQL/window qualification.
-Historical channel `6`/`5` JSON inputs remain necessary until their source
-migration is complete. Authored vocabulary, requiredness and strictness checks
-cover command/read contracts; the server also checks operation/endpoint coverage,
+Channel `6` also regenerates from the archived shared field models and its
+original authored descriptions. Its sixteen exports reproduce exactly, including
+the historical work-item wording later corrected in `7`. Only historical channel
+`5` JSON inputs remain necessary until its source migration is complete.
+Authored vocabulary, requiredness and strictness checks cover command/read contracts; the server also checks operation/endpoint coverage,
 public descriptions and the command example. The explicit writers
 locate the current repository at runtime and retain the listed paths. Historical
 schema controls still use their frozen publications while their source-only

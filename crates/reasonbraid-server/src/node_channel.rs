@@ -3679,65 +3679,9 @@ mod published_schemas {
         ]
     }
 
-    fn frozen_version_6() -> Vec<(&'static str, &'static str)> {
-        vec![
-            (
-                "enroll-request",
-                include_str!("../schema/node-channel/6/enroll-request.schema.json"),
-            ),
-            (
-                "enroll-response",
-                include_str!("../schema/node-channel/6/enroll-response.schema.json"),
-            ),
-            (
-                "handshake-request",
-                include_str!("../schema/node-channel/6/handshake-request.schema.json"),
-            ),
-            (
-                "handshake-response",
-                include_str!("../schema/node-channel/6/handshake-response.schema.json"),
-            ),
-            (
-                "rotate-request",
-                include_str!("../schema/node-channel/6/rotate-request.schema.json"),
-            ),
-            (
-                "rotate-response",
-                include_str!("../schema/node-channel/6/rotate-response.schema.json"),
-            ),
-            (
-                "events-request",
-                include_str!("../schema/node-channel/6/events-request.schema.json"),
-            ),
-            (
-                "events-receipt",
-                include_str!("../schema/node-channel/6/events-receipt.schema.json"),
-            ),
-            (
-                "ack-request",
-                include_str!("../schema/node-channel/6/ack-request.schema.json"),
-            ),
-            (
-                "ack-response",
-                include_str!("../schema/node-channel/6/ack-response.schema.json"),
-            ),
-            (
-                "poll-request",
-                include_str!("../schema/node-channel/6/poll-request.schema.json"),
-            ),
-            (
-                "poll-response",
-                include_str!("../schema/node-channel/6/poll-response.schema.json"),
-            ),
-            (
-                "heartbeat-request",
-                include_str!("../schema/node-channel/6/heartbeat-request.schema.json"),
-            ),
-            (
-                "heartbeat-response",
-                include_str!("../schema/node-channel/6/heartbeat-response.schema.json"),
-            ),
-        ]
+    /// Version6 uses preserved shared fields and its original authored wording.
+    fn frozen_version_6() -> Vec<(&'static str, Schema)> {
+        schema_history::v6::messages()
     }
 
     /// Version7's contract is preserved as authored source and regenerated locally.
@@ -3808,7 +3752,7 @@ mod published_schemas {
                 dropped,
                 description_rewritten,
             } = version_6_changes(name);
-            let mut version_6: Value = serde_json::from_str(generated).unwrap();
+            let mut version_6 = serde_json::to_value(generated).unwrap();
             let mut version_5: Value = serde_json::from_str(frozen)
                 .unwrap_or_else(|error| panic!("`5/{name}.schema.json` is not JSON: {error}"));
             for field in added {
@@ -3856,7 +3800,7 @@ mod published_schemas {
             frozen_version_7().into_iter().zip(frozen_version_6())
         {
             let mut current = serde_json::to_value(generated).unwrap();
-            let mut previous: Value = serde_json::from_str(frozen).unwrap();
+            let mut previous = serde_json::to_value(frozen).unwrap();
             if name == "enroll-request" {
                 current["properties"]["channel_version"]
                     .as_object_mut()
@@ -3869,18 +3813,7 @@ mod published_schemas {
             }
             assert_eq!(current, previous, "{name}: envelope fields stay compatible");
         }
-        let frozen_work: Value = serde_json::from_str(include_str!(
-            "../schema/node-channel/6/work-report.schema.json"
-        ))
-        .unwrap();
-        assert_eq!(
-            frozen_work,
-            serde_json::to_value(schema_for!(reasonbraid_core::WorkReport)).unwrap()
-        );
-        let mut frozen_item: Value = serde_json::from_str(include_str!(
-            "../schema/node-channel/6/work-item.schema.json"
-        ))
-        .unwrap();
+        let mut frozen_item = serde_json::to_value(schema_history::v6::work_item_schema()).unwrap();
         let current_item = serde_json::to_value(schema_history::v7::work_item_schema()).unwrap();
         // Correct the old false "always false" explanation, not the vocabulary.
         assert_ne!(

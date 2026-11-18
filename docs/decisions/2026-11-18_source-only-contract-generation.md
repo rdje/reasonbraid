@@ -42,8 +42,8 @@ at their existing paths. Their shared writer locates the current root at runtime
 Current channel schemas also become ignored local exports. The full server
 writer retains all sixteen paths, and the lightweight core writer exports just
 the work pair. The ordinary core schema check compares authored report types;
-server compatibility checks use preserved channel7 sources, while channel6/5
-retain their historical JSON inputs until migration.
+server compatibility checks use source recipes for channel7/6, while channel5
+retains its historical JSON inputs until migration.
 
 The historical `0.4` envelope now has a preserved authored source module and an
 explicit `write_historical_envelope_schemas` recipe. Its export reproduces the
@@ -57,7 +57,13 @@ The pure source profile is shared by unit and PostgreSQL integration-test
 consumers. Its sixteen schemas reproduce exactly; cold compilation is not live
 PostgreSQL/window qualification.
 
-Historical channel6/5 schemas, cold-build integration, external artifact
+Channel6 reuses the archived message/field models whose primary declarations
+match7, retaining its two original authored description differences and the
+legacy core report contract. Its exact-byte recipe does not endorse the old
+work-item wording as current behavior. Four ignored compatibility fields remain
+accepted by the legacy reader and deliberately excluded from its publication.
+
+Historical channel5 schemas, cold-build integration, external artifact
 distribution and the response strictness repair remain owned by other `GENERATED-ARTIFACTS.2`
 leaves.
 The initial slice does not complete that migration or qualify a new protocol.

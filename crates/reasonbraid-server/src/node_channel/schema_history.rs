@@ -6,3 +6,6 @@ mod v7_tests;
 
 pub(super) mod v6;
 mod v6_tests;
+
+pub(super) mod v5;
+mod v5_tests;

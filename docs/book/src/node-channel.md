@@ -158,8 +158,12 @@ with `write_historical_channel_6_schemas`. This reproduces its old work-item
 sentence that the server sends `false`; that wording was corrected in7 and is
 not a statement about current authorized possible-duplicate dispatch. The
 four compatibility fields accepted by its legacy report reader are deliberately
-absent from published schemas. Version5's JSON still supplies historical
-comparisons while its source migration proceeds.
+absent from published schemas. Version5's fourteen messages regenerate with
+`write_historical_channel_5_schemas` from its original enrollment declaration
+and archived shared fields. Its required `key_secret`, lack of extensions and
+lack of a served-version range are historical contracts, not current enrollment
+instructions. It had no published work-payload pair. Compatibility controls use
+authored source recipes for all three historical versions.
 
 ### Every request is bounded
 

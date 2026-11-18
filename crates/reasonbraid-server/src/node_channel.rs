@@ -3615,68 +3615,9 @@ mod published_schemas {
         ]
     }
 
-    /// Version 5's published schemas, frozen as they were published
-    /// (`PHASE-8.6.4.4`): nothing generates a previous version any more, so these
-    /// files are exactly what a version-5 implementation was built against.
-    fn frozen_version_5() -> Vec<(&'static str, &'static str)> {
-        vec![
-            (
-                "enroll-request",
-                include_str!("../schema/node-channel/5/enroll-request.schema.json"),
-            ),
-            (
-                "enroll-response",
-                include_str!("../schema/node-channel/5/enroll-response.schema.json"),
-            ),
-            (
-                "handshake-request",
-                include_str!("../schema/node-channel/5/handshake-request.schema.json"),
-            ),
-            (
-                "handshake-response",
-                include_str!("../schema/node-channel/5/handshake-response.schema.json"),
-            ),
-            (
-                "rotate-request",
-                include_str!("../schema/node-channel/5/rotate-request.schema.json"),
-            ),
-            (
-                "rotate-response",
-                include_str!("../schema/node-channel/5/rotate-response.schema.json"),
-            ),
-            (
-                "events-request",
-                include_str!("../schema/node-channel/5/events-request.schema.json"),
-            ),
-            (
-                "events-receipt",
-                include_str!("../schema/node-channel/5/events-receipt.schema.json"),
-            ),
-            (
-                "ack-request",
-                include_str!("../schema/node-channel/5/ack-request.schema.json"),
-            ),
-            (
-                "ack-response",
-                include_str!("../schema/node-channel/5/ack-response.schema.json"),
-            ),
-            (
-                "poll-request",
-                include_str!("../schema/node-channel/5/poll-request.schema.json"),
-            ),
-            (
-                "poll-response",
-                include_str!("../schema/node-channel/5/poll-response.schema.json"),
-            ),
-            (
-                "heartbeat-request",
-                include_str!("../schema/node-channel/5/heartbeat-request.schema.json"),
-            ),
-            (
-                "heartbeat-response",
-                include_str!("../schema/node-channel/5/heartbeat-response.schema.json"),
-            ),
-        ]
+    /// Version5's pre-extension vocabulary comes from preserved authored sources.
+    fn frozen_version_5() -> Vec<(&'static str, Schema)> {
+        schema_history::v5::messages()
     }
 
     /// Version6 uses preserved shared fields and its original authored wording.
@@ -3753,8 +3694,7 @@ mod published_schemas {
                 description_rewritten,
             } = version_6_changes(name);
             let mut version_6 = serde_json::to_value(generated).unwrap();
-            let mut version_5: Value = serde_json::from_str(frozen)
-                .unwrap_or_else(|error| panic!("`5/{name}.schema.json` is not JSON: {error}"));
+            let mut version_5 = serde_json::to_value(frozen).unwrap();
             for field in added {
                 assert!(
                     version_6["properties"].get(field).is_some()

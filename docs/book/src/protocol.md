@@ -76,6 +76,7 @@ python3 -B scripts/project_env.py cargo test -p reasonbraid-server --lib write_r
 python3 -B scripts/project_env.py cargo test -p reasonbraid-server --lib write_node_channel_schemas -- --ignored
 python3 -B scripts/project_env.py cargo test -p reasonbraid-server --lib write_historical_channel_7_schemas -- --ignored
 python3 -B scripts/project_env.py cargo test -p reasonbraid-server --lib write_historical_channel_6_schemas -- --ignored
+python3 -B scripts/project_env.py cargo test -p reasonbraid-server --lib write_historical_channel_5_schemas -- --ignored
 ```
 
 The core envelope and server schema controls compile and run without the
@@ -91,13 +92,15 @@ publication exactly. The two affected PostgreSQL suites compile without those
 JSON files; this does not establish live PostgreSQL/window qualification.
 Channel `6` also regenerates from the archived shared field models and its
 original authored descriptions. Its sixteen exports reproduce exactly, including
-the historical work-item wording later corrected in `7`. Only historical channel
-`5` JSON inputs remain necessary until its source migration is complete.
+the historical work-item wording later corrected in `7`. Channel `5` regenerates
+its fourteen messages from the preserved pre-extension enrollment declaration
+and archived shared fields, removing only the later extension/range additions.
+It never published the work-payload pair; the recipe does not create one.
 Authored vocabulary, requiredness and strictness checks cover command/read contracts; the server also checks operation/endpoint coverage,
 public descriptions and the command example. The explicit writers
 locate the current repository at runtime and retain the listed paths. Historical
-schema controls still use their frozen publications while their source-only
-migration proceeds. This storage change does not change a protocol
+schema controls use preserved authored contracts without exported JSON inputs.
+This storage change does not change a protocol
 version or its compatibility window.
 
 | What | Files |

@@ -91,6 +91,8 @@ without generated JSON dependencies. Its sixteen exports reproduce exactly.
 The two PostgreSQL targets cold-compile; live PostgreSQL/window execution is
 still deferred. Historical6's source recipe also reproduces its sixteen exports,
 including the original description differences; its legacy ignored fields are
-read-compatible but unpublished. Historical5 input migration remains separately
-owned; none of the earlier runtime qualification limits is removed. Regeneration recipes and
+read-compatible but unpublished. Historical5's fourteen messages also regenerate
+exactly from its pre-extension enrollment source and archived shared fields;
+its publication never included work payloads. None of the earlier runtime
+qualification limits is removed. Regeneration recipes and
 response-schema limitations are in the protocol and node-channel chapters.

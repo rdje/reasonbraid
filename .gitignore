@@ -21,12 +21,14 @@ git_message_brief.txt
 # Current server command/catalogue and events-read schema exports.
 /crates/reasonbraid-server/schema/command/
 /crates/reasonbraid-server/schema/reads/
-# Current channel exports only; historical directories migrate separately.
+# Current channel exports.
 /crates/reasonbraid-server/schema/node-channel/*.schema.json
 # Historical channel7 exports; preserved source profiles are canonical inputs.
 /crates/reasonbraid-server/schema/node-channel/7/
 # Historical channel6 exports are regenerated from archived sources/wording.
 /crates/reasonbraid-server/schema/node-channel/6/
+# Historical pre-extension channel5 exports also regenerate from source.
+/crates/reasonbraid-server/schema/node-channel/5/
 # mdBook HTML output (`make book` → docs/book/book/); the source is docs/book/src/
 docs/book/book/
 

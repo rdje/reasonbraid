@@ -42,8 +42,8 @@ at their existing paths. Their shared writer locates the current root at runtime
 Current channel schemas also become ignored local exports. The full server
 writer retains all sixteen paths, and the lightweight core writer exports just
 the work pair. The ordinary core schema check compares authored report types;
-server compatibility checks use source recipes for channel7/6, while channel5
-retains its historical JSON inputs until migration.
+server compatibility checks use source recipes for channel7/6/5 without
+historical JSON inputs.
 
 The historical `0.4` envelope now has a preserved authored source module and an
 explicit `write_historical_envelope_schemas` recipe. Its export reproduces the
@@ -63,7 +63,13 @@ legacy core report contract. Its exact-byte recipe does not endorse the old
 work-item wording as current behavior. Four ignored compatibility fields remain
 accepted by the legacy reader and deliberately excluded from its publication.
 
-Historical channel5 schemas, cold-build integration, external artifact
+Channel5 preserves its original pre-extension enrollment declaration and reuses
+archived unchanged fields, removing only the later extension/range additions.
+Its fourteen message exports reproduce exactly. No work-payload pair was
+published in5, so the recipe creates none. This is current-toolchain schema
+replay rather than execution of the old server.
+
+Cold-build integration, external artifact
 distribution and the response strictness repair remain owned by other `GENERATED-ARTIFACTS.2`
 leaves.
 The initial slice does not complete that migration or qualify a new protocol.

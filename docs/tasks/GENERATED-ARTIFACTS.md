@@ -71,7 +71,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     historical contracts remain owned by2.4 with no implied replay qualification.
 
 - ID: `GENERATED-ARTIFACTS.2.4`
-  Status: `active`
+  Status: `done`
   Goal: recover source-driven recipes for frozen historical envelope/channel
     schemas, preserve unique required inputs and verify exact replay before
     removing tracking. Disclose any unavailable historical replay honestly.
@@ -121,9 +121,13 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     preserve the strict vocabulary and actual historical description differences.
 
 - ID: `GENERATED-ARTIFACTS.2.4.4`
-  Status: `pending`
+  Status: `done`
   Goal: recover channel 5 sources, migrate its historical comparisons and verify
     exact replay before untracking the fourteen remaining historical outputs.
+    Preserve the original pre-extension enrollment declaration from 8770788a;
+    reuse archived unchanged message fields with an explicit source recipe
+    removing only the later extensions/served-range additions. Channel5 never
+    published work payload schemas; do not invent historical outputs.
   Acceptance: source-driven cold controls and exact replay pass; explicitly own
     any unavailable historical source/replay without recreating old proof output.
 
@@ -235,11 +239,11 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.2.4.4` | `pending` | Recover the remaining fourteen channel5 message publications from source. |
+| 1 | `GENERATED-ARTIFACTS.2.5` | `pending` | Integrate cold exports/builds and external schema distribution. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
-| 5 | `GENERATED-ARTIFACTS.2.5` | `pending` | Cold builds, docs and external artifact distribution. |
+| 5 | `GENERATED-ARTIFACTS.2.4.4` | `done` | All fourteen historical5 exports reproduce exactly from source. |
 | 6 | `GENERATED-ARTIFACTS.2.6` | `pending` | Repair the two response contract exceptions under the compatibility policy. |
 | 7 | `GENERATED-ARTIFACTS.3` | `pending` | Producer-based proof/source-snapshot classification preserves authored work. |
 | 8 | `GENERATED-ARTIFACTS.4.1` | `pending` | Preserve canonical retrieval before history rewriting. |
@@ -393,3 +397,19 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **RAM / CUSTODY** — three fresh native available minima 11.411 GiB initial / 10.852 GiB corrected exceed 8 GiB admission (6 GiB expected plus 2 GiB reserve). Cargo -j1 / package codegen 2 / default 4/test threads 1, one own material job at a time. Corrected source 48 observations peak 71.23% used; compatibility/export 4 each peak 54.78/54.82%; completed/native 0 with no rising-above-90% intervention. All own jobs consumed; outputs/proofs stay ignored on this volume, no quiet window held.
 - [x] **LOCKSTEP** — advance this tree/frontier, MEMORY.md and task index to .2.4.4; update protocol/node-channel recipes and source-only/publication decisions. Correct old blanket claims that every response carries a version and is strict; the already-owned enrollment/rotation exceptions remain .2.6 and wire shapes stay unchanged. Record the known historical 6 wording as historical, not current behavior. Normal commit/brief-clear/clean-tree boundary precedes channel5; no publication/history rewrite.
 - Commit: REASONBRAID-POLICY-0008 (leaf GENERATED-ARTIFACTS.2.4.3).
+
+
+## Change record — GENERATED-ARTIFACTS.2.4.4
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0009 | Regenerate historical channel5 from authored sources
+- Behavior: Preserve the original pre-extension enrollment declaration and reuse archived message fields with a recipe removing only channel6's extension/range additions. Historical comparisons generate their inputs from sources. Recreate the entire absent channel5 directory and all fourteen original message exports exactly before removing Git tracking. Channel5 had no published work-payload pair; none is manufactured.
+- Limits: Current-toolchain schema/type/export controls only; no old-server binary, live PostgreSQL/window, upgrade or runtime qualification. Current wire types, versions, APIs and authority are unchanged. Cold distribution integration .2.5, response repair .2.6 and proof/history/full verification remain required. Four existing node-library warnings remain .6.1. Local exporters assume a trusted tree without concurrent mutation.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — pre-freeze source revision 8770788a005b58a6b0bcebc635b99bc0e95a0ca5 (before c19d60df), node-channel source blob bfaeef889f0618b38c519d03d07240c1c496ae37, retains the required key_secret enrollment declaration and original descriptions. Read the primary5/6 source diff: other message fields change only by extensions/served range, with the auxiliary ReplayCommand FromRow derive irrelevant to schema shape. Original fourteen exports are verified against HEAD and retained locally at target/historical-channel5-source-only_2026-11-19/replay-qbnglbdo/originals/.
+- [x] **ROOT CAUSE (WHY + WHERE)** — frozen_version_5 embeds generated JSON and incorrectly says nothing regenerates previous versions. Preserve authored enrollment source with an explicit auxiliary Serialize derive for test-only reuse; compose remaining schemas from archived source models and remove the later additions/unused definitions directly, retaining Schema serialization order. No generated JSON/code becomes a recipe input.
+- [x] **FIX / ADDRESSED** — add the pure v5 profile and separate control/writer, replace all fourteen file embeds and document all historical recipes. Preserve the existing ADR-036 comparison and exact source-derived compatibility boundaries. Ignore/untrack exports only after the missing-directory replay succeeds.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical project_env cargo test --config profile.test.codegen-units=4 --config profile.test.package.reasonbraid-server.codegen-units=2 --config profile.test.package.reasonbraid-core.codegen-units=2 -p reasonbraid-server -j1 --lib with filters node_channel::schema_history::v5_tests:: and node_channel::published_schemas::, test threads1: native rc=0, 1/4 pass, 0 fail, one ignored writer each. The entire5 export directory remains absent throughout both cold checks. Exact ignored node_channel::schema_history::v5_tests::write_historical_channel_5_schemas returns native rc=0, 1 pass, recreating all fourteen exports byte-identical to originals (23,723 bytes). Full logs/receipts/comparison: target/historical-channel5-source-only_2026-11-19/focused-cb_6qd65/. Canonical cargo fmt --all -- --check rc=0 and complete-index artifact check rc=0 after untracking. No Rust implementation edit follows native validation.
+- [x] **FALSIFICATION / INPUT** — original enrollment fixture accepts its legacy secret and defaults all four optional facts to null. Missing key_secret fails with the named missing-field error; planted channel_version and extensions each fail with the named unknown-field error. The generated enrollment has exactly nine authored fields, five required names and additionalProperties=false. Existing compatibility controls retain the precise5-to6 changes and unchanged6/7/8 envelope/payload boundaries.
+- [x] **RAM / CUSTODY** — three fresh native samples give at least11.504 GiB available, exceeding8 GiB admission (6 GiB expected plus2 GiB reserve). One own material job at a time, Cargo-j1/default codegen4/core+server2/test threads1. Source/compatibility/export60/22/4 observations peak70.53/64.17/49.69% used; all complete/native0, no rising-above90 intervention or quiet window held. Every own job is consumed; outputs/proofs remain ignored on this volume.
+- [x] **LOCKSTEP** — close historical migration2.4, advance tree/frontier, MEMORY.md and task index to2.5; update protocol/node-channel and source-only/publication decisions with accurate historical recipes/limits. All historical generated schemas now stay out of Git, while authored contracts remain. Normal commit/brief-clear/clean-tree boundary precedes distribution integration; no push/history rewrite.
+- Commit: REASONBRAID-POLICY-0009 (leaf GENERATED-ARTIFACTS.2.4.4).

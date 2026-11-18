@@ -245,8 +245,12 @@ current core envelopes migrate first, with authored vocabulary/requiredness and
 strictness checks plus existing round-trip/refusal controls. The exporter keeps
 its paths and command name and locates the repository at runtime.
 
-This changes storage, with no vocabulary/version/window change. Historical
-contracts, server/channel exporters and external artifact distribution remain
-separately owned; no historical replay or new compatibility qualification is
-implied. Decision and migration ownership:
+Current core/server contracts and historical envelope0.4/channel5/6/7 contracts
+now regenerate from authored source recipes. Their exports reproduce the old
+publication bytes under the current toolchain, without old-server runtime replay.
+`make schemas` exports the complete set; CI's schema artifact is configured with
+actual Linux/upload qualification pending. This changes storage, with no
+vocabulary/version/window change. The two response strictness exceptions remain
+separately owned and no new runtime compatibility qualification is implied.
+Decision and migration ownership:
 `docs/decisions/2026-11-18_source-only-contract-generation.md`.

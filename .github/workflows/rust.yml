@@ -29,6 +29,16 @@ jobs:
           cargo test --all --locked --no-run
           python3 -B scripts/ci_browser.py --timeout 5400 -- cargo test --all --locked --no-fail-fast -- --nocapture
           CHECKS
+      - name: Export published protocol schemas from authored sources
+        run: python3 -B scripts/ci_env.py --rust -- make schemas
+      - name: Retain published protocol schemas
+        uses: actions/upload-artifact@v6
+        with:
+          name: reasonbraid-schemas
+          path: |
+            crates/reasonbraid-core/schema/
+            crates/reasonbraid-server/schema/
+          if-no-files-found: error
       - name: Retain browser setup receipts
         if: always()
         uses: actions/upload-artifact@v6

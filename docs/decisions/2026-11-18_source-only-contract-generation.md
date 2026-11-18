@@ -69,10 +69,14 @@ Its fourteen message exports reproduce exactly. No work-payload pair was
 published in5, so the recipe creates none. This is current-toolchain schema
 replay rather than execution of the old server.
 
-Cold-build integration, external artifact
-distribution and the response strictness repair remain owned by other `GENERATED-ARTIFACTS.2`
-leaves.
-The initial slice does not complete that migration or qualify a new protocol.
+`make schemas` now exports the complete current/historical set serially with
+locked dependencies. With both schema directories absent, it compiles/runs all
+eight writers and reproduces all 79 files exactly. CI invokes the same recipe
+and uploads the two output directories as `reasonbraid-schemas`. Actual Linux
+execution/upload remains pending publication; pre-push verification also runs
+the export on the same clean revision as the complete checkpoint.
+The response strictness repair remains separately owned by
+`GENERATED-ARTIFACTS.2.6`; source-only export does not qualify a new protocol.
 Full verification remains separately owned by `GENERATED-ARTIFACTS.6`.
 
 ## Consequences

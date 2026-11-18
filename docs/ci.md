@@ -10,7 +10,7 @@ Three GitHub Actions workflows fire on every push and pull request:
 
 | Workflow | Purpose | Local equivalent |
 | --- | --- | --- |
-| `rust` (job `check`) | local pinned compiler, required Chrome, strict format/lint, locked workspace worker build and tests; database suites skip here and run live in pg-tests | worker build + `make check` |
+| `rust` (job `check`) | local pinned compiler, required Chrome, strict format/lint, locked workspace worker build and tests, then source-driven schema exports/upload; database suites skip here and run live in pg-tests | worker build + `make check` + `make schemas` |
 | `rust` (job `pg-tests`) | all Python controls, then the full owned PostgreSQL 16 collection and required crash/reconnect demonstration, run through the pinned-browser launcher so the console's browser controls (`console_browser`, which need both) run rather than skip | Python unittest discovery + `python3 -B scripts/ci_browser.py -- bash scripts/run_pg_tests.sh --demo` |
 | `rust` (job `rollback-rehearsal`, on push only) | the release this push replaced (`github.event.before`) built in a worktree and rehearsed against this one: the restore path always, and rollback by binary for the server and the node whenever that release has the rollback window and nothing was contracted since (`PHASE-8.6.6.5`); the first exact7e64a44f run failed cold-cache setup; exact8695f5b8 now passes all required restore/server/node rehearsals and owned worktree cleanup | `python3 -B scripts/project_env.py python3 -B scripts/rehearse_release.py [--previous REV]` |
 | `rust` (job `book`) | pinned local mdBook 0.5.4 plus strict workspace library reference and rendered local-file checks; complete linked documentation artifact | `make docs` with the matching installed renderer |
@@ -51,6 +51,15 @@ That observed revision does not qualify later changes; consume the next actual
 remote result as well. Local command controls and a complete local checkpoint
 remain separate evidence.
 
+The `check` job exports current and historical contracts with `make schemas`
+and uploads only the two schema directories as `reasonbraid-schemas`; missing
+output fails the upload. These are ignored generated files, outside Git. Select
+the artifact for the exact implementation revision. The cold local recipe
+recreates all 79 exports exactly; Linux generation/upload remains pending the
+next coordinated publication. Earlier remote runs did not include this step.
+Before pushing, run `make schemas` on the same clean revision as the complete
+checkpoint, then consume the actual remote export and download as well.
+
 ## External dependency revalidation
 
 Roadmap7.4's ledger lives in docs/dependencies/external-ledger.yaml. Shape and
@@ -89,6 +98,9 @@ qualify the later code.
 - `make test` — locked workspace binary build, then locked workspace tests through
   the pinned browser launcher below. Requires network access to the official archive.
 - `make gate` — the doctrine enforcer (`scripts/check_doctrines.sh`).
+- `make schemas` — serial, locked export of current/historical JSON contracts
+  and the operation catalogue, using authored source types. No database or
+  browser is needed. The protocol guide names the paths and individual recipes.
 - `make deny` — `cargo deny check` against `deny.toml`. **Requires** `cargo-deny`
   (`python3 -B scripts/project_env.py cargo install --locked cargo-deny --version 0.20.2`).
   Policy: advisories, duplicate/wildcard versions, source allow-list and reviewed licenses

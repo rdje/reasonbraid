@@ -526,6 +526,16 @@ hook and CI regenerate the views before checking them; `make book`, `cargo xtask
 book` and `cargo xtask docs` prepare them before rendering a cold checkout.
 The local Knowledge Map is likewise regenerated from staged sources.
 
+`make schemas` exports current and historical JSON contracts and the operation
+catalogue from authored sources, serially with locked dependencies. A checkout
+needs no exported JSON to compile those writers. The outputs live under ignored
+`crates/reasonbraid-core/schema/` and `crates/reasonbraid-server/schema/`; the
+[protocol guide](protocol.md#where-the-schemas-are) lists individual recipes.
+The cold recipe recreates all 79 files exactly. Rust CI now exports these paths
+as `reasonbraid-schemas` after its checks, but actual Linux execution and upload
+remain pending. Run this export on the same clean revision as the full pre-push
+checkpoint and consume the actual remote artifact afterward.
+
 The director's source-only policy, `GENERATED_ARTIFACTS.md`, prohibits tracking
 outputs, including forced additions. The normal hook and CI check the complete
 index through the universal gate with

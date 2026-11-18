@@ -132,9 +132,13 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     any unavailable historical source/replay without recreating old proof output.
 
 - ID: `GENERATED-ARTIFACTS.2.5`
-  Status: `pending`
+  Status: `done`
   Goal: integrate schema export recipes, cold-checkout builds, client docs and
     CI artifact distribution so external implementers can obtain contracts.
+    Add one serial, locked Make export recipe for all current/historical
+    contracts; run it in the Rust workflow and upload only schema destinations.
+    Verify this recipe with all previously generated files absent. Keep actual
+    Linux/upload qualification deferred to the coordinated publication under6.
   Acceptance: focused build/export/publication controls pass without tracked
     generated schemas. Final broad verification remains separately owned by6.
 
@@ -152,7 +156,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Reproduction: generate enroll-response/rotate-response schemas, inspect the
     missing additionalProperties restriction, and submit a planted field to each actual
     node response path. No receiving boundary has been weakened by source-only storage.
-  Priority: P2 after .2.5 and before final verification .6; own the compatibility
+  Priority: P2 after .2.5 and the source-fingerprint repair .3, before final
+    verification .6; own the compatibility
     adjudication, implementation and accurate book description, preserving
     historical contracts and the explicit version policy.
   Acceptance: focused schema/reader controls demonstrate the intended contract
@@ -178,6 +183,9 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Goal: classify tracked proof archives, captures, result JSON, patches and source
     fingerprint snapshots by producer and consumers; remove output tracking,
     preserve authored generators and unique inputs, and repair retrieval recipes.
+    The guest-action premise snapshot includes crates/reasonbraid-node/src/channel.rs; its gate
+    currently demands a regenerated manifest after that reader changes. Repair
+    this producer/enforcer before .2.6, rather than committing a new snapshot.
   Priority: P1 immediately after schema migration; before product work/publication.
   Limits: docs/tasks/artifacts contains authored scripts and canonical narrative
     records too. Directory names or extensions alone do not authorize deletion.
@@ -214,8 +222,9 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - ID: `GENERATED-ARTIFACTS.6`
   Status: `pending`
   Goal: after source-only implementation and history-candidate preparation,
-    run the full clean regeneration/checkpoint/gates before any authorized
-    publication, then consume actual remote CI. Request a quiet host if needed.
+    run the full clean regeneration/checkpoint/gates plus make schemas on the
+    same revision before any authorized publication, then consume actual remote
+    CI/schema artifact download. Request a quiet host if needed.
   Acceptance: actual complete logs/native receipts and clean source-only index;
     distinguish unavailable historical replay and every unqualified feature.
   Priority: deferred verification; activate only after2/3 and history preparation4.
@@ -239,13 +248,13 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.2.5` | `pending` | Integrate cold exports/builds and external schema distribution. |
+| 1 | `GENERATED-ARTIFACTS.3` | `pending` | Remove snapshot workflow dependencies before the node response-reader repair. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
 | 5 | `GENERATED-ARTIFACTS.2.4.4` | `done` | All fourteen historical5 exports reproduce exactly from source. |
-| 6 | `GENERATED-ARTIFACTS.2.6` | `pending` | Repair the two response contract exceptions under the compatibility policy. |
-| 7 | `GENERATED-ARTIFACTS.3` | `pending` | Producer-based proof/source-snapshot classification preserves authored work. |
+| 6 | `GENERATED-ARTIFACTS.2.5` | `done` | Cold complete export recipe passes; actual remote upload remains .6. |
+| 7 | `GENERATED-ARTIFACTS.2.6` | `pending` | Repair the response exceptions after the source-fingerprint gate migration. |
 | 8 | `GENERATED-ARTIFACTS.4.1` | `pending` | Preserve canonical retrieval before history rewriting. |
 | 9 | `GENERATED-ARTIFACTS.4` | `pending` | Inspect unpublished history and coordinate published rewrites. |
 | 10 | `GENERATED-ARTIFACTS.6` | `pending` | Full verification after implementation, before publication. |
@@ -413,3 +422,19 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **RAM / CUSTODY** — three fresh native samples give at least11.504 GiB available, exceeding8 GiB admission (6 GiB expected plus2 GiB reserve). One own material job at a time, Cargo-j1/default codegen4/core+server2/test threads1. Source/compatibility/export60/22/4 observations peak70.53/64.17/49.69% used; all complete/native0, no rising-above90 intervention or quiet window held. Every own job is consumed; outputs/proofs remain ignored on this volume.
 - [x] **LOCKSTEP** — close historical migration2.4, advance tree/frontier, MEMORY.md and task index to2.5; update protocol/node-channel and source-only/publication decisions with accurate historical recipes/limits. All historical generated schemas now stay out of Git, while authored contracts remain. Normal commit/brief-clear/clean-tree boundary precedes distribution integration; no push/history rewrite.
 - Commit: REASONBRAID-POLICY-0009 (leaf GENERATED-ARTIFACTS.2.4.4).
+
+
+## Change record — GENERATED-ARTIFACTS.2.5
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0010 | Export and distribute schemas without versioning generated files
+- Behavior: Add make schemas as the single serial locked recipe for all current/historical contracts and the operation catalogue. The Rust check job runs it after its existing checks and uploads only the two generated schema directories as reasonbraid-schemas, with missing output treated as an error. Keep every exporter independently callable. Document acquisition, exact-revision selection and the separate clean pre-push export requirement.
+- Limits: Native local cold-output generation and parsed workflow contract only. No actual Linux generation/upload/download or complete clean workspace checkpoint is claimed; .6 must run both full checkpoint and make schemas on the same clean revision and consume the real remote artifact after coordinated publication. Existing warmed Cargo stores are retained: cold means all schema inputs/destinations absent, not an empty dependency/build cache. The four node warnings remain .6.1; response repair .2.6 and proof/history remediation remain required. No wire/version/API/authority change.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — generated contracts are no longer in fresh checkouts, and the existing CI workflow exports no schema artifact. Read all eight writer paths and their consumers; source-driven core/server historical/current controls no longer require JSON inputs. Preserve all79 local exports under target/schema-distribution_2026-11-19/cold-fnia1_to/originals/ after same-volume/link/ignored/untracked checks, then remove only those verified generated files and their empty directories.
+- [x] **ROOT CAUSE (WHY + WHERE)** — previously checked-in outputs supplied external clients and masked the need for an explicit export/distribution path. Individual ignored writers remain useful, but neither Make nor CI invokes the complete set. Use their exact test paths, rather than a broad ignored-test selection, with serial Cargo/test execution and conservative codegen. Keep artifact upload outside Git and after successful generation.
+- [x] **FIX / ADDRESSED** — add the Make recipe/help, CI export and required output-only artifact, and current instructions. All existing workflow commands/permissions/credentials/job conditions remain unchanged. README navigation names the export guide without extending its quick-start command inventory or raising its caps. Full checkpoint integration stays unchanged; the separate export is explicitly required by COMMIT.md and .6.
+- [x] **NO REGRESSION / FOCUSED CHECK** — native make schemas rc=0, executing eight cargo test --locked -j1 exact ignored writers, each test result: ok, 1 passed / 0 failed / 0 ignored. Both schema directories were absent at launch; all79 files are recreated byte-identical to preserved exports, 217,111 bytes. Full log/native receipt/comparison: target/schema-distribution_2026-11-19/cold-fnia1_to/. No export command changes after validation, only comments/documentation. Generated outputs remain ignored/untracked; complete-index artifact check rc=0 after staging.
+- [x] **WORKFLOW / INPUT** — Ruby's installed read-only YAML parser loads the real workflow: export precedes upload, exact output paths/name/action/error policy match the intended contract. Removing only the two intended steps yields the complete parsed HEAD workflow unchanged. The first Python parser attempt was unavailable (no yaml module); it establishes no YAML result and installs nothing. Canonical README-STABILITY rc=0: 60/60 lines, 2346/2400 bytes, 36 routes governed and closure passes. git diff --check rc=0. Actual remote qualification remains pending.
+- [x] **RAM / CUSTODY** — three fresh native samples give at least11.181 GiB available, above8 GiB admission (6 GiB expected plus2 GiB reserve). One own material job, Cargo-j1/default codegen4/core+server2/test threads1. Thirteen native observations peak55.88% used; completed/native0 without rising-above90 intervention or quiet window. Every own job is consumed; all captures/exports remain ignored on this repository volume.
+- [x] **LOCKSTEP** — advance tree/frontier, MEMORY.md and task index to3; its generated guest-action premise manifest includes crates/reasonbraid-node/src/channel.rs, so migrate that workflow before2.6 edits the reader. Update canonical commit/CI instructions, source-only decision/ADR follow-through, protocol and building chapters, plus README navigation. Broad/remote verification remains .6, with source-only proof/history repairs before any publication. Normal commit/empty-brief/clean-tree boundary precedes proof/source-snapshot migration; no push/history rewrite.
+- Commit: REASONBRAID-POLICY-0010 (leaf GENERATED-ARTIFACTS.2.5).

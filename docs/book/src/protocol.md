@@ -66,7 +66,9 @@ Each message is published as a JSON Schema (draft 2020-12), generated from the
 types the server reads and writes. The book's examples are checked against the
 same types. Current core envelopes, command bodies, the operation catalogue and
 events-read and current channel schemas are ignored local exports. Generate
-them before using their paths below:
+them before using their paths below. `make schemas` exports the complete current
+and historical set serially with the locked dependencies, without a database or
+browser. To export just one contract family, use its individual recipe:
 
 ```bash
 python3 -B scripts/project_env.py cargo test -p reasonbraid-core --lib write_schema_goldens -- --ignored
@@ -102,6 +104,13 @@ locate the current repository at runtime and retain the listed paths. Historical
 schema controls use preserved authored contracts without exported JSON inputs.
 This storage change does not change a protocol
 version or its compatibility window.
+
+The Rust CI workflow also runs `make schemas` and uploads these directories as
+`reasonbraid-schemas` after successful checks. Choose the artifact for the exact
+server revision you implement against; its operation catalogue points to the
+corresponding command body contracts. This upload is configured but has not yet
+run on Linux after the source-only migration; actual publication and artifact
+verification remain pending. Regeneration from a checkout is available now.
 
 | What | Files |
 | --- | --- |

@@ -1,8 +1,13 @@
 # Makefile — standard commands. `make gate` = the doctrine enforcer; `make check` = Rust.
 SHELL := /usr/bin/env bash
 PROJECT_RUN := python3 -B scripts/project_env.py
+# Serial schema generation uses conservative test compilation.
+SCHEMA_TEST = $(PROJECT_RUN) cargo test --locked -j 1 \
+	--config profile.test.codegen-units=4 \
+	--config profile.test.package.reasonbraid-server.codegen-units=2 \
+	--config profile.test.package.reasonbraid-core.codegen-units=2
 
-.PHONY: help gate check fmt clippy test deny secret-scan book docs demo dev showcase release hooks bootstrap update-scaffold
+.PHONY: help gate check fmt clippy test deny secret-scan book docs schemas demo dev showcase release hooks bootstrap update-scaffold
 
 help:
 	@echo "make gate            - run the doctrine enforcer (scripts/check_doctrines.sh)"
@@ -14,6 +19,7 @@ help:
 	@echo "make secret-scan     - gitleaks detect (secret scan; requires gitleaks)"
 	@echo "make book            - build the mdBook (requires mdbook)"
 	@echo "make docs            - build the book and linked Rust API reference"
+	@echo "make schemas         - export current and historical JSON contracts (ignored local files)"
 	@echo "make demo            - the two-host crash/reconnect demo (ephemeral PG + evidence bundle)"
 	@echo "make dev             - one-command dev environment: ephemeral PG + rb-server (Ctrl-C cleans up)"
 	@echo "make showcase        - try it live: two answering agents + a local page (ask, progress, feedback)"
@@ -58,6 +64,17 @@ book:
 
 docs:
 	$(PROJECT_RUN) cargo xtask docs
+
+# The sources are versioned; generated schema files never enter Git.
+schemas:
+	$(SCHEMA_TEST) -p reasonbraid-core --lib envelope::tests::write_schema_goldens -- --ignored --exact --test-threads=1
+	$(SCHEMA_TEST) -p reasonbraid-core --lib envelope::v0_4::write_historical_envelope_schemas -- --ignored --exact --test-threads=1
+	$(SCHEMA_TEST) -p reasonbraid-server --lib threads::published_schemas::write_command_schemas -- --ignored --exact --test-threads=1
+	$(SCHEMA_TEST) -p reasonbraid-server --lib api::published_read_schemas::write_read_schemas -- --ignored --exact --test-threads=1
+	$(SCHEMA_TEST) -p reasonbraid-server --lib node_channel::published_schemas::write_node_channel_schemas -- --ignored --exact --test-threads=1
+	$(SCHEMA_TEST) -p reasonbraid-server --lib node_channel::schema_history::v7_tests::write_historical_channel_7_schemas -- --ignored --exact --test-threads=1
+	$(SCHEMA_TEST) -p reasonbraid-server --lib node_channel::schema_history::v6_tests::write_historical_channel_6_schemas -- --ignored --exact --test-threads=1
+	$(SCHEMA_TEST) -p reasonbraid-server --lib node_channel::schema_history::v5_tests::write_historical_channel_5_schemas -- --ignored --exact --test-threads=1
 
 # The WP6 two-host demonstration (.6.2): the full crash/reconnect scenario with
 # real kill points and a grep-verified acceptance bundle. Runs the server suites +

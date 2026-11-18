@@ -19,10 +19,6 @@ case "${1:-}" in
 esac
 [ "$#" -le 1 ] || exit 2
 
-# Complete-index output safety, shared by the normal hook and CI. Ignores alone
-# do not stop git add -f (director's source-only policy, 2026-11-18).
-python3 -B .githooks/check_generated_artifacts.py || exit $?
-
 # --- add project-specific checks here ---
 # Example:
 #   ROOT="$(git rev-parse --show-toplevel)"; cd "$ROOT"

@@ -32,6 +32,7 @@ NEUTRAL=(
   DOCTRINE_ENFORCEMENT.md
   TOOLBOX.md
   README_POLICY.md
+  GENERATED_ARTIFACTS.md
   COMMIT.md
   AGENTS.md
   docs/TASK_TREE.md
@@ -40,6 +41,7 @@ NEUTRAL=(
   docs/decisions/TEMPLATE.md
   .githooks/pre-commit
   .githooks/commit-msg
+  .githooks/check_generated_artifacts.py
   scripts/check_doctrines.sh
   scripts/check_memory_architecture.sh
   scripts/check_live_doc_currency.sh
@@ -91,7 +93,7 @@ for f in "${NEUTRAL[@]}"; do
     n=$((n+1))
   fi
 done
-chmod +x scripts/*.sh knowledge-map/scripts/*.sh .githooks/pre-commit .githooks/commit-msg 2>/dev/null || true
+chmod +x scripts/*.sh knowledge-map/scripts/*.sh .githooks/pre-commit .githooks/commit-msg .githooks/check_generated_artifacts.py 2>/dev/null || true
 
 echo "✓ $n scaffold file(s) synced to $(cat DOCTRINE_VERSION 2>/dev/null || echo '?')."
 echo "  Review 'git diff', run 'make gate', then commit."

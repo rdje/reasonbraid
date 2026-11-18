@@ -528,7 +528,10 @@ The local Knowledge Map is likewise regenerated from staged sources.
 
 The director's source-only policy, `GENERATED_ARTIFACTS.md`, prohibits tracking
 outputs, including forced additions. The normal hook and CI check the complete
-index with `python3 -B .githooks/check_generated_artifacts.py`. Initial schema,
+index through the universal gate with
+`python3 -B .githooks/check_generated_artifacts.py`. Scaffold updates carry the
+policy and checker; generic projects without a book generator still run their
+gates. Edits to the hook helper select its Python controls. Initial schema,
 proof/source-snapshot and history migration is still owned by
 `GENERATED-ARTIFACTS.2`–`GENERATED-ARTIFACTS.4`; publication remains held, and this
 view migration does not establish complete artifact remediation. Historical

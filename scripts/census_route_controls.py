@@ -281,7 +281,7 @@ ADJUDICATION: dict[str, tuple[Claim, ...]] = {
     "docs/parking-lot.md": (),
     "docs/ARTIFACT_CLEANUP.md": (),
     "GENERATED_ARTIFACTS.md": (
-        Claim("doctrine", "PROJECT-SPECIFIC runs the index check", "PROJECT-SPECIFIC"),
+        Claim("doctrine", "GENERATED-ARTIFACTS runs the index check", "GENERATED-ARTIFACTS"),
     ),
     "deploy/": (
         Claim("build_target", "the binaries `make release` produces", "release"),

@@ -70,6 +70,10 @@ class WorkflowGateControls(unittest.TestCase):
         self.run_command(["bash", "scripts/check_doctrines.sh", "--fast"], 9)
         self.assertEqual((self.root / "calls").read_bytes(), before,
                          "failed view preparation must stop before checks")
+        (self.root / "scripts/build_book_pages.py").unlink()
+        bookless = self.run_command(["bash", "scripts/check_doctrines.sh", "--fast"], 1)
+        self.assertIn("first-native-failure", bookless.stdout,
+                      "a generic spine without a book still runs its gates")
 
     def test_actual_self_test_runner_defers_unchanged_and_falls_back_for_scripts(self):
         self.write("scripts/check_self_tests.sh", (ROOT / "scripts/check_self_tests.sh").read_text())

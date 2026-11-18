@@ -29,7 +29,9 @@ esac
 if [ -x knowledge-map/scripts/gen_knowledge_map.sh ]; then
   knowledge-map/scripts/gen_knowledge_map.sh > KNOWLEDGE_MAP.md || exit $?
 fi
-python3 -B scripts/build_book_pages.py || exit $?
+if [ -f scripts/build_book_pages.py ]; then
+  python3 -B scripts/build_book_pages.py || exit $?
+fi
 
 # --- Self-guard: the registry is DATA, so it must not be executable ----------
 #
@@ -63,6 +65,7 @@ fi
 
 # Universal registry. Each entry: "ID|what it proves|relative/path/to/check.sh"
 DOCTRINES=(
+  "GENERATED-ARTIFACTS|the complete index contains no declared generated outputs, including forced additions|.githooks/check_generated_artifacts.py"
   "MEMORY-ARCH|durable 4-layer memory architecture invariants (MEMORY_ARCHITECTURE.md)|scripts/check_memory_architecture.sh"
   "DOCPATH|tracked .md files carry no checkout-specific absolute paths|scripts/check_docpaths.sh"
   "TASK-TREE-OWNERSHIP|every staged code change is owned by a task-tree leaf|scripts/check_task_tree_ownership.sh"

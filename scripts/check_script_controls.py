@@ -57,7 +57,8 @@ def subjects(source: str, script_names: set[str]) -> set[str]:
 
 def asked(modules: dict[str, str], staged: list[str], script_names: set[str]) -> list[str]:
     """The modules (`test_*.py` file names) a commit staging `staged` must run."""
-    staged_scripts = {Path(path).name for path in staged if path.startswith("scripts/")}
+    staged_scripts = {Path(path).name for path in staged
+                      if path.startswith(("scripts/", ".githooks/"))}
     return [
         module for module, source in sorted(modules.items())
         if f"{TESTS}/{module}" in staged or subjects(source, script_names) & staged_scripts
@@ -75,7 +76,7 @@ def index_modules() -> dict[str, str]:
 
 
 def script_names() -> set[str]:
-    return {Path(p).name for p in git("ls-files", "scripts").split()
+    return {Path(p).name for p in git("ls-files", "scripts", ".githooks").split()
             if p.endswith((".py", ".sh", ".c"))}
 
 
@@ -195,7 +196,8 @@ def check(*, fresh: bool = False) -> int:
 def self_test() -> int:
     failures = []
     names = {"check_x.sh", "run_y.py", "helper.py", "native_probe.c",
-             "check_x.project.sh", "run_y.tool.py", "native.probe.c"}
+             "check_x.project.sh", "run_y.tool.py", "native.probe.c",
+             "check_generated_artifacts.py"}
     modules = {
         "test_x.py": 'CHECKER = ROOT / "scripts/check_x.sh"\n',
         "test_y.py": "import json\nimport run_y as runner\n",
@@ -203,6 +205,7 @@ def self_test() -> int:
         "test_none.py": "import os\nimport json\n",
         "test_native.py": 'Subjects: native_probe.c.\n',
         "test_dotted.py": 'Paths: scripts/check_x.project.sh, run_y.tool.py, native.probe.c.\n',
+        "test_hook.py": 'Path: .githooks/check_generated_artifacts.py\n',
     }
 
     def expect(case: str, staged: list[str], want: list[str]) -> None:
@@ -211,6 +214,8 @@ def self_test() -> int:
             failures.append(f"{case}: asked {got}, expected {want}")
 
     expect("a module naming a staged script as a path", ["scripts/check_x.sh"], ["test_x.py"])
+    expect("a staged hook helper asks its control", [".githooks/check_generated_artifacts.py"],
+           ["test_hook.py"])
     expect("a module importing a staged script", ["scripts/run_y.py"], ["test_y.py"])
     expect("a module naming a staged script by its bare file name", ["scripts/helper.py"],
            ["test_z.py"])
@@ -231,9 +236,7 @@ def self_test() -> int:
         for failure in failures:
             print(f"SELF-TEST FAILED: {failure}", file=sys.stderr)
         return 1
-    print("self-test: 13 cases pass (a path, an import, a bare file name, the module itself, "
-          "docs only, an unrelated script, a same-named file elsewhere, a native C input, "
-          "a stdlib import, three dotted basenames, and suffix exclusion)")
+    print("self-test: script/hook selection, imports, native and dotted names pass")
     return 0
 
 

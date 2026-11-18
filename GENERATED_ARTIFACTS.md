@@ -24,9 +24,9 @@ Disclose unavailable historical replay; never manufacture replacement evidence.
 
 Inspect unpublished history before publishing: deletion at the tip leaves old
 blobs in history. Coordinate any already-published history rewrite explicitly.
-`GENERATED-ARTIFACTS.2`–`GENERATED-ARTIFACTS.4` own the initial schema, proof/source
-snapshot and history repairs; publication stays held until those are resolved.
-The rule applies now; that schedule records incomplete remediation, not an exemption.
+Own any initial schema, proof/source snapshot and history repairs in
+`docs/TASK_TREE.md`; do not publish until remediation and history review close.
+The rule applies now; a repair schedule records incomplete remediation, not an exemption.
 
 Derived documentation keeps its existing local paths for reader and mdBook
 compatibility, but those paths are ignored and untracked:

@@ -17,7 +17,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 ## Task Tree
 
 - ID: `GENERATED-ARTIFACTS.1`
-  Status: `done`
+  Status: `done`.
   Goal: adopt the canonical policy, remove tracked derived documentation views,
     repair their producers and commit checks, and enforce declared artifact
     destinations against the complete index including forced additions.
@@ -38,6 +38,20 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Diagnosis: threads.rs write_command_schemas, node_channel.rs
     write_node_channel_schemas and core envelope/work writers regenerate tracked
     schemas; include_str consumers prevent simply deleting their local copies.
+
+- ID: `GENERATED-ARTIFACTS.1.1`
+  Status: `done`
+  Goal: preserve the portable spine's optional book dependency, carry the source-only
+    policy/checker in scaffold updates, register index enforcement in the universal
+    gate, and select artifact controls on future hook-helper-only edits.
+  Diagnosis: after clean 2b264a60, NEUTRAL does not carry build_book_pages.py,
+    while the neutral driver now unconditionally invokes it; the minimal gate
+    fixture demonstrated the missing-producer failure during1. Also
+    check_script_controls.asked filters staged paths to scripts/, so a future
+    .githooks/check_generated_artifacts.py-only edit would ask no guard controls.
+  Acceptance: a bookless generic spine still runs its gates; a present broken
+    producer fails closed; scaffold carries every new registered dependency;
+    helper-only edits select the real-Git artifact controls; normal hooks pass.
 
 - ID: `GENERATED-ARTIFACTS.3`
   Status: `pending`
@@ -65,11 +79,12 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.5` | `pending` | Finish the overdue startup cleanup and read-only policy review before schema work. |
+| 1 | `GENERATED-ARTIFACTS.5` | `pending` | Finish overdue cleanup/policy review before schema work. |
 | 2 | `GENERATED-ARTIFACTS.2` | `pending` | Preserve schema consumers while removing generated goldens. |
 | 3 | `GENERATED-ARTIFACTS.3` | `pending` | Producer-based classification preserves authored work. |
 | 4 | `GENERATED-ARTIFACTS.4` | `pending` | Required before any publication. |
-| 5 | `GENERATED-ARTIFACTS.1` | `done` | Local views are untracked and regenerated; declared index safety enforced. |
+| 5 | `GENERATED-ARTIFACTS.1.1` | `done` | Portable gate/scaffold and hook-helper control reach repaired. |
+| 6 | `GENERATED-ARTIFACTS.1` | `done` | Local views are untracked and regenerated; declared index safety enforced. |
 
 ## Decisions
 
@@ -94,5 +109,19 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **FIX / ADDRESSED** — remove tracking, declare ignored destinations, regenerate views at build/gate entry, require only staged authored records, and run `.githooks/check_generated_artifacts.py` in the shared project gate. The real complete-index check returns0 after view untracking; local files remain regeneratable. The guard's scope and remaining repair owners are explicit in GENERATED_ARTIFACTS.md.
 - [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_generated_artifacts.py`:5pass; `--run test_change_views.py`:8pass including cold/repeat identity and staged-record preservation. `build_book_pages.py --self-test`:27 cases pass. Focused `cargo test -p reasonbraid-xtask -j 1 --test commands --test api_reference_commands -- --test-threads=1`:9pass, including producer-before-render, child failure/status/streams and publication controls. `cargo fmt --all -- --check`:0. `make book`:0. RAM admission vm_stat shows344835 free16KiB pages before the small Cargo-j1 check; no other material job was started.
 - [x] **LOCKSTEP** — source policy/bootstrap/COMMIT.md, documentation routing, generator contracts, task index, MEMORY.md and the book's contributor contract updated. Existing PEER-COLLAB rotation-preview ownership remains pending, with its clean-tree priority change recorded here. No push or external-repository write.
-- [x] **COMMIT-INTEGRITY FOLLOW-UP** — first normal hook returns1 on three routing checks: the new registry prose accidentally spells a path, its new row needs a clause adjudication, and the changed map clause needs its adjudication updated. Reword the path-like shorthand and update both authored clause readings; no instrument rule is weakened. Raw initial log stays ignored at target/source-only-policy_2026-11-18/commit.log. Focused routing self-test42pass/check0/README check0 after repair. Retry returns1 only because the actual gate-driver control fixture lacks the new preparation dependency; update that fixture to assert preparation precedes checks and failure stops them. Focused test_workflow_gate.py3pass; second failure log retained at target/source-only-policy_2026-11-18/commit-retry.log. Normal final retry required. Due cleanup/policy review5 precedes the schema migration; no other tree is activated while dirty.
+- [x] **COMMIT-INTEGRITY FOLLOW-UP** — first normal hook returns1 on three routing checks: the new registry prose accidentally spells a path, its new row needs a clause adjudication, and the changed map clause needs its adjudication updated. Reword the path-like shorthand and update both authored clause readings; no instrument rule is weakened. Raw initial log stays ignored at target/source-only-policy_2026-11-18/commit.log. Focused routing self-test42pass/check0/README check0 after repair. Retry returns1 only because the actual gate-driver control fixture lacks the new preparation dependency; update that fixture to assert preparation precedes checks and failure stops them. Focused test_workflow_gate.py3pass; second failure log retained at target/source-only-policy_2026-11-18/commit-retry.log. Normal final retry returns0: all26 doctrines green including five affected Python modules; commit2b264a60, brief0/untracked and Git clean. Final log retained at target/source-only-policy_2026-11-18/commit-final.log. Due cleanup/policy review5 precedes the schema migration; no other tree is activated while dirty.
 - Commit: REASONBRAID-POLICY-0001 (leaf GENERATED-ARTIFACTS.1).
+
+## Change record — GENERATED-ARTIFACTS.1.1
+
+- Change record: 2026-11-18 | REASONBRAID-POLICY-0002 | Carry source-only enforcement through the portable spine
+- Behavior: Register the executable artifact checker in the universal gate and carry it with the canonical policy in scaffold updates. Book preparation is conditional on that optional producer existing; a present failed producer still stops checks. Future hook-helper-only changes select their Python controls by the same complete-basename rules as scripts. Policy text directs adopters to their own task index rather than this project's repair IDs.
+- Limits: Source and focused local workflow controls only; no scaffold update was executed against another repository. Schema/proof/source-snapshot/history repair and full publication verification remain open. The source-only directive supersedes earlier output-storage instructions; the schema migration must explicitly reconcile ROADMAP §19.1 before changing its golden consumers.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — normal1 gate fixture already reproduced the neutral driver's missing-book-producer failure. `python3 -B scripts/project_env.py python3 -B` import probe against actual check_script_controls.asked reports helper-only selection[] before this repair, despite the guard's committed test module.
+- [x] **ROOT CAUSE (WHY + WHERE)** — `rg -n`/source read: NEUTRAL omits the project book producer while the neutral driver invokes it unconditionally; asked filters staged paths to scripts/. The new guard's initial project-slot registration also was not carried by a neutral-only scaffold update.
+- [x] **FIX / ADDRESSED** — make only the optional book dependency conditional, register index safety universally, ship policy/checker and executable mode through NEUTRAL, and include .githooks in source-name/control selection. Actual helper-only probe now selects exactly test_generated_artifacts.py. `check_scaffold_coverage.sh`0 and its self-test pass; ROUTE-CONTROL0 keeps the authored assertion attached to the universal registration.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_workflow_gate.py`: rc=0, 3 tests, OK; this includes a present producer's exit9 stopping checks and the absent producer reaching an actual failing doctrine. The same command with `--run test_generated_artifacts.py`: rc=0, 5 tests, OK. `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --self-test`: rc=0, script/hook/import/native/dotted-name cases pass. No Rust change in this follow-up;1's native docs command controls remain the applicable result. Normal commit hooks remain required.
+- [x] **LOCKSTEP** — universal registry/mirror, policy routing/adjudication, scaffold list, book contributor contract, task record and MEMORY.md updated. Source-only artifact scope and separate publication hold remain explicit; no other repository was modified.
+- [x] **COMMIT INTEGRITY** — initial follow-up hook returns1 only because this record abbreviates its actual native results without a recognized signature. All other26 checks pass, including the full self-test bank and five affected Python modules. Add the actual commands/rc=0 above; retain original log at target/source-only-policy_2026-11-18/commit-portability.log and retry the normal hook. No gate change or bypass.
+- Commit: REASONBRAID-POLICY-0002 (leaf GENERATED-ARTIFACTS.1.1).

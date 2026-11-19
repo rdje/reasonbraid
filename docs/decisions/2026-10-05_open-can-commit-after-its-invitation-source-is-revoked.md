@@ -61,12 +61,25 @@ still unqualified. The prior response/close repair remains qualified and unchang
 
 ## Durability and unchanged-product verification
 
-The temporary test module and profiles declaration are preserved in
-`docs/tasks/artifacts/peer-collab/recruitment_open_admission_baseline.patch`.
-Its published12331 bytes (two blank context spaces removed from the saved
-12333-byte raw producer) reconstruct the two frozen inputs through public forward check/
-apply; reverse identity check passes too. The original profiles bytes match the
-base Git object. All370 actual baseline inputs match after the run; restoration
+The generated temporary-test diff is now untracked. Reconstruct its support
+module and profiles declaration from the authored R0730 fixture source:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/recruitment_admission_recipe.py target/FRESH-open-admission/admission.patch
+```
+
+The source recipe reverses the later label/qualification additions and derives
+the exact original five-test experiment against R0724. With the stored patch
+absent, it reproduces raw 12,333 bytes and published 12,331 bytes (two blank
+context spaces removed), and all six standalone Git operations return zero.
+Each complete source population and byte identity matches, including deletion
+of the new support file on reverse and its recreation on reapply. The local
+receipt records revisions, full fingerprints and native mechanics. No patch
+blob, Git index or production mutation is used. This is new source-only
+verification, with no repeated Rust compilation or PostgreSQL qualification;
+a fresh native replay needs separate historical build/schema provisioning.
+
+The original historical profiles bytes match the base Git object. All370 actual baseline inputs match after the run; restoration
 returns all369 original compiler/runtime inputs exactly and removes the temporary
 module. At final documentation closure, the two intentionally changed book
 chapters/index differ from that broader bank; all324 qualified compiler inputs

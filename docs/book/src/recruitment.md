@@ -877,6 +877,18 @@ passes293 tests with four declared default ignores. Complete logs, frozen
 inputs and native teardown are consumed under
 `PEER-COLLAB.4.3.2.2.2.3.14.3.2.2`.
 
+The original invitation-source revocation experiment regenerates from
+authored fixture source:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/recruitment_admission_recipe.py target/FRESH-open-admission/admission.patch
+```
+
+It recreates the exact original two-file diff. Six standalone apply/reverse/
+reapply operations verify complete source populations and bytes, including
+support-module creation and deletion. The ignored receipt qualifies source
+reconstruction and mechanics only; it does not repeat Rust/PostgreSQL results.
+
 The historical accepted-thread-spelling negative can be reconstructed from
 its authored source without a stored patch:
 

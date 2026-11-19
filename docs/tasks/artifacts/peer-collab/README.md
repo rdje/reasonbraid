@@ -122,7 +122,7 @@ fixed-source qualification follows in its canonical record:
 | --- | --- | --- |
 | `docs/tasks/artifacts/peer-collab/recruitment_revocation_recipe.py` | `12b487f03772803912169a89151933d60a7f1c93` | Does either public direction writer wait for a foreign join held at its post-read response INSERT? |
 | `docs/tasks/artifacts/peer-collab/recruitment_close_guard_recipe.py` | `be63ef180567d175963e7bd7ea1e00cb43ac2ecb` | Does public close acquire its authority guard before the call row, on panel success and minimum refusal? |
-| `docs/tasks/artifacts/peer-collab/recruitment_open_admission_baseline.patch` | `8f4d4c8cfa8343f36f14ec16bde4b3582431aeb4` | Does public grant or parent-boundary revocation wait for an admitted open held at its call INSERT? |
+| `docs/tasks/artifacts/peer-collab/recruitment_admission_recipe.py` | `8f4d4c8cfa8343f36f14ec16bde4b3582431aeb4` | Does public grant or parent-boundary revocation wait for an admitted open held at its call INSERT? |
 | `docs/tasks/artifacts/peer-collab/recruitment_open_clock_baseline.patch` | `6fa009b58df4b80da38051a7baf6f060bcdf5916` | Does finite directory consent that expires during the witnessed opens advisory wait exclude the foreign offer? |
 | `docs/tasks/artifacts/peer-collab/recruitment_open_direction_baseline.patch` | `e5177a11ff044f3270de1fd690ed6185a35aae40` | Does either public direction writer wait for the actual selected foreign offer held at its INSERT? |
 | `docs/tasks/artifacts/peer-collab/recruitment_open_role_retirement_baseline.patch` | `29a42f2851ba6a1bc4e9ea42df3d0455f8195663` | Does public B role retirement fence earlier/queued A opens using a live A grant issued by the trusted public Rust service? |
@@ -161,6 +161,22 @@ those sources against the R0721 profiles base and reproduces all 10,467 patch
 bytes, then checks six standalone operations and both complete source images.
 The generated patch is untracked. The adjacent receipt qualifies source and
 mechanics only; it performs no Rust compilation or PostgreSQL replay.
+
+The open invitation-source experiment regenerates both its original support
+module and profiles registration from authored R0730 fixture source:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/recruitment_admission_recipe.py target/FRESH-open-admission/admission.patch
+```
+
+The recipe restores the original labels and removes the later provisional/
+selected-admission qualifiers, preserving the original five tests. It reads no
+patch blob and reconstructs the exact raw 12,333-byte and published 12,331-byte
+diffs against R0724. Six standalone operations verify complete file populations
+and bytes, including removal of the new support module on reversal. The
+adjacent receipt and private source images/logs remain ignored. This command
+performs source/mechanical verification without Rust compilation or PostgreSQL;
+a fresh runtime replay needs separately owned historical build/schema setup.
 
 These controls require actual PostgreSQL. An offline skip is not qualification.
 The revocation baseline yielded 110 passes and two desired-order failures,

@@ -6,6 +6,7 @@ kept outside the parent repository's discovery boundary.
 import ast
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 
@@ -70,6 +71,64 @@ def apply_roundtrip(work, name, before, after, patch):
         expected = before if index in (0, 3, 4) else after
         if target.read_bytes() != expected:
             raise ValueError(f'patch mechanics source identity failed at operation {index}')
+    return operations
+
+
+def tree_patch_from_sources(work, before, after, *, blank_context=False):
+    """Derive a multi-file diff, including authored file creation/removal."""
+    for directory, sources in [('before', before), ('after', after)]:
+        (work / directory).mkdir()
+        for name, raw in sources.items():
+            target_file(work / directory, name).write_bytes(raw)
+    command = ['git', '-c', 'core.attributesFile=/dev/null', '-c', 'diff.algorithm=myers',
+               'diff', '--no-index', '--no-ext-diff', '--no-textconv', '--no-color',
+               '--no-renames', '--abbrev=8', 'before', 'after']
+    result = subprocess.run(command, cwd=work, env=environment(work), capture_output=True, timeout=30)
+    (work / 'diff.stderr.log').write_bytes(result.stderr)
+    if result.returncode != 1 or result.stderr:
+        raise ValueError(f'one completed source-tree diff required (native {result.returncode})')
+    lines = []
+    for line in result.stdout.splitlines(keepends=True):
+        if line.startswith((b'diff --git ', b'--- ', b'+++ ')):
+            for prefix in (b'a/before/', b'b/before/', b'a/after/', b'b/after/'):
+                line = line.replace(prefix, prefix[:2])
+        lines.append(line)
+    raw = b''.join(lines)
+    targets = re.findall(rb'^diff --git a/(.+?) b/(.+?)$', raw, re.M)
+    changed = {name.encode() for name in before.keys() | after.keys()
+               if before.get(name) != after.get(name)}
+    if not changed or len(targets) != len(changed) or set(targets) != {(name, name) for name in changed}:
+        raise ValueError('exact changed source-tree targets required')
+    published = b''.join(b'\n' if blank_context and line == b' \n' else line
+                         for line in raw.splitlines(keepends=True))
+    return raw, published
+
+
+def tree_apply_roundtrip(work, before, after, patch):
+    """Check complete source extents and bytes at all six standalone states."""
+    directory = work / 'mechanics'
+    directory.mkdir()
+    for name, raw in before.items():
+        target_file(directory, name).write_bytes(raw)
+    operations = []
+    for index, flags in enumerate([['--check'], [], ['--reverse', '--check'],
+                                   ['--reverse'], ['--check'], []]):
+        command = ['git', 'apply', *flags, os.path.relpath(patch, directory)]
+        result = subprocess.run(command, cwd=directory, env=environment(work),
+                                capture_output=True, timeout=30)
+        (work / f'mechanics-{index}.stdout.log').write_bytes(result.stdout)
+        (work / f'mechanics-{index}.stderr.log').write_bytes(result.stderr)
+        operations.append({'command': command, 'returncode': result.returncode})
+        if result.returncode != 0:
+            raise ValueError(f'standalone source-tree mechanics refused at operation {index}')
+        expected = before if index in (0, 3, 4) else after
+        paths = list(directory.rglob('*'))
+        if any(path.is_symlink() for path in paths):
+            raise ValueError('regular source-tree files required')
+        actual = {path.relative_to(directory).as_posix(): path.read_bytes()
+                  for path in paths if path.is_file()}
+        if actual != expected:
+            raise ValueError(f'complete source-tree identity failed at operation {index}')
     return operations
 
 

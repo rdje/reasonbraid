@@ -674,11 +674,22 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: eight-file provenance covers every loaded own module plus frozen inputs/launcher, focused controls detect the omitted dependency, actual source reconstruction remains byte-exact and docs reflect the corrected bank.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3.6`
-  Status: `pending`
+  Status: `active`
   Goal: recover the retry-clock estimation regression's authored test source and
     recipe, untrack its generated patch and fix its historical replay workflow.
   Acceptance: exact cold generation/mechanics or an explicit source/replay gap,
     retained authored controls and meaningful focused verification.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.6.1`
+  Status: `done`
+  Goal: Recover R1238's exact146-line independent retry-clock program from authored R1240, restore only guarded historical formatting and reconstruct the complete patch against the restored R1238 source.
+  Acceptance: actual archive-absent recipe reproduces7136 bytes, original helper/two tests remain exact, source-format conservation and six complete Git states pass with no Rust compilation/native retry result. Current book/canonical command and deferred native limits agree.
+  Provenance: archive has one own commit, R1238 at7d8e28c2e4266045c8abfa04de2f696b38bad9a4; original worker blob isf7c6ced48d5ad528447bfb9910062ea82896c466. Promoted R1240 isba771342f85882c8149d91d2ad8a50a45eecbd63. Original inserted program6478B SHA25671c25e77e5e4545a105ad2b5d64e29a103f0d7fdb6ca18be73ae339b478944c2 and promoted7206B normalize to identical Rust formatting when bounded before the separate legacy-ingress control. An initial overly broad extraction included that adjacent third test; inspect the complete diff and narrow the boundary, with no product/native failure inferred.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.6.2`
+  Status: `pending`
+  Goal: Remove/ignore the final generated retry-clock patch after source recipe/current usage qualification and close the patch migration family.
+  Acceptance: actual exact reconstruction passes with permanent absence, no tracked patch remains and canonical/book/task/resume agree; historical RED, focused repair and deferred full qualification remain distinct.
 
 - ID: `GENERATED-ARTIFACTS.3.2.4`
   Status: `pending`
@@ -803,7 +814,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.3.2.3.6` | `pending` | Recover the retry-clock regression source recipe and remove the final tracked patch. |
+| 1 | `GENERATED-ARTIFACTS.3.2.3.6.2` | `pending` | Remove/ignore the final retry-clock patch after exact authored-source reconstruction. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -1699,3 +1710,17 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION / FOCUSED CHECK** — actual canonical fcntl_reference_recipe.py with permanent archive absence returns0. Saved regenerated.json equals JSON stdout; regenerated.patch equals every original7830 byte, all six native Git states0, all three generated ASTs/complete source fingerprints and eight producer inputs verify. No implementation changes here and no diagnostic program is imported/run. Prior focused controls remain in .5.1/.5.1.1.
 - [x] **CUSTODY / LOCKSTEP** — command/native status/streams/receipt/original witness stay ignored at target/fcntl-archive-removal-7c1c08iz/. Review the complete staged deletion against the independent original and confirm exact ignore rule before index artifact check/normal hooks. Parent .3.2.3.5 closes; tree/index/MEMORY advance to retry-clock .3.2.3.6, the last tracked patch family. No publication/history rewrite or background job left unconsumed; brief-clear/clean boundary required before next leaf.
 - Commit: REASONBRAID-POLICY-0063 (leaf GENERATED-ARTIFACTS.3.2.3.5.2).
+
+
+## Change record — GENERATED-ARTIFACTS.3.2.3.6.1
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0064 | Recover independent retry-clock regressions from authored Rust source
+- Behavior: Add source-only reconstruction of R1238's original helper/two controls from authored R1240. Restore guarded historical layout, conserve the formatted program and reproduce the complete diff against the restored R1238 Worker source; update current recipe/book/canonical usage.
+- Limits: Source/format/archive mechanics only; no Rust compilation, test execution, new RED/GREEN result or full historical checkpoint. Current Worker source unchanged. Original failure/focused causal repair/deferred full3.6 remain distinct. Old patch stays unchanged until .6.2; no publication/history rewrite.
+- Documentation: current
+- [x] **REPRODUCE / ROOT CAUSE** — one own archive commit is R1238 at7d8e28c2e4266045c8abfa04de2f696b38bad9a4, restored Worker blobf7c6ced48d5ad528447bfb9910062ea82896c466. The original inserted146-line/6478B program SHA25671c25e77e5e4545a105ad2b5d64e29a103f0d7fdb6ca18be73ae339b478944c2 exists promoted/formatted at R1240 ba771342f85882c8149d91d2ad8a50a45eecbd63 before a separate legacy-ingress control. Initial analysis selected that adjacent test too; complete formatted diff identifies the extraction boundary error, then narrower two-test extraction produces identical Rust formatting. No product/native failure inferred.
+- [x] **FIX / ADDRESSED** — recipe reads only named authored Worker sources, selects unique original boundaries, compacts reviewed statements/restores one original blank line and verifies the full146-line program pin. Original/promoted program formatting commands both must exit0 with identical nonempty stdout. Insert only that program at the unique original anchor, render one complete source diff and require original7136B/SHA256ef530e1835709ea97e30cbab183a68d83eed521d31d3af089c341ec2909e7ba4. Six complete Git states and six unchanged producer fingerprints gate qualification; fresh patch/receipt only, failures retained unqualified. Early prototype guards refused a current-format assumption about historical assertion wrapping and an unnecessary trailing-line assumption; direct original/source comparison corrected both, preserving failed receipts ignored and never qualifying them.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical check_script_controls.py --run test_retry_clock_regression_recipe.py returns native0, unittest6 OK: actual program/source conservation, original helper/two nonignored tests/146lines, exact diff/two formatter exits0/identical output/six Git states; missing/duplicate/changed/layout source refusals; corrupted formatted copy cannot qualify parser0; failed mechanics retains unqualified receipt/patch; actual imported owned-module closure plus source-review dependency mutation refusal after successful mechanics; JSON command and three usage2 cases. No implementation edit follows.
+- [x] **ACTUAL CLI / CUSTODY** — actual canonical recipe with old patch physically absent returns0; saved cold.json equals JSON stdout and cold.patch equals all independent HEAD-verified7136 bytes, both formatter statuses0, six Git states0, complete program/source identities and six producers verify. Current Worker file byte-identical; patch restored/verified in finally. Native command/exit/streams/receipt/original witness remain ignored at target/retry-clock-source-cold-3um06pfm/. Successful prototype: target/retry-clock-migration-1yudmhg5/. No test execution.
+- [x] **LOCKSTEP / CUSTODY** — node-journal book/checkpoint method/canonical causal-retry decision distinguish historical source from original RED, promoted controls and pending full qualification; clarify original cause in past tense. Tree/index/MEMORY advance to .6.2. Generated outputs stay ignored/same-volume, own jobs consumed. Complete staged review/artifact/hooks/brief-clear boundary precedes final patch removal.
+- Commit: REASONBRAID-POLICY-0064 (leaf GENERATED-ARTIFACTS.3.2.3.6.1).

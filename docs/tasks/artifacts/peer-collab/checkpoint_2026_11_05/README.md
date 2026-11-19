@@ -847,13 +847,30 @@ The full contract and legacy/atomicity rules are in
 `docs/decisions/2026-11-06_retry-window-uses-admission-receipts.md`.
 Full clean3.6 and the original Python causes remain open.
 
-The source patch is
-`docs/tasks/artifacts/peer-collab/checkpoint_2026_11_05/retry_clock_estimation_regression.patch`.
-SHA256ef530e1835709ea97e30cbab183a68d83eed521d31d3af089c341ec2909e7ba4.
-It adds two regular regression tests through public journal/worker APIs and
-dates all command receipts, decisions and attempts independently of the
-conversion under test. It is retained as an applicable patch until Worker2.3;
-there are no newly ignored tests or disabled existing assertions.
+The historical regression diff now regenerates from authored R1240 source:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/retry_clock_regression_recipe.py target/FRESH-retry-clock/regression.patch
+```
+
+The recipe selects only the original helper/two controls before the separate
+legacy-ingress test, restores guarded historical layout and inserts the exact
+146-line/6478-byte program into the restored R1238 Worker source. It reproduces
+all7136 diff bytes, SHA256
+ef530e1835709ea97e30cbab183a68d83eed521d31d3af089c341ec2909e7ba4.
+Both program forms pass Rust formatting and normalize identically; six complete
+public Git source states verify bytes and file extent. Six current producer
+fingerprints must remain unchanged, including loaded source-review helpers.
+Patch, source images, parser streams and matching JSON receipt/stdout stay under
+fresh ignored target custody. Existing patch or receipt refuses overwrite;
+failed parsing, conservation, mechanics or producer identity stays unqualified.
+The old generated archive remains only until removal .3.2.3.6.2 closes.
+
+This runs no Rust compilation or regression test. It preserves the two original
+counterexamples, independent command/receipt/decision/attempt dates and all
+assertions, with no ignored test. Current integrated Worker tests already contain
+these controls; do not apply the historical diff over that later implementation.
+Source reproduction establishes no new RED/GREEN result or full checkpoint.
 
 Final asymmetric run: independent-final-red/receipt.json completed/101;
 0passed/2failed/3filtered,0.17s. Positive history requires4 but gets3; unchanged
@@ -878,9 +895,11 @@ Python causes and publication requirements remain open.
 
 ## Causal retry repair — R1239/R1240
 
-Schema16/API and Worker integration are implemented. The archived regression
-patch above is activated as regular tests, formatted with the existing suite;
-it remains historical RED evidence, not a patch to apply again. Worker uses
+Schema16/API and Worker integration are implemented. The original regression
+program reproduced above is activated as regular tests, formatted with the
+existing suite. The historical diff preserves the original counterexample
+inputs; its native RED results remain in their original logs. Apply no old diff
+over the integrated controls. Worker uses
 Journal::retry_context instead of cross-clock membership. Both ingress paths
 establish conservative legacy/rollback floors before replay; initialization
 never retires old refusals. Six journal controls and six Worker controls pass,

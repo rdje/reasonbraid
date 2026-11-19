@@ -1230,6 +1230,30 @@ contract is in `docs/decisions/2026-11-06_retry-window-uses-admission-receipts.m
 Schema expansion preserves earlier readers' storage compatibility, not repaired
 counting behavior in earlier binaries.
 
+The original independent clock-estimation regressions have a source recipe:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/retry_clock_regression_recipe.py target/FRESH-retry-clock/regression.patch
+```
+
+It selects only the original helper/two controls from authored R1240, restores
+reviewed layout and inserts the exact 146-line program into the restored R1238
+source. All 7,136 historical diff bytes reproduce without reading the old patch.
+Two actual Rust formatting commands accept both forms and produce identical
+program text; six complete public Git states check bytes and extent. Six
+unchanged current producer fingerprints, including loaded source-review helpers,
+gate a fresh ignored target receipt and matching JSON stdout. Existing outputs
+refuse overwrite and failures stay unqualified. The old generated archive awaits
+its separately owned removal leaf.
+
+This is source/format/archive verification only. It compiles or runs no Rust
+test, changes no current Worker source and preserves every original assertion
+and independent date. The controls are already integrated into the later Worker;
+this historical diff is not applied over that implementation. Original failing
+counterexamples, focused repair successes and deferred complete qualification
+remain distinct. Current method and limits:
+`docs/tasks/artifacts/peer-collab/checkpoint_2026_11_05/README.md`.
+
 The current source adds schema17 for mailbox-only per-call hold and
 possible-dispatch DATA. Each call is bound to an existing mailbox command,
 attempt and full local hold. Its calls, input/output tokens, wall time and

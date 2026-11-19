@@ -14,12 +14,12 @@ answers:
 
 ## Independent cause evidence
 
-The current Worker converts a server decision date with the latest measured
-clock offset and compares that cutoff with local attempt dates. A valid
+The original Worker converted a server decision date with the latest measured
+clock offset and compared that cutoff with local attempt dates. A valid
 asymmetric RTT estimate can move this cutoff across prior attempts in either
 direction. Two independent same-clock histories demonstrate the defect:
 
-| Valid ten-millisecond RTT sample | Current result | Required result |
+| Valid ten-millisecond RTT sample | Original result | Required result |
 | --- | --- | --- |
 | Nine milliseconds outbound, one inbound; measured+4ms | New replay still has3 attempts and dead-letters | Fresh admission permits attempt4 |
 | Later sample one outbound, nine inbound; measured-4ms | Unchanged admission permits attempt4 | Its already-used three-attempt bound remains exhausted |
@@ -28,7 +28,15 @@ With the same histories and symmetric five/five samples, both controls pass.
 The control dates are independent of ClockCorrection and lie in consistent
 receipt/attempt order. The fake adapter demonstrates counting, not paid provider
 spending. Exact logs, fixture identities and source variants are in the owning
-leaf. The regression patch is stored with the checkpoint artifact README.
+leaf. The historical diff now regenerates through
+`docs/tasks/artifacts/peer-collab/retry_clock_regression_recipe.py` from authored
+R1240 source and the restored R1238 base. It recovers the exact146-line original
+helper/two-test program, checks source-format conservation and six complete Git
+states, and writes only fresh ignored target output/JSON. No stored patch blob
+is an input, no current runtime source changes, and no new Rust test/native
+result follows. The original archive awaits removal under
+GENERATED-ARTIFACTS.3.2.3.6.2. Current command and original RED/focused-repair/full
+verification limits are in the checkpoint artifact README.
 
 ## Selected contract
 

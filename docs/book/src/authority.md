@@ -1869,7 +1869,23 @@ remain exact; six complete copied states check output beyond reconstruction's
 Existing outputs refuse overwrite and failed publication remains unqualified.
 Generated files stay unstaged, so the historical staged-file preflight is removed.
 This verifies archive/source mechanics, with no Rust/PG outcome or full native
-publication/final join. Frozen observer and final contracts remain separately owned.
+publication/final join. Final-reader binding remains separately owned.
+
+Recover the frozen observer sources:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_window_qualify_observer.py --source-only target/FRESH-prune-window-observers/source.json
+```
+
+This derives the reader/checkpoint V1 and V2 forms from authored DOC0302 sources
+and six literal transformations, without executing historical Python. Exact
+source roundtrips, the unchanged reader state/admission prefix and five copied
+faults pass. Fresh source images and fingerprints stay ignored; existing
+receipts refuse overwrite and failures stay unqualified. It reads no archive,
+raw log or native bank and changes no current source. The default historical
+mutation path additionally requires exact frozen V1 source and all original
+native prerequisites; later source refuses before mutation. This is source
+verification only, with no new native outcome.
 
 R0758 implements checked duration construction, checked date subtraction and a
 UTC database timestamp bound. It preserves the negative-age message and uses

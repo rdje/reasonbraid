@@ -5,9 +5,14 @@ existing producer changes are reader attribution/its control and qualified-bank
 selection at reader/restore boundaries. No new native outcome is inferred.
 """
 from pathlib import Path
+import argparse
 import hashlib
 import json
 import runpy
+import subprocess
+import sys
+
+import prune_window_observer_sources as observer_sources
 
 ROOT = Path(__file__).resolve().parents[4]
 OUT = ROOT / 'target/peer_prune_window_r0758/original'
@@ -20,7 +25,10 @@ def pin(data):
     return dict(bytes=len(data), sha256=hashlib.sha256(data).hexdigest())
 
 
-def main():
+def legacy_main():
+    frozen = observer_sources.load(ROOT)
+    for name, source in frozen['v1'].items():
+        assert (ROOT / name).read_bytes() == source, 'exact frozen V1 source required before historical mutation'
     bank = json.loads((OUT / 'inputs.json').read_text())
     assert json.loads((OUT / 'reader_v1_result.json').read_text())['exit_code'] == 1
     assert 'chrono-0.4.45' in (OUT / 'reader_v1.log').read_text()
@@ -101,5 +109,24 @@ def main():
     print('V1 exact frame rejection reproduced; V2 actual caller frame accepted/all seven states unchanged')
 
 
+def source_only(destination):
+    return observer_sources.generate(ROOT, destination, Path(__file__).relative_to(ROOT).as_posix())
+
+
+def main(arguments=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--source-only', metavar='target/FRESH/observers.json')
+    args = parser.parse_args(arguments)
+    try:
+        if args.source_only is None:
+            legacy_main()
+        else:
+            print(json.dumps(source_only(args.source_only), sort_keys=True))
+    except (OSError, ValueError, SyntaxError, AssertionError, subprocess.SubprocessError) as error:
+        print(f'frozen observer preparation refused: {error}', file=sys.stderr)
+        return 1
+    return 0
+
+
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())

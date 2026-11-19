@@ -147,6 +147,19 @@ restored join consumes0. Checked arithmetic/storage-range handling, exact
 boundary checks and API rustdoc correction remain owned by
 PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.4.2 / R0758.
 
+The maintained correction producer also exposes --source-only recovery of
+frozen DOC0302 observer sources. It reads three authored own Git sources,
+extracts six literal transformations without executing historical Python,
+derives reader/checkpoint V1/V2 forms and checks exact inverse/forward source
+roundtrips. The reader's state/admission prefix stays byte-exact and five copied
+source/binding faults refuse. Fresh generated source images/receipt remain
+ignored; producer fingerprints must stay unchanged and failures stay unqualified.
+This establishes source/inverse checks only, no archive/raw/native-bank read or
+native outcome. The default historical mutation path requires exact frozen V1
+source before native-bank reads or mutation, plus all original prerequisites;
+later source refuses and remains preserved. Final-reader binding is still
+GENERATED-ARTIFACTS.3.2.3.4.4.3; historical restoration stays .3.2.5/.4.1.
+
 ## Published archive representation
 
 The staged whitespace check refuses2 on two optional blank context markers in

@@ -114,6 +114,28 @@ closure, reconstructing V1 from tracked inverse transformations. That historical
 join requires the recorded revision evidence; a fresh replay with the corrected
 reader does not need to recreate the original observer mistake.
 
+Recover the frozen observer source versions without native banks or source mutation:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_window_qualify_observer.py --source-only target/FRESH-prune-window-observers/source.json
+```
+
+This reads the authored DOC0302 reader, checkpoint and correction producer from
+own Git history. It extracts exactly six literal strings without executing that
+code, derives both V1/V2 forms of the reader and checkpoint, and checks exact
+inverse/forward roundtrips plus the unchanged reader state/admission prefix.
+Five copied source/binding faults refuse. Four generated source images and their
+fingerprints stay under a fresh ignored target directory; existing receipts
+refuse overwrite and failure remains unqualified. Current source fingerprints
+must remain unchanged. This establishes frozen source/inverse checks only,
+with no archive/raw/native-bank read or native outcome.
+
+Without arguments, the historical correction additionally requires exact frozen
+V1 source before any native-bank read or source mutation, followed by all original
+raw/tool/bank prerequisites. Later source refuses cleanly and is preserved.
+The final reader's frozen-source binding remains .3.2.3.4.4.3; broader historical
+restoration remains .3.2.5/.4.1. Old native banks stay unchanged.
+
 The published patch omits two optional blank context markers to match existing
 archives and pass the ordinary whitespace check. The executed V1 bytes remain
 preserved and reconstructible by restoring only those markers. The tracked

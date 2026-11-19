@@ -628,9 +628,18 @@ the omitted closing-principal tenant guard and post-wait retirement check; the
 early middleware cannot fence a later retirement. P1 `.3.18.2` owns the bounded
 repair. This records R0733 behavior; the working repair's qualification is below.
 
-R0733 restored the temporary Rust byte-exact; an immutable20854B public replay
-preserves the negative. Full frozen inputs/raw captures/native teardown and the
-first attempt's corrected fixture warning are in
+R0733 restored the temporary Rust byte-exact. Its original 20,854-byte diff
+now regenerates from authored R0734 source:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/recruitment_close_retirement_recipe.py target/FRESH-close-retirement/retirement.patch
+```
+
+The recipe recovers all five original cases and explicit blocker assertions,
+then verifies six complete source-tree states. The ignored receipt qualifies
+source/mechanics without a new Rust/PostgreSQL run. Historical frozen inputs,
+raw captures, native teardown and the first attempt's corrected fixture warning
+are in
 `docs/decisions/2026-10-06_close-can-commit-after-its-foreign-principal-is-retired.md`.
 Replay instructions: `docs/tasks/artifacts/peer-collab/README.md`.
 

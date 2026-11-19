@@ -112,17 +112,30 @@ blocker assertions remove the warning for attempt2; no suppression is added.
 Native compiler observations establish no whole-delay cause; existing P2 `.16`
 retains diagnosis ownership.
 
-The immutable20854B producer is
-`docs/tasks/artifacts/peer-collab/recruitment_close_role_retirement_baseline.patch`,
-SHA-256 `883c71a063a43023d9ad618ca0fb53c2a3cbf5be017a8be0cdca5958944f9e51`.
-One blank context space is removed from the retained20855B raw diff. Public
-isolated forward/check/reverse/check consumes0 and reconstructs both whole
-frozen fixture files and the exact base profile bytes. After full capture and
-native absence, public reverse restores all337 original inputs byte-exact and
-removes the temporary module. All eight prior producers remain unchanged.
-The committed base, producer and
-`docs/tasks/artifacts/peer-collab/README.md` make the negative replayable when
-machine-local raw outputs are unavailable.
+The generated producer diff is now untracked. Recover its original five
+cases from authored R0734 source:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/recruitment_close_retirement_recipe.py target/FRESH-close-retirement/retirement.patch
+```
+
+Three guarded changes restore the original introduction/reason and remove the
+later scope-refusal helper. All five cases and their explicit blocker assertions
+remain. Cold generation with the archive absent reproduces raw 20,855-byte/
+published 20,854-byte diffs against DOC0280; the published SHA-256 is
+`883c71a063a43023d9ad618ca0fb53c2a3cbf5be017a8be0cdca5958944f9e51`.
+The original one blank context space is removed. Six standalone Git operations
+check complete source populations and bytes, including module deletion/recreation.
+The ignored receipt records source revisions, full fingerprints and native
+mechanics. No patch blob or production mutation is used. This new source-only
+result does not repeat Rust/PostgreSQL qualification; a fresh native replay
+needs separately owned historical build/schema provisioning.
+
+At original R0733 completion, reverse restored all337 inputs byte-exact and
+removed the temporary module after full raw capture and native absence proof.
+The earlier eight producers kept their own historical qualifications. Current
+source-only retrieval instructions are in
+`docs/tasks/artifacts/peer-collab/README.md`.
 
 Immediate P1 `.18.2` owns minimal principal identity/retirement routing,
 strongest sorted complete guards before domain locks, a fresh post-wait

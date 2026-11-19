@@ -318,7 +318,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     added32/20-failures/1-error outcomes are consumed, and retrieval docs are current.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3.2`
-  Status: `active`
+  Status: `done`
   Goal: migrate the nine recruitment baseline patches by their authored source
     recipes, splitting each producer before edits and preserving unique inputs.
   Acceptance: source-driven cold generation/mechanics pass per removed patch;
@@ -381,7 +381,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     and native product/PostgreSQL replay limits remain explicit.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3.2.9`
-  Status: `pending`
+  Status: `done`
   Goal: close role retirement: Recover the cross-tenant close-principal retirement authored controls and registration; regenerate the exact baseline patch.
   Acceptance: cold source-driven generation and focused mechanics pass with the
     old patch absent; authored inputs survive, live consumers/docs are repaired
@@ -527,7 +527,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.3.2.3.2.9` | `pending` | Recover the close-principal retirement fixture and original appended registration diff. |
+| 1 | `GENERATED-ARTIFACTS.3.2.3.3` | `pending` | Recover administrative producer/consumer closures and split before edits. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -940,3 +940,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION / FOCUSED CHECK** — canonical project_env check_script_controls.py --run test_recruitment_actor_cap_recipe.py consumes native0, unittest3 OK; affected test_recruitment_clock_recipe.py/native0/unittest4 and test_recruitment_direction_recipe.py/native0/unittest3 also pass. Controls cover actual313-line/three-test recovery, trusted issuance, order-independent last slot/original blocker predicate, preserved distinct-actor positive, later-control/helper removal, missing/duplicate seam refusal and exact append-prefix/complete-source/placement refusals. First new duplicate-site control appends its mutation inside the deliberately removed later control and correctly does not affect selected source; native1/one failed expectation is retained at target/script-controls-failures/failure-nup5wh8k. Move that test mutation into retained source; final three pass. Actual canonical CLI with archive physically absent consumes native0: raw/published12319B SHA256994c3cde5a9e4369a564eb61d1c812f0cb1c1c13a7da11ed3a9e11d3bc6f7058 equals the complete HEAD-verified original, with no blank-context normalization. All six native Git exits0 with exact original763044B profiles, expanded763127B profiles and11213B support module identities at each expected state, including module deletion/recreation. Full command/native/source fingerprints: target/actor-cap-migration-wd5oxpfa/native.json and actor.json. No implementation edit follows these checks.
 - [x] **LOCKSTEP / CUSTODY** — tree/index and MEMORY advance to3.2.3.2.9; affected book/canonical retrieval current. Historical trusted issuance/runtime width and separate historical build/schema setup remain explicit. No memory-intensive job/quiet window, PG, VM or provider work; all own children consumed. Original/output diff, source images, receipts and logs remain ignored on this volume. Mandatory staged review/artifact/hooks/brief-clear boundary precedes close-principal retirement.
 - Commit: REASONBRAID-POLICY-0026 (leaf GENERATED-ARTIFACTS.3.2.3.2.8).
+
+
+## Change record — GENERATED-ARTIFACTS.3.2.3.2.9
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0027 | Recover the final recruitment baseline from authored close-retirement source
+- Behavior: Restore original introduction/reason and remove R0734's later scope-refusal helper to recover all five original close-principal retirement cases and blocker assertions. Append original registration to DOC0280 profiles and generate exact raw/published diffs. Untrack/ignore the generated close-retirement archive and close recruitment migration3.2.3.2 after its nine owned producers.
+- Limits: Source/mechanical verification only; no Rust compilation, PostgreSQL or runtime qualification. Original186 passes/two desired failures remain historical. Other13 patches, remaining artifact/history repair and full checkpoint stay owned. No publication/history rewrite.
+- Documentation: current
+- [x] **REPRODUCE / ROOT CAUSE** — compare original557-line module with authored R0734 fixture source. All five original cases and blocker assertions survive unchanged; only introduction/reason and the later142-line scope-refusal helper differ. Recover those three source changes against DOC0280 rather than keep a generated patch or substitute added repair coverage.
+- [x] **FIX / ADDRESSED** — add recruitment_close_retirement_recipe.py over the unchanged shared driver with appended registration and original blank-context normalization. Preserve unique exact selection boundaries and all original desired/positive controls. Remove tracking/ignore the last recruitment archive and repair stored-patch/PG instructions in producer table/README, original close-retirement decision and book.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical project_env check_script_controls.py --run test_recruitment_close_retirement_recipe.py consumes native0, unittest2 OK. Controls cover actual557-line/five-case reconstruction, trusted issuance helper/original reason/explicit blocker assertions, absence of later scope-refusal helper, and missing/duplicate/moved source-site refusal. Actual canonical CLI with archive physically absent consumes native0: published20854B SHA256883c71a063a43023d9ad618ca0fb53c2a3cbf5be017a8be0cdca5958944f9e51 equals the complete HEAD-verified original; raw20855B SHA256e01ad8ede6e13a3885fd24f688531bdc62dcd30eed9e3221801c369cf510588d. All six native Git exits0 with exact original763127B profiles, expanded763250B profiles and19425B support module identities at each expected state, including deletion/recreation. Full command/native/source fingerprints: target/close-retirement-migration-1bioa5a0/native.json and retirement.json. No implementation edit follows these checks.
+- [x] **LOCKSTEP / CUSTODY** — close3.2.3.2 after each of its nine producer-specific cold exact reconstructions and focused controls passed in its own normal commit. Advance tree/index and MEMORY to3.2.3.3, which must split administrative closures before edits. Affected book/canonical retrieval current; historical runtime width and separate historical build/schema setup remain explicit. No memory-intensive job/quiet window, PG, VM or provider work; all own children consumed. Original/output diffs, source images, receipts and logs remain ignored on this volume. Full checkpoint remains separately owned by .6 after implementation/history repair. Mandatory staged review/artifact/hooks/brief-clear boundary precedes the administrative family.
+- Commit: REASONBRAID-POLICY-0027 (leaf GENERATED-ARTIFACTS.3.2.3.2.9).

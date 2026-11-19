@@ -127,7 +127,7 @@ fixed-source qualification follows in its canonical record:
 | `docs/tasks/artifacts/peer-collab/recruitment_direction_recipe.py` | `e5177a11ff044f3270de1fd690ed6185a35aae40` | Does either public direction writer wait for the actual selected foreign offer held at its INSERT? |
 | `docs/tasks/artifacts/peer-collab/recruitment_open_retirement_recipe.py` | `29a42f2851ba6a1bc4e9ea42df3d0455f8195663` | Does public B role retirement fence earlier/queued A opens using a live A grant issued by the trusted public Rust service? |
 | `docs/tasks/artifacts/peer-collab/recruitment_actor_cap_recipe.py` | `73faae41511797d9808ef8158e91d9151d7f8f71` | Can two actual HTTP opens in different authorized call tenants exceed one actor’s global cap4? |
-| `docs/tasks/artifacts/peer-collab/recruitment_close_role_retirement_baseline.patch` | `8d887e2d46bb25b2e869297d423638b7018f26b0` | Does public B retirement fence earlier/queued A closes made by its B role with a surviving trusted A grant? |
+| `docs/tasks/artifacts/peer-collab/recruitment_close_retirement_recipe.py` | `8d887e2d46bb25b2e869297d423638b7018f26b0` | Does public B retirement fence earlier/queued A closes made by its B role with a surviving trusted A grant? |
 
 The close-guard diff now regenerates from the authored R0724 ordinary fixture
 and explicit reversals of its later observer improvements. No stored patch is
@@ -406,23 +406,22 @@ and epoch unchanged; B's grant is revoked/epoch+1 with allowed applied admin
 effect. Actual blockers are captured and explicitly asserted; all holders and
 HTTP jobs are consumed before desired assertions.
 
-Retrieve the patch before selecting the named base, in a new task-owned checkout
-of this project on its volume. Apply and use the published PostgreSQL runner:
+The generated diff is untracked. Recover its five original cases from authored
+R0734 fixture source and the original appended registration:
 
 ```bash
-git apply --check docs/tasks/artifacts/peer-collab/recruitment_close_role_retirement_baseline.patch
-git apply docs/tasks/artifacts/peer-collab/recruitment_close_role_retirement_baseline.patch
-RB_DEMO=0 python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py profiles
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/recruitment_close_retirement_recipe.py target/FRESH-close-retirement/retirement.patch
 ```
 
-The qualified baseline exits101 with exactly the two named desired failures.
-Preserve the complete raw logs, frozen source identities and stopped native
-evidence, and consume every job before restoring:
-
-```bash
-git apply --check --reverse docs/tasks/artifacts/peer-collab/recruitment_close_role_retirement_baseline.patch
-git apply --reverse docs/tasks/artifacts/peer-collab/recruitment_close_role_retirement_baseline.patch
-```
+Three guarded changes restore the original introduction/reason and remove the
+later scope-refusal helper. The five original cases and explicit blocker
+assertions remain. Against DOC0280 the recipe reproduces raw 20,855-byte/
+published 20,854-byte diffs, with the original one blank context space removed.
+Six standalone operations verify both complete source populations and bytes,
+including support-module deletion/recreation. Production files are untouched;
+the adjacent ignored receipt qualifies source/mechanics without a new Rust or
+PostgreSQL run. A fresh native result needs separately owned historical
+build/schema provisioning.
 
 Public isolated forward/check/reverse/check0 reconstructs both whole frozen
 files and exact original profiles. At R0733 baseline completion, the actual

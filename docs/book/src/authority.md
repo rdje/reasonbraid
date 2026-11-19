@@ -1856,6 +1856,21 @@ Invalid/conflicting usage exits 2 without a traceback. Original input/native
 prerequisites and historical observer/publication joins remain separately owned;
 this establishes no full seal, Rust/PG result or native-bank replay.
 
+Normalize the archive into fresh ignored output:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_window_publish_archive.py --source-only target/FRESH-prune-window-publication/publication.json
+```
+
+The shared writer preserves the executed form and emits the exact published
+bytes at a distinct target path. Its original two-marker inverse and four faults
+remain exact; six complete copied states check output beyond reconstruction's
+12 states. The receipt records actual streams/statuses and unchanged sources.
+Existing outputs refuse overwrite and failed publication remains unqualified.
+Generated files stay unstaged, so the historical staged-file preflight is removed.
+This verifies archive/source mechanics, with no Rust/PG outcome or full native
+publication/final join. Frozen observer and final contracts remain separately owned.
+
 R0758 implements checked duration construction, checked date subtraction and a
 UTC database timestamp bound. It preserves the negative-age message and uses
 `400 invalid_command` for other unsupported ages, with message

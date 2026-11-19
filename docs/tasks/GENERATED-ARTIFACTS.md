@@ -621,9 +621,26 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: actual current named-source mode and copied replay controls pass with old patch absent; default full current-source/native prerequisites remain honest and no new Rust/PG claim follows.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3.4.4`
-  Status: `pending`
+  Status: `active`
   Goal: Migrate publication/observer/final archive custody without overwriting source-tree or retained native artifacts; preserve the two-marker executed/published inverse and frozen observer source contract.
   Acceptance: current publication/source controls pass, old native/qualified banks remain immutable and unavailable full historical joins stay honestly scoped.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.4.4.1`
+  Status: `done`
+  Goal: Move the actual publication normalizer to fresh checked target output, preserve executed bytes/native banks and replace its obsolete staged-generated-file preflight with exact source/representation checks; expose current archive-only publication controls.
+  Acceptance: actual archive-absent CLI reproduces both forms; exact two-marker inverse/four faults/six complete copied states pass without staging outputs; legacy native/input guards remain explicit and unchanged bank files are preserved.
+
+  Decision: The old preflight requires a staged generated patch. A no-index/check probe returns3 for raw and1 for published; --no-exit-code does not change those results on Apple Git2.54.0. Official git-diff documents no-index implying exit-code and check being incompatible with exit-code (https://git-scm.com/docs/git-diff). Do not adopt that incompatible protocol. Remove the obsolete index preflight, retain exact executed/published identities and all inverse/copy mechanics; initial probe receipts stay ignored under target/prune-window-publication-migration-_2uei6m1/.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.4.4.2`
+  Status: `pending`
+  Goal: Recover exact frozen observer transformation/source contracts from authored own Git sources, expose current source-only observer checks and preserve legacy raw/qualified-bank prerequisites without mutating later source.
+  Acceptance: frozen V1/V2 identities and copied inverse faults pass; current source-only mode reads no old archive/native bank, writes only ignored target and establishes no native outcome.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.4.4.3`
+  Status: `pending`
+  Goal: Migrate final reader archive reads and observer-source authentication to checked target/frozen custody and expose scoped current source/publication preflight, retaining all legacy native/source/raw/final prerequisites.
+  Acceptance: actual scoped entry and damaged custody contracts pass without old patch; no current-text substitution for frozen historical contracts, no fabricated native evidence and no full replay claim.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3.4.5`
   Status: `pending`
@@ -767,7 +784,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.3.2.3.4.4` | `pending` | Migrate publication/observer/final archive custody while preserving frozen source contracts. |
+| 1 | `GENERATED-ARTIFACTS.3.2.3.4.4.2` | `pending` | Recover/authenticate frozen observer source and transformation contracts. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -1571,3 +1588,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **ACTUAL CLI / CUSTODY** — actual canonical --from-git with old archive physically absent returns0; saved cold.json matches JSON stdout, all eight faults refuse,12 reconstruction and four copied replay operations return0. Matched module remains6643 bytes SHA25689ab3f43f783c4de6e6a1732ebf5be4892dfe7154a042d288fc90396b8f26fbc; regenerated7530-byte archive equals the independently HEAD-verified original. Actual commands/exits/streams/receipt and independent predicate comparison remain under target/prune-window-identity-migration-uxnmge9n/native.json, cold.json and comparison.json. Restore/verify the original archive in finally; no native bank or PG launch.
 - [x] **LOCKSTEP / CUSTODY** — repair consumer parent .4.3 closes and tree/index/MEMORY advance to .3.2.3.4.4. Book, repair guide and canonical method describe named/current modes, preserved predicates and native limits. Outputs stay ignored on this volume; own children consumed. Mandatory complete staged review/artifact/hooks/brief-clear boundary precedes publication/observer migration.
 - Commit: REASONBRAID-POLICY-0056 (leaf GENERATED-ARTIFACTS.3.2.3.4.3.2).
+
+## Change record — GENERATED-ARTIFACTS.3.2.3.4.4.1
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0057 | Publish normalized archive bytes without staging or overwriting executed input
+- Behavior: Split publication, frozen observer and final-reader leaves before edits. Share the actual publication writer between current archive-only and full-bank modes. Preserve executed/native bank bytes, write a fresh distinct published target and keep exact inverse/fault semantics plus six complete copied source states. Remove the obsolete staged-generated-file preflight.
+- Limits: Archive/source mechanics only; no Rust/PG result, full native publication or final join. Full mode requires guarded target archive, qualified source reconstruction, frozen original/provenance inputs and fresh publication custody. Legacy source-path/native-bank restoration remains unavailable/unclaimed; frozen observer/final .4.4.2/.4.4.3 and broader retrieval .3.2.5/.4.1 remain owned. Old native files/expected maps stay unchanged. No publication/history rewrite.
+- Documentation: current
+- [x] **REPRODUCE / ROOT CAUSE** — old publisher requires a staged generated patch and overwrites the consumed archive path before writing another bank. Both conflict with source-only/preserved native custody. An initial index-free whitespace probe unexpectedly returns3/raw and1/published, not historical staged2; explicit no-exit-code leaves3/1. Actual Git2.54.0 outputs identify only expected raw lines8/14. Official git-diff documents no-index implying exit-code and check being incompatible with exit-code (https://git-scm.com/docs/git-diff). Diagnose before adopting a protocol; reject the incompatible replacement and remove the obsolete index preflight instead. Probe commands/native exits/full streams remain under target/prune-window-publication-migration-_2uei6m1/; assertion failures are probe-harness failures, no product/native verdict.
+- [x] **FIX / ADDRESSED** — publish authenticates the executed target, requires exactly context positions7/13, preserves source-exact inverse/four-fault body, writes a fresh separate published file and checks complete source extents/bytes at all six Git states. Actual streams/statuses are retained before assertions. Existing output/replay refuses before writes. Full mode checks frozen original/historical/provenance inputs, source reconstruction and bank source identities before creating fresh publication custody; actual/qualified native banks remain read-only and the publication bank is exclusive. Source-only mode exercises this same writer after12 source states, pins explicit12-file sources and keeps failure unqualified.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical check_script_controls.py --run test_prune_window_publication.py returns native0, unittest7 OK: actual shared writer/executed preservation/exact published hash/four faults/12+6 Git states; inverse and moved fault-body source-byte equality to DOC0302; wrong representation/existing replay refusal before publication writes; wrong source bytes refuse after two real Git successes with logs retained and executed bytes unchanged; legacy docs archive refuses with two synthetic bank files byte-preserved; failed publication cannot qualify from successful source reconstruction; source/full CLI separation and missing-output exit2. No implementation edit follows checks.
+- [x] **ACTUAL CLI / CUSTODY** — actual canonical --source-only with old archive physically absent returns0; saved cold.json matches JSON stdout, all18 reconstruction/output Git exits0, four faults refuse and the complete index digest is unchanged. Published7530 bytes SHA2561d746e72382097c116c12c39f94f0a2bcb8c18667b5f07875310387bdc57fefd equal the independently HEAD-verified original; executed7532/SHA256beadd0875a29808718b1cb503a3c69c7ae02f6e44065639a418827c7a26a6615 remain unchanged at a separate path. Commands/native exits/streams/receipt: target/prune-window-publication-migration-_2uei6m1/native.json and cold.json. Restore/verify the old archive in finally. No native bank, Git staging or PG launch.
+- [x] **LOCKSTEP / CUSTODY** — tree/index/MEMORY advance to .3.2.3.4.4.2. Book/baseline/canonical method distinguish archive-only current publication from historical native joins and explain why output staging/preflight is removed. Outputs stay ignored on this volume; own children consumed. Mandatory complete staged review/artifact/hooks/brief-clear boundary precedes frozen observer migration.
+- Commit: REASONBRAID-POLICY-0057 (leaf GENERATED-ARTIFACTS.3.2.3.4.4.1).

@@ -122,3 +122,27 @@ inverse, four damaged copies and six additional public Git operations against
 identical candidate bytes. Its historical publication bank is separate from
 both actual and observer-qualified native banks. Fresh replays use the already
 normalized published patch.
+
+Run the maintained normalizer from regenerated source, without old native banks:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_window_publish_archive.py --source-only target/FRESH-prune-window-publication/publication.json
+```
+
+This calls the same writer as full publication. It writes a fresh 7,530-byte
+target artifact while preserving all 7,532 executed bytes. The exact two-marker
+inverse and four original corruption faults remain unchanged. Six complete
+copied source states check the writer's output, in addition to reconstruction's
+12 states. Raw streams/statuses and source fingerprints accompany a fresh
+receipt; failures remain unqualified and existing receipts, outputs or replay
+copies refuse overwrite. No generated artifact is staged. The historical index
+whitespace preflight is obsolete under the source-only policy; exact source and
+representation checks remain binding.
+
+Full publication requires checked target archive/reconstruction custody and its
+frozen original/provenance inputs. It preserves both native bank files, writes
+published bytes to a distinct target path and creates a fresh publication bank.
+Legacy source-path archives refuse before writes. Current archive-only success
+establishes no Rust/PG outcome or full native publication/final join. Frozen
+observer/final migration remains GENERATED-ARTIFACTS.3.2.3.4.4.2–.4.4.3 and full
+historical retrieval remains .3.2.5/.4.1.

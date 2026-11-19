@@ -160,6 +160,18 @@ qualified banks stay immutable; a separate publication bank records the new
 archive representation. The final restored join consumes0 across all three.
 Tracked publisher: `docs/tasks/artifacts/peer-collab/prune_window_publish_archive.py`.
 
+The maintained publisher now exposes --source-only from regenerated source.
+Its actual writer creates a fresh target artifact and preserves executed bytes;
+full publication likewise preserves native banks and uses a distinct output path.
+The exact original inverse/four-fault body stays unchanged, with six complete
+output states beyond reconstruction's 12. Current archive-only execution stages
+nothing and establishes no native outcome or full final join. The old staged
+artifact whitespace preflight is obsolete under the source-only policy; exact
+source/representation checks replace that forbidden staging dependency. Existing
+custody refuses overwrite, legacy source-path archives refuse before writes and
+failures stay unqualified. Frozen observer/final migration remains
+GENERATED-ARTIFACTS.3.2.3.4.4.2–.4.4.3; other historical restoration stays .3.2.5/.4.1.
+
 ## Checked implementation owner
 
 R0758's bounded checked implementation and its completed native qualification are

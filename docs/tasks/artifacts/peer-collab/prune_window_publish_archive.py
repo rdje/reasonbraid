@@ -5,9 +5,14 @@ the existing archives' blank-context convention and must reproduce identical
 candidate bytes through public Git apply/reverse/reapply.
 """
 from pathlib import Path
+import argparse
 import hashlib
 import json
 import subprocess
+import sys
+import tempfile
+
+import prune_window_archive_source as archive_source
 
 ROOT = Path(__file__).resolve().parents[4]
 OUT = ROOT / 'target/peer_prune_window_r0758/original'
@@ -29,43 +34,26 @@ def inverse(original, published, positions, expected):
     assert b''.join(restored) == original
 
 
-def main():
-    bank = json.loads((OUT / 'inputs_qualified.json').read_text())
-    actual = json.loads((OUT / 'inputs.json').read_text())
-    archive = ROOT / bank['archive']['path']
-    original = archive.read_bytes()
-    expected = {key: actual['archive'][key] for key in ('bytes', 'sha256')}
-    assert pin(original) == expected
-    publication = OUT / 'publication'
-    assert not publication.exists(), 'preserve existing publication evidence'
-    publication.mkdir()
-    (publication / 'archive_v1.patch').write_bytes(original)
-    preflight = subprocess.run(['git', 'diff', '--cached', '--check'], cwd=ROOT, capture_output=True)
-    assert preflight.returncode == 2
-    (publication / 'preflight_whitespace.log').write_bytes(preflight.stdout + preflight.stderr)
-    lines = original.splitlines(keepends=True)
-    positions = [index for index, line in enumerate(lines) if line == b' \n']
-    assert positions == [7, 13]
-    published = b''.join(b'\n' if index in positions else line for index, line in enumerate(lines))
-    inverse(original, published, positions, expected)
-    archive.write_bytes(published)
-    proof = publication / 'public_replay'
-    test = 'crates/reasonbraid-server/tests/node_inbox.rs'
-    module = 'crates/reasonbraid-server/tests/support/prune_window.rs'
-    (proof / Path(module).parent).mkdir(parents=True)
-    (proof / test).write_bytes(subprocess.check_output(['git', 'show', bank['base'] + ':' + test], cwd=ROOT))
-    operations = []
-    for args in [('apply', '--check'), ('apply',), ('apply', '--reverse', '--check'),
-                 ('apply', '--reverse'), ('apply', '--check'), ('apply',)]:
-        command = ['git', *args, '--directory=' + proof.relative_to(ROOT).as_posix(), bank['archive']['path']]
-        result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
-        operations.append(dict(command=command, returncode=result.returncode, stdout=result.stdout, stderr=result.stderr))
-        assert result.returncode == 0, result.stderr
-        if args == ('apply',):
-            for name in (test, module): assert pin((proof / name).read_bytes()) == bank['inputs'][name]
-        elif args == ('apply', '--reverse'):
-            assert pin((proof / test).read_bytes()) == bank['original_inputs'][test]
-            assert not (proof / module).exists()
+def producer_inputs():
+    return dict(archive_source.producer_inputs(ROOT),
+        **{Path(__file__).relative_to(ROOT).as_posix(): pin(Path(__file__).read_bytes())})
+
+
+def source_images(regeneration):
+    reconstruction = archive_source.verified_reconstruction(ROOT, regeneration)
+    expected_names = {'before': {archive_source.recipe.MAIN},
+                      'after': {archive_source.recipe.MAIN, archive_source.recipe.FIXTURE}}
+    images = {}
+    for group, names in expected_names.items():
+        assert set(reconstruction[group]) == names
+        images[group] = {}
+        for name, expected in reconstruction[group].items():
+            entry = {'path': (Path(reconstruction['work']) / group / name).as_posix(), **expected}
+            images[group][name] = archive_source.archive_path(ROOT, entry).read_bytes()
+    return images['before'], images['after']
+
+
+def falsify(original, published, positions, expected):
     faults = []
     for label, old, new, positions_changed in [
         ('executed_bytes', b'?' + original[1:], published, positions),
@@ -76,18 +64,135 @@ def main():
         try: inverse(old, new, positions_changed, expected)
         except AssertionError: faults.append(label)
         else: raise AssertionError('missed archive-publication fault ' + label)
-    report = dict(returncode=0, executed_archive=actual['archive'], published_archive=dict(path=bank['archive']['path'], **pin(published)),
-                  zero_based_context_positions=positions, removed_bytes=2, candidate_payload_exact=True,
-                  public_git_operations=operations, copied_faults=faults, producer=pin(Path(__file__).read_bytes()))
+    return faults
+
+
+def publish(work, executed, before, after):
+    original_path = archive_source.archive_path(ROOT, executed)
+    original = original_path.read_bytes()
+    expected = {key: executed[key] for key in ('bytes', 'sha256')}
+    lines = original.splitlines(keepends=True)
+    positions = [index for index, line in enumerate(lines) if line == b' \n']
+    assert positions == [7, 13], 'exact original two context markers required'
+    published = b''.join(b'\n' if index in positions else line for index, line in enumerate(lines))
+    inverse(original, published, positions, expected)
+    faults = falsify(original, published, positions, expected)
+    output = archive_source.output_path(ROOT, (work / 'published.patch').relative_to(ROOT))
+    if output.exists() or output.is_symlink():
+        raise ValueError('fresh published archive required; preserve executed bytes')
+    proof = work / 'public_replay'
+    if proof.exists() or proof.is_symlink():
+        raise ValueError('fresh publication replay directory required')
+    with output.open('xb') as stream:
+        stream.write(published)
+    published_entry = {'path': output.relative_to(ROOT).as_posix(), **pin(published)}
+    archive_source.retain(ROOT, (work / 'archive_v1.patch').relative_to(ROOT), original)
+    (proof / Path(archive_source.recipe.FIXTURE).parent).mkdir(parents=True)
+    for name, body in before.items():
+        (proof / name).write_bytes(body)
+    operations = []
+    for index, flags in enumerate((['--check'], [], ['--reverse', '--check'], ['--reverse'], ['--check'], [])):
+        command = ['git', 'apply', *flags, '--directory=' + proof.relative_to(ROOT).as_posix(),
+                   published_entry['path']]
+        result = subprocess.run(command, cwd=ROOT, env=archive_source.recipe.driver.support.environment(ROOT),
+                                capture_output=True, timeout=30)
+        prefix = work / ('publication-git-' + str(index))
+        for label, body in (('stdout', result.stdout), ('stderr', result.stderr)):
+            prefix.with_suffix('.' + label + '.log').write_bytes(body)
+        operations.append(dict(command=command, returncode=result.returncode,
+                               stdout=result.stdout.decode(), stderr=result.stderr.decode()))
+        (work / 'public_git_operations.json').write_text(json.dumps(operations, indent=2) + '\n')
+        assert result.returncode == 0, result.stderr
+        paths = list(proof.rglob('*'))
+        assert not any(path.is_symlink() for path in paths)
+        actual = {path.relative_to(proof).as_posix(): path.read_bytes() for path in paths if path.is_file()}
+        assert actual == (before if index in (0, 3, 4) else after), 'complete publication replay source changed'
+    assert original_path.read_bytes() == original, 'executed archive changed during publication'
+    return dict(returncode=0, executed_archive=executed, published_archive=published_entry,
+                zero_based_context_positions=positions, removed_bytes=2, candidate_payload_exact=True,
+                public_git_operations=operations, copied_faults=faults,
+                scope='Exact archive representation and copied source mechanics only; no native runtime result.')
+
+
+def full_publication():
+    bank = json.loads((OUT / 'inputs_qualified.json').read_text())
+    actual = json.loads((OUT / 'inputs.json').read_text())
+    assert bank['archive'] == actual['archive']
+    archive_source.archive_path(ROOT, bank['archive'])
+    publication = OUT / 'publication'
+    qualified_path = OUT / 'inputs_published.json'
+    assert not publication.exists() and not publication.is_symlink(), 'preserve existing publication evidence'
+    assert not qualified_path.exists() and not qualified_path.is_symlink(), 'preserve existing publication bank'
+    for field in ('original_inputs', 'historical_producers', 'producers'):
+        for name, expected in bank[field].items():
+            path = ROOT / name
+            assert path.is_file() and not path.is_symlink() and pin(path.read_bytes()) == expected, name
+    regeneration = json.loads((OUT / 'archive_source_regeneration.json').read_text())
+    assert archive_source.materialize(ROOT, Path(bank['archive']['path']), regeneration, 'executed') == bank['archive']
+    before, after = source_images(regeneration)
+    for name, body in before.items(): assert pin(body) == bank['original_inputs'][name]
+    for name, body in after.items(): assert pin(body) == bank['inputs'][name]
+    sources = producer_inputs()
+    publication.mkdir(mode=0o700)
+    report = publish(publication, bank['archive'], before, after)
+    assert producer_inputs() == sources
+    report.update(producer=pin(Path(__file__).read_bytes()), source_inputs=sources,
+                  archive_source=regeneration)
     record = publication / 'verified.json'
-    record.write_text(json.dumps(report, indent=2) + '\n')
+    with record.open('x') as stream:
+        json.dump(report, stream, indent=2)
+        stream.write('\n')
     qualified = json.loads(json.dumps(bank))
     qualified['archive'] = report['published_archive']
     qualified['producers'][ART + Path(__file__).name] = pin(Path(__file__).read_bytes())
     qualified['publication_record'] = dict(path=record.relative_to(ROOT).as_posix(), **pin(record.read_bytes()))
-    (OUT / 'inputs_published.json').write_text(json.dumps(qualified, indent=2) + '\n')
-    print('Two optional blank markers normalized; executed archive inverse/four faults/six public replay ops0; candidate payload exact')
+    with qualified_path.open('x') as stream:
+        json.dump(qualified, stream, indent=2)
+        stream.write('\n')
+    print('Two markers normalized in fresh target output; executed archive/native banks preserved; four faults/six copied Git ops0')
+
+
+def source_only(destination):
+    output = archive_source.output_path(ROOT, Path(destination))
+    if output.exists() or output.is_symlink():
+        raise ValueError('fresh publication source receipt required')
+    work = Path(tempfile.mkdtemp(dir=output.parent, prefix='prune-window-publication-'))
+    receipt = {'qualified': False, 'work': work.relative_to(ROOT).as_posix(),
+               'scope': 'Archive publication/source controls only; no old native bank, Rust compilation or PostgreSQL execution.'}
+    try:
+        sources = producer_inputs()
+        receipt['source_inputs'] = sources
+        regeneration = archive_source.prepare(ROOT, (work / 'archive.json').relative_to(ROOT))
+        receipt['archive_source'] = regeneration
+        before, after = source_images(regeneration)
+        receipt['publication'] = publish(work, regeneration['archives']['executed'], before, after)
+        if producer_inputs() != sources:
+            raise ValueError('publication sources changed during verification')
+        receipt['qualified'] = True
+    except (OSError, ValueError, AssertionError, subprocess.SubprocessError) as error:
+        receipt['error'] = str(error)
+        raise
+    finally:
+        with output.open('x') as stream:
+            json.dump(receipt, stream, indent=2)
+            stream.write('\n')
+    return receipt
+
+
+def main(arguments=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--source-only', metavar='target/FRESH/publication.json')
+    args = parser.parse_args(arguments)
+    try:
+        if args.source_only is None:
+            full_publication()
+        else:
+            print(json.dumps(source_only(args.source_only), sort_keys=True))
+    except (OSError, ValueError, AssertionError, subprocess.SubprocessError) as error:
+        print(f'archive publication refused: {error}', file=sys.stderr)
+        return 1
+    return 0
 
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())

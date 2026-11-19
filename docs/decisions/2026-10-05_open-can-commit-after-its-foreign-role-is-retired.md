@@ -98,12 +98,24 @@ no close tool. This baseline does not expand production or the roadmap.
 
 ## Durable producer, restoration and verification
 
-Tracked producer:
-`docs/tasks/artifacts/peer-collab/recruitment_open_role_retirement_baseline.patch`.
-Its20057 published bytes differ from the saved20059-byte raw diff only by two
-blank context spaces. Public Git forward check/apply/reverse check pass, both
-reconstructed test files match the frozen actual pins, and the unique project-
-local copy is removed. The earlier five producers are unchanged.
+The generated producer diff is now untracked. Recover its original fixture
+from authored R0730 source:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/recruitment_open_retirement_recipe.py target/FRESH-open-retirement/retirement.patch
+```
+
+Seven guarded reversals recover the original module loader, private issuance
+helper, grant identity, labels and held-phase invitation assertion. Trusted
+create_grant issuance and all four original controls remain. With the archive
+absent, the recipe reproduces raw 20,059-byte/published 20,057-byte diffs against
+R0727, including the two original blank context space normalizations. Six
+standalone Git operations verify both complete source populations and bytes,
+including support-module deletion/recreation. Source revisions, fingerprints
+and native mechanics remain in the ignored receipt. No patch blob or production
+mutation is used. This new source-only result does not repeat Rust/PostgreSQL
+qualification; a fresh native replay needs separate historical build/schema
+provisioning. Other producers retain their independent migration owners.
 
 Complete outer33233-byte and command32972-byte logs were copied and byte/hash
 verified before interpretation. All370 actual pins match after consumption.
@@ -132,7 +144,7 @@ limit remains P2 `.3.16`; no current stack or trust-setup attribution is made.
 Re-derive: full actual PostgreSQL controls and source/record observations.
 Falsify: two desired assertions fail on unchanged production, while the live
 and fresh-request controls and all existing controls pass. Durability: named
-base, tracked exact reconstructable producer and canonical qualification limits.
+base, authored source recipe and canonical qualification limits.
 Focused formatting, rendered-book/pages, links, document paths, ledger runway
 and doctrine checks accompany the per-leaf commit. Standing14 areas/16 raw
 table rows and G6/G7/G8 limits are unchanged; no full-CI or push claim.

@@ -125,7 +125,7 @@ fixed-source qualification follows in its canonical record:
 | `docs/tasks/artifacts/peer-collab/recruitment_admission_recipe.py` | `8f4d4c8cfa8343f36f14ec16bde4b3582431aeb4` | Does public grant or parent-boundary revocation wait for an admitted open held at its call INSERT? |
 | `docs/tasks/artifacts/peer-collab/recruitment_clock_recipe.py` | `6fa009b58df4b80da38051a7baf6f060bcdf5916` | Does finite directory consent that expires during the witnessed opens advisory wait exclude the foreign offer? |
 | `docs/tasks/artifacts/peer-collab/recruitment_direction_recipe.py` | `e5177a11ff044f3270de1fd690ed6185a35aae40` | Does either public direction writer wait for the actual selected foreign offer held at its INSERT? |
-| `docs/tasks/artifacts/peer-collab/recruitment_open_role_retirement_baseline.patch` | `29a42f2851ba6a1bc4e9ea42df3d0455f8195663` | Does public B role retirement fence earlier/queued A opens using a live A grant issued by the trusted public Rust service? |
+| `docs/tasks/artifacts/peer-collab/recruitment_open_retirement_recipe.py` | `29a42f2851ba6a1bc4e9ea42df3d0455f8195663` | Does public B role retirement fence earlier/queued A opens using a live A grant issued by the trusted public Rust service? |
 | `docs/tasks/artifacts/peer-collab/recruitment_open_actor_cap_baseline.patch` | `73faae41511797d9808ef8158e91d9151d7f8f71` | Can two actual HTTP opens in different authorized call tenants exceed one actor’s global cap4? |
 | `docs/tasks/artifacts/peer-collab/recruitment_close_role_retirement_baseline.patch` | `8d887e2d46bb25b2e869297d423638b7018f26b0` | Does public B retirement fence earlier/queued A closes made by its B role with a surviving trusted A grant? |
 
@@ -206,6 +206,20 @@ AgentRoleId fixture remain. The source-only driver reproduces raw 17,048-byte/
 published 17,046-byte diffs against R0726, then verifies six complete source-tree
 states. The generated patch is untracked; the adjacent receipt adds no new Rust
 compilation, PostgreSQL or runtime qualification.
+
+The trusted-service open role-retirement experiment regenerates from authored
+R0730 source as well:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/recruitment_open_retirement_recipe.py target/FRESH-open-retirement/retirement.patch
+```
+
+Seven guarded reversals restore the original module setup, private issuance
+helper, grant ID, labels and held-phase invitation assertion. The public trusted
+create_grant call and all four original controls survive. The recipe reproduces
+raw 20,059-byte/published 20,057-byte diffs against R0727 and verifies all six
+complete source-tree states. The patch is untracked; its receipt qualifies source
+and mechanics without a new Rust/PostgreSQL run.
 
 These controls require actual PostgreSQL. An offline skip is not qualification.
 The revocation baseline yielded 110 passes and two desired-order failures,

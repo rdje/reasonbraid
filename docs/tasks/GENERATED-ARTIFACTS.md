@@ -367,7 +367,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     and native product/PostgreSQL replay limits remain explicit.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3.2.7`
-  Status: `pending`
+  Status: `done`
   Goal: open role retirement: Recover the trusted-grant role-retirement open experiment source and registration; regenerate its patch without private dependency assumptions.
   Acceptance: cold source-driven generation and focused mechanics pass with the
     old patch absent; authored inputs survive, live consumers/docs are repaired
@@ -527,7 +527,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.3.2.3.2.7` | `pending` | Recover the trusted-grant open role-retirement fixture and registration diff. |
+| 1 | `GENERATED-ARTIFACTS.3.2.3.2.8` | `pending` | Recover the global actor-cap fixture and original appended registration diff. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -914,3 +914,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION / FOCUSED CHECK** — canonical project_env check_script_controls.py --run test_recruitment_direction_recipe.py consumes native0, unittest3 OK. Controls cover actual authored422-line/five-test reconstruction, trigger extent, two visible admissions/one unchanged zero admission, canonical role ID/recruitment=false/foreign-offer assertion, changed/duplicate/missing seam refusal and shared mechanics failure preserving qualified=false plus error receipt. Actual canonical CLI with archive physically absent consumes native0: published17046B SHA2562fc5da776cc86e029aca08c3a009bb994f0588bddd6ddb6940944ea56483b5de equals the complete HEAD-verified original; raw17048B SHA2567c2934a7df4a333eae1a7339cebae91aa715553d5cdb53e6880f9ca580ee900e. All six native Git exits0 with exact original762519B profiles, expanded762620B profiles and15793B support module identities at each expected state, including file deletion/recreation. Full command/native/source fingerprints: target/direction-source-migration-fao2y9hz/native.json and direction.json. No implementation edit follows these checks.
 - [x] **LOCKSTEP / CUSTODY** — tree/index and MEMORY advance to3.2.3.2.7; affected book/canonical retrieval current. Original public-writer runtime scope and separate historical build/schema provisioning remain explicit. No memory-intensive job/quiet window, PG, VM or provider work; all own children consumed. Source images, original/output diffs, receipts and logs remain ignored on this volume. Mandatory staged review/artifact/hooks/brief-clear boundary precedes role retirement.
 - Commit: REASONBRAID-POLICY-0024 (leaf GENERATED-ARTIFACTS.3.2.3.2.6).
+
+
+## Change record — GENERATED-ARTIFACTS.3.2.3.2.7
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0025 | Regenerate the trusted-service open role-retirement baseline
+- Behavior: Recover the original four-test role-retirement experiment from authored R0730 fixture source through seven guarded reversals, register it in R0727 profiles and derive exact raw/published diffs. Preserve trusted grant issuance, original module setup/grant identity and visible held-phase invitation assertion. Untrack/ignore the generated recovery patch.
+- Limits: Source/mechanical verification only; no Rust compilation, PostgreSQL or runtime qualification. Original126 passes/two desired failures remain historical. Other15 patch producers, remaining artifact/history repair and full checkpoint stay owned. No publication/history rewrite.
+- Documentation: current
+- [x] **REPRODUCE / ROOT CAUSE** — compare original501-line temporary module with authored R0730 open-role coordination source. Seven source changes account for the original introduction, direct canonical module loader, private issue_for_foreign_role, grant ID, two labels and held-phase invitation assertion. Recover those source changes explicitly rather than copy the later repaired fixture or retain a generated diff. The trusted public create_grant call and four tests are shared authored source.
+- [x] **FIX / ADDRESSED** — add recruitment_open_retirement_recipe.py over the unchanged shared source fixture driver and two meaningful controls; exact unique transformation guards refuse missing/ambiguous source. Remove tracking/ignore the generated archive and update producer table/README, original retirement decision and recruitment chapter. Canonical durability now points to authored source recipe rather than a tracked output.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical project_env check_script_controls.py --run test_recruitment_open_retirement_recipe.py consumes native0, unittest2 OK. Controls cover actual501-line/four-test reconstruction, trusted create_grant/ThreadInvite/grant identity, original visible held admission, surviving A grant and direct module loader; missing/duplicate/changed source-site refusal. Actual canonical CLI with archive physically absent consumes native0: published20057B SHA256987f4a75155771c70215a3735c0116a8306cf09348defb7064528d6a4ca5f448 equals the complete HEAD-verified original; raw20059B SHA25645d1b2447c80cdcac6640ddf026fb87f7b45e0148bdd112985352308fe96babf. All six native Git exits0 with exact original762519B profiles, expanded762632B profiles and18695B support module identities at each expected state, including module deletion/recreation. Full command/native/source fingerprints: target/open-retirement-migration-ivnarult/native.json and retirement.json. No implementation edit follows these checks.
+- [x] **LOCKSTEP / CUSTODY** — tree/index and MEMORY advance to3.2.3.2.8, affected book/canonical retrieval current. Historical public-service qualification width and separate historical build/schema provisioning remain explicit. No memory-intensive job/quiet window, PG, VM or provider work; all own children consumed. Source images, original/output diffs, receipts and logs remain ignored on this volume. Mandatory staged review/artifact/hooks/brief-clear boundary precedes actor-cap recovery.
+- Commit: REASONBRAID-POLICY-0025 (leaf GENERATED-ARTIFACTS.3.2.3.2.7).

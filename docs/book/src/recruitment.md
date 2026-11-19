@@ -911,6 +911,17 @@ writer-first zero-admission case. Exact raw/published diffs and six complete
 source-tree states reproduce. This source/mechanical receipt adds no new
 Rust/PostgreSQL qualification.
 
+The trusted-service open role-retirement experiment also reconstructs from
+its authored fixture:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/recruitment_open_retirement_recipe.py target/FRESH-open-retirement/retirement.patch
+```
+
+It preserves trusted grant issuance and four original tests, restoring the
+original held-phase admission assertion. Exact raw/published diffs and all six
+complete source-tree states reproduce without a new Rust/PostgreSQL result.
+
 The historical accepted-thread-spelling negative can be reconstructed from
 its authored source without a stored patch:
 

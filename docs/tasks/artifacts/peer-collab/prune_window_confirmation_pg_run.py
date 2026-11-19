@@ -11,9 +11,12 @@ import os
 import subprocess
 import time
 
+import adjacent_selection_source as selection
+
 ROOT = Path(__file__).resolve().parents[4]
 OUT = ROOT / 'target/peer_prune_window_r0758/confirmation/adjacent/native'
 BANK = json.loads((OUT.parent / ('inputs_qualified.json' if (OUT.parent / 'inputs_qualified.json').exists() else 'inputs.json')).read_text())
+selection.verify_bank(ROOT, BANK)
 EXPECTED_ENVIRONMENT = BANK.get('verification_environment', {})
 assert all(os.environ.get(key) == value for key, value in EXPECTED_ENVIRONMENT.items())
 BEFORE = set(json.loads((OUT / 'before_runs.json').read_text()))

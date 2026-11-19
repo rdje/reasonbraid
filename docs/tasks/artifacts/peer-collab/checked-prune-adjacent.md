@@ -24,16 +24,34 @@ python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/ad
 This projects the original nine suites/220 names from the checked eleven-suite
 source/input plan. It requires all nine authenticated prior logs and the plan's
 four named source files, preserves suite order and all-pass judgments, and binds
-16 current producer sources/28 files including the plan pair and canonical
+20 current producer sources/32 files including the plan pair and canonical
 selection receipt. Saved JSON and stdout agree; source, map, raw, pair, self or
 producer drift refuses. Existing destinations refuse overwrite and partial/late
 failure stays unqualified. Import starts no work. The command reads no old
 native bank and records `native_qualification:false`; it starts no compiler,
 observer or PostgreSQL and establishes no new native result.
 
-The shared bank verifier requires this exact selection receipt, suite map and
-complete producer custody. Current downstream preparer/native joins migrate in
-GENERATED-ARTIFACTS.3.2.4.4.2.2.3.2; this foundation changes no old bank or consumer.
+The preparer exposes the same bounded check:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_window_confirmation_pg_prepare.py --expectations-only target/FRESH-window-adjacent/selection.json
+```
+
+Version2 also binds both collectors and both qualifiers against named DOC0303/
+DOC0307 sources. Their complete module ASTs allow only the selection import and
+one immediate post-bank guard. Both18-statement native bodies, every original
+helper/reader declaration, import, completion predicate and entry stay intact.
+Full preparation binds this same receipt/map and all32 selection-custody files
+among its full provenance. Native entry checks it before environment/before-runs
+setup; qualification checks it
+before old evidence or reconsumption. Missing/stale/v1 or changed map/source/
+report/provenance refuses. Existing old banks remain immutable.
+
+Full modes retain original BASE/fresh-directory, source==PRIOR, authenticated raw,
+reader controls, focused repair/Rust and consumed native/closure prerequisites. Bounded
+mode bypasses full preparation and old bank reads. Historical replay still needs
+the separately owned source/retrieval/build/native restoration; these commands
+provide no fresh full bank or native outcome.
 
 Ordinary revalidation needs no historical custody or model-provider access:
 
@@ -89,6 +107,13 @@ selects `inputs_qualified.json` when present.
 python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_window_confirmation_pg_observer.py
 ```
 
-This command rechecks the retained correction. Its one-time `--apply` mode
+On its original named sources, this command rechecks the retained correction.
+Its one-time `--apply` mode
 requires the original V1 sources, consumed native result and native closure;
 a fresh replay using corrected sources does not need that correction step.
+
+The historical observer-correction script and V1/V2 banks/reports stay unchanged.
+Its exact saved-source inverse is a frozen historical contract, separate from
+the current guarded-source bridge. Current guarded sources do not renew that
+old correction report; full historical replay remains subject to authored-source
+retrieval/build/native restoration under GENERATED-ARTIFACTS.4.1.

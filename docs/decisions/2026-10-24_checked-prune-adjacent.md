@@ -44,10 +44,16 @@ actual-exit/source/raw/control/closure join49fb0e consumes0.
 Current source-selection preparation is available independently of old native
 banks through adjacent_selection_source.py, documented in the method guide.
 It projects the original nine-suite220 map from checked raw/source plan custody,
-binding16 current sources/28 files in a fresh canonical target receipt. Focused
+binding20 current sources/32 files in a fresh version2 target receipt. Both
+preparers expose --expectations-only and full modes use this checked selection
+instead of disk/old-JSON Git catalog reads. Complete original collector/qualifier
+module ASTs allow only the selection import and immediate post-bank guard;
+native launch and qualification validate the same map/source/report/provenance
+before setup or old evidence. All original full prerequisites remain. Focused
 controls and actual catalog-absent CLI pass without new native qualification.
-Both downstream consumer joins remain GENERATED-ARTIFACTS.3.2.4.4.2.2.3.2; old
-native banks and the historical observer correction below remain immutable.
+Old native banks and the historical observer correction below remain immutable.
+That frozen saved-source inverse requires historical authored-source/retrieval/
+build/native restoration; current guarded source does not renew its old report.
 
 ## Observer label correction
 

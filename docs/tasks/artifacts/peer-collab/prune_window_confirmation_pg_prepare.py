@@ -1,9 +1,13 @@
 """DOC0303: freeze committed checked-prune inputs and qualify adjacent readers."""
 from pathlib import Path
+import argparse
 import hashlib
 import json
 import runpy
 import subprocess
+import sys
+
+import adjacent_selection_source as selection
 
 ROOT = Path(__file__).resolve().parents[4]
 ART = 'docs/tasks/artifacts/peer-collab/'
@@ -23,7 +27,7 @@ def git(*args):
     return subprocess.check_output(['git', *args], cwd=ROOT)
 
 
-def main():
+def prepare_full_bank():
     assert git('rev-parse', 'HEAD').decode().strip() == BASE
     assert not OUT.exists(), 'preserve prior custody; own a separate replay'
     repair = subprocess.run(['python3', '-B', 'scripts/project_env.py', 'python3', '-B',
@@ -38,10 +42,8 @@ def main():
         for name, expected in old[field].items():
             assert pin(git('show', BASE + ':' + name)) == expected, name
     assert len(old['inputs']) == 520 and len(old['historical_producers']) == 21
-    population = ART + 'prune_adjacent_expected_results.json'
-    source = (ROOT / population).read_bytes()
-    assert source == git('show', BASE + ':' + population)
-    rows = json.loads(source)[:len(SUITES)]
+    selection_source = selection.prepare(ROOT, (OUT.parent / 'adjacent_selection_source.json').relative_to(ROOT))
+    rows = selection.plans.verified(ROOT, selection_source['expected_source'])[:len(SUITES)]
     assert [row['suite'] for row in rows] == SUITES
     assert sum(len(row['named_results']) for row in rows) == 220
     assert all(set(row['named_results'].values()) == {'ok'} for row in rows)
@@ -61,7 +63,7 @@ def main():
     checked = verifier['controls'](expected, prior_logs)
     assert checked['native_named_outcomes'] == 220
     producers = dict(old['producers'])
-    producers[population] = pin(source)
+    producers.update(selection.producer_files(ROOT, selection_source))
     for suffix in ('prepare', 'run', 'verify', 'close'):
         name = ART + 'prune_window_confirmation_pg_' + suffix + '.py'
         producers[name] = pin((ROOT / name).read_bytes())
@@ -74,10 +76,11 @@ def main():
     (OUT / 'reader_controls.json').write_text(json.dumps(checked, indent=2) + '\n')
     (OUT / 'repair_reconsumed.log').write_bytes(repair.stdout + repair.stderr)
     bank = dict(base=BASE, inputs=old['inputs'], historical_producers=old['historical_producers'],
-                producers=producers, prior_repair=prior_repair, expected_suites=expected,
+                producers=producers, prior_repair=prior_repair, expected_suites=expected, selection_source=selection_source,
                 verification_environment={'CARGO_BUILD_JOBS': '1'},
                 registry_inputs_unchanged_from=PRIOR, registry_inputs=registry_inputs,
                 controls=pin((OUT / 'reader_controls.json').read_bytes()))
+    selection.verify_bank(ROOT, bank)
     (OUT / 'inputs.json').write_text(json.dumps(bank, indent=2) + '\n')
     (OUT / 'native/before_runs.json').write_text(json.dumps(sorted(
         p.name for p in (ROOT / 'target/pg-tests').glob('run-*')), indent=2) + '\n')
@@ -85,5 +88,20 @@ def main():
                          expected_suites=len(expected), expected_names=220, controls=checked), indent=2))
 
 
+def main(arguments=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--expectations-only', metavar='target/FRESH/selection.json')
+    args = parser.parse_args(arguments)
+    try:
+        if args.expectations_only is not None:
+            print(json.dumps(selection.prepare(ROOT, args.expectations_only), sort_keys=True))
+            return 0
+        prepare_full_bank()
+        return 0
+    except (OSError, ValueError, AssertionError, subprocess.SubprocessError) as error:
+        print(f'checked-window adjacent preparation refused: {error}', file=sys.stderr)
+        return 1
+
+
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())

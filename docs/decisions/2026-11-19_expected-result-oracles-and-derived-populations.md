@@ -39,7 +39,7 @@ Introducing units are historical provenance, not fresh qualification.
 | prune_repaired_expected_results.json | R0757 | 87 names; prior 80 plus seven permanent controls, all expected to pass. | .4.4.1, .4.4.3 |
 | prune_window_expected.json | DOC0302 | 19 names; preserve duration/date overflow and unsupported-store failures among the original seven window cases. | .4.4.1, .4.4.3 |
 | adjudication_repaired_expected_results.json | R0759 | Historical fixture writer combines87 prior names and seven promoted/Shared cases into94 expected passes. Maintained writer/controls/PG use the source-derived checked target pair; generated catalog is untracked and ignored. | .4.4.1/.4.2 complete with focused checks; full historical replay remains .4.1 |
-| prune_adjacent_expected_results.json | DOC0301 | Eleven suites/260 names; nine prior raw populations, two authored source populations, summaries and fingerprints are derived. Preserve the suite selection and input identities. | .4.4.2.1 producer/.2.2.1 freeze-qualifier/.2.2.2 collector-controls done; downstream selectors/removal pending |
+| prune_adjacent_expected_results.json | DOC0301 | Eleven suites/260 names; nine prior raw populations, two authored source populations, summaries and fingerprints are derived. Preserve the suite selection and input identities. | .4.4.2.1 producer/.2.2.1 freeze-qualifier/.2.2.2 collector-controls/.2.2.3 selector joins done with focused checks; removal pending |
 | prune_window_repair_expected.json | R0758 | Writer derives PG21/28/87 from named sources/all-pass rules; seal/qualifier/PG collector/retry authenticate checked custody and exact suites. Derived catalog is untracked and ignored. | .4.3 complete with focused checks; historical replay .4.1 |
 | prune_window_repair_library_expected.json | R0758 | Writer authenticates retained297-name raw and declared new unit, producing exact298 names/native metadata; seal/qualifier/PG/retry use paired custody. Shared Rust/adjudication use checked library/source custody; derived catalog is untracked and ignored. | .4.3 complete with focused checks; historical replay .4.1 |
 
@@ -163,11 +163,16 @@ explicit synthetic populations while conserving the original eight-fault block
 and native/focused predicates. Retained-only custody refuses full native joins;
 those require full controls, original focused87 evidence, current population
 sources and the identical checked plan receipt with every control/report pin.
-Shared first-nine selection foundation .4.4.2.2.3.1 now projects the original
-nine-suite220 map from checked plan custody, with16 sources/28 files and a fresh
-canonical report. Six focused controls and actual catalog-absent CLI pass, with
-no old native-bank read or native outcome. Coupled downstream consumer joins
-.4.4.2.2.3.2 remain before .3 removal.
+Shared first-nine selection and downstream joins .4.4.2.2.3 now project the
+original nine-suite220 map through fresh version2 custody:20 sources/32 files,
+including four complete original collector/qualifier module bridges with only
+the declared import/post-bank guard. Both preparers replace disk/dedicated old-
+JSON Git reads, bind the same map/provenance and expose bounded modes. Native
+entry/qualification validate before setup/old evidence; original prerequisites,
+adjudication scope inverses and independent Rust custody remain. Twelve focused
+controls and three actual catalog-absent commands pass without old-bank mutation
+or new native proof. Historical window correction stays frozen, with replay
+restoration separately owned. Catalog removal .4.4.2.3 is next.
 Finish .4.4.3 for other flat catalogs, removing outputs only after their
 consumer closure. The restored producer must not import an old generated JSON
 blob from Git as its source.

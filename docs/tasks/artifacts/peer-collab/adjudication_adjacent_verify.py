@@ -8,6 +8,8 @@ import re
 import runpy
 import subprocess
 
+import adjacent_selection_source as selection
+
 ROOT = Path(__file__).resolve().parents[4]
 ART = ROOT / 'docs/tasks/artifacts/peer-collab'
 OUT = ROOT / 'target/peer_adjud_r0759_confirmation/adjacent'
@@ -113,6 +115,7 @@ def main():
         return 2
     prepare = runpy.run_path(str(ART / 'adjudication_adjacent_prepare.py'))
     bank = json.loads((OUT / 'inputs.json').read_text())
+    selection.verify_bank(ROOT, bank)
     prepare['verify_bank'](bank)
     carried = prepare['repair_evidence']()
     assert carried == bank['repair_reconsumed']

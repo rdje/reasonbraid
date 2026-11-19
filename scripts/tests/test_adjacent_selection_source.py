@@ -45,8 +45,8 @@ class AdjacentSelectionControls(unittest.TestCase):
         self.assertEqual(source.verify_bank(ROOT, self.bank), self.expected)
         self.assertEqual(len(self.expected), 9)
         self.assertEqual(sum(len(row['named_results']) for row in self.expected), 220)
-        self.assertEqual(len(self.receipt['source_inputs']), 16)
-        self.assertEqual(len(self.bank['producers']), 28)
+        self.assertEqual(len(self.receipt['source_inputs']), 20)
+        self.assertEqual(len(self.bank['producers']), 32)
         self.assertFalse(self.receipt['native_qualification'])
         for name in ('prune_window_confirmation_pg_prepare.py', 'adjudication_adjacent_prepare.py'):
             tree = ast.parse((ROOT / 'docs/tasks/artifacts/peer-collab' / name).read_text())
@@ -61,7 +61,7 @@ class AdjacentSelectionControls(unittest.TestCase):
     def test_receipt_schema_map_source_pair_raw_and_canonical_self_faults_refuse(self):
         for field, value in (('format_version', True), ('qualified', 1), ('native_qualification', True),
                              ('scope', 'other'), ('receipt', 'target/missing.json'), ('source_inputs', {}),
-                             ('expected_source', {}), ('expected_suites', [])):
+                             ('source_contracts', {}), ('expected_source', {}), ('expected_suites', [])):
             changed = copy.deepcopy(self.receipt)
             changed[field] = value
             with self.subTest(field=field), self.assertRaises(ValueError): source.verified(ROOT, changed)

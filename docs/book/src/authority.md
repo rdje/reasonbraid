@@ -2195,14 +2195,31 @@ python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/ad
 
 This source/input preflight projects all220 names in the original suite order
 from the checked eleven-suite plan. It requires nine authenticated raw logs and
-four named source files; sixteen current producers and28 files bind its plan
+four named source files; twenty current producers and32 files bind its plan
 pair, raw inputs and canonical report. Saved receipt and stdout agree, every
 map/source/input/pair/self/provenance mismatch refuses, and failed preparation
 stays unqualified. Existing paths refuse overwrite. It reads no old native bank
 and starts no compiler, observer or PG, recording `native_qualification:false`.
-The shared bank verifier checks the exact selected map and complete custody.
-Window/adjudication consumer migration remains the next leaf; this standalone
-foundation changes no old bank or native result.
+Both preparers now expose this bounded mode directly:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_window_confirmation_pg_prepare.py --expectations-only target/FRESH-window-adjacent/selection.json
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/adjudication_adjacent_prepare.py --expectations-only target/FRESH-adjudication-adjacent/selection.json
+```
+
+Version2 binds both complete collector and qualifier module ASTs to named
+DOC0303/DOC0307 sources, permitting only the selection import and immediate
+post-bank guard. Each original18-statement native collector and every qualifier
+predicate/entry remain intact. Full preparation binds the identical selection
+receipt/map and all32 selection-custody files among its full provenance.
+Launch checks this before environment or before-runs setup; qualification checks
+it before old evidence/reconsumption.
+Missing/stale/v1 or changed map/source/receipt/provenance refuses. Original full
+source/raw/reader/native/closure/reference prerequisites remain; adjudication
+also independently checks Rust custody during retained repair reconsumption.
+Its collector/closure scope inverses remain exact. Old banks and the historical
+window observer correction stay immutable; current source checks do not renew
+that old report or establish full historical/native replay.
 
 Nine adjacent PostgreSQL suites also pass all 220 tests on the committed
 checked-window source, with their exact names and no failures, ignores, filters

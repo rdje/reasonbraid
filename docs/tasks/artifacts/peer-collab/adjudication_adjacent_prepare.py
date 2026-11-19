@@ -44,6 +44,7 @@ def repair_evidence():
     rust = runpy.run_path(str(ART / 'adjudication_repair_rust.py'))
     bank = read(REPAIR / 'rust/inputs.json')
     rust['verify'](bank)
+    rust['custody'](bank)
     final = read(REPAIR / 'final_verified.json')
     assert final['returncode'] == 0
     assert (final['inputs'], final['archives'], final['pg_names'], final['lifetime_rows'],
@@ -90,6 +91,8 @@ def repair_evidence():
 
 
 def verify_bank(bank):
+    import adjacent_selection_source as selection
+    selection.verify_bank(ROOT, bank)
     for field in ('inputs', 'historical_producers', 'producers', 'protected_custody'):
         for name, expected in bank[field].items():
             path = ROOT / name
@@ -107,11 +110,18 @@ def verify_bank(bank):
 
 def copied_sources():
     """Authenticate scope-only collector/closure edits and exact reader predicates."""
+    import adjacent_selection_source as selection
+    contracts = selection.source_contracts(ROOT)
     result = []
     for kind in ('run', 'close'):
         old = ART / f'prune_window_confirmation_pg_{kind}.py'
         current = ART / f'adjudication_adjacent_{kind}.py'
-        assert old.read_bytes() == git('show', BASE + ':' + old.relative_to(ROOT).as_posix())
+        name = old.relative_to(ROOT).as_posix()
+        if kind == 'run':
+            original = contracts[name]['original']
+            assert {key: original[key] for key in ('bytes', 'sha256')} == pin(git('show', BASE + ':' + name))
+        else:
+            assert old.read_bytes() == git('show', BASE + ':' + name)
         expected = old.read_text().replace('DOC0303', 'DOC0307').replace('checked-prune', 'adjudication')
         expected = expected.replace('target/peer_prune_window_r0758/confirmation/adjacent',
                                     'target/peer_adjud_r0759_confirmation/adjacent')
@@ -129,6 +139,7 @@ def copied_sources():
 def prepare_full_bank():
     assert git('rev-parse', 'HEAD').decode().strip() == BASE
     assert not OUT.exists(), 'preserve existing custody; declare a new replay namespace'
+    import adjacent_selection_source as selection
     copied = copied_sources()
     carried = repair_evidence()
     old = read(REPAIR / 'rust/inputs.json')
@@ -137,9 +148,8 @@ def prepare_full_bank():
         assert pin(git('show', BASE + ':' + name)) == expected, name
     regeneration, archive = archive_history.prepare_archive(ROOT, Path(ARCHIVE))
     historical = archive_history.historical_inputs(ROOT, old['historical_producers'], BASE, git, archive)
-    population = ART / 'prune_adjacent_expected_results.json'
-    assert population.read_bytes() == git('show', BASE + ':' + population.relative_to(ROOT).as_posix())
-    rows = read(population)[:len(SUITES)]
+    selection_source = selection.prepare(ROOT, (OUT.parent / 'adjacent_selection_source.json').relative_to(ROOT))
+    rows = selection.plans.verified(ROOT, selection_source['expected_source'])[:len(SUITES)]
     assert [row['suite'] for row in rows] == SUITES
     assert sum(len(row['named_results']) for row in rows) == 220
     assert all(set(row['named_results'].values()) == {'ok'} for row in rows)
@@ -160,7 +170,8 @@ def prepare_full_bank():
     producers = dict(old['producers'])
     producers.update(archive_history.producer_inputs(ROOT, Path(__file__).relative_to(ROOT).as_posix()))
     producers[regeneration['receipt']] = pin((ROOT / regeneration['receipt']).read_bytes())
-    for path in [population, REFERENCE / 'artifact_manifests.json',
+    producers.update(selection.producer_files(ROOT, selection_source))
+    for path in [REFERENCE / 'artifact_manifests.json',
                  *[ART / ('adjudication_adjacent_' + kind + '.py') for kind in ('prepare', 'run', 'verify', 'close')],
                  *[ART / ('prune_window_confirmation_pg_' + kind + '.py') for kind in ('run', 'verify', 'close')]]:
         producers[path.relative_to(ROOT).as_posix()] = pin(path.read_bytes())
@@ -174,7 +185,7 @@ def prepare_full_bank():
             assert path.is_dir(), path
     bank = dict(base=BASE, inputs=old['inputs'], historical_producers=historical,
                 producers=producers, protected_custody=protected, repair_reconsumed=carried,
-                expected_suites=expected, verification_environment=ENVIRONMENT,
+                expected_suites=expected, selection_source=selection_source, verification_environment=ENVIRONMENT,
                 registry_inputs_unchanged_from=PRIOR, registry_inputs=registry_inputs,
                 copied_sources=copied)
     verify_bank(bank)
@@ -195,8 +206,18 @@ def source_only(destination):
 
 def main(arguments=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--source-only', metavar='target/FRESH/source.json')
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--source-only', metavar='target/FRESH/source.json')
+    modes.add_argument('--expectations-only', metavar='target/FRESH/selection.json')
     args = parser.parse_args(arguments)
+    if args.expectations_only is not None:
+        import adjacent_selection_source as selection
+        try:
+            print(json.dumps(selection.prepare(ROOT, args.expectations_only), sort_keys=True))
+            return 0
+        except (OSError, ValueError, AssertionError, subprocess.SubprocessError) as error:
+            print(f'adjudication adjacent selection refused: {error}', file=sys.stderr)
+            return 1
     if args.source_only is None:
         prepare_full_bank()
         return 0

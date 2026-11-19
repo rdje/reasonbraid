@@ -8,6 +8,8 @@ import re
 import runpy
 import subprocess
 
+import adjacent_selection_source as selection
+
 ROOT = Path(__file__).resolve().parents[4]
 ART = ROOT / 'docs/tasks/artifacts/peer-collab'
 OUT = ROOT / 'target/peer_prune_window_r0758/confirmation/adjacent'
@@ -112,6 +114,7 @@ def main():
         print('Adjacent qualification pending actual consumed result: ' + ', '.join(missing))
         return 2
     bank = json.loads((OUT / ('inputs_qualified.json' if (OUT / 'inputs_qualified.json').exists() else 'inputs.json')).read_text())
+    selection.verify_bank(ROOT, bank)
     for field in ('inputs', 'historical_producers', 'producers'):
         for name, expected in bank[field].items():
             assert pin((ROOT / name).read_bytes()) == expected, name

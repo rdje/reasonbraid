@@ -12,7 +12,9 @@ coordination; command API, ordering and MCP writes exercise adjacent admission.
 
 The focused R0759 administrative-effects run (94 tests, four lifetime and three
 Shared records), strict lint, exact 298 library results and formatting reconsume
-separately. This does not execute those gates again. Checked-prune inbox/work
+separately. Full reconsumption now independently verifies Rust source/library
+custody after generic producer checks, before reading the retained final result.
+This does not execute those gates again. Checked-prune inbox/work
 tests remain their source-exact R0758 checkpoint. No provider, node journal,
 Internet-exposure or broader release qualification follows from these suites.
 
@@ -25,16 +27,34 @@ python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/ad
 This projects the original nine suites/220 names from the checked eleven-suite
 source/input plan. It requires all nine authenticated prior logs and the plan's
 four named source files, preserves suite order and all-pass judgments, and binds
-16 current producer sources/28 files including the plan pair and canonical
+20 current producer sources/32 files including the plan pair and canonical
 selection receipt. Saved JSON and stdout agree; source, map, raw, pair, self or
 producer drift refuses. Existing destinations refuse overwrite and partial/late
 failure stays unqualified. Import starts no work. The command reads no old
 native bank and records `native_qualification:false`; it starts no compiler,
 observer or PostgreSQL and establishes no new native result.
 
-The shared bank verifier requires this exact selection receipt, suite map and
-complete producer custody. Current downstream preparer/native joins migrate in
-GENERATED-ARTIFACTS.3.2.4.4.2.2.3.2; this foundation changes no old bank or consumer.
+The preparer exposes the same bounded check:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/adjudication_adjacent_prepare.py --expectations-only target/FRESH-adjudication-adjacent/selection.json
+```
+
+Version2 also binds both collectors and both qualifiers against named DOC0303/
+DOC0307 sources. Their complete module ASTs allow only the selection import and
+one immediate post-bank guard. Both18-statement native bodies, every original
+helper/reader declaration, import, completion predicate and entry stay intact.
+Full preparation binds this same receipt/map and all32 selection-custody files
+among its full provenance. Native entry checks it before environment/before-runs
+setup; qualification checks it
+before old evidence or reconsumption. Missing/stale/v1 or changed map/source/
+report/provenance refuses. Existing old banks remain immutable.
+
+Full modes retain original BASE/fresh-directory, source==PRIOR, authenticated raw,
+reader controls, consumed native/closure and reference prerequisites. Bounded
+mode bypasses full preparation and old bank reads. Historical replay still needs
+the separately owned source/retrieval/build/native restoration; these commands
+provide no fresh full bank or native outcome.
 
 Prepare this checkpoint's archive source in the current checkout:
 

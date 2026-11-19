@@ -25,8 +25,9 @@ including the historical difflib headers, and verifies six complete source/exten
 states through standalone Git apply/reverse operations. Fresh ignored patch and
 receipt paths refuse overwrite. This is source/mechanics verification only;
 no Rust compilation, PostgreSQL or new runtime qualification is established.
-The old tracked archive remains temporarily for the prune consumers migrating
-under GENERATED-ARTIFACTS.3.2.3.3.9; the recipe does not read it.
+The generated archive is no longer tracked. The recipe and all maintained
+scoped prune entry points regenerate it in ignored target storage, with the
+source-path archive permanently absent.
 
 Apply the regenerated patch only at the named original in an owned workspace of
 this same project, after committing the current task. Never apply it over later
@@ -82,8 +83,9 @@ source retrieval uses the recipe and saves its truthful six-state receipt;
 the restored verifier checks that receipt and its source identity. The original
 executed initializer remains available in DOC0299 history. A fresh full native
 replay has not been run, and no old proof bank is recreated or treated as a new
-result. The remaining narrowed-patch workflow migrates under
-GENERATED-ARTIFACTS.3.2.3.3.9; historical retrieval/build restoration stays .4.1.
+result. Narrowed-archive/direct-consumer migration is complete under
+GENERATED-ARTIFACTS.3.2.3.3.9; other historical-input/build restoration stays
+.3.2.5/.4.1.
 Adjudication continues to use its exact historical lexer independently of the
 current pure prune entry point.
 

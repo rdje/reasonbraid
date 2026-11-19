@@ -25,8 +25,9 @@ registration source. Current command and native-replay prerequisites are in
 `docs/tasks/artifacts/peer-collab/prune-baseline.md`. All660 original lines and
 26036 published diff bytes reproduce exactly with the old archive absent; six
 complete standalone Git states pass. Historical difflib framing is restored
-without changing payload. This qualifies source/mechanics only. The old archive
-is retained until its prune consumers migrate under GENERATED-ARTIFACTS.3.2.3.3.9.
+without changing payload. This qualifies source/mechanics only. The generated
+archive is no longer tracked; all maintained scoped prune entry points operate
+with its source path permanently absent. Migration: GENERATED-ARTIFACTS.3.2.3.3.9.
 
 The original R0747 source now regenerates from authored sources, without
 reading its 42,614-byte archive. Both prune setup entry points expose a
@@ -137,9 +138,10 @@ Their restored verifier consumes the new receipt and checks the source identity;
 the narrowed candidate's four-state mechanics remain distinct. The current
 source-only mode needs no ignored old custody bank. The historical Git-based
 input-membership comparison and native result above remain historical; no fresh
-full replay or unavailable proof payload is claimed. The narrowed archive's
-remaining workflow belongs to GENERATED-ARTIFACTS.3.2.3.3.9 and historical
-retrieval/build restoration to .4.1. Generated custody stays repository-local.
+full replay or unavailable proof payload is claimed. The narrowed archive/direct
+consumer migration is complete under GENERATED-ARTIFACTS.3.2.3.3.9; other
+historical-input/build restoration stays .3.2.5/.4.1. Generated custody stays
+repository-local.
 
 ## Adjacent book corrections and remaining range work
 

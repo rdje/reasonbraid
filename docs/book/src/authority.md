@@ -1689,9 +1689,10 @@ python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/ad
 
 The recipe selects the unchanged R0757 prefix before later Shared-holder cases
 and the DOC0298 registration source. It restores the original difflib headers
-and verifies six complete Git states without reading the old archive. That
-archive is temporarily retained until its prune consumers migrate. This command
-qualifies source/mechanics only, with no new Rust or PostgreSQL result.
+and verifies six complete Git states without reading the old archive. The
+generated patch is no longer tracked. All maintained scoped prune commands work
+with that source-path artifact permanently absent. This command qualifies
+source/mechanics only, with no new Rust or PostgreSQL result.
 
 Alternatively, prepare those four controls through the original projection:
 

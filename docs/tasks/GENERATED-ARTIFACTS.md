@@ -486,7 +486,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     explicit in current book/canonical instructions.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3.3.9`
-  Status: `active`
+  Status: `done`
   Goal: prune: Recover DOC0299 prune source/registration and the setup, identity, repair and adjacent preparation/freeze consumers: prune_baseline_setup/from_git, prune_source_identity, prune_repair_prepare, prune_adjacent_prepare/freezer and its manifest verifier. Split actual closure before edits if necessary.
   Acceptance: exact source-driven cold regeneration/mechanics with stored diff
     absent; unique authored inputs preserved, active consumers no longer read
@@ -532,7 +532,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: real ignored manifest writer/source custody and damaged-receipt controls pass, verifier follows current bank manifest path, existing population/native closure requirements stay strict and old banks remain immutable.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3.3.9.6`
-  Status: `pending`
+  Status: `done`
   Goal: Untrack/ignore the prune patch after setup, identity, repair and adjacent preparation/freeze consumers and the manifest verifier migrate, and close its producer/consumer ownership closure.
   Acceptance: permanent archive absence through actual maintained source-only entry points; current docs/ignore rules and parent/frontier agree; no unavailable historical replay claim.
 
@@ -677,7 +677,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.3.2.3.3.9.6` | `pending` | Remove the now-regeneratable prune archive and verify permanent absence through maintained scoped entry points. |
+| 1 | `GENERATED-ARTIFACTS.3.2.3.3.10` | `pending` | Inspect/split the narrowed adjudication archive and current consumer closure before edits. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -1324,3 +1324,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION / FOCUSED CHECK** — canonical check_script_controls --run test_prune_adjacent_outputs.py consumes0/five tests OK: actual source/plan preparation and exact original manifest, archive binding plus source-pin/archive-identity faults, existing receipt/output/source-path refusals and four malformed plans, bank-path verifier plus changed suite/linked/source-path/old metadata/changed-byte refusals, unqualified writer failure after successful source reconstruction and explicit source CLI bypass of full freeze. Actual canonical freezer --source-only with old archive physically absent consumes0; JSON stdout equals its saved receipt, all26036 archive bytes equal the HEAD-verified original, all six native Git exits0, and all23635 manifest bytes SHA256a381194d12edd6d92612c78b171ea7e954ae9d61919724b1781431215f66ad84 equal the retained original plan. Actual current manifest reader accepts that bank path/plan. Source plan and old archive remain unchanged. Complete actual commands/results/receipts: target/prune-freeze-migration-xq6hzjdj/native.json and source.json. No implementation edit follows these checks.
 - [x] **LOCKSTEP / CUSTODY** — tree/index and MEMORY advance to .3.2.3.3.9.6. All named prune preparation/identity/setup/freezer consumers now regenerate the specific archive; the manifest verifier uses target custody. Other generic historical restoration remains explicitly owned. Old tracked archive/plan inputs are unchanged; all new outputs/receipts/logs remain ignored on this volume. No memory-intensive job, PG, VM or provider work; all own children consumed. Mandatory staged review/artifact/hooks/brief-clear boundary precedes permanent archive removal.
 - Commit: REASONBRAID-POLICY-0044 (leaf GENERATED-ARTIFACTS.3.2.3.3.9.5.2).
+
+
+## Change record — GENERATED-ARTIFACTS.3.2.3.3.9.6
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0045 | Remove the generated prune archive after its scoped consumer migration
+- Behavior: Remove tracking/ignore the generated narrow prune patch after original-source recovery, both setup writers, identity/signoff, repair preparation and adjacent preparation/freezer/verifier migrations. All seven maintained scoped CLI entry points work with the old path permanently absent. Close prune .9 and advance to adjudication .10; current book/canonical usage points to regenerated target outputs. Keep bounded resume/index pointers focused on the next work.
+- Limits: Source/projection/formatting/archive and original-plan mechanics only; no Rust compilation, PostgreSQL, fresh native input bank, full historical replay or later-source runtime qualification. Other generic historical archive/schema/raw restoration remains .3.2.5/.4.1. Existing expectation/plan declarations await .3.2.4 classification. Four other tracked patches and source-history repair remain before publication. No publication/history rewrite.
+- Documentation: current
+- [x] **REPRODUCE / ROOT CAUSE** — the generated26036-byte prune diff remains tracked only for its old consumers. All named prune consumers have now migrated under .9.1 through .9.5.2, preserving the original authored660-line module/registration, eight source faults and strict unavailable full-native prerequisites. Retain a HEAD-verified local original solely as ignored exact-comparison input; no unique authored work is removed.
+- [x] **FIX / ADDRESSED** — remove the archive from the working tree/index and declare its legacy source path ignored. Keep the complete authored recipe, source interfaces, writer/reader custody contracts and command examples. Replace temporary-retention wording in current canonical/book instructions with permanent-absence behavior; do not rewrite historical outcomes or old bank metadata.
+- [x] **NO REGRESSION / FOCUSED CHECK** — actual seven canonical CLIs with old archive permanently absent all consume0: direct recipe, both setup --source-only variants, identity --from-git, repair preparation --source-only, adjacent preparation --source-only and adjacent freezer --source-only. Each reproduces all26036 bytes SHA256b943b62f1fe6c56ff02c361ec5acb9c7ee59bcc29c6791c02c4b60b81875c760 equal to the HEAD-verified original. All54 actual Git exits0 (two setup paths each verify six original and six output states; five other paths each six). Both rustfmt exits0, both setup84-name maps remain exact, identity refuses8 faults, and freezer's23635-byte plan remains exact. The archive stays absent after every command. Complete actual commands/results/receipts: target/prune-archive-removal-4kfipbuo/native.json and the seven labeled receipts/logs. No implementation edit follows these checks.
+- [x] **LOCKSTEP / CUSTODY** — tree/index and MEMORY advance to .3.2.3.3.10 pending actual dependency inspection/splitting. Four remaining tracked patches are adjudication, prune-window, fcntl reference and retry-clock. All regenerated outputs/receipts/logs stay ignored on this volume. No memory-intensive job, PG, VM or provider work; all own children consumed. Mandatory staged review/artifact/hooks/brief-clear boundary precedes adjudication work.
+- Commit: REASONBRAID-POLICY-0045 (leaf GENERATED-ARTIFACTS.3.2.3.3.9.6).

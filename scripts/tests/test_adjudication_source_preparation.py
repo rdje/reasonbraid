@@ -57,6 +57,17 @@ class AdjudicationSourcePreparationControls(unittest.TestCase):
             self.assertEqual(json.loads((ROOT / written['native_receipt']['path']).read_text()), written['native_diff'])
             self.assertEqual(len(receipt['expected']), 91)
             self.assertEqual(list(receipt['expected'].values()).count('FAILED'), 2)
+            source = receipt['predecessor_source']
+            self.assertEqual(source['profile'], 'prune-repaired')
+            self.assertFalse(source['native_qualification'])
+            self.assertEqual(receipt['producer_inputs'], outputs.producer_inputs(ROOT, source))
+            record = {'predecessor_source': source, 'producers': receipt['producer_inputs']}
+            self.assertEqual(len(outputs.verify_predecessor(ROOT, record)), 87)
+            with self.assertRaises(ValueError):
+                outputs.verify_bank(ROOT, record)
+            bank = dict(record, expected_suites=[{'suite': 'administrative_effects',
+                                                'named_results': receipt['expected']}])
+            self.assertEqual(outputs.verify_bank(ROOT, bank), receipt['expected'])
             self.assertEqual(len(receipt['output_mechanics']), 6)
             self.assertTrue(all(step['returncode'] == 0 for step in receipt['output_mechanics']))
             before = outputs.source_image(ROOT, written, 'before', baseline.MAIN).read_bytes()
@@ -112,6 +123,79 @@ class AdjudicationSourcePreparationControls(unittest.TestCase):
             self.assertTrue(receipt['projection_receipt']['qualified'])
             self.assertEqual(receipt['error'], 'controlled archive failure')
             self.assertNotIn('output_mechanics', receipt)
+
+    def test_predecessor_bank_pair_population_and_producer_faults_refuse(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / 'target', prefix='adjudication-prior-custody-') as name:
+            source = outputs.predecessor(ROOT, (Path(name) / 'prior.json').relative_to(ROOT))
+            prior = outputs.predecessor_values(ROOT, source)
+            expected = outputs.expected_results(prior, outputs.original_candidate(ROOT))
+            record = {'predecessor_source': source, 'producers': outputs.producer_inputs(ROOT, source)}
+            bank = dict(record, expected_suites=[{'suite': 'administrative_effects', 'named_results': expected}])
+            self.assertEqual(outputs.verify_bank(ROOT, bank), expected)
+            changed_name = dict(prior)
+            changed_name['unexpected'] = changed_name.pop(next(iter(prior)))
+            changed_result = dict(prior)
+            changed_result[next(iter(prior))] = 'FAILED'
+            for bad in ({**prior, 'unexpected': 'ok'}, changed_name, changed_result,
+                        dict(reversed(list(prior.items())))):
+                with self.assertRaises(ValueError):
+                    outputs.expected_results(bad, outputs.original_candidate(ROOT))
+            faults = [{}, record, dict(bank, expected_suites=[])]
+            for field in ('qualified', 'producer_inputs', 'source', 'profile'):
+                bad = copy.deepcopy(bank)
+                bad['predecessor_source'][field] = None
+                faults.append(bad)
+            for name in (source['receipt'], source['result']['path'], outputs.SOURCE_FILES[0]):
+                bad = copy.deepcopy(bank)
+                del bad['producers'][name]
+                faults.append(bad)
+            bad = copy.deepcopy(bank)
+            bad['expected_suites'][0]['named_results'].pop(next(iter(expected)))
+            faults.append(bad)
+            for bad in faults:
+                with self.assertRaises(ValueError):
+                    outputs.verify_bank(ROOT, bad)
+            for name in (source['result']['path'], source['receipt']):
+                path = ROOT / name
+                before = path.read_bytes()
+                try:
+                    path.write_bytes(before + b' ')
+                    with self.assertRaises(ValueError):
+                        outputs.verify_bank(ROOT, bank)
+                finally:
+                    path.write_bytes(before)
+            self.assertEqual(outputs.verify_bank(ROOT, bank), expected)
+
+    def test_source_verification_refuses_empty_pin_collections_and_native_phase_requires_suites(self):
+        # Controlled metadata only: these files are not historical/native evidence.
+        reference = {'README.md': baseline.pin((ROOT / 'README.md').read_bytes())}
+        for field in ('inputs', 'historical_producers', 'producers'):
+            for bad_value in ({}, [], None):
+                record = {name: dict(reference) for name in ('inputs', 'historical_producers', 'producers')}
+                record[field] = bad_value
+                with patch.object(outputs, 'verify_predecessor', return_value={}), \
+                        self.assertRaisesRegex(ValueError, 'nonempty adjudication pin collection required'):
+                    baseline.verify_inputs(record)
+        for action in (baseline.verify, seal.helpers['verify']):
+            with self.assertRaises(ValueError):
+                action({'inputs': {}, 'historical_producers': {}, 'producers': {}})
+
+    def test_native_entries_refuse_custody_before_archive_or_closure_writes(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / 'target', prefix='adjudication-native-refusal-') as name:
+            work = Path(name)
+            (work / 'baseline_inputs.json').write_text('{}')
+            for filename in ('result.json', 'tool_result.json', 'command-1.log'):
+                (work / filename).write_text('{}')
+            before = {p.name: p.read_bytes() for p in work.iterdir()}
+            for action in (baseline.run, baseline.qualify, baseline.close):
+                with patch.object(baseline, 'OUT', work), \
+                        patch.object(baseline, 'archive_path') as archive, self.assertRaises(ValueError):
+                    action()
+                archive.assert_not_called()
+                self.assertEqual({p.name: p.read_bytes() for p in work.iterdir()}, before)
+            with patch.object(seal, 'OUT', work), self.assertRaises(ValueError):
+                seal.main()
+            self.assertEqual({p.name: p.read_bytes() for p in work.iterdir()}, before)
 
     def test_failed_native_diff_retains_actual_result_and_raw_logs(self):
         with tempfile.TemporaryDirectory(dir=ROOT / 'target', prefix='adjudication-native-failure-') as name:

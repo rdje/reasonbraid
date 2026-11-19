@@ -37,10 +37,18 @@ def git(*args):
     return subprocess.check_output(['git', *args], cwd=ROOT)
 
 
-def verify(bank):
+def verify_inputs(bank):
+    baseline_outputs.verify_predecessor(ROOT, bank)
     for field in ('inputs', 'historical_producers', 'producers'):
+        if type(bank.get(field)) is not dict or not bank[field]:
+            raise ValueError('nonempty adjudication pin collection required: ' + field)
         for name, expected in bank[field].items():
             assert pin((ROOT / name).read_bytes()) == expected, name
+
+
+def verify(bank):
+    baseline_outputs.verify_bank(ROOT, bank)
+    verify_inputs(bank)
 
 
 def archive_path(bank):
@@ -80,11 +88,13 @@ def prepare():
         history[name] = pin(raw)
     sources = ['adjudication_baseline.py', 'adjudication_projection.py', 'adjudication_readbacks.py',
                'adjudication_controls.py', 'prune_baseline_projection.py', 'prune_historical_controls.py',
-               'prune_readbacks.py', 'duplicate_replay_readbacks.py', 'prune_repaired_expected_results.json']
-    producers = {(ART / name).relative_to(ROOT).as_posix(): pin((ART / name).read_bytes()) for name in sources}
-    producers.update(baseline_outputs.producer_inputs(ROOT))
+               'prune_readbacks.py', 'duplicate_replay_readbacks.py']
     OUT.mkdir(parents=True)
-    original = dict(base=BASE, inputs=inputs, historical_producers=history, producers=producers)
+    predecessor = baseline_outputs.predecessor(ROOT, (OUT / 'predecessor.json').relative_to(ROOT))
+    producers = {(ART / name).relative_to(ROOT).as_posix(): pin((ART / name).read_bytes()) for name in sources}
+    producers.update(baseline_outputs.producer_inputs(ROOT, predecessor))
+    original = dict(base=BASE, inputs=inputs, historical_producers=history, producers=producers,
+                    predecessor_source=predecessor)
     save('original_inputs.json', original)
     operations = []
     source, regenerated = source_preparation.reconstruct_original(
@@ -120,9 +130,9 @@ def prepare():
         apply(replay, ARCHIVE, flags, operations)
     assert path.read_bytes() == old and not (replay / MODULE).exists()
     expected = baseline_outputs.expected_results(
-        json.loads((ART / 'prune_repaired_expected_results.json').read_text()), candidate)
+        baseline_outputs.predecessor_values(ROOT, predecessor), candidate)
     controls = runpy.run_path(str(ART / 'adjudication_controls.py'))['controls'](OUT, expected)
-    verify(original)
+    verify_inputs(original)
     (ROOT / MAIN).write_bytes(old + APPEND)
     (ROOT / MODULE).write_bytes(candidate)
     current = dict(inputs)
@@ -256,6 +266,8 @@ def qualify():
 
 
 def close():
+    bank = json.loads((OUT / 'baseline_inputs.json').read_text())
+    verify(bank)
     assert json.loads((OUT / 'verified.json').read_text())['returncode'] == 0
     tool = json.loads((OUT / 'qualification_tool_result.json').read_text())
     assert tool['exit_code'] == 0 and tool['consumed'] is True
@@ -308,7 +320,7 @@ def restore():
         save('restoration_operations.json', operations)
         assert result.returncode == 0
         if flags == ['--reverse']:
-            verify(original); assert not (ROOT / MODULE).exists()
+            verify_inputs(original); assert not (ROOT / MODULE).exists()
         elif not flags:
             verify(candidate)
     save('restored.json', dict(returncode=0, original_inputs=len(original['inputs']), temporary_module_absent=True,
@@ -322,7 +334,8 @@ def restore():
 def final():
     original = json.loads((OUT / 'original_inputs.json').read_text())
     candidate = json.loads((OUT / 'baseline_inputs.json').read_text())
-    verify(original)
+    verify_inputs(original)
+    baseline_outputs.verify_bank(ROOT, candidate)
     assert not (ROOT / MODULE).exists()
     restored = json.loads((OUT / 'restored.json').read_text())
     assert restored['returncode'] == 0 and restored['temporary_module_absent'] is True

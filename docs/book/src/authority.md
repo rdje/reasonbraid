@@ -2402,6 +2402,22 @@ target. All seven maintained scoped entry points work with its old source-tree
 path absent. Full historical source/raw/schema/native-bank restoration remains
 separately owned.
 
+The prior87 all-pass outcomes now regenerate from named R0757 source through the
+prune-repaired profile, preserving all6632 bytes and sorted order. The source
+receipt records predecessor_source and binds26 producer sources plus paired
+data/self files,28 files total. Readback verifies membership, authored outcomes
+and complete data/self identity; no stored predecessor catalog is read. The
+derived91-name map preserves the original two adjudication failures and order.
+
+Full preparation records the same custody in the original source record and
+native bank. Original/restored checks require nonempty typed pin collections
+and authenticated predecessor producers. Native launch/seal/qualification/final
+joins also require the exact checked91-name suite; an original record without
+suites cannot authorize native launch. Closure verifies that bank before writes.
+The former empty-collection verifier now refuses. All source/runtime/archive/
+raw/tool/control/closure checks remain, old banks stay immutable, and historical
+population/build restoration plus fresh native qualification remain deferred.
+
 Run the copied replay controls independently of old native banks:
 
 ```bash

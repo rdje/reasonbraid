@@ -55,6 +55,14 @@ never qualifies; existing destinations refuse overwrite. This mode modifies no
 production source and establishes no Rust compilation, PostgreSQL, provider,
 journal or historical full-proof replay. Common helpers remain exact before
 formatting.
+
+The predecessor87 all-pass names now regenerate from named R0757 source through
+the prune-repaired profile, preserving all6632 original bytes and sorted order.
+The outer receipt records `predecessor_source`;26 producer sources plus paired
+data/self files bind28 files under `producer_inputs`. Readback checks the source
+membership/rule, full data identity and canonical self receipt. The planned91
+outcomes preserve the original two adjudication failure judgments and ordering;
+no stored predecessor catalog is read.
 Selected request/setup/assertion fragments retain their original tokens and
 relative indentation; insertion shifts their outer indentation and removes the
 unselected branches. The four original wrappers select the same orders.
@@ -66,6 +74,18 @@ the bank's archive entry, requiring a regular same-volume target file with the
 exact fingerprint. The sealer binds the writer's recorded source trees, raw
 outputs and actual diff receipt; it preserves the original broad-source checks.
 The source-tree archive is removed; generated output stays ignored under target.
+
+Full preparation carries the same predecessor receipt/pins in both the original
+source record and complete native bank. Source/restored verification requires
+that custody and nonempty typed input/history/producer pin collections. Native
+launch, seal, qualification and final joins additionally require the exact
+source-derived91-name suite; an original source record without suites cannot
+authorize launch. Closure checks the complete bank before writing observations.
+Restore/final retain their separate original-source checks and all existing
+runtime, archive, raw, tool, control and closure predicates. The previously
+vacuous empty-collection verifier now refuses. Old banks remain immutable and
+refuse missing source custody; complete historical population/build restoration
+and fresh native qualification remain separately owned.
 
 Historical full-run stages from the repository root, executed sequentially:
 

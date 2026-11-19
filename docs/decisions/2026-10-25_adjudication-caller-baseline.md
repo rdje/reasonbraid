@@ -81,6 +81,20 @@ The sealer binds recorded source images, raw outputs and actual diff receipt.
 All native/custody prerequisites remain strict; this establishes no fresh full
 seal, Rust compilation or PostgreSQL replay. Old banks remain immutable.
 
+The predecessor now comes from a checked prune-repaired source receipt:
+87 all-pass names and exact6632 bytes from named R0757, rather than a stored
+catalog. Source-only receipts and new original/native records carry that pair
+and26-source/28-file producer custody. Readback checks source membership, outcome
+rule, full data bytes and canonical self receipt. The original91-name map keeps
+both adjudication failure judgments and its prior-then-new order. Original/
+restored verification and complete native-bank verification remain distinct:
+both require predecessor custody and nonempty typed pin collections; native
+launch/seal/qualification/final joins additionally require the exact91-name
+suite. Closure checks the full bank before writing observations. The former
+verifier's vacuous acceptance of three empty collections now refuses. Existing
+source/runtime/archive/raw/control/tool/closure requirements remain unchanged;
+old banks stay immutable and no fresh full native qualification follows.
+
 Current `adjudication_replay_controls.py --source-only` also regenerates the
 original archive and authenticates its named source images before running all
 four copied scenarios. Its seven actual Git operations accept the positive,

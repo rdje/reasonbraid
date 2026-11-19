@@ -8,18 +8,35 @@ import tempfile
 import admin_node_projection as preparation
 import admin_adjudication_recipe as recipe
 import adjudication_projection as projection
+import expected_registry_sources as registries
 import historical_patch_support as support
 from pg_preparation_profiles_inputs import output_path
 from recruitment_identity_recipe import identity
 
 ARTIFACTS = 'docs/tasks/artifacts/peer-collab/'
-PRIOR_EXPECTATIONS = ARTIFACTS + 'prune_repaired_expected_results.json'
 APPEND = b'\n#[path = "support/admin_adjudication_retirement_baseline.rs"]\nmod admin_adjudication_retirement_baseline;\n'
 MODULE = recipe.driver.SUPPORT + recipe.MODULE + '.rs'
-SOURCE_FILES = preparation.SOURCE_FILES + tuple(ARTIFACTS + name for name in (
-    'adjudication_baseline_outputs.py', 'admin_adjudication_recipe.py',
-    'adjudication_projection.py', 'adjudication_baseline.py', 'adjudication_seal.py',
-)) + (PRIOR_EXPECTATIONS,)
+SOURCE_FILES = tuple(dict.fromkeys(
+    preparation.SOURCE_FILES + registries.SOURCE_FILES + tuple(ARTIFACTS + name for name in (
+        'adjudication_baseline_outputs.py', 'admin_adjudication_recipe.py',
+        'adjudication_projection.py', 'adjudication_baseline.py', 'adjudication_seal.py',
+        'adjudication_readbacks.py', 'adjudication_controls.py', 'prune_historical_controls.py',
+        'prune_readbacks.py', 'duplicate_replay_readbacks.py',
+    ))))
+
+
+def predecessor(root, destination):
+    return registries.generate(root, destination, 'prune-repaired')
+
+
+def predecessor_values(root, source):
+    return registries.verified(root, source, 'prune-repaired')
+
+
+def original_candidate(root):
+    authored = recipe.driver.GitSources(root,
+        recipe.driver.resolve(root, recipe.CONFIGURATION['authored_unit'])).read(recipe.FIXTURE)
+    return recipe.experiment_source(authored)
 
 
 def pin_file(root, path):
@@ -45,8 +62,13 @@ def source_image(root, outputs, label, name):
 
 
 def expected_results(prior, candidate):
-    if len(prior) != 87 or set(prior.values()) != {'ok'}:
+    if (type(prior) is not dict or len(prior) != 87
+            or any(type(value) is not str or value != 'ok' for value in prior.values())):
         raise ValueError('exact eighty-seven passing predecessor expectations required')
+    profile = registries.profile('prune-repaired')
+    if identity((json.dumps(prior, indent=2) + '\n').encode()) != {
+            'bytes': profile['size'], 'sha256': profile['digest']}:
+        raise ValueError('exact original prune predecessor names and ordering required')
     wrappers = re.findall(rb'async fn (case_7_\w+)\(\) \{\s*run\(Order::(\w+)\)\.await;', candidate)
     if len(wrappers) != 4 or {order for _, order in wrappers} != {b'Live', b'FreshRetired', b'QueuedRetired', b'EarlierAction'}:
         raise ValueError('exact four original adjudication wrappers required')
@@ -105,8 +127,30 @@ def write_outputs(root, destination, original_main, candidate):
                 for label, directory in (('before', 'before_tree'), ('after', 'after_tree'))}}
 
 
-def producer_inputs(root):
-    return {name: identity((root / name).read_bytes()) for name in SOURCE_FILES}
+def producer_inputs(root, source):
+    predecessor_values(root, source)
+    names = (*SOURCE_FILES, source['result']['path'], source['receipt'])
+    return {name: identity((root / name).read_bytes()) for name in names}
+
+
+def verify_predecessor(root, bank):
+    if type(bank) is not dict:
+        raise ValueError('adjudication source/native input record required')
+    source = bank.get('predecessor_source')
+    prior = predecessor_values(root, source)
+    required = producer_inputs(root, source)
+    producers = bank.get('producers')
+    if type(producers) is not dict or any(producers.get(name) != pin for name, pin in required.items()):
+        raise ValueError('complete adjudication predecessor producer custody required')
+    return prior
+
+
+def verify_bank(root, bank):
+    prior = verify_predecessor(root, bank)
+    expected = expected_results(prior, original_candidate(root))
+    if bank.get('expected_suites') != [{'suite': 'administrative_effects', 'named_results': expected}]:
+        raise ValueError('adjudication native bank differs from checked original expectations')
+    return expected
 
 
 def prepare(root, destination):
@@ -118,25 +162,25 @@ def prepare(root, destination):
         'scope': 'Source reconstruction, projection, formatting and archive mechanics only; '
         'no Rust compilation, PostgreSQL, historical proof replay or production mutation.'}
     try:
-        sources = producer_inputs(root)
+        source = predecessor(root, (work / 'predecessor.json').relative_to(root))
+        receipt['predecessor_source'] = source
+        sources = producer_inputs(root, source)
         receipt['producer_inputs'] = sources
         projected = preparation.prepare(root, (work / 'projection.json').relative_to(root),
             projection.project, ARTIFACTS + 'adjudication_projection.py')
         receipt['projection_receipt'] = projected
         candidate = (root / projected['work'] / 'candidate.rs').read_bytes()
-        authored = recipe.driver.GitSources(root,
-            recipe.driver.resolve(root, recipe.CONFIGURATION['authored_unit'])).read(recipe.FIXTURE)
-        if not projected['qualified'] or candidate != recipe.experiment_source(authored):
+        if not projected['qualified'] or candidate != original_candidate(root):
             raise ValueError('complete projected adjudication source must match the authored original')
         original_main = recipe.driver.GitSources(root,
             recipe.driver.resolve(root, recipe.CONFIGURATION['base_unit'])).read(recipe.MAIN)
         outputs = write_outputs(root, (work / 'baseline.patch').relative_to(root), original_main, candidate)
         receipt['outputs'] = outputs
-        receipt['expected'] = expected_results(json.loads((root / PRIOR_EXPECTATIONS).read_text()), candidate)
+        receipt['expected'] = expected_results(predecessor_values(root, source), candidate)
         before, after = {recipe.MAIN: original_main}, {recipe.MAIN: original_main + APPEND, MODULE: candidate}
         receipt['output_mechanics'] = support.tree_apply_roundtrip(root / outputs['work'], before, after,
                                                                   archive_path(root, outputs['archive']))
-        if producer_inputs(root) != sources:
+        if producer_inputs(root, source) != sources:
             raise ValueError('adjudication preparation inputs changed during generation')
         receipt.update(formatted=identity(candidate), qualified=True)
     except (OSError, ValueError, AssertionError, subprocess.SubprocessError) as error:

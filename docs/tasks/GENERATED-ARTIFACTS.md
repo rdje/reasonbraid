@@ -1155,7 +1155,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     replay remains unavailable/unclaimed until separately planned verification6.
 
 - ID: `GENERATED-ARTIFACTS.4.1.4.3`
-  Status: `pending`
+  Status: `active`
   Priority: P1 complete ledger custody before filtering.
   Goal: inspect all historical ledger notice formats and required authored
     predecessor blobs; establish chain/whole-history availability and limits
@@ -1164,6 +1164,40 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     maps/archives in Git or a false post-filter claim.
   Acceptance: every encountered required source is accounted for, unavailable
     or ambiguous retrieval is owned, and post-filter checks are explicit.
+
+- ID: `GENERATED-ARTIFACTS.4.1.4.3.1`
+  Status: `done`
+  Priority: P1 actual complete source custody and discovered lineage root cause.
+  Goal: complete all-version/body/reference availability audit, verify legacy
+    manual changelog and special first live-status seal, and root-cause the
+    ordinal discontinuity discovered at compact-footer introduction. Preserve
+    all old authored versions and distinguish modern/legacy reader scope.
+  Acceptance: all source objects/references are accounted for with actual full
+    byte identities, historical format limits are explicit and ordinal repair
+    has a verified source lineage and immediate next owner.
+
+- ID: `GENERATED-ARTIFACTS.4.1.4.3.2`
+  Status: `pending`
+  Priority: P1 metadata accuracy before history candidate/further rotation.
+  Defect: actual DOC0073/576deced5a8a347f66094397c111744bcc4280da replaces
+    the manual footer saying32 rotations with a compact thirtieth notice and
+    claims its exact e1e8e435 predecessor carries the twenty-ninth notice; that
+    predecessor actually carries32. Current92 inherits this discontinuity.
+    No predecessor body/digest is lost: all805 modern CH links match exact
+    source facts. Verify all32 manual transitions before deriving the correct
+    current ordinal; do not guess a replacement number or rewrite old evidence.
+    Verified outcome: all32 manual predecessor states/ordered labels32..1,
+    available full facts and exact earlier command lists match;63 compact
+    transitions30..92 follow, so current actual total is95. Correct current
+    label to95 and explicitly explain its predecessor's historical91 label
+    (actual94), preserving original immutable notices and all body facts.
+  Goal: correct current ordinal metadata from verified complete lineage and
+    document the original discontinuity. Preserve all dated/source bytes and
+    old immutable notices; maintain future continuation and checked retrieval.
+  Acceptance: independently counted transitions support the new current label,
+    actual predecessor bytes remain exact, focused ordinal/retention/reader
+    controls and committed-source preview pass; no live retirement or history
+    rewrite. Close parent3 only after source audit and metadata repair commit.
 
 - ID: `GENERATED-ARTIFACTS.4.1.4.4`
   Status: `pending`
@@ -1426,7 +1460,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.4.1.4.3` | `pending` | Complete historical ledger custody after exact selectors/older registry availability; preservation/publication plan4 follows. No published rewrite or generated commit map. |
+| 1 | `GENERATED-ARTIFACTS.4.1.4.3.2` | `pending` | Correct current changelog ordinal from verified95 transitions after source custody/root cause; preservation/publication plan4 follows. No published rewrite or generated commit map. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -2947,3 +2981,17 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **PRESERVATION / REPRODUCTION CONTRACT** — retain each full work-unit/leaf subject and the unchanged authored file versions, including all four selected Python sources, own Rust/SQL sources and the three R0284 decision records. Repeat with admission_predicate_comparison.resolve(root, full_subject), historical_patch_support.python_sources(view, shared_write_path, file_roots=(binding_path, admission_path)) and registry_baseline_source.SourceTree(root, revision), using the canonical launcher. This establishes accessible inputs, not old generated rows or runtime authority. Absent/ambiguous/changed sources must fail later candidate acceptance; no generated fingerprint catalog or old-to-new commit map is versioned. Existing canonical adjudication prose remains within its reviewed size ceiling and needs no repeated evidence append.
 - [x] **LOCKSTEP / NEXT OWNER** — build annex states the exact logical epochs, table/residue meaning, four historical versus six current detectors and honest measurement replay limits. Tree/index/MEMORY advance to pending ledger custody3 after book derivation, complete staged review/artifact/acceptance, normal hooks and brief-clear/clean boundary. Prior POLICY0109/89a8c920 normal hooks0/175s, all four requested control banks0, brief0/untracked/clean verified before this leaf; accidental keypress recovery rechecks the same clean state and resumes PNT. All generated metadata stays ignored/root-derived/same-volume. No code/instrument/current baseline change, native bank amendment, memory-intensive job, other-repository/submodule write, ref mutation or push.
 - Commit: REASONBRAID-POLICY-0110 (leaf GENERATED-ARTIFACTS.4.1.4.2).
+
+
+## Change record — GENERATED-ARTIFACTS.4.1.4.3.1
+
+- Change record: 2026-11-20 | REASONBRAID-POLICY-0111 | Verify complete ledger custody and trace the inherited changelog ordinal discontinuity
+- Behavior: Account for all3993 complete historical canonical-ledger blobs and196 legacy commit/path and ledger/blob references. Verify all modern predecessor facts plus the32-state manual changelog and original live-status seal. Own the discovered compact-footer ordinal reset and schedule immediate current metadata correction3.2 from verified95 transitions. Historical source bytes and native evidence remain unchanged.
+- Limits: Actual current-history content availability/lineage/fact audit, not filtered-history acceptance, proof that every past narrative assertion or runtime check is correct, a live rotation, full CI or publication. Current checked reader remains immediate-predecessor/modern grammar only; the manual changelog and first live seal use explicit old blob identities and available recorded facts. Preserve all old source/notice versions, including original mislabels. The current changelog still says92 until child3.2 corrects it to verified95; parent3 stays active.
+- Documentation: current
+- [x] **BOUNDED ACTUAL SOURCE AUDIT** — canonical project_env Python/native Git driver: rc=0. Initial host memory query consumes0 with53% free on24GiB; only one own bounded audit at a time, batches at most8MiB, no heavy native job. Native follow history finds no ledger renames. Pin15e1d8e47186fbc1b86d3b7f40208781f9bd6c2e and independently recheck fixed-graph metadata membership. Read and verify every complete blob's type/length/recomputed Git SHA1/UTF8/no-NUL/SHA256/newlines/dated headings: CH1402, DEV1079, LIVE1512 distinct bodies,3993 globally unique. Largest bytes95803/905695/620448 remain below the existing2MiB source limit. Full source metadata stays ignored under target/ledger-history-custody-e1qmwt3f/; no source snapshot is tracked.
+- [x] **MODERN AND LEGACY SOURCE REFERENCES** — all805 CH,648 DEV and837 LIVE supported notice occurrences bind exact complete same-path historical predecessor facts with zero missing/fact mismatches. The34 unsupported LIVE versions share one unique first-seal footer, whose bold/comma size/line grammar and intentionally absent dated-record count differ from the modern parser; this is a known historical format boundary, not a current CLI failure. Separate native0 scan of every historical body finds196 unique full legacy commit:path references and196 ledger/blob pairs, all available/reachable in the pinned history and present in complete same-path blob sets. No old command is executed as shell text. Full metadata/refs/audit remain ignored; candidate must reproduce all authored blob identities.
+- [x] **COMPLETE LEGACY FOLLOW-THROUGH** — canonical focused legacy driver: rc=0. The modern CH walk has63 notices30..92 and reaches the manual32 footer. All32 ordered labels32..1, distinct source states, declared blob IDs, published byte/record/SHA facts where present, and every complete earlier command list match independent Git readbacks. Thus32 manual plus63 compact transitions total95. DEV44 transitions reach its905695B original unsplit notes. LIVE56 modern transitions reach its first seal; direct source503127c660d42a0a4ef856156531168ea58ec3d7 is exact620448B/3184lines/SHA256ce9468cd0e82cf54a90464df89b14a6fe7c1dfe969072657a1d5a7db8e46869d and has no preceding notice. An initial follow-through used the wrong ordinal helper name and returned AttributeError after saving the complete reference report; corrected ordinal_index follow-through consumes0 without repeating the full source audit. Saved accepted legacy facts are in legacy-verified.json.
+- [x] **ROOT CAUSE / OWNED DEFECT** — actual DOC0073/576deced5a8a347f66094397c111744bcc4280da removes the preceding manual32 footer and writes compact thirtieth plus the false claim that exact predecessor e1e8e435 holds a twenty-ninth notice. Its source commit91c8c0dd2c0ce5082ca153157df9ffa3981543be actually holds the32 manual references, and native introducing-commit diff/message establish the reset. The subsequent exact source chain increments30..92 correctly from that wrong starting label. No record/body loss is observed; metadata chronology is wrong by3. Log and immediately schedule3.2 before filtering or further rotation: correct current total95, describe its historically labelled91 predecessor, preserve all source facts and immutable original notices. Do not silently relabel old evidence or guess counts from current labels.
+- [x] **LOCKSTEP / NEXT OWNER** — about/history guide states complete source availability, legacy grammar boundaries, actual ordinal finding and immediate correction owner without claiming post-filter success. Split parent3 into source/root-cause audit1 and immediate metadata repair2 while retaining its scope. Tree/index/MEMORY advance to pending3.2 after book derivation, complete staged review/artifact/acceptance, normal hooks and brief-clear/clean boundary. Prior POLICY0110/15e1d8e4 normal hooks0/147s, brief0/untracked/clean verified before activation. No product code/native bank/source-review/cap change, memory-pressure intervention, other repository/submodule write, history/ref mutation or push. Actual generated inventories/diagnostics remain ignored on this volume.
+- Commit: REASONBRAID-POLICY-0111 (leaf GENERATED-ARTIFACTS.4.1.4.3.1).

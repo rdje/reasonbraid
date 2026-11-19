@@ -119,3 +119,20 @@ belongs to `PEER-COLLAB.4.3.2.2.2.3.37.2`, while the synthetic transport account
 record belongs to `PEER-COLLAB.4.3.2.2.2.3.4`. Both remain distinct. A bare-unit
 lookup refuses that ambiguity; the named checkpoint reader additionally verifies
 the complete authored source before extracting its eight literal commands.
+
+The complete ledger custody audit reads all 3,993 distinct historical ledger
+blobs and verifies their Git content identities. All 196 recorded legacy
+commit/path references and declared ledger blob identities are available in
+the audited history. The modern predecessor declarations match their complete
+sources. Earlier changelog notices use a manual list; live status begins with
+a special whole-file seal. Those formats require their existing blob addresses
+and recorded facts rather than the current reader's modern notice grammar.
+Direct retrieval is `git --no-replace-objects cat-file blob BLOB`.
+
+The audit found an ordinal discontinuity: the compact changelog's first label
+said 30th after a manual 32nd notice. Its 63 compact transitions plus 32 verified
+manual transitions make 95 in total, while the current label still says 92nd.
+The immediate correction is owned by `GENERATED-ARTIFACTS.4.1.4.3.2`; source
+bytes and retrieval identities are intact. History filtering has not run.
+Candidate acceptance must preserve every authored ledger blob unchanged before
+any post-filter chain or publication claim.

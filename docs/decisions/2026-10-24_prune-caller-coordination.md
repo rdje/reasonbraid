@@ -88,8 +88,16 @@ custody into new banks. Collector and qualifier verify it, exact repaired suites
 and every required producer pin before setup/output or raw use; qualification
 uses the separate checked original map for its unsafe-state controls. Old banks
 remain immutable and refuse missing custody. Native/input/archive/raw/Shared/
-sibling/completion requirements remain. Catalog removals and retained-control
-migration stay separately owned; these source checks renew no native result.
+sibling/completion requirements remain. Both prune catalogs are untracked/ignored
+after checked consumer closure and fresh original retained-control migration.
+The guide's repaired-reader example verifies22/27 source custody, unchanged
+lifetime/Shared/foundation reader hashes and the complete870063-byte raw before
+checking87 all-pass names, four lifetime/three Shared snapshots and all ten copied
+Shared refusals. Actual
+documented producer/reader and adjudication source preparation pass with permanent
+catalog absence; damaged data/inner/outer receipt or private raw copy refuses.
+Old banks/logs/reports stay immutable. These source/retained checks renew no
+native result or full current/historical bank signoff.
 
 **Historical R0757 verification:** native driver3248/public runner consume0. All87 names,
 four desired lifetime and three Shared snapshots qualify; all80 prior names and

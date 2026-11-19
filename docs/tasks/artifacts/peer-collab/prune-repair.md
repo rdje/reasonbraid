@@ -77,7 +77,57 @@ uses the separately checked original population for the two unsafe-state control
 Old banks remain immutable and deliberately refuse missing new source custody.
 The original native/raw/outer/Shared/sibling/source/archive/completion checks
 remain in place. These source checks supply no new runtime result or full bank
-signoff; catalog removal and retained-control migration have separate owners.
+signoff. Both prune catalogs are now untracked/ignored after checked consumer
+migration; original retained controls have their own fresh source receipt.
+
+Check only the complete retained R0757 command capture with that fresh
+expectation receipt and the unchanged lifetime/Shared readers:
+
+```bash
+python3 -B scripts/project_env.py python3 -B - target/peer_prune_r0757/repair/native/command-1.log target/FRESH-prune-expectations/source.json <<'PY'
+import json
+from pathlib import Path
+import runpy
+import sys
+
+ROOT = Path.cwd()
+base = ROOT / 'docs/tasks/artifacts/peer-collab'
+sys.path.insert(0, str(base))
+import prune_repair_expectation_custody as custody
+
+source = json.loads(Path(sys.argv[2]).read_text())
+values = custody.verified(ROOT, source)
+for name, digest in (
+    ('prune_readbacks.py', 'c851a33dfbcf14cf10cd4a6ace3fe1884128d908b93d1515a6f7e2f6fd391a5e'),
+    ('prune_shared_readbacks.py', 'ad65583b5c894dce79bc54c896e7c8e02bb131db49c3cba3dc8f43c4c80914c9'),
+    ('duplicate_replay_readbacks.py', 'ee73c24d26c8a763de109fb23b42755f7f43ef998e969d91984a635c9b928041'),
+):
+    assert custody.registries.pin((base / name).read_bytes())['sha256'] == digest
+raw_path = Path(sys.argv[1])
+raw = raw_path.read_bytes()
+assert custody.registries.pin(raw) == {'bytes': 870063, 'sha256': '5b6122311abcde34f9beab2a9ab5c8f0d7b0684a90dd0304214a4b2e2c2f9a80'}
+reader = runpy.run_path(str(base / 'prune_readbacks.py'))
+result = reader['native'](raw_path, values['repaired'])
+for row in result['readbacks']:
+    reader['desired'](row)
+shared = runpy.run_path(str(base / 'prune_shared_readbacks.py'))
+rows = shared['readbacks'](raw.decode())
+for row in rows:
+    shared['desired'](row)
+faults = shared['falsify'](rows)
+assert len(result['readbacks']) == 4 and len(rows) == 3 and len(faults) == 10
+print(result['summary'], 'four lifetime/three Shared readbacks and ten copied Shared refusals qualified')
+PY
+```
+
+The lifetime reader's imported foundation is hash-checked too. This checks87
+all-pass names and all6632 original serialized expectation bytes
+through22-source/27-file custody. The documented producer/reader and downstream
+adjudication source entry pass with permanent repaired-catalog absence; damaged
+data, inner/outer receipt or a copied raw capture refuses. Original native banks,
+logs and reports stay immutable. Neither command starts PG or supplies a new
+native result, current full-bank signoff or historical replay. Adjudication's
+predecessor separately binds26 sources/28 files and retains its native guards.
 
 For full bank preparation, the original archive now regenerates into
 `target/peer_prune_r0757/repair-source/admin_prune_retirement_baseline.patch`.

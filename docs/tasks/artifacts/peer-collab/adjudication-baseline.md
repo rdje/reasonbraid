@@ -63,6 +63,9 @@ data/self files bind28 files under `producer_inputs`. Readback checks the source
 membership/rule, full data identity and canonical self receipt. The planned91
 outcomes preserve the original two adjudication failure judgments and ordering;
 no stored predecessor catalog is read.
+The repaired prune catalog is untracked/ignored after this actual source entry
+and the repair's documented producer/retained-reader flow pass with permanent
+absence. Authored rules/recipes and all native prerequisites remain required.
 Selected request/setup/assertion fragments retain their original tokens and
 relative indentation; insertion shifts their outer indentation and removes the
 unselected branches. The four original wrappers select the same orders.

@@ -1873,8 +1873,16 @@ Collector and qualifier require the checked repaired suite before output/setup
 or raw-reader use; the qualifier uses the separate original map for the two
 unsafe-state controls. Old banks stay immutable and refuse missing custody.
 All native/raw/outer/Shared/sibling/source/archive/completion checks remain.
-This source mode supplies no new native result or full current-bank signoff;
-retained-control migration and catalog removal remain separately owned.
+This source mode supplies no new native result or full current-bank signoff.
+Both prune catalogs are now untracked/ignored after checked consumer closure;
+original retained controls have their own fresh receipt. The method guide's
+repaired-reader example verifies this22/27 source custody, unchanged lifetime/
+Shared/foundation reader hashes and the full870063-byte R0757 raw capture before
+checking all87 names, four lifetime snapshots, three Shared snapshots and ten copied
+Shared refusals. Actual documented producer/reader and downstream adjudication
+source commands pass with permanent repaired-catalog absence. Damaged data,
+inner/outer receipts or a private damaged raw copy refuse. Old banks and reports
+stay immutable; no new PG execution or full historical replay is inferred.
 
 The current caller repair retains the target and each distinct caller identity
 or retirement scope in Shared mode through commit. It rechecks tenant bindings

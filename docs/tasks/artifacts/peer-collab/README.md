@@ -750,12 +750,13 @@ only at its named source, never over later promoted controls. Current contract:
 ## Node-administration caller-retirement producer — R0747
 
 Owner: PEER-COLLAB.4.3.2.2.2.3.20.6.1; named original
-7297008504fc9897e5b01102c091e6d72c5a902d. The immutable
-admin_node_retirement_baseline.patch is42614 bytes, SHA256
+7297008504fc9897e5b01102c091e6d72c5a902d. The regenerated original
+published diff is42614 bytes, SHA256
 8913820bcd82f5e82d75adfd8b7d3fe639ca825796cd349813b99b9511f52ac4.
 Raw42615B SHA256261985f47543231808dc5f80aeea51c78a6b0541e2d2bd4db4878c2089e5d509
-remains retained; only one blank context space is normalized for archival
-whitespace. Six actual archived mechanics0 reconstruct the frozen candidate
+was retained in the original custody; the recipe reproduces that raw form.
+Only one blank context space is normalized for archival whitespace. Six
+original archived mechanics0 reconstruct the frozen candidate
 exactly and restore all366 originals; no Rust change is retained.
 
 Regenerate the original combined test program without reading its archive:
@@ -773,9 +774,8 @@ Shared helpers and run logic derive from authored R0748 token controls. All
 Six standalone Git operations verify complete source/extent states, including
 module deletion/recreation. The ignored receipt qualifies source/mechanics,
 without Rust compilation or PostgreSQL replay. Fresh native results require
-separately owned historical build/schema setup. The old archive remains only
-until its immediately owned removal under GENERATED-ARTIFACTS.3.2.3.3.4.4.
-All three readers now regenerate original source. Both prune variants expose the
+separately owned historical build/schema setup. The generated broad archive is
+untracked/ignored, and all three readers regenerate original source. Both prune variants expose the
 source/projection mode in `prune-baseline.md`; adjudication exposes the same
 mode in `adjudication-baseline.md`. No native full-proof replay is implied.
 
@@ -796,13 +796,10 @@ B retirement200. Every earlier action allows real B retirement to finish while
 A's own effect INSERT is held. Full raw676877B outer/676530B command agree;
 all28 structured bounded readbacks qualify21 exact effects/seven fresh403,
 selected source/parent/actor/receipt/epochs and precise domain transitions.
-Pin raw/source/own receipt before interpretation, consume every native/HTTP/
-holder and prove process/port closure, then restore:
-
-```bash
-git apply --reverse --check docs/tasks/artifacts/peer-collab/admin_node_retirement_baseline.patch
-git apply --reverse docs/tasks/artifacts/peer-collab/admin_node_retirement_baseline.patch
-```
+The original run pinned raw/source/own receipts before interpretation, consumed
+every native/HTTP/holder, proved its process/port closure and restored source.
+Those native observations remain historical; current source-only receipts do
+not recreate their raw or qualify a new PostgreSQL result.
 
 Original366/candidate367 explicit own inputs and13 historical producers remain
 exact; no full transitive compiler identity or full debug-dump inspection claim.

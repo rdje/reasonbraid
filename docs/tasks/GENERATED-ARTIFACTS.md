@@ -424,7 +424,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     explicit in current book/canonical instructions.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3.3.4`
-  Status: `active`
+  Status: `done`
   Goal: seven-kind node premise: Recover the R0747 broad seven-kind administrative source premise and repair every current consumer of its patch, including adjudication_baseline and both prune_baseline_setup variants; split further by actual consumer dependencies before edits if needed.
   Acceptance: exact source-driven cold regeneration/mechanics with stored diff
     absent; unique authored inputs preserved, active consumers no longer read
@@ -448,7 +448,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Defect: P2 owned here — canonical adjudication_baseline.py with no arguments consumes1 and raises IndexError at sys.argv[1], obscuring valid usage. Reproduced before implementation; fix parser/refusal and cover it with the source-only entry point.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3.3.4.4`
-  Status: `pending`
+  Status: `done`
   Goal: Remove tracking of the broad-node generated patch after all three current readers migrate, and close the producer/consumer ownership closure.
   Acceptance: archive physically absent during actual recipe and consumer preparation; focused checks pass; current instructions/ignore rules and resume pointer advance together.
 
@@ -633,7 +633,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.3.2.3.3.4.4` | `pending` | Remove broad archive after all three readers and exact projections migrated. |
+| 1 | `GENERATED-ARTIFACTS.3.2.3.3.5` | `pending` | Recover narrowed node-revocation experiment; broad source/consumer closure complete. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -1137,3 +1137,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION / FOCUSED CHECK** — canonical check_script_controls --run test_adjudication_source_preparation.py consumes0/three tests OK: actual four original orders/seventeen common helpers/open failed_known premise and original fields, real projector/entry dispatch, malformed usage and sealer's source/qualification/six-state failure controls. Actual canonical source-only CLI with broad archive physically absent consumes0; full23758B formatted module SHA256f02c832f57957be552c7a230dbf4d89b36836f0f99f0e5b209dd56aaf658055c equals the complete independently retrieved original narrow-patch module. Rustfmt0 and all six native Git operations0;11 own Python source inputs fingerprinted; no crates diff. Actual fixed no-argument CLI consumes2 with usage and no Traceback, closing the owned P2. Full actual commands/results and source receipt: target/adjudication-consumer-release-mph1afu3/native.json and source.json. Earlier cold success remains target/adjudication-consumer-migration-n7urx21e; final follows staged-review restoration of the original1056-line invariant and another focused3/OK. No implementation edit follows final checks.
 - [x] **LOCKSTEP / CUSTODY** — tree/index and MEMORY advance to .4.4. All three broad-archive readers now regenerate source and exact projections; restore only the byte-exact existing archive for its immediate removal owner. Source images/diffs/receipts/logs remain ignored on this volume. No memory-intensive job, PG, VM or provider work; all own children consumed. Mandatory staged review/artifact/hooks/brief-clear boundary precedes archive removal.
 - Commit: REASONBRAID-POLICY-0033 (leaf GENERATED-ARTIFACTS.3.2.3.3.4.3).
+
+
+## Change record — GENERATED-ARTIFACTS.3.2.3.3.4.4
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0034 | Retire the broad-node generated archive after its consumer closure
+- Behavior: Untrack/delete and ignore the generated R0747 broad-node diff after source recovery and all three consumers migrate. Remove obsolete restore commands and current-retention wording. Close parent .3.2.3.3.4 and advance to narrowed node revocation .5.
+- Limits: Source/mechanical/projection/formatting qualification only; no Rust compilation, PostgreSQL, production mutation, historical full-proof replay or publication/history rewrite. Nine other patch outputs and remaining artifact/history repair stay owned. Historical native results are unchanged and not recreated.
+- Documentation: current
+- [x] **REPRODUCE / ROOT CAUSE** — the broad diff remained tracked solely while its original-source recovery and three readers were repaired. All source/consumer leaves now pass without it; current README still offers reverse commands for the retired path and claims raw output remains retained without a fresh custody replay. Replace those with the current recipe and explicit historical observations.
+- [x] **FIX / ADDRESSED** — preserve a HEAD-verified local original only under ignored target storage, remove the tracked archive and declare its retired destination in .gitignore. Current canonical/producer/book usage describes source regeneration and all three migrated readers, with old native custody framed historically. Mark .4.4/parent .4 done; tree/index/MEMORY advance together.
+- [x] **NO REGRESSION / FOCUSED CHECK** — with the archive permanently absent, actual canonical admin_node_recipe CLI consumes0 and reproduces all42614 published bytes SHA2568913820bcd82f5e82d75adfd8b7d3fe639ca825796cd349813b99b9511f52ac4, plus raw42615B SHA256261985f47543231808dc5f80aeea51c78a6b0541e2d2bd4db4878c2089e5d509. Both prune setup --source-only CLIs and adjudication --source-only CLI each consume0; each complete formatted module equals its independently retrieved original: prune24646B/SHA2565562cea422d6786227bda5b096229d329c35b67c75e6aba3991ec6a3a99fbc5f, adjudication23758B/SHA256f02c832f57957be552c7a230dbf4d89b36836f0f99f0e5b209dd56aaf658055c. Each receipt is qualified within its declared source-only scope; every six-step Git reconstruction returns0, all three rustfmt runs return0, and no crates diff appears. Complete four-command/native results and per-entry receipts: target/broad-node-removal-91o2tnsm/native.json, baseline.json, prune_legacy.json, prune_git.json and adjudication.json. No implementation code changes in this leaf; previous focused Python controls remain green at their commits.
+- [x] **LOCKSTEP / CUSTODY** — all three Python readers no longer name/read the broad patch; its absence is exercised through their actual entry points. Original/output diffs, source images, receipts and logs remain ignored on this volume. No memory-intensive job, PG, VM or provider work; all own children consumed. Mandatory staged review/artifact/hooks/brief-clear boundary precedes the next producer.
+- Commit: REASONBRAID-POLICY-0034 (leaf GENERATED-ARTIFACTS.3.2.3.3.4.4).

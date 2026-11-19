@@ -156,9 +156,10 @@ every state. The ignored receipt fingerprints the authored fixture and both
 forms. This adds no Rust compilation, PostgreSQL or production qualification.
 Fresh native replay requires separately owned historical build/schema setup.
 Both prune consumers and adjudication now regenerate source and their exact
-four-case projections without the archive. Final removal follows immediately
-under GENERATED-ARTIFACTS.3.2.3.3.4.4. The original measurements below remain
-historical.
+four-case projections without the archive. The broad generated patch is now
+untracked/ignored. A final cold run with it permanently absent confirms the
+exact original diff and all three complete projected modules. The original
+measurements below remain historical.
 
 Named original366 inputs and all13 historical producers were frozen before
 temporary controls. Candidate v2 freezes367 explicit own source/build/test/
@@ -170,9 +171,8 @@ reversal and every reapplied candidate matches its bank.
 
 Raw v2 producer:42615 bytes, SHA256
 261985f47543231808dc5f80aeea51c78a6b0541e2d2bd4db4878c2089e5d509,
-retained as target/peer_node_admin_retirement_baseline_v2_raw.patch. The immutable
-published docs/tasks/artifacts/peer-collab/admin_node_retirement_baseline.patch
-is42614 bytes, SHA256
+historically retained as target/peer_node_admin_retirement_baseline_v2_raw.patch.
+The regenerated published form is42614 bytes, SHA256
 8913820bcd82f5e82d75adfd8b7d3fe639ca825796cd349813b99b9511f52ac4.
 One blank context space alone is removed for archival whitespace; test payload
 is unchanged. Six actual archived reverse-check/reverse/apply-check/reapply/

@@ -2150,8 +2150,9 @@ python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/ad
 Shared R0748 helpers and preserved original combined-program inputs restore all
 28 cases and 40,715 source bytes. Both exact diff forms and six complete source
 states reproduce without reading the archive. The ignored receipt qualifies
-source/mechanics, with no new Rust/PostgreSQL replay. Prune/adjudication consumers
-are migrating before the generated archive is removed. The census provides
+source/mechanics, with no new Rust/PostgreSQL replay. All three prune/adjudication
+readers now regenerate source; the broad generated archive is untracked and
+ignored. The census provides
 bounded source evidence and concrete owners, with no wider runtime safety claim.
 
 Retirement and its later thread removals are separate commits. R0741 qualified

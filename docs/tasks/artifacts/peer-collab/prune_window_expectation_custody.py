@@ -1,8 +1,10 @@
 """Checked expectation custody for the R0758 seal and native-result readers."""
+import argparse
 import ast
 import json
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 
 import prune_window_expected_sources as sources
@@ -30,7 +32,7 @@ def collector_contract(original, current):
         raise ValueError('parseable original/current PG collector required') from error
     def imports(tree):
         return sorted(ast.dump(node) for node in tree.body if isinstance(node, (ast.Import, ast.ImportFrom)))
-    additions = ast.parse('import argparse\nimport sys\nimport prune_window_expectation_custody as expectations\n')
+    additions = ast.parse('import prune_window_expectation_custody as expectations\n')
     if imports(after) != sorted([*imports(before), *imports(additions)]):
         raise ValueError('only original imports and declared collector entry dependencies allowed')
     def functions(tree):
@@ -50,6 +52,9 @@ def collector_contract(original, current):
         if (ast.dump(new[name].args) != ast.dump(ast.parse(signature).body[0].args)
                 or new[name].decorator_list or new[name].returns is not None or getattr(new[name], 'type_params', [])):
             raise ValueError('bounded collector function signature required')
+    entry_function = ast.parse('def main(arguments=None):\n    return expectations.entry(ROOT, run, arguments)\n').body[0]
+    if ast.dump(new['main']) != ast.dump(entry_function):
+        raise ValueError('exact checked-window entry delegation required')
     def assignment(node, name):
         return (isinstance(node, ast.Assign) and len(node.targets) == 1
                 and isinstance(node.targets[0], ast.Name) and node.targets[0].id == name)
@@ -82,7 +87,8 @@ def collector_contract(original, current):
         raise ValueError('collector import must not read native custody or execute jobs')
     return {'helpers': sorted(old), 'native_statements': len(native), 'expectation_guards': 1,
         'terminal_raise_to_return': 1,
-        'scope': 'Complete original native collector AST, exact undecorated helper source and declared imports; one pre-environment input guard and terminal return bridge only. No PG execution.'}
+        'entry_delegate': 'expectations.entry(ROOT, run, arguments)',
+        'scope': 'Complete original native collector AST, exact undecorated helper source, declared imports and fixed whole-main delegation; one pre-environment input guard and terminal return bridge only. No PG execution.'}
 
 
 def collector_source(root):
@@ -181,3 +187,17 @@ def prepare(root, destination):
             json.dump(receipt, stream, indent=2, sort_keys=True)
             stream.write('\n')
     return receipt
+
+
+def entry(root, controller, arguments=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--expectations-only', metavar='target/FRESH/custody.json')
+    args = parser.parse_args(arguments)
+    try:
+        if args.expectations_only is not None:
+            print(json.dumps(prepare(root, args.expectations_only), sort_keys=True))
+            return 0
+        return controller()
+    except (OSError, ValueError, AssertionError, subprocess.SubprocessError) as error:
+        print(f'checked-window collector refused: {error}', file=sys.stderr)
+        return 1

@@ -2098,8 +2098,10 @@ python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/pr
 
 Version-2 custody also checks the collector's exact undecorated hash/save helpers
 and all18 original native statements against named R0758 source. Imports must
-match the original declarations plus only the reviewed argparse/sys/custody
-entry dependencies; undeclared, duplicate, missing or rebinding imports refuse. The bounded bridge adds
+match the original declarations plus only the custody dependency; undeclared,
+duplicate, missing or rebinding imports refuse. The whole new main function is
+a fixed delegation to the checked custody helper, which owns scoped/native
+dispatch. A no-op, bypass or extra entry statement refuses. The bounded bridge adds
 one expectation guard after bank loading and changes its terminal process exit
 to a return. Importing the collector reads no native custody and starts no job.
 Native launch refuses stale or changed expectations before environment/run setup;

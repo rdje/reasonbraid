@@ -90,8 +90,10 @@ the map instead of reading a fixed JSON. Shared gate functions remain exact.
 Failed or changed input/custody cannot qualify; no fresh native bank or new
 result follows. Collector/retry also expose --expectations-only. Version-2
 custody checks all18 original native collector statements, exact undecorated
-hash/save helpers and the original imports plus reviewed argparse/sys/custody
-entry dependencies, allowing only one post-bank-load expectation guard and terminal
+hash/save helpers and the original imports plus only the custody dependency.
+The entire new main is a fixed one-call delegation to the checked helper, which
+owns scoped/native dispatch; no-op/bypass/extra entry bodies refuse. The native
+body allows only one post-bank-load expectation guard and terminal
 raise-to-return bridge. Module import reads no native bank and starts no job.
 Launch validates custody before environment/run setup; retry checks both banks
 and identical expectation custody before original lifecycle/inverse evidence.

@@ -46,6 +46,7 @@ class PruneWindowCollectorControls(unittest.TestCase):
         self.assertEqual(contract['native_statements'], 18)
         self.assertEqual(contract['expectation_guards'], 1)
         self.assertEqual(contract['terminal_raise_to_return'], 1)
+        self.assertEqual(contract['entry_delegate'], 'expectations.entry(ROOT, run, arguments)')
         self.assertEqual(self.receipt['format_version'], 2)
         self.assertEqual(self.receipt['collector_source'], contract)
         self.assertEqual(len(self.receipt['source_inputs']), 24)
@@ -71,10 +72,17 @@ class PruneWindowCollectorControls(unittest.TestCase):
             current + '\nimport os as pin\n',
             current + '\nfrom pathlib import Path as save\n',
             current + '\nimport os\n',
-            current.replace('import sys\n', '', 1),
+            current.replace('import time\n', '', 1),
             current.replace('import prune_window_expectation_custody as expectations', 'import os as expectations', 1),
             current + '\nrun()\n', current + '\n' + "def pin(path):\n    return {}\n",
-            current.replace('def run():', 'def run(unchecked=None):', 1)]
+            current.replace('def run():', 'def run(unchecked=None):', 1),
+            current.replace('return expectations.entry(ROOT, run, arguments)', 'return 0', 1),
+            current.replace('return expectations.entry(ROOT, run, arguments)', 'return run()', 1),
+            current.replace('return expectations.entry(ROOT, run, arguments)',
+                            'run()\n    return expectations.entry(ROOT, run, arguments)', 1),
+            current.replace('def main(arguments=None):', '@altered\ndef main(arguments=None):', 1),
+            current.replace('def main(arguments=None):', 'def main(arguments=None, unchecked=True):', 1),
+            current + '\nasync def main():\n    pass\n']
         for changed in faults:
             self.assertNotEqual(changed, current)
             with self.assertRaises(ValueError):
@@ -174,6 +182,10 @@ class PruneWindowCollectorControls(unittest.TestCase):
         self.assertEqual(ast.dump(before), ast.dump(after))
 
     def test_actual_scoped_entry_dispatch_and_usage_are_bounded(self):
+        with patch.object(collector, 'run', return_value=7) as launch, patch.object(custody, 'prepare') as prepare:
+            self.assertEqual(collector.main([]), 7)
+        launch.assert_called_once_with()
+        prepare.assert_not_called()
         for module, arguments in ((collector, ['--expectations-only']), (collector, ['unknown']),
                                   (retry, ['--register', '--expectations-only', 'target/fresh.json'])):
             with self.subTest(arguments=arguments), redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as refused:

@@ -5,13 +5,11 @@ samples are a declared observed cohort, not an exhaustive process-history proof.
 """
 from datetime import datetime, timezone
 from pathlib import Path
-import argparse
 import hashlib
 import json
 import os
 import subprocess
 import time
-import sys
 
 import prune_window_expectation_custody as expectations
 
@@ -121,17 +119,7 @@ def run():
 
 
 def main(arguments=None):
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--expectations-only', metavar='target/FRESH/custody.json')
-    args = parser.parse_args(arguments)
-    try:
-        if args.expectations_only is not None:
-            print(json.dumps(expectations.prepare(ROOT, args.expectations_only), sort_keys=True))
-            return 0
-        return run()
-    except (OSError, ValueError, AssertionError, subprocess.SubprocessError) as error:
-        print(f'checked-window collector refused: {error}', file=sys.stderr)
-        return 1
+    return expectations.entry(ROOT, run, arguments)
 
 
 if __name__ == '__main__':

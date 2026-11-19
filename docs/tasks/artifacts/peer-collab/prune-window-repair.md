@@ -136,14 +136,17 @@ python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/pr
 
 All four current expectation preflights use version-2 custody. It additionally
 checks the collector against named R0758 source: exact undecorated hash/save
-helpers, original imports plus only the reviewed argparse/sys/custody additions,
+helpers, original imports plus only the custody dependency,
 and all18 original native statements, with only one checked expectation guard after
 bank load and the final process exit moved to a return. Importing the collector
 defines functions and paths; it reads no native bank and launches no job.
 Changed/missing/duplicated/moved guards, changed native behavior or extra module
 execution refuse. Helper decorators, undeclared/duplicate/missing imports and
 import rebinding refuse as well; source-segment comparison alone is insufficient
-for those declarations. Native launch checks this custody before environment or
+for those declarations. The entire new main function is an exact one-call
+delegation to the custody helper; no-op/bypass/extra/decorated entry forms refuse.
+The helper owns scoped/native dispatch and preserves result/error handling.
+Native launch checks this custody before environment or
 run setup, preserving every original observer/raw/exit/cleanup predicate.
 
 Retry verification authenticates both banks before reading lifecycle evidence

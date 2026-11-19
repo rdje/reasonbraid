@@ -67,6 +67,17 @@ run-path borrow normalizations are explicit. The four wrappers select the same
 original orders. Projection records bind original fragments and the complete
 candidate separately before/after formatting.
 
+Current --source-only preparation also exercises the actual baseline writer.
+It reproduces all 25,267 patch bytes with the old archive absent, consumes the
+native diff result and preserves stdout/stderr/status, then checks six complete
+output states in addition to the six original-source states and rustfmt. The
+outer receipt records separate projection/output custody and the planned
+91-name expectation map. Full initialization writes only to ignored target
+storage; every baseline archive reader and sealer follows the checked bank path.
+The sealer binds recorded source images, raw outputs and actual diff receipt.
+All native/custody prerequisites remain strict; this establishes no fresh full
+seal, Rust compilation or PostgreSQL replay. Old banks remain immutable.
+
 First preparation19674 consumes1/3da4fc before formatting or installing Rust
 source. Its selector finds Adjudicate in two different matches. The original
 bank, public legacy Git operations and four observer sources remain in sibling

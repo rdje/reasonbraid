@@ -13,7 +13,7 @@ import sys
 import time
 
 import admin_node_projection as source_preparation
-import adjudication_projection as projection_recipe
+import adjudication_baseline_outputs as baseline_outputs
 
 ROOT = Path(__file__).resolve().parents[4]
 OUT = ROOT / 'target/peer_adjud_r0759/original'
@@ -21,7 +21,7 @@ ART = ROOT / 'docs/tasks/artifacts/peer-collab'
 BASE = 'c77b0cd28e028791a6f1bf3bc00a092f09ca43c8'
 MAIN = 'crates/reasonbraid-server/tests/administrative_effects.rs'
 MODULE = 'crates/reasonbraid-server/tests/support/admin_adjudication_retirement_baseline.rs'
-ARCHIVE = 'docs/tasks/artifacts/peer-collab/admin_adjudication_retirement_baseline.patch'
+ARCHIVE = 'target/peer_adjud_r0759/original/admin_adjudication_retirement_baseline.patch'
 APPEND = b'\n#[path = "support/admin_adjudication_retirement_baseline.rs"]\nmod admin_adjudication_retirement_baseline;\n'
 
 
@@ -41,6 +41,10 @@ def verify(bank):
     for field in ('inputs', 'historical_producers', 'producers'):
         for name, expected in bank[field].items():
             assert pin((ROOT / name).read_bytes()) == expected, name
+
+
+def archive_path(bank):
+    return baseline_outputs.archive_path(ROOT, bank['archive'])
 
 
 def apply(directory, archive, flags, log):
@@ -78,7 +82,7 @@ def prepare():
                'adjudication_controls.py', 'prune_baseline_projection.py', 'prune_historical_controls.py',
                'prune_readbacks.py', 'duplicate_replay_readbacks.py', 'prune_repaired_expected_results.json']
     producers = {(ART / name).relative_to(ROOT).as_posix(): pin((ART / name).read_bytes()) for name in sources}
-    producers.update(source_preparation.producer_inputs(ROOT))
+    producers.update(baseline_outputs.producer_inputs(ROOT))
     OUT.mkdir(parents=True)
     original = dict(base=BASE, inputs=inputs, historical_producers=history, producers=producers)
     save('original_inputs.json', original)
@@ -101,23 +105,10 @@ def prepare():
     assert result.returncode == 0
     candidate = formatted.read_bytes()
     old = (ROOT / MAIN).read_bytes()
-    for directory, contents in [('before_tree', {MAIN: old}), ('after_tree', {MAIN: old + APPEND, MODULE: candidate})]:
-        for name, data in contents.items():
-            path = OUT / directory / name
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(data)
-    command = ['git', 'diff', '--no-index', '--binary', '--src-prefix=a/', '--dst-prefix=b/', 'before_tree', 'after_tree']
-    result = subprocess.run(command, cwd=OUT, capture_output=True)
-    assert result.returncode == 1 and not result.stderr
-    (OUT / 'generated_raw.patch').write_bytes(result.stdout)
-    patch = result.stdout
-    for prefix in (b'a/before_tree/', b'a/after_tree/', b'b/before_tree/', b'b/after_tree/'):
-        patch = patch.replace(prefix, prefix[:2])
-    (OUT / 'executed_raw.patch').write_bytes(patch)
-    lines = patch.splitlines(keepends=True)
-    blanks = [i for i, line in enumerate(lines) if line == b' \n']
-    patch = b''.join(b'\n' if line == b' \n' else line for line in lines)
-    (ROOT / ARCHIVE).write_bytes(patch)
+    generated = baseline_outputs.write_outputs(ROOT, Path(ARCHIVE), old, candidate)
+    save('archive_generation.json', generated)
+    patch = baseline_outputs.archive_path(ROOT, generated['archive']).read_bytes()
+    blanks = generated['blank_context_markers_removed']
     replay = OUT / 'current_replay'
     path = replay / MAIN
     path.parent.mkdir(parents=True)
@@ -128,13 +119,8 @@ def prepare():
     for flags in (['--reverse', '--check'], ['--reverse']):
         apply(replay, ARCHIVE, flags, operations)
     assert path.read_bytes() == old and not (replay / MODULE).exists()
-    expected = json.loads((ART / 'prune_repaired_expected_results.json').read_text())
-    assert len(expected) == 87 and set(expected.values()) == {'ok'}
-    wrappers = re.findall(r'async fn (case_7_\w+)\(\) \{\s*run\(Order::(\w+)\)\.await;', candidate.decode())
-    assert len(wrappers) == 4 and {order for _, order in wrappers} == {'Live', 'FreshRetired', 'QueuedRetired', 'EarlierAction'}
-    for name, order in wrappers:
-        expected['admin_adjudication_retirement_baseline::' + name] = 'FAILED' if order in ('QueuedRetired', 'EarlierAction') else 'ok'
-    assert len(expected) == 91
+    expected = baseline_outputs.expected_results(
+        json.loads((ART / 'prune_repaired_expected_results.json').read_text()), candidate)
     controls = runpy.run_path(str(ART / 'adjudication_controls.py'))['controls'](OUT, expected)
     verify(original)
     (ROOT / MAIN).write_bytes(old + APPEND)
@@ -158,7 +144,7 @@ def prepare():
 def run():
     bank = json.loads((OUT / 'baseline_inputs.json').read_text())
     verify(bank)
-    assert pin((ROOT / ARCHIVE).read_bytes()) == {k: bank['archive'][k] for k in ('bytes', 'sha256')}
+    archive_path(bank)
     before = set(json.loads((OUT / 'before_runs.json').read_text()))
     assert before == {path.name for path in (ROOT / 'target/pg-tests').glob('run-*')}
     assert not (OUT / 'result.json').exists() and not (OUT / 'pg.log').exists()
@@ -238,7 +224,7 @@ def qualify():
     assert started['bank'] == pin((OUT / 'baseline_inputs.json').read_bytes())
     assert started['command'] == ['bash', 'scripts/run_pg_tests.sh', 'administrative_effects']
     assert started['environment'] == bank['environment']
-    assert pin((ROOT / ARCHIVE).read_bytes()) == {k: bank['archive'][k] for k in ('bytes', 'sha256')}
+    archive_path(bank)
     raw, outer = ((OUT / name).read_bytes() for name in ('command-1.log', 'pg.log'))
     def complete(result, actual):
         assert result['public_returncode'] == actual['exit_code'] == 101 and actual['consumed'] is True
@@ -314,10 +300,10 @@ def restore():
     original = json.loads((OUT / 'original_inputs.json').read_text())
     candidate = json.loads((OUT / 'baseline_inputs.json').read_text())
     verify(candidate)
-    assert pin((ROOT / ARCHIVE).read_bytes()) == {k: candidate['archive'][k] for k in ('bytes', 'sha256')}
     operations = []
+    archive = archive_path(candidate).relative_to(ROOT).as_posix()
     for flags in (['--reverse', '--check'], ['--reverse'], ['--check'], [], ['--reverse', '--check'], ['--reverse']):
-        result = subprocess.run(['git', 'apply', *flags, ARCHIVE], cwd=ROOT, capture_output=True, text=True)
+        result = subprocess.run(['git', 'apply', *flags, archive], cwd=ROOT, capture_output=True, text=True)
         operations.append(dict(flags=flags, returncode=result.returncode, stdout=result.stdout, stderr=result.stderr))
         save('restoration_operations.json', operations)
         assert result.returncode == 0
@@ -345,7 +331,7 @@ def final():
     assert restored['candidate_bank'] == pin((OUT / 'baseline_inputs.json').read_bytes())
     assert len(restored['public_git_operations']) == 6
     assert all(row['returncode'] == 0 for row in restored['public_git_operations'])
-    assert pin((ROOT / ARCHIVE).read_bytes()) == {k: candidate['archive'][k] for k in ('bytes', 'sha256')}
+    archive_path(candidate)
     qualified = json.loads((OUT / 'verified.json').read_text())
     closed = json.loads((OUT / 'native_closed.json').read_text())
     assert qualified['returncode'] == closed['returncode'] == 0 and not closed['remaining']
@@ -365,8 +351,7 @@ def final():
 
 
 def source_only(destination):
-    return source_preparation.prepare(ROOT, Path(destination), projection_recipe.project,
-                                      'docs/tasks/artifacts/peer-collab/adjudication_projection.py')
+    return baseline_outputs.prepare(ROOT, Path(destination))
 
 
 def main(arguments):

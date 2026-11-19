@@ -42,19 +42,29 @@ python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/ad
 
 The current mode requires no old proof bank. It regenerates the original source
 and six complete standalone Git states, projects four adjudication cases with
-its exact frozen historical lexer, then consumes rustfmt. Cold execution with
-the broad archive absent reproduces all 23,758 bytes of the original formatted
-module. The ignored receipt fingerprints the projector and explicit own source
-closure. Failure never qualifies; existing destinations refuse overwrite.
-It modifies no production source and establishes no Rust compilation,
-PostgreSQL, provider, journal or historical full-proof replay. Common helper
-blocks remain byte-identical before formatting.
+its exact frozen historical lexer, then consumes rustfmt. It reproduces all
+23,758 original module bytes before calling the same native writer as full
+preparation. The writer retains its actual diff exit/stdout/stderr, normalizes
+only path prefixes/blank context, and writes the exact 25,267-byte patch under
+ignored target storage. Six further complete Git states verify that output.
+The outer receipt records `projection_receipt`, `outputs`, `output_mechanics`
+and the planned 91-name population (89 ok/two desired FAILED). It fingerprints
+the explicit source/expectation inputs before and after generation. Failure
+never qualifies; existing destinations refuse overwrite. This mode modifies no
+production source and establishes no Rust compilation, PostgreSQL, provider,
+journal or historical full-proof replay. Common helpers remain exact before
+formatting.
 Selected request/setup/assertion fragments retain their original tokens and
 relative indentation; insertion shifts their outer indentation and removes the
 unselected branches. The four original wrappers select the same orders.
 Structured observations, serde derives and three inherited redundant path
-borrows are the additional adjustments. The current-base replay archive is
-`docs/tasks/artifacts/peer-collab/admin_adjudication_retirement_baseline.patch`.
+borrows are the additional adjustments. Full preparation now writes the archive
+to `target/peer_adjud_r0759/original/admin_adjudication_retirement_baseline.patch`.
+Every baseline run/qualification/restoration/final reader and the sealer follows
+the bank's archive entry, requiring a regular same-volume target file with the
+exact fingerprint. The sealer binds the writer's recorded source trees, raw
+outputs and actual diff receipt; it preserves the original broad-source checks.
+The old tracked archive remains only until other consumers finish migration.
 
 Historical full-run stages from the repository root, executed sequentially:
 

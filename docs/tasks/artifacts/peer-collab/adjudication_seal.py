@@ -27,19 +27,32 @@ def main():
         (OUT / 'r0747_original_controls.rs').read_text())
     assert projected.encode() == (OUT / 'candidate_unformatted.rs').read_bytes()
     assert report == json.loads((OUT / 'projection.json').read_text())
-    assert (ROOT / helpers['MAIN']).read_bytes() == (OUT / 'before_tree' / helpers['MAIN']).read_bytes() + helpers['APPEND']
-    assert (OUT / 'after_tree' / helpers['MAIN']).read_bytes() == (ROOT / helpers['MAIN']).read_bytes()
-    assert (OUT / 'after_tree' / helpers['MODULE']).read_bytes() == module
-    assert pin((ROOT / helpers['ARCHIVE']).read_bytes()) == {key: bank['archive'][key] for key in ('bytes', 'sha256')}
+    generated = json.loads((OUT / 'archive_generation.json').read_text())
+    outputs = helpers['baseline_outputs']
+    before = outputs.source_image(ROOT, generated, 'before', helpers['MAIN'])
+    after = outputs.source_image(ROOT, generated, 'after', helpers['MAIN'])
+    fixture = outputs.source_image(ROOT, generated, 'after', helpers['MODULE'])
+    assert (ROOT / helpers['MAIN']).read_bytes() == before.read_bytes() + helpers['APPEND']
+    assert after.read_bytes() == (ROOT / helpers['MAIN']).read_bytes()
+    assert fixture.read_bytes() == module
+    assert generated['archive'] == bank['archive']
+    assert generated['native_diff']['returncode'] == 1
+    native_diff = outputs.regular_target(ROOT, Path(generated['native_receipt']['path']))
+    assert json.loads(native_diff.read_text()) == generated['native_diff']
+    helpers['archive_path'](bank)
     with (OUT / 'baseline_inputs_preseal.json').open('xb') as stream:
         stream.write(raw)
     names = ['baseline_inputs_preseal.json', 'original_source_regeneration.json',
              'r0747_original_controls.rs', 'projection.json',
              'candidate_unformatted.rs', 'candidate.rs', 'rustfmt.log', 'rustfmt_result.json',
-             'generated_raw.patch', 'executed_raw.patch', 'replay_operations.json',
+             'archive_generation.json', 'replay_operations.json',
              'controls.json', 'historical_rows.json', 'synthetic_native.log']
     for name in names:
         path = OUT / name
+        bank['producers'][path.relative_to(ROOT).as_posix()] = pin(path.read_bytes())
+    for label in ('generated_raw', 'executed_raw', 'native_receipt'):
+        path = outputs.regular_target(ROOT, Path(generated[label]['path']))
+        assert outputs.pin_file(ROOT, path) == generated[label]
         bank['producers'][path.relative_to(ROOT).as_posix()] = pin(path.read_bytes())
     for path in (Path(__file__).resolve(), ROOT / 'target/peer_node_admin_retirement_proof.json'):
         bank['producers'][path.relative_to(ROOT).as_posix()] = pin(path.read_bytes())

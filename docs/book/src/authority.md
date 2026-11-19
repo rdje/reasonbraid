@@ -1913,10 +1913,16 @@ python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/ad
 ```
 
 The current mode regenerates source, uses the frozen original lexer, and
-reproduces all 23,758 formatted bytes. Six complete Git states and rustfmt pass;
-the ignored receipt fingerprints source/projector inputs. It needs no old proof
-bank and modifies no production source. This is source/projection/formatting
-qualification, with no new Rust/PostgreSQL or historical full-proof replay.
+reproduces all 23,758 formatted bytes. It then runs the actual baseline writer,
+producing the exact 25,267-byte patch under target storage and retaining the
+native diff status and raw output. Six original-source states, rustfmt and six
+output states pass. The outer receipt fingerprints source/expectation inputs,
+records separate projection/output custody and derives the planned 91-name map.
+It needs no old proof bank and modifies no production source. Every baseline
+archive reader and sealer now checks the bank's target path and fingerprint;
+the sealer also binds the writer's source images, raw outputs and actual diff
+receipt. This is source/projection/formatting/archive verification, with no new
+Rust/PostgreSQL result or full historical seal/replay. Old banks stay immutable.
 
 These fixtures record a stored administrative verdict. The attempt stays open;
 a node applies it at its next handshake as described in [the operator

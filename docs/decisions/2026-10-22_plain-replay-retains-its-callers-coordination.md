@@ -47,9 +47,8 @@ R0747 already qualifies the two plain replay lifetime races through public HTTP:
 a queued request can apply after its foreign calling role retires, and an
 earlier admitted request fails to retain that caller's retirement coordination
 through its effect commit. The live and fresh-retired counterparts pass.
-The full seven-kind producer remains unchanged in
-docs/tasks/artifacts/peer-collab/admin_node_retirement_baseline.patch; its
-42614-byte SHA256 is
+The full seven-kind source regenerates through admin_node_recipe.py; its
+published42,614-byte fingerprint remains
 8913820bcd82f5e82d75adfd8b7d3fe639ca825796cd349813b99b9511f52ac4.
 The original qualification and exact fixture limits remain in
 docs/decisions/2026-10-06_node-administration-caller-retirement-baseline.md.
@@ -85,25 +84,33 @@ journal, a real handshake or a billing outcome. The replay assertions preserve
 every inbox field except the five existing mutation fields and bind the new
 cursor to the durable high-water row and the response/admission/effect times.
 
-The narrower frozen producer is
-docs/tasks/artifacts/peer-collab/admin_plain_replay_retirement_baseline.patch,
-25774 bytes, SHA256
-1ec35117968461b76dd037e6753bdaf55ea56d969f95a3c2d10c50aea59986c5.
-Public reverse-check and isolated forward-check/apply/reverse-check/reverse all
-exit 0. Reconstructed main/module bytes match the frozen baseline, and the
-isolated original is restored. One blank context space is normalized from the
-raw patch without changing the Rust payload. The original 506 input records
-remain exact except the intended effects include; the new module brings the
-native baseline bank to 507. Production inputs are unchanged.
-
-Retrieve this patch before switching to the named original in a task-owned
-checkout on the repository volume, with the published dependency setup:
+The generated narrower diff is untracked. Recover the exact original program
+and run its historical source-preservation checker:
 
 ```bash
-git apply --check docs/tasks/artifacts/peer-collab/admin_plain_replay_retirement_baseline.patch
-git apply docs/tasks/artifacts/peer-collab/admin_plain_replay_retirement_baseline.patch
-RB_DEMO=0 bash scripts/run_pg_tests.sh administrative_effects
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/admin_plain_replay_recipe.py target/FRESH-plain-replay/baseline.patch
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/plain_replay_source_identity.py --from-git target/FRESH-plain-replay/source.json
 ```
+
+The original 643-line/24,287-byte program is an exact prefix of authored R0753.
+The recipe keeps its structured observations and excludes only later controls
+with Shared holders. It registers the module against DOC0287. Cold generation with
+the archive absent reproduces all 25,774 published bytes, SHA256
+`1ec35117968461b76dd037e6753bdaf55ea56d969f95a3c2d10c50aea59986c5`;
+the raw 25,775-byte form has one additional blank context space. Six standalone
+Git operations verify the complete original/expanded suite and module extent,
+including deletion/recreation.
+
+The source checker also regenerates its controls instead of retrieving an old
+patch blob. Its explicit --from-git mode checks the DOC0288/R0753 authored pair
+and refuses all eight existing copied-source faults. The 4,946-byte mutation
+body and complete 24,287-byte original-control prefix remain exact. No arguments
+retains the current-checkout check, intended only at the R0753 checkpoint;
+later sibling changes deliberately refuse. Fresh ignored receipts pin selected
+sources and keep failed checks unqualified even when Git mechanics succeeded.
+Neither command compiles Rust, runs PostgreSQL, mutates production source or
+qualifies current later code. Fresh native replay requires separately owned
+historical build/schema setup. The native observations below remain historical.
 
 ## Consumed original result and restoration
 
@@ -222,15 +229,17 @@ native population. Invocation and limits are in that directory's README.md.
 The three Shared cases retain their native assertions; the independent snapshot
 reader covers the original four lifetime cases.
 
-The companion plain_replay_source_identity.py independently verifies the source
-preservation boundaries against retained Git base2dd25f45, instead of trusting
-the cached source bank. Public Git check/apply/reverse-check/reverse reconstructs
-the original four-case producer in exclusive repository-local scratch and
-restores it exactly. The original4946B body, sibling code, HTTP source outside
-the new error mapping, existing re-exports, ordinary test source and24287B
-four-case prefix remain exact. Eight declared copied-source mutants are refused;
-these are source-checker controls, not additional native tests. Full report:
+The companion plain_replay_source_identity.py independently verifies the narrow
+preservation boundaries against DOC0288. Its maintained archive-free invocation
+above rechecks the named DOC0288/R0753 own-source pair, including original4946B
+body, sibling code, HTTP source outside the new error mapping, existing exports,
+ordinary test source and24287B original prefix. All eight copied-source faults
+refuse. Those are source-checker controls, not new PostgreSQL tests or a claim
+about later sibling repairs. The originally qualified R0753 checker invocation
+and its four archive-based Git operations remain historical at
 target/peer_plain_replay_r0753/repair/source_identity_final.log (actual exit0).
+Current receipts instead retain six regenerated-source operations and explicit
+source/producer pins, with no old patch-blob dependency.
 
 The complete command log is 616751 bytes, SHA256c55ab919464cb54549368200fc15898b12f32dbdcf32be42c04da4f699be8b38. It occurs exactly once in the 617079-byte outer log, SHA256e7a50d22dbb5accdee2c214d5f8e056eaaa4c5341f4c4b50c7b0a8022eea8e42. All507 source/control inputs and three historical producers remain exact. Native collector14988 consumes0 and retains34 sampled identities; all are absent, port50848 refuses61 and the successful cluster target/pg-tests/run-kwz6thf0 is removed. This is sampled closure, not an exhaustive process-history claim.
 

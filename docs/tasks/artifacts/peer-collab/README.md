@@ -61,24 +61,36 @@ Historical native results, retained local custody and limits:
 
 ## Historical administrative baselines
 
-The plain replay repair preserves its narrower original producer as
-`docs/tasks/artifacts/peer-collab/admin_plain_replay_retirement_baseline.patch`,
-owned by `PEER-COLLAB.4.3.2.2.2.3.20.6.4.2.1.1` (DOC-0288 baseline for R0753), named base
-`b66453830b8e70a7dbe20c4d23ee280a71bb8355`. It promotes only the four plain replay
-orders from R0747 through the qualified R0750 fixture structure. Its25774-byte
-SHA256 is 1ec35117968461b76dd037e6753bdaf55ea56d969f95a3c2d10c50aea59986c5;
-the25775-byte raw diff has one additional blank context space, with the same
-Rust payload. Public reverse-check/local forward-check/apply/reverse-check/
-reverse exit0, exact reconstructed main/module bytes and restored copies.
-Retrieve/apply it separately at that base in a task-owned checkout with the
-published dependency setup, then run
-`RB_DEMO=0 bash scripts/run_pg_tests.sh administrative_effects`.
-The narrower original native baseline consumes101:68pass/exact two intended
-race failures, all66 prior tests pass, zero ignored or filtered. Four readbacks,
-12 copied reader mutants, source507/history3/raw-once/native sampled closure
-qualify; all506 originals are restored and the known-failing controls remain
-only in the archive. No production repair is applied. The fixture has a stored quarantine and NULL
-work-admission metadata, not runnable work/provider/billing evidence.
+The plain replay repair's narrower experiment and source-preservation checker
+use authored source, owned by `PEER-COLLAB.4.3.2.2.2.3.20.6.4.2.1.1`
+(DOC0288 baseline for R0753), named original
+`b66453830b8e70a7dbe20c4d23ee280a71bb8355`:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/admin_plain_replay_recipe.py target/FRESH-plain-replay/baseline.patch
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/plain_replay_source_identity.py --from-git target/FRESH-plain-replay/source.json
+```
+
+All 643 original lines/24,287 bytes are an exact prefix of authored R0753; later
+Shared-holder controls alone are excluded. The recipe reproduces all 25,774
+published diff bytes, SHA256
+`1ec35117968461b76dd037e6753bdaf55ea56d969f95a3c2d10c50aea59986c5`;
+raw 25,775 bytes retain one additional blank context space. Six standalone Git
+operations verify complete source/extent states. The source checker regenerates
+controls too, compares the named DOC0288/R0753 own-source pair, preserves the
+4,946-byte replay body and refuses eight copied-source faults. No arguments
+keeps its narrow current-checkout behavior for R0753; later siblings refuse.
+Receipts remain ignored and failed source checks cannot qualify from mechanical
+success alone. No old patch blob, Rust compilation, PostgreSQL or production
+mutation is used. Fresh native results need separately owned historical
+build/schema setup.
+
+The original native baseline consumed101:68 passes/exactly two intended race
+failures, all66 prior tests passing, zero ignored/filtered. Its four readbacks,
+12 reader faults and native closure remain historical. The stored quarantine
+and NULL work-admission metadata establish no runnable work/provider/billing
+result. The generated archive is untracked/ignored; the repaired ordinary
+suite's existing qualification remains separate.
 Current qualification:
 `docs/decisions/2026-10-22_plain-replay-retains-its-callers-coordination.md`.
 

@@ -2,8 +2,8 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: REASONBRAID-POLICY-0036 (this commit).
-- active_work_unit: `GENERATED-ARTIFACTS` → frontier `.3.2.3.3.7` (`pending`).
-- next_action: Recover DOC0288 plain-replay experiment and plain_replay_source_identity consumer under .3.2.3.3.7; quarantine .6 source/mechanics and historical header format complete; narrow node-revoke recipe/source mechanics .5 complete; broad producer/three-consumer closure .4 complete; remaining administrative producer/consumer closures are split; recruitment patch migration is complete; prune/fcntl/retry families follow; expectation maps and remaining baseline classifications .3.2.4/.3.2.5 follow; response strictness .2.6, history retrieval .4.1/.4, warnings .6.1, locality .6.2 and full verification .6 follow. Resume saved PEER-COLLAB rotation-preview repair afterward.
+- latest_commit: REASONBRAID-POLICY-0037 (this commit).
+- active_work_unit: `GENERATED-ARTIFACTS` → frontier `.3.2.3.3.8` (`pending`).
+- next_action: Recover DOC0293 possible-duplicate replay and duplicate_replay_source_identity consumer under .3.2.3.3.8; plain-replay .7 recipe/source-pair checker complete; quarantine .6 source/mechanics and historical header format complete; narrow node-revoke recipe/source mechanics .5 complete; broad producer/three-consumer closure .4 complete; remaining administrative producer/consumer closures are split; recruitment patch migration is complete; prune/fcntl/retry families follow; expectation maps and remaining baseline classifications .3.2.4/.3.2.5 follow; response strictness .2.6, history retrieval .4.1/.4, warnings .6.1, locality .6.2 and full verification .6 follow. Resume saved PEER-COLLAB rotation-preview repair afterward.
 - in_flight_uncommitted: None after this commit.
 - blockers: Publication held by artifact remediation/history review. Published rewrite needs explicit coordination.

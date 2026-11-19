@@ -1579,6 +1579,19 @@ command API and ordering, and MCP writes. Both invocations retain the same
 remain separate runs. The retained focused snapshots recheck successfully, and
 the adjacent run's sampled processes, database port and cluster are closed.
 
+Recover the four original plain-replay controls and their source check:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/admin_plain_replay_recipe.py target/FRESH-plain-replay/baseline.patch
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/plain_replay_source_identity.py --from-git target/FRESH-plain-replay/source.json
+```
+
+The recipe reproduces all 25,774 published diff bytes and six complete Git
+states. The checker uses regenerated controls to compare the named DOC0288/R0753
+source pair and refuse all eight copied-source faults. Its ignored receipt
+qualifies that historical source contract, with no new Rust/PostgreSQL run or
+claim about later production code. The generated archive is untracked.
+
 These stored inbox fixtures have NULL work-admission metadata and establish no
 runnable dispatch, node journal, provider or billing result. Possible-duplicate
 replay, prune and adjudication retain their separate qualification and repair

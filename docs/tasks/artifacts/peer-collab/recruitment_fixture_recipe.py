@@ -37,7 +37,8 @@ def source_images(profiles, fixture, module, transform, *, placement='before_imp
 
 
 def generate(root, destination, *, base_unit, authored_unit, fixture, module, transform,
-             blank_context=True, placement='before_imports', main_source=PROFILES):
+             blank_context=True, placement='before_imports', main_source=PROFILES,
+             additional_fixtures=()):
     output = output_path(root, destination)
     receipt_path = output.with_suffix('.json')
     if output == receipt_path:
@@ -47,7 +48,11 @@ def generate(root, destination, *, base_unit, authored_unit, fixture, module, tr
     base, authored = resolve(root, base_unit), resolve(root, authored_unit)
     original = GitSources(root, base).read(main_source)
     authored_source = GitSources(root, authored).read(fixture)
-    before, after = source_images(original, authored_source, module, transform,
+    if len(set(additional_fixtures)) != len(additional_fixtures) or fixture in additional_fixtures:
+        raise ValueError('distinct additional authored fixture paths required')
+    additional = {name: GitSources(root, authored).read(name) for name in additional_fixtures}
+    compose = (lambda source: transform(source, additional)) if additional else transform
+    before, after = source_images(original, authored_source, module, compose,
                                   placement=placement, main_source=main_source)
     work = Path(tempfile.mkdtemp(dir=output.parent, prefix='recruitment-source-'))
     raw, published = support.tree_patch_from_sources(work, before, after, blank_context=blank_context)
@@ -56,6 +61,7 @@ def generate(root, destination, *, base_unit, authored_unit, fixture, module, tr
     (work / 'raw.patch').write_bytes(raw)
     receipt = {'base_revision': base, 'authored_revision': authored, 'authored_fixture_path': fixture,
                'authored_fixture': identity(authored_source),
+               'additional_authored_fixtures': {name: identity(body) for name, body in additional.items()},
                'before': {name: identity(body) for name, body in before.items()},
                'after': {name: identity(body) for name, body in after.items()},
                'raw_patch': identity(raw), 'published_patch': identity(published),

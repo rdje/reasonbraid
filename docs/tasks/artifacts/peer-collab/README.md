@@ -664,7 +664,7 @@ Apply this producer at its named base, never over future promoted controls.
 ## Revocation and breaker caller-retirement producer — R0744
 
 Owner: `PEER-COLLAB.4.3.2.2.2.3.20.5.1`. Original source:
-`fcd25ebfae8a3a591bdcc1bad47fde5fd9d01eb0`. The immutable patch is23594 bytes,
+`fcd25ebfae8a3a591bdcc1bad47fde5fd9d01eb0`. The regenerated original patch is23594 bytes,
 SHA256 `ed73a06551aba01a9b395efe575d26ca053df86ad9ac8d4cc22ca171da787202`.
 It adds sixteen public controls to the existing administrative-effects suite:
 grant revoke, boundary revoke, breaker arm and breaker reset, each with a live
@@ -675,32 +675,36 @@ actual B HTTP retirement, not revocation of the selected A grant or boundary.
 Reset's established fixture arms over HTTP then trips the latch directly;
 its setup effect belongs to A's Human, outside the controlled role-actor rows.
 
-Reproduce only on the named original source, in a disposable project-local
-workspace after committing any current leaf:
+Reconstruct the original sixteen-case experiment without a stored patch:
 
 ```bash
-git apply --check docs/tasks/artifacts/peer-collab/admin_revoke_breaker_baseline.patch
-git apply docs/tasks/artifacts/peer-collab/admin_revoke_breaker_baseline.patch
-RB_DEMO=0 bash scripts/run_pg_tests.sh administrative_effects
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/admin_revoke_breaker_recipe.py target/FRESH-revoke-breaker/baseline.patch
 ```
 
-The test run must retain its complete output and consume its actual exit before
-interpreting the result. Actual run consumes101:34 pass/exactly eight desired failures,0 warnings,
+The recipe composes shared authored R0745 revocation and R0746 breaker source
+at R0746, restores their original combined population and weak refusal assertion,
+and preserves only the replaced hand-written holder-discovery statements in
+`admin_revoke_breaker_inputs.py`. Later same-tenant/audit controls are excluded.
+All 23,594 raw/published diff bytes reproduce without context normalization.
+Six standalone Git operations verify the complete original/expanded suite and
+new module extent, including deletion/recreation. The ignored receipt identifies
+both authored fixtures and qualifies source/mechanics only. No Rust compilation
+or PostgreSQL replay is added; fresh native results require separately owned
+historical build/schema setup.
+
+The original test run retained its full output and consumed its actual exit.
+Actual run consumes101:34 pass/exactly eight desired failures,0 warnings,
 ignored or filtered cases. All26 old controls plus four live/four fresh-retired
 positives pass. The preliminary router refuses fresh403/no receipt. For every
 verb, the queued action applies200 after B retirement200; the earlier admitted
 action fails to hold B retirement while its final A effect INSERT is blocked.
 Exact committed target/admission/effect/epoch snapshots and actual blocker edges
-qualify those races. Immediate P1 .20.5.2/.20.5.3 own repair. Source/custody:
+qualify those original races. R0745/R0746 subsequently qualify their bounded
+repairs, documented below. Historical source/custody:
 `target/peer_admin_revoke_breaker_proof.json`,364 original/365 producer inputs
 and12 prior immutable producers. Before launch, five actual reverse-check/
 reverse/apply-check/reapply/reverse-check commands pass; every original input
-is byte-exact during reversal. Restore after the baseline:
-
-```bash
-git apply --reverse --check docs/tasks/artifacts/peer-collab/admin_revoke_breaker_baseline.patch
-git apply --reverse docs/tasks/artifacts/peer-collab/admin_revoke_breaker_baseline.patch
-```
+is byte-exact during reversal.
 
 Final actual reverse-check/reverse0 restores all364 original inputs; the temporary
 module is absent. Full185373B outer/185026B command raw is pinned, observed10

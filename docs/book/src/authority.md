@@ -1143,10 +1143,18 @@ that parent remains active during B retirement.
 R0745 qualifies the revocation repair `.20.5.2` with complete principal guards
 and fresh eligibility. R0746 qualifies that coordination for both breaker
 branches with all ten new controls, strict lint and library regression passing. The original
-R0744 baseline restores its production sources and preserves an exact replay
-producer; its historical failures are unchanged by the later implementation. Other
-administrative families and ordinary commands retain their separate owners.
-Record and replay:
+R0744 baseline restores its production sources; its historical failures are
+unchanged by the later implementation. Regenerate the original experiment:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/admin_revoke_breaker_recipe.py target/FRESH-revoke-breaker/baseline.patch
+```
+
+The recipe recombines authored revocation/breaker controls and preserves their
+original holder-discovery source. All 23,594 diff bytes and six complete source
+states reproduce without a stored patch. The ignored receipt qualifies source
+and standalone mechanics, with no new Rust/PostgreSQL run. Other administrative
+families and ordinary commands retain their separate owners. Record and limits:
 `docs/decisions/2026-10-06_revocation-and-breakers-need-their-foreign-administrators-lifetime.md`.
 
 ### Issuing a node enrollment token

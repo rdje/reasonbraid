@@ -7,7 +7,7 @@ answers:
 ---
 # Revocation and breakers need their foreign administrator's lifetime
 
-- **Type:** qualified bounded public baseline; production repair pending
+- **Type:** qualified bounded historical baseline; subsequent R0745/R0746 repairs qualified below
 - **Owner:** `PEER-COLLAB.4.3.2.2.2.3.20.5.1`
 - **Work unit:** `REASONBRAID-REPAIR-0744`
 - **Date:** 2026-10-06
@@ -84,10 +84,25 @@ The selected A source stays unchanged during B retirement; B's own role grant
 is revoked and B's epoch advances once. Every held resource is released before
 these assertions.
 
-The exact original23594B patch is retained at
-`docs/tasks/artifacts/peer-collab/admin_revoke_breaker_baseline.patch`, SHA256
-`ed73a06551aba01a9b395efe575d26ca053df86ad9ac8d4cc22ca171da787202`.
-Replay and restoration commands: `docs/tasks/artifacts/peer-collab/README.md`.
+The generated diff is untracked. Regenerate the original experiment:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/admin_revoke_breaker_recipe.py target/FRESH-revoke-breaker/baseline.patch
+```
+
+The two authored R0745/R0746 fixtures at R0746 retain shared setup, requests,
+readbacks and the sixteen original cases. The recipe recombines both families,
+restores the original weaker refusal assertion and retains the replaced original
+holder-discovery statements as readable source in `admin_revoke_breaker_inputs.py`.
+Those statements are authored inputs, not an encoded patch or measured output.
+It registers the original module against the exact R0743 suite. Cold generation
+with the archive absent reproduces every 23,594 raw/published byte, SHA256
+`ed73a06551aba01a9b395efe575d26ca053df86ad9ac8d4cc22ca171da787202`,
+without context normalization. All six standalone Git operations pass with whole
+source/extent identities, including module deletion and recreation. The ignored
+receipt fingerprints both authored fixtures. This is source/mechanical recovery;
+no new Rust compilation, PostgreSQL or current production qualification follows.
+Fresh native replay requires separately owned historical build/schema setup.
 
 ## Root cause, impact and repair ownership
 

@@ -34,6 +34,7 @@ git_message_brief.txt
 /docs/tasks/artifacts/peer-collab/recruitment_close_role_retirement_baseline.patch
 /docs/tasks/artifacts/peer-collab/admin_role_retirement_baseline.patch
 /docs/tasks/artifacts/peer-collab/admin_settlement_baseline.patch
+/docs/tasks/artifacts/peer-collab/admin_revoke_breaker_baseline.patch
 # Current core schema exports; authored wire types and contract tests are sources.
 /crates/reasonbraid-core/schema/command-envelope.schema.json
 /crates/reasonbraid-core/schema/committed-event.schema.json

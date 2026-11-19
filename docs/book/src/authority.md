@@ -2001,8 +2001,18 @@ R0738's administrative transaction remains qualified; these results concern the
 separate later commands. A storage error there can also leave retirement
 committed while returning before the normal receipt header is constructed;
 that error-header behavior is source-derived, without a fault-injection result.
-The immutable producer, named base, full results and native closure are recorded
-in `docs/decisions/2026-10-06_retirement-settlement-re-admits-a-retired-administrator.md`
+The original five-case experiment regenerates without a stored diff:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/admin_settlement_recipe.py target/FRESH-admin-settlement/settlement.patch
+```
+
+Shared authored setup and preserved original observer/assertion source restore
+the old keys and fresh-admission expectations. The exact 19,750-byte diff and six
+whole-file states reproduce. The ignored receipt qualifies source/mechanics,
+with no new Rust/PostgreSQL run. The named base, original result and native
+closure are recorded in
+`docs/decisions/2026-10-06_retirement-settlement-re-admits-a-retired-administrator.md`
 and `docs/tasks/artifacts/peer-collab/README.md`.
 
 ### Accepted retirement cleanup contract

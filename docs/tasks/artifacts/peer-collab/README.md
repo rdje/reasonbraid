@@ -622,32 +622,31 @@ and accepted seat; finite TenantAdmin authority uses the trusted public Rust
 service, a real foreign/self role and the actual permitted enrollment parent.
 No untrusted HTTP issuance or provider activity is claimed.
 
-Retrieve the producer before selecting the named base in a task-owned checkout
-of this project on the repository volume. Use the published native runner:
+The generated diff is untracked. Recover the original pre-repair experiment
+from shared authored R0743 setup and the preserved original observer/assertion
+source seams:
 
 ```bash
-git apply --check docs/tasks/artifacts/peer-collab/admin_settlement_baseline.patch
-git apply docs/tasks/artifacts/peer-collab/admin_settlement_baseline.patch
-RB_DEMO=0 bash scripts/run_pg_tests.sh retirement
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/admin_settlement_recipe.py target/FRESH-admin-settlement/settlement.patch
 ```
 
-Actual run consumes101:16 pass/exactly three desired failures,0 warnings,
-ignored or filtered tests. All14 old controls plus live/fresh-retired positives
-pass. Queued first idempotency INSERT and earlier admitted event INSERT are
-actual post-administrative-commit waits. B retirement200 finishes while held;
-A then200/removes2 under its retired foreign caller. Self-retirement200 removes0
-and stores two denied keys; an eligible Human409/no-op retry removes0 and leaves
-both actual participants and those keys unchanged. This is an original red
-baseline, not a production repair or an all-command-caller guarantee.
+`admin_settlement_inputs.py` preserves only the original hand-written observer
+and assertion statements replaced by the owner-accepted cleanup contract.
+Shared setup and five tests derive from authored R0743 source; the recipe restores
+old `retire:` keys and fresh-admission expectations, then appends all 509 lines
+to the byte-exact R0740 support file. All 19,750 raw/published diff bytes reproduce
+without context normalization. Six standalone operations verify the complete
+original/expanded file at every state. The ignored receipt qualifies historical
+source/mechanics, without Rust compilation or PostgreSQL replay. A fresh native
+result needs separately owned historical build/schema setup.
 
-Pin full raw/source/native evidence before interpreting it. Consume every HTTP
-request/holder and native runner, independently prove process/port closure,
-then restore the temporary source:
-
-```bash
-git apply --reverse --check docs/tasks/artifacts/peer-collab/admin_settlement_baseline.patch
-git apply --reverse docs/tasks/artifacts/peer-collab/admin_settlement_baseline.patch
-```
+The original run consumed101:16 pass/exactly three desired failures, zero
+warnings, ignored or filtered tests. All14 old controls and live/fresh-retired
+positives passed. Both foreign post-commit holds allowed removals after caller
+retirement; self-retirement and eligible-human retry stranded participation.
+Those outcomes remain historical. R0743 implements the separately accepted
+restricted committed-consequence contract; this recipe preserves the preceding
+experiment and its original fresh-admission assertions.
 
 Six isolated apply/reverse/reapply mechanics0 reproduce both support files;
 actual working-tree reverse-check/reverse0 restore all362 original inputs.
@@ -656,8 +655,9 @@ compiler identity;11 historical producers and the new raw/published producer
 remain exact. Full79214B outer/78120B command and native receipt are retained in
 `target/peer_admin_settlement_proof.json`; observed34 IDs/12 groups absent,
 62854 refused61. Stopped `target/pg-tests/run-u6am8ops` is protected evidence.
-Immediate P1 `.20.4.2` owns ordering, self-settlement and retry repair.
-Canonical: `docs/decisions/2026-10-06_retirement-settlement-re-admits-a-retired-administrator.md`.
+The bounded R0743 cleanup implementation and qualification are documented in
+`docs/decisions/2026-10-06_retirement-cleanup-is-a-restricted-committed-consequence.md`.
+Original baseline: `docs/decisions/2026-10-06_retirement-settlement-re-admits-a-retired-administrator.md`.
 Apply this producer at its named base, never over future promoted controls.
 
 

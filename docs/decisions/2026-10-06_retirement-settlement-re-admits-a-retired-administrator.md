@@ -1,11 +1,16 @@
 # Retirement settlement re-admits a retired administrator and can strand participation
 
 - **Type:** qualified original baseline and immediate repair ownership
-- **Status:** observed; production repair pending
-- **Owner:** `PEER-COLLAB.4.3.2.2.2.3.20.4.1`; repair `.20.4.2` (P1 next)
+- **Status:** historical original baseline; bounded R0743 cleanup repair qualified under its separately accepted contract
+- **Owner:** `PEER-COLLAB.4.3.2.2.2.3.20.4.1`; qualified follow-up `.20.4.2.2.2` (R0743)
 - **Work unit:** `REASONBRAID-REPAIR-0741`
 - **Date:** 2026-10-06
 - **Named original base:** `55138bf6a75b1603ef96c214f80aa35c5cc274e8`
+
+The later restricted-consequence contract and existing qualification are in
+`docs/decisions/2026-10-06_retirement-cleanup-is-a-restricted-committed-consequence.md`.
+The original fresh-admission failure below remains historical; this source-only
+migration adds no runtime qualification.
 
 ## Context and public premise
 
@@ -92,13 +97,25 @@ source evidence, without an injected-storage-failure runtime qualification.
 
 ## Re-derive, falsify and durability
 
-The immutable producer is
-`docs/tasks/artifacts/peer-collab/admin_settlement_baseline.patch`:
-**19750B**, SHA-256
-`bef24dae4159d29fd41eb2aec7482676103a4b828dbdb0b3866b26192fc86a16`.
-Raw and published bytes are identical; no context normalization. It appends
-five controls after the byte-exact original14 tests/helpers. Public replay
-instructions are in `docs/tasks/artifacts/peer-collab/README.md`.
+The generated producer diff is now untracked. Recover the original experiment:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/admin_settlement_recipe.py target/FRESH-admin-settlement/settlement.patch
+```
+
+The shared R0743 setup and first five tests retain much of the original authored
+source. Its accepted contract replaced the original foreign observer and fresh-
+admission assertions; those unique hand-written statements are preserved in
+`admin_settlement_inputs.py`. They are source inputs, not observed result data
+or an encoded patch. The recipe restores old `retire:` keys, original test names
+and fresh-admission expectations, and appends 509 lines to the exact R0740 file.
+Cold generation with the archive absent reproduces all 19,750 raw/published bytes,
+SHA-256 `bef24dae4159d29fd41eb2aec7482676103a4b828dbdb0b3866b26192fc86a16`,
+without context normalization. Six standalone Git operations verify both whole
+file versions at every state. Revisions, source/seam fingerprints and native
+mechanics remain in the ignored receipt. No patch blob or production mutation
+is used. This source-only result does not repeat Rust/PostgreSQL qualification;
+a fresh native replay needs separately owned historical build/schema setup.
 
 Before runtime, original and test banks each freeze362 explicit own
 compiler/test/build/schema/runner inputs;11 historical producers remain exact.

@@ -11,9 +11,12 @@ import os
 import subprocess
 import time
 
+import prune_repair_expectation_custody as expectations
+
 ROOT = Path(__file__).resolve().parents[4]
 OUT = ROOT / 'target/peer_prune_r0757/repair/native'
 BANK = json.loads((OUT.parent / 'inputs.json').read_text())
+expectations.verify_bank(ROOT, BANK)
 BEFORE = set(json.loads((OUT / 'before_runs.json').read_text()))
 
 def save(name, value):

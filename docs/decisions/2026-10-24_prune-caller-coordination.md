@@ -76,7 +76,22 @@ actual exits, native process/socket closure and successful public fixture remova
 precede sequential strict all-target server Clippy, exact prior library results
 and workspace formatting. Pending qualifiers refuse2.
 
-**Current verification:** native driver3248/public runner consume0. All87 names,
+The current preparer also exposes --expectations-only target/FRESH/source.json.
+It regenerates original84/two authored failures and repaired87/all-pass maps
+from named source recipes, retaining exact6383/6632 bytes and their distinct
+ordering. Canonical outer and paired receipts bind22 producer sources/27 files;
+readback checks source membership, judgments, full data/self identity and the
+complete original R0757 collector AST. Only one declared import and an immediate
+post-bank guard are permitted; changed native commands, process launch, exit,
+missing/moved guard or extra statements refuse. Full preparation carries that
+custody into new banks. Collector and qualifier verify it, exact repaired suites
+and every required producer pin before setup/output or raw use; qualification
+uses the separate checked original map for its unsafe-state controls. Old banks
+remain immutable and refuse missing custody. Native/input/archive/raw/Shared/
+sibling/completion requirements remain. Catalog removals and retained-control
+migration stay separately owned; these source checks renew no native result.
+
+**Historical R0757 verification:** native driver3248/public runner consume0. All87 names,
 four desired lifetime and three Shared snapshots qualify; all80 prior names and
 the prior plain/possible-duplicate snapshots pass. Ten copied Shared state faults,
 three framing faults and five completion faults refuse. The same reader still

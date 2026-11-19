@@ -53,6 +53,32 @@ JSON stdout identify the regenerated26036-byte archive, six successful Git
 states and explicit own source inputs. No old patch blob or raw PostgreSQL log
 is read by this mode. Failed source reconstruction stays unqualified.
 
+Prepare only the original/repaired expectation source custody:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_repair_prepare.py --expectations-only target/FRESH-prune-expectations/source.json
+```
+
+This independently regenerates the original84-name/6383-byte map with its two
+authored failures and the repaired87-name/6632-byte all-pass map. No stored
+catalog, native log, compiler or PG process is required. The outer canonical
+receipt and both paired registries bind22 producer sources/27 files; readback
+recomputes named source membership, judgment rules and full data/self identities.
+Its collector source contract preserves the complete original R0757 module AST
+except one declared import and a guard immediately after bank load. Changed
+native commands, process launch, terminal exit, missing/moved guard or extra
+statements refuse. Existing destinations refuse overwrite and failed preparation
+stays unqualified. This mode is exclusive with source-only/check-existing modes.
+
+Full preparation carries this expectation receipt and complete producer pins
+into a new bank. Collector and qualifier require checked custody and the exact
+repaired suite before environment/output setup or raw-reader use; qualification
+uses the separately checked original population for the two unsafe-state controls.
+Old banks remain immutable and deliberately refuse missing new source custody.
+The original native/raw/outer/Shared/sibling/source/archive/completion checks
+remain in place. These source checks supply no new runtime result or full bank
+signoff; catalog removal and retained-control migration have separate owners.
+
 For full bank preparation, the original archive now regenerates into
 `target/peer_prune_r0757/repair-source/admin_prune_retirement_baseline.patch`.
 An existing local copy must match the freshly reconstructed bytes and is never

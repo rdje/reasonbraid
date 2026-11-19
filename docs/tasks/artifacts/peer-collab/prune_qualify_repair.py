@@ -6,6 +6,8 @@ import json
 import re
 import runpy
 
+import prune_repair_expectation_custody as expectations
+
 ROOT = Path(__file__).resolve().parents[4]
 OUT = ROOT / 'target/peer_prune_r0757/repair'
 NATIVE = OUT / 'native'
@@ -18,6 +20,7 @@ def pin(path):
 
 
 def qualify(completed, tool, bank):
+    values = expectations.verify_bank(ROOT, bank)
     assert completed['public_returncode'] == tool['exit_code'] == 0
     assert completed['diagnostic_error'] is None
     path = NATIVE / 'command-1.log'
@@ -38,7 +41,7 @@ def qualify(completed, tool, bank):
     shared_faults = shared['falsify'](shared_rows)
     baseline = OUT.parent
     assert pin(baseline / 'command-1.log') == bank['qualified_baseline']['raw']
-    original_expected = json.loads((ART / 'prune_baseline_expected_results.json').read_text())
+    original_expected = values['original']
     original = reader['native'](baseline / 'command-1.log', original_expected)
     original_refusals = []
     for row in original['readbacks']:
@@ -55,7 +58,7 @@ def qualify(completed, tool, bank):
         for name, expected_pin in bank[field].items():
             assert pin(ROOT / name) == expected_pin, name
     assert pin(ROOT / bank['archive']['path']) == {k: bank['archive'][k] for k in ('bytes', 'sha256')}
-    assert json.loads((ART / 'prune_repaired_expected_results.json').read_text()) == expected
+    assert values['repaired'] == expected
     started = json.loads((NATIVE / 'started.json').read_text())
     assert started['driver_source'] == pin(ART / 'prune_repair_run_and_collect.py')
     prior_readbacks = {}

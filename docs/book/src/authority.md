@@ -1823,6 +1823,29 @@ historical-producer and original raw-log requirements. Those unavailable replay
 prerequisites remain separately owned; source-only success qualifies no full
 historical bank or new runtime result.
 
+Prepare the repair's original/repaired expectation custody independently:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_repair_prepare.py --expectations-only target/FRESH-prune-expectations/source.json
+```
+
+This regenerates the original84-name/6383-byte map with two authored failures
+and the repaired87-name/6632-byte all-pass map. Both preserve their original
+ordering and full fingerprints. Twenty-two producer sources, four paired
+registry files and the canonical outer receipt bind27 files. Readback checks
+named source membership, outcomes and all data/self identities. It also checks
+the entire original R0757 collector AST, allowing only one declared import and
+an immediate bank guard. Changed command, process launch, exit or extra native
+statements refuse. No old catalog, native bank/log, compiler or PG is needed.
+
+New repair banks carry that source receipt and all required producer pins.
+Collector and qualifier require the checked repaired suite before output/setup
+or raw-reader use; the qualifier uses the separate original map for the two
+unsafe-state controls. Old banks stay immutable and refuse missing custody.
+All native/raw/outer/Shared/sibling/source/archive/completion checks remain.
+This source mode supplies no new native result or full current-bank signoff;
+retained-control migration and catalog removal remain separately owned.
+
 The current caller repair retains the target and each distinct caller identity
 or retirement scope in Shared mode through commit. It rechecks tenant bindings
 and retirement after waits, before admission, within one 15-second operation

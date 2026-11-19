@@ -894,9 +894,29 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: actual catalog-absent producer/retained-reader and downstream bounded commands pass, exact6126-byte output and all four desired readbacks qualify, paired/source faults refuse and old native custody stays unchanged. Fully review the deletion before commit.
 
 - ID: `GENERATED-ARTIFACTS.3.2.4.4.3.3`
-  Status: `pending`
+  Status: `active`
   Goal: Migrate prune original/repaired consumers and downstream adjudication prior-map/provenance paths to checked source custody, preserving84/87 names, two baseline failure judgments, exact original ordering and full native/readback/source contracts; remove each generated map after closure. Split dependency slices before edits.
   Acceptance: actual bounded writers/qualifiers/retained controls and copied custody faults pass catalog-absent; no old JSON blob is a producer input, no old bank rewrites/new native claims and staged removals preserve recipes/required sources.
+
+- ID: `GENERATED-ARTIFACTS.3.2.4.4.3.3.1`
+  Status: `done`
+  Goal: Bind original84/repaired87 source expectation custody through prune repair preparation, native collector and qualifier; add a bounded expectations-only entry without old native banks. Preserve the complete original collector AST except its declared import/immediate guard, all raw/Shared/sibling/completion/source/native prerequisites and distinct original failure judgments.
+  Acceptance: actual bounded entry and focused source/pair/bank/collector controls pass with both catalogs absent; exact6383/6632-byte maps reproduce, every pair/self/producer fault refuses, native entries refuse old banks before output, no old bank rewrite or native launch. Full historical input/build restoration remains .4.1.
+
+- ID: `GENERATED-ARTIFACTS.3.2.4.4.3.3.2`
+  Status: `pending`
+  Goal: Migrate original prune retained/synthetic reader controls and affected examples/tests to checked original84 source custody and fresh ignored output; preserve all twelve state/six protocol faults and original positive/unsafe-state predicates, then remove/ignore the catalog after actual closure.
+  Acceptance: actual fresh retained controls and documented readers reproduce original84/two failures with permanent absence, source/data/self controls refuse, old reports/banks stay immutable and complete deletion is reviewed. Synthetic controls never become native results.
+
+- ID: `GENERATED-ARTIFACTS.3.2.4.4.3.3.3`
+  Status: `pending`
+  Goal: Migrate repaired prune87 predecessor custody through adjudication's shared output writer, bounded/native preparation, seal and qualification consumers before its catalog removal. Preserve exact original ordering, adjudication failure judgments and every native/source prerequisite; split further only if a concrete safe boundary requires it.
+  Acceptance: actual bounded adjudication preparation and copied predecessor/bank/source/pair faults pass with the catalog absent; original outputs reproduce, native entries retain guards and old banks remain immutable with no new native claim.
+
+- ID: `GENERATED-ARTIFACTS.3.2.4.4.3.3.4`
+  Status: `pending`
+  Goal: Finish repaired prune87 documentation/reader migration and remove/ignore its catalog after all repaired/native and downstream adjudication consumers close.
+  Acceptance: actual permanent-absence producer/readback/downstream checks pass with exact6632-byte reproduction, all seven lifetime/Shared readbacks retain their predicates, complete deletion is reviewed and no native/history replay is inferred.
 
 - ID: `GENERATED-ARTIFACTS.3.2.4.4.3.4`
   Status: `pending`
@@ -1022,7 +1042,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.3.2.4.4.3.3` | `pending` | Split prune original84/repaired87 consumer and downstream adjudication predecessor migrations before edits; remove each catalog after checked closure. |
+| 1 | `GENERATED-ARTIFACTS.3.2.4.4.3.3.2` | `pending` | Migrate original prune retained/synthetic controls to fresh checked source custody, update affected tests/examples and remove the84 map after actual closure. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -2262,3 +2282,15 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION / FOCUSED CHECK** — actual edited README producer/reader plus both canonical prune --source-only entries consume0 with permanent absence at target/duplicate-repaired-removal-c6qych0q/. Exact6126B SHA2561a1aba4e50cc0257e250f5b557a5343ead6e100a5d96591221db63ce4074b93f/80 outcomes; reader SHA256ee73c24d26c8a763de109fb23b42755f7f43ef998e969d91984a635c9b928041; final raw SHA2567a3a104cd4599e19f86be109f88eec2f7399406265f4f5722f1e7118b2806ab7 and all4 desired snapshots. Appended data or self bytes make the same reader consume1 with no success stdout; restore private outputs and reverify. Both prune entries consume the exact80 source map, bind22/24, reproduce the original6383-byte84 map/26036-byte patch and six generated-output Git states, and pass the checked bank input guard. All66 selected original reader/raw/repair/final/native/prune JSON files remain full-pin unchanged. No native execution or code change.
 - [x] **STAGED REMOVAL / LOCKSTEP** — review all82 removed lines against HEAD and independent worktree/HEAD witnesses: exact bytes/full SHA, deleted100644 mode/no additions. Catalog stays absent/untracked and explicit ignore rule matches; exactly three reviewed maps remain. Close .3.2 parent and advance tree/index/MEMORY to prune family .3.3 after complete staged authored review, acceptance/artifact/normal hooks and brief-clear/clean boundary. No other repository/submodule write or memory-intensive job.
 - Commit: REASONBRAID-POLICY-0089 (leaf GENERATED-ARTIFACTS.3.2.4.4.3.2.3).
+
+## Change record — GENERATED-ARTIFACTS.3.2.4.4.3.3.1
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0090 | Bind prune repair preparation and native readers to original/repaired source custody
+- Behavior: Add checked original84/repaired87 expectation custody and an exclusive --expectations-only preparation entry. Full preparation carries the same paired/outer receipt and all producer pins; collector and qualifier require it before environment/output or raw use. Qualification reads the distinct original source map for unsafe states and repaired map for exact87 outcomes. Preserve the complete original collector AST except one declared import/immediate guard. Split the remaining prune consumers/removals into concrete owned leaves.
+- Limits: Source/input and native refusal checks only; no Rust compilation, PG/native result, full current bank/closure or historical build replay. Both catalogs remain tracked until their owned retained/downstream removal leaves close. Old banks remain immutable and refuse missing current source custody. Historical19 producers/raw/source restoration stays .4.1; full verification .6.
+- Documentation: current
+- [x] **ROOT CAUSE / REPRODUCE** — repair preparer reads the stored87 map and lists it as a producer; qualifier independently reads both stored84/87 maps, while the native collector trusts only listed bank pins. This prevents source-only removal. Original native collector was last authored in R0757 and remains unchanged before this leaf. Split pair/repair integration, original retained/removal, adjudication predecessor and repaired removal before code edits.
+- [x] **FIX / ADDRESSED** — helper reconstructs original6383-byte84/two explicit FAIL judgments and repaired6632-byte87/all-pass maps using existing named-Git/fixture profiles; keeps original ordering. Its canonical outer receipt and both paired registries bind22 current producer sources/27 files, exact provenance/data/self bytes and collector source. Source contract authenticates the complete original5205B collector SHA256684b615c650948f6854681894240ed6f1f530063b8c60d6f1543014d651e2226 from R0757 revision2fe5fa14a27ae1bddad5a7011738f4f52d029841, permitting only one import and an immediate bank guard across all29 original statements. Full preparation records expected_source/required pins; collector/qualifier guard before setup/raw, --check-existing reuses/authenticates that same receipt before exact bank comparison. All original native/source/historical19/raw/archive/completion/Shared/sibling checks remain. Old banks are never rewritten. Guide/book/method/classification distinguish current source custody from historical native evidence.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical new8 controls consume0 initially32.475s, then final current8 controls consume0/32.461s with both catalogs absent during the actual driver. They verify exact populations/judgments/22–27 custody,17 outer/nested/collector faults, all5 generated-file corruption refusals,10 bank/suite/producer faults, six complete-collector mutants (guard missing/conditional, command, launch, terminal exit, extra statement), early qualifier refusal, exclusive bounded dispatch, existing-path preservation and failed registry remaining unqualified. Directly affected archive/source entry controls consume0:6 tests/.612s. No broader suite.
+- [x] **ACTUAL BOUNDED ENTRY / LOCKSTEP** — driver target/prune-repair-expectations-9skdwy6h/ moves only both exact catalogs into ignored local custody and restores identical bytes in finally. New8 controls and actual --expectations-only consume0 while both absent; canonical stdout equals saved receipt, full readback/producer_files/bank input verification passes. Original SHA256e546e52f3eb2c0825b973afc66f0aa6c4da07f0502d0d08afeaae9a080c2925c and repaired SHA25660cf0ea1193fbad8291cc667d44a105510de10a91c3799c26c43ed3ef3be29e1 remain exact. Actual collector, qualifier and --check-existing each consume1 with the exact missing-source custody refusal and no stdout/output mutation. All52 selected old top-level original/repair/native JSON/raw/outer/readers remain unchanged. Advance tree/index/MEMORY to original retained/removal .3.3.2 after complete staged review/acceptance/artifact/normal hooks and brief-clear/clean boundary. No cross-repository write or memory-intensive job.
+- Commit: REASONBRAID-POLICY-0090 (leaf GENERATED-ARTIFACTS.3.2.4.4.3.3.1).

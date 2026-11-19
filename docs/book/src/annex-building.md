@@ -1905,10 +1905,13 @@ a status change. Apply also checks that its candidate preserves the complete
 section before writing. Size ceilings and the derived runway remain unchanged.
 
 Freeze and verify the rotation before adding its new dated maintenance entry.
-The footer names an exact commit and blob: `git show COMMIT:LIVE_STATUS.md`
-and `git cat-file blob BLOB` must retrieve identical predecessor bytes. Keep the
-frozen rotation proof separate from the later entry, and check runway again
-after adding it.
+The footer names the exact authored blob with
+`git --no-replace-objects cat-file blob BLOB # LIVE_STATUS.md`, alongside its
+full SHA-256, byte, newline and dated-record counts. Use the checked reader
+described in [About this book](about.md) to verify those facts before emitting
+the original bytes. Legacy commit notices remain readable through their declared
+blob even when the old commit address is unavailable. Keep the frozen rotation
+proof separate from the later entry, and check runway again after adding it.
 
 The producer captures HEAD once and resolves the regular committed ledger entry
 from that immutable commit. It reads the selected blob as raw UTF8 bytes,

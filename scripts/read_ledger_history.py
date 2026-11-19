@@ -55,7 +55,7 @@ def notice(text, ledger):
     footer = text[marker.start():]
     command = only(r'^git [^\n]+$', footer, 'retrieval command').group(0)
     legacy = re.fullmatch(r'git show [0-9a-f]{40}:([A-Z_]+\.md)', command)
-    content = re.fullmatch(r'git cat-file blob ([0-9a-f]{40}) # ([A-Z_]+\.md)', command)
+    content = re.fullmatch(r'git(?: --no-replace-objects)? cat-file blob ([0-9a-f]{40}) # ([A-Z_]+\.md)', command)
     if not legacy and not content:
         raise ValueError('supported read-only ledger retrieval command required')
     path = legacy[1] if legacy else content[2]

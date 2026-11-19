@@ -80,7 +80,7 @@ sed -n '/^## Historical entries/,$p' CHANGELOG.md
 ```
 
 `git log --follow -- CHANGELOG.md` finds earlier versions. Preserve reachable Git
-history during handoff; a shallow checkout may need the named commit before
+history during handoff; a shallow checkout may need the authored objects before
 retrieval. A missing object is a failed retrieval. Historical success statements
 concern their recorded revisions; [current qualification](qualification-review.md)
 remains the current view.
@@ -99,7 +99,16 @@ facts refuse with a nonzero status and no partial snapshot. It accepts the legac
 commit-based notice without needing that commit to resolve; it never executes
 the notice as a shell command. The authored blob must still be available.
 
-This reader is preparation for history remediation, not evidence that a filtered
-history preserves the chain. Current notices and rotation output still use their
-legacy commands until the separately owned migration. No history rewrite or
-historical runtime replay is performed by retrieval.
+Current notices and new rotations name the authored blob directly, with Git
+replacement objects disabled. For example, the changelog's current predecessor is:
+
+```bash
+git --no-replace-objects cat-file blob cf4455d1a459b912dc47d44cc947717fb5c03957 # CHANGELOG.md
+```
+
+The checked reader also verifies the recorded facts; the direct Git command only
+retrieves the bytes. Current owner metadata is corrected from each rotation's
+actual task and introducing commit. Existing records, rotation ordinals and
+predecessor identities are preserved. Retrieval and this notice migration are
+preparation for history remediation, not evidence that a filtered history keeps
+the complete chain or that old runtime checks have been replayed.

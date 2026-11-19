@@ -20,6 +20,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 import rotate_changelog as rotation
+import read_ledger_history as history
 SOURCE_HEAD_IDENTITY = rotation.head_identity
 
 
@@ -103,6 +104,16 @@ class SourceIdentityTests(unittest.TestCase):
             self.assertEqual(actual['bytes'], len(raw))
             self.assertEqual(actual['lines'], raw.count(b'\n'))
             self.assertEqual(actual['sha256'], hashlib.sha256(raw).hexdigest())
+
+    def test_new_notice_reads_by_replacement_disabled_blob_identity(self):
+        _, blob, _, data = self.source()
+        source = self.read(data)
+        footer = rotation.render_footer(rotation.CHANGELOG, source, 37, 1, 1, 'CONTROL.1')
+        self.assertIn(f'git --no-replace-objects cat-file blob {blob} # CHANGELOG.md', footer)
+        self.assertNotIn('git show ', footer)
+        declared = history.notice(footer, 'CHANGELOG.md')
+        self.assertEqual((declared.blob, declared.sha256, declared.size, declared.lines, declared.entries),
+                         (blob, source['sha256'], source['bytes'], source['lines'], source['entries']))
 
     def test_bad_commit_tree_type_size_and_body_refuse(self):
         commit, blob, raw, data = self.source()

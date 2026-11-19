@@ -479,12 +479,12 @@ positive Node/VM/provider remains later. Wire/SDK/schema/macros stable. Details:
 docs/decisions/2026-10-27_original-source-preparation-frame.md.
 
 The entries before those above were rotated into reachable Git history at the
-**fifty-seventh rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
-stood at the commit named below, which is the object every retired record was
+**fifty-seventh rotation** (`PEER-COLLAB.4.4.6.4.3.4.3.4.5.4.3`, which owns this ledger’s rotation). The exact predecessor — this file as it
+stood in the authored Git blob named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show b955de7bad67a60690913880a3773ebeb298d3d7:LIVE_STATUS.md
+git --no-replace-objects cat-file blob 4710aa8b45b60ca0033fc069caa5f9ab8dce5652 # LIVE_STATUS.md
 ```
 
 That snapshot is 54145 bytes and 564 lines, and contains 26 dated

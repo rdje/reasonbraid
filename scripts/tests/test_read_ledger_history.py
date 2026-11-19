@@ -26,13 +26,20 @@ class LedgerHistory(unittest.TestCase):
     def setUpClass(cls):
         cls.live = (ROOT / 'CHANGELOG.md').read_text()
         cls.notice = history.notice(cls.live, 'CHANGELOG.md')
-        cls.body = subprocess.check_output(['git', 'cat-file', 'blob', cls.notice.blob], cwd=ROOT)
+        cls.body = subprocess.check_output(['git', '--no-replace-objects', 'cat-file', 'blob', cls.notice.blob], cwd=ROOT)
+
+    def with_command(self, command):
+        start = self.live.index(history.rotation.FOOTER_START)
+        footer, count = re.subn(r'^git [^\n]+$', command, self.live[start:], count=1, flags=re.M)
+        self.assertEqual(count, 1)
+        return self.live[:start] + footer
 
     def test_all_actual_public_entries_match_the_complete_original_sources(self):
         for key, name in history.LEDGERS.items():
             text = (ROOT / name).read_text()
-            commit = re.search(r'^git show ([0-9a-f]{40}):' + re.escape(name) + '$', text, re.M)[1]
-            expected = subprocess.check_output(['git', 'show', commit + ':' + name], cwd=ROOT)
+            footer = text[text.index(history.rotation.FOOTER_START):]
+            blob = re.search(r'its Git blob is `([0-9a-f]{40})`', footer)[1]
+            expected = subprocess.check_output(['git', '--no-replace-objects', 'cat-file', 'blob', blob], cwd=ROOT)
             result = subprocess.run(
                 [sys.executable, '-B', str(ROOT / 'scripts/project_env.py'), sys.executable,
                  '-B', str(ROOT / 'scripts/read_ledger_history.py'), '--ledger', key],
@@ -43,7 +50,8 @@ class LedgerHistory(unittest.TestCase):
             self.assertEqual(hashlib.sha256(expected).hexdigest(), declared.sha256)
 
     def test_legacy_commit_address_can_be_unavailable_without_a_commit_map(self):
-        text = re.sub(r'(?m)^git show [0-9a-f]{40}:', 'git show ' + '0' * 40 + ':', self.live)
+        text = self.with_command('git show ' + '0' * 40 + ':CHANGELOG.md')
+        self.assertNotEqual(text, self.live)
         calls, actual_git = [], history.git
         def git(root, *args):
             calls.append(args)
@@ -54,10 +62,14 @@ class LedgerHistory(unittest.TestCase):
         self.assertEqual([args[1] for args in calls], ['-t', '-s', 'blob'])
 
     def test_content_command_and_legacy_notice_bind_the_same_full_snapshot(self):
-        command = f'git cat-file blob {self.notice.blob} # CHANGELOG.md'
-        text = re.sub(r'(?m)^git show [0-9a-f]{40}:CHANGELOG.md$', command, self.live)
-        self.assertEqual(history.notice(text, 'CHANGELOG.md'), self.notice)
-        self.assertEqual(history.read_blob(ROOT, history.notice(text, 'CHANGELOG.md')), self.body)
+        for command in ('git show ' + '0' * 40 + ':CHANGELOG.md',
+                        f'git cat-file blob {self.notice.blob} # CHANGELOG.md',
+                        f'git --no-replace-objects cat-file blob {self.notice.blob} # CHANGELOG.md'):
+            text = self.with_command(command)
+            self.assertEqual(history.notice(text, 'CHANGELOG.md'), self.notice)
+            self.assertEqual(history.read_blob(ROOT, history.notice(text, 'CHANGELOG.md')), self.body)
+        command = f'git --no-replace-objects cat-file blob {self.notice.blob} # CHANGELOG.md'
+        text = self.with_command(command)
         changed = text.replace(command, 'git cat-file blob ' + '0' * 40 + ' # CHANGELOG.md')
         with self.assertRaisesRegex(ValueError, 'disagree'):
             history.notice(changed, 'CHANGELOG.md')
@@ -67,8 +79,8 @@ class LedgerHistory(unittest.TestCase):
         mutants = [
             self.live[:self.live.index(history.rotation.FOOTER_START)],
             self.live + '\n' + footer,
-            self.live.replace(':CHANGELOG.md\n', ':DEV_NOTES.md\n'),
-            self.live.replace('git show ', 'git reset '),
+            self.with_command(f'git cat-file blob {self.notice.blob} # DEV_NOTES.md'),
+            self.with_command('git reset --hard'),
             self.live + '\ngit status\n',
             self.live.replace('its Git blob is `', 'its Git blob is `X'),
             self.live.replace('and its SHA-256 is\n`', 'and its SHA-256 is\n`X'),

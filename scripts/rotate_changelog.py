@@ -393,11 +393,11 @@ def render_footer(ledger: Ledger, pred: dict, ordinal: int, retired: int, kept: 
                  "the first transition's evidence.")
     return f"""{FOOTER_START} into reachable Git history at the
 **{ordinal_word(ordinal)} rotation** (`{leaf}`, which owns this ledger’s rotation). The exact predecessor — this file as it
-stood at the commit named below, which is the object every retired record was
+stood in the authored Git blob named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show {pred['commit']}:{ledger.path}
+git --no-replace-objects cat-file blob {pred['blob']} # {ledger.path}
 ```
 
 That snapshot is {pred['bytes']} bytes and {pred['lines']} lines, and contains {pred['entries']} dated
@@ -684,13 +684,13 @@ def self_test() -> int:
     #      Censused across this project's whole history: of 48 rotations, at
     #      least 31 wrote that sentence over a ledger carrying an uncommitted
     #      entry of their own, between 1,931 and 8,019 bytes of it.
-    #      ⛔ The anchor STAYS at HEAD — a working-tree state has no address a
-    #      reader can `git show` — so the repair is the sentence, and the
-    #      replacement is true in the clean case and the dirty one alike.
+    #      ⛔ The source STAYS the committed HEAD blob; pending working-tree
+    #      records are not part of that predecessor. The replacement sentence
+    #      is true in the clean case and the dirty one alike.
     chk("the notice still claims the working tree's bytes",
         "immediately before the rotation" not in first)
     chk("the notice does not say which object it names",
-        "stood at the commit named below" in first)
+        "stood in the authored Git blob named below" in first)
     chk("the notice does not say why that object is the right one",
         "every retired record was" in first and "checked against" in first)
 

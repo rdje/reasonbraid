@@ -1179,7 +1179,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     ignored at target/authored-ledger-history-bejoe99n/.
 
 - ID: `GENERATED-ARTIFACTS.4.1.2`
-  Status: `active`
+  Status: `done`
   Priority: P1 immediately after the reader, before any history candidate.
   Goal: Migrate current ledger notices, producer and documented retrieval to
     stable authored blob custody; preserve every record/permanent status byte
@@ -1231,7 +1231,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     exact byte/headroom agreement and honest refusal when no safe target exists.
 
 - ID: `GENERATED-ARTIFACTS.4.1.2.3`
-  Status: `active`
+  Status: `done`
   Priority: P1 notice migration after ordinal/accounting repairs.
   Goal: switch current canonical notices and future producer output to existing
     authored blob retrieval with full content facts; preserve every dated and
@@ -1267,7 +1267,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     immutable commit and validate the actual blob before declaring its facts.
 
 - ID: `GENERATED-ARTIFACTS.4.1.2.3.2`
-  Status: `pending`
+  Status: `done`
   Priority: P1 current/future stable notices after source-identity foundation.
   Goal: switch retrieval to the existing authored blob identity and correct the
     current notices' owner fields from actual full task/unit/source lineage.
@@ -1284,8 +1284,9 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.2.2.1 from R0884 /
     3cc0463624f35948f3dd3eefa820de69aacb8c66; LIVE_STATUS to
     PEER-COLLAB.4.4.6.4.3.4.3.4.5.4.3 from R1452 /
-    ced826da3804149cf5a929ddb6c682886d6611b6. All currently display the unrelated
-    SIGNOFF-REPAIR.11.4.1.6 fallback. Preserve original immutable source blobs;
+    ced826da3804149cf5a929ddb6c682886d6611b6. All displayed the unrelated
+    SIGNOFF-REPAIR.11.4.1.6 fallback before POLICY0107; corrected current metadata
+    retains the original predecessor identities. Preserve original immutable source blobs;
     these are reviewed current owner corrections, not a generated history map.
 
 - ID: `GENERATED-ARTIFACTS.4.1.3`
@@ -1358,7 +1359,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.4.1.2.3.2` | `pending` | Stable blob notices/current-owner corrections after immutable source foundation1; historical availability4.1.3 and identity/history plan4 follow. No published rewrite or generated commit map. |
+| 1 | `GENERATED-ARTIFACTS.4.1.3` | `pending` | Historical BASE/R0759 authored source availability after stable current notices; identity/history plan4 follows. No published rewrite or generated commit map. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -2823,3 +2824,17 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **ACTUAL ENTRY / PRESERVATION** — default source provider returns complete current94960/69374/49924B ledgers from immutable fd887dce0e6c47d30fb93f599fdfd4d23644dcdd. Independent native Git readbacks and working-file bytes agree on each complete body/digest. Actual canonical live-status --plan GENERATED-ARTIFACTS.4.1.2.3.1 consumes native0 with empty stderr; all3 working hashes and HEAD stay unchanged. Accepted facts/streams bind producer SHA2567cd7332d1455609629e2a0bd20a058e99efee19104dd6b3b65d8ce2871da199a and reader SHA25675e22c183702ef466020031c514fba0eb3ad6b42f8a2d17f99bc19202a62cd2a under ignored target/ledger-source-identity-yyz2y29w/. No live ledger edit or ref/object mutation.
 - [x] **LOCKSTEP** — build annex explains immutable raw source identity, finite source bound and refusal behavior. Split source foundation from notice/owner migration before implementation; preserve the latter's reviewed full-subject owner lineage. Tree/index/MEMORY advance to child2 after complete staged authored review, complete-index artifact/acceptance, book derivation, normal hooks and brief-clear/clean boundary. Existing flat filenames/runtime source closures and review instruments are unchanged; no review marker renewal, other-repository/submodule write, off-volume output, memory-intensive job or push.
 - Commit: REASONBRAID-POLICY-0106 (leaf GENERATED-ARTIFACTS.4.1.2.3.1).
+
+
+## Change record — GENERATED-ARTIFACTS.4.1.2.3.2
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0107 | Retrieve current and future ledger notices by authored blob identity
+- Behavior: Current three notices and future rotation output use replacement-disabled blob retrieval. Correct current owners from the unique introducing commit and actual task lineage recorded in this leaf. Preserve every dated/permanent byte, ordinal and predecessor fact. Checked reader accepts preferred and unflagged blob commands plus legacy commit notices without resolving their old commit addresses.
+- Limits: Current metadata migration and focused retrieval/producer controls, not a live rotation, all-chain preservation, historical native replay, filtered history, full CI or publication. Original footer prose about earlier checks is preserved historical reporting, not new certification of those checks. All referenced authored blobs must remain available; historical source and identity planning remain4.1.3/4, full verification6. Actual default preview of these edited notices requires their committed HEAD source; read-only confirmation follows the normal commit boundary.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNER ADJUDICATION** — all3 old notices display the unrelated silent fallback SIGNOFF-REPAIR.11.4.1.6. Unique complete ordinal introductions and exact whole-footer equality establish R0874/cdc46aa5 CHANGELOG, R0884/3cc04636 DEV_NOTES and R1452/ced826da LIVE_STATUS actual owners, as recorded above. Correct metadata only; keep original authored source objects and original rotation ordinals92/44/57.
+- [x] **ADDRESSED / FIX** — future renderer emits git --no-replace-objects cat-file blob OID # LEDGER.md and describes the authored blob. Parser supports that exact command plus both existing read-only grammars. Three live notices change only owner, source wording and retrieval command; no record retirement or history/ref rewrite. Migration uses same-volume atomic replacements with before bytes retained under ignored target/ledger-notice-migration-v0pwa070/.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical producer controls consume0:36 tests/.307s, reader controls0:9 tests/1.246s and rotation self-test0:44 controls. New producer/reader integration binds generated command and complete source facts. Reader tests explicitly construct legacy/unflagged/flagged forms, unavailable legacy commit and wrong-ledger/unsupported-command mutations, so migration cannot make those checks vacuous. Independent actual Git blob readbacks still match all3 complete CLI outputs. Initial new producer control refused the old format (36 tests/.289s native1) at target/script-controls-failures/failure-z8rhluyg/.
+- [x] **PRESERVATION** — native0 independent follow-through verifies each live file equals exactly the three intended replacements, complete prefix bytes unchanged, Notice facts equal, full predecessor SHA256/body exact, next ordinal equal and permanent section equal. Predecessors remain94849/74685/54145B; live sizes become95017/69435/49977B. Migration verified.json records concise full identities, original owner introductions and byte/prefix facts. An initial supplementary probe used the wrong helper signature and returned TypeError before reading a body; corrected read_blob call consumes0 for all3. No product failure or file mutation arose from that probe.
+- [x] **LOCKSTEP** — about/history guide and build annex now show blob retrieval, checked-reader behavior and historical limits. Close notice/source parent3 and migration parent4.1.2; advance tree/index/MEMORY to pending4.1.3 after complete staged review, complete-index artifact/acceptance, book derivation, normal hooks and brief-clear/clean boundary. Existing flat source namespace/review markers, runtime authority and ledger caps stay unchanged. All output stays ignored on this volume; no other-repository/submodule write or memory-intensive job.
+- Commit: REASONBRAID-POLICY-0107 (leaf GENERATED-ARTIFACTS.4.1.2.3.2).

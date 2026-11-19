@@ -1043,12 +1043,12 @@ Actual producer/cleanup/native qualification stays owned. Details:
 docs/decisions/2026-10-26_mixed-sdk-host-operation-ownership.md.
 
 The entries before those above were rotated into reachable Git history at the
-**forty-fourth rotation** (`SIGNOFF-REPAIR.11.4.1.6`, which owns this ledger’s rotation). The exact predecessor — this file as it
-stood at the commit named below, which is the object every retired record was
+**forty-fourth rotation** (`PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.2.2.1`, which owns this ledger’s rotation). The exact predecessor — this file as it
+stood in the authored Git blob named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git show 243a10538523f0684b83f29b2eeae8cd972a5373:DEV_NOTES.md
+git --no-replace-objects cat-file blob eed3171fb6ac94aed103c6699efdd4d59334259e # DEV_NOTES.md
 ```
 
 That snapshot is 74685 bytes and 1145 lines, and contains 98 dated

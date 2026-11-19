@@ -1,6 +1,7 @@
 """R0759: sealed focused PostgreSQL gate and independent evidence join."""
 from datetime import datetime, timezone
 from pathlib import Path
+import argparse
 import ast
 import errno
 import json
@@ -12,6 +13,9 @@ import subprocess
 import sys
 import time
 import hashlib
+import tempfile
+
+import adjudication_archive_source as archive_source
 
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -19,9 +23,12 @@ OUT = ROOT / 'target/peer_adjud_r0759/repair'
 BASELINE = ROOT / 'target/peer_adjud_r0759/original'
 ART = ROOT / 'docs/tasks/artifacts/peer-collab'
 BASE = 'aa553522c2413e92e2b1c84ea571fd132e52d2c9'
-ARCHIVE = 'docs/tasks/artifacts/peer-collab/admin_adjudication_retirement_baseline.patch'
 MODULE = 'crates/reasonbraid-server/tests/support/admin_adjudication_retirement.rs'
 COLLECTOR = 'docs/tasks/artifacts/peer-collab/adjudication_baseline.py'
+WORKER = 'docs/tasks/artifacts/peer-collab/adjudication_repair_pg.py'
+COLLECTOR_UNIT = 'REASONBRAID-DOC-0305'
+COLLECTOR_NAMES = {'pin', 'save', 'verify', 'run'}
+LEGACY_ARCHIVE_GUARD = "    assert pin((ROOT / ARCHIVE).read_bytes()) == {k: bank['archive'][k] for k in ('bytes', 'sha256')}"
 
 
 def pin(data):
@@ -35,10 +42,13 @@ def verify(bank):
         for name, expected in bank[field].items():
             assert pin((ROOT / name).read_bytes()) == expected, name
 
+def archive_path(bank):
+    return archive_source.archive_path(ROOT, bank['archive'])
+
 def run():
     bank = json.loads((OUT / 'baseline_inputs.json').read_text())
     verify(bank)
-    assert pin((ROOT / ARCHIVE).read_bytes()) == {k: bank['archive'][k] for k in ('bytes', 'sha256')}
+    archive_path(bank)
     before = set(json.loads((OUT / 'before_runs.json').read_text()))
     assert before == {path.name for path in (ROOT / 'target/pg-tests').glob('run-*')}
     assert not (OUT / 'result.json').exists() and not (OUT / 'pg.log').exists()
@@ -109,18 +119,75 @@ def read(name):
     return json.loads((OUT / name).read_text())
 
 
+def collector_contract(original, current, worker):
+    def functions(source):
+        return {node.name: ast.get_source_segment(source, node) for node in ast.parse(source).body
+                if isinstance(node, ast.FunctionDef) and node.name in COLLECTOR_NAMES}
+    expected = functions(original)
+    if set(expected) != COLLECTOR_NAMES or expected['run'].count(LEGACY_ARCHIVE_GUARD) != 1:
+        raise ValueError('exact original four-function collector and one archive guard required')
+    expected['run'] = expected['run'].replace(LEGACY_ARCHIVE_GUARD, '    archive_path(bank)')
+    if functions(current) != expected:
+        raise ValueError('baseline collector changed beyond the declared archive guard')
+    if functions(worker) != expected:
+        raise ValueError('repair collector changed beyond the declared archive guard')
+    return {'functions': sorted(COLLECTOR_NAMES), 'archive_guard_replacements': 1,
+            'scope': 'Exact copied collector source with one checked-archive guard; no native execution.'}
+
+
+def verify_collectors(root):
+    revision = archive_source.recipe.driver.resolve(root, COLLECTOR_UNIT)
+    original = archive_source.recipe.driver.GitSources(root, revision).read(COLLECTOR)
+    result = collector_contract(original.decode(), (root / COLLECTOR).read_text(), (root / WORKER).read_text())
+    result['original'] = {'unit': COLLECTOR_UNIT, 'revision': revision, 'path': COLLECTOR, **pin(original)}
+    return result
+
+
+def worker_source_inputs(root):
+    return {name: pin((root / name).read_bytes()) for name in (*archive_source.SOURCE_FILES, COLLECTOR, WORKER)}
+
+
+def verify_archive_capture(original, regeneration):
+    assert original['archive_source_inputs'] == regeneration['producer_inputs'] == archive_source.producer_inputs(ROOT)
+    archive_path(original)
+    assert archive_source.materialize(ROOT, Path(original['archive']['path']), regeneration) == original['archive']
+
+
+def source_only(destination):
+    output = archive_source.output_path(ROOT, Path(destination))
+    if output.exists() or output.is_symlink():
+        raise ValueError('fresh repair worker source receipt required')
+    work = Path(tempfile.mkdtemp(dir=output.parent, prefix='adjudication-worker-'))
+    receipt = {'qualified': False, 'work': work.relative_to(ROOT).as_posix(),
+        'scope': 'Archive source and copied collector bridge only; no PostgreSQL launch, full seal or runtime qualification.'}
+    try:
+        sources = worker_source_inputs(ROOT)
+        receipt['source_inputs'] = sources
+        receipt['archive_source'] = archive_source.prepare(ROOT, (work / 'archive.json').relative_to(ROOT))
+        assert receipt['archive_source']['qualified']
+        verify_archive_capture({'archive': receipt['archive_source']['archive'],
+            'archive_source_inputs': receipt['archive_source']['producer_inputs']}, receipt['archive_source'])
+        receipt['collector_contract'] = verify_collectors(ROOT)
+        if worker_source_inputs(ROOT) != sources:
+            raise ValueError('repair worker source inputs changed during preparation')
+        receipt['qualified'] = True
+    except (OSError, ValueError, AssertionError, subprocess.SubprocessError, SyntaxError) as error:
+        receipt['error'] = str(error)
+        raise
+    finally:
+        with output.open('x') as stream:
+            json.dump(receipt, stream, indent=2)
+            stream.write('\n')
+    return receipt
+
+
 def seal():
     assert subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip() == BASE
     assert not (OUT / 'baseline_inputs.json').exists()
-    old_collector = (ROOT / COLLECTOR).read_text()
-    assert old_collector.encode() == subprocess.check_output(['git', 'show', BASE + ':' + COLLECTOR], cwd=ROOT)
-    current_source = Path(__file__).read_text()
-    collector_names = {'pin', 'save', 'verify', 'run'}
-    extracted = lambda source: {node.name: ast.get_source_segment(source, node)
-                               for node in ast.parse(source).body
-                               if isinstance(node, ast.FunctionDef) and node.name in collector_names}
-    assert extracted(old_collector) == extracted(current_source)
+    collector = verify_collectors(ROOT)
     original = read('original_inputs.json')
+    regeneration = read('archive_source_regeneration.json')
+    verify_archive_capture(original, regeneration)
     source = read('source_checks/verified.json')
     controls = read('controls/verified.json')
     assert source['returncode'] == controls['returncode'] == 0
@@ -141,7 +208,7 @@ def seal():
              'adjudication_repaired_expected_results.json']
     extra = [ART / name for name in names]
     extra += [OUT / name for name in (
-        'original_inputs.json', 'prepared_original.json', 'prepare_producer.py',
+        'original_inputs.json', 'prepared_original.json', 'prepare_producer.py', 'archive_source_regeneration.json',
         'baseline_replay_operations.json', 'original_four_cases.rs',
         'fixture_producer.py', 'fixture_unformatted.rs', 'fixture_generation.json',
         'source_checks/producer.py', 'source_checks/expected_fixture.rs', 'source_checks/verified.json',
@@ -152,6 +219,7 @@ def seal():
         'baseline_inputs.json', 'verified.json', 'final_verified.json', 'native_closed.json',
         'tool_result.json', 'result.json', 'command-1.log', 'pg.log',
     )]
+    extra += [ROOT / name for name in archive_source.SOURCE_FILES]
     for name, expected in inherited.items():
         assert pin((ROOT / name).read_bytes()) == expected, name
     for path in extra:
@@ -162,7 +230,7 @@ def seal():
             'producers': producers, 'archive': original['archive'],
             'environment': {'RB_DEMO': '0', 'CARGO_BUILD_JOBS': '1'},
             'expected_suites': [{'suite': 'administrative_effects', 'named_results': expected}],
-            'collector_functions': sorted(collector_names),
+            'collector_functions': collector['functions'], 'collector_contract': collector,
             'scope': 'repaired focused PG candidate; native result required, Rust gates separately pending'}
     verify(bank)
     save('baseline_inputs.json', bank)
@@ -270,6 +338,25 @@ def close():
     print(json.dumps({'returncode': 0, 'identities_absent': len(cohort), 'port_refusal': refusal}))
 
 
+def main(arguments=None):
+    commands = {'seal': seal, 'pg': run, 'qualify': qualify, 'close': close}
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('command', nargs='?', choices=commands)
+    parser.add_argument('--source-only', metavar='target/FRESH/source.json')
+    args = parser.parse_args(arguments)
+    if args.source_only is not None:
+        if args.command is not None:
+            parser.error('choose a native command or --source-only')
+        try:
+            print(json.dumps(source_only(args.source_only), sort_keys=True))
+        except (OSError, ValueError, AssertionError, subprocess.SubprocessError, SyntaxError) as error:
+            print(f'repair worker source preparation refused: {error}', file=sys.stderr)
+            return 1
+        return 0
+    if args.command is None:
+        parser.error('a native command or --source-only is required')
+    return commands[args.command]() or 0
+
+
 if __name__ == '__main__':
-    result = {'seal': seal, 'pg': run, 'qualify': qualify, 'close': close}[sys.argv[1]]()
-    raise SystemExit(result or 0)
+    raise SystemExit(main())

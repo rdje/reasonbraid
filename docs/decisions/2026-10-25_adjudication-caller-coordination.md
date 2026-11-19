@@ -62,9 +62,14 @@ in `docs/tasks/artifacts/peer-collab/adjudication-repair.md`. It regenerates all
 banks/logs. Full preparation replaces only this specific generated blob with
 fresh guarded target custody; the other 21 archives and original source/native
 prerequisites remain strict. Existing bytes/receipts refuse overwrite and failed
-source reconstruction stays unqualified. Worker/collector migration follows
-under GENERATED-ARTIFACTS.3.2.3.3.10.3.2; other historical restoration remains
-.3.2.5/.4.1. No fresh full capture, Rust or PostgreSQL result is established.
+source reconstruction stays unqualified. The worker also exposes --source-only
+archive/collector preflight. Native archive reads and seal check the bank's target
+custody, qualified reconstruction and source fingerprints. The four collector
+functions must match DOC0305 exactly except for one declared checked-archive
+guard replacement; copied changes elsewhere refuse. Bad or conflicting command
+usage exits 2 without a traceback. This preflight launches no PG and establishes
+no full seal. Other historical restoration remains .3.2.5/.4.1. No fresh full
+capture, Rust or PostgreSQL result is established.
 
 Historical original capture independently derived all 520 inputs and 22 earlier archives
 from aa553522, and four copied public Git operations reconstructed the exact

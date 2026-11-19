@@ -1986,9 +1986,19 @@ banks/logs, retaining a fresh ignored source receipt. Full capture replaces the
 specific blob with guarded target custody and preserves 22 archive identities;
 its other 21 archives, named source inputs and native baseline prerequisites
 remain strict. Existing bytes must match fresh reconstruction and are never
-overwritten. Worker/collector migration and other historical restoration remain
-owned separately. Source-only success qualifies no new native bank, full
-capture or PostgreSQL result.
+overwritten. Check the current repair worker separately:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/adjudication_repair_pg.py --source-only target/FRESH-adjudication-worker/source.json
+```
+
+This regenerates the archive and verifies capture custody plus the four copied
+collector functions. Their source must match DOC0305 exactly except for one
+explicit archive-guard replacement. Native archive reads and seal now check the
+bank's guarded target path and fingerprint; seal also authenticates reconstruction
+and source inputs. Bad/conflicting usage exits 2 without a traceback. Source-only
+preflight launches no PG and qualifies no new native bank, full seal, capture or
+PostgreSQL result. Other historical restoration remains separately owned.
 
 Current method and limits:
 `docs/decisions/2026-10-25_adjudication-caller-coordination.md`.

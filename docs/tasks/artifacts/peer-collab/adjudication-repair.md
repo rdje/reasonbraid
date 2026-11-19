@@ -38,9 +38,8 @@ and records current archive/source custody while preserving 22 total identities.
 Existing target bytes must match fresh reconstruction and are never overwritten.
 The 520 named source inputs, qualified baseline banks/raw/native results and
 original four copied apply/reverse operations remain required. Historical
-retrieval/build restoration stays .3.2.5/.4.1; worker/collector migration follows
-under GENERATED-ARTIFACTS.3.2.3.3.10.3.2. Old banks remain immutable, and no fresh
-full capture or PostgreSQL replay is claimed.
+retrieval/build restoration stays .3.2.5/.4.1. Old banks remain immutable, and no
+fresh full capture or PostgreSQL replay is claimed.
 
 Historical full capture and source preparation, from the repository root:
 
@@ -60,11 +59,28 @@ The initial copy-parent failure, comment-only source refusal, pre-metadata
 successful fixture/source revision and case-name control refusal are retained
 with their exact source and logs as the canonical record describes.
 
-The PG collector has four functions copied byte-exact from the qualified
-DOC0305 collector, with its own module constants and output. Seal authenticates
-that reuse, all 521 inputs, 22 historical archives, 56 provenance pins, the
-expected 94 names and the source proof. Qualify returns 2 until actual consumed
-native evidence is present.
+Check the current worker's archive custody and collector bridge independently:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/adjudication_repair_pg.py --source-only target/FRESH-adjudication-worker/source.json
+```
+
+This mode runs archive reconstruction and capture verification, checks all four
+collector function texts against DOC0305, and fingerprints current source inputs.
+Exactly one original archive guard becomes the checked bank-path guard; every
+other character of `pin`, `save`, `verify` and `run` must match. Changed collector
+text, source fingerprints or archive custody refuse. Receipts are fresh and
+failed preflight stays unqualified. This launches no PG and performs no full seal
+or runtime qualification. Missing/unknown commands and conflicting modes exit 2
+with usage, without an unhandled traceback.
+
+The native worker and seal verify the bank's regular, same-volume target archive
+and its full fingerprint. Seal also verifies qualified source reconstruction,
+unchanged archive producers and exact capture metadata. The historical seal
+bound 521 inputs, 22 archives and 56 provenance pins; maintained preparation adds
+archive reconstruction/source provenance. Full sealing still requires its named
+predecessor, original native/source banks, expected 94 names and source proof.
+Qualify returns 2 until actual consumed native evidence is present.
 
 ```bash
 python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/adjudication_repair_pg.py seal

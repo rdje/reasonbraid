@@ -1816,15 +1816,27 @@ Reproduce the original adjacent plan through the actual manifest writer:
 python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_adjacent_freeze.py --source-only target/FRESH-prune-freeze/source.json
 ```
 
-It regenerates archive custody and copies the23635-byte original plan into a
-fresh ignored manifest, checking source/plan fingerprints. This consumer still
-reads the derived catalog; checked producer integration is the next owned leaf. This qualifies plan/source reproduction;
-it reads no referenced old raw log and establishes no fresh listing or native
-result. Failed writing leaves its receipt unqualified. Full freeze preserves
-all actual population and native-closure checks, records the target manifest's
-path/fingerprint and binds regenerated archive/source identities. The verifier
-follows that path and checks exact bytes and suite equality. Old banks remain
-immutable; no fresh full historical signoff is claimed.
+It regenerates archive custody and the exact23,635-byte plan through the checked
+source/input recipe, requiring its nine retained raw logs. The outer receipt
+checks17 preparation sources and records the plan's paired receipt and manifest
+identity. Failed preparation stays unqualified even after archive success;
+existing destinations refuse overwrite. It starts no compiler, listing or PG.
+
+The qualifier offers a plan-only preflight without old native banks:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_adjacent_verify.py --expectations-only target/FRESH-adjacent-reader/plan.json
+```
+
+Full freeze requires the actual original metadata populations and native closure
+to agree with the checked plan. It retains the exact original eight observer
+names, binding support producers separately among34 provenance files. The
+qualifier authenticates the source receipt, exact suite map, manifest identity
+and complete plan producer/input/data custody before reading native results.
+Its original native and focused predicates remain exact, and all source/raw/
+completion/closure requirements remain. Missing or changed custody refuses;
+old banks stay immutable. Native collector/control entry guards remain the next
+consumer slice; downstream window/adjudication selectors also migrate before removal. These preflights establish no fresh full bank or native result.
 
 Reconstruct the plan independently of that stored catalog:
 
@@ -1842,8 +1854,8 @@ custody and matching JSON stdout record `native_qualification:false`; readback
 recomputes source/input identities and exact data. Missing/changed inputs,
 provenance, data or receipt refuses; partial preparation stays unqualified and
 existing paths refuse overwrite. This command starts no compiler or native
-listing/PG run. The existing freezer/qualifier remains unchanged until its
-consumer leaf, and the stored catalog remains tracked until that migration.
+listing/PG run. The freezer/qualifier now consume this custody; collector/control
+and downstream selector migration precede removal of the still-tracked catalog.
 
 Current method and limits: `docs/decisions/2026-10-24_prune-caller-coordination.md`.
 

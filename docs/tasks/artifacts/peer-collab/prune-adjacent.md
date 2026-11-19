@@ -50,14 +50,14 @@ current manifest writer:
 python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_adjacent_freeze.py --source-only target/FRESH-prune-freeze/source.json
 ```
 
-The outer receipt owns fresh ignored archive-source custody and a target manifest.
-The manifest reproduces all23635 original bytes, including the11-suite/260-name
-plan and its historical metadata. This current consumer reads the derived catalog,
-not its old raw-log paths, and qualifies no fresh native listing, runtime bank or
-PostgreSQL result. Classification is complete; its checked producer integration
-is owned by GENERATED-ARTIFACTS.3.2.4.4.2.2 before catalog removal. Source/plan
-fingerprints are checked before and after generation; failed writing leaves the outer receipt unqualified.
-Existing paths refuse overwrite.
+The outer receipt owns fresh ignored archive-source custody and the checked
+plan's paired receipt/manifest. It reconstructs every23635 original byte through
+the source/input producer, reading the nine fully authenticated prior raw logs
+and named sources. It never reads the stored catalog from disk or Git. Seventeen
+preparation sources are checked before and after generation. Failure leaves the
+outer receipt unqualified even after archive success; existing paths refuse
+overwrite. It records `native_qualification:false`, with no fresh native listing,
+input bank, Rust compilation or PG outcome.
 
 Reconstruct the plan from reviewed source/input declarations separately:
 
@@ -78,18 +78,37 @@ Failed generation retains an unqualified paired receipt even after data exists;
 existing output/receipt paths refuse overwrite. JSON stdout matches saved
 receipt content, and sorted-key readback authenticates its canonical bytes.
 The command records `native_qualification:false`, starts no Cargo/listing/PG
-and changes no existing consumer or native bank. Consumer integration/removal
-remains separately owned; full historical replay is not implied.
+and changes no native bank. Current freeze/qualifier use this checked custody;
+collector/control entry and downstream selector migration precede removal. Full
+historical replay is not implied.
 
-Full freeze requires the new prepared source bank, verifies its regenerated
-archive/source pins and retains every consumed-population/native-closure/eight-
-reader-fault requirement. It writes the manifest under
-`target/peer_prune_r0757/adjacent/` and records its relative path and fingerprint
-in `expected_manifest`. The verifier follows that bank path, requiring a regular
-same-volume target file, exact bytes and complete suite equality. Its prior
-native/source/raw predicates remain unchanged. Old banks are immutable and keep
-their historical instruments; no automatic bank rewrite or fresh full native
-signoff is implied by source-only success.
+Check the qualifier's plan subset without old native banks:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_adjacent_verify.py --expectations-only target/FRESH-adjacent-reader/plan.json
+```
+
+It runs the same producer and verifies source receipt, exact suite map, manifest
+identity and complete plan producer/input/data custody, recording no new native
+result. Both modes need the nine retained raw inputs; missing or changed inputs
+refuse. Conflicting qualifier modes exit2, invalid target paths exit1 cleanly.
+
+Full freeze retains source/archive checks and every actual consumed-population,
+metadata-native-closure and eight-reader-fault prerequisite. The actual native
+population must equal the independently reconstructed plan. Bind its checked
+receipt and manifest descriptor, all required raw/data/paired/source files, the
+archive sources and the exact original eight observer names:34 provenance files.
+Explicit names keep support producers outside the original observer count;
+filename-prefix discovery incorrectly counted the new helper as a ninth observer
+and is removed. Focused checks compare the selected set with named DOC0301.
+
+The qualifier authenticates plan custody before native readbacks and repeats
+manifest verification alongside its original full input/provenance checks. Both
+`native` and `focused` function texts remain unchanged. No source/raw/completion/
+listing/focused/closure predicate is relaxed. Old banks without the new receipt
+remain immutable and refuse current qualification; no automatic rewrite or full
+historical signoff follows. Collector/control imports and entry guards move in
+the next owned slice, followed by downstream window/adjudication selectors before removal.
 
 Run these task-owned instruments from the repository root with
 `scripts/project_env.py` in an owned same-project workspace. Setup refuses

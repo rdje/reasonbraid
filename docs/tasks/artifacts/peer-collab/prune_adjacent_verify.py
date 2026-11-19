@@ -6,6 +6,8 @@ import hashlib
 import json
 import re
 import runpy
+import subprocess
+import sys
 
 from pg_preparation_profiles_inputs import output_path
 
@@ -70,6 +72,13 @@ def focused():
 
 
 def verify_manifest(root, bank):
+    import prune_adjacent_expected_sources as plans
+    expected = plans.verified(root, bank.get('expected_source'))
+    if bank.get('expected_suites') != expected or bank.get('expected_manifest') != bank['expected_source']['result']:
+        raise ValueError('adjacent native bank must match checked plan and manifest')
+    required = plans.producer_files(root, bank['expected_source'])
+    if any(bank.get('producers', {}).get(name) != value for name, value in required.items()):
+        raise ValueError('adjacent native bank must bind complete plan source/input custody')
     manifest = bank['expected_manifest']
     assert set(manifest) == {'path', 'bytes', 'sha256'}, 'current target manifest custody required'
     path = output_path(root, Path(manifest['path']))
@@ -81,6 +90,7 @@ def verify_manifest(root, bank):
 def verify():
     bank_path = OUT / 'inputs_qualified.json'
     bank = json.loads((bank_path if bank_path.exists() else OUT / 'inputs.json').read_text())
+    verify_manifest(ROOT, bank)
     tool = json.loads((OUT / 'pg_tool_result.json').read_text())
     completed = json.loads((OUT / 'result.json').read_text())
     assert tool['exit_code'] == completed['public_returncode'] == 0
@@ -131,10 +141,23 @@ def verify():
                 scope='eleven fresh adjacent suites260 plus separately retained focused87; no transitive toolchain or exhaustive process-history claim')
 
 
-def main():
+def main(arguments=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--final', action='store_true')
-    args = parser.parse_args()
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--final', action='store_true')
+    modes.add_argument('--expectations-only', metavar='target/FRESH/plan.json')
+    args = parser.parse_args(arguments)
+    if args.expectations_only is not None:
+        import prune_adjacent_expected_sources as plans
+        try:
+            receipt = plans.generate(ROOT, args.expectations_only)
+            verify_manifest(ROOT, {'expected_source': receipt, 'expected_suites': plans.verified(ROOT, receipt),
+                'expected_manifest': receipt['result'], 'producers': plans.producer_files(ROOT, receipt)})
+            print(json.dumps(receipt, sort_keys=True))
+            return 0
+        except (OSError, ValueError, AssertionError, subprocess.SubprocessError) as error:
+            print(f'adjacent plan preflight refused: {error}', file=sys.stderr)
+            return 1
     required = ['inputs.json', 'result.json', 'pg_tool_result.json']
     if args.final:
         required += ['metadata_closed.json', 'native_closed.json', 'verified.json', 'reader_controls_verified.json']

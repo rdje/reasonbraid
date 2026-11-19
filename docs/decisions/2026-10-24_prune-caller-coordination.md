@@ -108,21 +108,26 @@ entry under ignored target storage, with explicit source fingerprints. The
 other nineteen historical-input prerequisites remain separately owned. The
 freezer now binds regenerated archive custody, writes the manifest under target
 and records its path/fingerprint; the verifier follows that current bank path.
-Its --source-only mode reproduces all23635 original plan bytes without consuming
-old native logs or claiming a new listing/result. It still reads the retained
-derived catalog pending checked consumer integration .3.2.4.4.2.2. All full native
-guards remain strict, and old banks are immutable. This establishes no fresh full bank or
-native replay; the results below remain historical.
+Its --source-only mode now reproduces all23635 original plan bytes through the
+checked source/input recipe, requiring nine full-pinned raw inputs and named
+DOC0301 populations. The standalone producer remains available in the guide;
+its15-source/26-file paired custody contains four named source files including
+support modules. Freeze preparation checks17 current sources and full-bank
+provenance binds34 files, preserving the exact original eight observer names.
+This replaces ambiguous prefix discovery that counted the new support helper
+as a ninth observer. Every original native population/closure/reader-fault
+prerequisite remains and the actual population must match the checked plan.
 
-The standalone adjacent-plan source producer is now documented in the instrument
-guide. It authenticates nine original raw inputs/220 names and named DOC0301
-inbox12/work28 populations with four-file source provenance, reproducing every
-one of the23635 bytes without a catalog input. Fresh canonical paired custody
-binds15 current sources/26 files; missing/changed inputs or receipt layers refuse
-and failures stay unqualified. Actual catalog-absent command and six focused
-controls pass without compiler/listing/PG execution. Existing consumers remain
-unchanged for their next leaf; native_qualification is false and old banks stay
-immutable.
+Qualifier --expectations-only regenerates and authenticates the plan without old
+native banks. Full qualification checks the source receipt, exact suite map,
+manifest descriptor and complete plan producer/input custody before native
+readbacks. Native/focused predicate source remains unchanged, as do full
+source/raw/completion/closure requirements. Six focused controls and actual
+catalog-absent writer/qualifier preflights pass with no new native result.
+Failure stays unqualified; old banks remain immutable and refuse missing current
+custody. Collector/control entry migration, downstream window/adjudication selectors and
+catalog removal remain separately owned. These source/input modes are native_qualification:false; the native
+results below remain historical.
 
 DOC0301 consumes native97620/public runner0 without an observer error. Eleven
 unfiltered suites pass260 exact named outcomes: node_enrollment26,

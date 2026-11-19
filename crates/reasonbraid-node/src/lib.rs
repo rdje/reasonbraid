@@ -70,8 +70,9 @@ pub use mailbox_wire::{
 pub use channel::{
     compute_cert_proof, compute_rotate_proof, fresh_proof_nonce, AckResponse, AmbiguousAttempt,
     ChannelError, ChannelTimeouts, ChannelVersionRange, Directive, EventReceipt, HandshakeRequest,
-    HandshakeResponse, HeartbeatResponse, KnownEvent, NodeChannel, PollResponse, ProofCoverage,
-    ReplayCommand, ResultRefusal, RotateRequest, RotateResponse, CHANNEL_VERSION,
+    HandshakeResponse, HeartbeatResponse, KnownEvent, NodeChannel, NodeEnrollResponse,
+    PollResponse, ProofCoverage, ReplayCommand, ResultRefusal, RotateRequest, RotateResponse,
+    CHANNEL_VERSION,
 };
 pub use channel::{
     MailboxExchangeError, MailboxOriginalReceive, PreparedMailboxExchange, PreparedMailboxRequest,

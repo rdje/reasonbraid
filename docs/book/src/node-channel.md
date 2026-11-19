@@ -35,7 +35,8 @@ POST /v1/nodes/enroll      the one-time-token enrollment (`.1.2.1`)
 
 Current channel requests carry a `channel_version` (protocol **8**). Typed
 request readers reject unknown fields, so a forged authoritative field or a
-misspelling fails loudly. Response exceptions are described in the protocol guide.
+misspelling fails loudly. Current Rust enrollment and rotation replies also enforce
+the strict core; their frozen historical publications are described in the protocol guide.
 Version8 adds independently measured `usage.calls`. Version7 added known-failure
 receipts and removed the four legacy ignored work-report fields. The history: version 6 added the `extensions` slot and the served range
 (below, `PHASE-8.6.4.4`); version 5 the lease epoch (`PHASE-2.2.2`) and the
@@ -146,8 +147,14 @@ schema descriptions. The core's ordinary schema check holds channel8's report
 to channel7 plus only the optional call count; its lightweight
 `python3 -B scripts/project_env.py cargo test -p reasonbraid-core --lib write_channel_8_work_schemas -- --ignored`
 command exports just the two work payloads, without requiring the other fourteen
-files. The [response strictness limitation](protocol.md#the-two-protocols)
-remains an open contract repair. Version7's messages and work payloads are
+files. The [current response contract](protocol.md#the-two-protocols) now
+forbids unknown core fields for enrollment and rotation too. Both Rust enrollment
+methods still return the original JSON value, after raw typed validation that
+refuses unknown/duplicate core fields and malformed required data. The current
+publication changes only the two root strictness flags; valid server bodies,
+core vocabulary and the8/7 window stay unchanged. Four focused actual HTTP
+controls and the complete current-versus-frozen schema comparison pass; this
+is not full server/window qualification. Version7's messages and work payloads are
 regenerated into ignored `node-channel/7/` with the
 `write_historical_channel_7_schemas` recipe in the protocol guide. Their authored
 source profile is preserved separately from current message fields and shared

@@ -30,7 +30,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     page. build_book_pages derives contents/index. These contradict the new rule.
 
 - ID: `GENERATED-ARTIFACTS.2`
-  Status: `active`
+  Status: `done`
   Goal: migrate generated JSON Schema goldens/catalogues and all compile-time,
     runtime, documentation and independent-client consumers to source-driven
     generation; retain required historical wire inputs and verify cold rebuild.
@@ -143,7 +143,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     generated schemas. Final broad verification remains separately owned by6.
 
 - ID: `GENERATED-ARTIFACTS.2.6`
-  Status: `pending`
+  Status: `done`
   Goal: align enrollment/rotation response-schema strictness with the actual
     node readers and ADR-036, after the exact-byte source-only migration.
   Diagnosis: server NodeEnrollResponse and RotateResponse derive Serialize and
@@ -160,6 +160,21 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     verification .6; own the compatibility
     adjudication, implementation and accurate book description, preserving
     historical contracts and the explicit version policy.
+  Scope: enforce ADR-036's already-required strict core for current channel8
+    without changing any core field, serialized server body, version or served
+    window. Preserve frozen5/6/7 publications exactly. Keep enrollment APIs
+    returning their original generic JSON value after typed raw-body validation;
+    retain extension semantics and existing redirect/server/transport errors.
+    Review the sole allowed current-vs-frozen7 schema difference for these two
+    responses explicitly; do not normalize away any other schema difference.
+    Channel/node source changes require scoped authored guest static review.
+  Reproduced: new actual HTTP controls compile with one worker; sandboxed
+    listeners refuse before behavior. The authorized loopback run returns101
+    with2 pass/2 fail: existing rotation rejects the planted core field, valid
+    enrollment JSON preserves its shape, while enrollment accepts forged_authority
+    and collapses duplicate node_id. Validate original raw response bytes before
+    generic JSON parsing so a duplicate cannot disappear. Logs stay ignored at
+    target/channel-response-strictness-y5hg5erz/. Four existing warnings remain6.1.
   Acceptance: focused schema/reader controls demonstrate the intended contract
     and refuse a planted field; current schema guidance is accurate, and any
     compatibility change follows ADR-036 rather than silently changing history.
@@ -1174,18 +1189,17 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.2.6` | `pending` | Adjudicate current enrollment/rotation strictness under ADR-036, then align current readers/schemas and book without silently changing frozen history. Artifact classification/migration3 is complete; retrieval/history4.1/4 and full verification6 stay owned. |
+| 1 | `GENERATED-ARTIFACTS.4.1` | `pending` | Preserve canonical authored-history/source retrieval before any filtered candidate; resolve ledger identities, duplicate DOC0311 selectors, BASE/R0759 availability and older registry lineage. Current strict-core2.6 and artifact migration3 are complete with focused checks; full6 remains deferred. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
 | 5 | `GENERATED-ARTIFACTS.2.4.4` | `done` | All fourteen historical5 exports reproduce exactly from source. |
 | 6 | `GENERATED-ARTIFACTS.2.5` | `done` | Cold complete export recipe passes; actual remote upload remains .6. |
-| 7 | `GENERATED-ARTIFACTS.4.1` | `pending` | Preserve canonical retrieval before history rewriting. |
-| 8 | `GENERATED-ARTIFACTS.4` | `pending` | Inspect unpublished history and coordinate published rewrites. |
-| 9 | `GENERATED-ARTIFACTS.6` | `pending` | Full verification after implementation, before publication. |
-| 10 | `GENERATED-ARTIFACTS.5` | `done` | Due cleanup/policy review completed; no safe deletion candidates. |
-| 11 | `GENERATED-ARTIFACTS.1.1` | `done` | Portable gate/scaffold and hook-helper control reach repaired. |
-| 12 | `GENERATED-ARTIFACTS.1` | `done` | Local views untracked/regenerated; declared index safety enforced. |
+| 7 | `GENERATED-ARTIFACTS.4` | `pending` | Inspect unpublished history and coordinate published rewrites. |
+| 8 | `GENERATED-ARTIFACTS.6` | `pending` | Full verification after implementation, before publication. |
+| 9 | `GENERATED-ARTIFACTS.5` | `done` | Due cleanup/policy review completed; no safe deletion candidates. |
+| 10 | `GENERATED-ARTIFACTS.1.1` | `done` | Portable gate/scaffold and hook-helper control reach repaired. |
+| 11 | `GENERATED-ARTIFACTS.1` | `done` | Local views untracked/regenerated; declared index safety enforced. |
 
 
 ## Decisions
@@ -2573,3 +2587,17 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **LOCKSTEP / NEXT** — canonical policy, original registry decision's current storage clause, both affected book annexes, new canonical notes, tree/index and MEMORY describe the same default fixed-source contract and historical/runtime limits. Close both baseline children and classification/migration3 parents; next is2.6 current response strictness, then historical retrieval/remediation4.1/4 and deferred full verification6. Earlier metric lineage replay is explicitly added to4.1. Derive book views, review complete staged authored/deletion diff, run complete-index artifact/acceptance and normal hooks, clear brief and verify clean before pivot. No cross-repository write, submodule implementation inspection or memory-intensive job.
 - [x] **NORMAL REFUSAL / DOCUMENT GOVERNANCE** — first normal commit completes the full instrument bank and both census control modules but refuses an unrouted canonical note and duplicate pending2.6 frontier rows. Read local README policy, route schema/evaluator and adopted containment contract. Add reader_navigation route plus matching authored ceiling adjudication: reviewed204 lines/12583 bytes, exact ceiling with no append headroom, current guidance overwritten and new scope judgments routed to the existing decision collection. No existing ceiling is raised. The route text initially spells status/history, which the documented path-shaped closure treats as a destination; spell those ordinary words without a slash. Final README closure consumes0, actual route checker consumes0 with33 assertions/37 rows, route self-test consumes0 with42 controls, and frontier checker consumes0 after removing/renumbering the superseded row. The actual ceiling evaluator passes12583 bytes and refuses a private12584-byte copy. Census implementation/fifteen+36 passing controls remain unchanged. Retry all normal hooks; no bypass.
 - Commit: REASONBRAID-POLICY-0102 (leaf GENERATED-ARTIFACTS.3.2.5.3.2).
+
+## Change record — GENERATED-ARTIFACTS.2.6
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0103 | Align current enrollment and rotation responses with the strict core
+- Behavior: Current8 enrollment/rotation schemas now forbid unknown root fields. Rust enrollment validates original raw response text with the mirrored strict NodeEnrollResponse, then returns its existing JSON value without normalizing optional absence or timestamps. Unknown/duplicate core fields and malformed required values refuse. Rotation retains its original strict reader. Preserve current field vocabulary, serialized server bodies, extension slot,8/7 window and every frozen5/6/7 contract.
+- Limits: Four actual client HTTP controls use a local response-only stub; it validates no enrollment token, certificate trust, issuer, server signature, PostgreSQL effect or live version window. Focused schema comparison/export is not full server/old-runtime/rollout qualification. Four pre-existing node dead-code warnings remain owned by6.1; no new warning is added. Static guest source review renews no protected native guest/action qualification or authority. Full verification remains6.
+- Documentation: current
+- [x] **ROOT CAUSE / REPRODUCE** — server response types derive Serialize/JsonSchema without a strict container; current schemas therefore allow extra properties. Node rotation is already typed/strict, but enrollment returns directly parsed Value, accepting unknown core and collapsing duplicate fields. Read actual methods/server serializers, both current/frozen declarations, ADR-036 and source-only/version decisions, ROADMAP9.5/19.1/20.10/21 and affected book contracts. Initial one-worker test compiles but all four sandbox listeners refuse Operation not permitted, which establishes no behavior. Authorized loopback replay returns native101:2 pass/2 fail, proving enrollment accepts forged_authority and duplicate node_id while rotation already refuses and valid JSON remains exact. Before logs are retained locally at target/channel-response-strictness-y5hg5erz/.
+- [x] **FIX / COMPATIBILITY** — enforce ADR-036 section2's already-required strict core, not a new vocabulary or version. Add the mirrored public node response DTO/re-export; parse Box<RawValue> through the unchanged common response parser, validate its original text before generic JSON conversion and return the original Value. This preserves duplicate evidence, omitted/null options, timestamp representation, both public method signatures and existing redirect/server/transport errors. Add strict schema attributes only to the two current server responses; their serializer bodies/field sets/types/meanings stay unchanged. Complete14-envelope comparison permits exactly root additionalProperties=false for those two current publications and nothing else; keep the work-item comparison. Preserve archived publications rather than retroactively tightening7. Correct the affected stale schema-module comment saying historical storage migration is pending. No dependency change; raw_value was already declared.
+- [x] **NO REGRESSION / FOCUSED CHECK** — actual canonical cargo test -j1 -p reasonbraid-node --test channel_response_strictness -- --test-threads=1 consumes0: test result: ok.4 passed/.01s after14.83s build. Both enrollment APIs reject planted unknown fields; duplicate/wrong-type/missing required core refuses; valid optional absence/null, namespaced extension and offset timestamp retain the original Value; rotation's actual HTTP reader refuses its planted field before fake key material decoding. cargo test -j1 -p reasonbraid-server --lib node_channel::published_schemas::version_8_preserves_version_7_envelopes_and_frozen_payloads -- --exact --test-threads=1 consumes0:1 passed/.00s after1m36s build. Actual ignored current schema writer consumes0:1 passed/.01s. All use project_env; one native build at a time. Host memory_pressure free52→53→56→51 percent, stable with headroom. No broad CI/PG or runtime matrix is run.
+- [x] **EXPORT / HISTORICAL CUSTODY** — compare all16 current exports and full identities of46 frozen exports with independent before-writer local witnesses. Exactly enroll-response.schema.json and rotate-response.schema.json change, each only adding root additionalProperties=false; every other normalized schema value is equal. Other14 current files, all46 frozen files and all3 archived source profiles remain byte-identical. Reports and witnesses stay ignored under target/channel-response-strictness-y5hg5erz/. This is current export plus preservation, not a new historical server replay. No Rust/schema implementation edit follows these focused passing checks.
+- [x] **SCOPED SOURCE REVIEW** — actual original guest guard consumes1 on exactly channel.rs/lib.rs/new channel_response_strictness.rs. Full indexed comparison to immutable POLICY0013 confirms only those two changed node sources, one added HTTP test, no removals (518→519), unchanged remaining Rust/Python/SDK inputs, original premise declarations and both review instruments. Both mailbox profiles retain POLICY0101 with unchanged107/50 sources, namespace, declarations and all five instruments. Read complete staged repair and record scoped POLICY0103 guest review; preserve immutable POLICY0101 reason. This is static review only, preserving every protected runtime/selection/admission guard. Actual guest guard consumes0 for519 sources at POLICY0103 and mailbox guard consumes0 for107/50 sources at unchanged POLICY0101; formatter check also consumes0. Their static-only output explicitly grants no runtime permit.
+- [x] **LOCKSTEP** — update protocol table's version-carrier description, current response examples/strictness, node guide and qualification review; preserve actual pending native-window limits. The source-only canonical decision and its authored index record the repair. The same touched index still says catalog migration and mailbox custody migration are pending, contrary to their canonical all-ten-complete and build-generator records; correct both adjacent summaries while retaining historical/runtime qualification limits. ADR-036 gains a dated follow-through applying its existing rule without rewriting old dated publication observations. Current exports stay ignored/untracked. Final source guards, book derivation, complete staged authored diff review, complete-index artifact/acceptance and normal hooks precede commit/brief-clear/clean boundary and historical retrieval4.1. No cross-repository write or submodule implementation inspection.
+- Commit: REASONBRAID-POLICY-0103 (leaf GENERATED-ARTIFACTS.2.6).

@@ -193,6 +193,22 @@ pub struct RotateResponse {
     pub extensions: Option<Extensions>,
 }
 
+/// The current enrollment answer's strict core. Enrollment methods keep their
+/// JSON return API, validating these fields before returning the original value.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct NodeEnrollResponse {
+    pub node_id: String,
+    pub host_id: String,
+    pub cert_der: String,
+    pub key_der: String,
+    pub cert_fingerprint: String,
+    pub cert_expires_at: chrono::DateTime<chrono::Utc>,
+    pub incarnation_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub extensions: Option<Extensions>,
+}
+
 /// One ambiguous attempt the node reports for reconciliation.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
@@ -1023,7 +1039,7 @@ impl NodeChannel {
     /// with the control plane, which answers with its workload certificate. The
     /// token IS the credential — this call carries no principal header, and at
     /// channel version 6 no secret (`PHASE-8.6.4.5.2`). Returns the enrollment
-    /// response JSON.
+    /// response JSON after validating its strict core.
     pub async fn enroll(
         &self,
         token_id: &str,
@@ -1076,7 +1092,13 @@ impl NodeChannel {
             .json(&body)
             .send()
             .await?;
-        self.parse(response).await
+        // Validate the original text: parsing Value first would hide duplicate
+        // core fields. Return that original JSON without adding absent options
+        // or normalizing its timestamp representation through a DTO round trip.
+        let raw: Box<serde_json::value::RawValue> = self.parse(response).await?;
+        serde_json::from_str::<NodeEnrollResponse>(raw.get())
+            .map_err(|error| ChannelError::Malformed(error.to_string()))?;
+        serde_json::from_str(raw.get()).map_err(|error| ChannelError::Malformed(error.to_string()))
     }
 }
 

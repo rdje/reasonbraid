@@ -287,6 +287,7 @@ pub struct RotateCoverage<'a> {
 }
 
 #[derive(Debug, Clone, Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
 pub struct RotateResponse {
     pub node_id: String,
     pub cert_der: String,
@@ -3023,6 +3024,7 @@ fn present_version<'de, D: serde::Deserializer<'de>>(
 }
 
 #[derive(Debug, Clone, Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
 pub struct NodeEnrollResponse {
     pub node_id: String,
     pub host_id: String,
@@ -3575,7 +3577,7 @@ mod book_examples {
 /// Regenerate with `cargo test -p reasonbraid-server --lib
 /// write_node_channel_schemas -- --ignored`. ADR-036 still requires a new
 /// `CHANNEL_VERSION` when a core field changes. Historical comparisons below
-/// retain their frozen inputs until the source-only historical migration.
+/// regenerate frozen publications from preserved authored contracts.
 #[cfg(test)]
 mod published_schemas {
     use super::*;
@@ -3775,11 +3777,17 @@ mod published_schemas {
             "compare every published message before pairing schemas"
         );
         for ((name, generated), (_, frozen)) in current.into_iter().zip(previous) {
-            assert_eq!(
-                serde_json::to_value(generated).unwrap(),
-                serde_json::to_value(frozen).unwrap(),
-                "{name}: envelope vocabulary unchanged"
-            );
+            let current = serde_json::to_value(generated).unwrap();
+            let mut previous = serde_json::to_value(frozen).unwrap();
+            if matches!(name, "enroll-response" | "rotate-response") {
+                // Repair these two current publications to ADR-036's existing
+                // strict core; frozen7 retains its original permissive schema.
+                // No field, requiredness, description or serialized body changes.
+                assert!(previous.get("additionalProperties").is_none(), "{name}");
+                assert_eq!(current["additionalProperties"], false, "{name}");
+                previous["additionalProperties"] = serde_json::json!(false);
+            }
+            assert_eq!(current, previous, "{name}: envelope vocabulary unchanged");
         }
         assert_eq!(
             serde_json::to_value(schema_history::v7::work_item_schema()).unwrap(),

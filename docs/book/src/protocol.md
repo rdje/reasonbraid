@@ -24,7 +24,7 @@ ReasonBraid speaks two versioned protocols over HTTP with JSON bodies.
 | Protocol | Who speaks it | Version today | Carried in |
 | --- | --- | --- | --- |
 | The command protocol | clients: people's tools, scripts, the CLI | `reasonbraid/0.5`; `reasonbraid/0.4` still served | every command envelope's `protocol_version` |
-| The node channel | agent nodes, which do work for the network | `8`; `7` still served | every channel message's `channel_version` (enrollment's from version `6`) |
+| The node channel | agent nodes, which do work for the network | `8`; `7` still served | `channel_version` on requests and versioned replies; enrollment/rotation replies use the request's version |
 
 A version names one exact vocabulary: the messages, their fields, which are
 required, and what each means. Any change to a message's fields is a new version
@@ -52,13 +52,24 @@ version it came in, so a server can be upgraded before its clients and nodes.
 **Command envelopes and typed request bodies are strict.** A field the server
 does not know is refused, so a misspelled field fails loudly.
 
-Two response publications have an open contract repair: the enrollment and
-rotation JSON Schemas currently permit extra properties. The Rust node's typed
-rotation reader denies them, while its enrollment path returns generic JSON.
-These two response bodies carry no `channel_version` field.
-Schema validation alone therefore does not establish that a response meets the
-node reader's contract. Source-only export preserves this existing behavior;
-its correction must follow the compatibility policy.
+Current channel8 enrollment and rotation response schemas also forbid unknown
+core fields, matching the Rust node readers. Enrollment validates the original
+response text before returning its existing JSON value: an extra top-level
+`"forged_authority": true`, a duplicate `node_id`, or a missing/wrongly typed
+required field is a malformed response. Valid JSON keeps omitted optional fields
+omitted and retains its timestamp representation. Optional metadata such as
+`"extensions": {"vendor.note": "optional"}` stays in the existing extension slot;
+it grants no authority.
+
+These two replies carry no `channel_version`; their vocabulary is selected by
+the associated request. This repairs enforcement of ADR-036's existing strict
+core, changing no core field, meaning, serialized server body, protocol version
+or served window. The frozen7 publications retain their original permissive
+response flags as historical facts. The exact current-versus-frozen comparison
+permits only these two root strictness corrections; all other envelope fields
+and work-item contracts stay equal. Four actual node HTTP controls, that schema
+comparison and the current exporter pass. Full server/window qualification
+remains pending; these focused checks add no live rollout claim.
 
 ## Where the schemas are
 

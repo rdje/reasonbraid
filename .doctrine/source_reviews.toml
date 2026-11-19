@@ -1,12 +1,12 @@
 # Authored review decisions. Fingerprints and namespaces are derived, never saved here.
 version = 1
-guest_action = "REASONBRAID-POLICY-0013"
+guest_action = "REASONBRAID-POLICY-0103"
 mailbox_worker = "REASONBRAID-POLICY-0101"
 mailbox_source_worker = "REASONBRAID-POLICY-0101"
 
-[reviews.REASONBRAID-POLICY-0013]
-leaf = "GENERATED-ARTIFACTS.3.1.3"
-reason = "Generate both unchanged mailbox custody inventories from reviewed authored sources during the node build. Review the generator, selector instruments, build script and fixed include destinations; retain all physical runtime checks. This renews static review only, with no runtime qualification or authority."
+[reviews.REASONBRAID-POLICY-0103]
+leaf = "GENERATED-ARTIFACTS.2.6"
+reason = "Review current node enrollment strict-core enforcement: channel.rs adds the mirrored response DTO and validates raw JSON before returning the original Value; lib.rs re-exports it. Add the four focused loopback HTTP controls. Exact comparison to POLICY0013 changes only those two node sources, adds that one test and removes nothing (518 to 519 inputs); all other Rust/Python/SDK inputs, premise declarations and both review instruments remain unchanged. Current field vocabulary, serialized server bodies, channel8/7 window and protected runtime/selection/admission checks remain unchanged. Four HTTP controls and the affected schema comparison/export pass; frozen publications remain exact. Static source review only: no renewal of historical guest/native qualification or runtime authority."
 
 [reviews.REASONBRAID-POLICY-0101]
 leaf = "GENERATED-ARTIFACTS.3.2.5.3.1"

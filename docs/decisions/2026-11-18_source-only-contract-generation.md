@@ -4,7 +4,7 @@ answers: where are generated JSON schemas stored; how are protocol contracts ver
 
 - **Type:** decision
 - **Date:** 2026-11-18
-- **Status:** active; migration owned by `GENERATED-ARTIFACTS.2`
+- **Status:** implemented with focused checks; full verification owned by `GENERATED-ARTIFACTS.6`
 - **Owner / source:** director's 2026-11-18 generated-artifact instruction;
   `GENERATED_ARTIFACTS.md`
 - **Departs from:** `ROADMAP.md` §19.1 — recorded in the book's qualification review
@@ -69,14 +69,22 @@ Its fourteen message exports reproduce exactly. No work-payload pair was
 published in5, so the recipe creates none. This is current-toolchain schema
 replay rather than execution of the old server.
 
-`make schemas` now exports the complete current/historical set serially with
-locked dependencies. With both schema directories absent, it compiles/runs all
-eight writers and reproduces all 79 files exactly. CI invokes the same recipe
+`make schemas` exports the complete current/historical set serially with
+locked dependencies. The storage-migration check ran with both schema directories
+absent, compiled/ran all eight writers and reproduced all79 files exactly before
+the current strictness correction below. CI invokes the same recipe
 and uploads the two output directories as `reasonbraid-schemas`. Actual Linux
 execution/upload remains pending publication; pre-push verification also runs
 the export on the same clean revision as the complete checkpoint.
-The response strictness repair remains separately owned by
-`GENERATED-ARTIFACTS.2.6`; source-only export does not qualify a new protocol.
+`GENERATED-ARTIFACTS.2.6` now repairs current8 enrollment/rotation response
+strictness under ADR-036's existing core rule. The current schemas forbid extra
+root fields; Rust enrollment validates original raw JSON with the mirrored
+response type before returning the original value. Core fields, meanings,
+serialized server bodies, versions and the8/7 window are unchanged. The exact
+current-versus-frozen7 comparison permits only these two strictness flags;
+archived5/6/7 sources/publications remain unchanged. Four actual HTTP reader
+controls, the affected full-schema comparison and current exporter pass. This
+adds no full server/window or old-runtime qualification.
 Full verification remains separately owned by `GENERATED-ARTIFACTS.6`.
 
 ## Consequences

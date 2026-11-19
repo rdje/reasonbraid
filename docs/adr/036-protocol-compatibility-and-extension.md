@@ -254,3 +254,26 @@ vocabulary/version/window change. The two response strictness exceptions remain
 separately owned and no new runtime compatibility qualification is implied.
 Decision and migration ownership:
 `docs/decisions/2026-11-18_source-only-contract-generation.md`.
+
+
+## Current response-core enforcement (2026-11-19)
+
+POL0103 closes the response enforcement exceptions found during source-only
+migration. Current8 enrollment and rotation publications now forbid unknown
+core fields, and Rust enrollment validates the original response text with its
+mirrored strict type before returning the existing JSON value. Raw validation
+also refuses duplicate core fields that generic JSON parsing would collapse.
+Valid values retain optional-field absence and timestamp representation.
+
+This enforces §2's already-required core. It changes no field, requiredness,
+meaning, serialized server answer or extension slot, so it introduces no new
+vocabulary/version or window transition. Channel8/7 remains served. The exact
+14-envelope comparison allows only the two current root additionalProperties
+corrections; all other fields/descriptions and the work item remain equal to
+frozen7. The older5/6/7 publication sources and exports retain their original
+bytes, including those historical permissive response flags. Their retention
+is history, not an instruction to accept unknown current core fields.
+
+Four actual current-node HTTP controls and the focused schema comparison/export
+pass. Full live server/window qualification remains in GENERATED-ARTIFACTS.6;
+no historical guest action or old-server qualification is renewed here.

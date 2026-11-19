@@ -1179,22 +1179,60 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     ignored at target/authored-ledger-history-bejoe99n/.
 
 - ID: `GENERATED-ARTIFACTS.4.1.2`
-  Status: `pending`
+  Status: `active`
   Priority: P1 immediately after the reader, before any history candidate.
   Goal: Migrate current ledger notices, producer and documented retrieval to
     stable authored blob custody; preserve every record/permanent status byte
     and legacy notices. Inspect the saved PEER footer-projection defect before
     changing rendered footer sizes; keep preview/apply accounting coherent.
-    Reproduce and own ordinal100 handling: the current formatter only declares
-    tens through90 while the changelog has already reached rotation92.
-  Defect: P1 reproduced — canonical project_env call ordinal_word(100) raises
-    KeyError100. Current changelog is at rotation92, so this is a bounded
-    upcoming operational failure, owned here before notice migration/further
-    rotations. Root cause is the finite20..90 tens lookup; preserve old ordinals
-    and add explicit large-ordinal/round-trip/refusal controls with the repair.
+    Repair the finite original ordinal formatter before rotation100 while
+    preserving all old labels and refusing malformed chains.
+  Defect: P1 resolved by4.1.2.1 — the original canonical project_env call
+    ordinal_word(100) raised KeyError100 at changelog rotation92. The finite
+   20..90 tens lookup caused this upcoming failure. Child1 preserves old labels,
+    adds numeric100th+ continuation and strict refusal controls;19 focused
+    controls pass before notice migration or further rotations.
   Acceptance: actual current notice readbacks and focused producer/retention/
     accounting/ordinal controls pass; no cap increase, record loss, generated
     map, original-history mutation or uncoordinated published rewrite.
+
+- ID: `GENERATED-ARTIFACTS.4.1.2.1`
+  Status: `done`
+  Priority: P1 ordinal failure before any further rotation.
+  Goal: repair actual ordinal100 KeyError, preserving every1..99 spelling and
+    continuing with canonical numeric ordinal labels from100 onward. Reject
+    invalid types/nonpositive values and malformed numeric chain labels before
+    any write; preserve first/bootstrap/continuation behavior and old notices.
+  Acceptance: real public private-file99→100→101 continuation plus large-value,
+    spelling/round-trip/refusal controls pass; existing permanent status and
+    losslessness controls stay green. No live ledger rotation/history rewrite.
+  Defects: P1 resolved here; reproduced in the new canonical bank before the fix:
+    ordinal100 and larger values KeyError; dangling twenty- silently parses20;
+    malformed numeric notices can make --bootstrap return0 and restart the
+    chain because the old letters-only regex misses them. Also refuse duplicate
+    or damaged existing footer labels instead of treating them as chainless.
+    All reproductions use isolated target files; repair in this leaf before
+    further rotation/migration. Native1/11 failures/27 errors retained at
+    target/script-controls-failures/failure-vobns0ft/.
+
+- ID: `GENERATED-ARTIFACTS.4.1.2.2`
+  Status: `pending`
+  Priority: P1 exact accounting before rendered notice changes.
+  Goal: use the same rendered candidate for public preview/apply/cut selection;
+    reproduce the retained R1452 exact6B discrepancy and preserve whole records,
+    permanent status, derived headroom and all unchanged thresholds. Coordinate
+    closure of the saved PEER projection leaf with one canonical repair record.
+  Acceptance: rendered growth/shrink/boundary and retained witness controls show
+    exact byte/headroom agreement and honest refusal when no safe target exists.
+
+- ID: `GENERATED-ARTIFACTS.4.1.2.3`
+  Status: `pending`
+  Priority: P1 notice migration after ordinal/accounting repairs.
+  Goal: switch current canonical notices and future producer output to existing
+    authored blob retrieval with full content facts; preserve every dated and
+    permanent status byte and legacy source chain. Align book/public examples.
+  Acceptance: all three current predecessor bodies remain exact and new notices
+    read through the checked reader; no map/generated archive/history rewrite.
 
 - ID: `GENERATED-ARTIFACTS.4.1.3`
   Status: `pending`
@@ -1266,7 +1304,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.4.1.2` | `pending` | Migrate notices/producer/accounting and repair ordinal100 after checked content-addressed retrieval1; then historical fixture availability3 and identity/lineage/history plan4. No published rewrite or generated commit map. |
+| 1 | `GENERATED-ARTIFACTS.4.1.2.2` | `pending` | Exact rendered projection after ordinal repair1, then blob notice migration3; historical fixture availability4.1.3 and identity/lineage/history plan4 follow. No published rewrite or generated commit map. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -2704,3 +2742,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION** — independent complete readback verifies all four actual stdout/stderr lengths/full SHA256, empty stderr, exact listing extents and guarded zero-candidate summaries. Scope records actual starting HEAD and three unchanged driver/guard source hashes. Existing cited crash-recovery receipt remains protected; no PID signaling, guard/recipe change or broad suite is needed. Reports/receipts stay local at the cited ignored destination.
 - [x] **LOCKSTEP** — overwrite only the latest docs/ARTIFACT_CLEANUP.md entry and update this task/MEMORY. Book review derives the same concise record; established cleanup behavior/protection guidance stays accurate. Complete staged review, artifact/acceptance and normal hooks precede brief-clear/clean boundary and resume4.1.2; full verification remains6.
 - Commit: REASONBRAID-CLEANUP-0018 (leaf GENERATED-ARTIFACTS.5.1).
+
+
+## Change record — GENERATED-ARTIFACTS.4.1.2.1
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0105 | Continue ledger rotation ordinals through100 while refusing damaged chains
+- Behavior: Preserve word labels1..99 and use canonical numeric labels from100th onward. Validate exact positive integer/label types and suffixes; refuse dangling word suffixes, numeric aliases for old word labels, leading zeros, wrong suffixes and invalid types. Continue exactly one existing notice; bootstrap only a footerless ledger, never a damaged/ambiguous chain. Refusals return1 before writing with LEDGER-ROTATION: REFUSED.
+- Limits: Focused parser/render/public private-file controls with source/metrics mocked, not a live rotation, full historical chain audit, post-filter preservation, native product qualification or full CI. Current canonical ledger bytes/thresholds remain unchanged. Exact public preview accounting is next4.1.2.2; blob notice migration4.1.2.3, historical availability/history plan4.1.3/4 and full verification6 remain separately owned.
+- Documentation: current
+- [x] **ROOT CAUSE / REPRODUCE** — actual canonical new controls consume1:18 tests/.071s,11 failures/27 errors. Finite tens20..90 lookup raises KeyError100 and larger values; the letters-only notice regex misses numeric labels, so --bootstrap silently restarts a malformed existing chain in private files. ordinal_index also accepts twenty- as20 through empty UNITS[0]; invalid formatter/parser types raise inconsistent native exceptions. Complete first native output is retained at target/script-controls-failures/failure-vobns0ft/. All reproductions are isolated under target and no live ledger is changed.
+- [x] **ADDRESSED / FIX** — add numeric ordinals with explicit English suffix rules from100 onward while keeping all old word declarations unchanged. Numeric parse requires full canonical round-trip; old words require a nonempty recognized unit suffix. next_ordinal validates the existing footer's one canonical notice before continuing or considering bootstrap; damaged/multiple notices and restart attempts raise ValueError, caught by apply before its first write. Existing first/no-predecessor notice semantics remain intact. No schema/runtime/source-review marker change or old Python execution.
+- [x] **NO REGRESSION / FOCUSED CHECK** — final canonical check_script_controls.py --run test_rotate_changelog.py consumes0:19 tests/.084s. All99 old round-trips and independent spelling anchors;18 numeric boundary/large-value examples including11/12/13 exceptions; invalid type/value/label refusals; actual public main/apply private-file99→100→101 progression and first-bootstrap admission/refusal; duplicate/damaged/malformed notices with/without bootstrap; original complete permanent snapshot/record reconstruction/zero-one-record safe-cut guards pass. Intermediate19/.080s pass preceded the final duplicate/damaged ordinary-continuation additions. No implementation change follows the final passing run.
+- [x] **LOCKSTEP** — book historical-reading guide explains preserved word grammar, new numeric examples and bootstrap/damaged-chain refusals. Split parent4.1.2 into ordinal1, exact projection2 and notice migration3 before implementation; tree/index/MEMORY advance only after complete staged authored review, complete-index artifact/acceptance and normal hooks, brief-clear and clean boundary. Both canonical history retrieval and published rewrite hold remain unchanged; no other-repository/submodule write, off-volume output or memory-intensive job.
+- Commit: REASONBRAID-POLICY-0105 (leaf GENERATED-ARTIFACTS.4.1.2.1).

@@ -152,7 +152,7 @@ DEV_NOTES = Ledger(path="DEV_NOTES.md", threshold=76000, enforced=True)
 LIVE_STATUS = Ledger(path="LIVE_STATUS.md", threshold=55000, enforced=True)
 
 LEDGERS = {"changelog": CHANGELOG, "dev-notes": DEV_NOTES, "live-status": LIVE_STATUS}
-NOTICE = re.compile(r"\*\*(?P<ordinal>[a-z-]+) rotation\*\*")
+NOTICE = re.compile(r"\*\*(?P<ordinal>[a-z0-9-]+) rotation\*\*")
 FOOTER_START = "The entries before those above were rotated"
 
 ORDINALS = [
@@ -174,8 +174,11 @@ def ordinal_word(n: int) -> str:
     # carries the twentieth rotation's notice in turn" into a governed ledger.
     # Wrong and plausible-looking is the worst combination a rendered figure can
     # have (`SIGNOFF-REPAIR.11.4.2.6.3`).
-    if n < 1:
-        raise ValueError(f"there is no {n}th rotation — ordinals start at 1")
+    if type(n) is not int or n < 1:
+        raise ValueError("rotation ordinals require a positive integer")
+    if n >= 100:
+        suffix = "th" if 10 <= n % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+        return f"{n}{suffix}"
     if n <= 20:
         return ORDINALS[n - 1]
     tens, unit = (n // 10) * 10, n % 10
@@ -185,12 +188,18 @@ def ordinal_word(n: int) -> str:
 
 
 def ordinal_index(word: str) -> int:
+    if type(word) is not str:
+        raise ValueError("canonical rotation ordinal label required")
+    if re.fullmatch(r"[1-9][0-9]*(?:st|nd|rd|th)", word):
+        number = int(word[:-2])
+        if number >= 100 and ordinal_word(number) == word:
+            return number
     if word in ORDINALS:
         return ORDINALS.index(word) + 1
     for tens, name in TENS_CARDINAL.items():
         if word == TENS[tens].replace("y", "ieth"):
             return tens
-        if word.startswith(name + "-"):
+        if word.startswith(name + "-") and word.split("-", 1)[1] in UNITS[1:]:
             return tens + UNITS.index(word.split("-", 1)[1])
     raise ValueError(f"unrecognised ordinal word: {word!r}")
 
@@ -365,6 +374,22 @@ records until the ledger has at least {ledger.runway_commits} commits of runway 
 the first forced another rotation on the very next commit (`SIGNOFF-REPAIR.11.4.1.6`)."""
 
 
+def next_ordinal(text: str, bootstrap: bool = False) -> int:
+    """Continue exactly one canonical notice; bootstrap only a footerless ledger."""
+    _, foot = split_ledger(text)
+    matches = list(NOTICE.finditer(text[foot:]))
+    if foot < len(text) and len(matches) != 1:
+        raise ValueError("one canonical existing rotation notice required; cannot restart a damaged chain")
+    if matches:
+        previous = ordinal_index(matches[0].group("ordinal"))
+        if bootstrap:
+            raise ValueError(f"rotation chain already exists (ordinal {previous}); --bootstrap would orphan it")
+        return previous + 1
+    if not bootstrap:
+        raise ValueError("no rotation ordinal to continue; use --bootstrap only to start a first chain")
+    return 1
+
+
 def apply(ledger: Ledger, leaf: str, bootstrap: bool = False) -> int:
     path = ROOT / ledger.path
     text = path.read_text(encoding="utf-8")
@@ -398,29 +423,11 @@ def apply(ledger: Ledger, leaf: str, bootstrap: bool = False) -> int:
         return 1
 
     _, foot = split_ledger(text)
-    m = NOTICE.search(text[foot:])
-    if m and bootstrap:
-        # ⛔ SYMMETRIC REFUSAL. --bootstrap starting a chain that already exists
-        # would silently reset its ordinal to 1 and orphan every earlier notice,
-        # which is the one irreversible thing this tool could do to a ledger.
-        print(f"REFUSED: {ledger.path} already carries a rotation chain "
-              f"(ordinal {ordinal_index(m.group('ordinal'))}); --bootstrap would restart it at 1 "
-              "and orphan every earlier notice.", file=sys.stderr)
+    try:
+        ordinal = next_ordinal(text, bootstrap)
+    except ValueError as error:
+        print(f"LEDGER-ROTATION: REFUSED: {error}", file=sys.stderr)
         return 1
-    if not m and bootstrap:
-        ordinal = 1
-    elif not m:
-        print(f"REFUSED: {ledger.path} carries no rotation ordinal to continue the chain from.",
-              file=sys.stderr)
-        print("  This tool CONTINUES a chain; it cannot START one. A first rotation has no\n"
-              "  predecessor notice to take its ordinal from, and inventing one would break the\n"
-              "  property the chain exists for — that every notice names the one before it, all\n"
-              "  the way back to the first transition's recorded evidence.\n"
-              "  Pass --bootstrap to START one, which is allowed exactly once per ledger.",
-              file=sys.stderr)
-        return 1
-    else:
-        ordinal = ordinal_index(m.group("ordinal")) + 1
 
     body = text[:cut] + text[foot:]
     # ⛔ A LEDGER WITH NO FOOTER GETS ONE APPENDED, rather than `index` raising on

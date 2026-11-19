@@ -60,6 +60,12 @@ how many rotations there have been: each one names the commit and blob holding
 the ledger immediately before it, so following that chain reaches every dated
 record back to the original 130.
 
+Rotation labels keep the original word spellings through `ninety-ninth` and use
+numeric ordinals from `100th` onward (`101st`, `102nd`, `103rd`, `111th`). A later
+notice continues the exact previous ordinal. `--bootstrap` starts only a ledger
+without a rotation footer; it refuses an existing, damaged or ambiguous chain.
+Malformed labels refuse before writing rather than resetting the count.
+
 Read the footer rather than anything copied here — a second copy of a fact the
 footer already carries is stale the next time the file rotates. ⚠️ **This
 paragraph is its own example, twice.** It once copied the newest commit id and

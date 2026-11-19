@@ -10,6 +10,7 @@ from dataclasses import replace
 from io import StringIO
 from pathlib import Path
 import hashlib
+import re
 import sys
 import tempfile
 import unittest
@@ -18,6 +19,39 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 import rotate_changelog as rotation
+
+
+class OrdinalTests(unittest.TestCase):
+    def test_original_spellings_and_all_old_round_trips_remain_exact(self):
+        expected = {1: 'first', 2: 'second', 3: 'third', 11: 'eleventh',
+                    12: 'twelfth', 13: 'thirteenth', 20: 'twentieth',
+                    21: 'twenty-first', 30: 'thirtieth', 36: 'thirty-sixth',
+                    90: 'ninetieth', 99: 'ninety-ninth'}
+        for number, word in expected.items():
+            self.assertEqual(rotation.ordinal_word(number), word)
+        for number in range(1, 100):
+            self.assertEqual(rotation.ordinal_index(rotation.ordinal_word(number)), number)
+
+    def test_large_canonical_numeric_ordinals_round_trip(self):
+        expected = {100: '100th', 101: '101st', 102: '102nd', 103: '103rd',
+                    104: '104th', 110: '110th', 111: '111th', 112: '112th',
+                    113: '113th', 120: '120th', 121: '121st', 199: '199th',
+                    200: '200th', 999: '999th', 1000: '1000th', 1001: '1001st',
+                    1011: '1011th', 10**12 + 13: '1000000000013th'}
+        for number, word in expected.items():
+            with self.subTest(number=number):
+                self.assertEqual(rotation.ordinal_word(number), word)
+                self.assertEqual(rotation.ordinal_index(word), number)
+
+    def test_invalid_types_numbers_and_noncanonical_labels_refuse(self):
+        for number in (0, -1, -100, True, False, 1.5, '100', None):
+            with self.subTest(number=number), self.assertRaises(ValueError):
+                rotation.ordinal_word(number)
+        for word in ('', '0th', '99th', '00100th', '100st', '101th', '111st',
+                     '112nd', '113rd', '100TH', '100thx', 'twenty-',
+                     'ninety-zeroth', True, 100, None):
+            with self.subTest(word=word), self.assertRaises(ValueError):
+                rotation.ordinal_index(word)
 
 
 class PermanentStatusTests(unittest.TestCase):
@@ -156,6 +190,70 @@ class PermanentStatusTests(unittest.TestCase):
                 self.assertEqual(rotation.apply(self.ledger, "OWNER"), 1)
         self.assertIn("rotation changed the permanent Current status section", error.getvalue())
         self.assertEqual(self.path.read_bytes(), before)
+
+    def test_public_continuation_crosses_99_100_101_without_changing_the_snapshot(self):
+        text = self.valid.replace('**thirty-sixth rotation**', '**ninety-ninth rotation**')
+        for expected, previous in (('100th', 'ninety-ninth'), ('101st', '100th')):
+            self.path.write_text(text)
+            predecessor = dict(self.predecessor, text=text, bytes=len(text.encode()),
+                               lines=text.count('\n'), entries=len(rotation.headings(text)),
+                               sha256=hashlib.sha256(text.encode()).hexdigest())
+            # Restore two dated records for the second transition; each source
+            # still authenticates the complete private preimage for that call.
+            if len(rotation.headings(text)) == 1:
+                text = text.replace(rotation.FOOTER_START,
+                                    '## 2026-10-04 — older\n\nbody\n\n' + rotation.FOOTER_START)
+                self.path.write_text(text)
+                predecessor.update(text=text, bytes=len(text.encode()), lines=text.count('\n'),
+                                   entries=2, sha256=hashlib.sha256(text.encode()).hexdigest())
+            with patch.object(rotation, 'head_identity', return_value=predecessor):
+                status, output, error = self.invoke(['--ledger', 'live-status', '--apply', 'OWNER'])
+            self.assertEqual((status, error), (0, ''))
+            post = self.path.read_text()
+            self.assertIn(f'**{expected} rotation**', post)
+            self.assertIn(f'It carries the {previous} rotation', post)
+            self.assertIn(f'rotated ({expected})', output)
+            self.assertEqual(rotation.permanent_section(self.ledger, post), self.snapshot)
+            text = post
+
+    def test_malformed_or_ambiguous_ordinal_chain_refuses_before_any_write(self):
+        for label in ('100st', '00100th', '99th', '100TH', 'first-second'):
+            invalid = self.valid.replace('**thirty-sixth rotation**', f'**{label} rotation**')
+            for bootstrap in ([], ['--bootstrap']):
+                with self.subTest(label=label, bootstrap=bootstrap):
+                    self.path.write_text(invalid)
+                    before = self.path.read_bytes()
+                    status, _, error = self.invoke(['--ledger', 'live-status', '--apply', 'OWNER', *bootstrap])
+                    self.assertEqual(status, 1)
+                    self.assertIn('LEDGER-ROTATION: REFUSED:', error)
+                    self.assertEqual(self.path.read_bytes(), before)
+        for invalid in (self.valid + '\n**first rotation**\n',
+                        re.sub(r'\*\*thirty-sixth rotation\*\*', 'damaged label', self.valid)):
+            for bootstrap in ([], ['--bootstrap']):
+                with self.subTest(damaged=invalid[-70:], bootstrap=bootstrap):
+                    self.path.write_text(invalid)
+                    before = self.path.read_bytes()
+                    status, _, error = self.invoke(['--ledger', 'live-status', '--apply', 'OWNER', *bootstrap])
+                    self.assertEqual(status, 1)
+                    self.assertIn('LEDGER-ROTATION: REFUSED:', error)
+                    self.assertEqual(self.path.read_bytes(), before)
+
+    def test_first_public_rotation_requires_bootstrap_and_preserves_the_snapshot(self):
+        text = self.valid[:self.valid.index(rotation.FOOTER_START)]
+        predecessor = dict(self.predecessor, text=text, bytes=len(text.encode()),
+                           lines=text.count('\n'), sha256=hashlib.sha256(text.encode()).hexdigest())
+        with patch.object(rotation, 'head_identity', return_value=predecessor):
+            self.path.write_text(text)
+            status, _, error = self.invoke(['--ledger', 'live-status', '--apply', 'OWNER'])
+            self.assertEqual(status, 1)
+            self.assertIn('use --bootstrap', error)
+            self.assertEqual(self.path.read_text(), text)
+            status, _, error = self.invoke(['--ledger', 'live-status', '--apply', 'OWNER', '--bootstrap'])
+        self.assertEqual((status, error), (0, ''))
+        post = self.path.read_text()
+        self.assertIn('**first rotation**', post)
+        self.assertIn('NO earlier rotation notice', post)
+        self.assertEqual(rotation.permanent_section(self.ledger, post), self.snapshot)
 
     def test_other_ledgers_keep_existing_plan_behavior(self):
         text = "# L\n\n" + self.records + self.snapshot + self.footer

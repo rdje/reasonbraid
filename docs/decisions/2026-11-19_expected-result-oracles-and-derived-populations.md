@@ -1,7 +1,7 @@
 # Expected-result oracles and derived populations
 
 - Date: 2026-11-19
-- Status: classification accepted; producer/consumer migration pending
+- Status: classification/source foundation complete; writer/consumer migration pending
 - Owner: GENERATED-ARTIFACTS.3.2.4
 - Authority: GENERATED_ARTIFACTS.md; director's source-only rule
 
@@ -65,8 +65,35 @@ inputs. The only non-pass declarations are the seven original failure cases.
 Four maps also reproduce byte-for-byte with global name sorting. The three
 baseline files instead serialize sorted prior names followed by sorted original
 experiment names; their exact roundtrip ordering is independently checked.
-This is feasibility evidence for the scheduled recipe, not a production tool
-or a new native test result.
+The maintained foundation now implements those source profiles through
+`docs/tasks/artifacts/peer-collab/expected_registry_sources.py`. All seven
+actual CLI profiles pass with all old catalogs absent together: exact original
+bytes, 514 names and seven retained failure judgments. No native outcome is
+inferred from that source result.
+
+For example:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/expected_registry_sources.py adjudication-repaired target/FRESH-expected/adjudication.json
+```
+
+The target JSON contains the registry; the paired
+`adjudication.receipt.json` and matching JSON stdout identify the selected
+profile, complete authored inputs/overlays and thirteen unchanged producer
+sources. Both paths must be fresh and ignored. The receipt explicitly records
+`native_qualification: false`. Failed generation retains an unqualified receipt,
+even if data already exists. Readback recomputes the source/rules, checks exact
+output bytes and authenticates the canonical paired receipt. Changed profiles,
+provenance, producers, files, links or receipt bytes refuse.
+
+This is a bounded source grammar, not Rust compilation or native discovery.
+It masks comments/strings, follows reviewed external modules in the owned
+server crate and refuses unsupported inline, conditional, ignored, nested,
+cyclic or ambiguous forms. Explicit path attributes resolve relative to their
+containing source directory, as specified by the
+[Rust Reference](https://doc.rust-lang.org/reference/items/modules.html#the-path-attribute).
+Nested implicit modules beneath a path-loaded module require separate review;
+ordinary nested file modules use the reviewed file/directory alternatives.
 
 Required local inputs currently exist and match:
 
@@ -95,11 +122,11 @@ restoration; no population or native success may be invented.
 
 ## Delivery order and limits
 
-Implement .4.4.1's authored outcome declarations and source population recipe
-first, as the prerequisite for P1 .4.2/.4.3. Then migrate the two active writers
-and their readers. Finish .4.4.2/.4.4.3 for the adjacent plan and other flat
-catalogs, removing outputs only after their consumer closure. The restored
-producer must not import an old generated JSON blob from Git as its source.
+Source foundation .4.4.1 is complete. Next migrate P1 .4.2/.4.3's actual writers
+and their readers using the checked registry API. Finish .4.4.2/.4.4.3 for the
+adjacent plan and other flat catalogs, removing outputs only after their
+consumer closure. The restored producer must not import an old generated JSON
+blob from Git as its source.
 
 This classification establishes input/source provenance and reconstruction
 feasibility. It runs no compiler, PostgreSQL fixture, provider or new native

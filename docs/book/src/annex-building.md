@@ -581,6 +581,27 @@ limits are in
 This classification does not complete artifact/history remediation or authorize
 publication.
 
+The source population foundation is now implemented. For example:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/expected_registry_sources.py adjudication-repaired target/FRESH-expected/adjudication.json
+```
+
+Seven reviewed profiles cover plain/duplicate/prune/adjudication repaired
+populations and duplicate/prune/window originals. Every profile reproduces its
+complete old JSON byte-for-byte; together they contain 514 names and seven
+explicit original failure judgments. They require no stored catalog or native
+input. All seven actual commands pass with the old files absent together.
+
+The fresh target data and paired `adjudication.receipt.json` identify complete
+named source inputs, overlays and thirteen unchanged producers. Matching stdout
+records `native_qualification: false`. Readback recomputes source/rules and
+checks both data and paired receipt bytes. Existing paths, changed sources,
+provenance, files or links refuse; failure stays unqualified even after writing
+data. The source grammar follows reviewed external modules and refuses
+unsupported forms. It compiles or runs no Rust tests. Actual writer/consumer
+migration and catalog untracking remain the next owned work.
+
 Correct any
 existing book claim made false by the code in the same commit. Extended examples
 may follow under a named documentation leaf; the generated view shows that debt

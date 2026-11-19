@@ -11,9 +11,12 @@ import os
 import subprocess
 import time
 
+import prune_baseline_outputs as baseline_outputs
+
 ROOT = Path(__file__).resolve().parents[4]
 OUT = ROOT / 'target/peer_prune_r0757'
 BANK = json.loads((OUT / 'baseline_inputs.json').read_text())
+baseline_outputs.verify_bank(ROOT, BANK)
 BEFORE = set(json.loads((OUT / 'before_runs.json').read_text()))
 
 def save(name, value):

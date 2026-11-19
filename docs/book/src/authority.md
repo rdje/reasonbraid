@@ -1764,11 +1764,20 @@ writer, producing the raw/published diff and84-name expectation map under the
 ignored workspace. The26036 published bytes match the original. The outer
 receipt records projection/rustfmt custody, six original-source Git states,
 six generated-output Git states and explicit source/expectation inputs. It
-qualifies only after the writer and output checks pass. Historical initializers
-also route these outputs under target/peer_prune_r0757. Source-only preparation
-uses no old proof bank and makes no new Rust/PostgreSQL claim. Historical full
-replay still needs separately owned build/schema/custody setup; existing tracked
-expectation inputs await separate classification.
+qualifies only after the writer and output checks pass. The prior80 all-pass
+outcomes now regenerate from named R0756 source through the duplicate-repaired
+profile, with exact6126 bytes and a checked paired target receipt. The outer
+receipt records predecessor_source and binds22 writer/consumer sources plus
+paired data/self files,24 files total; no stored predecessor catalog is read.
+Historical initializers also route these outputs under target/peer_prune_r0757
+and carry that custody into new banks. The collector and baseline qualifier
+verify the source receipt, exact84-name population and required producer pins
+immediately after bank load, before native environment/output setup or raw use.
+Old banks stay immutable and refuse missing source custody. Existing input,
+archive, completion and raw/outer checks remain. Source-only preparation uses no
+old proof bank and makes no new Rust/PostgreSQL claim. Historical full replay
+still needs separately owned build/schema/custody setup; the original prune
+map's separate migration remains owned.
 
 Check the repair's narrow historical source pair without old generated proof:
 

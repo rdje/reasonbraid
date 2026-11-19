@@ -5,6 +5,8 @@ from pathlib import Path
 import re
 import runpy
 
+import prune_baseline_outputs as baseline_outputs
+
 ROOT = Path(__file__).resolve().parents[4]
 OUT = ROOT / 'target/peer_prune_r0757'
 READER = ROOT / 'docs/tasks/artifacts/peer-collab/prune_readbacks.py'
@@ -36,6 +38,7 @@ def main():
     completed = json.loads((OUT / 'result.json').read_text())
     tool = json.loads((OUT / 'driver_tool_result.json').read_text())
     bank = json.loads((OUT / 'baseline_inputs.json').read_text())
+    previous = baseline_outputs.verify_bank(ROOT, bank)
     reader = runpy.run_path(str(READER))
     expected = bank['expected_suites'][0]['named_results']
     raw = (OUT / 'command-1.log').read_bytes()
@@ -46,8 +49,6 @@ def main():
             reader['desired'](row)
         else:
             reader['unsafe_original'](row)
-    previous = json.loads((ROOT / 'docs/tasks/artifacts/peer-collab/duplicate_replay_repaired_expected_results.json').read_text())
-    assert len(previous) == 80
     assert {name: parsed['named_results'][name] for name in previous} == previous
     for name, expected_pin in bank['inputs'].items():
         assert pin((ROOT / name).read_bytes()) == expected_pin, name

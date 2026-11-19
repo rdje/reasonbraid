@@ -1,4 +1,7 @@
-"""Source-only consumer controls for both prune setup variants and projections."""
+"""Controls for prune_baseline_outputs.py, both setups, prune_run_and_collect.py
+and prune_qualify_baseline.py; source-only projection and native input custody.
+"""
+import ast
 import json
 import copy
 from pathlib import Path
@@ -45,6 +48,13 @@ class PruneSourcePreparationControls(unittest.TestCase):
                 self.assertEqual(receipt['formatted'], {'bytes': 24646,
                     'sha256': '5562cea422d6786227bda5b096229d329c35b67c75e6aba3991ec6a3a99fbc5f'})
                 result = receipt['outputs']
+                source = receipt['predecessor_source']
+                self.assertEqual(source['profile'], 'duplicate-repaired')
+                self.assertFalse(source['native_qualification'])
+                self.assertEqual(receipt['producer_inputs'], outputs.producer_inputs(ROOT, source))
+                bank = {'predecessor_source': source, 'producers': receipt['producer_inputs'],
+                        'expected_suites': [{'suite': 'administrative_effects', 'named_results': result['expected']}]}
+                self.assertEqual(len(outputs.verify_bank(ROOT, bank)), 80)
                 self.assertEqual(result['archive']['bytes'], 26036)
                 self.assertEqual(result['archive']['sha256'],
                     'b943b62f1fe6c56ff02c361ec5acb9c7ee59bcc29c6791c02c4b60b81875c760')
@@ -65,17 +75,86 @@ class PruneSourcePreparationControls(unittest.TestCase):
     def test_writer_refuses_source_paths_existing_output_and_wrong_population(self):
         with self.assertRaises(ValueError):
             outputs.write_outputs(ROOT, Path('docs/baseline.patch'), b'', b'', {})
-        prior = json.loads((ROOT / outputs.PRIOR_EXPECTATIONS).read_text())
-        self.assertEqual(len(outputs.expected_results(prior)), 84)
-        with self.assertRaises(ValueError):
-            outputs.expected_results({**prior, 'unexpected': 'ok'})
         with tempfile.TemporaryDirectory(dir=ROOT / 'target', prefix='prune-output-controls-') as name:
-            destination = Path(name) / 'baseline.patch'
+            work = Path(name)
+            source = outputs.predecessor(ROOT, (work / 'source' / 'prior.json').relative_to(ROOT))
+            prior = outputs.predecessor_values(ROOT, source)
+            self.assertEqual(len(outputs.expected_results(prior)), 84)
+            changed_name = dict(prior)
+            changed_name['unexpected'] = changed_name.pop(next(iter(prior)))
+            changed_result = dict(prior)
+            changed_result[next(iter(prior))] = 'FAILED'
+            for bad in ({**prior, 'unexpected': 'ok'}, changed_name, changed_result,
+                        dict(reversed(list(prior.items())))):
+                with self.subTest(population=list(bad)[:1]), self.assertRaises(ValueError):
+                    outputs.expected_results(bad)
+            folder = work / 'outputs'
+            folder.mkdir()
+            destination = folder / 'baseline.patch'
             destination.write_bytes(b'existing')
             with self.assertRaises(ValueError):
-                outputs.write_outputs(ROOT, destination.relative_to(ROOT), b'', b'', prior)
+                outputs.write_outputs(ROOT, destination.relative_to(ROOT), b'', b'', source)
             self.assertEqual(destination.read_bytes(), b'existing')
-            self.assertEqual(sorted(path.name for path in Path(name).iterdir()), ['baseline.patch'])
+            self.assertEqual(sorted(path.name for path in folder.iterdir()), ['baseline.patch'])
+
+    def test_bank_requires_source_pair_exact_population_and_complete_producer_pins(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / 'target', prefix='prune-prior-custody-') as name:
+            source = outputs.predecessor(ROOT, (Path(name) / 'prior.json').relative_to(ROOT))
+            prior = outputs.predecessor_values(ROOT, source)
+            bank = {'predecessor_source': source, 'producers': outputs.producer_inputs(ROOT, source),
+                    'expected_suites': [{'suite': 'administrative_effects',
+                                        'named_results': outputs.expected_results(prior)}]}
+            self.assertEqual(outputs.verify_bank(ROOT, bank), prior)
+            mutations = []
+            missing = copy.deepcopy(bank)
+            del missing['predecessor_source']
+            mutations.append(missing)
+            for field in ('profile', 'source', 'producer_inputs', 'qualified', 'native_qualification'):
+                bad = copy.deepcopy(bank)
+                bad['predecessor_source'][field] = None
+                mutations.append(bad)
+            bad = copy.deepcopy(bank)
+            bad['expected_suites'][0]['named_results'].pop(next(iter(prior)))
+            mutations.append(bad)
+            for field in (source['result']['path'], source['receipt'], outputs.SOURCE_FILES[0]):
+                bad = copy.deepcopy(bank)
+                del bad['producers'][field]
+                mutations.append(bad)
+            bad = copy.deepcopy(bank)
+            bad['producers'][source['receipt']]['sha256'] = '0' * 64
+            mutations.append(bad)
+            for bad in mutations:
+                with self.assertRaises(ValueError):
+                    outputs.verify_bank(ROOT, bad)
+            for filename in (source['result']['path'], source['receipt']):
+                path = ROOT / filename
+                original = path.read_bytes()
+                try:
+                    path.write_bytes(original + b' ')
+                    with self.assertRaises(ValueError):
+                        outputs.verify_bank(ROOT, bank)
+                finally:
+                    path.write_bytes(original)
+            self.assertEqual(outputs.verify_bank(ROOT, bank), prior)
+
+    def test_collector_and_qualifier_check_receipt_immediately_after_bank_load(self):
+        # The collector must refuse before reading the run census or opening output;
+        # the qualifier must refuse before reader/raw use or a report write.
+        base = ROOT / 'docs/tasks/artifacts/peer-collab'
+        for filename in ('prune_run_and_collect.py', 'prune_qualify_baseline.py'):
+            tree = ast.parse((base / filename).read_text())
+            if filename == 'prune_run_and_collect.py':
+                nodes, name = tree.body, 'BANK'
+                wanted = ast.parse('baseline_outputs.verify_bank(ROOT, BANK)').body[0]
+            else:
+                nodes = next(node.body for node in tree.body
+                             if isinstance(node, ast.FunctionDef) and node.name == 'main')
+                name = 'bank'
+                wanted = ast.parse('previous = baseline_outputs.verify_bank(ROOT, bank)').body[0]
+            positions = [index for index, node in enumerate(nodes) if isinstance(node, ast.Assign)
+                         and any(isinstance(target, ast.Name) and target.id == name for target in node.targets)]
+            self.assertEqual(len(positions), 1)
+            self.assertEqual(ast.dump(nodes[positions[0] + 1]), ast.dump(wanted))
 
     def test_failed_writer_cannot_qualify_after_projection_success(self):
         with tempfile.TemporaryDirectory(dir=ROOT / 'target', prefix='prune-writer-failure-') as name:

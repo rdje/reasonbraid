@@ -115,8 +115,8 @@ def main():
     original_main = (ROOT / MAIN).read_bytes()
     registration = b'\n#[path = "support/admin_prune_retirement.rs"]\nmod admin_prune_retirement;\n'
     new_main = original_main + registration
-    prior_expected = json.loads((ROOT / ARTIFACTS / 'duplicate_replay_repaired_expected_results.json').read_text())
-    outputs = baseline_outputs.write_outputs(ROOT, Path(ARCHIVE), original_main, candidate, prior_expected)
+    predecessor = baseline_outputs.predecessor(ROOT, (OUT / 'predecessor.json').relative_to(ROOT))
+    outputs = baseline_outputs.write_outputs(ROOT, Path(ARCHIVE), original_main, candidate, predecessor)
     published = (ROOT / ARCHIVE).read_bytes()
     mechanics = apply_four(ARCHIVE, OUT / 'candidate_replay', original_main, new_main, MODULE, candidate)
     save('candidate_mechanics.json', mechanics)
@@ -133,8 +133,8 @@ def main():
     bank = {'base': BASE, 'inputs': inputs, 'historical_producers': historical,
             'expected_suites': [{'suite': 'administrative_effects', 'named_results': expected}],
             'archive': {'path': ARCHIVE, **pin(published)},
-            'producers': {name: pin((ROOT / name).read_bytes()) for name in (PROJECTION, READER,
-                          ARTIFACTS + '/prune_baseline_setup.py') + baseline_outputs.SOURCE_FILES},
+            'predecessor_source': predecessor,
+            'producers': baseline_outputs.producer_inputs(ROOT, predecessor),
             'projection': projection, 'candidate': pin(candidate),
             'scope': 'recorded own runtime/direct inputs; only test registration and new four-case module differ'}
     save('baseline_inputs.json', bank)

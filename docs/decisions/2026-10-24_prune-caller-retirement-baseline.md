@@ -50,8 +50,16 @@ workspace; the published26036 bytes match the original, and six further Git
 states verify the generated patch. Projection custody is nested in the outer
 receipt, which stays unqualified if writing fails. Historical no-argument
 initializers route these outputs under target/peer_prune_r0757 and preserve
-all named-base/native prerequisites. Existing tracked oracle inputs await
-separate .3.2.4 classification. No fresh full native replay is established.
+all named-base/native prerequisites. The duplicate-repaired predecessor now
+regenerates80 all-pass names/6126 bytes from named R0756 source rather than a
+stored catalog. Its paired source receipt is nested under predecessor_source;
+the complete writer/consumer closure and data/self pair enter producer pins.
+Both native initializers carry the same custody into new banks. The collector
+and qualifier recheck the source receipt, exact84 expected outcomes and required
+producer pins immediately after bank load, before environment/output setup or
+raw-reader use. Old banks remain immutable and refuse missing source custody;
+all original native/source/completion checks remain. The original prune map's
+separate migration remains .3.2.4.4.3.3. No fresh full native replay is established.
 
 The formatted temporary module is24646B/SHA256
 `5562cea422d6786227bda5b096229d329c35b67c75e6aba3991ec6a3a99fbc5f`.

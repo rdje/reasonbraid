@@ -100,27 +100,32 @@ Unmigrated administrative producers retain the explicit workflows and repair
 owners recorded below and in GENERATED-ARTIFACTS. Normal task ownership and
 commit rules apply to any historical checkout too.
 
-The node-revocation repair's narrower reproducer is also retained:
-`docs/tasks/artifacts/peer-collab/admin_node_revoke_retirement_repair_baseline.patch`,
-owned by `PEER-COLLAB.4.3.2.2.2.3.20.6.3` (R0749), named base
-`112c87bd244eb26468bf3c4f321368f3d6bda333`. It promotes only the four
-node-revocation orders from R0747's seven-kind premise. Apply it separately at
-that base and run `RB_DEMO=0 bash scripts/run_pg_tests.sh administrative_effects`.
-The actual unfiltered baseline passes54/fails exactly two desired races, with
-zero ignored or filtered; live/fresh-retired positives and all52 old controls
-pass. Queued A200 follows actual B retirement200, and earlier A fails to hold B
-retirement while its effect INSERT waits. This is deliberately failing evidence,
-kept outside the ordinary repaired suite.
+The node-revocation repair's narrower original experiment regenerates from
+its authored R0749 fixture, owned by `PEER-COLLAB.4.3.2.2.2.3.20.6.3`, named base
+`112c87bd244eb26468bf3c4f321368f3d6bda333`:
 
-Its23842-byte producer SHA256 is
-384a4c3de2313164df11e31effe4c36451d4412df1fb0f48534f611050c0b493;
-raw23843 bytes retain one extra blank context space, with unchanged test payload.
-Actual reverse-check/reverse/apply-check/apply/reverse-check pass; reversal
-restores all500 original explicit own inputs and removes the new support module.
-Full385039-byte outer/exact command replay and stopped101 runner custody remain
-in `target/peer_admin_node_revoke_r0749/` and `target/pg-tests/run-c2sv7ve5`.
-The repair's ordinary module adds guard-mode controls and structured readbacks;
-fixed-source qualification follows in its canonical record:
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/admin_node_revoke_recipe.py target/FRESH-node-revoke/baseline.patch
+```
+
+The recipe retains all four original orders and assertions, removes the later
+JSON observer/Serialize derives and three guard-mode controls, and registers
+the original module against DOC0282. The complete 592-line/22,425-byte source
+and 23,842-byte published diff reproduce with the archive absent. Published
+SHA256 is `384a4c3de2313164df11e31effe4c36451d4412df1fb0f48534f611050c0b493`;
+raw 23,843 bytes retain one extra blank context space. All six standalone Git
+operations verify complete suite/module states, including deletion/recreation.
+The generated archive is untracked/ignored; receipts and source images stay
+under target. This qualifies source/mechanics only, without Rust compilation
+or PostgreSQL replay. Fresh native results need separately owned historical
+build/schema setup.
+
+The original unfiltered baseline passed54/failed exactly two desired races,
+with zero ignored/filtered; live/fresh positives and all52 old controls passed.
+Queued A200 followed actual B retirement200; earlier A did not hold B retirement
+while its effect INSERT waited. Those results remain historical and distinct
+from the repaired ordinary suite's seven controls and structured readbacks.
+Current contract and original native custody:
 `docs/decisions/2026-10-21_node-revocation-retains-its-callers-coordination.md`.
 
 | Producer | Base | Question |

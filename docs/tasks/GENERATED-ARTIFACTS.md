@@ -453,7 +453,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: archive physically absent during actual recipe and consumer preparation; focused checks pass; current instructions/ignore rules and resume pointer advance together.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3.3.5`
-  Status: `pending`
+  Status: `done`
   Goal: node revocation: Recover the narrower R0749 node-revocation original experiment and preserve its distinction from the broad node premise and the later repaired ordinary fixture.
   Acceptance: exact source-driven cold regeneration/mechanics with stored diff
     absent; unique authored inputs preserved, active consumers no longer read
@@ -633,7 +633,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.3.2.3.3.5` | `pending` | Recover narrowed node-revocation experiment; broad source/consumer closure complete. |
+| 1 | `GENERATED-ARTIFACTS.3.2.3.3.6` | `pending` | Recover quarantine experiment; broad and narrowed node-revocation producers migrated. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -1150,3 +1150,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION / FOCUSED CHECK** — with the archive permanently absent, actual canonical admin_node_recipe CLI consumes0 and reproduces all42614 published bytes SHA2568913820bcd82f5e82d75adfd8b7d3fe639ca825796cd349813b99b9511f52ac4, plus raw42615B SHA256261985f47543231808dc5f80aeea51c78a6b0541e2d2bd4db4878c2089e5d509. Both prune setup --source-only CLIs and adjudication --source-only CLI each consume0; each complete formatted module equals its independently retrieved original: prune24646B/SHA2565562cea422d6786227bda5b096229d329c35b67c75e6aba3991ec6a3a99fbc5f, adjudication23758B/SHA256f02c832f57957be552c7a230dbf4d89b36836f0f99f0e5b209dd56aaf658055c. Each receipt is qualified within its declared source-only scope; every six-step Git reconstruction returns0, all three rustfmt runs return0, and no crates diff appears. Complete four-command/native results and per-entry receipts: target/broad-node-removal-91o2tnsm/native.json, baseline.json, prune_legacy.json, prune_git.json and adjudication.json. No implementation code changes in this leaf; previous focused Python controls remain green at their commits.
 - [x] **LOCKSTEP / CUSTODY** — all three Python readers no longer name/read the broad patch; its absence is exercised through their actual entry points. Original/output diffs, source images, receipts and logs remain ignored on this volume. No memory-intensive job, PG, VM or provider work; all own children consumed. Mandatory staged review/artifact/hooks/brief-clear boundary precedes the next producer.
 - Commit: REASONBRAID-POLICY-0034 (leaf GENERATED-ARTIFACTS.3.2.3.3.4.4).
+
+
+## Change record — GENERATED-ARTIFACTS.3.2.3.3.5
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0035 | Regenerate the narrower original node-revocation experiment
+- Behavior: Recover the original four R0749 controls from authored source, excluding later JSON/Serialize observations and three guard-mode cases. Register against DOC0282, regenerate the diff and untrack/ignore the archive. Current canonical/producer/book instructions use the recipe and distinguish original source-only recovery from the repaired ordinary suite.
+- Limits: Source/mechanics only; no Rust compilation, PostgreSQL or new production qualification. Original54 passes/two desired failures and repaired seven-case qualification remain historical and distinct. Eight other patches and remaining artifact/history repair stay owned. No publication/history rewrite.
+- Documentation: current
+- [x] **REPRODUCE / ROOT CAUSE** — the R0749 authored fixture preserves the complete original four-case source except two Serialize derives and a structured JSON log, followed by three later guard-mode controls. Diff comparison identifies those exact seams. No active Python consumer reads the archived producer; its current canonical workflow retrieves a generated historical patch blob and must switch to source regeneration.
+- [x] **FIX / ADDRESSED** — admin_node_revoke_recipe.py selects the exact original prefix, reverses only the two derive changes and excludes the unique later JSON block with guarded boundaries. Keep all original592 lines/four orders/assertions, then generate against the exact DOC0282 administrative suite with complete standalone source/extent mechanics. Remove tracking/ignore the patch; replace old Git-show/blob instructions and maintain historical/current qualification boundaries.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical check_script_controls --run test_admin_node_revoke_recipe.py consumes0/two tests OK: actual592-line/four-order population, original writer-wait/certificate/Exclusive assertions, absence of later JSON/Serialize/mode controls, changed/missing recovery-site refusals. Actual canonical CLI with archive physically absent consumes0: all23842 published bytes SHA256384a4c3de2313164df11e31effe4c36451d4412df1fb0f48534f611050c0b493 equal the HEAD-verified original; raw23843B SHA256e4a7008374e176ee109d430c909f7902273a6ac710da54904a88ef21c07925d2 has one extra blank context space. All six native Git exits0 verify72077B original/72164B expanded suite and22425B original module at every expected state, including deletion/recreation. Complete actual command/native/source identities: target/node-revoke-migration-w9s9sjb7/native.json and baseline.json. No implementation edit follows these checks.
+- [x] **LOCKSTEP / CUSTODY** — tree/index and MEMORY advance to .3.2.3.3.6. Current writer/runtime qualification remains unchanged. Source images/original and output diffs/receipts/logs remain ignored on this volume. No memory-intensive job, PG, VM or provider work; all own children consumed. Mandatory staged review/artifact/hooks/brief-clear boundary precedes quarantine recovery.
+- Commit: REASONBRAID-POLICY-0035 (leaf GENERATED-ARTIFACTS.3.2.3.3.5).

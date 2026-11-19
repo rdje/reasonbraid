@@ -1428,7 +1428,16 @@ PostgreSQL suites pass 279 tests; strict lint, 293 active library tests and
 formatting pass too. The original-source baseline has 54 passes and exactly two
 desired race failures; it is retained separately from the repaired suite. These
 stored certificate controls establish no provider call or node-journal result.
-Method and reproducible qualification:
+Regenerate the four original cases from authored source:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/admin_node_revoke_recipe.py target/FRESH-node-revoke/baseline.patch
+```
+
+The recipe excludes later readbacks/mode controls and reproduces all 23,842
+published diff bytes and six complete Git states. The ignored receipt qualifies
+source/mechanics, with no new Rust/PostgreSQL replay. The generated archive is
+untracked. Method and original qualification:
 `docs/decisions/2026-10-21_node-revocation-retains-its-callers-coordination.md`.
 
 ### Node administration and a foreign caller's retirement

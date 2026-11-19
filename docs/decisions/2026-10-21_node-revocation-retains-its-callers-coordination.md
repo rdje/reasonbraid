@@ -15,7 +15,7 @@ answers:
 
 ## Reproduced defect
 
-R0747's seven-kind original baseline remains immutable. Its node-revoke
+R0747's seven-kind original baseline remains unchanged. Its node-revoke
 branch has the same gap as the already repaired token branch: preliminary
 middleware eligibility precedes the handler's guard wait, and the original
 writer retains only the administered tenant's Exclusive guard. Retirement in
@@ -114,32 +114,31 @@ banks. This source continuity proof is separate from a runtime verdict.
 
 ## Durable baseline replay
 
-The tracked producer
-`docs/tasks/artifacts/peer-collab/admin_node_revoke_retirement_repair_baseline.patch`
-is 23842 bytes, SHA256
-384a4c3de2313164df11e31effe4c36451d4412df1fb0f48534f611050c0b493.
-Its retained 23843-byte raw differs by one blank context space; test payload is
-unchanged. Actual reverse-check/reverse/apply-check/apply/reverse-check all
-consume exit 0. Reversal restores all 500 original inputs and removes the new support
-module; reapplication restores the measured candidate.
-
-Use a task-owned checkout of the named original on the repository volume,
-with this repair commit available in the same repository's refs. From that
-checkout, retrieve the producer into its own local target directory:
+The generated diff is untracked. Reconstruct the four-case experiment from
+the authored repair fixture:
 
 ```bash
-task_repair_commit=$(git log --all -1 --format=%H --grep='^REASONBRAID-REPAIR-0749 ')
-test -n "$task_repair_commit"
-mkdir -p target
-git show "${task_repair_commit}:docs/tasks/artifacts/peer-collab/admin_node_revoke_retirement_repair_baseline.patch" > target/admin_node_revoke_baseline.patch
-git apply --check target/admin_node_revoke_baseline.patch
-git apply target/admin_node_revoke_baseline.patch
-RB_DEMO=0 bash scripts/run_pg_tests.sh administrative_effects
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/admin_node_revoke_recipe.py target/FRESH-node-revoke/baseline.patch
 ```
 
-Its two failing assertions are deliberate baseline evidence. The repaired tree's
-ordinary module is the green regression producer; the archived baseline is never
-included in its normal suite.
+The recipe selects the original 592-line prefix, removes only the later JSON
+observer and two Serialize derives, and registers that module against DOC0282.
+The four original requests, assertions and certificate/epoch observations stay
+unchanged; later guard-mode controls are excluded. With the archive absent,
+all 23,842 published bytes reproduce, SHA256
+`384a4c3de2313164df11e31effe4c36451d4412df1fb0f48534f611050c0b493`.
+The raw 23,843-byte form differs by one blank context space, with unchanged
+payload. All six standalone Git operations pass with complete suite/source
+identities, including module deletion/recreation. The ignored receipt identifies
+the authored fixture and raw/published forms. No stored patch blob or production
+mutation is used. This source/mechanical result adds no Rust compilation,
+PostgreSQL or new runtime qualification; fresh native replay needs separately
+owned historical build/schema setup.
+
+The original native baseline and its two intended failures remain historical.
+Its earlier reverse/check/apply operations restored all 500 explicit own inputs;
+the repaired tree's seven ordinary controls remain the green regression suite.
+The narrowed historical experiment is kept separate from that suite.
 
 ## Native custody
 
@@ -188,6 +187,6 @@ python3 -B scripts/project_env.py cargo fmt --all -- --check
 Re-derivation uses the native baseline/candidate summaries, independent named
 populations and bounded readbacks. Falsification is the two actual desired-order
 failures against unchanged production and refusal of unfinished gate evidence.
-The tracked archive, named original and ordinary controls provide durable
+The authored source recipe, named original and ordinary controls provide durable
 producers. Five inbox/attempt repairs remain owned under .20.6.4; this record
 qualifies only node revocation.

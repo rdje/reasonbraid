@@ -34,9 +34,9 @@ sources; regenerate the catalogs. Reader-input status alone does not make a
 generated file authored. The reviewed ten-file disposition and producer/consumer
 owners are in
 `docs/decisions/2026-11-19_expected-result-oracles-and-derived-populations.md`
-under GENERATED-ARTIFACTS.3.2.4. Adjudication and both prune-window repair
-catalogs are now untracked/ignored after checked producer/consumer migration;
-seven other catalog migrations remain pending. No catalog is relabelled or
+under GENERATED-ARTIFACTS.3.2.4. Adjudication, adjacent and both prune-window
+repair catalogs are now untracked/ignored after checked producer/consumer
+migration; six other catalog migrations remain pending. No catalog is relabelled or
 renamed to retain generated membership in Git.
 
 Derived documentation keeps its existing local paths for reader and mdBook

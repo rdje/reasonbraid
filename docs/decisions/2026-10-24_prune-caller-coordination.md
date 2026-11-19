@@ -126,8 +126,11 @@ readbacks. Native/focused predicate source remains unchanged, as do full
 source/raw/completion/closure requirements. Six focused controls and actual
 catalog-absent writer/qualifier preflights pass with no new native result.
 Failure stays unqualified; old banks remain immutable and refuse missing current
-custody. Downstream window/adjudication selectors and catalog removal remain
-separately owned. These source/input modes are native_qualification:false; the native
+custody. Downstream window/adjudication selectors now bind checked first-nine
+version2 custody and complete original module guards before native setup or old
+evidence. The derived catalog is untracked/ignored after all eight bounded
+commands pass with permanent absence; exact23635-byte regeneration and strict
+retained inputs remain. These source/input modes are native_qualification:false; the native
 results below remain historical.
 
 The collector now imports without native I/O or jobs and exposes its own scoped

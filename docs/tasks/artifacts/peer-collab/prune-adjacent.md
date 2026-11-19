@@ -53,7 +53,7 @@ python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/pr
 The outer receipt owns fresh ignored archive-source custody and the checked
 plan's paired receipt/manifest and checked collector source receipt. It
 reconstructs every23635 original byte through the source/input producer, reading the nine fully authenticated prior raw logs
-and named sources. It never reads the stored catalog from disk or Git. Nineteen
+and named sources. It never reads the removed catalog from disk or Git. Twenty
 preparation sources are checked before and after generation. Failure leaves the
 outer receipt unqualified even after archive success; existing paths refuse
 overwrite. It records `native_qualification:false`, with no fresh native listing,
@@ -79,8 +79,10 @@ existing output/receipt paths refuse overwrite. JSON stdout matches saved
 receipt content, and sorted-key readback authenticates its canonical bytes.
 The command records `native_qualification:false`, starts no Cargo/listing/PG
 and changes no native bank. Current freeze/collector/qualifier use this checked
-custody; downstream selectors remain before removal. Full
-historical replay is not implied.
+custody, as do the version2 downstream first-nine selectors. The derived catalog
+is untracked and ignored; fresh plans/receipts live under target. All eight
+public bounded commands pass with permanent absence and reproduce the original
+plan exactly. Full historical replay is not implied.
 
 Check the qualifier's plan subset without old native banks:
 
@@ -109,8 +111,11 @@ manifest verification alongside its original full input/provenance checks. Both
 `native` and `focused` function texts remain unchanged. No source/raw/completion/
 listing/focused/closure predicate is relaxed. Old banks without the new receipt
 remain immutable and refuse current qualification; no automatic rewrite or full
-historical signoff follows. Downstream window/adjudication selectors remain
-before removal.
+historical signoff follows. Downstream window/adjudication selectors now bind
+version2 source/input custody and validate before native setup or old evidence;
+the catalog is removed from tracking. Their original source/raw/native/reference
+requirements and immutable historical correction remain, as described in their
+method guides.
 
 Check the collector's complete source/plan subset separately:
 

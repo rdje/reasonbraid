@@ -1837,9 +1837,10 @@ required full control report for37. The qualifier authenticates the source recei
 and complete plan producer/input/data custody before reading native results.
 Its original native and focused predicates remain exact, and all source/raw/
 completion/closure requirements remain. Missing or changed custody refuses;
-old banks stay immutable. Downstream window/adjudication selectors still migrate
-before removal. These preflights establish no fresh full
-bank or native result.
+old banks stay immutable. Downstream window/adjudication selectors now consume
+checked first-nine custody. The derived catalog is untracked and ignored; all
+eight bounded commands pass with permanent absence. These preflights establish
+no fresh full bank or native result.
 
 Check the collector bridge without loading a native bank or starting a job:
 
@@ -1874,7 +1875,7 @@ sources and original focused87 readback. They bind that report and all its
 producers to the same plan receipt. Retained-only reports refuse this join.
 These checks establish no new native outcome or full historical replay.
 
-Reconstruct the plan independently of that stored catalog:
+Regenerate the original plan under ignored target storage:
 
 ```bash
 python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_adjacent_expected_sources.py target/FRESH-adjacent-plan/plan.json
@@ -1891,7 +1892,10 @@ recomputes source/input identities and exact data. Missing/changed inputs,
 provenance, data or receipt refuses; partial preparation stays unqualified and
 existing paths refuse overwrite. This command starts no compiler or native
 listing/PG run. Freeze, collector, qualifier and retained controls consume this
-custody; downstream selectors remain before removal of the tracked catalog.
+custody, as do the downstream selectors. The derived catalog is untracked and
+ignored; required retained raw/named-source inputs and strict refusal behavior
+remain. Current-file removal does not purge old Git blobs or establish full
+historical replay; history restoration/remediation remains separately owned.
 
 Current method and limits: `docs/decisions/2026-10-24_prune-caller-coordination.md`.
 

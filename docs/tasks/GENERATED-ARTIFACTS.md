@@ -802,7 +802,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Implementation note: Feasibility uses the existing prune_baseline_projection.mask, enumerates real test attributes and registered external modules recursively in named Git sources, and overlays the original duplicate/prune/window fixture recipes for baseline cases. It refuses inline modules/cycles/ambiguous registrations rather than guessing. Repair profiles use R0753/R0756/R0757/R0759; baselines use DOC0292/DOC0298/DOC0301 plus original fixture transforms. Preserve seven explicit FAILED cases and global-sorted repair versus prior-then-new baseline serialization.
 
 - ID: `GENERATED-ARTIFACTS.3.2.4.4.2`
-  Status: `active`
+  Status: `done`
   Goal: Reconstruct the adjacent eleven-suite plan from nine authenticated prior logs and two named own Git test populations, then migrate its writer/readers/provenance and remove the generated catalog.
   Acceptance: all eleven original populations/260 names and serialized metadata regenerate with complete input pins/framed parsing and changed/absent input refusals; current scoped freeze/adjacent consumers use checked target metadata, old native banks remain immutable and no fresh native listing/PG qualification is inferred.
 
@@ -857,9 +857,10 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Design: Extend selection custody to version2 with both complete original collector module ASTs plus only the declared custody import/post-BANK guard, and bind their current source files. Keep literal suite declarations, every full preparer source/raw/native/reference prerequisite and exact reader predicate texts. Preserve the historical observer correction script/report unchanged; its frozen-source replay is distinct from current source-bridge validation and remains subject to .4.1 retrieval. No old proof is renewed by changed current scripts.
 
 - ID: `GENERATED-ARTIFACTS.3.2.4.4.2.3`
-  Status: `pending`
+  Status: `done`
   Goal: Untrack/ignore the derived adjacent catalog after checked producer/consumer closure, retaining authored declarations and required raw/source inputs.
   Acceptance: exact regeneration and affected bounded commands/controls pass with permanent absence; staged deletion is fully reviewed, current book/canonical policy agree and historical replay remains separately owned.
+  Defect: P2 resolved — targeted current-feature prose scan finds earlier book/guide/canonical-method paragraphs still say downstream selectors remain before removal after .2.2.3.2 completed them; the guide also retains the earlier nineteen-source preparation count. These stale paragraphs misstate current implementation. Corrected them to completed selector custody/current20 sources while documenting catalog removal, preserving historical source/native claims.
 
 - ID: `GENERATED-ARTIFACTS.3.2.4.4.3`
   Status: `pending`
@@ -985,7 +986,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.3.2.4.4.2.3` | `pending` | Remove/ignore the derived adjacent catalog after checked freeze/collector/control/downstream closure; preserve exact regeneration and historical replay limits. |
+| 1 | `GENERATED-ARTIFACTS.3.2.4.4.3` | `pending` | Split remaining six flat-map consumer families, migrate checked source custody and remove each catalog after its actual closure. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -2165,3 +2166,15 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **ACTUAL CONSUMERS / CUSTODY** — canonical standalone selector and both preparer --expectations-only commands return0 at target/adjacent-consumers-cold-2hnxuy2w/ with HEAD-verified catalog physically absent. Every saved receipt equals stdout and current readback/bank guard reproduces exact9/220, full23635-byte plan, version2/20-source/32-file/four-bridge custody and18/18 original native bodies. All three current adjudication inverse assertions pass. Five old bank/report files plus unchanged legacy observer and two closures stay full-pin exact; catalog restores byte/mode exact in finally. Actual statuses/streams/witness and concise verification remain ignored on this volume. Two inherited repair banks contain no adjacent-catalog producer entry. Targeted source scan leaves only the freezer's historical metadata label and producer's output filename literal, with no direct catalog I/O.
 - [x] **LOCKSTEP** — book, both guides, checked-window canonical record and classification describe actual bounded consumers, version2/native source guards, complete selection provenance, retained full requirements and frozen old correction limits. Close downstream parent and adjacent consumer parent, advance tree/index/MEMORY to catalog removal after staged review/acceptance/artifact/normal hooks and brief-clear/clean boundary. Seven catalogs remain. No other repository/submodule write or memory-intensive job.
 - Commit: REASONBRAID-POLICY-0084 (leaf GENERATED-ARTIFACTS.3.2.4.4.2.2.3.2).
+
+## Change record — GENERATED-ARTIFACTS.3.2.4.4.2.3
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0085 | Remove the derived adjacent expectation catalog
+- Behavior: Untrack the eleven-suite/260-name generated catalog and explicitly ignore its old destination after completed producer/consumer closure. Regenerate current plans and receipts under target from authenticated raw inputs and named authored sources; preserve all judgments, recipes, original native prerequisites and old banks.
+- Limits: Source/input regeneration and metadata readback only; native_qualification:false. No new native listing, Rust compilation, PG, observer, full historical/native qualification or old-bank rewrite. Tip deletion does not remove historical blobs; authored-source/retrieval restoration and history remediation remain owned before publication. Six flat catalogs remain.
+- Documentation: current
+- [x] **ROOT CAUSE / REPRODUCE** — the stored23635-byte plan contains derived suite/name maps, raw/source fingerprints and summaries already reproduced by the checked source/input recipe. Completed freeze/collector/control/downstream joins remove its current input role. Capture independent HEAD/worktree witnesses and compare the earlier actual-cold witness before removal. Targeted prose review also finds stale pending-selector/nineteen-source wording in earlier book/guide/method paragraphs; own P2 and correct to completed downstream custody/current20 sources here.
+- [x] **FIX / ADDRESSED** — remove only docs/tasks/artifacts/peer-collab/prune_adjacent_expected_results.json and add its exact ignore destination. Retain the15-source/26-file plan recipe, nine full-pinned raw inputs, named DOC0301 four-source population provenance, original outcome/ordering rules and every current consumer/guard. Required inputs remain strict; none is invented or relabelled. Generated witnesses/results stay ignored on this volume.
+- [x] **NO REGRESSION / FOCUSED CHECK** — eight actual canonical bounded commands consume0 with permanent absence at target/adjacent-catalog-removal-iwp6sb48/: standalone plan, collector --expectations-only, freezer --source-only, qualifier --expectations-only, reader --retained-controls, shared selector and both downstream preparer --expectations-only entries. Saved receipts equal stdout; final readbacks verify every original23635 byte/SHA256a381194d12edd6d92612c78b171ea7e954ae9d61919724b1781431215f66ad84,11/260 and first9/220. Plan15/26, collector18/30, control16/28/eight faults, freezer20/scoped36 and selection20/32/four complete original module bridges all verify. All three adjudication scope/predicate inverses pass. Nine selected old bank/report/legacy-observer files remain full-pin exact; catalog stays absent after every command and final readback. No generator/native code change or new native outcome.
+- [x] **STAGED REMOVAL / LOCKSTEP** — reconstruct and review all460 removed lines of the complete staged deletion against HEAD and both independent witnesses: exact bytes/full SHA, no additions, deleted regular-file100644 mode. git ls-files confirms absence and exactly six remaining reviewed catalogs; git check-ignore identifies the new explicit rule. Policy, classification, current book/guide/method agree on removal, required regeneration inputs, completed selectors and historical limits. Close adjacent parent and advance tree/index/MEMORY to flat-family migration .4.4.3 after required staged authored review/acceptance/index artifact/normal hooks and brief-clear/clean boundary. No other repository/submodule write or memory-intensive job.
+- Commit: REASONBRAID-POLICY-0085 (leaf GENERATED-ARTIFACTS.3.2.4.4.2.3).

@@ -900,6 +900,17 @@ It preserves the clock-only SQL exception and checks all six complete source-tre
 states under ignored storage. Its receipt reports source reconstruction and
 mechanics, with no new Rust/PostgreSQL qualification.
 
+The selected foreign-offer direction experiment regenerates independently:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/recruitment_direction_recipe.py target/FRESH-open-direction/direction.patch
+```
+
+It preserves both public-writer ordering questions, all five tests, and the
+writer-first zero-admission case. Exact raw/published diffs and six complete
+source-tree states reproduce. This source/mechanical receipt adds no new
+Rust/PostgreSQL qualification.
+
 The historical accepted-thread-spelling negative can be reconstructed from
 its authored source without a stored patch:
 

@@ -360,7 +360,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     and native product/PostgreSQL replay limits remain explicit.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3.2.6`
-  Status: `pending`
+  Status: `done`
   Goal: selected direction: Recover the selected foreign-offer direction authored fixture and registration; regenerate its exact experiment patch.
   Acceptance: cold source-driven generation and focused mechanics pass with the
     old patch absent; authored inputs survive, live consumers/docs are repaired
@@ -527,7 +527,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.3.2.3.2.6` | `pending` | Recover the selected foreign-offer direction fixture and registration diff. |
+| 1 | `GENERATED-ARTIFACTS.3.2.3.2.7` | `pending` | Recover the trusted-grant open role-retirement fixture and registration diff. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -901,3 +901,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION / FOCUSED CHECK** — canonical project_env check_script_controls.py --run test_recruitment_clock_recipe.py consumes native0, unittest4 OK after final configuration deduplication. Controls cover actual authored-source reconstruction/six tests, lifetime-only exception/recruitment=false/local-offer assertion, missing/duplicate/moved source-site refusals, safe/unique module registration, actual shared-driver/native six-state execution, receipt identity/no Git markers and output reuse/collision refusal before historical reads. Actual canonical CLI with archive physically absent consumes native0: published13088B SHA256bc050f7636e17a1a9cf0398c2a20ee61ead9e2b3e3b0d2aadc2861ec97507c06 equals the complete HEAD-verified original; raw13090B SHA2564b3d1e0a7ca623505ba1b65869f42e2586a6bd9e54007b1f34fbee3b521c411a. All six native Git exits0 with exact original762519B profiles, expanded762612B profiles and11961B baseline module identities at each expected state, including module deletion/recreation. Full command/native/source fingerprints: target/clock-source-migration-yxtn4_vm/native.json and clock.json. No implementation edit follows these checks.
 - [x] **LOCKSTEP / CUSTODY** — tree/index and MEMORY advance to3.2.3.2.6, affected book/canonical retrieval current; original runtime scope and separate historical build/schema provisioning remain explicit. No memory-intensive job/quiet window, PG, VM or provider work; all own children consumed. Original/output diffs, source images, receipts and logs remain ignored on this volume. Mandatory staged review/artifact/hooks/brief-clear boundary precedes the direction producer.
 - Commit: REASONBRAID-POLICY-0023 (leaf GENERATED-ARTIFACTS.3.2.3.2.5).
+
+
+## Change record — GENERATED-ARTIFACTS.3.2.3.2.6
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0024 | Regenerate the selected foreign-offer direction baseline
+- Behavior: Recover the original five-test public direction experiment from R0730 source, restoring trigger names, query-prefix assertion, trace label and only the two held earlier-open admission counts. Register it in R0726 profiles, generate the original raw/published diffs and verify all six complete source-tree states. Untrack/ignore the generated direction patch.
+- Limits: Source/mechanical verification only; no Rust compilation, PostgreSQL or runtime qualification. Original127 passes/two desired-wait failures remain historical. Other16 patches, artifact classification/history repair and full checkpoint stay owned. No publication/history rewrite.
+- Documentation: current
+- [x] **REPRODUCE / ROOT CAUSE** — compare the original422-line module with R0730 authored source: all five tests survive, with named trigger/query/trace/admission changes. The first new transformation wrongly assumes only two zero-admission strings exist in the full fixture; actual native controls return1 with two failures/one error (target/script-controls-failures/failure-niuztnrz). A source census finds three zero-admission assertions: WriterFirst is unchanged, while Live/OpenFirst were changed by repair. Scope only those two exact branch prefixes and preserve WriterFirst, rather than weaken the count guard.
+- [x] **FIX / ADDRESSED** — add recruitment_direction_recipe.py over the unchanged shared fixture driver. Count exact original transformation extents and bound each held-open branch separately. Preserve canonical AgentRoleId and recruitment=false fixtures, all desired assertions and original writer-first semantics. Add three controls, remove tracking/ignore the generated archive and repair book/producer/canonical retrieval instructions.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical project_env check_script_controls.py --run test_recruitment_direction_recipe.py consumes native0, unittest3 OK. Controls cover actual authored422-line/five-test reconstruction, trigger extent, two visible admissions/one unchanged zero admission, canonical role ID/recruitment=false/foreign-offer assertion, changed/duplicate/missing seam refusal and shared mechanics failure preserving qualified=false plus error receipt. Actual canonical CLI with archive physically absent consumes native0: published17046B SHA2562fc5da776cc86e029aca08c3a009bb994f0588bddd6ddb6940944ea56483b5de equals the complete HEAD-verified original; raw17048B SHA2567c2934a7df4a333eae1a7339cebae91aa715553d5cdb53e6880f9ca580ee900e. All six native Git exits0 with exact original762519B profiles, expanded762620B profiles and15793B support module identities at each expected state, including file deletion/recreation. Full command/native/source fingerprints: target/direction-source-migration-fao2y9hz/native.json and direction.json. No implementation edit follows these checks.
+- [x] **LOCKSTEP / CUSTODY** — tree/index and MEMORY advance to3.2.3.2.7; affected book/canonical retrieval current. Original public-writer runtime scope and separate historical build/schema provisioning remain explicit. No memory-intensive job/quiet window, PG, VM or provider work; all own children consumed. Source images, original/output diffs, receipts and logs remain ignored on this volume. Mandatory staged review/artifact/hooks/brief-clear boundary precedes role retirement.
+- Commit: REASONBRAID-POLICY-0024 (leaf GENERATED-ARTIFACTS.3.2.3.2.6).

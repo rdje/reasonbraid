@@ -88,12 +88,26 @@ cross-tenant role reachability and both retirement-order failures; see
 
 ## Durable inputs and checks
 
-The tracked producer is
-`docs/tasks/artifacts/peer-collab/recruitment_open_direction_baseline.patch`.
-Its17046 published bytes differ from the saved17048-byte raw diff only by two
-blank context spaces. Public Git forward check/apply/reverse check all pass;
-both reconstructed files match the frozen actual bank and the unique copy is
-removed. All370 actual input pins match after the consumed run. Restoring
+The generated producer diff is now untracked. Reconstruct its original fixture
+and registration from authored R0730 source:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/recruitment_direction_recipe.py target/FRESH-open-direction/direction.patch
+```
+
+The recipe restores original trigger names, query-prefix assertion, trace label
+and the two held earlier-open admission counts. Writer-first retains its zero
+admission assertion. All five tests and the canonical AgentRoleId fixture remain.
+Cold generation with the archive absent reproduces raw 17,048-byte and published
+17,046-byte diffs against R0726, including the original two blank context space
+normalizations. Six standalone Git operations verify both complete source
+populations and bytes, including support-module deletion/recreation. Source
+revisions, fingerprints and native mechanics remain in the ignored receipt.
+No patch blob or production mutation is used. This new source-only result does
+not repeat Rust/PostgreSQL qualification; a fresh native replay needs separately
+owned historical build/schema provisioning.
+
+All370 original actual input pins match after the consumed run. Restoring
 profiles and removing the support module returns all369 original pins exactly,
 including45 book pages before the owned chapter update. No persistent Rust,
 migration, wire or ordinary-suite assertion changes.

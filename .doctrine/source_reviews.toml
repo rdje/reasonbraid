@@ -1,13 +1,13 @@
 # Authored review decisions. Fingerprints and namespaces are derived, never saved here.
 version = 1
 guest_action = "REASONBRAID-POLICY-0103"
-mailbox_worker = "REASONBRAID-POLICY-0101"
-mailbox_source_worker = "REASONBRAID-POLICY-0101"
+mailbox_worker = "REASONBRAID-POLICY-0104"
+mailbox_source_worker = "REASONBRAID-POLICY-0104"
 
 [reviews.REASONBRAID-POLICY-0103]
 leaf = "GENERATED-ARTIFACTS.2.6"
 reason = "Review current node enrollment strict-core enforcement: channel.rs adds the mirrored response DTO and validates raw JSON before returning the original Value; lib.rs re-exports it. Add the four focused loopback HTTP controls. Exact comparison to POLICY0013 changes only those two node sources, adds that one test and removes nothing (518 to 519 inputs); all other Rust/Python/SDK inputs, premise declarations and both review instruments remain unchanged. Current field vocabulary, serialized server bodies, channel8/7 window and protected runtime/selection/admission checks remain unchanged. Four HTTP controls and the affected schema comparison/export pass; frozen publications remain exact. Static source review only: no renewal of historical guest/native qualification or runtime authority."
 
-[reviews.REASONBRAID-POLICY-0101]
-leaf = "GENERATED-ARTIFACTS.3.2.5.3.1"
-reason = "Review the sole added flat scripts namespace entry registry_baseline_source.py and explicit historical data-reader seams in the three census modules. The provider reads fixed authored Rust/SQL epochs with reviewed current detectors; it executes no historical Python. Both mailbox source closures (107 preparation and 50 consumer files), all five review instruments and all other namespace entries match POLICY0100. The new name shadows no imported or standard-library module and enters neither runtime closure. Preserve all source, namespace, build and protected runtime guards; static review only, with no native/runtime qualification or authority."
+[reviews.REASONBRAID-POLICY-0104]
+leaf = "GENERATED-ARTIFACTS.4.1.1"
+reason = "Review the sole added flat scripts namespace entry read_ledger_history.py. It retrieves existing authored ledger blobs read-only after checking complete declared content facts and executes no historical Python. Exact indexed comparison to POLICY0101 preserves both mailbox source closures (107 preparation and 50 consumer files), literal contracts, all five review instruments and all other namespace entries. The new name shadows no imported or standard-library module and enters neither runtime closure. Guest POLICY0103 remains unchanged with 519 exact inputs and both instruments. Preserve all source, namespace, build and protected runtime guards; static review only, with no native/runtime qualification or authority."

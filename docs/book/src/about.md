@@ -78,3 +78,22 @@ history during handoff; a shallow checkout may need the named commit before
 retrieval. A missing object is a failed retrieval. Historical success statements
 concern their recorded revisions; [current qualification](qualification-review.md)
 remains the current view.
+
+For a checked read of the immediate predecessor, run:
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/read_ledger_history.py --ledger changelog
+```
+
+Use `dev-notes` or `live-status` for the other canonical ledgers. The command
+reads the current footer's existing authored blob address and checks its full
+SHA-256, byte size, newline count and dated-entry count before emitting the
+original bytes to standard output. Missing objects, ambiguous notices or changed
+facts refuse with a nonzero status and no partial snapshot. It accepts the legacy
+commit-based notice without needing that commit to resolve; it never executes
+the notice as a shell command. The authored blob must still be available.
+
+This reader is preparation for history remediation, not evidence that a filtered
+history preserves the chain. Current notices and rotation output still use their
+legacy commands until the separately owned migration. No history rewrite or
+historical runtime replay is performed by retrieval.

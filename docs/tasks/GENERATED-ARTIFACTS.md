@@ -1126,10 +1126,11 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Priority: this session after the active source-only workflow repair.
 
 - ID: `GENERATED-ARTIFACTS.4.1`
-  Status: `pending`
+  Status: `active`
   Goal: preserve or explicitly replace canonical history retrieval before any
     filtered-history candidate or publication. Rotation notices name predecessor
-    commit/blob identities; rewriting ancestors invalidates those addresses.
+    commit/blob identities; rewriting ancestors invalidates commit addresses,
+    while authored blobs need explicit preservation.
   Diagnosis: rotate_changelog.render_footer emits `git show <commit>:<ledger>`;
     current CHANGELOG names predecessor e4d89b309372931989fc63f6a73fec449b4f8159.
     Local origin/main already contains all four derived documentation views.
@@ -1143,6 +1144,70 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Historical identity dependency: actual own Git history reuses DOC0311 in b2fe0540 (leaf PEER-COLLAB.4.3.2.2.2.3.4) and b7709ada (leaf .37.2). The checkpoint source recipe now selects the complete unit-plus-leaf subject and still refuses ambiguity. Preserve both authored histories and audit historical retrieval selectors for this namespace collision before filtering; never pick the first bare-unit match or collapse distinct sources.
   Registry lineage dependency: docs/registry_baseline_adjudications.md retains the old authored30/17,29/16,27/14,18/6 and17/0 judgments. The new provider supports only current fixed R1130/read and R1119/write epochs. Before filtering, recover any required older measurement through its authored source and detector version or disclose unavailable replay; never retain/reintroduce old TSV output blobs as source.
   Historical replay dependency: adjudication's maintained native initializer requires HEAD c77b0cd2, while its authored original-fixture recipe selects later R0759. The named-unit resolver searches HEAD ancestry: targeted Git reads confirm R0759 is available from current HEAD and absent from that BASE ancestry. Provide an explicit preserved authored-source retrieval/restoration path before fresh historical native replay; never relax the BASE guard or restore a generated catalog blob as source. Current bounded source preparation succeeds, but does not qualify that missing full historical replay.
+
+- ID: `GENERATED-ARTIFACTS.4.1.1`
+  Status: `done`
+  Priority: P1 ledger retrieval foundation before notice/history migration.
+  Goal: Retrieve the three canonical ledgers' authored predecessor snapshots by
+    their existing content-addressed blob IDs, verifying complete byte/line/
+    record/SHA identity without depending on the old predecessor commit address.
+    Add a bounded read-only public entry and focused malformed/missing/changed
+    source controls; support the current notices without rewriting old records.
+    Keep generated receipts/indexes out of Git and read no historical Python.
+  Acceptance: all three actual predecessor readbacks match full Git source bytes;
+    malformed/ambiguous notice, wrong ledger/object/type/size/digest and unavailable
+    source refuse. No Git writes/history rewrite, runtime qualification or bulk
+    persisted mapping is inferred; new flat namespace is explicitly reviewed.
+  Source finding: current footers already carry both predecessor commit and
+    authored blob identity. Path-only artifact filtering changes the commit
+    graph but can preserve every authored ledger blob byte-for-byte. Use the
+    existing blob addresses rather than introducing a generated commit map.
+    Actual read-only Git probe matches all three complete bodies/SHA256 to their
+    legacy commit reads (94849/74685/54145 bytes); local diagnostic output stays
+    ignored at target/authored-ledger-history-bejoe99n/.
+
+- ID: `GENERATED-ARTIFACTS.4.1.2`
+  Status: `pending`
+  Priority: P1 immediately after the reader, before any history candidate.
+  Goal: Migrate current ledger notices, producer and documented retrieval to
+    stable authored blob custody; preserve every record/permanent status byte
+    and legacy notices. Inspect the saved PEER footer-projection defect before
+    changing rendered footer sizes; keep preview/apply accounting coherent.
+    Reproduce and own ordinal100 handling: the current formatter only declares
+    tens through90 while the changelog has already reached rotation92.
+  Defect: P1 reproduced — canonical project_env call ordinal_word(100) raises
+    KeyError100. Current changelog is at rotation92, so this is a bounded
+    upcoming operational failure, owned here before notice migration/further
+    rotations. Root cause is the finite20..90 tens lookup; preserve old ordinals
+    and add explicit large-ordinal/round-trip/refusal controls with the repair.
+  Acceptance: actual current notice readbacks and focused producer/retention/
+    accounting/ordinal controls pass; no cap increase, record loss, generated
+    map, original-history mutation or uncoordinated published rewrite.
+
+- ID: `GENERATED-ARTIFACTS.4.1.3`
+  Status: `pending`
+  Priority: P1 historical source availability before filtering.
+  Goal: Inspect actual full-subject resolvers and the adjudication BASE/R0759
+    dependency. Preserve required authored fixture/declaration inputs independently
+    of legacy ancestor commit addresses and demonstrate source restoration with
+    the original BASE guard intact. Identify unavailable full historical replay
+    without promoting source-only preparation or stored generated JSON as proof.
+  Acceptance: meaningful real source/retrieval controls distinguish the requested
+    epoch, absence and ambiguity; authored inputs remain available and no frozen
+    native or existing evidence guard is weakened.
+
+- ID: `GENERATED-ARTIFACTS.4.1.4`
+  Status: `pending`
+  Priority: P1 closure and concrete history plan before4.
+  Goal: Audit maintained historical identity selectors for the real DOC0311
+    collision; preserve both distinct leaves. Establish older registry measurement
+    source/detector availability or state exact replay limits. Document source/
+    ledger preservation and all required post-filter checks, inspect publication
+    boundaries and coordinate any already-published rewrite explicitly.
+  Acceptance: concrete reviewable plan and focused retrieval outcomes preserve
+    authored work and unique data; generated maps/proof payloads stay ignored.
+    No claim that tip deletion purges history, and no published rewrite or push
+    before required authority and full verification.
 
 - ID: `GENERATED-ARTIFACTS.6`
   Status: `pending`
@@ -1189,7 +1254,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.4.1` | `pending` | Preserve canonical authored-history/source retrieval before any filtered candidate; resolve ledger identities, duplicate DOC0311 selectors, BASE/R0759 availability and older registry lineage. Current strict-core2.6 and artifact migration3 are complete with focused checks; full6 remains deferred. |
+| 1 | `GENERATED-ARTIFACTS.4.1.2` | `pending` | Migrate notices/producer/accounting and repair ordinal100 after checked content-addressed retrieval1; then historical fixture availability3 and identity/lineage/history plan4. No published rewrite or generated commit map. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -2601,3 +2666,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **SCOPED SOURCE REVIEW** — actual original guest guard consumes1 on exactly channel.rs/lib.rs/new channel_response_strictness.rs. Full indexed comparison to immutable POLICY0013 confirms only those two changed node sources, one added HTTP test, no removals (518→519), unchanged remaining Rust/Python/SDK inputs, original premise declarations and both review instruments. Both mailbox profiles retain POLICY0101 with unchanged107/50 sources, namespace, declarations and all five instruments. Read complete staged repair and record scoped POLICY0103 guest review; preserve immutable POLICY0101 reason. This is static review only, preserving every protected runtime/selection/admission guard. Actual guest guard consumes0 for519 sources at POLICY0103 and mailbox guard consumes0 for107/50 sources at unchanged POLICY0101; formatter check also consumes0. Their static-only output explicitly grants no runtime permit.
 - [x] **LOCKSTEP** — update protocol table's version-carrier description, current response examples/strictness, node guide and qualification review; preserve actual pending native-window limits. The source-only canonical decision and its authored index record the repair. The same touched index still says catalog migration and mailbox custody migration are pending, contrary to their canonical all-ten-complete and build-generator records; correct both adjacent summaries while retaining historical/runtime qualification limits. ADR-036 gains a dated follow-through applying its existing rule without rewriting old dated publication observations. Current exports stay ignored/untracked. Final source guards, book derivation, complete staged authored diff review, complete-index artifact/acceptance and normal hooks precede commit/brief-clear/clean boundary and historical retrieval4.1. No cross-repository write or submodule implementation inspection.
 - Commit: REASONBRAID-POLICY-0103 (leaf GENERATED-ARTIFACTS.2.6).
+
+## Change record — GENERATED-ARTIFACTS.4.1.1
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0104 | Retrieve complete authored ledger predecessors by their existing content identities
+- Behavior: New read_ledger_history.py --ledger changelog/dev-notes/live-status reads the current canonical footer, retrieves only its declared authored blob, and checks full SHA256/byte/newline/dated-record identity before emitting original bytes. Legacy commit notices work even when their commit address cannot resolve; the new content-command grammar is also checked. No shell command from a notice is executed and no commit map is introduced.
+- Limits: Immediate predecessor retrieval and source preservation preparation only; no filtered candidate, history/ref/object write, purge, publication, old Python execution or historical native replay. The declared blob must remain available. Notice/producer migration and ordinal100 repair stay4.1.2; all-chain/post-filter preservation and historical availability remain4.1.3/4.1.4/4. Full qualification remains6.
+- Documentation: current
+- [x] **ROOT CAUSE / REPRODUCE** — actual canonical read-only Git probe shows all three footers already declare complete authored blob IDs and independent SHA256/size/line/record facts. Native legacy commit reads and direct blob reads agree at94849/74685/54145 bytes. Rewriting commit ancestry can invalidate the displayed command without changing these authored bytes. Keep content identities instead of deriving a versioned old-to-new commit map. Current local origin/main is521c9c30; this is a local tracking observation, not fresh remote state. Evidence stays ignored at target/authored-ledger-history-bejoe99n/.
+- [x] **ADDRESSED / FIX** — bounded2MiB canonical regular same-volume notice reads reject ambiguity, links, unsupported grammar and concurrent file changes. Require a40-hex blob of the exact declared bounded size before reading, then authenticate every byte and full content fact. Disable replacement objects and submodule recursion; Git reads have finite timeouts. CLI refuses before partial stdout. Actual public entries reproduce all three complete independent legacy snapshots; deliberately replacing the legacy commit address with an unavailable value still reads the exact authored blob without any commit lookup.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical check_script_controls.py --run test_read_ledger_history.py consumes0:9 tests/1.216s. Actual three public entries and real Git wrong-type/missing-object refusals; legacy/new command agreement; wrong ledger/unsupported/duplicate/missing notice grammar; invalid identity/types/bounds; size/digest/line/record/truncation faults; missing/symlink/oversized/encoding/read-race notices; error/usage/no-partial-stdout controls all pass. No producer behavior changes or broad verification run.
+- [x] **SCOPED SOURCE REVIEW** — old actual mailbox guard consumes1 for the new namespace entry. Complete indexed comparison to immutable POLICY0101 adds only scripts/read_ledger_history.py, removes nothing and preserves107/50 source closures, literal contracts and all five instruments. AST import/casefold/stdlib checks establish no shadowing or runtime-closure entry. Guest POLICY0103 retains all519 exact inputs/declarations/both instruments. Record new mailbox POLICY0104 review with this staged owning record; retain the immutable guest review. Actual final mailbox guard consumes0 for107/50 at POLICY0104; guest guard consumes0 for519 at unchanged POLICY0103. Static source review grants no native/runtime authority.
+- [x] **LOCKSTEP** — book historical-reading guide documents all public ledger choices, exact output checks, refusal behavior and the requirement to preserve authored objects; current legacy notice migration remains explicitly pending. Tree/index/MEMORY advance to4.1.2 only after complete staged review, artifact/acceptance, normal hooks and brief-clear/clean boundary. All data stays ignored, root-derived and same-volume; no other repository/submodule write or memory-intensive job.
+- Commit: REASONBRAID-POLICY-0104 (leaf GENERATED-ARTIFACTS.4.1.1).

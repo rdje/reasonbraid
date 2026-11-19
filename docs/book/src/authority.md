@@ -2089,8 +2089,27 @@ A fresh receipt binds16 producer sources/24 files and records
 `native_qualification:false`; readback rechecks the source, pair, report and
 all outcomes. Existing outputs refuse overwrite and failures stay unqualified.
 Old banks/reports remain unchanged. No PG/compiler, observer mutation, closure
-or full historical join follows; native/downstream migration remains separately
+or full historical join follows. Observer/final migration remains separately
 owned before catalog removal. The baseline guide gives required retained inputs.
+
+Prepare checked original-window expectations without retained raw input:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_window_checkpoint.py --expectations-only target/FRESH-prune-window-expectations/source.json
+```
+
+This preserves all19 names, three authored failures and1114 serialized bytes,
+with19 producer sources/22 total files. Complete source bridges retain the
+collector, checkpoint and reader bodies apart from declared custody/CLI changes.
+Fresh receipts require unchanged producers, canonical pair/self bytes and no
+overwrite; `native_qualification:false` establishes no compiler/PG/native result.
+Full seal retains519 original/520 candidate inputs,20 historical archives and
+public replay, and binds the checked receipt plus exact named suite. Existing
+native/replay custody refuses before new preparation. Collector validates before
+setup/launch, the full-bank reader before raw/report access, and restore before
+source/inverse access. Empty source/history/producer collections refuse. Old
+banks lacking checked custody stay immutable and refuse. Observer/final migration
+and full historical restoration remain separately owned.
 
 Normalize the archive into fresh ignored output:
 

@@ -11,9 +11,12 @@ import os
 import subprocess
 import time
 
+import prune_window_original_expectations as expectations
+
 ROOT = Path(__file__).resolve().parents[4]
 OUT = ROOT / 'target/peer_prune_window_r0758/original'
 BANK = json.loads((OUT / 'inputs.json').read_text())
+expectations.verify_bank(ROOT, BANK)
 BEFORE = set(json.loads((OUT / 'before_runs.json').read_text()))
 
 def save(name, value):

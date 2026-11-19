@@ -11,6 +11,7 @@ import subprocess
 import sys
 
 import prune_window_archive_source as archive_source
+import prune_window_original_expectations as expectations
 
 ROOT = Path(__file__).resolve().parents[4]
 OUT = ROOT / 'target/peer_prune_window_r0758/original'
@@ -72,6 +73,7 @@ def freeze():
 
 
 def seal():
+    assert not (OUT / 'inputs.json').exists(), 'preserve existing native bank'
     bank = json.loads((OUT / 'original_inputs.json').read_text())
     originals = bank['inputs']
     assert original() == originals
@@ -81,6 +83,7 @@ def seal():
     check_current(bank['historical_producers'])
     proof = OUT / 'public_replay'
     assert not proof.exists(), 'preserve existing public replay custody'
+    expected_source = expectations.prepare(ROOT, (OUT / 'expected_source.json').relative_to(ROOT))
     regeneration_path = OUT / 'archive_source_regeneration.json'
     regeneration = archive_source.prepare(ROOT, regeneration_path.relative_to(ROOT))
     archive = archive_source.materialize(ROOT, Path(PATCH), regeneration, 'executed')
@@ -104,12 +107,13 @@ def seal():
             assert pin((proof / MODULE).read_bytes()) == candidate[MODULE]
     producers = {p.relative_to(ROOT).as_posix(): pin(p.read_bytes()) for p in
                  (ROOT / ART).glob('prune_window_*.py')}
-    producers[ART + '/prune_window_expected.json'] = pin((ROOT / ART / 'prune_window_expected.json').read_bytes())
+    producers.update(expectations.producer_files(ROOT, expected_source))
     producers.update(archive_source.producer_inputs(ROOT))
     producers[regeneration_path.relative_to(ROOT).as_posix()] = pin(regeneration_path.read_bytes())
     bank.update(inputs=candidate, original_inputs=originals, producers=producers,
                 archive=archive,
-                expected_suites=[dict(suite='node_inbox')])
+                expected_source=expected_source,
+                expected_suites=[dict(suite='node_inbox', named_results=expectations.verified(ROOT, expected_source))])
     save('public_replay.json', operations)
     save('inputs.json', bank)
     print('Sealed520 candidate inputs; narrow archive six public operations0')
@@ -117,6 +121,7 @@ def seal():
 
 def restore():
     bank = json.loads((OUT / ('inputs_qualified.json' if (OUT / 'inputs_qualified.json').exists() else 'inputs.json')).read_text())
+    expectations.verify_bank(ROOT, bank)
     check_current(bank['inputs'])
     check_current(bank['producers'])
     check_current(bank['historical_producers'])
@@ -144,19 +149,23 @@ def main(arguments=None):
     commands = {'freeze': freeze, 'seal': seal, 'restore': restore}
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('command', nargs='?', choices=commands)
-    parser.add_argument('--source-only', metavar='target/FRESH/source.json')
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--source-only', metavar='target/FRESH/source.json')
+    modes.add_argument('--expectations-only', metavar='target/FRESH/source.json')
     args = parser.parse_args(arguments)
-    if args.source_only is not None:
+    if args.source_only is not None or args.expectations_only is not None:
         if args.command is not None:
-            parser.error('choose a checkpoint command or --source-only')
+            parser.error('choose a checkpoint command or one bounded source mode')
         try:
-            print(json.dumps(source_only(args.source_only), sort_keys=True))
+            result = (source_only(args.source_only) if args.source_only is not None
+                      else expectations.prepare(ROOT, args.expectations_only))
+            print(json.dumps(result, sort_keys=True))
         except (OSError, ValueError, AssertionError, subprocess.SubprocessError) as error:
             print(f'checkpoint source preparation refused: {error}', file=sys.stderr)
             return 1
         return 0
     if args.command is None:
-        parser.error('a checkpoint command or --source-only is required')
+        parser.error('a checkpoint command or bounded source mode is required')
     return commands[args.command]() or 0
 
 

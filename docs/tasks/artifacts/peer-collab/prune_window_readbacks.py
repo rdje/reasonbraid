@@ -215,8 +215,9 @@ def run_controls(result, tool, raw, outer, expected):
 
 
 def legacy_main():
+    import prune_window_original_expectations as expectations
     bank = json.loads((OUT / ('inputs_qualified.json' if (OUT / 'inputs_qualified.json').exists() else 'inputs.json')).read_text())
-    expected = json.loads((ROOT / 'docs/tasks/artifacts/peer-collab/prune_window_expected.json').read_text())
+    expected = expectations.verify_bank(ROOT, bank)
     result = json.loads((OUT / 'result.json').read_text())
     tool = json.loads((OUT / 'driver_tool_result.json').read_text())
     started = json.loads((OUT / 'started.json').read_text())

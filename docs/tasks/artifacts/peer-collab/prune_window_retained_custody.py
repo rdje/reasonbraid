@@ -68,6 +68,8 @@ def control_contract(original, current):
     legacy.body = (copy.deepcopy(old.body[:start])
                    + ast.parse('report = run_controls(result, tool, raw, outer, expected)').body
                    + copy.deepcopy(old.body[-2:]))
+    legacy.body.insert(0, ast.parse('import prune_window_original_expectations as expectations').body[0])
+    legacy.body[2] = ast.parse('expected = expectations.verify_bank(ROOT, bank)').body[0]
     expected = copy.deepcopy(before)
     position = expected.body.index(next(node for node in expected.body
         if isinstance(node, ast.FunctionDef) and node.name == 'main'))

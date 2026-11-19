@@ -98,9 +98,21 @@ extracted controls/entry, while keeping historical V1/V2 identities distinct.
 Sixteen producer sources/24 total files bind expectation data/pair, fresh report
 and canonical self; readback rechecks all outcomes. Old banks/reports stay
 immutable. This is retained reader verification only, native_qualification:false,
-with no new compiler/PG/native/closure/full historical join. Default native-bank
-and downstream catalog migrations remain separately owned before removal.
+with no new compiler/PG/native/closure/full historical join. Original-window
+native-bank custody now uses the separately checked source receipt described
+below; observer/final migration stays owned before removal.
 Current command and required retained custody are in the baseline guide.
+
+Checkpoint --expectations-only prepares the19-name/1114-byte source pair with
+three authored failures,19 producer sources/22 total files and native_qualification:false.
+It requires complete collector/checkpoint/reader source bridges and canonical
+pair/self custody, with no raw/compiler/PG input. Full seal keeps all original
+519/520/history20/archive prerequisites, binds the receipt/producers and exact
+named suite, and refuses existing native/replay custody before new preparation.
+Collector validates immediately after bank load, full-bank reader before raw/
+report access, and restore before source/inverse access. Empty source/history/
+producer collections refuse. Old banks lacking the receipt are preserved and
+refuse; this source preparation renews no native or historical proof.
 
 ## Actual result and remaining work
 

@@ -48,6 +48,32 @@ overwrite. No Rust compilation, PG launch, full seal or historical native-bank
 replay follows from this mode. Missing/unknown/conflicting command usage exits 2
 without a traceback.
 
+Prepare original-window expectation custody without historical raw input:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_window_checkpoint.py --expectations-only target/FRESH-prune-window-expectations/source.json
+```
+
+This authenticates the19-name/1114-byte source pair and three original failure
+judgments, with19 producer sources/22 total pinned files. Complete collector,
+checkpoint and reader bridges preserve their prior source bodies; only declared
+expectation/CLI and early custody guards differ. Fresh receipts and matching
+stdout record `native_qualification:false`, require unchanged producers and
+refuse overwrite. They need no retained raw input and start no compiler/PG job.
+`prune_window_original_expectations.verified()` and `producer_files()` recheck
+the source pair, complete bridges and canonical receipt.
+
+Full seal preserves original519/candidate520/history20 and archive/replay checks,
+then binds this checked expectation receipt, all required producers and exact19
+named outcomes. An existing native bank or replay refuses before new preparation.
+Collector checks expectation custody immediately after bank load, before setup
+or launch; the full-bank reader checks before raw reads or report writes, and
+restore checks before source reads or inverse writes. Nonempty source/history/
+producer collections remain required. Old banks lacking the new custody refuse
+and are never rewritten. The retained-reader mode remains distinct from
+full native qualification. Observer/final catalog migration and full historical
+retrieval remain separately owned before removal/replay.
+
 Full seal reconstructs/materializes the executed form under
 `target/peer_prune_window_r0758/archive-source/prune_window_original.patch`, binds
 the qualified reconstruction/source provenance and checks its public replay.
@@ -105,9 +131,9 @@ bind the fresh expectation pair, report and canonical receipt. Readback through
 Existing destinations refuse overwrite; failures stay unqualified. The receipt
 records `native_qualification:false`. No PG/compiler, observer mutation, native
 closure or full historical join runs, and old banks/reports remain immutable.
-The default historical reader still requires its original current-source bank;
-checkpoint/collector/observer/final catalog migration is separately owned before
-catalog removal.
+The default full-bank reader requires checked source expectations plus every
+original native/current-source prerequisite. Observer/final migration remains
+separately owned before catalog removal.
 
 Close checks actual stopped-fixture ownership, sampled identities, socket closure
 and positive visibility controls. It preserves failure evidence. Restore uses the

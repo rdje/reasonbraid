@@ -1145,6 +1145,18 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Registry lineage dependency: docs/registry_baseline_adjudications.md retains the old authored30/17,29/16,27/14,18/6 and17/0 judgments. The new provider supports only current fixed R1130/read and R1119/write epochs. Before filtering, recover any required older measurement through its authored source and detector version or disclose unavailable replay; never retain/reintroduce old TSV output blobs as source.
   Historical replay dependency: adjudication's maintained native initializer requires HEAD c77b0cd2, while its authored original-fixture recipe selects later R0759. The named-unit resolver searches HEAD ancestry: targeted Git reads confirm R0759 is available from current HEAD and absent from that BASE ancestry. Provide an explicit preserved authored-source retrieval/restoration path before fresh historical native replay; never relax the BASE guard or restore a generated catalog blob as source. Current bounded source preparation succeeds, but does not qualify that missing full historical replay.
 
+- ID: `GENERATED-ARTIFACTS.5.1`
+  Status: `done`
+  Priority: due daily maintenance at the clean POLICY0104 boundary.
+  Goal: perform the November19 guarded artifact review through the published
+    unchanged local driver/public censuses. Inspect all six Rust bin/log roots
+    and top-level listings; protect cited evidence, active inputs and ambiguous
+    data. Remove only100%-safe disposable outputs through their public guards.
+    Overwrite the latest cleanup record and resume4.1.2 after a clean commit.
+  Acceptance: consume all actual native receipts/full reports, inspect any
+    proposed disposal and record concise outcomes/regeneration paths. No cargo
+    clean, manual cluster deletion, off-volume output or other-repository write.
+
 - ID: `GENERATED-ARTIFACTS.4.1.1`
   Status: `done`
   Priority: P1 ledger retrieval foundation before notice/history migration.
@@ -2679,3 +2691,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **SCOPED SOURCE REVIEW** — old actual mailbox guard consumes1 for the new namespace entry. Complete indexed comparison to immutable POLICY0101 adds only scripts/read_ledger_history.py, removes nothing and preserves107/50 source closures, literal contracts and all five instruments. AST import/casefold/stdlib checks establish no shadowing or runtime-closure entry. Guest POLICY0103 retains all519 exact inputs/declarations/both instruments. Record new mailbox POLICY0104 review with this staged owning record; retain the immutable guest review. Actual final mailbox guard consumes0 for107/50 at POLICY0104; guest guard consumes0 for519 at unchanged POLICY0103. Static source review grants no native/runtime authority.
 - [x] **LOCKSTEP** — book historical-reading guide documents all public ledger choices, exact output checks, refusal behavior and the requirement to preserve authored objects; current legacy notice migration remains explicitly pending. Tree/index/MEMORY advance to4.1.2 only after complete staged review, artifact/acceptance, normal hooks and brief-clear/clean boundary. All data stays ignored, root-derived and same-volume; no other repository/submodule write or memory-intensive job.
 - Commit: REASONBRAID-POLICY-0104 (leaf GENERATED-ARTIFACTS.4.1.1).
+
+
+## Change record — GENERATED-ARTIFACTS.5.1
+
+- Change record: 2026-11-19 | REASONBRAID-CLEANUP-0018 | Complete the due guarded daily artifact review
+- Behavior: Refresh the daily clock after the unchanged published driver/public guards inspect PostgreSQL, browser/console fixtures, all six Rust output roots and top-level bin/log names. Preserve everything because no disposal is established100%-safe. Continue historical retrieval work after a clean maintenance commit.
+- Limits: Read-only guard decisions and filename listings, not payload integrity, a full-volume audit or runtime/historical qualification. No generated evidence is committed; no cargo clean/manual cluster deletion or other-repository write.
+- Documentation: current
+- [x] **ROOT CAUSE / REPRODUCE** — previous cleanup2026-11-18T20:43:02Z becomes24 hours old during POLICY0104's normal workflow. After actual3f2e393f hooks0/brief0/untracked/clean boundary, own this daily leaf before running the published November8 recipe with its unchanged November6 driver, canonical project_env and required read-only native process visibility. Exclusive fresh output target/cleanup_2026-11-19/review-wklikup6/ keeps all project data ignored/root-derived/same-volume.
+- [x] **ADDRESSED / ACTUAL REVIEW** — all four native receipts consume0 with empty stderr. PG guard reports386 kept/0 retirable/no stray in declared depth2 populations; inspect every KEEP classification:130 cited/256 already reduced. Browser22 plus console18 hold zero reproducible payload/zero reducible fixtures. All six legacy/current Rust roots exist; cache listing2361 bin paths and top-level2610 paths (2609 logs/1 bin) are NUL-terminated and retained because names alone establish no safe deletion. Removed0 paths/0 bytes. Completion 2026-11-19T20:45:45Z.
+- [x] **NO REGRESSION** — independent complete readback verifies all four actual stdout/stderr lengths/full SHA256, empty stderr, exact listing extents and guarded zero-candidate summaries. Scope records actual starting HEAD and three unchanged driver/guard source hashes. Existing cited crash-recovery receipt remains protected; no PID signaling, guard/recipe change or broad suite is needed. Reports/receipts stay local at the cited ignored destination.
+- [x] **LOCKSTEP** — overwrite only the latest docs/ARTIFACT_CLEANUP.md entry and update this task/MEMORY. Book review derives the same concise record; established cleanup behavior/protection guidance stays accurate. Complete staged review, artifact/acceptance and normal hooks precede brief-clear/clean boundary and resume4.1.2; full verification remains6.
+- Commit: REASONBRAID-CLEANUP-0018 (leaf GENERATED-ARTIFACTS.5.1).

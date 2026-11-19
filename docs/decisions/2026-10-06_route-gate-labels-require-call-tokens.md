@@ -73,12 +73,29 @@ conversion implementations, following documentation (`inspect`, `citer`),
 and test modules following `list_threads`. For example, the old `unrepresentable`
 slice contains later `From` implementations and wrongly acquires three error
 helpers; `list_threads` acquires nine unrelated nodes from later tests. The
-snapshot records all140 rows for both predicates and each24-row difference,
-with first lost-edge witnesses from retained API nodes. A real call inside an
-unreached helper is not itself a false call.
+retired measurement recorded all140 rows for both predicates and each24-row
+difference, with first lost-edge witnesses from retained API nodes. A real call
+inside an unreached helper is not itself a false call.
 
-Frozen measurement:
-`docs/tasks/artifacts/peer-collab/admission_gate_census_305dbb50.json`.
+Regenerate the comparison from the exact authored original/corrected instruments:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/admission_predicate_comparison.py target/FRESH-admission-comparison/comparison.json
+```
+
+The recipe resolves R0739/R0740 by work unit, copies their own Python predicate
+and lexer sources into a fresh ignored local workspace, and invokes both --json
+interfaces against the same historical API revision. Both complete140-row
+populations, all24 before/after differences and both eleven-input fingerprint
+sets reproduce. No report or patch blob is read; fingerprints are recomputed
+from authored Git sources. Temporary tool copies are removed after both children
+finish; the result is an exclusive fresh file under target.
+
+The old report's editorial/auxiliary witness JSON encoding is retired rather
+than promised as exact re-export. The root causes, named source witnesses and
+original native/control results remain in this canonical record and authored
+source history. This reconstruction re-executes source classification only,
+with no new original red-patch, product, PostgreSQL or runtime qualification.
 The R0739 administrative17-kind/15-writer/16-route population remains unchanged;
 it uses reviewed writer calls rather than gate labels.
 

@@ -2144,8 +2144,8 @@ counts while retaining their labels. Server behavior is unchanged.
 Reproduce the controls and compare the same named source:
 
 ```bash
-python3 -B scripts/census_admission_paths.py --self-test
-python3 -B scripts/census_admission_paths.py 305dbb509d578b4f520781634a58dfe2ad9ec59d --json
+python3 -B scripts/project_env.py python3 -B scripts/census_admission_paths.py --self-test
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/admission_predicate_comparison.py target/FRESH-admission-comparison/comparison.json
 ```
 
 The result describes potential lexical reach. It does not evaluate Rust name
@@ -2156,6 +2156,12 @@ need their own controls. The original red producer, all140 rows for both
 predicates,24 individual differences and repaired36 ordinary controls are
 recorded in `docs/tasks/artifacts/peer-collab/README.md` and
 `docs/decisions/2026-10-06_route-gate-labels-require-call-tokens.md`.
+The generated historical report is no longer needed in Git. The comparison
+recipe re-executes both exact authored predicates on the same source and derives
+their eleven-input fingerprints. It recreates every row and before/after pair;
+its source comparison does not replay the original red patch or qualify a
+native product/runtime. Canonical root-cause witnesses and limits remain in the
+linked decision record.
 
 ### Administering a node's inbox
 

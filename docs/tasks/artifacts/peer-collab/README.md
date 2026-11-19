@@ -478,10 +478,24 @@ token SELF17 pass. Draft28-row differences are withdrawn after restoring four
 genuine `site_name` calls; final24 differences comprise four gate labels and20
 closure-only rows.
 
-`admission_gate_census_305dbb50.json` preserves all140 source rows for original
-and corrected predicates,73 declared mutation verbs, the24 differences and
-first lost-edge witnesses, eleven explicit input fingerprints and limitations.
-It is a historical measurement, not a runtime authority certificate. At R0740 the R0739 generated report and ten prior producers were byte-exact.
+The generated `admission_gate_census_305dbb50.json` report is no longer tracked.
+Regenerate its complete before/after source populations and differences:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/admission_predicate_comparison.py target/FRESH-admission-comparison/comparison.json
+```
+
+The recipe re-executes the exact authored R0739/R0740 predicate sources against
+one historical API revision: all140 rows per predicate,73 declared mutation
+verbs,24 individual before/after differences (four labels) and both eleven-input
+fingerprint sets match the original measurement. It reads no generated report
+or patch blob. Tool copies and outputs remain under ignored target storage;
+missing/ambiguous source, failed/invalid predicate output or changed route facts
+refuse. This is source measurement, with no original red-patch or native runtime
+replay. The prior report's editorial/auxiliary witness JSON encoding is retired;
+canonical source witnesses and limits remain in the decision record below.
+
+At R0740 the R0739 generated report and ten prior producers were byte-exact.
 The report has since been replaced by the source recipe above; those original
 native results are historical, not a new report/producer replay.
 Complete raw/source/replay custody is in `target/peer_admission_mentions_proof.json`;

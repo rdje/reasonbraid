@@ -265,7 +265,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     historical PG execution is not implied by inventory reconstruction.
 
 - ID: `GENERATED-ARTIFACTS.3.2.2`
-  Status: `active`
+  Status: `done`
   Goal: migrate the two administrative/admission census reports, preserving
     authored judgements, reconstructing measured fields from sources and repairing
     every canonical retrieval instruction before untracking their JSON outputs.
@@ -287,7 +287,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     re-export of the old mixed editorial JSON format or native replay is implied.
 
 - ID: `GENERATED-ARTIFACTS.3.2.2.2`
-  Status: `pending`
+  Status: `done`
   Goal: regenerate the admission predicate comparison from original/corrected
     authored instruments and the named source; preserve editorial limits and
     repair current retrieval without relying on stored report blobs or patches.
@@ -392,7 +392,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.3.2.2.2` | `pending` | Regenerate original/corrected admission predicate comparisons from authored sources. |
+| 1 | `GENERATED-ARTIFACTS.3.2.3` | `pending` | Recover authored historical patch inputs and split their producer migrations before edits. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -659,3 +659,17 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION / FOCUSED CHECK** — canonical project_env check_script_controls.py --run test_admin_writer_populations.py: native0, unittest4 OK, including exact fixture sets/delegation and comment/literal/noncall refusals, duplicate writer/missing child and malformed vocabulary controls. Actual canonical admin_writer_populations.py returns native0 with old report physically absent. Its17 ordered kinds,15 exact writer/source pairs,16 route keys and every route/writer pair equal the preserved original projections, and its registered-route count is140. Full command/status/comparison: target/admin-populations-migration-u8avjdqb/native.json and regenerate.log; original bytes are verified against HEAD and preserved locally before deletion. The final recipe is unchanged after validation.
 - [x] **LOCKSTEP / CUSTODY** — advance tree/index and MEMORY.md to3.2.2.2; update the authority chapter, canonical administrative review and producer README. All authored review semantics survive without pretending a lexical recipe supplies them. No memory-intensive, native product/PG/VM/provider job or quiet window; all own subprocesses consumed and generated reports/fixtures remain ignored on this volume. Full checkpoint/remote/history work remains .6/.4. Normal staged-diff/artifact/hook/brief-clear boundary precedes the next report migration.
 - Commit: REASONBRAID-POLICY-0015 (leaf GENERATED-ARTIFACTS.3.2.2.1).
+
+
+## Change record — GENERATED-ARTIFACTS.3.2.2.2
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0016 | Re-execute authored admission predicates without a stored census report
+- Behavior: Resolve original R0739 and corrected R0740 by work unit, copy their exact own predicate/lexer sources into a fresh ignored local workspace and invoke both --json interfaces against the same authored API revision. Regenerate both complete row populations, every before/after difference, population totals and two explicit eleven-source fingerprint sets. Preserve canonical root-cause/qualification review and retire the generated report.
+- Limits: Source-predicate reconstruction only; no original red-patch, product, PostgreSQL, callable-binding or runtime qualification. The old editorial/auxiliary witness JSON encoding is retired, not promised as exact re-export; named witnesses, original native results and limits remain in canonical documentation and authored source history. Historical patch migration .3.2.3 remains required, along with other outputs/history/full verification. No publication or history rewrite.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — rg of the exact report name finds canonical decision and producer README references, with no named runtime/code reader. The generated report stores140 rows for each predicate,24 differences and explicit source fingerprints. Git source reads confirm the exact original14171B and corrected19425B predicate versions are available at R0739/R0740; all11 original and all11 corrected source fingerprints equal those archived projections before any edits. No historical report blob is a recipe input.
+- [x] **ROOT CAUSE (WHY + WHERE)** — the report's values depend on running two different authored predicates on one source revision, not repeatedly running today's parser. Reuse their published --json interfaces from protected project-local copies, including the corrected predicate's exact lexer dependency. Keep source/work-unit resolution, complete row comparison and explicit input selection in the authored recipe. Preserve reporting priority/lexical and source-bank scope limits rather than inferring runtime authority.
+- [x] **FIX / ADDRESSED** — add the recipe with unique work-unit lookup, bounded complete closed/typed rows, duplicate/changed route refusal, unchanged same-source handler/verb checks, fresh target output, local temporary tool copies, consumed native statuses and forwarded full child stderr. Git replacement objects are disabled for the historical CLI reads too. Preserve all review metadata in canonical records, replace live retrieval commands and ignore/untrack the report. Derived first-lost-edge/editorial encoding is not relabeled as source data.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical project_env check_script_controls.py --run test_admission_predicate_comparison.py: native0, unittest4 OK. Controls cover complete rows, separate gate/closure changes, order independence, duplicate/missing routes, changed same-source handler/verb facts, exact bool/int/closed fields and missing/ambiguous revision refusal. Actual canonical admission_predicate_comparison.py returns native0 with old report physically absent, consuming both exact historical CLI exits0. Every original/corrected row and every before/after pair equals the preserved original projection; both eleven-input maps and the full population dictionary equal exactly:140 routes/73 declared non-GET/24 changes/4 label changes, with all six label populations intact. Full command/status/comparison: target/admission-comparison-migration-yexcqt42/native.json and regenerate.log. Original bytes are verified against HEAD and retained locally. No implementation edit follows this validation.
+- [x] **LOCKSTEP / CUSTODY** — close3.2.2, advance tree/index and MEMORY.md to3.2.3; update the authority chapter, original route-gate decision and producer README. The actual source reconstruction is distinguished from unexecuted historical red/native replay; authored witnesses/limits remain. No memory-intensive job, quiet window or native product/PG/VM/provider work. Both own historical CLI children are consumed; temporary copies retire after completion, and reports/logs remain ignored on this volume. Full checkpoint remains .6 after implementation/history preparation. Normal staged-diff/artifact/hooks/brief-clear boundary precedes patch migration.
+- Commit: REASONBRAID-POLICY-0016 (leaf GENERATED-ARTIFACTS.3.2.2.2).

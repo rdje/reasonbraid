@@ -158,13 +158,17 @@ native background checker consumes exit 0. This is bounded cohort closure.
 The exact executed 8557-byte driver is archived as
 docs/tasks/artifacts/peer-collab/pg_preparation_profiles_worker_proof.py,
 SHA256 9e4adda07787ac3c651f5d197a9c91abc835c3b6ace5e9f6f9e4f8b6052509f2.
-Its consumed 506 input records are archived in
-docs/tasks/artifacts/peer-collab/pg_preparation_profiles_worker_inputs.json,
-85531 bytes, SHA256 d2303a9f9776bd0b339e23d9517bc856099482b76e03a9e74083daf83ae8e635.
+At qualification its consumed506-entry generated bank was85531 bytes, SHA256
+d2303a9f9776bd0b339e23d9517bc856099482b76e03a9e74083daf83ae8e635.
+That generated bank is no longer tracked. The source-driven replacement is
+`docs/tasks/artifacts/peer-collab/pg_preparation_profiles_inputs.py`, owned by
+GENERATED-ARTIFACTS.3.2.1; it recovers459 historical authored inputs and regenerates
+47 schemas from their reviewed source profiles. Exact bank reconstruction is a
+separate focused check, not a new native historical PostgreSQL result.
 Byte comparison and an AST check establish that the driver reads only the
 unchanged inputs projection, not the omitted supplemental custody metadata.
 The artifact README gives the expected target locations and named-implementation
-replay contract. These frozen producers survive loss of machine-local custody;
+replay contract. The authored driver and regeneration recipe survive loss of machine-local custody;
 they correctly refuse changed source inputs rather than qualifying later code.
 
 Custody: target/peer_pg_preparation_r0752/. Parent .26.2 and preparation activity

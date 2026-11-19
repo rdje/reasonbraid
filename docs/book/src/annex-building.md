@@ -1030,6 +1030,20 @@ assertion when its configured path is absent. Each targeted invocation runs one
 test and filters 187 others; this does not qualify the full profiles suite.
 No valid-run timing improvement is claimed.
 
+The frozen profiles proof's generated input bank is regenerated with:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/pg_preparation_profiles_inputs.py target/FRESH-profiles-inputs/fixed_v2_inputs.json
+```
+
+Run from that recipe's introducing revision or unchanged recipe/build sources.
+It refuses drift, exports schemas afresh and combines47 regenerated contracts
+with459 authored historical inputs, without reading old generated Git blobs.
+The authored proof driver remains preserved. This inventory reconstruction does
+not rerun the historical PostgreSQL proof. Its separate checkout, schema mapping,
+fresh custody paths and native limits are documented in
+`docs/tasks/artifacts/peer-collab/README.md`.
+
 Cargo's [integration-test contract](https://doc.rust-lang.org/cargo/commands/cargo-test.html#target-selection)
 also prepares the selected package's binary targets. The fallback workspace build
 prepares other packages too, including the extraction worker needed by profiles.

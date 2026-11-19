@@ -240,13 +240,61 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     passes with both files absent, and changed/unreviewed source still refuses.
 
 - ID: `GENERATED-ARTIFACTS.3.2`
-  Status: `pending`
+  Status: `active`
   Goal: classify remaining tracked proof/capture/report artifacts by actual
     producers and consumers, preserve authored tools and unique source inputs,
     untrack only confirmed outputs and repair their workflows/retrieval claims.
   Acceptance: documented regeneration recipes or explicit unavailable historical
     replay for removed outputs; authored work/source data preserved; no bulk proof
     outputs committed. Decompose by producer where necessary.
+
+- ID: `GENERATED-ARTIFACTS.3.2.1`
+  Status: `done`
+  Goal: replace the frozen profiles-worker fingerprint bank with a source-driven
+    recipe. Recover its459 authored inputs from the named historical implementation
+    and regenerate its47 schema inputs using the already verified current/frozen
+    source profiles; retain the authored executed worker driver unchanged.
+  Diagnosis: all506 records match05caca30. The complete input set is all historical
+    crates/migrations entries plus ten explicit build/runner inputs.47 records
+    describe generated schemas, not authored sources; all47 match today's generated
+    core/command/read/channel5/channel6 outputs exactly. Merely hashing historical
+    Git output blobs would become broken retrieval after filtering, not regeneration.
+  Acceptance: with the tracked bank absent, cold schema export plus the recipe
+    reproduces its complete bytes; focused controls refuse missing/extra outputs
+    and source drift. Document actual limits and preserve the driver. Native
+    historical PG execution is not implied by inventory reconstruction.
+
+- ID: `GENERATED-ARTIFACTS.3.2.2`
+  Status: `pending`
+  Goal: migrate the two administrative/admission census reports, preserving
+    authored judgements, reconstructing measured fields from sources and repairing
+    every canonical retrieval instruction before untracking their JSON outputs.
+  Acceptance: focused producer/consumer controls and exact reconstruction where
+    available; any missing historical replay is explicit and owned.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3`
+  Status: `pending`
+  Goal: migrate the23 tracked historical diff/recovery patches by producer family,
+    preserving unique authored test sources and source-driven replay recipes.
+    Decompose by actual producer before editing; do not rename or encode patches.
+  Acceptance: no generated patch input remains tracked; each reconstruction or
+    historical replay gap is explicit, authored work survives and consumers work.
+
+- ID: `GENERATED-ARTIFACTS.3.2.4`
+  Status: `pending`
+  Goal: classify historical expected-result JSON by its actual author/producer,
+    retain hand-authored oracles and migrate derived result outputs/consumers.
+  Acceptance: producer-backed classification prevents deleting unique oracle data;
+    removed outputs have source recipes and focused falsifier controls.
+
+- ID: `GENERATED-ARTIFACTS.3.2.5`
+  Status: `pending`
+  Goal: finish the remaining tracked-artifact census across all file formats,
+    including doctrine TSV baselines, captures, generated code and narrative records.
+    Preserve authored configuration, sources and canonical documentation; migrate
+    confirmed outputs with separately bounded producer leaves as necessary.
+  Acceptance: source-only tip with owned regeneration recipes and honest historical
+    limits; complete-index forced-add controls and focused affected checks pass.
 
 - ID: `GENERATED-ARTIFACTS.4`
   Status: `pending`
@@ -322,7 +370,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.3.2` | `pending` | Classify remaining proof/capture/report producers and migrate confirmed outputs. |
+| 1 | `GENERATED-ARTIFACTS.3.2.2` | `pending` | Migrate administrative/admission census outputs while preserving authored judgements. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -560,3 +608,18 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **RAM / CUSTODY** — native direct sysctl reports24GiB; three fresh vm_stat samples admit at least9,889,693,696 bytes available, above8GiB expected6+reserve2. One own material job, Cargo-j1/codegen4/node+core2/test threads1. Five trend samples peak64.093% used; native0, no intervention or quiet window. A subprocess sysctl attempt was refused by this environment and proves no RAM value; reuse the actual direct result with fresh vm_stat samples. All own jobs are consumed; generated maps/logs/fixtures remain ignored on this volume.
 - [x] **LOCKSTEP** — close3.1, advance tree/index and MEMORY.md to3.2; update messages/building chapters and the authored-baseline decision. Static alarms, cold build and focused actual custody pass without generated JSON inputs. Full/remote qualification remains6 after response/proof/history repair. Review complete staged diff and index-artifact gate, then normal commit/empty brief/clean-tree boundary before the next slice. No push/history rewrite.
 - Commit: REASONBRAID-POLICY-0013 (leaf GENERATED-ARTIFACTS.3.1.3).
+
+
+## Change record — GENERATED-ARTIFACTS.3.2.1
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0014 | Regenerate the frozen profiles proof input bank from authored sources
+- Behavior: Recover historical authored build inputs through their stable work unit, regenerate the47 schema inputs with reviewed source profiles, and emit the original consumed bank into ignored target storage. Preserve the executed worker proof driver unchanged.
+- Limits: Exact inventory reconstruction and focused source/refusal controls only; no new historical native PostgreSQL execution, runtime admission, complete checkpoint or remote qualification. Frozen driver unchanged; prior runtime results stay historical. Remaining census/patch/expectation/baseline repairs are .3.2.2–.3.2.5; warning repair .6.1 and history/full verification remain required.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — complete GitSources comparison finds all506 bank records equal the authored implementation05caca30. Its set equals all crates/migrations entries plus ten explicit build/runner inputs;459 are authored and47 are generated schema outputs. Current source-derived core/command/read/frozen0.4/5/6 exports match all47 fingerprints. A Git-only hash copier would depend on old generated blobs and fail after filtering, so regenerate these schema domains instead. Preserve/verify original bank against HEAD and all47 existing exports locally before removing only their generated copies.
+- [x] **ROOT CAUSE (WHY + WHERE)** — the frozen worker proof driver consumes fixed_v2_inputs.json under target; its published recipe copies a tracked generated fingerprint bank. Resolve the historical implementation by unique authored work unit, derive459 inputs from its source tree and combine47 freshly exported contracts mapped to their original paths. No historical /schema/ blob is read; the fixture deliberately makes that read impossible. Preserve the authored8557-byte executed driver unchanged.
+- [x] **FIX / ADDRESSED** — add the source recipe with immutable introducing-revision build-source comparison, exact schema-domain extents, bounded regular JSON outputs, stable historical work-unit lookup and fresh same-volume target destination. New staged recipe requires its owning record. Missing/extra schemas, moved/added indexed or working sources, ambiguous provenance, existing output, path traversal, linked parents and nested repositories refuse. main runs make schemas itself, then rechecks build sources before writing. Ignore/untrack the old bank and document the separate historical-checkout/schema mapping.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical project_env check_script_controls.py --run test_profiles_worker_inputs.py returns native0, unittest5 OK. Actual canonical pg_preparation_profiles_inputs.py target/profiles-input-migration-vmhusmm6/fixed_v2_inputs.json returns native0 with old bank physically absent and all47 relevant schema outputs absent at launch. Its make schemas runs all8 exact locked serial writer tests, each1 passed/0 failed/0 ignored. The reconstructed506-input bank is byte-identical:85531 bytes, SHA256 d2303a9f9776bd0b339e23d9517bc856099482b76e03a9e74083daf83ae8e635. Full log/status: target/profiles-input-migration-vmhusmm6/regenerate.log and native.json; originals remain local. Four existing node-library warnings remain .6.1. Final indexed-only refusal tightening reruns all5 controls (native0, unittest OK); a canonical direct check_recipe_sources plus complete bank reconstruction passes and remains byte-identical. Schema writers and bank encoding are unchanged by that guard refinement.
+- [x] **FALSIFICATION / CUSTODY** — controls prove generated historical blobs are excluded, profile6 maps to then-current names, exact output ordering/fingerprints survive, missing/extra/invalid/linked exports refuse, unique source revision is required, and real Git staged/committed recipe baselines refuse staged/unstaged changes and additions. Native admission samples give at least11,302,158,336 available bytes on the previously measured24GiB host, exceeding8GiB expected6+reserve2. One own serial material job; five trend samples peak61.905% used, native0/no intervention/no quiet window. Generated bank/schemas/fixtures/logs stay ignored on this volume. All own jobs consumed.
+- [x] **LOCKSTEP** — decompose remaining classification by producer family, advance this tree/index and MEMORY.md to3.2.2, update the frozen producer README, canonical preparation qualification record and building chapter. Preserve original native claims as historical and distinguish new inventory reconstruction from unexecuted historical PG replay. Review complete staged diff, run index artifact check and normal hooks; clear brief and verify clean before continuing. No push/history rewrite.
+- Commit: REASONBRAID-POLICY-0014 (leaf GENERATED-ARTIFACTS.3.2.1).

@@ -2,50 +2,62 @@
 
 ## Scoped preparation worker proof
 
-DOC-0287 / PEER-COLLAB.4.3.2.2.2.3.26.2.3 archives the exact executed driver,
-docs/tasks/artifacts/peer-collab/pg_preparation_profiles_worker_proof.py
-(8557 bytes, SHA256
-9e4adda07787ac3c651f5d197a9c91abc835c3b6ace5e9f6f9e4f8b6052509f2), and its
-consumed source bank,
-docs/tasks/artifacts/peer-collab/pg_preparation_profiles_worker_inputs.json
-(506 records, 85531 bytes, SHA256
-d2303a9f9776bd0b339e23d9517bc856099482b76e03a9e74083daf83ae8e635).
-Byte comparison proves the driver is the qualified producer. AST inspection
-proves it consumes only the unchanged inputs projection of the custody bank;
-supplemental custody metadata is not an input to this replay.
+DOC-0287 / PEER-COLLAB.4.3.2.2.2.3.26.2.3 preserves the authored executed driver,
+`docs/tasks/artifacts/peer-collab/pg_preparation_profiles_worker_proof.py`.
+Its historical506-entry consumed bank is generated data and is no longer tracked.
+Regenerate it before switching to the historical implementation:
 
-Use a task-owned checkout at the named implementation
-05caca300f2358e09084350963b40be06003f686 with the published repository dependency
-setup. Retrieve these two artifacts from the qualification commit first. Keep
-all checkout/output paths on the repository volume. Preserve existing evidence:
-the following commands assume fresh custody paths, not an existing qualified run.
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/pg_preparation_profiles_inputs.py target/FRESH-profiles-inputs/fixed_v2_inputs.json
+```
+
+Use a fresh destination and run from the recipe's introducing revision
+(REASONBRAID-POLICY-0014), or unchanged recipe/build sources. The recipe refuses
+later source/exporter changes and runs make schemas itself before hashing any
+export. It reads459 authored historical inputs from the unique
+REASONBRAID-REPAIR-0752 implementation revision and regenerates47 schema inputs
+using current core/command/read and frozen envelope0.4/channel5/channel6 source
+profiles. It never retrieves historical generated schema blobs. Missing/extra
+schema outputs, missing provenance, changed sources or an existing destination
+refuse. The generated bank reproduces the original bytes before history
+filtering; named_implementation follows the actual resolved authored commit if
+history is deliberately rewritten.
+
+The frozen driver requires a disposable task-owned checkout at that historical
+implementation with the published dependency setup. Prepare the following target
+files in that disposable checkout while it still holds the recipe revision,
+before switching to the historical implementation. Its source bank deliberately
+refuses later inputs. Before native execution, place the regenerated schemas into
+that checkout's corresponding historical paths: channel6 exports map to the
+then-current node-channel directory; other profiles keep their export paths.
+The recipe's SCHEMAS declarations specify this mapping. Declare these generated
+paths ignored in that disposable historical checkout; do not stage them. Copy
+only the authored driver and the generated bank into the following fresh local
+custody paths there. Existing qualified runs must never be overwritten.
 The driver's imports require its target location; do not run it from docs/.
 
 ```bash
 mkdir -p target/peer_pg_preparation_r0752
 cp docs/tasks/artifacts/peer-collab/pg_preparation_profiles_worker_proof.py target/peer_pg_preparation_r0752/profiles_worker_proof.py
-cp docs/tasks/artifacts/peer-collab/pg_preparation_profiles_worker_inputs.json target/peer_pg_preparation_r0752/fixed_v2_inputs.json
+cp target/FRESH-profiles-inputs/fixed_v2_inputs.json target/peer_pg_preparation_r0752/fixed_v2_inputs.json
+```
+
+After switching only that disposable checkout to REASONBRAID-REPAIR-0752,
+installing the mapped generated schemas and applying its published dependency
+setup, invoke the preserved driver there:
+
+```bash
 python3 -B scripts/project_env.py python3 -B target/peer_pg_preparation_r0752/profiles_worker_proof.py > target/peer_pg_preparation_r0752/worker_proof.log 2>&1
 ```
 
-The frozen bank intentionally refuses later changed sources. This producer uses
-the public full workspace-bin preparation and runner-owned PostgreSQL lifecycle;
-it does not inspect worker/submodule implementation or move existing binaries.
-It runs exactly the ordinary profiles controls
-`the_r2_acquisition_persists_the_served_document_s_own_evidence` and
-`the_r2_mismatch_refusal_persists_neither_snapshot_nor_derivation`, first with the
-prepared worker and then with a configured absent path. Each real-worker case
-passes with exit 0; each missing-worker case fails at the required-worker
-assertion with exit 101. Every invocation executes one test and filters 187;
-this is not a full profiles run. The proof driver succeeds only when all four
-expected outcomes and unchanged source/worker pins qualify.
-
-The qualified driver consumes exit 0. All four complete logs and the 3609-byte
-outer output remain under target/peer_pg_preparation_r0752/. Intentional negative
-evidence remains in stopped target/pg-tests/run-hv3_d527 (last command 101);
-all nine sampled native identities are absent, port56625 refuses61 and
-postmaster.pid is absent. Canonical evidence and limits:
-docs/decisions/2026-10-22_scope-pg-preparation-by-qualified-contract.md.
+Inventory reconstruction is verified separately from native historical replay.
+This migration runs no new historical PostgreSQL proof and qualifies no later
+source, host, worker or runtime. The unchanged driver uses public workspace-bin
+preparation and the runner-owned PostgreSQL lifecycle; it does not inspect
+submodule implementation. It runs the two named profiles controls with a
+prepared worker and then a configured absent path, expecting0/0/101/101.
+Historical native results, retained local custody and limits:
+`docs/decisions/2026-10-22_scope-pg-preparation-by-qualified-contract.md`.
 
 ## Historical administrative baselines
 

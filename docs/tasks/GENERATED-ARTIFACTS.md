@@ -339,7 +339,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     and native product/PostgreSQL replay limits remain explicit.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3.2.3`
-  Status: `pending`
+  Status: `done`
   Goal: direction revocation: Recover the remote-join revocation authored controls and regenerate its profiles diff; preserve both public-writer order questions.
   Acceptance: cold source-driven generation and focused mechanics pass with the
     old patch absent; authored inputs survive, live consumers/docs are repaired
@@ -527,7 +527,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.3.2.3.2.3` | `pending` | Recover the remote-join direction-revocation authored experiment and profiles diff. |
+| 1 | `GENERATED-ARTIFACTS.3.2.3.2.4` | `pending` | Recover the open invitation-source revocation fixture and multi-file registration diff. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -862,3 +862,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION / FOCUSED CHECK** — canonical project_env check_script_controls.py --run test_recruitment_close_guard_recipe.py consumes native0, unittest4 OK. Controls cover the actual authored source, both original observer predicates/two desired controls/job-consumption ordering, missing/duplicate/moved transformation/boundary refusals, unique profiles registration and unchanged source, existing/colliding output refusal before history access. Actual canonical CLI with archive physically absent consumes native0:9926B SHA25679786a4b98d07ea420073504071af1e9f8140e534bd71f16b8b4c8055268fc1f equals the complete HEAD-verified preserved original. Original profiles762450B SHA25628fd215bcb6bda93df9e47a334d18e1a39e4c8fdbdd1a05a924c08748e5a167b and expanded771641B SHA25646a035b7409813bad8163e1983d5a71b3bf0de516418bce4bb989dfd10fa30b2 are exact after each standalone state. Recovered authored experiment8944B SHA256556f57ad563099535e31ac78b9ac8541d86c51d156c1af4787584365e928469a. All six native Git exits0. Full actual command/status/receipt: target/close-guard-migration-90dcom2l/native.json and close.json. No implementation edit follows these checks.
 - [x] **LOCKSTEP / CUSTODY** — tree/index and MEMORY advance to3.2.3.2.3; affected book and canonical retrieval docs are current. The original107/2 desired-order failure PG result is retained without a new runtime claim. No memory-intensive job/quiet window, PG, VM or provider work; all own children consumed. Outputs/original bytes remain ignored on the repository volume; mandatory staged review/artifact/hooks/brief-clear boundary precedes the next producer.
 - Commit: REASONBRAID-POLICY-0020 (leaf GENERATED-ARTIFACTS.3.2.3.2.2).
+
+
+## Change record — GENERATED-ARTIFACTS.3.2.3.2.3
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0021 | Preserve original revocation observer sources and regenerate their diff
+- Behavior: Compose R0724 shared authored fixture setup/assertions/five tests with three original hand-written observer sections, then append the recovered experiment to R0721 profiles and derive the original diff. Preserve the unique replaced statements as readable Python source constants; untrack/ignore the generated recovery patch.
+- Limits: Source reconstruction/standalone mechanics only; no new Rust compilation, PostgreSQL or runtime qualification. Original110 passes/two desired failures remain historical. Other19 patch producers, remaining artifact classification/history repair and full checkpoint stay owned. No publication/history rewrite.
+- Documentation: current
+- [x] **REPRODUCE / ROOT CAUSE** — compare the original test additions with authored R0724 recruitment_guards source: shared setup/assertions/five controls survive; the original INSERT observer, writer-wait/completion section and final desired-order assertion were replaced during repair. Preserve that unique hand-written source rather than delete authored work or substitute a newer experiment. Extract only those readable source seams from the original diff into recruitment_revocation_inputs.py; derive all shared source from R0724. This is source recovery, not a renamed patch, result map or encoded proof archive.
+- [x] **FIX / ADDRESSED** — add source inputs, a bounded three-seam composition recipe and three meaningful controls. Resolve stable R0721/R0724 work units, fail on missing/duplicate transformation boundaries, derive the diff through standalone Git and retain source identities/status/logs in ignored storage. No generated patch blob is read, and production sources/index are untouched. Repair producer table/README, original revocation decision and recruitment chapter.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical project_env check_script_controls.py --run test_recruitment_revocation_recipe.py consumes native0, unittest3 OK. Controls cover the actual authored fixture, all three original source seams/five controls, original wait/assertion order and preserved no-local-authority assertion; missing/duplicate/changed seam refusal; exact original-prefix append and repeated/incomplete source refusal. Actual canonical recipe with old archive physically absent consumes native0:10467B SHA25623e0858ec3e7221fd7de115415702807713d610e2e238baa50ee08f8b4834a60 equals the complete HEAD-verified original. Original profiles762450B SHA25628fd215bcb6bda93df9e47a334d18e1a39e4c8fdbdd1a05a924c08748e5a167b; recovered authored experiment9832B SHA256b5a3c9aca748dca391003936b479a4accf02309b04694abe1d8257787ebf7302; expanded772283B SHA25653f325e5832f59041dca97a18d1b59b0a1f6eca4e38eb6e6f547455788a819a6. All six native Git exits0 with exact original/expanded byte identities after each state. Full command/status/receipt: target/revocation-migration-6l50v7e9/native.json and revocation.json. No implementation edits follow these checks.
+- [x] **LOCKSTEP / CUSTODY** — tree/index and MEMORY advance to3.2.3.2.4, with affected book/canonical retrieval current. Preserve historical qualification width and explicitly require separately owned historical build/schema provisioning for new PG replay. No memory-intensive job/quiet window, PG, VM or provider work; all own children consumed. Source images, original/output diff, receipts and logs remain ignored on this volume. Mandatory staged review/artifact/hooks/brief-clear boundary precedes the next producer.
+- Commit: REASONBRAID-POLICY-0021 (leaf GENERATED-ARTIFACTS.3.2.3.2.3).

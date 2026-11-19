@@ -120,7 +120,7 @@ fixed-source qualification follows in its canonical record:
 
 | Producer | Base | Question |
 | --- | --- | --- |
-| `docs/tasks/artifacts/peer-collab/recruitment_revocation_baseline.patch` | `12b487f03772803912169a89151933d60a7f1c93` | Does either public direction writer wait for a foreign join held at its post-read response INSERT? |
+| `docs/tasks/artifacts/peer-collab/recruitment_revocation_recipe.py` | `12b487f03772803912169a89151933d60a7f1c93` | Does either public direction writer wait for a foreign join held at its post-read response INSERT? |
 | `docs/tasks/artifacts/peer-collab/recruitment_close_guard_recipe.py` | `be63ef180567d175963e7bd7ea1e00cb43ac2ecb` | Does public close acquire its authority guard before the call row, on panel success and minimum refusal? |
 | `docs/tasks/artifacts/peer-collab/recruitment_open_admission_baseline.patch` | `8f4d4c8cfa8343f36f14ec16bde4b3582431aeb4` | Does public grant or parent-boundary revocation wait for an admitted open held at its call INSERT? |
 | `docs/tasks/artifacts/peer-collab/recruitment_open_clock_baseline.patch` | `6fa009b58df4b80da38051a7baf6f060bcdf5916` | Does finite directory consent that expires during the witnessed opens advisory wait exclude the foreign offer? |
@@ -146,6 +146,21 @@ PostgreSQL are not run by this command; a fresh native replay needs separately
 owned historical build/schema provisioning and the public PG runner. The other
 listed producers retain their independently owned migrations. The following
 results describe the original historical runtime measurements.
+
+The direction-revocation experiment also regenerates from authored inputs:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/recruitment_revocation_recipe.py target/FRESH-revocation/revocation.patch
+```
+
+Its shared setup/assertions/five tests come from R0724 fixture source. Three
+original hand-written observer sections replaced by that repair survive as
+readable source inputs in `recruitment_revocation_inputs.py`; they were recovered
+from the original test diff, with no report/result data. The recipe composes
+those sources against the R0721 profiles base and reproduces all 10,467 patch
+bytes, then checks six standalone operations and both complete source images.
+The generated patch is untracked. The adjacent receipt qualifies source and
+mechanics only; it performs no Rust compilation or PostgreSQL replay.
 
 These controls require actual PostgreSQL. An offline skip is not qualification.
 The revocation baseline yielded 110 passes and two desired-order failures,

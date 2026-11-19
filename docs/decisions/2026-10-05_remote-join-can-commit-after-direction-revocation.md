@@ -99,10 +99,23 @@ spend, provider or deployment authority was used.
 
 ## Producer durability amendment — 2026-10-05
 
-`REASONBRAID-REPAIR-0723`, leaf `.3.9.2.1`, repairs this measurement's missing
-tracked-producer leg. The exact historical patch is now
-`docs/tasks/artifacts/peer-collab/recruitment_revocation_baseline.patch` with
-reproduction instructions beside it. Public `git apply --check` and application
-against the original base both pass; the reconstructed test-source hash equals
-the frozen baseline. This verifies producer identity, not a historical PostgreSQL
-rerun. Full raw receipts remain local evidence under `target/`.
+`REASONBRAID-REPAIR-0723`, leaf `.3.9.2.1`, originally repaired this
+measurement's missing tracked-producer leg. Public checks/application against
+the original base reproduced the frozen source hash without a PostgreSQL rerun.
+The generated diff is now untracked; regenerate it from authored inputs:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/recruitment_revocation_recipe.py target/FRESH-revocation/revocation.patch
+```
+
+R0724 preserves the shared setup, assertions and five tests. Its repair replaced
+three original observer sections; those unique hand-written statements are
+retained as readable source inputs in `recruitment_revocation_inputs.py`, recovered
+from the original test diff. They contain source, not observed result data or
+an encoded patch. The recipe composes them with shared R0724 source and derives
+the exact 10,467-byte original diff against R0721. No patch blob is read.
+Six standalone Git operations and complete before/after source identities pass
+with the old archive absent. The receipt preserves revisions, source/input
+fingerprints and native mechanics. This source-only reconstruction adds no Rust
+compilation or PostgreSQL qualification; a fresh runtime replay still needs
+separate ownership and historical build/schema provisioning.

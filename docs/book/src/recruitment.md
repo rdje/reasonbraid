@@ -585,6 +585,17 @@ and verifies standalone apply/reverse/reapply identities under ignored storage.
 Its receipt reports source reconstruction and mechanics only. A fresh
 Rust/PostgreSQL result requires a separately owned native replay.
 
+The original remote-join direction-revocation experiment also regenerates:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/recruitment_revocation_recipe.py target/FRESH-revocation/revocation.patch
+```
+
+Shared R0724 fixture source and three preserved original observer sections
+reproduce the complete original diff against R0721. The recipe verifies six
+standalone operations and both profiles source images. Its local receipt
+qualifies source reconstruction and mechanics, with no new Rust/PostgreSQL run.
+
 ### Closing-principal retirement baseline
 
 A role enrolled in B can legitimately close an A call when it is the named

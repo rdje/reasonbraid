@@ -66,6 +66,13 @@ class PruneWindowCollectorControls(unittest.TestCase):
             current.replace('time.sleep(0.05)', 'time.sleep(0.1)', 1),
             current.replace("BANK['historical_producers']", "BANK['inputs']", 1),
             current.replace("data = path.read_bytes()", "data = b''", 1),
+            current.replace('def pin(path):', '@altered\ndef pin(path):', 1),
+            current.replace('def save(name, value):', '@altered\ndef save(name, value):', 1),
+            current + '\nimport os as pin\n',
+            current + '\nfrom pathlib import Path as save\n',
+            current + '\nimport os\n',
+            current.replace('import sys\n', '', 1),
+            current.replace('import prune_window_expectation_custody as expectations', 'import os as expectations', 1),
             current + '\nrun()\n', current + '\n' + "def pin(path):\n    return {}\n",
             current.replace('def run():', 'def run(unchecked=None):', 1)]
         for changed in faults:

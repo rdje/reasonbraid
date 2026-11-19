@@ -2060,8 +2060,10 @@ python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/pr
 python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_window_repair_retry_verify.py --expectations-only target/FRESH-prune-window-retry/custody.json
 ```
 
-Version-2 custody also checks the collector's exact hash/save helpers and all18
-original native statements against named R0758 source. The bounded bridge adds
+Version-2 custody also checks the collector's exact undecorated hash/save helpers
+and all18 original native statements against named R0758 source. Imports must
+match the original declarations plus only the reviewed argparse/sys/custody
+entry dependencies; undeclared, duplicate, missing or rebinding imports refuse. The bounded bridge adds
 one expectation guard after bank loading and changes its terminal process exit
 to a return. Importing the collector reads no native custody and starts no job.
 Native launch refuses stale or changed expectations before environment/run setup;

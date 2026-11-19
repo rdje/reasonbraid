@@ -28,6 +28,11 @@ def collector_contract(original, current):
         before, after = ast.parse(original), ast.parse(current)
     except SyntaxError as error:
         raise ValueError('parseable original/current PG collector required') from error
+    def imports(tree):
+        return sorted(ast.dump(node) for node in tree.body if isinstance(node, (ast.Import, ast.ImportFrom)))
+    additions = ast.parse('import argparse\nimport sys\nimport prune_window_expectation_custody as expectations\n')
+    if imports(after) != sorted([*imports(before), *imports(additions)]):
+        raise ValueError('only original imports and declared collector entry dependencies allowed')
     def functions(tree):
         nodes = [node for node in tree.body if isinstance(node, ast.FunctionDef)]
         result = {node.name: node for node in nodes}
@@ -38,7 +43,8 @@ def collector_contract(original, current):
     if set(old) != {'save', 'pin'} or set(new) != {'save', 'pin', 'run', 'main'}:
         raise ValueError('exact original helpers and bounded collector entry points required')
     for name in old:
-        if ast.get_source_segment(original, old[name]) != ast.get_source_segment(current, new[name]):
+        if (old[name].decorator_list or new[name].decorator_list
+                or ast.get_source_segment(original, old[name]) != ast.get_source_segment(current, new[name])):
             raise ValueError('original PG collector helper changed: ' + name)
     for name, signature in (('run', 'def run(): pass'), ('main', 'def main(arguments=None): pass')):
         if (ast.dump(new[name].args) != ast.dump(ast.parse(signature).body[0].args)
@@ -76,7 +82,7 @@ def collector_contract(original, current):
         raise ValueError('collector import must not read native custody or execute jobs')
     return {'helpers': sorted(old), 'native_statements': len(native), 'expectation_guards': 1,
         'terminal_raise_to_return': 1,
-        'scope': 'Complete original native collector AST and exact helper source; one pre-environment input guard and terminal return bridge only. No PG execution.'}
+        'scope': 'Complete original native collector AST, exact undecorated helper source and declared imports; one pre-environment input guard and terminal return bridge only. No PG execution.'}
 
 
 def collector_source(root):

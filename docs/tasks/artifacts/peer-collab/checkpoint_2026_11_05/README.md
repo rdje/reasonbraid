@@ -864,7 +864,10 @@ fingerprints must remain unchanged, including loaded source-review helpers.
 Patch, source images, parser streams and matching JSON receipt/stdout stay under
 fresh ignored target custody. Existing patch or receipt refuses overwrite;
 failed parsing, conservation, mechanics or producer identity stays unqualified.
-The old generated archive remains only until removal .3.2.3.6.2 closes.
+The old generated archive is removed and ignored under
+GENERATED-ARTIFACTS.3.2.3.6.2. Actual regeneration passes with permanent absence;
+no tracked .patch remains in the current source tree. Old Git blobs still need
+the separately owned history audit/repair before publication.
 
 This runs no Rust compilation or regression test. It preserves the two original
 counterexamples, independent command/receipt/decision/attempt dates and all

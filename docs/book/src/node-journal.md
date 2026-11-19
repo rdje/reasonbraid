@@ -1243,8 +1243,8 @@ Two actual Rust formatting commands accept both forms and produce identical
 program text; six complete public Git states check bytes and extent. Six
 unchanged current producer fingerprints, including loaded source-review helpers,
 gate a fresh ignored target receipt and matching JSON stdout. Existing outputs
-refuse overwrite and failures stay unqualified. The old generated archive awaits
-its separately owned removal leaf.
+refuse overwrite and failures stay unqualified. The old generated archive is
+removed and ignored, and exact regeneration passes with permanent absence.
 
 This is source/format/archive verification only. It compiles or runs no Rust
 test, changes no current Worker source and preserves every original assertion

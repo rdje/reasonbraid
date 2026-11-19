@@ -295,7 +295,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     reproduce, focused controls pass and report/patch provenance limits are honest.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3`
-  Status: `active`
+  Status: `done`
   Goal: migrate the23 tracked historical diff/recovery patches by producer family,
     preserving unique authored test sources and source-driven replay recipes.
     Decompose by actual producer before editing; do not rename or encode patches.
@@ -674,7 +674,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: eight-file provenance covers every loaded own module plus frozen inputs/launcher, focused controls detect the omitted dependency, actual source reconstruction remains byte-exact and docs reflect the corrected bank.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3.6`
-  Status: `active`
+  Status: `done`
   Goal: recover the retry-clock estimation regression's authored test source and
     recipe, untrack its generated patch and fix its historical replay workflow.
   Acceptance: exact cold generation/mechanics or an explicit source/replay gap,
@@ -687,7 +687,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Provenance: archive has one own commit, R1238 at7d8e28c2e4266045c8abfa04de2f696b38bad9a4; original worker blob isf7c6ced48d5ad528447bfb9910062ea82896c466. Promoted R1240 isba771342f85882c8149d91d2ad8a50a45eecbd63. Original inserted program6478B SHA25671c25e77e5e4545a105ad2b5d64e29a103f0d7fdb6ca18be73ae339b478944c2 and promoted7206B normalize to identical Rust formatting when bounded before the separate legacy-ingress control. An initial overly broad extraction included that adjacent third test; inspect the complete diff and narrow the boundary, with no product/native failure inferred.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3.6.2`
-  Status: `pending`
+  Status: `done`
   Goal: Remove/ignore the final generated retry-clock patch after source recipe/current usage qualification and close the patch migration family.
   Acceptance: actual exact reconstruction passes with permanent absence, no tracked patch remains and canonical/book/task/resume agree; historical RED, focused repair and deferred full qualification remain distinct.
 
@@ -814,7 +814,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.3.2.3.6.2` | `pending` | Remove/ignore the final retry-clock patch after exact authored-source reconstruction. |
+| 1 | `GENERATED-ARTIFACTS.3.2.4` | `pending` | Classify expected-result JSON by actual producer/author, then migrate generated writers/readers together. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -1724,3 +1724,15 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **ACTUAL CLI / CUSTODY** — actual canonical recipe with old patch physically absent returns0; saved cold.json equals JSON stdout and cold.patch equals all independent HEAD-verified7136 bytes, both formatter statuses0, six Git states0, complete program/source identities and six producers verify. Current Worker file byte-identical; patch restored/verified in finally. Native command/exit/streams/receipt/original witness remain ignored at target/retry-clock-source-cold-3um06pfm/. Successful prototype: target/retry-clock-migration-1yudmhg5/. No test execution.
 - [x] **LOCKSTEP / CUSTODY** — node-journal book/checkpoint method/canonical causal-retry decision distinguish historical source from original RED, promoted controls and pending full qualification; clarify original cause in past tense. Tree/index/MEMORY advance to .6.2. Generated outputs stay ignored/same-volume, own jobs consumed. Complete staged review/artifact/hooks/brief-clear boundary precedes final patch removal.
 - Commit: REASONBRAID-POLICY-0064 (leaf GENERATED-ARTIFACTS.3.2.3.6.1).
+
+
+## Change record — GENERATED-ARTIFACTS.3.2.3.6.2
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0065 | Remove the final generated retry-clock patch
+- Behavior: Remove/ignore the7136-byte retry-clock regression diff after authored-source recipe qualification. Close the patch migration family with original test sources/generators preserved; current recipe usage replaces stored-patch retrieval.
+- Limits: Source/format/archive mechanics only; no Rust compilation/regression test/new native outcome/full checkpoint. Original R1238 RED, R1240 focused repair and deferred full qualification remain distinct. Old history blobs still need .4 audit/repair; published rewrites require explicit coordination and publication stays held. Expected JSON/other-format classification remains .3.2.4/.3.2.5, historical native restoration .4.1, not claimed complete here.
+- Documentation: current
+- [x] **FIX / ADDRESSED** — before removal, independent complete archive bytes equal HEAD and known7136/SHA256ef530e1835709ea97e30cbab183a68d83eed521d31d3af089c341ec2909e7ba4. Keep local witness ignored, remove generated framing and add exact ignore rule. Committed recipe recovers the exact original146-line program from authored R1240; no authored test source or oracle is removed. Book/canonical/checkpoint method now record removal/current command and preserve historical/native limits.
+- [x] **NO REGRESSION / FOCUSED CHECK** — actual canonical retry_clock_regression_recipe.py with permanent archive absence returns0. Saved regenerated.json equals JSON stdout and regenerated.patch equals every original7136 byte. Both formatting commands0/identical program output, six complete public Git states0 and six unchanged producers verify; current Worker source remains byte-identical. No implementation changes here or Rust test execution; source controls remain in .6.1.
+- [x] **CUSTODY / LOCKSTEP** — native command/status/streams/receipt/original witness stay ignored at target/retry-clock-archive-removal-mll8596i/. Review complete staged deletion/ignore rule and confirm no tracked .patch/.diff remains before complete-index artifact check/normal hooks. Retry child .3.2.3.6 and patch parent .3.2.3 close; tree/index/MEMORY advance to producer-backed expected JSON classification .3.2.4. All own jobs consumed; brief-clear/clean boundary required before next leaf. No source-only policy completion or history-clean claim.
+- Commit: REASONBRAID-POLICY-0065 (leaf GENERATED-ARTIFACTS.3.2.3.6.2).

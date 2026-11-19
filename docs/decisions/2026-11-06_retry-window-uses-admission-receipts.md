@@ -34,8 +34,9 @@ R1240 source and the restored R1238 base. It recovers the exact146-line original
 helper/two-test program, checks source-format conservation and six complete Git
 states, and writes only fresh ignored target output/JSON. No stored patch blob
 is an input, no current runtime source changes, and no new Rust test/native
-result follows. The original archive awaits removal under
-GENERATED-ARTIFACTS.3.2.3.6.2. Current command and original RED/focused-repair/full
+result follows. The original archive is removed/ignored under
+GENERATED-ARTIFACTS.3.2.3.6.2; actual reconstruction passes with permanent absence.
+Current command and original RED/focused-repair/full
 verification limits are in the checkpoint artifact README.
 
 ## Selected contract

@@ -3,13 +3,42 @@ import json
 from pathlib import Path
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import check_guest_action_premises as gate
 
 
 class ActionPremiseControls(unittest.TestCase):
+    def test_changing_the_selector_itself_cannot_redefine_both_sides_of_review(self):
+        contract = gate.authored_contract(Path(gate.__file__).read_bytes())
+        original = {name: (gate.ROOT / name).read_bytes() for name in contract['REVIEW_INSTRUMENTS']}
+        view = SimpleNamespace(read=original.__getitem__)
+        self.assertFalse(gate.instrument_breaches(view, original.__getitem__, contract))
+        for name in original:
+            changed = dict(original)
+            changed[name] += b'\n# changed selector\n'
+            self.assertEqual(gate.instrument_breaches(view, changed.__getitem__, contract),
+                             [f'review instrument changed: {name}'])
+
+    def test_reviewed_profile_and_scope_come_from_authored_literals_without_execution(self):
+        source = Path(gate.__file__).read_bytes()
+        contract = gate.authored_contract(source + b'\nraise AssertionError("never execute archived code")\n')
+        inputs = {'scripts/main.py': 'a'*64}
+        archived = gate.manifest(inputs, contract)
+        self.assertFalse(gate.breaches(archived, inputs))
+        for field, value in [('PROFILE', 'other'), ('QUALIFICATIONS', ()),
+                             ('PYTHON_ROOTS', ()), ('REQUIRED_PROGRAM_VARIANT', 'other'),
+                             ('SCOPE', 'other'), ('RECORD_VERSION', 2)]:
+            with self.subTest(field=field), patch.object(gate, field, value):
+                self.assertTrue(gate.breaches(archived, inputs))
+        bad = source.replace(b"PROFILE = 'codex-0.160.0-alpine-3.24.2-darwin-arm64-hvf-v1'",
+                             b'PROFILE = str("computed")')
+        with self.assertRaises(ValueError):
+            gate.authored_contract(bad)
+
     def test_two_sided_pure_controls(self):
         gate.self_test()
 

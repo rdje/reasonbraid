@@ -1154,8 +1154,10 @@ mandatory runtime-premise closure remains before operator opt-in.
 
 ### Required source-premise review
 
-R1011 adds the mandatory `GUEST-ACTION-PREMISES` check. It compares the reviewed
-map in `.doctrine/guest_action_premises.json` with current inputs: static flat
+R1011 adds the mandatory `GUEST-ACTION-PREMISES` check. Its authored review
+pointer now lives in `.doctrine/source_reviews.toml`; generated hash inventories
+stay out of Git. It compares current inputs with the authored sources at the
+commit introducing that review marker: static flat
 local imports from original action/serial/source workers and the owned TLS fixture,
 owned node Rust files/corpus/build script, embedded journal migrations and named
 interface/manifest/lock/toolchain files. It reads no submodule implementation.
@@ -1163,21 +1165,32 @@ interface/manifest/lock/toolchain files. It reads no submodule implementation.
 ```bash
 python3 -B scripts/project_env.py python3 -B scripts/check_guest_action_premises.py
 python3 -B scripts/project_env.py python3 -B scripts/check_guest_action_premises.py --self-test
+python3 -B scripts/project_env.py python3 -B scripts/check_guest_action_premises.py --export
 ```
 
 Changed/added/removed inputs, unsupported local package/relative/dynamic imports,
 source symlinks, unsafe paths, or omitted profile/variant/qualification-owner
 fields fail review. An owning task must inspect the change and choose appropriate
-focused checks before updating the reviewed map. No automatic update/bless CLI
-exists. Exact fingerprints include comments and formatting.
+focused checks before assigning a new review work unit with its owning leaf and
+reason. A new marker requires its new staged change record; it admits only the
+exact indexed sources, and unstaged drift still refuses. Later checks derive
+the baseline from that marker's introducing commit. Full Git history is required;
+missing sources or shallow history refuse rather than assuming current inputs
+were reviewed. No automatic review/bless CLI exists. Exact comparisons include
+comments and formatting. `--export` only writes an ignored diagnostic inventory
+under `target/source-reviews/`; it changes no review and grants no permission.
 
 A green result is a source review alarm's pass, not runtime confinement,
 authenticated evidence or admission authority. The visitor is not full Python
 reflection/Rust/native dependency analysis or reproducible-build proof. It neither
 selects artifacts nor validates a claimed configuration label. R1012 separately
 binds the action path to actual protected image pins as described below. R1013
-completes the selected native corpus through that path. The map names both
-selection and final qualification owners; it remains review data, not permission.
+completes the selected native corpus through that path. Profile, variant, scope,
+root and qualification-owner declarations are recovered as literal data from
+the archived authored checker without executing it. The checker and shared review
+helper are also compared with their reviewed source bytes, so an edited selector
+cannot silently redefine both sides of its own comparison. This preserves the review
+boundary without treating a generated map as source or renewing runtime evidence.
 
 ### Fixed action-qualified SDK selection
 

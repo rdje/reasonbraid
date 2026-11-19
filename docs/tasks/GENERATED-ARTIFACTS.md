@@ -179,7 +179,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     helper-only edits select the real-Git artifact controls; normal hooks pass.
 
 - ID: `GENERATED-ARTIFACTS.3`
-  Status: `pending`
+  Status: `active`
   Goal: classify tracked proof archives, captures, result JSON, patches and source
     fingerprint snapshots by producer and consumers; remove output tracking,
     preserve authored generators and unique inputs, and repair retrieval recipes.
@@ -189,6 +189,61 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Priority: P1 immediately after schema migration; before product work/publication.
   Limits: docs/tasks/artifacts contains authored scripts and canonical narrative
     records too. Directory names or extensions alone do not authorize deletion.
+
+- ID: `GENERATED-ARTIFACTS.3.1`
+  Status: `active`
+  Goal: replace the three generated source-fingerprint records with authored
+    scoped review metadata and comparisons derived from versioned sources.
+    Preserve source/namespace/import/identity checks and static-only limits;
+    retain original snapshots locally, regenerate diagnostic reports only in
+    ignored storage, and verify changed/added/removed sources still fail without
+    an explicit task-owned review. Missing historical source must fail closed.
+  Acceptance: real-Git focused controls cover staged/new and committed reviews,
+    unchanged-source success, source/namespace drift and unavailable provenance;
+    old outputs are unnecessary to run the gates and never staged again.
+  Priority: first3 leaf, prerequisite of the covered node-reader repair2.6.
+
+- ID: `GENERATED-ARTIFACTS.3.1.1`
+  Status: `done`
+  Goal: migrate the static guest-action premise gate to authored review-unit
+    metadata and source comparisons derived from the Git revision introducing
+    that metadata. Preserve its complete source/import/profile checks and
+    explicit staged-review requirement; keep the shared helper outside the
+    workers' Python search namespace. Remove the guest snapshot input/tracking
+    only after focused source-drift/provenance controls pass.
+  Acceptance: cold gate needs no guest JSON; real-Git controls reject unreviewed
+    staged/unstaged changes, missing/shallow provenance and review reuse, while
+    a new task-owned review admits only its exact indexed sources.
+
+- ID: `GENERATED-ARTIFACTS.3.1.2`
+  Status: `pending`
+  Goal: migrate both mailbox static gates to authored review metadata and Git
+    source comparisons without changing their runtime source-custody contracts.
+    Preserve separate preparation/consumer closures and namespace review.
+  Acceptance: existing import/namespace controls plus real source-review controls
+    pass; needed metadata is committed before the build-consumer migration.
+
+- ID: `GENERATED-ARTIFACTS.3.1.3`
+  Status: `pending`
+  Goal: replace both node compile-time JSON includes with ignored build-time
+    generation from the explicitly reviewed mailbox sources, preserving every
+    original physical file/hash/namespace/fixed-constructor guard. Verify cold
+    compilation and focused actual custody/falsifier controls, then untrack both
+    remaining generated snapshots. Do not automatically bless unreviewed inputs.
+  Diagnosis: sources/files.rs embeds both JSON maps as fixed runtime contracts;
+    simply deleting them or replacing only their static checks would break cold
+    builds or weaken source custody. build.rs currently declares migrations only.
+  Acceptance: generated snapshots unnecessary in Git, reproducible build recipe
+    passes with both files absent, and changed/unreviewed source still refuses.
+
+- ID: `GENERATED-ARTIFACTS.3.2`
+  Status: `pending`
+  Goal: classify remaining tracked proof/capture/report artifacts by actual
+    producers and consumers, preserve authored tools and unique source inputs,
+    untrack only confirmed outputs and repair their workflows/retrieval claims.
+  Acceptance: documented regeneration recipes or explicit unavailable historical
+    replay for removed outputs; authored work/source data preserved; no bulk proof
+    outputs committed. Decompose by producer where necessary.
 
 - ID: `GENERATED-ARTIFACTS.4`
   Status: `pending`
@@ -244,11 +299,27 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: the four warnings are absent for the same native build and strict
     lint passes at .6; preserve any still-required feature behavior and task ownership.
 
+- ID: `GENERATED-ARTIFACTS.6.2`
+  Status: `pending`
+  Goal: repair STORAGE-LOCALITY's Python multiline-call false positive while
+    preserving real missing-dir refusals and its Rust/shell/exception checks.
+  Diagnosis: check_storage_locality.sh tests only the line containing the
+    tempfile call. A TemporaryDirectory call with dir=local_directory(ROOT,...)
+    on the next line is correctly local but is reported as ambient. The first
+    POLICY0011 commit is blocked after the complete instrument bank passes.
+  Reproduction: a valid multiline call with an explicit repository-local dir;
+    target/source-review-migration_2026-11-19/commit.log retains the actual failure.
+  Priority: P3 before final6; the equivalent supported call form unblocks3.1.1.
+    The general scanner repair needs its own focused parser/control review;
+    no locality exception or threshold relaxation is authorized.
+  Acceptance: valid multiline dir= calls pass, truly absent dir= calls refuse,
+    and existing Rust/shell classifications and stale-exception checks remain.
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.3` | `pending` | Remove snapshot workflow dependencies before the node response-reader repair. |
+| 1 | `GENERATED-ARTIFACTS.3.1.2` | `pending` | Migrate mailbox review metadata before its embedded build contracts. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -438,3 +509,19 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **RAM / CUSTODY** — three fresh native samples give at least11.181 GiB available, above8 GiB admission (6 GiB expected plus2 GiB reserve). One own material job, Cargo-j1/default codegen4/core+server2/test threads1. Thirteen native observations peak55.88% used; completed/native0 without rising-above90 intervention or quiet window. Every own job is consumed; all captures/exports remain ignored on this repository volume.
 - [x] **LOCKSTEP** — advance tree/frontier, MEMORY.md and task index to3; its generated guest-action premise manifest includes crates/reasonbraid-node/src/channel.rs, so migrate that workflow before2.6 edits the reader. Update canonical commit/CI instructions, source-only decision/ADR follow-through, protocol and building chapters, plus README navigation. Broad/remote verification remains .6, with source-only proof/history repairs before any publication. Normal commit/empty-brief/clean-tree boundary precedes proof/source-snapshot migration; no push/history rewrite.
 - Commit: REASONBRAID-POLICY-0010 (leaf GENERATED-ARTIFACTS.2.5).
+
+
+## Change record — GENERATED-ARTIFACTS.3.1.1
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0011 | Derive guest-action source reviews without committed hash inventories
+- Behavior: Replace the generated guest-action premise input with authored review-unit/leaf/reason metadata. A committed marker resolves its introducing Git revision; comparisons derive source inputs, fingerprints and profile/scope/root/qualification literals from that authored revision without executing old code. A new marker requires its new staged owning change record and binds exactly the index, compared with actual working files. Missing/shallow provenance, marker reuse, changed review meaning and unreviewed source drift refuse. Export diagnostic JSON only to ignored target/source-reviews/.
+- Limits: Static review/data controls only. No new runtime qualification, protected selection, physical custody, admission or authority. The two mailbox JSON maps also supply Rust compiled source-custody contracts; their distinct static/build migration remains3.1.2/3.1.3, retaining all fixed/file/hash/namespace guards. Other captures/proofs remain3.2, response repair2.6 and history/full/remote work remain required. Full local history is a prerequisite; unavailable sources fail rather than substituting current bytes.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — at142c58c1 the guest gate consumes a tracked generated map of518 source hashes; both mailbox static gates consume their separate generated maps (107/50 files), and node sources/files.rs embeds the latter two as runtime contracts. Native pre-change gates return0. Originals verified against HEAD remain under target/source-review-migration_2026-11-19/baseline-1h0ntm4n/. Decompose the three-record repair before code changes; do not delete compiled runtime contracts without their producer/consumer migration.
+- [x] **ROOT CAUSE (WHY + WHERE)** — generated hash inventories were treated as review inputs. Preserve the explicit review decision as authored metadata and recover canonical source bytes from Git instead. Freeze metadata declarations from archived literal AST data and compare both review instruments themselves: using current declarations for both sides would let profile/scope/root/owner edits silently inherit an old review. Keep the helper in .githooks, outside the workers' scripts search namespace, so this bounded guest repair does not require renewing mailbox outputs.
+- [x] **FIX / ADDRESSED** — add the authored review policy and Git-source helper, migrate the guest gate, retain existing import/source/profile checks and expose a diagnostic-only export. Disable Git replacement objects for source lookup, refuse shallow/missing inputs, require exactly one immutable marker introduction and exact owning-section linkage for new staged records. Source blobs must be bounded regular files; submodule objects are never traversed. The policy itself must match the index. Ignore/untrack the old guest JSON after exact replay, retaining the original locally; normal commit integrity runs with that file absent.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical project_env check_script_controls.py --run test_source_reviews.py and --run test_guest_action_premises.py return native rc=0: unittest13/9 tests, OK, total22. Full final logs/native results: target/source-review-migration_2026-11-19/test_source_reviews.py.release.log, test_guest_action_premises.py.release.log and release-controls.json. Original7 guest controls remain; the new eighth control proves archived literal metadata is read without executing appended code and catches planted version/scope/profile/variant/root/owner changes. The ninth control also rejects edits to either review instrument, binding the selector code itself to the archived source so it cannot redefine both comparison sides. The later fixture-only call formatting repair reruns all13 Git controls, native0, and STORAGE-LOCALITY passes with no exception; source-controls-locality-form.log, storage-locality.log and locality-form-results.json retain the actual results. Gate implementations are unchanged after final22 validation.
+- [x] **FALSIFICATION / PROVENANCE** — real project-owned Git fixtures cover new indexed and committed reviews, staged/unstaged source drift, added/transitive/removed sources, missing staged or wrong-leaf review records, reused staged/committed markers, edited committed meaning, unstaged policy, shallow history, a missing historical blob, source symlinks and exact directory inventories. Initial12-case run returns native1 because a new test wrongly expects OSError for a removed transitive module. The walker reports source-set/hash drift instead; commit that module's own review, remove it and assert the actual refusal. Corrected12 all pass. A subsequent concrete color.ui=always control returns native1 because ANSI output breaks staged-record matching; force color off/no pager and disable external/textconv diff for this machine parser. Final13 all pass; original full red log is color-control-red.log in the same evidence root. Initial full log retained at target/source-review-migration_2026-11-19/source-review-controls.log.
+- [x] **REGENERATION / CUSTODY** — final --export returns native0 and reproduces the entire original518-source inventory byte-for-byte, including all metadata; final mailbox checker returns native0 with preparation107/consumer50 unchanged. Full logs/statuses: target/source-review-migration_2026-11-19/release-export.log, release-export-native.json and final-mailbox.log/final-export-results.json. Original guest JSON is physically absent for the normal staged/native gate. The first normal commit is refused by the locality scanner's per-line false positive on an explicit multiline dir=; retain the full commit.log, use the equivalent supported call shape and own the general scanner repair under6.2. No material/Rust/VM/provider jobs, quiet window or off-volume stores; all own subprocesses are consumed, and generated reports/fixtures stay ignored on this volume.
+- [x] **LOCKSTEP** — advance this tree/frontier, MEMORY.md and task index to3.1.2; update the adapter chapter and original source-premise decision, register the new authored-baseline decision, and correct the index's stale initial-core-only migration summary against the completed current/historical export leaves. Metadata is authored review input; hashes/namespaces remain derived. Mandatory complete-index/source/commit gates run on the exact staged unit; normal brief-clear/clean-tree boundary precedes mailbox migration. No publication/history rewrite.
+- Commit: REASONBRAID-POLICY-0011 (leaf GENERATED-ARTIFACTS.3.1.1).

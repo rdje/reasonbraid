@@ -1,0 +1,7 @@
+# Authored review decisions. Fingerprints and namespaces are derived, never saved here.
+version = 1
+guest_action = "REASONBRAID-POLICY-0011"
+
+[reviews.REASONBRAID-POLICY-0011]
+leaf = "GENERATED-ARTIFACTS.3.1.1"
+reason = "Replace the static premise snapshot with source-derived comparison. Selected runtime/corpus inputs are unchanged; this is no new runtime qualification or permission."

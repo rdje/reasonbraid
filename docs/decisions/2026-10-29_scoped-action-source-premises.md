@@ -10,10 +10,18 @@ Owner: PEER-COLLAB.4.3.2.3.4.1; REASONBRAID-REPAIR-1011.
 
 The selected action controls have actual native evidence, but that evidence
 cannot silently survive changes to its required inputs. A mandatory project
-hook compares current sources with the reviewed map in
-`.doctrine/guest_action_premises.json`. There is no automatic update/bless CLI.
+hook compares current sources with a reviewed source baseline. The original
+generated JSON map has been superseded by authored review metadata in
+`.doctrine/source_reviews.toml` under the director's source-only policy.
+There is no automatic update/bless CLI.
 A changed input requires its owning task, review of affected contracts and
-appropriate focused checks before the reviewed record changes.
+appropriate focused checks before a new review marker is assigned. Its source
+baseline is derived from the commit introducing that marker; a new staged marker
+requires its new owning change record and binds only the exact indexed sources.
+Full history is required, and missing provenance refuses. The original generated
+inventory can be exported under ignored target/source-reviews/ for diagnostics,
+but is never an input to the check. Method and limits:
+`docs/decisions/2026-11-19_authored-source-review-baselines.md`.
 
 Python roots are the original action/serial brokers, source-bound fixture worker and
 owned TLS test fixture. Static flat local imports are followed without executing

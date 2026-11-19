@@ -18,7 +18,13 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-RECORD = '.doctrine/guest_action_premises.json'
+sys.path.insert(0, str(ROOT / '.githooks'))
+import check_source_reviews as reviews
+
+RECORD_VERSION = 1
+SCOPE = 'selected-synthetic-action-source-premises'
+REQUIRED_PROGRAM_VARIANT = 'serial-actions'
+REVIEW_INSTRUMENTS = ('scripts/check_guest_action_premises.py', '.githooks/check_source_reviews.py')
 PROFILE = 'codex-0.160.0-alpine-3.24.2-darwin-arm64-hvf-v1'
 PYTHON_ROOTS = ('scripts/harness_actions_broker_worker.py',
                 'scripts/harness_task_broker_worker.py',
@@ -105,9 +111,9 @@ def python_inputs(inventory, tracked, read, roots=PYTHON_ROOTS):
     return result
 
 
-def rust_and_schema_paths(tracked):
-    return set(FIXED) | {name for name in tracked
-        if name.endswith('.rs') and name.startswith(RUST_PREFIXES)
+def rust_and_schema_paths(tracked, fixed=FIXED, prefixes=RUST_PREFIXES):
+    return set(fixed) | {name for name in tracked
+        if name.endswith('.rs') and name.startswith(prefixes)
         or name.startswith('crates/reasonbraid-node/migrations/')}
 
 
@@ -137,11 +143,51 @@ def collect(root):
     return dict(sorted(result.items()))
 
 
-def manifest(inputs):
-    return {'version': 1, 'scope': 'selected-synthetic-action-source-premises',
-            'profile': PROFILE, 'required_program_variant': 'serial-actions',
-            'python_roots': list(PYTHON_ROOTS), 'qualification_records': list(QUALIFICATIONS),
+def manifest(inputs, contract=None):
+    values = contract if contract is not None else globals()
+    return {'version': values['RECORD_VERSION'], 'scope': values['SCOPE'],
+            'profile': values['PROFILE'], 'required_program_variant': values['REQUIRED_PROGRAM_VARIANT'],
+            'python_roots': list(values['PYTHON_ROOTS']), 'qualification_records': list(values['QUALIFICATIONS']),
             'sources': {name: {'sha256': value} for name, value in inputs.items()}}
+
+
+def authored_contract(raw):
+    names = {'RECORD_VERSION', 'SCOPE', 'PROFILE', 'REQUIRED_PROGRAM_VARIANT',
+             'PYTHON_ROOTS', 'QUALIFICATIONS', 'FIXED', 'RUST_PREFIXES', 'REVIEW_INSTRUMENTS'}
+    values = {}
+    for statement in ast.parse(raw).body:
+        if isinstance(statement, ast.Assign) and len(statement.targets) == 1:
+            target = statement.targets[0]
+            if isinstance(target, ast.Name) and target.id in names:
+                if target.id in values:
+                    raise ValueError('one authored premise declaration required')
+                values[target.id] = ast.literal_eval(statement.value)
+    if (set(values) != names or type(values['RECORD_VERSION']) is not int
+            or values['RECORD_VERSION'] < 1
+            or any(type(values[key]) is not str or not values[key]
+                   for key in ('SCOPE', 'PROFILE', 'REQUIRED_PROGRAM_VARIANT'))
+            or any(type(values[key]) is not tuple or not values[key]
+                   or any(type(item) is not str or not item for item in values[key])
+                   for key in ('PYTHON_ROOTS', 'QUALIFICATIONS', 'FIXED', 'RUST_PREFIXES', 'REVIEW_INSTRUMENTS'))
+            or any(not canonical(name) for name in values['PYTHON_ROOTS'] + values['FIXED'] + values['REVIEW_INSTRUMENTS'])
+            or any(not name.endswith('/') or not canonical(name[:-1]) for name in values['RUST_PREFIXES'])):
+        raise ValueError('complete literal authored premise contract required')
+    return values
+
+
+def collect_reviewed(view):
+    contract = authored_contract(view.read('scripts/check_guest_action_premises.py'))
+    inventory = view.inventory('scripts') | view.inventory('scripts/tests')
+    result = python_inputs(inventory, view.paths, view.read, roots=contract['PYTHON_ROOTS'])
+    for name in sorted(rust_and_schema_paths(view.paths, contract['FIXED'], contract['RUST_PREFIXES'])):
+        result[name] = hashlib.sha256(view.read(name)).hexdigest()
+    return dict(sorted(result.items())), contract
+
+
+def instrument_breaches(view, read, contract):
+    # A changed selector must not redefine both sides of its own comparison.
+    return [f'review instrument changed: {name}' for name in contract['REVIEW_INSTRUMENTS']
+            if view.read(name) != read(name)]
 
 
 def breaches(record, inputs):
@@ -201,13 +247,29 @@ def main():
     if sys.argv[1:] == ['--self-test']:
         self_test()
         return 0
+    if sys.argv[1:] == ['--export']:
+        try:
+            from project_env import local_directory
+            destination = local_directory(ROOT, 'target/source-reviews') / 'guest_action_premises.json'
+            if destination.is_symlink() or (destination.exists() and not destination.is_file()):
+                raise ValueError('regular local source-review report required')
+            destination.write_text(json.dumps(manifest(collect(ROOT)), indent=2) + '\n')
+        except (OSError, ValueError, SyntaxError, subprocess.SubprocessError) as error:
+            print(f'GUEST-ACTION-PREMISES: export refused: {error}', file=sys.stderr)
+            return 1
+        print(f'GUEST-ACTION-PREMISES: diagnostic export {destination.relative_to(ROOT)}; no review or runtime grant')
+        return 0
     if sys.argv[1:]:
-        print('usage: check_guest_action_premises.py [--self-test]', file=sys.stderr)
+        print('usage: check_guest_action_premises.py [--self-test|--export]', file=sys.stderr)
         return 2
     try:
-        record = json.loads(read_source(ROOT, RECORD), object_pairs_hook=unique_object)
-        errors = breaches(record, collect(ROOT))
-    except (OSError, ValueError, SyntaxError, subprocess.CalledProcessError) as error:
+        baseline, unit = reviews.reviewed_sources(ROOT, 'guest_action', lambda name: read_source(ROOT, name))
+        previous_inputs, contract = collect_reviewed(baseline)
+        expected = manifest(previous_inputs, contract)
+        inputs = collect(ROOT)
+        errors = instrument_breaches(baseline, lambda name: read_source(ROOT, name), contract)
+        errors += breaches(expected, inputs)
+    except (OSError, ValueError, SyntaxError, subprocess.SubprocessError) as error:
         print(f'GUEST-ACTION-PREMISES: refused: {error}', file=sys.stderr)
         return 1
     if errors:
@@ -215,7 +277,7 @@ def main():
         for error in errors:
             print('  '+error, file=sys.stderr)
         return 1
-    print(f'GUEST-ACTION-PREMISES: OK — {len(record["sources"])} reviewed source inputs; static drift check only. '
+    print(f'GUEST-ACTION-PREMISES: OK — {len(inputs)} source inputs at authored review {unit}; static drift check only. '
           'Actual protected action-profile selection/qualification remain separate; no runtime permit.')
     return 0
 

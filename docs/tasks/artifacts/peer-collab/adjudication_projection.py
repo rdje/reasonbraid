@@ -18,8 +18,8 @@ def pin(data):
 
 
 def project(source):
-    raw = (ROOT / LEXER).read_bytes()
-    assert raw == subprocess.check_output(['git', 'show', BASE + ':' + LEXER], cwd=ROOT)
+    # The frozen lexer is independent of the current prune entry point.
+    raw = subprocess.check_output(['git', 'show', BASE + ':' + LEXER], cwd=ROOT)
     # Reuse only the six pure lexer/block functions. Importing the old module
     # would execute its historical output writes, which is deliberately avoided.
     names = {'mask', 'span', 'block', 'body', 'indent', 'once'}

@@ -32,24 +32,32 @@ all exact native names/outcomes and complete bounded states agree.
 `docs/tasks/artifacts/peer-collab/prune_baseline_expected_results.json` freezes
 the original population separately from any future repaired checkpoint.
 
-For a fresh producer replay, copy this checkpoint's Python instruments into a
-clean task-owned workspace at the named original, leaving the new narrowed
-archive and temporary module absent. Run through `scripts/project_env.py`:
+Both current setup entry points prepare the original four-case source without
+reading the broad-node archive or requiring old generated proof banks:
 
 ```bash
-python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_baseline_setup_from_git.py
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_baseline_setup.py --source-only target/FRESH-prune-source/legacy.json
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_baseline_setup_from_git.py --source-only target/FRESH-prune-source/git.json
 ```
 
-This re-derives the recorded input membership from named Git crate/migration
-paths and fourteen explicit root/runtime inputs. The exact executed legacy
-initializer, `docs/tasks/artifacts/peer-collab/prune_baseline_setup.py`, remains
-pinned separately; it used retained earlier input banks. The Git-based replayer
-has identical producer logic apart from that discovery and self identity.
-Its scope/source inverse is checked against the frozen original bank. Both
-refuse existing custody rather than overwriting it. Setup reconstructs the
-original through public Git apply/reverse in same-project proof directories,
-keeps seventeen common helpers exact, formats the four-case projection and
-checks the narrow archive before installing only its registration and module.
+Each receipt owns a fresh ignored workspace, regenerates the original R0747
+source and its six complete Git states, runs the pure prune projection and
+consumes rustfmt. Both recover every 24,646 byte of the original formatted
+four-case module; seventeen shared helpers remain exact before formatting.
+The receipts fingerprint the explicit own Python source closure. Existing paths
+refuse overwrite; failed projection/formatting never qualifies. No production
+source, PostgreSQL, node, provider or journal is touched by this mode.
+
+The no-argument historical initializers still require their exact named base,
+old custody prerequisites and separately owned build/schema setup. Their broad
+source retrieval now uses the recipe and saves its truthful six-state receipt;
+the restored verifier checks that receipt and its source identity. The original
+executed initializer remains available in DOC0299 history. A fresh full native
+replay has not been run, and no old proof bank is recreated or treated as a new
+result. The remaining narrowed-patch workflow migrates under
+GENERATED-ARTIFACTS.3.2.3.3.9; historical retrieval/build restoration stays .4.1.
+Adjudication continues to use its exact historical lexer independently of the
+current pure prune entry point.
 
 `docs/tasks/artifacts/peer-collab/prune_readbacks.py` independently checks all
 before/during/after fields, caller/parent/receipt/effect, deletion classes,

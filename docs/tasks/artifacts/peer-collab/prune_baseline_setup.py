@@ -12,17 +12,18 @@ from pathlib import Path
 import re
 import stat
 import subprocess
+import sys
+
+import admin_node_projection as source_preparation
+import prune_baseline_projection as projection_recipe
 
 ROOT = Path(__file__).resolve().parents[4]
 OUT = ROOT / 'target/peer_prune_r0757'
 BASE = '7ed2424c397d5a3c2c771961148aa58404a900c1'
-ORIGINAL = '7297008504fc9897e5b01102c091e6d72c5a902d'
 ARTIFACTS = 'docs/tasks/artifacts/peer-collab'
 ARCHIVE = ARTIFACTS + '/admin_prune_retirement_baseline.patch'
-ORIGINAL_ARCHIVE = ARTIFACTS + '/admin_node_retirement_baseline.patch'
 MAIN = 'crates/reasonbraid-server/tests/administrative_effects.rs'
 MODULE = 'crates/reasonbraid-server/tests/support/admin_prune_retirement.rs'
-OLD_MODULE = 'crates/reasonbraid-server/tests/support/admin_node_retirement_baseline.rs'
 PROJECTION = ARTIFACTS + '/prune_baseline_projection.py'
 READER = ARTIFACTS + '/prune_readbacks.py'
 
@@ -70,27 +71,11 @@ def main():
     assert git('rev-parse', 'HEAD').decode().strip() == BASE
     assert not OUT.exists() and not (ROOT / MODULE).exists() and not (ROOT / ARCHIVE).exists()
     directory(OUT)
-    archive = (ROOT / ORIGINAL_ARCHIVE).read_bytes()
-    assert pin(archive) == {'bytes': 42614,
-                           'sha256': '8913820bcd82f5e82d75adfd8b7d3fe639ca825796cd349813b99b9511f52ac4'}
-    old_main = git('show', ORIGINAL + ':' + MAIN)
-    proof = OUT / 'original_mechanics'
-    directory(proof / Path(MAIN).parent)
-    (proof / MAIN).write_bytes(old_main)
-    # First apply allows the public patch reader, rather than a hand-written
-    # diff parser, to reconstruct the immutable original module.
-    argv = ['git', 'apply', '--directory=' + proof.relative_to(ROOT).as_posix(), ORIGINAL_ARCHIVE]
-    child = subprocess.run(argv, cwd=ROOT, capture_output=True, text=True)
-    assert child.returncode == 0, child.stderr
-    original_controls = (proof / OLD_MODULE).read_bytes()
-    original_after_main = (proof / MAIN).read_bytes()
+    original_controls, regenerated = source_preparation.reconstruct_original(
+        ROOT, (OUT / 'r0747_original.patch').relative_to(ROOT))
     (OUT / 'r0747_original_controls.rs').write_bytes(original_controls)
-    reverse = ['git', 'apply', '--directory=' + proof.relative_to(ROOT).as_posix(), '--reverse', ORIGINAL_ARCHIVE]
-    child = subprocess.run(reverse, cwd=ROOT, capture_output=True, text=True)
-    assert child.returncode == 0, child.stderr
-    assert (proof / MAIN).read_bytes() == old_main and not (proof / OLD_MODULE).exists()
-    save('original_mechanics.json', apply_four(ORIGINAL_ARCHIVE, OUT / 'original_replay',
-                                             old_main, original_after_main, OLD_MODULE, original_controls))
+    save('original_mechanics.json', regenerated['mechanics'])
+    save('original_source_regeneration.json', regenerated)
     subprocess.run(['python3', '-B', PROJECTION], cwd=ROOT, check=True)
     unformatted = (OUT / 'candidate.rs').read_bytes()
     (OUT / 'candidate_unformatted.rs').write_bytes(unformatted)
@@ -163,7 +148,7 @@ def main():
             'expected_suites': [{'suite': 'administrative_effects', 'named_results': expected}],
             'archive': {'path': ARCHIVE, **pin(published)},
             'producers': {name: pin((ROOT / name).read_bytes()) for name in (PROJECTION, READER,
-                          ARTIFACTS + '/prune_baseline_setup.py')},
+                          ARTIFACTS + '/prune_baseline_setup.py') + source_preparation.SOURCE_FILES},
             'projection': projection, 'candidate': pin(candidate),
             'scope': 'recorded own runtime/direct inputs; only test registration and new four-case module differ'}
     save('baseline_inputs.json', bank)
@@ -172,5 +157,15 @@ def main():
           'expected native82 pass/two desired failures; production unchanged')
 
 
+def source_only(destination):
+    return source_preparation.prepare(ROOT, Path(destination), projection_recipe.project,
+                                      ARTIFACTS + '/prune_baseline_projection.py')
+
+
 if __name__ == '__main__':
+    if len(sys.argv) == 3 and sys.argv[1] == '--source-only':
+        raise SystemExit(source_preparation.run_cli(source_only, sys.argv[2]))
+    if len(sys.argv) != 1:
+        print('usage: ' + Path(__file__).name + ' [--source-only target/FRESH/source.json]', file=sys.stderr)
+        raise SystemExit(2)
     main()

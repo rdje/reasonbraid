@@ -774,8 +774,9 @@ Six standalone Git operations verify complete source/extent states, including
 module deletion/recreation. The ignored receipt qualifies source/mechanics,
 without Rust compilation or PostgreSQL replay. Fresh native results require
 separately owned historical build/schema setup. The old archive remains only
-until the two prune setup variants and adjudication consumer migrate under
-GENERATED-ARTIFACTS.3.2.3.3.4.2–.4; its removal follows immediately.
+until adjudication migrates and removal closes under
+GENERATED-ARTIFACTS.3.2.3.3.4.3–.4. Both prune setup variants now expose the
+archive-free source/projection mode documented in `prune-baseline.md`.
 
 The unfiltered run adds28 public controls to46 original tests: seven node-admin
 kinds, each live/fresh-retired/queued retirement-first/earlier admitted-action.

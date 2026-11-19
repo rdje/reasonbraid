@@ -7,7 +7,7 @@ answers:
 ---
 # Inbox prune caller-retirement baseline
 
-- **Type:** qualified current-original baseline; repair pending
+- **Type:** qualified historical baseline; subsequent caller/adjacent qualifications linked below
 - **Owner:** PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.1 / REASONBRAID-DOC-0299
 - **Date:** 2026-10-24
 - **Named original:** `7ed2424c397d5a3c2c771961148aa58404a900c1`
@@ -19,11 +19,18 @@ outcomes and replay evidence below retain their historical identities.
 
 ## Scope and source
 
-The unchanged R0747 archive remains42614B/SHA256
-`8913820bcd82f5e82d75adfd8b7d3fe639ca825796cd349813b99b9511f52ac4`.
-Public Git apply/reverse reconstructs it inside owned same-project proof copies.
-Only its four prune orders are specialized. Seventeen common helpers remain
-byte-exact. Changes select the prune request/setup/outcome, remove unused
+The original R0747 source now regenerates from authored sources, without
+reading its 42,614-byte archive. Both prune setup entry points expose a
+`--source-only target/FRESH/source.json` mode, documented in
+`docs/tasks/artifacts/peer-collab/prune-baseline.md`. They regenerate all six
+complete original Git states, then specialize only the four prune orders.
+Both actual entry points with the broad archive absent reproduce the original
+24,646-byte formatted module below; rustfmt and all six Git operations return
+zero. Seventeen common helpers remain byte-exact before formatting. These
+receipts qualify source/projection/formatting only, with no new Rust compilation,
+PostgreSQL or historical full-proof replay. The explicit own Python source
+closure is fingerprinted; outputs remain ignored and production source is not
+modified. Changes select the prune request/setup/outcome, remove unused
 unselected fixture fields/constants, add Serialize/structured observation and
 elide three known redundant path borrows. No request/assertion is weakened.
 
@@ -87,12 +94,16 @@ baseline, not a caller-lifetime repair or a broader administrative safety claim.
 
 Tracked instructions and source instruments:
 `docs/tasks/artifacts/peer-collab/prune-baseline.md`.
-The exact executed legacy initializer is retained. A separate Git-based replayer
-removes ignored earlier-bank prerequisites: all named crate/migration paths plus
-fourteen explicit root/runtime inputs reproduce the exact518-member scope.
-Source inverse comparison confirms only discovery, self identity and explanatory
-text differ. The running native candidate and legacy producer stay unchanged.
-Full generated custody remains under target/peer_prune_r0757/.
+The exact originally executed legacy initializer is retained in DOC0299 Git
+history. Both maintained setup variants now replace broad-archive reads with
+source regeneration and retain the corresponding six-state/source receipt.
+Their restored verifier consumes the new receipt and checks the source identity;
+the narrowed candidate's four-state mechanics remain distinct. The current
+source-only mode needs no ignored old custody bank. The historical Git-based
+input-membership comparison and native result above remain historical; no fresh
+full replay or unavailable proof payload is claimed. The narrowed archive's
+remaining workflow belongs to GENERATED-ARTIFACTS.3.2.3.3.9 and historical
+retrieval/build restoration to .4.1. Generated custody stays repository-local.
 
 ## Adjacent book corrections and remaining range work
 

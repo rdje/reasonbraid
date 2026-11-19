@@ -18,6 +18,14 @@ def pin(data):
     return {'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()}
 
 
+def verify_original_source(regenerated, source, mechanics):
+    assert regenerated['qualified'] and regenerated['scope'].startswith('Source reconstruction')
+    old_module = 'crates/reasonbraid-server/tests/support/admin_node_retirement_baseline.rs'
+    assert regenerated['after'][old_module] == pin(source)
+    assert mechanics == regenerated['mechanics']
+    assert len(mechanics) == 6 and all(item['returncode'] == 0 for item in mechanics)
+
+
 def main():
     original = json.loads((OUT / 'original_inputs.json').read_text())
     candidate = json.loads((OUT / 'baseline_inputs.json').read_text())
@@ -56,9 +64,13 @@ def main():
     assert scope['git_replayer'] == pin((ARTIFACTS / 'prune_baseline_setup_from_git.py').read_bytes())
     assert len(restored['public_git_operations']) == 6
     assert all(item['returncode'] == 0 for item in restored['public_git_operations'])
-    for name in ('original_mechanics.json', 'candidate_mechanics.json'):
-        mechanics = json.loads((OUT / name).read_text())
-        assert len(mechanics) == 4 and all(item['returncode'] == 0 for item in mechanics)
+    regenerated = json.loads((OUT / 'original_source_regeneration.json').read_text())
+    verify_original_source(regenerated, (OUT / 'r0747_original_controls.rs').read_bytes(),
+                           json.loads((OUT / 'original_mechanics.json').read_text()))
+    for name, saved in regenerated['source_recipe_inputs'].items():
+        assert pin((ROOT / name).read_bytes()) == saved, name
+    mechanics = json.loads((OUT / 'candidate_mechanics.json').read_text())
+    assert len(mechanics) == 4 and all(item['returncode'] == 0 for item in mechanics)
     # Re-derive the bounded original writer/handler identity from named Git,
     # using only the lexical helper definitions, never top-level producer writes.
     tree = ast.parse((ARTIFACTS / 'prune_baseline_projection.py').read_text())

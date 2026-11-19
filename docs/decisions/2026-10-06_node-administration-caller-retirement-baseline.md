@@ -155,8 +155,9 @@ operations pass with complete original/expanded source and module extent at
 every state. The ignored receipt fingerprints the authored fixture and both
 forms. This adds no Rust compilation, PostgreSQL or production qualification.
 Fresh native replay requires separately owned historical build/schema setup.
-Archive removal follows migration of the two prune and adjudication consumers
-under GENERATED-ARTIFACTS.3.2.3.3.4.2–.4. The original measurements below remain
+Both prune consumers now regenerate their source and exact four-case projection
+without the archive. Adjudication migration and archive removal follow under
+GENERATED-ARTIFACTS.3.2.3.3.4.3–.4. The original measurements below remain
 historical.
 
 Named original366 inputs and all13 historical producers were frozen before

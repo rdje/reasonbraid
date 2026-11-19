@@ -1635,6 +1635,18 @@ with no ignores, filters or warnings. Its temporary Rust controls are archived
 and all 518 original recorded inputs are restored. This stored inbox fixture
 establishes no runnable dispatch, provider, journal or billing outcome.
 
+Prepare those original four controls from authored source:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_baseline_setup_from_git.py --source-only target/FRESH-prune-source/source.json
+```
+
+Both setup variants regenerate the broad source, preserve seventeen helpers,
+and reproduce all 24,646 formatted bytes. The ignored receipt records six
+complete Git states, projection, rustfmt and explicit own source inputs. This
+source-only mode uses no old proof bank and makes no new Rust/PostgreSQL claim.
+Historical full replay still needs separately owned build/schema/custody setup.
+
 The current caller repair retains the target and each distinct caller identity
 or retirement scope in Shared mode through commit. It rechecks tenant bindings
 and retirement after waits, before admission, within one 15-second operation

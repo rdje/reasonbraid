@@ -45,28 +45,35 @@ class RustGateSourceControls(unittest.TestCase):
         values = source.verified(ROOT, self.receipt)
         self.assertEqual(len(values['named_results']), 298)
         self.assertEqual(list(values['named_results'].values()).count('ignored'), 4)
-        self.assertEqual(len(self.receipt['source_inputs']), 21)
+        self.assertEqual(len(self.receipt['source_inputs']), 27)
         self.assertFalse(self.receipt['native_qualification'])
         self.assertEqual(self.receipt['controller_source']['functions'], ['main', 'pin', 'verify'])
-        self.assertEqual(self.receipt['controller_source']['entry_bridge'], 'unchanged')
+        self.assertEqual(self.receipt['controller_source']['entry_bridge'], source.library.registry.pin(source.GUARDED_ENTRY.encode()))
         self.assertEqual(self.receipt['controller_source'], source.controller_source(ROOT))
         files = source.producer_files(ROOT, self.receipt)
-        self.assertEqual(len(files), 25)
+        self.assertEqual(len(files), 31)
         for name, expected in files.items():
             self.assertEqual(source.library.registry.pin((ROOT / name).read_bytes()), expected)
         self.assertEqual(current.copied_functions(), ['main', 'pin', 'verify'])
 
     def test_whole_prior_and_all_copied_functions_refuse_changes_and_duplicate_definitions(self):
         original, prior, copied = self.sources()
-        self.assertEqual(prior, original)
+        self.assertEqual(prior, original[:-len(source.ORIGINAL_ENTRY)] + source.GUARDED_ENTRY)
         faults = [
             (original, prior + '# changed source\n', copied),
-            (original, prior.replace('raise SystemExit(main())', 'raise SystemExit(0)'), copied),
+            (original, prior.replace('expectations.window_entry(ROOT, OUT, main)', 'main()'), copied),
             (original, prior.replace('\n', '\r\n'), copied),
+            (original, original, copied),
+            (original, prior.replace('import rust_gate_expected_sources as expectations', 'import os as expectations'), copied),
             (original, prior, copied.replace('code = child.wait()', 'code = 0', 1)),
             (original, prior, copied.replace("'historical_producers', 'producers'", "'historical_producers'", 1)),
             (original, prior, copied.replace('data = path.read_bytes()', "data = b''", 1)),
             (original, prior, copied + '\ndef pin(path):\n    return {}\n'),
+            (original, prior, copied.replace('def main():', '@altered\ndef main():', 1)),
+            (original, prior, copied + '\nasync def main():\n    pass\n'),
+            (original, prior, copied + '\nclass main:\n    pass\n'),
+            (original, prior, copied + '\nmain = lambda: 0\n'),
+            (original, prior, copied + '\nfrom unrelated import main\n'),
             (original, prior, copied.replace('def main():', 'def missing_main():', 1)),
             (original, prior, copied.replace('\n', '\r\n')),
             (original, prior, 'not Python !'),
@@ -76,7 +83,7 @@ class RustGateSourceControls(unittest.TestCase):
                 source.controller_contract(*arguments)
 
     def test_metadata_source_library_data_and_paired_receipt_faults_refuse(self):
-        for field, value in (('format_version', True), ('qualified', 1), ('native_qualification', True),
+        for field, value in (('format_version', True), ('format_version', 1), ('qualified', 1), ('native_qualification', True),
                              ('source_inputs', {}), ('controller_source', {}), ('library_source', {}),
                              ('scope', 'other'), ('work', 'target/unrelated'), ('receipt', 'target/missing.json')):
             changed = copy.deepcopy(self.receipt)

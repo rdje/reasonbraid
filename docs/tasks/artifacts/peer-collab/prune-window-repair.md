@@ -51,9 +51,8 @@ identities, captures the matched original module and binds source provenance.
 Seal re-verifies that capture and records its producer/receipt inputs. Exact
 519-source, other-archive and native prerequisites remain strict; old banks stay
 unchanged. Full historical retrieval/build restoration remains .3.2.5/.4.1;
-no fresh full freeze/seal/native replay is claimed. The existing
-shared Rust consumer migration remains P1 .3.2.4.3.3; current expectation
-custody and guarded PG/retry preparation are available separately below.
+no fresh full freeze/seal/native replay is claimed. Shared Rust consumer
+migration is complete with focused custody checks; current expectation custody and guarded PG/retry preparation are available separately below.
 
 Regenerate both historical expectation maps through the actual writer:
 
@@ -95,7 +94,7 @@ records `native_qualification:false`. Archive-only capture avoids loading these
 unrelated producers. The default `expected` command now writes a fresh
 `target/peer_prune_window_r0758/repair/expected/` directory with the same checks.
 It never writes beneath docs. No current Rust or old native bank changes.
-The shared Rust/adjudication consumer remains the next owned migration leaf;
+Both shared Rust/adjudication consumers now authenticate checked library custody;
 neither stored catalog is removed yet.
 This is expectation metadata, not a full seal or new Rust/PG result.
 
@@ -121,8 +120,8 @@ expectation catalogs. The qualifier passes the checked library/original maps
 to its original predicates. Completion source is byte-exact to R0758; the Rust
 predicate body changes only by removing the fixed-path JSON assignment and
 receiving its authenticated value. All calendar/state/codec/native completion
-checks remain. The shared three-function Rust controller and adjudication's
-whole-source copy contract remain unchanged until their coupled migration.
+checks remain. Shared Rust integration preserves all three function texts and
+checks the complete prior-controller prefix plus its exact declared outer entry.
 These scoped commands need the retained library raw, but no old native bank or
 fresh native execution. They record `native_qualification:false`, preserve old
 evidence/current Rust and establish no full historical seal or repaired result.
@@ -148,8 +147,24 @@ and requires the same complete expectation receipt. Its original checks remain
 exact apart from that added identity field: actual interrupted exit130, source/
 group retirement, retained files and producer inverses stay required. The scoped
 mode creates no native bank, signals no process and claims no retry outcome.
-The shared Rust launch guard stays with adjudication's coupled copied-controller
-migration; full historical source/native replay remains separately owned.
+The shared Rust launch guard is now coupled to adjudication's checked source
+contract; full historical source/native replay remains separately owned.
+
+Check its library/source subset without loading old native banks:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_window_repair_rust_gates.py --expectations-only target/FRESH-window-rust/source.json
+```
+
+Shared version-2 custody binds27 sources/31 files and the exact298-name library
+map. Only the declared outer entry changes; the complete preceding controller
+and all three copied functions remain exact. Sealing binds this checked receipt,
+map and full producer closure. Native entry checks them and independently joins
+window PG/library custody before invoking the unchanged controller. Missing or
+changed metadata refuses before native work, and old banks are never upgraded
+in place. The bounded command invokes no Cargo/controller and records
+`native_qualification:false`. Adjudication's retained-control mode is documented
+in `docs/tasks/artifacts/peer-collab/adjudication-repair.md`.
 
 The prepare instrument first freezes original519/history21 at the named
 predecessor, before source mutation. Expected names are derived from committed

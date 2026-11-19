@@ -175,7 +175,7 @@ Run them under the same explicit demo/worker environment as PG, with
 `CARGO_BUILD_TARGET` unset. Their separate controller must be sealed before
 execution and must preserve complete logs, actual consumed native tool results
 and process identities through closure. The library result must match all 298
-names in `docs/tasks/artifacts/peer-collab/prune_window_repair_library_expected.json`:
+names from the checked target library source receipt:
 294 passes and the same four ignored tests. This repair introduces no
 library-test name. A summary-only
 match is insufficient. Copied changes to a name, verdict, ignored status,
@@ -185,9 +185,38 @@ PG, source and copied-control evidence without changing their original banks.
 
 `adjudication_repair_rust.py` owns that sequence. Its `pin`, `verify` and `main`
 functions are copied byte-exact from the qualified prior controller, then checked
-against the named predecessor. The native observer records process identities;
+against named DOC0305 source. The prior controller permits only its exact outer
+entry bridge; its complete preceding source and all three gate functions remain
+unchanged. Decorators, duplicate/async/class definitions and rebinding refuse.
+The native observer records process identities;
 the pure qualification predicate has 15 copied-fault controls. Semantic controls refresh their altered
 raw pins, proving semantic refusal independently of hash mismatches.
+
+Current bounded Rust modes require no native bank and never invoke Cargo:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/adjudication_repair_rust.py --expectations-only target/FRESH-adjudication-rust/source.json
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/adjudication_repair_rust.py --retained-controls target/FRESH-adjudication-rust-controls
+```
+
+Shared version-2 source custody regenerates all298 library expectations with27
+producer sources/31 bound files, including canonical paired receipts and the
+original297-name retained raw. Retained controls additionally authenticate five
+complete prior R0758 records/logs before framing their paths/environment/tool
+completion synthetically. All fifteen original falsifiers and their semantic
+raw-pin refreshes remain unchanged. Fresh saved receipts match JSON stdout and
+record `native_qualification:false`; existing directories and changed/missing
+inputs, producer/data/paired/outer custody or framing refuse. Partial generation
+leaves an unqualified report. The old source-tree library catalog is never read.
+
+Full seal requires these checked controls, binds complete library/source custody
+and the exact map, and independently authenticates the PG bank's archive/registry
+custody. Run checks both before observer setup; qualification, closure and final
+join check them before native readbacks. All original source/environment/native
+prerequisites remain. Existing attempts refuse before generating or modifying
+outputs; old banks without new custody remain immutable and refuse current
+qualification. These bounded modes establish no new native result or full
+historical replay. The following native preparation/results are historical.
 
 The first native preparation stopped before Cargo because the copied runner
 requires a local source-identity proof. The exact V1 source, bank, controls,

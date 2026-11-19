@@ -176,6 +176,19 @@ It adds its own native observer, evidence join and 15 copied command/environment
 completion/raw/semantic controls. Retained 298-name library logs provide the
 preparation positive; this establishes no current Rust outcome.
 
+Current Rust source/library preflight and retained controls are documented in
+`docs/tasks/artifacts/peer-collab/adjudication-repair.md`. Shared version-2
+custody permits only the exact prior-controller outer entry bridge; its entire
+prefix and all three function texts remain exact. It binds27 sources/31 files,
+the generated library pair and authenticated prior raw. Retained controls pin
+five original R0758 records/logs and preserve all fifteen original falsifiers,
+including semantic raw-pin refreshes. Both bounded commands pass without the old
+library catalog and record native_qualification:false. Sealing, run before
+observer setup, qualification, closure and final join authenticate checked
+library/map/producers plus independent PG archive/registry custody. Existing
+banks/attempts remain immutable; missing custody refuses. No new native result
+or full historical replay follows. The native preparation below is historical.
+
 Its first launch returns 1 (`2ab882`) before Cargo: the copied runner expects a
 local `source_identity.json`, while the first seal only binds the original
 source-check report. Every source, bank, control, raw and actual tool receipt

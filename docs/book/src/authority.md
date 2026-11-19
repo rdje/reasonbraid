@@ -1996,8 +1996,8 @@ producer sources and complete authored/native-input provenance remain checked;
 existing, linked or altered custody refuses. A failed library generation leaves
 the outer writer unqualified even if PG succeeded. All receipts explicitly
 record `native_qualification:false`. The writer preserves current Rust and old
-proof banks, and writes only under target. The shared Rust/adjudication consumer
-and removal of both stored catalogs remain scheduled.
+proof banks, and writes only under target. Shared Rust/adjudication consumers
+now use checked target library custody; removal of both stored catalogs is next.
 No new repaired runtime result follows from generation.
 
 Check the seal or qualifier's complete expectation subset:
@@ -2038,24 +2038,50 @@ banks and the same expectation receipt before lifecycle evidence, preserving
 its original interrupted-exit/source/group/retained-file/inverse requirements.
 The scoped modes need the retained library raw but signal no process and launch
 no Rust/PG. Old banks and current source remain unchanged; full historical retry
-and the coupled shared Rust/adjudication integration remain separately owned.
+remains separately owned. Shared Rust integration is described below.
 
-Authenticate the unchanged shared Rust controllers and library subset independently:
+Check shared Rust source/library custody independently:
 
 ```bash
 python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/rust_gate_expected_sources.py target/FRESH-rust-source/source.json
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_window_repair_rust_gates.py --expectations-only target/FRESH-window-rust/source.json
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/adjudication_repair_rust.py --expectations-only target/FRESH-adjudication-rust/source.json
 ```
 
-This foundation checks the entire prior controller against named DOC0305 source
-and the exact `main`, `pin` and `verify` function texts copied into adjudication.
-It generates the exact298-name library map from the authenticated retained raw
-and declared source unit, without reading the stored catalog. Twenty-one sources,
-the canonical source/paired receipts, data and retained raw bind25 files. Missing
-input, changed source or custody refuses; partial generation stays unqualified.
-JSON stdout matches the fresh saved receipt. Both controllers and their entry
-points remain unchanged at this stage; native invocation still awaits the atomic
-consumer migration. The command launches no controller or Cargo and records
-`native_qualification:false`.
+Version-2 shared custody permits only the exact declared outer entry bridge in
+named DOC0305's controller. Its entire preceding source and the `main`, `pin`
+and `verify` function texts copied into adjudication remain exact. Decorators,
+duplicate/async/class overrides, rebinding and changed function text refuse.
+The bridge checks custody before calling the unchanged controller. It generates
+the exact298-name library map from authenticated retained raw and the declared
+source unit, without the stored catalog. Twenty-seven producer sources and the
+canonical source/paired receipts, data and retained raw bind31 files. Missing
+input, changed source or custody refuses; partial preparation stays unqualified.
+JSON stdout matches the fresh saved receipt. These modes invoke no controller
+or Cargo and record `native_qualification:false`.
+
+Both native seals bind this source receipt and exact library map. Window entry
+also requires its independently checked PG/library custody to agree. Adjudication
+checks its separate PG archive/registry custody before observer/run setup,
+qualification, closure and final join. All original gate, command, environment,
+raw, completion and native prerequisites remain required. Old banks lacking the
+new custody refuse; they are never rewritten to imply a new historical result.
+
+Exercise all fifteen retained Rust faults without a new native run:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/adjudication_repair_rust.py --retained-controls target/FRESH-adjudication-rust-controls
+```
+
+This requires five fully pinned prior R0758 records/logs and the library
+producer's original297-name raw input. Synthetic path/environment/completion
+framing exercises the unchanged predicate and all fifteen original falsifiers;
+semantic faults refresh altered raw pins. The fresh report binds source/library
+custody, producers, retained inputs and copied rows/source, and explicitly claims
+no current Rust outcome. Readback reruns those checks and authenticates the
+saved receipt. Missing inputs, changed framing or partial failure cannot qualify;
+existing directories refuse overwrite. Full historical/native replay remains
+separately owned.
 
 Recover the repair's original archive and matched module in the current checkout:
 

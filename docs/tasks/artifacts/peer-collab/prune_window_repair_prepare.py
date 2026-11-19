@@ -101,14 +101,22 @@ def seal():
     expected_source = expectations.prepare(ROOT, (OUT / 'expectation_custody.json').relative_to(ROOT))
     expected = expectations.verified(ROOT, expected_source)['pg']
     producers.update(expectations.producer_files(ROOT, expected_source))
+    import rust_gate_expected_sources as rust_source
+    rust_expected_source = rust_source.prepare(ROOT, (OUT / 'rust_expected_source.json').relative_to(ROOT))
+    rust_expected = rust_source.verified(ROOT, rust_expected_source)
+    assert rust_expected == expectations.verified(ROOT, expected_source)['library']
+    producers.update(rust_source.producer_files(ROOT, rust_expected_source))
     bank = dict(base=BASE, inputs=dict(sorted(candidate.items())), original_inputs=original['inputs'],
                 historical_producers=original['historical_producers'], producers=producers,
-                expected_suites=expected, expected_source=expected_source, changed_original_inputs=CHANGED,
+                expected_suites=expected, expected_source=expected_source,
+                rust_expected=rust_expected['named_results'], rust_expected_source=rust_expected_source,
+                changed_original_inputs=CHANGED,
                 source_identity=dict(path='target/peer_prune_window_r0758/repair/source_identity.json',
                     **pin((OUT / 'source_identity.json').read_bytes())),
                 original_native=dict(path='target/peer_prune_window_r0758/original/command-1.log',
                     bytes=137509, sha256='9bf0de505ba71a05b5d655ca8453d2023dc5621801aa2a7b2b5e5a803010e480'))
     expectations.verify_bank(ROOT, bank)
+    rust_source.verify_bank(ROOT, bank)
     (OUT / 'inputs.json').write_text(json.dumps(bank, indent=2) + '\n')
     (OUT / 'native/before_runs.json').write_text(json.dumps(sorted(
         p.name for p in (ROOT / 'target/pg-tests').glob('run-*')), indent=2) + '\n')

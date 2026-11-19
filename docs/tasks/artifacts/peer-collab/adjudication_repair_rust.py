@@ -6,7 +6,7 @@ This checkpoint owns its observer, controls, evidence bank and output namespace.
 from copy import deepcopy
 from datetime import datetime, timezone
 from pathlib import Path
-import ast
+import argparse
 import hashlib
 import json
 import os
@@ -17,6 +17,8 @@ import sys
 import threading
 import time
 
+import rust_gate_expected_sources as expectations
+
 ROOT = Path(__file__).resolve().parents[4]
 ART = ROOT / 'docs/tasks/artifacts/peer-collab'
 REPAIR = ROOT / 'target/peer_adjud_r0759/repair'
@@ -24,7 +26,6 @@ OUT = REPAIR / 'rust'
 CONTROL = REPAIR / 'rust_controls'
 PRIOR = ROOT / 'target/peer_prune_window_r0758/repair'
 OLD = ART / 'prune_window_repair_rust_gates.py'
-EXPECTED = ART / 'prune_window_repair_library_expected.json'
 READER = ART / 'prune_window_repair_readbacks.py'
 ENVIRONMENT = {'RB_DEMO': '0', 'CARGO_BUILD_JOBS': '1', 'CARGO_BUILD_TARGET': None}
 COMMANDS = [
@@ -99,15 +100,15 @@ def save(path, value, exclusive=False):
 
 
 def copied_functions():
-    names = {'pin', 'verify', 'main'}
-    def selected(source):
-        return {node.name: ast.get_source_segment(source, node)
-                for node in ast.parse(source).body
-                if isinstance(node, ast.FunctionDef) and node.name in names}
-    assert OLD.read_bytes() == subprocess.check_output(
-        ['git', 'show', 'aa553522c2413e92e2b1c84ea571fd132e52d2c9:' + OLD.relative_to(ROOT).as_posix()], cwd=ROOT)
-    assert selected(OLD.read_text()) == selected(Path(__file__).read_text())
-    return sorted(names)
+    return expectations.controller_source(ROOT)['functions']
+
+
+def custody(bank):
+    copied_functions()
+    expected = expectations.verify_bank(ROOT, bank)
+    pg = runpy.run_path(str(ART / 'adjudication_repair_pg.py'))
+    pg['check_custody'](bank)
+    return expected
 
 
 def library(raw, expected):
@@ -175,44 +176,128 @@ def falsify(gates, tool, logs, expected):
     return refused
 
 
-def controls():
-    copied = copied_functions()
-    expected = read(EXPECTED)['named_results']
-    assert len(expected) == 298 and list(expected.values()).count('ignored') == 4
-    qualified = read(PRIOR / 'rust_verified.json')
-    assert qualified['returncode'] == 0 and qualified['library']['named_results'] == expected
-    gates = deepcopy(read(PRIOR / 'rust_gates.json'))
+RETAINED = {
+    'rust_verified.json': {'bytes': 27534, 'sha256': 'e1ef8a172bb7134cbce328d9c347dd3d766375f08f1aea3d2030c48a4422cfc9'},
+    'rust_gates.json': {'bytes': 1983, 'sha256': '9e563592f03f6efc729fcf456ec8dc87fc0a132d5d3336e152126e27140d23ec'},
+    'strict_clippy.log': {'bytes': 183, 'sha256': '1283d5badedefecaa34e692d6315ea0d00e5368a0b9da511c3548ff93f52dc8f'},
+    'library.log': {'bytes': 24729, 'sha256': '3bdae34791907ef881cb703de7ad48af3a21a1cce64aec93b12fe460fd71aee9'},
+    'fmt.log': {'bytes': 0, 'sha256': 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'},
+}
+CONTROL_SCOPE = 'retained prior logs with synthetic path/environment/completion framing; no current Rust outcome'
+
+
+def retained_inputs():
+    result = {}
+    for name, expected in RETAINED.items():
+        path = (PRIOR / name).relative_to(ROOT).as_posix()
+        expectations.library.registry.checked_output(ROOT, dict(path=path, **expected))
+        result[path] = expected
+    return result
+
+
+def control_contents(report):
+    required = {'format_version', 'returncode', 'qualified', 'native_qualification', 'scope',
+                'receipt', 'expected_source', 'copied_functions', 'retained_inputs', 'producer_inputs',
+                'producer', 'prior_raw', 'exact_prior_names', 'copied_faults', 'gate_rows', 'producer_copy'}
+    if (type(report) is not dict or set(report) != required or type(report.get('format_version')) is not int
+            or report['format_version'] != 1 or type(report.get('returncode')) is not int
+            or report['returncode'] != 0 or report.get('qualified') is not True
+            or report.get('native_qualification') is not False or report.get('scope') != CONTROL_SCOPE
+            or report.get('producer_inputs') != expectations.producer_inputs(ROOT)):
+        raise ValueError('qualified retained Rust control receipt required')
+    expected = expectations.verified(ROOT, report['expected_source'])['named_results']
+    assert report['copied_functions'] == copied_functions()
+    assert report['retained_inputs'] == retained_inputs()
+    assert report['producer'] == pin(Path(__file__))
+    assert report['prior_raw'] == pin(PRIOR / 'library.log')
+    registry = expectations.library.registry
+    directory = Path(report['receipt']).parent.as_posix()
+    assert report['gate_rows']['path'] == directory + '/synthetic_gate_rows.json'
+    assert report['producer_copy']['path'] == directory + '/producer.py'
+    assert registry.checked_output(ROOT, report['producer_copy']).read_bytes() == Path(__file__).read_bytes()
+    gates = read(registry.checked_output(ROOT, report['gate_rows']))
     logs = {name: (PRIOR / (name + '.log')).read_bytes() for name, _ in COMMANDS}
-    for row in gates:
-        row['environment'] = dict(ENVIRONMENT)
-        row['output'] = dict(path=(OUT / (row['gate'] + '.log')).relative_to(ROOT).as_posix(),
-                             **digest(logs[row['gate']]))
     tool = {'exit_code': 0, 'consumed': True}
     parsed = check(gates, tool, logs, expected)
-    faults = falsify(gates, tool, logs, expected)
-    CONTROL.mkdir()
-    (CONTROL / 'producer.py').write_bytes(Path(__file__).read_bytes())
-    save(CONTROL / 'synthetic_gate_rows.json', gates, True)
-    save(CONTROL / 'verified.json', dict(returncode=0, copied_functions=copied,
-         prior_raw=pin(PRIOR / 'library.log'), exact_prior_names=len(parsed['named_results']),
-         copied_faults=faults, producer=pin(Path(__file__)),
-         scope='retained prior logs with synthetic path/environment/completion framing; no current Rust outcome'), True)
-    print(json.dumps({'returncode': 0, 'prior_names': 298, 'copied_faults': faults}))
+    assert report['exact_prior_names'] == len(parsed['named_results']) == 298
+    assert report['copied_faults'] == falsify(gates, tool, logs, expected)
+    return expected
+
+
+def verify_controls(report):
+    expected = control_contents(report)
+    encoded = (json.dumps(report, indent=2) + '\n').encode()
+    expectations.library.registry.checked_output(ROOT, dict(path=report['receipt'], **digest(encoded)))
+    return expected
+
+
+def controls(destination=None):
+    directory = expectations.library.registry.output_path(ROOT,
+        Path(destination) if destination is not None else CONTROL.relative_to(ROOT))
+    if directory.exists() or directory.is_symlink():
+        raise ValueError('fresh retained Rust control directory required')
+    directory.mkdir()
+    report = dict(format_version=1, returncode=1, qualified=False, native_qualification=False,
+                  scope=CONTROL_SCOPE, receipt=(directory / 'verified.json').relative_to(ROOT).as_posix())
+    try:
+        inputs = expectations.producer_inputs(ROOT)
+        retained = retained_inputs()
+        source = expectations.prepare(ROOT, (directory / 'source.json').relative_to(ROOT))
+        expected = expectations.verified(ROOT, source)['named_results']
+        copied = copied_functions()
+        assert len(expected) == 298 and list(expected.values()).count('ignored') == 4
+        qualified = read(PRIOR / 'rust_verified.json')
+        assert qualified['returncode'] == 0 and qualified['library']['named_results'] == expected
+        gates = deepcopy(read(PRIOR / 'rust_gates.json'))
+        assert qualified['gates'] == gates
+        logs = {name: (PRIOR / (name + '.log')).read_bytes() for name, _ in COMMANDS}
+        for row in gates:
+            assert row['output'] == dict(path=(PRIOR / (row['gate'] + '.log')).relative_to(ROOT).as_posix(),
+                                         **digest(logs[row['gate']]))
+            row['environment'] = dict(ENVIRONMENT)
+            row['output'] = dict(path=(OUT / (row['gate'] + '.log')).relative_to(ROOT).as_posix(),
+                                 **digest(logs[row['gate']]))
+        tool = {'exit_code': 0, 'consumed': True}
+        parsed = check(gates, tool, logs, expected)
+        faults = falsify(gates, tool, logs, expected)
+        copy = directory / 'producer.py'
+        copy.write_bytes(Path(__file__).read_bytes())
+        rows = directory / 'synthetic_gate_rows.json'
+        save(rows, gates, True)
+        report.update(returncode=0, qualified=True, expected_source=source, copied_functions=copied,
+            retained_inputs=retained, producer_inputs=inputs, prior_raw=pin(PRIOR / 'library.log'),
+            exact_prior_names=len(parsed['named_results']), copied_faults=faults, producer=pin(Path(__file__)),
+            gate_rows=dict(path=rows.relative_to(ROOT).as_posix(), **pin(rows)),
+            producer_copy=dict(path=copy.relative_to(ROOT).as_posix(), **pin(copy)))
+        control_contents(report)
+        assert expectations.producer_inputs(ROOT) == inputs
+        assert retained_inputs() == retained
+    except (OSError, ValueError, AssertionError, subprocess.SubprocessError) as error:
+        report.update(returncode=1, qualified=False, error=str(error))
+        raise
+    finally:
+        save(directory / 'verified.json', report, True)
+    verify_controls(report)
+    print(json.dumps(report, sort_keys=True))
+    return 0
 
 
 def seal():
+    assert not OUT.exists() and not OUT.is_symlink(), 'preserve existing Rust attempt'
     copied = copied_functions()
     pg = runpy.run_path(str(ART / 'adjudication_repair_pg.py'))
     bank = deepcopy(read(REPAIR / 'baseline_inputs.json'))
     pg['verify'](bank)
+    pg['check_custody'](bank)
     assert read(REPAIR / 'pg_verified.json')['summary'] == ['ok', '94', '0', '0', '0', '0']
     assert read(REPAIR / 'pg_native_closed.json')['returncode'] == 0
     for name in ('pg_tool_result.json', 'qualification_tool_result.json', 'pg_close_tool_result.json'):
         tool = read(REPAIR / name)
         assert tool['exit_code'] == 0 and tool['consumed'] is True
-    assert read(CONTROL / 'verified.json')['returncode'] == 0
+    controls_report = read(CONTROL / 'verified.json')
+    expected = verify_controls(controls_report)
     assert (CONTROL / 'producer.py').read_bytes() == Path(__file__).read_bytes()
-    extra = [Path(__file__), OLD, EXPECTED, READER, PRIOR / 'library.log', PRIOR / 'strict_clippy.log',
+    extra = [Path(__file__), OLD, READER, PRIOR / 'library.log', PRIOR / 'strict_clippy.log',
              PRIOR / 'fmt.log', PRIOR / 'rust_gates.json', PRIOR / 'rust_verified.json',
              CONTROL / 'producer.py', CONTROL / 'synthetic_gate_rows.json', CONTROL / 'verified.json']
     extra += [REPAIR / name for name in (
@@ -221,9 +306,14 @@ def seal():
         'result.json', 'command-1.log', 'pg.log')]
     for path in extra:
         bank['producers'][path.relative_to(ROOT).as_posix()] = pin(path)
+    bank['producers'].update(expectations.producer_files(ROOT, controls_report['expected_source']))
+    for key in ('producer_copy', 'gate_rows'):
+        entry = controls_report[key]
+        bank['producers'][entry['path']] = {name: entry[name] for name in ('bytes', 'sha256')}
     source = REPAIR / 'source_checks/verified.json'
     bank['verification_environment'] = ENVIRONMENT
-    bank['rust_expected'] = read(EXPECTED)['named_results']
+    bank['rust_expected'] = expected
+    bank['rust_expected_source'] = controls_report['expected_source']
     bank['copied_gate_functions'] = copied
     bank['scope'] = 'R0759 same-candidate sequential Rust gates; repaired PG prerequisite separately consumed'
     OUT.mkdir()
@@ -233,6 +323,7 @@ def seal():
     bank['source_identity'] = dict(path=local_source.relative_to(ROOT).as_posix(), **pin(local_source))
     bank['producers'][local_source.relative_to(ROOT).as_posix()] = pin(local_source)
     verify(bank)
+    custody(bank)
     save(OUT / 'inputs.json', bank, True)
     print(json.dumps(dict(returncode=0, inputs=len(bank['inputs']),
           archives=len(bank['historical_producers']), provenance=len(bank['producers']), bank=pin(OUT / 'inputs.json'))))
@@ -269,6 +360,7 @@ def observe(stop, errors):
 
 def run():
     bank = read(OUT / 'inputs.json')
+    custody(bank)
     verify(bank)
     assert all(os.environ.get(key) == value for key, value in ENVIRONMENT.items())
     assert not any((OUT / name).exists() for name in ('driver_started.json', 'native_cohort.json', 'driver_result.json'))
@@ -297,6 +389,7 @@ def qualify():
         print('R0759 Rust qualification pending actual consumed result')
         return 2
     bank = read(OUT / 'inputs.json')
+    custody(bank)
     verify(bank)
     result, started = read(OUT / 'driver_result.json'), read(OUT / 'driver_started.json')
     assert result['returncode'] == 0 and result['observer_errors'] == []
@@ -316,7 +409,9 @@ def qualify():
 
 
 def close():
-    verify(read(OUT / 'inputs.json'))
+    bank = read(OUT / 'inputs.json')
+    custody(bank)
+    verify(bank)
     assert read(OUT / 'verified.json')['returncode'] == 0
     tool = read(OUT / 'qualification_tool_result.json')
     assert tool['exit_code'] == 0 and tool['consumed'] is True
@@ -337,6 +432,7 @@ def close():
 
 def final():
     bank = read(OUT / 'inputs.json')
+    custody(bank)
     verify(bank)
     for name in ('tool_result.json', 'qualification_tool_result.json', 'close_tool_result.json'):
         tool = read(OUT / name)
@@ -364,6 +460,24 @@ def final():
     print('R0759 focused PG94/seven states, exact source, strict lint/library294+4/fmt and native closures qualified')
 
 
+def dispatch(arguments=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    choices = parser.add_mutually_exclusive_group(required=True)
+    choices.add_argument('--expectations-only', metavar='target/FRESH/source.json')
+    choices.add_argument('--retained-controls', metavar='target/FRESH/controls')
+    choices.add_argument('command', nargs='?', choices=('controls', 'seal', 'run', 'qualify', 'close', 'final'))
+    args = parser.parse_args(arguments)
+    try:
+        if args.expectations_only:
+            print(json.dumps(expectations.prepare(ROOT, args.expectations_only), sort_keys=True))
+            return 0
+        if args.retained_controls:
+            return controls(args.retained_controls)
+        return {'controls': controls, 'seal': seal, 'run': run, 'qualify': qualify, 'close': close, 'final': final}[args.command]() or 0
+    except (OSError, ValueError, AssertionError, subprocess.SubprocessError) as error:
+        print(f'R0759 Rust custody refused: {error}', file=sys.stderr)
+        return 1
+
+
 if __name__ == '__main__':
-    result = {'controls': controls, 'seal': seal, 'run': run, 'qualify': qualify, 'close': close, 'final': final}[sys.argv[1]]()
-    raise SystemExit(result or 0)
+    raise SystemExit(dispatch())

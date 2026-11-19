@@ -70,8 +70,8 @@ archives and binds its replacement target entry/module/source provenance. Seal
 re-verifies that capture. Original 519-source/21-archive/native prerequisites
 remain strict; old banks stay unchanged. This is capture only, with no full
 input bank, source inverse, Rust/PG result or historical native replay. Other
-historical restoration remains .3.2.5/.4.1 and shared Rust/adjudication
-consumers remain P1 .3.2.4.3.3. The actual expectation writer exposes --expected-only,
+historical restoration remains .3.2.5/.4.1. Shared Rust/adjudication
+consumers now use checked library/source custody. The actual expectation writer exposes --expected-only,
 with commands in the instrument guide. It derives PG21/28/87 from named Rust
 sources/authored outcomes and library298 from the fully authenticated retained
 297-name raw plus the declared source unit. No old JSON catalog or derived prior
@@ -96,8 +96,16 @@ Launch validates custody before environment/run setup; retry checks both banks
 and identical expectation custody before original lifecycle/inverse evidence.
 Missing/changed source, metadata, suite or receipt layers refuse. All scoped
 modes remain native_qualification:false; no process is signalled or native gate
-launched. Shared Rust/adjudication consumer and catalog removal remain separately
-owned; full historical replay is unclaimed.
+launched. Shared version-2 Rust custody now binds27 sources/31 files and the
+exact library map. Named DOC0305 permits only its exact outer entry bridge;
+the complete preceding source and three copied function texts remain exact.
+Decorators, duplicate/async/class overrides and rebinding refuse. Both seals
+bind checked library/source custody; window native entry joins the independent
+PG/library pair before calling the unchanged controller. Adjudication guards its
+PG archive/registry independently and retains all fifteen original falsifiers.
+Actual bounded window/adjudication preflights and retained controls pass with
+old catalogs absent; no Cargo/controller is invoked. Catalog removal is next;
+full historical replay is unclaimed and old banks stay immutable.
 
 The maintained source checker now exposes --from-git for the exact named
 DOC0302/R0758 own-source pair. Its without_docs/check predicates and eight-fault

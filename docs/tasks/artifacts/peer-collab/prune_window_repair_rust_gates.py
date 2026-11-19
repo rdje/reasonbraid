@@ -66,4 +66,5 @@ def main():
 
 
 if __name__ == '__main__':
-    raise SystemExit(main())
+    import rust_gate_expected_sources as expectations
+    raise SystemExit(expectations.window_entry(ROOT, OUT, main))

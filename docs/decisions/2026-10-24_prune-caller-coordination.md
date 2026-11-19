@@ -58,9 +58,9 @@ while the relevant canonical Shared guard is held. Complete target, selected
 source/parent, admission/effect clocks, receipt and tenant epochs are emitted
 for an independent reader. No test assertion or lint suppression is weakened.
 
-The source instrument reconstructs the immutable narrowed producer through four
-public Git check/apply/reverse operations in an exclusive same-project proof
-directory. It verifies the original body, surrounding writers, HTTP source,
+The historical source instrument reconstructed the immutable narrowed producer
+through four public Git check/apply/reverse operations in an exclusive same-project
+proof directory. It verified the original body, surrounding writers, HTTP source,
 re-export change, ordinary registration and original four cases. Eight copied
 source faults refuse. Frozen519 direct/runtime inputs and19 earlier archived
 producers remain separate from the new baseline archive. The expected current
@@ -97,6 +97,17 @@ Tracked replay and qualification instructions: `docs/tasks/artifacts/peer-collab
 Generated custody: target/peer_prune_r0757/repair/.
 
 ## Adjacent confirmation
+
+The maintained adjacent preparer now regenerates its separate prune archive
+from authored source instead of reading that generated Git blob in its generic
+archive loop. Its current --source-only mode, documented in
+`docs/tasks/artifacts/peer-collab/prune-adjacent.md`, reproduces all26036 bytes
+and six complete Git states without old native banks/logs. Full preparation
+retains source519/history20/prior220 checks and stores the regenerated prune
+entry under ignored target storage, with explicit source fingerprints. The
+other nineteen historical-input prerequisites remain separately owned. Current
+freezer/manifest verification migration is .3.2.3.3.9.5.2. This establishes no
+fresh full bank or native replay; the results below remain historical.
 
 DOC0301 consumes native97620/public runner0 without an observer error. Eleven
 unfiltered suites pass260 exact named outcomes: node_enrollment26,

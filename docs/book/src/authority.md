@@ -1771,6 +1771,18 @@ before execution. These fresh adjacent outcomes remain separate from the focused
 87. Their complete logs, unchanged sources, process/socket closure and successful
 fixture removal are verified. Large-window validation remains separately owned.
 
+The adjacent preparer can now reconstruct its original prune archive separately:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_adjacent_prepare.py --source-only target/FRESH-prune-adjacent-source/source.json
+```
+
+It regenerates all26036 bytes and six complete Git states without old native
+banks/logs. Full preparation replaces only the prune blob with a guarded target
+entry, preserving20 archive identities and the source519/prior220 checks.
+The other nineteen historical inputs and the freezer/manifest-verifier migration
+remain separately owned. This source-only mode qualifies no new native result.
+
 Current method and limits: `docs/decisions/2026-10-24_prune-caller-coordination.md`.
 
 #### Prune's retention-window limits

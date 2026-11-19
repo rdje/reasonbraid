@@ -19,6 +19,30 @@ not a test execution result. Only after consuming that actual native tool exit
 and verifying its process closure may the expected eleven-suite population be
 frozen for the PostgreSQL run.
 
+Prepare only the original prune archive source in the current checkout:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_adjacent_prepare.py --source-only target/FRESH-prune-adjacent-source/source.json
+```
+
+This mode uses the same authored-source reconstruction as full preparation,
+with a fresh ignored receipt, matching JSON stdout and six complete Git states.
+All26036 original archive bytes reproduce without the old patch. It creates no
+runtime bank and reads no old native log, listing or prior result bank. It
+qualifies source/mechanics only, with no new Rust or PostgreSQL result.
+
+Full preparation now excludes the specific prune name before the historical
+Git-blob reads. Its other nineteen archive entries remain strict prerequisites;
+the prune entry instead regenerates under
+`target/peer_prune_r0757/adjacent-source/admin_prune_retirement_baseline.patch`.
+It records that target entry and its explicit source fingerprints in the new
+source bank, preserving20 total archive identities. Existing target bytes must
+match fresh reconstruction and are never overwritten. The source519, retained
+focused signoff and prior220 exact names/sources/raw checks remain unchanged.
+Historical-input/build restoration stays owned by
+GENERATED-ARTIFACTS.3.2.5/.4.1. The freezer/manifest verifier migration follows
+under .3.2.3.3.9.5.2; no fresh full bank or historical native replay is claimed.
+
 Run these task-owned instruments from the repository root with
 `scripts/project_env.py` in an owned same-project workspace. Setup refuses
 existing custody and requires every runtime input to match the named Git object.

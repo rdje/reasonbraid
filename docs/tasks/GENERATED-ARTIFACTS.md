@@ -515,16 +515,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: actual archive/source preparation passes with old patch absent; fresh full-bank/native prerequisites remain explicit and separately owned; no fabricated historical result or source-path output.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3.3.9.5`
-  Status: `pending`
+  Status: `active`
   Goal: Migrate the adjacent preparation/freezer prune-archive custody entries and generated manifest destination/verification to source reconstruction and ignored storage while retaining the qualified population boundary; split into source preparation then freeze/verifier leaves.
   Acceptance: focused archive-entry/source preparation and negative custody controls pass without old patch; full eleven-suite replay and other historical-input restoration remain honestly deferred.
   Defect: P1 owned/fix here — adjacent freeze still opens the generated expected-result manifest under the tracked source directory.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3.3.9.5.1`
-  Status: `pending`
+  Status: `done`
   Goal: Replace prune_adjacent_prepare's generic-loop retrieval of the specific prune blob with regenerated archive custody and expose its actual current source-only preparation.
   Acceptance: archive-absent actual source preparation and custody controls pass; full source519/history20/prior220/native prerequisites remain explicit and strict.
-  Defect: P1 owned/fix next — the original five-consumer list missed this generic-loop prune read. Direct interface inspection while preparing .9.5 shows the loop retrieves and pins all20 Git patch blobs, including prune. Other nineteen historical-source restoration remains .3.2.5/.4.1.
+  Defect: P1 resolved here — the original five-consumer list missed this generic-loop prune read. Direct interface inspection while preparing .9.5 shows the loop retrieves and pins all20 Git patch blobs, including prune. Other nineteen historical-source restoration remains .3.2.5/.4.1.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3.3.9.5.2`
   Status: `pending`
@@ -677,7 +677,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.3.2.3.3.9.5.1` | `pending` | Migrate adjacent preparation's generic prune read before freeze/verifier and archive removal. |
+| 1 | `GENERATED-ARTIFACTS.3.2.3.3.9.5.2` | `pending` | Migrate adjacent freeze/verifier archive custody and the generated manifest path before removal. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -1298,3 +1298,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION / FOCUSED CHECK** — canonical check_script_controls --run test_prune_archive_source.py consumes0/four tests OK: actual consumer/source regeneration and exact archive materialization/idempotent reuse, changed existing-byte preservation, four copied custody faults plus linked source/destination/source-path/altered-byte refusals, unqualified reconstruction failure/fresh-receipt guard, actual CLI dispatch bypasses full build and conflicting modes refuse2. Actual canonical preparer --source-only with old archive physically absent consumes0; JSON stdout equals the saved source receipt. The actual materializer creates and re-verifies all26036 bytes SHA256b943b62f1fe6c56ff02c361ec5acb9c7ee59bcc29c6791c02c4b60b81875c760 equal to the HEAD-verified original; all six native Git exits0. Complete actual commands/results/receipts: target/prune-repair-source-migration-mqpqpzsf/native.json and source.json. No implementation edit follows these checks.
 - [x] **LOCKSTEP / CUSTODY** — tree/index and MEMORY advance to .3.2.3.3.9.5.1. The full preparer no longer reads the specific prune patch blob; other historical retrieval remains explicitly owned. Follow-on interface inspection finds another prune read in adjacent_prepare's generic archive loop and a verifier source-path manifest assumption; .9.5.1/.9.5.2 now own and schedule those repairs before archive removal. Old tracked archive/expectation inputs are unchanged; all new outputs/receipts/logs stay ignored on this volume. No memory-intensive job, PG, VM or provider work; all own children consumed. Mandatory staged review/artifact/hooks/brief-clear boundary precedes adjacent-freeze migration.
 - Commit: REASONBRAID-POLICY-0042 (leaf GENERATED-ARTIFACTS.3.2.3.3.9.4).
+
+
+## Change record — GENERATED-ARTIFACTS.3.2.3.3.9.5.1
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0043 | Regenerate adjacent preparation's prune archive without weakening its historical bank
+- Behavior: Exclude the specific prune name from the generic historical Git-blob loop before retrieval. Replace that entry with a freshly reconstructed guarded target archive and explicit archive-source fingerprints while retaining20 archive records. Add current --source-only preparation with fresh ignored JSON custody. Current book/canonical instructions distinguish this source-only result from the historical full bank.
+- Limits: Original own-source/archive mechanics only; no Rust compilation, PostgreSQL, production mutation, fresh native input bank or full historical replay. Full mode retains source519, nineteen other archives, focused signoff and prior220 source/name/raw requirements. Those historical retrieval/build prerequisites remain .3.2.5/.4.1; freezer/manifest verifier .9.5.2 follows before archive removal. No publication/history rewrite.
+- Documentation: current
+- [x] **REPRODUCE / ROOT CAUSE** — actual interface inspection finds prune_adjacent_prepare's generic twenty-archive loop retrieves the prune generated blob even though its name was absent from the initial five-consumer search. The full adjacent bank depends on earlier native/raw metadata and cannot honestly be recreated by source mechanics alone. Own P1 and split .9.5 before edits; replace only the specific blob while preserving full qualification prerequisites.
+- [x] **FIX / ADDRESSED** — archive_inputs first requires unique original20 membership with exactly one prune name, reads only the nineteen other historical entries, regenerates/materializes prune through the shared source helper and replaces its metadata entry with an ignored target path. Full source bank records the explicit archive/source identities; all prior input/raw/name checks remain unchanged. --source-only calls the same reconstruction without invoking full-bank preparation. Old source/native banks remain immutable; the following freezer/verifier leaf consumes the new format.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical check_script_controls --run test_prune_archive_source.py consumes0/six tests OK: prior real source/materialization/custody/failure/CLI controls plus controlled metadata transport proving exactly19 historical reads and zero prune-blob reads, real native prune reconstruction/materialization within that control,20 resulting entries/exact archive/source pins, duplicate/missing-prune membership refusals and source CLI bypass of full-bank preparation. The nineteen transport entries are synthetic controls, not a historical replay. Actual canonical adjacent preparer --source-only with old archive physically absent consumes0; JSON stdout equals its saved receipt, all26036 archive bytes SHA256b943b62f1fe6c56ff02c361ec5acb9c7ee59bcc29c6791c02c4b60b81875c760 equal the HEAD-verified original and all six native Git exits0. Complete actual commands/results/receipts: target/prune-adjacent-source-migration-_p7xrst0/native.json and source.json. No implementation edit follows these checks.
+- [x] **LOCKSTEP / CUSTODY** — tree/index and MEMORY advance to .3.2.3.3.9.5.2. The adjacent preparer no longer reads the specific prune blob; other historical inputs remain explicitly owned. Old tracked archive/expectation inputs stay unchanged; all new outputs/receipts/logs remain ignored on this volume. No memory-intensive job, PG, VM or provider work; all own children consumed. Mandatory staged review/artifact/hooks/brief-clear boundary precedes freezer/verifier migration.
+- Commit: REASONBRAID-POLICY-0043 (leaf GENERATED-ARTIFACTS.3.2.3.3.9.5.1).

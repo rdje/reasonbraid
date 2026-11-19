@@ -2063,6 +2063,8 @@ requires an explicit task-owned review and a new work unit. A new marker needs
 its new staged owning record and binds only the exact index; full history is
 required, and unavailable provenance refuses. Diagnostic `--export` writes both
 inventories under ignored `target/source-reviews/` and changes no review.
+The node build independently derives these reviewed contracts into Cargo's
+ignored output directory; see [building](annex-building.md#repository-local-development-and-verification).
 The checker reuses the existing flat-import reader, which refuses
 untracked local inputs, relative/local package imports and direct dynamic or
 reflective import/execution forms requiring further review. Original bounded
@@ -4558,8 +4560,8 @@ The independent check requires the completed original claim and rechecks after
 its own await. No storage mutex spans a wait. Terminal source guards contain no
 Host, key or native-job backreference.
 
-The fixed Rust source-custody guard still embeds the closed
-`.doctrine/mailbox_source_worker_sources.json` contract for the actual
+The fixed Rust source-custody guard embeds the closed, build-generated
+`mailbox_source_worker_sources.json` contract for the actual
 `harness_mailbox_source_worker.py` import closure:50 files/370,527 bytes and the
 same317-entry search namespace. At the static-review migration, the preparation
 record contains107 files/995,899 bytes. Their49 shared files retain identical hashes; the source
@@ -4569,10 +4571,12 @@ they accept no caller record/entrypoint. Complete byte/hash checks, read-only/
 CLOEXEC descriptors, same-volume/name/stamp/ACL checks and namespace pinning use
 the existing physical guard. The required static checker now derives both
 comparisons from authored review markers and Git sources, independently of the
-JSON inputs. Nine focused controls and exact reproduction of both inventories
-pass. Their embedded build-contract migration is next; the two original JSON
-inputs remain present until that cold build recipe is verified and they can be
-untracked. Static review changes grant no runtime authority or new qualification.
+JSON outputs. The build generator validates those same reviews before encoding
+either fixed compiled contract under Cargo's ignored output directory. It keeps
+the two entrypoints and scopes distinct, refuses unreviewed source/namespace or
+selector drift, and requires complete Git provenance. The old `.doctrine/` JSON
+paths are unnecessary for compilation. Static review and build generation grant
+no runtime authority or new qualification.
 
 Seven source-record controls and five focused native source-guard tests pass,
 including actual installed main custody, expired cuts, record substitution and

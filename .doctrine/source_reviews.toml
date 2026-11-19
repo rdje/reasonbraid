@@ -1,13 +1,9 @@
 # Authored review decisions. Fingerprints and namespaces are derived, never saved here.
 version = 1
-guest_action = "REASONBRAID-POLICY-0011"
-mailbox_worker = "REASONBRAID-POLICY-0012"
-mailbox_source_worker = "REASONBRAID-POLICY-0012"
+guest_action = "REASONBRAID-POLICY-0013"
+mailbox_worker = "REASONBRAID-POLICY-0013"
+mailbox_source_worker = "REASONBRAID-POLICY-0013"
 
-[reviews.REASONBRAID-POLICY-0011]
-leaf = "GENERATED-ARTIFACTS.3.1.1"
-reason = "Replace the static premise snapshot with source-derived comparison. Selected runtime/corpus inputs are unchanged; this is no new runtime qualification or permission."
-
-[reviews.REASONBRAID-POLICY-0012]
-leaf = "GENERATED-ARTIFACTS.3.1.2"
-reason = "Migrate both static mailbox review alarms to authored baselines while preserving their distinct source closures, complete search namespace and exact runtime snapshot inputs. Embedded build-contract migration follows separately."
+[reviews.REASONBRAID-POLICY-0013]
+leaf = "GENERATED-ARTIFACTS.3.1.3"
+reason = "Generate both unchanged mailbox custody inventories from reviewed authored sources during the node build. Review the generator, selector instruments, build script and fixed include destinations; retain all physical runtime checks. This renews static review only, with no runtime qualification or authority."

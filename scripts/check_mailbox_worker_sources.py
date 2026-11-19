@@ -29,7 +29,8 @@ MAX_RECORD_BYTES = 262_144
 IGNORED_NAMESPACE = ('scripts/__pycache__', 'scripts/__pycache__/',
                      'scripts/.DS_Store', 'scripts/.DS_Store/')
 REVIEW_INSTRUMENTS = ('scripts/check_mailbox_worker_sources.py',
-                      'scripts/check_guest_action_premises.py', '.githooks/check_source_reviews.py')
+                      'scripts/check_guest_action_premises.py', '.githooks/check_source_reviews.py',
+                      '.githooks/generate_mailbox_sources.py', 'crates/reasonbraid-node/build.rs')
 
 
 def snapshot(inventory, tracked, read):

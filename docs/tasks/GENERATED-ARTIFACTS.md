@@ -191,7 +191,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     records too. Directory names or extensions alone do not authorize deletion.
 
 - ID: `GENERATED-ARTIFACTS.3.1`
-  Status: `active`
+  Status: `done`
   Goal: replace the three generated source-fingerprint records with authored
     scoped review metadata and comparisons derived from versioned sources.
     Preserve source/namespace/import/identity checks and static-only limits;
@@ -227,7 +227,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     migration can preserve their exact runtime inputs and existing JSON bytes.
 
 - ID: `GENERATED-ARTIFACTS.3.1.3`
-  Status: `pending`
+  Status: `done`
   Goal: replace both node compile-time JSON includes with ignored build-time
     generation from the explicitly reviewed mailbox sources, preserving every
     original physical file/hash/namespace/fixed-constructor guard. Verify cold
@@ -322,7 +322,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.3.1.3` | `pending` | Generate embedded mailbox contracts during the build without weakening source custody. |
+| 1 | `GENERATED-ARTIFACTS.3.2` | `pending` | Classify remaining proof/capture/report producers and migrate confirmed outputs. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -543,3 +543,20 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **REGENERATION / DATA** — canonical check_mailbox_worker_sources.py --export returns native0. Both complete reports equal their original JSON bytes: preparation107 sources/995,899 source bytes/30,401 encoded bytes; consumer50/370,527/21,463;317 namespace entries in each. The tracked compiled inputs stay exactly unchanged. Full export log/native result/comparison: target/mailbox-source-review_2026-11-19/focused-mndwkdik/export.log, export-native.json and comparison.json. Outputs stay ignored; no new snapshots are staged. With both mailbox JSON inputs temporarily absent, the actual staged guest and mailbox gates each return native0; cold-results.json and both checker cold logs in the same evidence directory retain the result. Restore and verify both exact original compiled inputs in finally before proceeding. Complete-index artifact check returns0; no unstaged authored changes remain.
 - [x] **LOCKSTEP / CUSTODY** — advance tree/frontier, MEMORY.md and task index to3.1.3; update both mailbox chapter sections and the authored-baseline decision. Correct the chapter's stale994,591 preparation-byte count against the exact current995,899-byte inventory, retaining its historical native scope/limits. No material/Rust/VM/provider jobs or quiet window; all own subprocesses are consumed and local evidence stays on this volume. Normal commit/empty brief/clean-tree boundary precedes the build-consumer repair. No push/history rewrite.
 - Commit: REASONBRAID-POLICY-0012 (leaf GENERATED-ARTIFACTS.3.1.2).
+
+
+## Change record — GENERATED-ARTIFACTS.3.1.3
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0013 | Generate reviewed mailbox custody contracts during the node build
+- Behavior: Replace the two compile-time snapshot paths with build outputs derived from authored reviewed sources; preserve fixed runtime constructors and physical custody predicates.
+- Limits: Cold output generation and focused native custody controls only; existing dependency/compiler caches remain. No runtime admission, VM/provider, full checkpoint or remote qualification. Parsed Ruby YAML confirms all four Rust checkouts request full history; actual remote execution remains .6. History remediation and remaining output classification are still required; node warning repair remains .6.1.
+- Documentation: current
+- Review scope: node build.rs and the two include destinations; Python generator and its fixed selector instruments. Both existing mailbox inventories must reproduce exactly. Renew the guest static review because its owned node build/input sources change, with no runtime grant. Retain original snapshots locally; remove tracking only after cold compilation and actual focused custody/falsifier tests pass.
+- [x] **REPRODUCE / ISSUE** — sources/files.rs embeds both tracked generated .doctrine JSON maps; build.rs previously declares migrations only, so deleting outputs would fail cold compilation. Verify each original byte against HEAD before moving it into ignored target/mailbox-source-review_2026-11-19/focused-rp0txmjj/originals/ and leaving both old paths absent for compilation.
+- [x] **ROOT CAUSE (WHY + WHERE)** — generated source fingerprints were treated as authored compile inputs. Use the existing immutable Git review and bounded import walker, compare actual files and all selector instruments, then encode the reviewed contract. Merely snapshotting the current checkout would bless unreviewed changes. The new generator and build.rs join the reviewed instruments, and a task-owned static review covers the changed node build/include paths without conferring runtime authority.
+- [x] **FIX / ADDRESSED** — build.rs enters the canonical Python environment and generates both fixed OUT_DIR contracts. Keep every existing Rust parser/constructor/file/hash/namespace/cut predicate unchanged. Outputs stay beneath ignored target, reject links/volume or nested-repository escapes, and replace entries without following existing file links. Cargo observes sources, namespace, policy, instruments and actual Git/worktree/common metadata. Require full Git history in every Rust workflow checkout because ordinary shallow jobs cannot resolve authored reviews. Ignore/untrack the two old snapshot paths.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical project_env check_script_controls.py --run test_generate_mailbox_sources.py: native0, unittest5 OK; --run test_mailbox_worker_sources.py: native0, unittest9 OK. Canonical cargo test --locked with profile.test.codegen-units=4, node/core codegen2, package reasonbraid-node -j1 --lib node::mailbox::host::startup::sources::files::tests:: -- --test-threads=1 --nocapture: native0, 5 passed, 0 failed/ignored, 336 filtered. Both old JSON paths remain absent throughout; actual preparation/source-main read-only/CLOEXEC custody, expired cuts, record substitution and replacement/link/mode/namespace/descriptor falsifiers pass. Native log/command/status: target/mailbox-source-review_2026-11-19/focused-rp0txmjj/rust-custody.log and rust-native.json.
+- [x] **FALSIFICATION / REGENERATION** — real Git fixtures demonstrate new indexed and committed review builds, distinct cold outputs, staged/unstaged source drift, untracked/tracked namespace drift, selector/generator edits and a new explicit owning review. Drift leaves prior outputs unchanged and no cold output is created when review resolution refuses; unstaged policy refuses. Output traversal/link/nested-Git cases refuse. Actual canonical generator returns native0 and reproduces both complete original inventories byte-for-byte; generate.log and generate-native.json retain the direct result. Existing provenance controls own the underlying shallow/missing-blob logic.
+- [x] **RAM / CUSTODY** — native direct sysctl reports24GiB; three fresh vm_stat samples admit at least9,889,693,696 bytes available, above8GiB expected6+reserve2. One own material job, Cargo-j1/codegen4/node+core2/test threads1. Five trend samples peak64.093% used; native0, no intervention or quiet window. A subprocess sysctl attempt was refused by this environment and proves no RAM value; reuse the actual direct result with fresh vm_stat samples. All own jobs are consumed; generated maps/logs/fixtures remain ignored on this volume.
+- [x] **LOCKSTEP** — close3.1, advance tree/index and MEMORY.md to3.2; update messages/building chapters and the authored-baseline decision. Static alarms, cold build and focused actual custody pass without generated JSON inputs. Full/remote qualification remains6 after response/proof/history repair. Review complete staged diff and index-artifact gate, then normal commit/empty brief/clean-tree boundary before the next slice. No push/history rewrite.
+- Commit: REASONBRAID-POLICY-0013 (leaf GENERATED-ARTIFACTS.3.1.3).

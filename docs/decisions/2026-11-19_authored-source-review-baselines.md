@@ -50,8 +50,12 @@ instrument declarations are recovered as literal data from the reviewed checker.
 Diagnostic exports reproduce both existing inventories exactly; their static
 checks no longer consume JSON files.
 
-Those two maps also serve as compiled runtime source-custody contracts. The
-build-consumer migration remains3.1.3: preserve every distinct closure and
-fixed-constructor/file/hash/namespace guard. The original embedded inputs remain
-until the cold build recipe is verified. Do not replace them with an
-automatically accepted current-source snapshot or imply new runtime evidence.
+Those two maps also serve as compiled runtime source-custody contracts. Under
+3.1.3 the node build generates them through the canonical Python launcher into
+Cargo's ignored output directory. The generator validates both immutable reviews
+against actual source bytes and every selector instrument before encoding either
+contract. Its own source and build.rs are reviewed instruments too. Source files,
+search namespace, policy and Git metadata trigger regeneration; unreviewed input
+or missing/shallow provenance refuses the build. Fixed constructors and all
+file/hash/namespace guards remain unchanged. No generated snapshot becomes a
+review input and no runtime qualification or permission follows from generation.

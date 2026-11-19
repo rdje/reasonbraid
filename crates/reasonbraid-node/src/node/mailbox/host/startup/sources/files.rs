@@ -10,11 +10,13 @@ use rustix::io::{fcntl_getfd, FdFlags};
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 
-const RECORD: &str = include_str!("../../../../../../../../.doctrine/mailbox_worker_sources.json");
+const RECORD: &str = include_str!(concat!(env!("OUT_DIR"), "/mailbox_worker_sources.json"));
 const SCRIPT: &str = "scripts/harness_mailbox_worker.py";
 const SCOPE: &str = "unselected-mailbox-worker-flat-source-review";
-const CONSUMER_RECORD: &str =
-    include_str!("../../../../../../../../.doctrine/mailbox_source_worker_sources.json");
+const CONSUMER_RECORD: &str = include_str!(concat!(
+    env!("OUT_DIR"),
+    "/mailbox_source_worker_sources.json"
+));
 const CONSUMER_SCRIPT: &str = "scripts/harness_mailbox_source_worker.py";
 const CONSUMER_SCOPE: &str = "unselected-mailbox-source-main-flat-source-review";
 const MAX_FILES: usize = 128;

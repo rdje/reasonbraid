@@ -60,12 +60,25 @@ contract check. Actual521c9c30 checkout/upload steps and complete artifacts
 pass on runner2.338.2, and paginated annotations contain no Node20 deprecation.
 Later workflow changes still require their own actual remote qualification.
 
-Development now requires Python 3.11+ and an installed toolchain matching
+Development now requires Python 3.11+, Git with complete local history, and an installed toolchain matching
 `rust-toolchain.toml`. Makefile build/check/dev/book commands use
 `scripts/project_env.py` to derive writable stores from the current repository.
 Build output stays in `target/`; Cargo packages, temporary files, XDG data and CLI
 state live under ignored `.project-data/`. A symlink or volume escape in those
 store paths is refused. Moving the checkout does not require editing saved paths.
+
+The node build derives its two fixed mailbox source-custody contracts from the
+authored reviews in `.doctrine/source_reviews.toml`. No generated JSON input is
+needed in a fresh checkout. `build.rs` calls the generator through the canonical
+Python launcher and writes only into Cargo's ignored output directory under
+`target/`. Actual source bytes, both distinct import closures, complete search
+namespace and selector instruments must match their reviewed sources; an
+unreviewed change, shallow clone or unavailable historical source refuses the
+build. A source archive without Git provenance is insufficient. Build dependency
+tracking includes source files, the search namespace, review policy, instruments
+and Git metadata (including worktree/common metadata as read-only inputs).
+All Rust workflow jobs fetch full history for these builds. This generation
+preserves runtime file/hash/namespace guards and grants no runtime permission.
 
 On macOS the launcher also prepends the selected toolchain's `lib/` directory
 to `DYLD_FALLBACK_LIBRARY_PATH`. This lets its `rust-objcopy` load the same

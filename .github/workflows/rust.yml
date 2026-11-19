@@ -18,6 +18,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Check workspace with local compiler and stores
         run: |
           python3 -B scripts/ci_env.py --rust -- bash -euo pipefail <<'CHECKS'
@@ -76,6 +77,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Check Python controls and full owned PostgreSQL collection
         run: |
           python3 -B scripts/ci_env.py --rust -- bash -euo pipefail <<'CHECKS'
@@ -139,6 +141,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Build linked book and API reference with a pinned local renderer
         run: |
           python3 -B scripts/ci_env.py --rust -- bash -euo pipefail <<'CHECKS'

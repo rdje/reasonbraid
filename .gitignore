@@ -15,6 +15,8 @@ git_message_brief.txt
 /docs/book/src/recent-changes.md
 # Derived static source fingerprints; authored review decisions are the inputs.
 /.doctrine/guest_action_premises.json
+/.doctrine/mailbox_worker_sources.json
+/.doctrine/mailbox_source_worker_sources.json
 # Current core schema exports; authored wire types and contract tests are sources.
 /crates/reasonbraid-core/schema/command-envelope.schema.json
 /crates/reasonbraid-core/schema/committed-event.schema.json

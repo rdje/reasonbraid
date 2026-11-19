@@ -35,10 +35,10 @@ generated file authored. The reviewed ten-file disposition and producer/consumer
 owners are in
 `docs/decisions/2026-11-19_expected-result-oracles-and-derived-populations.md`
 under GENERATED-ARTIFACTS.3.2.4. Plain-replay, both duplicate-replay catalogs,
-both prune catalogs, adjudication, adjacent and both prune-window repair catalogs
-are now untracked/ignored after checked producer/consumer migration; the original
-window catalog migration remains pending. No catalog is relabelled or
-renamed to retain generated membership in Git.
+both prune catalogs, adjudication, adjacent, the original window and both
+prune-window repair catalogs are now untracked/ignored after checked producer/
+consumer migration. All ten reviewed catalog outputs are removed. No catalog is
+relabelled or renamed to retain generated membership in Git.
 
 Derived documentation keeps its existing local paths for reader and mdBook
 compatibility, but those paths are ignored and untracked:

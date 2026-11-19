@@ -1,7 +1,7 @@
 # Expected-result oracles and derived populations
 
 - Date: 2026-11-19
-- Status: source foundation complete; plain replay, both duplicate replay catalogs, both prune catalogs, adjudication, both prune-window repair catalogs and adjacent catalog untracked after focused producer/consumer checks; original window catalog pending; full historical verification remains separately owned
+- Status: all ten reviewed catalog outputs untracked/ignored after focused producer/consumer and permanent-absence checks; authored judgments and recipes retained; full historical verification remains separately owned
 - Owner: GENERATED-ARTIFACTS.3.2.4
 - Authority: GENERATED_ARTIFACTS.md; director's source-only rule
 
@@ -37,7 +37,7 @@ Introducing units are historical provenance, not fresh qualification.
 | duplicate_replay_repaired_expected_results.json | R0756 | 80 names; authored all-pass rule. Documented reader uses13/15 checked source custody, prune consumers22/24; catalog untracked/ignored after permanent-absence checks. | .4.4.3.2 complete with focused checks; historical replay .4.1 |
 | prune_baseline_expected_results.json | DOC0299 | 84 names; two failure judgments/order preserved. Repair bank/qualifier22/27 and retained controls16/23 use checked source custody; test uses a fresh original pair. Catalog untracked/ignored after permanent-absence closure. | .4.4.3.3.2 complete with focused checks; historical replay .4.1 |
 | prune_repaired_expected_results.json | R0757 | 87 names; all-pass rule preserved. Documented retained reader/repair consumers22/27 and adjudication predecessor26/28 use checked custody; catalog untracked/ignored after permanent-absence closure. | .4.4.3.3 complete with focused checks; historical replay .4.1 |
-| prune_window_expected.json | DOC0302 | 19 names; preserve duration/date overflow and unsupported-store failures among the original seven window cases. | .4.4.1, .4.4.3 |
+| prune_window_expected.json | DOC0302 | 19 names/1114 bytes; three authored duration/date/store failure judgments and original order preserved. Checked expectations21/24 bind all five consumers; retained16/24 preserves seven states/15 faults. Catalog untracked/ignored after permanent-absence checks. | .4.4.3.4 complete with focused source/retained/frozen checks; historical replay .4.1 |
 | adjudication_repaired_expected_results.json | R0759 | Historical fixture writer combines87 prior names and seven promoted/Shared cases into94 expected passes. Maintained writer/controls/PG use the source-derived checked target pair; generated catalog is untracked and ignored. | .4.4.1/.4.2 complete with focused checks; full historical replay remains .4.1 |
 | prune_adjacent_expected_results.json | DOC0301 | Eleven suites/260 names from nine authenticated raw populations and two named source populations; all metadata regenerates exactly. The generated catalog is untracked/ignored after complete scoped producer/consumer closure. | .4.4.2 complete with focused checks/eight permanent-absence commands; historical replay .4.1 |
 | prune_window_repair_expected.json | R0758 | Writer derives PG21/28/87 from named sources/all-pass rules; seal/qualifier/PG collector/retry authenticate checked custody and exact suites. Derived catalog is untracked and ignored. | .4.3 complete with focused checks; historical replay .4.1 |
@@ -53,7 +53,8 @@ Each file has one introducing commit and no later content change in current
 history. Review of introducing Python sources and consumers shows the historical
 adjudication and prune-window writers explicitly serialized derived registries
 beneath docs. The adjudication writer/readers and prune-window writer now use
-checked target custody; prune-window consumer migration remains scheduled.
+checked target custody; all reviewed consumer migrations are complete with
+focused checks.
 The baseline composer likewise derives prune's map. Several
 other flat maps have no retained writer in their introducing changes; their
 canonical records identify frozen native populations. Absence of a maintained
@@ -144,8 +145,8 @@ selector were reproduced and fixed before integration. No controller/Cargo
 invocation or fresh native qualification follows; old banks stay immutable.
 Both repair outputs are untracked and ignored after .4.3.4; actual writer,
 qualifier, both Rust preflights and retained controls pass with permanent absence.
-Only the original window19 map of the ten original catalogs remains tracked,
-owned by .4.4.3.4. Adjacent foundation .4.4.2.1
+All ten reviewed catalogs are now untracked/ignored after checked consumer
+closure, including original window19 under .4.4.3.4. Adjacent foundation .4.4.2.1
 now reproduces the exact23635-byte/260-name plan from nine authenticated raw
 inputs and named DOC0301 source populations (four source files including shared
 support). Fifteen producer sources/26 bound files and canonical paired custody
@@ -208,9 +209,16 @@ permanent absence. Four lifetime/three Shared snapshots and ten copied Shared
 refusals pass under unchanged readers and the full-pinned original raw. Data,
 inner/outer receipts and a private damaged raw copy refuse; old banks stay
 immutable and no fresh native result is claimed.
-Finish .4.4.3.4 for the original window19 map, removing it only after its
-consumer closure. The restored producer must not import an old generated JSON
-blob from Git as its source.
+Original window .4.4.3.4 removes its1114-byte/19-name map after all current
+consumers close. Standalone/source-custody, retained reader, frozen observer and
+final source commands pass with permanent absence. All three authored failures,
+seven original states/15 copied faults, four frozen V1/V2 images/five source
+faults and18 source Git states remain. Expectation custody binds21 sources/24
+files across five complete consumer bridges, retained custody16/24. Physical
+data/pair/self corruption refuses; six historical default entries refuse before
+mutation and54 selected old/source files stay unchanged. Old native banks and
+full historical limits remain strict. The producer reads no old generated JSON
+blob from Git; deletion leaves historical blobs for separately owned remediation.
 
 This classification establishes input/source provenance and reconstruction
 feasibility. It runs no compiler, PostgreSQL fixture, provider or new native

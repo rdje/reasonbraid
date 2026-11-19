@@ -100,7 +100,7 @@ and canonical self; readback rechecks all outcomes. Old banks/reports stay
 immutable. This is retained reader verification only, native_qualification:false,
 with no new compiler/PG/native/closure/full historical join. Original-window
 native-bank custody now uses the separately checked source receipt described
-below; catalog removal remains separately owned.
+below; catalog removal is complete.
 Current command and required retained custody are in the baseline guide.
 
 Checkpoint --expectations-only prepares the19-name/1114-byte source pair with
@@ -113,6 +113,14 @@ Collector validates immediately after bank load, full-bank reader before raw/
 report access, and restore before source/inverse access. Empty source/history/
 producer collections refuse. Old banks lacking the receipt are preserved and
 refuse; this source preparation renews no native or historical proof.
+
+The original19-name/1114-byte catalog is now untracked/ignored after permanent-
+absence checks across all maintained source/readback entries. Checked source
+expectations retain all three authored failures, seven original cases/15 faults,
+four frozen observer forms/five faults and18 source Git states. Six historical
+default entries refuse before mutation, and old custody stays immutable. Current
+commands are in the guide; this closes the reviewed ten catalogs, without a
+new native outcome, historical replay or history purge.
 
 ## Actual result and remaining work
 

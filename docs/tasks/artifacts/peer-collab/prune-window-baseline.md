@@ -48,6 +48,23 @@ overwrite. No Rust compilation, PG launch, full seal or historical native-bank
 replay follows from this mode. Missing/unknown/conflicting command usage exits 2
 without a traceback.
 
+The derived 19-name catalog is untracked and ignored. Regenerate its exact 1,114
+bytes from named DOC0301 sources, the original fixture and three authored failure
+judgments, without retained native input:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/expected_registry_sources.py window-original target/FRESH-prune-window-population/expected.json
+```
+
+Thirteen source producers plus the canonical data/receipt pair bind 15 files.
+The expectation-custody command below additionally authenticates all five
+complete consumer source bridges. The retained reader separately authenticates
+raw/outer/result/tool identities. Five actual source/readback commands pass
+with permanent catalog absence, preserving all seven cases/15 copied refusals,
+four frozen observer images/five faults and18 source Git states. This removes
+the last of the ten reviewed catalog outputs; it renews no native result and
+does not purge old Git blobs. All historical banks stay immutable.
+
 Prepare original-window expectation custody without historical raw input:
 
 ```bash
@@ -72,7 +89,8 @@ restore checks before source reads or inverse writes. Nonempty source/history/
 producer collections remain required. Old banks lacking the new custody refuse
 and are never rewritten. The retained-reader mode remains distinct from
 full native qualification. Observer/final consumer migration is complete;
-catalog removal is separately owned, and full historical retrieval remains unavailable before native replay.
+the catalog is untracked/ignored, and full historical retrieval remains
+unavailable before native replay.
 
 Full seal reconstructs/materializes the executed form under
 `target/peer_prune_window_r0758/archive-source/prune_window_original.patch`, binds
@@ -132,8 +150,7 @@ Existing destinations refuse overwrite; failures stay unqualified. The receipt
 records `native_qualification:false`. No PG/compiler, observer mutation, native
 closure or full historical join runs, and old banks/reports remain immutable.
 The default full-bank reader requires checked source expectations plus every
-original native/current-source prerequisite. Catalog removal remains separately
-owned.
+original native/current-source prerequisite.
 
 Close checks actual stopped-fixture ownership, sampled identities, socket closure
 and positive visibility controls. It preserves failure evidence. Restore uses the

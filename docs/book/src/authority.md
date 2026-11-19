@@ -2089,8 +2089,16 @@ A fresh receipt binds16 producer sources/24 files and records
 `native_qualification:false`; readback rechecks the source, pair, report and
 all outcomes. Existing outputs refuse overwrite and failures stay unqualified.
 Old banks/reports remain unchanged. No PG/compiler, observer mutation, closure
-or full historical join follows. Catalog removal remains separately owned.
-The baseline guide gives required retained inputs.
+or full historical join follows. The baseline guide gives required retained inputs.
+
+The original 19-name catalog is now untracked/ignored. Its three original failure
+judgments remain explicit authored rules; source regeneration reproduces all
+1,114 bytes. Five source/readback entries pass with permanent absence, preserving the
+seven cases/15 faults, four frozen observer forms/five faults and18 source Git
+states. Six historical defaults refuse before mutation; old banks stay immutable.
+This closes all ten reviewed catalogs, with no new native qualification or
+history purge. The guide also provides the standalone window-original source
+profile; use the custody command below for all five complete consumer bridges.
 
 Prepare checked original-window expectations without retained raw input:
 
@@ -2109,8 +2117,8 @@ public replay, and binds the checked receipt plus exact named suite. Existing
 native/replay custody refuses before new preparation. Collector validates before
 setup/launch, the full-bank reader before raw/report access, and restore before
 source/inverse access. Empty source/history/producer collections refuse. Old
-banks lacking checked custody stay immutable and refuse. Catalog removal and
-full historical restoration remain separately owned.
+banks lacking checked custody stay immutable and refuse. Full historical
+restoration remains separately owned.
 
 Normalize the archive into fresh ignored output:
 

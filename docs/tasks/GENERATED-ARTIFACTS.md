@@ -692,20 +692,18 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: actual exact reconstruction passes with permanent absence, no tracked patch remains and canonical/book/task/resume agree; historical RED, focused repair and deferred full qualification remain distinct.
 
 - ID: `GENERATED-ARTIFACTS.3.2.4`
-  Status: `active`
+  Status: `done`
   Goal: classify historical expected-result JSON by its actual author/producer,
     retain hand-authored oracles and migrate derived result outputs/consumers.
-  Defect: P1 scheduled here before publication — adjudication_repair_fixture writes
-    its generated94-name expected map beneath docs; repair PG seal reads that
-    fixed source-path map. Classify the oracle and migrate the actual writer and
-    reader together. The archive family .3.2.3.3.10 preserves source custody first.
-  Defect: P1 scheduled here before publication — prune_window_repair_prepare.expected
-    writes prune_window_repair_expected.json and prune_window_repair_library_expected.json
-    beneath docs, then seal consumes those fixed paths. Its PG map derives prior
-    maps plus two explicit case names; the library map derives297 retained native
-    names plus one explicit range-edge unit. Classify/preserve oracle declarations
-    and required inputs, migrate writer/readers together and verify regeneration;
-    unavailable retained-native population replay remains .4.1, never invented.
+  Defect: P1 resolved by .2 — the historical adjudication fixture wrote its
+    derived94-name map beneath docs and the PG seal read that fixed source path.
+    Current writer/readers use checked source-derived target custody; archive
+    source preservation remains recorded under .3.2.3.3.10.
+  Defect: P1 resolved by .3 — the historical window expectation writer/seal used
+    two fixed docs catalogs, deriving PG cases and297 prior library outcomes
+    plus the new range-edge unit. Current writer/readers use authenticated
+    source/retained-input custody, preserving all oracle declarations. Missing
+    historical-native retrieval remains .4.1 and is never invented.
   Acceptance: producer-backed classification prevents deleting unique oracle data;
     removed outputs have source recipes and focused falsifier controls.
 
@@ -790,7 +788,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Defect: P2 resolved — retained-control readback hashed dictionary insertion order while stdout sorted keys. Actual equal-dictionary reproduction isolates the false refusal. Canonical sorted-key save/readback, parsed-stdout/reordered-dictionary controls and five fresh permanent-absence commands pass; initial failure and corrected final evidence remain ignored under target/prune-window-registry-removal-mxbww3ox/.
 
 - ID: `GENERATED-ARTIFACTS.3.2.4.4`
-  Status: `active`
+  Status: `done`
   Goal: Replace the seven flat catalogs' derived membership and the eleven-suite adjacent plan with authored rules/source or authenticated-prior-input recipes; migrate all remaining consumers before untracking outputs.
   Acceptance: every remaining classification row is either justified authored input or owned/verified output migration with explicit unavailable historical replay; no generated JSON relabelled or renamed to evade the policy.
 
@@ -863,7 +861,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Defect: P2 resolved — targeted current-feature prose scan finds earlier book/guide/canonical-method paragraphs still say downstream selectors remain before removal after .2.2.3.2 completed them; the guide also retains the earlier nineteen-source preparation count. These stale paragraphs misstate current implementation. Corrected them to completed selector custody/current20 sources while documenting catalog removal, preserving historical source/native claims.
 
 - ID: `GENERATED-ARTIFACTS.3.2.4.4.3`
-  Status: `active`
+  Status: `done`
   Goal: Migrate all remaining six flat-map consumers and provenance from stored catalogs to source-derived checked target registries, untracking each only after its actual closure; split producer families before edits.
   Acceptance: affected maintained scoped entries and copied input/registry/custody controls pass, no stored JSON/Git blob input remains, authored outcome rules stay explicit and historical native prerequisites/limits remain strict. Adjudication's seventh map is owned by .4.2.
 
@@ -931,7 +929,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: actual permanent-absence producer/readback/downstream checks pass with exact6632-byte reproduction, all seven lifetime/Shared readbacks retain their predicates, complete deletion is reviewed and no native/history replay is inferred.
 
 - ID: `GENERATED-ARTIFACTS.3.2.4.4.3.4`
-  Status: `active`
+  Status: `done`
   Goal: Migrate the original window19-name reader/checkpoint/observer/final provenance to checked window-original source custody, preserving all three authored failures and source/native/closure contracts, then remove the catalog. Split dependency slices before edits.
   Acceptance: actual bounded current consumers and copied source/map/provenance controls pass without the old map, strict original semantics remain and no current historical/native qualification is fabricated.
 
@@ -951,7 +949,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: actual maintained bounded consumers and focused map/source/inverse/receipt faults pass without the map; old banks/reports/source images stay immutable, all native guards remain and full historical restoration stays .4.1.
 
 - ID: `GENERATED-ARTIFACTS.3.2.4.4.3.4.4`
-  Status: `pending`
+  Status: `done`
   Goal: Remove/ignore original window19 after its reader/checkpoint/collector/observer/final consumers close; update the public original command and source/retained examples and close flat-catalog remediation.
   Acceptance: actual permanent-absence bounded consumers reproduce exact1114 bytes/three judgments and preserve every state/diagnostic/source/native/closure predicate; complete deletion equals independent witnesses and all authored inputs/recipes remain. No fresh native/history qualification.
 
@@ -1075,7 +1073,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.3.2.4.4.3.4.4` | `pending` | Remove/ignore final window19 catalog after all current consumer/source bridges pass; checked expectations21/24 and retained16/24 preserve all native/frozen/closure boundaries. |
+| 1 | `GENERATED-ARTIFACTS.3.2.5` | `pending` | Classify remaining tracked artifacts across all formats and split producer repairs before edits. All ten reviewed catalogs removed after source/consumer closure; historical retrieval and full verification remain separately owned. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -2411,3 +2409,15 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION / FOCUSED CHECK** — canonical test_prune_window_original_expectations.py consumes0, eight controls OK35.243s. Preserve all prior source/pair/collector/checkpoint/reader/native refusal controls; add complete historical source/guard/map injection/state/body/native consumed-exit/closure/frozen inverse/existing evidence and rebound entry faults, plus real missing-custody refusal before mutation for both consumers. Only the observer's first frozen source precondition is controlled to reach the next real bank guard, with no source write/native execution or fabricated qualification. Directly affected final nine controls consume0/2.018s and frozen-observer seven controls consume0/.457s, retaining all exact four images/five frozen faults,18 public Git states and historical source/native/six-fault boundaries. No implementation edit follows these runs.
 - [x] **ACTUAL BOUNDED ENTRY / LOCKSTEP** — target/window-observer-expectations-frrschu5/ temporarily removes only the catalog into ignored same-volume custody, restores identical bytes in finally and runs actual expectation, observer source, final source and retained reader entries. All four consume0 while absent: exact1114B SHA2562f37df9832c3f6f1cc312d5f2cd93609ea3324af239f65d89d58d9e4cf50b698/19 names/three failures,21/24 verified custody across five contracts, all four frozen images/five faults,18 final source Git states and seven retained cases/15 faults. Default historical correction consumes1 on exact frozen V1 prerequisite; default final consumes1 preserving existing final evidence. All35 selected old custody/current reader/checkpoint files remain full-pin unchanged. Runtime filename scan now finds only nonexecuted AST seam declarations. Guide/canonical method/book/tree/index/MEMORY advance to .3.4.4 after complete staged review, acceptance/artifact/normal hooks and brief-clear/clean boundary. No cross-repository write or memory-intensive job.
 - Commit: REASONBRAID-POLICY-0097 (leaf GENERATED-ARTIFACTS.3.2.4.4.3.4.3).
+
+## Change record — GENERATED-ARTIFACTS.3.2.4.4.3.4.4
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0098 | Remove the final reviewed original-window catalog after permanent-absence closure
+- Behavior: Remove/ignore the derived19-name/1114-byte catalog after all current source/reader/native-provenance consumers migrate. Preserve three authored failure judgments, original order and exact serialization through named DOC0301/fixture source rules. Document standalone window-original regeneration plus checked expectation and retained/frozen/final commands. Close original-window/flat-map/ten-catalog parents and advance to remaining-format census .3.2.5.
+- Limits: Focused source/retained/source mechanics and early native refusal only; no new compiler/PG/native result, full current/historical bank qualification, historical observer mutation/final join or history purge. Old banks/raw/reports/readers stay immutable. Historical retrieval/remediation .4.1/.4, other formats, strictness and full verification remain owned before publication.
+- Documentation: current
+- [x] **ROOT CAUSE / REPRODUCE** — complete current-consumer migration leaves only profile/classification labels and nonexecuted AST seam declarations naming the catalog. Retained19 outcomes, three authored failures and all1114 serialized bytes already derive independently from named own Rust/fixture sources. Capture independent HEAD/worktree witnesses and compare the prior actual catalog-absent witness before removal; all three agree on full identity. This catalog is the last of the ten reviewed JSON outputs, not a unique authored oracle.
+- [x] **FIX / ADDRESSED** — remove only the catalog, add its exact ignore destination and retain every authored source/recipe/reader/outcome declaration. Baseline guide documents the public window-original source command with13-source/15-file pair and preserves checked21/24 expectation plus16/24 retained custody. Mark the parent defect notes resolved with their historical causes retained. Canonical policy/classification/method/book now agree all ten reviewed outputs are untracked/ignored, with no old JSON blob producer input or native/history qualification inferred. Full historical/native/frozen source/closure guards remain intact.
+- [x] **NO REGRESSION / FOCUSED CHECK** — actual driver target/window-original-removal-_fz_nhsl/ runs canonical standalone source producer and extracts four real guide commands, substituting only fresh target destinations. All five consume0 with permanent absence: standalone and custody reproduce exact1114B SHA2562f37df9832c3f6f1cc312d5f2cd93609ea3324af239f65d89d58d9e4cf50b698/19 names/three failures,21 source/24 checked files, retained16/24 all7 cases/15 faults, exact four frozen images/five faults and18 actual successful public Git source operations. Collector/full-bank reader/restore/seal/default observer/default final each consume1 on their declared missing-custody/existing-native/frozen-V1/existing-final prerequisite, no success stdout or mutation. Physically changed data/paired/outer receipt bytes each refuse; restore private outputs and reverify both custody families. All54 selected historical/source files remain full-pin unchanged. Python implementation stays unchanged, so no broad/regression matrix is repeated.
+- [x] **STAGED REMOVAL / LOCKSTEP** — reconstruct/review all21 removed lines against HEAD and independent HEAD/worktree witnesses: exact bytes/full SHA, deleted100644 mode/no additions. Destination stays absent/untracked and its exact ignore rule matches; all ten reviewed catalog paths are absent from the index. Close .3.4/.4.3/.4/top3.2.4 parents and advance tree/index/MEMORY to .3.2.5 after complete staged authored review, acceptance/artifact/normal hooks and brief-clear/clean boundary. No cross-repository write or memory-intensive job.
+- Commit: REASONBRAID-POLICY-0098 (leaf GENERATED-ARTIFACTS.3.2.4.4.3.4.4).

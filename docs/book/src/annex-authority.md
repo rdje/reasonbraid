@@ -386,17 +386,25 @@ measurements. The current method and every difference are recorded in
 [the authority chapter](authority.md#reading-the-route-admission-census) explains
 its limits and commands.
 
-The shared-registry write census likewise preserves 43 writer routes while
-correcting its namespaces. Five macro-generated evaluation wrappers now use the
+R0724's shared-registry write census preserves its historical 43 writer routes
+while correcting namespaces. Five macro-generated evaluation wrappers use the
 labelled module-reach over-approximation; resolver registration becomes precisely
-reachable. The current precise count is 22, including 9 identity-only writers
-across 10 site-global tables, with zero unadjudicated tables. Neither a site-global
-schema nor this lexical census alone establishes a disclosure defect.
+reachable. R1119 then adds the site-authority Handle-grant audit route. The
+current fixed baseline has 44 writer routes, 23 reached by the precise walk,
+including 9 identity-only writers across 10 site-global tables, with zero
+unadjudicated tables. Neither a site-global schema nor this lexical census alone
+establishes a disclosure defect.
 
 The read-reach census retains the same 31 tables and tenant derivations. The
 recruitment-offer readers only reorder after relocation; responses gains an
 internal call-keyed joiner probe and guarded recheck. These source measurements
 add no public disclosure guarantee; hidden-call answers remain owned by `.3.10`.
+Both drift gates reconstruct fixed R1130/read and R1119/write epochs from
+checked authored Rust/SQL sources using pinned current detectors. Generated TSV
+baselines are removed/ignored; the authored scope judgments remain in
+`docs/registry_baseline_adjudications.md`. Default missing source refuses.
+The reader scan misses runtime-built SQL and does not prove predicate correctness;
+its controls check named lexical examples, not the absence of all such queries.
 
 Fixture cleanup retains the persistent `tenant_authority_guards` keys defined
 by migration0056. They carry no identity, grant or domain payload and must

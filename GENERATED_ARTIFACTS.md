@@ -55,18 +55,23 @@ The provider checks the full unit-plus-leaf subject and complete authored source
 identity, then parses the eight literal commands without executing old Python.
 Missing or ambiguous source refuses; a bare work-unit name is not globally unique.
 
-Two further confirmed outputs remain scheduled under
-`GENERATED-ARTIFACTS.3.2.5.3`: registry read-reach/shared-write baselines. Their
-exact bodies reproduce from mechanical source censuses. Preserve adjudicated
-source epochs, migrate actual readers and drift guards, then remove the outputs. Never derive a drift baseline from the current
-candidate and silently approve it. The fixed-source foundation is implemented:
-`python3 -B scripts/project_env.py python3 -B scripts/registry_baseline_source.py read`
-(or `write`) reproduces the adjudicated R1130/R1119 rows from authenticated own
-Rust/SQL Git sources using pinned current detectors. Full history is required;
-no historical Python or TSV blob executes or supplies the generated rows. Both
-actual default gate migrations and output removals remain immediately owned by
-`.3.2.5.3.2`. A repair owner is not an exemption; publication
-remains held until these migrations and history review complete. File-termination
+Both registry read-reach/shared-write baseline TSVs are now untracked/ignored
+through `GENERATED-ARTIFACTS.3.2.5.3`. Their default drift gates reconstruct the
+fixed adjudicated R1130/read and R1119/write Rust/SQL epochs using six pinned
+current detectors. They never take the candidate as its own baseline. Full
+history is required; historical Python and TSV blobs are not producer inputs.
+Missing/ambiguous/changed source and exact-set drift refuse, including a
+same-count changed row. Explicit local comparison arguments remain controlled
+programmatic seams; the CLI always requires the fixed source.
+
+Regenerate rows with the canonical launcher and
+`scripts/registry_baseline_source.py read` (or `write`); keep any saved stdout
+under ignored `target/`. Every authored comment/judgment from the old TSVs
+remains canonical prose in `docs/registry_baseline_adjudications.md`. Dated
+historical counts are not new replay evidence. All three mechanical outputs
+identified by the bounded remaining-format census are now removed. Earlier
+source epochs and unpublished artifact blobs remain owned by `.4.1`/`.4` before
+publication; published history rewriting requires explicit coordination. File-termination
 exceptions apply only to authored input contracts, never generated outputs.
 
 Derived documentation keeps its existing local paths for reader and mdBook

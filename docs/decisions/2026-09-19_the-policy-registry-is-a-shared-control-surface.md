@@ -63,7 +63,11 @@ python3 -B scripts/census_registry_read_reach.py --self-test
 It reuses `census_get_route_binding.tenant_dimensioned_tables()` and
 `census_shared_registry_writes.collect()` rather than re-deriving either, so
 there is one answer to *does this table carry a tenant dimension*, not two that
-can drift. The set is pinned in `.doctrine/registry_read_reach_baseline.tsv`.
+can drift. The current gate reconstructs the fixed adjudicated R1130 Rust/SQL source
+epoch through `scripts/registry_baseline_source.py`, with pinned current
+detectors. The generated TSV is removed/ignored; its authored comments remain
+in `docs/registry_baseline_adjudications.md`. Missing source and exact-set drift
+refuse. This storage change adds no runtime or historical replay qualification.
 
 ⛔ **It classifies nothing.** Whether a row is evidence or control is a judgement
 about what a decision MEANS; a script that guessed it would repeat `.11.14`'s

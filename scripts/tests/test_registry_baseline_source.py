@@ -3,6 +3,8 @@ census_registry_read_reach.py, census_shared_registry_writes.py and
 census_get_route_binding.py. These execute no historical Python or native work.
 """
 from pathlib import Path
+from contextlib import redirect_stderr, redirect_stdout
+import io
 import subprocess
 import sys
 import tempfile
@@ -17,6 +19,18 @@ import census_shared_registry_writes as writes
 
 
 class RegistryBaselineSource(unittest.TestCase):
+    READ_ROW = {'table': 'probe', 'tenant_derivation': None,
+                'readers': [{'fn': 'reader', 'tenant_predicate': False}]}
+    WRITE_ROW = {'route': 'POST /control', 'admission': 'identity only',
+                 'site_global': ['probe'], 'arm': 'walk', 'verdict': 'site-global',
+                 'file': 'control.rs', 'unknown': []}
+
+    def quiet_check(self, function, *arguments):
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with redirect_stdout(stdout), redirect_stderr(stderr):
+            result = function(*arguments)
+        return result, stdout.getvalue() + stderr.getvalue()
+
     @classmethod
     def setUpClass(cls):
         original_read = Path.read_text
@@ -169,6 +183,69 @@ class RegistryBaselineSource(unittest.TestCase):
         tables, _, _, unresolved = writes.tables_written(bare, 'handler', source)
         self.assertEqual(tables, set())
         self.assertIn('child::core', unresolved)
+
+    def test_default_loaders_select_the_fixed_profile(self):
+        for census, profile in ((reads, 'read'), (writes, 'write')):
+            with self.subTest(profile=profile), mock.patch.object(baseline, 'rows', return_value=['controlled']) as provider:
+                self.assertEqual(census.load_baseline(), ['controlled'])
+                provider.assert_called_once_with(profile, census.ROOT)
+
+    def test_default_missing_baseline_refuses_without_a_success_claim(self):
+        for census, row in ((reads, self.READ_ROW), (writes, self.WRITE_ROW)):
+            with self.subTest(census=census.__name__), mock.patch.object(census, 'load_baseline', return_value=None):
+                status, output = self.quiet_check(census.check, [row])
+            self.assertEqual(status, 1)
+            self.assertIn('required adjudicated baseline unavailable', output)
+            self.assertNotIn('matching', output)
+            self.assertNotIn('unchanged', output)
+
+    def test_default_source_errors_are_refusals(self):
+        for census, row in ((reads, self.READ_ROW), (writes, self.WRITE_ROW)):
+            for error in (ValueError('changed source'), FileNotFoundError('missing detector'),
+                          subprocess.CalledProcessError(1, ['git', 'source'])):
+                with self.subTest(census=census.__name__, error=error), \
+                        mock.patch.object(baseline, 'rows', side_effect=error):
+                    status, output = self.quiet_check(census.check, [row])
+                self.assertEqual(status, 1)
+                self.assertIn('required adjudicated source unavailable', output)
+                self.assertNotIn('matching', output)
+                self.assertNotIn('unchanged', output)
+
+    def test_read_gate_refuses_added_removed_and_same_count_changed_rows(self):
+        row = self.READ_ROW
+        with mock.patch.object(reads, 'load_baseline', return_value=['probe\t-\treader!']):
+            self.assertEqual(self.quiet_check(reads.check, [row])[0], 0)
+            for changed in ([], [row, dict(row, table='extra')], [dict(row, table='other')],
+                            [dict(row, readers=[{'fn': 'reader', 'tenant_predicate': True}])]):
+                with self.subTest(changed=changed):
+                    self.assertEqual(self.quiet_check(reads.check, changed)[0], 1)
+
+    def test_write_gate_refuses_population_admission_arm_and_unknown_reach_changes(self):
+        row = self.WRITE_ROW
+        recorded = ['POST /control\tidentity only\tprobe\twalk']
+        with mock.patch.object(writes, 'load_baseline', return_value=recorded):
+            self.assertEqual(self.quiet_check(writes.check, [row])[0], 0)
+            for changed in ([], [row, dict(row, route='POST /extra')],
+                            [dict(row, route='POST /other')], [dict(row, admission='site authority')],
+                            [dict(row, arm='module-reach')], [dict(row, site_global=['other'])],
+                            [dict(row, verdict='undetermined', unknown=['mystery'])]):
+                with self.subTest(changed=changed):
+                    self.assertEqual(self.quiet_check(writes.check, changed)[0], 1)
+
+    def test_explicit_comparison_seams_remain_separate_from_the_default(self):
+        status, output = self.quiet_check(writes.check, [self.WRITE_ROW], None)
+        self.assertEqual(status, 0)
+        self.assertIn('comparison explicitly disabled', output)
+        self.assertNotIn('matching', output)
+        with tempfile.TemporaryDirectory(dir=ROOT / 'target', prefix='registry-explicit-baseline-') as directory:
+            path = Path(directory) / 'controlled.tsv'
+            with mock.patch.object(baseline, 'rows') as provider:
+                for census in (reads, writes):
+                    self.assertIsNone(census.load_baseline(path))
+                path.write_text('# authored comparison input\nz\t-\treader!\na\t-\treader!\n')
+                self.assertEqual(reads.load_baseline(path), ['z\t-\treader!', 'a\t-\treader!'])
+                self.assertEqual(writes.load_baseline(path), ['a\t-\treader!', 'z\t-\treader!'])
+                provider.assert_not_called()
 
 
 if __name__ == '__main__':

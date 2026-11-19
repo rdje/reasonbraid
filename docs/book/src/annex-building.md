@@ -603,27 +603,32 @@ The added helper also has a scoped static mailbox namespace review; both source
 closures and all review instruments remain unchanged. Both actual source guards
 pass; this grants no native or runtime qualification.
 
-The two registry read/write baseline TSVs still have immediate repair owners.
-Preserve their adjudicated source epochs and drift refusal when regenerating.
-Using the current candidate as its own baseline would silently bless drift.
-The source foundation now reproduces all31 read rows from R1130 and44 write rows
-from R1119. It authenticates complete Rust/SQL membership and bytes, then runs
-six pinned current detector sources. Historical Python, TSV blobs and worktree
+Both registry read/write baseline TSVs are now removed/ignored. Their default
+drift gates reconstruct all31 read rows from R1130 and44 write rows from R1119,
+using complete authenticated Rust/SQL membership and bytes plus six pinned
+current detector sources. The candidate is compared with those fixed epochs;
+it never supplies its own baseline. Historical Python, TSV blobs and worktree
 data are not reconstruction inputs. Missing, ambiguous, shallow or changed
-source refuses. For example, redirect this stdout to a fresh ignored target file:
+source refuses. Added, removed and same-count changed rows still refuse.
+The shared-write default also refuses unavailable baseline input; explicit
+programmatic comparison controls remain available and are labelled as such.
 
 ```bash
+python3 -B scripts/project_env.py python3 -B scripts/census_registry_read_reach.py --check
+python3 -B scripts/project_env.py python3 -B scripts/census_shared_registry_writes.py --check
 python3 -B scripts/project_env.py python3 -B scripts/registry_baseline_source.py read
 python3 -B scripts/project_env.py python3 -B scripts/registry_baseline_source.py write
 ```
 
-Nine new source controls and36 existing recruitment-census controls pass; exact
-31/44-row reproduction is checked against independent local old-file witnesses.
-The two default drift gates still read their TSVs until the next migration.
-Authored adjudication notes will remain canonical prose when those rows leave Git.
-
-Until those consumers migrate and history remediation closes, publication stays held. No new Rust/PG or runtime qualification follows
-from this bounded index/source census.
+The last two commands emit derived rows to stdout; save outputs only under
+ignored `target/`. Both actual default gates pass with TSVs permanently absent,
+and15 source/gate controls plus36 existing recruitment-census controls pass.
+All original authored comments and judgments remain canonical prose in
+`docs/registry_baseline_adjudications.md`. Earlier dated counts describe their
+original revisions; only the two current fixed epochs are reconstructed here.
+Neither lexical measurements nor these controls grant runtime authority or
+qualify Rust/PG behavior. Historical source retrieval and history remediation
+remain required before publication.
 
 The source population foundation is now implemented. For example:
 

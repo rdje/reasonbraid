@@ -56,6 +56,9 @@ git_message_brief.txt
 /docs/tasks/artifacts/peer-collab/prune_baseline_expected_results.json
 /docs/tasks/artifacts/peer-collab/prune_repaired_expected_results.json
 /docs/tasks/artifacts/peer-collab/prune_window_expected.json
+# Derived registry baselines; fixed adjudicated source epochs supply drift gates.
+/.doctrine/registry_read_reach_baseline.tsv
+/.doctrine/shared_registry_baseline.tsv
 # Derived checkpoint command snapshot; tests reconstruct named authored source.
 /scripts/tests/fixtures/checkpoint_commands_before.json
 # Current core schema exports; authored wire types and contract tests are sources.

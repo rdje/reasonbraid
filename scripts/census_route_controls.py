@@ -280,6 +280,9 @@ ADJUDICATION: dict[str, tuple[Claim, ...]] = {
     "docs/risks.md": (),
     "docs/parking-lot.md": (),
     "docs/ARTIFACT_CLEANUP.md": (),
+    "docs/registry_baseline_adjudications.md": (
+        Claim("ceiling", "12,583-byte ceiling", "12583"),
+    ),
     "GENERATED_ARTIFACTS.md": (
         Claim("doctrine", "GENERATED-ARTIFACTS runs the index check", "GENERATED-ARTIFACTS"),
     ),

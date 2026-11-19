@@ -179,7 +179,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     helper-only edits select the real-Git artifact controls; normal hooks pass.
 
 - ID: `GENERATED-ARTIFACTS.3`
-  Status: `active`
+  Status: `done`
   Goal: classify tracked proof archives, captures, result JSON, patches and source
     fingerprint snapshots by producer and consumers; remove output tracking,
     preserve authored generators and unique inputs, and repair retrieval recipes.
@@ -240,7 +240,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     passes with both files absent, and changed/unreviewed source still refuses.
 
 - ID: `GENERATED-ARTIFACTS.3.2`
-  Status: `active`
+  Status: `done`
   Goal: classify remaining tracked proof/capture/report artifacts by actual
     producers and consumers, preserve authored tools and unique source inputs,
     untrack only confirmed outputs and repair their workflows/retrieval claims.
@@ -968,7 +968,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Defect: P1 resolved — canonical read-only collector_contract call on real named/current source strings accepts def main(arguments=None): return 0, while reporting18 preserved native statements. Native body is frozen but main body is unchecked, so actual entry can bypass every guard. Probe exits0 without changing source or executing collector/native work. Fixed whole-main delegation now refuses the copied no-op; six focused controls and actual bounded CLI pass with24/33 and all18 original statements. Return to .3.2.4.4.2.2.3 after clean commit.
 
 - ID: `GENERATED-ARTIFACTS.3.2.5`
-  Status: `active`
+  Status: `done`
   Goal: finish the remaining tracked-artifact census across all file formats,
     including doctrine TSV baselines, captures, generated code and narrative records.
     Preserve authored configuration, sources and canonical documentation; migrate
@@ -1013,7 +1013,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     schedule the broader historical identity collision under .4.1.
 
 - ID: `GENERATED-ARTIFACTS.3.2.5.3`
-  Status: `active`
+  Status: `done`
   Priority: P1 after .2, before publication; split exact source/consumer seams first.
   Goal: Regenerate registry read-reach and shared-write baseline rows from their
     specifically adjudicated authored source epochs, migrate both drift gates
@@ -1048,7 +1048,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     census controls pass and new static namespace review preserves runtime guards.
 
 - ID: `GENERATED-ARTIFACTS.3.2.5.3.2`
-  Status: `pending`
+  Status: `done`
   Priority: P1 immediately after foundation .1, before publication.
   Goal: Migrate default read/write drift gates and any historical readers to the
     fixed-source provider, preserve every authored baseline comment/judgment in
@@ -1061,6 +1061,15 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     unavailable (None). baseline_drift treats absence as no drift, an intended
     controlled comparison seam that leaks into the default CLI. In .2 preserve
     explicit comparison controls while making default missing source refuse.
+  Defect: P2 — read census introductory prose denies runtime-fragment SQL and
+    claims its controls establish that absence, while its existing adjudications
+    explicitly record tenant_export format-built reads and predicate fragments.
+    Correct the encountered scope claim; keep the lexical detector unchanged.
+  Dependency: first normal commit refuses README-STABILITY for the new
+    canonical note without a governed route, and FRONTIER-STATUS for duplicate
+    pending2.6 rows. Add the finite note route and matching authored control
+    adjudication, derive its exact byte ceiling from reviewed204-line text, and
+    remove the superseded frontier row before retrying normal hooks.
   Acceptance: both actual default gates pass permanently absent; added, removed,
     same-count changed rows and unavailable/damaged source refuse. Complete
     deletions match independent local witnesses; no candidate becomes its own
@@ -1117,6 +1126,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     without explicit coordination and authority; generated maps stay out of Git.
   Priority: P1 dependency of4, before candidate acceptance or publication.
   Historical identity dependency: actual own Git history reuses DOC0311 in b2fe0540 (leaf PEER-COLLAB.4.3.2.2.2.3.4) and b7709ada (leaf .37.2). The checkpoint source recipe now selects the complete unit-plus-leaf subject and still refuses ambiguity. Preserve both authored histories and audit historical retrieval selectors for this namespace collision before filtering; never pick the first bare-unit match or collapse distinct sources.
+  Registry lineage dependency: docs/registry_baseline_adjudications.md retains the old authored30/17,29/16,27/14,18/6 and17/0 judgments. The new provider supports only current fixed R1130/read and R1119/write epochs. Before filtering, recover any required older measurement through its authored source and detector version or disclose unavailable replay; never retain/reintroduce old TSV output blobs as source.
   Historical replay dependency: adjudication's maintained native initializer requires HEAD c77b0cd2, while its authored original-fixture recipe selects later R0759. The named-unit resolver searches HEAD ancestry: targeted Git reads confirm R0759 is available from current HEAD and absent from that BASE ancestry. Provide an explicit preserved authored-source retrieval/restoration path before fresh historical native replay; never relax the BASE guard or restore a generated catalog blob as source. Current bounded source preparation succeeds, but does not qualify that missing full historical replay.
 
 - ID: `GENERATED-ARTIFACTS.6`
@@ -1164,19 +1174,18 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.3.2.5.3.2` | `pending` | Migrate both actual drift gates to completed fixed R1130/R1119 source provider, preserve authored comments and remove/ignore TSVs. Fix reproduced default missing-baseline false success and stale current book figures. |
+| 1 | `GENERATED-ARTIFACTS.2.6` | `pending` | Adjudicate current enrollment/rotation strictness under ADR-036, then align current readers/schemas and book without silently changing frozen history. Artifact classification/migration3 is complete; retrieval/history4.1/4 and full verification6 stay owned. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
 | 5 | `GENERATED-ARTIFACTS.2.4.4` | `done` | All fourteen historical5 exports reproduce exactly from source. |
 | 6 | `GENERATED-ARTIFACTS.2.5` | `done` | Cold complete export recipe passes; actual remote upload remains .6. |
-| 7 | `GENERATED-ARTIFACTS.2.6` | `pending` | Repair the response exceptions after the source-fingerprint gate migration. |
-| 8 | `GENERATED-ARTIFACTS.4.1` | `pending` | Preserve canonical retrieval before history rewriting. |
-| 9 | `GENERATED-ARTIFACTS.4` | `pending` | Inspect unpublished history and coordinate published rewrites. |
-| 10 | `GENERATED-ARTIFACTS.6` | `pending` | Full verification after implementation, before publication. |
-| 11 | `GENERATED-ARTIFACTS.5` | `done` | Due cleanup/policy review completed; no safe deletion candidates. |
-| 12 | `GENERATED-ARTIFACTS.1.1` | `done` | Portable gate/scaffold and hook-helper control reach repaired. |
-| 13 | `GENERATED-ARTIFACTS.1` | `done` | Local views untracked/regenerated; declared index safety enforced. |
+| 7 | `GENERATED-ARTIFACTS.4.1` | `pending` | Preserve canonical retrieval before history rewriting. |
+| 8 | `GENERATED-ARTIFACTS.4` | `pending` | Inspect unpublished history and coordinate published rewrites. |
+| 9 | `GENERATED-ARTIFACTS.6` | `pending` | Full verification after implementation, before publication. |
+| 10 | `GENERATED-ARTIFACTS.5` | `done` | Due cleanup/policy review completed; no safe deletion candidates. |
+| 11 | `GENERATED-ARTIFACTS.1.1` | `done` | Portable gate/scaffold and hook-helper control reach repaired. |
+| 12 | `GENERATED-ARTIFACTS.1` | `done` | Local views untracked/regenerated; declared index safety enforced. |
 
 
 ## Decisions
@@ -2550,3 +2559,17 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **STATIC REVIEW / LOCKSTEP** — actual indexed/current comparison to POLICY0100 finds only registry_baseline_source.py added in both flat namespaces, no removed names, unchanged107/50 runtime source closures and all five review instruments. AST import/standard-library comparison finds no shadowed name. Record scoped POLICY0101 mailbox review, retain immutable POLICY0013 guest review and every runtime/build/source guard. This is static review only. Update Annex A, canonical policy, tree/index and MEMORY; derive book views, review complete staged authored diff and run normal commit gates before .2. No cross-repository write or native/memory-intensive job.
 - [x] **OWN NEXT DEFECTS** — actual default shared-write check with only unavailable baseline returns0 over82 real routes and claims matching baseline; .2 owns fail-closed default behavior while preserving explicit controlled comparison semantics. Annex C still calls R0724's43/22 the current total/precise population despite R1119's adjudicated44/23; .2 corrects those current clauses while preserving historical records. Both findings are scheduled P1 before publication.
 - Commit: REASONBRAID-POLICY-0101 (leaf GENERATED-ARTIFACTS.3.2.5.3.1).
+
+## Change record — GENERATED-ARTIFACTS.3.2.5.3.2
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0102 | Remove generated registry baselines after fixed-source drift-gate migration
+- Behavior: Both default census baseline loaders reconstruct fixed R1130/read and R1119/write rows through the checked source provider. Exact-set drift, tenant derivation/predicate markers, write admission/arm and unknown-reach guards remain. Default unavailable source now refuses; explicit programmatic path/list/no-comparison controls remain distinct and truthfully labelled. Remove/ignore both TSV bodies; preserve every authored comment as canonical prose, correct stale book writer figures and the reader's false runtime-SQL coverage claim.
+- Limits: Focused Python/source/lexical checks, no Rust/PG/native effect, guard-retention or full CI qualification. Fixed epoch sources and detector rules remain separately authenticated. Prior dated measurements are preserved judgments, not fresh historical replay; older lineage and published/unpublished history remediation stay .4.1/.4 before publication. Authored per-row verdict ledgers remain unchanged.
+- Documentation: current
+- [x] **ROOT CAUSE / REPRODUCE** — original load_baseline consumes mechanically serialized TSV bodies. Shared-write baseline_drift(None) intentionally means no comparison, but default check also accepted that value and returned0 over82 real routes, falsely claiming a match. Preserve the explicit control seam and close default absence before drift comparison. Read introduction also claims no runtime-fragment SQL exists and its controls establish that absence, contrary to its own preserved tenant_export/predicate-fragment notes. Annex C still calls old43/22 the current population despite the R1119 actual Handle-grant audit producer and adjudicated44/23. All three encountered defects are owned and fixed here.
+- [x] **FIX / ADDRESSED** — default loaders call the shared read/write profile, never the worktree or stored output; explicit local paths retain their previous parsing/order for programmatic controls. Both gates catch unavailable/damaged source and refuse; shared-write default None returns1 while explicit None retains the controlled classifier-only behavior and prints comparison explicitly disabled. Existing set/unknown-route logic is unchanged. Renew the six-detector source pin to81179f154c4cf08aba5afa5371a0deec3fc558e6df3ce9a5d013f848e552d8c8 after reviewing only loader/error/report/doc seams; fixed501/489 data-source identities remain unchanged. Move all original authored comments without mechanical body rows into docs/registry_baseline_adjudications.md. Correct current book44/23, qualify original R0724 observations as historical and state actual lexical blind spots.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical test_registry_baseline_source.py consumes0,15 controls OK15.474s; existing test_recruitment_census.py consumes0,36 controls OK0.009s. Retain all nine fixed-source controls and add real default profile dispatch, missing/changed/unavailable source refusal without false success text, read add/remove/same-count-key/predicate drift, write route/admission/table/arm drift and unknown reach, plus explicit comparison parsing/order/no-comparison separation. Actual canonical default CLI read and write each consume0 permanently absent:31 tables unchanged;82 classified mutation routes,23 precise global writers,9 identity-only across10 tables,residue0 matching the fixed adjudicated baseline. Actual reproduced writer default with only load_baseline=None now consumes1 over the same82 routes, no success claim. Separate actual subprocess stdout/stderr/status reports remain ignored under target/registry-baseline-source-5aesb1pk/. Census and source-provider implementations remain unchanged after these checks; the later route-adjudication addition has its separate checks below. No native/full verification is claimed.
+- [x] **AUTHORED CUSTODY / REMOVAL** — independent HEAD/worktree witnesses agree on full read9369 bytes SHA256cc0a6d0885a6a86345a6f44e6a406f97481f1723ca2631f0358aa3ff69241b8a and write8519 bytes SHA2564ffdcd46bde65752dd56852862452743eb5c030e803b2ed96870ee5198d4075c. Actual preservation check finds the complete original ordered comment text in the new canonical document after removing only the old comment-prefix syntax. Old files stay absent; exact ignore destinations and complete staged deletions must match both witnesses/HEAD before commit. Foundation .1 already established every31/44 row's exact reconstruction; changed loader/error/prose seams preserve the detector algorithms and fixed data epochs.
+- [x] **LOCKSTEP / NEXT** — canonical policy, original registry decision's current storage clause, both affected book annexes, new canonical notes, tree/index and MEMORY describe the same default fixed-source contract and historical/runtime limits. Close both baseline children and classification/migration3 parents; next is2.6 current response strictness, then historical retrieval/remediation4.1/4 and deferred full verification6. Earlier metric lineage replay is explicitly added to4.1. Derive book views, review complete staged authored/deletion diff, run complete-index artifact/acceptance and normal hooks, clear brief and verify clean before pivot. No cross-repository write, submodule implementation inspection or memory-intensive job.
+- [x] **NORMAL REFUSAL / DOCUMENT GOVERNANCE** — first normal commit completes the full instrument bank and both census control modules but refuses an unrouted canonical note and duplicate pending2.6 frontier rows. Read local README policy, route schema/evaluator and adopted containment contract. Add reader_navigation route plus matching authored ceiling adjudication: reviewed204 lines/12583 bytes, exact ceiling with no append headroom, current guidance overwritten and new scope judgments routed to the existing decision collection. No existing ceiling is raised. The route text initially spells status/history, which the documented path-shaped closure treats as a destination; spell those ordinary words without a slash. Final README closure consumes0, actual route checker consumes0 with33 assertions/37 rows, route self-test consumes0 with42 controls, and frontier checker consumes0 after removing/renumbering the superseded row. The actual ceiling evaluator passes12583 bytes and refuses a private12584-byte copy. Census implementation/fifteen+36 passing controls remain unchanged. Retry all normal hooks; no bypass.
+- Commit: REASONBRAID-POLICY-0102 (leaf GENERATED-ARTIFACTS.3.2.5.3.2).

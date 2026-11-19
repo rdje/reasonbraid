@@ -46,7 +46,10 @@ import importlib.util
 import json
 from pathlib import Path
 import re
+import subprocess
 import sys
+
+import registry_baseline_source as baseline_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -538,8 +541,6 @@ def report(rows: list[dict[str, object]]) -> None:
 
 _USE_RECORDED = object()
 
-BASELINE = ".doctrine/shared_registry_baseline.tsv"
-
 #: The live documents that restate this census's counts. ⛔ `.13.4`'s standing
 #: corpus rule — *a correction is not complete until the LIVE-DOCUMENT corpus
 #: that restates it has been censused* — turned into a mechanism instead of a
@@ -629,7 +630,7 @@ def baseline_rows(rows: list[dict[str, object]]) -> list[str]:
 
     ⭐ THE SET, NOT THE COUNT. A count is not an identity: one route added and
     one removed holds `42` while the population changes underneath it. The
-    published numbers are re-derived FROM this file's rows rather than stored
+    published numbers are re-derived FROM these rows rather than stored
     beside them, so the two cannot disagree.
     """
     out = []
@@ -646,7 +647,9 @@ def baseline_rows(rows: list[dict[str, object]]) -> list[str]:
 
 
 def load_baseline(path: Path | None = None) -> list[str] | None:
-    path = path if path is not None else ROOT / BASELINE
+    """Default to fixed authored sources; an explicit local path is a control seam."""
+    if path is None:
+        return baseline_source.rows('write', ROOT)
     if not path.exists():
         return None
     return sorted(
@@ -678,10 +681,17 @@ def check(rows: list[dict[str, object]],
     blind = [r for r in rows if r["verdict"] in ("undetermined", "unseen-write")]
     # ⛔ The baseline is a PARAMETER so a control can drive the gate without the
     # real one, and so an arm testing the blind-route path is not also asserting
-    # the whole live population. Defaulting it to the recorded file keeps the
-    # command-line behaviour unchanged.
+    # the whole live population. Only the explicit programmatic None disables
+    # comparison. The default CLI requires the fixed adjudicated source.
     if recorded is _USE_RECORDED:
-        recorded = load_baseline()
+        try:
+            recorded = load_baseline()
+        except (OSError, ValueError, subprocess.CalledProcessError) as error:
+            print(f"SHARED-REGISTRY-WRITES: required adjudicated source unavailable: {error}", file=sys.stderr)
+            return 1
+        if recorded is None:
+            print("SHARED-REGISTRY-WRITES: required adjudicated baseline unavailable", file=sys.stderr)
+            return 1
     appeared, vanished = baseline_drift(rows, recorded)  # type: ignore[arg-type]
     if not blind and not appeared and not vanished:
         precise = [r for r in rows if r["site_global"] and r.get("arm") == "walk"]
@@ -694,7 +704,8 @@ def check(rows: list[dict[str, object]],
               f"{len(precise)} site-global writers ({len(identity)} on identity alone) "
               f"across {len(enrolment_tables(rows))} tables, "
               f"residue {len(unadjudicated_tables(rows))}, "
-              f"matching the recorded baseline")
+              + ("baseline comparison explicitly disabled" if recorded is None
+                 else "matching the adjudicated baseline"))
         return 0
     if appeared or vanished:
         print("SHARED-REGISTRY-WRITES: the site-global write population has MOVED.",
@@ -708,7 +719,9 @@ def check(rows: list[dict[str, object]],
   one route added and one removed leaves the number unchanged while the
   population moves underneath it.
 
-  Re-derive, adjudicate what changed, then refresh {BASELINE}. ⛔ The counts are
+  Re-derive, adjudicate what changed, then review the fixed source epoch in
+  scripts/registry_baseline_source.py and the authored notes in
+  docs/registry_baseline_adjudications.md. ⛔ The counts are
   restated in these live documents and a correction is not complete until they
   have been censused ({'`SIGNOFF-REPAIR.13.4`'}):
 """ + "\n".join(f"      {d}" for d in RESTATING_DOCUMENTS), file=sys.stderr)
@@ -894,9 +907,9 @@ def self_test() -> int:
     app, van = baseline_drift(live_rows, changed)
     arms.append(("a CHANGED row is refused, though the count is unmoved",
                  len(app) == 1 and len(van) == 1 and len(changed) == len(recorded)))
-    # ⛔ NEGATIVE: an absent baseline does not fabricate drift — a fresh clone
-    #    that has not recorded one must not read as 68 vanished routes.
-    arms.append(("an absent baseline reports no drift rather than total drift",
+    # An explicit programmatic no-comparison input does not fabricate drift.
+    # The default gate separately refuses an unavailable adjudicated source.
+    arms.append(("explicit no-comparison input reports no drift rather than total drift",
                  baseline_drift(live_rows, None) == ([], [])))
     # ⭐ and the refusal names where the number is restated, or `.13.4`'s corpus
     #    rule stays a habit instead of a mechanism.

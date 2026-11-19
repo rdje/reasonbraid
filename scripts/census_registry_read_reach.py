@@ -37,13 +37,15 @@ a tenant predicate, and the adjudication happens in a decision record.
 that guessed it would be `.11.14`'s defect one layer down — a population scoped by
 a name rather than derived. The verdicts live in
 `docs/decisions/2026-09-19_the-policy-registry-is-a-shared-control-surface.md`
-and the baseline pins them beside the mechanical facts, so a drift in either is
-refused.
+and the authored adjudication notes remain in docs/registry_baseline_adjudications.md.
+The gate compares mechanical facts with the fixed adjudicated source epoch;
+changing a human verdict still requires an explicit decision.
 
 ⚠️ THE READER SCAN IS LEXICAL, over SQL string literals in product code only.
-A read assembled from fragments at runtime is not seen. No such site exists today
-— `--self-test` asserts the corpus shape it depends on — and the limitation is
-recorded here rather than left for a reader to discover.
+A read assembled from fragments at runtime is not seen. The authored notes
+record tenant_export's format-built reads and predicate fragments this scan
+cannot see. The self-test checks named lexical examples, not the absence of
+all runtime-assembled queries or the correctness of every tenant predicate.
 """
 
 from __future__ import annotations
@@ -52,12 +54,13 @@ import importlib.util
 import json
 from pathlib import Path
 import re
+import subprocess
 import sys
+
+import registry_baseline_source as baseline_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
-
-BASELINE = ROOT / ".doctrine" / "registry_read_reach_baseline.tsv"
 
 # ⛔ THE LIVE DOCUMENTS THAT RESTATE THIS CENSUS'S FIGURE (`SIGNOFF-REPAIR.13.4`'s
 # corpus rule, as a mechanism rather than a habit). Its sibling
@@ -339,7 +342,10 @@ def baseline_rows(rows: list[dict[str, object]]) -> list[str]:
 
 
 def load_baseline(path: Path | None = None) -> list[str] | None:
-    target = path or BASELINE
+    """Default to fixed authored sources; an explicit local path is a control seam."""
+    if path is None:
+        return baseline_source.rows('read', ROOT)
+    target = path
     if not target.exists():
         return None
     return [
@@ -351,9 +357,13 @@ def load_baseline(path: Path | None = None) -> list[str] | None:
 
 def check(rows: list[dict[str, object]], path: Path | None = None) -> int:
     current = baseline_rows(rows)
-    pinned = load_baseline(path)
+    try:
+        pinned = load_baseline(path)
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        print(f"registry-read-reach: required adjudicated source unavailable: {error}")
+        return 1
     if pinned is None:
-        print(f"registry-read-reach: no baseline at {(path or BASELINE).relative_to(ROOT)}")
+        print("registry-read-reach: required adjudicated baseline unavailable")
         return 1
     added = [r for r in current if r not in pinned]
     removed = [r for r in pinned if r not in current]

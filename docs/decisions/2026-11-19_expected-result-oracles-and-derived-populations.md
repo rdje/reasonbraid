@@ -39,7 +39,7 @@ Introducing units are historical provenance, not fresh qualification.
 | prune_repaired_expected_results.json | R0757 | 87 names; prior 80 plus seven permanent controls, all expected to pass. | .4.4.1, .4.4.3 |
 | prune_window_expected.json | DOC0302 | 19 names; preserve duration/date overflow and unsupported-store failures among the original seven window cases. | .4.4.1, .4.4.3 |
 | adjudication_repaired_expected_results.json | R0759 | Historical fixture writer combines87 prior names and seven promoted/Shared cases into94 expected passes. Maintained writer/controls/PG use the source-derived checked target pair; generated catalog is untracked and ignored. | .4.4.1/.4.2 complete with focused checks; full historical replay remains .4.1 |
-| prune_adjacent_expected_results.json | DOC0301 | Eleven suites/260 names; nine prior raw populations, two authored source populations, summaries and fingerprints are derived. Preserve the suite selection and input identities. | .4.4.2.1 producer/.2.2.1 freeze-qualifier/.2.2.2.1 collector done; retained controls/downstream selectors/removal pending |
+| prune_adjacent_expected_results.json | DOC0301 | Eleven suites/260 names; nine prior raw populations, two authored source populations, summaries and fingerprints are derived. Preserve the suite selection and input identities. | .4.4.2.1 producer/.2.2.1 freeze-qualifier/.2.2.2 collector-controls done; downstream selectors/removal pending |
 | prune_window_repair_expected.json | R0758 | Writer derives PG21/28/87 from named sources/all-pass rules; seal/qualifier/PG collector/retry authenticate checked custody and exact suites. Derived catalog is untracked and ignored. | .4.3 complete with focused checks; historical replay .4.1 |
 | prune_window_repair_library_expected.json | R0758 | Writer authenticates retained297-name raw and declared new unit, producing exact298 names/native metadata; seal/qualifier/PG/retry use paired custody. Shared Rust/adjudication use checked library/source custody; derived catalog is untracked and ignored. | .4.3 complete with focused checks; historical replay .4.1 |
 
@@ -149,15 +149,21 @@ now reproduces the exact23635-byte/260-name plan from nine authenticated raw
 inputs and named DOC0301 source populations (four source files including shared
 support). Fifteen producer sources/26 bound files and canonical paired custody
 verify; actual catalog-absent command and six controls pass without native work.
-Freeze/qualifier and collector now consume checked custody (19 preparation
-sources/36 provenance files), preserve the original eight observers explicitly
+Freeze/qualifier and collector now consume checked custody (20 preparation
+sources/36 scoped provenance files,37 full native files), preserve the original
+eight observers explicitly
 and authenticate before native readbacks. Original native/focused predicates
 remain exact. Six controls and both catalog-absent bounded commands pass.
 Collector .4.4.2.2.2.1 preserves all17 native statements/helpers with only the
-declared guard/return bridge and fixed main delegation;17 source inputs/29 files
+declared guard/return bridge and fixed main delegation;18 source inputs/30 files
 bind its checked source/plan receipt. Six collector/six freeze controls and three
 actual catalog-absent preflights pass without native execution. Retained controls
-.4.4.2.2.2.2 and downstream first-nine selectors .4.4.2.2.3 remain before .3 removal.
+.4.4.2.2.2.2 now bind16 sources/28 files, nine authenticated raw logs and two
+explicit synthetic populations while conserving the original eight-fault block
+and native/focused predicates. Retained-only custody refuses full native joins;
+those require full controls, original focused87 evidence, current population
+sources and the identical checked plan receipt with every control/report pin.
+Downstream first-nine selectors .4.4.2.2.3 remain before .3 removal.
 Finish .4.4.3 for other flat catalogs, removing outputs only after their
 consumer closure. The restored producer must not import an old generated JSON
 blob from Git as its source.

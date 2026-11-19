@@ -12,10 +12,11 @@ import sys
 import tempfile
 
 import prune_adjacent_expected_sources as plans
+import prune_adjacent_reader_controls as controls
 
 ART = 'docs/tasks/artifacts/peer-collab/'
 COLLECTOR = ART + 'prune_adjacent_run_and_collect.py'
-SOURCE_FILES = (*plans.SOURCE_FILES, ART + 'adjacent_collector_custody.py', COLLECTOR)
+SOURCE_FILES = (*controls.SOURCE_FILES, ART + 'adjacent_collector_custody.py', COLLECTOR)
 SCOPE = ('Adjacent collector source bridge and authenticated source/retained-input plan only; '
          'no native bank, collector invocation, compilation, listing or new PostgreSQL result.')
 
@@ -68,7 +69,7 @@ def collector_contract(original, current):
             or terminal.exc.func.id != 'SystemExit' or len(terminal.exc.args) != 1 or terminal.exc.keywords):
         raise ValueError('original adjacent terminal exit required')
     native[-1] = ast.Return(value=terminal.exc.args[0])
-    guard = ast.parse('expectations.verify_bank(ROOT, BANK)').body[0]
+    guard = ast.parse('expectations.verify_native_bank(ROOT, BANK)').body[0]
     actual = list(new['run'].body)
     positions = [index for index, node in enumerate(actual) if ast.dump(node) == ast.dump(guard)]
     if positions != [1]:
@@ -133,6 +134,18 @@ def verify_bank(root, bank):
     required = producer_files(root, bank['collector_source'])
     if any(bank.get('producers', {}).get(name) != pin for name, pin in required.items()):
         raise ValueError('adjacent native bank must bind complete collector source custody')
+    return values
+
+
+def verify_native_bank(root, bank):
+    values = verify_bank(root, bank)
+    report = bank.get('controls_source')
+    controls.verified(root, report, full=True)
+    if report['expected_source'] != bank['expected_source']:
+        raise ValueError('native adjacent plan must match full focused controls')
+    required = controls.producer_files(root, report, full=True)
+    if any(bank.get('producers', {}).get(name) != pin for name, pin in required.items()):
+        raise ValueError('native adjacent bank must bind full control custody')
     return values
 
 

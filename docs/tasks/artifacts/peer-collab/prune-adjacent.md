@@ -79,7 +79,7 @@ existing output/receipt paths refuse overwrite. JSON stdout matches saved
 receipt content, and sorted-key readback authenticates its canonical bytes.
 The command records `native_qualification:false`, starts no Cargo/listing/PG
 and changes no native bank. Current freeze/collector/qualifier use this checked
-custody; retained controls and downstream selectors remain before removal. Full
+custody; downstream selectors remain before removal. Full
 historical replay is not implied.
 
 Check the qualifier's plan subset without old native banks:
@@ -98,7 +98,8 @@ metadata-native-closure and eight-reader-fault prerequisite. The actual native
 population must equal the independently reconstructed plan. Bind its checked
 receipt and manifest descriptor, all required raw/data/paired/source files, the
 archive sources, checked collector source receipt and original eight observer
-names:36 provenance files.
+names:37 full-bank provenance files, including the full control report. Scoped
+source-only preparation binds36 files and monitors20 sources.
 Explicit names keep support producers outside the original observer count;
 filename-prefix discovery incorrectly counted the new helper as a ninth observer
 and is removed. Focused checks compare the selected set with named DOC0301.
@@ -108,8 +109,8 @@ manifest verification alongside its original full input/provenance checks. Both
 `native` and `focused` function texts remain unchanged. No source/raw/completion/
 listing/focused/closure predicate is relaxed. Old banks without the new receipt
 remain immutable and refuse current qualification; no automatic rewrite or full
-historical signoff follows. Retained controls and downstream window/adjudication
-selectors remain before removal.
+historical signoff follows. Downstream window/adjudication selectors remain
+before removal.
 
 Check the collector's complete source/plan subset separately:
 
@@ -128,15 +129,38 @@ be the fixed one-call delegation to the checked entry helper, so it has no
 whole-function exception. All native sampling/descriptor/exit/cleanup logic stays.
 
 Fresh collector source custody contains the checked plan receipt, full source
-contract and17 current producer inputs. Its canonical saved receipt, plan pair,
-nine raw logs and sources bind29 files. Full freeze binds that same plan/source
-pair among36 provenance files, while preparation monitors19 sources. Native
+contract and18 current producer inputs. Its canonical saved receipt, plan pair,
+nine raw logs and sources bind30 files. Full freeze binds that same plan/source
+pair and the required full control report among37 provenance files. Native
 launch checks custody before BEFORE/run setup; full qualification checks it
 before native evidence. Missing/changed receipts, source/map mismatches or
 producer drift refuse. Partial preparation stays unqualified even after inner
 plan success. The scoped command requires retained raw, invokes only source/Git
 operations and records `native_qualification:false`; it changes no old native
 bank and establishes no fresh listing, PG, observer or historical replay.
+
+Replay the retained parser controls without old focused/native banks:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_adjacent_reader_controls.py --retained-controls target/FRESH-adjacent-controls
+```
+
+Import performs no reads or jobs. The fresh report authenticates the nine prior
+logs and tests two synthetic populations from named sources. The complete
+original five-statement falsifier block still rejects missing/renamed names,
+failed/ignored status, missing/duplicate summaries, wrong counts and warnings.
+The native/focused reader declarations and exact source remain unchanged.
+Sixteen current sources and28 files bind the plan pair, raw inputs and canonical
+report. Existing paths refuse overwrite; failures retain unqualified reports.
+
+Retained mode records synthetic scope and `native_qualification:false`. It
+cannot satisfy full freeze, launch or qualification: those require a full-mode
+report, the exact current population sources and unchanged original focused87
+readback. The default no-argument control command performs that full check and
+refuses an existing old report before reading focused evidence. Full controls,
+freeze and collector must share the same checked plan receipt, and every control
+producer/report pin must appear in native provenance. Neither mode creates a
+new native test result.
 
 Run these task-owned instruments from the repository root with
 `scripts/project_env.py` in an owned same-project workspace. Setup refuses

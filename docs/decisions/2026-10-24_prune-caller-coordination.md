@@ -112,8 +112,9 @@ Its --source-only mode now reproduces all23635 original plan bytes through the
 checked source/input recipe, requiring nine full-pinned raw inputs and named
 DOC0301 populations. The standalone producer remains available in the guide;
 its15-source/26-file paired custody contains four named source files including
-support modules. Freeze preparation checks19 current sources and full-bank
-provenance binds36 files, preserving the exact original eight observer names.
+support modules. Freeze preparation checks20 current sources; scoped provenance
+binds36 files and full native provenance binds37 including the full control
+report, preserving the exact original eight observer names.
 This replaces ambiguous prefix discovery that counted the new support helper
 as a ninth observer. Every original native population/closure/reader-fault
 prerequisite remains and the actual population must match the checked plan.
@@ -125,8 +126,8 @@ readbacks. Native/focused predicate source remains unchanged, as do full
 source/raw/completion/closure requirements. Six focused controls and actual
 catalog-absent writer/qualifier preflights pass with no new native result.
 Failure stays unqualified; old banks remain immutable and refuse missing current
-custody. Retained controls, downstream window/adjudication selectors and catalog
-removal remain separately owned. These source/input modes are native_qualification:false; the native
+custody. Downstream window/adjudication selectors and catalog removal remain
+separately owned. These source/input modes are native_qualification:false; the native
 results below remain historical.
 
 The collector now imports without native I/O or jobs and exposes its own scoped
@@ -134,10 +135,21 @@ The collector now imports without native I/O or jobs and exposes its own scoped
 statements against named DOC0301, exact undecorated helpers, the original imports
 plus custody dependency and a complete fixed main delegation. Only one post-bank
 custody guard and terminal return bridge are allowed. Fresh source/plan custody
-binds17 sources/29 files; both native freeze and qualification require that same
+binds18 sources/30 files; both native freeze and qualification require that same
 checked pair before setup/readbacks. Six collector and six freeze controls plus
 three actual catalog-absent preflights pass with no compiler/PG/observer run.
 All original native predicates/prerequisites and immutable old banks remain.
+
+Reader controls now import safely and expose --retained-controls target/FRESH.
+They bind16 sources/28 files, all nine authenticated raw inputs, two explicitly
+synthetic source populations and the complete original eight-fault AST block.
+Native/focused reader declarations and source remain exact. The canonical report
+refuses overwrite and failed preparation stays unqualified. Retained mode cannot
+satisfy native freeze/launch/qualification: each requires full-mode controls,
+exact current population sources, original focused87 evidence and the same
+checked plan receipt with complete control/report producer custody. This retains
+the original focused prerequisite without rewriting old proof or inventing a
+new native outcome.
 
 DOC0301 consumes native97620/public runner0 without an observer error. Eleven
 unfiltered suites pass260 exact named outcomes: node_enrollment26,

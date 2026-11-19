@@ -91,7 +91,7 @@ def verify():
     bank_path = OUT / 'inputs_qualified.json'
     bank = json.loads((bank_path if bank_path.exists() else OUT / 'inputs.json').read_text())
     import adjacent_collector_custody as collector
-    collector.verify_bank(ROOT, bank)
+    collector.verify_native_bank(ROOT, bank)
     tool = json.loads((OUT / 'pg_tool_result.json').read_text())
     completed = json.loads((OUT / 'result.json').read_text())
     assert tool['exit_code'] == completed['public_returncode'] == 0
@@ -170,7 +170,12 @@ def main(arguments=None):
     if args.final:
         assert record == json.loads((OUT / 'verified.json').read_text())
         controls = json.loads((OUT / 'reader_controls_verified.json').read_text())
-        assert controls['reader'] == pin(Path(__file__)) and len(controls['copied_faults']) == 8
+        import adjacent_collector_custody as collector
+        bank_path = OUT / 'inputs_qualified.json'
+        bank = json.loads((bank_path if bank_path.exists() else OUT / 'inputs.json').read_text())
+        collector.verify_native_bank(ROOT, bank)
+        assert controls == bank['controls_source'], 'final controls must match the bound full report'
+        assert len(controls['copied_faults']) == 8
         closures = {}
         for label in ('metadata', 'native'):
             closed = json.loads((OUT / (label + '_closed.json')).read_text())

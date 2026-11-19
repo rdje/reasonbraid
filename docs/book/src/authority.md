@@ -1818,7 +1818,7 @@ python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/pr
 
 It regenerates archive custody and the exact23,635-byte plan through the checked
 source/input recipe, requiring its nine retained raw logs. The outer receipt
-checks19 preparation sources and records both plan and collector source receipts
+checks20 preparation sources and records both plan and collector source receipts
 plus the manifest identity. Failed preparation stays unqualified even after
 archive success;
 existing destinations refuse overwrite. It starts no compiler, listing or PG.
@@ -1831,13 +1831,14 @@ python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/pr
 
 Full freeze retains the actual metadata-population and native-closure
 prerequisites. Its planned suites must agree with the checked plan. It preserves
-the exact original eight observer names, binding support producers separately among36 provenance files. The
-qualifier authenticates the source receipt, exact suite map, manifest identity
+the exact original eight observer names, binding support producers separately.
+Scoped preparation binds36 provenance files; full native preparation adds the
+required full control report for37. The qualifier authenticates the source receipt, exact suite map, manifest identity
 and complete plan producer/input/data custody before reading native results.
 Its original native and focused predicates remain exact, and all source/raw/
 completion/closure requirements remain. Missing or changed custody refuses;
-old banks stay immutable. Retained controls and downstream window/adjudication
-selectors still migrate before removal. These preflights establish no fresh full
+old banks stay immutable. Downstream window/adjudication selectors still migrate
+before removal. These preflights establish no fresh full
 bank or native result.
 
 Check the collector bridge without loading a native bank or starting a job:
@@ -1850,11 +1851,28 @@ Collector import now defines functions without reading native custody. Named
 DOC0301's 17 native statements and exact undecorated helpers remain intact; only
 one guard after bank loading and the terminal return bridge are permitted.
 Imports match the original set plus the checked custody module, and the entire
-new command wrapper is a fixed delegation. The source receipt binds17 producer
-sources/29 files and the checked plan. Both native freeze and qualification
+new command wrapper is a fixed delegation. The source receipt binds18 producer
+sources/30 files and the checked plan. Both native freeze and qualification
 require it; stale source, plan, receipt or provenance refuses before run setup
 or native readback. The scoped command runs the actual producer, records
 `native_qualification:false` and establishes no new PG/native outcome.
+
+Replay the retained parser controls in a fresh target directory:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_adjacent_reader_controls.py --retained-controls target/FRESH-adjacent-controls
+```
+
+This import-safe command authenticates all nine prior raw logs, exercises two
+synthetic source populations and preserves the complete original eight-fault
+falsifier block plus unchanged native/focused reader predicates. Sixteen sources
+and28 bound files authenticate a fresh canonical report; failures stay
+unqualified and existing reports refuse overwrite. Retained mode needs no old
+focused bank and records `native_qualification:false`. Full freeze, launch and
+qualification require the default full-mode report, exact current population
+sources and original focused87 readback. They bind that report and all its
+producers to the same plan receipt. Retained-only reports refuse this join.
+These checks establish no new native outcome or full historical replay.
 
 Reconstruct the plan independently of that stored catalog:
 
@@ -1872,8 +1890,8 @@ custody and matching JSON stdout record `native_qualification:false`; readback
 recomputes source/input identities and exact data. Missing/changed inputs,
 provenance, data or receipt refuses; partial preparation stays unqualified and
 existing paths refuse overwrite. This command starts no compiler or native
-listing/PG run. Freeze, collector and qualifier consume this custody; retained
-controls and downstream selectors remain before removal of the tracked catalog.
+listing/PG run. Freeze, collector, qualifier and retained controls consume this
+custody; downstream selectors remain before removal of the tracked catalog.
 
 Current method and limits: `docs/decisions/2026-10-24_prune-caller-coordination.md`.
 

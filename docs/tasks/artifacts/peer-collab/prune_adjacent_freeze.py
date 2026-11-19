@@ -31,11 +31,15 @@ def pin(path):
     return dict(bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())
 
 
-def producer_files(root, expected_source, collector_source):
+def producer_files(root, expected_source, collector_source, controls_source=None):
     producers = {name: pin(root / name) for name in (*OBSERVER_FILES, *prune_archive_source.SOURCE_FILES)}
     if collector_source['expected_source'] != expected_source:
         raise ValueError('collector and freeze plan receipts must agree')
     producers.update(collector.producer_files(root, collector_source))
+    if controls_source is not None:
+        if controls_source['expected_source'] != expected_source:
+            raise ValueError('freeze must use the plan verified by full controls')
+        producers.update(collector.controls.producer_files(root, controls_source, full=True))
     return producers
 
 
@@ -62,21 +66,20 @@ def freeze():
     closed = json.loads((OUT / 'metadata_closed.json').read_text())
     assert closed['returncode'] == 0 and closed['remaining'] == []
     assert closed['own_ps_visible'] and closed['known_repo_file_visible']
-    controls = json.loads((OUT / 'reader_controls_verified.json').read_text())
-    assert controls['reader'] == pin(ART / 'prune_adjacent_verify.py')
-    assert len(controls['copied_faults']) == 8
-    expected_source = plans.generate(ROOT, (OUT / plans.FILENAME).relative_to(ROOT))
-    expected = plans.verified(ROOT, expected_source)
+    controls_source = json.loads((OUT / 'reader_controls_verified.json').read_text())
+    expected = collector.controls.verified(ROOT, controls_source, full=True)
+    assert len(controls_source['copied_faults']) == 8
+    expected_source = controls_source['expected_source']
     assert population['expected_suites'] == expected, 'actual metadata population must match checked source plan'
     collector_source = collector.prepare(ROOT, (OUT / 'collector_source.json').relative_to(ROOT), expected_source)
     bank = dict(source, expected_suites=expected, expected_source=expected_source,
-                expected_manifest=expected_source['result'], collector_source=collector_source,
-                producers=producer_files(ROOT, expected_source, collector_source),
+                expected_manifest=expected_source['result'], collector_source=collector_source, controls_source=controls_source,
+                producers=producer_files(ROOT, expected_source, collector_source, controls_source),
                 archive=archive,
                 metadata_population=pin(OUT / 'populations_verified.json'),
                 metadata_raw=pin(OUT / 'metadata_listing.log'),
                 scope='519 direct/runtime inputs,20 archives; eleven fresh suites planned260, focused87 reused separately')
-    collector.verify_bank(ROOT, bank)
+    collector.verify_native_bank(ROOT, bank)
     (OUT / 'inputs.json').write_text(json.dumps(bank, indent=2) + '\n')
     (OUT / 'before_runs.json').write_text(json.dumps(sorted(path.name for path in
         (ROOT / 'target/pg-tests').glob('run-*')), indent=2) + '\n')

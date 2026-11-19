@@ -48,8 +48,8 @@ class AdjacentCollectorCustodyControls(unittest.TestCase):
 
     def test_complete_native_body_source_custody_and_import_safety(self):
         self.assertEqual(custody.verify_bank(ROOT, self.bank), self.fixture.rows)
-        self.assertEqual(len(self.receipt['source_inputs']), 17)
-        self.assertEqual(len(custody.producer_files(ROOT, self.receipt)), 29)
+        self.assertEqual(len(self.receipt['source_inputs']), 18)
+        self.assertEqual(len(custody.producer_files(ROOT, self.receipt)), 30)
         contract = self.receipt['collector_source']
         self.assertEqual(contract['native_statements'], 17)
         self.assertEqual(contract['helpers'], ['pin', 'save'])
@@ -68,7 +68,7 @@ class AdjacentCollectorCustodyControls(unittest.TestCase):
 
     def test_body_guard_declaration_import_and_binding_changes_refuse(self):
         original, current = self.sources()
-        line = '    expectations.verify_bank(ROOT, BANK)\n'
+        line = '    expectations.verify_native_bank(ROOT, BANK)\n'
         faults = [current.replace(line, '', 1), current.replace(line, line + line, 1),
             current.replace(line, '', 1).replace(
                 "    streams = {}", line + '    streams = {}', 1),
@@ -128,7 +128,7 @@ class AdjacentCollectorCustodyControls(unittest.TestCase):
             custody.verify_bank(ROOT, changed)
 
     def test_invalid_custody_refuses_before_before_runs_or_native_setup(self):
-        faults = [{}]
+        faults = [{}, copy.deepcopy(self.bank)]
         for field, value in (('collector_source', {}), ('expected_suites', []), ('producers', {})):
             changed = copy.deepcopy(self.bank)
             changed[field] = value

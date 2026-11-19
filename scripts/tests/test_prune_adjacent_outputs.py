@@ -50,7 +50,7 @@ class PruneAdjacentOutputControls(unittest.TestCase):
             self.assertTrue(receipt['qualified'])
             self.assertFalse(receipt['native_qualification'])
             self.assertIn('no fresh native listing', receipt['scope'])
-            self.assertEqual(len(receipt['source_inputs']), 19)
+            self.assertEqual(len(receipt['source_inputs']), 20)
             self.assertNotIn(freeze.ORIGINAL_PLAN, receipt['source_inputs'])
             manifest = receipt['manifest']
             self.assertEqual(manifest, receipt['expected_source']['result'])

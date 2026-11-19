@@ -27,7 +27,7 @@ def pin(path):
 
 def run():
     BANK = json.loads((OUT / 'inputs.json').read_text())
-    expectations.verify_bank(ROOT, BANK)
+    expectations.verify_native_bank(ROOT, BANK)
     BEFORE = set(json.loads((OUT / 'before_runs.json').read_text()))
     for name, expected in BANK['inputs'].items():
         assert pin(ROOT / name) == expected, name

@@ -26,7 +26,7 @@ registration source. Current command and native-replay prerequisites are in
 26036 published diff bytes reproduce exactly with the old archive absent; six
 complete standalone Git states pass. Historical difflib framing is restored
 without changing payload. This qualifies source/mechanics only. The old archive
-is retained until its five consumers migrate under GENERATED-ARTIFACTS.3.2.3.3.9.
+is retained until its prune consumers migrate under GENERATED-ARTIFACTS.3.2.3.3.9.
 
 The original R0747 source now regenerates from authored sources, without
 reading its 42,614-byte archive. Both prune setup entry points expose a
@@ -119,6 +119,14 @@ whole original function above. Both original/promoted fixtures remain24646
 bytes with zero borrow elisions. JSON stdout remains compatible with custody;
 the current signoff reader requires the regenerated six-state receipt. This
 source-only result qualifies no fresh full native signoff or later sibling code.
+
+Repair preparation now regenerates its original narrow archive instead of
+retrieving that generated Git blob. Its current --source-only archive mode needs
+no old native bank/log; full preparation uses a stable target archive whose
+existing bytes must match fresh reconstruction. Current commands and remaining
+nineteen-producer/raw prerequisites are documented in prune-repair.md. All26036
+archive bytes and six Git states pass with the old archive absent. This result
+qualifies no fresh historical bank/native replay; old banks remain immutable.
 
 Tracked instructions and source instruments:
 `docs/tasks/artifacts/peer-collab/prune-baseline.md`.

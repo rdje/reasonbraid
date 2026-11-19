@@ -25,7 +25,7 @@ including the historical difflib headers, and verifies six complete source/exten
 states through standalone Git apply/reverse operations. Fresh ignored patch and
 receipt paths refuse overwrite. This is source/mechanics verification only;
 no Rust compilation, PostgreSQL or new runtime qualification is established.
-The old tracked archive remains temporarily for the five consumers migrating
+The old tracked archive remains temporarily for the prune consumers migrating
 under GENERATED-ARTIFACTS.3.2.3.3.9; the recipe does not read it.
 
 Apply the regenerated patch only at the named original in an owned workspace of
@@ -86,6 +86,12 @@ result. The remaining narrowed-patch workflow migrates under
 GENERATED-ARTIFACTS.3.2.3.3.9; historical retrieval/build restoration stays .4.1.
 Adjudication continues to use its exact historical lexer independently of the
 current pure prune entry point.
+
+The repair preparer also has a current `--source-only` archive mode, documented
+in `docs/tasks/artifacts/peer-collab/prune-repair.md`. Full repair preparation
+regenerates its separate target archive rather than reading the old prune Git
+blob. Other historical producers/raw prerequisites remain strict and have not
+been replayed here.
 
 `docs/tasks/artifacts/peer-collab/prune_readbacks.py` independently checks all
 before/during/after fields, caller/parent/receipt/effect, deletion classes,

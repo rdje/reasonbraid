@@ -5,6 +5,8 @@ import hashlib
 import json
 import subprocess
 
+import prune_archive_source
+
 ROOT = Path(__file__).resolve().parents[4]
 OUT = ROOT / 'target/peer_prune_r0757/repair'
 BASE = 'acc737450534e13219e241d8576c3763e54e70c0'
@@ -17,6 +19,7 @@ ROOT_INPUTS = [
     'scripts/tests/test_pg_runner.py', 'scripts/tests/test_rustdoc_reference.py',
 ]
 MODULE = 'crates/reasonbraid-server/tests/support/admin_prune_retirement.rs'
+ARCHIVE = 'target/peer_prune_r0757/repair-source/admin_prune_retirement_baseline.patch'
 CHANGED = [
     'crates/reasonbraid-server/src/api.rs',
     'crates/reasonbraid-server/src/authority.rs',
@@ -41,10 +44,9 @@ def build():
     changed = [name for name in names if current[name] != pin(git('show', BASE + ':' + name))]
     assert changed == CHANGED
     current[MODULE] = pin((ROOT / MODULE).read_bytes())
-    archive = ART + '/admin_prune_retirement_baseline.patch'
     historical = {name.decode(): pin(git('show', BASE + ':' + name.decode())) for name in
                   git('ls-tree', '-r', '-z', '--name-only', BASE, '--', ART).split(b'\0')
-                  if name.endswith(b'.patch') and name.decode() != archive}
+                  if name.endswith(b'.patch') and Path(name.decode()).name != Path(ARCHIVE).name}
     assert len(historical) == 19
     for name, expected in historical.items():
         assert pin((ROOT / name).read_bytes()) == expected, name
@@ -56,17 +58,28 @@ def build():
     assert len(expected) == 87 and set(expected.values()) == {'ok'}
     original_raw = ROOT / 'target/peer_prune_r0757/command-1.log'
     assert pin(original_raw.read_bytes()) == dict(bytes=852837, sha256='e0cbbbbea3758423bc36897ab08eb62629e0d3875a4cd8ae4aca697826a4a8f1')
+    reconstruction = prune_archive_source.prepare(ROOT)
+    archive = prune_archive_source.materialize(ROOT, Path(ARCHIVE), reconstruction)
     return dict(base=BASE, inputs=dict(sorted(current.items())), historical_producers=historical,
-                producers={name: pin((ROOT / name).read_bytes()) for name in producers},
-                archive=dict(path=archive, **pin(git('show', BASE + ':' + archive))),
+                producers={name: pin((ROOT / name).read_bytes()) for name in producers + list(prune_archive_source.SOURCE_FILES)},
+                archive=archive,
                 expected_suites=[dict(suite='administrative_effects', named_results=expected)],
                 qualified_baseline=dict(raw=pin(original_raw.read_bytes())), changed_original_inputs=changed)
 
 
-def main():
+def source_only(destination):
+    return prune_archive_source.prepare(ROOT, Path(destination))
+
+
+def main(arguments=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--check-existing', action='store_true')
-    args = parser.parse_args()
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--check-existing', action='store_true')
+    mode.add_argument('--source-only', metavar='target/FRESH/source.json')
+    args = parser.parse_args(arguments)
+    if args.source_only is not None:
+        print(json.dumps(source_only(args.source_only), sort_keys=True))
+        return
     bank = build()
     if args.check_existing:
         bank_path = OUT / 'inputs_qualified.json'

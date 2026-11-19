@@ -41,6 +41,29 @@ unqualified on source failure, even if reconstruction succeeds. The current
 signoff reader requires successful six-state reconstruction and its exact module
 identity; it retains every separate native prerequisite below.
 
+Prepare only the original archive source in the current checkout:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_repair_prepare.py --source-only target/FRESH-prune-repair-source/source.json
+```
+
+This runs the same source reconstruction used by the full preparer, without
+requiring or creating a native input bank. The fresh ignored JSON receipt and
+JSON stdout identify the regenerated26036-byte archive, six successful Git
+states and explicit own source inputs. No old patch blob or raw PostgreSQL log
+is read by this mode. Failed source reconstruction stays unqualified.
+
+For full bank preparation, the original archive now regenerates into
+`target/peer_prune_r0757/repair-source/admin_prune_retirement_baseline.patch`.
+An existing local copy must match the freshly reconstructed bytes and is never
+overwritten. Linked files, changed source pins and altered bytes refuse reuse.
+The remaining nineteen historical producers and original852837-byte native log
+are still mandatory; restoration of those historical inputs/build prerequisites
+is separately owned by GENERATED-ARTIFACTS.3.2.5/.4.1. Source-only success does
+not qualify that full bank or replay. --check-existing remains an exact check
+of a current-format bank; immutable old banks retain their historical path and
+producer identities and are never rewritten to make the comparison pass.
+
 Run from the repository root through `scripts/project_env.py`. Before starting a
 new public run, use an owned clean same-project checkout containing the promoted
 repair and instruments. Keep the separately qualified original raw baseline
@@ -53,11 +76,11 @@ python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/pr
 python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_repair_run_and_collect.py
 ```
 
-Prepare derives membership from predecessor Git crate/migration paths plus
-fourteen explicit runtime roots, adds the promoted module and preserves the
-separate archive identity. `--check-existing` independently compares a current
-bank without writing it. The actual first bank was created before launch;
-the Git-based builder's check reproduces it exactly. It excludes the new prune
+Full preparation derives membership from predecessor Git crate/migration paths
+plus fourteen explicit runtime roots, adds the promoted module and records the
+separate regenerated archive identity. `--check-existing` independently compares a current
+bank without writing it. The historical first bank was created before launch, and its original
+Git-based builder check reproduced it exactly. It excludes the new prune
 archive from the nineteen earlier producers and records that archive separately.
 
 Consume the actual native tool result before recording its exit in

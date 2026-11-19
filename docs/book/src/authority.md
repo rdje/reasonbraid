@@ -1690,7 +1690,7 @@ python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/ad
 The recipe selects the unchanged R0757 prefix before later Shared-holder cases
 and the DOC0298 registration source. It restores the original difflib headers
 and verifies six complete Git states without reading the old archive. That
-archive is temporarily retained until its five consumers migrate. This command
+archive is temporarily retained until its prune consumers migrate. This command
 qualifies source/mechanics only, with no new Rust or PostgreSQL result.
 
 Alternatively, prepare those four controls through the original projection:
@@ -1726,6 +1726,20 @@ sibling, checks the surrounding API/export/test boundaries and retains all
 receipt. No-argument checking retains the narrow R0757 checkout contract, so
 later repairs may refuse it. Neither mode qualifies later code or a new native
 PostgreSQL result.
+
+Prepare the original archive used by the repair's input-bank builder:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_repair_prepare.py --source-only target/FRESH-prune-repair-source/source.json
+```
+
+This mode regenerates the26036-byte patch with six complete Git checks and
+fingerprints its own source inputs. It creates no native bank and requires no
+old PostgreSQL log. Full preparation uses the same reconstruction, verifies
+any existing target archive without overwrite, and retains its nineteen other
+historical-producer and original raw-log requirements. Those unavailable replay
+prerequisites remain separately owned; source-only success qualifies no full
+historical bank or new runtime result.
 
 The current caller repair retains the target and each distinct caller identity
 or retirement scope in Shared mode through commit. It rechecks tenant bindings

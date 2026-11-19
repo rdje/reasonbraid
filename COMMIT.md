@@ -71,7 +71,9 @@ ownership under the director's current instructions.
    lint, whole-library suites, adjacent integration collections and full replay
    audits belong to the separately scheduled later verification batch, unless a
    concrete failure or changed shared contract makes them necessary now.
-   Script changes run the relevant Python controls (`SCRIPT-CONTROLS`). Normal
+   Script changes run the relevant Python controls (`SCRIPT-CONTROLS`), including
+   authored Python source recipes outside `scripts/`. Selection uses the complete
+   subject basenames and imports named by the controls, not a dependency graph. Normal
    hooks remain active. Do not add manual repetitions of unchanged checks, source
    censuses, artifact manifests or evidence-copying rituals to ordinary features.
    Recheck when relevant inputs change, a check fails or a concrete concern remains.

@@ -14,6 +14,10 @@ turns a portable standard into a fork of it — that is what these seams exist t
 
 Blank lines and `#` comments are ignored in all of them.
 
+This project declares Python sources (`*.py`) as code wherever they live,
+including authored historical recipes under `docs/tasks/artifacts/`. The indexed
+seam makes ownership and acceptance apply to recipe-only edits too.
+
 ## When to declare evidence tokens
 
 Authors must cite actual commands/results inside each required acceptance

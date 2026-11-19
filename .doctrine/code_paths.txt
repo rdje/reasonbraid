@@ -8,11 +8,14 @@
 # Migrations change the schema every tenant runs on, the git hooks run the gates,
 # and the Cargo files choose what is compiled (`SIGNOFF-REPAIR.11.40`: none of the
 # four was code to either gate).
+# Authored Python recipes also live under docs/tasks/artifacts/: location does
+# not exempt executable Python from ownership or acceptance.
 (^|/)crates/
 (^|/)scripts/
 (^|/)migrations/
 (^|/)\.githooks/
 \.rs$
+\.py$
 \.sh$
 (^|/)Makefile$
 (^|/)Cargo\.(toml|lock)$

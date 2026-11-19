@@ -11,7 +11,9 @@ That commit staged the checker, and `test_task_acceptance.py` names it.
   including complete basenames with embedded dots,
   and the scripts it imports (`import run_pg_tests` where `scripts/run_pg_tests.py`
   exists). A commit asks every module one of whose subjects it stages under
-  `scripts/`, and every module it stages itself.
+  `scripts/` or `.githooks/`, or as a Python source anywhere in this repository,
+  and every module it stages itself. Matching remains by complete basename,
+  not an inferred transitive dependency graph.
 - **The modules are read from the index**, as the commit carries them; they RUN
   from the working tree. Reviewed deterministic banks require matching index
   inputs before same-unit reuse; unknown/native banks run every time.
@@ -58,7 +60,7 @@ def subjects(source: str, script_names: set[str]) -> set[str]:
 def asked(modules: dict[str, str], staged: list[str], script_names: set[str]) -> list[str]:
     """The modules (`test_*.py` file names) a commit staging `staged` must run."""
     staged_scripts = {Path(path).name for path in staged
-                      if path.startswith(("scripts/", ".githooks/"))}
+                      if path.startswith(("scripts/", ".githooks/")) or path.endswith(".py")}
     return [
         module for module, source in sorted(modules.items())
         if f"{TESTS}/{module}" in staged or subjects(source, script_names) & staged_scripts
@@ -76,7 +78,9 @@ def index_modules() -> dict[str, str]:
 
 
 def script_names() -> set[str]:
-    return {Path(p).name for p in git("ls-files", "scripts", ".githooks").split()
+    # Git's pathspec includes tracked Python recursively, without traversing
+    # submodules. Keep existing shell/native helper discovery in its old roots.
+    return {Path(p).name for p in git("ls-files", "scripts", ".githooks", "*.py").split()
             if p.endswith((".py", ".sh", ".c"))}
 
 
@@ -206,6 +210,7 @@ def self_test() -> int:
         "test_native.py": 'Subjects: native_probe.c.\n',
         "test_dotted.py": 'Paths: scripts/check_x.project.sh, run_y.tool.py, native.probe.c.\n',
         "test_hook.py": 'Path: .githooks/check_generated_artifacts.py\n',
+        "test_recipe.py": 'import helper\n',
     }
 
     def expect(case: str, staged: list[str], want: list[str]) -> None:
@@ -218,7 +223,9 @@ def self_test() -> int:
            ["test_hook.py"])
     expect("a module importing a staged script", ["scripts/run_y.py"], ["test_y.py"])
     expect("a module naming a staged script by its bare file name", ["scripts/helper.py"],
-           ["test_z.py"])
+           ["test_recipe.py", "test_z.py"])
+    expect("an authored Python recipe outside scripts asks its controls", ["docs/history/helper.py"],
+           ["test_recipe.py", "test_z.py"])
     expect("a staged native C input asks its control", ["scripts/tests/native_probe.c"],
            ["test_native.py"])
     for path in ("check_x.project.sh", "run_y.tool.py", "native.probe.c"):
@@ -229,7 +236,7 @@ def self_test() -> int:
     expect("a staged module asks itself", [f"{TESTS}/test_none.py"], ["test_none.py"])
     expect("a docs-only commit asks nothing", ["docs/book/src/cli.md"], [])
     expect("an unrelated script asks nothing", ["scripts/other.sh"], [])
-    expect("a script of the same name outside scripts/ asks nothing", ["crates/x/check_x.sh"], [])
+    expect("a shell script outside the existing roots asks nothing", ["crates/x/check_x.sh"], [])
     if subjects("import json\nimport os\n", names):
         failures.append("a standard-library import is not a subject")
     if failures:

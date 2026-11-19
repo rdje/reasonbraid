@@ -1109,6 +1109,14 @@ when its inputs change or a real concern requires it. Repeated inventories,
 artifact-copying protocols and re-proving unchanged facts are not routine
 feature work. The director approved this tradeoff on October 25, 2026.
 
+Python source is code wherever it lives in this repository. An authored recipe
+under `docs/tasks/artifacts/` requires the same task ownership and acceptance as
+a Python script under `scripts/`. The affected-control hook also selects controls
+for recipe-only edits. It derives subjects from complete basenames named by the
+controls and imports of tracked Python sources; it does not infer transitive
+dependencies. Shell and native helper selection retains its existing
+`scripts/` and `.githooks/` scope.
+
 The normal `SCRIPT-CONTROLS` hook runs its checker once. Its `--gate` mode
 retains the first checker failure, including failures before test discovery;
 failing modules also retain full original output bytes/native status. Evidence

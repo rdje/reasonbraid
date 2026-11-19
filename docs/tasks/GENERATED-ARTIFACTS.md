@@ -369,7 +369,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     limits; complete-index forced-add controls and focused affected checks pass.
 
 - ID: `GENERATED-ARTIFACTS.3.2.6`
-  Status: `pending`
+  Status: `done`
   Goal: include owned Python recipes outside scripts/ in mechanical code ownership
     and affected Python-control selection, without changing existing invariant
     checks or widening per-slice verification into full CI.
@@ -464,7 +464,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.3.2.6` | `pending` | Close source-recipe ownership/control-selection coverage before further producer edits. |
+| 1 | `GENERATED-ARTIFACTS.3.2.3.2` | `pending` | Recover and split the nine recruitment patch producers after the completed selection repair. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -760,3 +760,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NATIVE REPLAY / FALSIFICATION** — original source consumes native0,21 tests/OK/zero failures/errors. Expanded source consumes native1,32 tests/exact20 named assertion failures and one original literal-module error; every failure/error belongs to AdmissionMentionTests and the error names the intended module-registration control. These are actual parsed native results, not counts inferred from a parent status. The first new replay returns parent1 and correctly refuses after one failed import: frozen shared-registry's _binding_module loads census_get_route_binding.py outside ordinary AST imports. Full original failure: target/admission-baseline-migration-omgiz4mg/source-images-tef8_z4j/baseline.stderr.log. Add that reviewed literal root (its normal import reaches census_route_documentation), and preserve raw child receipts before verification; the new adversarial control rejects synthetic native7/count1 and retains its status. Final source replay and five controls pass without further implementation edits.
 - [x] **LOCKSTEP / CUSTODY** — split all23 patches by actual producer family, advance tree/index and MEMORY.md to3.2.6, update the authority chapter, route-gate decision and producer README with exact generation/replay scope. Own the measured recipe-only code/control classification gap under3.2.6/P1 next; current source slices retain explicit ownership and fresh checks, with no retroactive enforcement claim. Production sources are untouched by standalone source-image mechanics. No memory-intensive/native product/PG/VM/provider job or quiet window; all own children are consumed and generated sources/patches/receipts/logs remain ignored on this volume. Remaining source-only/history/full work remains required. Normal staged review/artifact/hook/brief-clear boundary precedes the next patch family.
 - Commit: REASONBRAID-POLICY-0017 (leaf GENERATED-ARTIFACTS.3.2.3.1).
+
+
+## Change record — GENERATED-ARTIFACTS.3.2.6
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0018 | Apply ownership and affected controls to Python source recipes
+- Behavior: The indexed code-path policy recognizes Python sources anywhere in this repository. SCRIPT-CONTROLS includes staged Python paths and discovers tracked Python import subjects outside its existing script/hook roots. Complete-basename matching, staged test self-selection and the existing shell/native scope remain.
+- Limits: Selection follows subjects named/imported by controls, not a transitive dependency graph. No retroactive enforcement, historical audit or runtime qualification claim. Instrument controls required by the normal hook remain enabled; full checkpoint stays deferred to .6.
+- Documentation: current
+- [x] **REPRODUCE / ROOT CAUSE** — canonical project_env check_script_controls.py --run test_script_control_selection.py returns native1, five tests/eight failures, retained at target/script-controls-failures/failure-q7qrvqb7. The actual admission recipe-only path selects no control; tracked recipe import names are absent; the actual indexed TASK-ACCEPTANCE regex returns native grep1 for Python outside standard roots. Selector path filtering and root-limited discovery cause the gap; code_paths omits the Python suffix. Existing slices had explicit ownership and fresh checks.
+- [x] **FIX / ADDRESSED** — add the Python suffix to the shared indexed ownership/acceptance seam; broaden staged Python selection and Git-derived Python name discovery. Git ls-files pathspec does not descend into submodules. Preserve complete names and existing helper roots; add actual recipe/index-policy regression controls and a selector self-test case. No maintained test-to-source map or cache eligibility expansion.
+- [x] **NO REGRESSION / FOCUSED CHECK** — after staging the changed code-path seam, canonical project_env check_script_controls.py --run test_script_control_selection.py returns native0, unittest5 OK; the selector --self-test returns native0. Controls cover the actual recipe/module and tracked import discovery, dotted names/suffix refusals, unrelated documentation, unchanged shell/native scope, staged test self-selection, the actual indexed code policy and propagation of selected-control success/failure. The earlier red gate's full original diagnostic/native status remains ignored locally. Normal commit hooks additionally check the affected existing banks and instrument self-tests.
+- [x] **LOCKSTEP / CUSTODY** — tree/index and MEMORY advance to3.2.3.2; COMMIT, doctrine reference/seam documentation and building chapter describe the current selection boundary and its limits. No memory-intensive job, quiet window, native product, PostgreSQL, VM or provider work. All focused children are consumed; outputs remain ignored on this volume. Complete staged diff/artifact/hook/brief-clear boundary precedes the next family.
+- Commit: REASONBRAID-POLICY-0018 (leaf GENERATED-ARTIFACTS.3.2.6).

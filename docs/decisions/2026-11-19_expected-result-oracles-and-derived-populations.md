@@ -1,7 +1,7 @@
 # Expected-result oracles and derived populations
 
 - Date: 2026-11-19
-- Status: source foundation complete; plain replay, both duplicate replay catalogs, adjudication, both prune-window repair catalogs and adjacent catalog untracked after focused producer/consumer checks; three flat catalogs pending; full historical verification remains separately owned
+- Status: source foundation complete; plain replay, both duplicate replay catalogs, original prune, adjudication, both prune-window repair catalogs and adjacent catalog untracked after focused producer/consumer checks; two flat catalogs pending; full historical verification remains separately owned
 - Owner: GENERATED-ARTIFACTS.3.2.4
 - Authority: GENERATED_ARTIFACTS.md; director's source-only rule
 
@@ -35,7 +35,7 @@ Introducing units are historical provenance, not fresh qualification.
 | plain_replay_expected_results.json | R0753 | 73 names; authored all-pass rule and sorted serialization preserved by source recipe. Documented reader consumes checked paired target custody; derived catalog untracked/ignored. | .4.4.3.1 complete with focused source/retained checks; historical replay .4.1 |
 | duplicate_replay_baseline_expected_results.json | DOC0293 | 77 names; two authored queued/earlier-action failure judgments and original ordering preserved. Documented reader uses checked target source custody; derived catalog untracked/ignored. | .4.4.3.2.1 complete with focused source/retained checks; historical replay .4.1 |
 | duplicate_replay_repaired_expected_results.json | R0756 | 80 names; authored all-pass rule. Documented reader uses13/15 checked source custody, prune consumers22/24; catalog untracked/ignored after permanent-absence checks. | .4.4.3.2 complete with focused checks; historical replay .4.1 |
-| prune_baseline_expected_results.json | DOC0299 | 84 names; two original failure judgments/order preserved. Repair bank/qualifier use22/27 custody; fresh retained controls16/23 preserve original predicates. Test/guide migration and removal pending. | .4.4.3.3.1/.3.3.2.1 complete; .4.4.3.3.2.2 next |
+| prune_baseline_expected_results.json | DOC0299 | 84 names; two failure judgments/order preserved. Repair bank/qualifier22/27 and retained controls16/23 use checked source custody; test uses a fresh original pair. Catalog untracked/ignored after permanent-absence closure. | .4.4.3.3.2 complete with focused checks; historical replay .4.1 |
 | prune_repaired_expected_results.json | R0757 | 87 names; all-pass rule preserved. Repair preparation/collector/qualifier use checked22/27 source custody; adjudication predecessor and removal pending. | .4.4.3.3.1 complete; .4.4.3.3.3–4 pending |
 | prune_window_expected.json | DOC0302 | 19 names; preserve duration/date overflow and unsupported-store failures among the original seven window cases. | .4.4.1, .4.4.3 |
 | adjudication_repaired_expected_results.json | R0759 | Historical fixture writer combines87 prior names and seven promoted/Shared cases into94 expected passes. Maintained writer/controls/PG use the source-derived checked target pair; generated catalog is untracked and ignored. | .4.4.1/.4.2 complete with focused checks; full historical replay remains .4.1 |
@@ -144,7 +144,7 @@ selector were reproduced and fixed before integration. No controller/Cargo
 invocation or fresh native qualification follows; old banks stay immutable.
 Both repair outputs are untracked and ignored after .4.3.4; actual writer,
 qualifier, both Rust preflights and retained controls pass with permanent absence.
-Three of the ten original catalogs remain tracked, all flat maps owned by .4.4.3. Adjacent foundation .4.4.2.1
+Two of the ten original catalogs remain tracked, both flat maps owned by .4.4.3. Adjacent foundation .4.4.2.1
 now reproduces the exact23635-byte/260-name plan from nine authenticated raw
 inputs and named DOC0301 source populations (four source files including shared
 support). Fifteen producer sources/26 bound files and canonical paired custody
@@ -195,7 +195,13 @@ permanent absence. The reader stays unchanged; all four desired snapshots pass
 with paired13/15 source custody, and downstream prune retains22/24 custody.
 Paired data/self corruption refuses. No new native or full historical result
 is claimed; old banks remain immutable.
-Finish .4.4.3 for the three other flat catalogs, removing outputs only after their
+Original prune .4.4.3.3.2 also removes its6383-byte/84-name map after migrating
+the final test comparison to checked source custody and verifying the actual
+retained/repair-expectation/both setup entries with permanent absence. Both
+authored failure judgments/order remain, and no old native/control bank is
+rewritten. Full historical replay and the old restored-verifier/report join stay
+separately owned.
+Finish .4.4.3 for the two other flat catalogs, removing outputs only after their
 consumer closure. The restored producer must not import an old generated JSON
 blob from Git as its source.
 

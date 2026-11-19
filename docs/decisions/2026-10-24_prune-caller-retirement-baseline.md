@@ -58,8 +58,12 @@ Both native initializers carry the same custody into new banks. The collector
 and qualifier recheck the source receipt, exact84 expected outcomes and required
 producer pins immediately after bank load, before environment/output setup or
 raw-reader use. Old banks remain immutable and refuse missing source custody;
-all original native/source/completion checks remain. The original prune map's
-separate migration remains .3.2.4.4.3.3. No fresh full native replay is established.
+all original native/source/completion checks remain. The original84 map now
+regenerates from source with both failure judgments/order and all6383 bytes
+preserved. Its derived catalog is untracked/ignored after actual retained,
+repair-expectation and both setup commands pass with permanent absence. The
+source preparation test also compares a checked fresh original receipt instead of a
+stored map. No fresh full native replay is established.
 
 The maintained historical reader controls now require --retained-controls plus a
 fresh target JSON destination. They derive original84/two authored failures from
@@ -71,7 +75,7 @@ body except declared population/output/return substitutions. Canonical paired/
 self receipts and generated rows/synthetic bytes refuse mutation or overwrite.
 Old reports/logs/native banks stay immutable. These retained/synthetic checks
 establish no new native result or full restored-verifier renewal; that historical
-source/build/report join remains .4.1, catalog removal .3.2.4.4.3.3.2.2. Invocation
+source/build/report join remains .4.1; catalog removal .3.2.4.4.3.3.2.2 is complete. Invocation
 and required retained inputs are in the artifact guide.
 
 The formatted temporary module is24646B/SHA256

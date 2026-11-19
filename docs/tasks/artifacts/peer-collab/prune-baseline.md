@@ -44,8 +44,18 @@ git apply --reverse target/FRESH-prune-recipe/baseline.patch
 Consume the public runner and preserve its complete raw logs and stopped failed
 fixture before restoration. An expected assertion failure is accepted only when
 all exact native names/outcomes and complete bounded states agree.
-`docs/tasks/artifacts/peer-collab/prune_baseline_expected_results.json` freezes
-the original population separately from any future repaired checkpoint.
+Reconstruct the original population separately from any repaired checkpoint:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/expected_registry_sources.py prune-original target/FRESH-prune-original/expected.json
+```
+
+The source profile preserves all84 names, two authored failure judgments,
+prior-then-new order and every original6383 serialized byte. Thirteen producer
+sources plus paired target data/receipt bind15 files; readback verifies named
+source membership, full data identity and canonical self bytes. The derived
+catalog is untracked/ignored and never a source input. Source reconstruction
+qualifies no native outcome or full bank/closure.
 
 The preservation checker also regenerates these controls. Its current named
 DOC0300/R0757 pair and unchanged eight-fault boundary are documented in
@@ -91,8 +101,9 @@ their missing source receipt deliberately refuses. All original native input,
 archive, completion, raw/outer and source checks remain in place.
 The duplicate-repaired catalog is now untracked/ignored after its documented
 reader and both bounded prune setups pass with permanent absence under
-GENERATED-ARTIFACTS.3.2.4.4.3.2.3. The original prune map's separate source-custody
-migration remains owned under .3.2.4.4.3.3. Their broad
+GENERATED-ARTIFACTS.3.2.4.4.3.2.3. The original prune map is also untracked/ignored
+after actual retained/repair expectation and both setup entries pass with
+permanent absence under .3.2.4.4.3.3.2.2. Their broad
 source retrieval uses the recipe and saves its truthful six-state receipt;
 the restored verifier checks that receipt and its source identity. The original
 executed initializer remains available in DOC0299 history. A fresh full native
@@ -139,8 +150,8 @@ without overwrite. Old historical rows/log/report and native banks stay
 immutable. A failure remains unqualified and a synthetic control is never a
 native result. The historical full restored-verifier/report join and source/
 build restoration remain owned by GENERATED-ARTIFACTS.4.1. This receipt alone
-does not renew that full signoff. Original catalog removal remains separately
-owned by GENERATED-ARTIFACTS.3.2.4.4.3.3.2.2.
+does not renew that full signoff. The original catalog is removed after actual
+permanent-absence checks under GENERATED-ARTIFACTS.3.2.4.4.3.3.2.2.
 
 `docs/tasks/artifacts/peer-collab/prune_run_and_collect.py` captures public runner
 output through held descriptors and records a sampled native cohort. After

@@ -58,8 +58,10 @@ class PruneSourcePreparationControls(unittest.TestCase):
                 self.assertEqual(result['archive']['bytes'], 26036)
                 self.assertEqual(result['archive']['sha256'],
                     'b943b62f1fe6c56ff02c361ec5acb9c7ee59bcc29c6791c02c4b60b81875c760')
-                self.assertEqual(result['expected'], json.loads((ROOT /
-                    'docs/tasks/artifacts/peer-collab/prune_baseline_expected_results.json').read_text()))
+                original_source = outputs.registries.generate(ROOT,
+                    (Path(name) / 'original.json').relative_to(ROOT), 'prune-original')
+                self.assertEqual(result['expected'],
+                    outputs.registries.verified(ROOT, original_source, 'prune-original'))
                 self.assertEqual(len(result['expected']), 84)
                 self.assertEqual(list(result['expected'].values()).count('FAILED'), 2)
                 for key in ('archive', 'raw', 'expectations'):

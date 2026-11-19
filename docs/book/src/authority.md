@@ -1790,8 +1790,19 @@ immediately after bank load, before native environment/output setup or raw use.
 Old banks stay immutable and refuse missing source custody. Existing input,
 archive, completion and raw/outer checks remain. Source-only preparation uses no
 old proof bank and makes no new Rust/PostgreSQL claim. Historical full replay
-still needs separately owned build/schema/custody setup; the original prune
-map's separate migration remains owned.
+still needs separately owned build/schema/custody setup. The original prune
+catalog is untracked/ignored after actual retained, repair-expectation and both
+setup entries pass with permanent absence. The source profile preserves all84
+names, both authored failures, prior-then-new order and6383 serialized bytes:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/expected_registry_sources.py prune-original target/FRESH-prune-original/expected.json
+```
+
+Thirteen producer sources plus paired data/receipt bind15 files. Readback
+authenticates named membership, judgments and full data/self identity; no stored
+catalog is an input. This source receipt qualifies no new native outcome or
+complete bank/closure.
 
 Replay the original retained/synthetic reader controls into fresh custody:
 
@@ -1809,8 +1820,8 @@ output paths and a returned report. Changed source/predicates, inputs, pair,
 outputs or receipt refuse, and existing destinations cannot be overwritten.
 Old control outputs and native banks stay immutable. These checks run no compiler
 or PG and qualify no new native test or complete restored baseline. Historical
-full verifier/source/build restoration and original catalog removal remain
-separately owned.
+full verifier/source/build restoration remains separately owned; original
+catalog removal is complete with focused source/retained checks.
 
 Check the repair's narrow historical source pair without old generated proof:
 

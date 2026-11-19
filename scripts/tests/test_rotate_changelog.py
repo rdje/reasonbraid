@@ -1,7 +1,7 @@
 """Public rotation/check controls for scripts/rotate_changelog.py.
 
-History inputs are mocked; all actual writes use isolated files on the project
-volume. The permanent snapshot comes from the real maintained LIVE_STATUS,
+Rotation history is mocked and writes use isolated project-volume files.
+Source-read controls also query this repository read-only. The snapshot comes from LIVE_STATUS,
 including its prose and complete table, rather than a tidier invented section.
 """
 
@@ -11,6 +11,7 @@ from io import StringIO
 from pathlib import Path
 import hashlib
 import re
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -19,6 +20,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 import rotate_changelog as rotation
+SOURCE_HEAD_IDENTITY = rotation.head_identity
 
 
 class OrdinalTests(unittest.TestCase):
@@ -52,6 +54,100 @@ class OrdinalTests(unittest.TestCase):
                      'ninety-zeroth', True, 100, None):
             with self.subTest(word=word), self.assertRaises(ValueError):
                 rotation.ordinal_index(word)
+
+
+class SourceIdentityTests(unittest.TestCase):
+    def source(self, raw=None):
+        if raw is None:
+            raw = '# CHANGELOG\r\n\r\n## 2026-11-19 — source\r\n\r\nbody\r\n'.encode()
+        commit = 'a' * 40
+        blob = hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest()
+        data = {
+            ('rev-parse', '--verify', 'HEAD^{commit}'): (commit + '\n').encode(),
+            ('ls-tree', '--full-tree', commit, '--', 'CHANGELOG.md'):
+                f'100644 blob {blob}\tCHANGELOG.md\n'.encode(),
+            ('cat-file', '-t', blob): b'blob\n',
+            ('cat-file', '-s', blob): str(len(raw)).encode() + b'\n',
+            ('cat-file', 'blob', blob): raw,
+        }
+        return commit, blob, raw, data
+
+    def read(self, data):
+        self.calls = []
+        def git(root, *args):
+            self.assertEqual(root, ROOT)
+            self.calls.append(args)
+            return data[args]
+        with patch.object(rotation, 'git_bytes', side_effect=git):
+            return rotation.head_identity(rotation.CHANGELOG)
+
+    def test_one_immutable_commit_and_blob_bind_all_raw_newline_facts(self):
+        commit, blob, raw, data = self.source()
+        result = self.read(data)
+        self.assertEqual(self.calls, list(data))
+        self.assertEqual((result['commit'], result['blob']), (commit, blob))
+        self.assertEqual(result['text'].encode(), raw)
+        self.assertEqual((result['bytes'], result['lines'], result['entries']), (len(raw), raw.count(b'\n'), 1))
+        self.assertEqual(result['sha256'], hashlib.sha256(raw).hexdigest())
+        self.assertFalse(any('HEAD' in value for call in self.calls[1:] for value in call))
+
+    def test_actual_complete_sources_match_independent_immutable_Git_objects(self):
+        for ledger in rotation.LEDGERS.values():
+            actual = rotation.head_identity(ledger)
+            raw = subprocess.check_output(['git', '--no-replace-objects', 'show',
+                                           actual['commit'] + ':' + ledger.path], cwd=ROOT)
+            blob = subprocess.check_output(['git', '--no-replace-objects', 'rev-parse',
+                                            actual['commit'] + ':' + ledger.path], cwd=ROOT).decode().strip()
+            self.assertEqual(actual['blob'], blob)
+            self.assertEqual(actual['text'].encode(), raw)
+            self.assertEqual(actual['bytes'], len(raw))
+            self.assertEqual(actual['lines'], raw.count(b'\n'))
+            self.assertEqual(actual['sha256'], hashlib.sha256(raw).hexdigest())
+
+    def test_bad_commit_tree_type_size_and_body_refuse(self):
+        commit, blob, raw, data = self.source()
+        tree_key = ('ls-tree', '--full-tree', commit, '--', 'CHANGELOG.md')
+        mutants = [
+            (('rev-parse', '--verify', 'HEAD^{commit}'), b'--argument\n'),
+            (tree_key, data[tree_key] * 2),
+            (tree_key, data[tree_key].replace(b'100644', b'120000')),
+            (tree_key, data[tree_key].replace(b'CHANGELOG.md', b'DEV_NOTES.md')),
+            (('cat-file', '-t', blob), b'commit\n'),
+            (('cat-file', '-s', blob), b'not a size\n'),
+            (('cat-file', '-s', blob), b'0\n'),
+            (('cat-file', '-s', blob), str(rotation.MAX_LEDGER_BYTES + 1).encode()),
+            (('cat-file', 'blob', blob), raw[:-1]),
+            (('cat-file', 'blob', blob), raw.replace(b'body', b'FAKE')),
+        ]
+        for key, value in mutants:
+            with self.subTest(key=key, value=value[:60]), self.assertRaises(ValueError):
+                self.read(data | {key: value})
+            if key[0:2] == ('cat-file', '-s'):
+                self.assertNotIn(('cat-file', 'blob', blob), self.calls)
+
+    def test_invalid_encoding_and_NUL_refuse_after_valid_object_identity(self):
+        for raw in (b'\xff\n', b'body\0\n'):
+            _, _, _, data = self.source(raw)
+            with self.subTest(raw=raw), self.assertRaises(ValueError):
+                self.read(data)
+
+    def test_native_source_errors_and_unknown_ledger_refuse(self):
+        errors = [OSError('unavailable Git'), subprocess.CalledProcessError(128, ['git', 'rev-parse']),
+                  subprocess.TimeoutExpired(['git', 'rev-parse'], 30)]
+        for error in errors:
+            with self.subTest(error=error), patch.object(rotation, 'git_bytes', side_effect=error), \
+                    self.assertRaisesRegex(ValueError, 'source unavailable'):
+                rotation.head_identity(rotation.CHANGELOG)
+        with patch.object(rotation, 'git_bytes') as read, self.assertRaisesRegex(ValueError, 'canonical ledger'):
+            rotation.head_identity(replace(rotation.CHANGELOG, path='../outside.md'))
+        read.assert_not_called()
+
+    def test_shared_Git_primitive_refuses_non_read_commands_before_launch(self):
+        for args in ((), ('reset', '--hard'), ('update-ref', 'refs/heads/test', 'a' * 40)):
+            with self.subTest(args=args), patch.object(subprocess, 'run') as run, \
+                    self.assertRaisesRegex(ValueError, 'read-only'):
+                rotation.git_bytes(ROOT, *args)
+            run.assert_not_called()
 
 
 class ProjectionTests(unittest.TestCase):
@@ -410,6 +506,19 @@ class PermanentStatusTests(unittest.TestCase):
                 self.assertEqual(status, 2)
                 self.assertIn('--apply requires an explicit owning task-tree leaf', error)
                 self.assertEqual(self.path.read_bytes(), before)
+
+    def test_native_source_failure_refuses_both_public_entries_without_write(self):
+        self.path.write_text(self.valid)
+        before = self.path.read_bytes()
+        for mode in ('--plan', '--apply'):
+            # Override only the mocked source provider; the real new provider
+            # translates its failed Git read before the planner/writer proceeds.
+            with patch.object(rotation, 'head_identity', new=SOURCE_HEAD_IDENTITY), \
+                    patch.object(rotation, 'git_bytes', side_effect=OSError('unavailable source')):
+                status, _, error = self.invoke(['--ledger', 'live-status', mode, 'CONTROL.1'])
+            self.assertEqual(status, 1)
+            self.assertIn('predecessor source unavailable', error)
+            self.assertEqual(self.path.read_bytes(), before)
 
     def test_zero_and_one_record_public_rotation_refuses_without_write(self):
         first = self.records[:self.records.index("## 2026-10-05")]

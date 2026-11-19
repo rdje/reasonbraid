@@ -1231,7 +1231,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     exact byte/headroom agreement and honest refusal when no safe target exists.
 
 - ID: `GENERATED-ARTIFACTS.4.1.2.3`
-  Status: `pending`
+  Status: `active`
   Priority: P1 notice migration after ordinal/accounting repairs.
   Goal: switch current canonical notices and future producer output to existing
     authored blob retrieval with full content facts; preserve every dated and
@@ -1244,6 +1244,49 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     the immutable original as historical evidence and correct current notices'
     author/owner metadata only from actual task/source lineage while migrating
     their retrieval. Original source/body/record identities must stay exact.
+
+- ID: `GENERATED-ARTIFACTS.4.1.2.3.1`
+  Status: `done`
+  Priority: P1 immutable complete source identity before notice migration.
+  Goal: bind producer metadata to one immutable authored Git source, check
+    native failures/type/size, preserve complete UTF8/newline bytes and share
+    the existing bounded read-only Git primitive with the ledger reader.
+    Reproduce mixed HEAD reads before repair; preserve current source behavior
+    and all source/permanent/target/ordinal protections. No old Python execution,
+    generated maps, history/ref writes or live rotation.
+  Acceptance: actual three complete current source readbacks match independent
+    Git objects, meaningful source/race/encoding/bound/refusal controls pass and
+    native preview/reader behavior remains valid. Keep finite source-read bounds
+    and the source-only/publication limits explicit.
+  Defect: P1 resolved here — the original producer separately
+    reads HEAD, HEAD:ledger blob and HEAD:ledger text. Controlled HEAD advances
+    return blob6384cfe4015fde906a0025c869acbfe774826cb8 with SHA256 of different
+    bytes, so the checked reader would refuse that notice. Native0 probe driver
+    target/ledger-source-identity-yyz2y29w/before.json records the actual three
+    symbolic calls/mismatch; no real ref/object writes occurred. Pin one
+    immutable commit and validate the actual blob before declaring its facts.
+
+- ID: `GENERATED-ARTIFACTS.4.1.2.3.2`
+  Status: `pending`
+  Priority: P1 current/future stable notices after source-identity foundation.
+  Goal: switch retrieval to the existing authored blob identity and correct the
+    current notices' owner fields from actual full task/unit/source lineage.
+    Inspect all three last rotations; preserve every dated/permanent section,
+    ordinal, source-body identity and legacy notice support. Update reader and
+    producer controls/examples so no native check needs the legacy commit ID.
+  Acceptance: real before/after complete predecessor bytes remain equal, new
+    notices read through the checked entry, focused controls and exact previews
+    pass without any live retirement, generated map or historical rewrite.
+  Owner adjudication for the current notices: each full bold ordinal has one
+    introducing commit and that commit's complete footer equals today's footer.
+    Correct CHANGELOG to PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.2.3.1 from R0874 /
+    cdc46aa5eee360a9baa2b8e3a5216f5ee610671a; DEV_NOTES to
+    PEER-COLLAB.4.3.2.2.2.4.3.4.4.3.2.3.2.2.1 from R0884 /
+    3cc0463624f35948f3dd3eefa820de69aacb8c66; LIVE_STATUS to
+    PEER-COLLAB.4.4.6.4.3.4.3.4.5.4.3 from R1452 /
+    ced826da3804149cf5a929ddb6c682886d6611b6. All currently display the unrelated
+    SIGNOFF-REPAIR.11.4.1.6 fallback. Preserve original immutable source blobs;
+    these are reviewed current owner corrections, not a generated history map.
 
 - ID: `GENERATED-ARTIFACTS.4.1.3`
   Status: `pending`
@@ -1315,7 +1358,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.4.1.2.3` | `pending` | Stable blob notice/current-owner migration after exact projection R1454 and source/target safety R1453; then historical fixture availability4.1.3 and identity/lineage/history plan4. No published rewrite or generated commit map. |
+| 1 | `GENERATED-ARTIFACTS.4.1.2.3.2` | `pending` | Stable blob notices/current-owner corrections after immutable source foundation1; historical availability4.1.3 and identity/history plan4 follow. No published rewrite or generated commit map. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -2766,3 +2809,17 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION / FOCUSED CHECK** — final canonical check_script_controls.py --run test_rotate_changelog.py consumes0:19 tests/.084s. All99 old round-trips and independent spelling anchors;18 numeric boundary/large-value examples including11/12/13 exceptions; invalid type/value/label refusals; actual public main/apply private-file99→100→101 progression and first-bootstrap admission/refusal; duplicate/damaged/malformed notices with/without bootstrap; original complete permanent snapshot/record reconstruction/zero-one-record safe-cut guards pass. Intermediate19/.080s pass preceded the final duplicate/damaged ordinary-continuation additions. No implementation change follows the final passing run.
 - [x] **LOCKSTEP** — book historical-reading guide explains preserved word grammar, new numeric examples and bootstrap/damaged-chain refusals. Split parent4.1.2 into ordinal1, exact projection2 and notice migration3 before implementation; tree/index/MEMORY advance only after complete staged authored review, complete-index artifact/acceptance and normal hooks, brief-clear and clean boundary. Both canonical history retrieval and published rewrite hold remain unchanged; no other-repository/submodule write, off-volume output or memory-intensive job.
 - Commit: REASONBRAID-POLICY-0105 (leaf GENERATED-ARTIFACTS.4.1.2.1).
+
+
+## Change record — GENERATED-ARTIFACTS.4.1.2.3.1
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0106 | Bind ledger source metadata to one immutable complete Git blob
+- Behavior: Capture one full commit, select its regular canonical ledger tree entry, require a bounded blob and verify its complete Git content identity before deriving raw-byte SHA256/newline/record facts. No newline normalization occurs. Share the existing2MiB limit and bounded-time binary Git primitive with the checked reader; allow only rev-parse/ls-tree/cat-file command families. Git/OS/timeout failures become source refusals before public preview/apply mutation.
+- Limits: Current source identity/read-only integration, not a live rotation, historical native runtime replay, all-chain availability, filtered history, full CI or publication. Current notices/owners remain unchanged until child2, whose exact lineage is recorded before edits. The source-only/publication holds and original native guards remain intact; no source-review/runtime authority or production threshold change.
+- Documentation: current
+- [x] **ROOT CAUSE / REPRODUCE** — native0 controlled driver target/ledger-source-identity-yyz2y29w/before.json invokes the original head_identity under advancing symbolic HEAD responses. Its actual three calls read HEAD, HEAD:CHANGELOG.md blob and HEAD:CHANGELOG.md text separately, declaring blob6384cfe4015fde906a0025c869acbfe774826cb8 with the SHA256 of different bytes. Original helper also ignores native statuses and uses text-mode stdout. No real Git refs/objects are written; this is a controlled consistency reproduction, not an observed concurrent production incident.
+- [x] **ADDRESSED / FIX** — one HEAD resolution precedes immutable ls-tree/blob lookups; reject noncanonical paths, nonregular/duplicate/wrong tree entries, wrong type, malformed/empty/oversized size, truncated or content-ID-mismatched body, invalid UTF8 and NUL. Check size before body allocation and retain literal newline bytes. Read-only command allow-list, replacement/submodule controls and30s per-command timeout are shared through git_bytes; read_ledger_history retains its public git/MAX_BYTES names while delegating to that one implementation/limit. No historical Python or generated map input.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical check_script_controls.py --run test_rotate_changelog.py consumes0:35 tests/.373s. New controls bind exactly one symbolic HEAD plus immutable object calls, preserve CRLF and complete facts, compare all3 actual sources to independent Git commit:path readbacks, reject type/path/tree/size/body/encoding/native-error/timeout/non-read-command faults and preserve both public entries' original files on source failure. The existing28 rotation/target/status/ordinal controls remain green. Directly affected canonical test_read_ledger_history.py consumes0:9 tests/1.291s, including all3 actual predecessor CLIs and source/grammar refusals. No implementation change follows these passing checks.
+- [x] **ACTUAL ENTRY / PRESERVATION** — default source provider returns complete current94960/69374/49924B ledgers from immutable fd887dce0e6c47d30fb93f599fdfd4d23644dcdd. Independent native Git readbacks and working-file bytes agree on each complete body/digest. Actual canonical live-status --plan GENERATED-ARTIFACTS.4.1.2.3.1 consumes native0 with empty stderr; all3 working hashes and HEAD stay unchanged. Accepted facts/streams bind producer SHA2567cd7332d1455609629e2a0bd20a058e99efee19104dd6b3b65d8ce2871da199a and reader SHA25675e22c183702ef466020031c514fba0eb3ad6b42f8a2d17f99bc19202a62cd2a under ignored target/ledger-source-identity-yyz2y29w/. No live ledger edit or ref/object mutation.
+- [x] **LOCKSTEP** — build annex explains immutable raw source identity, finite source bound and refusal behavior. Split source foundation from notice/owner migration before implementation; preserve the latter's reviewed full-subject owner lineage. Tree/index/MEMORY advance to child2 after complete staged authored review, complete-index artifact/acceptance, book derivation, normal hooks and brief-clear/clean boundary. Existing flat filenames/runtime source closures and review instruments are unchanged; no review marker renewal, other-repository/submodule write, off-volume output, memory-intensive job or push.
+- Commit: REASONBRAID-POLICY-0106 (leaf GENERATED-ARTIFACTS.4.1.2.3.1).

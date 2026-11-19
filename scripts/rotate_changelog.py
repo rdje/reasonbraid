@@ -56,6 +56,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+MAX_LEDGER_BYTES = 2 * 1024 * 1024
 
 # ⛔ ONE DEFINITION OF WHAT A RECORD IS, SHARED BY BOTH LEDGERS, and it is QUOTED
 # rather than chosen: `scripts/check_lesson_promotion.sh` has governed
@@ -213,6 +214,15 @@ def git(*args: str) -> tuple[int, str]:
     return r.returncode, r.stdout
 
 
+def git_bytes(root: Path, *arguments: str) -> bytes:
+    """Bounded-time read-only Git commands, with literal binary output."""
+    if not arguments or arguments[0] not in {"rev-parse", "ls-tree", "cat-file"}:
+        raise ValueError("read-only ledger Git command required")
+    return subprocess.run(
+        ["git", "--no-replace-objects", "-c", "submodule.recurse=false", *arguments],
+        cwd=root, capture_output=True, check=True, timeout=30).stdout
+
+
 def headings(text: str) -> list[str]:
     return HEADING.findall(text)
 
@@ -335,20 +345,37 @@ def plan(ledger: Ledger, text: str, p90: int, *, leaf: str,
 
 
 def head_identity(ledger: Ledger) -> dict:
-    """The predecessor's figures, each DERIVED from the named object."""
-    _, sha = git("rev-parse", "HEAD")
-    sha = sha.strip()
-    _, blob = git("rev-parse", f"HEAD:{ledger.path}")
-    _, text = git("show", f"HEAD:{ledger.path}")
-    return {
-        "commit": sha,
-        "blob": blob.strip(),
-        "bytes": len(text.encode()),
-        "lines": text.count("\n"),
-        "entries": len(headings(text)),
-        "sha256": hashlib.sha256(text.encode()).hexdigest(),
-        "text": text,
-    }
+    """Derive every fact from one complete regular blob at one immutable commit."""
+    if ledger.path not in {item.path for item in LEDGERS.values()}:
+        raise ValueError("canonical ledger source required")
+    try:
+        sha = git_bytes(ROOT, "rev-parse", "--verify", "HEAD^{commit}").strip().decode("ascii")
+        if not re.fullmatch(r"[0-9a-f]{40}", sha):
+            raise ValueError("complete immutable source commit required")
+        entry = git_bytes(ROOT, "ls-tree", "--full-tree", sha, "--", ledger.path)
+        match = re.fullmatch(rb"100(?:644|755) blob ([0-9a-f]{40})\t"
+                             + re.escape(ledger.path.encode()) + rb"\n", entry)
+        if not match:
+            raise ValueError("one regular canonical ledger source required")
+        blob = match[1].decode("ascii")
+        if git_bytes(ROOT, "cat-file", "-t", blob).strip() != b"blob":
+            raise ValueError("authored ledger blob required")
+        size = git_bytes(ROOT, "cat-file", "-s", blob).strip()
+        if not size.isdigit() or not 0 < int(size) <= MAX_LEDGER_BYTES:
+            raise ValueError("bounded complete ledger source required")
+        raw = git_bytes(ROOT, "cat-file", "blob", blob)
+        if len(raw) != int(size):
+            raise ValueError("complete ledger source bytes required")
+        identity = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
+        if identity != blob:
+            raise ValueError("ledger source bytes disagree with the Git blob identity")
+        text = raw.decode("utf-8")
+        if b"\0" in raw:
+            raise ValueError("ledger source must not contain NUL")
+    except (OSError, subprocess.SubprocessError) as error:
+        raise ValueError("ledger predecessor source unavailable: " + str(error)) from error
+    return {"commit": sha, "blob": blob, "bytes": len(raw), "lines": raw.count(b"\n"),
+            "entries": len(headings(text)), "sha256": hashlib.sha256(raw).hexdigest(), "text": text}
 
 
 def render_footer(ledger: Ledger, pred: dict, ordinal: int, retired: int, kept: int, leaf: str) -> str:

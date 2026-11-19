@@ -19,7 +19,7 @@ import rotate_changelog as rotation
 ROOT = Path(__file__).resolve().parents[1]
 LEDGERS = {name: ledger.path for name, ledger in rotation.LEDGERS.items()}
 # Old unsplit live documents exceeded 1 MiB; retain a finite source-read bound.
-MAX_BYTES = 2 * 1024 * 1024
+MAX_BYTES = rotation.MAX_LEDGER_BYTES
 
 
 @dataclass(frozen=True)
@@ -74,9 +74,7 @@ def notice(text, ledger):
 
 
 def git(root, *arguments):
-    return subprocess.run(
-        ['git', '--no-replace-objects', '-c', 'submodule.recurse=false', *arguments],
-        cwd=root, capture_output=True, check=True, timeout=30).stdout
+    return rotation.git_bytes(root, *arguments)
 
 
 def read_blob(root, declared):

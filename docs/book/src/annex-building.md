@@ -1910,6 +1910,14 @@ and `git cat-file blob BLOB` must retrieve identical predecessor bytes. Keep the
 frozen rotation proof separate from the later entry, and check runway again
 after adding it.
 
+The producer captures HEAD once and resolves the regular committed ledger entry
+from that immutable commit. It reads the selected blob as raw UTF8 bytes,
+preserving newline bytes, and checks object type, complete size and Git content
+identity before deriving the notice's SHA-256/line/record facts. Source reads
+share the reader's 2 MiB bound and fixed read-only Git commands; failed,
+unavailable or corrupt sources refuse before a plan or write proceeds. A later
+HEAD advance cannot mix one object's address with another object's bytes.
+
 Plan and apply require their explicit owning task-tree leaf. Omitting it returns usage
 status2 before history lookup or any write; no historical task is silently
 assigned as the new rotation's owner. The owner's text contributes to the

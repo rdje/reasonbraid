@@ -2187,6 +2187,23 @@ and exact current source, preserving incompatible or completed old custody.
 This is source/Git verification, with no new Rust/PG outcome or full native
 qualification. Historical observer/publication joins remain separately owned.
 
+Recover the common nine-suite expected selection without old native banks:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/adjacent_selection_source.py target/FRESH-adjacent-selection/selection.json
+```
+
+This source/input preflight projects all220 names in the original suite order
+from the checked eleven-suite plan. It requires nine authenticated raw logs and
+four named source files; sixteen current producers and28 files bind its plan
+pair, raw inputs and canonical report. Saved receipt and stdout agree, every
+map/source/input/pair/self/provenance mismatch refuses, and failed preparation
+stays unqualified. Existing paths refuse overwrite. It reads no old native bank
+and starts no compiler, observer or PG, recording `native_qualification:false`.
+The shared bank verifier checks the exact selected map and complete custody.
+Window/adjudication consumer migration remains the next leaf; this standalone
+foundation changes no old bank or native result.
+
 Nine adjacent PostgreSQL suites also pass all 220 tests on the committed
 checked-window source, with their exact names and no failures, ignores, filters
 or warnings. They cover enrollment, the node channel and replacement, retirement,

@@ -163,7 +163,11 @@ explicit synthetic populations while conserving the original eight-fault block
 and native/focused predicates. Retained-only custody refuses full native joins;
 those require full controls, original focused87 evidence, current population
 sources and the identical checked plan receipt with every control/report pin.
-Downstream first-nine selectors .4.4.2.2.3 remain before .3 removal.
+Shared first-nine selection foundation .4.4.2.2.3.1 now projects the original
+nine-suite220 map from checked plan custody, with16 sources/28 files and a fresh
+canonical report. Six focused controls and actual catalog-absent CLI pass, with
+no old native-bank read or native outcome. Coupled downstream consumer joins
+.4.4.2.2.3.2 remain before .3 removal.
 Finish .4.4.3 for other flat catalogs, removing outputs only after their
 consumer closure. The restored producer must not import an old generated JSON
 blob from Git as its source.

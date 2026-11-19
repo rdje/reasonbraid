@@ -16,6 +16,26 @@ separately. This does not execute those gates again. Checked-prune inbox/work
 tests remain their source-exact R0758 checkpoint. No provider, node journal,
 Internet-exposure or broader release qualification follows from these suites.
 
+Check the shared nine-suite selection in the current checkout:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/adjacent_selection_source.py target/FRESH-adjacent-selection/selection.json
+```
+
+This projects the original nine suites/220 names from the checked eleven-suite
+source/input plan. It requires all nine authenticated prior logs and the plan's
+four named source files, preserves suite order and all-pass judgments, and binds
+16 current producer sources/28 files including the plan pair and canonical
+selection receipt. Saved JSON and stdout agree; source, map, raw, pair, self or
+producer drift refuses. Existing destinations refuse overwrite and partial/late
+failure stays unqualified. Import starts no work. The command reads no old
+native bank and records `native_qualification:false`; it starts no compiler,
+observer or PostgreSQL and establishes no new native result.
+
+The shared bank verifier requires this exact selection receipt, suite map and
+complete producer custody. Current downstream preparer/native joins migrate in
+GENERATED-ARTIFACTS.3.2.4.4.2.2.3.2; this foundation changes no old bank or consumer.
+
 Prepare this checkpoint's archive source in the current checkout:
 
 ```bash

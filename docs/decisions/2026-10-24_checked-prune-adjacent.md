@@ -41,6 +41,14 @@ port49879 refusing61 and removal of `target/pg-tests/run-ntqo7ebl` by the public
 runner. This is a sampled-cohort claim, not exhaustive process history. The final
 actual-exit/source/raw/control/closure join49fb0e consumes0.
 
+Current source-selection preparation is available independently of old native
+banks through adjacent_selection_source.py, documented in the method guide.
+It projects the original nine-suite220 map from checked raw/source plan custody,
+binding16 current sources/28 files in a fresh canonical target receipt. Focused
+controls and actual catalog-absent CLI pass without new native qualification.
+Both downstream consumer joins remain GENERATED-ARTIFACTS.3.2.4.4.2.2.3.2; old
+native banks and the historical observer correction below remain immutable.
+
 ## Observer label correction
 
 The initial successful qualifier used a fixed `prior_named_outcomes` key and

@@ -841,9 +841,19 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Defect: P1 integration resolved — final qualifier still expected the previous report reader field. Final join now requires full native-bank/control custody and exact bound-report equality; final six controls cover controlled acceptance and retained/unbound report refusal before closure/output. Initial cold harness compared qualifier data to receipt stdout; corrected to its paired receipt and fresh final replay passes, retaining initial four actual zero exits and exact catalog restoration in finally.
 
 - ID: `GENERATED-ARTIFACTS.3.2.4.4.2.2.3`
-  Status: `pending`
+  Status: `active`
   Goal: Migrate downstream window-confirmation/adjudication-adjacent nine-suite selectors, provenance and affected custody consumers from direct catalog/dedicated old-JSON Git reads to the checked plan recipe. Review adjudication copied-controller scope inverses and window observer correction source inverses before changes; preserve original nine-suite220 selection/raw/source/native/reference prerequisites. The latter currently inverts current prepare/verify texts to saved V1 and must explicitly account for source-plan migration without weakening the historical correction.
   Acceptance: actual bounded selectors and copied receipt/map/provenance faults pass catalog-absent; full preparation uses the checked first-nine projection without generated JSON blobs and old native banks remain immutable. Close this dependency before .2.3 removes the adjacent catalog.
+
+- ID: `GENERATED-ARTIFACTS.3.2.4.4.2.2.3.1`
+  Status: `done`
+  Goal: Add an import-safe shared first-nine/220-name projection from the checked eleven-suite source/input plan, with fresh target receipt, complete producer/input/pair custody and a bank-map/provenance verifier. Keep current consumers unchanged for the coupled integration leaf.
+  Acceptance: actual bounded source selector passes with the adjacent catalog absent; exact original suite order/map, canonical self/source/pair/input and producer faults, partial/late failure and fresh-path protections pass without old native-bank reads or native work. Synthetic metadata fixtures establish no new outcome.
+
+- ID: `GENERATED-ARTIFACTS.3.2.4.4.2.2.3.2`
+  Status: `pending`
+  Goal: Migrate both downstream preparers/bounded commands and their native/qualification provenance guards to the shared selection receipt. Preserve complete original collector bodies, adjudication scope inverses, window historical observer-correction contract, unchanged parser predicates, source/raw/native/reference requirements and independent Rust custody in repair_evidence. Split further before edits if concrete dependency scope requires it.
+  Acceptance: both actual bounded selectors and copied receipt/map/source/provenance/pre-launch faults pass catalog-absent; no direct disk/dedicated old-JSON Git selector remains, original old banks/reports remain immutable and historical source/build/native replay limits stay explicit before catalog removal.
 
 - ID: `GENERATED-ARTIFACTS.3.2.4.4.2.3`
   Status: `pending`
@@ -974,7 +984,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.3.2.4.4.2.2.3` | `pending` | Migrate downstream nine-suite selectors and custody after completed collector/control integration and PG whole-entry repair; then catalog removal. |
+| 1 | `GENERATED-ARTIFACTS.3.2.4.4.2.2.3.2` | `pending` | Integrate the checked nine-suite selection into downstream preparers/native guards, preserving scope and historical source inverses; then catalog removal. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -2128,3 +2138,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **ACTUAL ENTRY / CUSTODY** — canonical collector --expectations-only returns0 at target/window-entry-cold-3ap_a7tj/. Saved receipt equals stdout and current readback verifies all24 sources/33 files,18 native statements/one guard/fixed entry. The same copied no-op now raises the exact entry-delegation refusal. Both removed repair catalogs stay absent and three full-pin old native-bank/report identities remain unchanged. Actual status/streams and concise verification stay ignored on this volume; native_qualification remains false.
 - [x] **LOCKSTEP** — book, guide and canonical checked-window method now describe the whole entry contract and sole custody import. Tree/index/MEMORY return to downstream selectors after the required staged review/acceptance/artifact/normal hooks and brief-clear/clean boundary. Explicitly retain window observer correction inverse among downstream dependencies, alongside adjudication scope inverse/independent Rust custody. No other repository/submodule write or memory-intensive job.
 - Commit: REASONBRAID-POLICY-0082 (leaf GENERATED-ARTIFACTS.3.2.4.6).
+
+## Change record — GENERATED-ARTIFACTS.3.2.4.4.2.2.3.1
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0083 | Bind the shared nine-suite adjacent selection to checked plan custody
+- Behavior: Add an import-safe standalone first-nine/220-name selector with fresh canonical target receipt and full source/input/plan-pair custody. Expose a bank verifier for exact selected map and complete provenance. Keep current downstream consumers unchanged for the separately owned coupled integration.
+- Limits: Source/input metadata only; native_qualification:false. Explicit synthetic prior-log fixtures establish no new outcome. No old native-bank read by the selector, focused reconsumption, compiler, listing, observer, PG or full historical/native qualification. Existing banks remain immutable; seven catalogs stay tracked until consumer closure/removal. History/full verification/publication holds remain.
+- Documentation: current
+- [x] **ROOT CAUSE / REPRODUCE** — window-confirmation and adjudication preparers duplicate the same first-nine suite selection and directly read the derived disk catalog plus its old Git blob. Their original explicit suite order/all-pass220 projection is shared metadata, separate from native outcomes. Split a usable source foundation before coupled preparer/guard/inverse migration; preserve existing consumers in this leaf.
+- [x] **FIX / ADDRESSED** — adjacent_selection_source.py projects the checked eleven-suite source/input receipt into the original nine suite/name maps, enforcing order/count/all-pass rules. Bind16 current producer sources/28 files: shared plan pair, nine authenticated raw inputs, helper and canonical self receipt. Strict schema/source/map/self/input checks recompute results; existing paths and links refuse overwrite, partial/late failures remain false. Bank verifier requires identical selected maps and every producer pin. No old JSON blob or old native bank is a producer input.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical test_adjacent_selection_source.py returns native0, unittest6 OK86.697s: exact9/220 and16/28, both current literal SUITES declarations, reversed/short/extra selection refusals; schema/source/map/value/pair/data/raw/canonical-self faults; missing/malformed bank/selection/map/producer entries; qualified-inner/failed-outer and late-source failure; existing/link preservation; import without native reads/jobs, complete loaded dependency closure, actual CLI using only real Git, saved/stdout equality, existing/non-target/non-JSON1 and usage2. Fixtures supply synthetic prior metadata and no native proof. No implementation edit follows.
+- [x] **ACTUAL SELECTOR / CUSTODY** — canonical standalone CLI returns0 at target/adjacent-selection-cold-azayay79/ with HEAD-verified adjacent catalog physically absent. Saved report equals stdout; current readback and bank verifier reproduce the exact original nine-suite220 projection, full23635-byte plan and16-source/28-file custody. Six unchanged consumer sources and two old bank files stay full-pin exact; original catalog restores byte/mode exact in finally. Actual status/streams/witness and concise verification stay ignored on this volume. No native job or old bank mutation.
+- [x] **LOCKSTEP** — book, both method guides, checked-window canonical record and classification explain the new command, strict custody, metadata/native distinction and pending consumer joins. Tree/index/MEMORY advance to .3.2 before catalog removal. Complete staged review/acceptance/index artifact/normal hooks and brief-clear/clean boundary precede integration. No other repository/submodule write or memory-intensive job.
+- Commit: REASONBRAID-POLICY-0083 (leaf GENERATED-ARTIFACTS.3.2.4.4.2.2.3.1).

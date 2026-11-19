@@ -1948,8 +1948,16 @@ commit, with actual PostgreSQL wait edges and committed snapshots; they do not
 qualify the entire HTTP route lifetime or every authority writer. Binding-change
 refusal is conservative source behavior without a runtime route-mutation claim.
 
-The immutable producer, named base, complete result and replay instructions
-are recorded in
+The original four-test experiment regenerates from authored R0738 source:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/admin_role_recipe.py target/FRESH-admin-role/role.patch
+```
+
+It restores the original Exclusive holder and targets the historical retirement
+suite. The exact 24,086-byte diff and six complete source-tree states reproduce;
+the ignored receipt qualifies source/mechanics without a new Rust/PostgreSQL run.
+The named base, complete historical result and source-only instructions are in
 `docs/decisions/2026-10-06_role-retirement-can-outlive-its-foreign-administrator.md`
 and `docs/tasks/artifacts/peer-collab/README.md`.
 The current repair and its qualification are recorded in

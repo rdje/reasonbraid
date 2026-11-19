@@ -388,11 +388,96 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     and native product/PostgreSQL replay limits remain explicit.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3.3`
-  Status: `pending`
+  Status: `active`
   Goal: migrate the ten administrative baseline patches by their authored source
     and promotion recipes, splitting producer/consumer closures before edits.
   Acceptance: generated patches are untracked, authored sources survive, active
     consumers no longer fetch patch blobs and focused reconstruction passes.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.3.1`
+  Status: `done`
+  Goal: foreign administrator role retirement: Recover the four original R0737 retirement-suite controls from authored repaired source, untrack their diff and repair canonical retrieval. Also fix the stale general README paragraph still instructing retrieval of all retired recruitment patches.
+  Diagnosis: producer README still says to retrieve every historical recruitment
+    patch before switching bases, although all nine outputs are now untracked.
+    A fresh-clone reader following that paragraph gets a missing-file workflow.
+    Priority P1/current first administrative slice; replace it with recipe-owned
+    source/mechanics instructions and the explicit native replay boundary.
+  Acceptance: exact source-driven cold regeneration/mechanics with stored diff
+    absent; unique authored inputs preserved, active consumers no longer read
+    generated patch blobs, affected controls pass and native replay limits remain
+    explicit in current book/canonical instructions.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.3.2`
+  Status: `pending`
+  Goal: post-commit settlement: Recover the R0741 appended settlement experiment from authored sources and preserve its distinct old lifetime question without relabeling a generated patch.
+  Acceptance: exact source-driven cold regeneration/mechanics with stored diff
+    absent; unique authored inputs preserved, active consumers no longer read
+    generated patch blobs, affected controls pass and native replay limits remain
+    explicit in current book/canonical instructions.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.3.3`
+  Status: `pending`
+  Goal: revocation and breaker: Recover the combined R0744 revoke/breaker original controls and their true source/module closure; regenerate the exact administrative-effects diff.
+  Acceptance: exact source-driven cold regeneration/mechanics with stored diff
+    absent; unique authored inputs preserved, active consumers no longer read
+    generated patch blobs, affected controls pass and native replay limits remain
+    explicit in current book/canonical instructions.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.3.4`
+  Status: `pending`
+  Goal: seven-kind node premise: Recover the R0747 broad seven-kind administrative source premise and repair every current consumer of its patch, including adjudication_baseline and both prune_baseline_setup variants; split further by actual consumer dependencies before edits if needed.
+  Acceptance: exact source-driven cold regeneration/mechanics with stored diff
+    absent; unique authored inputs preserved, active consumers no longer read
+    generated patch blobs, affected controls pass and native replay limits remain
+    explicit in current book/canonical instructions.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.3.5`
+  Status: `pending`
+  Goal: node revocation: Recover the narrower R0749 node-revocation original experiment and preserve its distinction from the broad node premise and the later repaired ordinary fixture.
+  Acceptance: exact source-driven cold regeneration/mechanics with stored diff
+    absent; unique authored inputs preserved, active consumers no longer read
+    generated patch blobs, affected controls pass and native replay limits remain
+    explicit in current book/canonical instructions.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.3.6`
+  Status: `pending`
+  Goal: quarantine: Recover the R0750 quarantine experiment and replace its active stored-patch retrieval workflow; preserve original synthetic-work/provider limits.
+  Acceptance: exact source-driven cold regeneration/mechanics with stored diff
+    absent; unique authored inputs preserved, active consumers no longer read
+    generated patch blobs, affected controls pass and native replay limits remain
+    explicit in current book/canonical instructions.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.3.7`
+  Status: `pending`
+  Goal: plain replay: Recover DOC0288 plain replay original inputs and repair plain_replay_source_identity; qualify source identities without broadening historical runtime.
+  Acceptance: exact source-driven cold regeneration/mechanics with stored diff
+    absent; unique authored inputs preserved, active consumers no longer read
+    generated patch blobs, affected controls pass and native replay limits remain
+    explicit in current book/canonical instructions.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.3.8`
+  Status: `pending`
+  Goal: possible duplicate replay: Recover DOC0293 duplicate replay original inputs and repair duplicate_replay_source_identity with current source recipes.
+  Acceptance: exact source-driven cold regeneration/mechanics with stored diff
+    absent; unique authored inputs preserved, active consumers no longer read
+    generated patch blobs, affected controls pass and native replay limits remain
+    explicit in current book/canonical instructions.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.3.9`
+  Status: `pending`
+  Goal: prune: Recover DOC0299 prune source/registration and all current setup/freeze/identity/repair consumers: prune_baseline_setup/from_git, prune_source_identity, prune_repair_prepare and prune_adjacent_freeze. Split actual closure before edits if necessary.
+  Acceptance: exact source-driven cold regeneration/mechanics with stored diff
+    absent; unique authored inputs preserved, active consumers no longer read
+    generated patch blobs, affected controls pass and native replay limits remain
+    explicit in current book/canonical instructions.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.3.10`
+  Status: `pending`
+  Goal: adjudication: Recover DOC0305 adjudication source/registration and repair adjudication_baseline, adjudication_repair_prepare/pg and adjudication_replay_controls; preserve authored experiment/oracle inputs and honest native limits. Split actual closure before edits if necessary.
+  Acceptance: exact source-driven cold regeneration/mechanics with stored diff
+    absent; unique authored inputs preserved, active consumers no longer read
+    generated patch blobs, affected controls pass and native replay limits remain
+    explicit in current book/canonical instructions.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3.4`
   Status: `pending`
@@ -527,7 +612,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.3.2.3.3` | `pending` | Recover administrative producer/consumer closures and split before edits. |
+| 1 | `GENERATED-ARTIFACTS.3.2.3.3.2` | `pending` | Recover the appended post-commit settlement experiment from authored source. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -953,3 +1038,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION / FOCUSED CHECK** — canonical project_env check_script_controls.py --run test_recruitment_close_retirement_recipe.py consumes native0, unittest2 OK. Controls cover actual557-line/five-case reconstruction, trusted issuance helper/original reason/explicit blocker assertions, absence of later scope-refusal helper, and missing/duplicate/moved source-site refusal. Actual canonical CLI with archive physically absent consumes native0: published20854B SHA256883c71a063a43023d9ad618ca0fb53c2a3cbf5be017a8be0cdca5958944f9e51 equals the complete HEAD-verified original; raw20855B SHA256e01ad8ede6e13a3885fd24f688531bdc62dcd30eed9e3221801c369cf510588d. All six native Git exits0 with exact original763127B profiles, expanded763250B profiles and19425B support module identities at each expected state, including deletion/recreation. Full command/native/source fingerprints: target/close-retirement-migration-1bioa5a0/native.json and retirement.json. No implementation edit follows these checks.
 - [x] **LOCKSTEP / CUSTODY** — close3.2.3.2 after each of its nine producer-specific cold exact reconstructions and focused controls passed in its own normal commit. Advance tree/index and MEMORY to3.2.3.3, which must split administrative closures before edits. Affected book/canonical retrieval current; historical runtime width and separate historical build/schema setup remain explicit. No memory-intensive job/quiet window, PG, VM or provider work; all own children consumed. Original/output diffs, source images, receipts and logs remain ignored on this volume. Full checkpoint remains separately owned by .6 after implementation/history repair. Mandatory staged review/artifact/hooks/brief-clear boundary precedes the administrative family.
 - Commit: REASONBRAID-POLICY-0027 (leaf GENERATED-ARTIFACTS.3.2.3.2.9).
+
+
+## Change record — GENERATED-ARTIFACTS.3.2.3.3.1
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0028 | Recover the original foreign-administrator retirement baseline
+- Behavior: Recover four R0737 controls from authored R0738 fixture source, restoring the Exclusive holder and removing later self-retirement/reason tests. Extend the source driver with a validated explicit Rust test-suite path while preserving its profiles default; generate the original R0736 retirement-suite diff. Untrack/ignore the generated role patch and correct stale general stored-patch retrieval prose.
+- Limits: Source/mechanical verification only; no Rust compilation, PostgreSQL or runtime qualification. Original10 passes/two desired failures remain historical. Other12 patches, remaining artifact/history repair and full checkpoint stay owned. No publication/history rewrite.
+- Documentation: current
+- [x] **REPRODUCE / ROOT CAUSE** — inventory13 remaining patches and their current Python consumers, then split all ten administrative producer/consumer closures before edits. Compare original640-line role fixture with authored R0738 source: only introduction, two holder modes and the later two tests differ. This producer registers in retirement.rs, so the profiles-only driver cannot represent its exact source closure. Also reproduce the producer README's stale general retrieve-each-patch instruction after recruitment tracking removal; a fresh-clone reader cannot retrieve those local outputs by that workflow. Own/fix it in this slice.
+- [x] **FIX / ADDRESSED** — add admin_role_recipe.py, explicit canonical repository-relative .rs test-source selection and generic fixture CLI labeling. Preserve existing default registration/receipt semantics and safe module names; refuse absolute/traversal/noncanonical/backslash/non-Rust source paths. Remove tracking/ignore the archive; repair source-only/native boundaries in producer README/general paragraph, original role decision and authority chapter. No Python consumer reads this particular archive.
+- [x] **NO REGRESSION / FOCUSED CHECK** — final canonical project_env check_script_controls.py --run test_admin_role_recipe.py consumes native0, unittest3 OK; affected test_recruitment_clock_recipe.py/native0/unittest4, test_recruitment_direction_recipe.py/native0/unittest3 and test_recruitment_actor_cap_recipe.py/native0/unittest3 pass. Controls cover actual640-line/four-test reconstruction, trusted TenantAdmin issuance, exact Exclusive holder modes/later-test absence, missing/duplicate source-site refusal, actual retirement-suite keys/appended registration and nonportable-path refusals. Final canonical CLI after generic label update and with old archive physically absent consumes native0: raw/published24086B SHA25648bcbb4919861afde75c782b39ebdcd17289805bfe447dceb1ca0d1fbe369063 equals the complete HEAD-verified original without blank-context normalization. All six native Git exits0 with exact original33185B retirement source, expanded33276B source and22583B fixture identities at each expected state, including module deletion/recreation. Full final command/native/source fingerprints: target/admin-role-migration-wtuk0jr7/verified-native.json and verified.json. No implementation edit follows these checks.
+- [x] **LOCKSTEP / CUSTODY** — administrative parent active with ten explicit closure owners; tree/index and MEMORY advance to3.2.3.3.2. Affected book/canonical retrieval current. Historical privileged-premise/runtime width and separate historical build/schema setup remain explicit. No memory-intensive job/quiet window, PG, VM or provider work; all own children consumed. Source images, original/output diffs, receipts and logs remain ignored on this volume. Mandatory staged review/artifact/hooks/brief-clear boundary precedes settlement recovery.
+- Commit: REASONBRAID-POLICY-0028 (leaf GENERATED-ARTIFACTS.3.2.3.3.1).

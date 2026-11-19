@@ -90,10 +90,15 @@ These are historical test inputs. The revocation/close producers are owned by
 `PEER-COLLAB.4.3.2.2.2.3.14.3.1`; the closing-principal producer is owned by
 `PEER-COLLAB.4.3.2.2.2.3.18.1`. They preserve the actual temporary controls
 without adding known-failing baseline assertions to the ordinary test suite.
-Apply each patch separately to its named base in a task-owned checkout of this
-repository. Retrieve the patch from the commit that added this record before
-switching to the older base; keep all checkouts and outputs on the repository's
-volume. The normal task ownership and commit rules still apply.
+Use each migrated producer's authored source recipe below to generate its diff
+in a fresh ignored target directory. The recipe verifies isolated source images
+without changing production files or reading stored patch blobs. These source/
+mechanical checks do not rerun historical PostgreSQL qualification. A fresh
+native replay needs separate task ownership, historical build/schema setup and
+the published runner; all checkouts and outputs stay on this repository's volume.
+Unmigrated administrative producers retain the explicit workflows and repair
+owners recorded below and in GENERATED-ARTIFACTS. Normal task ownership and
+commit rules apply to any historical checkout too.
 
 The node-revocation repair's narrower reproducer is also retained:
 `docs/tasks/artifacts/peer-collab/admin_node_revoke_retirement_repair_baseline.patch`,
@@ -456,31 +461,28 @@ human and active allowed boundary; live HTTP A retirement then succeeds with
 actual coupled admission/effect. No raw grant insertion or untrusted HTTP
 issuance is claimed.
 
-Retrieve this patch before selecting the named base in a task-owned checkout
-of this project on the repository volume. Use the published runner:
+The generated diff is untracked. Recover its four original controls from
+authored R0738 fixture source and append registration to the R0736 retirement
+suite:
 
 ```bash
-git apply --check docs/tasks/artifacts/peer-collab/admin_role_retirement_baseline.patch
-git apply docs/tasks/artifacts/peer-collab/admin_role_retirement_baseline.patch
-python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py retirement
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/admin_role_recipe.py target/FRESH-admin-role/role.patch
 ```
 
-Actual qualified run consumes101:10 passes, exactly two desired failures,
-zero compiler warnings, ignored or filtered tests. Live and fresh-retired
-controls pass, along with all eight existing tests. Queued A action succeeds200
-after public B caller retirement; B retirement also finishes while earlier A
-waits at its actual administrative-effect INSERT. Explicit blockers and during
-snapshots establish the order. Controlled roles have no thread seats/invitations,
-so post-commit settlement remains unqualified and separately owned.
+The recipe restores the original Exclusive holder, removes the two later
+self-retirement/reason controls and preserves trusted TenantAdmin grant issuance
+and all four original cases. With the old archive absent it reproduces the
+24,086-byte raw/published diff exactly, without blank-context normalization.
+Six standalone operations verify both complete source populations and bytes,
+including module deletion/recreation. The shared driver validates its explicit
+repository-relative test source; this recipe targets retirement.rs. The adjacent
+ignored receipt reports source/mechanics without a new Rust/PostgreSQL run.
+A fresh native result needs separately owned historical build/schema setup.
 
-Archive the complete raw logs, freeze/compare declared source inputs before
-interpretation, and consume all HTTP/holder/test jobs and native teardown before
-restoring the temporary fixture:
-
-```bash
-git apply --check --reverse docs/tasks/artifacts/peer-collab/admin_role_retirement_baseline.patch
-git apply --reverse docs/tasks/artifacts/peer-collab/admin_role_retirement_baseline.patch
-```
+The original qualified run consumed101:10 passes/two desired failures, with no
+compiler warnings, ignored or filtered tests. Live/fresh-retired positives and
+the eight existing controls passed; both ordering negatives failed as described
+in the canonical record. This result remains historical.
 
 Four public isolated replay checks consume0 with both whole files exact. After
 native absence, actual public reverse restores361 original inputs, removes the

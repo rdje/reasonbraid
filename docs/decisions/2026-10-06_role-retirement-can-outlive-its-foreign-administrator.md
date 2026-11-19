@@ -129,18 +129,29 @@ limits are retained in `target/peer_admin_role_attempt_1_proof.json`,
 cause is inferred. The profiles source was publicly reversed and all361 original
 inputs restored before the focused retirement fixture was created.
 
-The qualified immutable producer is
-`docs/tasks/artifacts/peer-collab/admin_role_retirement_baseline.patch`,
-24086B, SHA-256
+The generated producer diff is now untracked. Recover its four original
+controls from authored R0738 fixture source:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/admin_role_recipe.py target/FRESH-admin-role/role.patch
+```
+
+The recipe restores the original Exclusive holder and removes the two later
+self-retirement/reason controls, preserving trusted TenantAdmin issuance and
+all four original cases. Against R0736 retirement.rs, cold generation with the
+archive absent reproduces all 24,086 raw/published bytes, SHA-256
 `48bcbb4919861afde75c782b39ebdcd17289805bfe447dceb1ca0d1fbe369063`.
-It is byte-identical to the raw diff, with zero blank context spaces removed.
-Four public isolated forward/check/reverse/check operations consume0 and
-reconstruct both complete frozen files and the original retirement source.
-After final capture/native absence, public reverse check/apply consumes0,
-restores all361 original inputs exactly and removes the temporary module.
-The nine historical producers remain unchanged. The named committed base,
-producer and `docs/tasks/artifacts/peer-collab/README.md` make this negative
-replayable without machine-local logs.
+No blank context spaces are normalized. Six standalone Git operations verify
+complete source populations and byte identities, including module deletion/
+recreation. The ignored receipt records actual revisions, full fingerprints
+and native mechanics. No patch blob or production mutation is used. This new
+source-only result does not repeat Rust/PostgreSQL qualification; a fresh native
+replay needs separately owned historical build/schema provisioning.
+
+At original completion, public reverse restored all361 inputs exactly and
+removed the temporary module after final raw capture/native absence proof.
+The prior nine producers retained their own historical qualifications. Current
+source-only instructions are in `docs/tasks/artifacts/peer-collab/README.md`.
 
 Re-derive: published runner on the named base and producer. Falsify: live
 privileged effect and fresh-retired refusal controls distinguish valid authority

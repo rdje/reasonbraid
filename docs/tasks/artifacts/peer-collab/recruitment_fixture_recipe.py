@@ -1,4 +1,4 @@
-"""Shared source-only driver for historical recruitment fixture recipes."""
+"""Shared source-only driver for historical server fixture recipes."""
 import json
 from pathlib import Path
 import re
@@ -16,7 +16,11 @@ PROFILES = 'crates/reasonbraid-server/tests/profiles.rs'
 SUPPORT = 'crates/reasonbraid-server/tests/support/'
 
 
-def source_images(profiles, fixture, module, transform, *, placement='before_imports'):
+def source_images(profiles, fixture, module, transform, *, placement='before_imports', main_source=PROFILES):
+    relative = Path(main_source)
+    if (relative.is_absolute() or relative.as_posix() != main_source
+            or '..' in relative.parts or '\\' in main_source or relative.suffix != '.rs'):
+        raise ValueError('one canonical repository-relative Rust test source required')
     if not re.fullmatch(r'[a-z][a-z0-9_]*', module):
         raise ValueError('one plain Rust fixture module name required')
     if f'mod {module};'.encode() in profiles:
@@ -29,11 +33,11 @@ def source_images(profiles, fixture, module, transform, *, placement='before_imp
         expanded = profiles + b'\n' + registration.rstrip('\n').encode() + b'\n'
     else:
         raise ValueError('known registration placement and complete profiles source required')
-    return {PROFILES: profiles}, {PROFILES: expanded, SUPPORT + module + '.rs': transform(fixture)}
+    return {main_source: profiles}, {main_source: expanded, SUPPORT + module + '.rs': transform(fixture)}
 
 
 def generate(root, destination, *, base_unit, authored_unit, fixture, module, transform,
-             blank_context=True, placement='before_imports'):
+             blank_context=True, placement='before_imports', main_source=PROFILES):
     output = output_path(root, destination)
     receipt_path = output.with_suffix('.json')
     if output == receipt_path:
@@ -41,9 +45,10 @@ def generate(root, destination, *, base_unit, authored_unit, fixture, module, tr
     if output.exists() or output.is_symlink() or receipt_path.exists() or receipt_path.is_symlink():
         raise ValueError('fresh patch and receipt required')
     base, authored = resolve(root, base_unit), resolve(root, authored_unit)
-    original = GitSources(root, base).read(PROFILES)
+    original = GitSources(root, base).read(main_source)
     authored_source = GitSources(root, authored).read(fixture)
-    before, after = source_images(original, authored_source, module, transform, placement=placement)
+    before, after = source_images(original, authored_source, module, transform,
+                                  placement=placement, main_source=main_source)
     work = Path(tempfile.mkdtemp(dir=output.parent, prefix='recruitment-source-'))
     raw, published = support.tree_patch_from_sources(work, before, after, blank_context=blank_context)
     with output.open('xb') as stream:
@@ -76,8 +81,8 @@ def main(root, arguments, recipe_name, **configuration):
         return 2
     try:
         result = generate(root, Path(arguments[0]), **configuration)
-        print('Recruitment baseline regenerated: ' + str(result['published_patch']))
+        print('Historical fixture regenerated: ' + str(result['published_patch']))
     except (OSError, ValueError, subprocess.SubprocessError) as error:
-        print(f'recruitment baseline regeneration refused: {error}', file=sys.stderr)
+        print(f'historical fixture regeneration refused: {error}', file=sys.stderr)
         return 1
     return 0

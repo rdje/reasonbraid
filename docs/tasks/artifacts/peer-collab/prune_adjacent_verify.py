@@ -7,6 +7,8 @@ import json
 import re
 import runpy
 
+from pg_preparation_profiles_inputs import output_path
+
 ROOT = Path(__file__).resolve().parents[4]
 OUT = ROOT / 'target/peer_prune_r0757/adjacent'
 ART = ROOT / 'docs/tasks/artifacts/peer-collab'
@@ -67,6 +69,15 @@ def focused():
                 library_summary=record['library_summary'], source_inputs=len(bank['inputs']))
 
 
+def verify_manifest(root, bank):
+    manifest = bank['expected_manifest']
+    assert set(manifest) == {'path', 'bytes', 'sha256'}, 'current target manifest custody required'
+    path = output_path(root, Path(manifest['path']))
+    assert not path.is_symlink() and path.is_file() and path.stat().st_dev == root.stat().st_dev
+    assert pin(path) == {key: manifest[key] for key in ('bytes', 'sha256')}
+    assert json.loads(path.read_text()) == bank['expected_suites']
+
+
 def verify():
     bank_path = OUT / 'inputs_qualified.json'
     bank = json.loads((bank_path if bank_path.exists() else OUT / 'inputs.json').read_text())
@@ -96,9 +107,7 @@ def verify():
     for group in ('inputs', 'historical_producers', 'producers'):
         for name, expected in bank[group].items():
             assert pin(ROOT / name) == expected, name
-    expected_path = ART / 'prune_adjacent_expected_results.json'
-    assert pin(expected_path) == bank['expected_manifest']
-    assert json.loads(expected_path.read_text()) == suites
+    verify_manifest(ROOT, bank)
     for label in ('focused_bank', 'focused_signoff', 'prior_verification'):
         source = bank[label]
         assert pin(ROOT / source['path']) == {key: source[key] for key in ('bytes', 'sha256')}

@@ -1780,8 +1780,24 @@ python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/pr
 It regenerates all26036 bytes and six complete Git states without old native
 banks/logs. Full preparation replaces only the prune blob with a guarded target
 entry, preserving20 archive identities and the source519/prior220 checks.
-The other nineteen historical inputs and the freezer/manifest-verifier migration
-remain separately owned. This source-only mode qualifies no new native result.
+The other nineteen historical inputs remain separately owned. This source-only
+mode qualifies no new native result.
+
+Reproduce the original adjacent plan through the actual manifest writer:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_adjacent_freeze.py --source-only target/FRESH-prune-freeze/source.json
+```
+
+It regenerates archive custody and copies the23635-byte original plan into a
+fresh ignored manifest, checking source/plan fingerprints. The retained plan
+input awaits separate classification. This qualifies plan/source reproduction;
+it reads no referenced old raw log and establishes no fresh listing or native
+result. Failed writing leaves its receipt unqualified. Full freeze preserves
+all actual population and native-closure checks, records the target manifest's
+path/fingerprint and binds regenerated archive/source identities. The verifier
+follows that path and checks exact bytes and suite equality. Old banks remain
+immutable; no fresh full historical signoff is claimed.
 
 Current method and limits: `docs/decisions/2026-10-24_prune-caller-coordination.md`.
 

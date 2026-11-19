@@ -40,8 +40,34 @@ source bank, preserving20 total archive identities. Existing target bytes must
 match fresh reconstruction and are never overwritten. The source519, retained
 focused signoff and prior220 exact names/sources/raw checks remain unchanged.
 Historical-input/build restoration stays owned by
-GENERATED-ARTIFACTS.3.2.5/.4.1. The freezer/manifest verifier migration follows
-under .3.2.3.3.9.5.2; no fresh full bank or historical native replay is claimed.
+GENERATED-ARTIFACTS.3.2.5/.4.1; no fresh full bank or historical native replay
+is claimed.
+
+Prepare the archive and reproduce the original frozen plan through the actual
+current manifest writer:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_adjacent_freeze.py --source-only target/FRESH-prune-freeze/source.json
+```
+
+The outer receipt owns fresh ignored archive-source custody and a target manifest.
+The manifest reproduces all23635 original bytes, including the11-suite/260-name
+plan and its historical metadata. This mode reads the retained plan declaration,
+not its old raw-log paths, and qualifies no fresh native listing, runtime bank or
+PostgreSQL result. That tracked plan remains a read-only input until separate
+GENERATED-ARTIFACTS.3.2.4 classification. Source/plan fingerprints are checked
+before and after generation; failed writing leaves the outer receipt unqualified.
+Existing paths refuse overwrite.
+
+Full freeze requires the new prepared source bank, verifies its regenerated
+archive/source pins and retains every consumed-population/native-closure/eight-
+reader-fault requirement. It writes the manifest under
+`target/peer_prune_r0757/adjacent/` and records its relative path and fingerprint
+in `expected_manifest`. The verifier follows that bank path, requiring a regular
+same-volume target file, exact bytes and complete suite equality. Its prior
+native/source/raw predicates remain unchanged. Old banks are immutable and keep
+their historical instruments; no automatic bank rewrite or fresh full native
+signoff is implied by source-only success.
 
 Run these task-owned instruments from the repository root with
 `scripts/project_env.py` in an owned same-project workspace. Setup refuses

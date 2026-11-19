@@ -105,9 +105,14 @@ archive loop. Its current --source-only mode, documented in
 and six complete Git states without old native banks/logs. Full preparation
 retains source519/history20/prior220 checks and stores the regenerated prune
 entry under ignored target storage, with explicit source fingerprints. The
-other nineteen historical-input prerequisites remain separately owned. Current
-freezer/manifest verification migration is .3.2.3.3.9.5.2. This establishes no
-fresh full bank or native replay; the results below remain historical.
+other nineteen historical-input prerequisites remain separately owned. The
+freezer now binds regenerated archive custody, writes the manifest under target
+and records its path/fingerprint; the verifier follows that current bank path.
+Its --source-only mode reproduces all23635 original plan bytes without consuming
+old native logs or claiming a new listing/result. It still reads the retained
+plan declaration pending .3.2.4 classification. All full native guards remain
+strict, and old banks are immutable. This establishes no fresh full bank or
+native replay; the results below remain historical.
 
 DOC0301 consumes native97620/public runner0 without an observer error. Eleven
 unfiltered suites pass260 exact named outcomes: node_enrollment26,

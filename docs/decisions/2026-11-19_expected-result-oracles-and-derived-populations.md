@@ -1,7 +1,7 @@
 # Expected-result oracles and derived populations
 
 - Date: 2026-11-19
-- Status: classification/source foundation and adjudication migration/removal complete; remaining catalogs pending
+- Status: classification/source foundation, adjudication migration/removal and prune-window writer complete; remaining consumers/catalogs pending
 - Owner: GENERATED-ARTIFACTS.3.2.4
 - Authority: GENERATED_ARTIFACTS.md; director's source-only rule
 
@@ -40,20 +40,21 @@ Introducing units are historical provenance, not fresh qualification.
 | prune_window_expected.json | DOC0302 | 19 names; preserve duration/date overflow and unsupported-store failures among the original seven window cases. | .4.4.1, .4.4.3 |
 | adjudication_repaired_expected_results.json | R0759 | Historical fixture writer combines87 prior names and seven promoted/Shared cases into94 expected passes. Maintained writer/controls/PG use the source-derived checked target pair; generated catalog is untracked and ignored. | .4.4.1/.4.2 complete with focused checks; full historical replay remains .4.1 |
 | prune_adjacent_expected_results.json | DOC0301 | Eleven suites/260 names; nine prior raw populations, two authored source populations, summaries and fingerprints are derived. Preserve the suite selection and input identities. | .4.4.2 producer/readers/removal |
-| prune_window_repair_expected.json | R0758 | Actual expected writer composes PG 21/28/87 populations into 136 passes; retain the two additional window cases and suite selection. | P1 .4.3 |
-| prune_window_repair_library_expected.json | R0758 | Actual expected writer parses 297 prior native names and appends one authored range-edge unit, producing 298 names plus native fingerprint metadata. | P1 .4.3 |
+| prune_window_repair_expected.json | R0758 | Maintained writer derives PG21/28/87 from named Rust sources and authored all-pass rules, preserving both added window cases and historical order in checked target custody. | .4.3.1 writer complete; P1 .4.3.2/.3 consumers, .4 removal |
+| prune_window_repair_library_expected.json | R0758 | Maintained writer authenticates the retained297-name raw and appends the declared source unit, producing exact298 names/native metadata in checked target custody. | .4.3.1 writer complete; P1 .4.3.2/.3 consumers, .4 removal |
 
-All owner suffixes refer to GENERATED-ARTIFACTS.3.2. These are scheduled repairs,
-not completed migrations. Full writer/consumer inventories remain part of their
-implementation leaves, including producer fingerprints and copied instruments.
+All owner suffixes refer to GENERATED-ARTIFACTS.3.2. The table records current
+completion and pending consumers; full writer/consumer inventories remain part
+of their implementation leaves, including producer fingerprints and copied instruments.
 
 ## Source and input checks
 
 Each file has one introducing commit and no later content change in current
 history. Review of introducing Python sources and consumers shows the historical
 adjudication and prune-window writers explicitly serialized derived registries
-beneath docs. The adjudication writer/readers now use checked target custody;
-prune-window migration remains scheduled. The baseline composer likewise derives prune's map. Several
+beneath docs. The adjudication writer/readers and prune-window writer now use
+checked target custody; prune-window consumer migration remains scheduled.
+The baseline composer likewise derives prune's map. Several
 other flat maps have no retained writer in their introducing changes; their
 canonical records identify frozen native populations. Absence of a maintained
 writer is not evidence of authored membership.
@@ -125,8 +126,12 @@ restoration; no population or native success may be invented.
 
 Source foundation .4.4.1 and adjudication writer/control/PG migration/removal
 .4.2 are complete with focused source/custody checks. The catalog is untracked;
-all three bounded commands pass with permanent absence. Next migrate P1 .4.3's
-actual writers and readers using checked registry custody. Finish .4.4.2/.4.4.3 for the
+all three bounded commands pass with permanent absence. Prune-window's actual
+writer .4.3.1 is complete: both exact outputs regenerate with five catalogs and
+the derived prior library record absent, using18 producer sources and the
+authenticated raw input. P1 .4.3.2/.3 migrate prune-window and adjudication Rust
+consumers, preserving copied-controller and retry contracts; .4 then removes
+both outputs. Finish .4.4.2/.4.4.3 for the
 adjacent plan and other flat catalogs, removing outputs only after their
 consumer closure. The restored producer must not import an old generated JSON
 blob from Git as its source.

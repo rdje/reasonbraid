@@ -3,7 +3,6 @@ from pathlib import Path
 import argparse
 import hashlib
 import json
-import re
 import subprocess
 import sys
 import tempfile
@@ -117,31 +116,39 @@ def seal():
     print('Sealed candidate520/history21; expected native136 across three suites')
 
 
+def expected_only(destination):
+    # Archive-only capture does not load these unrelated expectation producers.
+    import prune_window_expected_sources as expectations
+    output = expectations.registry.output_path(ROOT, Path(destination))
+    if output.exists() or output.is_symlink():
+        raise ValueError('fresh expectation directory required')
+    output.mkdir(mode=0o700)
+    report = {'qualified': False, 'native_qualification': False,
+        'work': output.relative_to(ROOT).as_posix(),
+        'scope': 'Source-derived PG and authenticated retained-library expectation metadata only; no new Rust/PG result or full seal.'}
+    try:
+        sources = expectations.producer_inputs(ROOT)
+        report['source_inputs'] = sources
+        report['expectations'] = {}
+        for profile in ('pg', 'library'):
+            receipt = expectations.generate(ROOT, (output / (profile + '.json')).relative_to(ROOT), profile)
+            report['expectations'][profile] = receipt
+            expectations.verified(ROOT, receipt, profile)
+        if expectations.producer_inputs(ROOT) != sources:
+            raise ValueError('expectation writer inputs changed during generation')
+        report['qualified'] = True
+    except (OSError, ValueError, AssertionError, subprocess.SubprocessError) as error:
+        report['error'] = str(error)
+        raise
+    finally:
+        with (output / 'receipt.json').open('x') as stream:
+            json.dump(report, stream, indent=2, sort_keys=True)
+            stream.write('\n')
+    return report
+
+
 def expected():
-    path = ROOT / ART / 'prune_window_repair_expected.json'
-    library_path = ROOT / ART / 'prune_window_repair_library_expected.json'
-    assert not path.exists() and not library_path.exists()
-    names = json.loads(git('show', BASE + ':' + ART + '/prune_window_expected.json'))
-    inbox = {name: 'ok' for name in names}
-    inbox.update({'prune_window::h_supported_bc_window': 'ok', 'prune_window::i_store_boundary_codec': 'ok'})
-    adjacent = json.loads(git('show', BASE + ':' + ART + '/prune_adjacent_expected_results.json'))
-    work = next(row['named_results'] for row in adjacent if row['suite'] == 'node_work')
-    effects = json.loads(git('show', BASE + ':' + ART + '/prune_repaired_expected_results.json'))
-    path.write_text(json.dumps([dict(suite=suite, named_results=values) for suite, values in
-        [('node_inbox', inbox), ('node_work', work), ('administrative_effects', effects)]], indent=2) + '\n')
-    # This is the previously qualified full library corpus, not a fresh test run.
-    prior = json.loads((ROOT / 'target/peer_prune_r0757/repair/library_expected.json').read_text())
-    raw = (ROOT / prior['path']).read_bytes()
-    assert pin(raw) == {key: prior[key] for key in ('bytes', 'sha256')}
-    observed = dict(re.findall(rb'^test (\S+) \.\.\. (ok|FAILED|ignored)(?:,.*)?$', raw, re.M))
-    observed = {name.decode(): result.decode() for name, result in observed.items()}
-    assert observed == prior['named_results'] and len(observed) == 297
-    unit = 'authority::node_admin::prune_window_tests::cutoff_checks_ranges_and_preserves_the_finite_timestamp_edges'
-    assert unit not in observed
-    observed[unit] = 'ok'
-    library_path.write_text(json.dumps(dict(named_results=observed, new_unit=unit,
-        prior_native=dict(path=prior['path'], **pin(raw))), indent=2) + '\n')
-    print('Expected136 PG names and298 library names (297 qualified prior plus one range-edge unit)')
+    print(json.dumps(expected_only((OUT / 'expected').relative_to(ROOT)), sort_keys=True))
 
 
 def source_only(destination):
@@ -176,19 +183,22 @@ def main(arguments=None):
     commands = {'freeze': freeze, 'expected': expected, 'seal': seal}
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('command', nargs='?', choices=commands)
-    parser.add_argument('--source-only', metavar='target/FRESH/source.json')
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--source-only', metavar='target/FRESH/source.json')
+    modes.add_argument('--expected-only', metavar='target/FRESH/expectations')
     args = parser.parse_args(arguments)
-    if args.source_only is not None:
+    if args.source_only is not None or args.expected_only is not None:
         if args.command is not None:
-            parser.error('choose a repair command or --source-only')
+            parser.error('choose a repair command or one bounded preparation mode')
         try:
-            print(json.dumps(source_only(args.source_only), sort_keys=True))
+            result = source_only(args.source_only) if args.source_only is not None else expected_only(args.expected_only)
+            print(json.dumps(result, sort_keys=True))
         except (OSError, ValueError, AssertionError, subprocess.SubprocessError) as error:
-            print(f'repair capture source preparation refused: {error}', file=sys.stderr)
+            print(f'repair preparation refused: {error}', file=sys.stderr)
             return 1
         return 0
     if args.command is None:
-        parser.error('a repair command or --source-only is required')
+        parser.error('a repair command or one bounded preparation mode is required')
     return commands[args.command]() or 0
 
 

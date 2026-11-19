@@ -52,7 +52,52 @@ Seal re-verifies that capture and records its producer/receipt inputs. Exact
 519-source, other-archive and native prerequisites remain strict; old banks stay
 unchanged. Full historical retrieval/build restoration remains .3.2.5/.4.1;
 no fresh full freeze/seal/native replay is claimed. The existing
-expected-map writer/reader migration is P1 .3.2.4 and is not exercised here.
+expected-map reader migration remains P1 .3.2.4.3.2/.3; writer regeneration is
+available separately below.
+
+Regenerate both historical expectation maps through the actual writer:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_window_repair_prepare.py --expected-only target/FRESH-prune-window-expectations
+```
+
+The fresh directory contains `pg.json`, `library.json`, their paired source
+receipts and an outer `receipt.json` matching JSON stdout. The PG map preserves
+the21/28/87 suite order and historical case order. Its membership derives from
+named R0758 Rust sources, the original-window source recipe and the prior prune
+source population; all expected outcomes pass. It reads no old JSON catalog
+from disk or Git.
+
+The library map requires the exact retained24,667-byte input at
+`target/peer_plain_replay_r0753/repair/library.log`, authenticated by its full
+declared SHA256. Its297 unique outcomes must pass the unchanged framed reader:
+293 passes, four existing ignores, no failures or filters. The named R0758
+source must contain exactly the declared range-edge unit; append its expected
+pass to produce298 names. No new ignored outcome is declared. The old derived
+`library_expected.json` record is not an input. Missing/changed/linked retained
+raw refuses; an unrelated fresh test log cannot replace that historical input.
+Full historical retrieval remains .4.1, and absence is never converted into a
+native success claim.
+
+The profiles can also be generated independently:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_window_expected_sources.py pg target/FRESH-prune-window-pg/expected.json
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_window_expected_sources.py library target/FRESH-prune-window-library/expected.json
+```
+
+PG generation needs no retained native input. Both profiles authenticate exact
+original output bytes, named source provenance,18 current producer sources and
+canonical paired readback. Data/receipt/provenance changes and existing outputs
+refuse. Failure stays unqualified; a failed library profile leaves a successful
+PG inner receipt intact and the writer's outer receipt unqualified. Every receipt
+records `native_qualification:false`. Archive-only capture avoids loading these
+unrelated producers. The default `expected` command now writes a fresh
+`target/peer_prune_window_r0758/repair/expected/` directory with the same checks.
+It never writes beneath docs. No current Rust or old native bank changes.
+Prune-window seal/native readers and adjudication's shared library consumer
+remain the next owned migration leaves; neither stored catalog is removed yet.
+This is expectation metadata, not a full seal or new Rust/PG result.
 
 The prepare instrument first freezes original519/history21 at the named
 predecessor, before source mutation. Expected names are derived from committed

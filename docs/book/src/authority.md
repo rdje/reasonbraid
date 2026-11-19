@@ -1869,8 +1869,8 @@ later state/BC/codec controls are excluded. It reproduces the 7,530-byte publish
 patch and 7,532-byte executed form, differing only in two blank-context spaces.
 Six complete published-patch source states pass. Fresh ignored destinations
 refuse overwrite. This establishes source/archive mechanics, with no new Rust,
-PostgreSQL or full historical replay. Repair/publication migration and historical
-build/schema/raw/native-bank restoration remain separately owned.
+PostgreSQL or full historical replay. Repair/publication archive migration is
+complete; historical build/schema/raw/native-bank restoration remains separately owned.
 
 Prepare both checkpoint archive forms independently of old native banks:
 
@@ -1974,6 +1974,32 @@ the successful fixture is removed. These stored-state controls establish no
 node, provider, journal or billing execution outcome. Method and limits:
 `docs/decisions/2026-10-24_checked-prune-windows.md`.
 
+Regenerate the historical expectations without their old JSON catalogs:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_window_repair_prepare.py --expected-only target/FRESH-prune-window-expectations
+```
+
+The writer derives the21/28/87 PG populations from named Rust sources and authored
+all-pass rules. Library generation requires the exact retained24,667-byte
+`target/peer_plain_replay_r0753/repair/library.log`:297 prior outcomes with293
+passes and four existing ignores, plus the named source's range-edge expected
+pass. It authenticates the full input and unchanged framing; no new ignored
+outcome is invented. Missing or changed retained input refuses, and historical
+retrieval remains separately owned. PG can be generated independently without
+that native input using the `pg` profile of
+`docs/tasks/artifacts/peer-collab/prune_window_expected_sources.py`.
+
+The fresh directory holds exact historical `pg.json` and `library.json`, paired
+source receipts and an outer receipt matching JSON stdout. Eighteen current
+producer sources and complete authored/native-input provenance remain checked;
+existing, linked or altered custody refuses. A failed library generation leaves
+the outer writer unqualified even if PG succeeded. All receipts explicitly
+record `native_qualification:false`. The writer preserves current Rust and old
+proof banks, and writes only under target. Full seal/native-reader migration,
+adjudication's shared library consumer and removal of both stored catalogs
+remain scheduled. No new repaired runtime result follows from generation.
+
 Recover the repair's original archive and matched module in the current checkout:
 
 ```bash
@@ -2049,7 +2075,8 @@ The R0759 authored prefix is unchanged before later Shared-holder controls.
 The recipe uses DOC0304 registration source, reproduces the original seven-
 character Git indexes and checks six complete source/file states. It needs no
 stored archive and qualifies source/mechanics only, with no new Rust or
-PostgreSQL result. The old archive stays temporarily while consumers migrate.
+PostgreSQL result. The old archive is untracked and ignored; current consumers
+regenerate it under target.
 
 Alternatively, prepare through the original broad-source projection:
 

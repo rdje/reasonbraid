@@ -70,8 +70,17 @@ archives and binds its replacement target entry/module/source provenance. Seal
 re-verifies that capture. Original 519-source/21-archive/native prerequisites
 remain strict; old banks stay unchanged. This is capture only, with no full
 input bank, source inverse, Rust/PG result or historical native replay. Other
-historical restoration remains .3.2.5/.4.1 and expected-map writer/readers remain
-P1 .3.2.4.
+historical restoration remains .3.2.5/.4.1 and expected-map consumers remain
+P1 .3.2.4.3.2/.3. The actual expectation writer now exposes --expected-only,
+with commands in the instrument guide. It derives PG21/28/87 from named Rust
+sources/authored outcomes and library298 from the fully authenticated retained
+297-name raw plus the declared source unit. No old JSON catalog or derived prior
+library record is a producer input. Fresh target outputs/paired receipts preserve
+exact historical bytes and18 current producer identities; missing/changed native
+input or stale/altered custody refuses. The outer writer remains unqualified if
+either profile fails. This changes no current Rust/old bank and records
+native_qualification:false. Current native readers/shared adjudication consumer
+and output removal remain separately owned; full historical replay is unclaimed.
 
 The maintained source checker now exposes --from-git for the exact named
 DOC0302/R0758 own-source pair. Its without_docs/check predicates and eight-fault
@@ -83,7 +92,8 @@ receipt preserve custody; failed inverse cannot qualify from capture success.
 Default mode requires current capture metadata and exact current source, preserves
 existing proof, and refuses absent/incompatible historical custody before new
 proof writes. This establishes source/Git controls, no new Rust/PG outcome or
-full native qualification. Publication/observer migration remains .3.2.3.4.4.
+full native qualification. Publication/observer migration and archive removal
+are complete; full historical native restoration remains .4.1.
 
 Original519 runtime inputs/history21 are frozen from the named predecessor.
 Candidate520 changes only the two production files, the inbox test registration

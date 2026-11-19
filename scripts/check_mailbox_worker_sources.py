@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Bounded flat mailbox source review DATA; never a runtime or source permit.
 
-The separate action-profile record is unchanged. This command checks only; an
-explicit task-owned source review must precede any snapshot update.
+Authored review markers bind the source/namespace comparison. Diagnostic exports
+are ignored outputs; an explicit task-owned review must precede a new marker.
 """
 from __future__ import annotations
 
+import ast
 import copy
 import json
 import os
@@ -16,18 +17,19 @@ import sys
 import check_guest_action_premises as shared
 
 ROOT = Path(__file__).resolve().parents[1]
-RECORD = '.doctrine/mailbox_worker_sources.json'
+RECORD_VERSION = 1
 ENTRYPOINT = 'scripts/harness_mailbox_worker.py'
 SCOPE = 'unselected-mailbox-worker-flat-source-review'
-CONSUMER_RECORD = '.doctrine/mailbox_source_worker_sources.json'
 CONSUMER_ENTRYPOINT = 'scripts/harness_mailbox_source_worker.py'
 CONSUMER_SCOPE = 'unselected-mailbox-source-main-flat-source-review'
 MAX_FILES = 128
-MAX_SOURCE_BYTES = 1024 * 1024
+MAX_SOURCE_BYTES = 1_048_576
 MAX_NAMESPACE = 2048
-MAX_RECORD_BYTES = 256 * 1024
-IGNORED_NAMESPACE = frozenset({'scripts/__pycache__', 'scripts/__pycache__/',
-                               'scripts/.DS_Store', 'scripts/.DS_Store/'})
+MAX_RECORD_BYTES = 262_144
+IGNORED_NAMESPACE = ('scripts/__pycache__', 'scripts/__pycache__/',
+                     'scripts/.DS_Store', 'scripts/.DS_Store/')
+REVIEW_INSTRUMENTS = ('scripts/check_mailbox_worker_sources.py',
+                      'scripts/check_guest_action_premises.py', '.githooks/check_source_reviews.py')
 
 
 def snapshot(inventory, tracked, read):
@@ -38,9 +40,10 @@ def consumer_snapshot(inventory, tracked, read):
     return _snapshot(inventory, tracked, read, CONSUMER_ENTRYPOINT, CONSUMER_SCOPE)
 
 
-def _snapshot(inventory, tracked, read, entrypoint, scope):
+def _snapshot(inventory, tracked, read, entrypoint, scope, contract=None):
     """Collect finite DATA, using the existing fail-closed flat-import walker."""
-    if len(inventory) > MAX_NAMESPACE or any(
+    values = contract if contract is not None else globals()
+    if len(inventory) > values['MAX_NAMESPACE'] or any(
             type(name) is not str or not shared.canonical(name[:-1] if name.endswith('/') else name)
             for name in inventory):
         raise ValueError('bounded canonical mailbox module namespace required')
@@ -48,17 +51,17 @@ def _snapshot(inventory, tracked, read, entrypoint, scope):
     def bounded(name):
         nonlocal total
         if name not in raw:
-            if len(raw) >= MAX_FILES:
+            if len(raw) >= values['MAX_FILES']:
                 raise ValueError('bounded mailbox source count required')
             data = read(name)
-            if type(data) is not bytes or not 0 < len(data) <= MAX_SOURCE_BYTES - total:
+            if type(data) is not bytes or not 0 < len(data) <= values['MAX_SOURCE_BYTES'] - total:
                 raise ValueError('bounded complete mailbox source bytes required')
             raw[name] = data
             total += len(data)
         return raw[name]
     inputs = shared.python_inputs(inventory, tracked, bounded, roots=(entrypoint,))
-    return {'version': 1, 'scope': scope, 'entrypoint': entrypoint,
-            'namespace': sorted(inventory - IGNORED_NAMESPACE),
+    return {'version': values['RECORD_VERSION'], 'scope': scope, 'entrypoint': entrypoint,
+            'namespace': sorted(inventory - set(values['IGNORED_NAMESPACE'])),
             'sources': {name: {'bytes': len(raw[name]), 'sha256': digest}
                         for name, digest in sorted(inputs.items())}}
 
@@ -98,9 +101,46 @@ def _collect(root, snapshotter):
         portable.add(entry)
         if len(parts) > 2 or entry + '/' in inventory:
             portable.add(entry + '/')
-    if inventory - IGNORED_NAMESPACE != portable - IGNORED_NAMESPACE:
+    if inventory - set(IGNORED_NAMESPACE) != portable - set(IGNORED_NAMESPACE):
         raise ValueError('untracked or missing mailbox search entries require review; generated caches are not source inputs')
     return snapshotter(inventory, tracked, lambda name: shared.read_source(root, name))
+
+
+def authored_contract(raw):
+    names = {'RECORD_VERSION', 'ENTRYPOINT', 'SCOPE', 'CONSUMER_ENTRYPOINT', 'CONSUMER_SCOPE',
+             'MAX_FILES', 'MAX_SOURCE_BYTES', 'MAX_NAMESPACE', 'MAX_RECORD_BYTES',
+             'IGNORED_NAMESPACE', 'REVIEW_INSTRUMENTS'}
+    values = {}
+    for statement in ast.parse(raw).body:
+        if isinstance(statement, ast.Assign) and len(statement.targets) == 1:
+            target = statement.targets[0]
+            if isinstance(target, ast.Name) and target.id in names:
+                if target.id in values:
+                    raise ValueError('one authored mailbox declaration required')
+                values[target.id] = ast.literal_eval(statement.value)
+    integers = ('RECORD_VERSION', 'MAX_FILES', 'MAX_SOURCE_BYTES', 'MAX_NAMESPACE', 'MAX_RECORD_BYTES')
+    if (set(values) != names
+            or any(type(values[key]) is not int or values[key] <= 0 for key in integers)
+            or any(type(values[key]) is not str or not values[key]
+                   for key in ('ENTRYPOINT', 'SCOPE', 'CONSUMER_ENTRYPOINT', 'CONSUMER_SCOPE'))
+            or any(type(values[key]) is not tuple or not values[key]
+                   or any(type(item) is not str or not shared.canonical(item.removesuffix('/'))
+                          for item in values[key]) for key in ('IGNORED_NAMESPACE', 'REVIEW_INSTRUMENTS'))
+            or any(not shared.canonical(values[key]) for key in ('ENTRYPOINT', 'CONSUMER_ENTRYPOINT'))):
+        raise ValueError('complete literal authored mailbox contract required')
+    return values
+
+
+def collect_reviewed(view, profile):
+    contract = authored_contract(view.read('scripts/check_mailbox_worker_sources.py'))
+    if profile == 'mailbox_worker':
+        entrypoint, scope = contract['ENTRYPOINT'], contract['SCOPE']
+    elif profile == 'mailbox_source_worker':
+        entrypoint, scope = contract['CONSUMER_ENTRYPOINT'], contract['CONSUMER_SCOPE']
+    else:
+        raise ValueError('fixed mailbox review profile required')
+    inventory = view.inventory('scripts', all_files=True, directory_names=True)
+    return _snapshot(inventory, view.paths, view.read, entrypoint, scope, contract), contract
 
 
 def _canonical(value):
@@ -169,18 +209,37 @@ def main():
     if sys.argv[1:] == ['--self-test']:
         self_test()
         return 0
+    if sys.argv[1:] == ['--export']:
+        try:
+            from project_env import local_directory
+            directory = local_directory(ROOT, 'target/source-reviews')
+            for filename, collector in (('mailbox_worker_sources.json', collect),
+                                        ('mailbox_source_worker_sources.json', collect_consumer)):
+                destination = directory / filename
+                if destination.is_symlink() or (destination.exists() and not destination.is_file()):
+                    raise ValueError('regular local mailbox report required')
+                destination.write_text(json.dumps(collector(), indent=2) + '\n')
+        except (OSError, ValueError, SyntaxError, RecursionError, subprocess.SubprocessError) as error:
+            print(f'MAILBOX-WORKER-SOURCES: export refused: {error}', file=sys.stderr)
+            return 1
+        print('MAILBOX-WORKER-SOURCES: diagnostic exports target/source-reviews/; no review or runtime grant')
+        return 0
     if len(sys.argv) != 1:
-        print('usage: check_mailbox_worker_sources.py [--self-test]', file=sys.stderr)
+        print('usage: check_mailbox_worker_sources.py [--self-test|--export]', file=sys.stderr)
         return 2
     try:
         counts = []
-        for record, collector in ((RECORD, collect), (CONSUMER_RECORD, collect_consumer)):
-            expected = collector()
-            errors = breaches(decode(shared.read_source(ROOT, record)), expected)
+        for profile, collector in (('mailbox_worker', collect), ('mailbox_source_worker', collect_consumer)):
+            baseline, _unit = shared.reviews.reviewed_sources(ROOT, profile,
+                lambda name: shared.read_source(ROOT, name))
+            expected, contract = collect_reviewed(baseline, profile)
+            actual = collector()
+            errors = shared.instrument_breaches(baseline, lambda name: shared.read_source(ROOT, name), contract)
+            errors += breaches(expected, actual)
             if errors:
-                raise ValueError(record + ': ' + '; '.join(errors))
+                raise ValueError(profile + ': ' + '; '.join(errors))
             counts.append(len(expected['sources']))
-    except (OSError, ValueError, SyntaxError, RecursionError) as error:
+    except (OSError, ValueError, SyntaxError, RecursionError, subprocess.SubprocessError) as error:
         print('MAILBOX-WORKER-SOURCES: ' + str(error), file=sys.stderr)
         return 1
     print(f'MAILBOX-WORKER-SOURCES: OK — preparation{counts[0]}/consumer{counts[1]} flat local files; unselected static DATA, no runtime permit')

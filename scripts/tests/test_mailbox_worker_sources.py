@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -14,6 +15,46 @@ import check_mailbox_worker_sources as module
 
 
 class MailboxWorkerSourceRecordControls(unittest.TestCase):
+    def test_archived_literal_contract_is_data_and_retains_original_bounds(self):
+        source = Path(module.__file__).read_bytes()
+        contract = module.authored_contract(source + b'\nraise AssertionError("never execute archived code")\n')
+        bodies = {module.ENTRYPOINT: b'import helper\n', 'scripts/helper.py': b'VALUE = 1\n'}
+        inventory = set(bodies)
+        expected = module._snapshot(inventory, inventory, bodies.__getitem__,
+                                    contract['ENTRYPOINT'], contract['SCOPE'], contract)
+        self.assertEqual(expected, module.snapshot(inventory, inventory, bodies.__getitem__))
+        with patch.object(module, 'SCOPE', 'unreviewed'):
+            self.assertTrue(module.breaches(expected, module.snapshot(inventory, inventory, bodies.__getitem__)))
+        with patch.object(module, 'MAX_NAMESPACE', 1):
+            with self.assertRaises(ValueError):
+                module.snapshot(inventory, inventory, bodies.__getitem__)
+            self.assertEqual(expected, module._snapshot(inventory, inventory, bodies.__getitem__,
+                                                        contract['ENTRYPOINT'], contract['SCOPE'], contract))
+        self.assertEqual(contract['MAX_SOURCE_BYTES'], 1_048_576)
+        self.assertEqual(contract['MAX_RECORD_BYTES'], 262_144)
+        for before, after in [(b'RECORD_VERSION = 1', b'RECORD_VERSION = True'),
+                              (b'MAX_FILES = 128', b'MAX_FILES = int("128")')]:
+            with self.subTest(declaration=before), self.assertRaises(ValueError):
+                module.authored_contract(source.replace(before, after))
+
+    def test_reviewed_view_keeps_the_two_closures_and_complete_search_namespace_distinct(self):
+        bodies = {'scripts/check_mailbox_worker_sources.py': Path(module.__file__).read_bytes(),
+                  module.ENTRYPOINT: b'import old_helper\n', module.CONSUMER_ENTRYPOINT: b'import new_helper\n',
+                  'scripts/old_helper.py': b'OLD = 1\n', 'scripts/new_helper.py': b'NEW = 1\n',
+                  'scripts/unrelated.so': b'never loaded'}
+        inventory = set(bodies)
+        view = SimpleNamespace(paths=inventory, read=bodies.__getitem__, inventory=lambda *_args, **_kwargs: inventory)
+        prepared, prepared_contract = module.collect_reviewed(view, 'mailbox_worker')
+        consumed, consumed_contract = module.collect_reviewed(view, 'mailbox_source_worker')
+        self.assertEqual(prepared_contract, consumed_contract)
+        self.assertEqual(set(prepared['sources']), {module.ENTRYPOINT, 'scripts/old_helper.py'})
+        self.assertEqual(set(consumed['sources']), {module.CONSUMER_ENTRYPOINT, 'scripts/new_helper.py'})
+        self.assertEqual(prepared['namespace'], sorted(inventory))
+        self.assertEqual(consumed['namespace'], prepared['namespace'])
+        self.assertTrue(module.breaches(prepared, consumed))
+        with self.assertRaisesRegex(ValueError, 'fixed mailbox review profile'):
+            module.collect_reviewed(view, 'caller-selected')
+
     def test_consumer_closure_starts_at_actual_main_without_replacing_preparation_record(self):
         bodies = {module.ENTRYPOINT:b'import old_helper\n', module.CONSUMER_ENTRYPOINT:b'import new_helper\n',
             'scripts/old_helper.py':b'OLD = 1\n', 'scripts/new_helper.py':b'NEW = 1\n'}

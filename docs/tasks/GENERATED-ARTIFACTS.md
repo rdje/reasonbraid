@@ -216,12 +216,15 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     a new task-owned review admits only its exact indexed sources.
 
 - ID: `GENERATED-ARTIFACTS.3.1.2`
-  Status: `pending`
+  Status: `done`
   Goal: migrate both mailbox static gates to authored review metadata and Git
     source comparisons without changing their runtime source-custody contracts.
     Preserve separate preparation/consumer closures and namespace review.
   Acceptance: existing import/namespace controls plus real source-review controls
     pass; needed metadata is committed before the build-consumer migration.
+  Diagnosis: neither static checker is in either runtime import closure. Both
+    maps have317 namespace entries and107/50 source files, so this static-only
+    migration can preserve their exact runtime inputs and existing JSON bytes.
 
 - ID: `GENERATED-ARTIFACTS.3.1.3`
   Status: `pending`
@@ -319,7 +322,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.3.1.2` | `pending` | Migrate mailbox review metadata before its embedded build contracts. |
+| 1 | `GENERATED-ARTIFACTS.3.1.3` | `pending` | Generate embedded mailbox contracts during the build without weakening source custody. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -525,3 +528,18 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **REGENERATION / CUSTODY** — final --export returns native0 and reproduces the entire original518-source inventory byte-for-byte, including all metadata; final mailbox checker returns native0 with preparation107/consumer50 unchanged. Full logs/statuses: target/source-review-migration_2026-11-19/release-export.log, release-export-native.json and final-mailbox.log/final-export-results.json. Original guest JSON is physically absent for the normal staged/native gate. The first normal commit is refused by the locality scanner's per-line false positive on an explicit multiline dir=; retain the full commit.log, use the equivalent supported call shape and own the general scanner repair under6.2. No material/Rust/VM/provider jobs, quiet window or off-volume stores; all own subprocesses are consumed, and generated reports/fixtures stay ignored on this volume.
 - [x] **LOCKSTEP** — advance this tree/frontier, MEMORY.md and task index to3.1.2; update the adapter chapter and original source-premise decision, register the new authored-baseline decision, and correct the index's stale initial-core-only migration summary against the completed current/historical export leaves. Metadata is authored review input; hashes/namespaces remain derived. Mandatory complete-index/source/commit gates run on the exact staged unit; normal brief-clear/clean-tree boundary precedes mailbox migration. No publication/history rewrite.
 - Commit: REASONBRAID-POLICY-0011 (leaf GENERATED-ARTIFACTS.3.1.1).
+
+
+## Change record — GENERATED-ARTIFACTS.3.1.2
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0012 | Derive both mailbox static reviews from authored sources
+- Behavior: Give preparation and source-main static alarms separate authored review markers, sharing this scoped review unit. Recover their entrypoint/scope/bounds/cache-exclusion/instrument declarations from the reviewed source as literal data. Derive both source closures and the complete scripts search namespace through the existing bounded import walker and Git source view. Neither static gate reads generated JSON; --export writes diagnostic inventories under ignored target/source-reviews/.
+- Limits: Static data/review checks only, with no Rust/runtime, source custody, paid operation, selection or authority change. The original two JSON maps remain unchanged because Rust still embeds them; source-only build migration and their untracking are next under3.1.3. This is an explicit unfinished producer/consumer repair, not an exemption or source-publication permission. Guest review11 remains unchanged. Proof captures3.2, response repair2.6, history/full/remote verification and owned warning/locality debts remain required.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — check_mailbox_worker_sources.py reads two generated JSON records even though its finite source/namespace recipe already exists. Neither static checker belongs to either runtime import closure, so changing these checkers preserves all original runtime source bytes. The pre-change maps have107/50 sources and317 namespace entries; both original files remain byte-verified under target/source-review-migration_2026-11-19/baseline-1h0ntm4n/ and at their existing compiled-input paths.
+- [x] **ROOT CAUSE (WHY + WHERE)** — generated snapshots combine derived fingerprints with static review configuration. Preserve configuration in authored source/marker metadata and derive fingerprints from the introducing Git revision. Keep separate fixed entrypoints/scopes and complete namespace comparison. Compare all three review instrument bodies too, so edited selectors cannot redefine both sides. Express the existing1MiB/256KiB bounds as literal integers and cache exclusions as a tuple for safe archived literal recovery, without raising limits or executing old code.
+- [x] **FIX / ADDRESSED** — migrate both static gate paths to the shared immutable-review resolver, retain the existing flat-import, same-volume/source and closed-record controls, and add a diagnostic-only exporter. The authored policy now selects guest11 plus preparation/source-main12; the unchanged guest review metadata and instrument bodies remain intact. Keep both runtime JSON inputs unchanged until3.1.3 can replace their compile-time consumers safely.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical project_env check_script_controls.py --run test_mailbox_worker_sources.py returns native rc=0: unittest9 tests, OK, including all7 original controls. New controls recover literal contracts without executing appended code, retain exact bounds, distinguish frozen/current scope and limit values, preserve distinct preparation/consumer closures with the entire namespace (including a non-imported extension candidate), and refuse a caller-selected profile. Full log/native result: target/mailbox-source-review_2026-11-19/focused-mndwkdik/controls.log and native.json. No implementation edits follow this validation.
+- [x] **REGENERATION / DATA** — canonical check_mailbox_worker_sources.py --export returns native0. Both complete reports equal their original JSON bytes: preparation107 sources/995,899 source bytes/30,401 encoded bytes; consumer50/370,527/21,463;317 namespace entries in each. The tracked compiled inputs stay exactly unchanged. Full export log/native result/comparison: target/mailbox-source-review_2026-11-19/focused-mndwkdik/export.log, export-native.json and comparison.json. Outputs stay ignored; no new snapshots are staged. With both mailbox JSON inputs temporarily absent, the actual staged guest and mailbox gates each return native0; cold-results.json and both checker cold logs in the same evidence directory retain the result. Restore and verify both exact original compiled inputs in finally before proceeding. Complete-index artifact check returns0; no unstaged authored changes remain.
+- [x] **LOCKSTEP / CUSTODY** — advance tree/frontier, MEMORY.md and task index to3.1.3; update both mailbox chapter sections and the authored-baseline decision. Correct the chapter's stale994,591 preparation-byte count against the exact current995,899-byte inventory, retaining its historical native scope/limits. No material/Rust/VM/provider jobs or quiet window; all own subprocesses are consumed and local evidence stays on this volume. Normal commit/empty brief/clean-tree boundary precedes the build-consumer repair. No push/history rewrite.
+- Commit: REASONBRAID-POLICY-0012 (leaf GENERATED-ARTIFACTS.3.1.2).

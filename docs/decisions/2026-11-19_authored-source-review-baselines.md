@@ -43,7 +43,15 @@ supplies an input to the checker. The initial export reproduces all 518 original
 fingerprints exactly. Focused controls cover Git provenance and drift; actual
 selected-runtime qualification and protected admission remain separate.
 
-The two mailbox maps also serve as compiled runtime source-custody contracts.
-Their migration is separately owned by3.1.2/3.1.3: preserve distinct source
-closures and every fixed-constructor/file/hash/namespace guard. Do not replace
-them with an automatically accepted current-source snapshot.
+Both mailbox static alarms now use the same authored-marker mechanism, with
+separate preparation and source-main closures and a complete shared search
+namespace. Their scope, entrypoint, bounds, ignored cache names and review
+instrument declarations are recovered as literal data from the reviewed checker.
+Diagnostic exports reproduce both existing inventories exactly; their static
+checks no longer consume JSON files.
+
+Those two maps also serve as compiled runtime source-custody contracts. The
+build-consumer migration remains3.1.3: preserve every distinct closure and
+fixed-constructor/file/hash/namespace guard. The original embedded inputs remain
+until the cold build recipe is verified. Do not replace them with an
+automatically accepted current-source snapshot or imply new runtime evidence.

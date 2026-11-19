@@ -2037,8 +2037,10 @@ reception remains under `PEER-COLLAB.4.4.6.5`; public selection stays closed.
 
 #### Record the unselected worker's source inputs
 
-`.doctrine/mailbox_worker_sources.json` is a separate, bounded static source
-snapshot for the fixed mailbox worker. It records the fixed
+The fixed mailbox worker's static review pointer lives in
+`.doctrine/source_reviews.toml`, separately from the source-main pointer. Its
+bounded inventory is derived from authored sources rather than read from a
+generated JSON input. It records the fixed
 entrypoint, every file in its flat local Python import closure with exact byte
 length and SHA-256, and entry names in its actual `scripts/` search directory.
 Directory contents outside that search path are not added merely because they
@@ -2052,11 +2054,16 @@ establish which bytecode an interpreter actually loads.
 
 ```bash
 python3 -B scripts/project_env.py python3 -B scripts/check_mailbox_worker_sources.py
+python3 -B scripts/project_env.py python3 -B scripts/check_mailbox_worker_sources.py --export
 ```
 
-The required project hook checks this record without rewriting it. Source,
-namespace or schema drift requires an explicit task-owned review and record
-update. The checker reuses the existing flat-import reader, which refuses
+The required project hook derives the reviewed inventory from the Git revision
+introducing its authored marker. Source, namespace, schema or selector-code drift
+requires an explicit task-owned review and a new work unit. A new marker needs
+its new staged owning record and binds only the exact index; full history is
+required, and unavailable provenance refuses. Diagnostic `--export` writes both
+inventories under ignored `target/source-reviews/` and changes no review.
+The checker reuses the existing flat-import reader, which refuses
 untracked local inputs, relative/local package imports and direct dynamic or
 reflective import/execution forms requiring further review. Original bounded
 same-volume source reads check each file before and after reading. Source and
@@ -4551,15 +4558,21 @@ The independent check requires the completed original claim and rechecks after
 its own await. No storage mutex spans a wait. Terminal source guards contain no
 Host, key or native-job backreference.
 
-The closed `.doctrine/mailbox_source_worker_sources.json` records the actual
+The fixed Rust source-custody guard still embeds the closed
+`.doctrine/mailbox_source_worker_sources.json` contract for the actual
 `harness_mailbox_source_worker.py` import closure:50 files/370,527 bytes and the
-same317-entry search namespace. The current preparation record contains107 files/
-994,591 bytes. Their49 shared files retain identical hashes; the source
+same317-entry search namespace. At the static-review migration, the preparation
+record contains107 files/995,899 bytes. Their49 shared files retain identical hashes; the source
 main is its one distinct input, and58 preparation-only inputs fall outside its import
 walk. Native fixed constructors reject substituting either record for the other;
 they accept no caller record/entrypoint. Complete byte/hash checks, read-only/
 CLOEXEC descriptors, same-volume/name/stamp/ACL checks and namespace pinning use
-the existing physical guard. The required source checker rederives both records.
+the existing physical guard. The required static checker now derives both
+comparisons from authored review markers and Git sources, independently of the
+JSON inputs. Nine focused controls and exact reproduction of both inventories
+pass. Their embedded build-contract migration is next; the two original JSON
+inputs remain present until that cold build recipe is verified and they can be
+untracked. Static review changes grant no runtime authority or new qualification.
 
 Seven source-record controls and five focused native source-guard tests pass,
 including actual installed main custody, expired cuts, record substitution and

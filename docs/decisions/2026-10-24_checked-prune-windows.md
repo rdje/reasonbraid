@@ -69,9 +69,21 @@ Full freeze skips the selected generated blob before reading the other 20
 archives and binds its replacement target entry/module/source provenance. Seal
 re-verifies that capture. Original 519-source/21-archive/native prerequisites
 remain strict; old banks stay unchanged. This is capture only, with no full
-input bank, source inverse, Rust/PG result or historical native replay. Source
-checker migration remains GENERATED-ARTIFACTS.3.2.3.4.3.2; other historical
-restoration remains .3.2.5/.4.1 and expected-map writer/readers remain P1 .3.2.4.
+input bank, source inverse, Rust/PG result or historical native replay. Other
+historical restoration remains .3.2.5/.4.1 and expected-map writer/readers remain
+P1 .3.2.4.
+
+The maintained source checker now exposes --from-git for the exact named
+DOC0302/R0758 own-source pair. Its without_docs/check predicates and eight-fault
+body remain byte-exact to authored R0758. It regenerates capture, validates the
+source inverse/eight copied faults, then executes four copied Git operations,
+checking complete source extent/bytes at each state. Reconstruction keeps its
+separate 12 states. Source fingerprints, raw command streams/statuses and a fresh
+receipt preserve custody; failed inverse cannot qualify from capture success.
+Default mode requires current capture metadata and exact current source, preserves
+existing proof, and refuses absent/incompatible historical custody before new
+proof writes. This establishes source/Git controls, no new Rust/PG outcome or
+full native qualification. Publication/observer migration remains .3.2.3.4.4.
 
 Original519 runtime inputs/history21 are frozen from the named predecessor.
 Candidate520 changes only the two production files, the inbox test registration

@@ -50,9 +50,8 @@ historical archives. It inserts the regenerated target entry, keeps 21 total
 identities, captures the matched original module and binds source provenance.
 Seal re-verifies that capture and records its producer/receipt inputs. Exact
 519-source, other-archive and native prerequisites remain strict; old banks stay
-unchanged. The source checker/replay migrates separately under
-GENERATED-ARTIFACTS.3.2.3.4.3.2. Full historical retrieval/build restoration remains
-.3.2.5/.4.1; no fresh full freeze/seal/native replay is claimed. The existing
+unchanged. Full historical retrieval/build restoration remains .3.2.5/.4.1;
+no fresh full freeze/seal/native replay is claimed. The existing
 expected-map writer/reader migration is P1 .3.2.4 and is not exercised here.
 
 The prepare instrument first freezes original519/history21 at the named
@@ -62,10 +61,28 @@ metadata, separate from the fresh native outcomes. Candidate sealing checks
 the exact three changed original paths plus the promoted module and pins every
 runtime, observer and expected-result input. Existing custody is preserved.
 
-The source instrument reconstructs the original archived module through public
-Git in a same-project proof directory. It checks exact HTTP/type tokens, caller/
-admission/deletion/effect inverse and matched original fixture, deliberately
-damaging eight copies. Its public operations do not create a foreign repository.
+Verify the exact named DOC0302/R0758 source pair in the current checkout:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_window_repair_source.py --from-git target/FRESH-prune-window-identity/source.json
+```
+
+This regenerates capture custody, compares the named source pair with the exact
+original predicates and runs the same eight copied source faults. Four copied
+Git check/apply/reverse-check/reverse operations verify complete file extents and
+bytes at each state, in addition to capture's 12 reconstruction states. Actual
+streams/statuses and the fresh source receipt remain under target. JSON stdout
+matches that receipt. Failed inverse/replay stays unqualified even after a
+successful capture. Source inputs must remain unchanged; existing outputs and
+replay copies refuse overwrite. This establishes source/Git controls only, with
+no new Rust compilation, PG outcome, full native seal or runtime qualification.
+
+Without arguments, the checker keeps its strict current-checkout mode. It first
+requires current source-derived capture metadata, preserves existing proof and
+refuses absent/incompatible historical custody before creating new proof files.
+It then checks the current source against the original. Later source drift is
+not accepted as R0758. Old native banks remain unchanged; full historical replay
+and observer/publication joins remain separately owned.
 
 The sequential Rust driver retains strict all-target lint, full server library
 and formatting logs and actual command exits. Consume its tool result into

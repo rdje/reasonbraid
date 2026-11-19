@@ -605,7 +605,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: actual scoped entry, checked archive metadata and negative usage/custody controls pass with old patch absent; historical input/raw/native prerequisites remain strict.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3.4.3`
-  Status: `active`
+  Status: `done`
   Goal: Migrate repaired-source capture and its source-identity/replay reader from stored prune-window archive bytes to authored reconstruction; split preparation/checker children before edits if needed.
   Acceptance: current source/archive replay and copied-source faults pass without old patch; exact matched original fixture and native preparation limits remain explicit.
 
@@ -616,7 +616,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: actual archive-absent capture returns exact published archive/original module, all12 source states and checked custody; synthetic other20 transport controls prove no selected blob reads; full519/native prerequisites stay strict and old banks unchanged.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3.4.3.2`
-  Status: `pending`
+  Status: `done`
   Goal: Migrate repair source identity/replay from the stored patch and unprepared matched module to source-derived custody, adding a named historical source-pair mode while preserving existing source predicates/eight faults.
   Acceptance: actual current named-source mode and copied replay controls pass with old patch absent; default full current-source/native prerequisites remain honest and no new Rust/PG claim follows.
 
@@ -767,7 +767,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.3.2.3.4.3.2` | `pending` | Migrate the repair source-identity checker and copied replay to authored source custody. |
+| 1 | `GENERATED-ARTIFACTS.3.2.3.4.4` | `pending` | Migrate publication/observer/final archive custody while preserving frozen source contracts. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -1558,3 +1558,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **ACTUAL CLI / CUSTODY** — actual canonical --source-only with the HEAD-verified old archive physically absent returns0; saved source.json matches JSON stdout. Published7530-byte archive equals the original SHA2561d746e72382097c116c12c39f94f0a2bcb8c18667b5f07875310387bdc57fefd; matched6643-byte module SHA25689ab3f43f783c4de6e6a1732ebf5be4892dfe7154a042d288fc90396b8f26fbc is independently pinned. All12 executed/published source operations return0. Four actual invalid usages return2 without traceback. Complete commands/exits/streams and receipt remain under target/prune-window-capture-migration-1c9vkpgb/native.json and source.json. Restore and verify the original archive in finally; no native bank, expected-map write or PG launch.
 - [x] **LOCKSTEP / CUSTODY** — tree/index/MEMORY advance to .3.2.3.4.3.2. Book, repair guide and canonical method describe capture/current usage and full historical limits. Outputs stay ignored on this volume; own children consumed. Mandatory complete staged review/artifact/hooks/brief-clear boundary precedes source checker migration.
 - Commit: REASONBRAID-POLICY-0055 (leaf GENERATED-ARTIFACTS.3.2.3.4.3.1).
+
+## Change record — GENERATED-ARTIFACTS.3.2.3.4.3.2
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0056 | Verify the named prune-window repair source pair from regenerated capture
+- Behavior: Replace the source checker's stored patch/unprepared module dependency with checked regenerated capture. Add --from-git for the exact DOC0302/R0758 pair. Preserve the original predicate text/eight-fault body, verify complete copied source states through four Git operations, and retain fresh qualified/unqualified receipts plus real streams/statuses. Default mode remains strict to current source and requires current capture before writing proof.
+- Limits: Source/Git inverse and copied controls only; no Rust compilation, PG outcome, full native seal or runtime qualification. Default mode requires current source-derived capture and exact current source, refusing incompatible historical banks. Old native files stay unchanged. Publication/frozen observer inverse .4.4, archive removal .4.5, expected-map migration .3.2.4 and historical raw/schema/native retrieval .3.2.5/.4.1 remain owned. No publication/history rewrite.
+- Documentation: current
+- [x] **REPRODUCE / ROOT CAUSE** — replay directly reads the docs patch and Git blob, while main requires a separately prepared matched module and overwrites source_identity.json. Later current sources cannot be passed off as the fixed R0758 pair. Use named own-source Git views, regenerated capture and fresh receipt/copies; default full mode requires current capture metadata before new proof writes and preserves prior receipt bytes.
+- [x] **FIX / ADDRESSED** — without_docs/check remain source-byte-exact to authored R0758; falsify moves the original eight-fault body unchanged. Named mode records DOC0302/R0758 revisions and exact source pins, authenticates main/module against capture, checks inverse/faults and runs four actual copied Git operations with complete two-state byte/file-extent checks. Each native result/stream is retained before assertion. Source fingerprints must remain unchanged. Failure cannot qualify from successful capture. Existing receipts/replay copies refuse overwrite; default absent/old capture refuses before creating a namespace.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical check_script_controls.py --run test_prune_window_source_identity.py returns native0, unittest6 OK: actual named pair/eight faults/12 capture states/four replays; exact predicate and moved fault-body source comparison against R0758; retained unqualified inverse after successful capture; wrong expanded source refuses after two actual Git successes with logs retained; reused replay refuses; default missing capture creates no directory and prior source proof is byte-preserved without capture calls; named dispatch and missing-output exit2. No implementation edit follows checks.
+- [x] **ACTUAL CLI / CUSTODY** — actual canonical --from-git with old archive physically absent returns0; saved cold.json matches JSON stdout, all eight faults refuse,12 reconstruction and four copied replay operations return0. Matched module remains6643 bytes SHA25689ab3f43f783c4de6e6a1732ebf5be4892dfe7154a042d288fc90396b8f26fbc; regenerated7530-byte archive equals the independently HEAD-verified original. Actual commands/exits/streams/receipt and independent predicate comparison remain under target/prune-window-identity-migration-uxnmge9n/native.json, cold.json and comparison.json. Restore/verify the original archive in finally; no native bank or PG launch.
+- [x] **LOCKSTEP / CUSTODY** — repair consumer parent .4.3 closes and tree/index/MEMORY advance to .3.2.3.4.4. Book, repair guide and canonical method describe named/current modes, preserved predicates and native limits. Outputs stay ignored on this volume; own children consumed. Mandatory complete staged review/artifact/hooks/brief-clear boundary precedes publication/observer migration.
+- Commit: REASONBRAID-POLICY-0056 (leaf GENERATED-ARTIFACTS.3.2.3.4.3.2).

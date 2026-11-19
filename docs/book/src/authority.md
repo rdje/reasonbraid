@@ -1902,8 +1902,24 @@ capture custody plus unchanged source fingerprints. Failed capture remains
 unqualified; existing outputs refuse overwrite and invalid/conflicting usage
 exits 2 cleanly. Full preparation keeps its original source/native prerequisites
 and verifies the regenerated replacement among 21 archive identities. This is
-capture only, with no full bank, source inverse or new Rust/PG result. The source
-checker and historical restoration remain separately owned.
+capture only, with no full bank, source inverse or new Rust/PG result. Historical
+restoration remains separately owned.
+
+Check the exact named DOC0302/R0758 source pair:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_window_repair_source.py --from-git target/FRESH-prune-window-identity/source.json
+```
+
+The original predicates and eight copied faults remain exact. This mode
+regenerates capture and verifies the source inverse, then checks complete source
+bytes and file extent through four copied Git operations. Capture has its separate
+12 states. Actual streams/statuses and unchanged source fingerprints accompany
+the fresh receipt; failure stays unqualified even after capture success. Existing
+receipts/copies refuse overwrite. Default mode requires current capture metadata
+and exact current source, preserving incompatible or completed old custody.
+This is source/Git verification, with no new Rust/PG outcome or full native
+qualification. Historical observer/publication joins remain separately owned.
 
 Nine adjacent PostgreSQL suites also pass all 220 tests on the committed
 checked-window source, with their exact names and no failures, ignores, filters

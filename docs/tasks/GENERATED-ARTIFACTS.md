@@ -461,8 +461,9 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     explicit in current book/canonical instructions.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3.3.6`
-  Status: `pending`
+  Status: `done`
   Goal: quarantine: Recover the R0750 quarantine experiment and replace its active stored-patch retrieval workflow; preserve original synthetic-work/provider limits.
+  Defect: P1 resolved here — first cold recipe/mechanics exit0 but exact comparison refuses1: Git adds a25B new-file index header omitted by the historical publisher. Source payload is exact; failure retained at target/quarantine-migration-a4mxcjr_/native.json. Guarded historical formatting and final exact/default-driver checks pass, detailed below.
   Acceptance: exact source-driven cold regeneration/mechanics with stored diff
     absent; unique authored inputs preserved, active consumers no longer read
     generated patch blobs, affected controls pass and native replay limits remain
@@ -633,7 +634,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.3.2.3.3.6` | `pending` | Recover quarantine experiment; broad and narrowed node-revocation producers migrated. |
+| 1 | `GENERATED-ARTIFACTS.3.2.3.3.7` | `pending` | Recover plain-replay experiment and its source-identity consumer closure. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -1163,3 +1164,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION / FOCUSED CHECK** — canonical check_script_controls --run test_admin_node_revoke_recipe.py consumes0/two tests OK: actual592-line/four-order population, original writer-wait/certificate/Exclusive assertions, absence of later JSON/Serialize/mode controls, changed/missing recovery-site refusals. Actual canonical CLI with archive physically absent consumes0: all23842 published bytes SHA256384a4c3de2313164df11e31effe4c36451d4412df1fb0f48534f611050c0b493 equal the HEAD-verified original; raw23843B SHA256e4a7008374e176ee109d430c909f7902273a6ac710da54904a88ef21c07925d2 has one extra blank context space. All six native Git exits0 verify72077B original/72164B expanded suite and22425B original module at every expected state, including deletion/recreation. Complete actual command/native/source identities: target/node-revoke-migration-w9s9sjb7/native.json and baseline.json. No implementation edit follows these checks.
 - [x] **LOCKSTEP / CUSTODY** — tree/index and MEMORY advance to .3.2.3.3.6. Current writer/runtime qualification remains unchanged. Source images/original and output diffs/receipts/logs remain ignored on this volume. No memory-intensive job, PG, VM or provider work; all own children consumed. Mandatory staged review/artifact/hooks/brief-clear boundary precedes quarantine recovery.
 - Commit: REASONBRAID-POLICY-0035 (leaf GENERATED-ARTIFACTS.3.2.3.3.5).
+
+
+## Change record — GENERATED-ARTIFACTS.3.2.3.3.6
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0036 | Regenerate the original quarantine experiment and historical header format
+- Behavior: Recover the exact613-line/four-case R0750 authored prefix, keeping original structured observations and excluding only later Shared-holder controls. Generate against DOC0284; restore the publisher's omission of the new-module index header through a guarded formatter. Untrack/ignore the generated archive; current canonical/producer/book instructions use the recipe.
+- Limits: Source/mechanics only; no Rust compilation, PostgreSQL or new production qualification. Original61 passes/two desired failures and subsequent repaired qualification remain historical and distinct. Seven other patches and remaining artifact/history repair stay owned. No publication/history rewrite.
+- Documentation: current
+- [x] **REPRODUCE / ROOT CAUSE** — direct source comparison finds the complete original23276B prefix unchanged, including Arc import/Serialize/JSON readbacks. No active Python reader uses the old archive. First cold native recipe and all six mechanics consume0, but independent exact comparison consumes1:24719B differs from the old24694B despite exact payload. Full retained native/false-exact result target/quarantine-migration-a4mxcjr_/native.json. Tool diff isolates one25B new-file index line; historical main index is retained and new-module index omitted. Own P1 within this leaf before fixing it; do not relabel mechanical success as exact reproduction.
+- [x] **FIX / ADDRESSED** — admin_quarantine_recipe.py selects the unique later-control boundary and preserves original prefix bytes. Shared driver optionally applies a named authored patch formatter before output/mechanics; default unchanged. The recipe formatter accepts exactly one known module/new-file header and one native eight-digit index, removes only that index, and refuses missing/ambiguous/malformed sites. The receipt records the formatter. Payload/whole-source checks remain mandatory. Remove tracking/ignore output, replace old blob retrieval and preserve bounded stored-work/provider and historical/native limits in current docs.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical check_script_controls --run test_admin_quarantine_recipe.py consumes0/three tests OK:613 lines/four orders/exact authored prefix, Arc and original structured observations/writer-wait, later-control absence, missing/duplicate boundary refusal, exact selective header removal with main index/payload preserved and malformed/duplicate header refusals. Affected default-driver test_admin_node_revoke_recipe.py consumes0/two tests OK. Final actual canonical CLI with archive absent consumes0: all24694 published bytes SHA2563b162659814a5ab86cff523a1d73397da7ca93692e469c47807c64c4701a5f3e equal the HEAD-verified original; historical raw24695B SHA256e5231b427e2dcf9f15874d9a717bce684d0aa3583dfc5e4696aaab7e43671dc8 has one extra blank context space. All six native Git exits0 verify72164B original/72249B expanded suite and23276B module including deletion/recreation. Actual default node-revoke CLI also consumes0, formatter None, original23842B published fingerprint unchanged and six Git exits0. Full final commands/results and receipts: target/quarantine-release-t3vmn5jy/native.json, baseline.json and default-node.json. The25B mismatch is resolved. No implementation edit follows these checks.
+- [x] **LOCKSTEP / CUSTODY** — tree/index and MEMORY advance to .3.2.3.3.7. Current quarantine writer/runtime qualification is unchanged. All source images/original and output diffs/receipts/logs remain ignored on this volume. No memory-intensive job, PG, VM or provider work; all own children consumed. Mandatory staged review/artifact/hooks/brief-clear boundary precedes plain-replay closure.
+- Commit: REASONBRAID-POLICY-0036 (leaf GENERATED-ARTIFACTS.3.2.3.3.6).

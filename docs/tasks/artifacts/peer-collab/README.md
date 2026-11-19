@@ -839,23 +839,30 @@ Node-revoke .20.6.3 and the five inbox/attempt repairs remain pending. The
 ## Quarantine caller-retirement baseline — R0750
 
 Owner: PEER-COLLAB.4.3.2.2.2.3.20.6.4.1; named original
-b1ebb949810cda7e940e028d19b3c2b4db5639db. The immutable
-admin_quarantine_retirement_baseline.patch is 24694 bytes, SHA256
-3b162659814a5ab86cff523a1d73397da7ca93692e469c47807c64c4701a5f3e.
-It adds only quarantine's four lifetime orders to the original effects suite.
-Six scratch forward/reverse/check commands consume 0 and reproduce the exact
-baseline sources. The corrected native baseline consumes 101: 61 pass and
-exactly the queued-retired and earlier-action cases fail, with no ignored or
-filtered tests. The first missing-Arc compilation failure is retained separately
-and establishes no runtime result.
+b1ebb949810cda7e940e028d19b3c2b4db5639db. Regenerate the four-case experiment:
 
-Retrieve the producer from the repair commit into a task-owned checkout of the
-named original on this repository's volume. The exact commands and original
-failure interpretation are in
-docs/decisions/2026-10-21_quarantine-retains-its-callers-coordination.md.
-These two failures deliberately reproduce superseded behavior; never apply the
-archive over the repaired ordinary module or later promoted controls. The
-ordinary support module is the repair's regression producer.
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/admin_quarantine_recipe.py target/FRESH-quarantine/baseline.patch
+```
+
+The original 613-line/23,276-byte program is an exact prefix of authored R0750.
+Keep its structured readbacks, Serialize derives and corrected Arc import;
+exclude only later Shared-holder controls. The source recipe registers it against
+DOC0284 and restores the historical omission of the new-file index header.
+All 24,694 published bytes reproduce, SHA256
+`3b162659814a5ab86cff523a1d73397da7ca93692e469c47807c64c4701a5f3e`;
+raw 24,695 bytes retain one extra blank context space. Six standalone Git
+operations verify complete suite/module states and deletion/recreation.
+The generated archive is untracked/ignored; output and receipts stay under
+target. This qualifies source/mechanics only, with no new Rust/PostgreSQL run.
+Fresh native results need separately owned historical build/schema setup.
+
+The original corrected native baseline consumed101:61 passes/exactly two
+desired queued/earlier failures, no ignored/filtered tests. The first missing-Arc
+compile failure remains a separate historical attempt. These results and the
+repaired ordinary suite's seven controls remain distinct. Original failure
+interpretation, bounded stored-work/provider limits and current contract:
+`docs/decisions/2026-10-21_quarantine-retains-its-callers-coordination.md`.
 
 Completed qualification (DOC-0285, 2026-10-22): all seven quarantine controls
 pass among 66 administrative-effects tests; the full ten-suite runner passes

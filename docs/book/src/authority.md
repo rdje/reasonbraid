@@ -1520,7 +1520,17 @@ controls pass in the 66-test administrative-effects run. The complete adjacent
 qualification passes 286 tests in ten unfiltered PostgreSQL suites; strict
 all-target lint and library tests also pass, with four unchanged default library
 ignores. Native shutdown and the retained source/output checks complete.
-Method and replay:
+Recover the four original baseline cases from authored source:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/admin_quarantine_recipe.py target/FRESH-quarantine/baseline.patch
+```
+
+The recipe preserves the original structured observations and excludes only
+later Shared-holder controls. It reproduces all 24,694 published diff bytes,
+including the historical header shape, with six complete Git states passing.
+The generated archive is untracked; ignored receipts qualify source/mechanics,
+with no new Rust/PostgreSQL replay. Method and original qualification:
 `docs/decisions/2026-10-21_quarantine-retains-its-callers-coordination.md`.
 
 #### Plain replay's caller lifetime

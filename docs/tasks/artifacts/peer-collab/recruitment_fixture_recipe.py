@@ -38,7 +38,7 @@ def source_images(profiles, fixture, module, transform, *, placement='before_imp
 
 def generate(root, destination, *, base_unit, authored_unit, fixture, module, transform,
              blank_context=True, placement='before_imports', main_source=PROFILES,
-             additional_fixtures=()):
+             additional_fixtures=(), patch_transform=None):
     output = output_path(root, destination)
     receipt_path = output.with_suffix('.json')
     if output == receipt_path:
@@ -56,6 +56,8 @@ def generate(root, destination, *, base_unit, authored_unit, fixture, module, tr
                                   placement=placement, main_source=main_source)
     work = Path(tempfile.mkdtemp(dir=output.parent, prefix='recruitment-source-'))
     raw, published = support.tree_patch_from_sources(work, before, after, blank_context=blank_context)
+    if patch_transform is not None:
+        raw, published = patch_transform(raw), patch_transform(published)
     with output.open('xb') as stream:
         stream.write(published)
     (work / 'raw.patch').write_bytes(raw)
@@ -65,6 +67,7 @@ def generate(root, destination, *, base_unit, authored_unit, fixture, module, tr
                'before': {name: identity(body) for name, body in before.items()},
                'after': {name: identity(body) for name, body in after.items()},
                'raw_patch': identity(raw), 'published_patch': identity(published),
+               'patch_transform': patch_transform.__name__ if patch_transform is not None else None,
                'work': work.relative_to(root).as_posix(), 'qualified': False,
                'scope': 'Source reconstruction and standalone multi-file mechanics only; '
                         'no new Rust compilation, PostgreSQL or runtime qualification.'}

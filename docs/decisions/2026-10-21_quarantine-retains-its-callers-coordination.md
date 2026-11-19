@@ -127,32 +127,29 @@ inspection are not claimed.
 
 ## Durable baseline replay
 
-The tracked producer is
-`docs/tasks/artifacts/peer-collab/admin_quarantine_retirement_baseline.patch`:
-24694 bytes, SHA256
-3b162659814a5ab86cff523a1d73397da7ca93692e469c47807c64c4701a5f3e.
-Its 24695-byte raw differs by one blank context space. The test payload is
-unchanged. Six actual scratch forward/reverse/check commands consume exit 0;
-reversal restores the original test wiring and removes the new module, and
-application restores both baseline sources exactly. The original R0747 and
-R0749 producers remain untouched.
-
-Use a task-owned checkout of the named original on the repository volume,
-with this repair's commit available in the same repository's refs:
+The generated diff is untracked. Recover the original four-case source:
 
 ```bash
-task_repair_commit=$(git log --all -1 --format=%H --grep='^REASONBRAID-REPAIR-0750 ')
-test -n "$task_repair_commit"
-mkdir -p target
-git show "${task_repair_commit}:docs/tasks/artifacts/peer-collab/admin_quarantine_retirement_baseline.patch" > target/quarantine_baseline.patch
-git apply --check target/quarantine_baseline.patch
-git apply target/quarantine_baseline.patch
-RB_DEMO=0 bash scripts/run_pg_tests.sh administrative_effects
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/admin_quarantine_recipe.py target/FRESH-quarantine/baseline.patch
 ```
 
-Its two failing assertions deliberately reproduce the superseded behavior.
-The repaired tree's ordinary module is the green regression producer; the
-archive is never included in its normal suite.
+All 613 original lines form an exact prefix of the authored R0750 fixture.
+The recipe excludes only the later Shared-holder controls. It preserves the
+original structured readbacks, Serialize derives, corrected Arc import and
+all requests/assertions. The named DOC0284 suite supplies the registration base.
+The historical publisher omitted the new-module index header while retaining
+the main-file index; a guarded formatter restores exactly that shape without
+altering payload. With the archive absent, all 24,694 published bytes reproduce,
+SHA256 `3b162659814a5ab86cff523a1d73397da7ca93692e469c47807c64c4701a5f3e`.
+The raw 24,695-byte form differs by one blank context space. Six standalone Git
+operations verify complete suite/module states, including deletion/recreation.
+The ignored receipt identifies authored source, format and raw/published forms.
+This adds no Rust compilation, PostgreSQL or new runtime qualification. Fresh
+native replay requires separately owned historical build/schema setup.
+
+The original baseline's two intended failures remain historical. The repaired
+ordinary suite preserves its seven controls and existing qualification. No
+stored patch blob or production mutation is used by the source-only recipe.
 
 ## Runtime custody
 
@@ -237,7 +234,7 @@ python3 -B scripts/project_env.py cargo fmt --all -- --check
 
 Re-derivation uses the actual baseline summary, independent named population
 and bounded readbacks. Falsification is the two desired-order failures against
-unchanged production. The named original, tracked archive and ordinary controls
+unchanged production. The named original, authored source recipe and ordinary controls
 provide durable producers. R0750's quarantine repair is qualified. Plain
 replay, possible-duplicate replay, prune and adjudication retain their separate
 owners under .20.6.4; no result for those verbs is claimed here.

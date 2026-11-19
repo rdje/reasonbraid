@@ -157,8 +157,8 @@ ignored; producer fingerprints must stay unchanged and failures stay unqualified
 This establishes source/inverse checks only, no archive/raw/native-bank read or
 native outcome. The default historical mutation path requires exact frozen V1
 source before native-bank reads or mutation, plus all original prerequisites;
-later source refuses and remains preserved. Final-reader binding is still
-GENERATED-ARTIFACTS.3.2.3.4.4.3; historical restoration stays .3.2.5/.4.1.
+later source refuses and remains preserved. Final-reader binding is implemented
+under GENERATED-ARTIFACTS.3.2.3.4.4.3; historical restoration stays .3.2.5/.4.1.
 
 ## Published archive representation
 
@@ -182,8 +182,21 @@ nothing and establishes no native outcome or full final join. The old staged
 artifact whitespace preflight is obsolete under the source-only policy; exact
 source/representation checks replace that forbidden staging dependency. Existing
 custody refuses overwrite, legacy source-path archives refuse before writes and
-failures stay unqualified. Frozen observer/final migration remains
+failures stay unqualified. Frozen observer/final migration is complete under
 GENERATED-ARTIFACTS.3.2.3.4.4.2–.4.4.3; other historical restoration stays .3.2.5/.4.1.
+
+The maintained final reader exposes --source-only source/publication preflight.
+It checks the real regenerated archive pair, executed backup, complete replay
+extent and all four frozen observer images, with unchanged producer fingerprints.
+Its fresh receipt explicitly records native_final_join:false and stays
+unqualified on a final binding failure even after successful inner controls.
+This reads no native/raw/closure bank and establishes no runtime result. Full
+mode retains every original source/native completion/closure prerequisite;
+archive records and observer copies use checked target paths. Its V1 inverse
+comes from authored DOC0302 source, and the executed reader must match frozen V2.
+Existing final evidence is preserved before bank reads/execution and absent
+native custody is not created. Original native replay remains unavailable and
+unclaimed; source-only success does not alter historical banks or source pins.
 
 ## Checked implementation owner
 

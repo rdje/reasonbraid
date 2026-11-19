@@ -110,9 +110,9 @@ sources and refusal remain in custody. The tracked correction producer is
 only attribution/qualified-bank selection and preserves every state predicate.
 `docs/tasks/artifacts/peer-collab/prune_window_final.py` joins the historical
 actual/qualified banks, complete native output, public source inverse and
-closure, reconstructing V1 from tracked inverse transformations. That historical
-join requires the recorded revision evidence; a fresh replay with the corrected
-reader does not need to recreate the original observer mistake.
+closure, reconstructing V1 from frozen authored DOC0302 transformations. That
+historical join requires the recorded revision evidence; a fresh replay with the
+corrected reader does not need to recreate the original observer mistake.
 
 Recover the frozen observer source versions without native banks or source mutation:
 
@@ -133,8 +133,9 @@ with no archive/raw/native-bank read or native outcome.
 Without arguments, the historical correction additionally requires exact frozen
 V1 source before any native-bank read or source mutation, followed by all original
 raw/tool/bank prerequisites. Later source refuses cleanly and is preserved.
-The final reader's frozen-source binding remains .3.2.3.4.4.3; broader historical
-restoration remains .3.2.5/.4.1. Old native banks stay unchanged.
+The final reader binds its inverse to these frozen authored sources and the
+retained original producer/copy identities. Broader historical restoration
+remains .3.2.5/.4.1. Old native banks stay unchanged.
 
 The published patch omits two optional blank context markers to match existing
 archives and pass the ordinary whitespace check. The executed V1 bytes remain
@@ -165,6 +166,31 @@ Full publication requires checked target archive/reconstruction custody and its
 frozen original/provenance inputs. It preserves both native bank files, writes
 published bytes to a distinct target path and creates a fresh publication bank.
 Legacy source-path archives refuse before writes. Current archive-only success
-establishes no Rust/PG outcome or full native publication/final join. Frozen
-observer/final migration remains GENERATED-ARTIFACTS.3.2.3.4.4.2–.4.4.3 and full
-historical retrieval remains .3.2.5/.4.1.
+establishes no Rust/PG outcome or full native publication/final join. Archive
+removal follows under GENERATED-ARTIFACTS.3.2.3.4.5; full historical retrieval
+remains .3.2.5/.4.1.
+
+Check the current final reader's source/publication prerequisites:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_window_final.py --source-only target/FRESH-prune-window-final/preflight.json
+```
+
+This runs the real publication writer and frozen source generator, then reads
+back their checked target archives, executed backup, complete two-file replay
+and four observer images. It requires the exact two-marker inverse, 18 successful
+Git states, four publication faults, five frozen-source faults and unchanged
+producer fingerprints. Fresh JSON and matching stdout record
+`native_final_join: false`. Existing outputs refuse overwrite; failed final
+binding stays unqualified even if both inner generators passed. No old archive,
+native bank, raw output or runtime/closure evidence is consumed by this mode.
+
+The full historical join keeps every original input, native completion, tool,
+source, closure and six-fault prerequisite. Archive/publication records and
+retained observer copies require regular same-volume target custody. V1 comes
+from frozen authored DOC0302 transformations, never later file substitution;
+the executed reader must match frozen V2 exactly. Missing native custody refuses
+without creating it, and existing final evidence refuses before bank reads or
+execution. Full historical replay remains unavailable/unclaimed until its
+separately owned original/native custody is restored; current-source checks do
+not relax those guards or change old banks.

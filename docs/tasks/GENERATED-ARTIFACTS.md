@@ -621,7 +621,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: actual current named-source mode and copied replay controls pass with old patch absent; default full current-source/native prerequisites remain honest and no new Rust/PG claim follows.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3.4.4`
-  Status: `active`
+  Status: `done`
   Goal: Migrate publication/observer/final archive custody without overwriting source-tree or retained native artifacts; preserve the two-marker executed/published inverse and frozen observer source contract.
   Acceptance: current publication/source controls pass, old native/qualified banks remain immutable and unavailable full historical joins stay honestly scoped.
 
@@ -638,9 +638,10 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: frozen V1/V2 identities and copied inverse faults pass; current source-only mode reads no old archive/native bank, writes only ignored target and establishes no native outcome.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3.4.4.3`
-  Status: `pending`
+  Status: `done`
   Goal: Migrate final reader archive reads and observer-source authentication to checked target/frozen custody and expose scoped current source/publication preflight, retaining all legacy native/source/raw/final prerequisites.
   Acceptance: actual scoped entry and damaged custody contracts pass without old patch; no current-text substitution for frozen historical contracts, no fabricated native evidence and no full replay claim.
+  Implementation: Authenticate target archive/publication copies and frozen DOC0302 observer images; source-only mode composes real publication/source checks without native-bank inputs. Preserve all legacy current-source/native completion/closure guards and refuse existing final evidence before reads or execution.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3.4.5`
   Status: `pending`
@@ -784,7 +785,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.3.2.3.4.4.3` | `pending` | Bind the final reader to checked archives and frozen observer contracts. |
+| 1 | `GENERATED-ARTIFACTS.3.2.3.4.5` | `pending` | Remove/ignore the prune-window archive after maintained scoped consumer closure. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -1614,3 +1615,17 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **ACTUAL CLI / CUSTODY** — actual canonical --source-only with old archive physically absent returns0; cold.json equals JSON stdout, four image identities and five faults verify, current reader/checkpoint bytes remain unchanged. Reader V1/V2 are12492/12790 bytes; checkpoint V1/V2 are6000/6075 bytes. The V2 checkpoint SHA2566b0df81d3223198a90e9f7a597317af5ab1629b2547c00569ac6a923a0c7cb34 matches the independently retained pre-migration source. Full identities, command/native exit and streams: target/prune-window-observer-migration-6jjkngpl/native.json and cold.json. Restore/verify the old patch in finally; mode consumes no archive/native-bank/raw input and changes no ROOT source.
 - [x] **LOCKSTEP / CUSTODY** — tree/index/MEMORY advance to .3.2.3.4.4.3. Book/baseline/canonical method distinguish frozen source recovery from historical mutation/native qualification. Outputs stay ignored on this volume; own children consumed. Mandatory complete staged review/artifact/hooks/brief-clear boundary precedes final reader migration.
 - Commit: REASONBRAID-POLICY-0058 (leaf GENERATED-ARTIFACTS.3.2.3.4.4.2).
+
+
+## Change record — GENERATED-ARTIFACTS.3.2.3.4.4.3
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0059 | Bind final source preflight to checked archives and frozen observers
+- Behavior: Authenticate target archive/publication copies and frozen DOC0302 observer sources in the final reader. Add current source-only preflight through actual publication/frozen-source producers. Preserve existing final evidence and all original native/source/raw/closure guards.
+- Limits: Source/publication preflight only, explicitly native_final_join:false; no native bank, raw output or closure read in that mode. Full historical replay remains unavailable/unclaimed under .3.2.5/.4.1 and still requires original current-source pins/native custody. No old bank rewrite, native outcome, publication or history rewrite.
+- Documentation: current
+- [x] **REPRODUCE / ROOT CAUSE** — old final join opened archive/record paths directly, rebuilt V1 from current reader/checkpoint/correction text and overwrote final_verified.json. Later checkpoint changes invalidate that text substitution; completed final evidence must remain immutable. Own and resolve those defects here with checked target paths, frozen authored inverses and an early exclusive-output guard.
+- [x] **FIX / ADDRESSED** — shared publication checks require exact two-marker inverse, six successful output states/four original faults, checked regular same-volume archives/record/backup and complete two-file replay extent. Frozen image/source/literal/provenance checks bind four generated forms to DOC0302, and the full inverse requires original producer pins plus retained V1 copies; native execution additionally requires exact frozen V2 reader. Source-only preflight composes real generators, checks fourteen unchanged producer inputs and retains failed outer receipts. Default refuses existing final evidence before bank reads/runpy, missing native custody stays absent, final write is exclusive. All original input counts/source pins/native completion/closure/six final faults remain binding.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical check_script_controls.py --run test_prune_window_final.py returns native0, unittest9 OK: actual eighteen-state/four-form source preflight; damaged publication metadata/exit/path/size/hash; frozen metadata/image/link refusals; backup/source-byte/extra-extent refusal; original V1 producer/copy binding; outer failure after successful inner generators; existing-final/missing-native preservation; exact historical native completion/closure/six-fault source guards; source CLI separation/usage2. No implementation edit follows the passing check.
+- [x] **ACTUAL CLI / CUSTODY** — actual canonical --source-only while old archive physically absent returns0, cold.json equals JSON stdout, all18 Git statuses0/four frozen forms/five observer faults/fourteen producer inputs verify and native_final_join is false. Current reader/checkpoint and any existing actual/qualified/published/final bank bytes remain identical; old archive restored/verified in finally. Command/native exit/streams/receipt: target/prune-window-final-migration-r3z7jk0u/native.json and cold.json. No native launch, old bank rewrite or staging.
+- [x] **LOCKSTEP / CUSTODY** — publication/observer/final parent .3.2.3.4.4 closes; tree/index/MEMORY advance to removal .4.5. Book/baseline/canonical method explain exact commands, immutable/frozen custody and full native limits. Outputs stay ignored on this volume; own jobs consumed. Complete staged review/artifact/hooks/brief-clear boundary precedes archive removal.
+- Commit: REASONBRAID-POLICY-0059 (leaf GENERATED-ARTIFACTS.3.2.3.4.4.3).

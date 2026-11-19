@@ -1869,7 +1869,7 @@ remain exact; six complete copied states check output beyond reconstruction's
 Existing outputs refuse overwrite and failed publication remains unqualified.
 Generated files stay unstaged, so the historical staged-file preflight is removed.
 This verifies archive/source mechanics, with no Rust/PG outcome or full native
-publication/final join. Final-reader binding remains separately owned.
+publication/final join. Full historical retrieval remains separately owned.
 
 Recover the frozen observer sources:
 
@@ -1886,6 +1886,28 @@ raw log or native bank and changes no current source. The default historical
 mutation path additionally requires exact frozen V1 source and all original
 native prerequisites; later source refuses before mutation. This is source
 verification only, with no new native outcome.
+
+Check the final reader's current source/publication prerequisites:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_window_final.py --source-only target/FRESH-prune-window-final/preflight.json
+```
+
+The final reader runs the real publication/source producers and checks their
+archive pair, executed backup, complete copied replay and four frozen observer
+images. Exact two-marker restoration, 18 successful Git states, four publication
+faults, five observer faults and unchanged producer fingerprints are required.
+Fresh receipts and stdout explicitly record `native_final_join: false`.
+Existing receipts refuse overwrite; failed final binding remains unqualified
+even if both inner producers passed. No native/raw/closure evidence is consumed.
+
+Full mode retains its original input/source/native/tool/closure and six-fault
+guards. Archive/publication records and observer copies require checked target
+custody. V1 is derived from frozen DOC0302 source; the reader executed against
+native output must match frozen V2 exactly. Existing final evidence refuses
+before bank reads or execution, and absent native custody stays absent. The
+full historical join remains unavailable/unclaimed pending owned restoration;
+source-only success does not relax that contract or modify old native banks.
 
 R0758 implements checked duration construction, checked date subtraction and a
 UTC database timestamp bound. It preserves the negative-age message and uses

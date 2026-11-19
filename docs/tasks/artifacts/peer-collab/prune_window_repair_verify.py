@@ -7,6 +7,10 @@ import hashlib
 import json
 import re
 import runpy
+import subprocess
+import sys
+
+import prune_window_expectation_custody as expectations
 
 ROOT = Path(__file__).resolve().parents[4]
 OUT = ROOT / 'target/peer_prune_window_r0758/repair'
@@ -32,7 +36,7 @@ def completed(result, tool, raws, outer, bank, reader):
     return parsed, rows, codec
 
 
-def rust(bank, reader):
+def rust(bank, reader, expected):
     tool = json.loads((OUT / 'rust_tool_result.json').read_text())
     assert tool['consumed'] is True and tool['exit_code'] == 0
     gates = json.loads((OUT / 'rust_gates.json').read_text())
@@ -44,18 +48,26 @@ def rust(bank, reader):
     assert gates[0]['argv'] == ['cargo', 'clippy', '--locked', '-p', 'reasonbraid-server', '--all-targets', '--', '-D', 'warnings']
     strict = (OUT / 'strict_clippy.log').read_text()
     assert 'Finished `dev` profile' in strict and not re.search(r'^warning(?:\[|:)', strict, re.M)
-    expected = json.loads((ART / 'prune_window_repair_library_expected.json').read_text())
     library = reader['native']((OUT / 'library.log').read_bytes(), expected['named_results'])
     assert library['summary'] == ['ok', '294', '0', '4', '0', '0']
     assert not (OUT / 'fmt.log').read_bytes()
     return dict(gates=gates, library=library)
 
 
-def main():
+def main(arguments=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--final', action='store_true')
-    parser.add_argument('--rust-only', action='store_true')
-    args = parser.parse_args()
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--final', action='store_true')
+    modes.add_argument('--rust-only', action='store_true')
+    modes.add_argument('--expectations-only', metavar='target/FRESH/custody.json')
+    args = parser.parse_args(arguments)
+    if args.expectations_only is not None:
+        try:
+            print(json.dumps(expectations.prepare(ROOT, args.expectations_only), sort_keys=True))
+        except (OSError, ValueError, AssertionError, subprocess.SubprocessError) as error:
+            print(f'checked-window expectation preflight refused: {error}', file=sys.stderr)
+            return 1
+        return 0
     required = ['inputs.json']
     if args.rust_only or args.final:
         required += ['rust_tool_result.json', 'rust_gates.json', 'strict_clippy.log', 'library.log', 'fmt.log']
@@ -72,13 +84,14 @@ def main():
     for field in ('inputs', 'historical_producers', 'producers'):
         for name, value in bank[field].items():
             assert pin((ROOT / name).read_bytes()) == value, name
+    checked = expectations.verify_bank(ROOT, bank)
     source = bank['source_identity']
     assert pin((ROOT / source['path']).read_bytes()) == {key: source[key] for key in ('bytes', 'sha256')}
     reader = runpy.run_path(str(ART / 'prune_window_repair_readbacks.py'))
     assert reader['calendar_controls']() == 48
     if args.rust_only:
-        result = rust(bank, reader)
-        expected = json.loads((ART / 'prune_window_repair_library_expected.json').read_text())
+        expected = checked['library']
+        result = rust(bank, reader, expected)
         prior = expected['prior_native']
         previous = (ROOT / prior['path']).read_bytes()
         assert pin(previous) == {key: prior[key] for key in ('bytes', 'sha256')}
@@ -110,7 +123,7 @@ def main():
     baseline = bank['original_native']
     old_raw = (ROOT / baseline['path']).read_bytes()
     assert pin(old_raw) == {key: baseline[key] for key in ('bytes', 'sha256')}
-    old_expected = json.loads((ART / 'prune_window_expected.json').read_text())
+    old_expected = checked['original']
     old = old_reader['native'](old_raw, old_expected)
     refused = []
     for row in old['rows']:
@@ -177,7 +190,7 @@ def main():
     if args.final:
         closed = json.loads((native / 'native_closed.json').read_text())
         assert closed['returncode'] == 0 and closed['cluster_removed'] is True
-        report['rust'] = rust(bank, reader)
+        report['rust'] = rust(bank, reader, checked['library'])
         report['native_closed'] = pin((native / 'native_closed.json').read_bytes())
     (OUT / ('final_verified.json' if args.final else 'focused_verified.json')).write_text(json.dumps(report, indent=2) + '\n')
     print(json.dumps({key: value for key, value in report.items() if key not in ('suites', 'rust')}, indent=2))

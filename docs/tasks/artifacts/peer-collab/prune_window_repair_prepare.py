@@ -25,6 +25,7 @@ ROOT_INPUTS = [
 CHANGED = ['crates/reasonbraid-server/src/api.rs',
            'crates/reasonbraid-server/src/authority/node_admin.rs',
            'crates/reasonbraid-server/tests/node_inbox.rs']
+EXPECTED_SCOPE = 'Source-derived PG and authenticated retained-library expectation metadata only; no new Rust/PG result or full seal.'
 
 
 def pin(data):
@@ -84,6 +85,7 @@ def freeze():
 
 
 def seal():
+    assert not (OUT / 'inputs.json').exists(), 'preserve the existing native input bank'
     original = json.loads((OUT / 'original_inputs.json').read_text())
     verify_capture(original, json.loads((OUT / 'archive_source_regeneration.json').read_text()))
     candidate = {name: pin((ROOT / name).read_bytes()) for name in original['inputs']}
@@ -92,24 +94,21 @@ def seal():
     check(original['historical_producers'])
     producers = {p.relative_to(ROOT).as_posix(): pin(p.read_bytes()) for p in
                  (ROOT / ART).glob('prune_window_repair_*.py')}
-    for name in ('prune_window_readbacks.py', 'prune_window_expected.json',
-                 'prune_window_repair_expected.json', 'prune_window_repair_library_expected.json'):
-        producers[ART + '/' + name] = pin((ROOT / ART / name).read_bytes())
     producers.update(capture_sources())
     for name in ('archive_source_regeneration.json', 'matched_original_module.rs', 'original_inputs.json'):
         producers[(OUT / name).relative_to(ROOT).as_posix()] = pin((OUT / name).read_bytes())
-    expected = json.loads((ROOT / ART / 'prune_window_repair_expected.json').read_text())
-    assert [row['suite'] for row in expected] == ['node_inbox', 'node_work', 'administrative_effects']
-    assert [len(row['named_results']) for row in expected] == [21, 28, 87]
-    assert all(set(row['named_results'].values()) == {'ok'} for row in expected)
+    import prune_window_expectation_custody as expectations
+    expected_source = expectations.prepare(ROOT, (OUT / 'expectation_custody.json').relative_to(ROOT))
+    expected = expectations.verified(ROOT, expected_source)['pg']
+    producers.update(expectations.producer_files(ROOT, expected_source))
     bank = dict(base=BASE, inputs=dict(sorted(candidate.items())), original_inputs=original['inputs'],
                 historical_producers=original['historical_producers'], producers=producers,
-                expected_suites=expected, changed_original_inputs=CHANGED,
+                expected_suites=expected, expected_source=expected_source, changed_original_inputs=CHANGED,
                 source_identity=dict(path='target/peer_prune_window_r0758/repair/source_identity.json',
                     **pin((OUT / 'source_identity.json').read_bytes())),
                 original_native=dict(path='target/peer_prune_window_r0758/original/command-1.log',
                     bytes=137509, sha256='9bf0de505ba71a05b5d655ca8453d2023dc5621801aa2a7b2b5e5a803010e480'))
-    assert not (OUT / 'inputs.json').exists()
+    expectations.verify_bank(ROOT, bank)
     (OUT / 'inputs.json').write_text(json.dumps(bank, indent=2) + '\n')
     (OUT / 'native/before_runs.json').write_text(json.dumps(sorted(
         p.name for p in (ROOT / 'target/pg-tests').glob('run-*')), indent=2) + '\n')
@@ -125,7 +124,7 @@ def expected_only(destination):
     output.mkdir(mode=0o700)
     report = {'qualified': False, 'native_qualification': False,
         'work': output.relative_to(ROOT).as_posix(),
-        'scope': 'Source-derived PG and authenticated retained-library expectation metadata only; no new Rust/PG result or full seal.'}
+        'scope': EXPECTED_SCOPE}
     try:
         sources = expectations.producer_inputs(ROOT)
         report['source_inputs'] = sources
@@ -149,6 +148,11 @@ def expected_only(destination):
 
 def expected():
     print(json.dumps(expected_only((OUT / 'expected').relative_to(ROOT)), sort_keys=True))
+
+
+def expectations_only(destination):
+    import prune_window_expectation_custody as expectations
+    return expectations.prepare(ROOT, destination)
 
 
 def source_only(destination):
@@ -186,12 +190,18 @@ def main(arguments=None):
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument('--source-only', metavar='target/FRESH/source.json')
     modes.add_argument('--expected-only', metavar='target/FRESH/expectations')
+    modes.add_argument('--expectations-only', metavar='target/FRESH/custody.json')
     args = parser.parse_args(arguments)
-    if args.source_only is not None or args.expected_only is not None:
+    if args.source_only is not None or args.expected_only is not None or args.expectations_only is not None:
         if args.command is not None:
             parser.error('choose a repair command or one bounded preparation mode')
         try:
-            result = source_only(args.source_only) if args.source_only is not None else expected_only(args.expected_only)
+            if args.source_only is not None:
+                result = source_only(args.source_only)
+            elif args.expected_only is not None:
+                result = expected_only(args.expected_only)
+            else:
+                result = expectations_only(args.expectations_only)
             print(json.dumps(result, sort_keys=True))
         except (OSError, ValueError, AssertionError, subprocess.SubprocessError) as error:
             print(f'repair preparation refused: {error}', file=sys.stderr)

@@ -52,8 +52,8 @@ Seal re-verifies that capture and records its producer/receipt inputs. Exact
 519-source, other-archive and native prerequisites remain strict; old banks stay
 unchanged. Full historical retrieval/build restoration remains .3.2.5/.4.1;
 no fresh full freeze/seal/native replay is claimed. The existing
-expected-map reader migration remains P1 .3.2.4.3.2/.3; writer regeneration is
-available separately below.
+PG launch/retry and shared Rust consumer migration remain
+P1 .3.2.4.3.2.2/.3; current expectation custody is available separately below.
 
 Regenerate both historical expectation maps through the actual writer:
 
@@ -95,9 +95,37 @@ records `native_qualification:false`. Archive-only capture avoids loading these
 unrelated producers. The default `expected` command now writes a fresh
 `target/peer_prune_window_r0758/repair/expected/` directory with the same checks.
 It never writes beneath docs. No current Rust or old native bank changes.
-Prune-window seal/native readers and adjudication's shared library consumer
-remain the next owned migration leaves; neither stored catalog is removed yet.
+PG launch/retry guards and the shared Rust/adjudication consumer remain the next
+owned migration leaves; neither stored catalog is removed yet.
 This is expectation metadata, not a full seal or new Rust/PG result.
+
+Check the seal and qualifier's complete expectation custody independently:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_window_repair_prepare.py --expectations-only target/FRESH-prune-window-seal/custody.json
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_window_repair_verify.py --expectations-only target/FRESH-prune-window-reader/custody.json
+```
+
+Both commands run the actual writer and additionally regenerate the original
+19-name window oracle, including its three required failures. They verify
+PG136/library298/original19,21 current producer sources, the writer's own saved
+receipt and every paired source/data file. The full seal binds30 expectation
+producer/input/custody files, including the authenticated retained raw; exact
+PG suite membership must match the checked source map. Full sealing refuses an
+existing native input bank before expectation generation. Missing/changed retained input,
+producer drift, malformed metadata, wrong suites and altered receipt layers
+refuse; partial success leaves the outer custody receipt unqualified.
+
+Full seal and qualifier now consume this checked custody and never read stored
+expectation catalogs. The qualifier passes the checked library/original maps
+to its original predicates. Completion source is byte-exact to R0758; the Rust
+predicate body changes only by removing the fixed-path JSON assignment and
+receiving its authenticated value. All calendar/state/codec/native completion
+checks remain. The shared three-function Rust controller and adjudication's
+whole-source copy contract remain unchanged until their coupled migration.
+These scoped commands need the retained library raw, but no old native bank or
+fresh native execution. They record `native_qualification:false`, preserve old
+evidence/current Rust and establish no full historical seal or repaired result.
 
 The prepare instrument first freezes original519/history21 at the named
 predecessor, before source mutation. Expected names are derived from committed

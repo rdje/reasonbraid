@@ -70,8 +70,8 @@ archives and binds its replacement target entry/module/source provenance. Seal
 re-verifies that capture. Original 519-source/21-archive/native prerequisites
 remain strict; old banks stay unchanged. This is capture only, with no full
 input bank, source inverse, Rust/PG result or historical native replay. Other
-historical restoration remains .3.2.5/.4.1 and expected-map consumers remain
-P1 .3.2.4.3.2/.3. The actual expectation writer now exposes --expected-only,
+historical restoration remains .3.2.5/.4.1 and PG launch/retry/shared Rust
+consumers remain P1 .3.2.4.3.2.2/.3. The actual expectation writer exposes --expected-only,
 with commands in the instrument guide. It derives PG21/28/87 from named Rust
 sources/authored outcomes and library298 from the fully authenticated retained
 297-name raw plus the declared source unit. No old JSON catalog or derived prior
@@ -79,8 +79,17 @@ library record is a producer input. Fresh target outputs/paired receipts preserv
 exact historical bytes and18 current producer identities; missing/changed native
 input or stale/altered custody refuses. The outer writer remains unqualified if
 either profile fails. This changes no current Rust/old bank and records
-native_qualification:false. Current native readers/shared adjudication consumer
-and output removal remain separately owned; full historical replay is unclaimed.
+native_qualification:false. Seal/qualifier additionally expose --expectations-only
+for PG136/library298/original19 custody, including three original required
+failures. They run the actual writer/source producers and authenticate21 source
+identities, every saved/paired receipt and exact PG suite binding; full seal pins
+30 expectation-related files including retained raw. Full sealing refuses existing
+native banks before new expectation writes. Full qualifier uses checked maps with the original
+completion predicate exact and Rust predicate body unchanged apart from receiving
+the map instead of reading a fixed JSON. Shared gate functions remain exact.
+Failed or changed input/custody cannot qualify; no fresh native bank or new
+result follows. PG launch/retry, shared Rust/adjudication consumer and catalog
+removal remain separately owned; full historical replay is unclaimed.
 
 The maintained source checker now exposes --from-git for the exact named
 DOC0302/R0758 own-source pair. Its without_docs/check predicates and eight-fault

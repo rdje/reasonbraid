@@ -1,15 +1,20 @@
 """DOC0308: bind current source/publication, controls and complete prior custody."""
 from pathlib import Path
+import argparse
 import json
 import os
 import runpy
 import shutil
 import stat
 import subprocess
+import sys
 import tempfile
+
+import adjudication_history_source as archive_history
 
 ROOT = Path(__file__).resolve().parents[4]
 ART = ROOT / 'docs/tasks/artifacts/peer-collab'
+ARCHIVE = 'target/peer_adjud_reference_doc0308_archive-source/admin_adjudication_retirement_baseline.patch'
 OUT = ROOT / 'target/peer_adjud_reference_doc0308'
 BASE = '6d1ad9248d96d727bd4f1038148cd0949208bbff'
 ADJACENT = ROOT / 'target/peer_adjud_r0759_confirmation/adjacent'
@@ -84,7 +89,7 @@ def custody_controls(pin):
                 scope='owned same-volume regular-file fixture; special files rejected before reading')
 
 
-def main():
+def prepare_full_bank():
     assert git('rev-parse', 'HEAD').decode().strip() == BASE
     assert not OUT.exists(), 'preserve completed or failed custody; declare another namespace'
     check = runpy.run_path(str(ART / 'adjudication_reference_verify.py'))
@@ -101,8 +106,8 @@ def main():
         actual = json.loads((ADJACENT / name).read_text())
         assert actual['exit_code'] == 0 and actual['consumed'] is True
     assert final['bank'] == pin((ADJACENT / 'inputs.json').read_bytes())
-    for name, expected in old['historical_producers'].items():
-        assert pin(git('show', BASE + ':' + name)) == expected
+    regeneration, archive = archive_history.prepare_archive(ROOT, Path(ARCHIVE))
+    historical = archive_history.historical_inputs(ROOT, old['historical_producers'], BASE, git, archive)
     code_names = set(old['inputs'])
     code_names.update(name.decode() for name in git('ls-tree', '-r', '-z', '--name-only', BASE, '--', 'schemas').split(b'\0') if name)
     code = {}
@@ -171,6 +176,8 @@ def main():
         for name, expected in custody(path, pin).items():
             protected[(path / name).relative_to(ROOT).as_posix()] = expected
     producers = dict(old['producers'])
+    producers.update(archive_history.producer_inputs(ROOT, Path(__file__).relative_to(ROOT).as_posix()))
+    producers[regeneration['receipt']] = pin((ROOT / regeneration['receipt']).read_bytes())
     dependencies = [ART / ('adjudication_reference_' + kind + '.py') for kind in ('prepare', 'run', 'verify', 'close')]
     dependencies += [ART / ('prune_window_reference_' + kind + '.py') for kind in ('run', 'verify', 'close', 'candidate')]
     dependencies += [ROOT / 'docs/tasks/artifacts/dev-tooling/verify_documentation_artifact.py']
@@ -188,7 +195,7 @@ def main():
         path.mkdir()
         (path / 'index.html').write_text('owned stale reference probe\n')
     bank = dict(base=BASE, code_inputs=code, publication_inputs=publication,
-                historical_producers=old['historical_producers'], producers=producers,
+                historical_producers=historical, producers=producers,
                 protected_custody=protected, prior_artifacts=artifacts,
                 prior_qualified={str(p.relative_to(ROOT)): pin(p.read_bytes()) for p in
                                  (ADJACENT / 'inputs.json', ADJACENT / 'final_verified.json')},
@@ -210,5 +217,24 @@ def main():
                          libraries=len(libraries), controls=controls, stale_cached_caller_source_refused=True), indent=2))
 
 
+def source_only(destination):
+    return archive_history.source_only(ROOT, destination, Path(__file__).relative_to(ROOT).as_posix())
+
+
+def main(arguments=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--source-only', metavar='target/FRESH/source.json')
+    args = parser.parse_args(arguments)
+    if args.source_only is None:
+        prepare_full_bank()
+        return 0
+    try:
+        print(json.dumps(source_only(args.source_only), sort_keys=True))
+    except (OSError, ValueError, AssertionError, subprocess.SubprocessError) as error:
+        print(f'archive source preparation refused: {error}', file=sys.stderr)
+        return 1
+    return 0
+
+
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())

@@ -4,14 +4,19 @@ All old custody is read-only. Reconsumption is a source/raw check of completed
 gates, not another execution. A replay requires its own namespace and task.
 """
 from pathlib import Path
+import argparse
 import ast
 import hashlib
 import json
 import runpy
 import subprocess
+import sys
+
+import adjudication_history_source as archive_history
 
 ROOT = Path(__file__).resolve().parents[4]
 ART = ROOT / 'docs/tasks/artifacts/peer-collab'
+ARCHIVE = 'target/peer_adjud_r0759_confirmation/archive-source/admin_adjudication_retirement_baseline.patch'
 OUT = ROOT / 'target/peer_adjud_r0759_confirmation/adjacent'
 REPAIR = ROOT / 'target/peer_adjud_r0759/repair'
 BASE = 'a60772115f1afa0d672e908bb496a7d088175c52'
@@ -121,16 +126,17 @@ def copied_sources():
     return result
 
 
-def main():
+def prepare_full_bank():
     assert git('rev-parse', 'HEAD').decode().strip() == BASE
     assert not OUT.exists(), 'preserve existing custody; declare a new replay namespace'
     copied = copied_sources()
     carried = repair_evidence()
     old = read(REPAIR / 'rust/inputs.json')
     assert len(old['inputs']) == 521 and len(old['historical_producers']) == 22
-    for field in ('inputs', 'historical_producers'):
-        for name, expected in old[field].items():
-            assert pin(git('show', BASE + ':' + name)) == expected, name
+    for name, expected in old['inputs'].items():
+        assert pin(git('show', BASE + ':' + name)) == expected, name
+    regeneration, archive = archive_history.prepare_archive(ROOT, Path(ARCHIVE))
+    historical = archive_history.historical_inputs(ROOT, old['historical_producers'], BASE, git, archive)
     population = ART / 'prune_adjacent_expected_results.json'
     assert population.read_bytes() == git('show', BASE + ':' + population.relative_to(ROOT).as_posix())
     rows = read(population)[:len(SUITES)]
@@ -152,6 +158,8 @@ def main():
     checked = verifier['controls'](expected, prior_logs)
     assert checked['native_named_outcomes'] == 220
     producers = dict(old['producers'])
+    producers.update(archive_history.producer_inputs(ROOT, Path(__file__).relative_to(ROOT).as_posix()))
+    producers[regeneration['receipt']] = pin((ROOT / regeneration['receipt']).read_bytes())
     for path in [population, REFERENCE / 'artifact_manifests.json',
                  *[ART / ('adjudication_adjacent_' + kind + '.py') for kind in ('prepare', 'run', 'verify', 'close')],
                  *[ART / ('prune_window_confirmation_pg_' + kind + '.py') for kind in ('run', 'verify', 'close')]]:
@@ -164,7 +172,7 @@ def main():
             protected[path.relative_to(ROOT).as_posix()] = pin(path.read_bytes())
         else:
             assert path.is_dir(), path
-    bank = dict(base=BASE, inputs=old['inputs'], historical_producers=old['historical_producers'],
+    bank = dict(base=BASE, inputs=old['inputs'], historical_producers=historical,
                 producers=producers, protected_custody=protected, repair_reconsumed=carried,
                 expected_suites=expected, verification_environment=ENVIRONMENT,
                 registry_inputs_unchanged_from=PRIOR, registry_inputs=registry_inputs,
@@ -181,5 +189,24 @@ def main():
                          expected_suites=9, expected_names=220, controls=checked), indent=2))
 
 
+def source_only(destination):
+    return archive_history.source_only(ROOT, destination, Path(__file__).relative_to(ROOT).as_posix())
+
+
+def main(arguments=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--source-only', metavar='target/FRESH/source.json')
+    args = parser.parse_args(arguments)
+    if args.source_only is None:
+        prepare_full_bank()
+        return 0
+    try:
+        print(json.dumps(source_only(args.source_only), sort_keys=True))
+    except (OSError, ValueError, AssertionError, subprocess.SubprocessError) as error:
+        print(f'archive source preparation refused: {error}', file=sys.stderr)
+        return 1
+    return 0
+
+
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())

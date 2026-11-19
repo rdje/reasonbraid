@@ -2015,6 +2015,21 @@ and source inputs. Bad/conflicting usage exits 2 without a traceback. Source-onl
 preflight launches no PG and qualifies no new native bank, full seal, capture or
 PostgreSQL result. Other historical restoration remains separately owned.
 
+The adjacent and reference preparers can recover their archive custody alone:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/adjudication_adjacent_prepare.py --source-only target/FRESH-adjudication-adjacent/source.json
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/adjudication_reference_prepare.py --source-only target/FRESH-adjudication-reference/source.json
+```
+
+Each regenerates the exact original archive and six source states, materializes
+a guarded target entry and records unchanged producer fingerprints. Full modes
+replace only that inherited identity while preserving all other 21 archive
+comparisons and native/source/reference prerequisites. Archive-only success
+establishes no complete historical bank, native reconsumption or reference,
+Rust or PostgreSQL result. Existing receipts refuse overwrite and failures stay
+unqualified; old banks remain immutable.
+
 Current method and limits:
 `docs/decisions/2026-10-25_adjudication-caller-coordination.md`.
 

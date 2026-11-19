@@ -16,6 +16,27 @@ separately. This does not execute those gates again. Checked-prune inbox/work
 tests remain their source-exact R0758 checkpoint. No provider, node journal,
 Internet-exposure or broader release qualification follows from these suites.
 
+Prepare this checkpoint's archive source in the current checkout:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/adjudication_adjacent_prepare.py --source-only target/FRESH-adjudication-adjacent/source.json
+```
+
+This reconstructs the exact 25,267-byte archive, verifies six complete source
+states and materializes a checked same-volume target entry. The fresh receipt
+records separate reconstruction and bank archive custody plus current producer
+fingerprints. Failed preparation stays unqualified; existing outputs refuse
+overwrite. This is archive-only preparation, with no complete historical bank,
+native reconsumption, reference build, Rust compilation or PostgreSQL execution.
+
+Full preparation replaces exactly one adjudication entry in its 22-archive bank
+with regenerated target custody. It compares that identity to the inherited
+entry without reading the old blob; all other 21 archives must still match their
+named Git bytes and local fingerprints. It records reconstruction/source
+provenance and preserves all existing native/source/reference prerequisites.
+Old banks remain immutable. Historical retrieval/build restoration remains
+GENERATED-ARTIFACTS.3.2.5/.4.1; no fresh full preparation/replay is claimed.
+
 Ordinary revalidation needs neither retained custody nor provider access:
 
 ```bash

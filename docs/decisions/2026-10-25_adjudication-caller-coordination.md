@@ -71,6 +71,16 @@ usage exits 2 without a traceback. This preflight launches no PG and establishes
 no full seal. Other historical restoration remains .3.2.5/.4.1. No fresh full
 capture, Rust or PostgreSQL result is established.
 
+The maintained adjacent and reference preparers also expose --source-only,
+with commands in `docs/tasks/artifacts/peer-collab/adjudication-adjacent.md` and
+`docs/tasks/artifacts/peer-collab/adjudication-reference.md`. Each reconstructs
+all 25,267 bytes and six complete source states, then materializes a checked
+target entry and fingerprints current producers. Full preparation replaces only
+the selected inherited archive identity, requiring the other 21 to match named
+Git and local bytes. All original native/source/reference prerequisites remain;
+old banks are immutable. Archive-only success establishes no full historical
+bank, native reconsumption or reference/Rust/PG result.
+
 Historical original capture independently derived all 520 inputs and 22 earlier archives
 from aa553522, and four copied public Git operations reconstructed the exact
 23,758-byte DOC0305 module, SHA256

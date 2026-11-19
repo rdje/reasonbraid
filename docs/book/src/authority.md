@@ -1709,6 +1709,20 @@ data or self receipt refuses. These checked source/retained readbacks supply no
 new native result or current full-bank/closure signoff. The repaired80-name
 population remains a separate all-pass profile.
 
+Reconstruct that repaired population with checked source custody:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/expected_registry_sources.py duplicate-repaired target/FRESH-duplicate-repaired/expected.json
+```
+
+This preserves all80 names and6126 original serialized bytes from named R0756
+source. The documented retained-reader flow verifies the13-source/15-file pair
+and unchanged reader hash, then checks all four desired snapshots. Its catalog
+is untracked/ignored after that flow and both downstream prune setup entries pass
+with permanent absence. Prune independently binds22 producer sources/24 files
+and guards native bank consumption. Damaged paired data/self bytes refuse;
+no old bank is rewritten or new PG/current full-bank qualification inferred.
+
 The fixture uses a finite ceiling and explicitly marks one stored reservation
 as an unknown outcome. It invokes no provider or node journal and establishes
 no billing result. Reproduction, original source and native closure:

@@ -178,9 +178,17 @@ historical; current receipts retain six regenerated-source operations instead.
 Neither source-check mode promotes a new native result. Six
 copied-output faults also refuse through the unchanged reader; neither set is
 additional native tests. All508 source/runtime inputs and19 historical producers
-remain exact. The separate repaired fixture freezes80 names; the original77
-population now regenerates from source with its judgments unchanged. The
-28981B patch regenerates separately and the reader remains unchanged.
+remain exact. The separate duplicate-repaired source profile now regenerates80
+all-pass names and exact6126 bytes from named R0756 source. Its paired target
+receipt authenticates13 producer sources, membership, complete data and canonical
+self bytes. The documented retained-reader flow checks that receipt and unchanged
+reader hash before qualifying all four desired snapshots. That flow and both
+downstream prune setup entries pass with the catalog permanently absent; the
+generated catalog is untracked/ignored. Prune binds its own22-source/24-file
+producer closure and guards native bank consumption. Paired data/self tampering
+refuses; these source/retained checks establish no new native result or full
+current bank/closure signoff. The original77 profile keeps both failure judgments.
+The28981B patch regenerates separately and the reader remains unchanged.
 
 Complete751092B raw output, SHA256
 `7dacf92f71b0e31582d2e4fa96a8e96b9d1cd1763d244420643dcf0ad22793f7`,

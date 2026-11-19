@@ -52,6 +52,7 @@ git_message_brief.txt
 /docs/tasks/artifacts/peer-collab/prune_adjacent_expected_results.json
 /docs/tasks/artifacts/peer-collab/plain_replay_expected_results.json
 /docs/tasks/artifacts/peer-collab/duplicate_replay_baseline_expected_results.json
+/docs/tasks/artifacts/peer-collab/duplicate_replay_repaired_expected_results.json
 # Current core schema exports; authored wire types and contract tests are sources.
 /crates/reasonbraid-core/schema/command-envelope.schema.json
 /crates/reasonbraid-core/schema/committed-event.schema.json

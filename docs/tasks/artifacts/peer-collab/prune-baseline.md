@@ -89,9 +89,9 @@ immediately after bank load. Missing or altered custody refuses before native
 environment/output setup or retained-reader use. Old banks are not rewritten;
 their missing source receipt deliberately refuses. All original native input,
 archive, completion, raw/outer and source checks remain in place.
-The duplicate-repaired catalog remains tracked until its documented reader and
-removal leaf closes under GENERATED-ARTIFACTS.3.2.4.4.3.2.3; it is no longer a
-prune producer/reader input. The original prune map's separate source-custody
+The duplicate-repaired catalog is now untracked/ignored after its documented
+reader and both bounded prune setups pass with permanent absence under
+GENERATED-ARTIFACTS.3.2.4.4.3.2.3. The original prune map's separate source-custody
 migration remains owned under .3.2.4.4.3.3. Their broad
 source retrieval uses the recipe and saves its truthful six-state receipt;
 the restored verifier checks that receipt and its source identity. The original

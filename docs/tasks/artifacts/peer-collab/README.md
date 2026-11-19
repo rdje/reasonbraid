@@ -1145,41 +1145,71 @@ Owner: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.3.2`.
 committed original659375f8, independently of the local source bank:
 
 ```bash
-python3 -B docs/tasks/artifacts/peer-collab/duplicate_replay_source_identity.py
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/duplicate_replay_source_identity.py --from-git target/FRESH-duplicate-repair-preservation/source.json
 ```
 
-It applies the immutable narrowed producer in an exclusive repository-local
-proof directory, checks the original8717B decision body and all surrounding
-siblings, HTTP code and exports, reconstructs the original27391B four-case
-prefix, then checks the promoted27388B prefix after exactly three declared
-redundant path-borrow elisions. Request type, payload and assertions remain
-unchanged; no lint suppression is added. It refuses eight declared copied-source
-mutations. Public reverse
-operations restore the scratch original. This is a checkpoint source checker;
-later sibling repairs intentionally change its inputs. Its controls are source
-checks, not additional PostgreSQL tests.
+This current-checkout mode regenerates the narrowed producer under target and
+checks the named DOC0293/R0756 source pair. It preserves the original8717B
+decision body, surrounding siblings/API/exports and27391B four-case prefix,
+then checks the27388B promoted prefix after exactly three declared redundant
+path-borrow elisions. Request type, payload and assertions remain unchanged;
+no lint suppression is added. Six complete Git states and all eight copied-source
+faults pass their intended checks. Fresh receipts refuse overwrite. No stored
+patch, compiler or PG is required. The no-argument mode remains a checkpoint
+checker for the exact R0756 checkout; later sibling repairs deliberately refuse
+it. These historical source checks supply no new native result or qualification
+of later production code.
 
-`duplicate_replay_repaired_expected_results.json` freezes this checkpoint's80
-expected names: the prior73, the original four lifetime cases and three native
-compatible Shared-holder cases. The baseline77 fixture, narrowed patch and
-`duplicate_replay_readbacks.py` remain unchanged. After the public runner:
+The `duplicate-repaired` source profile reconstructs this checkpoint's80 names:
+prior73, four original lifetime cases and three compatible Shared-holder cases,
+with the authored all-pass rule and original sorted serialization. All6126
+serialized bytes remain exact; the derived catalog is untracked/ignored. The
+original77 profile retains its separate two-failure rule. The narrowed patch
+regenerates separately and `duplicate_replay_readbacks.py` remains unchanged.
+
+Prepare fresh source custody without native inputs:
 
 ```bash
-python3 -B - target/peer_duplicate_replay_r0756/repair/final/native/command-1.log <<'PY'
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/expected_registry_sources.py duplicate-repaired target/FRESH-duplicate-repaired/expected.json
+```
+
+Thirteen producer sources plus paired data/receipt bind15 files. Readback
+recomputes named R0756 membership and the all-pass rule, authenticates complete
+data/canonical self bytes and refuses missing/changed source/provenance or
+existing destinations. The receipt records `native_qualification:false`.
+
+Check retained raw output with that receipt and the unchanged reader:
+
+```bash
+python3 -B scripts/project_env.py python3 -B - target/peer_duplicate_replay_r0756/repair/final/native/command-1.log target/FRESH-duplicate-repaired/expected.receipt.json <<'PY'
+import hashlib
 import json
 from pathlib import Path
 import runpy
 import sys
 
-base = Path('docs/tasks/artifacts/peer-collab')
-reader = runpy.run_path(str(base / 'duplicate_replay_readbacks.py'))
-expected = json.loads((base / 'duplicate_replay_repaired_expected_results.json').read_text())
+ROOT = Path.cwd()
+base = ROOT / 'docs/tasks/artifacts/peer-collab'
+sys.path.insert(0, str(base))
+import expected_registry_sources as registries
+
+source = json.loads(Path(sys.argv[2]).read_text())
+expected = registries.verified(ROOT, source, 'duplicate-repaired')
+reader_path = base / 'duplicate_replay_readbacks.py'
+assert hashlib.sha256(reader_path.read_bytes()).hexdigest() == 'ee73c24d26c8a763de109fb23b42755f7f43ef998e969d91984a635c9b928041'
+reader = runpy.run_path(str(reader_path))
 result = reader['native'](Path(sys.argv[1]), expected)
 for row in result['readbacks']:
     reader['desired'](row)
 print(result['summary'], 'all four bounded duplicate-replay readbacks qualified')
 PY
 ```
+
+These source/input and retained-reader commands start no PostgreSQL process
+and establish no new native outcome or current full-bank/source/closure signoff.
+Prune's two bounded setup entries independently consume checked predecessor
+custody with22 producer sources/24 bound files; their collector/qualifier guards
+retain the full native prerequisites. Old banks stay immutable.
 
 The suite checks Shared compatibility for Human, same-tenant Role and foreign
 Role callers. The independent reader checks full lifetime/reservation snapshots

@@ -98,3 +98,8 @@ ownership. Legacy tail boundaries are scoped to the actual notice; an edited
 retained prefix remains valid. Its canonical task record
 holds the actual focused outcomes and limits; the original R0735/R0736 results
 above remain historical. Exact preview/cut selection is the next child task.
+
+R1454 (`PEER-COLLAB.4.4.6.4.3.4.3.4.5.4.3.1.2`) closes that child: preview
+and apply share the checked rendered candidate and require the same explicit
+owner. Its canonical task record owns the focused checks and retained example;
+current usage is in the book's build annex.

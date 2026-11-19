@@ -1892,8 +1892,8 @@ For example, inspect the layout and the derived retirement before writing:
 
 ```bash
 python3 -B scripts/rotate_changelog.py --ledger live-status --check
-python3 -B scripts/rotate_changelog.py --ledger live-status --plan
-# Supply the task-tree leaf that owns the actual rotation.
+# Supply the same owning leaf for preview and apply.
+python3 -B scripts/rotate_changelog.py --ledger live-status --plan YOUR-TREE.1
 python3 -B scripts/rotate_changelog.py --ledger live-status --apply YOUR-TREE.1
 ```
 
@@ -1910,24 +1910,29 @@ and `git cat-file blob BLOB` must retrieve identical predecessor bytes. Keep the
 frozen rotation proof separate from the later entry, and check runway again
 after adding it.
 
-Apply requires its explicit owning task-tree leaf. Omitting it returns usage
+Plan and apply require their explicit owning task-tree leaf. Omitting it returns usage
 status2 before history lookup or any write; no historical task is silently
-assigned as the new rotation's owner.
+assigned as the new rotation's owner. The owner's text contributes to the
+rendered footer size, so use matching source, history metrics and ownership
+when comparing preview with apply.
 
 Every byte being retired must occur in the named predecessor, including record
 bodies, intervening prose, the replaced old notice and newline bytes. Matching
-headings alone is
-insufficient. Edited records may stay in the retained prefix; if an edited older
-record or notice would be removed, apply refuses with `complete retired source bytes` and
-keeps the file unchanged. Commit the authored edits before trying their rotation.
+headings alone are insufficient. Edited records may stay in the retained prefix;
+if an edited older record or notice would be removed, plan and apply refuse with
+`complete retired source bytes` and keep the file unchanged. Commit the authored
+edits before trying their rotation.
 
-The changelog follows the same ordering: the default `--plan` and `--apply LEAF`
-select it. Planning estimates size with the previous notice; apply writes a new
-notice, so retain the actual file size separately from that estimate. Apply also
-checks the actual rendered headroom against the derived target before writing;
-an impossible target refuses with `actual rendered headroom` and preserves the
-source. Exact preview/cut selection is the next separately owned repair. Preserve
-the whole-file reconstruction proof before adding the maintenance entry.
+The changelog follows the same ordering: `--plan LEAF` and `--apply LEAF` select
+it unless another ledger is named. Both use the complete new notice, including
+ordinal, predecessor identity, record counts, owner and final newline. Planning
+chooses the first whole-record cut whose rendered output meets the derived
+target; growth can require another record and shrinkage can allow an earlier
+stop. The reported byte size and headroom match apply for the same inputs.
+An impossible target refuses with `actual rendered headroom`, preserving the
+source and newest entry. Apply independently rechecks the projection and target
+before writing. Preserve the whole-file reconstruction proof before adding the
+maintenance entry.
 
 The focused controls cover failed inputs, ordinal continuation, source/target
 refusals and a valid whole-section/whole-file reconstruction.

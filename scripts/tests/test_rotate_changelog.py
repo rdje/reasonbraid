@@ -54,6 +54,81 @@ class OrdinalTests(unittest.TestCase):
                 rotation.ordinal_index(word)
 
 
+class ProjectionTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(dir=ROOT / 'target', prefix='rotation-projection-')
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.path = self.root / 'CHANGELOG.md'
+        self.records = [f'## 2026-11-{day} — record\n\n' + char * size + '\n\n'
+                        for day, char, size in ((19, 'a', 1000), (18, 'b', 400), (17, 'c', 600))]
+        self.prefix = '# CHANGELOG\n\n'
+        body = self.prefix + ''.join(self.records)
+        initial = dict(commit='c' * 40, blob='b' * 40, bytes=len(body.encode()),
+                       lines=body.count('\n'), entries=3, sha256=hashlib.sha256(body.encode()).hexdigest(), text=body)
+        self.old = body + rotation.render_footer(rotation.CHANGELOG, initial, 36, 1, 3, 'PREVIOUS.1') + '\n'
+        self.predecessor = dict(initial, text=self.old, bytes=len(self.old.encode()),
+                                lines=self.old.count('\n'), sha256=hashlib.sha256(self.old.encode()).hexdigest())
+
+    def exercise(self, threshold, *, footer=None, leaf='CONTROL.1'):
+        self.path.write_bytes(self.old.encode())
+        ledger = replace(rotation.CHANGELOG, threshold=threshold)
+        rendering = (patch.object(rotation, 'render_footer', return_value=footer) if footer is not None
+                     else patch.object(rotation, 'render_footer', wraps=rotation.render_footer))
+        with patch.object(rotation, 'ROOT', self.root), \
+                patch.dict(rotation.LEDGERS, {'changelog': ledger}), \
+                patch.object(rotation, 'entry_size_p90', return_value=(10, 5, 60)), \
+                patch.object(rotation, 'head_identity', return_value=self.predecessor), rendering:
+            planned, error = StringIO(), StringIO()
+            with redirect_stdout(planned), redirect_stderr(error):
+                result = rotation.main(['--ledger', 'changelog', '--plan', leaf])
+            self.assertEqual((result, error.getvalue()), (0, ''))
+            self.assertEqual(self.path.read_bytes(), self.old.encode())
+            match = re.search(r'would retire ([0-9]+) record\(s\), leaving ([0-9]+) B', planned.getvalue())
+            self.assertIsNotNone(match)
+            out, error = StringIO(), StringIO()
+            with redirect_stdout(out), redirect_stderr(error):
+                result = rotation.main(['--ledger', 'changelog', '--apply', leaf])
+            self.assertEqual((result, error.getvalue()), (0, ''))
+        return int(match[1]), int(match[2]), self.path.read_bytes()
+
+    def test_shrinking_footer_stops_at_first_exact_target_cut(self):
+        footer = rotation.FOOTER_START + '\nsmall notice'
+        expected = (self.prefix + ''.join(self.records[:2]) + footer + '\n').encode()
+        retired, size, actual = self.exercise(len(expected) + 100, footer=footer)
+        self.assertEqual((retired, size, actual), (1, len(expected), expected))
+
+    def test_growing_footer_retires_an_extra_whole_record_to_meet_target(self):
+        footer = rotation.FOOTER_START + '\n' + 'z' * 2400
+        one = (self.prefix + ''.join(self.records[:2]) + footer + '\n').encode()
+        expected = (self.prefix + self.records[0] + footer + '\n').encode()
+        retired, size, actual = self.exercise(len(one) + 99, footer=footer)
+        self.assertEqual((retired, size, actual), (2, len(expected), expected))
+        self.assertGreaterEqual(len(one) + 99 - size, 100)
+
+    def test_real_footer_predictions_bind_the_supplied_owner(self):
+        sizes = []
+        for leaf in ('CONTROL.1', 'CONTROL-' + 'X' * 120 + '.1'):
+            retired, size, actual = self.exercise(96000, leaf=leaf)
+            self.assertEqual(retired, 1)
+            self.assertEqual(size, len(actual))
+            self.assertIn(('`' + leaf + '`').encode(), actual)
+            sizes.append(size)
+        self.assertEqual(sizes[1] - sizes[0], len('CONTROL-' + 'X' * 120 + '.1') - len('CONTROL.1'))
+
+    def test_missing_plan_owner_refuses_before_history_or_write(self):
+        self.path.write_bytes(self.old.encode())
+        for suffix in ([], ['--bootstrap']):
+            out, error = StringIO(), StringIO()
+            with patch.object(rotation, 'ROOT', self.root), \
+                    patch.object(rotation, 'entry_size_p90', side_effect=AssertionError('history reached')), \
+                    redirect_stdout(out), redirect_stderr(error):
+                status = rotation.main(['--ledger', 'changelog', '--plan', *suffix])
+            self.assertEqual(status, 2)
+            self.assertIn('--plan requires an explicit owning task-tree leaf', error.getvalue())
+            self.assertEqual(self.path.read_bytes(), self.old.encode())
+
+
 class PermanentStatusTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -111,7 +186,7 @@ class PermanentStatusTests(unittest.TestCase):
             with self.subTest(arm=arm):
                 self.path.write_bytes(before)
                 args = ["--ledger", "live-status", arm]
-                if arm == "--apply":
+                if arm in ("--apply", "--plan"):
                     args.append("PEER-COLLAB.4.3.2.2.2.3.21.1")
                 result, _, error = self.invoke(args)
                 self.assertEqual(result, 1)
@@ -122,7 +197,7 @@ class PermanentStatusTests(unittest.TestCase):
             self.assertEqual(rotation.apply(self.ledger, "OWNER"), 1)
         self.assertEqual(self.path.read_bytes(), before)
         with self.assertRaises(ValueError):
-            rotation.plan(self.ledger, text, 100)
+            rotation.plan(self.ledger, text, 100, leaf='CONTROL.1')
 
     def test_snapshot_embedded_between_records_refuses_all_arms(self):
         first, second = self.records.split("## 2026-10-05", 1)
@@ -161,7 +236,7 @@ class PermanentStatusTests(unittest.TestCase):
 
     def test_valid_rotation_preserves_complete_section_and_reconstructs(self):
         self.path.write_text(self.valid)
-        result, planned, error = self.invoke(["--ledger", "live-status", "--plan"])
+        result, planned, error = self.invoke(["--ledger", "live-status", "--plan", "OWNER"])
         self.assertEqual((result, error), (0, ""))
         self.assertIn("would retire 1 record(s)", planned)
         self.assertEqual(self.path.read_text(), self.valid)
@@ -170,6 +245,7 @@ class PermanentStatusTests(unittest.TestCase):
         result, output, error = self.invoke(["--ledger", "live-status", "--apply", "OWNER"])
         self.assertEqual((result, error), (0, ""))
         post = self.path.read_text()
+        self.assertEqual(int(re.search(r'leaving ([0-9]+) B', planned)[1]), len(post.encode()))
         self.assertIn("**thirty-seventh rotation** (`OWNER`", post)
         self.assertIn("1 record(s) retired, 1 kept", output)
         self.assertEqual(post[:post.index("## 2026-10-06")],
@@ -189,6 +265,7 @@ class PermanentStatusTests(unittest.TestCase):
             with redirect_stdout(StringIO()), redirect_stderr(StringIO()) as error:
                 self.assertEqual(rotation.apply(self.ledger, "OWNER"), 1)
         self.assertIn("rotation changed the permanent Current status section", error.getvalue())
+        self.assertIn("LEDGER-STATUS: REFUSED:", error.getvalue())
         self.assertEqual(self.path.read_bytes(), before)
 
     def test_public_continuation_crosses_99_100_101_without_changing_the_snapshot(self):
@@ -248,11 +325,15 @@ class PermanentStatusTests(unittest.TestCase):
             self.assertEqual(status, 1)
             self.assertIn('use --bootstrap', error)
             self.assertEqual(self.path.read_text(), text)
+            status, planned, error = self.invoke(['--ledger', 'live-status', '--plan', 'OWNER', '--bootstrap'])
+            self.assertEqual((status, error), (0, ''))
+            self.assertEqual(self.path.read_text(), text)
             status, _, error = self.invoke(['--ledger', 'live-status', '--apply', 'OWNER', '--bootstrap'])
         self.assertEqual((status, error), (0, ''))
         post = self.path.read_text()
         self.assertIn('**first rotation**', post)
         self.assertIn('NO earlier rotation notice', post)
+        self.assertEqual(int(re.search(r'leaving ([0-9]+) B', planned)[1]), len(post.encode()))
         self.assertEqual(rotation.permanent_section(self.ledger, post), self.snapshot)
 
     def test_other_ledgers_keep_existing_plan_behavior(self):
@@ -260,7 +341,9 @@ class PermanentStatusTests(unittest.TestCase):
         for original in (rotation.CHANGELOG, rotation.DEV_NOTES):
             with self.subTest(ledger=original.path):
                 ledger = replace(original, threshold=len(text.encode()) - 500)
-                cut, retired, _ = rotation.plan(ledger, text, 100)
+                predecessor = dict(self.predecessor, text=text, bytes=len(text.encode()),
+                                   lines=text.count('\n'), sha256=hashlib.sha256(text.encode()).hexdigest())
+                cut, retired, _ = rotation.plan(ledger, text, 100, leaf='CONTROL.1', pred=predecessor)
                 self.assertEqual(text[cut:cut + len("## 2026-10-05")], "## 2026-10-05")
                 self.assertEqual(retired, ["## 2026-10-05 — earlier"])
                 self.assertEqual(rotation.permanent_section(ledger, text), "")
@@ -338,7 +421,7 @@ class PermanentStatusTests(unittest.TestCase):
                 with self.subTest(records=count, arm=arm):
                     self.path.write_bytes(before)
                     args = ["--ledger", "live-status", arm]
-                    if arm == "--apply":
+                    if arm in ("--apply", "--plan"):
                         args.append("OWNER")
                     result, _, error = self.invoke(args)
                     self.assertEqual(result, 1)
@@ -360,7 +443,7 @@ class PermanentStatusTests(unittest.TestCase):
             for ledger in rotation.LEDGERS.values():
                 with self.subTest(records=bool(records), ledger=ledger.path):
                     with self.assertRaisesRegex(ValueError, "at least two dated records"):
-                        rotation.plan(ledger, text, 100)
+                        rotation.plan(ledger, text, 100, leaf='CONTROL.1')
 
 
 if __name__ == "__main__":

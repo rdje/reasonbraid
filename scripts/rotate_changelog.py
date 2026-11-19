@@ -12,7 +12,7 @@ two forced another rotation on the very next commit.
 
     python3 -B scripts/rotate_changelog.py --check      do the ENFORCED ledgers have runway?
     python3 -B scripts/rotate_changelog.py --check-all  judge every ledger, debt included
-    python3 -B scripts/rotate_changelog.py --plan       what a rotation would retire
+    python3 -B scripts/rotate_changelog.py --plan LEAF  exact projection for that owner
     python3 -B scripts/rotate_changelog.py --apply LEAF perform it with explicit ownership
     python3 -B scripts/rotate_changelog.py --self-test  the instrument's own controls
 
@@ -96,6 +96,10 @@ class Ledger:
     # derived from this and the measured entry size — see `target_headroom`.
     runway_commits: int = 10
     window: int = 60
+
+
+class LedgerStatusError(ValueError):
+    """A candidate violates the permanent status contract."""
 
 
 # ⛔ THE LIVE WINDOW IS A PROJECT CONSTANT, PINNED — NOT A QUANTITY EACH LEDGER
@@ -305,22 +309,29 @@ def split_ledger(text: str) -> tuple[list[tuple[int, str]], int]:
     return [(m.start(), m.group(0)) for m in HEADING.finditer(text)], foot
 
 
-def plan(ledger: Ledger, text: str, p90: int) -> tuple[int, list[str], int]:
-    """(cut offset, retired headings, resulting size) to reach the derived target."""
+def plan(ledger: Ledger, text: str, p90: int, *, leaf: str,
+         pred: dict | None = None, bootstrap: bool = False) -> tuple[int, list[str], int]:
+    """First whole-record cut meeting the target with its actual rendered notice."""
     permanent_section(ledger, text)
-    entries, foot = split_ledger(text)
+    entries, _ = split_ledger(text)
     if len(entries) < 2:
         raise ValueError("rotation requires at least two dated records to preserve the newest entry")
+    if type(p90) is not int or p90 <= 0:
+        raise ValueError("positive measured entry size required to derive a target")
+    if pred is None:
+        pred = head_identity(ledger)
+    ordinal = next_ordinal(text, bootstrap)
     target = target_headroom(ledger, p90)
-    n = 0
-    while n < len(entries) - 1:
-        n += 1
+    for n in range(1, len(entries)):
         cut = entries[len(entries) - n][0]
-        if ledger.threshold - len((text[:cut] + text[foot:]).encode()) >= target:
-            break
-    cut = entries[len(entries) - n][0]
-    retired = [h for _, h in entries[len(entries) - n:]]
-    return cut, retired, len((text[:cut] + text[foot:]).encode())
+        retired = [h for _, h in entries[len(entries) - n:]]
+        body = projected_body(ledger, text, cut, pred, ordinal, retired, leaf)
+        size = len(body.encode("utf-8"))
+        headroom = ledger.threshold - size
+        if headroom >= target:
+            return cut, retired, size
+    raise ValueError(f"actual rendered headroom {headroom} B is below the derived target {target} B; "
+                     "no safe cut preserves the newest entry")
 
 
 def head_identity(ledger: Ledger) -> dict:
@@ -390,39 +401,14 @@ def next_ordinal(text: str, bootstrap: bool = False) -> int:
     return 1
 
 
-def apply(ledger: Ledger, leaf: str, bootstrap: bool = False) -> int:
-    path = ROOT / ledger.path
-    # Do not normalize uncommitted newline bytes before proving retirement.
-    text = path.read_bytes().decode("utf-8")
-    try:
-        snapshot = permanent_section(ledger, text)
-    except ValueError as error:
-        print(f"LEDGER-STATUS: REFUSED: {error}", file=sys.stderr)
-        return 1
-    p90, median, sample = entry_size_p90(ledger)
-    if p90 == 0:
-        print("no ledger history to derive a target from", file=sys.stderr)
-        return 1
-    try:
-        cut, retired, size = plan(ledger, text, p90)
-    except ValueError as error:
-        print(f"LEDGER-ROTATION: REFUSED: {error}", file=sys.stderr)
-        return 1
-    if not retired:
-        print("nothing to rotate", file=sys.stderr)
-        return 1
-
-    pred = head_identity(ledger)
-    # ⛔ LOSSLESS IS PROVED, NOT ASSERTED: every retired heading must be present
-    # in the predecessor this notice names, checked before the notice is written.
+def projected_body(ledger: Ledger, text: str, cut: int, pred: dict,
+                   ordinal: int, retired: list[str], leaf: str) -> str:
+    """Pure checked candidate, shared by cut selection, preview and the writer."""
+    snapshot = permanent_section(ledger, text)
     missing = [h for h in retired if h not in pred["text"]]
     if missing:
-        print(f"REFUSED: {len(missing)} retired record(s) are not in the predecessor "
-              f"{pred['commit'][:7]} this notice would name:", file=sys.stderr)
-        for h in missing[:5]:
-            print(f"    {h[:90]}", file=sys.stderr)
-        return 1
-
+        raise ValueError("retired records are absent from the named predecessor: "
+                         + ", ".join(h[:90] for h in missing[:5]))
     _, foot = split_ledger(text)
     # Preserve any legacy tail after the notice, and prove the old notice too.
     # Searching only after its start prevents kept prose from defining its end.
@@ -431,15 +417,7 @@ def apply(ledger: Ledger, leaf: str, bootstrap: bool = False) -> int:
     notice_end = end + len(end_phrase) if end >= 0 else len(text)
     retired_bytes = text[cut:notice_end].encode("utf-8")
     if not retired_bytes or retired_bytes not in pred["text"].encode("utf-8"):
-        print("LEDGER-ROTATION: REFUSED: complete retired source bytes are not in the named predecessor",
-              file=sys.stderr)
-        return 1
-    try:
-        ordinal = next_ordinal(text, bootstrap)
-    except ValueError as error:
-        print(f"LEDGER-ROTATION: REFUSED: {error}", file=sys.stderr)
-        return 1
-
+        raise ValueError("complete retired source bytes are not in the named predecessor")
     # A footerless first rotation appends at EOF through the same path.
     tail = text[notice_end:]
     kept = len(headings(text[:cut]))
@@ -452,10 +430,46 @@ def apply(ledger: Ledger, leaf: str, bootstrap: bool = False) -> int:
     # byte-identity of `CHANGELOG.md`'s output is untouched.
     body = body.rstrip("\n") + "\n"
     try:
-        if permanent_section(ledger, body) != snapshot:
-            raise ValueError("rotation changed the permanent Current status section")
+        candidate_snapshot = permanent_section(ledger, body)
+    except ValueError as error:
+        raise LedgerStatusError(str(error)) from error
+    if candidate_snapshot != snapshot:
+        raise LedgerStatusError("rotation changed the permanent Current status section")
+    return body
+
+
+def describe_plan(ledger: Ledger, p90: int, median: int, sample: int,
+                  retired: list[str], size: int, leaf: str) -> None:
+    print(f"owning leaf {leaf}")
+    print(f"entry size p90 {p90} B, median {median} B, over {sample} non-rotation commits")
+    print(f"target headroom {target_headroom(ledger, p90)} B "
+          f"({ledger.runway_commits} commits of runway)")
+    print(f"would retire {len(retired)} record(s), leaving {size} B "
+          f"({ledger.threshold - size} B headroom)")
+
+
+def apply(ledger: Ledger, leaf: str, bootstrap: bool = False) -> int:
+    path = ROOT / ledger.path
+    # Do not normalize uncommitted newline bytes before proving retirement.
+    text = path.read_bytes().decode("utf-8")
+    try:
+        permanent_section(ledger, text)
     except ValueError as error:
         print(f"LEDGER-STATUS: REFUSED: {error}", file=sys.stderr)
+        return 1
+    p90, median, sample = entry_size_p90(ledger)
+    try:
+        pred = head_identity(ledger)
+        cut, retired, size = plan(ledger, text, p90, leaf=leaf, pred=pred, bootstrap=bootstrap)
+        ordinal = next_ordinal(text, bootstrap)
+        body = projected_body(ledger, text, cut, pred, ordinal, retired, leaf)
+        if len(body.encode("utf-8")) != size:
+            raise ValueError("rendered projection changed after planning")
+    except LedgerStatusError as error:
+        print(f"LEDGER-STATUS: REFUSED: {error}", file=sys.stderr)
+        return 1
+    except ValueError as error:
+        print(f"LEDGER-ROTATION: REFUSED: {error}", file=sys.stderr)
         return 1
     headroom = ledger.threshold - len(body.encode("utf-8"))
     target = target_headroom(ledger, p90)
@@ -463,8 +477,10 @@ def apply(ledger: Ledger, leaf: str, bootstrap: bool = False) -> int:
         print(f"LEDGER-ROTATION: REFUSED: actual rendered headroom {headroom} B is below the "
               f"derived target {target} B; keep the source unchanged", file=sys.stderr)
         return 1
+    describe_plan(ledger, p90, median, sample, retired, size, leaf)
     path.write_text(body, encoding="utf-8")
 
+    kept = len(headings(text[:cut]))
     print(f"rotated ({ordinal_word(ordinal)}): {len(retired)} record(s) retired, {kept} kept")
     print(f"  entry size p90 {p90} B (median {median} B over {sample} commits) "
           f"-> target headroom {target_headroom(ledger, p90)} B")
@@ -552,15 +568,23 @@ def self_test() -> int:
     chk("heading detection counted a date inside a body", len(headings(probe)) == 2)
 
     # 5-6. The plan retires WHOLE records and stops once the target is met.
-    text = "# L\n\n" + "".join(f"## 2026-09-{d:02d} — e{d}\n\n{'x' * 900}\n\n" for d in range(1, 29)) \
-        + FOOTER_START + " ... warns about."
-    cut, retired, size = plan(CHANGELOG, text, p90=100)
-    chk("the plan retired nothing on an oversized ledger", len(retired) >= 0)
+    records = "# L\n\n" + "".join(f"## 2026-09-{d:02d} — e{d}\n\n{'x' * 900}\n\n" for d in range(1, 29))
+    synthetic = {"commit": "c" * 40, "blob": "b" * 40, "bytes": len(records.encode()),
+                 "lines": records.count("\n"), "entries": 28,
+                 "sha256": hashlib.sha256(records.encode()).hexdigest(), "text": records}
+    text = records + render_footer(CHANGELOG, synthetic, 36, 1, 28, "CONTROL.1") + "\n"
+    synthetic = dict(synthetic, text=text, bytes=len(text.encode()), lines=text.count("\n"),
+                     sha256=hashlib.sha256(text.encode()).hexdigest())
+    sample_ledger = Ledger(path=CHANGELOG.path, threshold=10_000, enforced=True)
+    cut, retired, size = plan(sample_ledger, text, p90=100, leaf="CONTROL.1", pred=synthetic)
+    chk("the oversized fixture did not retire records to the actual derived target",
+        len(text.encode()) > sample_ledger.threshold and 0 < len(retired) < 28
+        and sample_ledger.threshold - size >= target_headroom(sample_ledger, 100))
     chk("the cut did not land on a heading boundary", cut == 0 or text[cut:cut + 3] == "## ")
 
     for records in ("", "## 2026-10-06 — only\n\nbody\n"):
         try:
-            plan(CHANGELOG, "# L\n\n" + records, 100)
+            plan(CHANGELOG, "# L\n\n" + records, 100, leaf="CONTROL.1")
             chk("a zero/one-record plan accepted an unsafe cut", False)
         except ValueError:
             chk("a zero/one-record plan refuses without indexing", True)
@@ -803,14 +827,16 @@ def main(argv: list[str]) -> int:
     if "--check" in argv or not argv:
         return check_one(ledger) if "--ledger" in argv else check()
     if "--plan" in argv or "--apply" in argv:
-        leaf = None
-        if "--apply" in argv:
-            i = argv.index("--apply")
-            if len(argv) <= i + 1 or argv[i + 1].startswith("-"):
-                print("--apply requires an explicit owning task-tree leaf", file=sys.stderr)
-                return 2
-            leaf = argv[i + 1]
-        text = (ROOT / ledger.path).read_text(encoding="utf-8")
+        mode = "--apply" if "--apply" in argv else "--plan"
+        i = argv.index(mode)
+        if len(argv) <= i + 1 or argv[i + 1].startswith("-"):
+            print(f"{mode} requires an explicit owning task-tree leaf", file=sys.stderr)
+            return 2
+        leaf = argv[i + 1]
+        bootstrap = "--bootstrap" in argv
+        if mode == "--apply":
+            return apply(ledger, leaf, bootstrap=bootstrap)
+        text = (ROOT / ledger.path).read_bytes().decode("utf-8")
         try:
             permanent_section(ledger, text)
         except ValueError as error:
@@ -818,17 +844,14 @@ def main(argv: list[str]) -> int:
             return 1
         p90, median, sample = entry_size_p90(ledger)
         try:
-            cut, retired, size = plan(ledger, text, p90)
+            cut, retired, size = plan(ledger, text, p90, leaf=leaf, bootstrap=bootstrap)
+        except LedgerStatusError as error:
+            print(f"LEDGER-STATUS: REFUSED: {error}", file=sys.stderr)
+            return 1
         except ValueError as error:
             print(f"LEDGER-ROTATION: REFUSED: {error}", file=sys.stderr)
             return 1
-        print(f"entry size p90 {p90} B, median {median} B, over {sample} non-rotation commits")
-        print(f"target headroom {target_headroom(ledger, p90)} B "
-              f"({ledger.runway_commits} commits of runway)")
-        print(f"would retire {len(retired)} record(s), leaving {size} B "
-              f"({ledger.threshold - size} B headroom)")
-        if "--apply" in argv:
-            return apply(ledger, leaf, bootstrap="--bootstrap" in argv)
+        describe_plan(ledger, p90, median, sample, retired, size, leaf)
         return 0
     print(__doc__)
     return 0

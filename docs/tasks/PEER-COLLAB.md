@@ -41124,7 +41124,7 @@ silently promoted.
                           native cause, never renews or replaces first failure;
                           actual joins/key closure/full holds remain possible.
                       - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.5.4.3`
-                        Status: `done` — pending follow-up `PEER-COLLAB.4.4.6.4.3.4.3.4.5.4.3.1`.
+                        Status: `done` — follow-up closed by R1453/R1454 (`PEER-COLLAB.4.4.6.4.3.4.3.4.5.4.3.1`).
                         Owner: REASONBRAID-REPAIR-1452 before code; clean
                           b955de7b/main ahead173/brief0/native census0. Previous
                           goal turn closes actual Call-cut2/native1pass/readback0;
@@ -41165,25 +41165,25 @@ silently promoted.
                           ownership through lost completion/cleanup observers;
                           recover same jobs/key/full holds with real joins.
                         - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.5.4.3.1`
-                          Status: `active`
+                          Status: `done`
                           Priority: P2 small defect; fix immediately next after
                             R1452 clean commit, before terminal5/full9/push.
                           Owner: repo-local engineering; R1452 owns discovery,
                             repair units R1453 (safety) / R1454 (exact projection).
-                          Defect: public rotation preview reports final size/
+                          Defect: resolved by R1453/R1454; original preview reported final size/
                             headroom using the retained old footer, while apply
-                            rewrites its ordinal/predecessor/count metadata.
+                            rewrote its ordinal/predecessor/count metadata.
                             R1452 actual LIVE plan49930B versus apply49924B;
-                            old footer1520/new1514, exact6B overestimate. Current
-                            snapshot/data preservation and actual runway pass;
-                            public numeric preview is not exact.
-                          Reproduce: canonical project_env import rotate_changelog,
-                            plan(LIVE_STATUS, saved live-status-before.md,466)
+                            old footer1520/new1514, exact6B overestimate. That
+                            capture preserved the complete snapshot and met
+                            runway; its original numeric preview was not exact.
+                          Original reproduce: canonical project_env import rotate_changelog,
+                            old plan(LIVE_STATUS, saved live-status-before.md,466)
                             under target/mailbox-native-first-observer_2026-11-13/;
                             compare retained prefix plus old footer to actual
                             rewritten footer; rotation-preview-diagnostic.json
-                            records exact proof. Plan source retains old footer,
-                            apply calls render_footer before measuring output.
+                            records exact proof. Old plan retained the old footer;
+                            apply rendered the new footer before measuring output.
                           Goal: footer-aware exact public planned size/headroom
                             and derived-target behavior, preserving whole-record
                             retirement/Git retrieval/ordinal/current snapshot and
@@ -41232,7 +41232,7 @@ silently promoted.
                               preview/cut selection remains child2; no live
                               rotation, threshold increase or runtime promotion.
                           - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.5.4.3.1.2`
-                            Status: `pending`
+                            Status: `done`
                             Priority: P1 immediately after safety child1.
                             Owner: repo-local engineering / R1454.
                             Goal: share exact rendered candidates between
@@ -41248,6 +41248,12 @@ silently promoted.
                               refuses without mutation, all focused controls and
                               the retained historical witness pass. No new
                               historical native replay or publication claim.
+                            Control defect: resolved here — the existing self-test
+                              accepted len(retired)>=0 and its supposedly
+                              oversized fixture was below the real ledger cap.
+                              Use an explicitly smaller synthetic ledger only,
+                              require a positive whole-record cut and the actual
+                              derived target; production thresholds stay exact.
                     Goal: composed changed owners/current gates/cut/refusal/
                       observer-loss/first-error native joins, coordinated with
                       actual terminal receiver5 and conservative full holds.
@@ -45251,7 +45257,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.4.5.4.3.1.2` | `pending` | Exact rendered preview/cut selection after R1453 full-source/actual-target/owner safety refusals; close6B projection parent and GENERATED dependency, then original terminal/accounting5 before ordered calls4.2.3.2/whole-host6/full9. No runtime promotion. |
+| 1 | `PEER-COLLAB.4.4.6.5` | `pending` | Projection parent closes in R1454 with exact shared rendering and source/target safety; resume original terminal/report/local accounting after GENERATED source/history remediation. Ordered calls4.2.3.2/whole-host6/full9 remain later; no runtime promotion. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -85203,3 +85209,17 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 - [x] **LOCKSTEP** — build annex documents source/target/owner refusals and the still-approximate preview; remove its stale hard-coded control count. Both affected canonical October6 decisions add a concise dated follow-through referring to this one evidence record. Task/index/MEMORY advance to exact projection child2 after staged authored review, complete-index artifact/acceptance, normal hooks and brief-clear/clean boundary. GEN4.1.2.2 remains active until exact projection closes; queue the observed current fallback-owner correction in notice child3. No other-repository/submodule write, off-volume data, memory-intensive job or publication.
 - [x] **NORMAL REFUSAL / POINTER FIX** — first normal commit consumes native1 solely because check_pointer_currency.py --self-test cannot parse the newly written MEMORY active_work_unit: it used leaf instead of the required frontier keyword. The shared classify_frontier parser intentionally reads only a backticked leaf after frontier. All other normal checks, including both affected product control modules, pass. Restore the established frontier/dot-suffix pointer form and stage it before checking: actual canonical pointer self-test consumes0/17 controls and actual staged pointer gate consumes0. No instrument or product code is changed or weakened. Re-derive the record and retry normal hooks.
 - Commit: REASONBRAID-REPAIR-1453 (leaf PEER-COLLAB.4.4.6.4.3.4.3.4.5.4.3.1.1).
+
+
+## Change record — PEER-COLLAB.4.4.6.4.3.4.3.4.5.4.3.1.2
+
+- Change record: 2026-11-19 | REASONBRAID-REPAIR-1454 | Preview the exact rendered ledger rotation and choose the first safe target cut
+- Behavior: Shared pure projected_body authenticates the complete removed source/old notice, preserves legacy tail/permanent status and renders the new footer/final newline. Plan measures each whole-record candidate and stops at the first actual target fit; impossible targets refuse while preserving the newest record. Apply uses the same projection and independently rechecks size/target before writing. Both public --plan LEAF and --apply LEAF require explicit ownership; the Python plan API also requires keyword leaf and accepts an explicit source profile for controlled historical replay.
+- Limits: Focused current tool/private-file qualification and read-only actual previews, not a live ledger rotation, historical native runtime replay, full CI, history filtering or publication. Retained R1452 source/metrics/original fallback owner are supplied explicitly to reproduce its output, not to authorize that old owner for a new rotation. Current notice ownership/blob retrieval migration remains GENERATED-ARTIFACTS4.1.2.3; historical source/identity/history plan4.1.3/4 and full verification6 remain owned. No source-review/native authority or threshold change.
+- Documentation: current
+- [x] **ROOT CAUSE / REPRODUCE** — old plan measures retained prefix plus old footer, while apply regenerates metadata. New canonical controls consume1:28 tests/.116s/4 failures at target/script-controls-failures/failure-qahxdstn/: growing footer leaves99B instead of100B required runway and apply safely refuses, shrinking footer retires2 instead of1 records, real owner changes output size and missing preview owner reaches history. R1453's safe refusal remains enforced throughout.
+- [x] **ADDRESSED / FIX** — move source/tail/render/permanent checks into one pure candidate function, preserve the three-value plan result and use explicit leaf/source/bootstrap context. Check candidates against actual UTF8 bytes, including changed count/ordinal/owner widths; enforce actual target or refuse. Remove duplicate pre-plan/re-read flow from apply mode and use shared descriptive output for preview/writer. Update all maintained API callers/self-controls and public example to explicit ownership. Preserve the permanent-status diagnostic through a dedicated ValueError subtype in the shared candidate path. Strengthen the vacuous >=0 self-control with an actually oversized synthetic10000B fixture and positive-cut/derived-target assertions; never alter a production cap.
+- [x] **NO REGRESSION / FOCUSED CHECK** — final canonical check_script_controls.py --run test_rotate_changelog.py consumes0:28 tests/.097s; canonical rotate_changelog.py --self-test consumes0:44 controls. Independent physical output comparisons cover footer growth/shrink/exact boundary, first safe cut, owner-length changes, read-only preview and first-bootstrap preview/apply equality. All existing source/body/old-notice/CRLF/tail/permanent status/ordinal/zero-one-record/refusal controls pass. Intermediate28/.104s and44 pass preceded the self-control improvement. Review then strengthens the candidate-status diagnostic assertion: actual28/.096s consumes1 because the shared path changed LEDGER-STATUS to LEDGER-ROTATION (target/script-controls-failures/failure-c4cck6o6/). A ValueError-compatible LedgerStatusError preserves the established diagnostic for both public entries. Final28/.097s and44 controls consume0; no implementation change follows these final checks.
+- [x] **ACTUAL ENTRY / PRESERVATION** — final source SHA256fbafdd4745327f0e6db1337efc8b20b029fa04e773c3450b64e5ae1df9509514. Retained R1452 public private-file plan/apply each return0, project49924B/retire6, and produce exactly the prior complete49924B output with the full permanent section unchanged; original preview49930B is corrected. Actual canonical read-only previews for changelog/dev-notes/live-status each consume native0 with empty stderr: projected86538/67021/49300B; headroom9462/8979/5700B meets derived8720/8720/4660B targets. All three live ledger hashes remain unchanged. Final receipts/streams/verification stay ignored at target/ledger-projection-final-accepted-t9n41p02/. Earlier target/ledger-projection-final-vzdywvkh/ and target/ledger-projection-accepted-use2qw5p/ precede the self-control and diagnostic refinements respectively.
+- [x] **LOCKSTEP / CLOSURE** — book build annex describes exact matching-input behavior, both explicit-owner commands and impossible-target/source refusals. Both October6 canonical records link this follow-through; remove the now-closed preview row from qualification-review's deferred table. Close projection parent and GENERATED dependency under this one canonical PEER record. PEER frontier returns to original terminal5; MEMORY/main execution returns to GENERATED notice3 after staged authored review, artifact/acceptance, book derivation, normal hooks, brief-clear and clean boundary. No other-repository/submodule write, off-volume output, memory-intensive job, live mutation or publication.
+- Commit: REASONBRAID-REPAIR-1454 (leaf PEER-COLLAB.4.4.6.4.3.4.3.4.5.4.3.1.2).

@@ -74,3 +74,8 @@ rotation when the actual rendered result misses its derived runway target.
 The source remains unchanged. That task record owns the focused checks; exact
 preview/cut selection follows separately. The R0736 boundary results remain
 historical.
+
+R1454 (`PEER-COLLAB.4.4.6.4.3.4.3.4.5.4.3.1.2`) completes exact preview and
+cut selection using the rendered new notice. Both public entries refuse when
+no cut can meet the derived target while preserving the newest record; the
+source, old-notice and permanent-section guards remain enforced.

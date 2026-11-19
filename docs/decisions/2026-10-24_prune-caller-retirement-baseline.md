@@ -19,6 +19,15 @@ outcomes and replay evidence below retain their historical identities.
 
 ## Scope and source
 
+The narrowed original now also regenerates directly with
+`admin_prune_recipe.py`, using the authored R0757 prefix and named DOC0298
+registration source. Current command and native-replay prerequisites are in
+`docs/tasks/artifacts/peer-collab/prune-baseline.md`. All660 original lines and
+26036 published diff bytes reproduce exactly with the old archive absent; six
+complete standalone Git states pass. Historical difflib framing is restored
+without changing payload. This qualifies source/mechanics only. The old archive
+is retained until its five consumers migrate under GENERATED-ARTIFACTS.3.2.3.3.9.
+
 The original R0747 source now regenerates from authored sources, without
 reading its 42,614-byte archive. Both prune setup entry points expose a
 `--source-only target/FRESH/source.json` mode, documented in
@@ -36,7 +45,7 @@ elide three known redundant path borrows. No request/assertion is weakened.
 
 The formatted temporary module is24646B/SHA256
 `5562cea422d6786227bda5b096229d329c35b67c75e6aba3991ec6a3a99fbc5f`.
-The new26036B narrowed archive has SHA256
+The historical26036B narrowed archive has SHA256
 `b943b62f1fe6c56ff02c361ec5acb9c7ee59bcc29c6791c02c4b60b81875c760`.
 Its public proof-copy replay qualifies before installation. The original518
 recorded runtime/direct inputs match named Git; candidate519 differs only by

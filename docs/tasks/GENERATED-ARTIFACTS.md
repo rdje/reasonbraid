@@ -486,12 +486,44 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     explicit in current book/canonical instructions.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3.3.9`
-  Status: `pending`
+  Status: `active`
   Goal: prune: Recover DOC0299 prune source/registration and all current setup/freeze/identity/repair consumers: prune_baseline_setup/from_git, prune_source_identity, prune_repair_prepare and prune_adjacent_freeze. Split actual closure before edits if necessary.
   Acceptance: exact source-driven cold regeneration/mechanics with stored diff
     absent; unique authored inputs preserved, active consumers no longer read
     generated patch blobs, affected controls pass and native replay limits remain
     explicit in current book/canonical instructions.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.3.9.1`
+  Status: `done`
+  Goal: Recover the original DOC0299 authored prune prefix and its historical difflib header shape from R0757. Retain the archive until readers and writers migrate.
+  Acceptance: archive-absent exact source/raw/published reconstruction and six complete source/extent states; focused source/format controls; current usage and limits recorded.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.3.9.2`
+  Status: `pending`
+  Goal: Replace prune_source_identity's historical generated-blob dependency with regenerated controls while preserving its narrow original/repaired source contract and eight faults.
+  Acceptance: explicit named-Git-pair mode passes with archive absent, current-checkout scope remains narrow, failure receipts remain unqualified, no new native-runtime claim.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.3.9.3`
+  Status: `pending`
+  Goal: Route both prune setup variants' generated patch and expected-result output to ignored target storage; exercise the actual archive writer through source-only preparation and preserve its exact source/projection contract.
+  Acceptance: both current entry points reproduce the exact archive/module without source-path outputs, output paths are relative/fresh, historical full-run prerequisites and deferred oracle-input classification remain explicit.
+  Defect: P1 owned/fix here — both legacy initializers still write their generated patch and result map beneath docs/tasks/artifacts; source-only reader migration did not repair these output destinations.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.3.9.4`
+  Status: `pending`
+  Goal: Replace prune_repair_prepare's specific prune-archive blob retrieval with source reconstruction and provide focused current preparation without unavailable old native evidence.
+  Acceptance: actual archive/source preparation passes with old patch absent; fresh full-bank/native prerequisites remain explicit and separately owned; no fabricated historical result or source-path output.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.3.9.5`
+  Status: `pending`
+  Goal: Migrate prune_adjacent_freeze's prune-archive custody entry and generated manifest destination to source reconstruction/ignored storage while retaining the qualified population boundary.
+  Acceptance: focused archive-entry/source preparation and negative custody controls pass without old patch; full eleven-suite replay and other historical-input restoration remain honestly deferred.
+  Defect: P1 owned/fix here — adjacent freeze still opens the generated expected-result manifest under the tracked source directory.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.3.9.6`
+  Status: `pending`
+  Goal: Untrack/ignore the prune patch after all five named setup/identity/repair/freeze consumers migrate, and close its producer/consumer ownership closure.
+  Acceptance: permanent archive absence through actual maintained source-only entry points; current docs/ignore rules and parent/frontier agree; no unavailable historical replay claim.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3.3.10`
   Status: `pending`
@@ -634,7 +666,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.3.2.3.3.9` | `pending` | Inspect/split prune producer and current consumer dependencies before edits. |
+| 1 | `GENERATED-ARTIFACTS.3.2.3.3.9.2` | `pending` | Migrate the prune source checker to regenerated controls and an explicit named source pair. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -1203,3 +1235,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION / FOCUSED CHECK** — canonical check_script_controls --run test_admin_duplicate_replay_recipe.py consumes0/five tests OK:723 lines/27391B full golden fingerprint/four orders/structured observations/reservation fields, exactly three restored borrows and27388B promoted prefix, missing/duplicate boundary or changed-site refusals, actual source-pair checks/eight faults, explicit CLI/bad arguments, source-failure receipt despite successful mechanics and no overwrite. Actual canonical recipe CLI with archive absent consumes0: all28981 published bytes SHA256893e1f2e1933e3e7f9746708f795e5c92addee1d8f42da203658f00f383c47a3 equal the HEAD-verified original; raw28982B SHA2567061b08ea6268fd905cc0635f09c578f38992da111a4e7da43ec5d5329e5196f has one additional context space. All six native Git exits0 verify72338B original/72435B expanded suite and27391B module, including deletion/recreation. Actual checker --from-git CLI with archive absent consumes0/refuses8 faults and preserves8717B body SHA256c77ac937d8a736fd24589e03f137fcc4446d4caa5c0ba65da41ee31dea5d3ebf,27391B original SHA256abc65b60c4f81264f4a34a0c26a4e690090a392d4fd86e30a75535e94f3c6d19 and27388B promoted SHA256a753fe2cc67c85f0b1a98d35da663c2472d087340a0ecd25a49cb24a4044b1e8, exactly3 borrows. No crates diff. Complete actual commands/results/receipts: target/duplicate-replay-migration-lrqpppez/native.json, baseline.json and identity.json. No implementation edit follows these checks.
 - [x] **LOCKSTEP / CUSTODY** — tree/index and MEMORY advance to .3.2.3.3.9, whose actual producer/consumer dependencies must be split before edits. No maintained Python reader names/reads the retired duplicate archive. All original/output diffs/source images/receipts/logs remain ignored on this volume. No memory-intensive job, PG, VM or provider work; all own children consumed. Mandatory staged review/artifact/hooks/brief-clear boundary precedes prune closure.
 - Commit: REASONBRAID-POLICY-0038 (leaf GENERATED-ARTIFACTS.3.2.3.3.8).
+
+
+## Change record — GENERATED-ARTIFACTS.3.2.3.3.9.1
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0039 | Recover the original prune source and publisher framing
+- Behavior: Split the five-consumer prune closure into six leaves before edits. Recover the original660-line/four-case R0757 prefix against DOC0298 and reproduce the original difflib header shape. Keep the old archive unchanged until all five consumers migrate; current book/canonical instructions use source regeneration.
+- Limits: Source/mechanics only; no Rust compilation, PostgreSQL, production mutation or new runtime qualification. Original82 passes/two desired failures and repaired/adjacent results remain historical. Five tracked patches and remaining consumer/artifact/history repair stay owned. No publication/history rewrite.
+- Documentation: current
+- [x] **REPRODUCE / ROOT CAUSE** — the complete24646-byte original module is an unchanged prefix of authored R0757 before later Shared-holder controls. Its publisher used Python difflib, omitting both native index lines and hunk function-context suffixes; source payload and one historical blank-context normalization remain exact. Existing consumers still read/write the narrow archive; .9.2 through .9.6 own their migration and removal. Both setup writers and adjacent manifest writer have P1 source-path-output defects scheduled before removal.
+- [x] **FIX / ADDRESSED** — admin_prune_recipe.py guards the unique source boundary and known two-file/index/hunk framing, then uses six complete source/extent states. Preserve original structured readbacks, retention/deletion assertions and all four orders. Keep the archive for consumer continuity; document current fresh ignored output usage and historical native prerequisites.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical check_script_controls --run test_admin_prune_recipe.py consumes0/three tests OK:660-line golden source identity, four original orders/structured observations/retained row and delivered deletion assertions, changed/ambiguous boundary refusals, framing-only payload preservation and unknown index/hunk refusal. First control incorrectly assumed the fixture contained the independent reader's cutoff check; retained failure-tmbi6a0p and corrected the control to the actual fixture assertions. Actual canonical recipe CLI with archive physically absent consumes0: all26036 published bytes SHA256b943b62f1fe6c56ff02c361ec5acb9c7ee59bcc29c6791c02c4b60b81875c760 equal the HEAD-verified original; raw26037B SHA256cd9904527c08e9bf4df39c60b3cdaa7cdf7c468da395b398c3ad7a3147b92bb9 retains one extra context space. All six native Git exits0 verify complete original/expanded suite and24646B module SHA2565562cea422d6786227bda5b096229d329c35b67c75e6aba3991ec6a3a99fbc5f, including deletion/recreation. Complete commands/results/receipts: target/prune-recipe-migration-abfdo9n_/native.json and baseline.json. Restore the existing archive byte-exact after this cold check. No implementation edit follows these checks.
+- [x] **LOCKSTEP / CUSTODY** — tree/index and MEMORY advance to .3.2.3.3.9.2. All source images/output diffs/receipts/logs remain ignored on this volume; the existing archive is unchanged. No memory-intensive job, PG, VM or provider work; all own children consumed. Mandatory staged review/artifact/hooks/brief-clear boundary precedes checker migration.
+- Commit: REASONBRAID-POLICY-0039 (leaf GENERATED-ARTIFACTS.3.2.3.3.9.1).

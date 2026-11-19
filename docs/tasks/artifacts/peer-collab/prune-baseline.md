@@ -12,18 +12,32 @@ quarantined row to retain. No node dispatch, provider, journal or billing result
 is established. The original's two unsafe orders are expected failures, not a
 qualified repair.
 
-The narrowed producer is
-`docs/tasks/artifacts/peer-collab/admin_prune_retirement_baseline.patch`.
-Apply only at the named original in an owned workspace of this same project,
-after committing the current task. Never apply it over later promoted controls.
-Retrieve the archived artifact before selecting that original:
+Recover the narrowed producer directly from the authored R0757 fixture and
+DOC0298 registration source in the current checkout:
 
 ```bash
-git apply --check docs/tasks/artifacts/peer-collab/admin_prune_retirement_baseline.patch
-git apply docs/tasks/artifacts/peer-collab/admin_prune_retirement_baseline.patch
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/admin_prune_recipe.py target/FRESH-prune-recipe/baseline.patch
+```
+
+The recipe keeps the exact original660-line prefix and excludes only later
+Shared-holder controls. It reproduces the original26036-byte published diff,
+including the historical difflib headers, and verifies six complete source/extent
+states through standalone Git apply/reverse operations. Fresh ignored patch and
+receipt paths refuse overwrite. This is source/mechanics verification only;
+no Rust compilation, PostgreSQL or new runtime qualification is established.
+The old tracked archive remains temporarily for the five consumers migrating
+under GENERATED-ARTIFACTS.3.2.3.3.9; the recipe does not read it.
+
+Apply the regenerated patch only at the named original in an owned workspace of
+this same project, after committing the current task. Never apply it over later
+promoted controls. Retain the output when selecting the named original:
+
+```bash
+git apply --check target/FRESH-prune-recipe/baseline.patch
+git apply target/FRESH-prune-recipe/baseline.patch
 RB_DEMO=0 bash scripts/run_pg_tests.sh administrative_effects
-git apply --reverse --check docs/tasks/artifacts/peer-collab/admin_prune_retirement_baseline.patch
-git apply --reverse docs/tasks/artifacts/peer-collab/admin_prune_retirement_baseline.patch
+git apply --reverse --check target/FRESH-prune-recipe/baseline.patch
+git apply --reverse target/FRESH-prune-recipe/baseline.patch
 ```
 
 Consume the public runner and preserve its complete raw logs and stopped failed

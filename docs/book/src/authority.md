@@ -1677,11 +1677,23 @@ returns `403` without admission, effect or target change. These results qualify
 the original defect; they do not qualify the caller repair.
 
 The complete 84-test baseline has 82 passes and those two expected failures,
-with no ignores, filters or warnings. Its temporary Rust controls are archived
-and all 518 original recorded inputs are restored. This stored inbox fixture
+with no ignores, filters or warnings. Its temporary Rust controls regenerate
+from authored source; all 518 original recorded inputs were restored. This stored inbox fixture
 establishes no runnable dispatch, provider, journal or billing outcome.
 
-Prepare those original four controls from authored source:
+Regenerate the exact original660-line module and26036-byte published patch:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/admin_prune_recipe.py target/FRESH-prune-recipe/baseline.patch
+```
+
+The recipe selects the unchanged R0757 prefix before later Shared-holder cases
+and the DOC0298 registration source. It restores the original difflib headers
+and verifies six complete Git states without reading the old archive. That
+archive is temporarily retained until its five consumers migrate. This command
+qualifies source/mechanics only, with no new Rust or PostgreSQL result.
+
+Alternatively, prepare those four controls through the original projection:
 
 ```bash
 python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_baseline_setup_from_git.py --source-only target/FRESH-prune-source/source.json

@@ -114,8 +114,17 @@ Before this run, retained R0747 states qualify the reader's live/fresh positives
 and two intended refusals. Thirteen copied state mutations and three synthetic
 protocol faults are refused. The synthetic77-outcome parser fixture is not a
 new native run. A pre-completion qualifier invocation refuses hypothetical101
-without a completed result. The tracked expected-results JSON freezes this
-original checkpoint; a repaired checkpoint needs its own reviewed population.
+without a completed result. The duplicate-original source profile now regenerates
+this checkpoint's77 names and exact5844 serialized bytes, retaining both authored
+failure judgments and prior-then-new ordering. The derived catalog is untracked
+and ignored. Fresh paired target custody checks13 producer sources, named DOC0292
+membership/fixture rules, complete data identity and canonical self bytes. The
+documented retained-reader command verifies that receipt and the unchanged
+reader hash before qualifying both positives and both unsafe-original states
+with desired refusals. Actual catalog-absent production/readback passes;
+damaged data/self receipt refuses. This establishes no new PG execution or full
+current bank/closure signoff. A repaired checkpoint keeps its own reviewed
+population and all-pass rule. Invocation and limits are in the artifact README.
 
 Complete747687B command output, SHA256
 `2959304419970fabfedbfe8444e001b5d092e573a18e8360711acdffab3aa90c`,
@@ -170,7 +179,8 @@ Neither source-check mode promotes a new native result. Six
 copied-output faults also refuse through the unchanged reader; neither set is
 additional native tests. All508 source/runtime inputs and19 historical producers
 remain exact. The separate repaired fixture freezes80 names; the original77
-fixture,28981B patch and reader remain unchanged.
+population now regenerates from source with its judgments unchanged. The
+28981B patch regenerates separately and the reader remains unchanged.
 
 Complete751092B raw output, SHA256
 `7dacf92f71b0e31582d2e4fa96a8e96b9d1cd1763d244420643dcf0ad22793f7`,

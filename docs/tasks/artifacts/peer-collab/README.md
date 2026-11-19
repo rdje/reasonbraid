@@ -1067,27 +1067,50 @@ all73 prior names passing, no ignored/filtered cases. Its existing native
 qualification and the repaired ordinary suite remain distinct from these
 source-only receipts.
 
-`duplicate_replay_baseline_expected_results.json` freezes all77 original
-outcomes. `duplicate_replay_readbacks.py` checks the four structured snapshots,
+The `duplicate-original` source profile regenerates all77 original outcomes
+from named DOC0292 sources and the authored four-case fixture. Its explicit
+judgments preserve the queued/earlier-action failures, prior-then-new ordering
+and all5844 original serialized bytes. The derived catalog is untracked/ignored.
+`duplicate_replay_readbacks.py` checks the four structured snapshots,
 including complete unknown/fresh holds, finite dimensions, reference window,
 payload/cursor, authority/receipt and decision clocks. A repaired checkpoint
-needs a different reviewed outcome population; this fixture is not a live count.
+needs a different reviewed outcome population; this profile is not a live count.
 The reader's13 copied state mutations and three synthetic protocol faults are
 reader controls, not additional native tests. No provider, journal or billing
 result is inferred from these stored fixtures.
 
-For the retained original output:
+Prepare fresh source custody without a native input:
 
-```python
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/expected_registry_sources.py duplicate-original target/FRESH-duplicate-original/expected.json
+```
+
+Thirteen producer sources plus paired data/receipt bind15 files. Readback
+recomputes the named source population and authored judgments, authenticates
+complete data/canonical self bytes and refuses changed source/provenance or
+existing destinations. The receipt records `native_qualification:false`.
+
+For the retained original output, verify that receipt and the unchanged reader:
+
+```bash
+python3 -B scripts/project_env.py python3 -B - target/peer_duplicate_replay_r0756/command-1.log target/FRESH-duplicate-original/expected.receipt.json <<'PY'
+import hashlib
 import json
 from pathlib import Path
 import runpy
+import sys
 
-base = Path('docs/tasks/artifacts/peer-collab')
-reader = runpy.run_path(str(base / 'duplicate_replay_readbacks.py'))
-expected = json.loads((base / 'duplicate_replay_baseline_expected_results.json').read_text())
-result = reader['native'](
-    Path('target/peer_duplicate_replay_r0756/command-1.log'), expected)
+ROOT = Path.cwd()
+base = ROOT / 'docs/tasks/artifacts/peer-collab'
+sys.path.insert(0, str(base))
+import expected_registry_sources as registries
+
+source = json.loads(Path(sys.argv[2]).read_text())
+expected = registries.verified(ROOT, source, 'duplicate-original')
+reader_path = base / 'duplicate_replay_readbacks.py'
+assert hashlib.sha256(reader_path.read_bytes()).hexdigest() == 'ee73c24d26c8a763de109fb23b42755f7f43ef998e969d91984a635c9b928041'
+reader = runpy.run_path(str(reader_path))
+result = reader['native'](Path(sys.argv[1]), expected)
 for row in result['readbacks']:
     if row['order'] in ('Live', 'FreshRetired'):
         reader['desired'](row)
@@ -1099,7 +1122,14 @@ for row in result['readbacks']:
             print(row['order'], 'desired contract refused on original')
         else:
             raise AssertionError('the named original race was not reproduced')
+print(result['summary'], 'two positives and two unsafe-original readbacks qualified')
+PY
 ```
+
+These source/input and retained-readback commands start no PostgreSQL process
+and establish no new native outcome or full current bank/source/closure signoff.
+Keep the old native custody immutable; historical build/native replay remains
+separately owned. The repaired80-name profile has a distinct all-pass rule.
 
 All507 original inputs are restored after six public replay operations, and the
 temporary Rust module is absent. Complete local custody remains under

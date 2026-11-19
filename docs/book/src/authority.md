@@ -1693,6 +1693,22 @@ original/promoted prefixes while refusing eight copied-source faults. The
 archive is untracked; ignored receipts qualify historical source/mechanics,
 with no new Rust/PostgreSQL result or qualification of later retry changes.
 
+Reconstruct the original baseline's expected outcomes separately:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/expected_registry_sources.py duplicate-original target/FRESH-duplicate-original/expected.json
+```
+
+The source recipe preserves all77 names, both authored race failures, original
+prior-then-new order and5844 serialized bytes. Thirteen current producer sources
+and paired data/receipt bind15 files; the derived catalog is untracked/ignored.
+The method guide verifies this receipt and the unchanged reader hash before
+checking retained raw output. Both positive states and both actual unsafe states
+qualify, then the desired contract refuses the latter two as intended. Damaged
+data or self receipt refuses. These checked source/retained readbacks supply no
+new native result or current full-bank/closure signoff. The repaired80-name
+population remains a separate all-pass profile.
+
 The fixture uses a finite ceiling and explicitly marks one stored reservation
 as an unknown outcome. It invokes no provider or node journal and establishes
 no billing result. Reproduction, original source and native closure:

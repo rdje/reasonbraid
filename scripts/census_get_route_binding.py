@@ -144,7 +144,7 @@ def read(path: Path) -> str:
     return path.read_text(encoding="utf-8")
 
 
-def tenant_dimensioned_tables() -> dict[str, bool]:
+def tenant_dimensioned_tables(source=None) -> dict[str, bool]:
     """Every migrated table → does it carry a tenant column AT ALL?
 
     ⭐ THE FACT THAT SEPARATES A LEAK FROM A DESIGN, and the one a predicate scan
@@ -156,8 +156,9 @@ def tenant_dimensioned_tables() -> dict[str, bool]:
     `inspect_call`'s false positive, 22 times over.
     """
     tables: dict[str, bool] = {}
-    for path in sorted((ROOT / "migrations").glob("*.sql")):
-        text = read(path)
+    paths = source.migrations() if source is not None else sorted((ROOT / "migrations").glob("*.sql"))
+    for path in paths:
+        text = source.read(path) if source is not None else read(path)
         # 🔴 THE SCHEMA QUALIFIER IS OPTIONAL AND FOUR TABLES USE IT.
         # Without `(?:public\.)?` this pattern matched none of
         # `CREATE TABLE public.site_audit`, `…site_authority_guard`,

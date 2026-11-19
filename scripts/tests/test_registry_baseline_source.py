@@ -1,0 +1,175 @@
+"""Controls for registry_baseline_source.py and the historical input seams in
+census_registry_read_reach.py, census_shared_registry_writes.py and
+census_get_route_binding.py. These execute no historical Python or native work.
+"""
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'scripts'))
+import registry_baseline_source as baseline
+import census_registry_read_reach as reads
+import census_shared_registry_writes as writes
+
+
+class RegistryBaselineSource(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        original_read = Path.read_text
+        original_git = subprocess.check_output
+        cls.commands = []
+
+        def read_text(path, *args, **kwargs):
+            if path.suffix in ('.rs', '.sql', '.tsv'):
+                raise AssertionError('historical rows must not read worktree data or stored baselines')
+            return original_read(path, *args, **kwargs)
+
+        def git(command, *args, **kwargs):
+            cls.commands.append(command)
+            return original_git(command, *args, **kwargs)
+
+        with mock.patch.object(Path, 'read_text', read_text), mock.patch.object(subprocess, 'check_output', git):
+            cls.fixed = {profile: baseline.rows(profile) for profile in baseline.PROFILES}
+
+    def test_fixed_epochs_retain_adjudicated_populations_without_artifact_reads(self):
+        self.assertEqual(len(self.fixed['read']), 31)
+        self.assertEqual(len(self.fixed['write']), 44)
+        read_rows = {row.split('\t')[0]: row.split('\t')[1:] for row in self.fixed['read']}
+        self.assertEqual(read_rows['quota_events'], ['quota_events→usage_quotas', 'check_in_tx!'])
+        self.assertIn('revalidate_window!', read_rows['node_leases'][1].split(','))
+        self.assertNotIn('revalidate!', read_rows['node_leases'][1].split(','))
+        self.assertIn('POST /v1/admin/mailbox/handle-grants\tsite authority\tsite_audit\twalk', self.fixed['write'])
+        precise = [row.split('\t') for row in self.fixed['write'] if row.endswith('\twalk')]
+        self.assertEqual(len(precise), 23)
+        self.assertEqual(sum(row[1] == 'identity only' for row in precise), 9)
+        self.assertTrue(self.commands)
+        self.assertFalse(any('.tsv' in str(command) for command in self.commands))
+        self.assertTrue(all(command[1] in ('rev-parse', 'log', 'ls-tree', 'cat-file')
+                            for command in self.commands))
+
+    def test_source_membership_modes_and_every_byte_are_bound(self):
+        entries = [('migrations/one.sql', '100644', b'CREATE TABLE x (id int);')]
+        original = baseline.identity(entries)
+        for changed in (
+                [], entries + [('migrations/two.sql', '100644', b'')],
+                [('migrations/other.sql', *entries[0][1:])],
+                [(entries[0][0], '100755', entries[0][2])],
+                [(entries[0][0], entries[0][1], entries[0][2] + b' ')],
+        ):
+            self.assertNotEqual(baseline.identity(changed), original)
+
+    def test_full_subject_missing_duplicate_malformed_and_shallow_refuse(self):
+        subject = baseline.PROFILES['read']['subject']
+        record = '0' * 40 + '\0' + subject + ' named source\n'
+        for response in ('', record + record, 'bad\0' + subject + ' invalid\n',
+                         '0' * 40 + '\0' + subject.replace('1130', '11300') + ' unrelated\n'):
+            with self.subTest(response=response), mock.patch.object(
+                    subprocess, 'check_output', side_effect=[b'false\n', response]), \
+                    self.assertRaisesRegex(ValueError, 'one complete adjudicated'):
+                baseline.resolve(ROOT, subject)
+        with mock.patch.object(subprocess, 'check_output', return_value=b'true\n'), \
+                self.assertRaisesRegex(ValueError, 'full Git history'):
+            baseline.resolve(ROOT, subject)
+
+    def test_git_input_refuses_links_missing_population_and_damaged_objects(self):
+        revision, oid = '0' * 40, '1' * 40
+        name, body = 'migrations/probe.sql', b'CREATE TABLE probe (id int);'
+        tree = f'100644 blob {oid}\t{name}\0'.encode()
+        packed = f'{oid} blob {len(body)}\n'.encode() + body + b'\n'
+        with mock.patch.object(subprocess, 'check_output', side_effect=[tree, packed]):
+            source = baseline.SourceTree(ROOT, revision)
+        self.assertEqual(source.read(name), body.decode())
+        with self.assertRaises(TypeError):
+            source._contents[name] = 'altered'
+        for damaged in (b'', packed[:-1], packed + b'extra', packed.replace(b' blob ', b' tree ', 1)):
+            with self.subTest(damaged=damaged), mock.patch.object(
+                    subprocess, 'check_output', side_effect=[tree, damaged]), self.assertRaises((ValueError, IndexError)):
+                baseline.SourceTree(ROOT, revision)
+        for damaged in (b'', tree + tree, tree.replace(b'100644', b'120000'),
+                        tree.replace(b'100644 blob', b'160000 commit'),
+                        tree.replace(b'migrations/probe.sql', b'migrations/../probe.sql')):
+            with self.subTest(tree=damaged), mock.patch.object(subprocess, 'check_output', return_value=damaged), \
+                    self.assertRaises(ValueError):
+                baseline.SourceTree(ROOT, revision)
+        with self.assertRaisesRegex(ValueError, 'unavailable'):
+            source.read('migrations/missing.sql')
+
+    def test_changed_source_identity_refuses_before_detector_execution(self):
+        source = mock.Mock(sha256='changed')
+        with mock.patch.object(baseline, 'resolve', return_value='0' * 40), \
+                mock.patch.object(baseline, 'SourceTree', return_value=source), \
+                mock.patch.object(reads, 'collect') as collect, \
+                self.assertRaisesRegex(ValueError, 'source identity changed'):
+            baseline.rows('read')
+        collect.assert_not_called()
+
+    def test_changed_or_missing_detector_refuses_before_historical_Git(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / 'target', prefix='registry-detector-fault-') as directory:
+            root = Path(directory)
+            for name in baseline.RULES:
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes((ROOT / name).read_bytes())
+            self.assertEqual(baseline.rules_identity(root), baseline.RULES_SHA256)
+            path = root / baseline.RULES[0]
+            path.write_bytes(path.read_bytes() + b'\n# changed detector\n')
+            with mock.patch.object(subprocess, 'check_output') as git, \
+                    self.assertRaisesRegex(ValueError, 'detector identity changed'):
+                baseline.rows('read', root)
+            git.assert_not_called()
+            path.unlink()
+            with self.assertRaisesRegex(ValueError, 'regular reviewed'):
+                baseline.rows('read', root)
+            path.symlink_to(ROOT / baseline.RULES[0])
+            with self.assertRaisesRegex(ValueError, 'regular reviewed'):
+                baseline.rows('read', root)
+
+    def test_source_pathspecs_match_native_Git_including_nested_paths(self):
+        revision = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
+        source = baseline.SourceTree(ROOT, revision)
+        for pathspec in ('crates', 'crates/*/src/*.rs', 'crates/*/src/**/*.rs'):
+            actual = subprocess.check_output(['git', 'ls-files', pathspec], cwd=ROOT, text=True).splitlines()
+            self.assertEqual(source.tracked(pathspec), [name for name in actual if baseline.selected(name)])
+        self.assertTrue(any('/tests/' in name for name in source.server_files()))
+
+    def test_explicit_candidate_read_cannot_change_fixed_source_or_baseline(self):
+        rule = baseline.PROFILES['read']
+        source = baseline.SourceTree(ROOT, baseline.resolve(ROOT, rule['subject']))
+        old_read = source.read
+        before = reads.readers({'workflow_profiles'}, source)
+        self.assertFalse(any(row['fn'] == 'baseline_probe' for row in before['workflow_profiles']))
+        name = 'crates/reasonbraid-server/src/workflows.rs'
+        added = '\npub async fn baseline_probe() { sqlx::query("SELECT profile_id FROM workflow_profiles"); }\n'
+        with mock.patch.object(source, 'read', side_effect=lambda path: old_read(path) + (added if str(path) == name else '')):
+            changed = reads.readers({'workflow_profiles'}, source)
+        self.assertTrue(any(row['fn'] == 'baseline_probe' for row in changed['workflow_profiles']))
+        self.assertEqual(source.sha256, rule['sources_sha256'])
+        self.assertEqual(reads.readers({'workflow_profiles'}, source), before)
+        self.assertFalse(any('baseline_probe' in row for row in self.fixed['read']))
+
+    def test_explicit_historical_module_namespace_keeps_precise_and_unresolved_arms(self):
+        class Sources:
+            files = {
+                'crates/reasonbraid-server/src/child.rs': 'async fn core() { sqlx::query("UPDATE root_table SET x = 1"); }',
+                'crates/reasonbraid-server/src/api/child.rs': 'async fn core() { sqlx::query("UPDATE other_table SET x = 1"); }',
+            }
+            def server_files(self):
+                return tuple(self.files)
+            def read(self, name):
+                return self.files[name]
+        source = Sources()
+        qualified = 'async fn handler() { crate::child::core(); }'
+        bare = 'async fn handler() { child::core(); }'
+        self.assertEqual(writes.tables_written(qualified, 'handler', source)[0], {'root_table'})
+        self.assertEqual(writes.modules_reached(qualified, 'handler', source), {'crate::child'})
+        tables, _, _, unresolved = writes.tables_written(bare, 'handler', source)
+        self.assertEqual(tables, set())
+        self.assertIn('child::core', unresolved)
+
+
+if __name__ == '__main__':
+    unittest.main()

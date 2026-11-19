@@ -91,11 +91,12 @@ WRITE_VERB = re.compile(
 MUTATING_METHOD = re.compile(r"\b(post|put|patch|delete)\s*\(", re.IGNORECASE)
 
 
-def registered_routes() -> list[tuple[str, str, str, str]]:
+def registered_routes(source=None) -> list[tuple[str, str, str, str]]:
     """`(file, path, methods, handler)` for every product route registration."""
     out: list[tuple[str, str, str, str]] = []
-    for path in RB.tracked("crates/*/src/*.rs") + RB.tracked("crates/*/src/**/*.rs"):
-        text = RB.read(ROOT / path)
+    tracked = source.tracked if source is not None else RB.tracked
+    for path in tracked("crates/*/src/*.rs") + tracked("crates/*/src/**/*.rs"):
+        text = source.read(path) if source is not None else RB.read(ROOT / path)
         if ".route(" not in text:
             continue
         for route, methods, _offset in RB.route_registrations(text):
@@ -143,7 +144,17 @@ def _aliases(text: str) -> dict[str, str]:
 
 
 @lru_cache(maxsize=None)
-def _module_text(module: str) -> str | None:
+def _module_text(module: str, source=None) -> str | None:
+    if source is not None:
+        paths = source.server_files()
+        if "::" in module:
+            relative = module.removeprefix("crate::").replace("::", "/")
+            prefix = "crates/reasonbraid-server/src/" + relative
+            candidates = [path for path in (prefix + ".rs", prefix + "/mod.rs") if path in paths]
+        else:
+            candidates = [path for path in paths
+                          if path.endswith("/" + module + ".rs") or path.endswith("/" + module + "/mod.rs")]
+        return source.read(candidates[0]) if len(candidates) == 1 else None
     if "::" in module:
         relative = module.removeprefix("crate::").replace("::", "/")
         candidates = [p for p in (SRC / f"{relative}.rs", SRC / relative / "mod.rs") if p.is_file()]
@@ -230,7 +241,7 @@ def sql_of(body: str) -> str:
     return "\n".join(sql_literals(body))
 
 
-def tables_written(text: str, handler: str) -> tuple[set[str], set[str], bool, set[str]]:
+def tables_written(text: str, handler: str, source=None) -> tuple[set[str], set[str], bool, set[str]]:
     """`(tables written, delegates followed, hit the depth bound, delegates unresolved)`.
 
     🔴 THE WALK IS TRANSITIVE ACROSS MODULE BOUNDARIES, and that is not a
@@ -258,7 +269,7 @@ def tables_written(text: str, handler: str) -> tuple[set[str], set[str], bool, s
         if (module, name) in seen:
             continue
         seen.add((module, name))
-        body_text = text if module == "" else _module_text(module)
+        body_text = text if module == "" else _module_text(module, source)
         if body_text is None:
             continue
         fn_text = RB.function_body(body_text, name)
@@ -279,7 +290,7 @@ def tables_written(text: str, handler: str) -> tuple[set[str], set[str], bool, s
                 frontier.append((module, callee, depth))
             elif callee in imported:
                 target, fn = imported[callee]
-                if _module_text(target) is None:
+                if _module_text(target, source) is None:
                     unresolved.add(f"{target}::{fn}")
                 else:
                     followed.add(f"{target}::{fn}")
@@ -288,7 +299,7 @@ def tables_written(text: str, handler: str) -> tuple[set[str], set[str], bool, s
             if "::" not in delegate:
                 continue
             next_module, fn = _delegate_module(delegate, alias)
-            if _module_text(next_module) is None:
+            if _module_text(next_module, source) is None:
                 # ⛔ NAMED, never dropped. A delegate whose module this
                 # instrument cannot open is the reason a verdict is unsafe, and
                 # the caller decides what to do with that — the walk does not
@@ -301,7 +312,7 @@ def tables_written(text: str, handler: str) -> tuple[set[str], set[str], bool, s
 
 
 @lru_cache(maxsize=1)
-def admission_by_route() -> dict[str, str]:
+def admission_by_route(source=None) -> dict[str, str]:
     """`route -> admission class`, from the THIRD instrument rather than a fourth.
 
     ⭐ `scripts/census_admission_paths.py` already answers *how is this caller
@@ -331,14 +342,15 @@ def admission_by_route() -> dict[str, str]:
     spec.loader.exec_module(module)
     covered = module.SOURCE
     out: dict[str, str] = {}
-    text = RB.read(ROOT / covered)
-    for row in module.classify(text):
+    text = source.read(covered) if source is not None else RB.read(ROOT / covered)
+    sources = module.api_sources(text, source.get) if source is not None else None
+    for row in module.classify(text, sources):
         out[row["route"]] = row["gate"]
     return out
 
 
 @lru_cache(maxsize=1)
-def module_write_map() -> dict[str, set[str]]:
+def module_write_map(source=None) -> dict[str, set[str]]:
     """`module -> every table any function in it writes` — the SECOND ARM.
 
     ⭐ A DIFFERENT QUESTION FROM THE WALK'S, DELIBERATELY. The walk follows
@@ -359,16 +371,18 @@ def module_write_map() -> dict[str, set[str]]:
     can say which one this route's statement named.
     """
     out: dict[str, set[str]] = {}
-    for path in sorted(SRC.rglob("*.rs")):
+    paths = [Path(path) for path in source.server_files()] if source is not None else sorted(SRC.rglob("*.rs"))
+    for path in paths:
         module = path.stem if path.name != "mod.rs" else path.parent.name
         tables = out.setdefault(module, set())
-        for literal in sql_literals(RB.read(path)):
+        text = source.read(path.as_posix()) if source is not None else RB.read(path)
+        for literal in sql_literals(text):
             for _verb, table in WRITE_VERB.findall(literal):
                 tables.add(table.lower())
     return out
 
 
-def modules_reached(text: str, handler: str) -> set[str]:
+def modules_reached(text: str, handler: str, source=None) -> set[str]:
     """Every module the handler's call graph touches, however shallowly."""
     reached: set[str] = set()
     frontier: list[tuple[str, str, int]] = [("", handler, 0)]
@@ -378,7 +392,7 @@ def modules_reached(text: str, handler: str) -> set[str]:
         if (module, name) in seen or depth > MAX_DEPTH:
             continue
         seen.add((module, name))
-        body_text = text if module == "" else _module_text(module)
+        body_text = text if module == "" else _module_text(module, source)
         if body_text is None:
             continue
         fn_text = RB.function_body(body_text, name)
@@ -393,14 +407,14 @@ def modules_reached(text: str, handler: str) -> set[str]:
                 frontier.append((module, callee, depth))
             elif callee in imported:
                 target, fn = imported[callee]
-                if _module_text(target) is not None:
+                if _module_text(target, source) is not None:
                     reached.add(target)
                     frontier.append((target, fn, depth + 1))
         for delegate in RB.DELEGATE.findall(body):
             if "::" not in delegate:
                 continue
             target, fn = _delegate_module(delegate, alias)
-            if _module_text(target) is not None:
+            if _module_text(target, source) is not None:
                 reached.add(target)
                 frontier.append((target, fn, depth + 1))
     return reached
@@ -426,35 +440,35 @@ def verdict_for(site: list[str], tenant: list[str], unknown: list[str]) -> str:
 
 
 @lru_cache(maxsize=1)
-def _collect_cached() -> tuple:
-    return tuple(json.dumps(r, sort_keys=True) for r in _collect())
+def _collect_cached(source=None) -> tuple:
+    return tuple(json.dumps(r, sort_keys=True) for r in _collect(source))
 
 
-def collect() -> list[dict[str, object]]:
+def collect(source=None) -> list[dict[str, object]]:
     """The census. ⭐ Memoized: every arm of the self-test wants it, and
     each call walks the whole source tree — three calls cost more than the
     doctrine enforcer it runs inside (`SIGNOFF-REPAIR.11.5`: a gate people
     route around is a gate that lies)."""
-    return [json.loads(r) for r in _collect_cached()]
+    return [json.loads(r) for r in _collect_cached(source)]
 
 
-def _collect() -> list[dict[str, object]]:
-    dimensioned = RB.tenant_dimensioned_tables()
-    writes_by_module = module_write_map()
-    admission = admission_by_route()
+def _collect(source=None) -> list[dict[str, object]]:
+    dimensioned = RB.tenant_dimensioned_tables(source)
+    writes_by_module = module_write_map(source)
+    admission = admission_by_route(source)
     rows: list[dict[str, object]] = []
     cache: dict[str, str] = {}
-    for path, route, method, handler in registered_routes():
+    for path, route, method, handler in registered_routes(source):
         if method == "get":
             continue
-        text = cache.setdefault(path, RB.read(ROOT / path))
-        tables, followed, truncated, unresolved = tables_written(text, handler)
+        text = cache.setdefault(path, source.read(path) if source is not None else RB.read(ROOT / path))
+        tables, followed, truncated, unresolved = tables_written(text, handler, source)
         arm = "walk"
         if not tables:
             # The walk saw nothing. Fall back to the sound over-approximation
             # and SAY which arm answered, so no reader mistakes a widened reach
             # for a statement this route actually issues.
-            reached = modules_reached(text, handler)
+            reached = modules_reached(text, handler, source)
             own_module = Path(path).stem
             for module in reached | {own_module}:
                 tables |= writes_by_module.get(module.rsplit("::", 1)[-1], set())

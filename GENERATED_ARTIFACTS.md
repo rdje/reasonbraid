@@ -59,7 +59,13 @@ Two further confirmed outputs remain scheduled under
 `GENERATED-ARTIFACTS.3.2.5.3`: registry read-reach/shared-write baselines. Their
 exact bodies reproduce from mechanical source censuses. Preserve adjudicated
 source epochs, migrate actual readers and drift guards, then remove the outputs. Never derive a drift baseline from the current
-candidate and silently approve it. A repair owner is not an exemption; publication
+candidate and silently approve it. The fixed-source foundation is implemented:
+`python3 -B scripts/project_env.py python3 -B scripts/registry_baseline_source.py read`
+(or `write`) reproduces the adjudicated R1130/R1119 rows from authenticated own
+Rust/SQL Git sources using pinned current detectors. Full history is required;
+no historical Python or TSV blob executes or supplies the generated rows. Both
+actual default gate migrations and output removals remain immediately owned by
+`.3.2.5.3.2`. A repair owner is not an exemption; publication
 remains held until these migrations and history review complete. File-termination
 exceptions apply only to authored input contracts, never generated outputs.
 

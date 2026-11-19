@@ -606,6 +606,22 @@ pass; this grants no native or runtime qualification.
 The two registry read/write baseline TSVs still have immediate repair owners.
 Preserve their adjudicated source epochs and drift refusal when regenerating.
 Using the current candidate as its own baseline would silently bless drift.
+The source foundation now reproduces all31 read rows from R1130 and44 write rows
+from R1119. It authenticates complete Rust/SQL membership and bytes, then runs
+six pinned current detector sources. Historical Python, TSV blobs and worktree
+data are not reconstruction inputs. Missing, ambiguous, shallow or changed
+source refuses. For example, redirect this stdout to a fresh ignored target file:
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/registry_baseline_source.py read
+python3 -B scripts/project_env.py python3 -B scripts/registry_baseline_source.py write
+```
+
+Nine new source controls and36 existing recruitment-census controls pass; exact
+31/44-row reproduction is checked against independent local old-file witnesses.
+The two default drift gates still read their TSVs until the next migration.
+Authored adjudication notes will remain canonical prose when those rows leave Git.
+
 Until those consumers migrate and history remediation closes, publication stays held. No new Rust/PG or runtime qualification follows
 from this bounded index/source census.
 

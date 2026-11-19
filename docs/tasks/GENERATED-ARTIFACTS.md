@@ -1013,7 +1013,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     schedule the broader historical identity collision under .4.1.
 
 - ID: `GENERATED-ARTIFACTS.3.2.5.3`
-  Status: `pending`
+  Status: `active`
   Priority: P1 after .2, before publication; split exact source/consumer seams first.
   Goal: Regenerate registry read-reach and shared-write baseline rows from their
     specifically adjudicated authored source epochs, migrate both drift gates
@@ -1028,6 +1028,43 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: fixed adjudicated-source derivation and focused exact-set,
     input/provenance/grammar/drift/fail-closed controls pass with both TSVs absent;
     historical source limits are honest and authored verdict ledgers stay intact.
+
+- ID: `GENERATED-ARTIFACTS.3.2.5.3.1`
+  Status: `done`
+  Priority: P1 fixed-source foundation before gate migration .2.
+  Goal: Add explicit historical Rust/SQL input readers to the existing census
+    algorithms; reconstruct the read baseline from full R1130 leaf .4.4.4.2.2.2.1
+    and write baseline from full R1119 leaf .4.4.3.7.4.1. Resolve unique complete
+    subjects, bind complete selected source membership/bytes and reviewed current
+    detector sources, and execute no historical Python or stored TSV payload.
+    Keep default current-corpus behavior and both old baseline consumers intact.
+  Defect: P2 prototype caught before commit — excluding every src/tests child
+    makes the existing API namespace loader refuse declared mailbox_admin/tests.
+    The original writer module-reach also scans all src children. Include those
+    authored Rust sources in fixed input custody; retain the read census
+    product/test filtering at its original algorithm seam. No test output is input.
+  Acceptance: actual fixed-epoch reconstruction equals all31/44 independent old
+    rows, source/membership/instrument/ambiguity faults refuse, existing focused
+    census controls pass and new static namespace review preserves runtime guards.
+
+- ID: `GENERATED-ARTIFACTS.3.2.5.3.2`
+  Status: `pending`
+  Priority: P1 immediately after foundation .1, before publication.
+  Goal: Migrate default read/write drift gates and any historical readers to the
+    fixed-source provider, preserve every authored baseline comment/judgment in
+    canonical prose, then untrack/ignore both generated TSVs. Preserve exact-set
+    drift refusals, explicit controlled comparison seams and unknown-route guards.
+    Correct the encountered Annex C current43/22 figures to the adjudicated
+    R1119 total44/precise23; keep dated43/22 observations labelled historical.
+  Defect: P1 reproduced — actual default shared-write check over82 real routes
+    returns0 and claims matching baseline when only load_baseline is made
+    unavailable (None). baseline_drift treats absence as no drift, an intended
+    controlled comparison seam that leaks into the default CLI. In .2 preserve
+    explicit comparison controls while making default missing source refuse.
+  Acceptance: both actual default gates pass permanently absent; added, removed,
+    same-count changed rows and unavailable/damaged source refuse. Complete
+    deletions match independent local witnesses; no candidate becomes its own
+    baseline and no runtime or full historical replay is claimed.
 
 - ID: `GENERATED-ARTIFACTS.3.2.6`
   Status: `done`
@@ -1127,7 +1164,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.3.2.5.3` | `pending` | Split and migrate both mechanical registry baselines from fixed adjudicated source epochs, preserving authored comments and drift refusal. Checkpoint source provider/eleven controls pass with snapshot permanently absent; broader identity collision remains .4.1. |
+| 1 | `GENERATED-ARTIFACTS.3.2.5.3.2` | `pending` | Migrate both actual drift gates to completed fixed R1130/R1119 source provider, preserve authored comments and remove/ignore TSVs. Fix reproduced default missing-baseline false success and stale current book figures. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -2500,3 +2537,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **STAGED REMOVAL / LOCKSTEP** — reconstruct/review all85 deleted lines against HEAD and independent local witnesses: exact1419 bytes, deleted100644/no additions, absent/untracked with exact ignore destination. Remaining filename mention in Python is the nonexecuted historical AST seam string. Policy, CI guide, Annex A, task tree/index and MEMORY name the shared provider, full-history prerequisite, preserved native/historical limits and pending two baselines. Complete staged authored review/artifact/acceptance/normal hooks and brief-clear/clean boundary precede .3 decomposition. No cross-repository write, submodule inspection or memory-intensive job.
 - [x] **NAMESPACE REVIEW** — first normal commit refuses MAILBOX-WORKER-SOURCES because the new helper enters the flat scripts namespace. Read complete authored policy/selector contracts and compare actual indexed/current worker data against POL0013: only scripts/checkpoint_original_source.py is added in each namespace, nothing removed; all107 preparation/50 consumer source fingerprints and all five review instruments remain exact. The distinct Git/AST helper name enters neither runtime import closure and shadows no existing imported name, including casefolded imports and standard-library names. Record a scoped POLICY0100 review for both mailbox namespaces, retain the immutable POLICY0013 guest-action review and all original drift/build/runtime guards. Actual mailbox and guest-action guards both consume0, recorded separately at target/checkpoint-command-source-pvqanaxr/static-source-guard-results.json before retrying normal hooks. This is static review only; native/runtime qualification remains deferred.
 - Commit: REASONBRAID-POLICY-0100 (leaf GENERATED-ARTIFACTS.3.2.5.2).
+
+## Change record — GENERATED-ARTIFACTS.3.2.5.3.1
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0101 | Reconstruct adjudicated registry rows from fixed authored Rust and SQL epochs
+- Behavior: New registry_baseline_source.py resolves unique complete R1130/read and R1119/write subjects, binds full selected source membership/modes/bytes and the six reviewed current detector sources, and supplies immutable in-memory historical inputs to the existing census algorithms. Explicit optional source parameters preserve default live-corpus and old TSV gate behavior pending .2. Actual reconstruction exactly matches all31/44 old rows without reading generated TSVs or executing historical Python.
+- Limits: Source/lexical reconstruction and focused Python controls only. No Rust/PG, guard-retention, native outcome, historical runtime replay or full CI qualification. Both generated TSVs remain tracked only until immediately scheduled .2 closes the real readers and preserves authored notes. Fixed source epochs are data inputs, never the current candidate. Published/history remediation remains held.
+- Documentation: current
+- [x] **ROOT CAUSE / REPRODUCE** — baseline rows serialize current detector findings but must retain an independent adjudicated data epoch. Exact last source subjects are R1130 leaf PEER-COLLAB.4.4.4.2.2.2.1 and R1119 leaf .4.4.3.7.4.1. Read complete census modules, relevant shared primitives, API namespace interface, controls, canonical per-table/re-adjudication records and book sections before editing. Initial prototype excludes src/tests children and correctly refuses declared mailbox_admin/tests; the original API loader and writer module-reach need those authored children. Include them in source custody and leave the read algorithm's own product/test filter intact. The failed prototype is not accepted evidence.
+- [x] **FIX / ADDRESSED** — explicit source seams change only data acquisition and forwarding, keeping the current walk, bounded depth, module over-approximation, namespace ambiguity, tenant derivation, predicate markers, admission vocabulary and default current data path. Provider reads only own regular Rust src/SQL migration Git blobs through ls-tree/cat-file, no old TSV/Python object. Complete read501/write489 source populations have fixed aggregate SHA25614bc2cebb82da3d6bdf101c0cd041207d68346d5aa50d7004c3cd9d9d0aca4bb/8e888ea3a0e413abe69a990af360e900646f2a0540311219df0a916d9b13527f. Six detector bytes are independently pinned; changes need explicit re-adjudication. Missing/ambiguous/shallow sources, bad membership/mode/object, changed data or detector bytes refuse. Fresh CLI writes rows only to stdout; generated destinations stay under ignored target when redirected.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical test_registry_baseline_source.py consumes0,9 controls OK15.626s, and existing test_recruitment_census.py consumes0,36 controls OK0.010s. Cover fixed populations and R1130/R1119 distinctions, denied worktree Rust/SQL/TSV reads, only four declared Git operations, full identity byte/member/mode changes, malformed/missing/ambiguous/shallow history, linked/duplicate/damaged Git source objects, changed/missing/linked detectors before Git/collection, native Git pathspec equivalence, same-source added-reader discrimination and precise/unresolved namespace arms. Separate actual source probe consumes0 and reproduces all31/44 rows exactly against independent HEAD/worktree witnesses at target/registry-baseline-source-5aesb1pk/; default live baseline_rows(collect()) remains identical too. No implementation edit follows these passing checks.
+- [x] **STATIC REVIEW / LOCKSTEP** — actual indexed/current comparison to POLICY0100 finds only registry_baseline_source.py added in both flat namespaces, no removed names, unchanged107/50 runtime source closures and all five review instruments. AST import/standard-library comparison finds no shadowed name. Record scoped POLICY0101 mailbox review, retain immutable POLICY0013 guest review and every runtime/build/source guard. This is static review only. Update Annex A, canonical policy, tree/index and MEMORY; derive book views, review complete staged authored diff and run normal commit gates before .2. No cross-repository write or native/memory-intensive job.
+- [x] **OWN NEXT DEFECTS** — actual default shared-write check with only unavailable baseline returns0 over82 real routes and claims matching baseline; .2 owns fail-closed default behavior while preserving explicit controlled comparison semantics. Annex C still calls R0724's43/22 the current total/precise population despite R1119's adjudicated44/23; .2 corrects those current clauses while preserving historical records. Both findings are scheduled P1 before publication.
+- Commit: REASONBRAID-POLICY-0101 (leaf GENERATED-ARTIFACTS.3.2.5.3.1).

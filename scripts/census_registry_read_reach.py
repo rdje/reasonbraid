@@ -118,20 +118,22 @@ def _writes_module():
     return module
 
 
-def migration_text() -> str:
+def migration_text(source=None) -> str:
+    if source is not None:
+        return "\n".join(source.read(path) for path in source.migrations())
     return "\n".join(
         p.read_text(encoding="utf-8") for p in sorted((ROOT / "migrations").glob("*.sql"))
     )
 
 
-def reference_graph() -> dict[str, list[tuple[str, str]]]:
+def reference_graph(source=None) -> dict[str, list[tuple[str, str]]]:
     """table → the `(column, parent_table)` edges its schema declares.
 
     Both spellings are read: the inline `col … REFERENCES parent (col)` and the
     later `ALTER TABLE child ADD CONSTRAINT … FOREIGN KEY (col) REFERENCES parent`.
     """
     binding = _binding_module()
-    text = migration_text()
+    text = migration_text(source)
     graph: dict[str, list[tuple[str, str]]] = {}
 
     for m in re.finditer(
@@ -190,7 +192,7 @@ def derivation(table: str, graph: dict[str, list[tuple[str, str]]],
     return None
 
 
-def product_sources() -> list[Path]:
+def product_sources(source=None) -> list[Path]:
     """Every product `.rs` file — the crates' `src/`, never their `tests/`.
 
     ⚠️ A test reads these tables constantly and none of those reads is a
@@ -205,12 +207,12 @@ def product_sources() -> list[Path]:
     # tree is listed and filtered in Python instead.
     return [
         ROOT / p
-        for p in binding.tracked("crates")
+        for p in (source.tracked("crates") if source is not None else binding.tracked("crates"))
         if p.endswith(".rs") and "/src/" in p and "/tests/" not in p
     ]
 
 
-def readers(tables: set[str]) -> dict[str, list[dict[str, object]]]:
+def readers(tables: set[str], source=None) -> dict[str, list[dict[str, object]]]:
     """table → every product-code statement that reads it.
 
     A reader is a SQL literal naming the table after `FROM` or `JOIN`. The
@@ -222,8 +224,8 @@ def readers(tables: set[str]) -> dict[str, list[dict[str, object]]]:
     found: dict[str, list[dict[str, object]]] = {t: [] for t in tables}
     pattern = {t: re.compile(rf"\b(?:FROM|JOIN)\s+{t}\b", re.IGNORECASE) for t in tables}
 
-    for path in product_sources():
-        text = path.read_text(encoding="utf-8")
+    for path in product_sources(source):
+        text = source.read(path.relative_to(ROOT).as_posix()) if source is not None else path.read_text(encoding="utf-8")
         spans = binding.outside_tests(text)
         starts = [(m.start(), m.group(1)) for m in FN.finditer(text)]
         rel = str(path.relative_to(ROOT))
@@ -254,19 +256,19 @@ def readers(tables: set[str]) -> dict[str, list[dict[str, object]]]:
     return found
 
 
-def collect() -> list[dict[str, object]]:
+def collect(source=None) -> list[dict[str, object]]:
     """One row per site-global table reached by a mutating route."""
     binding = _binding_module()
     writes = _writes_module()
-    dimensioned = binding.tenant_dimensioned_tables()
-    graph = reference_graph()
+    dimensioned = binding.tenant_dimensioned_tables(source)
+    graph = reference_graph(source)
 
     tables: dict[str, set[str]] = {}
-    for row in writes.collect():
+    for row in writes.collect(source):
         for table in row["site_global"]:
             tables.setdefault(table, set()).add(str(row["admission"]))
 
-    read_map = readers(set(tables))
+    read_map = readers(set(tables), source)
     rows: list[dict[str, object]] = []
     for table in sorted(tables):
         path = derivation(table, graph, dimensioned)

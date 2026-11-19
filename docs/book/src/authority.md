@@ -2108,8 +2108,19 @@ retain their owners. No blanket privileged-writer guarantee follows from this
 census. R0740 repairs the route classifier's comment/literal/following-item
 false credits. This inventory uses reviewed writer calls and declarations;
 its gate labels provide no authorization guarantee. Its frozen population and method are recorded in
-`docs/tasks/artifacts/peer-collab/admin_writer_census_3ebf32f4.json` and
 `docs/decisions/2026-10-06_the-administrative-writer-retirement-census.md`.
+That canonical record retains the authored guard/qualification judgements.
+Reproduce the separate measured populations without a stored report:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/admin_writer_populations.py target/FRESH-admin-populations/populations.json
+```
+
+The source recipe recovers the original operation, source/writer and route/writer
+sets from the named authored implementation. Its output stays ignored. This is
+lexical potential reach, with terminal-name matching for external services;
+it establishes no Rust callable binding, operation dataflow, guard retention or
+new native runtime qualification.
 
 ### Reading the route-admission census
 

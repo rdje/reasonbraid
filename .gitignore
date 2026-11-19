@@ -19,6 +19,7 @@ git_message_brief.txt
 /.doctrine/mailbox_source_worker_sources.json
 # Historical proof input fingerprints regenerate from authored sources and schemas.
 /docs/tasks/artifacts/peer-collab/pg_preparation_profiles_worker_inputs.json
+/docs/tasks/artifacts/peer-collab/admin_writer_census_3ebf32f4.json
 # Current core schema exports; authored wire types and contract tests are sources.
 /crates/reasonbraid-core/schema/command-envelope.schema.json
 /crates/reasonbraid-core/schema/committed-event.schema.json

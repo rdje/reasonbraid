@@ -265,12 +265,34 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     historical PG execution is not implied by inventory reconstruction.
 
 - ID: `GENERATED-ARTIFACTS.3.2.2`
-  Status: `pending`
+  Status: `active`
   Goal: migrate the two administrative/admission census reports, preserving
     authored judgements, reconstructing measured fields from sources and repairing
     every canonical retrieval instruction before untracking their JSON outputs.
   Acceptance: focused producer/consumer controls and exact reconstruction where
     available; any missing historical replay is explicit and owned.
+
+- ID: `GENERATED-ARTIFACTS.3.2.2.1`
+  Status: `done`
+  Goal: replace the historical administrative writer JSON report with a source
+    recipe for its complete operation/writer/route populations. Keep its authored
+    qualification and guard judgements in their canonical decision record.
+  Diagnosis: no runtime/code reader names this report; canonical documentation
+    links it. A read-only prototype derives exactly the same17 kinds,15 source/
+    writer pairs and16 route keys from the frozen authored source, without the
+    generated report. Existing API parser supplies potential call reach only.
+  Acceptance: old report absent; actual source-derived populations equal their
+    preserved original projections, with meaningful fixture refusals; canonical
+    judgement/limits and all live retrieval references remain accurate. No exact
+    re-export of the old mixed editorial JSON format or native replay is implied.
+
+- ID: `GENERATED-ARTIFACTS.3.2.2.2`
+  Status: `pending`
+  Goal: regenerate the admission predicate comparison from original/corrected
+    authored instruments and the named source; preserve editorial limits and
+    repair current retrieval without relying on stored report blobs or patches.
+  Acceptance: actual original/corrected source populations and differences
+    reproduce, focused controls pass and report/patch provenance limits are honest.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3`
   Status: `pending`
@@ -370,7 +392,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.3.2.2` | `pending` | Migrate administrative/admission census outputs while preserving authored judgements. |
+| 1 | `GENERATED-ARTIFACTS.3.2.2.2` | `pending` | Regenerate original/corrected admission predicate comparisons from authored sources. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -623,3 +645,17 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **FALSIFICATION / CUSTODY** — controls prove generated historical blobs are excluded, profile6 maps to then-current names, exact output ordering/fingerprints survive, missing/extra/invalid/linked exports refuse, unique source revision is required, and real Git staged/committed recipe baselines refuse staged/unstaged changes and additions. Native admission samples give at least11,302,158,336 available bytes on the previously measured24GiB host, exceeding8GiB expected6+reserve2. One own serial material job; five trend samples peak61.905% used, native0/no intervention/no quiet window. Generated bank/schemas/fixtures/logs stay ignored on this volume. All own jobs consumed.
 - [x] **LOCKSTEP** — decompose remaining classification by producer family, advance this tree/index and MEMORY.md to3.2.2, update the frozen producer README, canonical preparation qualification record and building chapter. Preserve original native claims as historical and distinguish new inventory reconstruction from unexecuted historical PG replay. Review complete staged diff, run index artifact check and normal hooks; clear brief and verify clean before continuing. No push/history rewrite.
 - Commit: REASONBRAID-POLICY-0014 (leaf GENERATED-ARTIFACTS.3.2.1).
+
+
+## Change record — GENERATED-ARTIFACTS.3.2.2.1
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0015 | Reconstruct administrative census populations from authored source
+- Behavior: Replace the generated administrative writer report with a source recipe resolving R0738 by work unit. Derive the closed operation vocabulary, public source/writer pairs, route keys and route/writer pairs through the existing API-local parser. Keep authored guard, qualification, ownership, settlement and exclusion judgements in their canonical decision record, with explicit separation from mechanical output.
+- Limits: Bounded lexical potential reach; external services use terminal-name matching without Rust callable binding. Separate populations establish no operation-to-writer dataflow, guard/liveness result or new native/runtime qualification. The old mixed editorial JSON encoding is retired rather than promised as exact re-export. Other report, patch and expectation migrations remain owned; no published history rewrite or full checkpoint.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — rg of the exact report name finds only canonical documentation references, with no named runtime/code reader. The report mixes generated17-kind/15-writer/16-route sets and140 registered-route count with authored review judgements already preserved in the canonical decision. Read every report row and compare its guard/qualification/owner fields with the family, settlement, exclusion and classifier sections; clarify node Shared modes explicitly without changing a historical judgement.
+- [x] **ROOT CAUSE (WHY + WHERE)** — documentation retrieval depended on a stored mixed source-census output rather than a recipe. Recover operation KINDS from its exact balanced impl, selecting no neighboring outcome vocabulary. Select unambiguous public transaction writers in own AdministrativeOperation source modules; reuse the existing parser's registered routes and API-local call graph. Keep the manual review in its canonical source instead of renaming report rows as another generated view.
+- [x] **FIX / ADDRESSED** — add the source recipe and focused controls, preserve all canonical review conclusions, update live book/decision/producer instructions and ignore/untrack the report. Output is an exclusive fresh repository-derived same-volume target file through the existing guarded destination helper. Ambiguous/missing implementation, duplicate writers/routes, absent declared API children, malformed/duplicate/nonliteral vocabulary and selected writers without caller witnesses refuse. The historical source is resolved from unique REASONBRAID-REPAIR-0738, not a generated report blob or a fixed commit hash.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical project_env check_script_controls.py --run test_admin_writer_populations.py: native0, unittest4 OK, including exact fixture sets/delegation and comment/literal/noncall refusals, duplicate writer/missing child and malformed vocabulary controls. Actual canonical admin_writer_populations.py returns native0 with old report physically absent. Its17 ordered kinds,15 exact writer/source pairs,16 route keys and every route/writer pair equal the preserved original projections, and its registered-route count is140. Full command/status/comparison: target/admin-populations-migration-u8avjdqb/native.json and regenerate.log; original bytes are verified against HEAD and preserved locally before deletion. The final recipe is unchanged after validation.
+- [x] **LOCKSTEP / CUSTODY** — advance tree/index and MEMORY.md to3.2.2.2; update the authority chapter, canonical administrative review and producer README. All authored review semantics survive without pretending a lexical recipe supplies them. No memory-intensive, native product/PG/VM/provider job or quiet window; all own subprocesses consumed and generated reports/fixtures remain ignored on this volume. Full checkpoint/remote/history work remains .6/.4. Normal staged-diff/artifact/hook/brief-clear boundary precedes the next report migration.
+- Commit: REASONBRAID-POLICY-0015 (leaf GENERATED-ARTIFACTS.3.2.2.1).

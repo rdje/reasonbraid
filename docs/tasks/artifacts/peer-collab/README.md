@@ -424,25 +424,30 @@ The24086B historical producer remains byte-exact.
 
 ## Administrative writer census at R0738
 
-`admin_writer_census_3ebf32f4.json` is the closed17-kind/15-writer/16-route
-source census at3ebf32f4af8aa2b4e43b58dfe10e3e2001534e31. It records explicit
-guards, public callers, runtime limits and P1 baseline/repair owners. It is a
-frozen source measurement, not a runtime replay producer or a claim that every
-privileged write is safe. Later post-commit foreign settlement belongs to .20.4;
-remaining direct command/non-effect authority population belongs to .20.9.
-Full method and exclusions:
+The generated `admin_writer_census_3ebf32f4.json` report is no longer tracked.
+Regenerate its mechanical populations under ignored target storage:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/admin_writer_populations.py target/FRESH-admin-populations/populations.json
+```
+
+The recipe resolves the authored R0738 implementation by work unit and derives
+its17 operation kinds,15 source/writer pairs,16 route keys and route/writer
+pairs without reading any report blob. The frozen source has140 registered
+HTTP routes. These are distinct source populations, not a runtime replay or a
+new liveness/guard qualification. Potential API-local reach uses the existing
+lexical parser; external service terminals do not prove Rust callable binding.
+Duplicate writer names, absent API children, malformed vocabularies and writers
+without caller witnesses refuse.
+
+The report mixed these derived values with authored review judgements. Guard
+modes, historical qualification/owners, post-commit settlement, exclusions and
+the reproduced classifier-label defect remain in the canonical record:
 `docs/decisions/2026-10-06_the-administrative-writer-retirement-census.md`.
-
-The snapshot also records the reproduced route-classifier gate-label defect:
-negative comments credit an unused inspection exception on metrics/backups.
-Its route/handler inventory and independently reviewed writer calls are used
-here; gate labels provide no authority guarantee. P1 .20.10.1 owns repair.
-
-R0739 qualifies the comment-only final source with strict all-target lint0,
-library293 pass/four unchanged default ignores and fmt0. The ten historical
-producers remain byte-exact. Its native check closures and full raw logs are
-retained in `target/peer_admin_family_proof.json`; no fresh PG or repaired
-classifier result is asserted.
+Its original editorial JSON encoding is retired, not promised as exact replay.
+R0739's comment-only strict lint/library/format results remain historical;
+this migration runs no new native product verification. Other historical patch
+producers and their separately owned migration remain unchanged.
 
 ## Admission gate mention producer and corrected census — R0740
 
@@ -476,8 +481,9 @@ closure-only rows.
 `admission_gate_census_305dbb50.json` preserves all140 source rows for original
 and corrected predicates,73 declared mutation verbs, the24 differences and
 first lost-edge witnesses, eleven explicit input fingerprints and limitations.
-It is a historical measurement, not a runtime authority certificate. The R0739
-`admin_writer_census_3ebf32f4.json` and ten prior producers remain byte-exact.
+It is a historical measurement, not a runtime authority certificate. At R0740 the R0739 generated report and ten prior producers were byte-exact.
+The report has since been replaced by the source recipe above; those original
+native results are historical, not a new report/producer replay.
 Complete raw/source/replay custody is in `target/peer_admission_mentions_proof.json`;
 tracked canonical method and claim adjudication:
 `docs/decisions/2026-10-06_route-gate-labels-require-call-tokens.md`.

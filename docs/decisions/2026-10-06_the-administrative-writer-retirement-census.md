@@ -27,9 +27,24 @@ The independent declaration/constructor sets agree for all17 variants. Actual
 API-local lexical route closure maps all15 named writer functions to their
 registered callers. The existing public route census returns140 registered
 routes across all gates; that wider count is not the17-kind population.
-Snapshot with every kind, direct writer, route, guard set, qualification limit
-and concrete owner:
-`docs/tasks/artifacts/peer-collab/admin_writer_census_3ebf32f4.json`.
+The generated mixed census report has been retired from Git. Re-derive its
+complete operation, source/writer and route/writer populations from authored
+sources with:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/admin_writer_populations.py target/FRESH-admin-populations/populations.json
+```
+
+The recipe resolves the unique REASONBRAID-REPAIR-0738 source revision, reads
+its closed operation vocabulary and public transaction writers, and uses the
+existing API-local parser for potential caller reach. The generated result
+preserves the measured populations and route/writer pairs. The authored guard,
+qualification and ownership judgements remain in this canonical record's table
+and settlement/exclusion sections; they are not inferred by the recipe. The
+old report's mixed editorial JSON encoding is not re-exported. This is source
+reconstruction, with no new historical native execution or runtime qualification.
+External service calls are matched by terminal name, not Rust callable binding;
+operation-to-writer dataflow is not established by these separate populations.
 
 Re-derive the existing instruments at the named base:
 
@@ -58,7 +73,7 @@ actual guard/admission/effect ordering are reviewed separately.
 | --- | ---: | ---: | --- | --- |
 | Grant/boundary revoke | 2 | 1 | Target Exclusive. | Source-only caller-coordination gap; `.20.5.1` public baseline, `.20.5.2` bounded repair if confirmed. |
 | Breaker arm/reset | 2 | 1 | Target Exclusive. | Source-only gap; `.20.5.1` public baseline, `.20.5.3` repair if confirmed. |
-| Node administration | 7 | 7 | Node revoke uses target Exclusive; token/inbox/attempt verbs target Shared. | Source-only gap; `.20.6.1` baseline, token `.20.6.2`, revoke `.20.6.3`, individual inbox/attempt lanes under `.20.6.4`. |
+| Node administration | 7 | 7 | Node revoke uses target Exclusive; token issue, replay, quarantine, prune and adjudication use target Shared. | Source-only gap; `.20.6.1` baseline, token `.20.6.2`, revoke `.20.6.3`, individual inbox/attempt lanes under `.20.6.4`. |
 | Profile attest/card import | 2 | 2 | Attest target Shared; import target Exclusive and parseable card-origin Shared, strongest merged. | Source-only gap; `.20.7.1` baseline, attest `.20.7.2`, import `.20.7.3`. |
 | Federation propose/accept/revoke | 3 | 3 | Target Exclusive. | Source-only gap; `.20.8.1` baseline, bounded verb repairs under `.20.8.2`. Counterpart clock remains separate `.11`. |
 | Role retire | 1 | 1 | Target Exclusive plus complete caller identity/retirement Shared scopes, strongest merged; Human direct Exclusive. | Administrative commit qualified by R0738 `.20.2`; later settlement separately `.20.4`. |

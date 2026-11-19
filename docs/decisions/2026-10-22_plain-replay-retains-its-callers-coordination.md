@@ -188,8 +188,10 @@ reading the old archive or executing another probe. It checks eight unchanged
 producer fingerprints, including the output helper's loaded source-review module,
 requires fresh ignored target output/receipt and retains failure
 unqualified. Original failed lifecycle and all earlier observations remain
-unchanged under target/peer_plain_replay_r0753/. The remaining generated archive
-removal is GENERATED-ARTIFACTS.3.2.3.5.2. Current source commands/limits are in
+unchanged under target/peer_plain_replay_r0753/. The generated archive is removed
+and ignored under GENERATED-ARTIFACTS.3.2.3.5.2; all three unique authored inputs
+remain committed. Actual source recipe passes with permanent absence, exact7830
+bytes, three ASTs/six Git states and eight-file provenance. Current commands are in
 docs/tasks/artifacts/peer-collab/README.md; native completion remains .16.1.
 
 ## Resume contract

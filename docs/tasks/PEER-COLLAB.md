@@ -9978,7 +9978,8 @@ silently promoted.
                     bytes, SHA2751162e6a0b477166f2a9286b515688fa943a3c6b39d0bf9e175cb235b1b5a7,
                     with six complete Git source states/three ASTs. Fresh source-only
                     command and native ABI/lifecycle limits are in the artifact
-                    README. Generated archive removal is .3.2.3.5.2 of that tree.
+                    README. Generated framing is removed/ignored by .3.2.3.5.2;
+                    all three authored inputs remain committed.
                     Original failed lifecycle is not silently repaired or qualified.
                   Plan: preserve first producer/result, independently inspect lock
                     ownership/release and post-detach state before a bounded fresh

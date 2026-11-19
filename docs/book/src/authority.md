@@ -1613,7 +1613,8 @@ eight current producer fingerprints must remain unchanged, including the
 source-review module loaded by the output-path helper. Generated images,
 patches, streams and fresh JSON receipts stay ignored under target. Existing
 outputs refuse overwrite and failures remain unqualified. The old generated
-archive awaits its separately owned removal leaf.
+archive is removed and ignored; the three authored inputs remain committed and
+the recipe passes with permanent archive absence.
 
 This launches no child or debugger probe and establishes no compiler-file or
 syscall attribution. The original macOS arm64/Python3.14 reference produced

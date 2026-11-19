@@ -929,8 +929,9 @@ three new-file index headers and reproduces all7830 bytes, SHA256
 Complete generated source images, raw patch, output and failed/successful receipts
 stay ignored under fresh target custody; existing output or receipt refuses
 overwrite. A failure cannot qualify successful earlier source mechanics.
-The old generated archive is retained only until removal leaf
-GENERATED-ARTIFACTS.3.2.3.5.2 closes.
+The old generated archive is untracked, ignored and absent after
+GENERATED-ARTIFACTS.3.2.3.5.2. All three authored inputs remain committed; the
+current recipe reproduces the complete patch without reading its old path.
 
 This is source reconstruction only. It launches no child, debugger attach or
 native probe and changes no old diagnostic custody. The frozen program is the

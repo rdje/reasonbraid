@@ -954,44 +954,69 @@ The companion `plain_replay_source_identity.py` verifies preservation directly
 against the retained DOC-0288 Git object, independently of local source banks:
 
 ```bash
-python3 -B docs/tasks/artifacts/peer-collab/plain_replay_source_identity.py
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/plain_replay_source_identity.py --from-git target/FRESH-plain-preservation/source.json
 ```
 
-Run it on the R0753 source checkpoint with its original Git object available.
-It applies the archived producer only in an exclusive repository-local proof
-directory, verifies the original body and sibling code, reconstructs all four
-original cases byte-exactly, and refuses each declared copied-source mutant.
-It then reverses the scratch patch and verifies restoration. Its printed report
-names the retained proof directory. This is a checkpoint source checker, not a
-live-suite gate; later sibling repairs intentionally change its input contract.
+This current-checkout mode checks the named DOC0288/R0753 source pair, regenerates
+the original producer under target and verifies all four original cases, body,
+siblings and six complete Git states. All eight copied-source faults refuse.
+Fresh receipts refuse overwrite; no stored patch, compiler or PG is required.
+The no-argument mode remains a checkpoint checker for the exact R0753 checkout;
+later sibling repairs intentionally refuse that mode. Neither mode qualifies
+later production code or supplies a fresh native result.
 
 Owner: `PEER-COLLAB.4.3.2.2.2.3.20.6.4.2.1.2`.
 `plain_replay_readbacks.py` preserves the exact reader qualified during DOC-0288;
 its SHA-256 is `57ff25749080db7da6b3e85a7b2d11aebf8a95595416a1b7334f28817c158e43`.
 The original baseline's real bad orders and declared copied-reader mutations
-remain historical controls. `plain_replay_expected_results.json` freezes the
-66 prior names, the four original plain-replay cases and three Shared-mode
-cases for the repair checkpoint. A different checkpoint needs its own reviewed expected population; preserve
-this fixture as the R0753 checkpoint rather than a live count of future suites.
+remain historical controls. The `plain-repaired` source profile reconstructs
+exactly73 names:66 prior names, four original lifetime cases and three Shared
+cases, with the authored all-pass rule and original sorted serialization. The
+derived5499-byte catalog is untracked/ignored; it is never a source input. A
+different checkpoint needs its own reviewed population rather than a live count
+of future suites.
 
-After the ordinary runner, inspect its complete raw command log with:
+Prepare fresh source custody without native inputs:
 
 ```bash
-python3 -B - target/peer_plain_replay_r0753/repair/pg_raw.log <<'PY'
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/expected_registry_sources.py plain-repaired target/FRESH-plain-population/expected.json
+```
+
+Thirteen current generator sources plus paired data/receipt bind15 files. The
+receipt authenticates named R0753 membership and original full output identity,
+records `native_qualification:false`, and refuses missing/changed source/data/
+self/provenance or existing output paths. It starts no compiler, listing or PG.
+
+Use that checked receipt with the unchanged reader and complete raw command log:
+
+```bash
+python3 -B scripts/project_env.py python3 -B - target/peer_plain_replay_r0753/repair/pg_raw.log target/FRESH-plain-population/expected.receipt.json <<'PY'
+import hashlib
 import json
 from pathlib import Path
 import runpy
 import sys
 
-base = Path('docs/tasks/artifacts/peer-collab')
-reader = runpy.run_path(str(base / 'plain_replay_readbacks.py'))
-expected = json.loads((base / 'plain_replay_expected_results.json').read_text())
+ROOT = Path.cwd()
+base = ROOT / 'docs/tasks/artifacts/peer-collab'
+sys.path.insert(0, str(base))
+import expected_registry_sources as registries
+
+source = json.loads(Path(sys.argv[2]).read_text())
+expected = registries.verified(ROOT, source, 'plain-repaired')
+reader_path = base / 'plain_replay_readbacks.py'
+assert hashlib.sha256(reader_path.read_bytes()).hexdigest() == '57ff25749080db7da6b3e85a7b2d11aebf8a95595416a1b7334f28817c158e43'
+reader = runpy.run_path(str(reader_path))
 result = reader['native'](Path(sys.argv[1]), expected)
 for row in result['readbacks']:
     reader['desired'](row)
 print(result['summary'], 'all four bounded replay readbacks qualified')
 PY
 ```
+
+Rechecking retained raw output establishes no new PostgreSQL execution or full
+current bank/source/closure qualification. Keep the original native custody
+immutable; full historical build/native restoration remains separately owned.
 
 The suite itself checks the three Shared cases. The independent reader checks
 the four complete lifetime snapshots and exact unfiltered native population;

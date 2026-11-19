@@ -1592,6 +1592,22 @@ source pair and refuse all eight copied-source faults. Its ignored receipt
 qualifies that historical source contract, with no new Rust/PostgreSQL run or
 claim about later production code. The generated archive is untracked.
 
+Reconstruct the checkpoint's expected population without a stored catalog:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/expected_registry_sources.py plain-repaired target/FRESH-plain-population/expected.json
+```
+
+This preserves all73 names, the authored all-pass rule and every original5499
+serialized byte from named R0753 sources. Thirteen producer sources and paired
+data/receipt bind15 files; readback recomputes source membership and authenticates
+the complete data and canonical self receipt. The derived catalog is untracked
+and ignored. The method guide's raw-reader example now verifies that receipt
+and the preserved reader's full source hash before checking the four bounded
+snapshots. Actual catalog-absent producer/retained-reader commands pass; damaged
+data or receipt refuses. Neither command starts PG or qualifies a current full
+bank/closure; original native custody remains immutable.
+
 These stored inbox fixtures have NULL work-admission metadata and establish no
 runnable dispatch, node journal, provider or billing result. Possible-duplicate
 replay, prune and adjudication retain their separate qualification and repair

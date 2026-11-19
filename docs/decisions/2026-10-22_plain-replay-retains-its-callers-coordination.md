@@ -233,9 +233,16 @@ native counterpart still yields the two intended reader refusals. The same
 reader's baseline12 copied-reader controls are source-identical historical
 evidence, not additional native tests in this run.
 
-The preserved reader is docs/tasks/artifacts/peer-collab/plain_replay_readbacks.py;
-plain_replay_expected_results.json beside it freezes this checkpoint's exact
-native population. Invocation and limits are in that directory's README.md.
+The preserved reader is docs/tasks/artifacts/peer-collab/plain_replay_readbacks.py.
+The plain-repaired source profile now regenerates this checkpoint's exact73-name,
+5499-byte population under target; the derived catalog is untracked/ignored.
+Its fresh paired receipt verifies13 current producer sources, named R0753
+membership, original all-pass rule, full data identity and canonical self bytes.
+The documented reader verifies that receipt and its own unchanged source hash
+before parsing raw output. Actual catalog-absent production and retained-reader
+commands pass; damaged data/self receipts refuse. These source/input and retained
+readback checks establish no new native run or full current bank/closure signoff.
+Invocation and limits are in that directory's README.md.
 The three Shared cases retain their native assertions; the independent snapshot
 reader covers the original four lifetime cases.
 

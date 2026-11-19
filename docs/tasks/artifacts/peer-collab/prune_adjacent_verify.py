@@ -90,7 +90,8 @@ def verify_manifest(root, bank):
 def verify():
     bank_path = OUT / 'inputs_qualified.json'
     bank = json.loads((bank_path if bank_path.exists() else OUT / 'inputs.json').read_text())
-    verify_manifest(ROOT, bank)
+    import adjacent_collector_custody as collector
+    collector.verify_bank(ROOT, bank)
     tool = json.loads((OUT / 'pg_tool_result.json').read_text())
     completed = json.loads((OUT / 'result.json').read_text())
     assert tool['exit_code'] == completed['public_returncode'] == 0

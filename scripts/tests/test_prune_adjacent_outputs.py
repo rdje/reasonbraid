@@ -31,8 +31,10 @@ class PruneAdjacentOutputControls(unittest.TestCase):
             cls.plan_bytes = cls.fixture.encoded
             cls.plan = cls.fixture.rows
             cls.receipt = cls.fixture.receipt
+            cls.collector_source = freeze.collector.prepare(ROOT, (cls.fixture.work / 'collector-source.json').relative_to(ROOT), cls.receipt)
             cls.bank = {'expected_source': cls.receipt, 'expected_manifest': cls.receipt['result'],
-                        'expected_suites': cls.plan, 'producers': freeze.producer_files(ROOT, cls.receipt)}
+                        'expected_suites': cls.plan, 'collector_source': cls.collector_source,
+                        'producers': freeze.producer_files(ROOT, cls.receipt, cls.collector_source)}
         except BaseException:
             cls.fixture.tearDownClass()
             raise
@@ -48,14 +50,14 @@ class PruneAdjacentOutputControls(unittest.TestCase):
             self.assertTrue(receipt['qualified'])
             self.assertFalse(receipt['native_qualification'])
             self.assertIn('no fresh native listing', receipt['scope'])
-            self.assertEqual(len(receipt['source_inputs']), 17)
+            self.assertEqual(len(receipt['source_inputs']), 19)
             self.assertNotIn(freeze.ORIGINAL_PLAN, receipt['source_inputs'])
             manifest = receipt['manifest']
             self.assertEqual(manifest, receipt['expected_source']['result'])
             self.assertEqual((ROOT / manifest['path']).read_bytes(), self.plan_bytes)
             verify.verify_manifest(ROOT, {'expected_source': receipt['expected_source'],
                 'expected_manifest': manifest, 'expected_suites': self.plan,
-                'producers': freeze.producer_files(ROOT, receipt['expected_source'])})
+                'producers': freeze.producer_files(ROOT, receipt['expected_source'], receipt['collector_source'])})
             archive_source = receipt['archive_source']
             source = {'archive': archive_source['archive'],
                 'archive_source_inputs': archive_source['producer_inputs'],
@@ -81,7 +83,7 @@ class PruneAdjacentOutputControls(unittest.TestCase):
         helper = 'docs/tasks/artifacts/peer-collab/prune_adjacent_expected_sources.py'
         self.assertNotIn(helper, freeze.OBSERVER_FILES)
         self.assertIn(helper, self.bank['producers'])
-        self.assertEqual(len(self.bank['producers']), 34)
+        self.assertEqual(len(self.bank['producers']), 36)
         self.assertFalse(set(freeze.SOURCE_FILES) - self.bank['producers'].keys())
         for name, expected_pin in self.bank['producers'].items():
             self.assertEqual(freeze.pin(ROOT / name), expected_pin)

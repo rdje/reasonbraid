@@ -51,9 +51,9 @@ python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/pr
 ```
 
 The outer receipt owns fresh ignored archive-source custody and the checked
-plan's paired receipt/manifest. It reconstructs every23635 original byte through
-the source/input producer, reading the nine fully authenticated prior raw logs
-and named sources. It never reads the stored catalog from disk or Git. Seventeen
+plan's paired receipt/manifest and checked collector source receipt. It
+reconstructs every23635 original byte through the source/input producer, reading the nine fully authenticated prior raw logs
+and named sources. It never reads the stored catalog from disk or Git. Nineteen
 preparation sources are checked before and after generation. Failure leaves the
 outer receipt unqualified even after archive success; existing paths refuse
 overwrite. It records `native_qualification:false`, with no fresh native listing,
@@ -78,8 +78,8 @@ Failed generation retains an unqualified paired receipt even after data exists;
 existing output/receipt paths refuse overwrite. JSON stdout matches saved
 receipt content, and sorted-key readback authenticates its canonical bytes.
 The command records `native_qualification:false`, starts no Cargo/listing/PG
-and changes no native bank. Current freeze/qualifier use this checked custody;
-collector/control entry and downstream selector migration precede removal. Full
+and changes no native bank. Current freeze/collector/qualifier use this checked
+custody; retained controls and downstream selectors remain before removal. Full
 historical replay is not implied.
 
 Check the qualifier's plan subset without old native banks:
@@ -97,7 +97,8 @@ Full freeze retains source/archive checks and every actual consumed-population,
 metadata-native-closure and eight-reader-fault prerequisite. The actual native
 population must equal the independently reconstructed plan. Bind its checked
 receipt and manifest descriptor, all required raw/data/paired/source files, the
-archive sources and the exact original eight observer names:34 provenance files.
+archive sources, checked collector source receipt and original eight observer
+names:36 provenance files.
 Explicit names keep support producers outside the original observer count;
 filename-prefix discovery incorrectly counted the new helper as a ninth observer
 and is removed. Focused checks compare the selected set with named DOC0301.
@@ -107,8 +108,35 @@ manifest verification alongside its original full input/provenance checks. Both
 `native` and `focused` function texts remain unchanged. No source/raw/completion/
 listing/focused/closure predicate is relaxed. Old banks without the new receipt
 remain immutable and refuse current qualification; no automatic rewrite or full
-historical signoff follows. Collector/control imports and entry guards move in
-the next owned slice, followed by downstream window/adjudication selectors before removal.
+historical signoff follows. Retained controls and downstream window/adjudication
+selectors remain before removal.
+
+Check the collector's complete source/plan subset separately:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_adjacent_run_and_collect.py --expectations-only target/FRESH-adjacent-collector/source.json
+```
+
+The collector is now import safe: it loads no native bank or before-runs input
+and launches no observer at import. The source contract authenticates named
+DOC0301 and preserves every one of its17 original native statements and exact
+undecorated save/pin functions. Only a custody guard immediately after BANK
+loading and the final raise-to-return bridge are allowed. Original import ASTs
+plus only the custody dependency are accepted; duplicates, missing/undeclared
+imports, rebinding and decorators refuse. The complete new main function must
+be the fixed one-call delegation to the checked entry helper, so it has no
+whole-function exception. All native sampling/descriptor/exit/cleanup logic stays.
+
+Fresh collector source custody contains the checked plan receipt, full source
+contract and17 current producer inputs. Its canonical saved receipt, plan pair,
+nine raw logs and sources bind29 files. Full freeze binds that same plan/source
+pair among36 provenance files, while preparation monitors19 sources. Native
+launch checks custody before BEFORE/run setup; full qualification checks it
+before native evidence. Missing/changed receipts, source/map mismatches or
+producer drift refuse. Partial preparation stays unqualified even after inner
+plan success. The scoped command requires retained raw, invokes only source/Git
+operations and records `native_qualification:false`; it changes no old native
+bank and establishes no fresh listing, PG, observer or historical replay.
 
 Run these task-owned instruments from the repository root with
 `scripts/project_env.py` in an owned same-project workspace. Setup refuses

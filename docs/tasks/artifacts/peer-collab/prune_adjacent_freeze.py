@@ -8,6 +8,7 @@ import sys
 import tempfile
 
 import prune_archive_source
+import adjacent_collector_custody as collector
 import prune_adjacent_expected_sources as plans
 from pg_preparation_profiles_inputs import output_path
 
@@ -21,7 +22,7 @@ OBSERVER_FILES = tuple('docs/tasks/artifacts/peer-collab/' + name for name in (
     'prune_adjacent_populations.py', 'prune_adjacent_prepare.py', 'prune_adjacent_reader_controls.py',
     'prune_adjacent_run_and_collect.py', 'prune_adjacent_verify.py',
 ))
-SOURCE_FILES = tuple(dict.fromkeys((*prune_archive_source.SOURCE_FILES, *plans.SOURCE_FILES,
+SOURCE_FILES = tuple(dict.fromkeys((*prune_archive_source.SOURCE_FILES, *collector.SOURCE_FILES,
     'docs/tasks/artifacts/peer-collab/prune_adjacent_freeze.py')))
 
 
@@ -30,9 +31,11 @@ def pin(path):
     return dict(bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())
 
 
-def producer_files(root, expected_source):
+def producer_files(root, expected_source, collector_source):
     producers = {name: pin(root / name) for name in (*OBSERVER_FILES, *prune_archive_source.SOURCE_FILES)}
-    producers.update(plans.producer_files(root, expected_source))
+    if collector_source['expected_source'] != expected_source:
+        raise ValueError('collector and freeze plan receipts must agree')
+    producers.update(collector.producer_files(root, collector_source))
     return producers
 
 
@@ -65,14 +68,15 @@ def freeze():
     expected_source = plans.generate(ROOT, (OUT / plans.FILENAME).relative_to(ROOT))
     expected = plans.verified(ROOT, expected_source)
     assert population['expected_suites'] == expected, 'actual metadata population must match checked source plan'
+    collector_source = collector.prepare(ROOT, (OUT / 'collector_source.json').relative_to(ROOT), expected_source)
     bank = dict(source, expected_suites=expected, expected_source=expected_source,
-                expected_manifest=expected_source['result'], producers=producer_files(ROOT, expected_source),
+                expected_manifest=expected_source['result'], collector_source=collector_source,
+                producers=producer_files(ROOT, expected_source, collector_source),
                 archive=archive,
                 metadata_population=pin(OUT / 'populations_verified.json'),
                 metadata_raw=pin(OUT / 'metadata_listing.log'),
                 scope='519 direct/runtime inputs,20 archives; eleven fresh suites planned260, focused87 reused separately')
-    import prune_adjacent_verify as qualifier
-    qualifier.verify_manifest(ROOT, bank)
+    collector.verify_bank(ROOT, bank)
     (OUT / 'inputs.json').write_text(json.dumps(bank, indent=2) + '\n')
     (OUT / 'before_runs.json').write_text(json.dumps(sorted(path.name for path in
         (ROOT / 'target/pg-tests').glob('run-*')), indent=2) + '\n')
@@ -95,10 +99,11 @@ def source_only(destination):
         receipt['expected_source'] = plans.generate(ROOT, (work / plans.FILENAME).relative_to(ROOT))
         suites = plans.verified(ROOT, receipt['expected_source'])
         receipt['manifest'] = receipt['expected_source']['result']
-        import prune_adjacent_verify as qualifier
-        qualifier.verify_manifest(ROOT, {'expected_source': receipt['expected_source'],
+        receipt['collector_source'] = collector.prepare(ROOT, (work / 'collector.json').relative_to(ROOT), receipt['expected_source'])
+        collector.verify_bank(ROOT, {'expected_source': receipt['expected_source'],
+            'collector_source': receipt['collector_source'],
             'expected_suites': suites, 'expected_manifest': receipt['manifest'],
-            'producers': producer_files(ROOT, receipt['expected_source'])})
+            'producers': producer_files(ROOT, receipt['expected_source'], receipt['collector_source'])})
         if sources != {name: pin(ROOT / name) for name in SOURCE_FILES}:
             raise ValueError('adjacent source/plan inputs changed during generation')
         receipt['qualified'] = True

@@ -1818,8 +1818,9 @@ python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/pr
 
 It regenerates archive custody and the exact23,635-byte plan through the checked
 source/input recipe, requiring its nine retained raw logs. The outer receipt
-checks17 preparation sources and records the plan's paired receipt and manifest
-identity. Failed preparation stays unqualified even after archive success;
+checks19 preparation sources and records both plan and collector source receipts
+plus the manifest identity. Failed preparation stays unqualified even after
+archive success;
 existing destinations refuse overwrite. It starts no compiler, listing or PG.
 
 The qualifier offers a plan-only preflight without old native banks:
@@ -1828,15 +1829,32 @@ The qualifier offers a plan-only preflight without old native banks:
 python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_adjacent_verify.py --expectations-only target/FRESH-adjacent-reader/plan.json
 ```
 
-Full freeze requires the actual original metadata populations and native closure
-to agree with the checked plan. It retains the exact original eight observer
-names, binding support producers separately among34 provenance files. The
+Full freeze retains the actual metadata-population and native-closure
+prerequisites. Its planned suites must agree with the checked plan. It preserves
+the exact original eight observer names, binding support producers separately among36 provenance files. The
 qualifier authenticates the source receipt, exact suite map, manifest identity
 and complete plan producer/input/data custody before reading native results.
 Its original native and focused predicates remain exact, and all source/raw/
 completion/closure requirements remain. Missing or changed custody refuses;
-old banks stay immutable. Native collector/control entry guards remain the next
-consumer slice; downstream window/adjudication selectors also migrate before removal. These preflights establish no fresh full bank or native result.
+old banks stay immutable. Retained controls and downstream window/adjudication
+selectors still migrate before removal. These preflights establish no fresh full
+bank or native result.
+
+Check the collector bridge without loading a native bank or starting a job:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_adjacent_run_and_collect.py --expectations-only target/FRESH-adjacent-collector/source.json
+```
+
+Collector import now defines functions without reading native custody. Named
+DOC0301's 17 native statements and exact undecorated helpers remain intact; only
+one guard after bank loading and the terminal return bridge are permitted.
+Imports match the original set plus the checked custody module, and the entire
+new command wrapper is a fixed delegation. The source receipt binds17 producer
+sources/29 files and the checked plan. Both native freeze and qualification
+require it; stale source, plan, receipt or provenance refuses before run setup
+or native readback. The scoped command runs the actual producer, records
+`native_qualification:false` and establishes no new PG/native outcome.
 
 Reconstruct the plan independently of that stored catalog:
 
@@ -1854,8 +1872,8 @@ custody and matching JSON stdout record `native_qualification:false`; readback
 recomputes source/input identities and exact data. Missing/changed inputs,
 provenance, data or receipt refuses; partial preparation stays unqualified and
 existing paths refuse overwrite. This command starts no compiler or native
-listing/PG run. The freezer/qualifier now consume this custody; collector/control
-and downstream selector migration precede removal of the still-tracked catalog.
+listing/PG run. Freeze, collector and qualifier consume this custody; retained
+controls and downstream selectors remain before removal of the tracked catalog.
 
 Current method and limits: `docs/decisions/2026-10-24_prune-caller-coordination.md`.
 

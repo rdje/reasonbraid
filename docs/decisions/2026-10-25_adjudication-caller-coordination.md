@@ -65,8 +65,9 @@ prerequisites remain strict. Existing bytes/receipts refuse overwrite and failed
 source reconstruction stays unqualified. The worker also exposes --source-only
 archive/collector preflight. Native archive reads and seal check the bank's target
 custody, qualified reconstruction and source fingerprints. The four collector
-functions must match DOC0305 exactly except for one declared checked-archive
-guard replacement; copied changes elsewhere refuse. Bad or conflicting command
+functions must match DOC0305 exactly except for one declared guard replacement:
+checked archive custody for the baseline collector, combined archive/registry
+custody for the repair. Copied changes elsewhere refuse. Bad or conflicting command
 usage exits 2 without a traceback. This preflight launches no PG and establishes
 no full seal. Other historical restoration remains .3.2.5/.4.1. No fresh full
 capture, Rust or PostgreSQL result is established.
@@ -110,7 +111,14 @@ the existing four original rows and named fixture while preserving every
 synthetic/state/framing predicate. Both modes preserve current Rust and old
 evidence; source/retained-input changes or altered custody refuse and no repaired
 native outcome is inferred. Commands and limits are in the repair instruments
-document. PG migration/removal remain GENERATED-ARTIFACTS.3.2.4.2.2/.2.3.
+document. The PG worker's scoped preflight reconstructs both the archive and
+registry with18 source fingerprints. Seal joins the fixture registry receipt with
+qualified default controls, current fixture/producers and retained baseline
+report, and binds both registry files. Runtime launch, qualification and closure
+check the exact source-derived suite and paired custody. Missing/stale/changed
+registry input refuses before the respective native/evidence step; full source
+and native prerequisites stay intact. Catalog removal remains
+GENERATED-ARTIFACTS.3.2.4.2.3; no new full seal or native outcome is established.
 
 Controls `c63a1a` return 0: the unchanged lifetime reader still accepts the four
 retained original states and refuses both unsafe states as desired behavior.

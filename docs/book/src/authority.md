@@ -2156,8 +2156,8 @@ changes, altered data/receipts and existing output custody refuse; failures stay
 unqualified. These commands preserve current Rust and old proof banks, and
 explicitly establish no repaired native outcome. Default fixture preparation
 retains its exact original source/native prerequisites; default controls read
-its target registry pair. PG custody migration and catalog removal remain
-separately owned; the earlier native qualifications above are historical.
+its target registry pair. Catalog removal remains separately owned; the earlier
+native qualifications above are historical.
 
 Prepare the original archive used by repair capture:
 
@@ -2176,11 +2176,16 @@ overwritten. Check the current repair worker separately:
 python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/adjudication_repair_pg.py --source-only target/FRESH-adjudication-worker/source.json
 ```
 
-This regenerates the archive and verifies capture custody plus the four copied
-collector functions. Their source must match DOC0305 exactly except for one
-explicit archive-guard replacement. Native archive reads and seal now check the
-bank's guarded target path and fingerprint; seal also authenticates reconstruction
-and source inputs. Bad/conflicting usage exits 2 without a traceback. Source-only
+This regenerates the archive and94-name source registry, verifies both target
+identities and checks the four copied collector functions. Their source must
+match DOC0305 exactly except for one explicit guard replacement: checked archive
+custody for the baseline collector, combined archive/registry custody for the
+repair. No other collector text may change. The worker, seal, qualification and
+closure check the bank's target archive, complete registry source receipt and
+exact expected suite. Seal also joins fixture generation and qualified default
+controls with the current fixture, retained report and unchanged producers;
+bounded named-source controls cannot substitute for full preparation.
+Bad/conflicting usage exits 2 without a traceback. Source-only
 preflight launches no PG and qualifies no new native bank, full seal, capture or
 PostgreSQL result. Other historical restoration remains separately owned.
 

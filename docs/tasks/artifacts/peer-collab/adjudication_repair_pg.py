@@ -16,6 +16,7 @@ import hashlib
 import tempfile
 
 import adjudication_archive_source as archive_source
+import adjudication_repair_fixture as fixture_source
 
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -29,6 +30,7 @@ WORKER = 'docs/tasks/artifacts/peer-collab/adjudication_repair_pg.py'
 COLLECTOR_UNIT = 'REASONBRAID-DOC-0305'
 COLLECTOR_NAMES = {'pin', 'save', 'verify', 'run'}
 LEGACY_ARCHIVE_GUARD = "    assert pin((ROOT / ARCHIVE).read_bytes()) == {k: bank['archive'][k] for k in ('bytes', 'sha256')}"
+REGISTRY = fixture_source.registry
 
 
 def pin(data):
@@ -45,10 +47,24 @@ def verify(bank):
 def archive_path(bank):
     return archive_source.archive_path(ROOT, bank['archive'])
 
+
+def registry_custody(bank):
+    expected = REGISTRY.verified(ROOT, bank.get('expected_source'), fixture_source.PROFILE)
+    if bank.get('expected_suites') != [{'suite': 'administrative_effects', 'named_results': expected}]:
+        raise ValueError('exact source-derived adjudication suite required')
+    return expected
+
+
+def check_custody(bank):
+    archive = archive_path(bank)
+    registry_custody(bank)
+    return archive
+
+
 def run():
     bank = json.loads((OUT / 'baseline_inputs.json').read_text())
     verify(bank)
-    archive_path(bank)
+    check_custody(bank)
     before = set(json.loads((OUT / 'before_runs.json').read_text()))
     assert before == {path.name for path in (ROOT / 'target/pg-tests').glob('run-*')}
     assert not (OUT / 'result.json').exists() and not (OUT / 'pg.log').exists()
@@ -126,13 +142,15 @@ def collector_contract(original, current, worker):
     expected = functions(original)
     if set(expected) != COLLECTOR_NAMES or expected['run'].count(LEGACY_ARCHIVE_GUARD) != 1:
         raise ValueError('exact original four-function collector and one archive guard required')
-    expected['run'] = expected['run'].replace(LEGACY_ARCHIVE_GUARD, '    archive_path(bank)')
-    if functions(current) != expected:
+    baseline = dict(expected, run=expected['run'].replace(LEGACY_ARCHIVE_GUARD, '    archive_path(bank)'))
+    repair = dict(expected, run=expected['run'].replace(LEGACY_ARCHIVE_GUARD, '    check_custody(bank)'))
+    if functions(current) != baseline:
         raise ValueError('baseline collector changed beyond the declared archive guard')
-    if functions(worker) != expected:
-        raise ValueError('repair collector changed beyond the declared archive guard')
+    if functions(worker) != repair:
+        raise ValueError('repair collector changed beyond the declared input-custody guard')
     return {'functions': sorted(COLLECTOR_NAMES), 'archive_guard_replacements': 1,
-            'scope': 'Exact copied collector source with one checked-archive guard; no native execution.'}
+            'repair_guard': 'archive and source-derived expected-registry custody',
+            'scope': 'Exact copied collector source with one checked input-custody guard; no native execution.'}
 
 
 def verify_collectors(root):
@@ -144,7 +162,9 @@ def verify_collectors(root):
 
 
 def worker_source_inputs(root):
-    return {name: pin((root / name).read_bytes()) for name in (*archive_source.SOURCE_FILES, COLLECTOR, WORKER)}
+    names = (*archive_source.SOURCE_FILES, *REGISTRY.SOURCE_FILES,
+             'docs/tasks/artifacts/peer-collab/adjudication_repair_fixture.py', COLLECTOR, WORKER)
+    return {name: pin((root / name).read_bytes()) for name in dict.fromkeys(names)}
 
 
 def verify_archive_capture(original, regeneration):
@@ -158,8 +178,8 @@ def source_only(destination):
     if output.exists() or output.is_symlink():
         raise ValueError('fresh repair worker source receipt required')
     work = Path(tempfile.mkdtemp(dir=output.parent, prefix='adjudication-worker-'))
-    receipt = {'qualified': False, 'work': work.relative_to(ROOT).as_posix(),
-        'scope': 'Archive source and copied collector bridge only; no PostgreSQL launch, full seal or runtime qualification.'}
+    receipt = {'qualified': False, 'native_qualification': False, 'work': work.relative_to(ROOT).as_posix(),
+        'scope': 'Archive/registry source custody and copied collector bridge only; no PostgreSQL launch, full seal or runtime qualification.'}
     try:
         sources = worker_source_inputs(ROOT)
         receipt['source_inputs'] = sources
@@ -167,6 +187,12 @@ def source_only(destination):
         assert receipt['archive_source']['qualified']
         verify_archive_capture({'archive': receipt['archive_source']['archive'],
             'archive_source_inputs': receipt['archive_source']['producer_inputs']}, receipt['archive_source'])
+        receipt['expected_source'] = fixture_source.expected_only((work / 'expected.json').relative_to(ROOT))
+        expected = REGISTRY.verified(ROOT, receipt['expected_source'], fixture_source.PROFILE)
+        custody = {'archive': receipt['archive_source']['archive'], 'expected_source': receipt['expected_source'],
+            'expected_suites': [{'suite': 'administrative_effects', 'named_results': expected}]}
+        check_custody(custody)
+        receipt['expected_names'] = len(expected)
         receipt['collector_contract'] = verify_collectors(ROOT)
         if worker_source_inputs(ROOT) != sources:
             raise ValueError('repair worker source inputs changed during preparation')
@@ -181,6 +207,20 @@ def source_only(destination):
     return receipt
 
 
+def verify_registry_preparation(generation, controls):
+    expected_source = generation['expected_source']
+    expected = REGISTRY.verified(ROOT, expected_source, fixture_source.PROFILE)
+    assert type(generation['returncode']) is int and generation['returncode'] == 0
+    assert type(controls['returncode']) is int and controls['returncode'] == 0
+    assert controls['qualified'] is True and controls['native_qualification'] is False
+    assert controls['expected_source'] == expected_source
+    control_sources = runpy.run_path(str(ART / 'adjudication_repair_controls.py'))['source_inputs']()
+    assert controls['source_inputs'] == control_sources
+    assert controls['fixture_source'] == {'path': MODULE, **pin((ROOT / MODULE).read_bytes())}
+    assert controls['baseline_qualified_report'] == pin((BASELINE / 'verified.json').read_bytes())
+    return expected_source, expected, control_sources
+
+
 def seal():
     assert subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip() == BASE
     assert not (OUT / 'baseline_inputs.json').exists()
@@ -191,6 +231,7 @@ def seal():
     source = read('source_checks/verified.json')
     controls = read('controls/verified.json')
     assert source['returncode'] == controls['returncode'] == 0
+    expected_source, expected, control_sources = verify_registry_preparation(read('fixture_generation.json'), controls)
     check = runpy.run_path(str(ART / 'adjudication_repair_source.py'))['check']
     paths = source['changed_original_inputs']
     before = {name: (OUT / 'original_tree' / name).read_bytes() for name in paths}
@@ -204,8 +245,7 @@ def seal():
     producers = dict(inherited)
     names = ['adjudication_repair_prepare.py', 'adjudication_repair_fixture.py',
              'adjudication_repair_source.py', 'adjudication_shared_readbacks.py',
-             'adjudication_repair_controls.py', 'adjudication_repair_pg.py',
-             'adjudication_repaired_expected_results.json']
+             'adjudication_repair_controls.py', 'adjudication_repair_pg.py']
     extra = [ART / name for name in names]
     extra += [OUT / name for name in (
         'original_inputs.json', 'prepared_original.json', 'prepare_producer.py', 'archive_source_regeneration.json',
@@ -220,19 +260,21 @@ def seal():
         'tool_result.json', 'result.json', 'command-1.log', 'pg.log',
     )]
     extra += [ROOT / name for name in archive_source.SOURCE_FILES]
-    for name, expected in inherited.items():
-        assert pin((ROOT / name).read_bytes()) == expected, name
+    extra += [ROOT / name for name in (*REGISTRY.SOURCE_FILES, *control_sources)]
+    extra += [REGISTRY.checked_output(ROOT, expected_source['result']), ROOT / expected_source['receipt']]
+    for name, recorded in inherited.items():
+        assert pin((ROOT / name).read_bytes()) == recorded, name
     for path in extra:
         producers[path.relative_to(ROOT).as_posix()] = pin(path.read_bytes())
-    expected = json.loads((ART / 'adjudication_repaired_expected_results.json').read_text())
-    assert len(expected) == 94 and set(expected.values()) == {'ok'}
     bank = {'base': BASE, 'inputs': inputs, 'historical_producers': original['historical_producers'],
             'producers': producers, 'archive': original['archive'],
+            'expected_source': expected_source,
             'environment': {'RB_DEMO': '0', 'CARGO_BUILD_JOBS': '1'},
             'expected_suites': [{'suite': 'administrative_effects', 'named_results': expected}],
             'collector_functions': collector['functions'], 'collector_contract': collector,
             'scope': 'repaired focused PG candidate; native result required, Rust gates separately pending'}
     verify(bank)
+    check_custody(bank)
     save('baseline_inputs.json', bank)
     save('before_runs.json', sorted(path.name for path in (ROOT / 'target/pg-tests').glob('run-*')))
     print(json.dumps({'returncode': 0, 'inputs': len(inputs), 'historical': len(bank['historical_producers']),
@@ -247,6 +289,7 @@ def qualify():
         return 2
     bank = read('baseline_inputs.json')
     verify(bank)
+    check_custody(bank)
     started, result, tool = read('started.json'), read('result.json'), read('pg_tool_result.json')
     assert started['bank'] == pin((OUT / 'baseline_inputs.json').read_bytes())
     assert started['environment'] == bank['environment']
@@ -303,7 +346,9 @@ def close():
     assert read('pg_verified.json')['returncode'] == 0
     tool = read('qualification_tool_result.json')
     assert tool['exit_code'] == 0 and tool['consumed'] is True
-    verify(read('baseline_inputs.json'))
+    bank = read('baseline_inputs.json')
+    verify(bank)
+    check_custody(bank)
     result = read('result.json')
     running = [item['receipt'] for item in read('receipt_history.json')
                if item['receipt'].get('state') == 'running']

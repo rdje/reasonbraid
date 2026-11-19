@@ -73,9 +73,9 @@ The fresh report fingerprints all18 current producer/reader sources, the
 retained input and fixture source; changed inputs or registry custody leave it
 unqualified. It preserves old control banks and records
 `native_qualification:false`. Default controls require the full writer's checked
-pair and current fixture. PG registry custody migration and catalog removal are
-separately owned by GENERATED-ARTIFACTS.3.2.4.2.2/.2.3; no full historical seal or
-new repaired Rust/PG qualification follows from these commands.
+pair and current fixture. Catalog removal remains separately owned by
+GENERATED-ARTIFACTS.3.2.4.2.3; no full historical seal or new repaired Rust/PG
+qualification follows from these commands.
 
 Historical full capture and source preparation, from the repository root:
 
@@ -95,24 +95,33 @@ The initial copy-parent failure, comment-only source refusal, pre-metadata
 successful fixture/source revision and case-name control refusal are retained
 with their exact source and logs as the canonical record describes.
 
-Check the current worker's archive custody and collector bridge independently:
+Check the current worker's archive/registry custody and collector bridge independently:
 
 ```bash
 python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/adjudication_repair_pg.py --source-only target/FRESH-adjudication-worker/source.json
 ```
 
-This mode runs archive reconstruction and capture verification, checks all four
-collector function texts against DOC0305, and fingerprints current source inputs.
-Exactly one original archive guard becomes the checked bank-path guard; every
-other character of `pin`, `save`, `verify` and `run` must match. Changed collector
-text, source fingerprints or archive custody refuse. Receipts are fresh and
+This mode reconstructs the archive and94-name registry, verifies both target
+identities, checks all four collector function texts against DOC0305, and
+fingerprints18 current source inputs. For the original baseline collector,
+exactly one fixed archive guard becomes its checked archive-path guard. For the
+repair collector, that same single guard becomes a combined archive/registry
+custody check; every other character of `pin`, `save`, `verify` and `run` must
+match. There is no whole-function exception. Changed collector text, source
+fingerprints, registry outcomes/provenance/pair or archive custody refuse.
+Receipts are fresh, `native_qualification` is false and
 failed preflight stays unqualified. This launches no PG and performs no full seal
 or runtime qualification. Missing/unknown commands and conflicting modes exit 2
 with usage, without an unhandled traceback.
 
-The native worker and seal verify the bank's regular, same-volume target archive
-and its full fingerprint. Seal also verifies qualified source reconstruction,
-unchanged archive producers and exact capture metadata. The historical seal
+The native worker, seal, qualification and closure verify the bank's regular,
+same-volume target archive and source-derived registry pair, including its full
+source provenance and exact administrative-effects94-name suite. Seal also joins
+the fixture's registry receipt with qualified default controls, current fixture,
+all control producers and retained baseline report. Named-source synthetic
+control metadata cannot replace this current full-preparation join. It preserves
+qualified archive reconstruction, unchanged archive producers and exact capture
+metadata, binding both registry files and all current producers. The historical seal
 bound 521 inputs, 22 archives and 56 provenance pins; maintained preparation adds
 archive reconstruction/source provenance. Full sealing still requires its named
 predecessor, original native/source banks, expected 94 names and source proof.

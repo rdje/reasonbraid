@@ -6,7 +6,7 @@ import subprocess
 import sys
 import tempfile
 
-from admission_predicate_comparison import GitSources, resolve
+from admission_predicate_comparison import GitSources, history_tip, resolve
 from pg_preparation_profiles_inputs import output_path
 from recruitment_identity_recipe import identity
 from recruitment_close_guard_recipe import replace_one
@@ -38,14 +38,16 @@ def source_images(profiles, fixture, module, transform, *, placement='before_imp
 
 def generate(root, destination, *, base_unit, authored_unit, fixture, module, transform,
              blank_context=True, placement='before_imports', main_source=PROFILES,
-             additional_fixtures=(), patch_transform=None):
+             additional_fixtures=(), patch_transform=None, source_history='HEAD'):
     output = output_path(root, destination)
     receipt_path = output.with_suffix('.json')
     if output == receipt_path:
         raise ValueError('distinct patch and receipt paths required')
     if output.exists() or output.is_symlink() or receipt_path.exists() or receipt_path.is_symlink():
         raise ValueError('fresh patch and receipt required')
-    base, authored = resolve(root, base_unit), resolve(root, authored_unit)
+    history = history_tip(root, source_history)
+    base = resolve(root, base_unit, history=history)
+    authored = resolve(root, authored_unit, history=history)
     original = GitSources(root, base).read(main_source)
     authored_source = GitSources(root, authored).read(fixture)
     if len(set(additional_fixtures)) != len(additional_fixtures) or fixture in additional_fixtures:
@@ -61,7 +63,7 @@ def generate(root, destination, *, base_unit, authored_unit, fixture, module, tr
     with output.open('xb') as stream:
         stream.write(published)
     (work / 'raw.patch').write_bytes(raw)
-    receipt = {'base_revision': base, 'authored_revision': authored, 'authored_fixture_path': fixture,
+    receipt = {'source_history': history, 'base_revision': base, 'authored_revision': authored, 'authored_fixture_path': fixture,
                'authored_fixture': identity(authored_source),
                'additional_authored_fixtures': {name: identity(body) for name, body in additional.items()},
                'before': {name: identity(body) for name, body in before.items()},

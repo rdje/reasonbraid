@@ -10,6 +10,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -34,8 +35,32 @@ INPUTS = (PREDICATE, LEXER, 'scripts/census_shared_registry_writes.py',
           'crates/reasonbraid-server/src/api/recruitment_transitions.rs')
 
 
-def resolve(root, unit):
-    revisions = git(root, 'log', '--format=%H', f'--grep=^{unit} ', 'HEAD').decode().splitlines()
+def history_tip(root, history='HEAD'):
+    """Pin one explicit source history without changing the caller's HEAD."""
+    if type(history) is not str or (history != 'HEAD' and not re.fullmatch(r'[0-9a-f]{40}', history)):
+        raise ValueError('HEAD or a complete immutable source-history commit required')
+    revision = git(root, 'rev-parse', '--verify', history + '^{commit}').decode().strip()
+    if not re.fullmatch(r'[0-9a-f]{40}', revision):
+        raise ValueError('one complete source-history commit required')
+    return revision
+
+
+def resolve(root, unit, *, history='HEAD'):
+    identifier = r'[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+'
+    leaf = r'[A-Z][A-Z0-9-]*(?:\.[0-9]+)+'
+    if (type(unit) is not str or len(unit) > 512
+            or not re.fullmatch(identifier + r'(?: \(leaf ' + leaf + r'\):)?', unit)):
+        raise ValueError('canonical work unit or complete unit/leaf subject required')
+    tip = history_tip(root, history)
+    records = git(root, 'log', '--format=%H%x00%s', '--fixed-strings',
+                  '--grep=' + unit + ' ', tip, '--').decode().splitlines()
+    revisions = []
+    for record in records:
+        revision, separator, title = record.partition('\0')
+        if not separator or not re.fullmatch(r'[0-9a-f]{40}', revision):
+            raise ValueError('complete authored source subject records required')
+        if title.startswith(unit + ' '):
+            revisions.append(revision)
     if len(revisions) != 1:
         raise ValueError('one available authored predicate revision required')
     return revisions[0]

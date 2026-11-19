@@ -1,6 +1,8 @@
 """Original adjudication source and publisher controls for admin_adjudication_recipe.py."""
 from pathlib import Path
+import subprocess
 import sys
+import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -13,6 +15,54 @@ class AdjudicationRecipeControls(unittest.TestCase):
     def setUpClass(cls):
         cls.fixture = recipe.driver.GitSources(ROOT,
             recipe.driver.resolve(ROOT, 'REASONBRAID-REPAIR-0759')).read(recipe.FIXTURE)
+
+    def test_explicit_later_history_restores_source_absent_from_original_base(self):
+        base = 'c77b0cd28e028791a6f1bf3bc00a092f09ca43c8'
+        later = recipe.driver.resolve(ROOT, 'REASONBRAID-REPAIR-0759')
+        with self.assertRaises(ValueError):
+            recipe.driver.resolve(ROOT, recipe.CONFIGURATION['authored_unit'], history=base)
+        before = (ROOT / recipe.MAIN).read_bytes()
+        with tempfile.TemporaryDirectory(dir=ROOT / 'target', prefix='adjudication-history-control-') as name:
+            output = (Path(name) / 'baseline.patch').relative_to(ROOT)
+            receipt = recipe.generate(ROOT, output, source_history=later)
+            self.assertEqual(receipt['source_history'], later)
+            self.assertEqual(receipt['base_revision'], base)
+            self.assertEqual(receipt['authored_revision'], later)
+            self.assertEqual(receipt['published_patch'], {'bytes': 25267,
+                'sha256': 'b34388a7a4c991f07f1f70e0d346e99ca2e138217f6afaaf32b6b9b347d93ff0'})
+            self.assertTrue(receipt['qualified'])
+            self.assertEqual(len(receipt['mechanics']), 6)
+            self.assertTrue(all(step['returncode'] == 0 for step in receipt['mechanics']))
+            self.assertEqual((ROOT / receipt['work'] / 'after' / (recipe.driver.SUPPORT + recipe.MODULE + '.rs')).read_bytes(),
+                recipe.experiment_source(self.fixture))
+            with self.assertRaises(ValueError):
+                recipe.generate(ROOT, output, source_history=later)
+            absent = output.with_name('absent.patch')
+            with self.assertRaises(ValueError):
+                recipe.generate(ROOT, absent, source_history=base)
+            self.assertFalse((ROOT / absent).exists())
+        self.assertEqual((ROOT / recipe.MAIN).read_bytes(), before)
+
+    def test_explicit_history_public_cli_and_usage_refusals(self):
+        later = recipe.driver.resolve(ROOT, recipe.CONFIGURATION['authored_unit'])
+        with tempfile.TemporaryDirectory(dir=ROOT / 'target', prefix='adjudication-history-cli-') as name:
+            output = (Path(name) / 'baseline.patch').relative_to(ROOT)
+            command = [sys.executable, '-B', 'scripts/project_env.py', sys.executable,
+                       '-B', str(Path(recipe.__file__).relative_to(ROOT))]
+            result = subprocess.run([*command, '--source-history', later, str(output)],
+                                    cwd=ROOT, capture_output=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stderr, b'')
+            self.assertIn(b'Historical fixture regenerated:', result.stdout)
+            self.assertEqual(recipe.driver.identity((ROOT / output).read_bytes()), {'bytes': 25267,
+                'sha256': 'b34388a7a4c991f07f1f70e0d346e99ca2e138217f6afaaf32b6b9b347d93ff0'})
+            missing = output.with_name('missing.patch')
+            for arguments, status in ((['--source-history', 'main', str(missing)], 1),
+                                      (['--source-history'], 2), (['--unknown'], 2)):
+                result = subprocess.run([*command, *arguments], cwd=ROOT, capture_output=True)
+                self.assertEqual(result.returncode, status, result.stderr)
+                self.assertEqual(result.stdout, b'')
+                self.assertFalse((ROOT / missing).exists())
 
     def test_original_four_orders_preserve_complete_stored_attempt_observations(self):
         body = recipe.experiment_source(self.fixture)

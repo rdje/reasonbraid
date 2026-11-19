@@ -2446,6 +2446,22 @@ stored archive and qualifies source/mechanics only, with no new Rust or
 PostgreSQL result. The old archive is untracked and ignored; current consumers
 regenerate it under target.
 
+The original BASE predates R0759, so its ancestry cannot supply that later
+fixture. To retrieve from a preserved later history without changing HEAD:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/admin_adjudication_recipe.py --source-history FULL_COMMIT target/FRESH-adjudication-history/baseline.patch
+```
+
+Use the full lowercase identity of an available history tip containing both
+named DOC0304 and R0759 unit/leaf subjects. The default is HEAD. Resolution pins
+one tip, requires one exact match per subject and records all three revision
+identities; absent or ambiguous sources refuse without searching other refs.
+The same original source and patch bytes and all six standalone states pass
+with explicit later history. Native preparation still requires its original
+BASE and complete historical banks/build inputs. That guard is unchanged;
+explicit retrieval establishes no new native result or full historical replay.
+
 Alternatively, prepare through the original broad-source projection:
 
 ```bash

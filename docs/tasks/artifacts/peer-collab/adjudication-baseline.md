@@ -32,6 +32,31 @@ regenerate it under target with this recipe. Its maintained scoped consumers
 work with the old source path absent. Full historical restoration remains
 separately owned by GENERATED-ARTIFACTS.3.2.5/.4.1.
 
+For retrieval independent of the current checkout's ancestry, select an
+available full source-history commit containing both named unit/leaf subjects:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/admin_adjudication_recipe.py --source-history FULL_COMMIT target/FRESH-adjudication-history/baseline.patch
+```
+
+Replace `FULL_COMMIT` with the complete lowercase commit identity of that
+preserved history tip. The default is the current HEAD. The recipe captures one
+tip, resolves exact DOC0304 and R0759 unit/leaf subjects inside it, and records
+the tip plus both resolved revisions. Missing or ambiguous subjects refuse;
+branch names, abbreviated IDs and implicit searches of other refs are refused.
+No checkout or ref changes. This preserves access after commit IDs change only
+if the selected history still contains both subjects and their authored blobs.
+
+The required original BASE is DOC0304, while the selected R0759 fixture is a
+later descendant. R0759 is therefore absent when source lookup is restricted to
+BASE's ancestry. Explicit later-history retrieval reproduces the complete
+23,758-byte four-case source and 25,267-byte patch, with all six standalone
+states checked. It does not restore the original native preparation's entire
+source/build/schema/custody environment. Its BASE equality guard remains strict;
+preparation on the current checkout still refuses before output mutation. A
+fresh full historical native replay remains unavailable and unclaimed pending
+the separately owned restoration/verification plan; old banks stay immutable.
+
 Alternatively, prepare through the original broad-source projection:
 
 The original R0747 program now regenerates from authored sources instead of

@@ -44,11 +44,36 @@ class AdmissionPredicateComparisonControls(unittest.TestCase):
                 recipe.indexed_rows(invalid)
 
     def test_work_unit_resolution_requires_one_available_authored_revision(self):
-        for output in (b'', b'one\ntwo\n'):
-            with patch.object(recipe, 'git', return_value=output), self.assertRaises(ValueError):
+        tip, first, second = '1' * 40, '2' * 40, '3' * 40
+        subject = 'CONTROL-UNIT (leaf CONTROL.1):'
+        row = (first + '\0' + subject + ' first\n').encode()
+        for output in (b'', row + (second + '\0' + subject + ' second\n').encode(),
+                       b'malformed\0' + subject.encode() + b' title\n'):
+            with patch.object(recipe, 'git', side_effect=[(tip + '\n').encode(), output]), self.assertRaises(ValueError):
                 recipe.resolve(ROOT, 'CONTROL-UNIT')
-        with patch.object(recipe, 'git', return_value=b'authored\n'):
-            self.assertEqual(recipe.resolve(ROOT, 'CONTROL-UNIT'), 'authored')
+        with patch.object(recipe, 'git', side_effect=[(tip + '\n').encode(), row]) as run:
+            self.assertEqual(recipe.resolve(ROOT, subject), first)
+            self.assertIn(tip, run.call_args.args)
+            self.assertNotIn('HEAD', run.call_args.args)
+
+    def test_explicit_history_and_full_subject_do_not_select_other_epochs(self):
+        tip, first, other = '1' * 40, '2' * 40, '3' * 40
+        subject = 'CONTROL-UNIT (leaf CONTROL.1):'
+        rows = (first + '\0' + subject + ' original\n' + other +
+                '\0CONTROL-UNIT (leaf CONTROL.2): other\n').encode()
+        with patch.object(recipe, 'git', side_effect=[(tip + '\n').encode(), rows]) as run:
+            self.assertEqual(recipe.resolve(ROOT, subject, history=tip), first)
+            self.assertEqual(run.call_args_list[0].args, (ROOT, 'rev-parse', '--verify', tip + '^{commit}'))
+        with patch.object(recipe, 'git', side_effect=[(tip + '\n').encode(), rows]), self.assertRaises(ValueError):
+            recipe.resolve(ROOT, 'CONTROL-UNIT', history=tip)
+        for history in ('main', '--all', 'HEAD~1', 'A' * 40, '', None):
+            with patch.object(recipe, 'git') as run, self.assertRaises(ValueError):
+                recipe.resolve(ROOT, subject, history=history)
+            run.assert_not_called()
+        for subject in ('', '--all', 'CONTROL-UNIT\nother', 'CONTROL-UNIT (leaf CONTROL.1): extra'):
+            with patch.object(recipe, 'git') as run, self.assertRaises(ValueError):
+                recipe.resolve(ROOT, subject)
+            run.assert_not_called()
 
 
 if __name__ == '__main__':

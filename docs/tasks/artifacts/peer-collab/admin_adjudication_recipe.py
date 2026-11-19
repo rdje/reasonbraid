@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Recover DOC0305's original adjudication cases from authored R0759 source."""
+import argparse
 from pathlib import Path
 import re
-import sys
 
 import recruitment_fixture_recipe as driver
 
@@ -40,15 +40,27 @@ def historical_index_width(patch):
     return main_header + rendered[0] + module_header + rendered[1]
 
 
-CONFIGURATION = dict(base_unit='REASONBRAID-DOC-0304', authored_unit='REASONBRAID-REPAIR-0759',
-                     fixture=FIXTURE, module=MODULE, transform=experiment_source,
-                     placement='append', blank_context=True, main_source=MAIN,
-                     patch_transform=historical_index_width)
+CONFIGURATION = dict(
+    base_unit='REASONBRAID-DOC-0304 (leaf PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.4.3.2):',
+    authored_unit='REASONBRAID-REPAIR-0759 (leaf PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.2):',
+    fixture=FIXTURE, module=MODULE, transform=experiment_source,
+    placement='append', blank_context=True, main_source=MAIN,
+    patch_transform=historical_index_width)
 
 
-def generate(root, destination):
-    return driver.generate(root, destination, **CONFIGURATION)
+def generate(root, destination, *, source_history='HEAD'):
+    return driver.generate(root, destination, source_history=source_history, **CONFIGURATION)
+
+
+def main(arguments=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--source-history', default='HEAD', metavar='FULL_COMMIT',
+                        help='explicit available authored history; leaves the current HEAD unchanged')
+    parser.add_argument('output', metavar='target/FRESH/baseline.patch')
+    arguments = parser.parse_args(arguments)
+    return driver.main(ROOT, [arguments.output], Path(__file__).name,
+                       source_history=arguments.source_history, **CONFIGURATION)
 
 
 if __name__ == '__main__':
-    raise SystemExit(driver.main(ROOT, sys.argv[1:], Path(__file__).name, **CONFIGURATION))
+    raise SystemExit(main())

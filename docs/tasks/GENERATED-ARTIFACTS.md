@@ -1290,7 +1290,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     these are reviewed current owner corrections, not a generated history map.
 
 - ID: `GENERATED-ARTIFACTS.4.1.3`
-  Status: `pending`
+  Status: `done`
   Priority: P1 historical source availability before filtering.
   Goal: Inspect actual full-subject resolvers and the adjudication BASE/R0759
     dependency. Preserve required authored fixture/declaration inputs independently
@@ -1300,6 +1300,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: meaningful real source/retrieval controls distinguish the requested
     epoch, absence and ambiguity; authored inputs remain available and no frozen
     native or existing evidence guard is weakened.
+  Scoped implementation: explicit immutable source-history tip for authored
+    recipe retrieval, with exact full unit/leaf subjects for DOC0304 and R0759.
+    Reproduce HEAD-at-BASE absence and demonstrate standalone restored source
+    bytes through later authored history; retain native BASE guard and all old
+    banks unchanged. No full historical native restoration claim.
+  Defect: P1 retrieval path resolved here — R0759 fixture is not reachable from
+    required original BASE c77b0cd2. Explicit immutable later-history retrieval
+    now reconstructs exact source/patch without changing BASE/native guards;
+    full historical source/build/bank restoration remains unavailable and must
+    be carried explicitly in4.1.4/6, not inferred from this source-only result.
 
 - ID: `GENERATED-ARTIFACTS.4.1.4`
   Status: `pending`
@@ -1359,7 +1369,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.4.1.3` | `pending` | Historical BASE/R0759 authored source availability after stable current notices; identity/history plan4 follows. No published rewrite or generated commit map. |
+| 1 | `GENERATED-ARTIFACTS.4.1.4` | `pending` | Audit real DOC0311 collision/older registry epochs and required source/ledger identities; concrete preservation/publication plan before filtering. No published rewrite or generated commit map. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -2838,3 +2848,17 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **PRESERVATION** — native0 independent follow-through verifies each live file equals exactly the three intended replacements, complete prefix bytes unchanged, Notice facts equal, full predecessor SHA256/body exact, next ordinal equal and permanent section equal. Predecessors remain94849/74685/54145B; live sizes become95017/69435/49977B. Migration verified.json records concise full identities, original owner introductions and byte/prefix facts. An initial supplementary probe used the wrong helper signature and returned TypeError before reading a body; corrected read_blob call consumes0 for all3. No product failure or file mutation arose from that probe.
 - [x] **LOCKSTEP** — about/history guide and build annex now show blob retrieval, checked-reader behavior and historical limits. Close notice/source parent3 and migration parent4.1.2; advance tree/index/MEMORY to pending4.1.3 after complete staged review, complete-index artifact/acceptance, book derivation, normal hooks and brief-clear/clean boundary. Existing flat source namespace/review markers, runtime authority and ledger caps stay unchanged. All output stays ignored on this volume; no other-repository/submodule write or memory-intensive job.
 - Commit: REASONBRAID-POLICY-0107 (leaf GENERATED-ARTIFACTS.4.1.2.3.2).
+
+
+## Change record — GENERATED-ARTIFACTS.4.1.3
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0108 | Retrieve original adjudication source through explicit authored history
+- Behavior: Add --source-history FULL_COMMIT to the original adjudication recipe, default HEAD. Capture one immutable tip for both base/authored selections, require exact DOC0304 and R0759 unit/leaf subjects and record that tip with both resolved revisions. Shared source resolver accepts exact full subjects or an unambiguous bare unit, with fixed-string queries and complete commit identities; absent/ambiguous/invalid selections refuse. No checkout/ref change or fallback search of other refs.
+- Limits: Authored source retrieval/reconstruction and standalone archive mechanics only, no Rust compilation, PostgreSQL, native listing, current native bank, historical source/build/schema/custody restoration, full historical replay, filtered history or publication. The historical initializer still requires exact original BASE and complete prior banks; its guard remains unchanged and it cannot consume a current checkout as an original replay. Exact native restoration remains unavailable/unclaimed and is part of4.1.4 preservation planning/6 verification. Preserve all old banks/readers/native guards; source success renews none of their authority.
+- Documentation: current
+- [x] **ROOT CAUSE / REPRODUCE** — actual native merge-base returns1 for R0759/42f4523c4230b50311725671749488bc6b2067c6 as ancestor of BASE/c77b0cd28e028791a6f1bf3bc00a092f09ca43c8; actual BASE log returns zero R0759 matches. Current authored fixture is33790B/SHA256b88ad605f49711dbd3715a13bc9ba1a164fa6ae8defcac58ff990a390699c845; unchanged original prefix is23758B/SHA256f02c832f57957be552c7a230dbf4d89b36836f0f99f0e5b209dd56aaf658055c. before.json under target/adjudication-source-history-tdxliex0/ records actual source facts. Initial new API control consumes1:4 tests/.093s/one unexpected-history TypeError at target/script-controls-failures/failure-sd69_bao/.
+- [x] **ADDRESSED / FIX** — explicit complete source-history commit selects later authored inputs independently of caller HEAD ancestry. Resolver validates selector grammar, pins its history and filters complete commit/title records for exact unit or unit/leaf prefix, preserving ambiguity refusal. Recipe driver pins one history for both selections and records it; adjudication configuration names both complete subjects. Existing default commands still use HEAD and source bytes/formatting/mechanics remain unchanged. No copied source snapshots or generated catalog/map input is introduced.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical test_admin_adjudication_recipe.py consumes0:5 tests/1.930s, including actual API/CLI explicit later-history reconstruction, original-BASE absence, exact whole patch/source, six complete states, overwrite/no-mutation and invalid selection/usage refusals. Canonical test_admission_predicate_comparison.py consumes0:5 tests/.001s, including exact full-subject selection amid another epoch, bare ambiguity/missing/malformed records, immutable queries and invalid history/subject pre-launch refusal. Directly affected default test_adjudication_source_preparation.py consumes0:9 tests/22.301s, preserving actual broad projection, exact original patch/91 outcomes, predecessor pair/custody/reader/refusal behavior and native no-write guards.
+- [x] **ACTUAL ENTRY / HISTORICAL LIMIT** — canonical public recipe with explicit a67a160ef077a01fe79e49d7c85bc6c73744975a source history consumes native0/empty stderr; saved source/receipt reconstruct25267B/SHA256b34388a7a4c991f07f1f70e0d346e99ca2e138217f6afaaf32b6b9b347d93ff0 and all six states. Actual historical prepare on current HEAD consumes native1 at its original HEAD==BASE assertion, before stdout/output mutation. Eight selected source/native-bank files and HEAD remain hash-identical. Actual commands/streams/accepted.json stay ignored under the same target directory. This explicitly establishes retrieval and guard refusal, not successful full native restoration.
+- [x] **PRIOR NOTICE FOLLOW-THROUGH / LOCKSTEP** — POLICY0107/a67a160e normal hooks consume0/227s, brief0/untracked/clean verified before this leaf. Actual three committed-source public previews then consume0/empty stderr (86573/67056/49335B candidate sizes), with all live hashes and HEAD unchanged; no apply. Update canonical adjudication recipe guide and authority book with explicit history usage, ancestry root cause and exact replay limits. Tree/index/MEMORY advance to pending4.1.4 after book derivation, complete staged review, artifact/acceptance and normal hooks, followed by brief-clear/clean boundary. All outputs remain ignored/root-derived/same-volume; no other repository/submodule write, source-review marker renewal, memory-intensive job, history rewrite or push.
+- Commit: REASONBRAID-POLICY-0108 (leaf GENERATED-ARTIFACTS.4.1.3).

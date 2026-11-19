@@ -84,26 +84,23 @@ def prepare(root, destination=None):
     return receipt
 
 
-def materialize(root, destination, receipt, representation='executed'):
-    """Use fresh source reconstruction to create or verify a stable bank archive."""
-    output = output_path(root, destination)
-    if output.is_symlink():
-        raise ValueError('linked prune_window archive destination refused')
+def verified_reconstruction(root, receipt):
     reconstruction = receipt['source_reconstruction']
-    if representation not in ('executed', 'published'):
-        raise ValueError('declared executed or published representation required')
     for mechanics in (reconstruction['mechanics'], receipt['executed_mechanics']):
         if (not receipt['qualified'] or not reconstruction['qualified'] or len(mechanics) != 6
                 or any(row['returncode'] != 0 for row in mechanics)):
             raise ValueError('qualified published and executed six-state reconstruction required')
     if receipt['producer_inputs'] != producer_inputs(root):
         raise ValueError('prune_window archive producer inputs changed')
-    entry = receipt['archives'][representation]
-    source = archive_path(root, entry)
-    body = source.read_bytes()
-    expected = reconstruction['raw_patch' if representation == 'executed' else 'published_patch']
-    if identity(body) != expected:
-        raise ValueError('regenerated prune_window archive identity changed')
+    return reconstruction
+
+
+def retain(root, destination, body):
+    """Create or verify generated target bytes, never overwrite different bytes."""
+    output = output_path(root, destination)
+    if output.is_symlink():
+        raise ValueError('linked prune_window archive destination refused')
+    expected = identity(body)
     if output.exists():
         if not output.is_file() or output.stat().st_dev != root.stat().st_dev:
             raise ValueError('regular same-volume existing archive required')
@@ -113,3 +110,24 @@ def materialize(root, destination, receipt, representation='executed'):
         with output.open('xb') as stream:
             stream.write(body)
     return {'path': output.relative_to(root).as_posix(), **expected}
+
+
+def original_module(root, receipt):
+    reconstruction = verified_reconstruction(root, receipt)
+    entry = {'path': (Path(reconstruction['work']) / 'after' / recipe.FIXTURE).as_posix(),
+             **reconstruction['after'][recipe.FIXTURE]}
+    return archive_path(root, entry).read_bytes()
+
+
+def materialize(root, destination, receipt, representation='executed'):
+    """Use fresh source reconstruction to create or verify a stable bank archive."""
+    if representation not in ('executed', 'published'):
+        raise ValueError('declared executed or published representation required')
+    reconstruction = verified_reconstruction(root, receipt)
+    entry = receipt['archives'][representation]
+    source = archive_path(root, entry)
+    body = source.read_bytes()
+    expected = reconstruction['raw_patch' if representation == 'executed' else 'published_patch']
+    if identity(body) != expected:
+        raise ValueError('regenerated prune_window archive identity changed')
+    return retain(root, destination, body)

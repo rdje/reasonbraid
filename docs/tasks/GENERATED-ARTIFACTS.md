@@ -605,9 +605,20 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: actual scoped entry, checked archive metadata and negative usage/custody controls pass with old patch absent; historical input/raw/native prerequisites remain strict.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3.4.3`
-  Status: `pending`
+  Status: `active`
   Goal: Migrate repaired-source capture and its source-identity/replay reader from stored prune-window archive bytes to authored reconstruction; split preparation/checker children before edits if needed.
   Acceptance: current source/archive replay and copied-source faults pass without old patch; exact matched original fixture and native preparation limits remain explicit.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.4.3.1`
+  Status: `done`
+  Goal: Migrate repair freeze's specific archive dependency and matched-original module capture to qualified source reconstruction/target custody; add current source-only capture and clean command usage.
+  Defect: P2 resolved — actual no-argument invocation reproduced IndexError/exit1; argparse now returns usage/exit2 for missing, unknown or conflicting modes. Generated expected-map writers/readers remain P1 .3.2.4.
+  Acceptance: actual archive-absent capture returns exact published archive/original module, all12 source states and checked custody; synthetic other20 transport controls prove no selected blob reads; full519/native prerequisites stay strict and old banks unchanged.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.4.3.2`
+  Status: `pending`
+  Goal: Migrate repair source identity/replay from the stored patch and unprepared matched module to source-derived custody, adding a named historical source-pair mode while preserving existing source predicates/eight faults.
+  Acceptance: actual current named-source mode and copied replay controls pass with old patch absent; default full current-source/native prerequisites remain honest and no new Rust/PG claim follows.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3.4.4`
   Status: `pending`
@@ -756,7 +767,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.3.2.3.4.3` | `pending` | Migrate repaired-source capture and source-identity/replay consumers. |
+| 1 | `GENERATED-ARTIFACTS.3.2.3.4.3.2` | `pending` | Migrate the repair source-identity checker and copied replay to authored source custody. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -1534,3 +1545,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **LOCKSTEP / CUSTODY** — tree/index/MEMORY advance to .3.2.3.4.3. Current book/baseline/canonical method describe both forms, current command, native prerequisites and observer/publication owner. Outputs stay ignored on this volume; own children consumed. Mandatory complete staged review/artifact/hooks/brief-clear boundary precedes repair capture migration.
 - [x] **DEFECT OWNERSHIP** — dependency read finds prune_window_repair_prepare.expected writes two derived expectation maps beneath docs and seal reads them there. Reproduction is the explicit expected dispatch after its absent-file prerequisites; source shows both writes and derivation from prior maps/297-name native corpus. P1 .3.2.4 owns producer/reader migration before publication, with oracle/input classification and unavailable historical native retrieval .4.1 preserved. This slice does not run that writer or alter those maps.
 - Commit: REASONBRAID-POLICY-0054 (leaf GENERATED-ARTIFACTS.3.2.3.4.2).
+
+## Change record — GENERATED-ARTIFACTS.3.2.3.4.3.1
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0055 | Regenerate repair archive/module capture and handle usage cleanly
+- Behavior: Split repair preparation from its source checker before edits. Skip the specific generated archive before full preparation's other20 Git reads, regenerate its published target entry and matched original module, and re-verify that capture at seal. Add current source-only capture and clean argparse usage; preserve exact historical/native prerequisites and generated expectation inputs.
+- Limits: Archive/module capture only; no full519-source bank, source inverse, Rust/PG result, full freeze/seal or historical native replay. Full mode keeps519 sources, other20 archives/21 total identities and native prerequisites. Source checker/replay is next .4.3.2; historical observer/publication .4.4, removal .4.5 and old-HEAD/raw/schema/native restoration .3.2.5/.4.1 remain owned. Expected-map writer/readers remain P1 .3.2.4, untouched/unexecuted here. No publication/history rewrite.
+- Documentation: current
+- [x] **REPRODUCE / ROOT CAUSE** — actual no-argument preparer exits1 with IndexError before native work. Original6410-byte source SHA256f094277522a2bc91abe53b9e014bbd9eec886ef92d10023ae65f820fa3b8424c, consumed native/log and original source remain under target/prune-window-capture-migration-1c9vkpgb/usage-before.json, usage-before.log and original_prepare.py. Generic archive enumeration reads its own generated blob; matched_original_module.rs has no authored reconstruction in this preparer. Recover both from the qualified source recipe.
+- [x] **FIX / ADDRESSED** — historical_inputs requires21 unique names/one selected archive and excludes it before blob reads. Full freeze regenerates published target custody and exact matched original module, adds its replacement identity and current12-file capture source bank. Seal authenticates source/reconstruction/archive/module custody and pins capture provenance. Shared helper exposes verified reconstruction/original module and guarded retain without changing existing archive semantics. Current --source-only runs the same capture/verification without old banks; argparse refuses malformed usage. Existing expected generation is unchanged and remains separately owned.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical check_script_controls.py --run test_prune_window_capture.py returns native0, unittest6 OK; separate --run test_prune_window_archive_source.py returns native0, unittest6 OK for the changed shared helper. Actual source capture/preseal verification, archive/module/source-pin faults, qualified source-image requirement, changed module/no overwrite, retained failed capture despite successful reconstruction, controlled20-entry transport with zero selected-blob reads, wrong/duplicate membership before reads and clean no-native CLI dispatch pass. Controlled transport is synthetic, not historical replay. No implementation edit follows checks.
+- [x] **ACTUAL CLI / CUSTODY** — actual canonical --source-only with the HEAD-verified old archive physically absent returns0; saved source.json matches JSON stdout. Published7530-byte archive equals the original SHA2561d746e72382097c116c12c39f94f0a2bcb8c18667b5f07875310387bdc57fefd; matched6643-byte module SHA25689ab3f43f783c4de6e6a1732ebf5be4892dfe7154a042d288fc90396b8f26fbc is independently pinned. All12 executed/published source operations return0. Four actual invalid usages return2 without traceback. Complete commands/exits/streams and receipt remain under target/prune-window-capture-migration-1c9vkpgb/native.json and source.json. Restore and verify the original archive in finally; no native bank, expected-map write or PG launch.
+- [x] **LOCKSTEP / CUSTODY** — tree/index/MEMORY advance to .3.2.3.4.3.2. Book, repair guide and canonical method describe capture/current usage and full historical limits. Outputs stay ignored on this volume; own children consumed. Mandatory complete staged review/artifact/hooks/brief-clear boundary precedes source checker migration.
+- Commit: REASONBRAID-POLICY-0055 (leaf GENERATED-ARTIFACTS.3.2.3.4.3.1).

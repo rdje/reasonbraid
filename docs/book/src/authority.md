@@ -1890,6 +1890,21 @@ the successful fixture is removed. These stored-state controls establish no
 node, provider, journal or billing execution outcome. Method and limits:
 `docs/decisions/2026-10-24_checked-prune-windows.md`.
 
+Recover the repair's original archive and matched module in the current checkout:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_window_repair_prepare.py --source-only target/FRESH-prune-window-capture/source.json
+```
+
+This reproduces the exact 7,530-byte patch and 6,643-byte original module under
+target, verifies both archive forms through 12 source states, and records checked
+capture custody plus unchanged source fingerprints. Failed capture remains
+unqualified; existing outputs refuse overwrite and invalid/conflicting usage
+exits 2 cleanly. Full preparation keeps its original source/native prerequisites
+and verifies the regenerated replacement among 21 archive identities. This is
+capture only, with no full bank, source inverse or new Rust/PG result. The source
+checker and historical restoration remain separately owned.
+
 Nine adjacent PostgreSQL suites also pass all 220 tests on the committed
 checked-window source, with their exact names and no failures, ignores, filters
 or warnings. They cover enrollment, the node channel and replacement, retirement,

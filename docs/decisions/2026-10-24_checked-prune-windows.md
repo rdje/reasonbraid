@@ -59,6 +59,20 @@ retain the implementation comments. The book remains the HTTP contract's home.
 
 ## Verification method and current status
 
+The maintained repair preparer exposes current --source-only capture, with the
+command in `docs/tasks/artifacts/peer-collab/prune-window-repair.md`. It rebuilds
+the exact 7,530-byte published archive and 6,643-byte matched original module,
+checks both archive forms through 12 complete source states, and records checked
+target custody plus unchanged source fingerprints. Failure remains unqualified;
+existing outputs refuse overwrite and bad/conflicting usage exits 2 cleanly.
+Full freeze skips the selected generated blob before reading the other 20
+archives and binds its replacement target entry/module/source provenance. Seal
+re-verifies that capture. Original 519-source/21-archive/native prerequisites
+remain strict; old banks stay unchanged. This is capture only, with no full
+input bank, source inverse, Rust/PG result or historical native replay. Source
+checker migration remains GENERATED-ARTIFACTS.3.2.3.4.3.2; other historical
+restoration remains .3.2.5/.4.1 and expected-map writer/readers remain P1 .3.2.4.
+
 Original519 runtime inputs/history21 are frozen from the named predecessor.
 Candidate520 changes only the two production files, the inbox test registration
 and its promoted module. The original seven-case fixture is recovered through

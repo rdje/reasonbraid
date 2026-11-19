@@ -1,15 +1,20 @@
 """Freeze original8948249a and seal the bounded R0758 candidate, without cache discovery."""
 from pathlib import Path
+import argparse
 import hashlib
 import json
 import re
 import subprocess
 import sys
+import tempfile
+
+import prune_window_archive_source as archive_source
 
 ROOT = Path(__file__).resolve().parents[4]
 OUT = ROOT / 'target/peer_prune_window_r0758/repair'
 BASE = '8948249acc59898d52f86aa0d8b7e65640a2c6ca'
 ART = 'docs/tasks/artifacts/peer-collab'
+ARCHIVE = 'target/peer_prune_window_r0758/repair-source/prune_window_original.patch'
 MODULE = 'crates/reasonbraid-server/tests/support/prune_window.rs'
 ROOT_INPUTS = [
     '.cargo/config.toml', 'Cargo.lock', 'Cargo.toml', 'Makefile',
@@ -36,26 +41,52 @@ def check(pins):
         assert pin((ROOT / name).read_bytes()) == expected, name
 
 
+def capture_sources():
+    return dict(archive_source.producer_inputs(ROOT),
+        **{Path(__file__).relative_to(ROOT).as_posix(): pin(Path(__file__).read_bytes())})
+
+
+def historical_inputs():
+    names = [name.decode() for name in git('ls-tree', '-r', '-z', '--name-only', BASE, '--', ART).split(b'\0')
+             if name.endswith(b'.patch')]
+    selected = [name for name in names if Path(name).name == 'prune_window_original.patch']
+    assert len(names) == len(set(names)) == 21 and len(selected) == 1, 'twenty-one historical archives with one prune-window entry required'
+    return {name: pin(git('show', BASE + ':' + name)) for name in names if name != selected[0]}
+
+
+def verify_capture(original, regeneration):
+    assert original['archive_source_inputs'] == capture_sources()
+    assert archive_source.materialize(ROOT, Path(original['archive']['path']), regeneration, 'published') == original['archive']
+    module = archive_source.original_module(ROOT, regeneration)
+    assert archive_source.archive_path(ROOT, original['matched_original_module']).read_bytes() == module
+
+
 def freeze():
     assert not OUT.exists(), 'preserve existing custody; own a separate replay'
     names = sorted(set(ROOT_INPUTS) | {name.decode() for name in
         git('ls-tree', '-r', '-z', '--name-only', BASE, '--', 'crates', 'migrations').split(b'\0') if name})
     inputs = {name: pin(git('show', BASE + ':' + name)) for name in names}
-    archives = {name.decode(): pin(git('show', BASE + ':' + name.decode())) for name in
-        git('ls-tree', '-r', '-z', '--name-only', BASE, '--', ART).split(b'\0') if name.endswith(b'.patch')}
-    assert len(inputs) == 519 and len(archives) == 21
+    archives = historical_inputs()
+    assert len(inputs) == 519 and len(archives) == 20
     check(inputs)
     check(archives)
     assert not (ROOT / MODULE).exists()
     OUT.mkdir(parents=True)
     (OUT / 'native').mkdir()
+    regeneration = archive_source.prepare(ROOT, (OUT / 'archive_source_regeneration.json').relative_to(ROOT))
+    archive = archive_source.materialize(ROOT, Path(ARCHIVE), regeneration, 'published')
+    matched = archive_source.retain(ROOT, (OUT / 'matched_original_module.rs').relative_to(ROOT),
+        archive_source.original_module(ROOT, regeneration))
+    archives[archive['path']] = {key: archive[key] for key in ('bytes', 'sha256')}
     (OUT / 'original_inputs.json').write_text(json.dumps(dict(base=BASE, inputs=inputs,
-        historical_producers=archives), indent=2) + '\n')
+        historical_producers=archives, archive=archive, matched_original_module=matched,
+        archive_source_inputs=capture_sources()), indent=2) + '\n')
     print('Frozen original519/history21 Git-exact at8948249a; no temporary module')
 
 
 def seal():
     original = json.loads((OUT / 'original_inputs.json').read_text())
+    verify_capture(original, json.loads((OUT / 'archive_source_regeneration.json').read_text()))
     candidate = {name: pin((ROOT / name).read_bytes()) for name in original['inputs']}
     assert sorted(name for name in candidate if candidate[name] != original['inputs'][name]) == CHANGED
     candidate[MODULE] = pin((ROOT / MODULE).read_bytes())
@@ -65,6 +96,9 @@ def seal():
     for name in ('prune_window_readbacks.py', 'prune_window_expected.json',
                  'prune_window_repair_expected.json', 'prune_window_repair_library_expected.json'):
         producers[ART + '/' + name] = pin((ROOT / ART / name).read_bytes())
+    producers.update(capture_sources())
+    for name in ('archive_source_regeneration.json', 'matched_original_module.rs', 'original_inputs.json'):
+        producers[(OUT / name).relative_to(ROOT).as_posix()] = pin((OUT / name).read_bytes())
     expected = json.loads((ROOT / ART / 'prune_window_repair_expected.json').read_text())
     assert [row['suite'] for row in expected] == ['node_inbox', 'node_work', 'administrative_effects']
     assert [len(row['named_results']) for row in expected] == [21, 28, 87]
@@ -110,5 +144,53 @@ def expected():
     print('Expected136 PG names and298 library names (297 qualified prior plus one range-edge unit)')
 
 
+def source_only(destination):
+    output = archive_source.output_path(ROOT, Path(destination))
+    if output.exists() or output.is_symlink():
+        raise ValueError('fresh repair capture source receipt required')
+    work = Path(tempfile.mkdtemp(dir=output.parent, prefix='prune-window-capture-'))
+    receipt = {'qualified': False, 'work': work.relative_to(ROOT).as_posix(),
+        'scope': 'Archive and matched-original module capture only; no full input bank, source inverse, Rust or PostgreSQL execution.'}
+    try:
+        sources = capture_sources()
+        receipt['source_inputs'] = sources
+        regeneration = archive_source.prepare(ROOT, (work / 'archive.json').relative_to(ROOT))
+        receipt['archive_source'] = regeneration
+        archive = archive_source.materialize(ROOT, (work / 'original.patch').relative_to(ROOT), regeneration, 'published')
+        matched = archive_source.retain(ROOT, (work / 'matched_original_module.rs').relative_to(ROOT),
+            archive_source.original_module(ROOT, regeneration))
+        receipt.update(archive=archive, matched_original_module=matched)
+        verify_capture({'archive_source_inputs': sources, 'archive': archive, 'matched_original_module': matched}, regeneration)
+        receipt['qualified'] = True
+    except (OSError, ValueError, AssertionError, subprocess.SubprocessError) as error:
+        receipt['error'] = str(error)
+        raise
+    finally:
+        with output.open('x') as stream:
+            json.dump(receipt, stream, indent=2)
+            stream.write('\n')
+    return receipt
+
+
+def main(arguments=None):
+    commands = {'freeze': freeze, 'expected': expected, 'seal': seal}
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('command', nargs='?', choices=commands)
+    parser.add_argument('--source-only', metavar='target/FRESH/source.json')
+    args = parser.parse_args(arguments)
+    if args.source_only is not None:
+        if args.command is not None:
+            parser.error('choose a repair command or --source-only')
+        try:
+            print(json.dumps(source_only(args.source_only), sort_keys=True))
+        except (OSError, ValueError, AssertionError, subprocess.SubprocessError) as error:
+            print(f'repair capture source preparation refused: {error}', file=sys.stderr)
+            return 1
+        return 0
+    if args.command is None:
+        parser.error('a repair command or --source-only is required')
+    return commands[args.command]() or 0
+
+
 if __name__ == '__main__':
-    {'freeze': freeze, 'expected': expected, 'seal': seal}[sys.argv[1]]()
+    raise SystemExit(main())

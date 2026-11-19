@@ -31,6 +31,30 @@ establish no node execution, provider, journal or billing result.
 
 ## Recorded signoff custody
 
+Recover the repair's original archive/module inputs in the current checkout:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_window_repair_prepare.py --source-only target/FRESH-prune-window-capture/source.json
+```
+
+This regenerates the exact 7,530-byte published patch and 6,643-byte matched
+original module beneath target, checks both archive forms through 12 source
+states and verifies capture metadata/source fingerprints. JSON stdout matches
+the fresh saved receipt. Failed capture stays unqualified even when archive
+reconstruction passed; existing outputs refuse overwrite. Missing/unknown or
+conflicting commands exit 2 without a traceback. This establishes archive/module
+capture only, with no full input bank, source inverse, Rust or PG execution.
+
+Full freeze excludes the selected generated blob before reading the other 20
+historical archives. It inserts the regenerated target entry, keeps 21 total
+identities, captures the matched original module and binds source provenance.
+Seal re-verifies that capture and records its producer/receipt inputs. Exact
+519-source, other-archive and native prerequisites remain strict; old banks stay
+unchanged. The source checker/replay migrates separately under
+GENERATED-ARTIFACTS.3.2.3.4.3.2. Full historical retrieval/build restoration remains
+.3.2.5/.4.1; no fresh full freeze/seal/native replay is claimed. The existing
+expected-map writer/reader migration is P1 .3.2.4 and is not exercised here.
+
 The prepare instrument first freezes original519/history21 at the named
 predecessor, before source mutation. Expected names are derived from committed
 original populations and the previously qualified library registry; this is

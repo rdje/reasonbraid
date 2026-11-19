@@ -556,10 +556,20 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Defect: P1 resolved here — baseline prepare wrote the generated patch beneath docs; the actual shared writer now uses fresh target custody and native stages/sealer verify the bank archive path.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3.3.10.3`
-  Status: `pending`
+  Status: `active`
   Goal: Regenerate repair preparation's original archive/payload and migrate the repair PG worker to checked bank archive custody; add current archive-only preparation while retaining all native prerequisite guards and collector equivalence.
   Acceptance: actual source-only preparation/worker preflight and negative custody controls pass without old patch; no PG launch or unavailable old-bank replay claim; CLI usage refuses cleanly.
   Defect: P2 owned/fix here — repair PG dispatch indexes sys.argv[1] directly and dictionary-selects unknown modes; reproduce its unhandled usage failure before replacing dispatch.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.3.10.3.1`
+  Status: `done`
+  Goal: Replace repair preparation's specific archive/source-path dependency with source reconstruction and stable ignored archive custody; expose current source-only capture while retaining original native prerequisites.
+  Acceptance: actual archive-absent source CLI/materialization and damaged-custody controls pass; the other21 archives,520 named inputs and qualified original-bank/raw prerequisites stay explicit and strict.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.3.10.3.2`
+  Status: `pending`
+  Goal: Migrate repair PG archive reads to checked bank custody, preserve the copied collector contract through an explicit narrow archive-guard bridge, and handle worker usage/source-only preflight without launching PG.
+  Acceptance: reproduce current bad-usage failure, validate actual named collector-source pair and faults, archive-only actual CLI passes with old archive absent, no full seal/PG claim and all native prerequisites retained.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3.3.10.4`
   Status: `pending`
@@ -713,7 +723,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.3.2.3.3.10.3` | `pending` | Migrate repair capture/PG archive custody and handle invalid worker usage cleanly. |
+| 1 | `GENERATED-ARTIFACTS.3.2.3.3.10.3.2` | `pending` | Migrate repair worker archive custody/collector bridge and replace unchecked usage dispatch. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -1399,3 +1409,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION / FOCUSED CHECK** — canonical check_script_controls --run test_adjudication_source_preparation.py consumes0/six tests OK: pure original projection, actual source-only writer with23758-byte module/25267-byte archive golden identities, six output states and91 planned names/two desired failures; actual baseline/sealer archive guards and recorded before/after/module images; unchanged broad-source sealer identity/six-state faults; usage/overwrite/source-path/link/wrong-pin/population refusals; unqualified writer failure after successful projection; controlled native diff failure retains status2/stdout/stderr and creates no archive. Actual canonical baseline --source-only with old archive physically absent consumes0: all25267 bytes SHA256b34388a7a4c991f07f1f70e0d346e99ca2e138217f6afaaf32b6b9b347d93ff0 equal the HEAD-verified original, module23758B SHA256f02c832f57957be552c7a230dbf4d89b36836f0f99f0e5b209dd56aaf658055c exact. Actual diff exits1 (expected difference), rustfmt0, six original-source Git exits0 and six output Git exits0. Sealer's archive guard accepts the recorded target path; this is not a fresh full seal. Complete actual commands/results/receipts: target/adjudication-writer-migration-uahwjwdr/native.json and source.json. No implementation edit follows these checks.
 - [x] **LOCKSTEP / CUSTODY** — tree/index and MEMORY advance to .3.2.3.3.10.3. Baseline/sealer no longer names/reads the old archive source path; the tracked archive stays byte-exact for remaining consumers. All new outputs/receipts/logs remain ignored on this volume. No memory-intensive job, PG, VM or provider work; all own children consumed. Mandatory staged review/artifact/hooks/brief-clear boundary precedes repair capture/worker migration.
 - Commit: REASONBRAID-POLICY-0047 (leaf GENERATED-ARTIFACTS.3.2.3.3.10.2).
+
+
+## Change record — GENERATED-ARTIFACTS.3.2.3.3.10.3.1
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0048 | Regenerate repair capture's original archive without requiring old native banks
+- Behavior: Split repair capture from worker/collector migration before edits. Replace the capture preparer's specific stored-archive dependency with authored-source reconstruction and stable ignored target custody. Add current --source-only preparation, keeping full original-source/native prerequisites. Record archive-source fingerprints and reconstruction separately; current book/canonical instructions distinguish source recovery from full historical capture.
+- Limits: Source/archive mechanics only; no Rust compilation, PostgreSQL, production mutation, new runtime bank or full historical capture/replay. Full mode retains named predecessor/520 inputs, other21 archives, qualified original banks/native results and four copied replay operations. Those historical restoration prerequisites remain .3.2.5/.4.1; worker/collector archive/usage migration remains .10.3.2. Old archive/expectation inputs and native banks stay unchanged. No publication/history rewrite.
+- Documentation: current
+- [x] **REPRODUCE / ROOT CAUSE** — repair preparation reads the specific archive beneath docs both directly and in its generic historical loop, then copies the original four-case module through that patch. It cannot be exercised as a full current bank without old named source and native baseline custody. Separate actual archive recovery from those prerequisites; preserve the original full capture/native boundary and schedule worker usage/collector changes in the next child.
+- [x] **FIX / ADDRESSED** — adjudication_archive_source.py regenerates the complete original source/registration through the authored recipe, checks published identity and stable explicit source closure, and keeps failed receipts unqualified. Guarded materialization requires qualified six-state reconstruction, matching source/archive pins and regular same-volume target files; exact existing bytes may be verified but never overwritten. historical_inputs requires22 unique names with exactly one adjudication archive and excludes that name before either file or Git-blob reads, preserving21 others. Full capture inserts the regenerated target entry, keeps22 identities and binds its source fingerprints/receipt; every original native/input guard and copied replay remains. --source-only bypasses full-bank preparation.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical check_script_controls --run test_adjudication_archive_source.py consumes0/six tests OK: actual consumer/source reconstruction and exact materialization/idempotent reuse; changed existing-byte preservation; copied qualified/mechanics/source-pin/archive-pin faults, linked/source-path/changed-byte refusals; unqualified source failure/no overwrite; source CLI bypass/usage refusal; controlled21-entry metadata transport proving zero reads of the specific archive; duplicate/missing selected membership refusals before reads. The21 transport entries are synthetic controls, not a historical replay. Actual canonical capture --source-only with old archive physically absent consumes0; JSON stdout equals its saved receipt. Actual materializer creates and re-verifies all25267 bytes SHA256b34388a7a4c991f07f1f70e0d346e99ca2e138217f6afaaf32b6b9b347d93ff0 equal to the HEAD-verified original; all six native Git exits0. Complete actual commands/results/receipts: target/adjudication-capture-migration-ophkaj28/native.json and source.json. No implementation edit follows these checks.
+- [x] **LOCKSTEP / CUSTODY** — tree/index and MEMORY advance to .3.2.3.3.10.3.2. The capture preparer no longer reads the specific archive source path; the tracked archive stays byte-exact for remaining consumers. All new outputs/receipts/logs remain ignored on this volume. No memory-intensive job, PG, VM or provider work; all own children consumed. Mandatory staged review/artifact/hooks/brief-clear boundary precedes worker/collector migration.
+- Commit: REASONBRAID-POLICY-0048 (leaf GENERATED-ARTIFACTS.3.2.3.3.10.3.1).

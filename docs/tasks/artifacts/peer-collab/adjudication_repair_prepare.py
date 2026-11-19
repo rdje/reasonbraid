@@ -1,9 +1,11 @@
 """R0759: preserve the named original inputs before the caller repair."""
 from pathlib import Path
+import argparse
 import hashlib
 import json
 import subprocess
 
+import adjudication_archive_source
 
 ROOT = Path(__file__).resolve().parents[4]
 OUT = ROOT / 'target/peer_adjud_r0759/repair'
@@ -13,7 +15,7 @@ ART = 'docs/tasks/artifacts/peer-collab'
 MAIN = 'crates/reasonbraid-server/tests/administrative_effects.rs'
 BASELINE_MODULE = 'crates/reasonbraid-server/tests/support/admin_adjudication_retirement_baseline.rs'
 MODULE = 'crates/reasonbraid-server/tests/support/admin_adjudication_retirement.rs'
-ARCHIVE = ART + '/admin_adjudication_retirement_baseline.patch'
+ARCHIVE = 'target/peer_adjud_r0759/repair-source/admin_adjudication_retirement_baseline.patch'
 CHANGED = (
     'crates/reasonbraid-server/src/authority/node_admin.rs',
     'crates/reasonbraid-server/src/authority.rs',
@@ -37,7 +39,22 @@ def git(*args):
     return subprocess.check_output(['git', *args], cwd=ROOT)
 
 
-def main():
+def historical_inputs():
+    paths = [name.decode() for name in
+        git('ls-tree', '-r', '-z', '--name-only', BASE, '--', ART).split(b'\0') if name.endswith(b'.patch')]
+    selected = [name for name in paths if Path(name).name == Path(ARCHIVE).name]
+    assert len(paths) == len(set(paths)) == 22 and len(selected) == 1, 'exact twenty-two historical archive names required'
+    historical = {}
+    for name in paths:
+        if name == selected[0]:
+            continue
+        raw = (ROOT / name).read_bytes()
+        assert raw == git('show', BASE + ':' + name), name
+        historical[name] = pin(raw)
+    return historical
+
+
+def prepare_full_bank():
     assert git('rev-parse', 'HEAD').decode().strip() == BASE
     assert not OUT.exists() and not (ROOT / MODULE).exists()
     assert not (ROOT / BASELINE_MODULE).exists()
@@ -51,25 +68,21 @@ def main():
         assert raw == git('show', BASE + ':' + name), name
         assert pin(raw) == prior['inputs'][name], name
         inputs[name] = pin(raw)
-    historical = {}
-    for raw_name in git('ls-tree', '-r', '-z', '--name-only', BASE, '--', ART).split(b'\0'):
-        if not raw_name.endswith(b'.patch'):
-            continue
-        name = raw_name.decode()
-        raw = (ROOT / name).read_bytes()
-        assert raw == git('show', BASE + ':' + name), name
-        historical[name] = pin(raw)
+    historical = historical_inputs()
 
     native = json.loads((BASELINE / 'final_verified.json').read_text())
     assert native['returncode'] == 0 and native['original_source_restored'] == len(inputs)
     assert json.loads((BASELINE / 'tool_result.json').read_text())['consumed'] is True
-    archive = (ROOT / ARCHIVE).read_bytes()
-    assert pin(archive) == {key: native['archive'][key] for key in ('bytes', 'sha256')}
-    assert historical[ARCHIVE] == pin(archive)
+    reconstruction = adjudication_archive_source.prepare(ROOT)
+    archive = adjudication_archive_source.materialize(ROOT, Path(ARCHIVE), reconstruction)
+    assert {key: archive[key] for key in ('bytes', 'sha256')} == {key: native['archive'][key] for key in ('bytes', 'sha256')}
+    historical[archive['path']] = {key: archive[key] for key in ('bytes', 'sha256')}
+    assert len(historical) == 22
 
     OUT.mkdir(mode=0o700)
     source = Path(__file__).read_bytes()
     (OUT / 'prepare_producer.py').write_bytes(source)
+    (OUT / 'archive_source_regeneration.json').write_text(json.dumps(reconstruction, indent=2) + '\n')
     for name in CHANGED:
         path = OUT / 'original_tree' / name
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -81,7 +94,8 @@ def main():
         'prepare_producer': pin(source),
         'qualified_baseline_bank': pin((BASELINE / 'baseline_inputs.json').read_bytes()),
         'qualified_baseline_final': pin((BASELINE / 'final_verified.json').read_bytes()),
-        'archive': {'path': ARCHIVE, **pin(archive)},
+        'archive': archive,
+        'archive_source_inputs': reconstruction['producer_inputs'],
     }
     (OUT / 'original_inputs.json').write_text(json.dumps(original, indent=2) + '\n')
     proof = OUT / 'baseline_replay'
@@ -112,6 +126,20 @@ def main():
               'scope': 'original-source capture and copied baseline replay; no repair or new native outcome'}
     (OUT / 'prepared_original.json').write_text(json.dumps(report, indent=2) + '\n')
     print(json.dumps(report))
+
+
+def source_only(destination):
+    return adjudication_archive_source.prepare(ROOT, Path(destination))
+
+
+def main(arguments=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--source-only', metavar='target/FRESH/source.json')
+    args = parser.parse_args(arguments)
+    if args.source_only is not None:
+        print(json.dumps(source_only(args.source_only), sort_keys=True))
+    else:
+        prepare_full_bank()
 
 
 if __name__ == '__main__':

@@ -56,8 +56,18 @@ row, next-handshake, receipt or audit-body change belongs to this repair.
 
 ## Source and control preparation
 
-Original capture independently derives all 520 inputs and 22 earlier archives
-from aa553522, and four copied public Git operations reconstruct the exact
+The maintained repair preparer now exposes --source-only capture, documented
+in `docs/tasks/artifacts/peer-collab/adjudication-repair.md`. It regenerates all
+25,267 original archive bytes and six complete Git states without old native
+banks/logs. Full preparation replaces only this specific generated blob with
+fresh guarded target custody; the other 21 archives and original source/native
+prerequisites remain strict. Existing bytes/receipts refuse overwrite and failed
+source reconstruction stays unqualified. Worker/collector migration follows
+under GENERATED-ARTIFACTS.3.2.3.3.10.3.2; other historical restoration remains
+.3.2.5/.4.1. No fresh full capture, Rust or PostgreSQL result is established.
+
+Historical original capture independently derived all 520 inputs and 22 earlier archives
+from aa553522, and four copied public Git operations reconstructed the exact
 23,758-byte DOC0305 module, SHA256
 f02c832f57957be552c7a230dbf4d89b36836f0f99f0e5b209dd56aaf658055c.
 The permanent module preserves that entire prefix, including all four original

@@ -1974,6 +1974,22 @@ separately; this is no additional execution of those gates. The combined
 reference check separately covers the full book/API file graph, local file-link
 coverage and the caller route/error conversion in generated source. These
 checks retain their own source bank and native result.
+
+Prepare the original archive used by repair capture:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/adjudication_repair_prepare.py --source-only target/FRESH-adjudication-capture/source.json
+```
+
+It regenerates all 25,267 bytes and six complete Git states without old native
+banks/logs, retaining a fresh ignored source receipt. Full capture replaces the
+specific blob with guarded target custody and preserves 22 archive identities;
+its other 21 archives, named source inputs and native baseline prerequisites
+remain strict. Existing bytes must match fresh reconstruction and are never
+overwritten. Worker/collector migration and other historical restoration remain
+owned separately. Source-only success qualifies no new native bank, full
+capture or PostgreSQL result.
+
 Current method and limits:
 `docs/decisions/2026-10-25_adjudication-caller-coordination.md`.
 

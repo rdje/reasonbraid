@@ -17,7 +17,32 @@ operator-row changes, preserving an open attempt and other bounded state.
 These are stored fixtures with empty unused-thread budget collections; they
 qualify no provider invocation, node journal or real reservation.
 
-Original capture and source preparation, from the repository root:
+Prepare the original archive source in the current checkout without an old
+native bank or raw log:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/adjudication_repair_prepare.py --source-only target/FRESH-adjudication-capture/source.json
+```
+
+This mode regenerates the exact 25,267-byte archive from authored source and
+checks six complete Git states. Its fresh ignored receipt and matching JSON
+stdout fingerprint the explicit archive-source inputs. It creates no runtime
+input bank and establishes no Rust compilation, PostgreSQL or full historical
+capture/replay. Failed reconstruction stays unqualified; existing receipts
+refuse overwrite.
+
+Full capture excludes this generated blob before reading the other 21 historical
+archives. It regenerates the separate entry under
+`target/peer_adjud_r0759/repair-source/admin_adjudication_retirement_baseline.patch`
+and records current archive/source custody while preserving 22 total identities.
+Existing target bytes must match fresh reconstruction and are never overwritten.
+The 520 named source inputs, qualified baseline banks/raw/native results and
+original four copied apply/reverse operations remain required. Historical
+retrieval/build restoration stays .3.2.5/.4.1; worker/collector migration follows
+under GENERATED-ARTIFACTS.3.2.3.3.10.3.2. Old banks remain immutable, and no fresh
+full capture or PostgreSQL replay is claimed.
+
+Historical full capture and source preparation, from the repository root:
 
 ```bash
 python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/adjudication_repair_prepare.py

@@ -7,11 +7,16 @@ answers:
 ---
 # Current-original adjudication caller-lifetime baseline
 
-- **Type:** qualified current-original baseline; caller repair pending
+- **Type:** qualified historical original baseline; subsequent caller work linked below
 - **Owner:** PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.1 / DOC0305
 - **Date:** 2026-10-25
 - **Named source:** `c77b0cd28e028791a6f1bf3bc00a092f09ca43c8`
 - **Custody:** `target/peer_adjud_r0759/original/`
+
+The later caller implementation and its verification limits are documented in
+`docs/decisions/2026-10-25_adjudication-caller-coordination.md`. The original
+measurements below remain historical; this source migration adds no native
+runtime qualification.
 
 The unchanged adjudication writer reproduces both original R0747 caller-lifetime
 races. Its target-only Shared transaction/admission does not retain the foreign
@@ -30,9 +35,22 @@ The budget queries cover only an otherwise unused fixture thread and yield
 empty collections; their equality does not qualify global accounting or a real
 work reservation for this stored attempt.
 
-The immutable42614-byte R0747 producer is applied through public Git only inside
-an owned repository-local proof directory at its named original source. Common
-helper blocks are byte-identical before Rustfmt. Selected request/setup/assertion
+The original R0747 program now regenerates from authored sources without
+reading its broad archive. Current source preparation:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/adjudication_baseline.py --source-only target/FRESH-adjudication-source/source.json
+```
+
+Cold execution with the broad archive absent reproduces all 23,758 formatted
+bytes, SHA256 `f02c832f57957be552c7a230dbf4d89b36836f0f99f0e5b209dd56aaf658055c`.
+All six complete source/extent operations and rustfmt return zero. The ignored
+receipt identifies source/projector inputs and qualifies source, projection and
+formatting only; no Rust compilation, PostgreSQL, production mutation or full
+historical proof replay follows. Full replay requires separately owned historical
+build/schema/custody restoration. The maintained initializer/sealer validate and
+pin the regenerated source and its six-state receipt. Common helper blocks are
+byte-identical before formatting. Selected request/setup/assertion
 fragments retain their tokens/relative indentation while insertion shifts outer
 indentation. Other branches and unused support are removed. Structured
 observations, serde derives, adjudication-only mode/epoch selection and three

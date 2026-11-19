@@ -14,10 +14,22 @@ The snapshot's budget collections are restricted to an otherwise unused
 fixture thread identifier and are empty. They qualify those bounded collections,
 not global accounting or a real work reservation for this stored attempt.
 
-The immutable original producer is
-`docs/tasks/artifacts/peer-collab/admin_node_retirement_baseline.patch`, bound
-to its R0747 named source. Public Git applies it only inside an owned local
-proof directory. Common helper blocks are byte-identical before Rustfmt.
+The original R0747 program now regenerates from authored sources instead of
+reading its broad-node archive. Prepare the adjudication-only source:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/adjudication_baseline.py --source-only target/FRESH-adjudication-source/source.json
+```
+
+The current mode requires no old proof bank. It regenerates the original source
+and six complete standalone Git states, projects four adjudication cases with
+its exact frozen historical lexer, then consumes rustfmt. Cold execution with
+the broad archive absent reproduces all 23,758 bytes of the original formatted
+module. The ignored receipt fingerprints the projector and explicit own source
+closure. Failure never qualifies; existing destinations refuse overwrite.
+It modifies no production source and establishes no Rust compilation,
+PostgreSQL, provider, journal or historical full-proof replay. Common helper
+blocks remain byte-identical before formatting.
 Selected request/setup/assertion fragments retain their original tokens and
 relative indentation; insertion shifts their outer indentation and removes the
 unselected branches. The four original wrappers select the same orders.
@@ -25,7 +37,7 @@ Structured observations, serde derives and three inherited redundant path
 borrows are the additional adjustments. The current-base replay archive is
 `docs/tasks/artifacts/peer-collab/admin_adjudication_retirement_baseline.patch`.
 
-Commands from the repository root, executed sequentially:
+Historical full-run stages from the repository root, executed sequentially:
 
 ```bash
 python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/adjudication_baseline.py prepare
@@ -37,8 +49,12 @@ Preparation requires the named c77b0cd2 source and retained prior source bank;
 it refuses existing custody, archive or temporary module. These are checkpoint
 instruments, not commands to overwrite a later source state. After this leaf
 commits, a new native replay must use its named original source and published
-patch, with separately owned output and source banks. Do not mistake a replay
-on repaired code for the original baseline. All data stays on the repo volume.
+patch, with separately owned output and source banks. The maintained initializer
+now regenerates broad source and the sealer validates/pins its six-state receipt
+and source closure. These full stages have not been freshly replayed: historical
+build/schema/custody restoration belongs to GENERATED-ARTIFACTS.4.1; the remaining
+narrowed-patch workflow belongs to .3.2.3.3.10. Do not mistake a replay on repaired
+code for the original baseline. All data stays on the repo volume.
 
 The first preparation stops before installing any Rust source: its selector
 finds the Adjudicate label in two different matches. Complete original bank,

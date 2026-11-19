@@ -16,6 +16,10 @@ def main():
     bank = json.loads(raw)
     helpers['verify'](bank)
     assert bank['original_controls'] == pin((OUT / 'r0747_original_controls.rs').read_bytes())
+    regeneration = json.loads((OUT / 'original_source_regeneration.json').read_text())
+    helpers['verify_original_source'](regeneration, (OUT / 'r0747_original_controls.rs').read_bytes())
+    for name, saved in regeneration['source_recipe_inputs'].items():
+        assert pin((ROOT / name).read_bytes()) == saved, name
     assert bank['projection'] == pin((OUT / 'projection.json').read_bytes())
     module = (ROOT / helpers['MODULE']).read_bytes()
     assert module == (OUT / 'candidate.rs').read_bytes()
@@ -29,7 +33,8 @@ def main():
     assert pin((ROOT / helpers['ARCHIVE']).read_bytes()) == {key: bank['archive'][key] for key in ('bytes', 'sha256')}
     with (OUT / 'baseline_inputs_preseal.json').open('xb') as stream:
         stream.write(raw)
-    names = ['baseline_inputs_preseal.json', 'r0747_original_controls.rs', 'projection.json',
+    names = ['baseline_inputs_preseal.json', 'original_source_regeneration.json',
+             'r0747_original_controls.rs', 'projection.json',
              'candidate_unformatted.rs', 'candidate.rs', 'rustfmt.log', 'rustfmt_result.json',
              'generated_raw.patch', 'executed_raw.patch', 'replay_operations.json',
              'controls.json', 'historical_rows.json', 'synthetic_native.log']

@@ -1768,8 +1768,20 @@ The suite has all 91 exact names: all 87 prior tests pass, the live/fresh cases
 pass, and the two desired race assertions fail. Independent checks qualify all
 four before/during/after records, actual waits and committed retirement,
 receipt/actor/grant/parent/clock bindings and exact operator-row changes.
-The source retains only A's Shared target scope; the caller repair follows in
-`PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.2`.
+The original source retains only A's Shared target scope; the caller repair
+follows in `PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.2`.
+
+Prepare those four original controls without a stored broad-node patch:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/adjudication_baseline.py --source-only target/FRESH-adjudication-source/source.json
+```
+
+The current mode regenerates source, uses the frozen original lexer, and
+reproduces all 23,758 formatted bytes. Six complete Git states and rustfmt pass;
+the ignored receipt fingerprints source/projector inputs. It needs no old proof
+bank and modifies no production source. This is source/projection/formatting
+qualification, with no new Rust/PostgreSQL or historical full-proof replay.
 
 These fixtures record a stored administrative verdict. The attempt stays open;
 a node applies it at its next handshake as described in [the operator

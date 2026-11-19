@@ -12,14 +12,15 @@ import subprocess
 import sys
 import time
 
+import admin_node_projection as source_preparation
+import adjudication_projection as projection_recipe
+
 ROOT = Path(__file__).resolve().parents[4]
 OUT = ROOT / 'target/peer_adjud_r0759/original'
 ART = ROOT / 'docs/tasks/artifacts/peer-collab'
 BASE = 'c77b0cd28e028791a6f1bf3bc00a092f09ca43c8'
-LEGACY = '7297008504fc9897e5b01102c091e6d72c5a902d'
 MAIN = 'crates/reasonbraid-server/tests/administrative_effects.rs'
 MODULE = 'crates/reasonbraid-server/tests/support/admin_adjudication_retirement_baseline.rs'
-OLD_ARCHIVE = 'docs/tasks/artifacts/peer-collab/admin_node_retirement_baseline.patch'
 ARCHIVE = 'docs/tasks/artifacts/peer-collab/admin_adjudication_retirement_baseline.patch'
 APPEND = b'\n#[path = "support/admin_adjudication_retirement_baseline.rs"]\nmod admin_adjudication_retirement_baseline;\n'
 
@@ -50,6 +51,14 @@ def apply(directory, archive, flags, log):
     assert result.returncode == 0, log[-1]
 
 
+def verify_original_source(receipt, source):
+    assert len(source.splitlines()) == 1056
+    assert receipt['qualified'] and receipt['scope'].startswith('Source reconstruction')
+    assert receipt['after'][source_preparation.ORIGINAL_MODULE] == pin(source)
+    assert len(receipt['mechanics']) == 6
+    assert all(step['returncode'] == 0 for step in receipt['mechanics'])
+
+
 def prepare():
     assert git('rev-parse', 'HEAD').decode().strip() == BASE
     assert not OUT.exists() and not (ROOT / MODULE).exists() and not (ROOT / ARCHIVE).exists()
@@ -65,29 +74,20 @@ def prepare():
         raw = (ROOT / name).read_bytes()
         assert raw == git('show', BASE + ':' + name)
         history[name] = pin(raw)
-    assert history[OLD_ARCHIVE] == dict(bytes=42614, sha256='8913820bcd82f5e82d75adfd8b7d3fe639ca825796cd349813b99b9511f52ac4')
     sources = ['adjudication_baseline.py', 'adjudication_projection.py', 'adjudication_readbacks.py',
                'adjudication_controls.py', 'prune_baseline_projection.py', 'prune_historical_controls.py',
                'prune_readbacks.py', 'duplicate_replay_readbacks.py', 'prune_repaired_expected_results.json']
     producers = {(ART / name).relative_to(ROOT).as_posix(): pin((ART / name).read_bytes()) for name in sources}
+    producers.update(source_preparation.producer_inputs(ROOT))
     OUT.mkdir(parents=True)
     original = dict(base=BASE, inputs=inputs, historical_producers=history, producers=producers)
     save('original_inputs.json', original)
     operations = []
-    legacy = OUT / 'legacy_replay'
-    path = legacy / MAIN
-    path.parent.mkdir(parents=True)
-    old_main = git('show', LEGACY + ':' + MAIN)
-    path.write_bytes(old_main)
-    for flags in (['--check'], []):
-        apply(legacy, OLD_ARCHIVE, flags, operations)
-    legacy_module = legacy / 'crates/reasonbraid-server/tests/support/admin_node_retirement_baseline.rs'
-    source = legacy_module.read_bytes()
+    source, regenerated = source_preparation.reconstruct_original(
+        ROOT, (OUT / 'r0747_original.patch').relative_to(ROOT))
+    verify_original_source(regenerated, source)
     (OUT / 'r0747_original_controls.rs').write_bytes(source)
-    assert len(source.splitlines()) == 1056
-    for flags in (['--reverse', '--check'], ['--reverse']):
-        apply(legacy, OLD_ARCHIVE, flags, operations)
-    assert path.read_bytes() == old_main and not legacy_module.exists()
+    save('original_source_regeneration.json', regenerated)
     projection = runpy.run_path(str(ART / 'adjudication_projection.py'))
     text, report = projection['project'](source.decode())
     (OUT / 'candidate_unformatted.rs').write_text(text)
@@ -364,6 +364,22 @@ def final():
     print(json.dumps(report))
 
 
+def source_only(destination):
+    return source_preparation.prepare(ROOT, Path(destination), projection_recipe.project,
+                                      'docs/tasks/artifacts/peer-collab/adjudication_projection.py')
+
+
+def main(arguments):
+    if len(arguments) == 2 and arguments[0] == '--source-only':
+        return source_preparation.run_cli(source_only, arguments[1])
+    commands = {'prepare': prepare, 'run': run, 'qualify': qualify,
+                'close': close, 'restore': restore, 'final': final}
+    if len(arguments) == 1 and arguments[0] in commands:
+        return commands[arguments[0]]() or 0
+    print('usage: adjudication_baseline.py --source-only target/FRESH/source.json '
+          '| prepare | run | qualify | close | restore | final', file=sys.stderr)
+    return 2
+
+
 if __name__ == '__main__':
-    result = {'prepare': prepare, 'run': run, 'qualify': qualify, 'close': close, 'restore': restore, 'final': final}[sys.argv[1]]()
-    raise SystemExit(result or 0)
+    raise SystemExit(main(sys.argv[1:]))

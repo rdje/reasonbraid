@@ -68,11 +68,24 @@ recruitment/card import is authorized by directory consent.
 
 ## Durable inputs and unchanged-product checks
 
-`docs/tasks/artifacts/peer-collab/recruitment_open_clock_baseline.patch` preserves
-the actual six controls on the named base. The published13088-byte patch removes
-only two whitespace-only context spaces from the saved13090-byte raw diff.
-Public Git forward check/apply/reverse check all pass; both reconstructed source
-hashes and byte sizes match the frozen bank. The unique reconstruction is removed.
+The generated clock diff is now untracked. Recover its original six controls
+from authored R0730 fixture source:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/recruitment_clock_recipe.py target/FRESH-open-clock/clock.patch
+```
+
+The source recipe reverses only the introduction, three helper visibility
+declarations and trace label. It preserves all clock predicates and the explicit
+lifetime-only SQL exception. Against the authored R0725 profiles base it derives
+raw 13,090 bytes and published 13,088 bytes, removing the same two blank context
+spaces. Cold generation with the archive absent matches all original patch
+bytes. Six standalone Git operations verify complete source extents and bytes,
+including support-module deletion/recreation. The ignored receipt records
+revisions, full source/diff fingerprints and native mechanics. No stored patch
+blob or production mutation is used. This new source-only verification does not
+repeat Rust/PostgreSQL qualification; a fresh native replay needs separately
+owned historical build/schema provisioning.
 
 All370 actual baseline inputs match after the consumed run. Restoring the original
 profiles file and removing the temporary support module returns all369 original

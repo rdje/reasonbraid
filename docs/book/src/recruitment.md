@@ -889,6 +889,17 @@ reapply operations verify complete source populations and bytes, including
 support-module creation and deletion. The ignored receipt qualifies source
 reconstruction and mechanics only; it does not repeat Rust/PostgreSQL results.
 
+The finite directory-consent clock experiment regenerates its original six
+controls and exact historical diff too:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/recruitment_clock_recipe.py target/FRESH-open-clock/clock.patch
+```
+
+It preserves the clock-only SQL exception and checks all six complete source-tree
+states under ignored storage. Its receipt reports source reconstruction and
+mechanics, with no new Rust/PostgreSQL qualification.
+
 The historical accepted-thread-spelling negative can be reconstructed from
 its authored source without a stored patch:
 

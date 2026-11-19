@@ -1,0 +1,78 @@
+"""Shared source-only driver for historical recruitment fixture recipes."""
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+
+from admission_predicate_comparison import GitSources, resolve
+from pg_preparation_profiles_inputs import output_path
+from recruitment_identity_recipe import identity
+from recruitment_close_guard_recipe import replace_one
+import historical_patch_support as support
+
+PROFILES = 'crates/reasonbraid-server/tests/profiles.rs'
+SUPPORT = 'crates/reasonbraid-server/tests/support/'
+
+
+def source_images(profiles, fixture, module, transform):
+    if not re.fullmatch(r'[a-z][a-z0-9_]*', module):
+        raise ValueError('one plain Rust fixture module name required')
+    if f'mod {module};'.encode() in profiles:
+        raise ValueError('original profiles source without experiment required')
+    registration = f'#[path = "support/{module}.rs"]\nmod {module};\n\n'
+    expanded = replace_one(profiles.decode(), 'use std::net::SocketAddr;\n',
+                           registration + 'use std::net::SocketAddr;\n').encode()
+    return {PROFILES: profiles}, {PROFILES: expanded, SUPPORT + module + '.rs': transform(fixture)}
+
+
+def generate(root, destination, *, base_unit, authored_unit, fixture, module, transform,
+             blank_context=True):
+    output = output_path(root, destination)
+    receipt_path = output.with_suffix('.json')
+    if output == receipt_path:
+        raise ValueError('distinct patch and receipt paths required')
+    if output.exists() or output.is_symlink() or receipt_path.exists() or receipt_path.is_symlink():
+        raise ValueError('fresh patch and receipt required')
+    base, authored = resolve(root, base_unit), resolve(root, authored_unit)
+    original = GitSources(root, base).read(PROFILES)
+    authored_source = GitSources(root, authored).read(fixture)
+    before, after = source_images(original, authored_source, module, transform)
+    work = Path(tempfile.mkdtemp(dir=output.parent, prefix='recruitment-source-'))
+    raw, published = support.tree_patch_from_sources(work, before, after, blank_context=blank_context)
+    with output.open('xb') as stream:
+        stream.write(published)
+    (work / 'raw.patch').write_bytes(raw)
+    receipt = {'base_revision': base, 'authored_revision': authored, 'authored_fixture_path': fixture,
+               'authored_fixture': identity(authored_source),
+               'before': {name: identity(body) for name, body in before.items()},
+               'after': {name: identity(body) for name, body in after.items()},
+               'raw_patch': identity(raw), 'published_patch': identity(published),
+               'work': work.relative_to(root).as_posix(), 'qualified': False,
+               'scope': 'Source reconstruction and standalone multi-file mechanics only; '
+                        'no new Rust compilation, PostgreSQL or runtime qualification.'}
+    try:
+        receipt['mechanics'] = support.tree_apply_roundtrip(work, before, after, output)
+        receipt['qualified'] = True
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        receipt['error'] = str(error)
+        raise
+    finally:
+        with receipt_path.open('x') as stream:
+            json.dump(receipt, stream, indent=2)
+            stream.write('\n')
+    return receipt
+
+
+def main(root, arguments, recipe_name, **configuration):
+    if len(arguments) != 1:
+        print(f'usage: {recipe_name} target/FRESH/baseline.patch', file=sys.stderr)
+        return 2
+    try:
+        result = generate(root, Path(arguments[0]), **configuration)
+        print('Recruitment baseline regenerated: ' + str(result['published_patch']))
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        print(f'recruitment baseline regeneration refused: {error}', file=sys.stderr)
+        return 1
+    return 0

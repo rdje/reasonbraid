@@ -879,6 +879,18 @@ status was the echo's, and the real result — `CHECKPOINT STOPPED at 04-pg-demo
 `echo` has thrown its status away. A checkpoint that stopped is a FAILED
 checkpoint, never a partial pass, however many earlier gates were green.
 
+The configured-command controls no longer read a stored JSON snapshot. Shared
+`scripts/checkpoint_original_source.py` resolves DOC0311's full unit-plus-leaf
+subject, checks the complete original source fingerprint and parses its eight
+literal `Step` declarations without importing or executing historical Python.
+It preserves original IDs, order, argv, unset variables and discovery scope;
+current browser/reference/runner checks still come from the actual CI commands.
+Missing/ambiguous source and unsupported declarations refuse rather than skip.
+Use a full-history checkout, as the Python CI job already does. The retained
+R0760 verifier shares this provider while keeping its original source, test,
+book and existing-result guards. These focused spy/source controls establish
+no new complete checkpoint or historical verification.
+
 These are the required checkpoint commands, not a claim they have passed now.
 All six project command jobs now use the local CI launcher. Python discovery,
 worker builds, required browser presence, explicit full demo and pinned book build

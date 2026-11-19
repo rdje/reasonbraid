@@ -9,8 +9,11 @@ import hashlib
 import json
 import runpy
 import subprocess
+import sys
 
 ROOT = Path(__file__).resolve().parents[5]
+sys.path.insert(0, str(ROOT / 'scripts'))
+import checkpoint_original_source as original
 OUT = ROOT / 'target/checkpoint_repair_2026-10-25'
 
 
@@ -36,10 +39,7 @@ def main():
     # Falsify the equality with a non-step change, not a plan change it excludes.
     changed = after + b'\nrepair_control = True\n'
     assert outside_steps(before) != outside_steps(changed)
-    fixture = json.loads((ROOT / 'scripts/tests/fixtures/checkpoint_commands_before.json').read_text())
-    assert fixture['source'] == pin(before)
-    assert subprocess.check_output(['git', 'show', fixture['source_commit'] + ':scripts/run_checkpoint.py'],
-                                   cwd=ROOT) == before
+    assert original.source(ROOT) == before
     assert (ROOT / 'scripts/tests/test_run_checkpoint.py').read_bytes() == (OUT / 'original_test_run_checkpoint.py').read_bytes()
     previous = subprocess.check_output(['git', 'show', 'HEAD:LIVE_STATUS.md'], cwd=ROOT).decode()
     current = (ROOT / 'LIVE_STATUS.md').read_text()

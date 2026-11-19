@@ -1,9 +1,13 @@
 # Authored review decisions. Fingerprints and namespaces are derived, never saved here.
 version = 1
 guest_action = "REASONBRAID-POLICY-0013"
-mailbox_worker = "REASONBRAID-POLICY-0013"
-mailbox_source_worker = "REASONBRAID-POLICY-0013"
+mailbox_worker = "REASONBRAID-POLICY-0100"
+mailbox_source_worker = "REASONBRAID-POLICY-0100"
 
 [reviews.REASONBRAID-POLICY-0013]
 leaf = "GENERATED-ARTIFACTS.3.1.3"
 reason = "Generate both unchanged mailbox custody inventories from reviewed authored sources during the node build. Review the generator, selector instruments, build script and fixed include destinations; retain all physical runtime checks. This renews static review only, with no runtime qualification or authority."
+
+[reviews.REASONBRAID-POLICY-0100]
+leaf = "GENERATED-ARTIFACTS.3.2.5.2"
+reason = "Review the sole added flat scripts namespace entry checkpoint_original_source.py, a Git/AST-only historical command source provider used by checkpoint controls and their retained verifier. Both mailbox source closures (107 preparation and 50 consumer files), all review instruments and every other namespace entry are byte-identical to the prior review. The new name shadows no existing imported module and enters neither runtime closure. Preserve all source, namespace, build and protected runtime guards; this renews static namespace review only, with no native/runtime qualification or authority."

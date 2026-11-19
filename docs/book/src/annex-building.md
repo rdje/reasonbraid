@@ -591,13 +591,22 @@ locked dependency declarations and the static API landing/ownership tag are
 also source inputs. A filename, digest or test-input role alone does not decide
 whether a file is generated.
 
-Three further outputs have immediate repair owners: the checkpoint's stored
-original-command snapshot and the two registry read/write baseline TSVs.
-Their rows reproduce mechanically. Replace them with checked named-source
-reconstruction while preserving original commands, adjudicated source epochs
-and drift refusal. Regenerating a baseline from the current candidate would
-silently bless drift. Until those consumers migrate and history remediation
-closes, publication stays held. No new Rust/PG or runtime qualification follows
+The checkpoint command snapshot is now removed/ignored. Its configured-command
+controls and retained R0760 verifier share checked named-source reconstruction:
+the full unit-plus-leaf selector and source fingerprint bind all eight literal
+commands, parsed without running historical Python. Missing, ambiguous or
+unsupported source refuses; full Git history is required, matching Python CI.
+Original command/discovery and current browser/reference/runner checks remain.
+The verifier keeps its old source/test/book/existing-result prerequisites; these
+focused controls qualify no new full checkpoint or historical replay.
+The added helper also has a scoped static mailbox namespace review; both source
+closures and all review instruments remain unchanged. Both actual source guards
+pass; this grants no native or runtime qualification.
+
+The two registry read/write baseline TSVs still have immediate repair owners.
+Preserve their adjudicated source epochs and drift refusal when regenerating.
+Using the current candidate as its own baseline would silently bless drift.
+Until those consumers migrate and history remediation closes, publication stays held. No new Rust/PG or runtime qualification follows
 from this bounded index/source census.
 
 The source population foundation is now implemented. For example:

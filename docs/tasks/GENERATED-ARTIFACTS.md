@@ -987,7 +987,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     and no generated data, historical audit or native qualification is inferred.
 
 - ID: `GENERATED-ARTIFACTS.3.2.5.2`
-  Status: `pending`
+  Status: `done`
   Priority: P1 immediately after census .1, before publication.
   Goal: Replace scripts/tests/fixtures/checkpoint_commands_before.json with
     checked derivation from its named authored checkpoint source; preserve all
@@ -999,6 +999,18 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     It is a derived command index, not unique authored test intent.
   Acceptance: meaningful original/current command comparisons and bad historical
     source/grammar/population controls pass without JSON; no native CI is launched.
+  Dependency: the retained checkpoint_repair_2026_10_25/verify_repair.py also
+    reads the snapshot. Migrate it through the same shared checked source provider,
+    preserving its whole original workflow except the declared source-input seam.
+  Dependency: the new shared scripts helper changes both flat mailbox import
+    namespaces. Review exact indexed namespace/source/instrument differences and
+    record the scoped authored review before retrying the normal commit; retain
+    every existing drift/runtime guard and claim no new runtime qualification.
+  Defect: P1 prototype caught before commit — bare DOC0311 lookup returns two
+    real subjects (b2fe0540 and b7709ada), so the uniqueness guard correctly
+    refuses. Use the full unit-plus-leaf source selector, never first-match or
+    hash-based silent selection. Retain missing/ambiguous-source refusals and
+    schedule the broader historical identity collision under .4.1.
 
 - ID: `GENERATED-ARTIFACTS.3.2.5.3`
   Status: `pending`
@@ -1067,6 +1079,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     and identifies any unavailable historical replay. No published rewrite
     without explicit coordination and authority; generated maps stay out of Git.
   Priority: P1 dependency of4, before candidate acceptance or publication.
+  Historical identity dependency: actual own Git history reuses DOC0311 in b2fe0540 (leaf PEER-COLLAB.4.3.2.2.2.3.4) and b7709ada (leaf .37.2). The checkpoint source recipe now selects the complete unit-plus-leaf subject and still refuses ambiguity. Preserve both authored histories and audit historical retrieval selectors for this namespace collision before filtering; never pick the first bare-unit match or collapse distinct sources.
   Historical replay dependency: adjudication's maintained native initializer requires HEAD c77b0cd2, while its authored original-fixture recipe selects later R0759. The named-unit resolver searches HEAD ancestry: targeted Git reads confirm R0759 is available from current HEAD and absent from that BASE ancestry. Provide an explicit preserved authored-source retrieval/restoration path before fresh historical native replay; never relax the BASE guard or restore a generated catalog blob as source. Current bounded source preparation succeeds, but does not qualify that missing full historical replay.
 
 - ID: `GENERATED-ARTIFACTS.6`
@@ -1114,7 +1127,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.3.2.5.2` | `pending` | Replace checkpoint command snapshot with checked named-source AST derivation; then .3 migrates both mechanical registry baselines without blessing current drift. Authored verdict/scenario/roadmap inputs preserved by census .1. |
+| 1 | `GENERATED-ARTIFACTS.3.2.5.3` | `pending` | Split and migrate both mechanical registry baselines from fixed adjudicated source epochs, preserving authored comments and drift refusal. Checkpoint source provider/eleven controls pass with snapshot permanently absent; broader identity collision remains .4.1. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -2474,3 +2487,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION / FOCUSED CHECK** — ignored target/remaining-artifact-census-e1to_es9/ inventory accounts for2718 indexed regular files in18 suffix categories (2634 mode100644,84 executable); no indexed Gitlink/link or binary-header candidate. Inspect all17 JSON inputs, all8 TSV schemas/producers/consumers, other nonstandard formats, full generated-code markers in Rust/SQL/JS/C/HTML/CSS, and narrative fence/table hints. Long fences in evidence/artifact guides are authored command recipes, not bulk output; long tables are authored task/decision indexes. Header/name hints are not treated as a classification proof. Canonical source probe consumes0: both actual baseline_rows(collect()) exactly equal stored bodies,31 read rows/44 writer rows. AST-only extraction of the named b7709ada checkpoint source verifies13488B SHA2567f4122107da8366d6eb339e47d83278098d970060f7a25cb3321eb25fa3db005 and exactly all8 command argv/unset records in the1419B snapshot, executing no historical code or checkpoint. No product/tool behavior changes, so no regression matrix/native CI is run.
 - [x] **LOCKSTEP / NEXT** — canonical policy, doctrine comment, Annex A, task tree/index and MEMORY name the same three pending outputs and preserve authored input decisions. The census does not claim all historical judgments are current or guarantee future artifact recognition; new producer findings remain owned. Complete staged review/artifact/normal hooks and brief-clear/clean boundary precede checkpoint .2. No cross-repository write, submodule implementation inspection or memory-intensive job.
 - Commit: REASONBRAID-POLICY-0099 (leaf GENERATED-ARTIFACTS.3.2.5.1).
+
+## Change record — GENERATED-ARTIFACTS.3.2.5.2
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0100 | Replace the checkpoint command snapshot with shared checked authored-source reconstruction
+- Behavior: New checkpoint_original_source.py resolves the complete DOC0311 unit-plus-leaf source identity, authenticates all13488 original bytes and parses the eight literal Step declarations. Existing configured-command controls and retained R0760 verifier share it instead of the1419-byte JSON snapshot. Preserve original command/order/argv/unset/discovery contracts, actual current CI command comparisons and every retained verifier predicate. Remove/ignore the snapshot after permanent-absence checks.
+- Limits: Focused source parsing and controlled child-command spies only; no historical checkpoint code execution, Cargo build, PG/browser or full checkpoint/native/historical verification. Actual retained verifier refuses existing evidence before mutation; old output stays immutable. Duplicate bare-unit identity is explicitly owned by .4.1; missing/ambiguous/changed source refuses, never first-match selection. Two registry baselines remain .3 before publication.
+- Documentation: current
+- [x] **ROOT CAUSE / REPRODUCE** — the JSON fixture duplicates eight command records/source metadata already present in original run_checkpoint.py, and two controls plus retained verify_repair.py read it. Initial bare DOC0311 selector fails all three source lookups before any native command because actual history contains b2fe0540 leaf .4 and b7709ada leaf .37.2 with the same unit. Targeted native Git output proves both subjects; this is a real identity collision, not missing source. Own the broader retrieval risk under .4.1 and fix this slice through the full subject/leaf, retaining uniqueness and full-source fingerprint guards. Initial failure remains at target/script-controls-failures/failure-8cd92t_2/ with two failed spy fixtures retained; it is not accepted evidence.
+- [x] **FIX / ADDRESSED** — shared provider uses exact complete-subject filtering over own HEAD ancestry, rejects zero/multiple/malformed revisions and checks13488B SHA2567f4122107da8366d6eb339e47d83278098d970060f7a25cb3321eb25fa3db005 before parsing. Reviewed AST grammar requires one annotated module STEPS binding, eight unique ordered literal Step(name, argv, unset=...) declarations and typed/nonempty arguments; rebinding/import/function aliases, changed population/order and unsupported dynamic/keyword/value forms refuse. No old Python is imported/executed and no JSON/Git JSON blob is a producer input. Both existing tests use the derived map. Retained verifier replaces only its fixture/Git-source input block with the checked source provider; complete original workflow AST otherwise stays exact, including existing-result, outside-STEPS, test-byte, status/live-entry, book-manifest and lock predicates. Rust/CI/checkpoint product files remain unchanged. Remove/ignore only the derived snapshot.
+- [x] **NO REGRESSION / FOCUSED CHECK** — final canonical check_script_controls.py --run test_run_checkpoint.py consumes0,11 controls OK0.988s with snapshot permanently absent: all six prior configured-command/stop/receipt/discovery controls, actual full-source/8-name preservation, real bare-DOC0311 ambiguity refusal, missing/ambiguous/malformed/changed source, thirteen population/binding/grammar/value controls, appended raise never executed, exact complete retained-verifier source bridge plus copied no-op/source/guard/rebinding refusals, and preserved existing result before source calls or writes. Children remain local spies; no actual Cargo/PG/browser runs. Source API readback separately consumes0 and matches all8 argv/unset/order records plus complete original bytes against independent HEAD/worktree snapshot witnesses at target/checkpoint-command-source-pvqanaxr/. Actual retained verifier consumes1 on preserve-previous-result with no stdout; all2076 selected historical/current-driver/CI files stay full-pin unchanged. No implementation edit follows these passing checks.
+- [x] **STAGED REMOVAL / LOCKSTEP** — reconstruct/review all85 deleted lines against HEAD and independent local witnesses: exact1419 bytes, deleted100644/no additions, absent/untracked with exact ignore destination. Remaining filename mention in Python is the nonexecuted historical AST seam string. Policy, CI guide, Annex A, task tree/index and MEMORY name the shared provider, full-history prerequisite, preserved native/historical limits and pending two baselines. Complete staged authored review/artifact/acceptance/normal hooks and brief-clear/clean boundary precede .3 decomposition. No cross-repository write, submodule inspection or memory-intensive job.
+- [x] **NAMESPACE REVIEW** — first normal commit refuses MAILBOX-WORKER-SOURCES because the new helper enters the flat scripts namespace. Read complete authored policy/selector contracts and compare actual indexed/current worker data against POL0013: only scripts/checkpoint_original_source.py is added in each namespace, nothing removed; all107 preparation/50 consumer source fingerprints and all five review instruments remain exact. The distinct Git/AST helper name enters neither runtime import closure and shadows no existing imported name, including casefolded imports and standard-library names. Record a scoped POLICY0100 review for both mailbox namespaces, retain the immutable POLICY0013 guest-action review and all original drift/build/runtime guards. Actual mailbox and guest-action guards both consume0, recorded separately at target/checkpoint-command-source-pvqanaxr/static-source-guard-results.json before retrying normal hooks. This is static review only; native/runtime qualification remains deferred.
+- Commit: REASONBRAID-POLICY-0100 (leaf GENERATED-ARTIFACTS.3.2.5.2).

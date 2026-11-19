@@ -5,12 +5,15 @@ Revision metadata is synthetic here; the driver's existing self-test covers
 actual clean/dirty Git handling. Failed fixture logs remain on the repo volume.
 """
 from contextlib import redirect_stdout
+import ast
 import io
 import json
 import os
 from pathlib import Path
+import runpy
 import shlex
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -19,6 +22,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'scripts'))
 import run_checkpoint as checkpoint
+import checkpoint_original_source as original
 
 
 SPY = '''import json, os, sys
@@ -204,8 +208,7 @@ class CheckpointCommands(unittest.TestCase):
         self.success = True
 
     def test_step_identifiers_and_other_commands_are_preserved(self):
-        fixture = json.loads((ROOT / 'scripts/tests/fixtures/checkpoint_commands_before.json').read_text())
-        before = fixture['commands']
+        before = original.commands(ROOT)
         self.assertEqual([step.name for step in checkpoint.STEPS], list(before))
         for step in checkpoint.STEPS:
             self.assertEqual(list(step.unset), before[step.name]['unset'])
@@ -217,10 +220,102 @@ class CheckpointCommands(unittest.TestCase):
         argv = list(self.step('03-python').argv)
         required = ci_command('scripts/run_python_tests.py', 'discover')
         self.assertEqual(argv, ['python3', '-B', 'scripts/project_env.py', *required])
-        fixture = json.loads((ROOT / 'scripts/tests/fixtures/checkpoint_commands_before.json').read_text())
-        before = fixture['commands']['03-python']['argv']
+        before = original.commands(ROOT)['03-python']['argv']
         self.assertEqual(argv[argv.index('discover'):], before[before.index('discover'):])
         self.success = True
+
+
+class OriginalCheckpointSource(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.source = original.source(ROOT)
+
+    def test_named_source_and_parser_never_execute_historical_code(self):
+        expected = original.literal_commands(self.source)
+        self.assertEqual(len(expected), 8)
+        self.assertEqual(list(expected), [step.name for step in checkpoint.STEPS])
+        self.assertEqual(original.literal_commands(self.source + b'\nraise RuntimeError("must not execute")\n'), expected)
+        # Two real subjects reuse DOC0311; the full leaf is part of its identity.
+        with self.assertRaisesRegex(ValueError, 'one named checkpoint'):
+            original.resolve(ROOT, original.UNIT)
+
+    def test_missing_ambiguous_and_damaged_source_refuse(self):
+        unit = '0' * 40 + '\0' + original.SUBJECT + ' controlled source\n'
+        for records in ('', unit + unit, 'bad\0' + original.SUBJECT + ' controlled\n'):
+            with self.subTest(records=records), mock.patch.object(subprocess, 'check_output', return_value=records), \
+                    self.assertRaisesRegex(ValueError, 'one named checkpoint'):
+                original.source(ROOT)
+        with mock.patch.object(subprocess, 'check_output', side_effect=[unit, self.source + b' ']), \
+                self.assertRaisesRegex(ValueError, 'source identity changed'):
+            original.source(ROOT)
+
+    def test_population_binding_grammar_and_value_faults_refuse(self):
+        text = self.source.decode()
+        mutants = [
+            text + '\nSTEPS = ()\n',
+            text + '\nimport json as STEPS\n',
+            text + '\ndef STEPS(): pass\n',
+            text.replace('Step("01-build"', 'Other("01-build"'),
+            text.replace('Step("02-check"', 'Step("01-build"'),
+            text.replace('"--locked"', 'True'),
+            text.replace('unset=("DATABASE_URL",)', 'extra=("DATABASE_URL",)'),
+            text.replace('unset=("DATABASE_URL",)', 'unset="DATABASE_URL"'),
+            text.replace('unset=("DATABASE_URL",)', 'unset=("DATABASE_URL", "DATABASE_URL")'),
+            text.replace('Step("05-gate", ("make", "gate"))', 'Step("05-gate", dynamic)'),
+        ]
+        tree = ast.parse(text)
+        steps = next(node.value for node in tree.body if isinstance(node, ast.AnnAssign)
+                     and isinstance(node.target, ast.Name) and node.target.id == 'STEPS')
+        steps.elts.reverse()
+        mutants.append(ast.unparse(tree))
+        steps.elts.pop()
+        mutants.append(ast.unparse(tree))
+        mutants.append('invalid python !')
+        for changed in mutants:
+            self.assertNotEqual(changed, text)
+            with self.subTest(change=changed[-70:]), self.assertRaises(ValueError):
+                original.literal_commands(changed)
+
+    def test_retained_verifier_preserves_complete_workflow_except_source_input(self):
+        subject = 'REASONBRAID-REPAIR-0760 (leaf PEER-COLLAB.4.3.2.2.2.3.38.2):'
+        path = 'docs/tasks/artifacts/peer-collab/checkpoint_repair_2026_10_25/verify_repair.py'
+        revision = original.resolve(ROOT, subject)
+        before = subprocess.check_output(['git', 'show', revision + ':' + path], cwd=ROOT).decode()
+        expected = before.replace('import subprocess\n', 'import subprocess\nimport sys\n', 1)
+        root = 'ROOT = Path(__file__).resolve().parents[5]\n'
+        expected = expected.replace(root, root
+            + "sys.path.insert(0, str(ROOT / 'scripts'))\nimport checkpoint_original_source as original\n", 1)
+        population = """    fixture = json.loads((ROOT / 'scripts/tests/fixtures/checkpoint_commands_before.json').read_text())
+    assert fixture['source'] == pin(before)
+    assert subprocess.check_output(['git', 'show', fixture['source_commit'] + ':scripts/run_checkpoint.py'],
+                                   cwd=ROOT) == before
+"""
+        self.assertEqual(expected.count(population), 1)
+        expected = expected.replace(population, '    assert original.source(ROOT) == before\n', 1)
+        current = (ROOT / path).read_text()
+        self.assertEqual(ast.dump(ast.parse(current)), ast.dump(ast.parse(expected)))
+        for changed in (
+                current.replace('    assert original.source(ROOT) == before', '    pass'),
+                current.replace('assert outside_steps(before) == outside_steps(after)', 'assert True'),
+                current.replace("assert not destination.exists(), 'preserve previous result'", 'assert True'),
+                current + '\nmain = lambda: None\n'):
+            self.assertNotEqual(changed, current)
+            self.assertNotEqual(ast.dump(ast.parse(changed)), ast.dump(ast.parse(expected)))
+
+    def test_retained_verifier_refuses_existing_evidence_before_source_or_output(self):
+        path = ROOT / 'docs/tasks/artifacts/peer-collab/checkpoint_repair_2026_10_25/verify_repair.py'
+        reader = runpy.run_path(str(path))
+        with tempfile.TemporaryDirectory(dir=ROOT / 'target', prefix='checkpoint-verifier-preserve-') as directory:
+            output = Path(directory)
+            saved = output / 'final_precommit.json'
+            saved.write_bytes(b'preserved historical result')
+            with mock.patch.dict(reader['main'].__globals__, OUT=output), \
+                    mock.patch.object(original, 'source') as source, \
+                    self.assertRaisesRegex(AssertionError, 'preserve previous result'):
+                reader['main']()
+            source.assert_not_called()
+            self.assertEqual(saved.read_bytes(), b'preserved historical result')
+            self.assertEqual(list(output.iterdir()), [saved])
 
 
 if __name__ == '__main__':

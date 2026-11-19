@@ -49,12 +49,16 @@ not a regenerated current qualification claim. Keep the deterministic adapter/
 core scenarios, benchmark ground truth/prompts, dependency declarations including
 `Cargo.lock`, and the authored API landing/ownership tag.
 
-Three further confirmed outputs remain scheduled under
-`GENERATED-ARTIFACTS.3.2.5`: the checkpoint command snapshot (`.2`) and registry
-read-reach/shared-write baselines (`.3`). Their exact bodies reproduce from
-named authored commands or mechanical source censuses. Preserve original
-command intent and adjudicated source epochs, migrate actual readers and drift
-guards, then remove the outputs. Never derive a drift baseline from the current
+The checkpoint command snapshot is now untracked/ignored after `.3.2.5.2`
+migrates its tests and retained verifier to `scripts/checkpoint_original_source.py`.
+The provider checks the full unit-plus-leaf subject and complete authored source
+identity, then parses the eight literal commands without executing old Python.
+Missing or ambiguous source refuses; a bare work-unit name is not globally unique.
+
+Two further confirmed outputs remain scheduled under
+`GENERATED-ARTIFACTS.3.2.5.3`: registry read-reach/shared-write baselines. Their
+exact bodies reproduce from mechanical source censuses. Preserve adjudicated
+source epochs, migrate actual readers and drift guards, then remove the outputs. Never derive a drift baseline from the current
 candidate and silently approve it. A repair owner is not an exemption; publication
 remains held until these migrations and history review complete. File-termination
 exceptions apply only to authored input contracts, never generated outputs.

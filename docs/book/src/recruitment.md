@@ -922,6 +922,16 @@ It preserves trusted grant issuance and four original tests, restoring the
 original held-phase admission assertion. Exact raw/published diffs and all six
 complete source-tree states reproduce without a new Rust/PostgreSQL result.
 
+The original cross-tenant global actor-cap experiment regenerates as well:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/recruitment_actor_cap_recipe.py target/FRESH-actor-cap/actor.patch
+```
+
+It preserves the three original tests and order-independent last-slot assertion,
+including the original appended module registration. The exact diff and all
+six complete source-tree states reproduce without new Rust/PostgreSQL results.
+
 The historical accepted-thread-spelling negative can be reconstructed from
 its authored source without a stored patch:
 

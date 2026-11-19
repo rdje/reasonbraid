@@ -374,7 +374,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     and native product/PostgreSQL replay limits remain explicit.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3.2.8`
-  Status: `pending`
+  Status: `done`
   Goal: actor cap: Recover the cross-tenant global actor-cap authored controls and registration; regenerate the exact baseline patch.
   Acceptance: cold source-driven generation and focused mechanics pass with the
     old patch absent; authored inputs survive, live consumers/docs are repaired
@@ -527,7 +527,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.3.2.3.2.8` | `pending` | Recover the global actor-cap fixture and original appended registration diff. |
+| 1 | `GENERATED-ARTIFACTS.3.2.3.2.9` | `pending` | Recover the close-principal retirement fixture and original appended registration diff. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -927,3 +927,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION / FOCUSED CHECK** — canonical project_env check_script_controls.py --run test_recruitment_open_retirement_recipe.py consumes native0, unittest2 OK. Controls cover actual501-line/four-test reconstruction, trusted create_grant/ThreadInvite/grant identity, original visible held admission, surviving A grant and direct module loader; missing/duplicate/changed source-site refusal. Actual canonical CLI with archive physically absent consumes native0: published20057B SHA256987f4a75155771c70215a3735c0116a8306cf09348defb7064528d6a4ca5f448 equals the complete HEAD-verified original; raw20059B SHA25645d1b2447c80cdcac6640ddf026fb87f7b45e0148bdd112985352308fe96babf. All six native Git exits0 with exact original762519B profiles, expanded762632B profiles and18695B support module identities at each expected state, including module deletion/recreation. Full command/native/source fingerprints: target/open-retirement-migration-ivnarult/native.json and retirement.json. No implementation edit follows these checks.
 - [x] **LOCKSTEP / CUSTODY** — tree/index and MEMORY advance to3.2.3.2.8, affected book/canonical retrieval current. Historical public-service qualification width and separate historical build/schema provisioning remain explicit. No memory-intensive job/quiet window, PG, VM or provider work; all own children consumed. Source images, original/output diffs, receipts and logs remain ignored on this volume. Mandatory staged review/artifact/hooks/brief-clear boundary precedes actor-cap recovery.
 - Commit: REASONBRAID-POLICY-0025 (leaf GENERATED-ARTIFACTS.3.2.3.2.7).
+
+
+## Change record — GENERATED-ARTIFACTS.3.2.3.2.8
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0026 | Recover the original global actor-cap fixture and appended registration
+- Behavior: Recover shared original test source from R0732, remove later refusal helpers/readbacks and an additional concurrency control, restore the original wait predicate and hand-written order-independent outcome assertions, and append registration to R0730 profiles in its original position. Extend the shared fixture driver with explicit append placement while retaining its existing default. Untrack/ignore the generated actor-cap diff.
+- Limits: Source/mechanical verification only; no Rust compilation, PostgreSQL or runtime qualification. Original181 passes/one desired race failure remain historical. Other14 patches, artifact classification/history repair and full checkpoint stay owned. No publication/history rewrite.
+- Documentation: current
+- [x] **REPRODUCE / ROOT CAUSE** — compare original313-line module with authored R0732 source. The repaired suite adds structured refusal helpers/readbacks, actor-lock-specific observations/outcome order and a fourth independent-concurrency test. Recover shared source and preserve the original hand-written result seam in readable recipe source, not an encoded diff or observed result map. Original profiles registration is appended after the boundary module; prepending changes the published diff.
+- [x] **FIX / ADDRESSED** — add recruitment_actor_cap_recipe.py and explicit driver placement with complete-source/unknown-placement refusal. Retain safe module names/unique registration and existing default behavior. Add three controls, untrack/ignore the archive and replace old stored-patch/PG instructions with the source-only command in producer README, original actor-cap decision and book.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical project_env check_script_controls.py --run test_recruitment_actor_cap_recipe.py consumes native0, unittest3 OK; affected test_recruitment_clock_recipe.py/native0/unittest4 and test_recruitment_direction_recipe.py/native0/unittest3 also pass. Controls cover actual313-line/three-test recovery, trusted issuance, order-independent last slot/original blocker predicate, preserved distinct-actor positive, later-control/helper removal, missing/duplicate seam refusal and exact append-prefix/complete-source/placement refusals. First new duplicate-site control appends its mutation inside the deliberately removed later control and correctly does not affect selected source; native1/one failed expectation is retained at target/script-controls-failures/failure-nup5wh8k. Move that test mutation into retained source; final three pass. Actual canonical CLI with archive physically absent consumes native0: raw/published12319B SHA256994c3cde5a9e4369a564eb61d1c812f0cb1c1c13a7da11ed3a9e11d3bc6f7058 equals the complete HEAD-verified original, with no blank-context normalization. All six native Git exits0 with exact original763044B profiles, expanded763127B profiles and11213B support module identities at each expected state, including module deletion/recreation. Full command/native/source fingerprints: target/actor-cap-migration-wd5oxpfa/native.json and actor.json. No implementation edit follows these checks.
+- [x] **LOCKSTEP / CUSTODY** — tree/index and MEMORY advance to3.2.3.2.9; affected book/canonical retrieval current. Historical trusted issuance/runtime width and separate historical build/schema setup remain explicit. No memory-intensive job/quiet window, PG, VM or provider work; all own children consumed. Original/output diff, source images, receipts and logs remain ignored on this volume. Mandatory staged review/artifact/hooks/brief-clear boundary precedes close-principal retirement.
+- Commit: REASONBRAID-POLICY-0026 (leaf GENERATED-ARTIFACTS.3.2.3.2.8).

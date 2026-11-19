@@ -105,15 +105,30 @@ workaround is introduced.
 
 ## Durability and next repair
 
-Producer: `docs/tasks/artifacts/peer-collab/recruitment_open_actor_cap_baseline.patch`,
-12319B, SHA-256 `994c3cde5a9e4369a564eb61d1c812f0cb1c1c13a7da11ed3a9e11d3bc6f7058`.
-Public apply/check/reverse/check on an isolated project-local copy reconstructs
-both complete frozen fixture files, then restores the exact base profile bytes.
-The actual worktree's temporary Rust is publicly reversed only after complete
-raw capture and native absence proof. All332 original R0730 inputs are exactly
-restored, the temporary module is absent, and seven historical producers remain
-unchanged. The patch and its named committed base make the native negative
-replayable when machine-local raw evidence is unavailable. Instructions are in
+The generated producer diff is now untracked. Reconstruct the original
+three-test fixture from authored R0732 source:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/recruitment_actor_cap_recipe.py target/FRESH-actor-cap/actor.patch
+```
+
+The recipe removes later refusal helpers/readbacks and the later independent
+concurrency control, restores the original wait predicate and preserved
+hand-written order-independent result assertions, and appends the original
+registration to R0730 profiles. Trusted grant issuance and all three original
+controls survive. With the archive absent it reproduces all 12,319 bytes,
+SHA-256 `994c3cde5a9e4369a564eb61d1c812f0cb1c1c13a7da11ed3a9e11d3bc6f7058`,
+without context-space normalization. Six standalone operations check complete
+source extents and bytes, including module deletion/recreation. The ignored
+receipt records revisions, full source/diff fingerprints and native mechanics.
+No patch blob or production mutation is used. This new source-only result does
+not repeat Rust/PostgreSQL qualification; a fresh native replay needs separately
+owned historical build/schema provisioning.
+
+The original worktree's temporary Rust was reversed only after complete raw
+capture and native absence proof. All332 original R0730 inputs were exactly
+restored and the temporary module removed. Other historical producers retained
+their own qualifications. Source-only retrieval instructions are in
 `docs/tasks/artifacts/peer-collab/README.md`.
 
 Immediate P1 `.14.4.2` owns global actor serialization in addition to tenant

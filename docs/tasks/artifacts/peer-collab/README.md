@@ -126,7 +126,7 @@ fixed-source qualification follows in its canonical record:
 | `docs/tasks/artifacts/peer-collab/recruitment_clock_recipe.py` | `6fa009b58df4b80da38051a7baf6f060bcdf5916` | Does finite directory consent that expires during the witnessed opens advisory wait exclude the foreign offer? |
 | `docs/tasks/artifacts/peer-collab/recruitment_direction_recipe.py` | `e5177a11ff044f3270de1fd690ed6185a35aae40` | Does either public direction writer wait for the actual selected foreign offer held at its INSERT? |
 | `docs/tasks/artifacts/peer-collab/recruitment_open_retirement_recipe.py` | `29a42f2851ba6a1bc4e9ea42df3d0455f8195663` | Does public B role retirement fence earlier/queued A opens using a live A grant issued by the trusted public Rust service? |
-| `docs/tasks/artifacts/peer-collab/recruitment_open_actor_cap_baseline.patch` | `73faae41511797d9808ef8158e91d9151d7f8f71` | Can two actual HTTP opens in different authorized call tenants exceed one actor’s global cap4? |
+| `docs/tasks/artifacts/peer-collab/recruitment_actor_cap_recipe.py` | `73faae41511797d9808ef8158e91d9151d7f8f71` | Can two actual HTTP opens in different authorized call tenants exceed one actor’s global cap4? |
 | `docs/tasks/artifacts/peer-collab/recruitment_close_role_retirement_baseline.patch` | `8d887e2d46bb25b2e869297d423638b7018f26b0` | Does public B retirement fence earlier/queued A closes made by its B role with a surviving trusted A grant? |
 
 The close-guard diff now regenerates from the authored R0724 ordinary fixture
@@ -350,22 +350,22 @@ actors’ separate allowances pass. Same actor’s two distinct held A/B INSERTs
 both return200, with5 calls/5 offers/5 allowed invitations/0 denials/0 refusals.
 Public trusted grant issuance is qualified; untrusted HTTP grant issuance is not.
 
-Retrieve this patch before selecting the named older base, in a new owned
-checkout of this project on its volume. Use the published runner, archive the
-complete raw logs and freeze/compare inputs before interpreting the result:
+The generated diff is untracked. Reconstruct it from authored R0732 fixture
+source and the original hand-written last-slot assertion seam:
 
 ```bash
-git apply --check docs/tasks/artifacts/peer-collab/recruitment_open_actor_cap_baseline.patch
-git apply docs/tasks/artifacts/peer-collab/recruitment_open_actor_cap_baseline.patch
-RB_DEMO=0 bash scripts/run_pg_tests.sh profiles
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/recruitment_actor_cap_recipe.py target/FRESH-actor-cap/actor.patch
 ```
 
-Consume every job and native teardown, then restore the temporary fixture:
-
-```bash
-git apply --check --reverse docs/tasks/artifacts/peer-collab/recruitment_open_actor_cap_baseline.patch
-git apply --reverse docs/tasks/artifacts/peer-collab/recruitment_open_actor_cap_baseline.patch
-```
+The recipe removes later refusal helpers/readbacks and the later independent
+concurrency control, restores the original observer and order-independent
+outcome assertions, and appends the module registration to R0730 profiles in
+its original position. All three original tests survive. The 12,319-byte raw/
+published diff reproduces exactly without blank-context normalization. Six
+standalone operations verify complete source populations and bytes, including
+module deletion/recreation. The adjacent ignored receipt reports source and
+mechanics only; it performs no Rust compilation or PostgreSQL replay. A fresh
+native result needs a separately owned historical build/schema setup.
 
 Public isolated forward/reverse checks reconstruct both full frozen files and
 exact base bytes. The original worktree is restored only after consumed actual

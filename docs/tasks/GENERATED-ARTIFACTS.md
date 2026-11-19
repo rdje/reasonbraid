@@ -572,7 +572,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: reproduce current bad-usage failure, validate actual named collector-source pair and faults, archive-only actual CLI passes with old archive absent, no full seal/PG claim and all native prerequisites retained.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3.3.10.4`
-  Status: `pending`
+  Status: `done`
   Goal: Replace adjudication_replay_controls' fixed stored archive with regenerated original source and expose scoped current copied replay controls while preserving its post-native prerequisite boundary.
   Acceptance: actual current source/control mode preserves positive plus wrong-order/missing-module/malformed-hunk refusals and original source identities; no fresh native PG claim.
 
@@ -723,7 +723,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.3.2.3.3.10.4` | `pending` | Migrate copied replay controls to regenerated archive custody and expose current scoped controls. |
+| 1 | `GENERATED-ARTIFACTS.3.2.3.3.10.5` | `pending` | Migrate adjacent/reference archive validation to regenerated target custody. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -1435,3 +1435,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **ACTUAL CLI / CUSTODY** — with the old archive physically absent, actual canonical worker --source-only returns0, matching saved JSON/stdout, exact25267-byte archive, all six Git states0 and four collector functions with one guard replacement. Missing/unknown/missing-output/conflicting invocations each actually return2 without Traceback. Logs and consumed native exits remain under target/adjudication-worker-migration-afjm7eu4/; native.json records all five invocations. Restore and byte-verify the original archive in finally.
 - [x] **LOCKSTEP / CUSTODY** — tree/index and MEMORY advance to .3.2.3.3.10.4. Current book, repair guide and canonical method describe the worker command, bridge and limits. All outputs remain ignored on this volume; no heavy job/PG/VM/provider started and all own children consumed. Mandatory complete staged review/artifact/hooks/brief-clear boundary precedes copied replay migration.
 - Commit: REASONBRAID-POLICY-0049 (leaf GENERATED-ARTIFACTS.3.2.3.3.10.3.2).
+
+## Change record — GENERATED-ARTIFACTS.3.2.3.3.10.4
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0050 | Regenerate the adjudication archive for copied replay controls
+- Behavior: Share the original positive/three-fault replay scenarios between current source-only and historical post-native modes. Current mode regenerates/authenticates original source and target archive without old banks; historical mode follows checked bank archive custody and retains every original native prerequisite. Record explicit unchanged current producer inputs separately from the immutable native bank.
+- Limits: Source/Git copied controls only; no Rust compilation, PostgreSQL, new runtime qualification, full post-native join or historical-bank restoration. Default mode still needs original source/raw/tool/final/closure/restoration custody. Other21 archives and generated expectation inputs remain unchanged. Historical retrieval/build restoration stays .3.2.5/.4.1. No publication/history rewrite.
+- Documentation: current
+- [x] **REPRODUCE / ROOT CAUSE** — replay controls read the generated archive at a fixed docs path twice, even though replay authentication already consumes the candidate bank. Move those reads to the guarded target entry, and separate current copied controls from unavailable full native custody; preserve every native precondition before the historical entry runs scenarios.
+- [x] **FIX / ADDRESSED** — copied_replays shares unchanged case mutations, seed checks and exact MAIN/MODULE authentication. All Git operations retain real stdout/stderr/status with a bounded timeout and isolated Git configuration. Source-only mode reconstructs the archive, re-derives named source images and compares complete before/after pins, then runs the same scenarios. Both modes authenticate the explicit current source closure; fresh receipts refuse overwrite and outer failures remain unqualified.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical check_script_controls.py --run test_adjudication_replay_controls.py returns native0, unittest5 OK: actual seven replay operations (six0/one128), six reconstruction states0, all four outcomes, raw stream pins, receipt overwrite refusal, incorrect module binding before Git, missing/changed/linked source authentication, archive target/pin faults, retained failed outer receipt and separate CLI/historical dispatch. No implementation edit follows these checks.
+- [x] **ACTUAL CLI / CUSTODY** — actual canonical --source-only invocation with the HEAD-verified original patch physically absent returns0, JSON stdout equals the saved qualified receipt. Positive check/apply0; wrong selected order check/apply0 then changed_module; omitted module check/apply0 then missing_module; malformed check128 with unchanged seed and no apply. Complete actual command/status/streams and receipt remain at target/adjudication-replay-migration-up684e9z/native.json and controls.json. Restore and byte-verify the original25267-byte archive in finally; no old native bank read or PG launch.
+- [x] **LOCKSTEP / CUSTODY** — tree/index/MEMORY advance to .3.2.3.3.10.5. Book, baseline guide and canonical method describe current command, checked historical archive and qualification limits. All new outputs remain ignored on this volume; own children consumed. Mandatory staged review/artifact/hooks/brief-clear boundary precedes adjacent/reference migration.
+- Commit: REASONBRAID-POLICY-0050 (leaf GENERATED-ARTIFACTS.3.2.3.3.10.4).

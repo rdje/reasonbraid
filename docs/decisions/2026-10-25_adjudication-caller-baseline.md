@@ -78,6 +78,17 @@ The sealer binds recorded source images, raw outputs and actual diff receipt.
 All native/custody prerequisites remain strict; this establishes no fresh full
 seal, Rust compilation or PostgreSQL replay. Old banks remain immutable.
 
+Current `adjudication_replay_controls.py --source-only` also regenerates the
+original archive and authenticates its named source images before running all
+four copied scenarios. Its seven actual Git operations accept the positive,
+detect wrong selected order and missing module after Git applies them, and
+refuse the malformed hunk with exit128 while preserving the seed. Reconstruction
+has its separate six complete source states. Failed controls remain unqualified;
+fresh receipts and explicit source fingerprints preserve current custody. This
+needs no old native bank and establishes no Rust/PG result or full post-native
+join. The default historical mode keeps those native/source/tool prerequisites
+and verifies the bank's guarded target archive instead of the stored patch.
+
 First preparation19674 consumes1/3da4fc before formatting or installing Rust
 source. Its selector finds Adjudicate in two different matches. The original
 bank, public legacy Git operations and four observer sources remain in sibling

@@ -139,6 +139,28 @@ failure fixture. Public restorec7f81d/final58c864 consume0, restore every520
 original input and remove the temporary module. Full raw/outer, actual consumed
 tool receipts, source banks and both preparation attempts remain protected.
 
+Run current copied replay controls without old native banks:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/adjudication_replay_controls.py --source-only target/FRESH-adjudication-replay/controls.json
+```
+
+This mode regenerates the exact original archive, authenticates its named source
+images, and runs the same four copied scenarios as the post-native instrument.
+Seven Git operations accept the positive, detect wrong-order/missing-module
+payloads after successful application, and reject a malformed hunk at check.
+Six separate reconstruction operations verify the original source. All actual
+command streams/statuses and fresh receipts stay under target. Source inputs
+must remain unchanged; failed controls remain unqualified and existing receipts
+refuse overwrite. This establishes copied source/Git behavior, with no full
+post-native join, Rust compilation or PostgreSQL execution.
+
+The no-argument mode still requires the native final join and all original
+source/raw/tool/closure prerequisites. It checks the bank's regular same-volume
+target archive and full fingerprint, then fingerprints its own explicit current
+source closure separately from the unchanged native bank. Other historical
+restoration remains .3.2.5/.4.1; no fresh full replay is claimed.
+
 After the native final join, the separately pinned post-native control runs:
 
 ```bash

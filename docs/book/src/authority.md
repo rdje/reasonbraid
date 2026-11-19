@@ -1924,6 +1924,21 @@ the sealer also binds the writer's source images, raw outputs and actual diff
 receipt. This is source/projection/formatting/archive verification, with no new
 Rust/PostgreSQL result or full historical seal/replay. Old banks stay immutable.
 
+Run the copied replay controls independently of old native banks:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/adjudication_replay_controls.py --source-only target/FRESH-adjudication-replay/controls.json
+```
+
+This regenerates the original archive and authenticates the named source images.
+Seven actual Git operations accept the positive, detect wrong selected order and
+omitted module after Git applies them, and reject the malformed hunk with exit
+128. The receipt records separate reconstruction and copied-control results plus
+unchanged source fingerprints. Failure remains unqualified; existing receipt
+paths refuse overwrite. It establishes no Rust/PG result or full post-native
+join. The default historical mode still requires its original native/source/tool
+prerequisites and now checks the bank's guarded target archive.
+
 These fixtures record a stored administrative verdict. The attempt stays open;
 a node applies it at its next handshake as described in [the operator
 workflow](node-channel.md). No provider runs or node journal is applied by these

@@ -14,6 +14,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'docs/tasks/artifacts/peer-collab'))
 import prune_window_original_expectations as expectations
 import prune_window_checkpoint as checkpoint
+import prune_window_qualify_observer as observer
+import prune_window_final as final
 
 
 class OriginalWindowExpectations(unittest.TestCase):
@@ -43,8 +45,8 @@ class OriginalWindowExpectations(unittest.TestCase):
 
     def test_actual_source_pair_complete_bridges_and_typed_bank_binding(self):
         self.assertEqual(len(self.values), 19)
-        self.assertEqual(len(self.receipt['producer_inputs']), 19)
-        self.assertEqual(len(expectations.producer_files(ROOT, self.receipt)), 22)
+        self.assertEqual(len(self.receipt['producer_inputs']), 21)
+        self.assertEqual(len(expectations.producer_files(ROOT, self.receipt)), 24)
         self.assertEqual(expectations.verify_bank(ROOT, self.bank()), self.values)
         self.assertFalse(self.receipt['native_qualification'])
         self.assertEqual([name for name, value in self.values.items() if value == 'FAILED'],
@@ -122,6 +124,65 @@ class OriginalWindowExpectations(unittest.TestCase):
         bad['producers'].pop(expectations.COLLECTOR)
         with self.assertRaises(ValueError):
             expectations.verify_bank(ROOT, bad)
+
+    def test_complete_observer_and_final_workflows_preserve_every_historical_guard(self):
+        for label, path, check in (('observer', expectations.QUALIFIER, expectations.observer_contract),
+                                   ('final', expectations.FINAL, expectations.final_contract)):
+            source = self.receipt['source_contract'][label]['original']
+            original = expectations.registries.GitSources(ROOT, source['revision']).read(path).decode()
+            current = (ROOT / path).read_text()
+            check(original, current)
+            if label == 'observer':
+                mutants = [
+                    current.replace('    expected_results = expectations.verify_bank(ROOT, bank)\n', ''),
+                    current.replace('    expected = expected_results', '    expected = {}'),
+                    current.replace("assert (ROOT / name).read_bytes() == source", 'assert True'),
+                    current.replace("assert qualified['inputs'] == bank['inputs']", 'assert True'),
+                    current.replace("before['state'](row)", 'pass'),
+                    current.replace("assert 'chrono-0.4.45' not in segment", 'assert True'),
+                    current.replace("    (ROOT / READER).write_text(new)", '    pass'),
+                ]
+            else:
+                mutants = [
+                    current.replace('    expected = expectations.verify_bank(ROOT, bank)\n', ''),
+                    current.replace("assert closed['port_connect_ex'] == 61", 'assert True'),
+                    current.replace("assert (ROOT / observer_sources.READER).read_bytes() == frozen['v2'][observer_sources.READER]", 'assert True'),
+                    current.replace("assert tool['consumed'] is True", 'assert True'),
+                    current.replace('    check_frozen_inverse(actual, frozen)', '    pass'),
+                    current.replace("saved['copied_faults']) == 15", "saved['copied_faults']) >= 0"),
+                    current.replace("raise ValueError('preserve existing final evidence')", 'pass'),
+                ]
+            for changed in [*mutants, current + '\nlegacy_main = lambda: None\n', 'invalid python !']:
+                self.assertNotEqual(changed, current)
+                with self.subTest(label=label), self.assertRaises(ValueError):
+                    check(original, changed)
+
+    def test_historical_source_and_bank_refusals_precede_any_mutation(self):
+        frozen = observer.observer_sources.load(ROOT)
+        current = {name: (ROOT / name).read_bytes() for name in frozen['v1']}
+        fake = dict(frozen, v1=current)
+        output = self.work / 'observer-old-bank'
+        output.mkdir()
+        (output / 'inputs.json').write_text('{}\n')
+        # Only this first source prerequisite is controlled to reach the next
+        # real bank guard; no source is changed and no native evidence is made.
+        with patch.object(observer, 'OUT', output), patch.object(observer.observer_sources, 'load', return_value=fake), \
+                patch.object(observer.runpy, 'run_path') as execute, \
+                self.assertRaisesRegex(ValueError, 'qualified original-window'):
+            observer.legacy_main()
+        execute.assert_not_called()
+        self.assertEqual(sorted(path.name for path in output.iterdir()), ['inputs.json'])
+        output = self.work / 'final-old-bank'
+        output.mkdir()
+        (output / 'inputs_published.json').write_text('{}\n')
+        with patch.object(final, 'OUT', output), patch.object(final, 'check') as check, \
+                patch.object(final.runpy, 'run_path') as execute, \
+                self.assertRaisesRegex(ValueError, 'qualified original-window'):
+            final.legacy_main()
+        execute.assert_not_called()
+        check.assert_not_called()
+        self.assertEqual(sorted(path.name for path in output.iterdir()), ['inputs_published.json'])
+        self.assertEqual({name: (ROOT / name).read_bytes() for name in current}, current)
 
     def test_all_three_outputs_and_existing_destinations_refuse(self):
         for name in (self.receipt['receipt'], self.receipt['expected_source']['receipt'],

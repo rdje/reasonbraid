@@ -141,12 +141,14 @@ def check(bank, actual, restored, closed, revision):
 
 
 def legacy_main():
+    import prune_window_original_expectations as expectations
     if not OUT.is_dir():
         raise ValueError('existing native custody required')
     output = archive_source.output_path(ROOT, (OUT / 'final_verified.json').relative_to(ROOT))
     if output.exists() or output.is_symlink():
         raise ValueError('preserve existing final evidence')
     bank = json.loads((OUT / 'inputs_published.json').read_text())
+    expected = expectations.verify_bank(ROOT, bank)
     actual = json.loads((OUT / 'inputs.json').read_text())
     restored = json.loads((OUT / 'restored.json').read_text())
     closed = json.loads((OUT / 'native_closed.json').read_text())
@@ -156,7 +158,6 @@ def legacy_main():
     frozen = observer_sources.load(ROOT)
     assert (ROOT / observer_sources.READER).read_bytes() == frozen['v2'][observer_sources.READER], 'exact frozen V2 reader required'
     reader = runpy.run_path(str(ROOT / observer_sources.READER))
-    expected = json.loads((ROOT / ART / 'prune_window_expected.json').read_text())
     result = json.loads((OUT / 'result.json').read_text())
     tool = json.loads((OUT / 'driver_tool_result.json').read_text())
     assert tool['consumed'] is True

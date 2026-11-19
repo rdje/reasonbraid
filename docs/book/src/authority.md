@@ -2089,8 +2089,8 @@ A fresh receipt binds16 producer sources/24 files and records
 `native_qualification:false`; readback rechecks the source, pair, report and
 all outcomes. Existing outputs refuse overwrite and failures stay unqualified.
 Old banks/reports remain unchanged. No PG/compiler, observer mutation, closure
-or full historical join follows. Observer/final migration remains separately
-owned before catalog removal. The baseline guide gives required retained inputs.
+or full historical join follows. Catalog removal remains separately owned.
+The baseline guide gives required retained inputs.
 
 Prepare checked original-window expectations without retained raw input:
 
@@ -2099,8 +2099,9 @@ python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/pr
 ```
 
 This preserves all19 names, three authored failures and1114 serialized bytes,
-with19 producer sources/22 total files. Complete source bridges retain the
-collector, checkpoint and reader bodies apart from declared custody/CLI changes.
+with21 producer sources/24 total files. Complete source bridges retain the
+collector, checkpoint, reader, observer and final bodies apart from declared
+custody/CLI changes.
 Fresh receipts require unchanged producers, canonical pair/self bytes and no
 overwrite; `native_qualification:false` establishes no compiler/PG/native result.
 Full seal retains519 original/520 candidate inputs,20 historical archives and
@@ -2108,8 +2109,8 @@ public replay, and binds the checked receipt plus exact named suite. Existing
 native/replay custody refuses before new preparation. Collector validates before
 setup/launch, the full-bank reader before raw/report access, and restore before
 source/inverse access. Empty source/history/producer collections refuse. Old
-banks lacking checked custody stay immutable and refuse. Observer/final migration
-and full historical restoration remain separately owned.
+banks lacking checked custody stay immutable and refuse. Catalog removal and
+full historical restoration remain separately owned.
 
 Normalize the archive into fresh ignored output:
 
@@ -2163,6 +2164,18 @@ native output must match frozen V2 exactly. Existing final evidence refuses
 before bank reads or execution, and absent native custody stays absent. The
 full historical join remains unavailable/unclaimed pending owned restoration;
 source-only success does not relax that contract or modify old native banks.
+
+The historical correction now authenticates checked original-window expectation
+custody immediately after its native bank read, while retaining the exact frozen
+V1 prerequisite before that read or any mutation. The final join authenticates
+that same custody before raw/runtime reads, retaining its existing-final guard,
+exact frozen V2 reader, inverse/source/publication/closure and six copied faults.
+Complete whole-module bridges against POL0058/POL0059 permit only the declared
+lazy import and early population injection. The expectation receipt now binds
+21 producer sources/24 total files across all five consumers. Source-only
+observer/final modes keep their existing frozen/archive scope and do not invoke
+those historical paths. Old banks/reports stay immutable; the current reader is
+not substituted for frozen V2 and no historical mutation/join is renewed.
 
 R0758 implements checked duration construction, checked date subtraction and a
 UTC database timestamp bound. It preserves the negative-age message and uses

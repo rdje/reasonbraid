@@ -100,13 +100,13 @@ and canonical self; readback rechecks all outcomes. Old banks/reports stay
 immutable. This is retained reader verification only, native_qualification:false,
 with no new compiler/PG/native/closure/full historical join. Original-window
 native-bank custody now uses the separately checked source receipt described
-below; observer/final migration stays owned before removal.
+below; catalog removal remains separately owned.
 Current command and required retained custody are in the baseline guide.
 
 Checkpoint --expectations-only prepares the19-name/1114-byte source pair with
-three authored failures,19 producer sources/22 total files and native_qualification:false.
-It requires complete collector/checkpoint/reader source bridges and canonical
-pair/self custody, with no raw/compiler/PG input. Full seal keeps all original
+three authored failures,21 producer sources/24 total files and native_qualification:false.
+It requires complete collector/checkpoint/reader/observer/final source bridges
+and canonical pair/self custody, with no raw/compiler/PG input. Full seal keeps all original
 519/520/history20/archive prerequisites, binds the receipt/producers and exact
 named suite, and refuses existing native/replay custody before new preparation.
 Collector validates immediately after bank load, full-bank reader before raw/
@@ -184,6 +184,18 @@ native outcome. The default historical mutation path requires exact frozen V1
 source before native-bank reads or mutation, plus all original prerequisites;
 later source refuses and remains preserved. Final-reader binding is implemented
 under GENERATED-ARTIFACTS.3.2.3.4.4.3; historical restoration stays .3.2.5/.4.1.
+
+The historical correction now authenticates checked original-window expectation
+custody immediately after its native bank read, while retaining the exact frozen
+V1 prerequisite before that read or any mutation. The final join authenticates
+that same custody before raw/runtime reads, retaining its existing-final guard,
+exact frozen V2 reader, inverse/source/publication/closure and six copied faults.
+Complete whole-module bridges against POL0058/POL0059 permit only the declared
+lazy import and early population injection. The expectation receipt now binds
+21 producer sources/24 total files across all five consumers. Source-only
+observer/final modes keep their existing frozen/archive scope and do not invoke
+those historical paths. Old banks/reports stay immutable; the current reader is
+not substituted for frozen V2 and no historical mutation/join is renewed.
 
 ## Published archive representation
 

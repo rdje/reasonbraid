@@ -163,7 +163,9 @@ class PruneWindowFinalControls(unittest.TestCase):
         current = Path(final.__file__).read_text()
         start, end = "    assert closed['returncode']", '\n\ndef '
         self.assertEqual(current.split(start, 1)[1].split(end, 1)[0], original.split(start, 1)[1].split(end, 1)[0])
-        start, end = "    expected = json.loads", '    # Reconstruct V1'
+        start, end = "    result = json.loads", '    # Reconstruct V1'
+        # Population custody moves before remaining native-bank reads; the complete
+        # completion/report join below that input stays byte-exact.
         self.assertEqual(current.split(start, 1)[1].split('    check_frozen_inverse', 1)[0],
                          original.split(start, 1)[1].split(end, 1)[0])
         start, end = '    faults = []', '    report = dict('

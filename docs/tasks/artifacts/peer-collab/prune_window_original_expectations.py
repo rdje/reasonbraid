@@ -18,8 +18,10 @@ ART = 'docs/tasks/artifacts/peer-collab/'
 SELF = ART + 'prune_window_original_expectations.py'
 COLLECTOR = ART + 'prune_window_run.py'
 CHECKPOINT = ART + 'prune_window_checkpoint.py'
-SOURCE_FILES = (*retained.SOURCE_FILES, SELF, COLLECTOR, CHECKPOINT)
-SCOPE = ('Original-window source membership, authored outcomes and complete collector/checkpoint/reader '
+QUALIFIER = ART + 'prune_window_qualify_observer.py'
+FINAL = ART + 'prune_window_final.py'
+SOURCE_FILES = (*retained.SOURCE_FILES, SELF, COLLECTOR, CHECKPOINT, QUALIFIER, FINAL)
+SCOPE = ('Original-window source membership, authored outcomes and complete collector/checkpoint/reader/observer/final '
          'source bridges only; no raw/native input, compiler, PG, closure or historical final join.')
 CHECKPOINT_ENTRY = '''def main(arguments=None):
     commands = {'freeze': freeze, 'seal': seal, 'restore': restore}
@@ -108,11 +110,59 @@ def checkpoint_contract(original, current):
             'existing_native_bank_guard': True, 'restore_guard_before_source_or_inverse': True}
 
 
+def historical_consumer_contract(original, current, kind):
+    """Allow only early checked population injection into the frozen workflows."""
+    try:
+        before, after = ast.parse(original), ast.parse(current)
+    except SyntaxError as error:
+        raise ValueError('parseable original/current historical window consumer required') from error
+    if kind not in ('observer', 'final'):
+        raise ValueError('reviewed historical window consumer required')
+    expected = copy.deepcopy(before)
+    mains = [node for node in expected.body if isinstance(node, ast.FunctionDef) and node.name == 'legacy_main']
+    if len(mains) != 1:
+        raise ValueError('one complete historical window entry required')
+    main, = mains
+    main.body.insert(0, ast.parse('import prune_window_original_expectations as expectations').body[0])
+    bank_file = 'inputs.json' if kind == 'observer' else 'inputs_published.json'
+    bank = ast.parse(f"bank = json.loads((OUT / '{bank_file}').read_text())").body[0]
+    positions = [i for i, node in enumerate(main.body) if ast.dump(node) == ast.dump(bank)]
+    if len(positions) != 1:
+        raise ValueError('one original historical bank read required')
+    binding = 'expected_results' if kind == 'observer' else 'expected'
+    main.body.insert(positions[0] + 1, ast.parse(f'{binding} = expectations.verify_bank(ROOT, bank)').body[0])
+    population = ast.parse("expected = json.loads((ROOT / ART / 'prune_window_expected.json').read_text())").body[0]
+    positions = [i for i, node in enumerate(main.body) if ast.dump(node) == ast.dump(population)]
+    if len(positions) != 1:
+        raise ValueError('one original historical population read required')
+    position, = positions
+    if kind == 'observer':
+        # Original producer loops bind `expected` to each pin. Keep their body
+        # intact and inject the previously checked result map after those loops.
+        main.body[position] = ast.parse('expected = expected_results').body[0]
+    else:
+        main.body.pop(position)
+    if ast.dump(expected) != ast.dump(after):
+        raise ValueError('complete historical window workflow and early expectation bridge must remain exact')
+    return {'original_statements': len(before.body), 'complete_original_module_ast': True,
+            'guard_immediately_after_bank_read': True, 'frozen_source_native_and_closure_guards_preserved': True}
+
+
+def observer_contract(original, current):
+    return historical_consumer_contract(original, current, 'observer')
+
+
+def final_contract(original, current):
+    return historical_consumer_contract(original, current, 'final')
+
+
 def source_contract(root):
     contracts = {}
     for label, unit, path, check in (
             ('collector', 'REASONBRAID-DOC-0302', COLLECTOR, collector_contract),
-            ('checkpoint', 'REASONBRAID-POLICY-0054', CHECKPOINT, checkpoint_contract)):
+            ('checkpoint', 'REASONBRAID-POLICY-0054', CHECKPOINT, checkpoint_contract),
+            ('observer', 'REASONBRAID-POLICY-0058', QUALIFIER, observer_contract),
+            ('final', 'REASONBRAID-POLICY-0059', FINAL, final_contract)):
         revision = registries.resolve(root, unit)
         original = registries.GitSources(root, revision).read(path)
         contracts[label] = check(original.decode(), (root / path).read_text())

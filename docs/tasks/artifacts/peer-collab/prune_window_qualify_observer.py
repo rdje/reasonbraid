@@ -26,10 +26,12 @@ def pin(data):
 
 
 def legacy_main():
+    import prune_window_original_expectations as expectations
     frozen = observer_sources.load(ROOT)
     for name, source in frozen['v1'].items():
         assert (ROOT / name).read_bytes() == source, 'exact frozen V1 source required before historical mutation'
     bank = json.loads((OUT / 'inputs.json').read_text())
+    expected_results = expectations.verify_bank(ROOT, bank)
     assert json.loads((OUT / 'reader_v1_result.json').read_text())['exit_code'] == 1
     assert 'chrono-0.4.45' in (OUT / 'reader_v1.log').read_text()
     for field in ('inputs', 'historical_producers', 'producers'):
@@ -78,7 +80,7 @@ def legacy_main():
     assert qualified['archive'] == bank['archive']
     (OUT / 'inputs_qualified.json').write_text(json.dumps(qualified, indent=2) + '\n')
     raw = (OUT / 'command-1.log').read_bytes()
-    expected = json.loads((ROOT / ART / 'prune_window_expected.json').read_text())
+    expected = expected_results
     before = runpy.run_path(str(revision / Path(READER).name))
     after = runpy.run_path(str(ROOT / READER))
     try:

@@ -55,9 +55,9 @@ python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/pr
 ```
 
 This authenticates the19-name/1114-byte source pair and three original failure
-judgments, with19 producer sources/22 total pinned files. Complete collector,
-checkpoint and reader bridges preserve their prior source bodies; only declared
-expectation/CLI and early custody guards differ. Fresh receipts and matching
+judgments, with21 producer sources/24 total pinned files. Complete collector,
+checkpoint, reader, observer and final bridges preserve their prior source
+bodies; only declared expectation/CLI and early custody guards differ. Fresh receipts and matching
 stdout record `native_qualification:false`, require unchanged producers and
 refuse overwrite. They need no retained raw input and start no compiler/PG job.
 `prune_window_original_expectations.verified()` and `producer_files()` recheck
@@ -71,8 +71,8 @@ or launch; the full-bank reader checks before raw reads or report writes, and
 restore checks before source reads or inverse writes. Nonempty source/history/
 producer collections remain required. Old banks lacking the new custody refuse
 and are never rewritten. The retained-reader mode remains distinct from
-full native qualification. Observer/final catalog migration and full historical
-retrieval remain separately owned before removal/replay.
+full native qualification. Observer/final consumer migration is complete;
+catalog removal is separately owned, and full historical retrieval remains unavailable before native replay.
 
 Full seal reconstructs/materializes the executed form under
 `target/peer_prune_window_r0758/archive-source/prune_window_original.patch`, binds
@@ -132,8 +132,8 @@ Existing destinations refuse overwrite; failures stay unqualified. The receipt
 records `native_qualification:false`. No PG/compiler, observer mutation, native
 closure or full historical join runs, and old banks/reports remain immutable.
 The default full-bank reader requires checked source expectations plus every
-original native/current-source prerequisite. Observer/final migration remains
-separately owned before catalog removal.
+original native/current-source prerequisite. Catalog removal remains separately
+owned.
 
 Close checks actual stopped-fixture ownership, sampled identities, socket closure
 and positive visibility controls. It preserves failure evidence. Restore uses the
@@ -179,6 +179,18 @@ raw/tool/bank prerequisites. Later source refuses cleanly and is preserved.
 The final reader binds its inverse to these frozen authored sources and the
 retained original producer/copy identities. Broader historical restoration
 remains .3.2.5/.4.1. Old native banks stay unchanged.
+
+The historical correction now authenticates checked original-window expectation
+custody immediately after its native bank read, while retaining the exact frozen
+V1 prerequisite before that read or any mutation. The final join authenticates
+that same custody before raw/runtime reads, retaining its existing-final guard,
+exact frozen V2 reader, inverse/source/publication/closure and six copied faults.
+Complete whole-module bridges against POL0058/POL0059 permit only the declared
+lazy import and early population injection. The expectation receipt now binds
+21 producer sources/24 total files across all five consumers. Source-only
+observer/final modes keep their existing frozen/archive scope and do not invoke
+those historical paths. Old banks/reports stay immutable; the current reader is
+not substituted for frozen V2 and no historical mutation/join is renewed.
 
 The published patch omits two optional blank context markers to match existing
 archives and pass the ordinary whitespace check. The executed V1 bytes remain

@@ -9971,13 +9971,15 @@ silently promoted.
                     debugger0/detached/raw4/0, child still blocked through detach.
                     Explicit parent unlock then8s wait times out; bounded cleanup
                     reaps private worker -15. No process leak or compiler kill.
-                  Durable producer: docs/tasks/artifacts/peer-collab/fcntl_reference_producer.patch
-                    archives the exact three executed sources (7830B SHA
-                    2751162e6a0b477166f2a9286b515688fa943a3c6b39d0bf9e175cb235b1b5a7).
-                    Isolated public forward-check/apply reconstructs all three
-                    byte-exact files; AST parsing0 without another execution.
-                    Artifact README documents fresh custody and macOS arm64 ABI
-                    limits. Original failed lifecycle is not silently repaired.
+                  Durable producer: readable exact authored controller/child/LLDB
+                    inputs in docs/tasks/artifacts/peer-collab/fcntl_reference_inputs/,
+                    recovered by GENERATED-ARTIFACTS.3.2.3.5.1 without execution.
+                    fcntl_reference_recipe.py regenerates all7830 original patch
+                    bytes, SHA2751162e6a0b477166f2a9286b515688fa943a3c6b39d0bf9e175cb235b1b5a7,
+                    with six complete Git source states/three ASTs. Fresh source-only
+                    command and native ABI/lifecycle limits are in the artifact
+                    README. Generated archive removal is .3.2.3.5.2 of that tree.
+                    Original failed lifecycle is not silently repaired or qualified.
                   Plan: preserve first producer/result, independently inspect lock
                     ownership/release and post-detach state before a bounded fresh
                     reference; only task-local files/own children. Keep raw-argument

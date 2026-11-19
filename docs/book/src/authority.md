@@ -1598,6 +1598,30 @@ replay, prune and adjudication retain their separate qualification and repair
 owners. Method, original producer, evidence limits and repair contract:
 `docs/decisions/2026-10-22_plain-replay-retains-its-callers-coordination.md`.
 
+The associated historical compiler diagnostic has a source-only recipe:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/fcntl_reference_recipe.py target/FRESH-fcntl-source/reference.patch
+```
+
+Three readable authored inputs preserve the exact DOC0288 controller, private
+child and LLDB reader. The recipe checks their full fingerprints, parses their
+ASTs without execution and regenerates all 7,830 historical diff bytes. It omits
+exactly three new-file index headers to match the published convention.
+Six complete public Git states check file extent, bytes and removal/recreation;
+seven current producer fingerprints must remain unchanged. Generated images,
+patches, streams and fresh JSON receipts stay ignored under target. Existing
+outputs refuse overwrite and failures remain unqualified. The old generated
+archive awaits its separately owned removal leaf.
+
+This launches no child or debugger probe and establishes no compiler-file or
+syscall attribution. The original macOS arm64/Python3.14 reference produced
+raw stopped registers differing from its known fd9/command9 arguments. After
+parent unlock the child failed to finish and was reaped; its normal lifecycle
+remains unqualified under PEER-COLLAB.4.3.2.2.2.3.16.1. Source reproduction does
+not repair or qualify that lifecycle. Current commands and original limits:
+`docs/tasks/artifacts/peer-collab/README.md`.
+
 #### Possible-duplicate replay's caller lifetime
 
 DOC-0293's named original has both retirement races in the explicit

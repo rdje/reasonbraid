@@ -907,26 +907,37 @@ This diagnostic does not replace strict Clippy or the native test suites.
 
 ## Historical fcntl diagnostic producer
 
-DOC-0288 also preserves the exact executed controller, private child and LLDB
-reader in docs/tasks/artifacts/peer-collab/fcntl_reference_producer.patch:
-7830 bytes, SHA256
-2751162e6a0b477166f2a9286b515688fa943a3c6b39d0bf9e175cb235b1b5a7.
-Isolated public forward-check/apply reconstructs all three byte-exact files;
-all three ASTs parse. This is the original macOS arm64/Python3.14 reference,
-with its installed SDK's24-byte flock ABI, not a portable replacement probe.
+DOC-0288's exact authored controller, private child and LLDB reader are preserved
+as readable canonical inputs under
+`docs/tasks/artifacts/peer-collab/fcntl_reference_inputs/`. Their bodies are
+4052,987 and1934 bytes, respectively (89/24/42 lines). They were recovered before
+removing generated framing; these frozen inputs preserve the original behavior.
 
-For a task-owned reproduction under PEER-COLLAB.4.3.2.2.2.3.16.1, retrieve the
-patch at the named baseline and apply in a checkout with fresh target custody
-on the repository volume. The controller refuses an existing
-target/peer_plain_replay_r0753/fcntl_reference/ directory; preserve all earlier
-evidence. These commands are reproduction instructions, not a claim of a
-successful or currently running reference:
+Reconstruct the three source images and complete historical patch without
+executing the diagnostic:
 
 ```bash
-git apply --check docs/tasks/artifacts/peer-collab/fcntl_reference_producer.patch
-git apply docs/tasks/artifacts/peer-collab/fcntl_reference_producer.patch
-python3 -B scripts/project_env.py python3 -B target/peer_plain_replay_r0753/fcntl_reference.py > target/peer_plain_replay_r0753/fcntl_reference.log 2>&1
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/fcntl_reference_recipe.py target/FRESH-fcntl-source/reference.patch
 ```
+
+The saved reference.json receipt and matching JSON stdout identify all three
+full inputs, seven unchanged current producers and six successful public Git
+check/apply/reverse/reapply states. AST parsing runs without importing or executing
+any diagnostic program. The recipe restores the historical omission of exactly
+three new-file index headers and reproduces all7830 bytes, SHA256
+2751162e6a0b477166f2a9286b515688fa943a3c6b39d0bf9e175cb235b1b5a7.
+Complete generated source images, raw patch, output and failed/successful receipts
+stay ignored under fresh target custody; existing output or receipt refuses
+overwrite. A failure cannot qualify successful earlier source mechanics.
+The old generated archive is retained only until removal leaf
+GENERATED-ARTIFACTS.3.2.3.5.2 closes.
+
+This is source reconstruction only. It launches no child, debugger attach or
+native probe and changes no old diagnostic custody. The frozen program is the
+original macOS arm64/Python3.14 reference with its installed SDK's24-byte flock
+ABI. Fresh native execution/root-cause repair remains owned by
+PEER-COLLAB.4.3.2.2.2.3.16.1 and requires separate current lifecycle verification.
+The old stored-patch/direct-probe commands are retired from this source workflow.
 
 Original result: driver99438 exit1. Known descriptor9/command9 produces raw
 stopped x0=4/x1=0; raw stopped registers do not validate original arguments.

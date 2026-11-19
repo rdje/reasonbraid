@@ -176,13 +176,20 @@ After explicit parent unlock the child does not finish within8s. Driver99438
 exits1; bounded cleanup reaps debugger0 and child-15. The full reference
 lifecycle is **not qualified**. P2 PEER-COLLAB.4.3.2.2.2.3.16.1 owns root cause
 and normal-completion repair after the current P1 administrative repairs.
-Exact executed three-file producer:
-docs/tasks/artifacts/peer-collab/fcntl_reference_producer.patch, 7830 bytes,
-SHA256 2751162e6a0b477166f2a9286b515688fa943a3c6b39d0bf9e175cb235b1b5a7.
-Isolated forward-check/apply reconstructs all three exact files; AST parsing
-passes without executing another probe. Instructions and limits are in
-docs/tasks/artifacts/peer-collab/README.md. Original observations and failed
-lifecycle remain under target/peer_plain_replay_r0753/.
+The exact executed three authored programs are now readable canonical inputs
+under docs/tasks/artifacts/peer-collab/fcntl_reference_inputs/: controller4052B,
+child987B and LLDB reader1934B. Own history contains the generated archive only
+at DOC0288; no standalone tracked program existed, so unique authored payload was
+preserved before dropping derived framing. The source-only
+fcntl_reference_recipe.py reconstructs all7830 patch bytes (SHA256
+2751162e6a0b477166f2a9286b515688fa943a3c6b39d0bf9e175cb235b1b5a7),
+parses all three ASTs and verifies six complete public Git source states without
+reading the old archive or executing another probe. It checks unchanged producer
+fingerprints, requires fresh ignored target output/receipt and retains failure
+unqualified. Original failed lifecycle and all earlier observations remain
+unchanged under target/peer_plain_replay_r0753/. The remaining generated archive
+removal is GENERATED-ARTIFACTS.3.2.3.5.2. Current source commands/limits are in
+docs/tasks/artifacts/peer-collab/README.md; native completion remains .16.1.
 
 ## Resume contract
 

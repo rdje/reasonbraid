@@ -649,11 +649,22 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: all maintained scoped entries pass with permanent absence; canonical/book/index/resume and native limits agree.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3.5`
-  Status: `pending`
+  Status: `active`
   Goal: recover source-driven fcntl reference producer inputs, untrack its patch
     and repair its public replay instructions without inspecting dependencies.
   Acceptance: authored sources/recipe reproduce the removed output or disclose
     a precise owned replay gap; focused controls and current docs pass.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.5.1`
+  Status: `done`
+  Goal: Preserve the three unique authored DOC0288 fcntl programs as readable frozen inputs and regenerate the complete historical diff through public Git source mechanics without executing the diagnostic.
+  Acceptance: original program bodies/ASTs and7830 published bytes reproduce with old patch absent, six complete source states pass and damaged input/output controls refuse. Preserve the unqualified lifecycle/P2 owner and update canonical/book usage.
+  Provenance: own Git log for the archive has one commit, DOC0288 at2dd25f45b325aa2758aa86465fa5b19ed737ef7a; own all-history path log contains no standalone fcntl_reference*.py. Recover authored payload before dropping generated framing. No debugger/child probe is authorized by this source-only migration.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.5.2`
+  Status: `pending`
+  Goal: Remove/ignore the fcntl generated patch after source preservation and current recipe qualification; correct durable retrieval pointers while retaining original failed-lifecycle scope.
+  Acceptance: actual recipe reproduces exact bytes with permanent archive absence, no unique source is lost and canonical/book/task/resume agree. Native completion remains owned by PEER-COLLAB.4.3.2.2.2.3.16.1.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3.6`
   Status: `pending`
@@ -785,7 +796,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.3.2.3.5` | `pending` | Recover unique authored fcntl producer inputs and replace its generated archive. |
+| 1 | `GENERATED-ARTIFACTS.3.2.3.5.2` | `pending` | Remove/ignore the fcntl archive after preserving its three authored source inputs and recipe. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -1641,3 +1652,17 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION / FOCUSED CHECK** — with permanent archive absence, run actual canonical recipe, checkpoint --source-only, repair_prepare --source-only, repair_source --from-git, publisher --source-only, qualify_observer --source-only and final --source-only. All seven actual exits0; JSON stdout equals saved qualified receipt for six JSON CLIs, recipe's saved receipt qualifies and regenerated patch equals every old byte. Actual successful Git source operations are6/12/12/16/18/0/18, total82. Four frozen observer forms/five faults pass and final records native_final_join:false. No implementation changes in this leaf; source controls remain in their already checked owning leaves.
 - [x] **CUSTODY / LOCKSTEP** — native command/status/streams/receipts and independent original witness stay ignored under target/prune-window-archive-removal-5rpo12ks/. check-ignore --no-index confirms exact rule; full staged deletion is reviewed against original bytes before index artifact check/normal hooks. Parent .3.2.3.4 closes; tree/index/MEMORY advance to fcntl .3.2.3.5. Book/canonical guide distinguish current source regeneration from unavailable native replay. No background job left unconsumed; brief-clear/clean boundary required before next leaf.
 - Commit: REASONBRAID-POLICY-0060 (leaf GENERATED-ARTIFACTS.3.2.3.4.5).
+
+
+## Change record — GENERATED-ARTIFACTS.3.2.3.5.1
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0061 | Preserve authored fcntl programs and source-only reconstruction
+- Behavior: Recover the unique authored controller/child/LLDB source bodies as readable frozen inputs. Add a recipe that derives the historical patch through public Git from those inputs and verifies complete source states without executing the diagnostic; replace obsolete stored-patch/direct-probe retrieval guidance.
+- Limits: Source/AST/archive mechanics only, no child, debugger attach, native lifecycle or compiler syscall/file attribution qualification. Original driver99438 exit1/worker timeout and P2 PEER-COLLAB.4.3.2.2.2.3.16.1 remain unchanged/owned. Old archive remains unchanged until removal .5.2; no publication/history rewrite.
+- Documentation: current
+- [x] **REPRODUCE / ROOT CAUSE** — own archive history has one commit, DOC0288 at2dd25f45b325aa2758aa86465fa5b19ed737ef7a; all-history path log has no tracked standalone fcntl_reference*.py. The generated7830B patch embeds the only durable authored program bodies. Authenticate complete old bytes against HEAD and DOC0288 before recovering each exact reviewed creation hunk, preserving unique authored work rather than treating its payload as disposable framing.
+- [x] **FIX / ADDRESSED** — canonical readable inputs contain controller89lines/4052B SHA25678bcb05dbe97a41cb46e656128ec6e477c8c1353128f799a7249efdf1cef3eea, child24lines/987B SHA2563fecd083b8f7420ab0f6123af9c78989bca135a6f470cf002619be614722371c and reader42lines/1934B SHA25692b7887edc93f08b38e8fca4da426e6f60a1481c8d66568be352222e604899e0. Recipe requires those full regular same-volume inputs, parses AST only, renders a three-file diff and omits exactly three checked new-file index headers to recover the original published format. Six complete source states and seven unchanged producer fingerprints gate qualification; existing output/receipt refuses overwrite, failed receipts stay unqualified. Runtime behavior is deliberately frozen, not repaired or executed.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical check_script_controls.py --run test_fcntl_reference_recipe.py returns native0, unittest6 OK: actual full reconstruction/images/six states; changed or linked authored inputs refuse; missing/wrong/extra headers and changed payload refuse; failed mechanics retains unqualified receipt/generated patch; changed producers cannot qualify successful mechanics; JSON CLI separation and three bad usages2. Diagnostic programs are never imported or run. No implementation edit follows checks.
+- [x] **ACTUAL CLI / CUSTODY** — actual canonical recipe while old archive physically absent returns0; saved cold.json equals JSON stdout, cold.patch equals all independent HEAD-verified7830 bytes, all six Git statuses0, three recovered images/ASTs/full identities and seven producers verify. Existing diagnostic custody stays byte-identical; archive restored/verified in finally. Native command/exit/streams/receipt/witness remain ignored at target/fcntl-source-migration-2cu_qfya/. No child or LLDB execution.
+- [x] **LOCKSTEP / CUSTODY** — artifact README/canonical plain-replay decision/book and existing P2 durable-producer pointer now name canonical inputs/current recipe while preserving failed-lifecycle/ABI limits. Tree/index/MEMORY advance to .5.2; generated output stays ignored on this volume. Complete staged review/artifact/hooks/brief-clear boundary precedes removal.
+- Commit: REASONBRAID-POLICY-0061 (leaf GENERATED-ARTIFACTS.3.2.3.5.1).

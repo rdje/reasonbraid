@@ -452,23 +452,34 @@ producers and their separately owned migration remain unchanged.
 ## Admission gate mention producer and corrected census — R0740
 
 Owner: `PEER-COLLAB.4.3.2.2.2.3.20.10.1`. Original source/tool base:
-`305dbb509d578b4f520781634a58dfe2ad9ec59d`. The immutable
-`admission_gate_mentions_baseline.patch` adds eleven ordinary test methods to
-that base's21 controls:32 tests reproduce20 failed assertions/subtests and one
-error, exit1. Negative comments/literals/non-call references/following items
-can credit unused gates or false API children. The original seven self-controls
-pass without covering this defect.
-
-Published producer5045B, SHA256
-`951bccc824831b3d407accaa4d428886b13022628e6d0f242021b799cd8d9f95`.
-Retrieve it from the R0740 commit before using a task-owned local checkout at
-the named base, then:
+`305dbb509d578b4f520781634a58dfe2ad9ec59d`. The original
+admission baseline adds eleven ordinary test methods to that base's21 controls:
+32 tests reproduce20 failed assertions/subtests and one error, exit1. Negative
+comments/literals/non-call references/following items can credit unused gates or
+false API children. The original seven self-controls pass without covering this
+defect. The generated patch is no longer tracked. Reconstruct it and replay the
+Python controls in an ignored source image:
 
 ```bash
-git apply --check docs/tasks/artifacts/peer-collab/admission_gate_mentions_baseline.patch
-git apply docs/tasks/artifacts/peer-collab/admission_gate_mentions_baseline.patch
-python3 -B scripts/project_env.py python3 -B -m unittest discover -s scripts/tests -p test_recruitment_census.py
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/admission_baseline_recipe.py target/FRESH-admission-baseline/baseline.patch --replay
 ```
+
+The recipe reads the original authored test source at R0739 and the original
+selected helper/eleven test methods preserved unchanged at R0740. It reads no
+patch blob. Native Git --no-index generates the exact5045B published patch,
+SHA256 `951bccc824831b3d407accaa4d428886b13022628e6d0f242021b799cd8d9f95`.
+The documented two blank-context space normalizations also reproduce the raw
+5047B producer exactly. Standalone checks/apply/reverse/reapply all pass with
+exact before/after source identities; no Git repository or index is created.
+
+With --replay, the original flat imports plus the reviewed literal binding-module
+root populate an ignored source image. The original21 controls pass/native0;
+the selected32-control red source returns native1 with exactly20 named assertion
+failures and the one original literal-module error. The recipe verifies those
+outcomes and returns0. Its adjacent JSON receipt and source-image logs retain
+actual native statuses and complete output, including refusals. Omitting
+--replay qualifies only reconstruction/mechanics. No product/PG/runtime admission
+qualification follows, and production sources are never overwritten.
 
 An isolated project-local replay preserves reverse/apply identity, six actual
 mechanical commands0, and the same32/20/one-error outcome. Production sources

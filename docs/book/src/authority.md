@@ -2163,6 +2163,19 @@ its source comparison does not replay the original red patch or qualify a
 native product/runtime. Canonical root-cause witnesses and limits remain in the
 linked decision record.
 
+The original red baseline patch also regenerates from authored test source:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/admission_baseline_recipe.py target/FRESH-admission-baseline/baseline.patch --replay
+```
+
+The recipe reconstructs the exact original diff and checks standalone
+apply/reverse identities. In its ignored source image, the original21 controls
+pass and the expanded32 produce the intended20 assertion failures and one
+literal-module error. The wrapper returns success only after validating these
+actual native outcomes. Production sources are not changed. This Python replay
+adds no product, database or runtime admission qualification.
+
 ### Administering a node's inbox
 
 ```text

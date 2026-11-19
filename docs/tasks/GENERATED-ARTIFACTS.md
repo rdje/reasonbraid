@@ -295,12 +295,62 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     reproduce, focused controls pass and report/patch provenance limits are honest.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3`
-  Status: `pending`
+  Status: `active`
   Goal: migrate the23 tracked historical diff/recovery patches by producer family,
     preserving unique authored test sources and source-driven replay recipes.
     Decompose by actual producer before editing; do not rename or encode patches.
   Acceptance: no generated patch input remains tracked; each reconstruction or
     historical replay gap is explicit, authored work survives and consumers work.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.1`
+  Status: `done`
+  Goal: regenerate the admission baseline patch from the original authored test
+    source plus the original twelve selected helper/test methods preserved in
+    repaired authored source. Keep patch/diff/source-image outputs ignored.
+    Verify exact5045-byte regeneration, standalone apply/reverse mechanics and
+    the original Python baseline/control outcomes; preserve full native logs.
+  Diagnosis: all original added class source bytes exist unchanged at R0740.
+    A read-only source prototype reconstructs the complete published patch
+    exactly, including native Git headers and the documented two blank-context
+    space normalizations; no patch bytes serve as source recipe input.
+  Acceptance: cold export works with stored patch absent, exact source/diff
+    identities and meaningful refusal controls pass, native original21/OK and
+    added32/20-failures/1-error outcomes are consumed, and retrieval docs are current.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.2`
+  Status: `pending`
+  Goal: migrate the nine recruitment baseline patches by their authored source
+    recipes, splitting each producer before edits and preserving unique inputs.
+  Acceptance: source-driven cold generation/mechanics pass per removed patch;
+    legacy consumer/retrieval repairs and native replay limits are explicit.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.3`
+  Status: `pending`
+  Goal: migrate the ten administrative baseline patches by their authored source
+    and promotion recipes, splitting producer/consumer closures before edits.
+  Acceptance: generated patches are untracked, authored sources survive, active
+    consumers no longer fetch patch blobs and focused reconstruction passes.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.4`
+  Status: `pending`
+  Goal: regenerate the historical prune-window baseline from authored source,
+    preserving its overflow/unsupported controls and fixing its consumers.
+  Acceptance: cold exact source/diff reconstruction and focused mechanics pass;
+    original native replay scope and any unavailable input remain honest.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.5`
+  Status: `pending`
+  Goal: recover source-driven fcntl reference producer inputs, untrack its patch
+    and repair its public replay instructions without inspecting dependencies.
+  Acceptance: authored sources/recipe reproduce the removed output or disclose
+    a precise owned replay gap; focused controls and current docs pass.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.6`
+  Status: `pending`
+  Goal: recover the retry-clock estimation regression's authored test source and
+    recipe, untrack its generated patch and fix its historical replay workflow.
+  Acceptance: exact cold generation/mechanics or an explicit source/replay gap,
+    retained authored controls and meaningful focused verification.
 
 - ID: `GENERATED-ARTIFACTS.3.2.4`
   Status: `pending`
@@ -317,6 +367,28 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     confirmed outputs with separately bounded producer leaves as necessary.
   Acceptance: source-only tip with owned regeneration recipes and honest historical
     limits; complete-index forced-add controls and focused affected checks pass.
+
+- ID: `GENERATED-ARTIFACTS.3.2.6`
+  Status: `pending`
+  Goal: include owned Python recipes outside scripts/ in mechanical code ownership
+    and affected Python-control selection, without changing existing invariant
+    checks or widening per-slice verification into full CI.
+  Diagnosis: check_script_controls.asked on an actual recipe-only path returns[];
+    the same basename under scripts/ selects test_admission_baseline_recipe.py.
+    TASK-ACCEPTANCE --code-paths also returns native match1 for that recipe path:
+    code_paths lists Rust/shell suffixes and standard roots, but no Python suffix.
+    Current source recipes have explicit task ownership and fresh focused checks;
+    this is a prospective enforcement gap, not a finding of untested current code.
+  Priority: P1 immediately after3.2.3.1, before further producer edits.
+  Reproduction: canonical project_env imports check_script_controls, reads the
+    actual test module and calls asked with only the real recipe path, then its
+    covered scripts/ counterpart. Feed the real --code-paths regex and that path
+    to native grep -Eq; observed[]/one module/native1. Preserve these controls.
+  Acceptance: recipe-only staged edits ask their exact affected controls and are
+    recognized as code; test discovery remains producer-derived, unrelated paths
+    ask nothing, full-name matching and existing semantics remain, and normal
+    hooks plus focused coverage/refusal controls pass. Record no retroactive
+    historical audit/qualification claim.
 
 - ID: `GENERATED-ARTIFACTS.4`
   Status: `pending`
@@ -392,7 +464,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.3.2.3` | `pending` | Recover authored historical patch inputs and split their producer migrations before edits. |
+| 1 | `GENERATED-ARTIFACTS.3.2.6` | `pending` | Close source-recipe ownership/control-selection coverage before further producer edits. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -673,3 +745,18 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION / FOCUSED CHECK** — canonical project_env check_script_controls.py --run test_admission_predicate_comparison.py: native0, unittest4 OK. Controls cover complete rows, separate gate/closure changes, order independence, duplicate/missing routes, changed same-source handler/verb facts, exact bool/int/closed fields and missing/ambiguous revision refusal. Actual canonical admission_predicate_comparison.py returns native0 with old report physically absent, consuming both exact historical CLI exits0. Every original/corrected row and every before/after pair equals the preserved original projection; both eleven-input maps and the full population dictionary equal exactly:140 routes/73 declared non-GET/24 changes/4 label changes, with all six label populations intact. Full command/status/comparison: target/admission-comparison-migration-yexcqt42/native.json and regenerate.log. Original bytes are verified against HEAD and retained locally. No implementation edit follows this validation.
 - [x] **LOCKSTEP / CUSTODY** — close3.2.2, advance tree/index and MEMORY.md to3.2.3; update the authority chapter, original route-gate decision and producer README. The actual source reconstruction is distinguished from unexecuted historical red/native replay; authored witnesses/limits remain. No memory-intensive job, quiet window or native product/PG/VM/provider work. Both own historical CLI children are consumed; temporary copies retire after completion, and reports/logs remain ignored on this volume. Full checkpoint remains .6 after implementation/history preparation. Normal staged-diff/artifact/hooks/brief-clear boundary precedes patch migration.
 - Commit: REASONBRAID-POLICY-0016 (leaf GENERATED-ARTIFACTS.3.2.2.2).
+
+
+## Change record — GENERATED-ARTIFACTS.3.2.3.1
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0017 | Regenerate and replay the original admission baseline from authored test source
+- Behavior: Recover the original R0739 test file and twelve selected authored helper/test methods preserved unchanged at R0740. Compose the original source image and derive raw/published diffs through standalone native Git, with no patch blob or Git index. Verify six check/apply/reverse/reapply operations and exact before/after bytes. Optional --replay consumes original21/OK and expanded32/20-failures/one-error Python outcomes in an ignored source image.
+- Limits: Source reconstruction, standalone mechanics and the selected native Python controls only. No product/PostgreSQL, worker/provider or runtime admission qualification. Only the admission patch is migrated; the other22 patches remain owned by3.2.3.2–3.2.3.6. Historical production/PG results are not repeated or promoted. No publication or history rewrite.
+- Documentation: current
+- [x] **REPRODUCE / ISSUE** — the tracked5045-byte diff is generated recovery/test output. A source-only prototype selects unchanged authored class members from R0740 and reconstructs the complete published diff byte-for-byte, including native headers and the two documented blank-context space normalizations. The full raw5047-byte identity also reproduces. The stored patch serves only as an independent verification oracle before its bytes are verified against HEAD, preserved under target/admission-baseline-migration-omgiz4mg/original.patch and removed from the old path. No named Python consumer references the archive; live retrieval is in canonical docs.
+- [x] **ROOT CAUSE (WHY + WHERE)** — old replay instructions fetch a generated patch from Git although its actual authored methods remain in source history. Preserve the experiment as a fixed source-member selection, not copied patch encoding. Recover source through stable R0739/R0740 work units, render a native --no-index diff from private source images and keep all outputs in ignored target storage. Disable parent Git discovery/global configuration for standalone mechanics; no temporary Git repository/index or generated VC data is created.
+- [x] **FIX / ADDRESSED** — add the source recipe, shared bounded source/diff/mechanics helpers and focused controls; ignore/untrack the archive and update book/decision/producer instructions. Preserve raw/published fingerprints, commands, exact-source checks and full native stdout/stderr with scoped qualification in an exclusive JSON receipt. New unexpected native refusals keep raw child status before validation and qualified=false. Required flat Python imports plus the explicitly reviewed literal file-loader root are copied from authored sources; no dynamic-loader completeness claim is made.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical project_env check_script_controls.py --run test_admission_baseline_recipe.py: native0, unittest5 OK. Controls cover exact authored selection/missing/duplicate/decorated refusal, native diff and six standalone mechanics, no Git markers, unsafe path/no-change refusal, transitive imports/explicit file roots/package refusal, typed native verdicts/named red class and failed-child receipt durability. Actual canonical admission_baseline_recipe.py target/admission-baseline-release-swaqt66u/baseline.patch --replay returns native0 with archive physically absent. Published5045B SHA256951bccc824831b3d407accaa4d428886b13022628e6d0f242021b799cd8d9f95 equals the complete original; raw5047B SHA256427402f03b6bc5ff872dcf912874c3766c91c8d8e5c914d527b505114d8f044f equals the documented original raw diff. All six Git operations return0 with exact original/expanded bytes. Full commands/native outcome: target/admission-baseline-release-swaqt66u/native.json and baseline.json; full logs/source images are linked there.
+- [x] **NATIVE REPLAY / FALSIFICATION** — original source consumes native0,21 tests/OK/zero failures/errors. Expanded source consumes native1,32 tests/exact20 named assertion failures and one original literal-module error; every failure/error belongs to AdmissionMentionTests and the error names the intended module-registration control. These are actual parsed native results, not counts inferred from a parent status. The first new replay returns parent1 and correctly refuses after one failed import: frozen shared-registry's _binding_module loads census_get_route_binding.py outside ordinary AST imports. Full original failure: target/admission-baseline-migration-omgiz4mg/source-images-tef8_z4j/baseline.stderr.log. Add that reviewed literal root (its normal import reaches census_route_documentation), and preserve raw child receipts before verification; the new adversarial control rejects synthetic native7/count1 and retains its status. Final source replay and five controls pass without further implementation edits.
+- [x] **LOCKSTEP / CUSTODY** — split all23 patches by actual producer family, advance tree/index and MEMORY.md to3.2.6, update the authority chapter, route-gate decision and producer README with exact generation/replay scope. Own the measured recipe-only code/control classification gap under3.2.6/P1 next; current source slices retain explicit ownership and fresh checks, with no retroactive enforcement claim. Production sources are untouched by standalone source-image mechanics. No memory-intensive/native product/PG/VM/provider job or quiet window; all own children are consumed and generated sources/patches/receipts/logs remain ignored on this volume. Remaining source-only/history/full work remains required. Normal staged review/artifact/hook/brief-clear boundary precedes the next patch family.
+- Commit: REASONBRAID-POLICY-0017 (leaf GENERATED-ARTIFACTS.3.2.3.1).

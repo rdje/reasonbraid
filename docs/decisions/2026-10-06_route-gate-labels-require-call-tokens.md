@@ -107,10 +107,29 @@ The original21 ordinary controls all pass. Eleven added test methods produce
 assertions, not20 failing methods. The original seven self-controls pass and
 do not cover the reproduced defect.
 
-The original red producer is immutable:
-`docs/tasks/artifacts/peer-collab/admission_gate_mentions_baseline.patch`,
-5045 published bytes, SHA256
+The original red producer was5045 published bytes, SHA256
 `951bccc824831b3d407accaa4d428886b13022628e6d0f242021b799cd8d9f95`.
+Its generated patch is no longer tracked. Reconstruct it from the original
+authored R0739 test file and the original helper/eleven selected methods preserved
+unchanged in R0740, then replay the Python controls:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/admission_baseline_recipe.py target/FRESH-admission-baseline/baseline.patch --replay
+```
+
+The source recipe reproduces both raw5047B and published5045B identities exactly,
+performs six standalone Git check/apply/reverse/reapply operations, and verifies
+all before/after source bytes. No stored patch blob is read and no Git index is
+created. Its isolated source-image replay consumes actual original21/OK/native0
+and expanded32/20-failures/one-error/native1 results. Complete named outcomes and
+native logs are retained under ignored target storage. The initial new replay
+refused because a literal importlib sibling loader was omitted from the image;
+the corrected recipe explicitly includes that authored root and its transitive
+flat imports. Failed receipt preservation has a focused control too. These are
+new source reconstruction and Python-control results, with no native product,
+PostgreSQL, worker/provider or runtime admission qualification.
+
+The following describes the original historical qualification.
 Its base is the full305dbb50 commit above. A project-local isolated replay
 checks/applies, checks/reverses, then checks/reapplies the patch: all six Git
 commands return0. Reverse bytes equal the original test source; reapplied bytes

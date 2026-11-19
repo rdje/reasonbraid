@@ -252,9 +252,20 @@ isolated project-local copy reconstructs full negative13582B source
 SHA-256 `a521c70bbc2e5a3b1b47995e8cd6974b03e34d4b6da89533aad9206ee1f77944`,
 exactly the actual failed attempt5 pin, and restores full final13620B source
 SHA-256 `bd81d00f569a1239e47f6cebd9a51ea598bd2282cdcd2ddd90741612e6092a7a`.
-No Rust/worktree mutation occurs in this replay verification. Artifact README
-provides reproduction/restoration commands from R0730; the six historical
-producers remain immutable. No new native negative is claimed for the copy check.
+No Rust/worktree mutation occurs in this replay verification. This generated
+patch is now untracked; its authored source recipe reconstructs it directly
+from the R0730 core and an explicit five-site spelling transformation:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/recruitment_identity_recipe.py target/FRESH-recruitment-identity/identity.patch
+```
+
+The source-only migration reproduces all three complete identities above with
+the archive absent and six standalone Git mechanics returning zero. Its local
+receipt preserves source identities and commands. This is no new Rust/native
+PostgreSQL qualification; historical build/schema provisioning and a separately
+owned live replay remain necessary for a fresh runtime result. Other historical
+producers retain their independently owned migrations.
 
 ## Legacy stored rows remain separately owned
 

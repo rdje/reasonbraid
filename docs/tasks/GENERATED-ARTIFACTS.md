@@ -318,11 +318,74 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     added32/20-failures/1-error outcomes are consumed, and retrieval docs are current.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3.2`
-  Status: `pending`
+  Status: `active`
   Goal: migrate the nine recruitment baseline patches by their authored source
     recipes, splitting each producer before edits and preserving unique inputs.
   Acceptance: source-driven cold generation/mechanics pass per removed patch;
     legacy consumer/retrieval repairs and native replay limits are explicit.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.2.1`
+  Status: `done`
+  Goal: thread identity: Recover the authored R0730 core and reverse exactly five checked-spelling uses; reproduce the complete published diff and both core identities, verify standalone mechanics and repair retrieval docs.
+  Acceptance: cold source-driven generation and focused mechanics pass with the
+    old patch absent; authored inputs survive, live consumers/docs are repaired
+    and native product/PostgreSQL replay limits remain explicit.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.2.2`
+  Status: `pending`
+  Goal: close guard: Recover the close-guard authored experiment sources and regenerate its profiles diff; preserve guard-before-call lock witness semantics.
+  Acceptance: cold source-driven generation and focused mechanics pass with the
+    old patch absent; authored inputs survive, live consumers/docs are repaired
+    and native product/PostgreSQL replay limits remain explicit.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.2.3`
+  Status: `pending`
+  Goal: direction revocation: Recover the remote-join revocation authored controls and regenerate its profiles diff; preserve both public-writer order questions.
+  Acceptance: cold source-driven generation and focused mechanics pass with the
+    old patch absent; authored inputs survive, live consumers/docs are repaired
+    and native product/PostgreSQL replay limits remain explicit.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.2.4`
+  Status: `pending`
+  Goal: open admission: Recover the open invitation-source revocation authored fixture and profiles registration; regenerate its multi-file patch and repair consumers.
+  Acceptance: cold source-driven generation and focused mechanics pass with the
+    old patch absent; authored inputs survive, live consumers/docs are repaired
+    and native product/PostgreSQL replay limits remain explicit.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.2.5`
+  Status: `pending`
+  Goal: directory clock: Recover the finite directory-consent clock authored fixture and registration; regenerate its patch with the same selected source image.
+  Acceptance: cold source-driven generation and focused mechanics pass with the
+    old patch absent; authored inputs survive, live consumers/docs are repaired
+    and native product/PostgreSQL replay limits remain explicit.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.2.6`
+  Status: `pending`
+  Goal: selected direction: Recover the selected foreign-offer direction authored fixture and registration; regenerate its exact experiment patch.
+  Acceptance: cold source-driven generation and focused mechanics pass with the
+    old patch absent; authored inputs survive, live consumers/docs are repaired
+    and native product/PostgreSQL replay limits remain explicit.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.2.7`
+  Status: `pending`
+  Goal: open role retirement: Recover the trusted-grant role-retirement open experiment source and registration; regenerate its patch without private dependency assumptions.
+  Acceptance: cold source-driven generation and focused mechanics pass with the
+    old patch absent; authored inputs survive, live consumers/docs are repaired
+    and native product/PostgreSQL replay limits remain explicit.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.2.8`
+  Status: `pending`
+  Goal: actor cap: Recover the cross-tenant global actor-cap authored controls and registration; regenerate the exact baseline patch.
+  Acceptance: cold source-driven generation and focused mechanics pass with the
+    old patch absent; authored inputs survive, live consumers/docs are repaired
+    and native product/PostgreSQL replay limits remain explicit.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.2.9`
+  Status: `pending`
+  Goal: close role retirement: Recover the cross-tenant close-principal retirement authored controls and registration; regenerate the exact baseline patch.
+  Acceptance: cold source-driven generation and focused mechanics pass with the
+    old patch absent; authored inputs survive, live consumers/docs are repaired
+    and native product/PostgreSQL replay limits remain explicit.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3.3`
   Status: `pending`
@@ -464,7 +527,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.3.2.3.2` | `pending` | Recover and split the nine recruitment patch producers after the completed selection repair. |
+| 1 | `GENERATED-ARTIFACTS.3.2.3.2.2` | `pending` | Recover the close-guard experiment sources and regenerate its profiles diff. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -773,3 +836,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION / FOCUSED CHECK** — after staging the changed code-path seam, canonical project_env check_script_controls.py --run test_script_control_selection.py returns native0, unittest5 OK; the selector --self-test returns native0. Controls cover the actual recipe/module and tracked import discovery, dotted names/suffix refusals, unrelated documentation, unchanged shell/native scope, staged test self-selection, the actual indexed code policy and propagation of selected-control success/failure. The earlier red gate's full original diagnostic/native status remains ignored locally. Normal commit hooks additionally check the affected existing banks and instrument self-tests.
 - [x] **LOCKSTEP / CUSTODY** — tree/index and MEMORY advance to3.2.3.2; COMMIT, doctrine reference/seam documentation and building chapter describe the current selection boundary and its limits. No memory-intensive job, quiet window, native product, PostgreSQL, VM or provider work. All focused children are consumed; outputs remain ignored on this volume. Complete staged diff/artifact/hook/brief-clear boundary precedes the next family.
 - Commit: REASONBRAID-POLICY-0018 (leaf GENERATED-ARTIFACTS.3.2.6).
+
+
+## Change record — GENERATED-ARTIFACTS.3.2.3.2.1
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0019 | Regenerate the accepted-thread-spelling baseline from authored source
+- Behavior: Resolve authored R0730 by work unit, reverse exactly five canonical-spelling uses, derive the original unified diff and check six standalone apply/reverse/reapply operations with complete source identities. Untrack/ignore the generated identity patch; preserve the source transformation, controls and historical runtime record.
+- Limits: Source reconstruction and standalone mechanics only. No new Rust compilation, PostgreSQL replay or runtime qualification. Historical build/schema provisioning and a separately owned native replay are needed for a fresh product result. No publication/history rewrite; the other21 patches retain their owned migrations.
+- Documentation: current
+- [x] **REPRODUCE / ROOT CAUSE** — canonical project_env source prototype reads the authored R0730 core and reconstructs all1997 published bytes exactly using only five guarded spelling-site reversals and a standard unified diff. The stored generated patch is a redundant recovery artifact. No Python consumer references it; live retrieval instructions name the archive. Both full checked/negative source hashes equal the historical independent pins before any tracking removal.
+- [x] **FIX / ADDRESSED** — split all nine recruitment producers before implementation; add recruitment_identity_recipe.py and three meaningful controls, keep generated destinations ignored and update the canonical implementation decision, producer README and recruitment chapter. The recipe refuses ambiguous/missing source sites and reused/unsafe or colliding patch/receipt destinations. Standalone mechanics create no Git repository/index and never mutate production sources.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical project_env check_script_controls.py --run test_recruitment_identity_recipe.py consumes native0, unittest3 OK. Controls cover unchanged source outside the selected spelling sites, missing/duplicate-site refusal, actual native mechanics/source identity, exclusive/distinct receipt/diff outputs, path refusal and no Git markers. Actual canonical recipe with archive physically absent consumes native0: generated1997B exactly equals the HEAD-verified preserved original (SHA256 f5981f7c7819ce6bd08b277967bf822aa45e46eeac050983125ee697973d77e8). Checked13620B SHA256 bd81d00f569a1239e47f6cebd9a51ea598bd2282cdcd2ddd90741612e6092a7a and negative13582B SHA256 a521c70bbc2e5a3b1b47995e8cd6974b03e34d4b6da89533aad9206ee1f77944 reproduce exactly; all six native Git exits0. Full command/native result and local recipe receipt: target/recruitment-identity-migration-u3h_q5fa/verified-native.json and verified.json. The final controls and fresh export repeat after adding the colliding-destination refusal; no implementation edit follows them.
+- [x] **LOCKSTEP / CUSTODY** — advance tree/index and MEMORY to3.2.3.2.2, keep remaining producer/input/history/full-verification owners intact and update affected book/retrieval prose. Historical179/86 PG results remain historical, not inferred from source equality. No memory-intensive job/quiet window, PG, VM or provider work; all own children consumed. Original bytes, source images, generated patch and logs remain ignored on this volume. Normal staged review/artifact/hooks/brief-clear boundary precedes close-guard migration.
+- Commit: REASONBRAID-POLICY-0019 (leaf GENERATED-ARTIFACTS.3.2.3.2.1).

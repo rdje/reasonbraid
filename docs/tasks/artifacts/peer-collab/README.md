@@ -220,19 +220,24 @@ repair remains .14.3.2.
 
 ## Accepted thread identity replay (R0730)
 
-`recruitment_open_identity_baseline.patch` reverts only canonical thread spelling
-reuse in the R0730 implementation core. It uses R0730's ordinary
+The authored `recruitment_identity_recipe.py` reconstructs the original
+accepted-thread-spelling negative from the R0730 implementation core. It reverses
+exactly five canonical-spelling uses; the generated diff is no longer tracked.
+The original experiment used R0730's ordinary
 `accepted_thread_aliases_use_the_checked_canonical_identity` control rather than
-adding a temporary fixture module. Start from a clean R0730 checkout, under a
-new owned task-tree leaf, before applying the patch at the repository root:
+adding a temporary fixture module. Generate the local diff and verify standalone
+apply/reverse/reapply against complete source images:
 
 ```bash
-git apply --check docs/tasks/artifacts/peer-collab/recruitment_open_identity_baseline.patch
-git apply docs/tasks/artifacts/peer-collab/recruitment_open_identity_baseline.patch
-RB_DEMO=0 python3 -B scripts/project_env.py python3 -B scripts/run_pg_tests.py profiles
-# Preserve full logs, source pins and stopped native evidence before restoration.
-git apply --reverse docs/tasks/artifacts/peer-collab/recruitment_open_identity_baseline.patch
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/recruitment_identity_recipe.py target/FRESH-recruitment-identity/identity.patch
 ```
+
+The adjacent JSON receipt records the source revision, both full source hashes,
+patch hash, six native Git statuses and ignored source-image/log location. No
+stored patch blob or Git index is used; production files are untouched. Fresh
+Rust compilation and PostgreSQL replay are not part of this source-only check.
+A new native replay needs its own task and historical build/schema provisioning;
+the actual historical qualification below remains explicitly historical.
 
 The1997-byte producer SHA-256 is
 `f5981f7c7819ce6bd08b277967bf822aa45e46eeac050983125ee697973d77e8`.

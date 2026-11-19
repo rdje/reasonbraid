@@ -854,6 +854,19 @@ passes293 tests with four declared default ignores. Complete logs, frozen
 inputs and native teardown are consumed under
 `PEER-COLLAB.4.3.2.2.2.3.14.3.2.2`.
 
+The historical accepted-thread-spelling negative can be reconstructed from
+its authored source without a stored patch:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/recruitment_identity_recipe.py target/FRESH-recruitment-identity/identity.patch
+```
+
+This regenerates the exact original diff and checks six standalone
+apply/reverse/reapply steps plus both complete source identities under ignored
+storage. Production files are untouched. The receipt qualifies source
+reconstruction and mechanics; it does not repeat historical Rust/PostgreSQL
+qualification.
+
 Two transaction-scoped advisory locks serialize the counted sets: global actor
 first, then target tenant. No call row stands for either entire open-call set;
 commit or rollback releases both locks. Complete Shared authority guards precede

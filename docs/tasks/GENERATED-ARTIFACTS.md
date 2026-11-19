@@ -692,7 +692,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: actual exact reconstruction passes with permanent absence, no tracked patch remains and canonical/book/task/resume agree; historical RED, focused repair and deferred full qualification remain distinct.
 
 - ID: `GENERATED-ARTIFACTS.3.2.4`
-  Status: `pending`
+  Status: `active`
   Goal: classify historical expected-result JSON by its actual author/producer,
     retain hand-authored oracles and migrate derived result outputs/consumers.
   Defect: P1 scheduled here before publication — adjudication_repair_fixture writes
@@ -708,6 +708,46 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     unavailable retained-native population replay remains .4.1, never invented.
   Acceptance: producer-backed classification prevents deleting unique oracle data;
     removed outputs have source recipes and focused falsifier controls.
+
+- ID: `GENERATED-ARTIFACTS.3.2.4.1`
+  Status: `done`
+  Goal: Classify all ten historical expected-result JSON inputs from actual producer code, introducing history, canonical intent and current consumers; preserve authored judgement and schedule each derived output migration before deleting any data.
+  Acceptance: complete per-file provenance/disposition and downstream owners, actual source/native-input availability checks with honest limits, current book/canonical guidance and no unsupported authored/generated label. No JSON removal or legacy writer execution in this classification leaf.
+  Defect: P2 resolved — first normal commit refuses the new decision's missing authored INDEX entry (MEMORY-ARCH/ROUTE-CONTROL). Add its routing row. Reading that index also exposes an inherited R1240 summary still saying code pending despite canonical implemented/focused status and authored R1240 sources; correct the row without upgrading full qualification.
+
+- ID: `GENERATED-ARTIFACTS.3.2.4.2`
+  Status: `pending`
+  Priority: P1 before publication, after classification .4.1.
+  Goal: Move adjudication's derived94-name registry writer and all current readers/provenance to fresh checked target output while retaining original authored expected-case declarations and native/full-source prerequisites.
+  Acceptance: actual source/registry reconstruction, changed-input/custody controls and directly affected scoped consumers pass without the tracked derived registry; retain old banks and honest historical native limits. Split actual closure before edits if needed.
+
+- ID: `GENERATED-ARTIFACTS.3.2.4.3`
+  Status: `pending`
+  Priority: P1 before publication, after classification .4.1.
+  Goal: Move prune-window's derived PG136/library298 registry writers/readers to checked target custody, preserving oracle declarations and authenticating required prior population inputs.
+  Acceptance: actual regeneration where required original inputs are available, truthful retained-input/native scope, copied input/registry faults and writer/reader closure before output untracking. Split safe leaves after dependency inspection; never invent a missing prior native population.
+
+- ID: `GENERATED-ARTIFACTS.3.2.4.4`
+  Status: `pending`
+  Goal: Replace the seven flat catalogs' derived membership and the eleven-suite adjacent plan with authored rules/source or authenticated-prior-input recipes; migrate all remaining consumers before untracking outputs.
+  Acceptance: every remaining classification row is either justified authored input or owned/verified output migration with explicit unavailable historical replay; no generated JSON relabelled or renamed to evade the policy.
+
+- ID: `GENERATED-ARTIFACTS.3.2.4.4.1`
+  Status: `pending`
+  Priority: P1 prerequisite for .4.2/.4.3, next after classification .4.1.
+  Goal: Implement reviewed authored outcome declarations and source-driven population reconstruction for all seven flat maps, preserving seven original failure judgments and exact historical ordering without reading old JSON blobs.
+  Acceptance: actual current source recipe reproduces all seven maps from named own Git/fixture recipes, including prior-then-new ordering for three baselines; full source/producer identities, negative parsing/case/revision/custody controls and immutable fresh target receipts pass. No compile/native qualification. Preserve original scope/recipe inputs; review lexer/registration contracts before promoting the feasibility probe.
+  Implementation note: Feasibility uses the existing prune_baseline_projection.mask, enumerates real test attributes and registered external modules recursively in named Git sources, and overlays the original duplicate/prune/window fixture recipes for baseline cases. It refuses inline modules/cycles/ambiguous registrations rather than guessing. Repair profiles use R0753/R0756/R0757/R0759; baselines use DOC0292/DOC0298/DOC0301 plus original fixture transforms. Preserve seven explicit FAILED cases and global-sorted repair versus prior-then-new baseline serialization.
+
+- ID: `GENERATED-ARTIFACTS.3.2.4.4.2`
+  Status: `pending`
+  Goal: Reconstruct the adjacent eleven-suite plan from nine authenticated prior logs and two named own Git test populations, then migrate its writer/readers/provenance and remove the generated catalog.
+  Acceptance: all eleven original populations/260 names and serialized metadata regenerate with complete input pins/framed parsing and changed/absent input refusals; current scoped freeze/adjacent consumers use checked target metadata, old native banks remain immutable and no fresh native listing/PG qualification is inferred.
+
+- ID: `GENERATED-ARTIFACTS.3.2.4.4.3`
+  Status: `pending`
+  Goal: Migrate all remaining six flat-map consumers and provenance from stored catalogs to source-derived checked target registries, untracking each only after its actual closure; split producer families before edits.
+  Acceptance: affected maintained scoped entries and copied input/registry/custody controls pass, no stored JSON/Git blob input remains, authored outcome rules stay explicit and historical native prerequisites/limits remain strict. Adjudication's seventh map is owned by .4.2.
 
 - ID: `GENERATED-ARTIFACTS.3.2.5`
   Status: `pending`
@@ -814,7 +854,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.3.2.4` | `pending` | Classify expected-result JSON by actual producer/author, then migrate generated writers/readers together. |
+| 1 | `GENERATED-ARTIFACTS.3.2.4.4.1` | `pending` | Implement the authored-rule/source population foundation before P1 registry writers/readers. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -1736,3 +1776,17 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION / FOCUSED CHECK** — actual canonical retry_clock_regression_recipe.py with permanent archive absence returns0. Saved regenerated.json equals JSON stdout and regenerated.patch equals every original7136 byte. Both formatting commands0/identical program output, six complete public Git states0 and six unchanged producers verify; current Worker source remains byte-identical. No implementation changes here or Rust test execution; source controls remain in .6.1.
 - [x] **CUSTODY / LOCKSTEP** — native command/status/streams/receipt/original witness stay ignored at target/retry-clock-archive-removal-mll8596i/. Review complete staged deletion/ignore rule and confirm no tracked .patch/.diff remains before complete-index artifact check/normal hooks. Retry child .3.2.3.6 and patch parent .3.2.3 close; tree/index/MEMORY advance to producer-backed expected JSON classification .3.2.4. All own jobs consumed; brief-clear/clean boundary required before next leaf. No source-only policy completion or history-clean claim.
 - Commit: REASONBRAID-POLICY-0065 (leaf GENERATED-ARTIFACTS.3.2.3.6.2).
+
+
+## Change record — GENERATED-ARTIFACTS.3.2.4.1
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0066 | Classify authored outcome rules and derived expected populations
+- Behavior: Review all ten expected-result JSONs by introducing history, producer code, canonical intent, source population feasibility and required local native inputs. Adopt a per-file authored-rule/derived-membership disposition and explicit migration order; preserve all JSON bytes until producer/reader closure.
+- Limits: Classification/source/input feasibility only, no compiler/PG/provider or new native run/full historical requalification. No JSON untracking, writer invocation, old-bank mutation or generated catalog relabelling. Four flat maps serialize byte-exact under global sorting; three baselines need their independently checked prior-then-new ordering, to be implemented under .4.4.1. Original native/history/full-verification limits remain owned; publication held.
+- Documentation: current
+- [x] **REPRODUCE / ROOT CAUSE** — each of ten tracked files has exactly one introducing commit/no later content change. Inspect introducing/current writers and canonical records: actual adjudication/prune-window writers serialize94/PG136/library298 outputs beneath docs; baseline composer derives84; adjacent260 plan retains prior raw/source fingerprints; plain/duplicate canonical records call their maps frozen native populations. Reader-input use does not establish authored membership. Preserve explicit expected-failure/all-pass/new-unit rules and original test assertions rather than treating catalogs as source.
+- [x] **FIX / ADDRESSED** — canonical decision provides all ten dispositions and owners. Source probe uses named own Git/fixture overlays, existing comment/string mask and registered test functions to reproduce membership/outcomes for all seven flat maps without old catalogs as producer inputs, preserving seven explicit negative judgments. Four sorted outputs are byte-exact; three differences are ordering only, confirmed as sorted prior names then sorted experiment names with exact JSON roundtrip. Immediate prerequisite .4.4.1 owns the source recipe, then P1 .4.2/.4.3 actual writer/readers, .4.4.2 adjacent inputs/readers and .4.4.3 remaining flat consumers/removal. Generated names are not relabelled or renamed as authored inputs.
+- [x] **NO REGRESSION / FOCUSED CHECK** — actual source feasibility returns0 for73/80/87/94/77/84/19 names and all seven outcome judgments. Input check returns0: library297 unique raw outcomes/full24667B pin plus declared unit equals298; adjudication91 minus four baseline cases equals exact prior87; all nine adjacent logs pass full pins/existing attributed multiline reader, and DOC0301 source pins/attributes supply12/28 names, total260/eleven suites. An initial one-line analysis regex missed two node-enrollment tests with intervening logs; inspect full raw and maintained framed parser, then correct the probe. No product discrepancy or reader relaxation. The final canonical classification check returns0 for ten unique reviewed rows, unchanged complete JSON identities, all source/order/native-input feasibility facts. No new test suite for this documentation/classification-only leaf.
+- [x] **CUSTODY / LOCKSTEP** — ignored reports at target/expected-json-classification-2tdus2u4/ include inventory/introduction source mentions, source-membership feasibility, historical-ordering, available-native-inputs and classification-check.json. All native inputs are existing local data; none newly executed. Canonical policy links the decision; book explains authored judgments versus derived catalogs and pending repair. Tree/index/MEMORY advance to .4.4.1. Complete staged review/artifact/hooks/brief-clear boundary precedes production recipe edits. No bulk proof output is staged.
+- [x] **ROUTING / REPAIR** — first normal commit hook rejects the missing new decision entry under MEMORY-ARCH and ROUTE-CONTROL. Add its authored INDEX row and rerun the normal workflow without bypass. The existing retry-window index row also incorrectly says code pending; canonical status/recorded R1240 implementation show implemented/focused controls with full verification pending. Correct that inherited documentation defect in the same routing repair, retaining all qualification limits.
+- Commit: REASONBRAID-POLICY-0066 (leaf GENERATED-ARTIFACTS.3.2.4.1).

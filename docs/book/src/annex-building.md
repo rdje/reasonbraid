@@ -559,7 +559,29 @@ proof/source-snapshot and history migration is still owned by
 `GENERATED-ARTIFACTS.2`–`GENERATED-ARTIFACTS.4`; publication remains held, and this
 view migration does not establish complete artifact remediation. Historical
 output that cannot be replayed will be disclosed rather than reconstructed as
-new evidence. Correct any
+new evidence.
+
+All historical patch families now retain authored source/recipes and have no
+tracked patch or diff. Expected-result JSON migration is next. These files can
+mix authored outcome rules with derived name catalogs, summaries and raw-log
+fingerprints. Preserve the rules and original assertions; regenerate the
+catalogs. For example, the two original possible-duplicate replay race cases
+still require failure, while their complete 77-name registry is derived.
+Calling that registry an input does not make its membership authored.
+
+The ten reviewed files all contain derived populations. Source probes reproduce
+membership and outcome values for seven flat maps; their explicit negative
+rules cover seven original failure cases. The eleven-suite adjacent plan and
+library map also have authenticated prior inputs available locally. These are
+source/input checks, with no new native run or full historical requalification.
+The actual writers and all readers must migrate together before their outputs
+are untracked. Their owned delivery order, retained oracle judgments and replay
+limits are in
+`docs/decisions/2026-11-19_expected-result-oracles-and-derived-populations.md`.
+This classification does not complete artifact/history remediation or authorize
+publication.
+
+Correct any
 existing book claim made false by the code in the same commit. Extended examples
 may follow under a named documentation leaf; the generated view shows that debt
 until it is resolved. Qualification remains in the authoritative status and

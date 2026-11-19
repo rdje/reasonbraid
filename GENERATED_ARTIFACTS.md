@@ -28,6 +28,15 @@ Own any initial schema, proof/source snapshot and history repairs in
 `docs/TASK_TREE.md`; do not publish until remediation and history review close.
 The rule applies now; a repair schedule records incomplete remediation, not an exemption.
 
+Expected-result inputs can mix authored outcome judgments with derived test-name
+catalogs, summaries and native fingerprints. Preserve the judgments and test
+sources; regenerate the catalogs. Reader-input status alone does not make a
+generated file authored. The reviewed ten-file disposition and producer/consumer
+owners are in
+`docs/decisions/2026-11-19_expected-result-oracles-and-derived-populations.md`
+under GENERATED-ARTIFACTS.3.2.4. Those migrations remain pending; no catalog is
+relabelled or renamed to retain generated membership in Git.
+
 Derived documentation keeps its existing local paths for reader and mdBook
 compatibility, but those paths are ignored and untracked:
 

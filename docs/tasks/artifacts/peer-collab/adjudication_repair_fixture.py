@@ -1,11 +1,15 @@
 """R0759: preserve the four qualified cases and append Shared compatibility."""
 from pathlib import Path
+import argparse
 import ast
 import hashlib
 import json
 import re
 import subprocess
 import textwrap
+import sys
+
+import expected_registry_sources as registry
 
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -16,7 +20,8 @@ PRUNE = 'crates/reasonbraid-server/tests/support/admin_prune_retirement.rs'
 LEXER = 'docs/tasks/artifacts/peer-collab/prune_baseline_projection.py'
 MAIN = 'crates/reasonbraid-server/tests/administrative_effects.rs'
 MODULE = 'crates/reasonbraid-server/tests/support/admin_adjudication_retirement.rs'
-EXPECTED = 'docs/tasks/artifacts/peer-collab/adjudication_repaired_expected_results.json'
+EXPECTED = 'target/peer_adjud_r0759/repair/expected.json'
+PROFILE = 'adjudication-repaired'
 APPEND = b'\n#[path = "support/admin_adjudication_retirement.rs"]\nmod admin_adjudication_retirement;\n'
 
 
@@ -29,8 +34,17 @@ def once(text, before, after):
     return text.replace(before, after, 1)
 
 
-def main():
-    assert not (ROOT / MODULE).exists() and not (ROOT / EXPECTED).exists()
+def expected_only(destination):
+    receipt = registry.generate(ROOT, destination, PROFILE)
+    registry.verified(ROOT, receipt, PROFILE)
+    return receipt
+
+
+def prepare():
+    destinations = [ROOT / MODULE, ROOT / EXPECTED, (ROOT / EXPECTED).with_suffix('.receipt.json')]
+    destinations += [OUT / name for name in ('fixture_producer.py', 'fixture_unformatted.rs', 'fixture_generation.json')]
+    if any(path.exists() or path.is_symlink() for path in destinations):
+        raise ValueError('fresh fixture, registry pair and generation evidence required')
     assert json.loads((OUT / 'prepared_original.json').read_text())['returncode'] == 0
     source = (ROOT / PRUNE).read_bytes()
     assert source == subprocess.check_output(['git', 'show', BASE + ':' + PRUNE], cwd=ROOT)
@@ -116,21 +130,38 @@ def main():
     for name in tests:
         expected['admin_adjudication_retirement::' + name.decode()] = 'ok'
     assert len(expected) == 94
+    expected_source = expected_only(EXPECTED)
+    assert registry.verified(ROOT, expected_source, PROFILE) == expected
 
     (OUT / 'fixture_producer.py').write_bytes(Path(__file__).read_bytes())
     (OUT / 'fixture_unformatted.rs').write_bytes(candidate)
     (ROOT / MODULE).write_bytes(candidate)
     (ROOT / MAIN).write_bytes(old_main + APPEND)
-    (ROOT / EXPECTED).write_text(json.dumps(dict(sorted(expected.items())), indent=2) + '\n')
     report = {'returncode': 0, 'source_template': {'path': PRUNE, **pin(source)},
               'lexer': {'path': LEXER, **pin(lexer)},
               'original_four_cases': pin(original), 'unformatted_candidate': pin(candidate),
               'prior_named_tests': len(prior), 'promoted_lifetime_tests': 4,
               'shared_tests': 3, 'expected_named_tests': len(expected),
+              'expected_source': expected_source,
               'scope': 'source-preserving fixture projection and expected registry; native qualification pending'}
     (OUT / 'fixture_generation.json').write_text(json.dumps(report, indent=2) + '\n')
     print(json.dumps(report))
 
 
+def main(arguments=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--expected-only', metavar='target/FRESH/expected.json')
+    args = parser.parse_args(arguments)
+    try:
+        if args.expected_only is not None:
+            print(json.dumps(expected_only(args.expected_only), sort_keys=True))
+        else:
+            prepare()
+    except (OSError, ValueError, AssertionError, subprocess.SubprocessError) as error:
+        print(f'adjudication fixture preparation refused: {error}', file=sys.stderr)
+        return 1
+    return 0
+
+
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())

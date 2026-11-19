@@ -1,11 +1,16 @@
 """R0759: retained lifetime checks and synthetic Shared/framing controls."""
 from copy import deepcopy
 from pathlib import Path
+import argparse
 import hashlib
 import json
 import re
 import runpy
 import uuid
+import subprocess
+import sys
+
+import adjudication_repair_fixture as fixture_source
 
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -13,20 +18,26 @@ OUT = ROOT / 'target/peer_adjud_r0759/repair'
 PROOF = OUT / 'controls'
 ART = ROOT / 'docs/tasks/artifacts/peer-collab'
 BASELINE = ROOT / 'target/peer_adjud_r0759/original'
+REGISTRY = fixture_source.registry
+FIXTURE = fixture_source.MODULE
+SOURCE_FILES = tuple(dict.fromkeys((*REGISTRY.SOURCE_FILES,
+    'docs/tasks/artifacts/peer-collab/adjudication_repair_fixture.py',
+    'docs/tasks/artifacts/peer-collab/adjudication_repair_controls.py',
+    'docs/tasks/artifacts/peer-collab/adjudication_readbacks.py',
+    'docs/tasks/artifacts/peer-collab/adjudication_shared_readbacks.py',
+    'docs/tasks/artifacts/peer-collab/duplicate_replay_readbacks.py')))
 
 
 def pin(raw):
     return {'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()}
 
 
-def main():
-    assert not PROOF.exists()
-    PROOF.mkdir(mode=0o700)
+def exercise(proof, expected, fixture, baseline):
     for name in ('adjudication_repair_controls.py', 'adjudication_shared_readbacks.py'):
-        (PROOF / name).write_bytes((ART / name).read_bytes())
+        (proof / name).write_bytes((ART / name).read_bytes())
     lifetime = runpy.run_path(str(ART / 'adjudication_readbacks.py'))
     shared = runpy.run_path(str(ART / 'adjudication_shared_readbacks.py'))
-    original = json.loads((BASELINE / 'verified.json').read_text())['readbacks']
+    original = json.loads(baseline)['readbacks']
     for row in original:
         predicate = lifetime['desired'] if row['order'] in ('Live', 'FreshRetired') else lifetime['unsafe_original']
         predicate(row)
@@ -56,9 +67,7 @@ def main():
     for row in rows:
         shared['desired'](row)
     faults = shared['falsify'](rows)
-    expected = json.loads((ART / 'adjudication_repaired_expected_results.json').read_text())
     assert len(expected) == 94 and set(expected.values()) == {'ok'}
-    fixture = (ROOT / 'crates/reasonbraid-server/tests/support/admin_adjudication_retirement.rs').read_text()
     lifetime_names = dict(re.findall(r'async fn (case_7_\w+)\(\) \{\s*run\(Order::(\w+)\)\.await;', fixture))
     shared_names = dict(re.findall(r'async fn (\w+)\(\) \{\s*compatible_shared\(SharedCase::(\w+)\)\.await;', fixture))
     assert len(lifetime_names) == 4 and set(lifetime_names.values()) == lifetime['ORDERS']
@@ -85,7 +94,7 @@ def main():
     text = ''.join(segments) + summary
 
     def protocol(value):
-        path = PROOF / 'protocol_input.log'
+        path = proof / 'protocol_input.log'
         path.write_text(value)
         parsed = lifetime['native'](path, expected)
         parsed_shared = shared['readbacks'](value)
@@ -105,7 +114,7 @@ def main():
         except AssertionError:
             semantic_refusals.append(row['order'])
     assert set(semantic_refusals) == {'QueuedRetired', 'EarlierAction'}
-    (PROOF / 'synthetic_native.log').write_text(text)
+    (proof / 'synthetic_native.log').write_text(text)
     protocol_faults = []
     for label in ('missing_name', 'duplicate_name', 'extra_name', 'changed_status',
                   'wrong_summary', 'missing_lifetime', 'duplicate_lifetime',
@@ -139,13 +148,72 @@ def main():
         'shared_state_faults': faults, 'protocol_faults': protocol_faults,
         'framing_positive_names': len(parsed['named_results']),
         'framing_alone_refuses_desired_lifetime': semantic_refusals,
-        'baseline_qualified_report': pin((BASELINE / 'verified.json').read_bytes()),
+        'baseline_qualified_report': pin(baseline),
         'scope': 'retained original states and synthetic/copy controls only; no repaired native outcome',
     }
-    (PROOF / 'synthetic_shared.json').write_text(json.dumps(rows, indent=2) + '\n')
-    (PROOF / 'verified.json').write_text(json.dumps(report, indent=2) + '\n')
-    print(json.dumps(report))
+    (proof / 'synthetic_shared.json').write_text(json.dumps(rows, indent=2) + '\n')
+    return report
+
+
+def source_inputs():
+    return {name: pin((ROOT / name).read_bytes()) for name in SOURCE_FILES}
+
+
+def prepare(destination=None):
+    selected = Path(destination) if destination is not None else PROOF.relative_to(ROOT)
+    proof = REGISTRY.output_path(ROOT, selected)
+    if proof.exists() or proof.is_symlink():
+        raise ValueError('fresh retained-state control directory required')
+    proof.mkdir(mode=0o700)
+    report = {'returncode': 1, 'qualified': False, 'native_qualification': False,
+        'scope': 'Registry/source and retained-state synthetic controls only; no repaired native outcome.'}
+    try:
+        sources = source_inputs()
+        report['source_inputs'] = sources
+        baseline_path = REGISTRY.output_path(ROOT, (BASELINE / 'verified.json').relative_to(ROOT))
+        if baseline_path.is_symlink() or not baseline_path.is_file() or baseline_path.stat().st_dev != ROOT.stat().st_dev:
+            raise ValueError('regular same-volume retained baseline report required')
+        baseline = baseline_path.read_bytes()
+        report['baseline_qualified_report'] = pin(baseline)
+        if destination is None:
+            expected_source = json.loads((ROOT / fixture_source.EXPECTED).with_suffix('.receipt.json').read_text())
+            fixture = (ROOT / FIXTURE).read_bytes()
+            report['fixture_source'] = {'path': FIXTURE, **pin(fixture)}
+        else:
+            expected_source = fixture_source.expected_only((proof / 'expected.json').relative_to(ROOT))
+            revision = REGISTRY.resolve(ROOT, REGISTRY.PROFILES[fixture_source.PROFILE]['unit'])
+            fixture = REGISTRY.GitSources(ROOT, revision).read(FIXTURE)
+            report['fixture_source'] = {'path': FIXTURE, 'revision': revision, **pin(fixture)}
+        report['expected_source'] = expected_source
+        expected = REGISTRY.verified(ROOT, expected_source, fixture_source.PROFILE)
+        report.update(exercise(proof, expected, fixture.decode(), baseline))
+        if source_inputs() != sources or baseline_path.read_bytes() != baseline:
+            raise ValueError('control sources or retained-state input changed during controls')
+        if destination is None and (ROOT / FIXTURE).read_bytes() != fixture:
+            raise ValueError('current fixture changed during controls')
+        REGISTRY.verified(ROOT, expected_source, fixture_source.PROFILE)
+        report.update(returncode=0, qualified=True)
+    except (OSError, ValueError, AssertionError, subprocess.SubprocessError) as error:
+        report.update(returncode=1, qualified=False, error=str(error))
+        raise
+    finally:
+        with (proof / 'verified.json').open('x') as stream:
+            json.dump(report, stream, indent=2, sort_keys=True)
+            stream.write('\n')
+    return report
+
+
+def main(arguments=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--retained-controls', metavar='target/FRESH/controls')
+    args = parser.parse_args(arguments)
+    try:
+        print(json.dumps(prepare(args.retained_controls), sort_keys=True))
+    except (OSError, ValueError, AssertionError, subprocess.SubprocessError) as error:
+        print(f'adjudication controls refused: {error}', file=sys.stderr)
+        return 1
+    return 0
 
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())

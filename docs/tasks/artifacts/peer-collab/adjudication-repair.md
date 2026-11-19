@@ -41,6 +41,42 @@ original four copied apply/reverse operations remain required. Historical
 retrieval/build restoration stays .3.2.5/.4.1. Old banks remain immutable, and no
 fresh full capture or PostgreSQL replay is claimed.
 
+Regenerate the repaired94-name registry through the actual fixture writer:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/adjudication_repair_fixture.py --expected-only target/FRESH-adjudication-registry/expected.json
+```
+
+This reads named R0759 Rust sources and authored all-pass rules, without the old
+JSON catalog or retained native results. It writes exact historical bytes and a
+paired `expected.receipt.json`; checked readback authenticates both files,
+source provenance and current producers. Existing data or receipts refuse
+overwrite. This mode changes no current Rust source and establishes no native
+result. Full fixture preparation still requires the captured original four
+cases, exact prune/lexer/main sources and87 qualified prior names. It compares
+that independently constructed population with the source registry, then records
+its checked pair under `target/peer_adjud_r0759/repair/expected.json`. Existing
+fixture, registry or generation evidence refuses before source mutation.
+
+Exercise the retained-state and synthetic controls separately:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/adjudication_repair_controls.py --retained-controls target/FRESH-adjudication-controls
+```
+
+This requires the existing original baseline `verified.json`, loads the named
+R0759 fixture and generates its own checked registry pair. Four retained
+lifetime rows, three synthetic Shared positives,19 copied state faults and ten
+framing faults retain their original predicates. The two unsafe lifetime rows
+still refuse desired behavior even when synthetic94-name framing passes.
+The fresh report fingerprints all18 current producer/reader sources, the
+retained input and fixture source; changed inputs or registry custody leave it
+unqualified. It preserves old control banks and records
+`native_qualification:false`. Default controls require the full writer's checked
+pair and current fixture. PG registry custody migration and catalog removal are
+separately owned by GENERATED-ARTIFACTS.3.2.4.2.2/.2.3; no full historical seal or
+new repaired Rust/PG qualification follows from these commands.
+
 Historical full capture and source preparation, from the repository root:
 
 ```bash

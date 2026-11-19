@@ -100,6 +100,18 @@ SHA256 b88ad605f49711dbd3715a13bc9ba1a164fa6ae8defcac58ff990a390699c845.
 The expected registry derives 87 prior names plus four lifetime and three Shared
 cases: 94 total. Six instruments pass AST; prelaunch workspace formatting passes.
 
+The maintained fixture writer now derives that registry from named R0759 Rust
+sources and authored all-pass rules, writing a fresh checked target pair rather
+than a source-tree JSON. Its bounded --expected-only mode needs no old catalog
+or native bank; full fixture preparation still checks the original source,
+four-case prefix and87 qualified prior names and compares the two populations.
+Controls require checked registry custody. Their --retained-controls mode uses
+the existing four original rows and named fixture while preserving every
+synthetic/state/framing predicate. Both modes preserve current Rust and old
+evidence; source/retained-input changes or altered custody refuse and no repaired
+native outcome is inferred. Commands and limits are in the repair instruments
+document. PG migration/removal remain GENERATED-ARTIFACTS.3.2.4.2.2/.2.3.
+
 Controls `c63a1a` return 0: the unchanged lifetime reader still accepts the four
 retained original states and refuses both unsafe states as desired behavior.
 Three synthetic Shared positives exercise Human/Role actor binding, scoped

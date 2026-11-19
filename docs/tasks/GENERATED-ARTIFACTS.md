@@ -716,10 +716,26 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Defect: P2 resolved — first normal commit refuses the new decision's missing authored INDEX entry (MEMORY-ARCH/ROUTE-CONTROL). Add its routing row. Reading that index also exposes an inherited R1240 summary still saying code pending despite canonical implemented/focused status and authored R1240 sources; correct the row without upgrading full qualification.
 
 - ID: `GENERATED-ARTIFACTS.3.2.4.2`
-  Status: `pending`
+  Status: `active`
   Priority: P1 before publication, after classification .4.1.
   Goal: Move adjudication's derived94-name registry writer and all current readers/provenance to fresh checked target output while retaining original authored expected-case declarations and native/full-source prerequisites.
   Acceptance: actual source/registry reconstruction, changed-input/custody controls and directly affected scoped consumers pass without the tracked derived registry; retain old banks and honest historical native limits. Split actual closure before edits if needed.
+
+- ID: `GENERATED-ARTIFACTS.3.2.4.2.1`
+  Status: `done`
+  Goal: Migrate the actual adjudication fixture writer and synthetic/framing controls to the source-derived94-name target registry with paired checked custody. Preserve the original fixture/native prerequisites and all retained-state predicates. Expose bounded registry generation and retained-state control commands without mutating current Rust or old proof banks.
+  Acceptance: current writer's bounded entry regenerates exact bytes, consumer reads the checked pair, copied source/registry/custody faults refuse and an actual retained-state run passes with the old catalog absent. No new Rust/PG result. PG migration and removal remain .2.2/.2.3.
+  Defect: P2 resolved — first normal hook rejects the acceptance record's missing CAUSE family. Retry with literal CAUSE also refuses because the repository's declared family accepts ROOT CAUSE/REPRODUCE rather than CAUSE itself. Read the actual label seam/parser, use ROOT CAUSE and check acceptance directly before normal retry; project controls pass in both rejected runs.
+
+- ID: `GENERATED-ARTIFACTS.3.2.4.2.2`
+  Status: `pending`
+  Goal: Migrate adjudication PG sealing, runtime custody and provenance to the checked registry pair. Review the exact copied DOC0305 collector contract and allow only its specifically declared custody seam; preserve every other collector byte and native prerequisite.
+  Acceptance: source-only collector preflight and copied custody/collector faults pass with no old registry input, failed or stale registry refuses before native launch, old banks remain immutable and no full historical/native replay is claimed.
+
+- ID: `GENERATED-ARTIFACTS.3.2.4.2.3`
+  Status: `pending`
+  Goal: Remove and ignore the derived adjudication JSON only after all maintained writer/reader/provenance paths use checked target output.
+  Acceptance: actual affected scoped commands pass with permanent catalog absence, directly affected controls pass, no tracked derived registry or required old-blob input remains, current book and honest historical limits are recorded.
 
 - ID: `GENERATED-ARTIFACTS.3.2.4.3`
   Status: `pending`
@@ -854,7 +870,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.3.2.4.2` | `pending` | Migrate adjudication registry writer/readers using the completed source foundation. |
+| 1 | `GENERATED-ARTIFACTS.3.2.4.2.2` | `pending` | Migrate PG registry custody after the completed adjudication writer/controls. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -1804,3 +1820,18 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **ACTUAL CLI / CUSTODY** — independently verify every old JSON byte against HEAD and known historical pin, retain ignored witnesses, then remove all seven old paths together. Actual canonical CLI for each profile returns0:73/80/87/94/77/84/19 names, total514. Every generated JSON equals its complete original, paired receipt equals JSON stdout, independent verified readback and all thirteen producer identities pass, native_qualification remains false. All originals restored byte-exact in finally. Native commands/statuses/streams/receipts/witnesses: target/expected-registry-cold-s78962a7/native.json. Successful bounded prototype target/expected-registry-foundation-ni5aaek3/ precedes final paired-receipt refinement; only final controls/CLI qualify that final source. No old catalog is a producer input.
 - [x] **LOCKSTEP / CUSTODY** — canonical decision/book now expose the source API and exact source/native/custody limits; tree/index/MEMORY advance to P1 .4.2. Generated data, receipts and witnesses stay ignored/same-volume, own children consumed. Complete staged review/artifact/hooks/brief-clear boundary precedes consumer migration.
 - Commit: REASONBRAID-POLICY-0067 (leaf GENERATED-ARTIFACTS.3.2.4.4.1).
+
+
+## Change record — GENERATED-ARTIFACTS.3.2.4.2.1
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0068 | Migrate adjudication registry writer and retained-state controls
+- Behavior: Move the actual fixture writer's94-name output to a fresh source-derived target registry/paired receipt. Full fixture preparation retains original source/native prerequisites and independently compares populations. Default controls authenticate the pair; an explicit retained-controls mode uses named fixture source and original states without changing current Rust or old proof banks.
+- Limits: Registry/source/custody and retained-state synthetic controls only; native_qualification:false. No current repaired Rust/PG execution, full historical preparation/seal or native requalification. The original catalog remains byte-identical while PG migration .2.2 and removal .2.3 follow. Other JSON families, historical retrieval and publication holds remain owned.
+- Documentation: current
+- [x] **ROOT CAUSE** — the original fixture writer serializes the derived94-name population directly beneath docs, and the synthetic controls read that fixed source path without a producer-backed source receipt. This directly violates source-only storage despite the preserved authored outcome rules. Classification .4.1 and source foundation .4.4.1 establish the migration inputs; this leaf closes writer/controls while leaving the distinct PG contract/removal explicitly owned.
+- [x] **FIX / ADDRESSED** — split actual closure into writer/controls, PG custody and removal before code edits. Fixture --expected-only invokes the reviewed source producer/checked readback; full writer preserves exact prune/lexer/main inputs, qualified original prefix/prior87 and seven candidate declarations, verifies equality and records target custody. Existing fixture/registry/generation outputs refuse before source mutation. Controls preserve all original predicates while receiving authenticated expected values, fixture and retained bytes. Default uses current fixture/full-writer receipt; --retained-controls uses named R0759 source and a fresh checked pair. Fingerprint18 current source/reader dependencies plus retained report and fixture; verify source/input/pair stability before qualification. Missing/linked retained inputs, changed custody and existing proof directories refuse; failure reports remain unqualified.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical check_script_controls.py --run test_adjudication_registry_controls.py returns native0, unittest7 OK in8.523s: actual bounded writer/exact94/full output pin, no-overwrite; default full-writer source guard; usage2/non-target1; default consumer rejects changed data/paired receipt/producers before state exercises; retained wrapper uses real named fixture and immutable old-directory guard; late source/retained changes retain failed evidence; missing/linked native input and linked proof refuse. Wrapped state exercises in custody unit controls are explicit test doubles; actual semantics are covered by the separate retained-state command below.
+- [x] **ACTUAL CONSUMER / CUSTODY** — final-source cold run at target/adjudication-registry-cold-kjymxr79/ independently compares the original7207 bytes with HEAD/full known pin, removes the old catalog temporarily, then consumes actual canonical --expected-only and --retained-controls exits0 with full streams. Exact original output, matching saved/JSON control report,18 producers, four retained rows, three synthetic Shared positives,19 state and ten framing faults,94-name positive and both unsafe desired-lifetime refusals pass. The original catalog is restored byte-exact; current module/main and three selected old fixture/control/original reports remain full-hash identical. No native predicate or repaired outcome is weakened or invented. An earlier cold pass precedes the final regular-input guard; final-source rerun supersedes it.
+- [x] **LOCKSTEP** — update current method/book/canonical guidance with both commands, prerequisites, custody and native limits. Source recipe controls also passed before the final missing/linked-input addition (six tests); final seven controls above supersede that run. Tree/index/MEMORY advance only to PG .2.2. Full staged review, complete-index artifact check, normal hooks and brief-clear/clean boundary precede the next leaf. Generated receipts/raw reports remain ignored on the repository volume.
+- [x] **ACCEPTANCE RECORD REPAIR** — first normal hook returns1 solely for the missing CAUSE family; its selected seven-control module passes fresh in7.81s. Literal CAUSE still refuses in the second hook (selected controls pass in7.91s). Inspect .doctrine/acceptance_labels.txt and scripts/check_task_acceptance.sh: the actual cause-family regex accepts ROOT CAUSE/REPRODUCE, not literal CAUSE. Correct only the record lead-in, retain both failed results, check staged acceptance directly and retry normal hooks without bypass or implementation changes.
+- Commit: REASONBRAID-POLICY-0068 (leaf GENERATED-ARTIFACTS.3.2.4.2.1).

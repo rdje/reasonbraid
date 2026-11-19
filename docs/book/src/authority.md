@@ -2139,6 +2139,26 @@ reference check separately covers the full book/API file graph, local file-link
 coverage and the caller route/error conversion in generated source. These
 checks retain their own source bank and native result.
 
+The maintained fixture writer can reconstruct the94-name expectation from
+named R0759 Rust sources and authored all-pass rules:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/adjudication_repair_fixture.py --expected-only target/FRESH-adjudication-registry/expected.json
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/adjudication_repair_controls.py --retained-controls target/FRESH-adjudication-controls
+```
+
+The first command needs no old JSON catalog or native report and writes exact
+historical bytes plus a checked source receipt. The second requires the retained
+original four lifetime records and uses the named fixture with a fresh checked
+registry. It preserves all19 state and ten framing faults, three synthetic
+Shared positives and the refusal of both unsafe lifetime states. Source/input
+changes, altered data/receipts and existing output custody refuse; failures stay
+unqualified. These commands preserve current Rust and old proof banks, and
+explicitly establish no repaired native outcome. Default fixture preparation
+retains its exact original source/native prerequisites; default controls read
+its target registry pair. PG custody migration and catalog removal remain
+separately owned; the earlier native qualifications above are historical.
+
 Prepare the original archive used by repair capture:
 
 ```bash

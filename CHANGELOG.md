@@ -1443,7 +1443,7 @@ batch and the API remains a labelled snapshot. Macro statuses unchanged.
 Details: docs/decisions/2026-10-25_federation-direction-caller-coordination.md.
 
 The entries before those above were rotated into reachable Git history at the
-**ninety-second rotation** (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.2.3.1`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**ninety-fifth rotation** (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.2.3.1`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood in the authored Git blob named below, which is the object every retired record was
 checked against before this notice was written — is:
 
@@ -1453,10 +1453,11 @@ git --no-replace-objects cat-file blob cf4455d1a459b912dc47d44cc947717fb5c03957 
 
 That snapshot is 94849 bytes and 1473 lines, and contains 124 dated
 entries; its Git blob is `cf4455d1a459b912dc47d44cc947717fb5c03957` and its SHA-256 is
-`a1811738e2c450630bf5bfd39ce48af9a4931aee588c17ee762ff43ee6a36868`. It carries the ninety-first rotation's
-notice in turn, and each earlier notice names the one before it, so the chain
-walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
-the first transition's evidence.
+`a1811738e2c450630bf5bfd39ce48af9a4931aee588c17ee762ff43ee6a36868`. That snapshot's notice is historically labelled
+ninety-first. This notice's total is corrected to ninety-fifth: DOC0073 reset
+thirty-two to thirty. Original labels stay in Git; see
+`docs/tasks/GENERATED-ARTIFACTS.md`. The first transition's evidence is in
+`docs/decisions/2026-09-09_changelog-rotation.md`.
 
 ⛔ **9 record(s) rotated out, 116 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with

@@ -132,8 +132,12 @@ the derived prior library record absent, using18 producer sources and the
 authenticated raw input. Prune-window .4.3.2 binds PG/library/original-window
 custody (24 sources/33 files), preserving original predicates and checking the
 original18-statement collector with one pre-run guard. Retry requires the same
-expectation receipt. P1 .4.3.3 couples shared Rust/adjudication entry-point and
-copied-controller migration; .4 then removes both outputs. Finish .4.4.2/.4.4.3 for the
+expectation receipt. Shared Rust foundation .4.3.3.1 authenticates the entire
+unchanged named DOC0305 controller and all three copied function texts, with a
+checked library pair (21 sources/25 files). Five focused controls and the actual
+catalog-absent command pass without controller invocation; both controllers remain
+unchanged. P1 .4.3.3.2 couples shared Rust/adjudication entry-point and
+copied-controller integration; .4 then removes both outputs. Finish .4.4.2/.4.4.3 for the
 adjacent plan and other flat catalogs, removing outputs only after their
 consumer closure. The restored producer must not import an old generated JSON
 blob from Git as its source.

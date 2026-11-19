@@ -768,9 +768,19 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Defect: P2 resolved before commit — initial new source checker directly reads FunctionDef.type_params, but README requires Python3.11+ and the official Python AST reference dates that field to3.12. Use an absent-field-safe check and test3.11 grammar/older node fields; do not claim a3.11 runtime execution. Also refuse duplicate function definitions rather than losing them in a name dictionary.
 
 - ID: `GENERATED-ARTIFACTS.3.2.4.3.3`
-  Status: `pending`
+  Status: `active`
   Goal: Migrate adjudication_repair_rust.py's shared library-registry consumer, control/seal/runtime/provenance and exact copied-controller bridge together with the shared prune-window Rust launch guard. Preserve the three complete DOC0305/R0758 gate function texts, all fifteen command/environment/completion/raw/semantic faults and full native prerequisites. Any outer entry-point bridge must be declared and source-checked in both consumers in the same coherent leaf.
   Acceptance: actual bounded source/retained-input path and changed-registry/copied-controller faults pass with no old library catalog input; only a specifically reviewed bridge around unchanged copied functions is allowed, no whole-function/source exception or synthetic native success. Update the shared contract/method docs together.
+
+- ID: `GENERATED-ARTIFACTS.3.2.4.3.3.1`
+  Status: `done`
+  Goal: Establish a strict shared Rust source/library custody foundation from named DOC0305 controller source and the checked library producer, without changing either maintained controller or its entry point. Authenticate the complete current prior controller and exact three copied adjudication functions, fresh target library data/paired receipt and all producer/native-input identities.
+  Acceptance: actual standalone preparation reproduces the exact298-name library output with old catalogs absent; copied-source/metadata/input/custody/partial-failure controls refuse; both existing controllers remain byte-identical and their original copied-functions check still passes. Source/retained-input scope only, no Rust/native run or default bank mutation. Atomic integration remains .3.3.2.
+
+- ID: `GENERATED-ARTIFACTS.3.2.4.3.3.2`
+  Status: `pending`
+  Goal: Integrate checked library custody and runtime guards into both shared Rust consumers in one coherent leaf. Keep all three original gate functions exact, replace only the specifically declared prior-controller outer entry seam, update adjudication's strict whole-source/copy check in the same change, and migrate its controls/seal/qualification/provenance together.
+  Acceptance: actual source/retained-control modes and copied-source/receipt/launch-refusal controls pass without the library catalog, all fifteen original Rust falsifiers and full native prerequisites remain, old banks stay immutable and no full historical/native qualification is invented. No commit may change the shared controller entry without its matching adjudication contract and bank consumers.
 
 - ID: `GENERATED-ARTIFACTS.3.2.4.3.4`
   Status: `pending`
@@ -904,7 +914,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.3.2.4.3.3` | `pending` | Couple shared Rust launch/adjudication library consumption and copied-controller bridge after completed prune-window custody/PG guards. |
+| 1 | `GENERATED-ARTIFACTS.3.2.4.3.3.2` | `pending` | Integrate the checked shared source/library foundation with both Rust entry points and adjudication bank consumers atomically. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -1942,3 +1952,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **COMPATIBILITY / REPAIR** — README.md requires Python3.11+. Initial new checker directly reads FunctionDef.type_params; the primary Python AST reference identifies it as a3.12 addition (https://docs.python.org/3.12/library/ast.html#ast.FunctionDef). Use absent-field-safe getattr and a3.11 grammar/older-field control. The initial function-name dictionary could hide duplicates; explicitly reject duplicate definitions and exercise that fault. Both are repaired before commit; no real3.11 execution is claimed.
 - [x] **LOCKSTEP** — book/method/canonical/classification now describe four actual bounded preflights, version2 collector source checks,24/33 custody, import safety, pre-run refusal and unchanged historical retry requirements. Tree/index/MEMORY advance to coupled shared Rust/adjudication .3.3 and close prune-window consumer parent .3.2. Complete staged review/acceptance/index artifact check/normal hooks and brief-clear/clean boundary precede the next leaf. Generated fixtures/raw/receipts stay ignored on the repository volume; no bulk evidence is staged.
 - Commit: REASONBRAID-POLICY-0073 (leaf GENERATED-ARTIFACTS.3.2.4.3.2.2).
+
+## Change record — GENERATED-ARTIFACTS.3.2.4.3.3.1
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0074 | Authenticate unchanged shared Rust source and checked library custody
+- Behavior: Add a standalone source/library foundation, preserving both controllers and their entry points. Check the complete prior controller against named DOC0305 source, all three exact copied functions, fresh library data/paired custody, complete current producer inputs and retained raw.
+- Limits: Source and retained-input mechanics only; native_qualification:false. No controller invocation, Cargo, native bank preparation, new Rust outcome or full historical replay. Controllers still require atomic consumer/entry migration .3.3.2 before catalog removal .3.4; history/retrieval/publication holds remain.
+- Documentation: current
+- [x] **ROOT CAUSE / REPRODUCE** — shared adjudication consumer requires complete unchanged prior-controller bytes plus exact main/pin/verify copies. Changing only one entry would violate that strict contract between commits. Split a useful unchanged-source foundation from the atomic integration before modifying either controller.
+- [x] **FIX / ADDRESSED** — source recipe resolves named DOC0305, authenticates entire prior bytes and exactly three unique function texts in both modules, refusing duplicates/missing definitions and parse faults. Generate library through the actual checked producer; strict nine-field version1 outer receipt binds21 source inputs, exact scope, source contract and checked nested library receipt. Verify canonical saved outer bytes, paired data/input custody and declared work path; producer_files binds25 files. Refuse existing outputs and retain unqualified failed receipts, including late changes after inner success. Byte reads preserve line-ending identity. Neither controller is modified.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical check_script_controls.py --run test_rust_gate_expected_sources.py returns native0, unittest5 OK in33.895s. Controls cover complete prior/entry/line-ending changes, all three copied functions, duplicate/missing definitions and syntax; source/schema/scope/work/self/data/paired faults; missing raw/controller and late producer mutation with unqualified outer; actual loaded dependency closure and bounded CLI with only real Git subprocesses, no controller/Cargo, usage2/non-target1. Explicit synthetic prior fixtures test metadata only. Existing copied_functions still passes. No implementation edit follows.
+- [x] **ACTUAL CLI / CUSTODY** — actual canonical standalone command returns0 at target/rust-gate-source-cold-x4lm0fc5/ with five HEAD-verified catalogs and the ignored prior derived-library record physically absent. Saved source.json equals JSON stdout, library matches all24668 historical bytes/298 names,21 producers/25 files and unchanged three-function contract verify; native_qualification remains false. Both controllers/two old native banks/retained raw remain unchanged during the command; all six inputs restore exact in finally. After the native tool session closed during context recovery, consume saved actual native.json returncode0 and independently reverify final receipt/data/stdout/source contract and restored catalogs. No missing native status is inferred. Full native streams/witnesses stay ignored on this volume.
+- [x] **LOCKSTEP** — tree/index/MEMORY advance to atomic .3.3.2; book and canonical classification explain the bounded command, strict unchanged source and pending consumer integration. Complete staged review/acceptance/index artifact check/normal hooks and brief-clear/clean boundary precede integration. No memory-intensive job, PG, VM, provider or history rewrite; no bulk generated evidence enters Git.
+- Commit: REASONBRAID-POLICY-0074 (leaf GENERATED-ARTIFACTS.3.2.4.3.3.1).

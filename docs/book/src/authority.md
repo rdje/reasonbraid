@@ -2038,7 +2038,24 @@ banks and the same expectation receipt before lifecycle evidence, preserving
 its original interrupted-exit/source/group/retained-file/inverse requirements.
 The scoped modes need the retained library raw but signal no process and launch
 no Rust/PG. Old banks and current source remain unchanged; full historical retry
-and the coupled shared Rust/adjudication migration remain separately owned.
+and the coupled shared Rust/adjudication integration remain separately owned.
+
+Authenticate the unchanged shared Rust controllers and library subset independently:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/rust_gate_expected_sources.py target/FRESH-rust-source/source.json
+```
+
+This foundation checks the entire prior controller against named DOC0305 source
+and the exact `main`, `pin` and `verify` function texts copied into adjudication.
+It generates the exact298-name library map from the authenticated retained raw
+and declared source unit, without reading the stored catalog. Twenty-one sources,
+the canonical source/paired receipts, data and retained raw bind25 files. Missing
+input, changed source or custody refuses; partial generation stays unqualified.
+JSON stdout matches the fresh saved receipt. Both controllers and their entry
+points remain unchanged at this stage; native invocation still awaits the atomic
+consumer migration. The command launches no controller or Cargo and records
+`native_qualification:false`.
 
 Recover the repair's original archive and matched module in the current checkout:
 

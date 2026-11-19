@@ -40,6 +40,25 @@ prune-window repair catalogs are now untracked/ignored after checked producer/
 consumer migration. All ten reviewed catalog outputs are removed. No catalog is
 relabelled or renamed to retain generated membership in Git.
 
+The remaining-format census distinguishes authored judgments from mechanical
+snapshots. Keep the authored advertised-policy, book-surface and tenant-data
+verdicts, operator mappings and release dispositions in `.doctrine/`; their
+reasons and evidence bindings are inputs to the censuses, not census output.
+The dated roadmap TSV likewise preserves individual manual review judgments,
+not a regenerated current qualification claim. Keep the deterministic adapter/
+core scenarios, benchmark ground truth/prompts, dependency declarations including
+`Cargo.lock`, and the authored API landing/ownership tag.
+
+Three further confirmed outputs remain scheduled under
+`GENERATED-ARTIFACTS.3.2.5`: the checkpoint command snapshot (`.2`) and registry
+read-reach/shared-write baselines (`.3`). Their exact bodies reproduce from
+named authored commands or mechanical source censuses. Preserve original
+command intent and adjudicated source epochs, migrate actual readers and drift
+guards, then remove the outputs. Never derive a drift baseline from the current
+candidate and silently approve it. A repair owner is not an exemption; publication
+remains held until these migrations and history review complete. File-termination
+exceptions apply only to authored input contracts, never generated outputs.
+
 Derived documentation keeps its existing local paths for reader and mdBook
 compatibility, but those paths are ignored and untracked:
 

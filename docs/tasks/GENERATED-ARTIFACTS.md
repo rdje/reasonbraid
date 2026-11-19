@@ -968,13 +968,54 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Defect: P1 resolved — canonical read-only collector_contract call on real named/current source strings accepts def main(arguments=None): return 0, while reporting18 preserved native statements. Native body is frozen but main body is unchecked, so actual entry can bypass every guard. Probe exits0 without changing source or executing collector/native work. Fixed whole-main delegation now refuses the copied no-op; six focused controls and actual bounded CLI pass with24/33 and all18 original statements. Return to .3.2.4.4.2.2.3 after clean commit.
 
 - ID: `GENERATED-ARTIFACTS.3.2.5`
-  Status: `pending`
+  Status: `active`
   Goal: finish the remaining tracked-artifact census across all file formats,
     including doctrine TSV baselines, captures, generated code and narrative records.
     Preserve authored configuration, sources and canonical documentation; migrate
     confirmed outputs with separately bounded producer leaves as necessary.
   Acceptance: source-only tip with owned regeneration recipes and honest historical
     limits; complete-index forced-add controls and focused affected checks pass.
+
+- ID: `GENERATED-ARTIFACTS.3.2.5.1`
+  Status: `done`
+  Goal: Classify all remaining tracked formats through a bounded index census,
+    reading actual producers/consumers for suspected outputs. Preserve authored
+    source/configuration, unique hand-authored fixtures and canonical narrative;
+    skip submodule implementations. Split confirmed producer repairs before edits.
+  Acceptance: concise authored dispositions and scheduled immediate repair owners
+    account for confirmed outputs; complete local census stays ignored under target,
+    and no generated data, historical audit or native qualification is inferred.
+
+- ID: `GENERATED-ARTIFACTS.3.2.5.2`
+  Status: `pending`
+  Priority: P1 immediately after census .1, before publication.
+  Goal: Replace scripts/tests/fixtures/checkpoint_commands_before.json with
+    checked derivation from its named authored checkpoint source; preserve all
+    eight original command IDs, argument/unset contracts and discovery scope,
+    then remove/ignore the generated snapshot after focused controls pass.
+  Defect: tests/test_run_checkpoint.py reads a1419-byte snapshot containing a
+    source commit/hash and eight serialized command records. Actual source is
+    b7709ada7db55dbe2cfc2b7aa017c1772c056716; snapshot introduced by R0760.
+    It is a derived command index, not unique authored test intent.
+  Acceptance: meaningful original/current command comparisons and bad historical
+    source/grammar/population controls pass without JSON; no native CI is launched.
+
+- ID: `GENERATED-ARTIFACTS.3.2.5.3`
+  Status: `pending`
+  Priority: P1 after .2, before publication; split exact source/consumer seams first.
+  Goal: Regenerate registry read-reach and shared-write baseline rows from their
+    specifically adjudicated authored source epochs, migrate both drift gates
+    and historical consumers, preserve every authored adjudication/comment and
+    refusal semantics, then remove/ignore both derived TSV outputs.
+  Defect: census_registry_read_reach.baseline_rows and
+    census_shared_registry_writes.baseline_rows mechanically serialize the same
+    fields read by load_baseline from .doctrine/*registry*baseline.tsv. Current
+    files contain31 table/reader rows and44 route/admission/table/arm rows;
+    no body column supplies an independent human verdict. The gate must not
+    regenerate its baseline from current input and silently approve drift.
+  Acceptance: fixed adjudicated-source derivation and focused exact-set,
+    input/provenance/grammar/drift/fail-closed controls pass with both TSVs absent;
+    historical source limits are honest and authored verdict ledgers stay intact.
 
 - ID: `GENERATED-ARTIFACTS.3.2.6`
   Status: `done`
@@ -1073,7 +1114,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.3.2.5` | `pending` | Classify remaining tracked artifacts across all formats and split producer repairs before edits. All ten reviewed catalogs removed after source/consumer closure; historical retrieval and full verification remain separately owned. |
+| 1 | `GENERATED-ARTIFACTS.3.2.5.2` | `pending` | Replace checkpoint command snapshot with checked named-source AST derivation; then .3 migrates both mechanical registry baselines without blessing current drift. Authored verdict/scenario/roadmap inputs preserved by census .1. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -2421,3 +2462,15 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION / FOCUSED CHECK** — actual driver target/window-original-removal-_fz_nhsl/ runs canonical standalone source producer and extracts four real guide commands, substituting only fresh target destinations. All five consume0 with permanent absence: standalone and custody reproduce exact1114B SHA2562f37df9832c3f6f1cc312d5f2cd93609ea3324af239f65d89d58d9e4cf50b698/19 names/three failures,21 source/24 checked files, retained16/24 all7 cases/15 faults, exact four frozen images/five faults and18 actual successful public Git source operations. Collector/full-bank reader/restore/seal/default observer/default final each consume1 on their declared missing-custody/existing-native/frozen-V1/existing-final prerequisite, no success stdout or mutation. Physically changed data/paired/outer receipt bytes each refuse; restore private outputs and reverify both custody families. All54 selected historical/source files remain full-pin unchanged. Python implementation stays unchanged, so no broad/regression matrix is repeated.
 - [x] **STAGED REMOVAL / LOCKSTEP** — reconstruct/review all21 removed lines against HEAD and independent HEAD/worktree witnesses: exact bytes/full SHA, deleted100644 mode/no additions. Destination stays absent/untracked and its exact ignore rule matches; all ten reviewed catalog paths are absent from the index. Close .3.4/.4.3/.4/top3.2.4 parents and advance tree/index/MEMORY to .3.2.5 after complete staged authored review, acceptance/artifact/normal hooks and brief-clear/clean boundary. No cross-repository write or memory-intensive job.
 - Commit: REASONBRAID-POLICY-0098 (leaf GENERATED-ARTIFACTS.3.2.4.4.3.4.4).
+
+## Change record — GENERATED-ARTIFACTS.3.2.5.1
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0099 | Classify remaining tracked formats and own three further mechanical outputs
+- Behavior: Bounded complete-index census separates three confirmed derived outputs from authored judgment/scenario/configuration inputs. Immediately schedule checkpoint command snapshot .2 and both registry baselines .3 before publication. Preserve individual verdict/evidence ledgers, manual roadmap review, test scripts/ground truth, dependency declarations and source-owned API assets. Correct file-termination guidance so generated output cannot qualify for a tracked-byte exception; update the book's stale catalog-migration status.
+- Limits: Index/header/name/content-hint census with targeted actual producer/consumer/provenance checks, not a full semantic source audit, history audit, native test, Rust/PG run or current qualification of historical manual judgments. No output is removed in this classification leaf. Three confirmed outputs remain tracked with immediate owners; publication held. Raw inventories/probes stay ignored under target.
+- Documentation: current
+- [x] **ROOT CAUSE / REPRODUCE** — .doctrine registry_read_reach_baseline.tsv and shared_registry_baseline.tsv contain exactly the fields their respective baseline_rows functions serialize; load_baseline consumes them for exact-set drift refusal. scripts/tests/fixtures/checkpoint_commands_before.json serializes a named old source fingerprint and eight command records, consumed by two checkpoint controls. Their input role does not make these mechanically reproducible bodies authored judgments. In contrast, five other doctrine TSVs carry independent reasons/mappings/verdicts, and the dated roadmap ledger records five manual review passes with individual evidence/searches in R0625, not an automated current census. Read their actual consumers/canonical introducing records before disposition. Encountered file-termination comment still admits writer-generated files, contrary to the director policy; actual sole exception is authored digest-bound benchmark prompts.
+- [x] **FIX / ADDRESSED** — own .2/.3 as P1 immediately after this census and before publication, with reproduction, source/consumer contract and fail-closed acceptance requirements. Preserve all authored judgment ledgers, scenario manifests/fixtures, benchmark inputs, dependency declarations, static API landing and its source-owned marker (TOOLING0008/book_reference reads the mdBook-copied marker; it is an input, not compiled rustdoc). Do not remove a manual review merely because its file is called a census. Clarify the canonical policy and file-termination comment, and correct Annex A from pending expected-result migration to all ten completed catalogs while preserving historical/native limits.
+- [x] **NO REGRESSION / FOCUSED CHECK** — ignored target/remaining-artifact-census-e1to_es9/ inventory accounts for2718 indexed regular files in18 suffix categories (2634 mode100644,84 executable); no indexed Gitlink/link or binary-header candidate. Inspect all17 JSON inputs, all8 TSV schemas/producers/consumers, other nonstandard formats, full generated-code markers in Rust/SQL/JS/C/HTML/CSS, and narrative fence/table hints. Long fences in evidence/artifact guides are authored command recipes, not bulk output; long tables are authored task/decision indexes. Header/name hints are not treated as a classification proof. Canonical source probe consumes0: both actual baseline_rows(collect()) exactly equal stored bodies,31 read rows/44 writer rows. AST-only extraction of the named b7709ada checkpoint source verifies13488B SHA2567f4122107da8366d6eb339e47d83278098d970060f7a25cb3321eb25fa3db005 and exactly all8 command argv/unset records in the1419B snapshot, executing no historical code or checkpoint. No product/tool behavior changes, so no regression matrix/native CI is run.
+- [x] **LOCKSTEP / NEXT** — canonical policy, doctrine comment, Annex A, task tree/index and MEMORY name the same three pending outputs and preserve authored input decisions. The census does not claim all historical judgments are current or guarantee future artifact recognition; new producer findings remain owned. Complete staged review/artifact/normal hooks and brief-clear/clean boundary precede checkpoint .2. No cross-repository write, submodule implementation inspection or memory-intensive job.
+- Commit: REASONBRAID-POLICY-0099 (leaf GENERATED-ARTIFACTS.3.2.5.1).

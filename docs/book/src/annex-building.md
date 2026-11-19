@@ -562,10 +562,11 @@ output that cannot be replayed will be disclosed rather than reconstructed as
 new evidence.
 
 All historical patch families now retain authored source/recipes and have no
-tracked patch or diff. Expected-result JSON migration is next. These files can
-mix authored outcome rules with derived name catalogs, summaries and raw-log
-fingerprints. Preserve the rules and original assertions; regenerate the
-catalogs. For example, the two original possible-duplicate replay race cases
+tracked patch or diff. All ten reviewed expected-result catalogs are now
+untracked/ignored after checked producer/consumer migration and permanent-
+absence checks. Those files mixed authored outcome rules with derived name
+catalogs, summaries and raw-log fingerprints. Preserve the rules and original
+assertions; regenerate the catalogs. For example, the two original possible-duplicate replay race cases
 still require failure, while their complete 77-name registry is derived.
 Calling that registry an input does not make its membership authored.
 
@@ -574,12 +575,30 @@ membership and outcome values for seven flat maps; their explicit negative
 rules cover seven original failure cases. The eleven-suite adjacent plan and
 library map also have authenticated prior inputs available locally. These are
 source/input checks, with no new native run or full historical requalification.
-The actual writers and all readers must migrate together before their outputs
-are untracked. Their owned delivery order, retained oracle judgments and replay
+The actual writers/readers now use checked target custody; historical banks
+stay immutable. Their delivery records, retained oracle judgments and replay
 limits are in
 `docs/decisions/2026-11-19_expected-result-oracles-and-derived-populations.md`.
 This classification does not complete artifact/history remediation or authorize
 publication.
+
+The remaining-format census distinguishes authored decisions from generated
+baselines. Keep the per-row advertised-policy, book-surface and tenant-data
+verdicts, operator/release mappings and dated manual roadmap review. Their
+reasons and evidence are authored inputs; a census cannot regenerate those
+judgments. Deterministic adapter/core fixtures, benchmark ground truth/prompts,
+locked dependency declarations and the static API landing/ownership tag are
+also source inputs. A filename, digest or test-input role alone does not decide
+whether a file is generated.
+
+Three further outputs have immediate repair owners: the checkpoint's stored
+original-command snapshot and the two registry read/write baseline TSVs.
+Their rows reproduce mechanically. Replace them with checked named-source
+reconstruction while preserving original commands, adjudicated source epochs
+and drift refusal. Regenerating a baseline from the current candidate would
+silently bless drift. Until those consumers migrate and history remediation
+closes, publication stays held. No new Rust/PG or runtime qualification follows
+from this bounded index/source census.
 
 The source population foundation is now implemented. For example:
 

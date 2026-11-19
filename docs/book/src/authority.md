@@ -1793,6 +1793,25 @@ old proof bank and makes no new Rust/PostgreSQL claim. Historical full replay
 still needs separately owned build/schema/custody setup; the original prune
 map's separate migration remains owned.
 
+Replay the original retained/synthetic reader controls into fresh custody:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_historical_controls.py --retained-controls target/FRESH-prune-retained/source.json
+```
+
+The command requires the original full-pinned R0747 master/readbacks and checks
+all four prune states,12 copied state faults and six protocol faults. It derives
+the original84-name map with both authored failures from source. Sixteen producer
+sources and the input chain, paired map, rows, synthetic log and canonical self
+receipt bind23 files. Parser/reply/wait remain byte-identical for adjudication;
+the complete original26-statement control body allows only map injection, fresh
+output paths and a returned report. Changed source/predicates, inputs, pair,
+outputs or receipt refuse, and existing destinations cannot be overwritten.
+Old control outputs and native banks stay immutable. These checks run no compiler
+or PG and qualify no new native test or complete restored baseline. Historical
+full verifier/source/build restoration and original catalog removal remain
+separately owned.
+
 Check the repair's narrow historical source pair without old generated proof:
 
 ```bash

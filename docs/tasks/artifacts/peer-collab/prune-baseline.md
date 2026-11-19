@@ -117,6 +117,31 @@ It reuses the existing pure foreign-caller foundation reader.
 retained R0747 states and refuses copied state/protocol faults; those are not
 new native tests.
 
+Run those controls into fresh checked custody:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_historical_controls.py --retained-controls target/FRESH-prune-retained/source.json
+```
+
+This requires the full-pinned original R0747 master/readback pair already
+retained under target; it starts no compiler or PG. It reconstructs original84
+expectations from named source with both authored failures, never reading the
+stored map. The canonical receipt binds16 producer sources/23 files, including
+the retained input chain, paired source map, generated rows/synthetic log and
+self receipt. All four states,12 copied state faults and six protocol faults
+run through the preserved predicates. The original Parser/reply/wait helper
+source stays byte-identical for adjudication's import; the complete original
+26-statement control body permits only map injection, fresh output paths and a
+returned report. Missing/mutated sources, inputs, pair, outputs or report refuse.
+
+The command requires an explicit fresh destination; existing paths refuse
+without overwrite. Old historical rows/log/report and native banks stay
+immutable. A failure remains unqualified and a synthetic control is never a
+native result. The historical full restored-verifier/report join and source/
+build restoration remain owned by GENERATED-ARTIFACTS.4.1. This receipt alone
+does not renew that full signoff. Original catalog removal remains separately
+owned by GENERATED-ARTIFACTS.3.2.4.4.3.3.2.2.
+
 `docs/tasks/artifacts/peer-collab/prune_run_and_collect.py` captures public runner
 output through held descriptors and records a sampled native cohort. After
 consuming the tool result, write its actual exit to the custody's

@@ -61,6 +61,19 @@ raw-reader use. Old banks remain immutable and refuse missing source custody;
 all original native/source/completion checks remain. The original prune map's
 separate migration remains .3.2.4.4.3.3. No fresh full native replay is established.
 
+The maintained historical reader controls now require --retained-controls plus a
+fresh target JSON destination. They derive original84/two authored failures from
+source, bind16 producer sources/23 files and authenticate the original full-pinned
+R0747 master/readback chain. All four states,12 state faults and six protocol
+faults retain their predicates; Parser/reply/wait stay byte-identical for
+adjudication, and a source contract checks the full original26-statement control
+body except declared population/output/return substitutions. Canonical paired/
+self receipts and generated rows/synthetic bytes refuse mutation or overwrite.
+Old reports/logs/native banks stay immutable. These retained/synthetic checks
+establish no new native result or full restored-verifier renewal; that historical
+source/build/report join remains .4.1, catalog removal .3.2.4.4.3.3.2.2. Invocation
+and required retained inputs are in the artifact guide.
+
 The formatted temporary module is24646B/SHA256
 `5562cea422d6786227bda5b096229d329c35b67c75e6aba3991ec6a3a99fbc5f`.
 The historical26036B narrowed archive has SHA256

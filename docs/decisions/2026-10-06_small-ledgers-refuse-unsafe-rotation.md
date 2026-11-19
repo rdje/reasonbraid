@@ -66,3 +66,11 @@ Its9945B SHA-256 is `da77b0bc3ab13873581ff9a62633bb2334a8aa5fba7a8cdd665ee3a38bc
 The snapshot guard is qualified by R0735, and this record closes its remaining
 small-record boundary. The next separate P1 owner is public foreign TenantAdmin
 reachability `.20.1`; no privileged effect is inferred from this workflow repair.
+
+## Follow-up — final target refusal, November19
+
+R1453 (`PEER-COLLAB.4.4.6.4.3.4.3.4.5.4.3.1.1`) also refuses a multi-record
+rotation when the actual rendered result misses its derived runway target.
+The source remains unchanged. That task record owns the focused checks; exact
+preview/cut selection follows separately. The R0736 boundary results remain
+historical.

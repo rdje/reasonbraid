@@ -265,6 +265,69 @@ class PermanentStatusTests(unittest.TestCase):
                 self.assertEqual(retired, ["## 2026-10-05 — earlier"])
                 self.assertEqual(rotation.permanent_section(ledger, text), "")
 
+    def test_changed_retired_body_and_newline_bytes_refuse_without_write(self):
+        for old, new in (('b' * 1500, 'UNIQUE_UNCOMMITTED_BODY_' + 'x' * 1476),
+                         ('b' * 1500 + '\n\n', 'b' * 1500 + '\r\n\r\n'),
+                         ('PREVIOUS-OWNER', 'UNCOMMITTED-OWNER'),
+                         ('b' * 1500, 'b' * 1500 + '\n\nUncommitted source prose.')):
+            with self.subTest(change=new[-45:]):
+                text = self.valid.replace(old, new)
+                self.path.write_bytes(text.encode())
+                before = self.path.read_bytes()
+                status, _, error = self.invoke(['--ledger', 'live-status', '--apply', 'CONTROL.1'])
+                self.assertEqual(status, 1)
+                self.assertIn('complete retired source bytes', error)
+                self.assertEqual(self.path.read_bytes(), before)
+
+    def test_changed_kept_body_remains_exact_while_unchanged_old_record_retires(self):
+        text = self.valid.replace('a' * 1500, 'KEPT_UNCOMMITTED_BODY_' + 'a' * 1479)
+        self.path.write_bytes(text.encode())
+        status, _, error = self.invoke(['--ledger', 'live-status', '--apply', 'CONTROL.1'])
+        self.assertEqual((status, error), (0, ''))
+        prefix = text[:text.index('## 2026-10-05')].encode()
+        self.assertTrue(self.path.read_bytes().startswith(prefix))
+        self.assertIn(b'KEPT_UNCOMMITTED_BODY_', self.path.read_bytes())
+
+    def test_impossible_actual_rendered_runway_refuses_before_write(self):
+        self.path.write_text(self.valid)
+        before = self.path.read_bytes()
+        ledger = replace(self.ledger, threshold=1)
+        with patch.object(rotation, 'LIVE_STATUS', ledger), patch.dict(rotation.LEDGERS, {'live-status': ledger}):
+            status, _, error = self.invoke(['--ledger', 'live-status', '--apply', 'CONTROL.1'])
+        self.assertEqual(status, 1)
+        self.assertIn('actual rendered headroom', error)
+        self.assertEqual(self.path.read_bytes(), before)
+
+    def test_legacy_tail_boundary_ignores_the_same_phrase_in_kept_prose(self):
+        text = self.valid.replace('a' * 1500, 'A kept paragraph warns about.\n' + 'a' * 1465)
+        text = text.rstrip() + '\nLegacy notice warns about.\n\nKEPT TAIL\n'
+        self.path.write_bytes(text.encode())
+        predecessor = dict(self.predecessor, text=text, bytes=len(text.encode()),
+                           lines=text.count('\n'), sha256=hashlib.sha256(text.encode()).hexdigest())
+        ledger = replace(self.ledger, threshold=len(text.encode()) + 10000)
+        with patch.object(rotation, 'head_identity', return_value=predecessor), \
+                patch.object(rotation, 'LIVE_STATUS', ledger), \
+                patch.dict(rotation.LEDGERS, {'live-status': ledger}):
+            status, _, error = self.invoke(['--ledger', 'live-status', '--apply', 'CONTROL.1'])
+        self.assertEqual((status, error), (0, ''))
+        post = self.path.read_bytes()
+        self.assertTrue(post.startswith(text[:text.index('## 2026-10-05')].encode()))
+        self.assertTrue(post.endswith(b'\n\nKEPT TAIL\n'))
+        self.assertNotIn(b'## 2026-10-05', post)
+        self.assertEqual(post.count(rotation.FOOTER_START.encode()), 1)
+
+    def test_missing_apply_owner_refuses_before_history_or_write(self):
+        self.path.write_text(self.valid)
+        before = self.path.read_bytes()
+        for suffix in ([], ['--bootstrap'], ['--plan']):
+            with self.subTest(suffix=suffix), \
+                    patch.object(rotation, 'entry_size_p90', side_effect=AssertionError('history reached')), \
+                    patch.object(rotation, 'head_identity', side_effect=AssertionError('source reached')):
+                status, _, error = self.invoke(['--ledger', 'live-status', '--apply', *suffix])
+                self.assertEqual(status, 2)
+                self.assertIn('--apply requires an explicit owning task-tree leaf', error)
+                self.assertEqual(self.path.read_bytes(), before)
+
     def test_zero_and_one_record_public_rotation_refuses_without_write(self):
         first = self.records[:self.records.index("## 2026-10-05")]
         for count, records in ((0, ""), (1, first)):

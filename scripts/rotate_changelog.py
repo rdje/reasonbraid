@@ -13,7 +13,7 @@ two forced another rotation on the very next commit.
     python3 -B scripts/rotate_changelog.py --check      do the ENFORCED ledgers have runway?
     python3 -B scripts/rotate_changelog.py --check-all  judge every ledger, debt included
     python3 -B scripts/rotate_changelog.py --plan       what a rotation would retire
-    python3 -B scripts/rotate_changelog.py --apply      perform it
+    python3 -B scripts/rotate_changelog.py --apply LEAF perform it with explicit ownership
     python3 -B scripts/rotate_changelog.py --self-test  the instrument's own controls
 
 Add `--ledger dev-notes` to any of them to act on the second ledger. ⚠️ The file
@@ -392,7 +392,8 @@ def next_ordinal(text: str, bootstrap: bool = False) -> int:
 
 def apply(ledger: Ledger, leaf: str, bootstrap: bool = False) -> int:
     path = ROOT / ledger.path
-    text = path.read_text(encoding="utf-8")
+    # Do not normalize uncommitted newline bytes before proving retirement.
+    text = path.read_bytes().decode("utf-8")
     try:
         snapshot = permanent_section(ledger, text)
     except ValueError as error:
@@ -423,22 +424,26 @@ def apply(ledger: Ledger, leaf: str, bootstrap: bool = False) -> int:
         return 1
 
     _, foot = split_ledger(text)
+    # Preserve any legacy tail after the notice, and prove the old notice too.
+    # Searching only after its start prevents kept prose from defining its end.
+    end_phrase = "warns about."
+    end = text.find(end_phrase, foot)
+    notice_end = end + len(end_phrase) if end >= 0 else len(text)
+    retired_bytes = text[cut:notice_end].encode("utf-8")
+    if not retired_bytes or retired_bytes not in pred["text"].encode("utf-8"):
+        print("LEDGER-ROTATION: REFUSED: complete retired source bytes are not in the named predecessor",
+              file=sys.stderr)
+        return 1
     try:
         ordinal = next_ordinal(text, bootstrap)
     except ValueError as error:
         print(f"LEDGER-ROTATION: REFUSED: {error}", file=sys.stderr)
         return 1
 
-    body = text[:cut] + text[foot:]
-    # ⛔ A LEDGER WITH NO FOOTER GETS ONE APPENDED, rather than `index` raising on
-    # its absence. `fs` is the end of the text in that case, so the slicing below
-    # is the same arithmetic for both shapes and there is no second code path to
-    # keep in step.
-    fs = body.index(FOOTER_START) if FOOTER_START in body else len(body)
-    fe = body.index("warns about.") + len("warns about.") if "warns about." in body[fs:] else len(body)
-    tail = body[fe:]
-    kept = len(headings(body[:fs]))
-    body = body[:fs] + render_footer(ledger, pred, ordinal, len(retired), kept, leaf) + tail
+    # A footerless first rotation appends at EOF through the same path.
+    tail = text[notice_end:]
+    kept = len(headings(text[:cut]))
+    body = text[:cut] + render_footer(ledger, pred, ordinal, len(retired), kept, leaf) + tail
     # ⛔ EXACTLY ONE TRAILING NEWLINE. When the notice is APPENDED rather than
     # replacing an existing one, `tail` is empty and the footer ends the file — so
     # the first bootstrapped rotation wrote a tracked file with no final newline
@@ -451,6 +456,12 @@ def apply(ledger: Ledger, leaf: str, bootstrap: bool = False) -> int:
             raise ValueError("rotation changed the permanent Current status section")
     except ValueError as error:
         print(f"LEDGER-STATUS: REFUSED: {error}", file=sys.stderr)
+        return 1
+    headroom = ledger.threshold - len(body.encode("utf-8"))
+    target = target_headroom(ledger, p90)
+    if headroom < target:
+        print(f"LEDGER-ROTATION: REFUSED: actual rendered headroom {headroom} B is below the "
+              f"derived target {target} B; keep the source unchanged", file=sys.stderr)
         return 1
     path.write_text(body, encoding="utf-8")
 
@@ -491,7 +502,7 @@ def check_one(ledger: Ledger) -> int:
         "  rotation that stops AT the threshold guarantees. Two consecutive rotations left\n"
         "  344 and 296 bytes here, against a historical minimum of 705 and a median of\n"
         f"  18,741, and the first forced another rotation one commit later.\n\n"
-        f"  Rotate to the derived target: python3 -B scripts/rotate_changelog.py{flag} --apply\n"
+        f"  Rotate to the derived target: python3 -B scripts/rotate_changelog.py{flag} --apply YOUR-TREE.1\n"
         "  ⛔ Do NOT raise the threshold — that is the failure restated as a policy.\n",
         file=sys.stderr,
     )
@@ -792,6 +803,13 @@ def main(argv: list[str]) -> int:
     if "--check" in argv or not argv:
         return check_one(ledger) if "--ledger" in argv else check()
     if "--plan" in argv or "--apply" in argv:
+        leaf = None
+        if "--apply" in argv:
+            i = argv.index("--apply")
+            if len(argv) <= i + 1 or argv[i + 1].startswith("-"):
+                print("--apply requires an explicit owning task-tree leaf", file=sys.stderr)
+                return 2
+            leaf = argv[i + 1]
         text = (ROOT / ledger.path).read_text(encoding="utf-8")
         try:
             permanent_section(ledger, text)
@@ -810,9 +828,6 @@ def main(argv: list[str]) -> int:
         print(f"would retire {len(retired)} record(s), leaving {size} B "
               f"({ledger.threshold - size} B headroom)")
         if "--apply" in argv:
-            i = argv.index("--apply")
-            leaf = argv[i + 1] if len(argv) > i + 1 and not argv[i + 1].startswith("-") \
-                else "SIGNOFF-REPAIR.11.4.1.6"
             return apply(ledger, leaf, bootstrap="--bootstrap" in argv)
         return 0
     print(__doc__)

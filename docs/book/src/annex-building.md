@@ -1910,14 +1910,28 @@ and `git cat-file blob BLOB` must retrieve identical predecessor bytes. Keep the
 frozen rotation proof separate from the later entry, and check runway again
 after adding it.
 
+Apply requires its explicit owning task-tree leaf. Omitting it returns usage
+status2 before history lookup or any write; no historical task is silently
+assigned as the new rotation's owner.
+
+Every byte being retired must occur in the named predecessor, including record
+bodies, intervening prose, the replaced old notice and newline bytes. Matching
+headings alone is
+insufficient. Edited records may stay in the retained prefix; if an edited older
+record or notice would be removed, apply refuses with `complete retired source bytes` and
+keeps the file unchanged. Commit the authored edits before trying their rotation.
+
 The changelog follows the same ordering: the default `--plan` and `--apply LEAF`
 select it. Planning estimates size with the previous notice; apply writes a new
-notice, so retain the actual file size separately from that estimate. Preserve
+notice, so retain the actual file size separately from that estimate. Apply also
+checks the actual rendered headroom against the derived target before writing;
+an impossible target refuses with `actual rendered headroom` and preserves the
+source. Exact preview/cut selection is the next separately owned repair. Preserve
 the whole-file reconstruction proof before adding the maintenance entry.
 
-The local guard qualifies thirteen controls and forty-four self-checks, including
-the exact failed inputs and a valid whole-section/whole-file reconstruction.
-It validates placement and preservation; the status values themselves still
+The focused controls cover failed inputs, ordinal continuation, source/target
+refusals and a valid whole-section/whole-file reconstruction.
+The guard validates placement and preservation; the status values themselves still
 need their recorded evidence. For a real rotation, independently compare
 retired records against the named Git predecessor and reconstruct the whole
 precurrent file. A ledger with zero or one dated record refuses plan/apply with

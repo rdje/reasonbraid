@@ -1216,12 +1216,15 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     target/script-controls-failures/failure-vobns0ft/.
 
 - ID: `GENERATED-ARTIFACTS.4.1.2.2`
-  Status: `pending`
+  Status: `active`
   Priority: P1 exact accounting before rendered notice changes.
   Goal: use the same rendered candidate for public preview/apply/cut selection;
     reproduce the retained R1452 exact6B discrepancy and preserve whole records,
     permanent status, derived headroom and all unchanged thresholds. Coordinate
     closure of the saved PEER projection leaf with one canonical repair record.
+  Implementation owner: PEER-COLLAB.4.4.6.4.3.4.3.4.5.4.3.1, safety child1 /
+    R1453 then exact projection child2 / R1454;
+    this node records that dependency, not a second implementation record.
   Acceptance: rendered growth/shrink/boundary and retained witness controls show
     exact byte/headroom agreement and honest refusal when no safe target exists.
 
@@ -1233,6 +1236,12 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     permanent status byte and legacy source chain. Align book/public examples.
   Acceptance: all three current predecessor bodies remain exact and new notices
     read through the checked reader; no map/generated archive/history rewrite.
+  Defect: P1 current notice ownership correction scheduled here before history
+    filtering — actual R1452 ced826da source footer uses the old silent unrelated
+    SIGNOFF-REPAIR.11.4.1.6 fallback. R1453 removes that producer fallback; retain
+    the immutable original as historical evidence and correct current notices'
+    author/owner metadata only from actual task/source lineage while migrating
+    their retrieval. Original source/body/record identities must stay exact.
 
 - ID: `GENERATED-ARTIFACTS.4.1.3`
   Status: `pending`
@@ -1304,7 +1313,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.4.1.2.2` | `pending` | Exact rendered projection after ordinal repair1, then blob notice migration3; historical fixture availability4.1.3 and identity/lineage/history plan4 follow. No published rewrite or generated commit map. |
+| 1 | `GENERATED-ARTIFACTS.4.1.2.2` | `active` | Exact rendered projection after ordinal repair1, then blob notice migration3; historical fixture availability4.1.3 and identity/lineage/history plan4 follow. No published rewrite or generated commit map. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |

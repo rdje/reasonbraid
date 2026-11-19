@@ -89,3 +89,12 @@ plan/apply refusals/no writes after a ten-error baseline; all13 controls and44
 self-controls pass. Details:
 `docs/decisions/2026-10-06_small-ledgers-refuse-unsafe-rotation.md`.
 The R0735 measurements above remain historical evidence of the snapshot repair.
+
+## Follow-up — source and target refusals, November19
+
+R1453 (`PEER-COLLAB.4.4.6.4.3.4.3.4.5.4.3.1.1`) adds complete retired-body
+and old-notice/newline preservation, final rendered runway refusal and explicit apply
+ownership. Legacy tail boundaries are scoped to the actual notice; an edited
+retained prefix remains valid. Its canonical task record
+holds the actual focused outcomes and limits; the original R0735/R0736 results
+above remain historical. Exact preview/cut selection is the next child task.

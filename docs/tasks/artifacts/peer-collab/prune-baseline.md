@@ -61,15 +61,24 @@ python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/pr
 
 Each receipt owns a fresh ignored workspace, regenerates the original R0747
 source and its six complete Git states, runs the pure prune projection and
-consumes rustfmt. Both recover every 24,646 byte of the original formatted
-four-case module; seventeen shared helpers remain exact before formatting.
-The receipts fingerprint the explicit own Python source closure. Existing paths
-refuse overwrite; failed projection/formatting never qualifies. No production
-source, PostgreSQL, node, provider or journal is touched by this mode.
+consumes rustfmt. Both recover all24,646 original formatted module bytes;
+seventeen shared helpers remain exact before formatting. The same writer used
+by the historical initializer then produces the raw/published narrow diff and
+84-name expected-result map under that workspace. Its published26036 bytes
+match the original, and six further complete Git states check the actual output.
+The outer receipt records these paths under `outputs`, with projection custody
+under `projection_receipt`; it qualifies only after the output stage passes.
+It fingerprints the explicit own source closure and predecessor expectation
+input. Existing output/receipt paths refuse overwrite; failed projection,
+formatting or writing never qualifies. No production source, PostgreSQL, node,
+provider or journal is touched by this mode.
 
 The no-argument historical initializers still require their exact named base,
-old custody prerequisites and separately owned build/schema setup. Their broad
-source retrieval now uses the recipe and saves its truthful six-state receipt;
+old custody prerequisites and separately owned build/schema setup. Their patch, raw diff and generated expectation map now stay under
+`target/peer_prune_r0757/`; the writer cannot open source-directory destinations.
+The existing tracked expectation maps remain read-only inputs pending separate
+classification under GENERATED-ARTIFACTS.3.2.4. Their broad
+source retrieval uses the recipe and saves its truthful six-state receipt;
 the restored verifier checks that receipt and its source identity. The original
 executed initializer remains available in DOC0299 history. A fresh full native
 replay has not been run, and no old proof bank is recreated or treated as a new

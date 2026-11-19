@@ -4,7 +4,6 @@ Run once from the project launcher. Outputs and proof copies remain on-volume;
 all Git apply operations stay inside this repository, with no nested Git repo.
 """
 import ast
-import difflib
 import hashlib
 import json
 import os
@@ -15,13 +14,13 @@ import subprocess
 import sys
 
 import admin_node_projection as source_preparation
-import prune_baseline_projection as projection_recipe
+import prune_baseline_outputs as baseline_outputs
 
 ROOT = Path(__file__).resolve().parents[4]
 OUT = ROOT / 'target/peer_prune_r0757'
 BASE = '7ed2424c397d5a3c2c771961148aa58404a900c1'
 ARTIFACTS = 'docs/tasks/artifacts/peer-collab'
-ARCHIVE = ARTIFACTS + '/admin_prune_retirement_baseline.patch'
+ARCHIVE = 'target/peer_prune_r0757/admin_prune_retirement_baseline.patch'
 MAIN = 'crates/reasonbraid-server/tests/administrative_effects.rs'
 MODULE = 'crates/reasonbraid-server/tests/support/admin_prune_retirement.rs'
 PROJECTION = ARTIFACTS + '/prune_baseline_projection.py'
@@ -131,25 +130,12 @@ def main():
     original_main = (ROOT / MAIN).read_bytes()
     registration = b'\n#[path = "support/admin_prune_retirement.rs"]\nmod admin_prune_retirement;\n'
     new_main = original_main + registration
-    patch_main = ''.join(difflib.unified_diff(original_main.decode().splitlines(True),
-                                             new_main.decode().splitlines(True),
-                                             'a/' + MAIN, 'b/' + MAIN))
-    patch_module = ''.join(difflib.unified_diff([], candidate.decode().splitlines(True),
-                                               '/dev/null', 'b/' + MODULE))
-    raw = ('diff --git a/' + MAIN + ' b/' + MAIN + '\n' + patch_main +
-           'diff --git a/' + MODULE + ' b/' + MODULE + '\nnew file mode 100644\n' + patch_module).encode()
-    (OUT / 'baseline_raw.patch').write_bytes(raw)
-    published = raw.replace(b'\n \n', b'\n\n')
-    with (ROOT / ARCHIVE).open('xb') as output:
-        output.write(published)
+    prior_expected = json.loads((ROOT / ARTIFACTS / 'duplicate_replay_repaired_expected_results.json').read_text())
+    outputs = baseline_outputs.write_outputs(ROOT, Path(ARCHIVE), original_main, candidate, prior_expected)
+    published = (ROOT / ARCHIVE).read_bytes()
     mechanics = apply_four(ARCHIVE, OUT / 'candidate_replay', original_main, new_main, MODULE, candidate)
     save('candidate_mechanics.json', mechanics)
-    expected = json.loads((ROOT / ARTIFACTS / 'duplicate_replay_repaired_expected_results.json').read_text())
-    assert len(expected) == 80 and set(expected.values()) == {'ok'}
-    for number, suffix in enumerate(('live', 'fresh_retired', 'queued_retired', 'earlier_action'), 1):
-        expected[f'admin_prune_retirement::case_6_{number}_prune_{suffix}'] = 'ok' if number <= 2 else 'FAILED'
-    with (ROOT / ARTIFACTS / 'prune_baseline_expected_results.json').open('x') as output:
-        output.write(json.dumps(expected, indent=2) + '\n')
+    expected = outputs['expected']
     # Install only after all source/patch checks; preserve the original bytes
     # and full bank for interrupted-session recovery or the public reverse.
     with (ROOT / MODULE).open('xb') as output:
@@ -163,7 +149,7 @@ def main():
             'expected_suites': [{'suite': 'administrative_effects', 'named_results': expected}],
             'archive': {'path': ARCHIVE, **pin(published)},
             'producers': {name: pin((ROOT / name).read_bytes()) for name in (PROJECTION, READER,
-                          ARTIFACTS + '/prune_baseline_setup_from_git.py') + source_preparation.SOURCE_FILES},
+                          ARTIFACTS + '/prune_baseline_setup_from_git.py') + baseline_outputs.SOURCE_FILES},
             'projection': projection, 'candidate': pin(candidate),
             'scope': 'recorded own runtime/direct inputs; only test registration and new four-case module differ'}
     save('baseline_inputs.json', bank)
@@ -173,8 +159,7 @@ def main():
 
 
 def source_only(destination):
-    return source_preparation.prepare(ROOT, Path(destination), projection_recipe.project,
-                                      ARTIFACTS + '/prune_baseline_projection.py')
+    return baseline_outputs.prepare(ROOT, Path(destination))
 
 
 if __name__ == '__main__':

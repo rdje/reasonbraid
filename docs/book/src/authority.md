@@ -1700,10 +1700,16 @@ python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/pr
 ```
 
 Both setup variants regenerate the broad source, preserve seventeen helpers,
-and reproduce all 24,646 formatted bytes. The ignored receipt records six
-complete Git states, projection, rustfmt and explicit own source inputs. This
-source-only mode uses no old proof bank and makes no new Rust/PostgreSQL claim.
-Historical full replay still needs separately owned build/schema/custody setup.
+and reproduce all24,646 formatted bytes. They then exercise the actual shared
+writer, producing the raw/published diff and84-name expectation map under the
+ignored workspace. The26036 published bytes match the original. The outer
+receipt records projection/rustfmt custody, six original-source Git states,
+six generated-output Git states and explicit source/expectation inputs. It
+qualifies only after the writer and output checks pass. Historical initializers
+also route these outputs under target/peer_prune_r0757. Source-only preparation
+uses no old proof bank and makes no new Rust/PostgreSQL claim. Historical full
+replay still needs separately owned build/schema/custody setup; existing tracked
+expectation inputs await separate classification.
 
 Check the repair's narrow historical source pair without old generated proof:
 

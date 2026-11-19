@@ -504,10 +504,10 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: explicit named-Git-pair mode passes with archive absent, current-checkout scope remains narrow, failure receipts remain unqualified, no new native-runtime claim.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3.3.9.3`
-  Status: `pending`
+  Status: `done`
   Goal: Route both prune setup variants' generated patch and expected-result output to ignored target storage; exercise the actual archive writer through source-only preparation and preserve its exact source/projection contract.
   Acceptance: both current entry points reproduce the exact archive/module without source-path outputs, output paths are relative/fresh, historical full-run prerequisites and deferred oracle-input classification remain explicit.
-  Defect: P1 owned/fix here — both legacy initializers still write their generated patch and result map beneath docs/tasks/artifacts; source-only reader migration did not repair these output destinations.
+  Defect: P1 resolved here — both legacy initializers wrote their generated patch and result map beneath docs/tasks/artifacts; the shared actual writer now guards fresh target-only destinations.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3.3.9.4`
   Status: `pending`
@@ -666,7 +666,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.3.2.3.3.9.3` | `pending` | Route both prune setup writers to ignored storage and exercise their actual archive output. |
+| 1 | `GENERATED-ARTIFACTS.3.2.3.3.9.4` | `pending` | Replace the repair preparer's prune archive blob and expose current source-only preparation. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -1261,3 +1261,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION / FOCUSED CHECK** — canonical check_script_controls --run test_admin_prune_recipe.py consumes0/seven tests OK: original source/framing controls, actual source pair and7653/8081 boundaries, eight faults, CLI dispatch/usage refusal, failed-source receipt despite successful mechanics/no overwrite, actual regenerated signoff receipt plus five damaged custody refusals. Actual canonical checker --from-git with archive physically absent consumes0; JSON stdout equals its saved receipt; all six Git exits0 and reconstructed26036 patch bytes equal the HEAD-verified archive. It preserves7653B suffix SHA2569da559adbb4df759fc552781f305ac9c6a780ad6e876f5e5bc7dcccfbd01459b and24646B original/promoted controls SHA2565562cea422d6786227bda5b096229d329c35b67c75e6aba3991ec6a3a99fbc5f, refuses8 faults and elides0 borrows. Complete actual commands/results/receipts: target/prune-identity-release-k2vehbgc/native.json and identity.json. Independent old/new function extraction confirms check predicates unchanged. No implementation edit follows these checks.
 - [x] **LOCKSTEP / CUSTODY** — tree/index and MEMORY advance to .3.2.3.3.9.3. The checker no longer names/reads the generated archive; the old tracked archive remains byte-exact for other consumers. Source/output/receipts/logs remain ignored on this volume. No memory-intensive job, PG, VM or provider work; all own children consumed. Mandatory staged review/artifact/hooks/brief-clear boundary precedes setup writer migration.
 - Commit: REASONBRAID-POLICY-0040 (leaf GENERATED-ARTIFACTS.3.2.3.3.9.2).
+
+
+## Change record — GENERATED-ARTIFACTS.3.2.3.3.9.3
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0041 | Keep both prune setup writers in ignored storage and exercise their actual outputs
+- Behavior: Share the actual historical difflib/expectation writer between both setup variants and their current source-only modes. Route patch, raw diff and generated map to fresh target-only paths; fingerprint the explicit source closure and predecessor expectation input. Qualify the outer receipt only after source/projection/formatting, exact candidate identity and complete generated-output mechanics. Current book/canonical instructions describe nested custody and ignored output paths.
+- Limits: Source/projection/formatting/output mechanics only; no Rust compilation, PostgreSQL, production mutation or fresh full historical replay. Full legacy initializers retain named-base, old bank/native/schema and other historical-input prerequisites. Existing tracked expectation inputs remain read-only until .3.2.4 classification. Archive unchanged until .9.4/.9.5 readers migrate and .9.6 removes it. No publication/history rewrite.
+- Documentation: current
+- [x] **REPRODUCE / ROOT CAUSE** — both setup variants duplicate an actual writer that opens the generated narrow patch and result map beneath docs/tasks/artifacts. Earlier source-only mode exercises only projection/formatting and cannot verify the remaining writer defect. P1 owned in .9.3 before edits. Candidate consumers use bank archive paths, so routing those paths to target preserves their interface without modifying production source or old evidence.
+- [x] **FIX / ADDRESSED** — prune_baseline_outputs.py keeps the original difflib payload/blank normalization and eighty passing predecessor names plus four authored outcomes, writing only fresh ignored patch/raw/map files. Both historical main branches call this writer and publish its target archive path; their producer banks include the explicit source/input closure. Both current --source-only modes invoke the same writer after real broad-source reconstruction, projection and rustfmt, assert complete candidate identity against authored R0757, then run six complete output states. An outer qualified=false receipt retains partial-stage custody on failure and qualifies only after output mechanics and unchanged-input checks.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical check_script_controls --run test_prune_source_preparation.py consumes0/seven tests OK: both actual entry points produce exact source/patch/84-name map, six output states, relative target files and no overwrite; writer refuses source paths, stale outputs and wrong predecessor population; writer failure remains unqualified after actual successful projection; existing projection/lexer/restoration controls still pass. Actual two canonical setup --source-only CLIs with old archive physically absent consume0 each: all26036 bytes SHA256b943b62f1fe6c56ff02c361ec5acb9c7ee59bcc29c6791c02c4b60b81875c760 equal the HEAD-verified original and both generated maps equal the original84 names (82 ok/two FAILED). Both rustfmt exits0, broad-source six native exits0 and actual output six native exits0. Both24646B modules SHA2565562cea422d6786227bda5b096229d329c35b67c75e6aba3991ec6a3a99fbc5f remain exact; no crates diff. Complete actual commands/results/receipts: target/prune-writer-migration-znujmeof/native.json, legacy.json and git.json. No implementation edit follows these checks.
+- [x] **LOCKSTEP / CUSTODY** — tree/index and MEMORY advance to .3.2.3.3.9.4. The old tracked archive and expectation inputs are unchanged; all new outputs/receipts/logs remain ignored on this volume. No memory-intensive job, PG, VM or provider work; all own children consumed. Mandatory staged review/artifact/hooks/brief-clear boundary precedes repair preparer migration.
+- Commit: REASONBRAID-POLICY-0041 (leaf GENERATED-ARTIFACTS.3.2.3.3.9.3).

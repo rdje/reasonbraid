@@ -14,6 +14,7 @@ import admin_node_recipe
 import prune_baseline_projection as projection
 import prune_baseline_setup as legacy
 import prune_baseline_setup_from_git as git_setup
+import prune_baseline_outputs as outputs
 import adjudication_projection
 import prune_verify_restored
 
@@ -35,14 +36,58 @@ class PruneSourcePreparationControls(unittest.TestCase):
         with self.assertRaises(AssertionError):
             projection.project(self.original.replace('    attempt: String,', '    changed: String,'))
 
-    def test_both_entry_points_use_the_same_source_only_preparation_contract(self):
+    def test_both_entry_points_exercise_real_writer_and_exact_original_outputs(self):
         for consumer in (legacy, git_setup):
-            with self.subTest(consumer=consumer.__name__), patch.object(
-                    preparation, 'prepare', return_value={'qualified': True}) as call:
-                self.assertEqual(consumer.source_only('target/FRESH/source.json'), {'qualified': True})
-                self.assertEqual(call.call_args.args,
-                    (ROOT, Path('target/FRESH/source.json'), projection.project,
-                     'docs/tasks/artifacts/peer-collab/prune_baseline_projection.py'))
+            with self.subTest(consumer=consumer.__name__), tempfile.TemporaryDirectory(dir=ROOT / 'target', prefix='prune-writer-controls-') as name:
+                destination = Path(name) / 'source.json'
+                receipt = consumer.source_only(destination.relative_to(ROOT))
+                self.assertTrue(receipt['qualified'])
+                self.assertEqual(receipt['formatted'], {'bytes': 24646,
+                    'sha256': '5562cea422d6786227bda5b096229d329c35b67c75e6aba3991ec6a3a99fbc5f'})
+                result = receipt['outputs']
+                self.assertEqual(result['archive']['bytes'], 26036)
+                self.assertEqual(result['archive']['sha256'],
+                    'b943b62f1fe6c56ff02c361ec5acb9c7ee59bcc29c6791c02c4b60b81875c760')
+                self.assertEqual(result['expected'], json.loads((ROOT /
+                    'docs/tasks/artifacts/peer-collab/prune_baseline_expected_results.json').read_text()))
+                self.assertEqual(len(result['expected']), 84)
+                self.assertEqual(list(result['expected'].values()).count('FAILED'), 2)
+                for key in ('archive', 'raw', 'expectations'):
+                    self.assertTrue(result[key]['path'].startswith('target/'))
+                    self.assertTrue((ROOT / result[key]['path']).is_file())
+                self.assertEqual(len(receipt['output_mechanics']), 6)
+                self.assertTrue(all(step['returncode'] == 0 for step in receipt['output_mechanics']))
+                raw = destination.read_bytes()
+                with self.assertRaises(ValueError):
+                    consumer.source_only(destination.relative_to(ROOT))
+                self.assertEqual(destination.read_bytes(), raw)
+
+    def test_writer_refuses_source_paths_existing_output_and_wrong_population(self):
+        with self.assertRaises(ValueError):
+            outputs.write_outputs(ROOT, Path('docs/baseline.patch'), b'', b'', {})
+        prior = json.loads((ROOT / outputs.PRIOR_EXPECTATIONS).read_text())
+        self.assertEqual(len(outputs.expected_results(prior)), 84)
+        with self.assertRaises(ValueError):
+            outputs.expected_results({**prior, 'unexpected': 'ok'})
+        with tempfile.TemporaryDirectory(dir=ROOT / 'target', prefix='prune-output-controls-') as name:
+            destination = Path(name) / 'baseline.patch'
+            destination.write_bytes(b'existing')
+            with self.assertRaises(ValueError):
+                outputs.write_outputs(ROOT, destination.relative_to(ROOT), b'', b'', prior)
+            self.assertEqual(destination.read_bytes(), b'existing')
+            self.assertEqual(sorted(path.name for path in Path(name).iterdir()), ['baseline.patch'])
+
+    def test_failed_writer_cannot_qualify_after_projection_success(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / 'target', prefix='prune-writer-failure-') as name:
+            destination = Path(name) / 'failure.json'
+            with patch.object(outputs, 'write_outputs', side_effect=ValueError('controlled writer failure')), \
+                    self.assertRaisesRegex(ValueError, 'controlled writer failure'):
+                legacy.source_only(destination.relative_to(ROOT))
+            receipt = json.loads(destination.read_text())
+            self.assertFalse(receipt['qualified'])
+            self.assertTrue(receipt['projection_receipt']['qualified'])
+            self.assertEqual(receipt['error'], 'controlled writer failure')
+            self.assertNotIn('output_mechanics', receipt)
 
     def test_adjacent_adjudication_uses_its_frozen_lexer_after_projection_refactor(self):
         candidate, report = adjudication_projection.project(self.original)

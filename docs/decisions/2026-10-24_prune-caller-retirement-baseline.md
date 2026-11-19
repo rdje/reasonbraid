@@ -43,6 +43,15 @@ modified. Changes select the prune request/setup/outcome, remove unused
 unselected fixture fields/constants, add Serialize/structured observation and
 elide three known redundant path borrows. No request/assertion is weakened.
 
+Both setup modes now also exercise their shared actual output writer. Raw and
+published diffs and the84-name expected-result map stay in the ignored private
+workspace; the published26036 bytes match the original, and six further Git
+states verify the generated patch. Projection custody is nested in the outer
+receipt, which stays unqualified if writing fails. Historical no-argument
+initializers route these outputs under target/peer_prune_r0757 and preserve
+all named-base/native prerequisites. Existing tracked oracle inputs await
+separate .3.2.4 classification. No fresh full native replay is established.
+
 The formatted temporary module is24646B/SHA256
 `5562cea422d6786227bda5b096229d329c35b67c75e6aba3991ec6a3a99fbc5f`.
 The historical26036B narrowed archive has SHA256

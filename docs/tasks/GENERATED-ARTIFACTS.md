@@ -537,12 +537,44 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: permanent archive absence through actual maintained source-only entry points; current docs/ignore rules and parent/frontier agree; no unavailable historical replay claim.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3.3.10`
-  Status: `pending`
-  Goal: adjudication: Recover DOC0305 adjudication source/registration and repair adjudication_baseline, adjudication_repair_prepare/pg and adjudication_replay_controls; preserve authored experiment/oracle inputs and honest native limits. Split actual closure before edits if necessary.
+  Status: `active`
+  Goal: adjudication: Recover DOC0305 source/registration and migrate baseline/sealer, repair preparation/PG, replay controls and adjacent/reference archive custody; preserve authored experiment/oracle inputs and honest native limits. Split actual closure before edits if necessary.
   Acceptance: exact source-driven cold regeneration/mechanics with stored diff
     absent; unique authored inputs preserved, active consumers no longer read
     generated patch blobs, affected controls pass and native replay limits remain
     explicit in current book/canonical instructions.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.3.10.1`
+  Status: `done`
+  Goal: Recover the unchanged629-line R0759 adjudication prefix against DOC0304 and reproduce the original seven-character Git index headers. Retain the archive until consumers migrate.
+  Acceptance: archive-absent exact raw/published bytes and complete six-state source mechanics; focused boundary/header controls and current usage/limits.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.3.10.2`
+  Status: `pending`
+  Goal: Route adjudication_baseline's actual patch writer and all baseline/sealer archive readers through fresh ignored custody; exercise writing through source-only projection without old native banks.
+  Acceptance: actual CLI reproduces original patch/module with archive absent; archive path/pin guards and existing source/mechanics checks remain strict; full replay prerequisites remain honest.
+  Defect: P1 owned/fix here — baseline prepare still writes the generated narrow patch beneath docs and its native stages/sealer use the fixed source path.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.3.10.3`
+  Status: `pending`
+  Goal: Regenerate repair preparation's original archive/payload and migrate the repair PG worker to checked bank archive custody; add current archive-only preparation while retaining all native prerequisite guards and collector equivalence.
+  Acceptance: actual source-only preparation/worker preflight and negative custody controls pass without old patch; no PG launch or unavailable old-bank replay claim; CLI usage refuses cleanly.
+  Defect: P2 owned/fix here — repair PG dispatch indexes sys.argv[1] directly and dictionary-selects unknown modes; reproduce its unhandled usage failure before replacing dispatch.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.3.10.4`
+  Status: `pending`
+  Goal: Replace adjudication_replay_controls' fixed stored archive with regenerated original source and expose scoped current copied replay controls while preserving its post-native prerequisite boundary.
+  Acceptance: actual current source/control mode preserves positive plus wrong-order/missing-module/malformed-hunk refusals and original source identities; no fresh native PG claim.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.3.10.5`
+  Status: `pending`
+  Goal: Migrate adjudication_adjacent_prepare and adjudication_reference_prepare specific adjudication-archive verification in their generic Git/source loops to regenerated target custody and expose scoped source preparation.
+  Acceptance: source-only actual entry and checked bank metadata controls pass without old archive; other21 historical archives/native/reference prerequisites remain explicit and strict.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.3.10.6`
+  Status: `pending`
+  Goal: Remove/ignore the adjudication archive after its specific producer/readers migrate and close the administrative archive family.
+  Acceptance: permanently absent artifact through maintained scoped entry points, authored controls preserved and current book/canonical/index/resume alignment; other historical restoration remains explicitly owned.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3.4`
   Status: `pending`
@@ -569,6 +601,10 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Status: `pending`
   Goal: classify historical expected-result JSON by its actual author/producer,
     retain hand-authored oracles and migrate derived result outputs/consumers.
+  Defect: P1 scheduled here before publication — adjudication_repair_fixture writes
+    its generated94-name expected map beneath docs; repair PG seal reads that
+    fixed source-path map. Classify the oracle and migrate the actual writer and
+    reader together. The archive family .3.2.3.3.10 preserves source custody first.
   Acceptance: producer-backed classification prevents deleting unique oracle data;
     removed outputs have source recipes and focused falsifier controls.
 
@@ -677,7 +713,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.3.2.3.3.10` | `pending` | Inspect/split the narrowed adjudication archive and current consumer closure before edits. |
+| 1 | `GENERATED-ARTIFACTS.3.2.3.3.10.2` | `pending` | Migrate the adjudication baseline writer/sealer and archive readers to guarded target custody. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -1337,3 +1373,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION / FOCUSED CHECK** — actual seven canonical CLIs with old archive permanently absent all consume0: direct recipe, both setup --source-only variants, identity --from-git, repair preparation --source-only, adjacent preparation --source-only and adjacent freezer --source-only. Each reproduces all26036 bytes SHA256b943b62f1fe6c56ff02c361ec5acb9c7ee59bcc29c6791c02c4b60b81875c760 equal to the HEAD-verified original. All54 actual Git exits0 (two setup paths each verify six original and six output states; five other paths each six). Both rustfmt exits0, both setup84-name maps remain exact, identity refuses8 faults, and freezer's23635-byte plan remains exact. The archive stays absent after every command. Complete actual commands/results/receipts: target/prune-archive-removal-4kfipbuo/native.json and the seven labeled receipts/logs. No implementation edit follows these checks.
 - [x] **LOCKSTEP / CUSTODY** — tree/index and MEMORY advance to .3.2.3.3.10 pending actual dependency inspection/splitting. Four remaining tracked patches are adjudication, prune-window, fcntl reference and retry-clock. All regenerated outputs/receipts/logs stay ignored on this volume. No memory-intensive job, PG, VM or provider work; all own children consumed. Mandatory staged review/artifact/hooks/brief-clear boundary precedes adjudication work.
 - Commit: REASONBRAID-POLICY-0045 (leaf GENERATED-ARTIFACTS.3.2.3.3.9.6).
+
+
+## Change record — GENERATED-ARTIFACTS.3.2.3.3.10.1
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0046 | Recover the original adjudication prefix and historical Git index width
+- Behavior: Split the actual baseline/sealer, repair capture/PG, replay and adjacent/reference archive closure into six leaves before code edits. Recover all629 original R0759 prefix lines against DOC0304 registration source, retaining original structured observations and desired race assertions. Reproduce original seven-character index headers through a guarded formatting callback. Current book/canonical usage exposes the direct recipe; retain the archive until consumers migrate.
+- Limits: Source/archive mechanics only; no Rust compilation, PostgreSQL, production mutation or new full historical replay. Original89 passes/two desired failures and repaired94 results remain historical. Archive remains unchanged until .10.2 through .10.6 complete. Other historical retrieval/build restoration remains .3.2.5/.4.1; repair fixture's separate source-path expected-map writer/PG reader is P1 scheduled under .3.2.4 classification. No publication/history rewrite.
+- Documentation: current
+- [x] **REPRODUCE / ROOT CAUSE** — all23758 original module bytes are an unchanged authored R0759 prefix before the unique Shared-holder helper. Named original c77b0cd2 is DOC0304; repair capture aa553522 is DOC0305. Original publisher uses seven-character Git indexes while the shared source driver deliberately emits eight; preserve payload and reduce only the known two native header pairs. Baseline writer still emits the patch under docs, repair/PG/replay use fixed source paths, and adjacent/reference loops verify every archive through Git; their specific migrations are owned before edits. The separate fixture94-name map still writes beneath docs and is scheduled with its reader under .3.2.4.
+- [x] **FIX / ADDRESSED** — admin_adjudication_recipe.py guards the exact later helper boundary, recovers the original four orders and appends the baseline module registration against named DOC0304. historical_index_width accepts only the original main/new-module headers and exact eight-character native index shape, reducing only index abbreviations. Six complete standalone states verify all resulting source bytes/file extent, including deletion/recreation. Keep the old archive unchanged while consumers migrate and document current fresh ignored usage and native limits.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical check_script_controls --run test_admin_adjudication_recipe.py consumes0/three tests OK:629-line23758B full golden fingerprint/four orders/structured observations/open-attempt assertion, missing/ambiguous boundary refusals and header-width-only payload/context preservation with malformed/preformatted index refusals. Actual canonical recipe CLI with archive physically absent consumes0: all25267 published bytes SHA256b34388a7a4c991f07f1f70e0d346e99ca2e138217f6afaaf32b6b9b347d93ff0 equal the HEAD-verified original; raw25268B SHA25693a64589416d7fd159a218d1d087c45f686fcf6a3db9628465783e34d6f4a7c0 retains one extra blank context space. All six native Git exits0 verify complete original/expanded suite and23758B module SHA256f02c832f57957be552c7a230dbf4d89b36836f0f99f0e5b209dd56aaf658055c. Restore the existing archive byte-exact after this cold check. Complete actual commands/results/receipts: target/adjudication-recipe-migration-vk6rqtrw/native.json and baseline.json. No implementation edit follows these checks.
+- [x] **LOCKSTEP / CUSTODY** — tree/index and MEMORY advance to .3.2.3.3.10.2. Old archive/expectation inputs stay unchanged; all new source/output/receipts/logs remain ignored on this volume. No memory-intensive job, PG, VM or provider work; all own children consumed. Mandatory staged review/artifact/hooks/brief-clear boundary precedes baseline writer/sealer migration.
+- Commit: REASONBRAID-POLICY-0046 (leaf GENERATED-ARTIFACTS.3.2.3.3.10.1).

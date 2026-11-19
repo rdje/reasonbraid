@@ -14,6 +14,25 @@ The snapshot's budget collections are restricted to an otherwise unused
 fixture thread identifier and are empty. They qualify those bounded collections,
 not global accounting or a real work reservation for this stored attempt.
 
+Recover the original narrowed module and patch directly from authored R0759:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/admin_adjudication_recipe.py target/FRESH-adjudication-recipe/baseline.patch
+```
+
+The recipe retains the unchanged 629-line prefix before later Shared-holder
+controls and appends its registration to named DOC0304 source. It reproduces
+all 25,267 published patch bytes, including the original seven-character Git
+indexes and blank-context normalization. Six complete standalone Git states
+verify source bytes and file extent, including module removal/recreation.
+Fresh ignored patch/receipt paths refuse overwrite. This qualifies source and
+archive mechanics only; no Rust compilation, PostgreSQL or fresh historical
+native replay is established. The old archive is temporarily retained until
+its consumers migrate under GENERATED-ARTIFACTS.3.2.3.3.10.2 through .10.6.
+The recipe does not read it.
+
+Alternatively, prepare through the original broad-source projection:
+
 The original R0747 program now regenerates from authored sources instead of
 reading its broad-node archive. Prepare the adjudication-only source:
 

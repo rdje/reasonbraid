@@ -35,6 +35,15 @@ The budget queries cover only an otherwise unused fixture thread and yield
 empty collections; their equality does not qualify global accounting or a real
 work reservation for this stored attempt.
 
+The exact original narrowed source now also regenerates directly with
+`admin_adjudication_recipe.py`; current command and prerequisites are in
+`docs/tasks/artifacts/peer-collab/adjudication-baseline.md`. The 629-line R0759
+prefix is unchanged before later Shared-holder controls. Registration against
+DOC0304 and guarded seven-character index formatting reproduce all 25,267
+published bytes with the old archive absent; all six complete Git states pass.
+This qualifies source/archive mechanics only. The old archive remains until
+its consumers migrate under GENERATED-ARTIFACTS.3.2.3.3.10.
+
 The original R0747 program now regenerates from authored sources without
 reading its broad archive. Current source preparation:
 

@@ -1894,7 +1894,19 @@ receipt/actor/grant/parent/clock bindings and exact operator-row changes.
 The original source retains only A's Shared target scope; the caller repair
 follows in `PEER-COLLAB.4.3.2.2.2.3.20.6.4.5.2`.
 
-Prepare those four original controls without a stored broad-node patch:
+Regenerate the original 629-line module and 25,267-byte published patch directly:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/admin_adjudication_recipe.py target/FRESH-adjudication-recipe/baseline.patch
+```
+
+The R0759 authored prefix is unchanged before later Shared-holder controls.
+The recipe uses DOC0304 registration source, reproduces the original seven-
+character Git indexes and checks six complete source/file states. It needs no
+stored archive and qualifies source/mechanics only, with no new Rust or
+PostgreSQL result. The old archive stays temporarily while consumers migrate.
+
+Alternatively, prepare through the original broad-source projection:
 
 ```bash
 python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/adjudication_baseline.py --source-only target/FRESH-adjudication-source/source.json

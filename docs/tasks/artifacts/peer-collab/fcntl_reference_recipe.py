@@ -24,7 +24,7 @@ EXPECTED = {
 }
 PUBLISHED = {'bytes': 7830, 'sha256': '2751162e6a0b477166f2a9286b515688fa943a3c6b39d0bf9e175cb235b1b5a7'}
 SOURCE_FILES = (ART + 'fcntl_reference_recipe.py', ART + 'historical_patch_support.py',
-                ART + 'pg_preparation_profiles_inputs.py', 'scripts/project_env.py',
+                ART + 'pg_preparation_profiles_inputs.py', '.githooks/check_source_reviews.py', 'scripts/project_env.py',
                 *(INPUTS + name for name in EXPECTED))
 
 

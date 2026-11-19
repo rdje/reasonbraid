@@ -1609,7 +1609,8 @@ child and LLDB reader. The recipe checks their full fingerprints, parses their
 ASTs without execution and regenerates all 7,830 historical diff bytes. It omits
 exactly three new-file index headers to match the published convention.
 Six complete public Git states check file extent, bytes and removal/recreation;
-seven current producer fingerprints must remain unchanged. Generated images,
+eight current producer fingerprints must remain unchanged, including the
+source-review module loaded by the output-path helper. Generated images,
 patches, streams and fresh JSON receipts stay ignored under target. Existing
 outputs refuse overwrite and failures remain unqualified. The old generated
 archive awaits its separately owned removal leaf.

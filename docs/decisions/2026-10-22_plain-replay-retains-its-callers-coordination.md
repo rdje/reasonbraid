@@ -184,8 +184,9 @@ preserved before dropping derived framing. The source-only
 fcntl_reference_recipe.py reconstructs all7830 patch bytes (SHA256
 2751162e6a0b477166f2a9286b515688fa943a3c6b39d0bf9e175cb235b1b5a7),
 parses all three ASTs and verifies six complete public Git source states without
-reading the old archive or executing another probe. It checks unchanged producer
-fingerprints, requires fresh ignored target output/receipt and retains failure
+reading the old archive or executing another probe. It checks eight unchanged
+producer fingerprints, including the output helper's loaded source-review module,
+requires fresh ignored target output/receipt and retains failure
 unqualified. Original failed lifecycle and all earlier observations remain
 unchanged under target/peer_plain_replay_r0753/. The remaining generated archive
 removal is GENERATED-ARTIFACTS.3.2.3.5.2. Current source commands/limits are in

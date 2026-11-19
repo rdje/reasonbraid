@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import sys
 import tempfile
+from types import ModuleType
 import unittest
 from unittest.mock import patch
 
@@ -24,7 +25,7 @@ class FcntlReferenceRecipeControls(unittest.TestCase):
             self.assertTrue(receipt['qualified'])
             self.assertEqual(receipt['before'], {})
             self.assertEqual(len(receipt['after']), 3)
-            self.assertEqual(len(receipt['producer_inputs']), 7)
+            self.assertEqual(len(receipt['producer_inputs']), 8)
             self.assertEqual(recipe.pin(output.read_bytes()), recipe.PUBLISHED)
             self.assertEqual([row['returncode'] for row in receipt['mechanics']], [0] * 6)
             work = ROOT / receipt['work']
@@ -84,12 +85,33 @@ class FcntlReferenceRecipeControls(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir=ROOT / 'target', prefix='fcntl-producer-failure-') as name:
             output = Path(name) / 'reference.patch'
             current = recipe.producer_inputs(ROOT)
-            with patch.object(recipe, 'producer_inputs', side_effect=[current, {}]), \
+            changed = {name: dict(expected) for name, expected in current.items()}
+            changed['.githooks/check_source_reviews.py']['sha256'] = '0' * 64
+            with patch.object(recipe, 'producer_inputs', side_effect=[current, changed]), \
                     self.assertRaisesRegex(ValueError, 'producers changed'):
                 recipe.generate(ROOT, output.relative_to(ROOT))
             receipt = json.loads(output.with_suffix('.json').read_text())
             self.assertFalse(receipt['qualified'])
             self.assertEqual([row['returncode'] for row in receipt['mechanics']], [0] * 6)
+
+    def test_loaded_owned_dependencies_are_all_fingerprinted(self):
+        loaded = set()
+        pending = [recipe]
+        while pending:
+            module = pending.pop()
+            path = Path(module.__file__).resolve()
+            if not path.is_relative_to(ROOT):
+                continue
+            name = path.relative_to(ROOT).as_posix()
+            if name in loaded:
+                continue
+            loaded.add(name)
+            for value in vars(module).values():
+                dependency = value if isinstance(value, ModuleType) else sys.modules.get(getattr(value, '__module__', ''))
+                if dependency is not None and getattr(dependency, '__file__', None):
+                    pending.append(dependency)
+        self.assertIn('.githooks/check_source_reviews.py', loaded)
+        self.assertFalse(loaded - set(recipe.producer_inputs(ROOT)))
 
     def test_command_reports_saved_receipt_and_bad_usage_is_two(self):
         with patch.object(recipe, 'generate', return_value={'qualified': True}) as generate, \

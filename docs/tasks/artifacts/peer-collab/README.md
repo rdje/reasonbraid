@@ -921,7 +921,7 @@ python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/fc
 ```
 
 The saved reference.json receipt and matching JSON stdout identify all three
-full inputs, seven unchanged current producers and six successful public Git
+full inputs, eight unchanged current producers and six successful public Git
 check/apply/reverse/reapply states. AST parsing runs without importing or executing
 any diagnostic program. The recipe restores the historical omission of exactly
 three new-file index headers and reproduces all7830 bytes, SHA256

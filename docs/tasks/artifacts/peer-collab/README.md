@@ -989,16 +989,35 @@ the consumed tool status, output pins and scope; preserve the original baseline.
 
 ## Possible-duplicate replay original baseline (DOC-0293)
 
-`admin_duplicate_replay_retirement_baseline.patch` is28981B/SHA256
-`893e1f2e1933e3e7f9746708f795e5c92addee1d8f42da203658f00f383c47a3`.
-Its named original is e2bed34c3f3ff0893ad52aa78b150758d97d24c0. It adds only
-four temporary cases from the immutable R0747 producer; no production code is
-patched. From that original, public `git apply --check`/apply and
-`git apply --reverse --check`/reverse preserve the complete source. Run the
-ordinary `RB_DEMO=0 bash scripts/run_pg_tests.sh administrative_effects`.
-The original intentionally returns101:75 passes and exactly two desired races,
-with all73 prior names passing and no ignored/filtered cases. Preserve that
-failure instead of treating reproduction as repaired behavior.
+Named original: e2bed34c3f3ff0893ad52aa78b150758d97d24c0. Recover the original
+experiment and its narrow source-preservation check without a stored diff:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/admin_duplicate_replay_recipe.py target/FRESH-duplicate-replay/baseline.patch
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/duplicate_replay_source_identity.py --from-git target/FRESH-duplicate-replay/source.json
+```
+
+The authored R0756 source preserves the four original cases. The recipe excludes
+later Shared-holder controls and restores only the three redundant borrows
+removed at promotion, recovering all 723 lines/27,391 bytes. The exact 28,981-byte
+published diff reproduces, SHA256
+`893e1f2e1933e3e7f9746708f795e5c92addee1d8f42da203658f00f383c47a3`;
+raw 28,982 bytes retain one extra context space. Six standalone Git operations
+verify the complete suite/module states and deletion/recreation.
+
+The checker uses regenerated controls for the named DOC0293/R0756 source pair,
+keeps the 8,717-byte body and 27,391/27,388-byte original/promoted prefixes exact,
+and refuses all eight copied-source faults. Its no-argument current-checkout
+mode remains scoped to R0756; later changes refuse. Failed source checks remain
+unqualified despite successful mechanics; existing receipts refuse overwrite.
+The archive is untracked/ignored. Neither command compiles Rust, runs PostgreSQL,
+mutates production source or qualifies later code. Fresh native results require
+separately owned historical build/schema setup.
+
+The original native run intentionally consumed101:75 passes/two desired races,
+all73 prior names passing, no ignored/filtered cases. Its existing native
+qualification and the repaired ordinary suite remain distinct from these
+source-only receipts.
 
 `duplicate_replay_baseline_expected_results.json` freezes all77 original
 outcomes. `duplicate_replay_readbacks.py` checks the four structured snapshots,

@@ -1637,9 +1637,23 @@ prior named outcomes unchanged. Nine adjacent PostgreSQL suites also pass all
 checks on the same recorded source inputs. Their successful temporary database
 is removed, with process and socket closure verified.
 
+Recover the original possible-duplicate controls and their source check:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/admin_duplicate_replay_recipe.py target/FRESH-duplicate-replay/baseline.patch
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/duplicate_replay_source_identity.py --from-git target/FRESH-duplicate-replay/source.json
+```
+
+The recipe restores only three historical borrow operators and reproduces all
+28,981 published diff bytes with six complete Git states. The checker compares
+the named DOC0293/R0756 source pair, preserving the 8,717-byte body and both
+original/promoted prefixes while refusing eight copied-source faults. The
+archive is untracked; ignored receipts qualify historical source/mechanics,
+with no new Rust/PostgreSQL result or qualification of later retry changes.
+
 The fixture uses a finite ceiling and explicitly marks one stored reservation
 as an unknown outcome. It invokes no provider or node journal and establishes
-no billing result. Reproduction, immutable producer, source and native closure:
+no billing result. Reproduction, original source and native closure:
 `docs/decisions/2026-10-23_possible-duplicate-replay-caller-coordination.md`.
 
 R0770 changes the retry identity after that recorded R0756 qualification:

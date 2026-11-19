@@ -16,7 +16,7 @@ answers:
 
 ## Scope and original premise
 
-R0747's immutable seven-kind producer already establishes this writer's two
+R0747's original seven-kind baseline already establishes this writer's two
 retirement races. This checkpoint specializes only its DuplicateReplay arm to
 the current original, without production edits. Public Human/Role enrollment
 and trusted grant issuance give B's actual role finite A TenantAdmin authority
@@ -36,11 +36,12 @@ node journal, actual dispatch, measured charge or billing outcome.
 
 ## Source and producer mechanics
 
-The published R0747 producer remains42614B/SHA256
+The original R0747 published fingerprint remains42614B/SHA256
 `8913820bcd82f5e82d75adfd8b7d3fe639ca825796cd349813b99b9511f52ac4`.
-Four actual public Git apply/reverse operations reconstruct its40715B module
+Its source now regenerates through admin_node_recipe.py. The original four
+public Git apply/reverse operations reconstructed its40715B module
 against its named72970085 original in an exclusive same-project proof
-directory, then restore that copied base. No nested or foreign Git repository
+directory, then restored that copied base. No nested or foreign Git repository
 is created or modified.
 
 The specialization preserves17 common function/type bodies exactly. It selects
@@ -52,14 +53,33 @@ its bank records its exact hash. The original post-guard decision/reservation
 body is8717B/SHA256
 `c77ac937d8a736fd24589e03f137fcc4446d4caa5c0ba65da41ee31dea5d3ebf`.
 
-The narrowed published producer is
-docs/tasks/artifacts/peer-collab/admin_duplicate_replay_retirement_baseline.patch,
-28981B/SHA256
+The generated narrowed diff is untracked. Recover the exact original experiment
+and verify its historical preservation contract:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/admin_duplicate_replay_recipe.py target/FRESH-duplicate-replay/baseline.patch
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/duplicate_replay_source_identity.py --from-git target/FRESH-duplicate-replay/source.json
+```
+
+The recipe derives all 723 original lines from authored R0756, excludes later
+Shared-holder helpers/controls, and restores exactly three redundant request
+borrows removed at promotion. The original 27,391-byte source and 27,388-byte
+promoted prefix remain distinct. Against DOC0292, cold generation with the
+archive absent reproduces all 28,981 published bytes, SHA256
 `893e1f2e1933e3e7f9746708f795e5c92addee1d8f42da203658f00f383c47a3`.
-Four pre-run copied-source operations qualify its replay. After the native run,
-six public reverse/reapply/reverse operations restore all507 original inputs,
-reconstruct the exact508-input candidate, then restore the original again.
-The temporary module is absent and all18 prior archived producers are exact.
+The raw 28,982-byte form has one additional blank context space. Six standalone
+Git operations verify complete source/extent states, including deletion/recreation.
+
+The checker now uses regenerated controls and compares the named DOC0293/R0756
+own-source pair in explicit --from-git mode. It preserves the 8,717-byte body,
+all surrounding source boundaries, exact original/promoted prefixes and the
+existing eight copied-source faults. No arguments retains the current-checkout
+check for the R0756 checkpoint; later sibling/retry changes deliberately refuse.
+Fresh ignored receipts pin source/reconstruction inputs; a failed source check
+cannot qualify merely because Git mechanics succeeded. These commands compile
+no Rust, run no PostgreSQL, mutate no production source and qualify no later
+production code. Fresh native replay requires separately owned historical
+build/schema setup. The original native observations below remain historical.
 
 Prototype diagnostic errors are retained separately: Python's absolute temporary
 path was invalid for Git's directory prefix; a local variable shadowed re; an
@@ -140,11 +160,13 @@ two unsafe states as the same desired-contract refusals.
 | Queued behind A; B retires first | A403 after the actual guard wait, with no receipt or target/ledger change. |
 | A admitted and held at its effect INSERT | B waits on A's retained caller guard; A200 commits before B retirement can complete. |
 
-The checkpoint source checker reconstructs the original through four public
-Git operations, verifies all surrounding siblings/API handler/exports plus the
-8717B body and original27391B prefix, and refuses eight copied-source mutations.
-The final source checker additionally normalizes exactly the three declared
-borrow sites when comparing the27388B promoted prefix. Six
+The source checker preserves the narrow sibling/API/exports/body predicates
+and eight copied-source faults. Its maintained invocation above now regenerates
+controls and checks the named DOC0293/R0756 pair, keeping the8717B body,
+27391B original prefix and exactly three borrow elisions for the27388B promoted
+prefix. The originally qualified four archive-based Git operations remain
+historical; current receipts retain six regenerated-source operations instead.
+Neither source-check mode promotes a new native result. Six
 copied-output faults also refuse through the unchanged reader; neither set is
 additional native tests. All508 source/runtime inputs and19 historical producers
 remain exact. The separate repaired fixture freezes80 names; the original77

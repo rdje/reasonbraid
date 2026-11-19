@@ -1,36 +1,34 @@
-"""Check R0756 source preservation against DOC-0293, not a live-suite gate.
+"""Check the narrow R0756 source-preservation contract without a stored patch.
 
-Run with Python -B from the R0756 checkout. Later sibling repairs intentionally
-change this checkpoint's inputs. Public Git applies the original producer only
-inside an exclusively created, repository-local proof directory.
+No arguments checks the current checkout against DOC0293, intended only at the
+R0756 checkpoint. --from-git checks that named original/repaired pair today.
+Neither mode compiles Rust, runs PostgreSQL or qualifies later sibling repairs.
 """
 from pathlib import Path
 import hashlib
 import json
 import subprocess
 import tempfile
+import sys
+
+import admin_duplicate_replay_recipe as recipe
+from pg_preparation_profiles_inputs import output_path
 
 
 ROOT = Path(__file__).resolve().parents[4]
-BASE = "659375f8a05959c8b39784a7d67066164bb64949"
+ORIGINAL_UNIT = "REASONBRAID-DOC-0293"
+REPAIRED_UNIT = "REASONBRAID-REPAIR-0756"
 NODE = "crates/reasonbraid-server/src/authority/node_admin.rs"
 API = "crates/reasonbraid-server/src/api.rs"
 AUTHORITY = "crates/reasonbraid-server/src/authority.rs"
 MAIN = "crates/reasonbraid-server/tests/administrative_effects.rs"
 CONTROLS = "crates/reasonbraid-server/tests/support/admin_duplicate_replay_retirement.rs"
-ARCHIVE = "docs/tasks/artifacts/peer-collab/admin_duplicate_replay_retirement_baseline.patch"
 FUNCTION = b"pub(crate) async fn replay_command_with_possible_duplicate_in_one_transaction("
 NOW = b"            let at = tx.database_now().await?;"
 
 
 def pin(data):
     return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
-
-
-def git_blob(path):
-    return subprocess.check_output(
-        ["git", "show", f"{BASE}:{path}"], cwd=ROOT,
-    )
 
 
 def check(original, current, expected_main, original_controls):
@@ -88,36 +86,18 @@ def check(original, current, expected_main, original_controls):
             "promoted_four_cases": pin(promoted_controls), "borrow_operators_removed": 3}
 
 
-def main():
-    original = {name: git_blob(name) for name in (NODE, API, AUTHORITY, MAIN)}
-    current = {name: (ROOT / name).read_bytes() for name in (*original, CONTROLS)}
-    archive = git_blob(ARCHIVE)
-    parent = ROOT / "target/peer_duplicate_replay_r0756/repair/final"
-    parent.mkdir(parents=True, exist_ok=True)
-    assert parent.resolve().is_relative_to(ROOT)
-    assert parent.stat().st_dev == ROOT.stat().st_dev
-    proof = Path(tempfile.mkdtemp(prefix="git-source-proof-", dir=parent))
-    copied_main = proof / MAIN
-    copied_main.parent.mkdir(parents=True)
-    copied_main.write_bytes(original[MAIN])
-    patch = proof / "original.patch"
-    patch.write_bytes(archive)
-    commands = []
+def source_pair(root, from_git):
+    base = recipe.driver.resolve(root, ORIGINAL_UNIT)
+    original_source = recipe.driver.GitSources(root, base)
+    original = {name: original_source.read(name) for name in (NODE, API, AUTHORITY, MAIN)}
+    repaired = recipe.driver.resolve(root, REPAIRED_UNIT)
+    candidate_source = recipe.driver.GitSources(root, repaired)
+    current = {name: candidate_source.read(name) if from_git else (root / name).read_bytes()
+               for name in (*original, CONTROLS)}
+    return original, current, base, repaired if from_git else None, candidate_source.read(CONTROLS)
 
-    def apply(*options):
-        argv = ["git", "apply", f"--directory={proof.relative_to(ROOT)}",
-                *options, str(patch.relative_to(ROOT))]
-        result = subprocess.run(argv, cwd=ROOT, capture_output=True)
-        commands.append({"argv": argv, "exit": result.returncode,
-                         "stdout": result.stdout.decode(), "stderr": result.stderr.decode()})
-        (proof / "commands.json").write_text(json.dumps(commands, indent=2) + "\n")
-        assert result.returncode == 0, commands[-1]
 
-    apply("--check")
-    apply()
-    expected_main = copied_main.read_bytes()
-    original_controls = (proof / CONTROLS).read_bytes()
-    (proof / "original_four_cases.rs").write_bytes(original_controls)
+def check_with_faults(original, current, expected_main, original_controls):
     facts = check(original, current, expected_main, original_controls)
     positions = {
         "preceding_sibling": (NODE, 0),
@@ -141,21 +121,61 @@ def main():
             refused.append(label)
         else:
             raise AssertionError(f"copied-source mutant was not refused: {label}")
-    apply("--reverse", "--check")
-    apply("--reverse")
-    assert copied_main.read_bytes() == original[MAIN]
-    assert not (proof / CONTROLS).exists()
-    report = {
-        "base": BASE, "facts": facts, "archive": pin(archive),
-        "current_inputs": {name: pin(data) for name, data in current.items()},
-        "copied_source_mutants_refused": refused, "Git_commands": commands,
-        "proof_directory": str(proof.relative_to(ROOT)),
-        "producer": pin(Path(__file__).read_bytes()),
-        "scope": "source preservation only; copied-source controls are not native tests",
-    }
-    (proof / "verified.json").write_text(json.dumps(report, indent=2) + "\n")
-    print(json.dumps(report))
+    return facts, refused
 
 
-if __name__ == "__main__":
-    main()
+def prepare_report(root, destination=None, *, from_git=False):
+    if destination is None:
+        parent = output_path(root, Path('target/peer_duplicate_replay_r0756/repair/final/source-receipt')).parent
+        work = Path(tempfile.mkdtemp(prefix='git-source-proof-', dir=parent))
+        output = work / 'verified.json'
+    else:
+        output = output_path(root, destination)
+        if output.exists() or output.is_symlink():
+            raise ValueError('fresh source-preservation receipt required')
+        work = Path(tempfile.mkdtemp(prefix='git-source-proof-', dir=output.parent))
+    report = {'qualified': False, 'proof_directory': work.relative_to(root).as_posix(),
+              'mode': 'named historical Git pair' if from_git else 'current checkout',
+              'scope': 'Own source preservation only; copied-source controls are not native tests, '
+                       'and historical Git-pair success qualifies no current production or PostgreSQL result.'}
+    try:
+        original, current, base, repaired, authored = source_pair(root, from_git)
+        report.update(base=base, repaired_revision=repaired,
+                      current_inputs={name: pin(data) for name, data in current.items()},
+                      producer=pin(Path(__file__).read_bytes()))
+        reconstruction = recipe.generate(root, (work / 'original.patch').relative_to(root))
+        report['source_reconstruction'] = reconstruction
+        original_controls = recipe.experiment_source(authored)
+        registration = b'\n#[path = "support/admin_duplicate_replay_retirement.rs"]\nmod admin_duplicate_replay_retirement;\n'
+        expected_main = original[MAIN] + registration
+        assert reconstruction['qualified']
+        assert reconstruction['before'][MAIN] == pin(original[MAIN])
+        assert reconstruction['after'][MAIN] == pin(expected_main)
+        assert reconstruction['after'][CONTROLS] == pin(original_controls)
+        facts, refused = check_with_faults(original, current, expected_main, original_controls)
+        report.update(facts=facts, copied_source_mutants_refused=refused, qualified=True)
+    except (OSError, ValueError, AssertionError, subprocess.SubprocessError) as error:
+        report['error'] = str(error)
+        raise
+    finally:
+        with output.open('x') as stream:
+            json.dump(report, stream, indent=2)
+            stream.write('\n')
+    return report
+
+
+def main(arguments):
+    if arguments and (len(arguments) != 2 or arguments[0] != '--from-git'):
+        print('usage: duplicate_replay_source_identity.py [--from-git target/FRESH/source.json]', file=sys.stderr)
+        return 2
+    try:
+        result = prepare_report(ROOT, Path(arguments[1]) if arguments else None, from_git=bool(arguments))
+        print('Source preservation checked: ' + json.dumps(result['facts'], sort_keys=True))
+    except (OSError, ValueError, AssertionError, subprocess.SubprocessError) as error:
+        print(f'source preservation refused: {error}', file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main(sys.argv[1:]))

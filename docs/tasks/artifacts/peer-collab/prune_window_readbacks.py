@@ -171,17 +171,7 @@ def completed(result, tool, raw, outer, expected):
     return native(raw, expected)
 
 
-def main():
-    bank = json.loads((OUT / ('inputs_qualified.json' if (OUT / 'inputs_qualified.json').exists() else 'inputs.json')).read_text())
-    expected = json.loads((ROOT / 'docs/tasks/artifacts/peer-collab/prune_window_expected.json').read_text())
-    result = json.loads((OUT / 'result.json').read_text())
-    tool = json.loads((OUT / 'driver_tool_result.json').read_text())
-    started = json.loads((OUT / 'started.json').read_text())
-    assert started['driver_source'] == bank['producers']['docs/tasks/artifacts/peer-collab/prune_window_run.py']
-    raw, outer = ((OUT / name).read_bytes() for name in ('command-1.log', 'pg.log'))
-    for field in ('inputs', 'producers', 'historical_producers'):
-        for name, value in bank[field].items():
-            assert pin((ROOT / name).read_bytes()) == value, name
+def run_controls(result, tool, raw, outer, expected):
     parsed = completed(result, tool, raw, outer, expected)
     faults = []
     for label in ('quarantine', 'source_epoch', 'receipt', 'effect', 'recovery', 'duration_premise', 'transport_timeout'):
@@ -221,9 +211,43 @@ def main():
                   cases=CASES, backends=[row['backend'] for row in parsed['rows']],
                   copied_faults=faults, reader=pin(Path(__file__).read_bytes()),
                   scope='seven stored-acknowledgement HTTP windows and recovery; no node/provider/billing execution')
+    return report
+
+
+def legacy_main():
+    bank = json.loads((OUT / ('inputs_qualified.json' if (OUT / 'inputs_qualified.json').exists() else 'inputs.json')).read_text())
+    expected = json.loads((ROOT / 'docs/tasks/artifacts/peer-collab/prune_window_expected.json').read_text())
+    result = json.loads((OUT / 'result.json').read_text())
+    tool = json.loads((OUT / 'driver_tool_result.json').read_text())
+    started = json.loads((OUT / 'started.json').read_text())
+    assert started['driver_source'] == bank['producers']['docs/tasks/artifacts/peer-collab/prune_window_run.py']
+    raw, outer = ((OUT / name).read_bytes() for name in ('command-1.log', 'pg.log'))
+    for field in ('inputs', 'producers', 'historical_producers'):
+        for name, value in bank[field].items():
+            assert pin((ROOT / name).read_bytes()) == value, name
+    report = run_controls(result, tool, raw, outer, expected)
     (OUT / 'verified.json').write_text(json.dumps(report, indent=2) + '\n')
     print(json.dumps({key: value for key, value in report.items() if key not in ('backends', 'named_results')}, indent=2))
 
 
+def main(arguments=None):
+    import argparse
+    import subprocess
+    import sys
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--retained-controls', metavar='target/FRESH/source.json')
+    args = parser.parse_args(arguments)
+    if args.retained_controls:
+        import prune_window_retained_custody as custody
+        try:
+            print(json.dumps(custody.prepare(args.retained_controls), sort_keys=True))
+        except (OSError, ValueError, AssertionError, subprocess.SubprocessError) as error:
+            print(f'retained window controls refused: {error}', file=sys.stderr)
+            return 1
+        return 0
+    legacy_main()
+    return 0
+
+
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())

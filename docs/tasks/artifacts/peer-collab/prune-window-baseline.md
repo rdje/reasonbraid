@@ -87,6 +87,28 @@ The independent reader requires exact named outcomes, state changes and
 case-attributed panic/database diagnostics; a generic failure cannot qualify.
 It also deliberately damages copied state, diagnostic and completion inputs.
 
+Recheck the retained original output through fresh checked expectations:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_window_readbacks.py --retained-controls target/FRESH-prune-window-readbacks/source.json
+```
+
+This derives all19 names and the three authored failures from named DOC0301
+sources and the original fixture, reproducing all1114 expectation bytes without
+the stored catalog. Complete raw/outer/result/tool fingerprints are checked
+before the unchanged seven state/recovery and diagnostic predicates. All15
+copied state/completion/attribution faults must refuse. The complete extracted
+control body and entry bridge are checked against frozen V2; V1/V2 source
+identities remain distinct. Sixteen producer sources and24 total pinned files
+bind the fresh expectation pair, report and canonical receipt. Readback through
+`prune_window_retained_custody.verified()` rechecks that custody and all outcomes.
+Existing destinations refuse overwrite; failures stay unqualified. The receipt
+records `native_qualification:false`. No PG/compiler, observer mutation, native
+closure or full historical join runs, and old banks/reports remain immutable.
+The default historical reader still requires its original current-source bank;
+checkpoint/collector/observer/final catalog migration is separately owned before
+catalog removal.
+
 Close checks actual stopped-fixture ownership, sampled identities, socket closure
 and positive visibility controls. It preserves failure evidence. Restore uses the
 public archive inverse and checks every original input and absent temporary module.

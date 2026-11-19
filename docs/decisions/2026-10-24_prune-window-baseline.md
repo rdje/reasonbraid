@@ -89,6 +89,19 @@ Tracked instruments and cold replay:
 `docs/tasks/artifacts/peer-collab/prune-window-baseline.md`.
 Generated custody: `target/peer_prune_window_r0758/original/`.
 
+The maintained reader now also exposes --retained-controls into a fresh ignored
+target receipt. Checked named DOC0301/fixture expectations reproduce19 names,
+three authored failures and1114 bytes. It authenticates complete raw/outer/
+result/tool inputs before all seven original states/recoveries and15 copied
+faults. A complete source bridge preserves frozen V2 predicates and the full
+extracted controls/entry, while keeping historical V1/V2 identities distinct.
+Sixteen producer sources/24 total files bind expectation data/pair, fresh report
+and canonical self; readback rechecks all outcomes. Old banks/reports stay
+immutable. This is retained reader verification only, native_qualification:false,
+with no new compiler/PG/native/closure/full historical join. Default native-bank
+and downstream catalog migrations remain separately owned before removal.
+Current command and required retained custody are in the baseline guide.
+
 ## Actual result and remaining work
 
 The consumed native tool22690/public runner both return101 with no collector

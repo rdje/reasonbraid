@@ -2074,6 +2074,24 @@ Invalid/conflicting usage exits 2 without a traceback. Original input/native
 prerequisites and historical observer/publication joins remain separately owned;
 this establishes no full seal, Rust/PG result or native-bank replay.
 
+Recheck the retained original cases without a native replay:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_window_readbacks.py --retained-controls target/FRESH-prune-window-readbacks/source.json
+```
+
+The reader derives19 expected outcomes with the three original failure judgments
+from authored source, without reading the stored catalog. It requires complete
+raw, outer, result and actual tool identities, all seven original state/recovery
+and diagnostic predicates, and fifteen copied refusals. The whole control body
+and entry bridge are checked against frozen V2, keeping V1/V2 identities distinct.
+A fresh receipt binds16 producer sources/24 files and records
+`native_qualification:false`; readback rechecks the source, pair, report and
+all outcomes. Existing outputs refuse overwrite and failures stay unqualified.
+Old banks/reports remain unchanged. No PG/compiler, observer mutation, closure
+or full historical join follows; native/downstream migration remains separately
+owned before catalog removal. The baseline guide gives required retained inputs.
+
 Normalize the archive into fresh ignored output:
 
 ```bash

@@ -931,9 +931,29 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: actual permanent-absence producer/readback/downstream checks pass with exact6632-byte reproduction, all seven lifetime/Shared readbacks retain their predicates, complete deletion is reviewed and no native/history replay is inferred.
 
 - ID: `GENERATED-ARTIFACTS.3.2.4.4.3.4`
-  Status: `pending`
+  Status: `active`
   Goal: Migrate the original window19-name reader/checkpoint/observer/final provenance to checked window-original source custody, preserving all three authored failures and source/native/closure contracts, then remove the catalog. Split dependency slices before edits.
   Acceptance: actual bounded current consumers and copied source/map/provenance controls pass without the old map, strict original semantics remain and no current historical/native qualification is fabricated.
+
+- ID: `GENERATED-ARTIFACTS.3.2.4.4.3.4.1`
+  Status: `done`
+  Goal: Add fresh original-window retained reader controls with checked window-original19 source custody, preserving all seven state/recovery/diagnostic predicates and all15 copied faults. Keep historical V1/V2 observer source/inverse facts distinct; bind full retained raw/outer/result/tool identities and immutable old banks. The direct map read is in the reader's main(), not an original() function.
+  Acceptance: actual catalog-absent retained entry and focused source/input/map/pair/output/report controls pass, exact1114 bytes/three original failure judgments and all7 states/15 refusals reproduce, old reports/readers/native custody stay unchanged. No compiler/PG/new native/full final join claim.
+
+- ID: `GENERATED-ARTIFACTS.3.2.4.4.3.4.2`
+  Status: `pending`
+  Goal: Migrate original-window checkpoint seal/restore, native collector and reader main to checked target expectation custody and complete producer pins. Preserve original collector body and reader/fault predicates with explicit source bridges; guard before setup/raw/output and keep source modes separate from native qualification.
+  Acceptance: actual bounded source/expectation entries and copied source/pair/bank faults pass catalog-absent; native old banks refuse missing custody before writes, original expected19/three failures remain exact and no historical replay is inferred.
+
+- ID: `GENERATED-ARTIFACTS.3.2.4.4.3.4.3`
+  Status: `pending`
+  Goal: Migrate observer qualifier and final map/provenance reads to checked source custody, retaining exact historical V1/V2/inverse/archive/publication/runtime/closure prerequisites and truthful bounded modes. Preserve the historical in-place observer mutation as a separately gated historical operation; no cold-source mode may renew it.
+  Acceptance: actual maintained bounded consumers and focused map/source/inverse/receipt faults pass without the map; old banks/reports/source images stay immutable, all native guards remain and full historical restoration stays .4.1.
+
+- ID: `GENERATED-ARTIFACTS.3.2.4.4.3.4.4`
+  Status: `pending`
+  Goal: Remove/ignore original window19 after its reader/checkpoint/collector/observer/final consumers close; update the public original command and source/retained examples and close flat-catalog remediation.
+  Acceptance: actual permanent-absence bounded consumers reproduce exact1114 bytes/three judgments and preserve every state/diagnostic/source/native/closure predicate; complete deletion equals independent witnesses and all authored inputs/recipes remain. No fresh native/history qualification.
 
 - ID: `GENERATED-ARTIFACTS.3.2.4.5`
   Status: `done`
@@ -1055,7 +1075,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.3.2.4.4.3.4` | `pending` | Split original window19 reader/checkpoint/observer/final consumer migration before edits; remove the last reviewed catalog only after checked closure. |
+| 1 | `GENERATED-ARTIFACTS.3.2.4.4.3.4.2` | `pending` | Original-window checkpoint/collector/native-reader expectation custody; retained reader16/24 and all7 cases/15 faults pass catalog-absent. Observer/final closure precedes removal. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -2355,3 +2375,15 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION / FOCUSED CHECK** — extract/execute the actual edited guide producer and Python reader body through the canonical launcher, then actual downstream adjudication --source-only with permanent absence. Fresh final run at target/prune-repaired-removal-uanb6blz/final/ consumes0 for all three positive commands. Exact6632B SHA25660cf0ea1193fbad8291cc667d44a105510de10a91c3799c26c43ed3ef3be29e1/87 all-pass names,22/27 full readback and original29-statement collector contract qualify; all seven snapshots/ten faults pass under the three unchanged source hashes and pinned raw. Data, inner receipt, outer receipt and a private damaged raw copy each make the same documented reader consume1 with no success stdout; restore private outputs and reverify. Adjudication26/28 consumes the exact87 pair and reproduces original91 names/verdicts/order,25267-byte patch and six output Git states. All83 selected old JSON/raw/outer/readers remain full-pin unchanged. Initial two-reader example passes, then add the imported foundation pin and use only the fresh final run for that final body. No native execution or Python implementation change.
 - [x] **STAGED REMOVAL / LOCKSTEP** — reconstruct/review all89 removed lines against HEAD and independent worktree/HEAD witnesses: exact bytes/full SHA, deleted100644 mode/no additions. Destination remains absent/untracked and exact ignore rule matches; only original window19 remains of the reviewed ten catalogs. Close .3.3 parent and advance tree/index/MEMORY to .3.4 after complete staged authored review, acceptance/artifact/normal hooks and brief-clear/clean boundary. No cross-repository write or memory-intensive job.
 - Commit: REASONBRAID-POLICY-0094 (leaf GENERATED-ARTIFACTS.3.2.4.4.3.3.4).
+
+## Change record — GENERATED-ARTIFACTS.3.2.4.4.3.4.1
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0095 | Authenticate retained original-window reader controls through authored expectations
+- Behavior: Reader --retained-controls writes fresh target custody using checked window-original19 expectations, four complete retained inputs and all seven original states/recoveries/diagnostics. All15 copied faults and the complete extracted control/entry source bridge remain exact against frozen DOC0302 V2. Preserve V1/V2 identities, old native banks and default historical prerequisites. New helper authenticates16 producer sources/24 total pinned files, expectation data/pair, full report and canonical self.
+- Limits: Retained reader/source verification only, native_qualification:false. No new Rust compilation, PG/native test, observer mutation, closure or full historical join. Historical V1/V2 recovery remains separate. Original map stays tracked until checkpoint/collector/observer/final consumers migrate; full historical restoration remains .4.1, publication held.
+- Documentation: current
+- [x] **ROOT CAUSE / REPRODUCE** — original reader main directly reads the derived19-name map and rewrites its historical verified report after current native-bank checks. A fresh retained command needs independently authenticated source expectations and full raw/outer/result/tool custody without rewriting old banks or substituting a current reader for frozen V2 in the historical final join. The stored raw137509B SHA2569bf0de505ba71a05b5d655ca8453d2023dc5621801aa2a7b2b5e5a803010e480, outer137844B SHA2567c39b4237707e899881887f07487400b2b7bc96d3113a4362c15649845ce6598 and exact473/90-byte result/tool inputs are present. Correct the resume pointer's original() attribution: that map read is in reader main(), while original() belongs to checkpoint runtime enumeration.
+- [x] **FIX / ADDRESSED** — extract the entire original parsed/state/completion/diagnostic/report block into run_controls(), retaining every predicate byte-exact and every fault AST. Whole-module AST comparison permits only that extraction, the unchanged historical prelude/report terminal and explicit complete CLI bridge; extra calls/rebindings/declarations or no-op dispatch refuse. Helper verifies fixed complete retained identities before parsing, generates the checked19-name/1114-byte pair with all three authored failures, writes a fresh report and requires canonical receipt/report bytes with unchanged producers before qualification. Readback rechecks all controls and24-file custody. Existing targets refuse; partial/late failures remain unqualified. Default historical banks and frozen observer contracts are not renewed.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical test_prune_window_retained_custody.py consumes0, six controls OK14.330s: actual19 names/three failures, seven states/15 faults,16 source/24 complete pins; complete predicate/control/entry/no-op/rebinding/decorator/whitespace faults; strict schema/type/map/provenance/work/self/report outcomes, all four output corruption/link/no-overwrite cases, all four retained-input identities, partial inner success/late producer failure and clean CLI/native separation/usage2. Directly affected frozen-observer seven controls consume0/0.433s, retaining exact V1/V2 images/inverses and later-source refusal before historical mutation. No implementation edit follows these runs.
+- [x] **ACTUAL BOUNDED ENTRY / LOCKSTEP** — target/window-retained-custody-j2cr68n_/ driver temporarily moves only the catalog to ignored same-volume custody, restores identical bytes in finally, and runs actual canonical --retained-controls with catalog absent. It consumes0, reproduces exact1114B SHA2562f37df9832c3f6f1cc312d5f2cd93609ea3324af239f65d89d58d9e4cf50b698, all seven states/15 faults and16/24 verified pins. Complete fresh report equals historical report except current reader-source pin. Reused destination consumes1/no stdout and the successful receipt remains valid. All33 original custody files stay full-pin unchanged. Guide/canonical method/book/tree/index/MEMORY advance to checkpoint/collector/native reader .3.4.2 after complete staged review, acceptance/artifact/normal hooks and brief-clear/clean boundary. No cross-repository write or memory-intensive job.
+- Commit: REASONBRAID-POLICY-0095 (leaf GENERATED-ARTIFACTS.3.2.4.4.3.4.1).

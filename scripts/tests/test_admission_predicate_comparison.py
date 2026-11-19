@@ -1,6 +1,7 @@
 """admission_predicate_comparison.py validates source-predicate comparisons."""
 import importlib.util
 from pathlib import Path
+import subprocess
 import sys
 import unittest
 from unittest.mock import patch
@@ -74,6 +75,19 @@ class AdmissionPredicateComparisonControls(unittest.TestCase):
             with patch.object(recipe, 'git') as run, self.assertRaises(ValueError):
                 recipe.resolve(ROOT, subject)
             run.assert_not_called()
+
+    def test_both_actual_doc0311_leaves_resolve_without_a_commit_map(self):
+        unit = 'REASONBRAID-DOC-0311'
+        subjects = (unit + ' (leaf PEER-COLLAB.4.3.2.2.2.3.37.2):',
+                    unit + ' (leaf PEER-COLLAB.4.3.2.2.2.3.4):')
+        revisions = [recipe.resolve(ROOT, subject) for subject in subjects]
+        self.assertEqual(len(set(revisions)), 2)
+        for revision, subject in zip(revisions, subjects):
+            title = subprocess.check_output(['git', '--no-replace-objects', 'show',
+                                             '-s', '--format=%s', revision], cwd=ROOT).decode().strip()
+            self.assertTrue(title.startswith(subject + ' '))
+        with self.assertRaisesRegex(ValueError, 'one available authored'):
+            recipe.resolve(ROOT, unit)
 
 
 if __name__ == '__main__':

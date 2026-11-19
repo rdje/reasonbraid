@@ -59,6 +59,11 @@ the separately owned restoration/verification plan; old banks stay immutable.
 
 Alternatively, prepare through the original broad-source projection:
 
+The frozen lexer comes from DOC0304's complete unit/leaf subject, with its full
+9,728-byte size and SHA-256 checked before selecting the six original pure
+functions. Missing or changed source refuses. The old module's output-writing
+top level is never executed; native epoch guards and old banks are unchanged.
+
 The original R0747 program now regenerates from authored sources instead of
 reading its broad-node archive. Prepare the adjudication-only source:
 

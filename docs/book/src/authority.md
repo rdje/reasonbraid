@@ -2468,6 +2468,13 @@ Alternatively, prepare through the original broad-source projection:
 python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/adjudication_baseline.py --source-only target/FRESH-adjudication-source/source.json
 ```
 
+The frozen lexer is selected by DOC0304's complete unit/leaf subject and checked
+against all 9,728 original bytes and their SHA-256 before selecting the same six
+pure helper functions. Historical module-level output writes are never run.
+Unavailable or changed lexer source refuses. This active source lookup no
+longer depends on the old commit spelling; full native BASE guards and old bank
+identities remain unchanged.
+
 The current mode regenerates source, uses the frozen original lexer, and
 reproduces all 23,758 formatted bytes. It then runs the actual baseline writer,
 producing the exact 25,267-byte patch under target storage and retaining the

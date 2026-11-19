@@ -1119,6 +1119,57 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     explicitly with the director. Never rewrite shared history without authority.
   Priority: publication hold; current source publication remains blocked here.
 
+- ID: `GENERATED-ARTIFACTS.4.1.4.1`
+  Status: `done`
+  Priority: P1 exact identities before preservation planning.
+  Goal: verify both real DOC0311 unit/leaf identities through maintained source
+    resolvers, retain bare-unit ambiguity refusal and exact checkpoint source.
+    Replace the new adjudication retrieval control's old BASE commit assertion
+    with its complete authored subject, so filtering cannot break that control.
+    Inventory maintained fixed-commit dependencies for later preservation
+    decisions without changing frozen native epoch guards.
+  Defect: P1 resolved here — active adjudication_projection.project fetched
+    its frozen lexer with git show c77b0cd2:path. The same complete9728B source
+    now resolves by exact DOC0304 subject with full identity checked; helper
+    selection and native BASE equality guards remain unchanged. Controlled
+    legacy-read refusal and10 stable current preparation controls establish
+    the scoped repair; post-filter validation remains unclaimed.
+  Acceptance: actual two-epoch source controls and original checkpoint/source
+    controls pass; requested identities remain distinct, current retrieval is
+    independent of old hash spellings and no native guard is weakened.
+
+- ID: `GENERATED-ARTIFACTS.4.1.4.2`
+  Status: `pending`
+  Priority: P1 older registry lineage before filtering.
+  Goal: establish actual authored source/detector availability for the retained
+    older30/17,29/16,27/14,18/6 and17/0 measurements, including their full logical
+    subjects. Distinguish available source from exact detector/runtime replay.
+    Retain authored judgments; never read old TSV/JSON rows as producer input.
+  Acceptance: concise verified source-availability outcomes and exact replay
+    limits are recorded with a concrete restoration/verification owner.
+
+- ID: `GENERATED-ARTIFACTS.4.1.4.3`
+  Status: `pending`
+  Priority: P1 complete ledger custody before filtering.
+  Goal: inspect all historical ledger notice formats and required authored
+    predecessor blobs; establish chain/whole-history availability and limits
+    beyond the current immediate predecessor reader. Preserve complete authored
+    ledger versions, permanent status and unique records, without generated
+    maps/archives in Git or a false post-filter claim.
+  Acceptance: every encountered required source is accounted for, unavailable
+    or ambiguous retrieval is owned, and post-filter checks are explicit.
+
+- ID: `GENERATED-ARTIFACTS.4.1.4.4`
+  Status: `pending`
+  Priority: P1 reviewable plan before history mutation/publication.
+  Goal: assemble concrete source/unique-data/history preservation and candidate
+    verification plan from prior source/identity/chain outcomes. Classify fixed
+    native guards and unavailable full historical replay, inspect publication
+    boundary, and state the exact authority needed for already-published
+    rewriting. No generated maps in Git, ref mutation or push in this leaf.
+  Acceptance: a fresh session can execute the bounded unpublished audit/candidate
+    steps, preserve authored work and coordinate a published rewrite explicitly.
+
 - ID: `GENERATED-ARTIFACTS.5`
   Status: `done`
   Goal: perform the due daily safe artifact cleanup, overwrite the cleanup record,
@@ -1312,7 +1363,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     be carried explicitly in4.1.4/6, not inferred from this source-only result.
 
 - ID: `GENERATED-ARTIFACTS.4.1.4`
-  Status: `pending`
+  Status: `active`
   Priority: P1 closure and concrete history plan before4.
   Goal: Audit maintained historical identity selectors for the real DOC0311
     collision; preserve both distinct leaves. Establish older registry measurement
@@ -1369,7 +1420,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.4.1.4` | `pending` | Audit real DOC0311 collision/older registry epochs and required source/ledger identities; concrete preservation/publication plan before filtering. No published rewrite or generated commit map. |
+| 1 | `GENERATED-ARTIFACTS.4.1.4.2` | `pending` | Older registry source/detector availability after exact real selectors; complete ledger custody3 and preservation/publication plan4 follow. No published rewrite or generated commit map. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -2862,3 +2913,18 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **ACTUAL ENTRY / HISTORICAL LIMIT** — canonical public recipe with explicit a67a160ef077a01fe79e49d7c85bc6c73744975a source history consumes native0/empty stderr; saved source/receipt reconstruct25267B/SHA256b34388a7a4c991f07f1f70e0d346e99ca2e138217f6afaaf32b6b9b347d93ff0 and all six states. Actual historical prepare on current HEAD consumes native1 at its original HEAD==BASE assertion, before stdout/output mutation. Eight selected source/native-bank files and HEAD remain hash-identical. Actual commands/streams/accepted.json stay ignored under the same target directory. This explicitly establishes retrieval and guard refusal, not successful full native restoration.
 - [x] **PRIOR NOTICE FOLLOW-THROUGH / LOCKSTEP** — POLICY0107/a67a160e normal hooks consume0/227s, brief0/untracked/clean verified before this leaf. Actual three committed-source public previews then consume0/empty stderr (86573/67056/49335B candidate sizes), with all live hashes and HEAD unchanged; no apply. Update canonical adjudication recipe guide and authority book with explicit history usage, ancestry root cause and exact replay limits. Tree/index/MEMORY advance to pending4.1.4 after book derivation, complete staged review, artifact/acceptance and normal hooks, followed by brief-clear/clean boundary. All outputs remain ignored/root-derived/same-volume; no other repository/submodule write, source-review marker renewal, memory-intensive job, history rewrite or push.
 - Commit: REASONBRAID-POLICY-0108 (leaf GENERATED-ARTIFACTS.4.1.3).
+
+
+## Change record — GENERATED-ARTIFACTS.4.1.4.1
+
+- Change record: 2026-11-20 | REASONBRAID-POLICY-0109 | Preserve exact historical source selection across commit identity changes
+- Behavior: Verify both actual DOC0311 leaves through the maintained shared resolver and preserve bare-unit ambiguity refusal. Resolve adjudication's frozen lexer by complete DOC0304 subject and require its full9728B/SHA256 identity before selecting the unchanged six pure functions. The new retrieval control now derives original BASE from that same complete subject. No frozen native epoch guard is changed.
+- Limits: Focused current source retrieval/projection and bounded lexical identity inventory, not filtered-history execution, complete fixed-reference discovery, full native restoration, historical runtime replay, broad CI or publication. The inventory covers tracked regular py/sh/rs/toml/yml/yaml/json source and exact40-hex literals; it excludes Markdown history, abbreviations and dynamic references, which remain preservation-plan work4. Current source success does not renew historical native banks/guards. All actual post-filter checks remain pending.
+- Documentation: current
+- [x] **ROOT CAUSE / REPRODUCE** — actual full subjects distinguish b7709ada7db55dbe2cfc2b7aa017c1772c056716 / PEER-COLLAB.4.3.2.2.2.3.37.2 from b2fe0540deea92e51fd19b8465e528d87504022c / PEER-COLLAB.4.3.2.2.2.3.4 despite shared DOC0311. Existing checkpoint provider already uses its full subject and complete13488B source identity; retain it. Current adjudication projector still directly reads git show c77b0cd2:lexer. A module-local controlled unavailable-address read makes the original project raise CalledProcessError128 at exactly that legacy call; no real ref/object changes. target/history-selector-review-wvkx648g/lexer-before.json records the controlled boundary, not an actual missing Git object or native128 result.
+- [x] **ADDRESSED / FIX** — lexer_source resolves exact DOC0304 and reads only its regular authored lexer blob. Complete9728B/SHA2564d48e90439526cbfa82ad1533660ca20743dad6802e6f832ef9c5f8b845640cd must match before AST helper selection. Changed/missing source refuses, module-level historical writes remain unexecuted and existing source/projection semantics remain exact. Tests use the logical BASE subject and independently verify each real DOC0311 resolved commit's full native Git title; no commit map or source snapshot is versioned.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical test_admission_predicate_comparison.py consumes0:6 tests/.144s; actual two-leaf resolution and bare ambiguity plus prior grammar/epoch controls pass. test_admin_adjudication_recipe.py consumes0:5 tests/2.267s with logical BASE and exact original source/patch/six states. Existing test_run_checkpoint.py consumes0:11 tests/1.198s, including complete original eight commands, actual ambiguity, guarded AST/refusal and retained verifier source contract. Stable final test_adjudication_source_preparation.py consumes0:10 tests/55.860s, including moved-commit source boundary, complete lexer change/missing refusal and all original exact source/patch/91-outcome/custody/native-no-write checks.
+- [x] **VERIFICATION DISCIPLINE CORRECTION** — initial ten-control run consumes1/75.719s with the expected missing-new-API error plus a producer-custody refusal: the implementation was edited before that earlier run completed. Its mixed inputs invalidate it as before/after proof. Preserve failure-j6sbbbaf under target/script-controls-failures/, stop editing, consume both actual results and accept only the final stable10/native0 above. The custody guard correctly detected the in-flight producer change; no instrument is relaxed and no old bank amended.
+- [x] **FIXED IDENTITY INVENTORY / OWNERSHIP** — native0 read-only scan covers1656 tracked regular source files,43 prior exact40-hex occurrences in30 files,32 unique values:21 available commits,6 authored blobs,5 missing synthetic/sentinel values. Inspect every context and all commit-use references. Four schema-origin commit citations and fcntl's historical origin metadata are distinct from native Git/BASE contracts; missing values are explicit synthetic URL/store/publisher/CI sentinels, not missing project dependencies. Removing the active lexer lookup leaves42 occurrences/29 files, same32 values. Historical checkpoint/prune/window/adjudication/documentation validators still contain original epoch lookups/guards; preserve their source and explicitly carry restoration/post-filter decisions into4.1.4.4/6. Full metadata stays ignored in fixed-identities.json/accepted.json; no generated inventory enters Git. Abbreviated/dynamic and Markdown references remain outside this bounded result.
+- [x] **LOCKSTEP** — split parent4.1.4 into exact selectors1, older registry2, ledger custody3 and concrete plan4 before implementation. About/history guide explains both DOC0311 identities; authority/canonical adjudication guide explain logical frozen lexer and full identity/refusal/native limits. Tree/index/MEMORY advance to pending2 after book derivation, complete staged review/artifact/acceptance, normal hooks and brief-clear/clean boundary. Prior POLICY0108/813d833f normal hooks0/141s, brief0/untracked/clean verified before this leaf. No runtime source-review renewal, native epoch relaxation, memory-intensive job, cross-repository/submodule write, off-volume output, history mutation or push.
+- Commit: REASONBRAID-POLICY-0109 (leaf GENERATED-ARTIFACTS.4.1.4.1).

@@ -17,8 +17,8 @@ class AdjudicationRecipeControls(unittest.TestCase):
             recipe.driver.resolve(ROOT, 'REASONBRAID-REPAIR-0759')).read(recipe.FIXTURE)
 
     def test_explicit_later_history_restores_source_absent_from_original_base(self):
-        base = 'c77b0cd28e028791a6f1bf3bc00a092f09ca43c8'
-        later = recipe.driver.resolve(ROOT, 'REASONBRAID-REPAIR-0759')
+        base = recipe.driver.resolve(ROOT, recipe.CONFIGURATION['base_unit'])
+        later = recipe.driver.resolve(ROOT, recipe.CONFIGURATION['authored_unit'])
         with self.assertRaises(ValueError):
             recipe.driver.resolve(ROOT, recipe.CONFIGURATION['authored_unit'], history=base)
         before = (ROOT / recipe.MAIN).read_bytes()

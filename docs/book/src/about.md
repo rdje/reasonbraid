@@ -112,3 +112,10 @@ actual task and introducing commit. Existing records, rotation ordinals and
 predecessor identities are preserved. Retrieval and this notice migration are
 preparation for history remediation, not evidence that a filtered history keeps
 the complete chain or that old runtime checks have been replayed.
+
+Historical source selection also uses the complete work-unit and leaf identity.
+Two actual commits share `REASONBRAID-DOC-0311`: the original checkpoint source
+belongs to `PEER-COLLAB.4.3.2.2.2.3.37.2`, while the synthetic transport accounting
+record belongs to `PEER-COLLAB.4.3.2.2.2.3.4`. Both remain distinct. A bare-unit
+lookup refuses that ambiguity; the named checkpoint reader additionally verifies
+the complete authored source before extracting its eight literal commands.

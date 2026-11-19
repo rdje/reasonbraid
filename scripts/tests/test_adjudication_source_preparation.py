@@ -8,7 +8,7 @@ import sys
 import subprocess
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'docs/tasks/artifacts/peer-collab'))
@@ -37,6 +37,29 @@ class AdjudicationSourcePreparationControls(unittest.TestCase):
         self.assertIn('assert!(new["closed_at"].is_null());', candidate)
         self.assertNotIn('Verb::', candidate)
         self.assertNotIn('original_reservation', candidate)
+
+    def test_frozen_lexer_uses_logical_epoch_and_refuses_changed_complete_source(self):
+        revision = outputs.recipe.driver.resolve(ROOT, outputs.recipe.CONFIGURATION['base_unit'])
+        raw = outputs.recipe.driver.GitSources(ROOT, revision).read(projection.LEXER)
+        moved = 'a' * 40
+        view = Mock()
+        view.read.return_value = raw
+        with patch.object(projection, 'resolve', return_value=moved) as resolve, \
+                patch.object(projection, 'GitSources', return_value=view) as sources:
+            self.assertEqual(projection.lexer_source(), raw)
+            resolve.assert_called_once_with(ROOT, outputs.recipe.CONFIGURATION['base_unit'])
+            sources.assert_called_once_with(ROOT, moved)
+            view.read.assert_called_once_with(projection.LEXER)
+        view.read.return_value = raw + b'\n'
+        with patch.object(projection, 'resolve', return_value=moved), \
+                patch.object(projection, 'GitSources', return_value=view), \
+                self.assertRaisesRegex(ValueError, 'complete frozen lexer identity'):
+            projection.lexer_source()
+        with patch.object(projection, 'resolve', side_effect=ValueError('absent epoch')), \
+                patch.object(projection, 'GitSources') as sources, \
+                self.assertRaisesRegex(ValueError, 'absent epoch'):
+            projection.lexer_source()
+        sources.assert_not_called()
 
     def test_source_entry_point_uses_the_real_projector_and_bad_usage_refuses(self):
         with tempfile.TemporaryDirectory(dir=ROOT / 'target', prefix='adjudication-output-control-') as name:

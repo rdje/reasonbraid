@@ -4,22 +4,33 @@ import ast
 import hashlib
 import json
 import re
-import subprocess
 import textwrap
+
+from admission_predicate_comparison import GitSources, resolve
 
 ROOT = Path(__file__).resolve().parents[4]
 OUT = ROOT / 'target/peer_adjud_r0759/original'
-BASE = 'c77b0cd28e028791a6f1bf3bc00a092f09ca43c8'
+LEXER_SUBJECT = 'REASONBRAID-DOC-0304 (leaf PEER-COLLAB.4.3.2.2.2.3.20.6.4.4.4.3.2):'
 LEXER = 'docs/tasks/artifacts/peer-collab/prune_baseline_projection.py'
+LEXER_IDENTITY = {'bytes': 9728,
+                  'sha256': '4d48e90439526cbfa82ad1533660ca20743dad6802e6f832ef9c5f8b845640cd'}
 
 
 def pin(data):
     return dict(bytes=len(data), sha256=hashlib.sha256(data).hexdigest())
 
 
+def lexer_source():
+    revision = resolve(ROOT, LEXER_SUBJECT)
+    raw = GitSources(ROOT, revision).read(LEXER)
+    if pin(raw) != LEXER_IDENTITY:
+        raise ValueError('complete frozen lexer identity changed')
+    return raw
+
+
 def project(source):
     # The frozen lexer is independent of the current prune entry point.
-    raw = subprocess.check_output(['git', 'show', BASE + ':' + LEXER], cwd=ROOT)
+    raw = lexer_source()
     # Reuse only the six pure lexer/block functions. Importing the old module
     # would execute its historical output writes, which is deliberately avoided.
     names = {'mask', 'span', 'block', 'body', 'indent', 'once'}

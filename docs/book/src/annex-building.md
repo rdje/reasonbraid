@@ -630,6 +630,21 @@ Neither lexical measurements nor these controls grant runtime authority or
 qualify Rust/PG behavior. Historical source retrieval and history remediation
 remain required before publication.
 
+The earlier registry judgments have available authored source epochs: R0272
+(`SIGNOFF-REPAIR.7.1.1.1`) for 30/17, R0273 (`.7.1.2.1`) for 29/16, R0274
+(`.7.1.2.2`) for 27/14, R0278 (`.6.1.5.2`) for 18/6 and R0284
+(`.7.1.2.2.3`) for 17/0. The latter is the original recording of the wider
+three-record residue definition. These pairs describe tables and residue,
+rather than the route counts produced by other census statements.
+
+Source-only inspection resolves each full unit/leaf subject and reads its own
+Rust/SQL population, four historical detector files and R0284's three authored
+adjudication records. It executes no historical Python and reads no old TSV or
+JSON catalog. Those inputs must survive history repair. Their availability
+does not replay the old rows or certify the recorded counts; exact historical
+measurement replay remains pending restoration and verification. The current
+two baseline profiles still use their six reviewed current detectors.
+
 The source population foundation is now implemented. For example:
 
 ```bash

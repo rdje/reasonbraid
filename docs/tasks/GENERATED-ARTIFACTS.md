@@ -1139,7 +1139,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     independent of old hash spellings and no native guard is weakened.
 
 - ID: `GENERATED-ARTIFACTS.4.1.4.2`
-  Status: `pending`
+  Status: `done`
   Priority: P1 older registry lineage before filtering.
   Goal: establish actual authored source/detector availability for the retained
     older30/17,29/16,27/14,18/6 and17/0 measurements, including their full logical
@@ -1147,6 +1147,12 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     Retain authored judgments; never read old TSV/JSON rows as producer input.
   Acceptance: concise verified source-availability outcomes and exact replay
     limits are recorded with a concrete restoration/verification owner.
+  Outcome: all5 source epochs available through exact full subjects;17/0 is
+    R0284/SIGNOFF-REPAIR.7.1.2.2.3, where the residue definition widens to3
+    authored decision records. Historical four-file detector inputs and all
+    selected Rust/SQL sources are readable; old row/count execution is not
+    replayed. Preserve these inputs under4.1.4.4/4; exact historical measurement
+    replay remains unavailable/unclaimed until separately planned verification6.
 
 - ID: `GENERATED-ARTIFACTS.4.1.4.3`
   Status: `pending`
@@ -1420,7 +1426,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.4.1.4.2` | `pending` | Older registry source/detector availability after exact real selectors; complete ledger custody3 and preservation/publication plan4 follow. No published rewrite or generated commit map. |
+| 1 | `GENERATED-ARTIFACTS.4.1.4.3` | `pending` | Complete historical ledger custody after exact selectors/older registry availability; preservation/publication plan4 follows. No published rewrite or generated commit map. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -2928,3 +2934,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **FIXED IDENTITY INVENTORY / OWNERSHIP** — native0 read-only scan covers1656 tracked regular source files,43 prior exact40-hex occurrences in30 files,32 unique values:21 available commits,6 authored blobs,5 missing synthetic/sentinel values. Inspect every context and all commit-use references. Four schema-origin commit citations and fcntl's historical origin metadata are distinct from native Git/BASE contracts; missing values are explicit synthetic URL/store/publisher/CI sentinels, not missing project dependencies. Removing the active lexer lookup leaves42 occurrences/29 files, same32 values. Historical checkpoint/prune/window/adjudication/documentation validators still contain original epoch lookups/guards; preserve their source and explicitly carry restoration/post-filter decisions into4.1.4.4/6. Full metadata stays ignored in fixed-identities.json/accepted.json; no generated inventory enters Git. Abbreviated/dynamic and Markdown references remain outside this bounded result.
 - [x] **LOCKSTEP** — split parent4.1.4 into exact selectors1, older registry2, ledger custody3 and concrete plan4 before implementation. About/history guide explains both DOC0311 identities; authority/canonical adjudication guide explain logical frozen lexer and full identity/refusal/native limits. Tree/index/MEMORY advance to pending2 after book derivation, complete staged review/artifact/acceptance, normal hooks and brief-clear/clean boundary. Prior POLICY0108/813d833f normal hooks0/141s, brief0/untracked/clean verified before this leaf. No runtime source-review renewal, native epoch relaxation, memory-intensive job, cross-repository/submodule write, off-volume output, history mutation or push.
 - Commit: REASONBRAID-POLICY-0109 (leaf GENERATED-ARTIFACTS.4.1.4.1).
+
+
+## Change record — GENERATED-ARTIFACTS.4.1.4.2
+
+- Change record: 2026-11-20 | REASONBRAID-POLICY-0110 | Establish older registry source availability without replaying generated baselines
+- Behavior: Record exact authored source epochs behind the retained30/17,29/16,27/14,18/6 and17/0 table/residue claims. All five have readable own Rust/SQL sources and the four historical detector files. Resolve17/0 specifically to R0284/SIGNOFF-REPAIR.7.1.2.2.3 and its three-record residue definition. Current baseline profiles, rules and drift gates are unchanged.
+- Limits: Source availability/AST import and explicit file-loader inspection only. No historical Python execution, old TSV/JSON input, generated row/count replay, native outcome, filtered candidate, broad CI or publication. These historical pairs are not current route counts. Exact old measurements remain unavailable/unclaimed as new evidence; preservation-plan4.1.4.4/4 must retain the authored inputs and6 owns any separately admitted exact replay. The current six-detector provider remains limited to R1130/read and R1119/write.
+- Documentation: current
+- [x] **ROOT CAUSE / LINEAGE** — inspect original authored writer source at all five named epochs. R0272/e4604ad, R0273/4c36840, R0274/d1ba384 and R0278/cc6e640 match the retained earlier table/residue statements. R0284/d29478a805a84dbd4469bf5eb903da1400825e32 contains the original explicit17/0 statement and ADJUDICATING_RECORDS with exactly the evidence, shared-registry and shared-policy-library decisions; the final residue movement changes its definition from one record to those three. Preserve the original judgments rather than recomputing them with today's detectors or reading old TSV rows.
+- [x] **ACTUAL SOURCE AVAILABILITY / FOCUSED CHECK** — canonical python3 -B scripts/project_env.py python3 -B - source-availability driver: rc=0. Shared resolve selects exactly one complete unit/leaf subject per requested epoch. GitSources and AST-only historical_patch_support.python_sources with explicit binding/admission loader roots read exactly four own detector files at each epoch: shared-write, route-binding, admission and route-documentation. SourceTree reads each complete regular own Rust src/SQL migration population:190/192/193/194/196 files respectively, with full sorted membership/mode/byte SHA256 identities retained locally. Read all three explicit R0284 decision sources; earlier writers do not yet declare that three-record list. No old detector or generated catalog executes or supplies data. Full identities and scope/native_qualification:false/historical_measurement_replayed:false stay ignored in target/registry-history-availability-45pol9ll/availability.json.
+- [x] **PRESERVATION / REPRODUCTION CONTRACT** — retain each full work-unit/leaf subject and the unchanged authored file versions, including all four selected Python sources, own Rust/SQL sources and the three R0284 decision records. Repeat with admission_predicate_comparison.resolve(root, full_subject), historical_patch_support.python_sources(view, shared_write_path, file_roots=(binding_path, admission_path)) and registry_baseline_source.SourceTree(root, revision), using the canonical launcher. This establishes accessible inputs, not old generated rows or runtime authority. Absent/ambiguous/changed sources must fail later candidate acceptance; no generated fingerprint catalog or old-to-new commit map is versioned. Existing canonical adjudication prose remains within its reviewed size ceiling and needs no repeated evidence append.
+- [x] **LOCKSTEP / NEXT OWNER** — build annex states the exact logical epochs, table/residue meaning, four historical versus six current detectors and honest measurement replay limits. Tree/index/MEMORY advance to pending ledger custody3 after book derivation, complete staged review/artifact/acceptance, normal hooks and brief-clear/clean boundary. Prior POLICY0109/89a8c920 normal hooks0/175s, all four requested control banks0, brief0/untracked/clean verified before this leaf; accidental keypress recovery rechecks the same clean state and resumes PNT. All generated metadata stays ignored/root-derived/same-volume. No code/instrument/current baseline change, native bank amendment, memory-intensive job, other-repository/submodule write, ref mutation or push.
+- Commit: REASONBRAID-POLICY-0110 (leaf GENERATED-ARTIFACTS.4.1.4.2).

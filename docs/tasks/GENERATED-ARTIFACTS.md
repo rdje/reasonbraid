@@ -599,9 +599,9 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: actual archive-absent source CLI and focused source/framing faults pass; original seven requests/recovery/assertions survive and no Rust/PG replay is claimed.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3.4.2`
-  Status: `pending`
+  Status: `done`
   Goal: Migrate checkpoint seal/restore archive custody to regenerated target paths and expose current source/mechanics preparation while preserving full native bank prerequisites.
-  Defect: P2 owned here — unchecked sys.argv/dictionary dispatch appears in the checkpoint; reproduce bad usage and replace it with clean refusals.
+  Defect: P2 resolved — actual missing-command invocation reproduced IndexError/exit1; argparse now returns usage/exit2 for missing, unknown or conflicting commands.
   Acceptance: actual scoped entry, checked archive metadata and negative usage/custody controls pass with old patch absent; historical input/raw/native prerequisites remain strict.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3.4.3`
@@ -641,6 +641,13 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     its generated94-name expected map beneath docs; repair PG seal reads that
     fixed source-path map. Classify the oracle and migrate the actual writer and
     reader together. The archive family .3.2.3.3.10 preserves source custody first.
+  Defect: P1 scheduled here before publication — prune_window_repair_prepare.expected
+    writes prune_window_repair_expected.json and prune_window_repair_library_expected.json
+    beneath docs, then seal consumes those fixed paths. Its PG map derives prior
+    maps plus two explicit case names; the library map derives297 retained native
+    names plus one explicit range-edge unit. Classify/preserve oracle declarations
+    and required inputs, migrate writer/readers together and verify regeneration;
+    unavailable retained-native population replay remains .4.1, never invented.
   Acceptance: producer-backed classification prevents deleting unique oracle data;
     removed outputs have source recipes and focused falsifier controls.
 
@@ -749,7 +756,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.3.2.3.4.2` | `pending` | Migrate prune-window checkpoint archive custody and usage. |
+| 1 | `GENERATED-ARTIFACTS.3.2.3.4.3` | `pending` | Migrate repaired-source capture and source-identity/replay consumers. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -1513,3 +1520,17 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **ACTUAL CLI / CUSTODY** — actual canonical recipe CLI with the HEAD-verified archive physically absent returns0; all7530 published bytes equal the original, SHA2561d746e72382097c116c12c39f94f0a2bcb8c18667b5f07875310387bdc57fefd. Raw7532 bytes SHA256beadd0875a29808718b1cb503a3c69c7ae02f6e44065639a418827c7a26a6615 preserve only context spaces at zero-based7/13. All six complete source/extent operations return0. Commands, consumed native exit, streams and receipt remain at target/prune-window-recipe-migration-vh_hosu8/native.json and cold.json. Restore and byte-verify the original archive in finally; no native bank or PG launch.
 - [x] **LOCKSTEP / CUSTODY** — tree/index/MEMORY advance to .3.2.3.4.2. Current book, baseline guide and canonical method document source recipe, representations and full-replay limits. Outputs stay ignored on this volume; own children consumed. Mandatory complete staged review/artifact/hooks/brief-clear boundary precedes checkpoint migration.
 - Commit: REASONBRAID-POLICY-0053 (leaf GENERATED-ARTIFACTS.3.2.3.4.1).
+
+## Change record — GENERATED-ARTIFACTS.3.2.3.4.2
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0054 | Regenerate checkpoint archive custody and handle bad usage cleanly
+- Behavior: Add checked executed/published reconstruction with six source states for each form. Full checkpoint seal regenerates/materializes its executed target archive and binds source/receipt provenance; restore checks and follows the bank target entry. Add current source-only preparation and clean command dispatch, preserving native/input prerequisites and existing replay custody.
+- Limits: Source/archive mechanics only; no Rust compilation, PG launch, full seal, runtime qualification or historical native-bank replay. Full freeze/seal/restore retain519 original inputs, other20 archives and native/source custody. Historical final observer reconstructs frozen checkpoint text; that inverse/publication migration stays .4.4 before archive removal. Old banks remain unchanged. Other historical retrieval/build restoration stays .3.2.5/.4.1. No publication/history rewrite.
+- Documentation: current
+- [x] **REPRODUCE / ROOT CAUSE** — actual no-argument checkpoint exits1 with IndexError before native work. Original6075-byte source SHA2566b0df81d3223198a90e9f7a597317af5ab1629b2547c00569ac6a923a0c7cb34, native/log and original source retained at target/prune-window-checkpoint-migration-h8lt9ew7/usage-before.json, usage-before.log and original_checkpoint.py. Seal/restore also consume the stored docs archive directly. Preserve both executed/published identities instead of silently conflating their two context-marker spaces.
+- [x] **FIX / ADDRESSED** — prune_window_archive_source.py derives both forms, authenticates exact source image extents/pins and performs separate executed six-state mechanics after published success. Qualified receipts require unchanged explicit11-file source closure; guarded materialization checks both mechanics sets, representation, producer/archive pins and same-volume regular target custody, allowing exact reuse but no overwrite. Full seal binds executed target/reconstruction provenance; restore follows its checked bank path. Argparse rejects missing/unknown/conflicting modes. Review moved the original replay-existence guard before new regeneration writes; a focused control proves retained proof refuses without archive preparation.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical check_script_controls.py --run test_prune_window_archive_source.py returns native0, unittest6 OK after the guard refinement: both forms/all12 source states, exact materialization/reuse, existing receipt refusal, damaged producers/pub/executed mechanics/archive pins, linked/source-path/changed-output refusals, invalid representation, retained failed executed preparation despite successful published mechanics, clean dispatch/no native seal and existing public replay refusal before any new receipt. Initial five controls also passed; rerun is justified by the guard change.
+- [x] **ACTUAL CLI / CUSTODY** — actual canonical final --source-only with old patch physically absent returns0; saved source-final.json matches JSON stdout and all12 Git states return0. Published7530/SHA2561d746e72382097c116c12c39f94f0a2bcb8c18667b5f07875310387bdc57fefd equals the HEAD-verified original; executed7532/SHA256beadd0875a29808718b1cb503a3c69c7ae02f6e44065639a418827c7a26a6615 is separately materialized and re-verified. Four actual invalid usages return2 without traceback. Final commands/native exits, full streams, both source revisions and materialization metadata remain under target/prune-window-checkpoint-migration-h8lt9ew7/native.json, source-final.json and materialized-final.json. Restore/verify the old archive in finally; no old bank or PG launch.
+- [x] **LOCKSTEP / CUSTODY** — tree/index/MEMORY advance to .3.2.3.4.3. Current book/baseline/canonical method describe both forms, current command, native prerequisites and observer/publication owner. Outputs stay ignored on this volume; own children consumed. Mandatory complete staged review/artifact/hooks/brief-clear boundary precedes repair capture migration.
+- [x] **DEFECT OWNERSHIP** — dependency read finds prune_window_repair_prepare.expected writes two derived expectation maps beneath docs and seal reads them there. Reproduction is the explicit expected dispatch after its absent-file prerequisites; source shows both writes and derivation from prior maps/297-name native corpus. P1 .3.2.4 owns producer/reader migration before publication, with oracle/input classification and unavailable historical native retrieval .4.1 preserved. This slice does not run that writer or alter those maps.
+- Commit: REASONBRAID-POLICY-0054 (leaf GENERATED-ARTIFACTS.3.2.3.4.2).

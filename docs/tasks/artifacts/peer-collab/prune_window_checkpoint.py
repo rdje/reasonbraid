@@ -4,16 +4,19 @@ Run through scripts/project_env.py. No foreign workspace or runner mutation.
 The separate reader qualifies actual HTTP/storage outcomes, never just failure.
 """
 from pathlib import Path
+import argparse
 import hashlib
 import json
 import subprocess
 import sys
 
+import prune_window_archive_source as archive_source
+
 ROOT = Path(__file__).resolve().parents[4]
 OUT = ROOT / 'target/peer_prune_window_r0758/original'
 BASE = '9adcbfa8c0d0ad66c2155def2884bbacd12b1c45'
 ART = 'docs/tasks/artifacts/peer-collab'
-PATCH = ART + '/prune_window_original.patch'
+PATCH = 'target/peer_prune_window_r0758/archive-source/prune_window_original.patch'
 TEST = 'crates/reasonbraid-server/tests/node_inbox.rs'
 MODULE = 'crates/reasonbraid-server/tests/support/prune_window.rs'
 ROOT_INPUTS = [
@@ -48,6 +51,10 @@ def check_current(bank):
         assert pin((ROOT / name).read_bytes()) == expected, name
 
 
+def archive_path(bank):
+    return archive_source.archive_path(ROOT, bank['archive'])
+
+
 def freeze():
     assert not OUT.exists(), 'preserve existing custody; separately own any replay'
     inputs = original()
@@ -72,16 +79,19 @@ def seal():
     candidate[MODULE] = pin((ROOT / MODULE).read_bytes())
     assert {name for name in originals if originals[name] != candidate[name]} == {TEST}
     check_current(bank['historical_producers'])
-    # A fresh same-project proof directory has no .git and no foreign-repo writes.
     proof = OUT / 'public_replay'
-    assert not proof.exists()
+    assert not proof.exists(), 'preserve existing public replay custody'
+    regeneration_path = OUT / 'archive_source_regeneration.json'
+    regeneration = archive_source.prepare(ROOT, regeneration_path.relative_to(ROOT))
+    archive = archive_source.materialize(ROOT, Path(PATCH), regeneration, 'executed')
+    # A fresh same-project proof directory has no .git and no foreign-repo writes.
     (proof / Path(TEST).parent).mkdir(parents=True)
     (proof / Path(MODULE).parent).mkdir(parents=True, exist_ok=True)
     (proof / TEST).write_bytes(git('show', BASE + ':' + TEST))
     operations = []
     for args in [('apply', '--check'), ('apply',), ('apply', '--reverse', '--check'),
                  ('apply', '--reverse'), ('apply', '--check'), ('apply',)]:
-        command = ['git', *args, '--directory=' + proof.relative_to(ROOT).as_posix(), PATCH]
+        command = ['git', *args, '--directory=' + proof.relative_to(ROOT).as_posix(), archive['path']]
         result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
         operations.append(dict(command=command, returncode=result.returncode,
                                stdout=result.stdout, stderr=result.stderr))
@@ -95,8 +105,10 @@ def seal():
     producers = {p.relative_to(ROOT).as_posix(): pin(p.read_bytes()) for p in
                  (ROOT / ART).glob('prune_window_*.py')}
     producers[ART + '/prune_window_expected.json'] = pin((ROOT / ART / 'prune_window_expected.json').read_bytes())
+    producers.update(archive_source.producer_inputs(ROOT))
+    producers[regeneration_path.relative_to(ROOT).as_posix()] = pin(regeneration_path.read_bytes())
     bank.update(inputs=candidate, original_inputs=originals, producers=producers,
-                archive=dict(path=PATCH, **pin((ROOT / PATCH).read_bytes())),
+                archive=archive,
                 expected_suites=[dict(suite='node_inbox')])
     save('public_replay.json', operations)
     save('inputs.json', bank)
@@ -108,11 +120,12 @@ def restore():
     check_current(bank['inputs'])
     check_current(bank['producers'])
     check_current(bank['historical_producers'])
-    assert pin((ROOT / PATCH).read_bytes()) == {key: bank['archive'][key] for key in ('bytes', 'sha256')}
+    archive_path(bank)
+    patch = bank['archive']['path']
     operations = []
     for args in [('apply', '--reverse', '--check'), ('apply', '--reverse')]:
-        result = subprocess.run(['git', *args, PATCH], cwd=ROOT, capture_output=True, text=True)
-        operations.append(dict(command=['git', *args, PATCH], returncode=result.returncode,
+        result = subprocess.run(['git', *args, patch], cwd=ROOT, capture_output=True, text=True)
+        operations.append(dict(command=['git', *args, patch], returncode=result.returncode,
                                stdout=result.stdout, stderr=result.stderr))
         assert result.returncode == 0, result.stderr
     check_current(bank['original_inputs'])
@@ -123,5 +136,29 @@ def restore():
     print('Original519 restored exactly; no crates/migrations diff or temporary module')
 
 
+def source_only(destination):
+    return archive_source.prepare(ROOT, Path(destination))
+
+
+def main(arguments=None):
+    commands = {'freeze': freeze, 'seal': seal, 'restore': restore}
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('command', nargs='?', choices=commands)
+    parser.add_argument('--source-only', metavar='target/FRESH/source.json')
+    args = parser.parse_args(arguments)
+    if args.source_only is not None:
+        if args.command is not None:
+            parser.error('choose a checkpoint command or --source-only')
+        try:
+            print(json.dumps(source_only(args.source_only), sort_keys=True))
+        except (OSError, ValueError, AssertionError, subprocess.SubprocessError) as error:
+            print(f'checkpoint source preparation refused: {error}', file=sys.stderr)
+            return 1
+        return 0
+    if args.command is None:
+        parser.error('a checkpoint command or --source-only is required')
+    return commands[args.command]() or 0
+
+
 if __name__ == '__main__':
-    {'freeze': freeze, 'seal': seal, 'restore': restore}[sys.argv[1]]()
+    raise SystemExit(main())

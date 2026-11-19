@@ -28,12 +28,37 @@ spaces differ, at zero-based lines 7 and 13. Six complete published-patch source
 states verify bytes and file extent, including module removal/recreation.
 Existing patch/receipt paths refuse overwrite; outputs stay ignored under target.
 This establishes source/archive mechanics only, with no Rust compilation,
-PostgreSQL or full historical native replay. Checkpoint, repair and publication
-consumer migration follows under GENERATED-ARTIFACTS.3.2.3.4.2–.4.5; the old archive
-is retained unchanged until that closure. Full historical build/schema/raw/native
-custody restoration remains .3.2.5/.4.1.
+PostgreSQL or full historical native replay. Repair/publication migration follows
+under GENERATED-ARTIFACTS.3.2.3.4.3–.4.5; the old archive is retained unchanged until
+that closure. Full historical build/schema/raw/native custody restoration remains
+.3.2.5/.4.1.
 
-The historical checkpoint uses
+Prepare checkpoint archive custody without an old native bank:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_window_checkpoint.py --source-only target/FRESH-prune-window-checkpoint/source.json
+```
+
+This verifies both representations through six complete Git source states each:
+12 operations total. The saved receipt and matching JSON stdout identify current
+source inputs and separate executed/published target archives. Failure remains
+unqualified even if published mechanics already passed. Existing outputs refuse
+overwrite. No Rust compilation, PG launch, full seal or historical native-bank
+replay follows from this mode. Missing/unknown/conflicting command usage exits 2
+without a traceback.
+
+Full seal reconstructs/materializes the executed form under
+`target/peer_prune_window_r0758/archive-source/prune_window_original.patch`, binds
+the qualified reconstruction/source provenance and checks its public replay.
+Existing replay custody refuses before any new archive receipt is written.
+Restore authenticates the bank's regular same-volume target path and full
+fingerprint, then applies that bank entry's inverse. Full freeze/seal/restore
+still require the exact 519 original inputs, other 20 historical archives and
+native/source custody. Historical observer source inverses and publication
+joins remain owned by .4.4; old native banks are unchanged. No fresh full seal
+or native replay is claimed.
+
+The historical checkpoint used
 `docs/tasks/artifacts/peer-collab/prune_window_original.patch`.
 Apply only at the named original in an owned workspace of this same project,
 after making the current task handoff-ready. Retrieve the archived instruments

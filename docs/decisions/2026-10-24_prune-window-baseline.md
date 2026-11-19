@@ -72,7 +72,18 @@ bytes; only the two blank-context spaces at zero-based7/13 differ. Six complete
 published-patch source states pass with the old archive absent. Fresh ignored
 outputs refuse overwrite. This establishes source/archive mechanics, no new
 Rust/PG result or full historical replay. Consumer migration remains
-GENERATED-ARTIFACTS.3.2.3.4.2–.4.5; historical restoration remains .3.2.5/.4.1.
+GENERATED-ARTIFACTS.3.2.3.4.3–.4.5; historical restoration remains .3.2.5/.4.1.
+
+Current checkpoint --source-only preparation also checks the executed form
+through six complete states, in addition to the published six. It fingerprints
+current sources and records both archives under guarded target custody; failure
+cannot qualify from published success alone. Full seal regenerates the executed
+archive and binds its receipt/source provenance. Restore follows the checked
+bank target entry. Existing replay custody refuses before preparation writes;
+bad/conflicting usage exits2 without a traceback. Full519/history20/native
+prerequisites remain strict, and the historical observer inverse/publication
+join remains separately owned. No new full seal, Rust/PG or native-bank replay
+is established.
 
 Tracked instruments and cold replay:
 `docs/tasks/artifacts/peer-collab/prune-window-baseline.md`.

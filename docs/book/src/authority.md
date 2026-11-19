@@ -1838,8 +1838,23 @@ later state/BC/codec controls are excluded. It reproduces the 7,530-byte publish
 patch and 7,532-byte executed form, differing only in two blank-context spaces.
 Six complete published-patch source states pass. Fresh ignored destinations
 refuse overwrite. This establishes source/archive mechanics, with no new Rust,
-PostgreSQL or full historical replay. Consumer migration and historical
+PostgreSQL or full historical replay. Repair/publication migration and historical
 build/schema/raw/native-bank restoration remain separately owned.
+
+Prepare both checkpoint archive forms independently of old native banks:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_window_checkpoint.py --source-only target/FRESH-prune-window-checkpoint/source.json
+```
+
+This checks six complete source states for each form, 12 in total, and records
+unchanged source fingerprints and guarded target custody. Failure remains
+unqualified even after published success; existing outputs refuse overwrite.
+Full seal now regenerates the executed archive, and restore follows the checked
+bank entry. Existing replay custody refuses before any new preparation writes.
+Invalid/conflicting usage exits 2 without a traceback. Original input/native
+prerequisites and historical observer/publication joins remain separately owned;
+this establishes no full seal, Rust/PG result or native-bank replay.
 
 R0758 implements checked duration construction, checked date subtraction and a
 UTC database timestamp bound. It preserves the negative-age message and uses

@@ -1826,6 +1826,21 @@ This stored-state checkpoint establishes no node, provider, journal or billing
 execution outcome. Reproduction, observer correction and limits:
 `docs/decisions/2026-10-24_prune-window-baseline.md`.
 
+Recover that original source and patch in the current checkout:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_window_recipe.py target/FRESH-prune-window/baseline.patch
+```
+
+The recipe recovers the exact 169-line module from authored R0758 and registers
+it against DOC0301. All seven original requests, recovery and assertions survive;
+later state/BC/codec controls are excluded. It reproduces the 7,530-byte published
+patch and 7,532-byte executed form, differing only in two blank-context spaces.
+Six complete published-patch source states pass. Fresh ignored destinations
+refuse overwrite. This establishes source/archive mechanics, with no new Rust,
+PostgreSQL or full historical replay. Consumer migration and historical
+build/schema/raw/native-bank restoration remain separately owned.
+
 R0758 implements checked duration construction, checked date subtraction and a
 UTC database timestamp bound. It preserves the negative-age message and uses
 `400 invalid_command` for other unsupported ages, with message

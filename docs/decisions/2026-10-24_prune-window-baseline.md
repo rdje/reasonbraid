@@ -61,6 +61,19 @@ diagnostic to its request, checks the exact native names and full state, and
 rejects damaged copies. The actual consumed tool exit, native closure and public
 source restoration are required before checkpoint completion.
 
+The original source now also regenerates from authored R0758 with
+`prune_window_recipe.py`; current command and limits are in the guide below.
+Guarded removal of later receipt/state helpers and BC/binary-codec cases preserves
+all seven original requests, recovery and response assertions. Restoring inline
+JSON print framing yields the exact169-line/6643-byte module, SHA256
+89ab3f43f783c4de6e6a1732ebf5be4892dfe7154a042d288fc90396b8f26fbc.
+Named DOC0301 registration reproduces all7530 published bytes and7532 executed
+bytes; only the two blank-context spaces at zero-based7/13 differ. Six complete
+published-patch source states pass with the old archive absent. Fresh ignored
+outputs refuse overwrite. This establishes source/archive mechanics, no new
+Rust/PG result or full historical replay. Consumer migration remains
+GENERATED-ARTIFACTS.3.2.3.4.2–.4.5; historical restoration remains .3.2.5/.4.1.
+
 Tracked instruments and cold replay:
 `docs/tasks/artifacts/peer-collab/prune-window-baseline.md`.
 Generated custody: `target/peer_prune_window_r0758/original/`.

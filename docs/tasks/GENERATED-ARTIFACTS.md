@@ -587,11 +587,37 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: permanently absent artifact through maintained scoped entry points, authored controls preserved and current book/canonical/index/resume alignment; other historical restoration remains explicitly owned.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3.4`
-  Status: `pending`
+  Status: `active`
   Goal: regenerate the historical prune-window baseline from authored source,
     preserving its overflow/unsupported controls and fixing its consumers.
   Acceptance: cold exact source/diff reconstruction and focused mechanics pass;
     original native replay scope and any unavailable input remain honest.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.4.1`
+  Status: `done`
+  Goal: Recover the original seven-case prune-window module and registration from authored R0758 source; reproduce executed/published patch forms with exact guarded framing and six complete source states.
+  Acceptance: actual archive-absent source CLI and focused source/framing faults pass; original seven requests/recovery/assertions survive and no Rust/PG replay is claimed.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.4.2`
+  Status: `pending`
+  Goal: Migrate checkpoint seal/restore archive custody to regenerated target paths and expose current source/mechanics preparation while preserving full native bank prerequisites.
+  Defect: P2 owned here — unchecked sys.argv/dictionary dispatch appears in the checkpoint; reproduce bad usage and replace it with clean refusals.
+  Acceptance: actual scoped entry, checked archive metadata and negative usage/custody controls pass with old patch absent; historical input/raw/native prerequisites remain strict.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.4.3`
+  Status: `pending`
+  Goal: Migrate repaired-source capture and its source-identity/replay reader from stored prune-window archive bytes to authored reconstruction; split preparation/checker children before edits if needed.
+  Acceptance: current source/archive replay and copied-source faults pass without old patch; exact matched original fixture and native preparation limits remain explicit.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.4.4`
+  Status: `pending`
+  Goal: Migrate publication/observer/final archive custody without overwriting source-tree or retained native artifacts; preserve the two-marker executed/published inverse and frozen observer source contract.
+  Acceptance: current publication/source controls pass, old native/qualified banks remain immutable and unavailable full historical joins stay honestly scoped.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.4.5`
+  Status: `pending`
+  Goal: Remove/ignore the prune-window archive after its maintained producer/consumer closure, preserving unique inputs and current replay documentation.
+  Acceptance: all maintained scoped entries pass with permanent absence; canonical/book/index/resume and native limits agree.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3.5`
   Status: `pending`
@@ -723,7 +749,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.3.2.3.4` | `pending` | Recover prune-window source and migrate its archive/consumers. |
+| 1 | `GENERATED-ARTIFACTS.3.2.3.4.2` | `pending` | Migrate prune-window checkpoint archive custody and usage. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -1474,3 +1500,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **HARNESS ROOT CAUSE / CUSTODY** — first verification harness wrongly parsed the baseline writer's status stdout as JSON; both commands already returned0 and retained valid receipts. Inspect actual main/run_cli and full stdout, validate the saved JSON separately, then continue the remaining five commands without overwriting/rerunning completed outputs. Actual commands/exits/streams and all receipts remain at target/adjudication-archive-removal-5lbpm25i/native.json, checks.json and per-entry outputs; harness-correction.json annotates observed outer1/JSONDecodeError and correction. No native failure or full replay result is invented.
 - [x] **LOCKSTEP / CUSTODY** — task/index/MEMORY advance to .3.2.3.4. Current book/canonical/baseline/general guide reflect removal and historical limits. New outputs stay ignored on this volume; own children consumed. Review complete staged deletion against the verified original plus all authored changes, check complete index including forced additions, commit through normal hooks and clear/verify the brief before the next leaf.
 - Commit: REASONBRAID-POLICY-0052 (leaf GENERATED-ARTIFACTS.3.2.3.3.10.6).
+
+## Change record — GENERATED-ARTIFACTS.3.2.3.4.1
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0053 | Recover the original prune-window source from authored repair controls
+- Behavior: Split prune-window migration into source, checkpoint, repair, publication and removal leaves before edits. Add an authored-source recipe preserving all seven original requests/recovery/assertions and both executed/published archive forms; retain the archive unchanged for its consumer closure.
+- Limits: Source/archive mechanics only; no Rust compilation, PostgreSQL, full historical native replay or qualification change. Current six-state mechanics use the published form; historical executed/publication joins retain their separately owned prerequisites. Checkpoint/repair/publication consumer migration remains .4.2–.4.5; historical source/raw/schema/native-bank restoration remains .3.2.5/.4.1. No publication/history rewrite.
+- Documentation: current
+- [x] **REPRODUCE / ROOT CAUSE** — original7530-byte patch stores a169-line temporary module and registration. Authored R0758 preserves its fixture/requests/assertions but adds a receipt/state helper, two BC/codec cases and observation-variable framing. Recover the original source through exact guarded seams rather than consuming generated patch bytes. The old checkpoint also has unchecked argv/dictionary dispatch; P2 explicitly owned for reproduction/fix in .4.2.
+- [x] **FIX / ADDRESSED** — prune_window_recipe.py reads named R0758 own Git source, removes only the later helper/call and appended cases, restores the original header/inline JSON print and registers against DOC0301 using the unchanged shared driver. No new driver behavior. All seven request values/recovery/response assertions and complete JSON fields survive. Fresh ignored patch/receipt destinations refuse overwrite; raw and published hashes remain separate.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical check_script_controls.py --run test_prune_window_recipe.py returns native0, unittest3 OK: exact169-line6643-byte source SHA25689ab3f43f783c4de6e6a1732ebf5be4892dfe7154a042d288fc90396b8f26fbc, seven original requests/recovery/assertions, later-control absence, five changed seams and duplicate boundary refusals, actual generation/six source states0, exact two-marker inverse and no overwrite. No implementation edit follows checks.
+- [x] **ACTUAL CLI / CUSTODY** — actual canonical recipe CLI with the HEAD-verified archive physically absent returns0; all7530 published bytes equal the original, SHA2561d746e72382097c116c12c39f94f0a2bcb8c18667b5f07875310387bdc57fefd. Raw7532 bytes SHA256beadd0875a29808718b1cb503a3c69c7ae02f6e44065639a418827c7a26a6615 preserve only context spaces at zero-based7/13. All six complete source/extent operations return0. Commands, consumed native exit, streams and receipt remain at target/prune-window-recipe-migration-vh_hosu8/native.json and cold.json. Restore and byte-verify the original archive in finally; no native bank or PG launch.
+- [x] **LOCKSTEP / CUSTODY** — tree/index/MEMORY advance to .3.2.3.4.2. Current book, baseline guide and canonical method document source recipe, representations and full-replay limits. Outputs stay ignored on this volume; own children consumed. Mandatory complete staged review/artifact/hooks/brief-clear boundary precedes checkpoint migration.
+- Commit: REASONBRAID-POLICY-0053 (leaf GENERATED-ARTIFACTS.3.2.3.4.1).

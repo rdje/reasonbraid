@@ -13,7 +13,28 @@ journal or billing result. Every case emits the original request, public respons
 or transport error, complete bounded target/source/admission/effect states and
 a valid follow-up request. The follow-up is part of the required evidence.
 
-The archive is `docs/tasks/artifacts/peer-collab/prune_window_original.patch`.
+Recover the original source and patch from authored R0758 in the current checkout:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_window_recipe.py target/FRESH-prune-window/baseline.patch
+```
+
+The recipe preserves all seven original requests, recovery and response assertions
+in the exact 169-line/6,643-byte module. It excludes later receipt/state helpers
+and BC/binary-codec cases, and restores the original inline JSON print framing.
+It registers the module against named DOC0301 source, reproducing all 7,530
+published bytes and the 7,532-byte executed form. Only two optional blank-context
+spaces differ, at zero-based lines 7 and 13. Six complete published-patch source
+states verify bytes and file extent, including module removal/recreation.
+Existing patch/receipt paths refuse overwrite; outputs stay ignored under target.
+This establishes source/archive mechanics only, with no Rust compilation,
+PostgreSQL or full historical native replay. Checkpoint, repair and publication
+consumer migration follows under GENERATED-ARTIFACTS.3.2.3.4.2–.4.5; the old archive
+is retained unchanged until that closure. Full historical build/schema/raw/native
+custody restoration remains .3.2.5/.4.1.
+
+The historical checkpoint uses
+`docs/tasks/artifacts/peer-collab/prune_window_original.patch`.
 Apply only at the named original in an owned workspace of this same project,
 after making the current task handoff-ready. Retrieve the archived instruments
 before selecting that original. Never apply this archive over later promoted

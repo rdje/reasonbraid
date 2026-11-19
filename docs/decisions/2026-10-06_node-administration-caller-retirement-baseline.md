@@ -135,7 +135,29 @@ issued A grant. Fresh403/live positives falsify broader refusal claims. The
 original source census remains17 kinds/15 writers/16 HTTP routes; this record
 qualifies only its seven-kind node-admin subset, not other caller families.
 
-## Frozen producer, restoration and native custody
+## Source recovery and historical native custody
+
+Recover the original combined experiment from authored program inputs:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/admin_node_recipe.py target/FRESH-broad-node/baseline.patch
+```
+
+The R0748 token fixture retains shared setup/helpers and run logic. The original
+combined dispatch, fixture budgets/setup, domain SQL and cross-family assertions
+are preserved as readable hand-written source inputs in `admin_node_inputs.py`;
+per-verb promotion narrowed or replaced that original structure. These are
+program inputs, not measured outputs, an encoded patch or a generated snapshot.
+The recipe restores original shared sites and enumerates seven verbs by four
+orders. With the archive physically absent, all 40,715 source bytes and exact
+42,615-byte raw/42,614-byte published diffs reproduce. All six standalone Git
+operations pass with complete original/expanded source and module extent at
+every state. The ignored receipt fingerprints the authored fixture and both
+forms. This adds no Rust compilation, PostgreSQL or production qualification.
+Fresh native replay requires separately owned historical build/schema setup.
+Archive removal follows migration of the two prune and adjudication consumers
+under GENERATED-ARTIFACTS.3.2.3.3.4.2–.4. The original measurements below remain
+historical.
 
 Named original366 inputs and all13 historical producers were frozen before
 temporary controls. Candidate v2 freezes367 explicit own source/build/test/

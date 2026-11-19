@@ -424,12 +424,32 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     explicit in current book/canonical instructions.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3.3.4`
-  Status: `pending`
+  Status: `active`
   Goal: seven-kind node premise: Recover the R0747 broad seven-kind administrative source premise and repair every current consumer of its patch, including adjudication_baseline and both prune_baseline_setup variants; split further by actual consumer dependencies before edits if needed.
   Acceptance: exact source-driven cold regeneration/mechanics with stored diff
     absent; unique authored inputs preserved, active consumers no longer read
     generated patch blobs, affected controls pass and native replay limits remain
     explicit in current book/canonical instructions.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.3.4.1`
+  Status: `done`
+  Goal: Reconstruct the original seven-kind R0747 test program from shared authored R0748 helpers and unique original combined-program inputs. Keep the archive until its consumers migrate.
+  Acceptance: exact 1056-line source and raw/published diff recovery with archive absent; six standalone source/extent states; focused population/source guards; source-only limits and next consumers documented.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.3.4.2`
+  Status: `pending`
+  Goal: Replace both prune setup variants' reads of the broad-node archive with the source recipe. Exercise their actual original-source/projection preparation without historical proof payloads or production mutation.
+  Acceptance: both consumers use regenerated original source; focused cold projection/source identities pass; historical full-run prerequisites remain explicit and separately owned.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.3.4.3`
+  Status: `pending`
+  Goal: Replace adjudication_baseline's broad-node archive retrieval with source regeneration and exercise the adjudication-only projection from a fresh current-source destination.
+  Acceptance: no old archive read; actual source/projection identities and four-case population pass; no historical PostgreSQL claim or tracked-output creation.
+
+- ID: `GENERATED-ARTIFACTS.3.2.3.3.4.4`
+  Status: `pending`
+  Goal: Remove tracking of the broad-node generated patch after all three current readers migrate, and close the producer/consumer ownership closure.
+  Acceptance: archive physically absent during actual recipe and consumer preparation; focused checks pass; current instructions/ignore rules and resume pointer advance together.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3.3.5`
   Status: `pending`
@@ -612,7 +632,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.3.2.3.3.4` | `pending` | Recover the broad node premise and repair its current consumer closure. |
+| 1 | `GENERATED-ARTIFACTS.3.2.3.3.4.2` | `pending` | Migrate both prune consumers, then adjudication and broad archive removal. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -1077,3 +1097,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION / FOCUSED CHECK** — canonical check_script_controls --run test_admin_revoke_breaker_recipe.py consumes0, three tests OK: full594-line/16-case population, both families/orders, original observer/refusal/hold, absence of later controls, missing/changed companion sites and original suite/new-module extent. First implementation uses nonunique whole-file boundaries; two errors retained at target/script-controls-failures/failure-xd4vw6ww, then reset setup still sees later controls (failure-zrloexqe). Bound both original populations before extraction and require unique full function boundaries; final three pass. Affected admin-role3, recruitment-clock4, direction3 and actor-cap3 controls each consume0/OK after the shared driver change. Actual canonical CLI with old archive physically absent consumes0: all23594 raw/published bytes SHA256ed73a06551aba01a9b395efe575d26ca053df86ad9ac8d4cc22ca171da787202 equal the HEAD-verified original, no normalization. All six native Git operations consume0 with exact71815B original/71908B expanded suite and22079B new fixture, including deletion/recreation. Both authored source identities and full command/native/source results: target/revoke-breaker-migration-fvfi4j0b/native.json and baseline.json. No implementation edit follows these checks.
 - [x] **LOCKSTEP / CUSTODY** — tree/index and MEMORY advance to3.2.3.3.4. Current contracts and historical results remain distinct in the authority book/canonical/producer instructions. No memory-intensive job, PG, VM or provider work; all own children consumed. Diffs/source images/receipts/logs stay ignored on this volume. Mandatory staged review/artifact/hooks/brief-clear boundary precedes the broad-node consumer closure.
 - Commit: REASONBRAID-POLICY-0030 (leaf GENERATED-ARTIFACTS.3.2.3.3.3).
+
+
+## Change record — GENERATED-ARTIFACTS.3.2.3.3.4.1
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0031 | Recover the original combined seven-kind node test program
+- Behavior: Compose shared authored R0748 helpers/run logic with original authored combined dispatch, fixture budgets/setup, domain SQL and cross-family assertions. Enumerate seven verbs/four orders and regenerate exact raw/published R0747 diffs against R0746. Split the parent into source, prune readers, adjudication reader and final archive-removal leaves before edits.
+- Limits: Source/mechanical recovery only; no Rust compilation, PostgreSQL or new production qualification. The archive is retained unchanged only until three current readers migrate under the immediately following leaves. Original60 passes/14 race failures remain historical. Other artifact/history repair stays owned; no publication/history rewrite.
+- Documentation: current
+- [x] **REPRODUCE / ROOT CAUSE** — R0748 retains common helpers/run logic but narrows the original seven-kind program to token issuance. Later per-verb fixture promotions replace combined request dispatch, stored setup and cross-family mutation assertions. Preserve only those original hand-written program sections, not a diff, measured output or whole generated source snapshot. Two prune setup variants and adjudication_baseline still retrieve this source from the archive; they have explicit sequential owners before removal.
+- [x] **FIX / ADDRESSED** — admin_node_inputs.py preserves the five original readable source sections. admin_node_recipe.py recovers shared R0748 sites with exact guards and composes the1056-line/28-case original program, exposes original_controls(root) for consumer migration, and uses standalone source/extent mechanics. Parent active; .4.2 prune, .4.3 adjudication and .4.4 removal pending. Canonical/producer/book source command and limits current.
+- [x] **NO REGRESSION / FOCUSED CHECK** — canonical check_script_controls --run test_admin_node_recipe.py consumes0/three tests OK: all seven verbs by four orders, preserved original inputs/writer wait/guard classification, later-control absence, changed shared source/control refusals, suite-prefix/new-module extent. First implementation tries a nonunique epoch assertion; native1/two errors retained at target/script-controls-failures/failure-rpl88h30. Tool inspection finds both refusal and applied branches; scope the reversal to the adjacent applied-domain check, then three pass. Actual canonical CLI with archive physically moved aside consumes0: full40715B source SHA2560281a88048176dc67cd45cf881997cde1483ebe2e5caa6be9e03521202a7cd74 equals original; raw42615B SHA256261985f47543231808dc5f80aeea51c78a6b0541e2d2bd4db4878c2089e5d509 and published42614B SHA2568913820bcd82f5e82d75adfd8b7d3fe639ca825796cd349813b99b9511f52ac4 exact, one blank-context space removed. Six native Git exits0 verify71979B original/72070B expanded suite plus40715B module at each state, including absence after reversal. Complete command/native/source results target/broad-node-migration-xlsr_2ul/native.json and baseline.json. Restore only the byte-exact existing archive for the immediately owned consumers; it has no staged change. No implementation edit follows these checks.
+- [x] **LOCKSTEP / CUSTODY** — tree/index and MEMORY advance to .4.2. Historical fixture/provider/journal limits remain explicit. No memory-intensive job, PG, VM or provider work; all own children consumed. Source images/diffs/receipts/logs stay ignored on this volume. Mandatory staged review/artifact/hooks/brief-clear boundary precedes prune consumer migration.
+- Commit: REASONBRAID-POLICY-0031 (leaf GENERATED-ARTIFACTS.3.2.3.3.4.1).

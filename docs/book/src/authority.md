@@ -2116,7 +2116,18 @@ itself retain a foreign caller's identity/retirement scope. Card import also
 retains its card's origin scope, which can differ from the acting principal's
 tenant. Profile and federation caller-lifetime premises still require their own
 live/fresh/queued/earlier controls. The node baseline qualifies original defects;
-each corrected writer needs separate ordinary verification. The census provides
+each corrected writer needs separate ordinary verification. Reconstruct the
+original seven-kind experiment from authored sources:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/admin_node_recipe.py target/FRESH-broad-node/baseline.patch
+```
+
+Shared R0748 helpers and preserved original combined-program inputs restore all
+28 cases and 40,715 source bytes. Both exact diff forms and six complete source
+states reproduce without reading the archive. The ignored receipt qualifies
+source/mechanics, with no new Rust/PostgreSQL replay. Prune/adjudication consumers
+are migrating before the generated archive is removed. The census provides
 bounded source evidence and concrete owners, with no wider runtime safety claim.
 
 Retirement and its later thread removals are separate commits. R0741 qualified

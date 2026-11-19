@@ -758,14 +758,24 @@ remains retained; only one blank context space is normalized for archival
 whitespace. Six actual archived mechanics0 reconstruct the frozen candidate
 exactly and restore all366 originals; no Rust change is retained.
 
-Retrieve the artifact before selecting the named original, in a task-owned
-workspace of this project on its own volume, after committing the current leaf:
+Regenerate the original combined test program without reading its archive:
 
 ```bash
-git apply --check docs/tasks/artifacts/peer-collab/admin_node_retirement_baseline.patch
-git apply docs/tasks/artifacts/peer-collab/admin_node_retirement_baseline.patch
-RB_DEMO=0 bash scripts/run_pg_tests.sh administrative_effects
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/admin_node_recipe.py target/FRESH-broad-node/baseline.patch
 ```
+
+`admin_node_inputs.py` preserves original hand-written combined dispatch,
+fixture budgets/setup, domain SQL and cross-family assertions. Individual later
+fixtures narrow or replace that program structure; these are authored inputs,
+with no diff, generated source snapshot or measured result stored in them.
+Shared helpers and run logic derive from authored R0748 token controls. All
+1,056 lines/40,715 bytes reproduce, along with both exact raw/published diffs.
+Six standalone Git operations verify complete source/extent states, including
+module deletion/recreation. The ignored receipt qualifies source/mechanics,
+without Rust compilation or PostgreSQL replay. Fresh native results require
+separately owned historical build/schema setup. The old archive remains only
+until the two prune setup variants and adjudication consumer migrate under
+GENERATED-ARTIFACTS.3.2.3.3.4.2–.4; its removal follows immediately.
 
 The unfiltered run adds28 public controls to46 original tests: seven node-admin
 kinds, each live/fresh-retired/queued retirement-first/earlier admitted-action.

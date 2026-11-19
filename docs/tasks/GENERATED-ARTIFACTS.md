@@ -587,7 +587,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: permanently absent artifact through maintained scoped entry points, authored controls preserved and current book/canonical/index/resume alignment; other historical restoration remains explicitly owned.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3.4`
-  Status: `active`
+  Status: `done`
   Goal: regenerate the historical prune-window baseline from authored source,
     preserving its overflow/unsupported controls and fixing its consumers.
   Acceptance: cold exact source/diff reconstruction and focused mechanics pass;
@@ -644,7 +644,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Implementation: Authenticate target archive/publication copies and frozen DOC0302 observer images; source-only mode composes real publication/source checks without native-bank inputs. Preserve all legacy current-source/native completion/closure guards and refuse existing final evidence before reads or execution.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3.4.5`
-  Status: `pending`
+  Status: `done`
   Goal: Remove/ignore the prune-window archive after its maintained producer/consumer closure, preserving unique inputs and current replay documentation.
   Acceptance: all maintained scoped entries pass with permanent absence; canonical/book/index/resume and native limits agree.
 
@@ -785,7 +785,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.3.2.3.4.5` | `pending` | Remove/ignore the prune-window archive after maintained scoped consumer closure. |
+| 1 | `GENERATED-ARTIFACTS.3.2.3.5` | `pending` | Recover unique authored fcntl producer inputs and replace its generated archive. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -1629,3 +1629,15 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **ACTUAL CLI / CUSTODY** — actual canonical --source-only while old archive physically absent returns0, cold.json equals JSON stdout, all18 Git statuses0/four frozen forms/five observer faults/fourteen producer inputs verify and native_final_join is false. Current reader/checkpoint and any existing actual/qualified/published/final bank bytes remain identical; old archive restored/verified in finally. Command/native exit/streams/receipt: target/prune-window-final-migration-r3z7jk0u/native.json and cold.json. No native launch, old bank rewrite or staging.
 - [x] **LOCKSTEP / CUSTODY** — publication/observer/final parent .3.2.3.4.4 closes; tree/index/MEMORY advance to removal .4.5. Book/baseline/canonical method explain exact commands, immutable/frozen custody and full native limits. Outputs stay ignored on this volume; own jobs consumed. Complete staged review/artifact/hooks/brief-clear boundary precedes archive removal.
 - Commit: REASONBRAID-POLICY-0059 (leaf GENERATED-ARTIFACTS.3.2.3.4.4.3).
+
+
+## Change record — GENERATED-ARTIFACTS.3.2.3.4.5
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0060 | Remove generated prune-window archive after scoped consumer closure
+- Behavior: Remove/ignore the 7530-byte prune-window patch after source recipe/checkpoint/repair/publication/observer/final consumer migration. Keep authored sources, transforms, native prerequisites and current target commands; retire obsolete stored-patch replay commands.
+- Limits: Source/archive mechanics only; no Rust compilation, PG launch or full historical native replay. Original current-source/schema/build/raw/native custody restoration remains .3.2.5/.4.1, old native banks unchanged. Deletion does not remove old Git blobs; unpublished audit/history repair remains .4, published rewrite requires explicit coordination and publication stays held.
+- Documentation: current
+- [x] **FIX / ADDRESSED** — before removal, complete archive bytes equal HEAD and independent known size/hash7530/SHA2561d746e72382097c116c12c39f94f0a2bcb8c18667b5f07875310387bdc57fefd. Keep the local witness ignored, remove tracking and add exact ignore rule. Maintained code uses checked target custody or an explicit historical selector that skips the selected blob before read; original seven-case authored recipe and all frozen contracts remain. Canonical/book/guide retire stored-patch application and preserve unavailable historical native requirements.
+- [x] **NO REGRESSION / FOCUSED CHECK** — with permanent archive absence, run actual canonical recipe, checkpoint --source-only, repair_prepare --source-only, repair_source --from-git, publisher --source-only, qualify_observer --source-only and final --source-only. All seven actual exits0; JSON stdout equals saved qualified receipt for six JSON CLIs, recipe's saved receipt qualifies and regenerated patch equals every old byte. Actual successful Git source operations are6/12/12/16/18/0/18, total82. Four frozen observer forms/five faults pass and final records native_final_join:false. No implementation changes in this leaf; source controls remain in their already checked owning leaves.
+- [x] **CUSTODY / LOCKSTEP** — native command/status/streams/receipts and independent original witness stay ignored under target/prune-window-archive-removal-5rpo12ks/. check-ignore --no-index confirms exact rule; full staged deletion is reviewed against original bytes before index artifact check/normal hooks. Parent .3.2.3.4 closes; tree/index/MEMORY advance to fcntl .3.2.3.5. Book/canonical guide distinguish current source regeneration from unavailable native replay. No background job left unconsumed; brief-clear/clean boundary required before next leaf.
+- Commit: REASONBRAID-POLICY-0060 (leaf GENERATED-ARTIFACTS.3.2.3.4.5).

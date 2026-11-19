@@ -198,6 +198,16 @@ Existing final evidence is preserved before bank reads/execution and absent
 native custody is not created. Original native replay remains unavailable and
 unclaimed; source-only success does not alter historical banks or source pins.
 
+The generated source-tree prune-window archive is removed and ignored after
+all maintained scoped consumer migrations. The recipe, checkpoint preparation,
+repair capture/checker, publisher, observer source recovery and final source
+preflight run with permanent absence: seven actual CLI exits0, 82 successful
+public Git source states, exact old published/executed identities and four
+frozen observer forms. These are source/archive checks; old native banks remain
+immutable, and full historical restoration stays GENERATED-ARTIFACTS.3.2.5/.4.1.
+Use the baseline guide's current target commands; obsolete stored-patch commands
+are retired. No historical native result or public history rewrite is inferred.
+
 ## Checked implementation owner
 
 R0758's bounded checked implementation and its completed native qualification are

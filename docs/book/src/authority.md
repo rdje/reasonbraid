@@ -1832,6 +1832,11 @@ Recover that original source and patch in the current checkout:
 python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_window_recipe.py target/FRESH-prune-window/baseline.patch
 ```
 
+The generated source-tree archive is removed and ignored. All seven maintained
+scoped entries run with permanent absence, passing 82 public Git source states
+plus frozen observer checks. Generated copies stay under ignored target storage.
+Full historical native restoration remains separately owned and unclaimed.
+
 The recipe recovers the exact 169-line module from authored R0758 and registers
 it against DOC0301. All seven original requests, recovery and assertions survive;
 later state/BC/codec controls are excluded. It reproduces the 7,530-byte published

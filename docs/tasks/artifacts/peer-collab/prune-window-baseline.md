@@ -28,9 +28,10 @@ spaces differ, at zero-based lines 7 and 13. Six complete published-patch source
 states verify bytes and file extent, including module removal/recreation.
 Existing patch/receipt paths refuse overwrite; outputs stay ignored under target.
 This establishes source/archive mechanics only, with no Rust compilation,
-PostgreSQL or full historical native replay. Repair/publication migration follows
-under GENERATED-ARTIFACTS.3.2.3.4.3–.4.5; the old archive is retained unchanged until
-that closure. Full historical build/schema/raw/native custody restoration remains
+PostgreSQL or full historical native replay. All maintained scoped consumers
+now use source-derived target custody and the generated archive is untracked,
+ignored and absent. The recipe reproduces all old bytes without reading that
+archive. Full historical build/schema/raw/native custody restoration remains
 .3.2.5/.4.1.
 
 Prepare checkpoint archive custody without an old native bank:
@@ -54,24 +55,24 @@ Existing replay custody refuses before any new archive receipt is written.
 Restore authenticates the bank's regular same-volume target path and full
 fingerprint, then applies that bank entry's inverse. Full freeze/seal/restore
 still require the exact 519 original inputs, other 20 historical archives and
-native/source custody. Historical observer source inverses and publication
-joins remain owned by .4.4; old native banks are unchanged. No fresh full seal
-or native replay is claimed.
+native/source custody. Historical observer inverses and publication records now
+use frozen authored source and checked target custody; old native banks are
+unchanged. No fresh full seal or native replay is claimed.
 
-The historical checkpoint used
-`docs/tasks/artifacts/peer-collab/prune_window_original.patch`.
-Apply only at the named original in an owned workspace of this same project,
-after making the current task handoff-ready. Retrieve the archived instruments
-before selecting that original. Never apply this archive over later promoted
-window controls.
+The historical checkpoint used the now removed generated path
+`docs/tasks/artifacts/peer-collab/prune_window_original.patch`. Use the current
+recipe above to recover a fresh ignored target archive. All seven maintained
+scoped entries pass with that source-tree path permanently absent, covering
+82 successful public Git source states and the frozen observer contracts.
 
-```bash
-python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_window_checkpoint.py freeze
-git apply --check docs/tasks/artifacts/peer-collab/prune_window_original.patch
-git apply docs/tasks/artifacts/peer-collab/prune_window_original.patch
-python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_window_checkpoint.py seal
-python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_window_run.py
-```
+Full historical native replay is currently unavailable: it needs the exact
+original checkout, historical instruments/schema/build inputs, other 20 archive
+identities and actual native/tool/closure custody. Restoration is owned under
+GENERATED-ARTIFACTS.3.2.5/.4.1. The historical sequence was checkpoint freeze,
+public patch apply/check, seal and supervised run, followed by independent
+readback, native close and source restore. Current source-only commands above
+and below do not substitute for that native sequence or permit applying the
+fixture over later promoted window controls.
 
 Freeze and seal refuse existing custody. Freeze derives original runtime inputs
 and historical archives from public Git objects. Seal checks the exact two-path
@@ -85,12 +86,6 @@ Consume the actual tool result, then record its exit in
 The independent reader requires exact named outcomes, state changes and
 case-attributed panic/database diagnostics; a generic failure cannot qualify.
 It also deliberately damages copied state, diagnostic and completion inputs.
-
-```bash
-python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_window_readbacks.py
-python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_window_close.py
-python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_window_checkpoint.py restore
-```
 
 Close checks actual stopped-fixture ownership, sampled identities, socket closure
 and positive visibility controls. It preserves failure evidence. Restore uses the
@@ -167,7 +162,7 @@ frozen original/provenance inputs. It preserves both native bank files, writes
 published bytes to a distinct target path and creates a fresh publication bank.
 Legacy source-path archives refuse before writes. Current archive-only success
 establishes no Rust/PG outcome or full native publication/final join. Archive
-removal follows under GENERATED-ARTIFACTS.3.2.3.4.5; full historical retrieval
+removal is complete under GENERATED-ARTIFACTS.3.2.3.4.5; full historical retrieval
 remains .3.2.5/.4.1.
 
 Check the current final reader's source/publication prerequisites:

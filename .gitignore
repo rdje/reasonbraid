@@ -47,6 +47,8 @@ git_message_brief.txt
 /docs/tasks/artifacts/peer-collab/checkpoint_2026_11_05/retry_clock_estimation_regression.patch
 # Derived expectation catalogs regenerate from authored source and outcome rules.
 /docs/tasks/artifacts/peer-collab/adjudication_repaired_expected_results.json
+/docs/tasks/artifacts/peer-collab/prune_window_repair_expected.json
+/docs/tasks/artifacts/peer-collab/prune_window_repair_library_expected.json
 # Current core schema exports; authored wire types and contract tests are sources.
 /crates/reasonbraid-core/schema/command-envelope.schema.json
 /crates/reasonbraid-core/schema/committed-event.schema.json

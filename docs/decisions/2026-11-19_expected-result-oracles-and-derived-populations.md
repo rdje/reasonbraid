@@ -1,7 +1,7 @@
 # Expected-result oracles and derived populations
 
 - Date: 2026-11-19
-- Status: classification/source foundation, adjudication migration/removal and prune-window writer/seal/qualifier/PG custody complete; shared Rust consumers complete with focused checks; catalog removal pending
+- Status: classification/source foundation, adjudication migration/removal and prune-window writer/seal/qualifier/PG custody complete; shared Rust consumers/removal complete with focused checks; seven catalogs pending
 - Owner: GENERATED-ARTIFACTS.3.2.4
 - Authority: GENERATED_ARTIFACTS.md; director's source-only rule
 
@@ -40,8 +40,8 @@ Introducing units are historical provenance, not fresh qualification.
 | prune_window_expected.json | DOC0302 | 19 names; preserve duration/date overflow and unsupported-store failures among the original seven window cases. | .4.4.1, .4.4.3 |
 | adjudication_repaired_expected_results.json | R0759 | Historical fixture writer combines87 prior names and seven promoted/Shared cases into94 expected passes. Maintained writer/controls/PG use the source-derived checked target pair; generated catalog is untracked and ignored. | .4.4.1/.4.2 complete with focused checks; full historical replay remains .4.1 |
 | prune_adjacent_expected_results.json | DOC0301 | Eleven suites/260 names; nine prior raw populations, two authored source populations, summaries and fingerprints are derived. Preserve the suite selection and input identities. | .4.4.2 producer/readers/removal |
-| prune_window_repair_expected.json | R0758 | Writer derives PG21/28/87 from named sources/all-pass rules; seal/qualifier/PG collector/retry authenticate checked custody and exact suites. | .4.3.1–.4.3.3 done; .4.3.4 removal |
-| prune_window_repair_library_expected.json | R0758 | Writer authenticates retained297-name raw and declared new unit, producing exact298 names/native metadata; seal/qualifier/PG/retry use paired custody. | .4.3.1–.4.3.3 done; .4.3.4 removal |
+| prune_window_repair_expected.json | R0758 | Writer derives PG21/28/87 from named sources/all-pass rules; seal/qualifier/PG collector/retry authenticate checked custody and exact suites. Derived catalog is untracked and ignored. | .4.3 complete with focused checks; historical replay .4.1 |
+| prune_window_repair_library_expected.json | R0758 | Writer authenticates retained297-name raw and declared new unit, producing exact298 names/native metadata; seal/qualifier/PG/retry use paired custody. Shared Rust/adjudication use checked library/source custody; derived catalog is untracked and ignored. | .4.3 complete with focused checks; historical replay .4.1 |
 
 All owner suffixes refer to GENERATED-ARTIFACTS.3.2. The table records current
 completion and pending consumers; full writer/consumer inventories remain part
@@ -142,7 +142,9 @@ Actual bounded window/adjudication preflights and retained controls pass with
 old catalogs absent. Decorated/async override gaps in the initial function
 selector were reproduced and fixed before integration. No controller/Cargo
 invocation or fresh native qualification follows; old banks stay immutable.
-P1 .4.3.4 now removes both repair outputs. Finish .4.4.2/.4.4.3 for the
+Both repair outputs are untracked and ignored after .4.3.4; actual writer,
+qualifier, both Rust preflights and retained controls pass with permanent absence.
+Seven of the ten original catalogs remain tracked. Finish .4.4.2/.4.4.3 for the
 adjacent plan and other flat catalogs, removing outputs only after their
 consumer closure. The restored producer must not import an old generated JSON
 blob from Git as its source.

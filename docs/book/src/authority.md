@@ -1997,7 +1997,8 @@ existing, linked or altered custody refuses. A failed library generation leaves
 the outer writer unqualified even if PG succeeded. All receipts explicitly
 record `native_qualification:false`. The writer preserves current Rust and old
 proof banks, and writes only under target. Shared Rust/adjudication consumers
-now use checked target library custody; removal of both stored catalogs is next.
+now use checked target library custody. Both derived repair catalogs are untracked
+and ignored; regenerate them only beneath target.
 No new repaired runtime result follows from generation.
 
 Check the seal or qualifier's complete expectation subset:
@@ -2079,7 +2080,8 @@ framing exercises the unchanged predicate and all fifteen original falsifiers;
 semantic faults refresh altered raw pins. The fresh report binds source/library
 custody, producers, retained inputs and copied rows/source, and explicitly claims
 no current Rust outcome. Readback reruns those checks and authenticates the
-saved receipt. Missing inputs, changed framing or partial failure cannot qualify;
+saved receipt using sorted keys, so parsed stdout and reordered dictionaries
+verify identically. Missing inputs, changed framing or partial failure cannot qualify;
 existing directories refuse overwrite. Full historical/native replay remains
 separately owned.
 

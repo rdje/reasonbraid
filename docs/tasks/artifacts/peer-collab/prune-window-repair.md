@@ -95,7 +95,8 @@ unrelated producers. The default `expected` command now writes a fresh
 `target/peer_prune_window_r0758/repair/expected/` directory with the same checks.
 It never writes beneath docs. No current Rust or old native bank changes.
 Both shared Rust/adjudication consumers now authenticate checked library custody;
-neither stored catalog is removed yet.
+both derived repair catalogs are removed from tracking and ignored. Regenerate
+them only under target; no stored JSON or old JSON Git blob is a producer input.
 This is expectation metadata, not a full seal or new Rust/PG result.
 
 Check the seal and qualifier's complete expectation custody independently:

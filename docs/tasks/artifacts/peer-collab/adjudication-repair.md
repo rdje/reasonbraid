@@ -205,8 +205,9 @@ original297-name retained raw. Retained controls additionally authenticate five
 complete prior R0758 records/logs before framing their paths/environment/tool
 completion synthetically. All fifteen original falsifiers and their semantic
 raw-pin refreshes remain unchanged. Fresh saved receipts match JSON stdout and
-record `native_qualification:false`; existing directories and changed/missing
-inputs, producer/data/paired/outer custody or framing refuse. Partial generation
+record `native_qualification:false`. Saved control receipts and readback use
+sorted keys, independently of parsed dictionary order. Existing directories and
+changed/missing inputs, producer/data/paired/outer custody or framing refuse. Partial generation
 leaves an unqualified report. The old source-tree library catalog is never read.
 
 Full seal requires these checked controls, binds complete library/source custody

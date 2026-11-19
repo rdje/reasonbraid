@@ -739,7 +739,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: actual affected scoped commands pass with permanent catalog absence, directly affected controls pass, no tracked derived registry or required old-blob input remains, current book and honest historical limits are recorded.
 
 - ID: `GENERATED-ARTIFACTS.3.2.4.3`
-  Status: `active`
+  Status: `done`
   Priority: P1 before publication, after classification .4.1.
   Goal: Move prune-window's derived PG136/library298 registry writers/readers to checked target custody, preserving oracle declarations and authenticating required prior population inputs.
   Acceptance: actual regeneration where required original inputs are available, truthful retained-input/native scope, copied input/registry faults and writer/reader closure before output untracking. Split safe leaves after dependency inspection; never invent a missing prior native population.
@@ -784,9 +784,10 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Defect: P1 resolved before commit — source checker accepted a decorated copied main because ast.get_source_segment omits decorators, and ignored an appended async main override because it filtered only FunctionDef. Reproduced with the actual contract, then rejected decorated/async/class declarations and rebinding/import forms alongside duplicate and exact-text checks. Focused copied-source controls pass; no native job was launched.
 
 - ID: `GENERATED-ARTIFACTS.3.2.4.3.4`
-  Status: `pending`
+  Status: `done`
   Goal: Remove/ignore the two derived prune-window repair catalogs after the actual writer and both prune-window/adjudication consumer families use checked target custody.
   Acceptance: actual affected bounded commands regenerate exact PG136/library298 with permanent absence, all authored rules/source/native-input identities survive, no maintained source-path or old-JSON-blob producer input remains, directly affected focused controls are green and historical limits remain honest. The separate original-window catalog removal stays .4.4.3.
+  Defect: P2 resolved — retained-control readback hashed dictionary insertion order while stdout sorted keys. Actual equal-dictionary reproduction isolates the false refusal. Canonical sorted-key save/readback, parsed-stdout/reordered-dictionary controls and five fresh permanent-absence commands pass; initial failure and corrected final evidence remain ignored under target/prune-window-registry-removal-mxbww3ox/.
 
 - ID: `GENERATED-ARTIFACTS.3.2.4.4`
   Status: `active`
@@ -915,7 +916,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.3.2.4.3.4` | `pending` | Remove/ignore both repair catalogs after completed writer, PG and shared Rust/adjudication custody migration. |
+| 1 | `GENERATED-ARTIFACTS.3.2.4.4.2` | `pending` | Reconstruct adjacent eleven-suite plan from authenticated prior raw/named sources, then migrate consumers and remove its catalog. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -1979,3 +1980,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **ACTUAL CONSUMERS / CUSTODY** — actual canonical window/adjudication --expectations-only and adjudication --retained-controls all return0 at target/shared-rust-custody-cold-idm8pgcv/. Temporarily remove five HEAD-verified catalogs plus the ignored prior derived-library record. Every saved receipt matches JSON stdout; library bytes equal the full historical24668-byte witness/298 names, shared source27/producer31 verifies, and all fifteen original retained faults refuse. Eight selected controller/current Rust/old bank/raw/control files stay full-pin identical during these commands; all six removed inputs restore exact in finally. Actual command/status/streams and concise verification remain ignored. Scope stays native_qualification:false; no existing bank is amended.
 - [x] **LOCKSTEP** — book, both instrument guides, both canonical methods and classification explain the bridge, current custody and refusal modes, five retained input requirements and historical/native limits. Close .3.3 parent; tree/index/MEMORY advance to catalog removal .3.4. Complete staged review/acceptance/index artifact/normal hooks and brief-clear/clean boundary precede removal. All generated fixtures/data/receipts/logs remain ignored on this volume; no other repository or submodule is changed.
 - Commit: REASONBRAID-POLICY-0075 (leaf GENERATED-ARTIFACTS.3.2.4.3.3.2).
+
+## Change record — GENERATED-ARTIFACTS.3.2.4.3.4
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0076 | Remove derived repair catalogs and canonicalize retained-control receipts
+- Behavior: Remove/ignore both prune-window repair catalogs after writer/PG/shared Rust/adjudication custody migration. Keep authored recipes/outcome/input declarations and exact local witnesses; current commands regenerate only under target. Repair encountered retained-control ordering refusal with one sorted-key canonical receipt encoding for save/readback.
+- Limits: Focused source/retained-input/custody checks only; native_qualification:false. No Cargo, native controller/observer, new Rust/PG outcome, full historical replay, published history rewrite or publication. Seven original catalogs still need consumer/removal work; old blobs remain in history under .4/.4.1, and full verification .6 is deferred. Old native banks stay immutable.
+- Documentation: current
+- [x] **ROOT CAUSE / REPRODUCE** — both stored catalogs are derived populations/metadata, and every maintained Python read now uses checked target recipes; remaining filename mentions are source-profile metadata. Verify complete bytes against HEAD, retain exact local witnesses, then remove only these two outputs. First permanent-absence run returns0 for all five commands but final verification refuses parsed control stdout: its sorted-key dictionary equals the saved dictionary, while verify_controls hashes insertion order. Actual saved-vs-stdout reproduction proves this serialization cause, not a native discrepancy. Own/fix it here before committing removal; keep initial actual statuses/failure inputs intact.
+- [x] **FIX / ADDRESSED** — reviewed git rm removes only the10520-byte PG136 and24668-byte library298 maps; .gitignore declares both retired destinations. Keep all authored source population rules, range-edge pass, prior raw/full pins and four existing ignores; no old JSON Git blob is a producer input. Serialize fresh control receipts and their readback fingerprint with recursive sorted keys, preserving exclusive failure/success receipts and all unchanged gate/predicate functions. Add parsed-stdout and reversed-dictionary regression assertions without relaxing complete saved-byte authentication.
+- [x] **NO REGRESSION / FOCUSED CHECK** — final canonical test_shared_rust_custody.py returns native0, unittest6 OK70.636s. It authenticates the same retained report from saved JSON, parsed sorted stdout and reversed dictionary order; all previous source/bank/pre-observer/native prerequisite,15-fault/semantic-pin, data/source/receipt/input tamper, fresh-output and partial-failure controls remain. No implementation edit follows. Normal hooks rerun their selected affected controls.
+- [x] **ACTUAL CONSUMERS / CUSTODY** — final canonical writer --expected-only, qualifier --expectations-only, both Rust --expectations-only and adjudication --retained-controls all return0 at target/prune-window-registry-removal-mxbww3ox/final/. Saved JSON equals stdout, PG136/library298 match both complete original byte witnesses, PG24/33 and shared27/31 custody verify, retained15 faults refuse, and parsed/reordered control dictionaries verify. All eight selected controller/current Rust/old bank/raw/control files stay full-pin identical; both catalogs remain permanently absent. Actual statuses/full streams/concise verification remain ignored. The earlier parent run's commands0 are not claimed as a successful final verification; the corrected fresh run closes it.
+- [x] **STAGED REMOVAL / LOCKSTEP** — review every removed line by reconstructing the complete staged deletion and comparing it with HEAD and both witnesses:153/308 lines, exact bytes/full SHA, no additions and deleted regular-file modes. git ls-files confirms both absent and exactly seven expectation catalogs remain; git check-ignore confirms both new destinations. Policy, book, method, guide and classification record removal/commands/historical limits. Close prune-window .3 parent and advance tree/index/MEMORY to adjacent .4.4.2. Complete staged authored review/acceptance/artifact/normal hooks and brief-clear/clean boundary precede the next leaf. Outputs stay ignored on this volume; no external repo or submodule changes.
+- Commit: REASONBRAID-POLICY-0076 (leaf GENERATED-ARTIFACTS.3.2.4.3.4).

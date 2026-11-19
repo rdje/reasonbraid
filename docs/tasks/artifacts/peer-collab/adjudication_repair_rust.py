@@ -226,7 +226,7 @@ def control_contents(report):
 
 def verify_controls(report):
     expected = control_contents(report)
-    encoded = (json.dumps(report, indent=2) + '\n').encode()
+    encoded = (json.dumps(report, indent=2, sort_keys=True) + '\n').encode()
     expectations.library.registry.checked_output(ROOT, dict(path=report['receipt'], **digest(encoded)))
     return expected
 
@@ -276,7 +276,9 @@ def controls(destination=None):
         report.update(returncode=1, qualified=False, error=str(error))
         raise
     finally:
-        save(directory / 'verified.json', report, True)
+        with (directory / 'verified.json').open('x') as stream:
+            json.dump(report, stream, indent=2, sort_keys=True)
+            stream.write('\n')
     verify_controls(report)
     print(json.dumps(report, sort_keys=True))
     return 0

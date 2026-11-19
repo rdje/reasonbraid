@@ -104,8 +104,11 @@ bind checked library/source custody; window native entry joins the independent
 PG/library pair before calling the unchanged controller. Adjudication guards its
 PG archive/registry independently and retains all fifteen original falsifiers.
 Actual bounded window/adjudication preflights and retained controls pass with
-old catalogs absent; no Cargo/controller is invoked. Catalog removal is next;
-full historical replay is unclaimed and old banks stay immutable.
+old catalogs absent; no Cargo/controller is invoked. Both derived repair catalogs
+are untracked and ignored after the producer/consumer closure. Actual writer,
+qualifier, both Rust preflights and retained controls also pass with permanent
+absence, preserving exact outputs and old banks. Full historical replay remains
+unclaimed; old blobs/history repair and publication holds remain separately owned.
 
 The maintained source checker now exposes --from-git for the exact named
 DOC0302/R0758 own-source pair. Its without_docs/check predicates and eight-fault

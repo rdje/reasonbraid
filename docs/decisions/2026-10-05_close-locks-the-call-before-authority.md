@@ -70,12 +70,23 @@ The holder cannot account for the call lock because it touches only the guard
 anchor. Existing107 controls remain green. No runtime deadlock, unauthorized
 overlap, disclosure, live execution or blanket recruitment repair is claimed.
 
-Both historical R0722 and current baseline producers are tracked under
-`docs/tasks/artifacts/peer-collab/`, with reproduction instructions. Public patch
-checks and application to exact base files return0, and reconstructed source
-hashes equal the frozen baseline hashes. This closes R0722's ignored-producer
-durability gap without claiming a historical database rerun. Future ordinary
-green runtime controls belong to the complete repair.
+R0723 originally tracked both historical R0722 and close baseline producers.
+Its public patch checks/application returned0 and reconstructed the frozen
+source hashes without a historical database rerun. The close generated diff is
+now untracked. Recover it from authored R0724 source and explicit reversals of
+its later observer changes:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/recruitment_close_guard_recipe.py target/FRESH-close-guard/close.patch
+```
+
+The recipe reads no patch blob, reconstructs all 9,926 original bytes and checks
+six standalone Git operations with exact before/after profiles bytes. The
+adjacent receipt retains source revisions, complete fingerprints and commands.
+This new source-only result does not repeat Rust compilation or PostgreSQL
+qualification. A fresh native replay needs separately owned historical
+build/schema provisioning; the original runtime results above remain historical.
+The R0722 producer retains its separate migration owner.
 
 Full raw logs, effects, patch/hash checks and receipts remain machine-local
 under `target/peer_recruitment_close_guard_proof.json`. Cluster

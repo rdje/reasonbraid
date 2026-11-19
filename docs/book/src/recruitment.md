@@ -573,6 +573,18 @@ observes one use and zero domain rows. That does not qualify MCP's proposal
 path or a network transport. Proposal identity and retirement checks remain
 owned by `.3.17`, and profile-write retirement ordering by `.3.15`.
 
+The original close guard-before-row experiment can also be reconstructed
+from authored source:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/recruitment_close_guard_recipe.py target/FRESH-close-guard/close.patch
+```
+
+The recipe restores the original observers, generates the exact historical diff
+and verifies standalone apply/reverse/reapply identities under ignored storage.
+Its receipt reports source reconstruction and mechanics only. A fresh
+Rust/PostgreSQL result requires a separately owned native replay.
+
 ### Closing-principal retirement baseline
 
 A role enrolled in B can legitimately close an A call when it is the named

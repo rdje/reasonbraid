@@ -121,7 +121,7 @@ fixed-source qualification follows in its canonical record:
 | Producer | Base | Question |
 | --- | --- | --- |
 | `docs/tasks/artifacts/peer-collab/recruitment_revocation_baseline.patch` | `12b487f03772803912169a89151933d60a7f1c93` | Does either public direction writer wait for a foreign join held at its post-read response INSERT? |
-| `docs/tasks/artifacts/peer-collab/recruitment_close_guard_baseline.patch` | `be63ef180567d175963e7bd7ea1e00cb43ac2ecb` | Does public close acquire its authority guard before the call row, on panel success and minimum refusal? |
+| `docs/tasks/artifacts/peer-collab/recruitment_close_guard_recipe.py` | `be63ef180567d175963e7bd7ea1e00cb43ac2ecb` | Does public close acquire its authority guard before the call row, on panel success and minimum refusal? |
 | `docs/tasks/artifacts/peer-collab/recruitment_open_admission_baseline.patch` | `8f4d4c8cfa8343f36f14ec16bde4b3582431aeb4` | Does public grant or parent-boundary revocation wait for an admitted open held at its call INSERT? |
 | `docs/tasks/artifacts/peer-collab/recruitment_open_clock_baseline.patch` | `6fa009b58df4b80da38051a7baf6f060bcdf5916` | Does finite directory consent that expires during the witnessed opens advisory wait exclude the foreign offer? |
 | `docs/tasks/artifacts/peer-collab/recruitment_open_direction_baseline.patch` | `e5177a11ff044f3270de1fd690ed6185a35aae40` | Does either public direction writer wait for the actual selected foreign offer held at its INSERT? |
@@ -129,14 +129,23 @@ fixed-source qualification follows in its canonical record:
 | `docs/tasks/artifacts/peer-collab/recruitment_open_actor_cap_baseline.patch` | `73faae41511797d9808ef8158e91d9151d7f8f71` | Can two actual HTTP opens in different authorized call tenants exceed one actor’s global cap4? |
 | `docs/tasks/artifacts/peer-collab/recruitment_close_role_retirement_baseline.patch` | `8d887e2d46bb25b2e869297d423638b7018f26b0` | Does public B retirement fence earlier/queued A closes made by its B role with a surviving trusted A grant? |
 
-For any producer, first check and apply the selected patch, then use the
-published PostgreSQL runner. For example, from the named close-baseline base:
+The close-guard diff now regenerates from the authored R0724 ordinary fixture
+and explicit reversals of its later observer improvements. No stored patch is
+read. The original base is resolved by DOC-0279, and source selections are
+bounded by unique declarations with exact transformation-site checks:
 
 ```bash
-git apply --check docs/tasks/artifacts/peer-collab/recruitment_close_guard_baseline.patch
-git apply docs/tasks/artifacts/peer-collab/recruitment_close_guard_baseline.patch
-RB_DEMO=0 bash scripts/run_pg_tests.sh profiles
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/recruitment_close_guard_recipe.py target/FRESH-close-guard/close.patch
 ```
+
+The source-only recipe reconstructs the exact 9,926-byte original diff and
+checks six standalone apply/reverse/reapply operations plus complete profiles
+source identities. The adjacent receipt and private source-image logs stay
+ignored under target. Production files are untouched. Rust compilation and
+PostgreSQL are not run by this command; a fresh native replay needs separately
+owned historical build/schema provisioning and the public PG runner. The other
+listed producers retain their independently owned migrations. The following
+results describe the original historical runtime measurements.
 
 These controls require actual PostgreSQL. An offline skip is not qualification.
 The revocation baseline yielded 110 passes and two desired-order failures,

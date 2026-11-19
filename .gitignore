@@ -24,6 +24,7 @@ git_message_brief.txt
 # Historical source-generated test diffs remain local outputs.
 /docs/tasks/artifacts/peer-collab/admission_gate_mentions_baseline.patch
 /docs/tasks/artifacts/peer-collab/recruitment_open_identity_baseline.patch
+/docs/tasks/artifacts/peer-collab/recruitment_close_guard_baseline.patch
 # Current core schema exports; authored wire types and contract tests are sources.
 /crates/reasonbraid-core/schema/command-envelope.schema.json
 /crates/reasonbraid-core/schema/committed-event.schema.json

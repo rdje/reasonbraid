@@ -52,12 +52,34 @@ python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/pr
 
 The outer receipt owns fresh ignored archive-source custody and a target manifest.
 The manifest reproduces all23635 original bytes, including the11-suite/260-name
-plan and its historical metadata. This mode reads the retained plan declaration,
+plan and its historical metadata. This current consumer reads the derived catalog,
 not its old raw-log paths, and qualifies no fresh native listing, runtime bank or
-PostgreSQL result. That tracked plan remains a read-only input until separate
-GENERATED-ARTIFACTS.3.2.4 classification. Source/plan fingerprints are checked
-before and after generation; failed writing leaves the outer receipt unqualified.
+PostgreSQL result. Classification is complete; its checked producer integration
+is owned by GENERATED-ARTIFACTS.3.2.4.4.2.2 before catalog removal. Source/plan
+fingerprints are checked before and after generation; failed writing leaves the outer receipt unqualified.
 Existing paths refuse overwrite.
+
+Reconstruct the plan from reviewed source/input declarations separately:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_adjacent_expected_sources.py target/FRESH-adjacent-plan/plan.json
+```
+
+This standalone producer authenticates all nine prior R0756 raw logs by full
+size/hash before using the existing framed reader. It preserves220 prior names,
+including enrollment results with intervening diagnostics, and enumerates the
+named DOC0301 inbox12/work28 source populations. Provenance records both roots
+and their two registered support modules, four files in total. It preserves
+suite/name ordering, summaries, native/source identities and all23635 original
+bytes without reading a catalog from disk or Git. Fifteen current producer
+sources, paired canonical receipt/data and nine raw files bind26 identities.
+Missing, altered or linked native inputs and changed source/custody refuse.
+Failed generation retains an unqualified paired receipt even after data exists;
+existing output/receipt paths refuse overwrite. JSON stdout matches saved
+receipt content, and sorted-key readback authenticates its canonical bytes.
+The command records `native_qualification:false`, starts no Cargo/listing/PG
+and changes no existing consumer or native bank. Consumer integration/removal
+remains separately owned; full historical replay is not implied.
 
 Full freeze requires the new prepared source bank, verifies its regenerated
 archive/source pins and retains every consumed-population/native-closure/eight-

@@ -39,7 +39,7 @@ Introducing units are historical provenance, not fresh qualification.
 | prune_repaired_expected_results.json | R0757 | 87 names; prior 80 plus seven permanent controls, all expected to pass. | .4.4.1, .4.4.3 |
 | prune_window_expected.json | DOC0302 | 19 names; preserve duration/date overflow and unsupported-store failures among the original seven window cases. | .4.4.1, .4.4.3 |
 | adjudication_repaired_expected_results.json | R0759 | Historical fixture writer combines87 prior names and seven promoted/Shared cases into94 expected passes. Maintained writer/controls/PG use the source-derived checked target pair; generated catalog is untracked and ignored. | .4.4.1/.4.2 complete with focused checks; full historical replay remains .4.1 |
-| prune_adjacent_expected_results.json | DOC0301 | Eleven suites/260 names; nine prior raw populations, two authored source populations, summaries and fingerprints are derived. Preserve the suite selection and input identities. | .4.4.2 producer/readers/removal |
+| prune_adjacent_expected_results.json | DOC0301 | Eleven suites/260 names; nine prior raw populations, two authored source populations, summaries and fingerprints are derived. Preserve the suite selection and input identities. | .4.4.2.1 producer done with focused checks; .4.4.2.2 readers/.3 removal |
 | prune_window_repair_expected.json | R0758 | Writer derives PG21/28/87 from named sources/all-pass rules; seal/qualifier/PG collector/retry authenticate checked custody and exact suites. Derived catalog is untracked and ignored. | .4.3 complete with focused checks; historical replay .4.1 |
 | prune_window_repair_library_expected.json | R0758 | Writer authenticates retained297-name raw and declared new unit, producing exact298 names/native metadata; seal/qualifier/PG/retry use paired custody. Shared Rust/adjudication use checked library/source custody; derived catalog is untracked and ignored. | .4.3 complete with focused checks; historical replay .4.1 |
 
@@ -144,8 +144,13 @@ selector were reproduced and fixed before integration. No controller/Cargo
 invocation or fresh native qualification follows; old banks stay immutable.
 Both repair outputs are untracked and ignored after .4.3.4; actual writer,
 qualifier, both Rust preflights and retained controls pass with permanent absence.
-Seven of the ten original catalogs remain tracked. Finish .4.4.2/.4.4.3 for the
-adjacent plan and other flat catalogs, removing outputs only after their
+Seven of the ten original catalogs remain tracked. Adjacent foundation .4.4.2.1
+now reproduces the exact23635-byte/260-name plan from nine authenticated raw
+inputs and named DOC0301 source populations (four source files including shared
+support). Fifteen producer sources/26 bound files and canonical paired custody
+verify; actual catalog-absent command and six controls pass without native work.
+Existing consumers remain unchanged until .4.4.2.2, then .3 removes the catalog.
+Finish .4.4.3 for other flat catalogs, removing outputs only after their
 consumer closure. The restored producer must not import an old generated JSON
 blob from Git as its source.
 

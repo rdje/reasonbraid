@@ -1817,14 +1817,33 @@ python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/pr
 ```
 
 It regenerates archive custody and copies the23635-byte original plan into a
-fresh ignored manifest, checking source/plan fingerprints. The retained plan
-input awaits separate classification. This qualifies plan/source reproduction;
+fresh ignored manifest, checking source/plan fingerprints. This consumer still
+reads the derived catalog; checked producer integration is the next owned leaf. This qualifies plan/source reproduction;
 it reads no referenced old raw log and establishes no fresh listing or native
 result. Failed writing leaves its receipt unqualified. Full freeze preserves
 all actual population and native-closure checks, records the target manifest's
 path/fingerprint and binds regenerated archive/source identities. The verifier
 follows that path and checks exact bytes and suite equality. Old banks remain
 immutable; no fresh full historical signoff is claimed.
+
+Reconstruct the plan independently of that stored catalog:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_adjacent_expected_sources.py target/FRESH-adjacent-plan/plan.json
+```
+
+The standalone foundation authenticates nine complete prior raw logs before
+framed parsing, preserving intervening diagnostics and all220 prior names. It
+enumerates named DOC0301 inbox12/work28 populations, including both registered
+support modules in four-file source provenance. All11 suites/260 names and
+23,635 serialized bytes reproduce without a catalog input. Fifteen producer
+sources plus paired receipt/data and nine raw inputs bind26 files. Saved paired
+custody and matching JSON stdout record `native_qualification:false`; readback
+recomputes source/input identities and exact data. Missing/changed inputs,
+provenance, data or receipt refuses; partial preparation stays unqualified and
+existing paths refuse overwrite. This command starts no compiler or native
+listing/PG run. The existing freezer/qualifier remains unchanged until its
+consumer leaf, and the stored catalog remains tracked until that migration.
 
 Current method and limits: `docs/decisions/2026-10-24_prune-caller-coordination.md`.
 

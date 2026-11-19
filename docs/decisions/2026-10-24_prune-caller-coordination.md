@@ -110,9 +110,19 @@ freezer now binds regenerated archive custody, writes the manifest under target
 and records its path/fingerprint; the verifier follows that current bank path.
 Its --source-only mode reproduces all23635 original plan bytes without consuming
 old native logs or claiming a new listing/result. It still reads the retained
-plan declaration pending .3.2.4 classification. All full native guards remain
-strict, and old banks are immutable. This establishes no fresh full bank or
+derived catalog pending checked consumer integration .3.2.4.4.2.2. All full native
+guards remain strict, and old banks are immutable. This establishes no fresh full bank or
 native replay; the results below remain historical.
+
+The standalone adjacent-plan source producer is now documented in the instrument
+guide. It authenticates nine original raw inputs/220 names and named DOC0301
+inbox12/work28 populations with four-file source provenance, reproducing every
+one of the23635 bytes without a catalog input. Fresh canonical paired custody
+binds15 current sources/26 files; missing/changed inputs or receipt layers refuse
+and failures stay unqualified. Actual catalog-absent command and six focused
+controls pass without compiler/listing/PG execution. Existing consumers remain
+unchanged for their next leaf; native_qualification is false and old banks stay
+immutable.
 
 DOC0301 consumes native97620/public runner0 without an observer error. Eleven
 unfiltered suites pass260 exact named outcomes: node_enrollment26,

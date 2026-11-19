@@ -117,8 +117,10 @@ qualified default controls, current fixture/producers and retained baseline
 report, and binds both registry files. Runtime launch, qualification and closure
 check the exact source-derived suite and paired custody. Missing/stale/changed
 registry input refuses before the respective native/evidence step; full source
-and native prerequisites stay intact. Catalog removal remains
-GENERATED-ARTIFACTS.3.2.4.2.3; no new full seal or native outcome is established.
+and native prerequisites stay intact. The generated catalog is now untracked and
+ignored; all three bounded current commands pass with permanent absence. Old
+historical native banks remain immutable and their full retrieval/requalification
+is separately owned. No new full seal or native outcome is established.
 
 Controls `c63a1a` return 0: the unchanged lifetime reader still accepts the four
 retained original states and refuses both unsafe states as desired behavior.

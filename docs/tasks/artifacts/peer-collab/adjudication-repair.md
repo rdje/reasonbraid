@@ -73,9 +73,11 @@ The fresh report fingerprints all18 current producer/reader sources, the
 retained input and fixture source; changed inputs or registry custody leave it
 unqualified. It preserves old control banks and records
 `native_qualification:false`. Default controls require the full writer's checked
-pair and current fixture. Catalog removal remains separately owned by
-GENERATED-ARTIFACTS.3.2.4.2.3; no full historical seal or new repaired Rust/PG
-qualification follows from these commands.
+pair and current fixture. The generated source-tree catalog is untracked and
+ignored; regenerate it only under target. All three maintained bounded commands
+work with permanent catalog absence. Old historical banks still need their
+separately owned retrieval/requalification; no full historical seal or new
+repaired Rust/PG qualification follows from these commands.
 
 Historical full capture and source preparation, from the repository root:
 

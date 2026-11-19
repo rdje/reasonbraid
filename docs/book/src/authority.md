@@ -2156,8 +2156,10 @@ changes, altered data/receipts and existing output custody refuse; failures stay
 unqualified. These commands preserve current Rust and old proof banks, and
 explicitly establish no repaired native outcome. Default fixture preparation
 retains its exact original source/native prerequisites; default controls read
-its target registry pair. Catalog removal remains separately owned; the earlier
-native qualifications above are historical.
+its target registry pair. The generated catalog is untracked and ignored;
+regenerate under target. These commands and the worker preflight below pass with
+permanent catalog absence. Old historical bank restoration remains separately
+owned; the earlier native qualifications above are historical.
 
 Prepare the original archive used by repair capture:
 

@@ -716,7 +716,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Defect: P2 resolved — first normal commit refuses the new decision's missing authored INDEX entry (MEMORY-ARCH/ROUTE-CONTROL). Add its routing row. Reading that index also exposes an inherited R1240 summary still saying code pending despite canonical implemented/focused status and authored R1240 sources; correct the row without upgrading full qualification.
 
 - ID: `GENERATED-ARTIFACTS.3.2.4.2`
-  Status: `active`
+  Status: `done`
   Priority: P1 before publication, after classification .4.1.
   Goal: Move adjudication's derived94-name registry writer and all current readers/provenance to fresh checked target output while retaining original authored expected-case declarations and native/full-source prerequisites.
   Acceptance: actual source/registry reconstruction, changed-input/custody controls and directly affected scoped consumers pass without the tracked derived registry; retain old banks and honest historical native limits. Split actual closure before edits if needed.
@@ -734,7 +734,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Defect: P2 resolved — first launch-refusal control globally mocks subprocess.Popen and intercepts required real Git source reads, producing an unrelated refusal. Preserve the failure, allow actual source commands and guard only the exact PG launch; all registry faults then exercise the real source/custody path.
 
 - ID: `GENERATED-ARTIFACTS.3.2.4.2.3`
-  Status: `pending`
+  Status: `done`
   Goal: Remove and ignore the derived adjudication JSON only after all maintained writer/reader/provenance paths use checked target output.
   Acceptance: actual affected scoped commands pass with permanent catalog absence, directly affected controls pass, no tracked derived registry or required old-blob input remains, current book and honest historical limits are recorded.
 
@@ -871,7 +871,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.3.2.4.2.3` | `pending` | Remove the adjudication catalog after completed writer/controls/PG custody migration. |
+| 1 | `GENERATED-ARTIFACTS.3.2.4.3` | `pending` | Inspect/migrate prune-window PG136/library298 writers/readers after completed adjudication removal. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -1851,3 +1851,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **CONTROL ROOT CAUSE / REPAIR** — first control module returns1 (one failure among eight in16.675s), retained at target/script-controls-failures/failure-2c9tkcsx/. Its global Popen mock intercepts source Git and causes an unrelated unpacking ValueError; assert_not_called exposes this rather than qualifying the wrong refusal. Change the test guard to delegate real source commands and reject only the exact public PG launch. Corrected eight controls pass in19.043s, then added post-native joins and strict status controls yield the final nine above. No product/native predicate is relaxed.
 - [x] **LOCKSTEP** — current book/method/canonical records explain source/registry preflight, the two exact collector substitutions, full-preparation joins, all native consumers and historical limits. Tree/index/MEMORY advance to removal .2.3. Complete staged diff/acceptance/index artifact review and normal commit hooks precede brief-clear/clean boundary. No generated registry/report/raw is staged; all local outputs remain ignored on the repository volume.
 - Commit: REASONBRAID-POLICY-0069 (leaf GENERATED-ARTIFACTS.3.2.4.2.2).
+
+
+## Change record — GENERATED-ARTIFACTS.3.2.4.2.3
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0070 | Remove the derived adjudication registry after consumer closure
+- Behavior: Remove/ignore the generated7207-byte adjudication catalog after source-driven writer/controls/PG migration. Preserve authored outcome/source rules and fixture assertions; regenerate exact registry bytes only into checked target custody.
+- Limits: Source/custody and retained-state synthetic checks only; no repaired Rust/PG execution, full historical bank restoration/native requalification or full checkpoint. Nine other classified JSON catalogs remain under their scheduled owners. Old blobs still need .4 review/repair; published rewriting requires explicit coordination and publication stays held.
+- Documentation: current
+- [x] **ROOT CAUSE / REPRODUCE** — after .2.1/.2.2 consumer migration, owned docs/scripts search finds the old filename only in historical records and the source profile's identity metadata, with no maintained code read. The classified membership remains a generated output despite its former reader-input role. Independently compare original bytes with HEAD and known7207/SHA2566fcb0444abea22e4c267f84030ba34897dccb2193310ddfc32ff3f6fafa2724a before removal; preserve an ignored witness.
+- [x] **FIX / ADDRESSED** — remove the catalog from index/worktree and add its exact ignore destination. All maintained generators write checked target pairs; authored all-pass rules, named own Rust sources and original fixture assertions remain. Parent .3.2.4.2 closes; no historical native bank is modified or silently requalified.
+- [x] **NO REGRESSION / FOCUSED CHECK** — actual canonical fixture --expected-only, controls --retained-controls and PG --source-only all return0 with permanent catalog absence. Exact original registry bytes and matching JSON/saved receipts pass; retained controls retain four original rows, three synthetic positives,19 state/ten framing faults,94-name positive and both unsafe desired-lifetime refusals. PG preflight has94 names,18 producers,six archive states and the exact copied collector/one guard. Seven selected old banks/reports/current Rust files remain full-hash identical. git ls-files confirms absence and git check-ignore --no-index returns0. No implementation changed here; nine PG/seven writer-control controls remain the preceding committed focused validation, rather than rerunning an unchanged bank.
+- [x] **CUSTODY / LOCKSTEP** — full native commands/statuses/streams/receipts/original witness remain ignored at target/adjudication-registry-removal-l_2ze9n7/. Initial scripted/direct git rm cannot create .git/index.lock in the sandbox (actual permission refusal preserved), so perform the same authorized removal through reviewed escalation; actual exit0 is consumed. No automatic approval rejection or workaround occurs. Current book/method/canonical decision reflect permanent absence and historical limits. Tree/index/MEMORY advance to P1 prune-window .3.2.4.3, whose old writer must not run beneath docs. Complete staged deletion/ignore review, artifact/normal hook checks and brief-clear/clean boundary precede the next leaf.
+- Commit: REASONBRAID-POLICY-0070 (leaf GENERATED-ARTIFACTS.3.2.4.2.3).

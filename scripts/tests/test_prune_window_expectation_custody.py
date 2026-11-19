@@ -59,10 +59,10 @@ class PruneWindowCustodyControls(unittest.TestCase):
         self.assertEqual(len(self.values['library']['named_results']), 298)
         self.assertEqual(len(self.values['original']), 19)
         self.assertEqual(list(self.values['original'].values()).count('FAILED'), 3)
-        self.assertEqual(len(self.receipt['source_inputs']), 21)
+        self.assertEqual(len(self.receipt['source_inputs']), 24)
         self.assertFalse(self.receipt['native_qualification'])
         files = custody.producer_files(ROOT, self.receipt)
-        self.assertEqual(len(files), 30)
+        self.assertEqual(len(files), 33)
         for name, expected in files.items():
             self.assertEqual(custody.sources.registry.pin((ROOT / name).read_bytes()), expected)
 

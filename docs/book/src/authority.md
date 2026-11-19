@@ -1996,8 +1996,8 @@ producer sources and complete authored/native-input provenance remain checked;
 existing, linked or altered custody refuses. A failed library generation leaves
 the outer writer unqualified even if PG succeeded. All receipts explicitly
 record `native_qualification:false`. The writer preserves current Rust and old
-proof banks, and writes only under target. PG launch/retry guards, the shared
-Rust/adjudication consumer and removal of both stored catalogs remain scheduled.
+proof banks, and writes only under target. The shared Rust/adjudication consumer
+and removal of both stored catalogs remain scheduled.
 No new repaired runtime result follows from generation.
 
 Check the seal or qualifier's complete expectation subset:
@@ -2009,8 +2009,8 @@ python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/pr
 
 Each runs the actual writer and original-window source producer, preserving
 the original19 names/three expected failures alongside repaired PG136/library298.
-Twenty-one current sources, all saved/paired receipts and exact suite binding
-are checked; full sealing pins30 expectation-related files, including retained
+Twenty-four current sources, all saved/paired receipts and exact suite binding
+are checked; full sealing pins33 expectation-related files, including retained
 raw. Full sealing refuses existing native banks before generation. Changed input, sources,
 data, receipt layers or expected suites refuse and failures stay unqualified.
 Full seal/qualification use these checked values while retaining their source,
@@ -2020,6 +2020,25 @@ its checked map with the fixed-path read removed. Shared copied gate functions
 remain exact. These scoped commands require retained raw, launch no Rust/PG,
 preserve current source/old banks and record `native_qualification:false`.
 They establish no complete historical seal or new native outcome.
+
+The collector and retry verifier expose the same bounded preflight:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_window_repair_run.py --expectations-only target/FRESH-prune-window-collector/custody.json
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_window_repair_retry_verify.py --expectations-only target/FRESH-prune-window-retry/custody.json
+```
+
+Version-2 custody also checks the collector's exact hash/save helpers and all18
+original native statements against named R0758 source. The bounded bridge adds
+one expectation guard after bank loading and changes its terminal process exit
+to a return. Importing the collector reads no native custody and starts no job.
+Native launch refuses stale or changed expectations before environment/run setup;
+all original sampling/raw/exit/cleanup behavior remains. Retry verifies both
+banks and the same expectation receipt before lifecycle evidence, preserving
+its original interrupted-exit/source/group/retained-file/inverse requirements.
+The scoped modes need the retained library raw but signal no process and launch
+no Rust/PG. Old banks and current source remain unchanged; full historical retry
+and the coupled shared Rust/adjudication migration remain separately owned.
 
 Recover the repair's original archive and matched module in the current checkout:
 

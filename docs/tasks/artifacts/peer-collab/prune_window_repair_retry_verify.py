@@ -6,6 +6,10 @@ import argparse
 import hashlib
 import json
 import runpy
+import subprocess
+import sys
+
+import prune_window_expectation_custody as expectations
 
 ROOT = Path(__file__).resolve().parents[4]
 OUT = ROOT / 'target/peer_prune_window_r0758/repair'
@@ -21,7 +25,7 @@ def check(bank, old, receipt, before, after, producer_texts, changes):
     assert receipt['returncode'] == 0 and receipt['inverse_exact'] is True
     assert receipt['no_lint_verdict_from_attempt1'] is True
     assert receipt['interrupted_tool']['consumed'] is True and receipt['interrupted_tool']['exit_code'] == 130
-    for field in ('inputs', 'original_inputs', 'historical_producers', 'expected_suites', 'source_identity', 'original_native'):
+    for field in ('inputs', 'original_inputs', 'historical_producers', 'expected_suites', 'source_identity', 'original_native', 'expected_source'):
         assert bank[field] == old[field], field
     assert len(bank['inputs']) == 520 and len(bank['historical_producers']) == 21
     assert bank['verification_environment'] == {'CARGO_BUILD_JOBS': '1'}
@@ -55,13 +59,24 @@ def check(bank, old, receipt, before, after, producer_texts, changes):
         assert pin(saved) == old['inputs'][name] == pin((ROOT / name).read_bytes())
 
 
-def main():
+def main(arguments=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--register', action='store_true')
-    args = parser.parse_args()
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--register', action='store_true')
+    modes.add_argument('--expectations-only', metavar='target/FRESH/custody.json')
+    args = parser.parse_args(arguments)
+    if args.expectations_only is not None:
+        try:
+            print(json.dumps(expectations.prepare(ROOT, args.expectations_only), sort_keys=True))
+        except (OSError, ValueError, AssertionError, subprocess.SubprocessError) as error:
+            print(f'checked-window retry expectation preflight refused: {error}', file=sys.stderr)
+            return 1
+        return 0
     bank_path = OUT / 'inputs_qualified.json'
     bank = json.loads(bank_path.read_text())
     old = json.loads((OUT / 'inputs.json').read_text())
+    expectations.verify_bank(ROOT, bank)
+    expectations.verify_bank(ROOT, old)
     receipt = json.loads((CAPTURE / 'retry_prepared.json').read_text())
     before = json.loads((CAPTURE / 'retirement_before.json').read_text())
     after = json.loads((CAPTURE / 'retirement_after.json').read_text())

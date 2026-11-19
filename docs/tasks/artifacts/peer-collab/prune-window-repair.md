@@ -52,8 +52,8 @@ Seal re-verifies that capture and records its producer/receipt inputs. Exact
 519-source, other-archive and native prerequisites remain strict; old banks stay
 unchanged. Full historical retrieval/build restoration remains .3.2.5/.4.1;
 no fresh full freeze/seal/native replay is claimed. The existing
-PG launch/retry and shared Rust consumer migration remain
-P1 .3.2.4.3.2.2/.3; current expectation custody is available separately below.
+shared Rust consumer migration remains P1 .3.2.4.3.3; current expectation
+custody and guarded PG/retry preparation are available separately below.
 
 Regenerate both historical expectation maps through the actual writer:
 
@@ -95,8 +95,8 @@ records `native_qualification:false`. Archive-only capture avoids loading these
 unrelated producers. The default `expected` command now writes a fresh
 `target/peer_prune_window_r0758/repair/expected/` directory with the same checks.
 It never writes beneath docs. No current Rust or old native bank changes.
-PG launch/retry guards and the shared Rust/adjudication consumer remain the next
-owned migration leaves; neither stored catalog is removed yet.
+The shared Rust/adjudication consumer remains the next owned migration leaf;
+neither stored catalog is removed yet.
 This is expectation metadata, not a full seal or new Rust/PG result.
 
 Check the seal and qualifier's complete expectation custody independently:
@@ -108,8 +108,8 @@ python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/pr
 
 Both commands run the actual writer and additionally regenerate the original
 19-name window oracle, including its three required failures. They verify
-PG136/library298/original19,21 current producer sources, the writer's own saved
-receipt and every paired source/data file. The full seal binds30 expectation
+PG136/library298/original19,24 current producer sources, the writer's own saved
+receipt and every paired source/data file. The full seal binds33 expectation
 producer/input/custody files, including the authenticated retained raw; exact
 PG suite membership must match the checked source map. Full sealing refuses an
 existing native input bank before expectation generation. Missing/changed retained input,
@@ -126,6 +126,30 @@ whole-source copy contract remain unchanged until their coupled migration.
 These scoped commands need the retained library raw, but no old native bank or
 fresh native execution. They record `native_qualification:false`, preserve old
 evidence/current Rust and establish no full historical seal or repaired result.
+
+Check the collector and retry verifier without reading their old native banks:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_window_repair_run.py --expectations-only target/FRESH-prune-window-collector/custody.json
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_window_repair_retry_verify.py --expectations-only target/FRESH-prune-window-retry/custody.json
+```
+
+All four current expectation preflights use version-2 custody. It additionally
+checks the collector against named R0758 source: exact hash/save helpers and all
+18 original native statements, with only one checked expectation guard after
+bank load and the final process exit moved to a return. Importing the collector
+defines functions and paths; it reads no native bank and launches no job.
+Changed/missing/duplicated/moved guards, changed native behavior or extra module
+execution refuse. Native launch checks this custody before environment or
+run setup, preserving every original observer/raw/exit/cleanup predicate.
+
+Retry verification authenticates both banks before reading lifecycle evidence
+and requires the same complete expectation receipt. Its original checks remain
+exact apart from that added identity field: actual interrupted exit130, source/
+group retirement, retained files and producer inverses stay required. The scoped
+mode creates no native bank, signals no process and claims no retry outcome.
+The shared Rust launch guard stays with adjudication's coupled copied-controller
+migration; full historical source/native replay remains separately owned.
 
 The prepare instrument first freezes original519/history21 at the named
 predecessor, before source mutation. Expected names are derived from committed

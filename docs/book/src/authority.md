@@ -1705,6 +1705,22 @@ complete Git states, projection, rustfmt and explicit own source inputs. This
 source-only mode uses no old proof bank and makes no new Rust/PostgreSQL claim.
 Historical full replay still needs separately owned build/schema/custody setup.
 
+Check the repair's narrow historical source pair without old generated proof:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_source_identity.py --from-git target/FRESH-prune-identity/source.json
+```
+
+This compares DOC0300 (the cleanup after DOC0299) with R0757. It preserves the
+7653-byte suffix beginning at the database-clock read and every following
+sibling, checks the surrounding API/export/test boundaries and retains all
+24646 original fixture bytes. Eight copied-source faults refuse. The historical
+`original_body` receipt field names that suffix; the whole original function is
+8081 bytes. The current signoff reader requires the regenerated six-state
+receipt. No-argument checking retains the narrow R0757 checkout contract, so
+later repairs may refuse it. Neither mode qualifies later code or a new native
+PostgreSQL result.
+
 The current caller repair retains the target and each distinct caller identity
 or retirement scope in Shared mode through commit. It rechecks tenant bindings
 and retirement after waits, before admission, within one 15-second operation

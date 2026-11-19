@@ -101,6 +101,16 @@ baseline, not a caller-lifetime repair or a broader administrative safety claim.
 
 ## Durable replay
 
+The maintained prune source checker now reconstructs its controls and exposes
+an explicit named DOC0300/R0757 pair; current command and scope are in
+`docs/tasks/artifacts/peer-collab/prune-repair.md`. Its original preservation
+predicates and eight faults are unchanged. The preserved `original_body` field
+is the7653-byte suffix from the database-clock read, distinct from the8081-byte
+whole original function above. Both original/promoted fixtures remain24646
+bytes with zero borrow elisions. JSON stdout remains compatible with custody;
+the current signoff reader requires the regenerated six-state receipt. This
+source-only result qualifies no fresh full native signoff or later sibling code.
+
 Tracked instructions and source instruments:
 `docs/tasks/artifacts/peer-collab/prune-baseline.md`.
 The exact originally executed legacy initializer is retained in DOC0299 Git

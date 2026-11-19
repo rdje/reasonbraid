@@ -18,6 +18,29 @@ Shared scopes and post-wait binding/liveness checks within one total operation
 budget. Range validation is separately owned; this fixture uses a normal60-second
 retention window.
 
+Check the historical source-preservation pair in the current checkout:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/prune_source_identity.py --from-git target/FRESH-prune-identity/source.json
+```
+
+The named predecessor is DOC0300 (daily cleanup after DOC0299); the repaired
+source is R0757. The checker regenerates the original four controls without a
+stored patch, binds their registration/module to six complete Git states and
+refuses eight copied-source faults. Its `original_body` field retains the
+historical7653-byte suffix beginning at the database-clock read; the whole
+original function excluding trailing newlines is8081 bytes. That suffix and
+all following siblings are preserved. The original24646-byte fixture prefix
+remains unchanged, with zero borrow normalization. This source-only comparison
+qualifies no Rust compilation, PostgreSQL or later source changes.
+
+The no-argument mode still checks the current checkout under that narrow R0757
+contract; later sibling repairs intentionally refuse it. Both modes retain JSON
+stdout for custody consumers. Fresh ignored receipts refuse overwrite and remain
+unqualified on source failure, even if reconstruction succeeds. The current
+signoff reader requires successful six-state reconstruction and its exact module
+identity; it retains every separate native prerequisite below.
+
 Run from the repository root through `scripts/project_env.py`. Before starting a
 new public run, use an owned clean same-project checkout containing the promoted
 repair and instruments. Keep the separately qualified original raw baseline
@@ -55,8 +78,10 @@ same frozen runtime inputs. Preserve and consume that tool result in
 full output pins, exact297 library names, input/producer identities, source
 preservation and native closure. Freeze all diagnostic-source pins in the
 custody's diagnostic_identity.json before invoking these final instruments.
-The independent source proof uses public Git apply/reverse in an exclusively
-created same-project directory and refuses eight copied-source faults.
+The independent source proof now regenerates from authored source and uses six
+public Git apply/reverse operations in an exclusively created same-project
+directory, refusing eight copied-source faults. The original four-operation
+signoff remains historical; no fresh full signoff is claimed.
 
 The initial proof directory label0756 was corrected to0757 before freeze.
 Initial reconstruction of the earlier-producer set counted the new archive and

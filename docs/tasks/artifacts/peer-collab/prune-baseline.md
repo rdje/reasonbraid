@@ -46,6 +46,11 @@ all exact native names/outcomes and complete bounded states agree.
 `docs/tasks/artifacts/peer-collab/prune_baseline_expected_results.json` freezes
 the original population separately from any future repaired checkpoint.
 
+The preservation checker also regenerates these controls. Its current named
+DOC0300/R0757 pair and unchanged eight-fault boundary are documented in
+`docs/tasks/artifacts/peer-collab/prune-repair.md`; later checkout changes remain
+outside that narrow source contract.
+
 Both current setup entry points prepare the original four-case source without
 reading the broad-node archive or requiring old generated proof banks:
 

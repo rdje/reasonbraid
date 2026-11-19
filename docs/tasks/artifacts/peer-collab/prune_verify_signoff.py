@@ -19,6 +19,17 @@ def read(name):
     return json.loads((OUT / name).read_text())
 
 
+def verify_source_mechanics(source):
+    assert source['qualified'], 'source preservation did not qualify'
+    reconstruction = source['source_reconstruction']
+    assert reconstruction['qualified'], 'source reconstruction did not qualify'
+    mechanics = reconstruction['mechanics']
+    assert len(mechanics) == 6 and all(row['returncode'] == 0 for row in mechanics), 'six source mechanics required'
+    module = 'crates/reasonbraid-server/tests/support/admin_prune_retirement.rs'
+    assert reconstruction['after'][module] == source['facts']['original_four_cases'], 'original source identity changed'
+    return len(mechanics)
+
+
 def main():
     for name in ('pg_tool_result.json', 'rust_gates_tool_result.json'):
         if not (OUT / name).is_file():
@@ -33,7 +44,7 @@ def main():
         assert pin(ROOT / name) == expected, name
     source = read('source_identity_final.log')
     assert len(source['copied_source_mutants_refused']) == 8
-    assert len(source['Git_commands']) == 4 and all(row['exit'] == 0 for row in source['Git_commands'])
+    operations = verify_source_mechanics(source)
     assert source['producer'] == pin(ART / 'prune_source_identity.py')
     for name, expected in source['current_inputs'].items():
         assert pin(ROOT / name) == expected, name
@@ -86,11 +97,11 @@ def main():
     assert summaries == [('ok', '293', '0', '4', '0', '0')]
     assert not re.search(r'^warning(?:\[|:)', text, re.M)
     report = dict(returncode=0, source_inputs=len(bank['inputs']), historical_producers=len(bank['historical_producers']),
-                  focused=actual, shared_protocol=protocol, retention_source=retention, source_facts=source['facts'], source_faults=8, public_Git_operations=4,
+                  focused=actual, shared_protocol=protocol, retention_source=retention, source_facts=source['facts'], source_faults=8, public_Git_operations=operations,
                   library_summary=summaries[0], library_named_results=dict(names), gates=gates, native=closed,
                   qualifier=pin(Path(__file__)), scope='focused caller repair only; adjacent and range checks separately owned')
     (OUT / 'signoff_verified.json').write_text(json.dumps(report, indent=2) + '\n')
-    print('signoff0: focused87/four lifetime and three Shared snapshots; strict0/library293+4 exact297/fmt0; source519/history19/Git4/source faults8; native closed')
+    print('signoff0: focused87/four lifetime and three Shared snapshots; strict0/library293+4 exact297/fmt0; source519/history19/Git6/source faults8; native closed')
     return 0
 
 

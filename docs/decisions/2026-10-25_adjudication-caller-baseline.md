@@ -41,8 +41,11 @@ The exact original narrowed source now also regenerates directly with
 prefix is unchanged before later Shared-holder controls. Registration against
 DOC0304 and guarded seven-character index formatting reproduce all 25,267
 published bytes with the old archive absent; all six complete Git states pass.
-This qualifies source/archive mechanics only. The old archive remains until
-its consumers migrate under GENERATED-ARTIFACTS.3.2.3.3.10.
+This qualifies source/archive mechanics only. The generated archive is now
+untracked/ignored and its source-tree path is absent. All seven maintained
+scoped entry points regenerate exact bytes without it. Historical source/raw/
+schema/native-bank restoration remains GENERATED-ARTIFACTS.3.2.5/.4.1; source
+success establishes no fresh full replay.
 
 The original R0747 program now regenerates from authored sources without
 reading its broad archive. Current source preparation:

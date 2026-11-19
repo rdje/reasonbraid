@@ -79,7 +79,10 @@ target entry and fingerprints current producers. Full preparation replaces only
 the selected inherited archive identity, requiring the other 21 to match named
 Git and local bytes. All original native/source/reference prerequisites remain;
 old banks are immutable. Archive-only success establishes no full historical
-bank, native reconsumption or reference/Rust/PG result.
+bank, native reconsumption or reference/Rust/PG result. The generated archive
+is untracked and ignored; all seven maintained scoped entry points regenerate
+exact bytes with its old source-tree path absent. Full historical restoration
+remains separately owned, with no new native qualification.
 
 Historical original capture independently derived all 520 inputs and 22 earlier archives
 from aa553522, and four copied public Git operations reconstructed the exact

@@ -61,6 +61,17 @@ Historical native results, retained local custody and limits:
 
 ## Historical administrative baselines
 
+All ten administrative baseline patches are untracked and ignored. Retain the
+authored recipes and source inputs; generate fresh outputs beneath target.
+Prune and adjudication now include maintained source preparation, writer and
+consumer custody commands in
+`docs/tasks/artifacts/peer-collab/prune-baseline.md` and
+`docs/tasks/artifacts/peer-collab/adjudication-baseline.md`; adjudication repair,
+adjacent and reference guides document their scoped entries. These commands
+verify source/mechanics only. Full historical source/raw/schema/native-bank
+restoration remains GENERATED-ARTIFACTS.3.2.5/.4.1 and establishes no new result
+until its actual native prerequisites and commands are completed.
+
 The plain replay repair's narrower experiment and source-preservation checker
 use authored source, owned by `PEER-COLLAB.4.3.2.2.2.3.20.6.4.2.1.1`
 (DOC0288 baseline for R0753), named original
@@ -108,9 +119,9 @@ without changing production files or reading stored patch blobs. These source/
 mechanical checks do not rerun historical PostgreSQL qualification. A fresh
 native replay needs separate task ownership, historical build/schema setup and
 the published runner; all checkouts and outputs stay on this repository's volume.
-Unmigrated administrative producers retain the explicit workflows and repair
-owners recorded below and in GENERATED-ARTIFACTS. Normal task ownership and
-commit rules apply to any historical checkout too.
+Remaining prune-window, fcntl and retry-clock archive families have explicit
+repair owners in GENERATED-ARTIFACTS. Normal task ownership and commit rules
+apply to any historical checkout too.
 
 The node-revocation repair's narrower original experiment regenerates from
 its authored R0749 fixture, owned by `PEER-COLLAB.4.3.2.2.2.3.20.6.3`, named base

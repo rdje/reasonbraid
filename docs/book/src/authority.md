@@ -1923,6 +1923,10 @@ archive reader and sealer now checks the bank's target path and fingerprint;
 the sealer also binds the writer's source images, raw outputs and actual diff
 receipt. This is source/projection/formatting/archive verification, with no new
 Rust/PostgreSQL result or full historical seal/replay. Old banks stay immutable.
+The generated adjudication patch is untracked and ignored; regenerate it under
+target. All seven maintained scoped entry points work with its old source-tree
+path absent. Full historical source/raw/schema/native-bank restoration remains
+separately owned.
 
 Run the copied replay controls independently of old native banks:
 

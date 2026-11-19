@@ -27,9 +27,10 @@ indexes and blank-context normalization. Six complete standalone Git states
 verify source bytes and file extent, including module removal/recreation.
 Fresh ignored patch/receipt paths refuse overwrite. This qualifies source and
 archive mechanics only; no Rust compilation, PostgreSQL or fresh historical
-native replay is established. The old archive is temporarily retained until
-its consumers migrate under GENERATED-ARTIFACTS.3.2.3.3.10.2 through .10.6.
-The recipe does not read it.
+native replay is established. The generated archive is untracked and ignored;
+regenerate it under target with this recipe. Its maintained scoped consumers
+work with the old source path absent. Full historical restoration remains
+separately owned by GENERATED-ARTIFACTS.3.2.5/.4.1.
 
 Alternatively, prepare through the original broad-source projection:
 
@@ -64,7 +65,7 @@ Every baseline run/qualification/restoration/final reader and the sealer follows
 the bank's archive entry, requiring a regular same-volume target file with the
 exact fingerprint. The sealer binds the writer's recorded source trees, raw
 outputs and actual diff receipt; it preserves the original broad-source checks.
-The old tracked archive remains only until other consumers finish migration.
+The source-tree archive is removed; generated output stays ignored under target.
 
 Historical full-run stages from the repository root, executed sequentially:
 

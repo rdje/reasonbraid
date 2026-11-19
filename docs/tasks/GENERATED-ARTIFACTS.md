@@ -388,7 +388,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     and native product/PostgreSQL replay limits remain explicit.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3.3`
-  Status: `active`
+  Status: `done`
   Goal: migrate the ten administrative baseline patches by their authored source
     and promotion recipes, splitting producer/consumer closures before edits.
   Acceptance: generated patches are untracked, authored sources survive, active
@@ -537,7 +537,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: permanent archive absence through actual maintained source-only entry points; current docs/ignore rules and parent/frontier agree; no unavailable historical replay claim.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3.3.10`
-  Status: `active`
+  Status: `done`
   Goal: adjudication: Recover DOC0305 source/registration and migrate baseline/sealer, repair preparation/PG, replay controls and adjacent/reference archive custody; preserve authored experiment/oracle inputs and honest native limits. Split actual closure before edits if necessary.
   Acceptance: exact source-driven cold regeneration/mechanics with stored diff
     absent; unique authored inputs preserved, active consumers no longer read
@@ -582,7 +582,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
   Acceptance: source-only actual entry and checked bank metadata controls pass without old archive; other21 historical archives/native/reference prerequisites remain explicit and strict.
 
 - ID: `GENERATED-ARTIFACTS.3.2.3.3.10.6`
-  Status: `pending`
+  Status: `done`
   Goal: Remove/ignore the adjudication archive after its specific producer/readers migrate and close the administrative archive family.
   Acceptance: permanently absent artifact through maintained scoped entry points, authored controls preserved and current book/canonical/index/resume alignment; other historical restoration remains explicitly owned.
 
@@ -723,7 +723,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.3.2.3.3.10.6` | `pending` | Remove/ignore the adjudication archive after its maintained consumer closure. |
+| 1 | `GENERATED-ARTIFACTS.3.2.3.4` | `pending` | Recover prune-window source and migrate its archive/consumers. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -1461,3 +1461,16 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **ACTUAL CLI / CUSTODY** — both actual canonical --source-only CLIs run with the HEAD-verified original archive physically absent and return0; each saved receipt matches JSON stdout, materialized bytes equal the original25267-byte archive and six Git operations return0. Commands, consumed native exits, full streams and receipts remain at target/adjudication-history-migration-717udijt/native.json, adjacent.json and reference.json. Restore and verify the original archive in finally. No old native bank read or PG/reference build.
 - [x] **LOCKSTEP / CUSTODY** — tree/index/MEMORY advance to .3.2.3.3.10.6. Book, both preparer guides and canonical method describe current archive-only commands and unchanged full prerequisites. All new outputs are ignored on this volume; own children consumed. Mandatory staged review/artifact/hooks/brief-clear boundary precedes archive removal.
 - Commit: REASONBRAID-POLICY-0051 (leaf GENERATED-ARTIFACTS.3.2.3.3.10.5).
+
+## Change record — GENERATED-ARTIFACTS.3.2.3.3.10.6
+
+- Change record: 2026-11-19 | REASONBRAID-POLICY-0052 | Remove the generated adjudication archive after consumer migration
+- Behavior: Remove tracking of the25267-byte adjudication patch and declare its old source-tree path ignored. Retain authored recipes/control inputs and all native banks. Close adjudication and the ten-patch administrative family within their source/mechanics scope; advance to prune-window. Update the general producer guide and current book/canonical statements.
+- Limits: Maintained scoped source/writer/custody/control entry points only; no Rust compilation, PG/reference build, full native seal/replay or qualification change. Generic historical catalogs, source/raw/schema/native-bank retrieval and old-HEAD recipe availability remain .3.2.5/.4.1. Other three patch families and expectation classification remain owned. No publication/history rewrite.
+- Documentation: current
+- [x] **REPRODUCE / ROOT CAUSE** — the final administrative patch remains tracked despite exact authored-source regeneration and specific consumer migration. Authenticate its bytes against HEAD before removal, retain the original only in ignored target custody and remove its source-tree path permanently. No authored Rust or unique source data is removed.
+- [x] **FIX / ADDRESSED** — remove admin_adjudication_retirement_baseline.patch and ignore its exact old path. All ten administrative archives now have authored reconstruction recipes and maintained scoped custody. Correct stale general unmigrated-administrative guidance; document the separate remaining prune-window/fcntl/retry families and full historical restoration boundary.
+- [x] **NO REGRESSION / FOCUSED CHECK** — with permanent archive absence, all seven actual canonical CLIs return0: recipe, baseline writer, repair capture, repair worker, copied replay controls, adjacent preparer and reference preparer. Every generated archive equals the independently HEAD-verified25267-byte original SHA256b34388a7a4c991f07f1f70e0d346e99ca2e138217f6afaaf32b6b9b347d93ff0. All54 required Git successes, one expected malformed-hunk refusal128, one rustfmt0 and actual writer diff1 are consumed. Worker collector contract and replay outcomes remain qualified only within their declared source scope. Original qualified Python controls remain unchanged/green at preceding commits; no implementation changes here.
+- [x] **HARNESS ROOT CAUSE / CUSTODY** — first verification harness wrongly parsed the baseline writer's status stdout as JSON; both commands already returned0 and retained valid receipts. Inspect actual main/run_cli and full stdout, validate the saved JSON separately, then continue the remaining five commands without overwriting/rerunning completed outputs. Actual commands/exits/streams and all receipts remain at target/adjudication-archive-removal-5lbpm25i/native.json, checks.json and per-entry outputs; harness-correction.json annotates observed outer1/JSONDecodeError and correction. No native failure or full replay result is invented.
+- [x] **LOCKSTEP / CUSTODY** — task/index/MEMORY advance to .3.2.3.4. Current book/canonical/baseline/general guide reflect removal and historical limits. New outputs stay ignored on this volume; own children consumed. Review complete staged deletion against the verified original plus all authored changes, check complete index including forced additions, commit through normal hooks and clear/verify the brief before the next leaf.
+- Commit: REASONBRAID-POLICY-0052 (leaf GENERATED-ARTIFACTS.3.2.3.3.10.6).

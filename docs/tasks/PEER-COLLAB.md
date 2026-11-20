@@ -46339,7 +46339,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.2.3.2.3.1` | `pending` | R1474 implementation closes on explicit COMMIT formatting-only allowance after fresh5.77GiB admission refusal. After normal commit/brief0/clean, selected Rust usage/type test needs pending user-confirmed quiet window and fresh >=8GiB; fix all failures, then actual Native3.2/full9 later. Required daily cleanup now due at safe clean boundary. |
+| 1 | `PEER-COLLAB.4.4.6.4.2.3.2.3.1` | `pending` | R1474 implementation closes on explicit COMMIT formatting-only allowance after fresh5.77GiB admission refusal. After normal commit/brief0/clean, selected Rust usage/type test needs pending user-confirmed quiet window and fresh >=8GiB; fix all failures, then actual Native3.2/full9 later. Required daily cleanup5.2 complete; Rust check still awaits the pending quiet window. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |

@@ -1253,6 +1253,26 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     proposed disposal and record concise outcomes/regeneration paths. No cargo
     clean, manual cluster deletion, off-volume output or other-repository write.
 
+- ID: `GENERATED-ARTIFACTS.5.2`
+  Status: `done`
+  Owner: repo-local engineering; REASONBRAID-CLEANUP-0019 before changes/run.
+  Activation: cleanb1aec816/R1474, normal27 checks0/316s/SELF145/PROJECT105,
+    full log consumed/brief0/untracked. Node implementation remains format-only;
+    PEER3.1 Rust test blocked by requested quiet window after5.77GiB refusal.
+  Priority: required daily review under director8, last2026-11-19T20:45:45Z is
+    now more than24h old. This concrete requirement permits the clean-boundary
+    secondary task; history/donor-administration work remains deferred.
+  Goal: run the unchanged November8 published recipe/November6 driver and public
+    PG/browser/console guards; review all six Rust output roots and top-level
+    bin/log names. Retire only100%-safe candidates through public guard paths,
+    preserve cited/active/ambiguous inputs and record only concise outcomes.
+    Overwrite latest cleanup clock, update book review/MEM and return PEER3.1.
+  Acceptance: actual four command receipts/full outputs, independent exact
+    byte/hash readback, all KEEP/candidate decisions and safe disposition.
+    No cargo clean/manual cluster deletion/other-repo write or generated Git
+    evidence; outputs remain ignored/root-derived/same-volume. Only read-only
+    native OS process inspection/toolchain inputs cross the project volume.
+
 - ID: `GENERATED-ARTIFACTS.4.1.1`
   Status: `done`
   Priority: P1 ledger retrieval foundation before notice/history migration.
@@ -1465,7 +1485,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.4.1.4.4` | `pending` | Deferred under director24 until publication makes it a concrete blocker. Product PEER4.4.6.5 proceeds; no published rewrite or generated commit map. |
+| 1 | `GENERATED-ARTIFACTS.4.1.4.4` | `pending` | Deferred under director24 until publication makes it a concrete blocker. Daily5.2 complete with no safe disposal; resume product PEER3.1 after normal cleanup commit. No published rewrite or generated map. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |
@@ -3013,3 +3033,15 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - [x] **NO REGRESSION / FOCUSED CHECK** — canonical check_script_controls.py --run test_read_ledger_history.py consumes0:9 tests/1.337s, including all3 full actual predecessor CLI readbacks, legacy/current grammar and no-partial-output/source faults. Actual next_ordinal(corrected_text)==96; canonical rotate_changelog.py --check consumes0 with the corrected file. Current size95093 leaves907B against the measured872B next-entry requirement; no threshold increase or live apply. No producer/reader code changes or new mirror tests are needed for this reversible metadata repair.
 - [x] **LOCKSTEP / CONTINUITY** — about/history guide states corrected95, historical91/actual94 predecessor, original reset, future96 and no-retirement/post-filter limits. Close child3.2 and complete source-custody parent3; tree/index/MEMORY advance to pending concrete plan4 after book derivation, complete staged review/artifact/acceptance, normal hooks and brief-clear/clean boundary. Prior POLICY0111/98d2dcff normal hooks0/125s, brief0/untracked/clean verified before activation. After this commit, run the actual committed-source preview and inspect its96 candidate without applying it, retaining full source/no-mutation checks. Generated witnesses stay ignored/root-derived/same-volume; no other repository/submodule write, source-review renewal, native bank amendment, memory-intensive job, history/ref rewrite or push.
 - Commit: REASONBRAID-POLICY-0112 (leaf GENERATED-ARTIFACTS.4.1.4.3.2).
+
+
+## Change record — GENERATED-ARTIFACTS.5.2
+
+- Change record: 2026-11-20 | REASONBRAID-CLEANUP-0019 | Complete the due daily safe artifact review while Rust verification awaits RAM
+- Behavior: Run the unchanged published driver/public PG/browser/console guards and all six Rust/top-level bin/log listings. Preserve all material because no disposal is established100%-safe; overwrite the latest cleanup clock and return to the existing P1 product verification task.
+- Limits: Read-only guard decisions and filename extents, not payload integrity, full-volume audit, runtime qualification or authority to rewrite historical receipts. No generated output is committed; no cargo clean/manual cluster deletion/other-repository write. Product verification remains unrun pending quiet-window confirmation/fresh8GiB; cleanup supplies no Rust type/runtime evidence.
+- Documentation: current
+- [x] **ROOT CAUSE / REPRODUCE** — Last cleanup2026-11-19T20:45:45Z becomes24h old during R1474's normal workflow. Complete b1aec816 hooks0/316s, brief0/untracked/clean before owning this leaf. Director8 requires this daily review; director24 otherwise keeps history/donor administration deferred. Use the unchanged November8 recipe/November6 review.py and canonical project_env with necessary read-only native process visibility. Scope records starting HEAD and three unchanged authored driver/guard source hashes. Ignored exclusive output target/cleanup_2026-11-20/review-_92jw5cz/ remains repository-derived/same-volume.
+- [x] **ADDRESSED / ACTUAL REVIEW** — Published driver run exits0, four actual command receipts each exit0/empty stderr. PG guard retains386 clusters:256 reduced receipt sets and130 cited clusters, no retirable candidates or depth2 stray. One cited original crash receipt also retains running metadata; its already-recorded ownership/disposition is unchanged and no stale PID is signaled. Browser22 plus console18 have0 reproducible payload/0 reducible fixtures. All six legacy/current Rust roots exist. NUL listings contain2361 cache bin paths and2610 top-level paths (2609 logs/1 bin); names alone establish no safe disposal. Removed0 paths/0 bytes. Actual driver completion2026-11-20T21:00:43Z, all process receipts consumed.
+- [x] **NO REGRESSION / INDEPENDENT READBACK** — Independent readback command has exit code 0: verifies all four complete stdout/stderr lengths/SHA256, empty stderr, NUL termination/path extents/bin-log suffixes, every PG KEEP decision and zero-candidate browser/console summaries; all three authored source hashes unchanged. Initial verifier assumed each KEEP line had one cause, then incorrectly interpreted the table's receipt state as physical state. Both local assertions stop before success. Inspect actual public guard and existing crash-recovery ownership: the one compound reason is historical running metadata plus citation, already protected; table state comes from receipt, not native process liveness. Final readback accepts exactly that known compound form, retains it and verifies all386 decisions. Public guard/recipe outputs are unchanged; no historical incident is reopened or attributed from this review.
+- [x] **LOCKSTEP / NEXT** — Replace only the latest docs/ARTIFACT_CLEANUP.md entry, update this task/index/MEM and the PEER frontier cleanup pointer, and derive the book review from this canonical record. Existing authored cleanup guidance stays accurate. Source/qualification/public8/7/prepared9 activation unchanged. Complete staged review, full-index artifact and normal hooks precede brief0/untracked/clean; resume PEER-COLLAB.4.4.6.4.2.3.2.3.1 only after pending quiet-window answer and fresh admission, then Native3.2/full9 later. Full PNT continues when the real RAM blocker clears.

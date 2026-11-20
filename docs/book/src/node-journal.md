@@ -447,9 +447,12 @@ all private reply/delivery bindings and every typed-label snapshot; cleanup
 lifecycle inspects all operations without reopening closed files. The fixed
 coordinator follows this path for multiple Calls. These remain local DATA.
 
-Node known accounting is still single-Call and refuses multiple registered
-Calls; exact all-consumer aggregation is PEER-COLLAB.4.4.6.4.2.3.2.2.2.2.
-Existing first-Call accounting and unknown full holds are unchanged.
+Node known accounting now has a bounded all-original consumer entry, owned by
+PEER-COLLAB.4.4.6.4.2.3.2.2.2.2. It requires the complete ordered receive registry,
+every budget allocation exactly once, private accepted source/native joins and
+actual final worker/current root authority. Public usage and terminal DATA grant
+no credit. The single-Call entry remains compatible, and an earlier unknown
+still keeps all original holds.
 PEER-COLLAB.4.4.6.4.2.3.2.1 owns the underlying native-pipe custody controls.
 Child3 actual Native multi-Call verification remains pending after the complete
 aggregate implementation. Earlier composed Native results apply to their
@@ -542,14 +545,31 @@ attempt marker. The record binds the original command, attempt, event, first
 report time and conservative charge. The full original hold and per-Call maxima
 remain historical records. Old-field-only writers leave the new marker alone.
 
-`Node::record_mailbox_host_known` chooses its first report under the original
-custody lock and joins all retained native owners. Only that path can create the
+`Node::record_mailbox_host_known` and the bounded
+`Node::record_mailbox_host_known_calls` choose the first report under the original
+custody lock and join all retained native owners. Only that path can create the
 private joined-completion borrow required by the journal's accounting writer.
 It commits the terminal transition/history, fixed report/binding, settlement and
 marker together in one immediate transaction. Failure rolls them all back;
 cancellation retains the original intent for exact retry. A known replay must
 find the same complete settlement, never manufacture one from a saved report.
 Neither a reopened journal nor a copied report/hold can construct the borrow.
+
+The aggregate entry borrows1..8 actual consumers and requires an exact match to
+all original receive slots and budget allocations. Each earlier completion must
+already be privately accepted with source0/reader/Dispatch joins; the final
+consumer supplies current worker/root authority and the final answer. An expired
+earlier cutoff grants no renewed source/key use. Checked sums preserve
+independent unknown dimensions, including checking known subtotal overflow after
+an unknown appears. For `(1, Some(2), Some(3))` plus `(1, Some(5), None)`, the
+saved usage is calls2/input7/output unknown/wall unknown. The ordinary atomic
+writer charges calls/input, retains full output/wall and releases the completed
+slot once; full hold and admission history stay unchanged.
+
+This Node implementation checkpoint has formatting and static source review
+only. The Rust usage/type check is blocked by host RAM and must pass under P1
+child3.1 before actual multi-Call Native3.2; no type/runtime pass is claimed.
+Earlier single-Call Native results do not qualify the changed aggregation. See [the complete owner contract](messages.md#retain-a-known-ordered-host-outcome).
 
 Each root exposes `held` and `charged`. Their checked sum is the effective
 resource burden used by new admission and current paid-boundary checks:

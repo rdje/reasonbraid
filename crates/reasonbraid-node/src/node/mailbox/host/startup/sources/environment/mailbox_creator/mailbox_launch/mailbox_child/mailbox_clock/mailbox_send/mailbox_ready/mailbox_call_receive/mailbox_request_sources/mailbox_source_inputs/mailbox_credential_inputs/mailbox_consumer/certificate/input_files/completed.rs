@@ -2,7 +2,24 @@
 use super::super::super::{native, MailboxSourceJobs};
 use super::dispatch::DispatchSlot;
 use super::*;
+use crate::node::host_admission::MailboxSourceCompletedData;
 use std::sync::Mutex;
+
+/// Private borrow of this original slot's already accepted native completion.
+/// No constructor from usage DATA, public flag or replacement cutoff exists.
+pub(super) struct AcceptedSourceCompletion<'a> {
+    _source: &'a CompletionSlot,
+    data: &'a MailboxSourceCompletedData,
+}
+impl AcceptedSourceCompletion<'_> {
+    pub(super) fn usage(&self) -> (u64, Option<u64>, Option<u64>) {
+        (
+            self.data.calls(),
+            self.data.input_tokens(),
+            self.data.output_tokens(),
+        )
+    }
+}
 
 pub(super) struct CompletionSlot {
     jobs: Arc<MailboxSourceJobs>,
@@ -70,6 +87,69 @@ impl InputFilesSlot {
     }
 }
 impl PreparedMailboxHostConsumer {
+    /// Historical accepted work, not renewed key/file/source authority. Keep
+    /// every actual slot association and native join; the final consumer/root
+    /// must separately pass its current checks before a first known choice.
+    pub(super) fn accepted_source_completion(
+        &self,
+    ) -> Result<AcceptedSourceCompletion<'_>, MailboxHostError> {
+        let credential = &self.credential;
+        let source = &credential.inputs;
+        let request = &source.request;
+        if !request
+            .received
+            .slot
+            .request
+            .get()
+            .is_some_and(|actual| Arc::ptr_eq(actual, &request.slot))
+            || !request
+                .slot
+                .inputs
+                .get()
+                .is_some_and(|actual| Arc::ptr_eq(actual, &source.slot))
+            || !source
+                .slot
+                .credential
+                .get()
+                .is_some_and(|actual| Arc::ptr_eq(actual, &credential.slot))
+        {
+            return Err(MailboxHostError::ForeignOriginal);
+        }
+        let inputs = self.dispatch_inputs()?;
+        let slot = inputs
+            .completed
+            .get()
+            .ok_or(MailboxHostError::SourceCompletionIncomplete)?;
+        if let Some(first) = self.source_completion_failure() {
+            return Err(MailboxHostError::SourceCompletionFailed(first));
+        }
+        if !slot.received.load(Ordering::Acquire) {
+            return Err(MailboxHostError::SourceCompletionIncomplete);
+        }
+        if !Arc::ptr_eq(&slot.jobs, &self.jobs)
+            || !inputs
+                .dispatch
+                .get()
+                .is_some_and(|actual| Arc::ptr_eq(actual, &slot.dispatch))
+        {
+            return Err(MailboxHostError::ForeignOriginal);
+        }
+        credential
+            .slot
+            .source_jobs
+            .check_actual(&credential.slot.files, &self.jobs)
+            .map_err(native)?;
+        if credential.slot.files.is_closing() || credential.slot.files.is_closed() {
+            return Err(MailboxHostError::CredentialInputsClosed);
+        }
+        slot.dispatch.check_completion_binding(&self.jobs)?;
+        let data = self.jobs.joined_completed_source().map_err(native)?;
+        self.check_completion_data(data)?;
+        Ok(AcceptedSourceCompletion {
+            _source: slot,
+            data,
+        })
+    }
     /// Same accepted source owner and current terminal resources, without SQL
     /// or continuing source liveness. Only the original worker factory uses it.
     pub(super) fn original_source_completion(
@@ -116,6 +196,12 @@ impl PreparedMailboxHostConsumer {
     }
     fn check_completion_report(&self) -> Result<(), MailboxHostError> {
         let data = self.jobs.check_completed_source().map_err(native)?;
+        self.check_completion_data(data)
+    }
+    fn check_completion_data(
+        &self,
+        data: &MailboxSourceCompletedData,
+    ) -> Result<(), MailboxHostError> {
         let call = self.credential.inputs.request.received.data();
         data.check_call(&call.source_labels()?)
             .map_err(MailboxHostError::Source)?;

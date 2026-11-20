@@ -38890,7 +38890,9 @@ silently promoted.
                     from historical R1469. Single canonical record below.
                   Commit: REASONBRAID-REPAIR-1471 (this slice).
                 - ID: `PEER-COLLAB.4.4.6.4.2.3.2.2`
-                  Status: `active`
+                  Status: `done`
+                  Completion: implementation only; current Rust type/runtime verification
+                    remains3.1/3.2 after RAM admission. No Native qualification claimed.
                   Activation: clean37ab9e49/R1471, all27 normal hooks0/598s,
                     SELF114s/PROJECT423s/all16 affected Python modules0,
                     brief0/untracked/clean before this next slice.
@@ -38938,7 +38940,9 @@ silently promoted.
                       qualification; current Native proof only after feature3.
                     Commit: REASONBRAID-REPAIR-1472 (this slice).
                   - ID: `PEER-COLLAB.4.4.6.4.2.3.2.2.2`
-                    Status: `active`
+                    Status: `done`
+                    Completion: implementation only; current Rust type/runtime verification
+                      remains3.1/3.2 after RAM admission. No Native qualification claimed.
                     Activation: cleanf38d90db/R1472, normal27 checks0/585s,
                       SELF112/PROJECT407/all15 affected Python modules0;
                       complete log consumed, brief0/untracked/clean before pivot.
@@ -38981,7 +38985,31 @@ silently promoted.
                         review. Guest533/R1468, source-worker50/R1455 unchanged.
                       Commit: REASONBRAID-REPAIR-1473 (this slice).
                     - ID: `PEER-COLLAB.4.4.6.4.2.3.2.2.2.2`
-                      Status: `pending`
+                      Status: `done`
+                      Completion: implementation only; current Rust type/runtime verification
+                        remains3.1/3.2 after RAM admission. No Native qualification claimed.
+                      Owner: repo-local engineering; REASONBRAID-REPAIR-1474 before code.
+                      Activation: clean4c0c1ce2/R1473, normal27 checks0/678s,
+                        SELF148/PROJECT440/all4 affected Python modules0;
+                        full log consumed, brief0/untracked/clean before pivot.
+                      Plan: add bounded borrowed actual-consumer batch entry,
+                        retain legacy single entry. Before first known choice,
+                        exact ordered Ready receive slots and full host budget
+                        registry must match all original consumers bijectively.
+                        Prior source evidence requires actual accepted private
+                        completion slot, unchanged original slot/job bindings,
+                        actual source0/reader/Dispatch joins and bounded report;
+                        no public DATA getter or renewed original Call cut.
+                        The last consumer retains existing current worker/source/
+                        SQL/root guards; compare every ancestor input/Ready/root
+                        identity to that final actual owner. Freeze usage/outcome
+                        before awaits; existing private root-join borrow and
+                        atomic settlement persist/retry remain unchanged.
+                        Checked sums preserve each unknown dimension and still
+                        check every known subtotal; wall remains unmeasured.
+                        Focused usage contract control/type check per this
+                        implementation slice; actual multi-Call Native parent3
+                        after the full feature. No schema/pin/activation change.
                       Goal: Node exact all-original consumer aggregation, private
                         accepted source results, actual final worker/root joins,
                         checked dimensional sums/unknowns and immutable first
@@ -39012,6 +39040,30 @@ silently promoted.
                     failure/cleanup; exact aggregate counts and unknown holds.
                 - ID: `PEER-COLLAB.4.4.6.4.2.3.2.3`
                   Status: `pending`
+                  Plan: implementation closes at R1474's documented formatting-only
+                    checkpoint after actual RAM admission refuses5.77GiB. First
+                    selected Rust usage/type check, then actual Native composition;
+                    no type/runtime pass is inferred from syntax/static review.
+                  - ID: `PEER-COLLAB.4.4.6.4.2.3.2.3.1`
+                    Status: `pending`
+                    Owner: repo-local engineering/P1; quiet-window request pending.
+                    Goal: run selected mailbox_ordered_usage_preserves_unknowns_and_checks_every_subtotal
+                      with release/locked/j1/testthreads1 and actual guarded receipt;
+                      resolve every compiler/test failure before Native composition.
+                    Blocker: fresh job admission refused at5.7725067GiB; no build
+                      started. Wait for requested five-minute user quiet window,
+                      then recheck >=8GiB. No elapsed-time approval or source edits
+                      during the job. Original feature code is reviewable/committed
+                      via COMMIT.md's explicit formatting-only implementation rule.
+                  - ID: `PEER-COLLAB.4.4.6.4.2.3.2.3.2`
+                    Status: `pending`
+                    Goal: selected actual original Native multi-Call composition
+                      after3.1; exact all-consumer known/unknown usage/accounting,
+                      original expired prior cut versus final current refusal,
+                      missing/duplicate/foreign/order, first choice/fault/retry,
+                      and every original source/worker/root native join.
+                    Constraint: only public pinned integration/CLI/API contracts;
+                      no submodule implementation inspection/pin or guard change.
                   Goal: selected original Native multi-Call proof after complete
                     ordered feature implementation; fix failures here, full9 later.
                   Acceptance: actual two distinct requests/slots/source results,
@@ -46287,7 +46339,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.2.3.2.2.2.2` | `pending` | R1473 aggregate Python publication implemented; final16 diagnostic ordered controls and original maximum-answer/fixed coordinator2 controls0. After normal COMMIT/brief0/clean recover Node exact-consumer/private accepted source/final worker/root-current accounting, preserving original cuts/first report. Current Native parent3/full9 later; maintenance/history deferred. |
+| 1 | `PEER-COLLAB.4.4.6.4.2.3.2.3.1` | `pending` | R1474 implementation closes on explicit COMMIT formatting-only allowance after fresh5.77GiB admission refusal. After normal commit/brief0/clean, selected Rust usage/type test needs pending user-confirmed quiet window and fresh >=8GiB; fix all failures, then actual Native3.2/full9 later. Required daily cleanup now due at safe clean boundary. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -86508,3 +86560,16 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 - [x] **NO REGRESSION / FIRST ENTRY** — python3 -B scripts/project_env.py python3 -B scripts/run_python_tests.py scripts.tests.test_harness_mailbox_answer_publish.MailboxAnswerPublicationControls.test_complete_maximum_answer_uses_all_original_chunks scripts.tests.test_harness_mailbox_coordinator.MailboxCoordinatorControls.test_original_complete_call_answer_lifecycle_and_all_joins has exit code 0; actual output: Ran 2 tests in 6.846s / OK. Original full413136 input, eight leases, maximum65536 answer/138313 framed bytes without per-fragment semantic reparse, and fixed coordinator answer+lifecycle616bytes retain exact results/once ownership and all actual diagnostic joins/no leftovers. Full compatibility-final.log consumed. Initial compatibility command named a nonexistent AnswerPublishControls class and exits1/AttributeError; it is no passing bank. Correct actual class/method selection above; no code or checker change follows that selector error.
 - [x] **SOURCE REVIEW / STORAGE** — Complete two production Python source diffs and extended authored diagnostic fixture reviewed. Exact comparison to f38d90db/R1472 at ignored target/mailbox-terminal-r1473/source-review.json: worker107, only answer_publish/lifecycle_publish change; no additions/removals/namespace/other field or instrument/literal contract drift. Guest533/R1468 and source-worker50/R1455 byte-exact. New worker reviewR1473, no actual Native qualification renewal or extra runtime authority. Small serial diagnostic processes/tiny controlled pins, no memory-intensive VM or benchmark claim. Outputs/cache/temp/fixtures stay ignored/root-derived/same-volume; other repos read-only/submodules opaque. No job remains after final checks; normal affected hooks still required.
 - [x] **LOCKSTEP / NEXT** — Book replaces stale multi-producer refusal with actual all-owner/last-sequence publication, all typed-label/current-response fragment guards, partial/failed/closed lifecycle derivation and explicit2/8/early-final examples. Keep Node multi-Call refusal and independent full holds visible; no aggregate charge or release claimed. Tree/index/MEMORY select pending sibling2 only after normal COMMIT/brief0/untracked/clean. Parent remains active, current Native parent3 after complete implementation, full9 later. Objective/layout/standard commands/qualification snapshot unchanged; full PNT continues.
+
+
+## Change record — PEER-COLLAB.4.4.6.4.2.3.2.2.2.2
+
+- Change record: 2026-11-20 | REASONBRAID-REPAIR-1474 | Aggregate original Node mailbox consumers without renewing prior source cuts
+- Behavior: Add record_mailbox_host_known_calls borrowing1..8 actual original consumers; the legacy single entry delegates. Before first known choice require common actual Ready/input/clock/child/startup, complete ordered receive slots and a bijection with every retained budget allocation. Derive final outcome from the actual last worker terminal and checked usage from each private accepted source borrow. That borrow verifies registered request/source-input/credential/completion/Dispatch/jobs, original accepted receipt, source0/completion-reader/Dispatch joins, current original channel pair, no first failure or stopped custody, exact Call/report bounds. It neither reopens a key nor renews an earlier source cutoff. Existing current-use checks remain; final worker/root authority is rechecked after registry waits and the full fold. Freeze the same original first intent, close work and use existing root joins plus atomic report/accounting writer and exact retry.
+- Limits: Formatting/static-review-only implementation checkpoint under COMMIT.md and conditional_evidence.txt; types and runtime are unverified. Selected usage/type check is P1 child3.1, actual multi-Call composition child3.2. Actual multi-Call Node/source/worker/cut/refusal/fault/retry composition remains selected Native parent3 after this full implementation, with broader9 later. No runtime qualification renewal from formatting/static review or arithmetic DATA. Public8/7/prepared9 activation, protocol5/schema18, paid guard and SDK/pins unchanged. No publication/history/maintenance pivot.
+- Documentation: current
+- [x] **ROOT CAUSE (WHY + WHERE)** — Start from clean4c0c1ce2/R1473, normal27 checks0/678s/SELF148/PROJECT440/all4 affected Python modules0, complete log consumed/brief0/untracked. Read actual original completed/Dispatch/source-job/consumer/worker/known/root-persistence registries and public known/API book sections. Prior per-budget cuts begin at their own reservation, capped by root; current original_source_completion intentionally rechecks those source environments. Keep all such current guards intact and add a separate private accepted-history borrow for earlier already-joined work. No public historical usage getter, IDs, copied counts or phase DATA can construct it. Actual registered slot associations and common final ancestors reject mixed wrappers. Unknown dimensions keep full held amounts, known subtotals still overflow-check, wall stays unmeasured; empty aggregates cannot supply unused proof.
+- [x] **ADDRESSED / IMPLEMENTATION ONLY** — cargo fmt --all -- --check has exit code 0; actual output empty. The documented COMMIT.md formatting-only implementation allowance applies because fresh RAM admission blocks the necessary rebuild. This establishes Rust syntax/formatting, not types or behavior. Selected mailbox_ordered_usage_preserves_unknowns_and_checks_every_subtotal Rust test/type check is deferred to P1 child3.1 under fresh RAM admission and j1/testthreads1. Fresh admission refuses at5.7725067GiB before any build starts; user-confirmed five-minute quiet window requested with >=8GiB and other heavy builds paused. No elapsed-time approval, no type/runtime pass. Recheck RAM after confirmation before running. Covers exact known sums, independent unknowns/explicit zeros, known subtotal overflow despite earlier unknown and empty refusal. This checks arithmetic/type integration, not actual multi-Call authority or Native composition; parent3 owns that verification after implementation.
+- [x] **NO REGRESSION / FORMAT ONLY** — cargo fmt --all -- --check has exit code 0, empty output at target/mailbox-known-calls-r1474/format.log. No type or runtime regression pass is claimed. Source review confirms original public source/worker checks retain their current source/cut/file/key behavior; common native-join and stable Dispatch binding checks are factored without removing current checks. First known/unknown choice, original report event/time, root joins, atomic writer and Offline retry remain shared. Focused Rust type/test result remains P1 child3.1; selected current Native3.2 follows it.
+- [x] **SOURCE REVIEW / STORAGE** — Exact comparison to4c0c1ce2/R1473 at ignored target/mailbox-known-calls-r1474/source-review.json: guest533 to533, exactly four existing Rust inputs change (input_files completed/dispatch/worker_completion-known and source_jobs-completed), no additions/removals; all guest instruments/literal contract unchanged. Mailbox worker107/R1473 and source-worker50/R1455 byte-exact, namespaces/contracts/instruments unchanged. New guest reviewR1474 staged to satisfy the build's source-review contract before the focused compile; this is no Native execution grant. cargo fmt --all -- --check exit code 0, actual empty output at format.log. All outputs/cache/temp remain ignored/root-derived/same-volume, other repos read-only/submodules opaque. No intensive job started yet; prior10.3866GiB host observation is not job admission or a process-memory measurement.
+- [x] **LOCKSTEP / NEXT** — Book adds complete original-consumer API/example, accepted historical work versus final current authority and checked dimensional usage, while distinguishing earlier Native source scopes and pending current parent3. Record the actual RAM refusal/formatting-only boundary and P1 child3.1 blocker in this task/MEM/book; derive book and run normal COMMIT/brief0/untracked/clean before changing work. After user-confirmed quiet window and fresh admission, child3.1 must pass actual Rust type/usage check before actual Native3.2. Required daily cleanup is due since20:45Z and stays owned at the next safe clean boundary; no runtime/input edits during a live compile/hook. Full PNT continues.

@@ -1719,9 +1719,9 @@ original Call, native source and worker waits, complete answer and lifecycle.
 The final checks run after the last registry/state wait under the original
 startup and child registration gates. Both the local allocation registry and
 received-Call registry must contain exactly this one Call. Additional retained
-allocations, including canceled ones, refuse with CallConflict. Ordered
-multi-Call aggregation remains separate work; a final Call cannot stand in for
-whole-attempt usage.
+allocations, including canceled ones, refuse with CallConflict before a first
+known choice. Use the complete ordered-consumer entry described below for
+multiple Calls; a final Call alone cannot stand in for whole-attempt usage.
 
 The operation derives an exact bounded Answer or named Nonpublishable outcome
 from the original terminal reader. It takes no caller body, outcome, usage,
@@ -1841,6 +1841,67 @@ selected recovery sequence passes within all four Native cases in87.16s after a
 PEER-COLLAB.4.4.6.5.3.3. Fixed report transport and bounded pending pages are
 implemented independently; selected controller composition is described below.
 Broader fault and complete service-loop qualification remain pending.
+
+### Retain a known ordered host outcome
+
+The bounded aggregate entry borrows all actual original consumers in received
+order. Each source completion must already have been accepted through its
+original factory and native waits while its own cutoff was current. The final
+consumer also supplies the original worker terminal:
+
+```rust
+// consumers contains the retained opaque owners returned for this original host.
+// Each actual source completion was received before its original source cut.
+let originals: Vec<_> = consumers.iter().collect();
+let last = originals.last().copied().expect("original completed Calls");
+node.receive_mailbox_worker_completion(last).await?;
+let saved = node.record_mailbox_host_known_calls(&originals).await?;
+// All original root jobs join before the new report/accounting transaction.
+```
+
+The list must contain1..8 actual consumers. Before a first known choice, it must
+match every original received-Call slot, in order, and every retained budget
+allocation exactly once. Missing, duplicate, foreign or reordered owners refuse;
+an extra canceled allocation also prevents a complete match. Ready, input,
+clock, child and startup identities must agree with the actual final consumer.
+The method derives its counts and result; no caller supplies usage, labels,
+source, outcome, status or a replacement cutoff.
+
+An earlier source's accepted completion is a private borrow of its actual
+completion/Dispatch/job slots and immutable native report. Its request,
+source-input and credential slots must still be the registered originals;
+retained first failures, stopped/closed original custody, missing native joins
+or a changed channel pair refuse. Source0, completion-reader and Dispatch joins
+are checked again. The report must still match that exact original Call and
+budget. Public historical usage getters cannot construct this borrow.
+
+This inspection grants no new source or key use after an earlier cutoff. All
+existing current-use checks still enforce that cutoff. The final consumer must
+pass its current worker/source/key/pin and original root checks after the last
+registry wait and again after aggregation. Original root expiry or refusal
+prevents a first known choice. No cutoff is renewed.
+
+Calls and known token values are added with checked arithmetic. A missing value
+makes only its own aggregate dimension unknown; known subtotals are still
+checked for overflow even after a missing value. For example, source reports
+`(1, Some(2), Some(3))` and `(1, Some(5), None)` yield calls2, input7, unknown
+output and unknown wall time. Known dimensions are charged once; unknown
+dimensions retain their original full amounts. The original hold/per-Call
+maxima remain history and no empty list can establish unused work.
+
+The first terminal choice, original root cleanup and atomic report/accounting
+writer are shared with the single-consumer entry. Cancellation preserves that
+choice for exact retry after cleanup/Offline. An earlier unknown remains
+unknown with full holds. These paths grant no additional source use, reply,
+input acknowledgement or server settlement.
+
+PEER-COLLAB.4.4.6.4.2.3.2.2.2.2 records a formatting/static-review-only
+implementation checkpoint under COMMIT.md. Fresh RAM admission refused before
+spawning a build; types and runtime are unverified. P1 verification child3.1
+must run the selected Rust usage/type check after the requested quiet window
+and fresh RAM admission, before current multi-Call Native composition3.2.
+Full9 remains later. Earlier Native results retain their recorded source scope and do not
+qualify this changed Node implementation.
 
 ### Start through the original Node
 
@@ -6485,11 +6546,11 @@ source sequence2; eight produce8; an early final after two requests in an
 eight-slot pool still produces2. No supplied count or unused capacity changes
 that sequence. The fixed coordinator uses these same publishers.
 
-Node known aggregation remains PEER-COLLAB.4.4.6.4.2.3.2.2.2.2. Its current
-single-Call method still refuses multiple registered Calls. Local multi-Call
-flow and terminal DATA cannot establish known outer completion or release a
-reservation. Selected current Native multi-Call verification remains child3
-after the complete integration.
+The Node now has a bounded [all-original consumer entry](#retain-a-known-ordered-host-outcome)
+for known aggregation. Its single-Call entry still requires exactly one Call
+before a first known choice. Local flow/terminal DATA alone cannot establish
+known completion or release a reservation. Current Native multi-Call composition
+remains child3 after implementation, followed later by full9.
 
 Seven aggregate controls extend the nine ordered-loop controls. They exercise
 the fixed coordinator with two and eight distinct Calls, a complete65,536-byte

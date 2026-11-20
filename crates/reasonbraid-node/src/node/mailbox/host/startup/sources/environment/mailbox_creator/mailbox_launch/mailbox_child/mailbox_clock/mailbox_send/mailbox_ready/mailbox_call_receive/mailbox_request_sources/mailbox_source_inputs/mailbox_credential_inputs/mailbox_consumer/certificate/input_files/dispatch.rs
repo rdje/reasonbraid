@@ -21,6 +21,19 @@ impl DispatchSlot {
         &self,
         jobs: &Arc<MailboxSourceJobs>,
     ) -> Result<(), MailboxHostError> {
+        self.check_completion_binding(jobs)?;
+        jobs.check_completion_dispatch(
+            self.pin
+                .get()
+                .ok_or(MailboxHostError::SourceDispatchIncomplete)?,
+        )
+        .map_err(native)
+    }
+    /// Original once publication binding only; no current source-use check.
+    pub(super) fn check_completion_binding(
+        &self,
+        jobs: &Arc<MailboxSourceJobs>,
+    ) -> Result<(), MailboxHostError> {
         if !Arc::ptr_eq(&self.jobs, jobs) {
             return Err(MailboxHostError::ForeignOriginal);
         }
@@ -30,13 +43,7 @@ impl DispatchSlot {
         if !self.published.load(Ordering::Acquire) {
             return Err(MailboxHostError::SourceDispatchIncomplete);
         }
-        self.check_metadata()?;
-        jobs.check_completion_dispatch(
-            self.pin
-                .get()
-                .ok_or(MailboxHostError::SourceDispatchIncomplete)?,
-        )
-        .map_err(native)
+        self.check_metadata()
     }
     fn first(&self) -> Option<Arc<MailboxHostError>> {
         self.first

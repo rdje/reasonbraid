@@ -82,6 +82,13 @@ impl MailboxSourceJobs {
     pub(in super::super) fn check_completed_source(
         &self,
     ) -> Result<&MailboxSourceCompletedData, Arc<io::Error>> {
+        self.check_completed_native()?;
+        self.completion_guards()?
+            .check()
+            .map_err(|error| self.process.remember(error))?;
+        self.completed_data()
+    }
+    fn check_completed_native(&self) -> Result<(), Arc<io::Error>> {
         if let Some(error) = self.process.first_error() {
             return Err(error);
         }
@@ -102,9 +109,22 @@ impl MailboxSourceJobs {
                 "actual completed source exit0 required",
             )));
         }
-        self.completion_guards()?
-            .check()
-            .map_err(|error| self.process.remember(error))?;
+        Ok(())
+    }
+    /// Physical joined observations only. The original consumer must separately
+    /// lend its accepted completion slot; this does not grant current source use.
+    pub(in super::super) fn joined_completed_source(
+        &self,
+    ) -> Result<&MailboxSourceCompletedData, Arc<io::Error>> {
+        self.check_completed_native()?;
+        let guards = self.completion_guards()?; // Actual joined Dispatch and retained bindings.
+        guards.pin.check_current().map_err(|error| {
+            self.process
+                .remember(io::Error::new(io::ErrorKind::PermissionDenied, error))
+        })?;
+        self.completed_data()
+    }
+    fn completed_data(&self) -> Result<&MailboxSourceCompletedData, Arc<io::Error>> {
         self.process.completed_data().ok_or_else(|| {
             self.process.remember(io::Error::other(
                 "actual source completion metadata missing after source join",

@@ -20,6 +20,8 @@
 //! `reconcile` retries the whole protocol, which is idempotent by construction.
 
 #[cfg(unix)]
+pub use mailbox::StartedMailboxHost;
+#[cfg(unix)]
 pub use mailbox::{MailboxHostCallReceivePhase, PreparedMailboxHostReceivedCall};
 pub use mailbox::{MailboxHostCallSourcePhase, PreparedMailboxHostCallSource};
 #[cfg(unix)]

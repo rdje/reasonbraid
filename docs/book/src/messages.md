@@ -1642,6 +1642,60 @@ refusal, a canceled blocked report write, immutable retry, full retained holds
 and refusal of further startup. It does not qualify complete host execution or
 the broader mailbox feature.
 
+### Start through the original Node
+
+The source now provides `Node::start_mailbox_host` to compose the fixed startup
+chain from an actual `MailboxHostLocalIntent` and a trusted operator startup
+profile. The focused pinned native control passes publication, policy refusal
+after the server check, and canceled startup with queued terminal reporting.
+The lower-level operations remain available, with their separate evidence and
+limits.
+
+```rust
+let intent = host.record_local_start_intent().await?;
+let started = node.start_mailbox_host(&intent, "operator-startup.json").await?;
+let received = started.ready().receive_call().await?;
+let request = received.prepare_request_sources(started.operator_sources()).await?;
+// A Call/request still needs its separate original budget, source and current gates.
+started.startup().attachment().finish_local_startup_cleanup().await?;
+```
+
+The method validates the original Node and host, then holds the original
+preparation/closing mutex through profile and operator-file preparation, source
+files, environment, channel, fixed child, clock/input/Ready and the fresh server
+execution-publication boundary. Terminal reporting waits on that same mutex.
+Each existing factory keeps its once claim and actual native jobs before its
+waits. No factory reacquires the original mutex; cleanup can stop the actual
+resources without current admission or that mutex.
+
+`StartedMailboxHost` has no public constructor, Clone or serde conversion. Its
+borrowed accessors expose the actual startup, operator-source holder, Ready and
+execution publication. These are the original objects for following Call APIs,
+with their original cuts and current checks. No source/provider permission,
+measured usage, completion, ACK or budget release follows from the handoff.
+Published bytes alone do not prove VM acceptance.
+
+Cancellation or failure can leave incomplete startup without a returned
+`StartedMailboxHost`. The existing host retains those real slots/jobs; another
+start cannot reset them or construct a replacement owner. Keep the host for its
+unknown-report and cleanup operations. When startup was claimed, cleanup uses
+that same attachment, including when the composite operation returned no handle.
+Full original holds remain reserved. The selected native check observes the
+actual original mutex, once startup, foreign-Node refusal, same-epoch token
+replacement, Offline refusal, immutable cuts, the original worker's joined
+cleanup and unchanged holds. Cancellation releases the real SQLite writer before
+requiring terminal completion; dropping a waiting future does not promise its
+SQLite worker immediately becomes available. No earlier receipt is reclassified
+as this result.
+
+Use the pinned input paths shown in the native preparation example below, one
+build worker and one test thread, with the filter
+`original_mailbox_node_start_composes_actual_owners_and_serializes_terminal`
+and `--ignored --nocapture --test-threads=1`. The inputs must pass their current
+pins and RAM admission. This is focused Node startup/handoff evidence, not
+successful VM/SDK/provider use, known completion, accounting or full feature
+qualification.
+
 ### Prepare one original startup profile
 
 `MailboxHostLocalIntent::prepare_local_startup(profile_file)` binds a held

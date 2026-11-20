@@ -3,6 +3,7 @@ use super::*;
 use sha2::Digest;
 use std::os::unix::fs::{DirBuilderExt, PermissionsExt};
 use std::path::Path;
+mod composed_start;
 mod credential;
 mod source;
 mod tls;
@@ -282,6 +283,24 @@ async fn original_mailbox_execution_publication_requires_current_original_and_jo
         ExecutionCase::CancelLocalWait,
     ] {
         run_case(&assets, &artifacts, false, Some(case)).await;
+    }
+}
+
+#[tokio::test]
+#[ignore = "explicit pinned assets/RAM admission; actual composed Node startup and joined stop"]
+async fn original_mailbox_node_start_composes_actual_owners_and_serializes_terminal() {
+    let artifacts = std::env::var("REASONBRAID_NATIVE_MAILBOX_ARTIFACTS")
+        .expect("explicit pinned mailbox artifact");
+    let assets = std::env::var("REASONBRAID_NATIVE_GUEST_ASSETS")
+        .unwrap_or_else(|_| "target/harness-gateway-probes/assets".into());
+    crate::configuration_path::relative(&artifacts).unwrap();
+    crate::configuration_path::relative(&assets).unwrap();
+    for case in [
+        ExecutionCase::Publish,
+        ExecutionCase::RevokeAfterCheck,
+        ExecutionCase::CancelLocalWait,
+    ] {
+        run_case_with_start(&assets, &artifacts, false, Some(case), true).await;
     }
 }
 
@@ -628,6 +647,17 @@ async fn run_case(
     bad_provider: bool,
     execution: Option<ExecutionCase>,
 ) {
+    run_case_with_start(assets, artifacts, bad_provider, execution, false).await;
+}
+
+#[cfg(test)]
+async fn run_case_with_start(
+    assets: &str,
+    artifacts: &str,
+    bad_provider: bool,
+    execution: Option<ExecutionCase>,
+    composed: bool,
+) {
     let mut fixture = reasonbraid_core::fixture::Fixture::create(
         "mailbox-native-ready",
         if bad_provider {
@@ -866,6 +896,26 @@ async fn run_case(
         } else {
             None
         };
+        if composed {
+            let writer = sqlx::sqlite::SqlitePoolOptions::new()
+                .max_connections(1)
+                .connect_with(
+                    sqlx::sqlite::SqliteConnectOptions::new().filename(fixture.join("node.db")),
+                )
+                .await
+                .unwrap();
+            let control = composed_start::Context {
+                node,
+                foreign: foreign.unwrap(),
+                intent,
+                profile: startup_name,
+                fixture,
+                writer,
+                checks,
+            };
+            Box::pin(control.run(execution.unwrap())).await;
+            return;
+        }
         let startup = intent.prepare_local_startup(&startup_name).await.unwrap();
         let cut = startup.monotonic_deadline();
         let writer = sqlx::sqlite::SqlitePoolOptions::new()

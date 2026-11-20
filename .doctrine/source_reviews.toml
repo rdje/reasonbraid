@@ -1,9 +1,13 @@
 # Authored review decisions. Fingerprints and namespaces are derived, never saved here.
 version = 1
-guest_action = "REASONBRAID-REPAIR-1455"
+guest_action = "REASONBRAID-REPAIR-1456"
 mailbox_worker = "REASONBRAID-REPAIR-1455"
 mailbox_source_worker = "REASONBRAID-REPAIR-1455"
 
 [reviews.REASONBRAID-REPAIR-1455]
 leaf = "PEER-COLLAB.4.4.6.5.1"
 reason = "Review actual retained-host unknown reporting and original start/terminal serialization. Exact comparison to guest POLICY0103 changes nine Node Rust sources and adds host/terminal.rs plus its focused tests (519 to 521 inputs), removing nothing. Same-runtime host/original identity, checked possible dispatch and the first unknown event/report/time are required; later startup refuses and full holds/native owners remain. Correct three stale source-count expectations94 to the unchanged reviewed107. All other Rust/Python/SDK runtime inputs and literal premise contracts are unchanged. The sole changed shared instrument, check_source_reviews.py, now reads only canonical top-level owning task records with a separate8MiB bound because the existing6.6MB task tree exceeds its source4MiB cap. Source4MiB, regular-blob/history/staged-record checks and per-read cache bounds remain;16 focused real-Git controls pass. All other instruments remain unchanged. Mailbox POLICY0104 source closures107/50, namespaces, byte/hash contracts, build generation and protected server/source/native admission are unchanged. Focused Node test passes; static source review supplies no guest/native runtime qualification renewal or new authority."
+
+[reviews.REASONBRAID-REPAIR-1456]
+leaf = "PEER-COLLAB.4.4.5.5.2.2.2"
+reason = "Review coherent original Node startup. Relative to R1455/7c0e9446, five existing Node Rust sources change (host/module exports and native fixture mode), two authored source/test files are added, none removed:521 to523 inputs. Node::start_mailbox_host holds the actual original preparation/closing mutex across existing profile/operator/source/child/Ready and fresh execution-publication gates, returning actual owners without DATA construction, a new cut or source/completion authority. Selected pinned native Publish/RevokeAfterCheck/CancelLocalWait control passes one test with all three cases; its cancellation ordering is corrected after an initial timing overclaim and the new fixture helper retains explicit local cfg(test) scope; final Rust passes the same native control. All other Rust/Python/SDK inputs, both guest instruments and literal premise declarations remain unchanged. Mailbox R1455 source closures107/50, namespaces, contracts and instruments are unchanged. Retain protected source selection and runtime admission; this static review renews no guest/runtime/release qualification."

@@ -1,0 +1,201 @@
+//! Normal Node startup entry point, with the actual pinned child and cleanup.
+use super::*;
+
+pub(super) struct Context {
+    pub node: Node,
+    pub foreign: Node,
+    pub intent: crate::MailboxHostLocalIntent,
+    pub profile: String,
+    pub fixture: reasonbraid_core::fixture::Fixture,
+    pub writer: sqlx::SqlitePool,
+    pub checks: Arc<AtomicUsize>,
+}
+impl Context {
+    pub(super) async fn run(self, case: ExecutionCase) {
+        let host = self.intent.attachment();
+        let hold = host.local_hold().clone();
+        let command = hold.command_id;
+        let cut = host.monotonic_deadline();
+        assert!(matches!(
+            self.foreign
+                .start_mailbox_host(&self.intent, &self.profile)
+                .await,
+            Err(MailboxHostError::ForeignOriginal)
+        ));
+        assert_eq!(
+            host.local_startup_phase(),
+            crate::MailboxHostStartupPhase::Unclaimed
+        );
+        match case {
+            ExecutionCase::Publish => {
+                let (left, right) = tokio::join!(
+                    self.node.start_mailbox_host(&self.intent, &self.profile),
+                    self.node.start_mailbox_host(&self.intent, &self.profile)
+                );
+                assert_ne!(left.is_ok(), right.is_ok());
+                let (started, refusal) = if let Ok(started) = left {
+                    (started, right.unwrap_err())
+                } else {
+                    (right.unwrap(), left.unwrap_err())
+                };
+                assert!(matches!(refusal, MailboxHostError::StartupClaimed));
+                assert!(started.startup().attachment().is_same_host(&host));
+                assert!(started.startup().monotonic_deadline() <= cut);
+                assert_eq!(
+                    started.ready().monotonic_deadline(),
+                    started.publication().monotonic_deadline()
+                );
+                assert_eq!(
+                    started.ready().local_execution_phase(),
+                    crate::MailboxHostExecutionPhase::Published
+                );
+                started.operator_sources().check_local().await.unwrap();
+                started.publication().check_local().await.unwrap();
+                crate::node::mailbox::host::assert_execution_data_agreement(
+                    started.publication(),
+                    host.run().encoded_payload(),
+                )
+                .await;
+                let work: Vec<_> = std::fs::read_dir(self.fixture.join("runtime-attempts"))
+                    .unwrap()
+                    .map(|entry| entry.unwrap().path())
+                    .collect();
+                assert_eq!(work.len(), 1);
+                assert_eq!(
+                    std::fs::read(work[0].join("mailbox-input.json")).unwrap(),
+                    host.run().encoded_payload()
+                );
+                *self.node.state.write().await = NodeState::Offline;
+                assert!(matches!(
+                    started.publication().check_local().await,
+                    Err(MailboxHostError::NotSchedulable)
+                ));
+                *self.node.state.write().await = NodeState::Schedulable;
+                self.node
+                    .channel()
+                    .install_lease_for_test("changed-composed-start-token".into(), 7);
+                assert!(
+                    started.publication().check_local().await.is_err(),
+                    "same-epoch token replacement cannot renew publication"
+                );
+                let saved = self.node.record_mailbox_host_unknown(&host).await.unwrap();
+                assert_eq!(
+                    self.node.record_mailbox_host_unknown(&host).await.unwrap(),
+                    saved
+                );
+                assert!(matches!(
+                    self.node
+                        .start_mailbox_host(&self.intent, &self.profile)
+                        .await,
+                    Err(MailboxHostError::Closing)
+                ));
+                host.finish_local_startup_cleanup().await.unwrap();
+                crate::node::mailbox::host::assert_execution_native_exit(started.ready(), 1);
+                assert_eq!(self.checks.load(Ordering::SeqCst), 2);
+            }
+            ExecutionCase::RevokeAfterCheck => {
+                assert!(matches!(
+                    self.node
+                        .start_mailbox_host(&self.intent, &self.profile)
+                        .await,
+                    Err(MailboxHostError::Budget(_))
+                ));
+                assert_eq!(self.checks.load(Ordering::SeqCst), 2);
+                assert!(matches!(
+                    self.node
+                        .start_mailbox_host(&self.intent, &self.profile)
+                        .await,
+                    Err(MailboxHostError::StartupClaimed)
+                ));
+                self.node.record_mailbox_host_unknown(&host).await.unwrap();
+                // Cleanup recovers original native jobs without a complete
+                // StartedMailboxHost, current policy or another owner.
+                host.finish_local_startup_cleanup().await.unwrap();
+            }
+            ExecutionCase::CancelLocalWait => {
+                let block = self.writer.begin_with("BEGIN IMMEDIATE").await.unwrap();
+                let mut starting =
+                    Box::pin(self.node.start_mailbox_host(&self.intent, &self.profile));
+                assert!(
+                    tokio::time::timeout(Duration::from_millis(20), &mut starting)
+                        .await
+                        .is_err()
+                );
+                assert_eq!(
+                    host.local_startup_phase(),
+                    crate::MailboxHostStartupPhase::Claimed
+                );
+                let original = self.node.pending_mailbox_original(command).unwrap();
+                assert!(original.original.preparation.try_lock().is_err(),
+                    "the actual startup must retain the original preparation mutex through its SQL wait");
+                let mut terminal = Box::pin(self.node.record_mailbox_host_unknown(&host));
+                assert!(
+                    tokio::time::timeout(Duration::from_millis(20), &mut terminal)
+                        .await
+                        .is_err()
+                );
+                assert_eq!(
+                    host.local_phase().await,
+                    crate::MailboxHostLocalPhase::IntentRecorded,
+                    "terminal cannot claim while the start owns the original mutex"
+                );
+                drop(starting);
+                // Cancellation does not promise immediate SQLite worker release.
+                // Terminal history/hold checks may still need that connection.
+                block.rollback().await.unwrap();
+                let saved = tokio::time::timeout(Duration::from_secs(5), terminal)
+                    .await
+                    .unwrap()
+                    .unwrap();
+                assert_eq!(
+                    host.local_phase().await,
+                    crate::MailboxHostLocalPhase::TerminalRecorded
+                );
+                assert_eq!(
+                    self.node.record_mailbox_host_unknown(&host).await.unwrap(),
+                    saved
+                );
+                assert!(matches!(
+                    self.node
+                        .start_mailbox_host(&self.intent, &self.profile)
+                        .await,
+                    Err(MailboxHostError::Closing)
+                ));
+                assert_eq!(
+                    std::fs::read_dir(self.fixture.join("runtime-attempts"))
+                        .unwrap()
+                        .count(),
+                    0
+                );
+                assert_eq!(self.checks.load(Ordering::SeqCst), 1);
+                host.finish_local_startup_cleanup().await.unwrap();
+            }
+            _ => panic!("selected composed-start case required"),
+        }
+        assert_eq!(
+            host.local_startup_cleanup_phase(),
+            crate::MailboxHostStartupCleanupPhase::Joined
+        );
+        assert_eq!(host.monotonic_deadline(), cut);
+        assert_eq!(
+            self.node
+                .journal()
+                .mailbox_local_hold(command)
+                .await
+                .unwrap()
+                .unwrap(),
+            hold
+        );
+        assert_eq!(
+            self.node
+                .journal()
+                .mailbox_attempt(command)
+                .await
+                .unwrap()
+                .unwrap()
+                .status,
+            ProviderAttemptState::OutcomeUnknown
+        );
+        println!("mailbox composed Node start witness: case={case:?}, same original mutex/intent/full hold/cut, actual startup/operator/Ready/Execute handoff, foreign/repeat/terminal refusal and original cleanup; no VM acceptance, source/provider use, completion or accounting proof");
+    }
+}

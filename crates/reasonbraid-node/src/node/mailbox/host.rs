@@ -26,6 +26,10 @@ use std::sync::{Arc, OnceLock, Weak};
 use std::time::Instant;
 use tokio::sync::{Mutex, RwLock};
 
+#[cfg(unix)]
+mod start;
+#[cfg(unix)]
+pub use start::StartedMailboxHost;
 pub(super) mod terminal;
 #[cfg(test)]
 pub(super) use terminal::assert_unknown_report;

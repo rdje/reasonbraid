@@ -17,6 +17,8 @@
 //! `docs/book/src/node-channel.md` and `docs/book/src/adapter-boundary.md`.
 
 #[cfg(unix)]
+pub use node::StartedMailboxHost;
+#[cfg(unix)]
 pub use node::{MailboxHostCallReceivePhase, PreparedMailboxHostReceivedCall};
 pub use node::{MailboxHostCallSourcePhase, PreparedMailboxHostCallSource};
 #[cfg(unix)]

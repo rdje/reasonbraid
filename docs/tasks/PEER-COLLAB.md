@@ -33894,7 +33894,7 @@ silently promoted.
                 Read Node open/clone/state, actual receive provenance, journal
                 claim/full command/attempt/local budget, policy and book first.
             - ID: `PEER-COLLAB.4.4.5.5.2.2`
-              Status: `active`
+              Status: `done` — R1169 preparation and R1456 actual Node startup/handoff; full9 separate.
               Goal: compose retained actual original with current Node/session,
                 immutable journal/transport receipt/attempt/full local hold,
                 fresh protected policy and actual server CheckStart after waits.
@@ -33934,14 +33934,17 @@ silently promoted.
                   boolean/generic constructor/Clone/serde; actual host6 rechecks
                   exact producer/current final boundary before any paid start.
               - ID: `PEER-COLLAB.4.4.5.5.2.2.2`
-                Status: `pending`
+                Status: `done` — R1456 canonical actual Node startup/native control0.
                 Goal: actual once-only dispatched/start handoff with current
                   final Node/session/local policy/full hold/server conjunction
                   gates and retained first uncertainty, no reusable metadata
                   permit. Original producer/profile/source and actual Child/join
                   interfaces must come from host6, not simulated flags.
-                Dependency: preparation1 and host6 actual mailbox producer seam;
-                  decompose after those concrete interfaces exist.
+                Dependency: preparation1 and host6 actual mailbox producer seam.
+                  This actual Node-start leaf owns the single R1456 implementation
+                  record; host5.2 closes by dependency without a duplicate record.
+                  Successful VM/source use, completion/accounting and full9 remain
+                  separate.
                 Acceptance: focused actual original startup/cancel/fence/deadline
                   controls with no extra paid attempt; full qualification9 later.
             - ID: `PEER-COLLAB.4.4.5.5.2.3`
@@ -41319,7 +41322,59 @@ silently promoted.
               owns the complete checks, prior failures and limits.
             Commit: REASONBRAID-REPAIR-1455 (this slice).
           - ID: `PEER-COLLAB.4.4.6.5.2`
-            Status: `pending`
+            Status: `done` — R1456 selected composed Node/native startup control0.
+            Owner: repo-local engineering / REASONBRAID-REPAIR-1456, with its
+              canonical implementation record at PEER-COLLAB.4.4.5.5.2.2.2.
+              This host coordination leaf closes by that dependency.
+            Scoped recovery: clean7c0e9446/R1455 normal hooks0/340s and
+              brief0/untracked boundary. Read roadmap11.1–11.4, Node5.5.2.2.2,
+              actual local intent/startup/operator/source/child/Ready/Execute
+              APIs and pinned native control. Primitives and final CheckStart
+              exist; callers still assemble the complete startup manually.
+              Existing pinned input directories are present without links;
+              current pin/runtime readiness remains to be checked by the test.
+            Implementation: add Node::start_mailbox_host from an actual retained
+              local-intent handle and trusted startup-profile path. Hold the
+              original preparation/closing mutex through profile/operator/source/
+              environment/channel/child/clock/input/Ready and fresh current Node
+              execution publication. Return sealed actual startup/operator/Ready/
+              publication owners for Call handoff; no DATA reconstruction,
+              replacement lifetime, Node ownership cycle or implied VM/completion.
+              Existing once slots retain native owners across cancellation and
+              refuse a second startup; unknown reporting/cleanup use actual host.
+            Focused check: one selected pinned native composed-start test with
+              publication, post-server policy refusal and canceled initial SQL
+              wait, plus foreign/repeat/terminal/original-hold/cleanup assertions.
+              One -j1 build/test worker and actual headroom/trend guard; full9
+              remains deferred. No separate helper-only or governance slice.
+            Control correction (owned here): first actual native command101
+              compiles34.27s; Publish and RevokeAfterCheck pass, then cancellation
+              control wrongly demands TerminalClaimed within20ms while its real
+              SQLite writer remains held. Journal uses one connection and a
+              canceled BEGIN can still occupy its worker; terminal history/hold
+              prerequisites need that connection before freezing a report.
+              Verify the actual original mutex directly while startup waits,
+              cancel startup, release the real writer, then require the same
+              queued terminal future to complete. Preserve first-report, full
+              holds, no-retry and actual cleanup checks; no production change.
+              First log: target/mailbox-host-start-r1456/native-1t2zywoa/.
+            Commit blockers (owned here before correction): first normal commit1
+              selects the deeper completed Node5.5.2.2.2 dependency and requires
+              local acceptance citations. Change-view retry also requires the
+              canonical record on that same deepest Node leaf. Consolidate the
+              one R1456 implementation record there; this host entry is a
+              dependency reference. No duplicate record, script or status workaround. Project gate
+              also finds the new run_case_with_start has lost the original
+              helper's explicit local #[cfg(test)] scope, so its loopback fixture
+              route appears in the per-file production census. Restore that
+              compiler-enforced annotation, preserving all detector/baseline
+              rules, then check the current route census and selected native path.
+            Verification: final selected pinned cargo test0, one passed/
+              341 filtered/5.89s after build25.39s, all three cases and original
+              jobs consumed. Native receipt/log under native-xed46q3j in
+              target/mailbox-host-start-r1456/. Attached record owns checks,
+              limits, correction and static source review521→523.
+            Commit: REASONBRAID-REPAIR-1456 (this slice).
             Goal: compose Node5.5.2.2.2 once-only current server/local start gates
               with actual retained host handoff under the original slot; preserve
               first uncertainty and actual source/native ownership on cancellation.
@@ -45326,7 +45381,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.5.2` | `pending` | R1455 original unknown report passes focused Node checks. Next compose current server/local once-start and actual retained host handoff under product priority24. Generated history planning is deferred to its publication trigger; exact projection/source safety are complete. Ordered calls4.2.3.2/whole-host6/full9 remain later. |
+| 1 | `PEER-COLLAB.4.4.6.5.3` | `pending` | R1455 unknown report and R1456 original Node startup/handoff pass focused checks. Next bind known original terminal/report/local accounting under product priority24. Generated history planning is deferred to its publication trigger; exact projection/source safety are complete. Ordered calls4.2.3.2/whole-host6/full9 remain later. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -85309,3 +85364,19 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 - [x] **EVIDENCE LABEL CORRECTION** — git cat-file -s 33760d1a:docs/tasks/PEER-COLLAB.md verifies the original indexed task6565833B; the first draft mistakenly used a later working-file count. Interrupt the first normal commit before it lands (native130), verify HEAD remains33760d1a and all10 captured owned processes exited, then check_no_background_jobs.sh0/handoff OK before changing inputs. Correct both indexed-size labels; product code and passing controls are unchanged. The interrupted hook had passed its105s full instrument self-test, not the complete normal gate. Preserve its log as target/mailbox-host-unknown-r1455/commit-interrupted.log and retry all normal hooks.
 - [x] **LOCKSTEP** — messages book documents the actual API, conditional cleanup, first-report/cancellation/Prepared boundary, inspection observations and remaining known-completion/accounting limits. Task/index/MEMORY advance to product5.2; bootstrap adopts the director's product-priority24 instruction within this feature. GENERATED history planning stays deferred until its concrete publication trigger, with publication/source-only integrity gates retained. Final book derivation, full staged authored diff/index artifact review and normal hooks precede commit; brief-clear/clean boundary precedes the next slice. No other-repository/submodule write, off-volume project output, history rewrite or publication.
 - Commit: REASONBRAID-REPAIR-1455 (leaf PEER-COLLAB.4.4.6.5.1).
+
+
+## Change record — PEER-COLLAB.4.4.5.5.2.2.2
+
+- Change record: 2026-11-20 | REASONBRAID-REPAIR-1456 | Start the original mailbox host through one Node operation and hand off its actual owners
+- Behavior: Node::start_mailbox_host accepts this runtime's actual sealed local intent and a trusted operator profile, holds the original preparation/closing mutex across the existing profile/operator/source/environment/channel/child/clock/input/Ready and fresh server/local execution-publication boundary, and returns StartedMailboxHost with borrowed access to the actual startup/operator/Ready/publication objects. No DTO constructor, new reservation/cut or Node ownership cycle is added. Existing factory once slots retain real native jobs on cancellation/error; the original host remains the cleanup/unknown-report owner when no complete handoff returns. Unix exports expose the new API/type. Existing manual native fixture modes remain behind the unchanged run_case interface; a composed mode uses the new normal entry point.
+- Limits: Focused controlled HTTP/file SQLite and real pinned original worker/startup/publication/cleanup, not successful VM acceptance, SDK/source/provider use, known completion, accounting, public channel activation, full feature qualification or full CI. Published Execute may query/start its VM before original cleanup; this control does not infer whether it entered. Separate source-use/known terminal/accounting5.3 and composed controller5.4 remain pending; broader9 stays deferred. This Node5.5.2.2.2 leaf owns the single implementation record; its preparation/start parent and host5.2 coordination close by dependency, without duplicate implementation records.
+- Documentation: current
+- [x] **ROOT CAUSE / REPRODUCE** — read roadmap11.1–11.4, canonical pending Node/host goals, actual local intent/startup/operator/source/environment/child/Ready/Execute interfaces, current original mutex/unknown reporting and pinned native fixture/book. Existing primitives retain actual resources and final CheckStart, but callers must manually compose the startup chain, outside the original mutex already used by preparation, local intent and terminal reporting. Git state is clean7c0e9446 after normal hooks0/340s and brief0/untracked before activating this leaf and owning source as R1456. Published pinned input directories exist without root links; actual validation belongs to the native run, not that existence check.
+- [x] **ADDRESSED / FIX** — add the coherent Node operation and a sealed actual-owner return type, using the existing factories and final fresh conjunction without manufacturing producer/permission/completion from saved DATA. Validate Node/host/receive and actual recorded-intent phase; keep the original mutex through final publication return. No called factory reacquires that lock; original cleanup remains admission-independent. Borrowed owners support the following Call APIs, preserving all existing current checks. Source-only changes outside the new implementation are exports and the focused native fixture adapter/control; no primitive/runtime Python contract is changed.
+- [x] **NO REGRESSION / FOCUSED CHECK** — actual canonical cargo test --locked -j 1 -p reasonbraid-node --lib original_mailbox_node_start_composes_actual_owners_and_serializes_terminal -- --ignored --nocapture --test-threads=1 consumes native0: one passed,341 filtered,5.89s after build25.39s. All three selected cases pass with explicit original protected mailbox artifact and guest-asset paths: Publish, RevokeAfterCheck and CancelLocalWait. Actual foreign Node, concurrent once claim, borrowed same-host owners, exact original input/encoded frame, current Offline and same-epoch token refusal, first cut/full hold, immutable unknown report and attachment-only joined cleanup pass. Publication observes original worker exit1 after stop; cancellation creates no runtime work. Final log/actual receipt: target/mailbox-host-start-r1456/native-xed46q3j/. cargo fmt --all -- --check and git diff --check pass; no broad product suite is run or implied.
+- [x] **CONTROL FAILURE / RESOLUTION** — first actual command101 builds34.27s and passes Publish/RevokeAfterCheck, then fails in the cancellation control at5.39s because it demands TerminalClaimed within20ms while its actual SQLite writer stays held. Journal uses one connection with queued BEGIN IMMEDIATE; terminal must read verified history/hold before choosing a report and has no immediate connection-release guarantee. The test now probes the actual original preparation mutex directly while startup awaits SQL, queues terminal, cancels startup, releases the real writer and requires that same terminal future to finish with an exact repeated report. No production code changes after its first two positive cases. The corrected whole selected test first passes0/5.53s after build14.34s at native-dbcy212z; after restoring explicit local test scope, final whole selected test0 above verifies the exact final Rust. Initial log/receipt retained at target/mailbox-host-start-r1456/native-1t2zywoa/; no failed attempt is a pass.
+- [x] **SOURCE REVIEW / RAM** — exact comparison with guest R1455/7c0e9446df3e507331981845e08c168b9891ab0c reads521 inputs: five existing Rust sources change and two new authored Rust source/test files yield523, none removed. All other Rust/Python/SDK inputs, both review instruments and literal premise declarations remain byte-exact; mailbox R1455 closures107/50, namespaces, contracts and instruments are unchanged. Renew only guest at R1456; static review grants no runtime/release qualification. Ignored concise receipt: target/mailbox-host-start-r1456/source-review.json. Prior launch admission fell from12.841 to below8GiB and refused before starting Cargo; follow-up5.480GiB. Director confirms quieter host; recheck11.699GiB permits one guarded -j1 job/test thread at a time. Final admission10.940GiB,36 samples, minimum available9.829GiB, maximum total-host used59.044%, pressure1; no memory stop. These are total host observations, not an attributed process peak. Actual native statuses consumed and quiet window released after completion. All outputs/fixtures stay ignored and repository-derived; no other-repository/submodule write or implementation inspection.
+- [x] **COMMIT-GATE FOLLOW-THROUGH** — first normal commit consumes1: TASK-ACCEPTANCE selects the deeper completed Node5.5.2.2.2 leaf rather than the host coordination entry. Brief local acceptance citations satisfy that gate, but the second normal attempt1 shows CHANGE-VIEWS also requires the owning record on that same deepest leaf. Make this actual Node-start leaf the canonical implementation owner and keep host5.2 as a completed dependency reference; remove interim inline citations and retain this one full change record. No gate change, status deferral or additional record is used. PROJECT-SPECIFIC also refuses the new helper's loopback test route: the wrapper retains its original cfg(test), but run_case_with_start initially has no local marker for the per-file census. Actual route_registrations identifies that fixture at line773. Restore compiler-enforced cfg(test) on that helper, with no detector, baseline, runtime Python or production behavior change. A first manual census launch uses the wrong working directory and exits2 before the script runs; corrected canonical scripts/census_shared_registry_writes.py --check consumes0:82 mutating routes all classified,23 site-global writers/9 identity-only/10 tables, residue0 and matching adjudicated baseline. Re-run the selected native control on final Rust:0/5.89s above. Preserve normal refusal logs at target/mailbox-host-start-r1456/commit-first-refusal.log and commit-second-refusal.log; complete remaining normal workflow afresh, no gate bypass.
+- [x] **LOCKSTEP** — messages book documents the complete API, actual borrowed handoff, cancellation/cleanup/unknown behavior and scoped native command/results, replacing its explicit pending-validation prose. Task/index/MEMORY advance to known original terminal/report/accounting5.3 after final book derivation, complete staged authored diff/index artifact review, normal hooks and brief0/clean boundary. Existing source/publication history/full-checkpoint work remains owned/deferred under24, and full feature/native qualification remains9. No separate governance slice, broad verification, history rewrite or publication.
+- Commit: REASONBRAID-REPAIR-1456 (leaf PEER-COLLAB.4.4.5.5.2.2.2).

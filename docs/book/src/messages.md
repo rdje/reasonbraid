@@ -1764,6 +1764,26 @@ original completion. Current accounting evidence is owned by
 PEER-COLLAB.4.4.6.5.3.2.2; earlier completion/fixture history remains under
 PEER-COLLAB.4.4.6.5.3.1.2.2.2.
 
+The current four-case Native control also exercises storage failure and a
+canceled retry in the unknown-usage case. After all original native jobs join,
+a controlled settlement insert fails with the journal's Storage error. The
+transaction rolls back the terminal/report/accounting together: the attempt
+remains Dispatched, no outgoing report or settlement exists, and the complete
+budget remains held. The actual Node retains the same first known choice and
+reports HostTerminalPending.
+
+A separate SQLite writer then blocks an Offline retry. The test polls and drops
+that actual future, releases the lock, and checks the same pending state. The
+original unknown-report entry subsequently persists exactly the retained known
+event, answer, counts and timestamp while still Offline. It cannot replace the
+known choice with unknown or invent token counts. Confirmed replay charges only
+once; unknown input/output/wall remain held and the known slot is released.
+There is no new producer, supplied DATA permit or production test hook. This
+selected recovery sequence passes within all four Native cases in87.16s after a
+2m03s build; those times are observations, not benchmarks. Detailed scope is
+PEER-COLLAB.4.4.6.5.3.3. Complete controller/outbox and broader fault qualification
+remain pending.
+
 ### Start through the original Node
 
 The source now provides `Node::start_mailbox_host` to compose the fixed startup

@@ -31,6 +31,8 @@ mod start;
 #[cfg(unix)]
 pub use start::StartedMailboxHost;
 pub(super) mod terminal;
+#[cfg(all(test, unix))]
+pub(super) use terminal::assert_known_write_retry;
 #[cfg(test)]
 pub(super) use terminal::assert_unknown_report;
 pub(crate) use terminal::JoinedMailboxCompletion;

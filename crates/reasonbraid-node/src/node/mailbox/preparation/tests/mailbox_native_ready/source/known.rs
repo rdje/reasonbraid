@@ -82,11 +82,21 @@ pub(super) async fn run(
     } else {
         None
     };
-    let saved = context
-        .node
-        .record_mailbox_host_known(consumer)
+    let saved = if case == ExecutionCase::KnownReportUnknownUsage {
+        crate::node::mailbox::host::assert_known_write_retry(
+            context.node,
+            consumer,
+            &host,
+            context.writer,
+        )
         .await
-        .unwrap();
+    } else {
+        context
+            .node
+            .record_mailbox_host_known(consumer)
+            .await
+            .unwrap()
+    };
     if let Some(first) = prior {
         assert_eq!(saved, first);
         assert_eq!(

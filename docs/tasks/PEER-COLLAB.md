@@ -41381,10 +41381,11 @@ silently promoted.
             Acceptance: focused normal Node entry-point start/refusal/cancel
               controls; no reusable preparation, copied permit or second owner.
           - ID: `PEER-COLLAB.4.4.6.5.3`
-            Status: `active`
-            Owner: repo-local engineering; next planned unit R1457 after exact
-              interface recovery and meaningful slice decomposition, before code.
-            Scoped recovery: clean c842e7cc/R1456 normal hooks0/263s and
+            Status: `done`
+            Owner: repo-local engineering; children1–3 complete through R1463.
+              Parent closes by dependency on composed child3, whose single
+              canonical record contains the final focused result and limits.
+            Initial recovery before child1: clean c842e7cc/R1456 normal hooks0/263s and
               brief0/untracked boundary. Original consumer already has actual
               source-completion and worker-terminal agreement factories plus
               private retained native jobs; answer/usage getters remain DATA.
@@ -41696,11 +41697,43 @@ silently promoted.
                   Detailed single record below; broad9 remains deferred.
                 Commit: REASONBRAID-REPAIR-1462 (this result).
             - ID: `PEER-COLLAB.4.4.6.5.3.3`
-              Status: `pending`
+              Status: `done`
+              Owner: repo-local engineering; REASONBRAID-REPAIR-1463.
+              Resume:9a986358/R1462 normal hooks0/183.853s/all27 gates,
+                brief0/untracked/clean verified; current four-case accounting
+                Native0. Read actual original terminal phases, frozen intent and
+                SQLite/Native fixture wait/fault interfaces before source edits.
               Goal: selected composed terminal/accounting cancellation and nullable
                 usage controls after1–2, then close parent; broad9 stays later.
               Acceptance: focused normal-entry positive/refusal/replay/joins,
                 no inferred full verification.
+              Decision: augment the existing unknown-usage normal Native case
+                with a controlled settlement INSERT failure after actual joins,
+                cancel an independently SQLite-blocked retry of the same first
+                known intent, then persist via original unknown entry while
+                Offline and compare the private frozen event/report/time. This
+                avoids a race to block initial pre-choice current checks and adds
+                no production hook, DATA authority or new execution case enum.
+              Resolved defect: public known.rs API comment said full holds/no
+                settlement after R1461; reproduce by reading its method rustdoc.
+                Impact: callers saw an obsolete local accounting contract. Fixed
+                the small comment in this slice: known local charges/unknown
+                held amounts/slot release now match actual behavior, no behavior
+                change. Five existing Rust inputs reviewed, no new runtime API.
+              Acceptance detail: actual journal Storage error and full rollback;
+                Joined/TerminalClaimed/HostTerminalPending and unchanged full
+                budget after canceled retry; actual original event/report/time
+                survives, nullable usage remains None, Offline unknown entry
+                confirms the same known choice exactly once. Existing four-case
+                positive/zero/prior-unknown/refusal/replay/joins stay covered.
+              Verification: actual selected Native command0/all four cases,
+                one test/345filtered/87.16s/build2m03. New control proves actual
+                Storage fault rollback, original known intent after real blocked
+                retry cancellation, Offline unknown-entry exact known replay,
+                independent unknown amounts and once-only accounting/all native
+                joins. fmt0; source528->528/five files/instruments unchanged.
+                Full log/receipt consumed; no source/test edits after pass.
+              Commit: REASONBRAID-REPAIR-1463 (this slice).
           - ID: `PEER-COLLAB.4.4.6.5.4`
             Status: `pending`
             Goal: compose startup/terminal/report handoff and relevant cancellation
@@ -45695,7 +45728,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.5.3.3` | `pending` | R1462 current Native known local accounting passes all four cases with original joins/replay and independent unknown holds/known charges/slot semantics. After normal commit/brief0/clean, compose selected known-write cancellation/storage fault and nullable accounting through the original Node. Controller5.4/whole-host6/full9 follow; maintenance/history remain deferred under24. |
+| 1 | `PEER-COLLAB.4.4.6.5.4` | `pending` | R1463 composed known write Storage failure/canceled retry/Offline exact known persistence passes in existing four-case Native command; known reporting/accounting parent3 closes by dependency. After normal commit/brief0/clean recover actual retained controller/startup/terminal/report outbox owners and choose a coherent integration slice. Whole-host6/full9 follow; maintenance/history remain deferred under24. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -85771,3 +85804,16 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 - [x] **NO REGRESSION / REPLAY** — Same passing command covers foreign/incomplete and pre-choice Offline refusal/no report, original current completion before choice, unchanged first answer DATA pointer/cut and immutable original hold/call maxima, body-free HostCompleted versus HostOutcomeUnknown, exact known/unknown API replay after cleanup/Offline and no double local accounting. Actual prior unknown report retains reason/usageNone/event/time despite historical accepted answer. No further source/test edits or repeated broad suites. No report delivery/ACK inferred from local settlement.
 - [x] **RAM / SOURCE SCOPE** — Fresh immediate native admission12.0977936GiB/host used49.593%/pressure1 exceeds existing6GiB estimate plus2GiB reserve. One worker/test thread;186 total-host samples/min available9.000244GiB/max used62.499%/pressure1, no rising90 stop. Actual child_exit0/reason completed/reaped/end2026-11-20T14:41:43Z; no heavy job remains. These are host observations, not process peak/performance data. Guest authored review R1461 stays528 and mailbox/source-worker R1455 remain107/50, source contracts/instruments/pins/guards unchanged; no review marker renewal or other-repository/submodule write.
 - [x] **LOCKSTEP** — Correct current book accounting status from compiled/pending Native to this scoped four-case pass, with concrete per-case retained/charged/slot examples and all remaining limits. Parent accounting2 closes by dependency; next composed3 stays pending until normal COMMIT/brief0/clean. Qualification snapshot/objective/layout/standard commands unchanged, all generated logs/receipts/captures/fixtures/book views ignored and repository-derived. Full PNT continues; maintenance/history/broad9 stay deferred under24.
+
+
+## Change record — PEER-COLLAB.4.4.6.5.3.3
+
+- Change record: 2026-11-20 | REASONBRAID-REPAIR-1463 | Verify original known-result persistence after storage failure and canceled retry
+- Behavior: Extend the existing unknown-usage normal Native case with an actual settlement INSERT Storage failure after original native cleanup, then cancel an Offline retry blocked by an independent SQLite write transaction. Full local budget remains reserved; attempt stays Dispatched with two original transitions, no outgoing report or settlement, HostTerminalPending/TerminalClaimed and actual Joined cleanup. Compare the actual retained private first event/report/time, then persist it through the original unknown-report entry while Offline; it remains the same known answer with calls1 and independently unknown input/output/wall. Both entry points replay once-only known accounting after confirmation. Test-only helpers expose no production constructor/callback/authority. Correct the public known API's stale full-hold/no-settlement comment to the implemented known charges/unknown holds/slot semantics. Known-report/accounting parent5.3 closes by dependency on this one canonical child result; next controller5.4 remains pending.
+- Limits: Focused actual single-Call synthetic recovery, not an exhaustive cancellation/fault matrix, first-choice cancellation at every boundary, actual nonpublishable/ordered multi-Call, complete controller/outbox/reply/ACK/server settlement/whole-host/full9 or live-provider qualification. The canceled write targets a retained known choice after its controlled first write failure; no race to block a pre-choice current check is relabeled report-write cancellation. Production behavior is unchanged beyond corrected rustdoc. No full CI/history/publication/remote or clean-checkpoint claim.
+- Documentation: current
+- [x] **ROOT CAUSE (WHY + WHERE)** — Scoped actual terminal.rs first intent/joins, terminal/tests.rs existing unknown cancellation, original known.rs current checks/locks, public phase APIs, Native source context/known path, SQLite report/settlement contracts and current book reviewed after clean9a986358/R1462 normal hooks0/183.853s/brief0/untracked. Parent3 requires composed recovery evidence beyond separate SQLite mechanics and positive Native cases. Keep first-fault/retained-retry sequence to target the real report/accounting wait deterministically without a production hook. Owned small defect: known.rs rustdoc still said all holds stay full/no settlement after R1461; correct it now, matching actual public behavior. No unrelated maintenance reopened.
+- [x] **ADDRESSED (verified)** — With REASONBRAID_NATIVE_MAILBOX_ARTIFACTS=target/harness-gateway-probes/guest-composite/f7fa13e6ec564b42b6b6b700e6268427 and REASONBRAID_NATIVE_GUEST_ASSETS=target/harness-gateway-probes/assets, python3 -B scripts/project_env.py cargo test --release --locked -j 1 -p reasonbraid-node --lib original_mailbox_node_known_report_requires_completion_and_preserves_first_result -- --ignored --nocapture --test-threads=1 returns0:1 passed/345filtered/87.16s/build2m03, all four original Native cases. Actual new recovery witness confirms typed Storage error after source0/worker0/root joins, rollback/pending original, 20ms actually polled SQLite-blocked borrowed future canceled by drop, lock rollback consumed, no report/settlement or credit, immutable frozen event/report/time and nullable usage preserved, Offline original unknown entry saves the same known result exactly once. Full118-line bank.log and actual child0/reason completed/reaped receipt consumed at target/mailbox-known-recovery-r1463/native-release-ndl9vi8o/; no Rust/test edits after pass, only authored scoped review and documentation.
+- [x] **NO REGRESSION** — Same actual selected command retains full65536 protected answer, original TLS once request/source0/worker0/VM/reader/drain/root joins/key Closed, source1/1/1 versus1/None/None versus1/0/0, explicit zero/prior unknown immutable full hold/slot, foreign/incomplete/current Offline refusal, exact both-entry replay and body-free inspection, independent known charges/unknown holds/known slot0, immutable full original hold/call maxima and cut. python3 -B scripts/project_env.py cargo fmt --all -- --check0 before the unchanged successful run. Existing accounting mechanics and runtime gates are unchanged; no broad suite repeated.
+- [x] **SOURCE REVIEW / RAM** — Full staged five-file Rust diff reviewed against78b11f07/R1461; guest528->528, five existing inputs only, no additions/removals, both instruments/literal contracts unchanged. New guest review R1463; mailbox/source-worker R1455 scopes107/50 unchanged. Exact comparison at ignored target/mailbox-known-recovery-r1463/source-review.json. Fresh immediate admission12.5701599GiB/host used47.624%/pressure1; one worker/test thread,210 host observations/min5.445GiB/max used77.312%/pressure1/no rising90 stop, actual end2026-11-20T14:55:29Z and no heavy job remains. Host figures/timings are observations, not job peak or performance benchmarks. No pin/guard relaxation, submodule inspection or other-repository write.
+- [x] **LOCKSTEP** — Current messages/node-journal prose explains the exact tested failure/canceled retry/Offline known replay and preserves normal first-choice, unknown/zero and outstanding controller/full qualification limits. Correct affected API rustdoc. Tree/index/MEMORY close parent by dependency and select pending5.4 only after normal COMMIT/brief0/clean. Objective/layout/standard command/qualification snapshot unchanged; derived views, logs, receipts and fixtures stay ignored and repository-derived. Full PNT continues; maintenance/history and post-feature9 remain deferred under24.

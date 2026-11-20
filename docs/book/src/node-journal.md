@@ -420,8 +420,14 @@ composition also passes all four cases: full exact answer, absent token usage,
 explicit zero, and an immutable prior unknown. They verify original source0/
 worker0 and all native/root joins, once-only held/charged totals and correct slot
 release versus retention. Detailed result: PEER-COLLAB.4.4.6.5.3.2.2. Composed
-cancellation/controller and full feature qualification remain pending. No report
-delivery, server settlement, reply, quota or input ACK follows from local accounting.
+known-write recovery now also passes an actual settlement-insert failure followed
+by cancellation of an independently SQLite-blocked retry while Offline. The
+pending original keeps its exact known event/report/time and full budget until
+the original unknown-report entry commits that same known choice. No token count
+is defaulted and confirmed replay settles once. This selected sequence is owned
+by PEER-COLLAB.4.4.6.5.3.3; complete controller/outbox and broader fault/full
+feature qualification remain pending. No report delivery, server settlement,
+reply, quota or input ACK follows from local accounting.
 
 ## Prepared local mailbox boundary records
 

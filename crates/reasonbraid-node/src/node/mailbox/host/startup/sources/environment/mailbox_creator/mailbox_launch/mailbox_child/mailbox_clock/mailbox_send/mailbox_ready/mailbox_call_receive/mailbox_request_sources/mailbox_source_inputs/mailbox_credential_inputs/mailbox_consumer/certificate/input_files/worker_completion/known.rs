@@ -8,12 +8,15 @@ impl crate::Node {
     /// Freeze this Node's actual accepted single-Call completion and join all
     /// original root work before saving its report. No caller outcome, usage,
     /// receipt or copied DATA can supply completion authority. Counts retain
-    /// independent unknowns; wall time is unmeasured and all holds stay full.
+    /// independent unknowns; after native joins, known dimensions are charged
+    /// once and unknown dimensions retain their original amounts. Wall time
+    /// remains unmeasured; the completed local concurrency slot is released.
     ///
     /// The first terminal choice survives cancellation and may be persisted on
     /// retry after cleanup/Offline without renewing a grant or cutoff. An earlier
     /// unknown is replayed unchanged. Multiple retained Calls refuse until their
-    /// ordered aggregation is implemented. No reply, ACK or settlement follows.
+    /// ordered aggregation is implemented. Local accounting commits with the
+    /// report; no server settlement, reply or input ACK follows.
     pub async fn record_mailbox_host_known(
         &self,
         consumer: &PreparedMailboxHostConsumer,

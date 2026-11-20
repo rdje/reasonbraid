@@ -211,5 +211,7 @@ impl Node {
 
 #[cfg(test)]
 mod tests;
+#[cfg(all(test, unix))]
+pub(in crate::node::mailbox) use tests::assert_known_write_retry;
 #[cfg(test)]
 pub(in crate::node::mailbox) use tests::assert_unknown_report;

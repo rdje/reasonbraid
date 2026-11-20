@@ -21,10 +21,14 @@ pub use startup::{
 #[cfg(unix)]
 pub use startup::{MailboxHostOperatorSourcesPhase, PreparedMailboxHostOperatorSources};
 use std::collections::HashMap;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock, Weak};
 use std::time::Instant;
 use tokio::sync::{Mutex, RwLock};
 
+pub(super) mod terminal;
+#[cfg(test)]
+pub(super) use terminal::assert_unknown_report;
 mod calls;
 pub use calls::{MailboxHostCallLocalIntent, MailboxHostCallPhase, PendingMailboxHostCall};
 mod startup;
@@ -67,6 +71,8 @@ pub use startup::{
 struct Context {
     receive: Arc<MailboxOriginalReceive>,
     runtime: Weak<Runtime>,
+    original: Weak<super::Original>,
+    closing: AtomicBool,
     journal: Journal,
     state: Arc<RwLock<NodeState>>,
     hold: MailboxLocalHold,
@@ -90,6 +96,8 @@ pub enum MailboxHostLocalPhase {
     Attached,
     IntentClaimed,
     IntentRecorded,
+    TerminalClaimed,
+    TerminalRecorded,
 }
 
 enum LocalStage {
@@ -98,7 +106,15 @@ enum LocalStage {
 }
 
 impl Context {
+    fn check_open(&self) -> Result<(), MailboxHostError> {
+        if self.closing.load(Ordering::Acquire) {
+            return Err(MailboxHostError::Closing);
+        }
+        Ok(())
+    }
+
     async fn check_local(&self, stage: LocalStage) -> Result<(), MailboxHostError> {
+        self.check_open()?;
         if self.runtime.upgrade().is_none() {
             return Err(MailboxHostError::RuntimeGone);
         }
@@ -141,7 +157,7 @@ impl Context {
         if self.runtime.upgrade().is_none() {
             return Err(MailboxHostError::RuntimeGone);
         }
-        Ok(())
+        self.check_open()
     }
 }
 
@@ -206,6 +222,21 @@ impl MailboxHostAttachment {
     pub async fn record_local_start_intent(
         &self,
     ) -> Result<MailboxHostLocalIntent, MailboxHostError> {
+        let original = self
+            .host
+            .context
+            .original
+            .upgrade()
+            .ok_or(MailboxHostError::RuntimeGone)?;
+        let state = original.preparation.lock().await;
+        if !state
+            .host
+            .as_ref()
+            .is_some_and(|host| Arc::ptr_eq(host, &self.host))
+        {
+            return Err(MailboxHostError::History);
+        }
+        self.host.context.check_open()?;
         {
             let mut phase = self.host.phase.lock().await;
             if *phase != MailboxHostLocalPhase::Attached {
@@ -260,6 +291,7 @@ pub enum MailboxHostError {
     ForeignOriginal,
     AlreadyAttached,
     LocalIntentClaimed,
+    DispatchUnconfirmed,
     CallCapacity,
     CallConflict,
     ExecutionClaimed,
@@ -353,6 +385,7 @@ impl std::fmt::Display for MailboxHostError {
             Self::ForeignOriginal => "mailbox preparation belongs to another Node runtime",
             Self::AlreadyAttached => "mailbox original already has actual host custody",
             Self::LocalIntentClaimed => "mailbox host local intent is already claimed",
+            Self::DispatchUnconfirmed => "mailbox host possible dispatch is not confirmed",
             Self::CallCapacity => "mailbox host original call capacity is retained or exhausted",
             Self::CallConflict => "mailbox host original call lifecycle conflicts",
             Self::ExecutionClaimed => "mailbox original execution publication is already claimed",
@@ -572,6 +605,8 @@ impl Node {
             context: Context {
                 receive: original.original.receive.clone(),
                 runtime: Arc::downgrade(&self.mailbox),
+                original: Arc::downgrade(&original.original),
+                closing: AtomicBool::new(false),
                 journal: self.journal.clone(),
                 state: self.state.clone(),
                 hold: hold.clone(),
@@ -617,6 +652,8 @@ pub(super) async fn assert_cut_after_final_state_wait(host: &MailboxHostAttachme
     let controlled = Context {
         receive: original.receive.clone(),
         runtime: original.runtime.clone(),
+        original: original.original.clone(),
+        closing: AtomicBool::new(original.closing.load(Ordering::Acquire)),
         journal: original.journal.clone(),
         state: original.state.clone(),
         hold: original.hold.clone(),

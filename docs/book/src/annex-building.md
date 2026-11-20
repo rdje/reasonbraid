@@ -80,6 +80,12 @@ and Git metadata (including worktree/common metadata as read-only inputs).
 All Rust workflow jobs fetch full history for these builds. This generation
 preserves runtime file/hash/namespace guards and grants no runtime permission.
 
+A new authored review must name its new staged owning task record. The Git
+reader accepts that documentation only at a canonical top-level task-tree path,
+with a separate 8 MiB bound. Source inputs retain their 4 MiB limit, checked
+even when the same blob is already cached. Oversized, linked or missing records
+still refuse; this distinction grants no runtime or source permission.
+
 On macOS the launcher also prepends the selected toolchain's `lib/` directory
 to `DYLD_FALLBACK_LIBRARY_PATH`. This lets its `rust-objcopy` load the same
 toolchain's LLVM library during release stripping. Caller search paths remain

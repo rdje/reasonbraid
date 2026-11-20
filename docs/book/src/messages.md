@@ -1507,9 +1507,10 @@ Old preparation aliases cannot attach a second host. Once attached, ordinary
 preparation returns HostAttached and the earlier Node pre-dispatch closure
 returns HostOwned; resolution belongs to that actual host's later lifecycle.
 
-The context keeps the actual receive through a private Arc and holds a weak
-registry reference, without a strong Node/original-slot backreference. Retaining
-a host therefore does not create a registry/controller/Node ownership cycle.
+The context keeps the actual receive through a private Arc and holds weak
+registry and original-slot references, without a strong Node/original-slot
+backreference. Retaining a host therefore does not create a
+registry/controller/Node ownership cycle.
 When the original runtime is gone, local preparation checks refuse RuntimeGone;
 the actual context and read-only data remain available to its retained handle.
 This slice starts no native producer and adds no join operation.
@@ -1557,12 +1558,14 @@ this planning step. Actual known-unused/completion proof remains sibling3.3.
 ### Record one local host intent
 
 The current source adds `MailboxHostLocalPhase` observations: Attached,
-IntentClaimed and IntentRecorded. `record_local_start_intent()` claims the one
-actual host before its first local validation or write can wait. It checks the
-original Prepared budget/policy, records the existing strict local possible-
+IntentClaimed, IntentRecorded, TerminalClaimed and TerminalRecorded.
+`record_local_start_intent()` holds the original preparation/closing mutex and
+claims the one actual host before its first local validation or write can wait.
+It checks the original Prepared budget/policy, records the existing strict local possible-
 dispatch marker, then checks the original Dispatched budget/policy and immutable
 cut again. Final assignment and return have no intervening await. The final
-state-lock wait is followed by another cut/runtime check as well.
+state-lock wait is followed by another cut/runtime check as well. Terminal
+reporting uses the same original preparation/closing mutex.
 
 ```rust
 let intent = host.record_local_start_intent().await?;
@@ -1579,7 +1582,8 @@ known-unused/completion proof remain separate work.
 
 Any error or cancellation after the claim leaves IntentClaimed and the original
 full hold retained, including uncertainty about a marker commit. A repeated call
-returns LocalIntentClaimed; dropping a handle, rereading rows or reacquiring an
+returns LocalIntentClaimed until a terminal choice closes the host, after which
+it returns Closing. Dropping a handle, rereading rows or reacquiring an
 attachment cannot reset it or renew the first cut. Even a known local refusal
 has no implicit retry/refund in this interface. Separate original lifecycle
 resolution under PEER-COLLAB.4.4.6.3.3 must establish the relevant proof.
@@ -1591,6 +1595,52 @@ tightened as-of cut. Removing the final post-wait checks fails the expiry
 assertion; exact restored source passes without changing the original deadline
 or creating an owner. This is focused local lifecycle proof, not issuer,
 provider, VM/source, completion, full-feature or opt-in qualification.
+
+### Retain an unknown host outcome
+
+When original completion is unavailable after possible dispatch, the Node can
+freeze a conservative report using its actual retained host:
+
+```rust
+let saved = node.record_mailbox_host_unknown(&host).await?;
+// saved is report DATA. The full reservation remains held.
+// If startup was claimed, stop/join its actual resources separately:
+if host.local_startup_phase() != MailboxHostStartupPhase::Unclaimed {
+    host.finish_local_startup_cleanup().await?;
+}
+```
+
+The reporting method requires the same Node runtime, actual original receive,
+retained host object and private attempt/full hold. The journal must show that
+original attempt as Dispatched before the first terminal choice. A canceled
+start claim whose marker remains Prepared returns DispatchUnconfirmed; reporting
+does not manufacture a dispatch transition. A canceled claim whose marker did
+commit can use this path even if no local-intent handle returned.
+
+Under the original preparation/closing mutex, the method fixes one event ID,
+report and timestamp before its first report-write await. The outcome is
+OutcomeUnknown with CompletionUnavailable and absent usage. There is no caller
+outcome, count, receipt or alternate timestamp. The choice closes further local
+startup and the existing startup registration gate, while retaining actual native
+owners. It does not claim that existing work has stopped or joined. Cleanup uses
+the same retained host; call it when startup was claimed, including incomplete
+startup. Cleanup needs neither a fresh lease nor schedulability.
+
+Cancellation or a journal error leaves TerminalClaimed and the same first intent
+retained. Retry persists only that event/report/time, including when the Node is
+Offline. TerminalRecorded means the original writer confirmed the matching
+stored report. A repeated call returns that same report. Inspection distinguishes
+HostTerminalPending from HostOutcomeUnknown; reopening SQLite provides history
+without either live owner. Even a matching committed row cannot promote a live
+pending intent before its writer confirms it.
+
+Unknown reporting leaves root and call holds untouched, sends no report or ACK,
+and supplies no usage settlement, refund, completion proof or second attempt.
+Known completion and measured local accounting remain the following integration
+work. The focused Node HTTP/SQLite control checks original provenance, Prepared
+refusal, a canceled blocked report write, immutable retry, full retained holds
+and refusal of further startup. It does not qualify complete host execution or
+the broader mailbox feature.
 
 ### Prepare one original startup profile
 
@@ -6855,6 +6905,8 @@ match observed.live {
 | Closing | The live slot fixed a closing intent; it remains unconfirmed, even if a matching row is already visible. |
 | ClosedLocally | The original writer confirmed local closure and the stored first report matches its retained intent. |
 | HostAttached | The actual original slot retains its one host context; this grants no producer permission. |
+| HostTerminalPending | The host fixed its first unknown report and closed startup; its writer has not confirmed the report. |
+| HostOutcomeUnknown | The original host writer confirmed its immutable unknown report; full holds remain reserved. |
 
 `history` is Unrecorded or Command with the original request ID and optional
 checked `MailboxAttemptSnapshot`. It includes boundary/history facts and any

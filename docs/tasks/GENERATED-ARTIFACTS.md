@@ -1201,6 +1201,11 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 - ID: `GENERATED-ARTIFACTS.4.1.4.4`
   Status: `pending`
+  Deferral: director product-priority rule24,2026-11-20. Remains owned and
+    pending until concrete publication/history work requires it; do not
+    reactivate from proximity or rediscovery. Product implementation resumes
+    PEER-COLLAB.4.4.6.5 after clean POLICY0112 and focused confirmation.
+    Source-only index enforcement and the publication hold remain binding.
   Priority: P1 reviewable plan before history mutation/publication.
   Goal: assemble concrete source/unique-data/history preservation and candidate
     verification plan from prior source/identity/chain outcomes. Classify fixed
@@ -1460,7 +1465,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.4.1.4.4` | `pending` | Concrete preservation/publication plan after complete ledger custody and current ordinal95 correction; no published rewrite or generated commit map. |
+| 1 | `GENERATED-ARTIFACTS.4.1.4.4` | `pending` | Deferred under director24 until publication makes it a concrete blocker. Product PEER4.4.6.5 proceeds; no published rewrite or generated commit map. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
 | 4 | `GENERATED-ARTIFACTS.2.3` | `done` | Current channel/work exports reproduce exactly without current-file dependencies. |

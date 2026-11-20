@@ -20,6 +20,7 @@ pub(super) struct State {
     pub(super) binding: Binding,
     pub(super) hold: Option<MailboxLocalHold>,
     pub(super) closure: Option<super::closure::Intent>,
+    pub(super) host_terminal: Option<super::host::terminal::Intent>,
     pub(super) host: Option<std::sync::Arc<super::host::Host>>,
 }
 /// Sealed live alias of one actual preparation, never another execution owner.

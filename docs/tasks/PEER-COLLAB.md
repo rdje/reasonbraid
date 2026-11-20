@@ -41264,12 +41264,81 @@ silently promoted.
                   Acceptance: actual consumed scoped native receipts and joins;
                     no source usage/refund/full9/public qualification promotion.
         - ID: `PEER-COLLAB.4.4.6.5`
-          Status: `pending`
+          Status: `active`
           Goal: compose actual host seam with Node5.5.2.2.2 start phase under same
             preparation/closing lock; original terminal/report/local accounting,
             immutable uncertainty and full-held unknown, then outbox6.5.2.
           Acceptance: focused actual startup/cancel/terminal/fault proof, no launch/
             credit from as-of prepared aliases, report DATA or copied receipts.
+          Priority: current product work under director rule24 (2026-11-20).
+            Resume after clean POLICY0112/33760d1a and actual public preview96
+            confirmation. Historical preservation planning stays deferred until
+            it blocks publication; it does not block this feature integration.
+          Scope recovery: inspect actual Node preparation/closing mutex, host
+            once-local intent, original worker/source terminal custody and
+            journal report/accounting interfaces; decompose a meaningful first
+            implementation slice before source. Normal hooks and focused
+            entry-point checks remain mandatory; no broad verification detour.
+          Children: `.4.4.6.5.1`–`.4.4.6.5.4`.
+          - ID: `PEER-COLLAB.4.4.6.5.1`
+            Status: `done` — R1455 focused Node0 and required reader controls0.
+            Owner: repo-local engineering / REASONBRAID-REPAIR-1455.
+            Goal: actual Node/retained-host unknown terminal report after checked
+              possible dispatch; serialize local start and terminal choice on
+              original preparation mutex, close future startup registration,
+              retain the first event/report/time before write, and retry only
+              that report. Unknown preserves full root/call holds and custody.
+            Acceptance: focused actual Node HTTP/SQLite control covers wrong
+              runtime, unconfirmed dispatch refusal, cancellation during report
+              SQL, immutable retry, retained original holds and no later startup.
+              No caller report/usage/receipt or row reconstruction can supply
+              original ownership. Cleanup joins remain the actual host operation.
+            Blocking fixture defect (owned here): the selected normal Node
+              control compiles, then refuses in startup/sources.rs:251 because
+              its source-count expectations still say94; current checked
+              POLICY0104 source contract and actual retained source set are107.
+              The next run exposes the same stale94 at environment.rs:236.
+              Bounded startup-chain search finds exactly these three assertions.
+              Change only those expectations, leaving source selection and
+              all protected runtime/native gates unchanged; rerun same control.
+            Signoff blocker (owned before repair): actual GitSources.read of
+              indexed docs/tasks/PEER-COLLAB.md refuses its6565833B under the
+              source4MiB cap; new authored review resolution reads its owning
+              task through that source-only method. Add a distinct bounded8MiB
+              top-level task-record read, retaining source4MiB and all exact
+              staged record/identity/regular-blob/history checks. Focused real-Git
+              controls must cover larger task success, source/cache isolation,
+              oversized task/path/link refusals. Renew the sole changed shared
+              review instrument within this feature, not a cleanup activity.
+            Verification: selected cargo test0, one passed/340 filtered/9.40s;
+              final build17.63s, guarded native child0/actual receipt consumed.
+              cargo fmt --all -- --check0; exact static guest review519→521:
+              nine modified Rust, two added, none removed; literal contracts and
+              all other runtime inputs unchanged. Sole shared review reader
+              changes the owning-document read;16 real-Git controls0/4.526s. Attached change record
+              owns the complete checks, prior failures and limits.
+            Commit: REASONBRAID-REPAIR-1455 (this slice).
+          - ID: `PEER-COLLAB.4.4.6.5.2`
+            Status: `pending`
+            Goal: compose Node5.5.2.2.2 once-only current server/local start gates
+              with actual retained host handoff under the original slot; preserve
+              first uncertainty and actual source/native ownership on cancellation.
+            Acceptance: focused normal Node entry-point start/refusal/cancel
+              controls; no reusable preparation, copied permit or second owner.
+          - ID: `PEER-COLLAB.4.4.6.5.3`
+            Status: `pending`
+            Goal: bind actual original worker/source terminal and native joins to
+              known report and conservative measured local accounting; unknown
+              reports cannot become known or release holds via copied DATA.
+            Acceptance: selected actual completion/usage and refusal through the
+              public Node lifecycle, with first report and accounting immutable.
+          - ID: `PEER-COLLAB.4.4.6.5.4`
+            Status: `pending`
+            Goal: compose startup/terminal/report handoff and relevant cancellation
+              or storage fault through the normal retained controller, then
+              coordinate durable report outbox6.5.2 and complete synthetic6.
+            Acceptance: focused original-controller path passes; broader9 stays
+              deferred until agreed feature implementation is complete.
         - ID: `PEER-COLLAB.4.4.6.6`
           Status: `pending`
           Goal: selected complete original synthetic mailbox host path and focused
@@ -45257,7 +45326,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.5` | `pending` | Projection parent closes in R1454 with exact shared rendering and source/target safety; resume original terminal/report/local accounting after GENERATED source/history remediation. Ordered calls4.2.3.2/whole-host6/full9 remain later; no runtime promotion. |
+| 1 | `PEER-COLLAB.4.4.6.5.2` | `pending` | R1455 original unknown report passes focused Node checks. Next compose current server/local once-start and actual retained host handoff under product priority24. Generated history planning is deferred to its publication trigger; exact projection/source safety are complete. Ordered calls4.2.3.2/whole-host6/full9 remain later. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -85223,3 +85292,20 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 - [x] **ACTUAL ENTRY / PRESERVATION** — final source SHA256fbafdd4745327f0e6db1337efc8b20b029fa04e773c3450b64e5ae1df9509514. Retained R1452 public private-file plan/apply each return0, project49924B/retire6, and produce exactly the prior complete49924B output with the full permanent section unchanged; original preview49930B is corrected. Actual canonical read-only previews for changelog/dev-notes/live-status each consume native0 with empty stderr: projected86538/67021/49300B; headroom9462/8979/5700B meets derived8720/8720/4660B targets. All three live ledger hashes remain unchanged. Final receipts/streams/verification stay ignored at target/ledger-projection-final-accepted-t9n41p02/. Earlier target/ledger-projection-final-vzdywvkh/ and target/ledger-projection-accepted-use2qw5p/ precede the self-control and diagnostic refinements respectively.
 - [x] **LOCKSTEP / CLOSURE** — book build annex describes exact matching-input behavior, both explicit-owner commands and impossible-target/source refusals. Both October6 canonical records link this follow-through; remove the now-closed preview row from qualification-review's deferred table. Close projection parent and GENERATED dependency under this one canonical PEER record. PEER frontier returns to original terminal5; MEMORY/main execution returns to GENERATED notice3 after staged authored review, artifact/acceptance, book derivation, normal hooks, brief-clear and clean boundary. No other-repository/submodule write, off-volume output, memory-intensive job, live mutation or publication.
 - Commit: REASONBRAID-REPAIR-1454 (leaf PEER-COLLAB.4.4.6.4.3.4.3.4.5.4.3.1.2).
+
+
+## Change record — PEER-COLLAB.4.4.6.5.1
+
+- Change record: 2026-11-20 | REASONBRAID-REPAIR-1455 | Retain and persist the original host's first unknown outcome without releasing its holds
+- Behavior: Node::record_mailbox_host_unknown accepts only this runtime's actual retained host/original/private attempt/full hold, checks actual possible dispatch, and freezes one CompletionUnavailable report with absent usage, event ID and timestamp before its first report-write await. It closes future local startup and the original startup registration gate, while preserving native owners for the actual host cleanup operation. Start and terminal choice share the original preparation/closing mutex; a weak original reference preserves acyclic custody. Cancellation/error retains the first report, and retry while Offline persists only that report. Inspection distinguishes HostTerminalPending from confirmed HostOutcomeUnknown. Full root/call holds remain unchanged; no transport, ACK, usage settlement, refund or new execution owner is created.
+- Limits: Focused controlled HTTP/file SQLite Node API and directly affected retained startup/source/child checks, not complete server/issuer/TLS/VM/provider/paid execution, measured usage, full feature qualification or full CI. Actual joins remain the original host cleanup operation; an unknown report never proves a join. Current once-start server/host integration5.2, known completion/accounting5.3 and composed controller5.4 remain pending, with broader9 deferred. Source-only history/publication work remains owned/deferred under director24 and is not reopened by this feature.
+- Documentation: current
+- [x] **ROOT CAUSE / REPRODUCE** — read actual Node preparation/closing, host local intent/startup registration/cleanup, original worker terminal/native jobs, and journal report/budget boundaries. rg confirms no host unknown-report Node operation; existing local start claimed only its own phase, outside the original preparation mutex. Generic report DATA and copied terminal observations cannot establish original custody. Before source, decompose host5 into four meaningful product slices and own this first path as R1455. Selected startup control also exposes three stale source-count assertions (two in startup/sources.rs, one environment.rs), expecting94 while the unchanged checked POLICY0104 contract and actual source set contain107; they prevent reaching the new terminal exercise.
+- [x] **ADDRESSED / FIX** — retain the first terminal intent on the actual original slot; validate actual host/receive identity and private full hold, admit only checked Dispatched history and actual claimed/recorded local intent, and refuse Prepared without manufacturing dispatch or closing it. Freeze report/event/time before storage; irreversible refusal checks and closure of the existing registration gate prevent later startup. Repeated/canceled writes use only that first report. Preserve native owners, original deadlines and full root/call holds. Correct only the three stale test expectations to the reviewed107; source selection/contracts and paid/native admission remain unchanged.
+- [x] **NO REGRESSION / FOCUSED CHECK** — actual canonical cargo test --locked -j 1 -p reasonbraid-node --lib preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reconstructing_rows -- --nocapture consumes native0: one passed,340 filtered,9.40s; build17.63s. Final log/actual child receipt at target/mailbox-host-unknown-r1455/focused-vw3id5bv/. The new real-owner helper proves foreign runtime and Prepared refusals, cancellation during an independently blocked SQLite report writer, retained first event/report/time and pending observation, exact repeated retry while Offline, OutcomeUnknown with usage absent, unchanged original root and call holds, startup refusal and no registry ownership cycle. The same selected control retains its existing preparation/attachment/source/child/cancellation checks. Final source cargo fmt --all -- --check0 and git diff --check0. No broad suite is run or implied.
+- [x] **ACTUAL FAILURES / RECOVERY** — first native build101 stops before compilation because the uncommitted review draft differs from the index (focused-9y92csos); retain the draft ignored and restore the unchanged indexed policy only during subsequent checked builds, then restore the draft after consuming each native result. No source gate is bypassed: both mailbox contract/namespace/hash reviews still run. Next compile101 finds the new helper declared Arc<Node> while the existing fixture uses actual Node clones; correct its parameter to Node (focused-b_dg4eur). Next selected run101 exposes source count107 versus stale94 (focused-mmp3naak); correcting the first two exposes the third in environment.rs (focused-vp2vr7u0). Fix only those direct blockers and consume final0 above. Prior logs/receipts remain ignored in the same target root; no failed attempt is a pass.
+- [x] **SOURCE REVIEW / RAM** — exact static comparison with immutable guest POLICY0103/630b2af3d6ee6ef74a78159841beea5a0c9afe72 reads519 inputs: nine changed Node Rust files, two added terminal source/test files, none removed, yielding521. All other Rust/Python/SDK runtime inputs and literal premise contracts are unchanged. The sole changed shared review instrument is the owning-task read described below; all other instruments remain byte-exact. All three authored R1455 markers own this static review, with no native/guest qualification renewal. Relative to mailbox POLICY0104, closures107/50, source byte/hash maps, namespaces, contracts and protected gates are unchanged. Initial native available5.538GiB refuses the planned6GiB+2GiB headroom; director's retry confirms the quiet window, recheck10.737GiB admits one -j1 job at a time. Final guard's31 samples have minimum available5.661GiB, maximum total-host usage76.412%, pressure1 throughout; no memory stop. These are total host observations, not attribution of a process peak. Actual native statuses consumed and quiet window released after final completion. Concise ignored static receipt: target/mailbox-host-unknown-r1455/source-review.json.
+- [x] **REQUIRED SIGNOFF REPAIR** — actual canonical GitSources.read on the indexed6565833B PEER task tree consumes1 with bounded-regular-source refusal, proving the new review cannot resolve its owning record under the source4MiB limit. Keep source4MiB and policy32KiB; add read_task only for canonical top-level task-tree Markdown with a separate8MiB bound, regular-blob/complete-byte checks and bound verification before cache access. New review resolution alone calls it; staged unique unit/leaf record, history, source and namespace checks remain intact. Canonical check_script_controls.py --run test_source_reviews.py consumes0:16 controls/4.526s, including larger actual Git task success, source/cache separation, over-bound, path/link refusal and all previous immutable-marker/provenance tests. The first new positive fixture accidentally sets its synthetic source cap below its own policy size, producing one error/16/4.098s (target/script-controls-failures/failure-mdkwq5_y); correct only fixture bounds to512/2048 and task/source padding1024 before final0. Actual product Rust is unchanged after its passing control. Actual staged build generator consumes0 with the new owning record and all three R1455 markers; both regenerated contracts are byte-exact against the compiled passing-test inputs (30527B preparation/21589B consumer). Comparison receipt stays ignored at target/mailbox-host-unknown-r1455/checked-contracts-2l7j9rr7/comparison.json. Complete staged authored diff reviewed; full-index artifact check0 and task-acceptance0. Canonical baseline decision and build annex document the distinction; broad task-tree cleanup stays deferred.
+- [x] **EVIDENCE LABEL CORRECTION** — git cat-file -s 33760d1a:docs/tasks/PEER-COLLAB.md verifies the original indexed task6565833B; the first draft mistakenly used a later working-file count. Interrupt the first normal commit before it lands (native130), verify HEAD remains33760d1a and all10 captured owned processes exited, then check_no_background_jobs.sh0/handoff OK before changing inputs. Correct both indexed-size labels; product code and passing controls are unchanged. The interrupted hook had passed its105s full instrument self-test, not the complete normal gate. Preserve its log as target/mailbox-host-unknown-r1455/commit-interrupted.log and retry all normal hooks.
+- [x] **LOCKSTEP** — messages book documents the actual API, conditional cleanup, first-report/cancellation/Prepared boundary, inspection observations and remaining known-completion/accounting limits. Task/index/MEMORY advance to product5.2; bootstrap adopts the director's product-priority24 instruction within this feature. GENERATED history planning stays deferred until its concrete publication trigger, with publication/source-only integrity gates retained. Final book derivation, full staged authored diff/index artifact review and normal hooks precede commit; brief-clear/clean boundary precedes the next slice. No other-repository/submodule write, off-volume project output, history rewrite or publication.
+- Commit: REASONBRAID-REPAIR-1455 (leaf PEER-COLLAB.4.4.6.5.1).

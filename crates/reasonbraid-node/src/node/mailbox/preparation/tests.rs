@@ -841,7 +841,7 @@ async fn preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reco
             );
         }
 
-        {
+        let binding_intent = {
             // Keep this new original's async control on a separately polled,
             // joined task. The enclosing multi-original control's debug poll
             // frame otherwise exhausts the default stack in its nested wire
@@ -894,10 +894,11 @@ async fn preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reco
                     ProviderAttemptState::Dispatched
                 );
                 assert_eq!(intent.retained_call_count().await, 1);
+                intent
             })
             .await
-            .unwrap();
-        }
+            .unwrap()
+        };
 
         // A second actual original's confirmed hold loss is refused, not repaired.
         let MailboxClaimProgress::Original {
@@ -936,6 +937,15 @@ async fn preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reco
         let reopened = open(&path, &url, id).await;
         assert!(reopened.pending_mailbox_original(command).is_none());
         assert!(reopened.pending_mailbox_host(command).await.is_none());
+        tokio::spawn(crate::node::mailbox::host::assert_unknown_report(
+            node.clone(),
+            reopened,
+            binding_intent,
+            command3,
+            writer.clone(),
+        ))
+        .await
+        .unwrap();
         assert_eq!(node.journal().counts().await.unwrap(), counts);
         assert_eq!(
             checks.load(Ordering::SeqCst),

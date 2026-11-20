@@ -131,6 +131,7 @@ impl MailboxHostLocalIntent {
         profile_file: &str,
     ) -> Result<PreparedMailboxHostStartup, MailboxHostError> {
         crate::configuration_path::relative(profile_file).map_err(MailboxHostError::Source)?;
+        self.host.context.check_open()?;
         let startup = Arc::new(Startup {
             lifecycle: mailbox_cleanup::Lifecycle::default(),
             claimed_at: Instant::now(),

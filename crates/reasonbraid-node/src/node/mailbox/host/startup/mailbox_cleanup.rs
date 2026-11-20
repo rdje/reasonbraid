@@ -45,6 +45,16 @@ pub enum MailboxHostStartupCleanupPhase {
 }
 
 impl MailboxHostAttachment {
+    /// Refusal only: close the same registration gate without claiming a join.
+    pub(in crate::node::mailbox::host) fn close_startup_registration(
+        &self,
+    ) -> Result<(), MailboxHostError> {
+        if let Some(startup) = self.host.startup.get() {
+            startup.lifecycle.close()?;
+        }
+        Ok(())
+    }
+
     pub fn local_startup_cleanup_phase(&self) -> MailboxHostStartupCleanupPhase {
         match self.host.startup.get() {
             Some(startup) if startup.lifecycle.joined.load(Ordering::Acquire) => {

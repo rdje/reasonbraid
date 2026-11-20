@@ -191,6 +191,40 @@ class SourceReviewControls(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'unavailable'):
             view.read('scripts/absent.py')
 
+    def test_large_owning_task_uses_its_separate_bound_without_widening_sources_or_cache(self):
+        self.prepare()
+        task = self.root / 'docs/tasks/CONTROL.md'
+        task.write_bytes(task.read_bytes() + b'\n' + b'x' * 1024)
+        (self.root / 'scripts/helper.py').write_bytes(b'x' * 1024)
+        self.git('add', '.')
+        with patch.object(review, 'MAX_SOURCE', 512), patch.object(review, 'MAX_TASK', 2048):
+            view = self.resolve()
+            self.assertEqual(view.read_task('docs/tasks/CONTROL.md'), task.read_bytes())
+            # A cached documentation read cannot evade the source cap.
+            for name in ('docs/tasks/CONTROL.md', 'scripts/helper.py'):
+                with self.subTest(name=name), self.assertRaisesRegex(ValueError, 'bounded regular'):
+                    view.read(name)
+
+    def test_task_reader_refuses_oversize_even_for_a_new_owning_record(self):
+        self.prepare()
+        task = self.root / 'docs/tasks/CONTROL.md'
+        task.write_bytes(task.read_bytes() + b'x' * 512)
+        self.git('add', '.')
+        with patch.object(review, 'MAX_TASK', 512), self.assertRaisesRegex(ValueError, 'bounded regular'):
+            self.resolve()
+
+    def test_task_reader_refuses_other_names_and_linked_records(self):
+        self.prepare()
+        (self.root / 'docs/tasks/ALIAS.md').symlink_to('CONTROL.md')
+        self.git('add', '.')
+        view = review.GitSources(self.root)
+        with self.assertRaisesRegex(ValueError, 'regular reviewed source'):
+            view.read_task('docs/tasks/ALIAS.md')
+        for name in ('scripts/helper.py', 'docs/tasks/nested/CONTROL.md',
+                     'docs/tasks/../CONTROL.md', 'docs/tasks/CONTROL.md/extra', None):
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, 'top-level owning task'):
+                view.read_task(name)
+
     def test_policy_rejects_unknown_types_duplicate_fields_and_uncanonical_markers(self):
         self.prepare()
         raw = (self.root / review.RECORD).read_bytes()

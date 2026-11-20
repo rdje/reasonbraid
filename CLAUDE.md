@@ -24,6 +24,13 @@ human is working. Follow it exactly.
 
 ## The non-negotiables
 
+- **Product work has priority** (director rule24,2026-11-20). Implement features,
+  fix defects and verify normal entry points. Governance, administration,
+  standalone artifacts, classification and historical cleanup are secondary
+  unless explicitly requested as deliverables or needed for current product
+  work. Keep deferred work deferred until a concrete blocker or explicit
+  reprioritization; address only the blocking portion, then return to product
+  work. Existing task ownership, commit integrity and publication gates remain.
 - **Nothing changes without a task-tree first.** Every code change is owned by a
   task-tree leaf under `docs/tasks/` (index: `docs/TASK_TREE.md`) BEFORE the change is
   made. Track every activity, task, slice, and lane so the project survives a lost session.

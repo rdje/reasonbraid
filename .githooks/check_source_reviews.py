@@ -17,6 +17,7 @@ RECORD = '.doctrine/source_reviews.toml'
 PROFILES = frozenset({'guest_action', 'mailbox_worker', 'mailbox_source_worker'})
 MAX_POLICY = 32 * 1024
 MAX_SOURCE = 4 * 1024 * 1024
+MAX_TASK = 8 * 1024 * 1024
 UNIT = re.compile(r'[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+\Z')
 LEAF = re.compile(r'[A-Z][A-Z0-9-]*(?:\.[0-9]+)+\Z')
 
@@ -96,10 +97,19 @@ class GitSources:
             raise ValueError('complete source object inventory required')
 
     def read(self, name):
+        return self._read(name, MAX_SOURCE)
+
+    def read_task(self, name):
+        """Read bounded owning documentation without widening source limits."""
+        if type(name) is not str or not re.fullmatch(r'docs/tasks/[A-Z][A-Z0-9-]*\.md', name):
+            raise ValueError('canonical top-level owning task record required')
+        return self._read(name, MAX_TASK)
+
+    def _read(self, name, maximum):
         if name not in self.entries:
             raise ValueError(f'reviewed source unavailable: {name}')
         mode, oid = self.entries[name]
-        if mode not in ('100644', '100755') or self.sizes[oid] > MAX_SOURCE:
+        if mode not in ('100644', '100755') or self.sizes[oid] > maximum:
             raise ValueError(f'bounded regular reviewed source required: {name}')
         if oid not in self.cache:
             data = git(self.root, 'cat-file', 'blob', oid)
@@ -150,7 +160,7 @@ def reviewed_sources(root, profile, read_current):
             raise ValueError('a source-review marker cannot be reused')
         review = current['reviews'][unit]
         task = f'docs/tasks/{review["leaf"].split(".")[0]}.md'
-        text = index.read(task).decode('utf-8')
+        text = index.read_task(task).decode('utf-8')
         added = git(root, 'diff', '--cached', '--no-ext-diff', '--no-textconv',
                     '--unified=0', '--', task).decode('utf-8')
         heading = f'## Change record — {review["leaf"]}\n'

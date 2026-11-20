@@ -13,6 +13,8 @@ pub enum MailboxLiveStage {
     Closing,
     ClosedLocally,
     HostAttached,
+    HostTerminalPending,
+    HostOutcomeUnknown,
 }
 
 /// Checked body-free historical DATA, including expiry and possible dispatch.
@@ -136,6 +138,23 @@ impl Node {
                     // Even a committed terminal row cannot promote the private
                     // closing intent before the original writer confirms it.
                     MailboxLiveStage::Closing
+                }
+            } else if let Some(intent) = &state.host_terminal {
+                if intent.is_recorded() {
+                    let saved = read
+                        .as_ref()
+                        .and_then(|row| row.report.as_ref())
+                        .ok_or(MailboxInspectionError::History)?;
+                    if !intent.matches_saved(saved)
+                        || !attempt.is_some_and(|attempt| {
+                            attempt.status == ProviderAttemptState::OutcomeUnknown
+                        })
+                    {
+                        return Err(MailboxInspectionError::History);
+                    }
+                    MailboxLiveStage::HostOutcomeUnknown
+                } else {
+                    MailboxLiveStage::HostTerminalPending
                 }
             } else if state.host.is_some() {
                 MailboxLiveStage::HostAttached

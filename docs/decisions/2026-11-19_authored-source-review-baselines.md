@@ -31,6 +31,15 @@ the affected contracts and running the appropriate focused checks; the metadata
 is a review decision rather than generated evidence. Normal commit integrity
 and task acceptance remain independently mandatory.
 
+The R1455 follow-through under PEER-COLLAB.4.4.6.5.1 distinguishes owning
+documentation from source inputs. The existing task tree exceeded the source
+reader's 4 MiB bound and blocked its new staged review record. Read only regular
+Git blobs at canonical top-level task-tree paths through a separate 8 MiB task
+bound. Keep the source-input 4 MiB bound, policy bound, exact record linkage and
+history checks unchanged. Check each read's bound before consulting the blob
+cache, so a prior task read cannot widen a later source read. This repair enables
+that product slice's signoff; it does not perform broader document cleanup.
+
 Full local history is required. A shallow clone, unavailable historical source
 or ambiguous/invalid metadata refuses; none is replaced with current data.
 Using authored markers avoids persisting commit/hash inventories, but it does

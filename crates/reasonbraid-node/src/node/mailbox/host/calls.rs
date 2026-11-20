@@ -88,6 +88,7 @@ impl MailboxHostLocalIntent {
         let limit = MailboxHostCallHold::checked_root(&self.host.context.hold)?;
         let call = {
             let mut calls = self.host.calls.lock().await;
+            self.host.context.check_open()?;
             if std::time::Instant::now() >= self.host.context.cut {
                 return Err(MailboxHostError::Expired);
             }

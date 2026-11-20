@@ -289,6 +289,13 @@ class MailboxProfileSources(_PrivateOwner):
         from harness_mailbox_first_call import _run
         return _run(self)
 
+    def run_calls(self):
+        """Once service ordered original Calls and join the one actual VM job."""
+        from harness_mailbox_coordinator import _require_invoker
+        _require_invoker(self._startup, caller=True)
+        from harness_mailbox_first_call import _run_ordered
+        return _run_ordered(self)
+
     def retained_first_call(self):
         """Actual controller/result/error custody, including failed cleanup."""
         from harness_mailbox_first_call import _alias

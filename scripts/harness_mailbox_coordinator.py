@@ -108,7 +108,7 @@ def _call(owner):
     record = owner._record
     record.entered.set()
     try:
-        result = owner._startup.retained_profile_sources().run_first_call()
+        result = owner._startup.retained_profile_sources().run_calls()
         with record.lock:
             record.result = result
     except BaseException as error:

@@ -434,11 +434,18 @@ This supplies local custody, with no Node reservation, paid admission, source
 completion, known charge or release. See
 [the ordered request example](messages.md#prepare-the-next-original-request).
 
-The automatic controller and aggregate lifecycle remain separate work; current
-lifecycle publication refuses multiple producers. Existing first-Call accounting
-and unknown full holds are unchanged. PEER-COLLAB.4.4.6.4.2.3.2.1 owns focused
-native-pipe controls, with child2 integration and child3 actual Native multi-Call
-verification still pending. Earlier composed Native results apply to their
+The fixed coordinator now selects `source.run_calls()`, which retains one
+actual VM job and every ordered request. It watches the original VM FIFO and
+requires the actual VM join plus a final FIFO check to end that local flow;
+body-exit flags and empty polls alone do not suffice. Its focused diagnostic
+controls are owned by PEER-COLLAB.4.4.6.4.2.3.2.2.1. See
+[the ordered controller](messages.md#run-ordered-original-calls).
+
+Aggregate lifecycle and Node known accounting remain child2.2; current lifecycle
+publication refuses multiple producers. Existing first-Call accounting and
+unknown full holds are unchanged. PEER-COLLAB.4.4.6.4.2.3.2.1 owns the underlying
+native-pipe custody controls. Child3 actual Native multi-Call verification remains
+pending after aggregate implementation. Earlier composed Native results apply to their
 recorded worker inputs; these changed worker sources have no renewed Native
 qualification yet. Schema18/public8/7 and prepared9 activation are unchanged.
 

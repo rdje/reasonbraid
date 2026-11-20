@@ -1,5 +1,7 @@
-"""Original first-Call/VM coordination; no parent reader, accounting or use grant."""
+"""Original Call/VM coordination; no parent reader, accounting or use grant."""
+import select
 import threading
+import time
 
 from harness_guest_input_capsule import _PrivateOwner
 from harness_mailbox_producer_execution import _prepared_vm, MailboxProducerExecutionPending
@@ -155,6 +157,15 @@ class MailboxFirstCall(_PrivateOwner):
         request = producer.retained_request() if producer is not None else None
         return request.retained_call() if request is not None else None
 
+    @property
+    def calls(self):
+        """Actual completed original bindings, including after close; no grant."""
+        state = self._sources()._state
+        with state.lock:
+            return tuple(call for producer in state.producers
+                         if (request := producer.retained_request()) is not None
+                         and (call := request.retained_call()) is not None)
+
     def is_same_controller(self, other):
         return (type(other) is MailboxFirstCall and self._startup is other._startup
                 and self._record is other._record)
@@ -170,7 +181,51 @@ class MailboxFirstCall(_PrivateOwner):
         return '<MailboxFirstCall retained original flow DATA; no completion grant>'
 
 
+def _next_or_join(owner, call, job):
+    """Wait on the original VM FIFO; only its actual join establishes the end."""
+    source = owner._sources()
+    state, startup = source._state, owner._startup
+    producer = call._staged._producer
+    fifo = state.vm._fifos[1]
+
+    def check():
+        with state.lock:
+            if (state.first_call is not owner._record
+                    or owner._record.active is not threading.current_thread()
+                    or state.execution_job is not job._job or job._startup is not startup
+                    or state.producers[-1] is not producer or state.vm._fifos[1] is not fifo):
+                raise store.Refused('actual original ordered controller/VM/request required')
+            # This checks the retained reader against both the actual VM FIFO
+            # and its current name, together with original files, slot and cut.
+            call.check_preparation()
+
+    while True:
+        check()
+        if job._job.exited.is_set():
+            result = job.join()  # The event prompts a real join, never success.
+            check()
+            ready, _, _ = select.select([fifo[1]], [], [], 0)
+            check()
+            if ready:
+                raise store.Refused('request bytes remain after original VM joined')
+            return None, result
+        ready, _, _ = select.select([fifo[1]], [], [], min(.05, max(0, call._deadline-time.monotonic())))
+        check()
+        if job._job.exited.is_set():
+            continue  # Join and inspect the final FIFO before accepting more work.
+        if ready:
+            return call.prepare_next_inputs(), None
+
+
 def _run(source):
+    return _coordinate(source, ordered=False)
+
+
+def _run_ordered(source):
+    return _coordinate(source, ordered=True)
+
+
+def _coordinate(source, *, ordered):
     from harness_mailbox_sources import MailboxProfileSources
     if type(source) is not MailboxProfileSources:
         raise store.Refused('actual original mailbox profile sources required')
@@ -188,21 +243,35 @@ def _run(source):
         producer = source.prepare_producer_inputs()
         job = source.prepare_execution_job()
         job.start()
-        producer.read_request()
-        call = producer.prepare_request().prepare_call()
-        call.publish()
-        call.export_inputs()
-        reply = call.receive_response()
-        delivery = call.deliver_response()
-        result = job.join()
+        completed = []
+        while True:
+            producer.read_request()
+            call = producer.prepare_request().prepare_call()
+            call.publish()
+            call.export_inputs()
+            reply = call.receive_response()
+            delivery = call.deliver_response()
+            completed.append((call, reply, delivery))
+            if not ordered:
+                result = job.join()
+                break
+            producer, result = _next_or_join(owner, call, job)
+            if producer is None:
+                break
         with record.lock:
             record.result = result
         source.check_preparation()
-        delivery.require_original(call, reply)
-        if (owner.call is not call or call.retained_response() is not reply
-                or call.response_delivery is not delivery or not job.joined
+        actual = owner.calls
+        if (len(actual) != len(completed) or owner.call is not completed[0][0]
+                or any(call is not row[0] for call, row in zip(actual, completed, strict=True))
+                or not job.joined
                 or source.execution_result is not result or job.result is not result):
             raise store.Refused('actual original delivered Call and joined VM observations required')
+        for call, reply, delivery in completed:
+            call.check_preparation()
+            delivery.require_original(call, reply)
+            if call.retained_response() is not reply or call.response_delivery is not delivery:
+                raise store.Refused('same actual original ordered response/delivery required')
         source.check_preparation()
         with record.lock:
             record.completed = True

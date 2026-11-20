@@ -5897,8 +5897,9 @@ the claim. No caller supplies bytes, descriptors, deadline, scope or sequence.
 `request_data` is `None` until success and retains complete bytes after close.
 Those bytes are an observation, not a constructor for original Call custody.
 Subsequent frames require separate ordered readers described below; this
-first-request operation cannot be reset or retried. Automatic ordered controller
-execution remains a later integration slice.
+first-request operation cannot be reset or retried. The fixed coordinator now
+services those readers through the ordered entry; aggregate completion remains
+separate integration work.
 
 The caller owns and joins any thread it starts for this read. Close cancels
 without waiting under root locks. While a read is active, producer/source close
@@ -6277,9 +6278,9 @@ and direct predecessor close through all four interfaces. They use native pipes,
 received eight-file capsules and small controlled runtime pins, with no actual
 VM/SDK/Node/provider qualification. The original full-input first-Call flow has
 its separate compatibility control. PEER-COLLAB.4.4.6.4.2.3.2.1 owns this custody
-slice. The automatic worker still runs its one-Call controller; ordered
-controller/Node integration and aggregate lifecycle are child2, selected Native
-multi-Call verification child3. Until aggregate handling is implemented, lifecycle
+slice. The fixed worker now selects the ordered controller described below;
+aggregate lifecycle and Node known accounting remain child2.2, with selected
+Native multi-Call verification child3. Until aggregate handling is implemented, lifecycle
 publication refuses multiple retained producers rather than describing only the
 first Call as complete. No new ledger charge, release or producer permission is
 created by these Python objects.
@@ -6421,9 +6422,67 @@ active close, uncertain native start and interrupted join with retained DATA.
 Each interpreter uses its own fresh empty bytecode lookup. These are component
 controls with small controlled boot/runtime/metrics: no actual VM/firmware/SDK,
 Node/SQL admission, source provider POST, paid call or accounting is qualified.
-Only the first Call is coordinated. The original parent watcher is described
-below, followed by bounded answer/lifecycle publication and the fixed coordinator
-now used by the main. Later ordered Calls retain their original completion dependencies.
+This legacy entry coordinates only the first Call. The fixed coordinator now
+selects the ordered entry below. The original parent watcher and bounded
+answer/lifecycle publishers retain their separate ownership contracts.
+
+#### Run ordered original Calls
+
+The no-argument ordered entry keeps one actual VM job and services each original
+request through its retained reader, staging, Call, eight-source export and
+private reply/delivery:
+
+```python
+# Same original prepared source, after Ready and received Execute.
+observed = source.run_calls()
+flow = source.retained_first_call()  # Existing getter name; same original ledger.
+assert flow.result is observed
+assert flow.call is flow.calls[0]   # The original first getter stays compatible.
+for call in flow.calls:
+    reply = call.retained_response()
+    call.response_delivery.require_original(call, reply)
+# completed/retired and these bindings are observations, not Node usage credit.
+```
+
+`run_calls()` and `run_first_call()` share the same once claim, retained invoking
+thread and original VM job. A duplicate through either entry refuses without
+canceling the active invocation. The fixed coordinator selects `run_calls()`;
+there is no caller count, callback, command, request, result or replacement cut.
+`flow.calls` returns the actual completed bindings in retained order, including
+after cleanup. It cannot reconstruct an owner from labels.
+
+After each actual private reply is delivered, the controller waits on the
+original VM's `inference.out` FIFO. It retains that original flow/VM/file custody,
+rechecks current original files/slot/cut around waits and bounds each wait by the
+remaining first cutoff. It creates a successor only when the actual FIFO is
+ready. This is the VM request pipe, not a second reader of the Node control pipe.
+
+A live guest with an empty FIFO does not finish the flow. The VM body-exit event
+prompts an actual join of its retained job; the event itself is insufficient.
+Only after that join does a final original FIFO check establish the local stream
+end. Queued request bytes after a joined VM refuse further dispatch. A ninth
+request refuses before another reader or source is created. An early final with
+a larger pool creates no unused successor reader and does not renew the cutoff.
+
+Success retains each exact private reply/delivery and the same joined VM result,
+then runs final original checks. Failure or cancellation keeps the original
+first cause and actual historical result, consumes native joins and preserves
+pending custody until that same invocation returns. Closing during a gap between
+requests remains `MailboxFirstCallPending`; no new thread is created per request.
+
+Nine focused controls pass with diagnostic native guests and quiescent private
+peers: two and eight distinct requests, early final at capacity8, a delayed next
+request, cancellation and original-cut expiry between Calls, a bad second reply,
+queued post-join work and a ninth request. All original guest/peer/controller
+threads and children join, with no descriptors left. Existing full-input library
+and fixed-coordinator first-Call controls also pass. PEER-COLLAB.4.4.6.4.2.3.2.2.1
+owns this loop implementation. These use controlled tiny runtime pins, not actual
+VM/SDK/Node/provider qualification.
+
+Aggregate lifecycle and Node known accounting remain child2.2. Current lifecycle
+publication still refuses multiple producers; a completed local multi-Call flow
+cannot establish known outer completion or release a reservation. Selected
+current Native multi-Call verification remains child3 after that integration.
 
 After actual Ready and received Execute, the original startup can start its
 sole parent reader, before the producer, VM job or first-Call factory is claimed:
@@ -6727,7 +6786,7 @@ cancellation. Source close and startup finish preserve all scopes while the
 coordinator owns active or unresolved custody.
 
 The normal order is original parent start, fixed caller start, actual caller
-join, original first-Call/VM retirement, answer publication, once lifecycle,
+join, original Call-flow/VM retirement, answer publication, once lifecycle,
 actual parent join, source close and physical startup finish. Native joins occur
 without holding source, startup or coordinator state locks. A caller exit event,
 retained result or previous interrupted join does not replace its consumed native

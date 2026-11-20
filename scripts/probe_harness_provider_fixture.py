@@ -29,7 +29,7 @@ TASK_ANSWERS = ('reasonbraid alpha task response', 'reasonbraid beta task respon
 # Fixed held mailbox fixture DATA: exactly 65,536 UTF-8 bytes, including edge
 # whitespace and a multibyte scalar crossing a 1,500-byte wire-chunk boundary.
 MAILBOX_CEILING_ANSWER = '\r\n' + '\u20ac' * 21843 + '\t x\r\n'
-MAILBOX_USAGE_CASES = ('unknown', 'zero', 'over-input', 'over-output')
+MAILBOX_USAGE_CASES = ('unknown', 'absent', 'zero', 'over-input', 'over-output')
 
 
 def mailbox_ceiling_response():
@@ -38,7 +38,7 @@ def mailbox_ceiling_response():
 
 
 def mailbox_usage_response(case):
-    """Fixed held report DATA; totals/details never fill absent dimensions."""
+    """Fixed held DATA: partial usage, omitted usage, zero or over-bound counts."""
     if type(case) is not str or case not in MAILBOX_USAGE_CASES:
         raise store.Refused('fixed mailbox usage fixture required')
     usage = {'total_tokens': 73, 'input_tokens_details': {'cached_tokens': 7},
@@ -55,7 +55,13 @@ def mailbox_usage_response(case):
               if line.startswith('data: ')]
     for event in events:
         if type(event.get('response')) is dict:
-            event['response']['usage'] = usage
+            if case == 'absent':
+                # A successful CLI turn can omit usage entirely. A present
+                # object missing required counts remains a separate source-only
+                # fixture; never supply invented counts to make it acceptable.
+                event['response'].pop('usage', None)
+            else:
+                event['response']['usage'] = usage
     return ''.join(f'event: {event["type"]}\ndata: {json.dumps(event)}\n\n'
                    for event in events).encode()
 

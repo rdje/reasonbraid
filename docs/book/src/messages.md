@@ -1694,16 +1694,31 @@ HostOutcomeUnknown for uncertainty. Root and per-Call holds remain full in all
 these paths. Local settlement, report delivery, server publication, reply/ACK and
 the broader mailbox feature remain separate work.
 
-The implementation passes formatting. One actual optimized full-answer subcase
-reaches exact report persistence, original root joins, first replay after Offline
-and unchanged holds, but its enclosing test then fails in a cleanup case selector.
-That selector and a pre-choice Offline-refusal check are corrected; final current
-type/native verification remains pending PEER-COLLAB.4.4.6.5.3.1.2 because the
-host's available RAM falls below admission. There is no complete four-case pass.
-The selected recipe requires optimized Rust (`--release`), current pinned inputs/
-RAM admission, `-j 1` and one test thread, with filter
+The selected optimized native retry completes the full-answer case, including
+all 65,536 exact bytes, pre-choice Offline refusal, original root joins, immutable
+replay after closure/Offline and full holds. Its unknown-usage case then exposes
+a fixture compatibility error: the source accepts a partial usage object, but
+the pinned CLI rejects that object with `missing field input_tokens`. The worker
+therefore correctly refuses known completion; source0 and VM0 alone cannot
+supply it.
+
+A controlled public CLI comparison keeps the same input, pinned firmware and
+runtime guards, varying only the synthetic response usage object. Partial usage
+produces a failed CLI turn; omitting usage entirely completes and permits answer
+projection. No submodule implementation was inspected or changed. The successful
+unknown-positive fixture now uses `usage-absent`, with neither a usage object nor
+invented token counts. The original partial `usage-unknown` fixture remains for
+source-only agreement and normalization checks; its bytes are unchanged.
+
+Twenty provider controls and thirteen actual held TLS controls pass, including
+the new omission shape and existing partial/zero/over-bound cases. The final
+current four-case Node type/native check remains pending
+PEER-COLLAB.4.4.6.5.3.1.2.2. The standalone CLI diagnosis supplies no original
+Node completion or usage authority. The selected Node recipe requires optimized
+Rust (`--release`), current pinned inputs/RAM admission, `-j 1` and one test thread,
+with filter
 `original_mailbox_node_known_report_requires_completion_and_preserves_first_result`.
-It checks full-answer, unknown-usage, reported-zero and prior-unknown cases;
+It checks full-answer, omitted usage, reported-zero and prior-unknown cases;
 nonpublishable execution, multi-Call aggregation and full qualification remain later.
 
 ### Start through the original Node
@@ -3607,8 +3622,11 @@ Two additional original-host controls use the closed held TLS cases
 | Both token dimensions absent | `Some((1, None, None))` |
 | Both token dimensions integer zero | `Some((1, Some(0), Some(0)))` |
 
-Both packets deliberately retain nonzero total/detail values. The source does
-not use those other fields to infer either token dimension. The actual TLS
+Both packets deliberately retain nonzero total/detail values. These are source
+agreement controls: the pinned CLI rejects the partial `usage-unknown` object.
+The successful unknown-usage outer fixture instead uses `usage-absent`, omitting
+the whole object while preserving unknown token counts. The source does not use
+other fields to infer either token dimension. The actual TLS
 response extent and digest agree with the original source report; the same
 original completion future, Node, request, budget, Dispatch, key, native reader
 and source joins remain required. Current agreement succeeds after source0,

@@ -47,6 +47,18 @@ def inputs():
 
 
 class ProviderFixtureControls(unittest.TestCase):
+    def test_fixed_absent_usage_omits_whole_object_without_inventing_counts(self):
+        events = [json.loads(line[6:]) for line in mailbox_usage_response('absent').decode().splitlines()
+                  if line.startswith('data: ')]
+        self.assertEqual(events[3]['delta'], 'reasonbraid synthetic startup response')
+        responses = [event['response'] for event in events if 'response' in event]
+        self.assertEqual(len(responses), 2)
+        self.assertTrue(all('usage' not in response for response in responses))
+        self.assertEqual(responses[-1]['status'], 'completed')
+        with self.assertRaises(store.Refused):
+            with server(None, object(), KEY, held_mailbox_usage='absent'):
+                self.fail('unheld absent-usage selector accepted')
+
     def test_fixed_over_bound_usage_retains_exact_counts_without_clamping(self):
         for case, expected in (('over-input', (11, 1)), ('over-output', (1, 2049))):
             packet = mailbox_usage_response(case)

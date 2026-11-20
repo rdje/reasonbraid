@@ -200,13 +200,20 @@ class MailboxSourceTlsFixtureTests(unittest.TestCase):
         self.assertTrue(state['threads_consumed'] and state['lookup_empty'])
         events = [json.loads(line[6:]) for line in packet.decode().splitlines()
                   if line.startswith('data: ')]
-        usage = events[-1]['response']['usage']
+        usage = events[-1]['response'].get('usage', {})
         self.assertEqual([usage.get(k) for k in ('input_tokens', 'output_tokens')], expected)
-        self.assertEqual(usage['total_tokens'], total)
+        if total is None:
+            self.assertTrue(all('usage' not in event['response'] for event in events
+                                if 'response' in event))
+        else:
+            self.assertEqual(usage['total_tokens'], total)
         self.assert_closed_port(ready['port'])
 
     def test_unknown_token_dimensions_cross_actual_tls_without_inferred_zero(self):
         self.assert_usage_packet('unknown', [None, None])
+
+    def test_absent_usage_crosses_actual_tls_without_fabricated_object_or_counts(self):
+        self.assert_usage_packet('absent', [None, None], total=None)
 
     def test_reported_zero_token_dimensions_cross_actual_tls_unchanged(self):
         self.assert_usage_packet('zero', [0, 0])

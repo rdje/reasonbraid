@@ -89,7 +89,7 @@ impl TlsFixture {
     }
     pub(super) fn expected_usage(&self) -> (u64, Option<u64>, Option<u64>) {
         match self.response_kind {
-            "usage-unknown" => (1, None, None),
+            "usage-unknown" | "usage-absent" => (1, None, None),
             "usage-zero" => (1, Some(0), Some(0)),
             "usage-over-input" => (1, Some(11), Some(1)),
             "usage-over-output" => (1, Some(1), Some(2049)),

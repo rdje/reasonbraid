@@ -41490,17 +41490,89 @@ silently promoted.
                 Goal: consume final current optimized four-case native check,
                   original Node completion/known nullable usage/immutable first
                   report/current refusal/cleanup/Offline replay/full holds.
-                Blocker: required quiet confirmation and fresh >=8GiB physical
-                  available. One Cargo worker/test thread, expected <=5min. No
-                  cutoff, source guard or assertion weakened; child1 is only
-                  implemented with format passing, not fully native qualified.
+                Current state: initial RAM blocker cleared on confirmed retry;
+                  that actual run exposes a positive-fixture/CLI compatibility
+                  error, repaired in child1. Final current four-case check belongs
+                  child2 after its commit and fresh >=8GiB admission. No cutoff,
+                  source guard or worker-completion assertion is weakened.
                 Acceptance: actual selected cargo test --release --locked -j1
                   -p reasonbraid-node --lib
                   original_mailbox_node_known_report_requires_completion_and_preserves_first_result
                   -- --ignored --nocapture --test-threads=1 returns0 with all
                   four cases and native owners consumed. Root-cause any failure
                   here before parent close/accounting; full9 remains deferred.
-                Verification: pending.
+                Actual retry R1458: user confirms try now, fresh RAM12.314957GiB/
+                  48.688% used/pressure1 admits the guarded same command. Native
+                  101 after build1m52/test40.22s: complete KnownReport full65536
+                  case passes all native joins/replay/holds and final cleanup;
+                  next KnownReportUnknownUsage has source0/accepted original
+                  calls1/inputNone/outputNone, but worker completion refuses
+                  actual original completed worker exit0 required. Same actual
+                  cleanup retains that cause. No known report accepted for this
+                  second case; do not weaken worker agreement or call it a pass.
+                  Receipt native completed/reaped at13:24:15Z; quiet window
+                  released. Logs target/mailbox-host-known-r1458/native-release-k4id364c/.
+                  Investigate retained native fixture/public worker/VM output
+                  before diagnosis. Broad verification stays deferred.
+                Children: .1 nullable original-worker failure root cause/repair;
+                  .2 final four-case verification after repair.
+                - ID: `PEER-COLLAB.4.4.6.5.3.1.2.1`
+                  Status: `done`
+                  Owner: repo-local engineering; R1458 scope expanded before code.
+                  Defect: native original source accepts missing usage counts,
+                    but the paired worker exits nonzero and cannot establish
+                    original completion in the new nullable known-report case.
+                  Reproduce: selected optimized Node known-report native test
+                    above on4ebf1c4c, explicit pinned artifacts/assets; first
+                    full case passes, unknown usage second case fails worker
+                    exit0 agreement, actual source report remains1/None/None.
+                  Impact: nullable-usage known-result path unverified/unusable
+                    in this selected integration until cause is resolved.
+                  Goal: inspect actual retained public-interface native data/
+                    output first, identify original cause, fix only owned source
+                    or fixture as evidence requires; preserve source and worker
+                    guards/joins/count unknowns/full holds. Submodules opaque.
+                  Root cause verified through public CLI: original exact partial
+                    usage packet produces turn.failed with missing field
+                    input_tokens; same fixed413136 input/pinned firmware and
+                    guards, changing only response usage-object presence to
+                    omitted produces codex_completion true/answer projection
+                    accepted. Both VM direct processes exit0/reaped with full
+                    output/CPU/group observations; worker1 is its conservative
+                    refusal of failed CLI completion, not a VM-exit diagnosis.
+                    Native diagnostic0 at target/mailbox-host-known-r1458/
+                    cli-wire-diagnosis-ub4vb7h6/; original capture at mailbox-native/
+                    d0c45caedb7344e8ba97a78a622d19f2 and omitted at
+                    52df9ec21fbc4e039eb34e70e0689bef below
+                    target/harness-gateway-probes/. Diagnostic changes only
+                    synthetic emitter in memory, no source/submodule edits,
+                    and supplies no original Node/usage/qualification authority.
+                  Repair scope (before code): preserve existing partial-usage
+                    unknown source-only fixture, add finite held usage-absent
+                    packet omitting whole usage object. Route only known-report
+                    unknown-positive to it; preserve all actual source/worker
+                    completion guards and unknown token counts, no invented0s.
+                    Add generator and actual TLS controls; format the Rust case
+                    selection. Commit coherent fixture repair with final current
+                    Node type/native four-case check still owned by child2.
+                  Acceptance: focused fixed generator/held TLS omission and
+                    unchanged partial/zero controls; public CLI comparison above
+                    establishes the cause. No complete Node native claim until
+                    child2; no fabricated provider counts/status/replaced cause.
+                  Verification: canonical focused provider controls0/20tests/
+                    0.217s and actual TLS controls0/13tests/5.829s, final cargo
+                    fmt --all -- --check0. New1694B omitted packet exactly matches
+                    the diagnosed accepted CLI bytes; old1950B partial packet
+                    unchanged. Static guest review525 samepaths/three changed
+                    runtime inputs, mailbox/source-worker107/50 unchanged.
+                    Final Node type/native bank pending child2, not claimed.
+                  Commit: REASONBRAID-REPAIR-1458 (this slice).
+                - ID: `PEER-COLLAB.4.4.6.5.3.1.2.2`
+                  Status: `pending`
+                  Goal: consume final four-case native result after repair,
+                    close parent1.2/known1 only with actual native0; full9 later.
+                Verification: original native101 root cause repaired with
+                  focused fixture controls; final current native bank child2.
                 Commit: pending.
             - ID: `PEER-COLLAB.4.4.6.5.3.2`
               Status: `pending`
@@ -45509,7 +45581,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.5.3.1.2` | `active` | R1455 unknown report and R1456 original Node startup/handoff pass focused checks. Next bind known original terminal/report/local accounting under product priority24. Generated history planning is deferred to its publication trigger; exact projection/source safety are complete. Ordered calls4.2.3.2/whole-host6/full9 remain later. |
+| 1 | `PEER-COLLAB.4.4.6.5.3.1.2.2` | `pending` | R1458 repairs the unknown-positive fixture after public CLI root cause; provider20/TLS13 controls0 and format0. Run final current four-case native check before local accounting, with fresh RAM admission. R1455 unknown and R1456 startup remain focused passes. Generated history planning is deferred to its publication trigger; exact projection/source safety are complete. Ordered calls4.2.3.2/whole-host6/full9 remain later. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -85521,3 +85593,16 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 - [x] **NO REGRESSION / FOCUSED CHECK** — python3 -B scripts/project_env.py cargo fmt --all -- --check exits0 on final authored Rust. This confirms format only. Final four-case optimized test is deferred explicitly to PEER-COLLAB.4.4.6.5.3.1.2 under COMMIT's resource-blocked implementation rule. Consume actual results before closing parent; do not promote the earlier successful subcase or type compilation into a current complete native pass. No broad regression, CI or runtime qualification claim.
 - [x] **SOURCE REVIEW** — canonical project_env comparison to c842e7cc/R1456 exits0: guest523→525, eight existing Rust paths changed/two added/no removals, both instruments and literal premise contract unchanged. Current mailbox/source-worker R1455 comparisons107/50 return no breaches; unchanged namespace/runtime guards/contracts. Ignored concise comparison target/mailbox-host-known-r1457/source-review.json. Review the new single-Call factory, actual same-owner evidence, serialized closing, join-before-save and first unknown retention. Only guest marker renews to R1457; all other source meanings unchanged. Static source review grants no runtime/native/release renewal.
 - [x] **LOCKSTEP** — owning parent/decomposed implementation/native leaves, index/resume pointer and existing messages book describe current behavior and explicit verification gap. No objective/layout/standard-command change or qualification-snapshot change. All logs/receipts/source comparison/book outputs remain ignored, repository-derived and on the repository volume. No generated outputs or other-repository/submodule edits; publication/full CI/history remain deferred to their triggers.
+
+
+## Change record — PEER-COLLAB.4.4.6.5.3.1.2.1
+
+- Change record: 2026-11-20 | REASONBRAID-REPAIR-1458 | Use omitted usage for successful unknown-usage CLI completion
+- Behavior: Add the finite held usage-absent fixture, omitting the whole usage object in response events and inventing no counts. Route only the known-report unknown-positive Node case to it; source-only usage-unknown retains its partial object with nonzero totals/details. Existing source/worker acceptance, protected body fidelity, original joins, cutoffs and full holds remain unchanged. New fixed packet controls and an actual held TLS case check exact bytes, omission, closed selector admission and cleanup. No runtime producer, submodule, public Node API or accounting change.
+- Limits: Final current Node type/native four-case verification is pending PEER-COLLAB.4.4.6.5.3.1.2.2 after this repair commit. Original admitted retry on4ebf1c4c fails101 after the complete full-answer case passes; source0 accepts partial usage but actual worker cannot accept a failed CLI turn. The public CLI comparison is diagnostic only, with synthetic fixture emission replaced in memory; no original Node, usage, live-provider, complete feature or runtime/release qualification follows. Multi-Call aggregation, local accounting and broad9 remain separate.
+- Documentation: current
+- [x] **ROOT CAUSE (WHY + WHERE)** — actual selected cargo test --release --locked -j1 -p reasonbraid-node --lib original_mailbox_node_known_report_requires_completion_and_preserves_first_result -- --ignored --nocapture --test-threads=1 returns101/build1m52/test40.22s. Full KnownReport reaches exact65536/all joins/Offline refusal and replay/full holds; next source report is1/None/None but worker completion refuses exit0 agreement. Retained packet1950B has a present usage object missing input/output counts. Reproduce through the existing pinned public firmware/CLI capture probe, changing only synthetic fixture response bytes: actual CLI emits turn.failed, failed to parse ResponseCompleted: missing field input_tokens. Omitting the whole usage object produces codex_completion true and accepted answer projection. Both VM direct processes exit0/reaped/full output/final CPU/group observations; VM0 alone is not successful CLI or worker completion. No submodule internals inspected or changed.
+- [x] **ADDRESSED / FOCUSED CHECK** — canonical python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_harness_provider_fixture.py exits0:20tests/0.217s. The new absent mode omits usage from both response events, preserves the completed answer shape and refuses unheld selection. Existing partial unknown, explicit zero and over-bound controls still pass. Canonical check_script_controls.py --run test_mailbox_source_tls_fixture.py exits0:13tests/5.829s, including real held TLS EOF/packet hash/response bytes/child-thread-socket cleanup and new omission case. No fixture callback supplies Node/source/worker authority or a made-up count.
+- [x] **NO REGRESSION / CHECKED COMPARISON** — guarded public CLI diagnosis exits0/two serial cases; exact original partial packet fails CLI completion and omitted variant succeeds, with unchanged413136 input hash/boot/guards. Logs and actual capture paths remain ignored under target/mailbox-host-known-r1458/cli-wire-diagnosis-ub4vb7h6/ and target/harness-gateway-probes/mailbox-native/. Current generator absent packet equals the independently reconstructed diagnosed1694B packet; old partial packet exactly equals saved1950B bytes. Final python3 -B scripts/project_env.py cargo fmt --all -- --check exits0. Rust test routing type/native execution remains explicitly pending child2; formatting and the standalone CLI diagnostic are not a complete Node pass.
+- [x] **SOURCE REVIEW** — exact canonical comparison to4ebf1c4c/R1457 exits0: guest525→525/same paths, only two Rust fixture-routing/oracle files and scripts/probe_harness_provider_fixture.py change inside the runtime closure. New assertions are in two existing Python control files outside that runtime closure. Both guest instruments/literal premise fields remain unchanged; mailbox/source-worker R1455 source107/50 comparisons return no breaches and namespaces/contracts are unchanged. Static review renews only guest marker R1458; no native/runtime/release authority. Concise comparison target/mailbox-host-known-r1458/source-review.json remains ignored.
+- [x] **LOCKSTEP** — book distinguishes partial source-only usage from omitted-usage successful CLI fixture, records actual public-interface cause and preserves pending final Node verification. Parent/repair/final-verification ownership, task index and MEMORY route to child2 before accounting. All generated logs/captures/packets/review pages remain ignored on the repository volume. No schema/standard command/objective/qualification-snapshot change, full CI or publication.

@@ -152,10 +152,9 @@ impl ExecutionCase {
             "mailbox-ceiling"
         } else if self.partial_response() {
             "partial"
-        } else if matches!(
-            self,
-            Self::SourceUsageUnknown | Self::KnownReportUnknownUsage
-        ) {
+        } else if self == Self::KnownReportUnknownUsage {
+            "usage-absent"
+        } else if self == Self::SourceUsageUnknown {
             "usage-unknown"
         } else if matches!(self, Self::SourceUsageZero | Self::KnownReportZeroUsage) {
             "usage-zero"

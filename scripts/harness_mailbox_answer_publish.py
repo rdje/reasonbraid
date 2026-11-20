@@ -87,26 +87,34 @@ def _check(owner, *, full=True):
     if (flow is None or job is None or not flow.completed or not flow.retired
             or flow._record.active is not None or flow.private_causes or job.private_causes
             or not job.joined or not job.retired or source._state.execution_active is not None):
-        raise store.Refused('actual completed original first Call and joined VM required')
-    call, result = flow.call, flow.result
-    if (call is None or type(result) is not MailboxVmResult
+        raise store.Refused('actual completed original Call flow and joined VM required')
+    calls, result = flow.calls, flow.result
+    if (not calls or len(calls) != len(source._state.producers) or flow.call is not calls[0]
+            or type(result) is not MailboxVmResult
             or result is not source.execution_result or result is not job.result):
-        raise store.Refused('same actual original Call and VM result required')
-    if full:
-        call.check_preparation()
-    else:
-        # Reuse the fixed current private-response guards: original files and
-        # bytes, export/descriptor pins, profiles, slot, reply and first cut.
-        # Full semantic decoding of immutable request DATA stays at boundaries.
-        _check_response_current(call, source._state, call._deadline, full=False)
-    if record.labels is not None and _labels(call) != record.labels:
-        raise store.Refused('same original answer Call labels required')
-    reply, delivery = call.retained_response(), call.response_delivery
-    if reply is None or delivery is None:
-        raise store.Refused('actual original delivered private response required')
-    delivery.require_original(call, reply)
-    context = (flow._record, job._job, call, reply, delivery, result)
-    if record.context is not None and any(a is not b for a, b in zip(context, record.context)):
+        raise store.Refused('same actual original Calls and VM result required')
+    last = calls[-1]
+    # A flat tuple pins actual objects and the complete count across writes;
+    # freshly allocated nested tuples would not be the retained owners.
+    context = [flow._record, job._job, last]
+    for call in calls:
+        if full:
+            call.check_preparation()
+        else:
+            # Original files/bytes, exports/pins, profiles, slot and first cut.
+            # Full semantic decoding stays at the stream boundaries.
+            _check_response_current(call, source._state, call._deadline, full=False)
+        reply, delivery = call.retained_response(), call.response_delivery
+        if reply is None or delivery is None:
+            raise store.Refused('actual original delivered private responses required')
+        delivery.require_original(call, reply)
+        context.extend((call, reply, delivery))
+    context = (*context, result)
+    labels = tuple(_labels(call) for call in calls)
+    if record.labels is not None and labels != record.labels:
+        raise store.Refused('same original ordered answer Call labels required')
+    if record.context is not None and (len(context) != len(record.context)
+            or any(a is not b for a, b in zip(context, record.context, strict=True))):
         raise store.Refused('same retained original answer observations required')
     with root._lock:
         root._guard()
@@ -124,6 +132,8 @@ def _check(owner, *, full=True):
         source.check_preparation()
     else:
         source._state.guard()
+    if record.labels is None:
+        record.labels = labels  # Pin every typed label before the first native write.
     return context
 
 
@@ -219,7 +229,6 @@ def _publish(source):
             object.__setattr__(root, '_publishing', record)
             record.channel = root._control
         record.context = _check(owner)
-        record.labels = _labels(record.context[2])
         record.result = record.context[-1]
         call = record.context[2]
         frames = answer_frames(call.data.scope_id, call.data.sequence, record.result.answer_data())

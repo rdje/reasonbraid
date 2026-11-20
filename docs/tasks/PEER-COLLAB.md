@@ -38938,7 +38938,63 @@ silently promoted.
                       qualification; current Native proof only after feature3.
                     Commit: REASONBRAID-REPAIR-1472 (this slice).
                   - ID: `PEER-COLLAB.4.4.6.4.2.3.2.2.2`
-                    Status: `pending`
+                    Status: `active`
+                    Activation: cleanf38d90db/R1472, normal27 checks0/585s,
+                      SELF112/PROJECT407/all15 affected Python modules0;
+                      complete log consumed, brief0/untracked/clean before pivot.
+                    Decomposition: .1 Python aggregate answer/lifecycle and
+                      focused actual fixed-coordinator diagnostic flow; .2 Node
+                      exact all-consumer known report/accounting. Native parent3
+                      follows complete implementation; broad9 stays deferred.
+                    - ID: `PEER-COLLAB.4.4.6.4.2.3.2.2.2.1`
+                      Status: `done`
+                      Owner: repo-local engineering; REASONBRAID-REPAIR-1473 before code.
+                      Goal: derive terminal labels from the actual last retained
+                        Call and check every original reply/delivery/current
+                        binding for answer, every producer/stage/Call/export for
+                        lifecycle quiescence. Pin the complete actual owner list
+                        and its length across writes. Retain stopped/closed-file
+                        cleanup DATA without reopening files or creating work.
+                      Plan: recover actual answer/lifecycle/flow/coordinator and
+                        native guest/peer controls plus messages/node-journal.
+                        Extend existing diagnostic fixture through the fixed
+                        coordinator for2/8 Calls, early final and failed second
+                        reply, with exact terminal sequence/all original joins.
+                        Keep Node multi-Call refusal until sibling2; no protocol,
+                        public8/7, paid guard, SDK/pin or activation change.
+                      Acceptance: actual ordered terminal answer/lifecycle from
+                        last Call and all quiescent original owners, failure DATA
+                        remains honest, current first-entry checks stay passing.
+                      Resolved defect/P1 during review: initial aggregate answer
+                        checked pinned typed labels only for the final Call.
+                        Mutating an earlier actual Call's labels after fragment1
+                        could evade fast guards until final full validation.
+                        Actual two-Call mutation control reproduced30 writes,
+                        RED1/3.476s; pin all typed snapshots and refuse before
+                        fragment2. Selected GREEN1/2.958s and final16/85.925s,
+                        no changed product cut or renewed work. Complete logs
+                        consumed; all actual guest/peer/thread/FD cleanup checked.
+                      Verification: final16 ordered controls0/85.925s, original
+                        full-input maximum-answer/fixed coordinator2 controls0/
+                        6.846s. Worker107/exactly answer_publish+lifecycle_publish
+                        changed, no namespace/instrument/literal drift; newR1473
+                        review. Guest533/R1468, source-worker50/R1455 unchanged.
+                      Commit: REASONBRAID-REPAIR-1473 (this slice).
+                    - ID: `PEER-COLLAB.4.4.6.4.2.3.2.2.2.2`
+                      Status: `pending`
+                      Goal: Node exact all-original consumer aggregation, private
+                        accepted source results, actual final worker/root joins,
+                        checked dimensional sums/unknowns and immutable first
+                        report/accounting retry. Existing one-Call API compatible.
+                      Contract recovery: original_source_completion currently
+                        rechecks current source environment and original per-Call
+                        cut. calls.rs reserves each cut from its original claim
+                        plus its own wall maximum, capped by root. Earlier
+                        accepted work can outlive that cut while later work is
+                        current. Never renew it or relax a current-use guard:
+                        inspect private accepted slot/native joins versus final
+                        root/current authority before selecting implementation.
+                        Public historical usage getters confer no authority.
                     Goal: aggregate lifecycle plus Node known result/accounting
                       from the full exact original consumer registry, no IDs or
                       copied usage. Read actual private accepted source proof,
@@ -46231,7 +46287,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.2.3.2.2.2` | `pending` | R1472 original ordered controller implemented; nine actual diagnostic loop and two first-entry controls0. After normal commit/brief0/clean recover/decompose aggregate lifecycle and Node known accounting from the full actual original consumer registry, preserving accepted source proof/last worker joins/first uncertainty. Current Native parent3/full9 later; maintenance/history deferred. |
+| 1 | `PEER-COLLAB.4.4.6.4.2.3.2.2.2.2` | `pending` | R1473 aggregate Python publication implemented; final16 diagnostic ordered controls and original maximum-answer/fixed coordinator2 controls0. After normal COMMIT/brief0/clean recover Node exact-consumer/private accepted source/final worker/root-current accounting, preserving original cuts/first report. Current Native parent3/full9 later; maintenance/history deferred. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -86438,3 +86494,17 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 - [x] **NO REGRESSION / FIRST ENTRY** — python3 -B scripts/project_env.py python3 -B scripts/run_python_tests.py scripts.tests.test_harness_mailbox_first_call.MailboxFirstCallControls.test_native_guest_request_original_call_eight_leases_and_exact_reply scripts.tests.test_harness_mailbox_coordinator.MailboxCoordinatorControls.test_original_complete_call_answer_lifecycle_and_all_joins has exit code 0; actual output: Ran 2 tests in 6.572s / OK. Legacy library and newly ordered fixed-coordinator first Call retain full413136 input, eight leases, exact private reply, result identity, answer/lifecycle616 bytes, actual guest/peer/caller/native joins and no leftovers. Full first-entry-final.log consumed. Initial exploratory selector matched0 tests/NO TESTS RAN and is explicitly no validation; corrected selected two-request control passed1/2.928s before final bank. No production source edits after first-entry passes; fixture-only observer correction has its fresh9-test pass. Mandatory affected script hooks remain required.
 - [x] **SOURCE REVIEW / STORAGE** — Complete staged three production Python diffs and new301-line authored diagnostic controls reviewed, including the fixture-only cutoff observer correction. Exact comparison to37ab9e49/R1471 at ignored target/mailbox-loop-r1472/source-review.json: worker107, exactly coordinator/first_call/sources changed, no additions/removals/namespace or other field drift, both instruments/literal contracts unchanged. New worker reviewR1472; guest533/R1468 and source-worker50/R1455 byte-exact. No SDK/pin/paid guard/current Native qualification renewal. Tests use small controlled images and serial diagnostic guests/peers, not memory-intensive VM jobs or benchmarks; every child/borrowed resource is consumed. All outputs/cache/temp/fixtures remain ignored/root-derived/same-volume; other repos read-only/submodules opaque.
 - [x] **LOCKSTEP / NEXT** — Book adds ordered controller method/example, legacy getters/once compatibility, actual FIFO/VM-join/end conditions, original cut/capacity/first error/pending cleanup and focused diagnostic limits. Correct current first-only/automatic-loop prose while keeping aggregate/Node success refused and current Native pending. Node-journal links the flow and retains independent accounting/unknown holds. Tree/index/MEMORY select sibling aggregate2 after normal COMMIT/brief0/untracked/clean; read full original consumer registry/source completion/final worker/current authority/atomic report contracts and decompose before source. Parent remains active; objective/layout/standard commands/qualification snapshot unchanged. Full PNT continues.
+
+
+## Change record — PEER-COLLAB.4.4.6.4.2.3.2.2.2.1
+
+- Change record: 2026-11-20 | REASONBRAID-REPAIR-1473 | Publish original multi-Call answer and lifecycle from the complete retained chain
+- Behavior: Answer publication derives terminal labels from the actual last retained Call and checks every original current Call/private response/delivery before, between and after writes. Pin the complete flat actual owner tuple and count, plus every typed-label snapshot. Lifecycle inspects every retained original producer/stage/Call/export, including partial and closed preparations, and refuses pending operations before any frame. It pins the complete original predecessor chain/count and derives source_sequence from the last complete actual binding. Cleanup DATA reopens no source file and confers no work or completion/accounting authority. The fixed coordinator uses both publishers unchanged.
+- Limits: Focused controlled diagnostic guests/quiescent source peers and native pipes, not actual VM/SDK/Node/provider/paid qualification. Node known accounting still refuses multiple registered Calls, with sibling2 owning exact all-original aggregation and private accepted evidence versus final current authority. Selected actual Native parent3 follows complete implementation; full9 later. Protocol5/schema18/public8/7/prepared9 activation, SDK/pins/paid guards and original cuts unchanged. Broad CI/history/publication/secondary maintenance stay deferred.
+- Documentation: current
+- [x] **ROOT CAUSE (WHY + WHERE)** — Activate/decompose from cleanf38d90db/R1472, normal27 checks0/585s/SELF112/PROJECT407/all15 affected Python modules0, brief0/untracked/clean. Read actual flow, coordinator, reply/delivery, answer/lifecycle and native diagnostic fixtures plus messages/node-journal. Answer followed only flow.call and lifecycle explicitly refused multiple producers. Extend their existing once ledgers to the complete original chain; preserve last-Call worker correlation and partial/failed/closed cleanup observations. Node contract recovery under sibling2 records independent budget cuts and existing original_source_completion's current environment/cut checks; no historical public getter or renewed cutoff can supply known authority.
+- [x] **ADDRESSED (verified)** — python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_harness_mailbox_ordered_execution.py has exit code 0; actual output: Ran 16 tests in 85.925s / OK. Existing9 loop controls plus7 aggregate controls pass. Actual fixed coordinator services2/8 distinct Calls with16/64 received leases, one actual guest/VM job, all original replies and terminal sequences2/8. Eight-Call full65536 answer yields138718 terminal bytes; early final at capacity8 remains sequence2/610bytes, no phantom. Failed second reply yields410-byte failed lifecycle, no completed flow/answer. Earlier request-byte or typed-label mutation stops after7 answer bytes and publishes honest failed lifecycle; earlier Call and final labels are distinct. Separate already-closed two-Call source publishes answer/lifecycle610bytes with os.open/io.FileIO explicitly forbidden during lifecycle. Actual guest/peer/controller/caller/parent threads and children join, descriptors drain. Full ordered-final.log consumed. Earlier15/81.823s predates typed-label correction and is not final evidence.
+- [x] **DEFECT / VERIFIED FIX** — Own P1 immediately in this leaf: initial aggregate fast guards pinned only final typed labels. Actual two-Call earlier-scope mutation after fragment1 reproduced30 writes (29x7+2 bytes), selected control exit1/Ran1/3.476s, full prior-label-red-detail.log consumed. Pin every original typed-label snapshot before native IO and compare all between writes, retaining actual owner identity/count separately. Same selected command has exit code 0; actual output: Ran 1 test in 2.958s / OK, exactly7 answer bytes then refusal, original first error and all joins. Final16 bank above passes after fix; no product cut or guard is relaxed, no source edits after final pass.
+- [x] **NO REGRESSION / FIRST ENTRY** — python3 -B scripts/project_env.py python3 -B scripts/run_python_tests.py scripts.tests.test_harness_mailbox_answer_publish.MailboxAnswerPublicationControls.test_complete_maximum_answer_uses_all_original_chunks scripts.tests.test_harness_mailbox_coordinator.MailboxCoordinatorControls.test_original_complete_call_answer_lifecycle_and_all_joins has exit code 0; actual output: Ran 2 tests in 6.846s / OK. Original full413136 input, eight leases, maximum65536 answer/138313 framed bytes without per-fragment semantic reparse, and fixed coordinator answer+lifecycle616bytes retain exact results/once ownership and all actual diagnostic joins/no leftovers. Full compatibility-final.log consumed. Initial compatibility command named a nonexistent AnswerPublishControls class and exits1/AttributeError; it is no passing bank. Correct actual class/method selection above; no code or checker change follows that selector error.
+- [x] **SOURCE REVIEW / STORAGE** — Complete two production Python source diffs and extended authored diagnostic fixture reviewed. Exact comparison to f38d90db/R1472 at ignored target/mailbox-terminal-r1473/source-review.json: worker107, only answer_publish/lifecycle_publish change; no additions/removals/namespace/other field or instrument/literal contract drift. Guest533/R1468 and source-worker50/R1455 byte-exact. New worker reviewR1473, no actual Native qualification renewal or extra runtime authority. Small serial diagnostic processes/tiny controlled pins, no memory-intensive VM or benchmark claim. Outputs/cache/temp/fixtures stay ignored/root-derived/same-volume; other repos read-only/submodules opaque. No job remains after final checks; normal affected hooks still required.
+- [x] **LOCKSTEP / NEXT** — Book replaces stale multi-producer refusal with actual all-owner/last-sequence publication, all typed-label/current-response fragment guards, partial/failed/closed lifecycle derivation and explicit2/8/early-final examples. Keep Node multi-Call refusal and independent full holds visible; no aggregate charge or release claimed. Tree/index/MEMORY select pending sibling2 only after normal COMMIT/brief0/untracked/clean. Parent remains active, current Native parent3 after complete implementation, full9 later. Objective/layout/standard commands/qualification snapshot unchanged; full PNT continues.

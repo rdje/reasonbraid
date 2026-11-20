@@ -441,11 +441,18 @@ body-exit flags and empty polls alone do not suffice. Its focused diagnostic
 controls are owned by PEER-COLLAB.4.4.6.4.2.3.2.2.1. See
 [the ordered controller](messages.md#run-ordered-original-calls).
 
-Aggregate lifecycle and Node known accounting remain child2.2; current lifecycle
-publication refuses multiple producers. Existing first-Call accounting and
-unknown full holds are unchanged. PEER-COLLAB.4.4.6.4.2.3.2.1 owns the underlying
-native-pipe custody controls. Child3 actual Native multi-Call verification remains
-pending after aggregate implementation. Earlier composed Native results apply to their
+Aggregate answer/lifecycle publication now checks every retained original
+producer and uses the actual last Call's terminal labels. Answer writes retain
+all private reply/delivery bindings and every typed-label snapshot; cleanup
+lifecycle inspects all operations without reopening closed files. The fixed
+coordinator follows this path for multiple Calls. These remain local DATA.
+
+Node known accounting is still single-Call and refuses multiple registered
+Calls; exact all-consumer aggregation is PEER-COLLAB.4.4.6.4.2.3.2.2.2.2.
+Existing first-Call accounting and unknown full holds are unchanged.
+PEER-COLLAB.4.4.6.4.2.3.2.1 owns the underlying native-pipe custody controls.
+Child3 actual Native multi-Call verification remains pending after the complete
+aggregate implementation. Earlier composed Native results apply to their
 recorded worker inputs; these changed worker sources have no renewed Native
 qualification yet. Schema18/public8/7 and prepared9 activation are unchanged.
 

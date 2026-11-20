@@ -6279,11 +6279,11 @@ received eight-file capsules and small controlled runtime pins, with no actual
 VM/SDK/Node/provider qualification. The original full-input first-Call flow has
 its separate compatibility control. PEER-COLLAB.4.4.6.4.2.3.2.1 owns this custody
 slice. The fixed worker now selects the ordered controller described below;
-aggregate lifecycle and Node known accounting remain child2.2, with selected
-Native multi-Call verification child3. Until aggregate handling is implemented, lifecycle
-publication refuses multiple retained producers rather than describing only the
-first Call as complete. No new ledger charge, release or producer permission is
-created by these Python objects.
+answer and lifecycle publication now inspect the complete retained chain and
+use its last actual Call for terminal labels. Node known aggregation remains
+separate work, with selected Native multi-Call verification after implementation.
+No new ledger charge, release or producer permission comes from these Python
+objects or their published DATA.
 
 #### Retain the original VM job
 
@@ -6479,10 +6479,26 @@ and fixed-coordinator first-Call controls also pass. PEER-COLLAB.4.4.6.4.2.3.2.2
 owns this loop implementation. These use controlled tiny runtime pins, not actual
 VM/SDK/Node/provider qualification.
 
-Aggregate lifecycle and Node known accounting remain child2.2. Current lifecycle
-publication still refuses multiple producers; a completed local multi-Call flow
-cannot establish known outer completion or release a reservation. Selected
-current Native multi-Call verification remains child3 after that integration.
+The bounded answer/lifecycle publishers now inspect every retained original
+Call and use the actual last Call's terminal labels. Two requests produce
+source sequence2; eight produce8; an early final after two requests in an
+eight-slot pool still produces2. No supplied count or unused capacity changes
+that sequence. The fixed coordinator uses these same publishers.
+
+Node known aggregation remains PEER-COLLAB.4.4.6.4.2.3.2.2.2.2. Its current
+single-Call method still refuses multiple registered Calls. Local multi-Call
+flow and terminal DATA cannot establish known outer completion or release a
+reservation. Selected current Native multi-Call verification remains child3
+after the complete integration.
+
+Seven aggregate controls extend the nine ordered-loop controls. They exercise
+the fixed coordinator with two and eight distinct Calls, a complete65,536-byte
+answer, early final, and a failed second reply. Mutating an earlier request's
+bytes or typed labels after the first7 answer bytes refuses before another
+fragment. The closed-source control forbids file opens during lifecycle
+publication. All diagnostic guests, peers and original threads join and leave
+no descriptors. PEER-COLLAB.4.4.6.4.2.3.2.2.2.1 owns these focused results;
+they provide no actual VM/Node/provider qualification.
 
 After actual Ready and received Execute, the original startup can start its
 sole parent reader, before the producer, VM job or first-Call factory is claimed:
@@ -6554,21 +6570,26 @@ assert publication.published and publication.retired  # Local historical DATA.
 The source retains a once publisher and its invoking thread before guards,
 serialization or any answer byte. An active duplicate refuses without canceling
 the original or taking its token. The publisher derives only the same original
-completed first Call, delivered private response, joined VM job and retained
-result. It requires the original active parent watcher as sole reader and the
+completed Call flow, every delivered private response, joined VM job and
+retained result. It requires the original active parent watcher as sole reader and the
 original typed control pair as sole writer. Current source/Call/file/control
 checks surround selector waits, followed by stop/deadline guards immediately
 before send. Full source and request semantic validation runs before the first
 frame and after the complete stream. Each intervening write checks current
 profiles, original file bytes, source/export and descriptor pins, reply/slot
-bindings, typed original Call fields, retained flow/VM/result identity, parent
-watcher, channel, cancellation and the same cutoff. It reuses the current private
+bindings for every retained Call, typed original Call fields, retained
+flow/VM/result identity, parent watcher, channel, cancellation and the same cutoff.
+A flat list of actual flow/job/Call/reply/delivery/result objects and its complete
+length is pinned across writes. Typed-label snapshots cover every Call, so changing
+an earlier Call's fields refuses before the next fragment even when the last
+Call remains unchanged. It reuses the current private
 response guards without recursively decoding the immutable request for every
 fragment. No source/startup/publisher state lock spans native waits or sends.
 The first cut is unchanged. These remain cooperative checks.
 
 The existing strict protocol5 answer codec carries scope/source labels from the
-actual Call and complete final text from the actual result. A valid65,536-byte
+actual last Call and complete final text from the actual result. The legacy
+one-Call entry therefore retains sequence1. A valid65,536-byte
 answer is emitted in bounded chunks; genuine empty or NUL-containing final text
 becomes its named nonpublishable record. Malformed or incomplete CLI capture
 refuses rather than inventing a named outcome. No caller supplies the body or
@@ -6702,8 +6723,8 @@ assert source.retained_lifecycle_publication().is_same_publication(publication)
 
 The once ledger and actual invoking thread are retained before guards or any
 byte. Entry ends work admission. Snapshot derivation requires retired original
-first-Call, fixed VM job and answer publisher, plus quiescent producer read/stage/
-Call/export operations when present. A proved unattempted VM job may retire without a native
+Call flow, fixed VM job and answer publisher, plus quiescent read/stage/Call/
+export operations for every retained producer, including partial preparations. A proved unattempted VM job may retire without a native
 join; an attempted job requires its actual consumed join. Unknown VM/parent
 start, active body or unresolved loan raises the original pending custody before
 emitting. Calling too early consumes this once attempt with no frame; the fixed
@@ -6711,7 +6732,10 @@ coordinator must finish the original custody before invoking it. This method
 does not perform native joins or retry a refused lifecycle publication.
 
 Only the actual retained Call/VM/job/answer/stop/error owners supply fields.
-Owner identities are pinned across selector waits. Capture metadata comes from
+The complete original predecessor chain, each staged/Call/export binding and its
+length are checked and pinned across selector waits. Source sequence comes from
+the last actual completed Call binding, never pool capacity or a supplied count.
+A partial later preparation supplies no invented Call. Capture metadata comes from
 the actual retained immutable VM result; incomplete raw failure capture stays
 available privately through the original VM's `captured_data()`, without an
 invented reaped/verified result. A failed query can yield a joined-thread

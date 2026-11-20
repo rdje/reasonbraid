@@ -1,5 +1,6 @@
 """Original ordered controller with diagnostic native guest and private peers."""
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
@@ -16,7 +17,11 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'scripts'))
 sys.path.insert(0, str(ROOT/'scripts/tests'))
 import harness_mailbox_first_call as flow
+import harness_mailbox_coordinator as coordinator
+from harness_data_control import FixedDataControl
+from harness_mailbox_answer_wire import decode_answer_frames
 from harness_mailbox_execute_wire import execution_frame
+from harness_mailbox_lifecycle_wire import parse_lifecycle_frame
 from harness_mailbox_sources import MailboxProfileSources
 from harness_mailbox_startup import MailboxStartup, MailboxStartupCleanupPending
 from harness_mailbox_startup_channel import CLOCK_STARTED
@@ -81,13 +86,18 @@ finally:os.close(incoming);os.close(out)
 
 
 def run_case(case):
+    coordinated = case.startswith('coordinator-')
+    case = case.removeprefix('coordinator-')
+    terminal_output = coordinated or case == 'closed'
     capacity = 8 if case in ('eight', 'early', 'over-capacity') else 2
     count = 8 if case == 'eight' else 9 if case == 'over-capacity' else 1 if case == 'after-join' else 2
     delayed = case in ('delayed', 'cancel-between', 'deadline-between')
     saved = os.dup(0)
     root = source = initial = parent_task = runner = None
     children, peers, peer_rows, parent_errors, failures, results = [], [], [], [], [], []
+    terminal, answer_writes = bytearray(), []
     native_next = flow._next_or_join
+    native_send = FixedDataControl.send
     stop = threading.Event()
     try:
         with roles(capacity) as (bootstrap, node_write, node_read, bridges, writers), \
@@ -157,6 +167,13 @@ def run_case(case):
                         child.stdin.write(b'G'); child.stdin.flush(); child.stdin.close()
                         join_peer(child, cut)
                         assert not child.stdout.read(); child.stdout.close()
+                    if terminal_output:
+                        while not stop.is_set():
+                            assert time.monotonic() < cut+3, ('fixture terminal read', case)
+                            if not select.select([node_read], [], [], .02)[0]: continue
+                            part = os.read(node_read.fileno(), 65536)
+                            if not part: return  # Actual control close, after all publications.
+                            terminal.extend(part)
                 except BaseException as error:
                     parent_errors.append(error)
                     if source is not None: source._state.stop.set()
@@ -169,7 +186,8 @@ def run_case(case):
                 for index in range(count):
                     request = body(original); request['max_output_tokens'] = 200+index
                     state.work.create_file('controlled.request-'+str(index), request_frame(request), maximum=2*1024*1024)
-                for name, data in (('controlled.response', RESPONSE), ('controlled.console', console(events('ordered replies consumed')))):
+                answer_text = 'x'*65536 if coordinated and case == 'eight' else 'ordered replies consumed'
+                for name, data in (('controlled.response', RESPONSE), ('controlled.console', console(events(answer_text)))):
                     state.work.create_file(name, data, maximum=2*1024*1024)
                 held = {fd: stamp for fd, stamp in live().items() if fd not in external}
                 def launch(argv, **kwargs):
@@ -185,15 +203,33 @@ def run_case(case):
                         assert job._job.exited.wait(4)
                     return native_next(owner, call, job)
                 def run():
-                    try: results.append(source.run_calls())
+                    try: results.append(root.run_coordinator() if coordinated else source.run_calls())
                     except BaseException as error: failures.append(error)
+                def send(channel, data):
+                    if case in ('changed-first', 'changed-first-label') and state.answer is not None and root._publishing is state.answer:
+                        count = native_send(channel, data[:7])
+                        answer_writes.append(count)
+                        if len(answer_writes) == 1:
+                            # Mutate the earlier actual request, leaving the
+                            # final Call and terminal labels unchanged.
+                            first = state.producers[0]._staged._call
+                            if case == 'changed-first-label':
+                                object.__setattr__(first.data, 'scope_id', 'changed-prior-scope')
+                            else:
+                                fd = os.open('request.json', os.O_WRONLY, dir_fd=first._staged._work.fd)
+                                try: os.write(fd, b' ')
+                                finally: os.close(fd)
+                        return count
+                    return native_send(channel, data)
                 parent_task = _ThreadCustody(target=serve, args=()); parent_task.start()
+                if case == 'closed': root.start_parent_watch()
                 with patch.object(state.vm._qemu, 'query', return_value=VERSION), \
                         patch.object(monitor, 'supported_host', return_value=True), \
                         patch.object(monitor, 'public_api', return_value=object()), \
                         patch.object(monitor, 'OwnedMetrics', FixtureMetric), \
                         patch.object(monitor.subprocess, 'Popen', side_effect=launch), \
-                        patch.object(flow, '_next_or_join', side_effect=next_or_join):
+                        patch.object(flow, '_next_or_join', side_effect=next_or_join), \
+                        patch.object(FixedDataControl, 'send', new=send):
                     with unittest.TestCase().assertRaises(TypeError): source.run_calls(2)
                     runner = _ThreadCustody(target=run, args=()); runner.start()
                     if delayed:
@@ -221,7 +257,11 @@ def run_case(case):
                     _finish_threads(runner)
                 owner = source.retained_first_call(); assert owner.retired and owner._record.active is None
                 negative = case in ('cancel-between', 'deadline-between', 'bad-second', 'after-join', 'over-capacity')
-                if negative:
+                if case in ('changed-first', 'changed-first-label'):
+                    assert coordinated and len(failures) == 1 and not results and owner.completed, failures
+                    assert answer_writes == [7], answer_writes
+                    assert source.private_causes
+                elif negative:
                     assert len(failures) == 1 and not results and not owner.completed, failures
                     assert owner.private_causes and source.private_causes[0] is owner.private_causes[0]
                     if case == 'after-join':
@@ -232,7 +272,11 @@ def run_case(case):
                     if case == 'deadline-between': assert len(owner.calls) == len(peers) == 1
                 else:
                     assert not failures and len(results) == 1 and owner.completed, failures
-                    assert results[0] is owner.result is source.execution_result
+                    if coordinated:
+                        assert results[0].is_same_coordinator(root.retained_coordinator())
+                        assert results[0].completed and results[0].retired and results[0].caller_joined
+                    else: assert results[0] is owner.result
+                    assert owner.result is source.execution_result
                     assert len(owner.calls) == count and len(state.producers) == count
                 assert owner.call is owner.calls[0]
                 for index, call in enumerate(owner.calls):
@@ -242,10 +286,46 @@ def run_case(case):
                         call.response_delivery.require_original(call, call.retained_response())
                 assert len({call.data.request_sha256 for call in owner.calls}) == len(owner.calls)
                 assert source.retained_execution_job().joined and len(children) == 1
+                if case == 'closed':
+                    source.publish_answer()
+                    root.retained_parent_watch().close()
+                    source.close()
+                    assert state.finished and state.vm._closed
+                    with patch.object(io, 'FileIO', side_effect=AssertionError('closed input reopened')), \
+                            patch.object(os, 'open', side_effect=AssertionError('closed path reopened')):
+                        source.publish_lifecycle()
+                    root.finish()
+                if terminal_output:
+                    # Wait for actual terminal/control EOF before ending its
+                    # fixture observer; no stop flag substitutes for receipt.
+                    _finish_threads(parent_task)
                 # End only the fixture observer after the real flow has returned.
                 stop.set()
                 _finish_threads(parent_task)
                 assert not parent_errors, parent_errors
+                if terminal_output:
+                    answer = source.retained_answer_publication()
+                    life = source.retained_lifecycle_publication()
+                    answer_size = answer.bytes_sent if answer is not None else 0
+                    snapshot = parse_lifecycle_frame(root.offer.scope_id, bytes(terminal[answer_size:]))
+                    assert life.published and life.retired and snapshot == life.snapshot
+                    assert snapshot.source_sequence == len(owner.calls) and snapshot.work_stopped
+                    assert snapshot.call_flow_completed == owner.completed
+                    if negative or case in ('changed-first', 'changed-first-label'):
+                        assert not snapshot.answer_published and snapshot.failure_observed
+                        if answer is not None: assert not answer.published
+                    else:
+                        assert answer.published and answer.retired and not snapshot.failure_observed
+                        assert snapshot.answer_published
+                        assert decode_answer_frames(root.offer.scope_id, len(owner.calls), bytes(terminal[:answer_size])) == {
+                            'kind': 'answer', 'body': answer_text.encode()}
+                        with unittest.TestCase().assertRaises(ValueError):
+                            decode_answer_frames(root.offer.scope_id, 1, bytes(terminal[:answer_size]))
+                    if coordinated:
+                        actual = root.retained_coordinator()
+                        assert actual.retired and actual.caller_joined
+                        assert actual.completed == (not negative and case not in ('changed-first', 'changed-first-label'))
+                        if not actual.completed: assert actual.private_causes[0] is source.private_causes[0]
                 source.close(); root.finish()
                 for peer in bridges: peer.close()
                 for writer in writers: writer.close()
@@ -254,7 +334,8 @@ def run_case(case):
                     assert child.returncode is not None and child.stdout.closed and child.stderr.closed
                 assert all(child.returncode == 0 for child in peers)
                 assert all(not list(lookup.iterdir()) for lookup in [vm_lookup, *lookups])
-                return {'case': case, 'calls': len(owner.calls), 'completed': owner.completed,
+                return {'case': ('coordinator-' if coordinated else '')+case,
+                        'calls': len(owner.calls), 'completed': owner.completed, 'terminal_bytes': len(terminal),
                         'retired': owner.retired, 'vm_children_joined': len(children), 'peers_joined': len(peers),
                         'received_leases': 8*len(peer_rows), 'all_threads_joined': True, 'leftovers': 0,
                         'actual_vm_node_provider_qualified': False}
@@ -294,6 +375,13 @@ class OrderedExecutionControls(unittest.TestCase):
     def test_second_reply_failure_preserves_first_response_and_all_joins(self): self.child('bad-second')
     def test_queued_request_after_actual_vm_join_cannot_dispatch(self): self.child('after-join')
     def test_ninth_request_refuses_without_another_reader_or_source(self): self.child('over-capacity')
+    def test_coordinator_two_calls_publish_last_call_terminal_and_join_every_owner(self): self.child('coordinator-two')
+    def test_coordinator_eight_calls_publish_full_answer_with_final_sequence(self): self.child('coordinator-eight')
+    def test_coordinator_early_final_has_no_phantom_terminal_sequence(self): self.child('coordinator-early')
+    def test_coordinator_bad_second_reply_publishes_failed_aggregate_lifecycle(self): self.child('coordinator-bad-second')
+    def test_coordinator_checks_earlier_request_between_answer_fragments(self): self.child('coordinator-changed-first')
+    def test_coordinator_checks_earlier_typed_labels_between_answer_fragments(self): self.child('coordinator-changed-first-label')
+    def test_closed_multi_call_sources_publish_without_reopening_files(self): self.child('closed')
 
 
 if __name__ == '__main__':

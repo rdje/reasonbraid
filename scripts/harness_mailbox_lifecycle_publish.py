@@ -11,7 +11,7 @@ from harness_mailbox_first_call import MailboxFirstCallPending
 from harness_mailbox_lifecycle_wire import lifecycle_frame, parse_lifecycle_frame
 from harness_mailbox_parent import MailboxParentPending
 from harness_mailbox_producer_execution import MailboxProducerExecutionPending
-from harness_mailbox_producer_inputs import _MailboxProducerPending, MailboxProducerReadPending
+from harness_mailbox_producer_inputs import _MailboxProducerPending, MailboxProducerReadPending, _position
 from harness_mailbox_producer_request import MailboxProducerStagePending
 from harness_mailbox_producer_call import MailboxProducerCallPending
 from harness_mailbox_input_export import MailboxInputExportPending
@@ -78,14 +78,51 @@ def _remember(owner, error):
                 record.errors.append(actual)
 
 
+def _producer_owners(state):
+    """Inspect all retained operations, including partial and closed owners."""
+    context, last = [], None
+    if state.producers:
+        _position(state, state.producers[-1])  # Original bounded predecessor chain.
+    elif state.producer is not None:
+        raise store.Refused('same original lifecycle producer registry required')
+    for producer in state.producers:
+        staged = call = exported = None
+        with producer._lock:
+            if producer._reading:
+                raise MailboxProducerReadPending(producer)
+            staged = producer._staged
+        if staged is not None:
+            with staged._lock:
+                if staged._producer is not producer:
+                    raise store.Refused('same original lifecycle staged owner required')
+                if staged._preparing:
+                    raise MailboxProducerStagePending(staged)
+                call = staged._call
+            if call is not None:
+                with call._lock:
+                    if call._staged is not staged:
+                        raise store.Refused('same original lifecycle Call owner required')
+                    if call._binding or call._publishing or call._response_active or call._delivery_active:
+                        raise MailboxProducerCallPending(call)
+                    exported = call._input_export
+                    if call._complete:
+                        last = call
+                if exported is not None:
+                    with exported._lock:
+                        if exported._call is not call:
+                            raise store.Refused('same original lifecycle export owner required')
+                        if exported._active:
+                            raise MailboxInputExportPending(exported)
+        context.extend((producer, staged, call, exported))
+    return tuple(context), last
+
+
 def _owners(owner):
     """Read actual retired owners only; no file reopening, work or native join."""
     root, record = owner._startup, owner._record
     source = MailboxProfileSources._alias(root, root._sources)
     state = source._state
     with state.lock:
-        if len(state.producers) > 1:
-            raise store.Refused('ordered mailbox lifecycle aggregation remains unavailable')
         flow, job, answer = state.first_call, state.execution_job, state.answer
         if flow is not None:
             from harness_mailbox_first_call import _require_retired
@@ -104,26 +141,7 @@ def _owners(owner):
         with actual._execution_lock:
             if actual._running or actual._execution_thread is not None or not actual._execution_done.is_set():
                 raise MailboxProducerExecutionPending(source)
-        producer, staged, call = state.producer, None, None
-        if producer is not None:
-            with producer._lock:
-                if producer._reading:
-                    raise MailboxProducerReadPending(producer)
-                staged = producer._staged
-            if staged is not None:
-                with staged._lock:
-                    if staged._preparing:
-                        raise MailboxProducerStagePending(staged)
-                    call = staged._call
-                if call is not None:
-                    with call._lock:
-                        if call._binding or call._publishing or call._response_active or call._delivery_active:
-                            raise MailboxProducerCallPending(call)
-                        exported = call._input_export
-                    if exported is not None:
-                        with exported._lock:
-                            if exported._active:
-                                raise MailboxInputExportPending(exported)
+        producers, call = _producer_owners(state)
         parent = root._parent
         if parent is not None:
             with parent.lock:
@@ -150,8 +168,9 @@ def _owners(owner):
         if ((result is not None and type(result) is not MailboxVmResult)
                 or any(value is not None and value is not result for value in observations)):
             raise store.Refused('same actual original VM result required')
-        context = (actual, flow, job, producer, staged, call, answer, result, parent)
-        if record.context is not None and any(a is not b for a, b in zip(context, record.context)):
+        context = (actual, flow, job, answer, result, parent, *producers)
+        if record.context is not None and (len(context) != len(record.context)
+                or any(a is not b for a, b in zip(context, record.context, strict=True))):
             raise store.Refused('same original lifecycle observation owners required')
         sequence = call.data.sequence if call is not None and call._complete else None
         if sequence is not None and call.data.scope_id != root.offer.scope_id:

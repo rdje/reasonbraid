@@ -141,6 +141,7 @@ pub use node::{
     MailboxInspectionError, MailboxLiveStage, MailboxOriginalHistory, MailboxOriginalObservation,
 };
 pub use node::{MailboxPreparationError, PreparedMailboxOriginal};
+pub use node::{MailboxReportDeliveryError, MailboxReportDeliveryProgress};
 pub use supervisor::{
     execute_attempt, execute_attempt_emitting, execute_attempt_reporting, prepare_guest_fixture,
     prepare_guest_task, ExecutionReport, FailureEventBuilder, LocalBudget, ResultEventBuilder,

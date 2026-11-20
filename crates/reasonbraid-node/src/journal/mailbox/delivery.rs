@@ -51,8 +51,13 @@ pub struct MailboxPendingReports {
 }
 fn valid(receipt: &MailboxReportAcceptance, saved: &MailboxSavedReport) -> bool {
     use MailboxReportAcceptanceState::*;
-    let state_ok = if saved.disposition == MailboxReportDisposition::CompletionUncertain {
-        receipt.state == OutcomeUnknown
+    // A conservative archive may predate an ordinary delivery of the same
+    // immutable report. The strict transport must verify replay=true for that
+    // response; storing this DATA never promotes unknown to known accounting.
+    let state_ok = if receipt.state == OutcomeUnknown {
+        true
+    } else if saved.disposition == MailboxReportDisposition::CompletionUncertain {
+        false
     } else {
         match saved.report.outcome {
             MailboxOutcome::OutcomeUnknown { .. } => receipt.state == OutcomeUnknown,

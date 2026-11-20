@@ -34337,12 +34337,85 @@ silently promoted.
                     Fresh paid gates/closure5.5.2.2/3 and host6 remain separate.
 
             - ID: `PEER-COLLAB.4.4.5.6.5.2`
-              Status: `pending`
+              Status: `active`
               Goal: immutable original report/disposition/event outbox delivery
                 and first acceptance through actual strict exchange, preserving
                 uncertain full-held saved answers and original context.
               Acceptance: focused native delivery/replay/refusal/unknown checks;
                 host6 completion proof independent, decompose before source.
+              Dependency activation: controller PEER-COLLAB.4.4.6.5.4 requires
+                this actual outbox path; its shorthand6.5.2 refers here. Same
+                PEER-COLLAB product task-tree, no other-tree pivot or maintenance
+                reopening. R1463 clean boundary verified before scope recovery;
+                only task/index/MEM activation exists before this decomposition.
+              Decision: transport only immutable original journal report/event/
+                version/disposition through current actual strict channel. Derive
+                tenant/recipient/original node from checked command, never caller
+                report DATA. Serialize Node-clone deliveries; retain first server
+                epoch/time/state, allow later carrier leases, preserve Offline/
+                failure/canceled retry as pending. This replays fixed durable
+                intent, creates no original producer/known-completion owner and
+                mutates no local resource, original outcome or input ACK.
+              Children: .1 per-command durable actual delivery and conservative
+                receipt compatibility; .2 bounded pending controller/reopen replay.
+              - ID: `PEER-COLLAB.4.4.5.6.5.2.1`
+                Status: `done`
+                Owner: repo-local engineering; REASONBRAID-REPAIR-1464 before code.
+                Goal: actual Node per-command fixed-report delivery, first checked
+                  acceptance and exact replay/reopen/fenced scope, with focused
+                  loopback HTTP/SQLite controls; no physical host qualification.
+                Acceptance: ordinary/uncertain/unknown intents and exact full body,
+                  original event/mode/scope fixed across cancellation/reopen and
+                  replacement carrier; old acceptance epoch/time retained, wrong
+                  actor/response/current pair refuses, Offline/SQL fault preserve
+                  pending and all local report/budget data. No producer restored.
+                Resolved integration defect (immediate/P1): wire correlation's
+                  report_state_matches allows ordinary known Report replay to an
+                  earlier OutcomeUnknown receipt (replayed=true), as the current
+                  book/ADR require. At9e335180, journal/mailbox/delivery.rs::valid
+                  rejected that state for ordinary known reports and its storage
+                  control asserted rejection. Reproduce in that revision by comparing those
+                  two predicates and docs/book/src/messages.md uncertain delivery;
+                  actual outbox reconciliation would stay pending despite valid
+                  conservative server acceptance. Repair only storage acceptance
+                  of conservative unknown bookkeeping; actual wire still enforces
+                  replay=true. Keep report/disposition/attempt/local holds unchanged.
+                  Add directly affected storage and actual outbox controls, close
+                  only after focused pass. No weakening of new known acceptance.
+                Verification: focused release mailbox_report_3/0.14s0 and
+                  directly affected receipt/paging1/0.20s0; final outbox2/0.09s0
+                  after lexical test-lock refinement; fixture-final2/0.11s0, fmt0. Actual loopback
+                  cancellation/reopen/new lease retains first unknown receipt,
+                  exact full report/mode and full local holds, no live owner.
+                  Wrong actor/event/new-unknown/refusal/current pair/SQL fault/
+                  missing payload refuse or preserve pending; clone one-RPC
+                  replay and Offline existing receipt pass. Source530/5 changed.
+                Resolved commit blocker (owned/P1, fix in this slice): initial normal
+                  hook attempt failed SELF45/46 and PROJECT shared-registry census.
+                  Reproduce by staged report_delivery/tests.rs literal route plus
+                  census_shared_registry_writes.py --self-test/--check. Static
+                  product-route discovery also reads test files; this loopback
+                  closure was classified as a production route and its controlled
+                  BEFORE INSERT ON trigger was misread as an unknown table on.
+                  No production server route changed. Use a fixture fallback
+                  that asserts exact POST/path before bounded decode; keep all
+                  actual client exchanges and fault controls. Recheck the two
+                  outbox cases and affected census, then normal hooks; no census
+                  instrument/baseline change or unrelated classification cleanup.
+                  Resolved: exact same two outbox cases0/0.11s/build1m52 on
+                    final fixture; census self-test46/46 and --check0, unchanged
+                    production baseline. Initial normal commit1, no commit made;
+                    full normal hook retry required before closure.
+                Commit: REASONBRAID-REPAIR-1464 (this slice).
+              - ID: `PEER-COLLAB.4.4.5.6.5.2.2`
+                Status: `pending`
+                Goal: bounded pending-report Node drain/reopen continuation through
+                  the per-command path, preserving empty-page continuation and
+                  durable partial progress on transport failure; no execution.
+                Acceptance: selected actual pending/replay/Offline/refusal/fault
+                  controls, cursor semantics explicit; broad9 remains deferred.
+                Verification: pending.
+                Commit: pending.
             - ID: `PEER-COLLAB.4.4.5.6.5.3`
               Status: `pending`
               Goal: actual historical inspection and read-only CLI DATA without
@@ -41735,7 +41808,19 @@ silently promoted.
                 Full log/receipt consumed; no source/test edits after pass.
               Commit: REASONBRAID-REPAIR-1463 (this slice).
           - ID: `PEER-COLLAB.4.4.6.5.4`
-            Status: `pending`
+            Status: `active`
+            Owner: repo-local engineering; controller composition active.
+            Dependency: actual outbox PEER-COLLAB.4.4.5.6.5.2 is now active
+              after scoped recovery; R1464 implements its coherent child1 before
+              this controller can hand off durable reports.
+            Resume:9e335180/R1463 normal hooks0/323.297s/all27 gates/full
+              SELF113s/PROJECT96s, brief0/untracked/clean verified. Known/local
+              accounting parent3 complete with actual current four-case Native0.
+            Recovery: map actual retained controller/startup/terminal/report
+              APIs and relevant canonical protocol/outbox owners. Resolved
+              outbox6.5.2 shorthand to PEER-COLLAB.4.4.5.6.5.2; actual strict
+              transport/receipt DATA existed; Node outbox delivery was missing.
+              R1464 supplies the per-command path, with bounded draining next.
             Goal: compose startup/terminal/report handoff and relevant cancellation
               or storage fault through the normal retained controller, then
               coordinate durable report outbox6.5.2 and complete synthetic6.
@@ -45728,7 +45813,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.5.4` | `pending` | R1463 composed known write Storage failure/canceled retry/Offline exact known persistence passes in existing four-case Native command; known reporting/accounting parent3 closes by dependency. After normal commit/brief0/clean recover actual retained controller/startup/terminal/report outbox owners and choose a coherent integration slice. Whole-host6/full9 follow; maintenance/history remain deferred under24. |
+| 1 | `PEER-COLLAB.4.4.5.6.5.2.2` | `pending` | R1464 per-command fixed outbox and conservative unknown replay receipt repair pass four focused controls. After normal commit/brief0/clean add bounded pending Node drain/continuation/partial durable progress through that path, then resume dependent controller4.4.6.5.4. No producer or local resource credit from outbox DATA; maintenance/history/full9 stay deferred under24. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -85817,3 +85902,16 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 - [x] **NO REGRESSION** — Same actual selected command retains full65536 protected answer, original TLS once request/source0/worker0/VM/reader/drain/root joins/key Closed, source1/1/1 versus1/None/None versus1/0/0, explicit zero/prior unknown immutable full hold/slot, foreign/incomplete/current Offline refusal, exact both-entry replay and body-free inspection, independent known charges/unknown holds/known slot0, immutable full original hold/call maxima and cut. python3 -B scripts/project_env.py cargo fmt --all -- --check0 before the unchanged successful run. Existing accounting mechanics and runtime gates are unchanged; no broad suite repeated.
 - [x] **SOURCE REVIEW / RAM** — Full staged five-file Rust diff reviewed against78b11f07/R1461; guest528->528, five existing inputs only, no additions/removals, both instruments/literal contracts unchanged. New guest review R1463; mailbox/source-worker R1455 scopes107/50 unchanged. Exact comparison at ignored target/mailbox-known-recovery-r1463/source-review.json. Fresh immediate admission12.5701599GiB/host used47.624%/pressure1; one worker/test thread,210 host observations/min5.445GiB/max used77.312%/pressure1/no rising90 stop, actual end2026-11-20T14:55:29Z and no heavy job remains. Host figures/timings are observations, not job peak or performance benchmarks. No pin/guard relaxation, submodule inspection or other-repository write.
 - [x] **LOCKSTEP** — Current messages/node-journal prose explains the exact tested failure/canceled retry/Offline known replay and preserves normal first-choice, unknown/zero and outstanding controller/full qualification limits. Correct affected API rustdoc. Tree/index/MEMORY close parent by dependency and select pending5.4 only after normal COMMIT/brief0/clean. Objective/layout/standard command/qualification snapshot unchanged; derived views, logs, receipts and fixtures stay ignored and repository-derived. Full PNT continues; maintenance/history and post-feature9 remain deferred under24.
+
+
+## Change record — PEER-COLLAB.4.4.5.6.5.2.1
+
+- Change record: 2026-11-20 | REASONBRAID-REPAIR-1464 | Deliver immutable original mailbox reports and retain first server acceptance
+- Behavior: Add Node::deliver_mailbox_report(command_id) using only the checked journal original and fixed report/event/version/disposition. Actor/tenant/recipient derive from immutable original; another issuing node refuses before RPC. Node clones serialize delivery, pending Offline defers, existing acceptance returns historical DATA without network. Actual prepared9 channel captures current token/epoch and owns pre/post-response pair fencing plus strict finite response correlation. Ordinary versus CompletionUncertain selects the existing report/report_uncertain vocabulary without caller payload/mode. Save exact first server receipt values, preserving older accepted epoch/time across current replacement carrier/reopen. Cancellation/transport/refusal/SQL failure leaves fixed pending intent for same-ID replay; missing marked history refuses without repair. No producer/known completion owner is reconstructed and no original report, local resources or input ACK is changed.
+- Limits: Focused actual loopback HTTP/SQLite transport with seeded DATA, not physical host/VM/provider proof, actual signed service/TLS/reply/central accounting/input ACK, automatic worker activation or complete feature qualification. Original host completion proof remains at the report writer. Prepared9 route stays unmounted and public8/7 unchanged. Bounded pending drain2.2 and dependent controller4.4.6.5.4 remain next; broader/full9, history/publication and unrelated maintenance stay deferred. No migration/schema/version change or real outbound message.
+- Documentation: current
+- [x] **ROOT CAUSE (WHY + WHERE)** — From clean9e335180/R1463 normal hooks0/323.297s/brief0/untracked, recover actual channel capture/send/correlation, independent wire metadata, Node identity/receipt/closure APIs, journal report/acceptance/pending readers and canonical ADR/book requirements. Resolve controller's outbox6.5.2 shorthand to this existing owner, same PEER task-tree; only activation docs existed before decomposition/source. Tracked P1 mismatch: correlation.rs::report_state_matches and current uncertain-delivery book explicitly permit ordinary known replay of a prior OutcomeUnknown archive, but journal/mailbox/delivery.rs::valid and its old invalid-state control rejected the same conservative receipt. This would prevent valid outbox reconciliation. Align only conservative receipt DATA acceptance; actual strict transport still requires replay=true. Do not rewrite original outcome/disposition or grant known credit.
+- [x] **ADDRESSED (verified)** — python3 -B scripts/project_env.py cargo test --release --locked -j 1 -p reasonbraid-node --lib mailbox_report_ -- --test-threads=1 returns0,3 passed/346filtered/0.14s/build1m57: new conservative receipt storage and two actual Node HTTP/SQLite outbox controls. Actual canceled exchange leaves no acceptance, reopen under carrier8 resends identical event/report/mode and records first epoch7/time/OutcomeUnknown; full65536 exact UTF8/CRLF/edge-space body, ordinary/uncertain/unknown modes and clone one-RPC serialization pass with original reports/full root holds unchanged and live ownerNone. New ordinary-known nonreplayed unknown response is refused by unchanged wire guard; legal conservative replay records without local state/resource rewrite. Full command logs and actual guard child0/reaped receipts consumed at target/mailbox-outbox-r1464/focused-1-37d7hewz/.
+- [x] **NO REGRESSION / FINAL SOURCE** — Directly affected existing cargo test --release --locked -j 1 -p reasonbraid-node --lib mailbox_receipts_are_fixed_and_pending_pages_validate_before_omission -- --test-threads=1 returns0,1 passed/348filtered/0.20s/build0.48s; preserves first/conflicting/read-only/fault receipt writes, invalid epoch/version/event/command, uncertain known-refusal, bounded empty continuation and malformed/missing-history refusal. During source review replace an explicit test guard drop with a lexical scope; final cargo test --release --locked -j 1 -p reasonbraid-node --lib mailbox_report_outbox_ -- --test-threads=1 returns0,2 passed/347filtered/0.09s/build1m55 before the fixture-only correction below. Wrong actor/no RPC, mismatched event, invalid new unknown, actual Refused, same-epoch token replacement during response, acceptance SQL fault, exact retry and missing marked payload/no RPC pass. cargo fmt --all -- --check0. Four unique focused controls, no full/broad suite; repeated two-case runs are rechecks, not additional distinct coverage. Logs at target/mailbox-outbox-r1464/focused-2-zaxwqz6x/ and outbox-final-jdgnmfg1/ consumed. Initial normal commit was blocked1 by SELF-TEST111s and PROJECT44s: static registry census treated this test fixture route plus fault-trigger SQL as a production route with unknown table on. The fixture now uses a fallback with exact POST/path assertions before bounded decode; no instrument/baseline/product route change. Final same two outbox controls return0/0.11s/build1m52,347filtered, at target/mailbox-outbox-r1464/fixture-final-1hqcjqi8/. Actual child0/reaped/end16:05:51Z and full log consumed. Affected census self-test46/46 and --check0; full logs consumed at census-self-test-fixed.log/census-check-fixed.log. No Rust/test edits after that pass; normal hook retry required. API rustdoc clarifies separate transport versus server-owned report effects.
+- [x] **SOURCE REVIEW / RAM** — Full staged source review against9e335180/R1463: guest528->530, two authored additions and five existing Rust files changed, no removals, both instruments/literal contracts unchanged; new guest review R1464. Mailbox/source-worker R1455 scopes107/50 and namespaces unchanged. Comparison remains ignored at target/mailbox-outbox-r1464/source-review.json. Serial one-worker/test-thread jobs each fresh admitted>=8GiB:12.5410/12.1563/12.5586/fixture-final11.4778GiB. First119 host samples/min3.854GiB/max used83.943%, warm4/min9.883/max58.820%, third117/min3.806/max84.143%, fixture-final115/min10.503/max56.239%; all pressure1/no rising90 stop. Actual all child0/reaped, final end2026-11-20T16:05:51Z, no heavy job remains. These are total-host observations, not process peak or benchmarks. No pin/paid guard relaxation or other-repository/submodule write.
+- [x] **LOCKSTEP** — Existing messages and node-journal book add the explicit per-command API example, current actor/pair/immutable mode/first receipt/reopen/Offline semantics and producer-proof limits. Correct receipt-state table and explain wire-verified ordinary conservative replay separately from local attempt/accounting. Finding is durably owned/resolved here, not a new maintenance detour. Tree/index/MEMORY advance to pending bounded drain2.2 only after normal COMMIT/brief0/clean, then controller dependency resumes. Objective/layout/standard commands/qualification snapshot unchanged; all logs/receipts/fixtures/derived views stay ignored and repository-derived. Full PNT continues.

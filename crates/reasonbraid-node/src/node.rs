@@ -159,6 +159,7 @@ pub use mailbox::{
     PreparedMailboxHostClock, PreparedMailboxHostExecutionPublication, PreparedMailboxHostInput,
     PreparedMailboxHostLaunch, PreparedMailboxHostReady,
 };
+pub use mailbox::{MailboxReportDeliveryError, MailboxReportDeliveryProgress};
 
 /// What became of a journaled event handed to [`Node::deliver_journaled_event`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

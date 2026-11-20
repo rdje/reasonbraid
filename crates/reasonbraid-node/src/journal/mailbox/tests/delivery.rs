@@ -2,6 +2,80 @@ use super::*;
 use reasonbraid_core::{EventId, MailboxOutcome, MailboxUnknownReason};
 
 #[tokio::test]
+async fn mailbox_report_receipt_preserves_conservative_unknown_without_rewriting_known_intent() {
+    let fixture =
+        reasonbraid_core::fixture::Fixture::create("mailbox-node-delivery", "known-unknown-replay")
+            .unwrap();
+    let journal = Journal::open(fixture.join("node.db")).await.unwrap();
+    let at = Utc::now();
+    let report = reports::prepared(&journal, at).await;
+    journal
+        .record_mailbox_dispatch(report.command_id, report.attempt_id, at)
+        .await
+        .unwrap();
+    let event = EventId::new();
+    journal
+        .record_mailbox_report(event, &report, MailboxReportDisposition::Ordinary, at)
+        .await
+        .unwrap();
+    let saved = journal
+        .mailbox_report(report.command_id)
+        .await
+        .unwrap()
+        .unwrap();
+    let attempt = journal
+        .mailbox_attempt(report.command_id)
+        .await
+        .unwrap()
+        .unwrap();
+    let receipt = MailboxReportAcceptance {
+        event_id: event,
+        command_id: report.command_id,
+        channel_version: 9,
+        accepted_lease_epoch: 7,
+        state: MailboxReportAcceptanceState::OutcomeUnknown,
+        accepted_at: at,
+    };
+    assert_eq!(
+        journal
+            .record_mailbox_report_acceptance(&receipt, at)
+            .await
+            .unwrap(),
+        MailboxRecorded::New
+    );
+    assert_eq!(
+        journal
+            .record_mailbox_report_acceptance(&receipt, at)
+            .await
+            .unwrap(),
+        MailboxRecorded::Existing
+    );
+    assert_eq!(
+        journal
+            .mailbox_report(report.command_id)
+            .await
+            .unwrap()
+            .unwrap(),
+        saved
+    );
+    assert_eq!(
+        journal
+            .mailbox_attempt(report.command_id)
+            .await
+            .unwrap()
+            .unwrap(),
+        attempt
+    );
+    assert!(journal
+        .pending_mailbox_reports(None, 16)
+        .await
+        .unwrap()
+        .reports
+        .is_empty());
+    journal.pool.close().await;
+}
+
+#[tokio::test]
 async fn mailbox_receipts_are_fixed_and_pending_pages_validate_before_omission() {
     let fixture =
         reasonbraid_core::fixture::Fixture::create("mailbox-node-delivery", "receipt").unwrap();
@@ -61,13 +135,12 @@ async fn mailbox_receipts_are_fixed_and_pending_pages_validate_before_omission()
         state: MailboxReportAcceptanceState::Answered,
         accepted_at: DateTime::<Utc>::MAX_UTC,
     };
-    for altered in 0..4 {
+    for altered in 0..3 {
         let mut invalid = acceptance.clone();
         match altered {
             0 => invalid.channel_version = 8,
             1 => invalid.accepted_lease_epoch = 0,
-            2 => invalid.event_id = EventId::new(),
-            _ => invalid.state = MailboxReportAcceptanceState::OutcomeUnknown,
+            _ => invalid.event_id = EventId::new(),
         }
         assert!(matches!(
             journal.record_mailbox_report_acceptance(&invalid, at).await,

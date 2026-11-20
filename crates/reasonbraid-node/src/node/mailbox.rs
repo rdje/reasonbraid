@@ -22,6 +22,8 @@ use std::sync::{Arc, Mutex};
 
 mod delivery;
 pub use delivery::{MailboxDeliveryError, MailboxDeliveryProgress};
+mod report_delivery;
+pub use report_delivery::{MailboxReportDeliveryError, MailboxReportDeliveryProgress};
 mod claim;
 pub use claim::{MailboxClaimError, MailboxClaimProgress};
 mod preparation;
@@ -70,6 +72,7 @@ struct Entries {
 #[derive(Default)]
 pub(super) struct Runtime {
     entries: Mutex<Entries>,
+    report_delivery: tokio::sync::Mutex<()>,
 }
 
 /// Live alias of the Node's retained actual receive, never a restored execution

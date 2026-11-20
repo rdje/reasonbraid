@@ -199,14 +199,15 @@ let saved = journal.mailbox_report(report.command_id).await?;
 
 This API stores assertions, not authenticated provider telemetry or an original
 host proof. It invokes no provider, publishes no reply, releases no hold and ACKs
-no input. Later host integration must establish actual original completion before
-choosing ordinary known success/failure. An uncertain saved answer cannot become
+no input. Actual host integration must independently establish original
+completion before choosing ordinary known success/failure. An uncertain saved answer cannot become
 ordinary success merely because it survived a restart. The private prepared
 `report_uncertain` wire operation archives this immutable report under unknown
 accounting, including exact saved Answer data. It does not publish or credit
 zero counts. An explicit Admin+Send correction can publish saved data while
-original execution stays unknown. Actual client delivery/original Node and host
-integration remain separately owned; the DATA journal creates no delivery owner.
+original execution stays unknown. Per-command Node outbox transport is described
+below; original host proof and complete controller integration remain independent. The DATA journal creates
+no producer or completion owner.
 See [uncertain delivery](messages.md#conservative-uncertain-report-delivery).
 
 Exact replay preserves the first event, payload, version, disposition and local
@@ -252,8 +253,8 @@ Receipt state must agree with the fixed original intent:
 | --- | --- |
 | CompletionUncertain, including a saved answer | OutcomeUnknown only. |
 | Ordinary unknown outcome | OutcomeUnknown only. |
-| Ordinary answer | Answered or ClosedNoReply. |
-| Ordinary known failure or nonpublishable output | ClosedNoReply only. |
+| Ordinary answer | Answered or ClosedNoReply; a wire-verified replay can preserve earlier OutcomeUnknown. |
+| Ordinary known failure or nonpublishable output | ClosedNoReply; a wire-verified replay can preserve earlier OutcomeUnknown. |
 
 `mailbox_report_acceptance` returns historical checked receipt DATA. Recording it
 marks that fixed report delivered locally; it authenticates no provider result,
@@ -298,6 +299,60 @@ visibility and reopen. It also covers empty-page continuation, unknown receipt
 restrictions and corrupt-receipt/missing-report refusal before omission. Generic
 thread counts and fixed report payloads stay unchanged. No network or provider
 is invoked by these methods.
+
+## Deliver a frozen mailbox report
+
+`Node::deliver_mailbox_report(command_id)` sends only an existing immutable
+journal report. The caller supplies no body, counts, event, disposition, tenant
+or recipient. The checked original command supplies scope and issuing node;
+another node refuses before network I/O. This is explicit prepared9 transport;
+its production route remains unmounted and ordinary8/7 behavior is unchanged.
+
+```rust
+match node.deliver_mailbox_report(command_id).await? {
+    MailboxReportDeliveryProgress::Recorded(receipt) => {
+        println!("{}", receipt.acceptance.event_id); // transport history only
+    }
+    MailboxReportDeliveryProgress::Deferred => {
+        // Offline: the same fixed report remains pending.
+    }
+}
+```
+
+Node clones serialize these deliveries. A pending report needs a schedulable
+Node and its actual current channel capture; the channel rechecks the token/epoch
+pair before send and after the bounded strict response. Ordinary intent sends
+`report`; CompletionUncertain sends `report_uncertain`, preserving a saved full
+answer and unknown accounting. Reopening can resend that same fixed event,
+payload, version and mode under a newer carrier lease. It restores no producer,
+known-completion owner, reservation or cutoff.
+
+Only the actual returned first acceptance is recorded. A receipt originally
+accepted under epoch7 keeps epoch7 and its server time even when resent under
+carrier8. Once local acceptance is recorded, replay returns that historical DATA
+without another RPC, including while Offline. Local recorded time stays separate
+from the server acceptance time. Cancellation, an uncertain exchange, refusal or
+an acceptance-write failure leaves the immutable intent available for same-ID
+reconciliation; no new execution obtains a lost acknowledgement. Missing marked
+history refuses without repair.
+
+An ordinary known report may replay an earlier conservative archive. The strict
+wire reader requires `replayed: true` for its OutcomeUnknown acceptance; the
+journal now records that conservative transport history without changing the
+local report, disposition, attempt or budget. Storage DATA alone authenticates
+no response: the actual transport owns replay/session checks. Uncertain reports
+still cannot accept a known Answered or ClosedNoReply result. The receipt DATA
+promotes no execution or local resource credit. Delivery issues no separate input
+ACK: the real server report service owns guarded reply/quota/central settlement
+and ACK effects; those effects are outside these loopback client controls.
+
+Four focused controls pass, including actual loopback HTTP/SQLite canceled send,
+reopen/new carrier/old first receipt, full65536-byte body, ordinary/uncertain/
+unknown modes, clone one-RPC replay, wrong actor/event/new-unknown/refusal/pair,
+SQL failure and missing-history refusal. These use seeded report DATA and qualify
+no signed server, TLS, host/VM/provider completion, central reply or full feature.
+Bounded Node pending draining remains PEER-COLLAB.4.4.5.6.5.2.2; the complete
+retained controller remains PEER-COLLAB.4.4.6.5.4.
 
 ## Prepared local mailbox budget ledger
 
@@ -425,8 +480,8 @@ by cancellation of an independently SQLite-blocked retry while Offline. The
 pending original keeps its exact known event/report/time and full budget until
 the original unknown-report entry commits that same known choice. No token count
 is defaulted and confirmed replay settles once. This selected sequence is owned
-by PEER-COLLAB.4.4.6.5.3.3; complete controller/outbox and broader fault/full
-feature qualification remain pending. No report delivery, server settlement,
+by PEER-COLLAB.4.4.6.5.3.3; bounded outbox drain, complete controller and
+broader fault/full feature qualification remain pending. No report delivery, server settlement,
 reply, quota or input ACK follows from local accounting.
 
 ## Prepared local mailbox boundary records

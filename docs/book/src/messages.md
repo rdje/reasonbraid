@@ -8601,9 +8601,30 @@ provisional closure and receipt; uncertain commit remains a reconciliation error
 An explicit `publish_saved` correction still requires current Admin plus Send,
 with its independent original-source gates. It can publish the exact archived
 answer without resolving original unknown execution or releasing its full hold.
-Private wire delivery is implemented with focused synthetic signed controls;
-current Node admission, retained original host completion and activation stay in
+Private wire delivery has focused synthetic signed-service controls. Node
+admission and original single-Call host completion have their separately scoped
+controls described earlier; complete controller composition and activation remain
 later owned work.
+
+The Rust Node now exposes `deliver_mailbox_report(command_id)` for a report
+already frozen in its journal. It derives the original scope/issuing node and
+fixed event/payload/version/disposition, then uses the actual current strict
+channel. A pending Offline report stays deferred; a recorded acceptance returns
+historical DATA. Canceled or failed delivery/reopen resends the same intent,
+retaining the first acceptance epoch/time across a newer carrier. The API never
+restores a producer or changes local budget or original result. It sends no
+separate input ACK; the actual server report service owns guarded reply/quota/
+central settlement/ACK effects.
+
+Ordinary replay can preserve a prior OutcomeUnknown archive. The actual wire
+reader verifies the replay flag and current pair; receipt storage accepts that
+conservative history while leaving the ordinary local report unchanged. A new
+ordinary-known unknown response remains refused. The per-command loopback HTTP/
+SQLite controls pass with exact65536-byte saved answer, full holds and no live
+owner reconstruction. Signed-service/TLS/provider/complete-loop qualification,
+bounded pending Node draining and complete controller composition remain later
+owners. See the node journal's "Deliver a frozen mailbox report" section for the
+API example and limits; PEER-COLLAB.4.4.5.6.5.2.1 owns the focused result.
 
 ## Prepared signed-service dispatch
 

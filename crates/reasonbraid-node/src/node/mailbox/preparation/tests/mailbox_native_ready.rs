@@ -66,6 +66,10 @@ enum ExecutionCase {
     SourceWorkerTerminalCanceled,
     SourceWorkerCompletionTls,
     SourceResponseFull,
+    KnownReport,
+    KnownReportUnknownUsage,
+    KnownReportZeroUsage,
+    KnownReportPriorUnknown,
     SourceResponseFullCanceled,
     SourceResponsePartial,
     SourceResponsePartialObserverLost,
@@ -84,27 +88,37 @@ enum ExecutionCase {
     CompletedSessionEpochChanged,
 }
 impl ExecutionCase {
-    fn protected_response(self) -> bool {
+    fn known_report(self) -> bool {
         matches!(
             self,
-            Self::SourceResponseFull
-                | Self::SourceResponseFullCanceled
-                | Self::SourceResponsePartial
-                | Self::SourceResponsePartialObserverLost
-                | Self::SourceUsageUnknown
-                | Self::SourceUsageZero
-                | Self::SourceUsageOverInput
-                | Self::SourceUsageOverOutput
-                | Self::CompletedPolicyChanged
-                | Self::CompletedRequestReplaced
-                | Self::CompletedSelectedCertificateReplaced
-                | Self::CompletedWorkCertificateReplaced
-                | Self::CompletedCallIndexChanged
-                | Self::CompletedInputOwnerChanged
-                | Self::CompletedNodeOffline
-                | Self::CompletedSessionTokenChanged
-                | Self::CompletedSessionEpochChanged
+            Self::KnownReport
+                | Self::KnownReportUnknownUsage
+                | Self::KnownReportZeroUsage
+                | Self::KnownReportPriorUnknown
         )
+    }
+    fn protected_response(self) -> bool {
+        self.known_report()
+            || matches!(
+                self,
+                Self::SourceResponseFull
+                    | Self::SourceResponseFullCanceled
+                    | Self::SourceResponsePartial
+                    | Self::SourceResponsePartialObserverLost
+                    | Self::SourceUsageUnknown
+                    | Self::SourceUsageZero
+                    | Self::SourceUsageOverInput
+                    | Self::SourceUsageOverOutput
+                    | Self::CompletedPolicyChanged
+                    | Self::CompletedRequestReplaced
+                    | Self::CompletedSelectedCertificateReplaced
+                    | Self::CompletedWorkCertificateReplaced
+                    | Self::CompletedCallIndexChanged
+                    | Self::CompletedInputOwnerChanged
+                    | Self::CompletedNodeOffline
+                    | Self::CompletedSessionTokenChanged
+                    | Self::CompletedSessionEpochChanged
+            )
     }
     fn completed_session_change(self) -> bool {
         matches!(
@@ -134,13 +148,16 @@ impl ExecutionCase {
         )
     }
     fn tls_response(self) -> &'static str {
-        if self.full_answer() {
+        if self.full_answer() || self == Self::KnownReport {
             "mailbox-ceiling"
         } else if self.partial_response() {
             "partial"
-        } else if self == Self::SourceUsageUnknown {
+        } else if matches!(
+            self,
+            Self::SourceUsageUnknown | Self::KnownReportUnknownUsage
+        ) {
             "usage-unknown"
-        } else if self == Self::SourceUsageZero {
+        } else if matches!(self, Self::SourceUsageZero | Self::KnownReportZeroUsage) {
             "usage-zero"
         } else if self == Self::SourceUsageOverInput {
             "usage-over-input"
@@ -1081,6 +1098,10 @@ async fn run_case_with_start(
                     | ExecutionCase::SourceCompletionTls
                     | ExecutionCase::SourceWorkerTerminalCanceled
                     | ExecutionCase::SourceWorkerCompletionTls
+                    | ExecutionCase::KnownReport
+                    | ExecutionCase::KnownReportUnknownUsage
+                    | ExecutionCase::KnownReportZeroUsage
+                    | ExecutionCase::KnownReportPriorUnknown
                     | ExecutionCase::SourceResponseFull
                     | ExecutionCase::SourceResponseFullCanceled
                     | ExecutionCase::SourceResponsePartial
@@ -1170,8 +1191,9 @@ async fn run_case_with_start(
                             let source_node = node.clone();
                             let source_foreign = foreign.as_ref().unwrap().clone();
                             let source_cleanup_host = (case
-                                == ExecutionCase::SourceResponsePartialObserverLost)
-                                .then(|| intent.attachment());
+                                == ExecutionCase::SourceResponsePartialObserverLost
+                                || case.known_report())
+                            .then(|| intent.attachment());
                             // Poll the deeper owner independently and join it,
                             // moving/returning the same original Ready object.
                             let (returned, observer, returned_tls, returned_probe) =
@@ -1323,30 +1345,31 @@ async fn run_case_with_start(
                             })
                     },
                 );
-                let cleanup = if matches!(
-                    case,
-                    ExecutionCase::SourceDispatchPostWriteCanceled
-                        | ExecutionCase::SourceCompletionTls
-                        | ExecutionCase::SourceWorkerTerminalCanceled
-                        | ExecutionCase::SourceWorkerCompletionTls
-                        | ExecutionCase::SourceResponseFull
-                        | ExecutionCase::SourceResponseFullCanceled
-                        | ExecutionCase::SourceResponsePartial
-                        | ExecutionCase::SourceResponsePartialObserverLost
-                        | ExecutionCase::SourceUsageUnknown
-                        | ExecutionCase::SourceUsageZero
-                        | ExecutionCase::SourceUsageOverInput
-                        | ExecutionCase::SourceUsageOverOutput
-                        | ExecutionCase::CompletedPolicyChanged
-                        | ExecutionCase::CompletedRequestReplaced
-                        | ExecutionCase::CompletedSelectedCertificateReplaced
-                        | ExecutionCase::CompletedWorkCertificateReplaced
-                        | ExecutionCase::CompletedCallIndexChanged
-                        | ExecutionCase::CompletedInputOwnerChanged
-                        | ExecutionCase::CompletedNodeOffline
-                        | ExecutionCase::CompletedSessionTokenChanged
-                        | ExecutionCase::CompletedSessionEpochChanged
-                ) {
+                let cleanup = if case.known_report()
+                    || matches!(
+                        case,
+                        ExecutionCase::SourceDispatchPostWriteCanceled
+                            | ExecutionCase::SourceCompletionTls
+                            | ExecutionCase::SourceWorkerTerminalCanceled
+                            | ExecutionCase::SourceWorkerCompletionTls
+                            | ExecutionCase::SourceResponseFull
+                            | ExecutionCase::SourceResponseFullCanceled
+                            | ExecutionCase::SourceResponsePartial
+                            | ExecutionCase::SourceResponsePartialObserverLost
+                            | ExecutionCase::SourceUsageUnknown
+                            | ExecutionCase::SourceUsageZero
+                            | ExecutionCase::SourceUsageOverInput
+                            | ExecutionCase::SourceUsageOverOutput
+                            | ExecutionCase::CompletedPolicyChanged
+                            | ExecutionCase::CompletedRequestReplaced
+                            | ExecutionCase::CompletedSelectedCertificateReplaced
+                            | ExecutionCase::CompletedWorkCertificateReplaced
+                            | ExecutionCase::CompletedCallIndexChanged
+                            | ExecutionCase::CompletedInputOwnerChanged
+                            | ExecutionCase::CompletedNodeOffline
+                            | ExecutionCase::CompletedSessionTokenChanged
+                            | ExecutionCase::CompletedSessionEpochChanged
+                    ) {
                     // The selected control already consumed the actual TLS
                     // wait. Complete/recover this same original root cleanup.
                     host.finish_local_startup_cleanup().await
@@ -1448,7 +1471,8 @@ async fn run_case_with_start(
                         credential::assert_root_closed(&inputs, case).await;
                     }
                 }
-                let expected_worker_exit = if case.full_answer()
+                let expected_worker_exit = if case.known_report()
+                    || case.full_answer()
                     || matches!(
                         case,
                         ExecutionCase::SourceWorkerTerminalCanceled
@@ -1507,7 +1531,13 @@ async fn run_case_with_start(
                 .unwrap()
                 .unwrap()
                 .status,
-            ProviderAttemptState::Dispatched
+            if execution == Some(ExecutionCase::KnownReportPriorUnknown) {
+                ProviderAttemptState::OutcomeUnknown
+            } else if execution.is_some_and(ExecutionCase::known_report) {
+                ProviderAttemptState::Completed
+            } else {
+                ProviderAttemptState::Dispatched
+            }
         );
         assert_eq!(
             std::fs::read_dir(fixture.join("provider-attempts"))

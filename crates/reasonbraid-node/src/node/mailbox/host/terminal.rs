@@ -1,4 +1,4 @@
-//! First unknown report retained on the actual original, never settlement proof.
+//! First terminal report retained on the actual original, never settlement proof.
 use super::{MailboxHostAttachment, MailboxHostError, MailboxHostLocalPhase, Node};
 use crate::{MailboxReportDisposition, MailboxSavedReport};
 use chrono::{DateTime, Utc};
@@ -18,8 +18,24 @@ pub(in crate::node::mailbox) struct Intent {
     recorded: bool,
 }
 impl Intent {
+    #[cfg(unix)]
+    pub(in crate::node::mailbox::host) fn known(report: MailboxReport) -> Self {
+        debug_assert!(!matches!(
+            report.outcome,
+            MailboxOutcome::OutcomeUnknown { .. }
+        ));
+        Self {
+            event: EventId::new(),
+            report,
+            at: Utc::now(),
+            recorded: false,
+        }
+    }
     pub(in crate::node::mailbox) fn is_recorded(&self) -> bool {
         self.recorded
+    }
+    pub(in crate::node::mailbox) fn is_unknown(&self) -> bool {
+        matches!(self.report.outcome, MailboxOutcome::OutcomeUnknown { .. })
     }
     pub(in crate::node::mailbox) fn matches_saved(&self, saved: &MailboxSavedReport) -> bool {
         saved.event_id == self.event
@@ -29,12 +45,76 @@ impl Intent {
     }
 }
 
+pub(in crate::node::mailbox::host) fn check_original(
+    host: &MailboxHostAttachment,
+    original: &super::super::Original,
+    state: &super::super::preparation::State,
+) -> Result<(), MailboxHostError> {
+    let c = &host.host.context;
+    if !state
+        .host
+        .as_ref()
+        .is_some_and(|actual| Arc::ptr_eq(actual, &host.host))
+        || !Arc::ptr_eq(&original.receive, &c.receive)
+        || state.hold.as_ref() != Some(&c.hold)
+        || !matches!(state.binding, super::Binding::Recorded(id) if id == c.hold.attempt_id)
+    {
+        return Err(MailboxHostError::History);
+    }
+    Ok(())
+}
+
+pub(in crate::node::mailbox::host) async fn persist(
+    node: &Node,
+    host: &MailboxHostAttachment,
+    state: &mut super::super::preparation::State,
+) -> Result<MailboxSavedReport, MailboxHostError> {
+    host.close_startup_registration()?;
+    let intent = state
+        .host_terminal
+        .as_ref()
+        .expect("first intent retained")
+        .clone();
+    // A known choice was derived while its original completion guards were
+    // current. All retained root jobs must actually join before it can leave
+    // this Node. Cancellation retains the same intent and native owners; even
+    // the conservative unknown entry point cannot bypass this requirement.
+    if !intent.is_unknown() {
+        host.finish_local_startup_cleanup().await?;
+    }
+    node.journal
+        .record_mailbox_report(
+            intent.event,
+            &intent.report,
+            MailboxReportDisposition::Ordinary,
+            intent.at,
+        )
+        .await?;
+    let saved = node
+        .journal
+        .mailbox_report(host.local_hold().command_id)
+        .await?
+        .ok_or(MailboxHostError::History)?;
+    if !intent.matches_saved(&saved) {
+        return Err(MailboxHostError::History);
+    }
+    state
+        .host_terminal
+        .as_mut()
+        .expect("first intent retained")
+        .recorded = true;
+    *host.host.phase.lock().await = MailboxHostLocalPhase::TerminalRecorded;
+    Ok(saved)
+}
+
 impl Node {
     /// Freeze unavailable completion for this Node's actual retained host after
     /// confirmed possible dispatch. No caller outcome, usage or receipt is used.
     /// Cancellation retains the first report and closes further startup; retry
     /// persists only that report. Original full holds and resource owners remain.
     /// Stop/join existing native work with the same host's cleanup operation.
+    /// An already frozen known result is replayed only after its required joins;
+    /// this operation cannot replace that result or bypass its cleanup.
     /// The returned report is DATA, not an ACK, release or completion authority.
     pub async fn record_mailbox_host_unknown(
         &self,
@@ -46,16 +126,7 @@ impl Node {
         let c = &host.host.context;
         let original = c.original.upgrade().ok_or(MailboxHostError::RuntimeGone)?;
         let mut state = original.preparation.lock().await;
-        if !state
-            .host
-            .as_ref()
-            .is_some_and(|retained| Arc::ptr_eq(retained, &host.host))
-            || !Arc::ptr_eq(&original.receive, &c.receive)
-            || state.hold.as_ref() != Some(&c.hold)
-            || !matches!(state.binding, super::Binding::Recorded(id) if id == c.hold.attempt_id)
-        {
-            return Err(MailboxHostError::History);
-        }
+        check_original(host, &original, &state)?;
         if state.host_terminal.is_none() {
             // Start holds this same original mutex through its marker/checks.
             // A canceled claim can have committed Dispatched, or still Prepared;
@@ -103,35 +174,7 @@ impl Node {
         }
         // The first claim is irreversible even if a poisoned registration gate
         // refuses closure. Native owners remain retained for actual stop/join.
-        host.close_startup_registration()?;
-        let intent = state
-            .host_terminal
-            .as_ref()
-            .expect("first intent retained")
-            .clone();
-        self.journal
-            .record_mailbox_report(
-                intent.event,
-                &intent.report,
-                MailboxReportDisposition::Ordinary,
-                intent.at,
-            )
-            .await?;
-        let saved = self
-            .journal
-            .mailbox_report(c.hold.command_id)
-            .await?
-            .ok_or(MailboxHostError::History)?;
-        if !intent.matches_saved(&saved) {
-            return Err(MailboxHostError::History);
-        }
-        state
-            .host_terminal
-            .as_mut()
-            .expect("first intent retained")
-            .recorded = true;
-        *host.host.phase.lock().await = MailboxHostLocalPhase::TerminalRecorded;
-        Ok(saved)
+        persist(self, host, &mut state).await
     }
 }
 

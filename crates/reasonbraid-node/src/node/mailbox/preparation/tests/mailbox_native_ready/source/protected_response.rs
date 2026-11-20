@@ -94,6 +94,10 @@ pub(super) async fn run(
         .publish_mailbox_source_dispatch(consumer)
         .await
         .unwrap();
+    if case.known_report() {
+        super::known::run(consumer, context, case).await;
+        return;
+    }
     if case == ExecutionCase::CompletedPolicyChanged {
         super::completion_current_guards::run(consumer, context).await;
         return;

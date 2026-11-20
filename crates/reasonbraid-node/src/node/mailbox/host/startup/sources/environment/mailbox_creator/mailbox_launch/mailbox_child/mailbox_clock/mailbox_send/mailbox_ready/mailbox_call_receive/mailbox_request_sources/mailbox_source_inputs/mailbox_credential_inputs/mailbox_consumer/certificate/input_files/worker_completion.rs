@@ -2,6 +2,7 @@
 use super::super::super::native;
 use super::*;
 use std::sync::Mutex;
+mod known;
 
 pub(super) struct WorkerCompletionSlot {
     source: Arc<super::completed::CompletionSlot>,

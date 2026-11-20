@@ -436,30 +436,32 @@ pub(super) async fn run(
     assert!(consumer.source_dispatch_server_check_data().is_none());
     assert!(consumer.source_dispatch_failure().is_none());
     consumer.assert_no_dispatch_for_test();
-    if matches!(
-        case,
-        ExecutionCase::SourceCompletionEof
-            | ExecutionCase::SourceCompletionTls
-            | ExecutionCase::SourceWorkerTerminalCanceled
-            | ExecutionCase::SourceWorkerCompletionTls
-            | ExecutionCase::SourceResponseFull
-            | ExecutionCase::SourceResponseFullCanceled
-            | ExecutionCase::SourceResponsePartial
-            | ExecutionCase::SourceResponsePartialObserverLost
-            | ExecutionCase::SourceUsageUnknown
-            | ExecutionCase::SourceUsageZero
-            | ExecutionCase::SourceUsageOverInput
-            | ExecutionCase::SourceUsageOverOutput
-            | ExecutionCase::CompletedPolicyChanged
-            | ExecutionCase::CompletedRequestReplaced
-            | ExecutionCase::CompletedSelectedCertificateReplaced
-            | ExecutionCase::CompletedWorkCertificateReplaced
-            | ExecutionCase::CompletedCallIndexChanged
-            | ExecutionCase::CompletedInputOwnerChanged
-            | ExecutionCase::CompletedNodeOffline
-            | ExecutionCase::CompletedSessionTokenChanged
-            | ExecutionCase::CompletedSessionEpochChanged
-    ) {
+    if case.known_report()
+        || matches!(
+            case,
+            ExecutionCase::SourceCompletionEof
+                | ExecutionCase::SourceCompletionTls
+                | ExecutionCase::SourceWorkerTerminalCanceled
+                | ExecutionCase::SourceWorkerCompletionTls
+                | ExecutionCase::SourceResponseFull
+                | ExecutionCase::SourceResponseFullCanceled
+                | ExecutionCase::SourceResponsePartial
+                | ExecutionCase::SourceResponsePartialObserverLost
+                | ExecutionCase::SourceUsageUnknown
+                | ExecutionCase::SourceUsageZero
+                | ExecutionCase::SourceUsageOverInput
+                | ExecutionCase::SourceUsageOverOutput
+                | ExecutionCase::CompletedPolicyChanged
+                | ExecutionCase::CompletedRequestReplaced
+                | ExecutionCase::CompletedSelectedCertificateReplaced
+                | ExecutionCase::CompletedWorkCertificateReplaced
+                | ExecutionCase::CompletedCallIndexChanged
+                | ExecutionCase::CompletedInputOwnerChanged
+                | ExecutionCase::CompletedNodeOffline
+                | ExecutionCase::CompletedSessionTokenChanged
+                | ExecutionCase::CompletedSessionEpochChanged
+        )
+    {
         super::completed::run(consumer, context, case).await;
         return;
     }
@@ -644,7 +646,8 @@ pub(super) fn assert_closed(
         println!("mailbox original over-bound root witness: source0/reader/source/drain/worker joins/key Closed, unchanged physical report retained as DATA only, same SourceCompletionRefused Arc/spent original claim/no accepted source or worker report, Dispatch historical success/full holds/no reports/refund");
         return;
     }
-    if case.full_answer()
+    if case.known_report()
+        || case.full_answer()
         || case.nullable_usage()
         || matches!(
             case,

@@ -265,6 +265,9 @@ impl PreparedMailboxHostCallSource {
     }
 }
 impl BoundCallSource {
+    pub(in crate::node::mailbox::host) fn is_same_call(&self, call: &Arc<Call>) -> bool {
+        Arc::ptr_eq(&self.call, call)
+    }
     pub(in crate::node::mailbox::host) fn claim(&self) -> Result<(), MailboxHostError> {
         self.slot
             .associated

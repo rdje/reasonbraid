@@ -41381,12 +41381,140 @@ silently promoted.
             Acceptance: focused normal Node entry-point start/refusal/cancel
               controls; no reusable preparation, copied permit or second owner.
           - ID: `PEER-COLLAB.4.4.6.5.3`
-            Status: `pending`
+            Status: `active`
+            Owner: repo-local engineering; next planned unit R1457 after exact
+              interface recovery and meaningful slice decomposition, before code.
+            Scoped recovery: clean c842e7cc/R1456 normal hooks0/263s and
+              brief0/untracked boundary. Original consumer already has actual
+              source-completion and worker-terminal agreement factories plus
+              private retained native jobs; answer/usage getters remain DATA.
+              Journal local budgets have reservation/admission/call holds only,
+              with all root/call holds full and no settlement interface yet.
+              Read protected full-response agreement and original cleanup/cut
+              semantics before choosing the known-report/accounting boundary.
+              Do not infer outer completion or credit from DATA/getter flags.
+              Decompose coherent product slices before source; broad9 stays
+              deferred and no maintenance/history task is reopened.
             Goal: bind actual original worker/source terminal and native joins to
               known report and conservative measured local accounting; unknown
               reports cannot become known or release holds via copied DATA.
             Acceptance: selected actual completion/usage and refusal through the
               public Node lifecycle, with first report and accounting immutable.
+            Children: .1 original single-Call known report; .2 conservative local
+              settlement; .3 selected composed terminal/nullable-usage controls.
+            Scope decision: first slice must freeze only actual accepted original
+              source/worker agreement under original serialization, then require
+              actual root cleanup before persistence. Preserve exact body and
+              independent nullable counts; wall time stays unknown. Reject more
+              than one retained local/received Call rather than misreporting a
+              final Call as total usage. Ordered aggregation stays4.2.3.2.
+            - ID: `PEER-COLLAB.4.4.6.5.3.1`
+              Status: `active`
+              Owner: repo-local engineering; implementation R1457, then native
+                verification R1458 after fresh RAM admission/quiet confirmation.
+              Goal: public Node known-report operation from the same actual
+                completed single-Call consumer, current original agreement and
+                all native root joins. Freeze first event/report/time before
+                cleanup/report awaits, retain choice on cancellation, permit
+                exact replay after closure/Offline; prior unknown stays unknown.
+                No caller report/body/count/receipt, row reconstruction, ACK,
+                settlement or hold release. All holds remain full.
+              Interfaces reviewed: host/terminal.rs and startup/start.rs;
+                consumer, input_files/completed and worker_completion; actual
+                Call terminal native reader/direct worker wait, protected-response
+                selected control, startup mailbox_cleanup; inspection and core
+                MailboxReport/Usage/Outcome; budget root storage/call holds.
+                Book messages original worker/protected full-answer sections.
+              Acceptance: selected native Node known report preserves every
+                protected answer byte/nullable count, actual joins and first
+                result; foreign/uncompleted consumer refuses, unknown immutable,
+                full root/call holds; focused checks only, broader9 deferred.
+              Invocation defect (owned here): first focused command omitted the
+                existing deep-source --release requirement. Native101 after
+                build34.60s/test35.16s expires original15s Call before new known
+                method, source preparation; repeated protected source checks
+                consume about1.3s per stage in debug. Existing Ready control and
+                original nullable integration recipe require optimized Rust;
+                source/files.rs repeatedly revalidates compiled source bytes.
+                Correct new ignore text/selected command, retain unchanged30s/
+                15s cuts and all source guards. Require actual optimized result
+                before attribution/closure. First log/receipt native-zn6kp1a_
+                under target/mailbox-host-known-r1457/; guard native completed,
+                no RAM stop,73samples/min available7.738GiB/max used67.760%.
+              Fixture routing defect (owned here): optimized attempt compiles
+                3m36/test17.23s, native101 at dispatch.rs refusal oracle because
+                its completion-case match omits the new known-report cases.
+                Original Ready retains11974ms, no cutoff failure. Route new
+                finite cases to existing completed path; no production guard
+                or oracle relaxation. Actual log native-release-lbwy5ute.
+                A correction script then refused its non-unique text selector;
+                no edits occurred, but an erroneously launched unchanged repeat
+                also returns101/native-release-56gx94x9 (build0.49s/test17.75s).
+                Consume both jobs, fix by unique surrounding statement, format
+                separately and rerun only after actual edit0. No hidden pass.
+                Known operation has not run in these failed attempts.
+              Next actual optimized attempt native-release-nhfudefw compiles
+                1m51/test21.56s, native101 only in final fixture assert_closed:
+                new KnownReport has actually passed exact65536 report, source0/
+                worker0/all joins, Offline replay/first report/full holds, then
+                the old cleanup case selector wrongly demands no Dispatch.
+                Route known cases to the existing strict successful-completion
+                cleanup oracle (still native written/joined, no first errors,
+                actual extent/digest/usage). No producer guard weakened. Add
+                before-choice Offline refusal/no report to selected test while
+                preserving successful post-choice Offline replay.
+              Resource split: final rerun refuses before spawn below8GiB.
+                Follow-up native RAM read has6.676926GiB available/72.179%
+                used/pressure1, below
+                estimated6GiB plus2GiB reserve. Five-minute quiet window requested
+                for >=8GiB/other heavy builds paused; recheck after confirmation.
+                No job remains. COMMIT allows focused format-only implementation
+                with explicit later type/native owner; keep parent active.
+              Children: .1 implementation; .2 final actual native verification.
+              - ID: `PEER-COLLAB.4.4.6.5.3.1.1`
+                Status: `done`
+                Owner: REASONBRAID-REPAIR-1457, resource split before signoff.
+                Goal: implement known single-Call report, immutable terminal
+                  replay/native cleanup requirement and focused native controls;
+                  final current type/native qualification pending child2.
+                Verification: canonical cargo fmt --all -- --check0; scoped
+                  source comparison0 (523→525/eight changed/two new/no removals,
+                  instruments/literals unchanged; mailbox107/50 unchanged).
+                  Actual earlier optimized operation reaches exact65536 report/
+                  all joins/replay/full holds, but enclosing test101. Latest
+                  cleanup-selector/current-refusal test edits not native-run.
+                Commit: REASONBRAID-REPAIR-1457 (this slice).
+              - ID: `PEER-COLLAB.4.4.6.5.3.1.2`
+                Status: `active`
+                Owner: repo-local engineering; next R1458 before accounting.
+                Goal: consume final current optimized four-case native check,
+                  original Node completion/known nullable usage/immutable first
+                  report/current refusal/cleanup/Offline replay/full holds.
+                Blocker: required quiet confirmation and fresh >=8GiB physical
+                  available. One Cargo worker/test thread, expected <=5min. No
+                  cutoff, source guard or assertion weakened; child1 is only
+                  implemented with format passing, not fully native qualified.
+                Acceptance: actual selected cargo test --release --locked -j1
+                  -p reasonbraid-node --lib
+                  original_mailbox_node_known_report_requires_completion_and_preserves_first_result
+                  -- --ignored --nocapture --test-threads=1 returns0 with all
+                  four cases and native owners consumed. Root-cause any failure
+                  here before parent close/accounting; full9 remains deferred.
+                Verification: pending.
+                Commit: pending.
+            - ID: `PEER-COLLAB.4.4.6.5.3.2`
+              Status: `pending`
+              Goal: conservative original known local accounting with independent
+                unknown dimensions retaining their holds; sticky unknown and
+                once-only settlement, authenticated by retained original custody.
+              Acceptance: actual known/unknown/nullable usage through public Node
+                lifecycle; storage repeat/conflict preserves first accounting.
+            - ID: `PEER-COLLAB.4.4.6.5.3.3`
+              Status: `pending`
+              Goal: selected composed terminal/accounting cancellation and nullable
+                usage controls after1–2, then close parent; broad9 stays later.
+              Acceptance: focused normal-entry positive/refusal/replay/joins,
+                no inferred full verification.
           - ID: `PEER-COLLAB.4.4.6.5.4`
             Status: `pending`
             Goal: compose startup/terminal/report handoff and relevant cancellation
@@ -45381,7 +45509,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.5.3` | `pending` | R1455 unknown report and R1456 original Node startup/handoff pass focused checks. Next bind known original terminal/report/local accounting under product priority24. Generated history planning is deferred to its publication trigger; exact projection/source safety are complete. Ordered calls4.2.3.2/whole-host6/full9 remain later. |
+| 1 | `PEER-COLLAB.4.4.6.5.3.1.2` | `active` | R1455 unknown report and R1456 original Node startup/handoff pass focused checks. Next bind known original terminal/report/local accounting under product priority24. Generated history planning is deferred to its publication trigger; exact projection/source safety are complete. Ordered calls4.2.3.2/whole-host6/full9 remain later. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -85380,3 +85508,16 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 - [x] **COMMIT-GATE FOLLOW-THROUGH** — first normal commit consumes1: TASK-ACCEPTANCE selects the deeper completed Node5.5.2.2.2 leaf rather than the host coordination entry. Brief local acceptance citations satisfy that gate, but the second normal attempt1 shows CHANGE-VIEWS also requires the owning record on that same deepest leaf. Make this actual Node-start leaf the canonical implementation owner and keep host5.2 as a completed dependency reference; remove interim inline citations and retain this one full change record. No gate change, status deferral or additional record is used. PROJECT-SPECIFIC also refuses the new helper's loopback test route: the wrapper retains its original cfg(test), but run_case_with_start initially has no local marker for the per-file census. Actual route_registrations identifies that fixture at line773. Restore compiler-enforced cfg(test) on that helper, with no detector, baseline, runtime Python or production behavior change. A first manual census launch uses the wrong working directory and exits2 before the script runs; corrected canonical scripts/census_shared_registry_writes.py --check consumes0:82 mutating routes all classified,23 site-global writers/9 identity-only/10 tables, residue0 and matching adjudicated baseline. Re-run the selected native control on final Rust:0/5.89s above. Preserve normal refusal logs at target/mailbox-host-start-r1456/commit-first-refusal.log and commit-second-refusal.log; complete remaining normal workflow afresh, no gate bypass.
 - [x] **LOCKSTEP** — messages book documents the complete API, actual borrowed handoff, cancellation/cleanup/unknown behavior and scoped native command/results, replacing its explicit pending-validation prose. Task/index/MEMORY advance to known original terminal/report/accounting5.3 after final book derivation, complete staged authored diff/index artifact review, normal hooks and brief0/clean boundary. Existing source/publication history/full-checkpoint work remains owned/deferred under24, and full feature/native qualification remains9. No separate governance slice, broad verification, history rewrite or publication.
 - Commit: REASONBRAID-REPAIR-1456 (leaf PEER-COLLAB.4.4.5.5.2.2.2).
+
+
+## Change record — PEER-COLLAB.4.4.6.5.3.1.1
+
+- Change record: 2026-11-20 | REASONBRAID-REPAIR-1457 | Derive the first known single-Call Node report from original completion
+- Behavior: Node::record_mailbox_host_known accepts only this runtime's actual original consumer. Under original preparation serialization it requires current accepted source/Dispatch/native worker completion, same original hold/bindings, exactly one local allocation and received Call, then rechecks original resources/cut under startup/child gates after registry/state waits. Derive exact Answer or named Nonpublishable and independent original calls/input/output counts; unmeasured wall time stays unknown. Freeze one event/report/time before cleanup/write awaits, close further work, retain actual startup evidence/native owners without a Host/Node ownership cycle. Shared persistence requires successful original root cleanup before a known report can be saved, including retry through the unknown entry point. Any earlier known/unknown report remains immutable; retry after closure/Offline replays it. Inspection adds body-free HostCompleted only after original writer confirmation. Root/call holds stay full; no ACK, report delivery, server reply or settlement.
+- Limits: Implementation and authored focused controls, final current type/native verification pending PEER-COLLAB.4.4.6.5.3.1.2 due RAM admission. One actual earlier optimized KnownReport subcase reaches exact65536 answer/all joins/first replay/full holds, but its enclosing selected test returns101 in an old cleanup case selector. Final selector and pre-choice Offline-refusal test edits have only format validation; no complete four-case native pass is claimed. Source/nonpublishable/multi-Call aggregate/nullable settlement/controller/full feature or live-provider qualification is not established. Multi-Call known reports refuse pending ordered aggregation4.2.3.2; local accounting5.3.2, composed controls5.3.3 and broader9 stay separate.
+- Documentation: current
+- [x] **ROOT CAUSE (WHY + WHERE)** — scoped reads of host/terminal.rs, original source/worker completion/private native slots, Call source binding, cleanup, inspection, budget storage and core report contracts show the existing unknown-only Node report path. Historical answer/usage getters are DATA and cannot bind an outer known result or reduce a hold. Actual native-release-nhfudefw selected operation subsequently demonstrates exact original known report/joins/replay; the enclosing test101 exposes cleanup routing, not a passing bank. No copied DATA/proof flags or journal reconstruction is accepted by the new public operation.
+- [x] **ADDRESSED (IMPLEMENTED; NATIVE PENDING)** — implement current original single-Call report derivation, private first intent and shared known-cleanup persistence, exact first-result replay and HostCompleted. Existing source/worker factories and protected full response remain original authorities. New focused test covers full answer/unknown counts/zero counts/prior unknown, foreign/incomplete/pre-choice Offline refusal, same first replay after key closure/Offline, actual joins/full holds. Earlier debug command101/build34.60s/test35.16s omitted required --release and expired before new method; optimized routing attempts101 are owned in the parent. Correct both finite case selectors, retaining strict successful Dispatch/source metadata/native-join oracles. Final invocation refuses before spawn below8GiB; child2 owns actual current type/native result.
+- [x] **NO REGRESSION / FOCUSED CHECK** — python3 -B scripts/project_env.py cargo fmt --all -- --check exits0 on final authored Rust. This confirms format only. Final four-case optimized test is deferred explicitly to PEER-COLLAB.4.4.6.5.3.1.2 under COMMIT's resource-blocked implementation rule. Consume actual results before closing parent; do not promote the earlier successful subcase or type compilation into a current complete native pass. No broad regression, CI or runtime qualification claim.
+- [x] **SOURCE REVIEW** — canonical project_env comparison to c842e7cc/R1456 exits0: guest523→525, eight existing Rust paths changed/two added/no removals, both instruments and literal premise contract unchanged. Current mailbox/source-worker R1455 comparisons107/50 return no breaches; unchanged namespace/runtime guards/contracts. Ignored concise comparison target/mailbox-host-known-r1457/source-review.json. Review the new single-Call factory, actual same-owner evidence, serialized closing, join-before-save and first unknown retention. Only guest marker renews to R1457; all other source meanings unchanged. Static source review grants no runtime/native/release renewal.
+- [x] **LOCKSTEP** — owning parent/decomposed implementation/native leaves, index/resume pointer and existing messages book describe current behavior and explicit verification gap. No objective/layout/standard-command change or qualification-snapshot change. All logs/receipts/source comparison/book outputs remain ignored, repository-derived and on the repository volume. No generated outputs or other-repository/submodule edits; publication/full CI/history remain deferred to their triggers.

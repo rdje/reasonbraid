@@ -1636,11 +1636,75 @@ pending intent before its writer confirms it.
 
 Unknown reporting leaves root and call holds untouched, sends no report or ACK,
 and supplies no usage settlement, refund, completion proof or second attempt.
-Known completion and measured local accounting remain the following integration
-work. The focused Node HTTP/SQLite control checks original provenance, Prepared
+Known reporting has the separate original-consumer operation below. Measured
+local accounting remains integration work. The focused Node HTTP/SQLite control checks original provenance, Prepared
 refusal, a canceled blocked report write, immutable retry, full retained holds
 and refusal of further startup. It does not qualify complete host execution or
 the broader mailbox feature.
+
+### Retain a known single-Call host outcome
+
+After the same original consumer has accepted its actual source completion and
+worker terminal, the Node can derive and save its first known result:
+
+```rust
+node.receive_mailbox_source_completion(&consumer).await?;
+node.receive_mailbox_worker_completion(&consumer).await?;
+let saved = node.record_mailbox_host_known(&consumer).await?;
+// Actual root cleanup has joined before a new known report is saved.
+// saved remains DATA: no reply, ACK or local settlement follows.
+```
+
+The consumer must belong to this Node's actual retained original. Current
+completion agreement checks its source/Dispatch, protected input/key/pin,
+original Call, native source and worker waits, complete answer and lifecycle.
+The final checks run after the last registry/state wait under the original
+startup and child registration gates. Both the local allocation registry and
+received-Call registry must contain exactly this one Call. Additional retained
+allocations, including canceled ones, refuse with CallConflict. Ordered
+multi-Call aggregation remains separate work; a final Call cannot stand in for
+whole-attempt usage.
+
+The operation derives an exact bounded Answer or named Nonpublishable outcome
+from the original terminal reader. It takes no caller body, outcome, usage,
+receipt, cutoff or completion flag. Source calls/input/output counts keep their
+independent unknowns and actual reported zeros. Wall-clock seconds stay unknown.
+For example, a source report `(1, None, Some(0))` becomes calls1, unknown input,
+output0 and unknown wall time; nothing fills the missing dimensions.
+
+Under the same original mutex used by startup and unknown reporting, the method
+fixes the event, complete report and timestamp before cleanup/report awaits, then
+closes further work. The actual original startup retains all source/worker/native
+owners. Every retained root job must join successfully before a newly selected
+known report is persisted. Cleanup failure or cancellation preserves that first
+choice and those owners. Retrying can finish the same cleanup/write after the
+Node goes Offline or its current credential checks close; it cannot obtain a new
+grant or renew the first cutoff.
+
+Both terminal entry points replay an existing first choice. A prior unknown stays
+unknown with absent usage and full holds, even when an accepted historical answer
+exists. The unknown entry point also cannot bypass joins for an already selected
+known result. Without a prior choice, closed/currently refused completion cannot
+be promoted using the historical answer/usage getters. Reopening journal rows
+creates neither a live consumer nor original completion authority.
+
+Inspection reports HostTerminalPending until the original writer confirms its
+matching first report, then HostCompleted for a known completed result or
+HostOutcomeUnknown for uncertainty. Root and per-Call holds remain full in all
+these paths. Local settlement, report delivery, server publication, reply/ACK and
+the broader mailbox feature remain separate work.
+
+The implementation passes formatting. One actual optimized full-answer subcase
+reaches exact report persistence, original root joins, first replay after Offline
+and unchanged holds, but its enclosing test then fails in a cleanup case selector.
+That selector and a pre-choice Offline-refusal check are corrected; final current
+type/native verification remains pending PEER-COLLAB.4.4.6.5.3.1.2 because the
+host's available RAM falls below admission. There is no complete four-case pass.
+The selected recipe requires optimized Rust (`--release`), current pinned inputs/
+RAM admission, `-j 1` and one test thread, with filter
+`original_mailbox_node_known_report_requires_completion_and_preserves_first_result`.
+It checks full-answer, unknown-usage, reported-zero and prior-unknown cases;
+nonpublishable execution, multi-Call aggregation and full qualification remain later.
 
 ### Start through the original Node
 
@@ -6959,8 +7023,9 @@ match observed.live {
 | Closing | The live slot fixed a closing intent; it remains unconfirmed, even if a matching row is already visible. |
 | ClosedLocally | The original writer confirmed local closure and the stored first report matches its retained intent. |
 | HostAttached | The actual original slot retains its one host context; this grants no producer permission. |
-| HostTerminalPending | The host fixed its first unknown report and closed startup; its writer has not confirmed the report. |
+| HostTerminalPending | The host fixed its first terminal report and closed startup; its writer has not confirmed the report. |
 | HostOutcomeUnknown | The original host writer confirmed its immutable unknown report; full holds remain reserved. |
+| HostCompleted | Original completion and native root joins preceded the confirmed known report; full holds remain reserved. |
 
 `history` is Unrecorded or Command with the original request ID and optional
 checked `MailboxAttemptSnapshot`. It includes boundary/history facts and any

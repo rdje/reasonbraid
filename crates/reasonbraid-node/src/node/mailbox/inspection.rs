@@ -15,6 +15,7 @@ pub enum MailboxLiveStage {
     HostAttached,
     HostTerminalPending,
     HostOutcomeUnknown,
+    HostCompleted,
 }
 
 /// Checked body-free historical DATA, including expiry and possible dispatch.
@@ -147,12 +148,21 @@ impl Node {
                         .ok_or(MailboxInspectionError::History)?;
                     if !intent.matches_saved(saved)
                         || !attempt.is_some_and(|attempt| {
-                            attempt.status == ProviderAttemptState::OutcomeUnknown
+                            attempt.status
+                                == if intent.is_unknown() {
+                                    ProviderAttemptState::OutcomeUnknown
+                                } else {
+                                    ProviderAttemptState::Completed
+                                }
                         })
                     {
                         return Err(MailboxInspectionError::History);
                     }
-                    MailboxLiveStage::HostOutcomeUnknown
+                    if intent.is_unknown() {
+                        MailboxLiveStage::HostOutcomeUnknown
+                    } else {
+                        MailboxLiveStage::HostCompleted
+                    }
                 } else {
                     MailboxLiveStage::HostTerminalPending
                 }

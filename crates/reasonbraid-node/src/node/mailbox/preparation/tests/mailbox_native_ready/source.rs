@@ -7,6 +7,7 @@ mod completion_first_cause;
 mod completion_observer_loss;
 mod completion_session_guards;
 mod dispatch;
+mod known;
 mod protected_response;
 mod ready;
 mod worker_terminal;
@@ -243,7 +244,8 @@ pub(super) async fn assert_root_closed(
             Err(MailboxHostError::CredentialInputsClosed)
         ));
     } else {
-        let expected_exit = if case.full_answer()
+        let expected_exit = if case.known_report()
+            || case.full_answer()
             || case.nullable_usage()
             || case.over_bound_usage()
             || matches!(
@@ -290,7 +292,8 @@ pub(super) async fn assert_root_closed(
             assert!(consumer.worker_completion_answer_data().is_none());
             println!("mailbox original nullable historical witness: key Closed/all root native joins consumed; original nullable/zero usage DATA unchanged after current agreement refuses, no worker answer/report/credit/refund");
         }
-        if case == ExecutionCase::SourceWorkerCompletionTls
+        if case.known_report()
+            || case == ExecutionCase::SourceWorkerCompletionTls
             || case == ExecutionCase::SourceResponseFull
             || case == ExecutionCase::CompletedPolicyChanged
             || case == ExecutionCase::CompletedRequestReplaced
@@ -310,7 +313,10 @@ pub(super) async fn assert_root_closed(
             else {
                 panic!("accepted worker answer DATA must survive key/root cleanup");
             };
-            let expected = if case == ExecutionCase::SourceResponseFull {
+            let expected = if matches!(
+                case,
+                ExecutionCase::SourceResponseFull | ExecutionCase::KnownReport
+            ) {
                 protected_response::full_answer()
             } else {
                 "reasonbraid synthetic startup response".into()

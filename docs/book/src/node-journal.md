@@ -416,6 +416,12 @@ unchanged by delivery. This uses a loopback report responder and qualifies no
 signed-service reply/quota/central settlement/ACK or whole feature. See
 [the composed controller](messages.md#deliver-the-original-controller-result)
 for the flow, command and limits; PEER-COLLAB.4.4.6.5.4 owns the result.
+Current Native known/prior-unknown verification after unused-host
+implementation is owned by PEER-COLLAB.4.4.6.3.3.2.2. Focused prepared grammar and
+actual bounded HTTP compatibility also pass under PEER-COLLAB.4.4.6.6.1, closing
+only the selected single-Call host scope. Ordered Calls, independent channel8
+preparation/drain, signed service effects and full feature qualification remain
+separate; no terminal row or report DATA supplies the next Call's authority.
 
 ## Prepared local mailbox budget ledger
 

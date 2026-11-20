@@ -42065,7 +42065,13 @@ silently promoted.
               no Rust/test changes after pass, fmt0. Single canonical record below.
             Commit: REASONBRAID-REPAIR-1466 (this slice).
         - ID: `PEER-COLLAB.4.4.6.6`
-          Status: `active`
+          Status: `done`
+          Closure: child1/R1470 passes current prepared closed-family and actual
+            bounded HTTP compatibility. R1469 supplies current selected composed
+            Native known/prior-unknown path; R1467–68 supply actual unused entry
+            proof. Close this selected scope by those canonical records only.
+            Broader host6/producer4 remain active for ordered Calls and outstanding
+            feature qualification; integration7/service8/full9 remain separate.
           Dependency: known-unused3.3 closes through R1467–69, with current
             selected composed Native known/prior-unknown proof0 after unused
             implementation. Recover the directly relevant existing channel8/9
@@ -42076,6 +42082,32 @@ silently promoted.
             compatibility after1–5, with current book/operator limits; broad9 later.
           Acceptance: actual consumed receipts/joins and relevant action source
             review; no real provider/full feature/rollout qualification inferred.
+          - ID: `PEER-COLLAB.4.4.6.6.1`
+            Status: `done`
+            Owner: repo-local engineering; REASONBRAID-REPAIR-1470 before run.
+            Resume:a63a0da0/R1469 all27 normal hooks0/153s, PROJECT105s,
+              brief0/untracked/clean verified before activation.
+            Goal: focused current prepared9 closed-family and bounded actual
+              HTTP compatibility after selected composed host proof. Close this
+              selected parent by child evidence only, keep broader6/ordered4
+              and later7/service8/full9 pending.
+            Plan: unchanged existing closed_request_data_bounds_and_redacts_eight_intents
+              plus prepared_exchange_bounds_actual_http_and_only_creates_original_after_final_context_check,
+              release/locked/j1/one test thread with fresh RAM admission. First
+              checks prepared9 only/legacy8 and7 refusal, strict eight intents,
+              full64KiB bounds/book count/redaction. Second uses actual bounded
+              HTTP/captured original/pair fence/opaque family and closed listeners.
+              No source changes or repeated Native matrix.
+            Acceptance: consume both actual logs/receipts/child0/reap. Preserve
+              unmounted prepared9/current public8/7 behavior and scoped book
+              limits; independent8 preparation/drain remains next integration7.
+            Verification: closed request control0,1pass/353filtered/0.02s/
+              release build2m13 at target/mailbox-compat-r1470/closed-_7rodid4/;
+              actual HTTP control0,1pass/353filtered/1.07s/build0.19s at http-8i0voijl/.
+              Both full logs/actual child0/completed/reaped receipts consumed,
+              end18:22:40Z. No source edit or new Native job, current source
+              reviews unchanged. Parent closes only selected single-Call scope.
+            Commit: REASONBRAID-REPAIR-1470 (this slice).
       - ID: `PEER-COLLAB.4.4.7`
         Status: `pending`
         Goal: independent node8 preparation/drain old receipts, freeze8 and
@@ -46057,7 +46089,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.6` | `active` | R1469 affected current Native known/prior-unknown composition0 after R1468 unused implementation; full log/child0/reaped/all original joins consumed. Known-unused3.3 closes by its children. After normal commit/brief0/clean recover/decompose focused channel compatibility and complete this selected host scope, then ordered Calls/integration. Full9/history/maintenance remain deferred. |
+| 1 | `PEER-COLLAB.4.4.6.4.2.3.2` | `pending` | R1470 selected single-Call host6.6 closes by current Native and focused prepared grammar/HTTP controls0. Actual completion/accounting3.3 and original execution4.3 prerequisites now covered. After normal commit/brief0/clean recover and decompose ordered next request/staging/slot/Call custody before source; retain all predecessors/no supplied ordinals/no phase refunds. Integration7/service8/full9 and maintenance remain separate. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -86224,3 +86256,16 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 - [x] **NO REGRESSION** — Both KnownReport and KnownReportPriorUnknown retain actual Node start/first Call/exact TLS request/source0/worker0/VM/reader/drain/root joins/key Closed. Full65536 known answer charges measured dimensions once and releases slot; prior unknown stays the same first report with full hold/slot. Actual canceled HTTP, acceptance INSERT fault, fixed event/report replay, first receipt time/epoch/state, Offline replay, immutable attempt/full hold/deadline and one runtime all pass. Existing private join and current authority guards remain active; no empty-registry or public DATA credit is introduced.
 - [x] **RAM / SOURCE** — Fresh admission10.3161GiB; one build worker and test thread,170 total-host samples/min available7.0424GiB/max used70.6566%, pressure1/no rising90 stop. These observations/timings are not process peaks or benchmarks. All child/native owners consumed; quiet window released. No Rust/Python/runtime/pin/instrument changes: guest533 reviewR1468 and workersR1455 scopes107/50 remain. All outputs/fixtures/cache/temp stay ignored, repository-derived and same-volume; submodules opaque and other repositories read-only.
 - [x] **LOCKSTEP / NEXT** — Book records current selected Native result beside unused implementation, without claiming a Native launch for the unused path. Close attached-unused parent2 and known-unused3.3 by canonical child dependencies only. Tree/index/MEMORY return active6.6 after normal COMMIT/brief0/untracked/clean; recover its focused compatibility leaf before changes, keep ordered Calls and later feature verification separately owned. Objective/layout/standard commands/qualification snapshot unchanged. Full PNT continues.
+
+
+## Change record — PEER-COLLAB.4.4.6.6.1
+
+- Change record: 2026-11-20 | REASONBRAID-REPAIR-1470 | Verify prepared mailbox compatibility for the selected original host path
+- Behavior: No source change. Two unchanged focused controls verify the prepared request family and actual bounded HTTP exchange after the current original host implementation. Selected host6.6 closes by this child and R1469 current Native result; broader host6/producer4 remain active for ordered Calls and later qualification.
+- Limits: Codec and controlled-lease loopback HTTP evidence, not signed issuance/TLS/service interoperability, complete feature/rollout, ordered Calls or central reply/quota/settlement/ACK proof. Current public8/7 remains unchanged; prepared9 production route is unmounted. Independent8 preparation/drain and server/node integration remain7, actual conversation8 and full9 later. No broad regression matrix/full CI/history/publication or deferred maintenance work.
+- Documentation: current
+- [x] **ROOT CAUSE (WHY + WHERE)** — Activate this selected compatibility child from cleana63a0da0/R1469, all27 normal hooks0/153s/brief0/untracked. Read actual mailbox request closed grammar/version/bound/redaction and prepared HTTP original/captured pair/opaque family/strict response tests plus book. Known-unused3.3 now has actual implementation and affected Native evidence; complete6.6 only within its selected host/compatibility goal, preserving later ordered Calls and feature qualification.
+- [x] **ADDRESSED (verified)** — python3 -B scripts/project_env.py cargo test --release --locked -j1 -p reasonbraid-node --lib closed_request_data_bounds_and_redacts_eight_intents -- --nocapture --test-threads=1 returns0,1pass/353filtered/0.02s/build2m13. All eight prepared9 intents, legacy7/8/version refusal, full64KiB escaped/UTF8/CRLF bounds, exact/excess predecode allowance396019, independent book comparison, strict required/unknown/duplicate/context/ID and redacted diagnostics pass. Full log/actual child0/completed/reaped receipt consumed at target/mailbox-compat-r1470/closed-_7rodid4/.
+- [x] **NO REGRESSION / ACTUAL HTTP** — Same canonical invocation with filter prepared_exchange_bounds_actual_http_and_only_creates_original_after_final_context_check returns0,1pass/353filtered/1.07s/build0.19s. Actual413166 original/full64KiB and22528 metadata, Content-Length/chunked excess before growth, strict headers/context/decoding, fixed status/redirect/truncation/timeout refusal, final replacement fence and opaque channel-family clone/foreign comparisons pass. Actual original can arise only from its successful exchange; every loopback listener is closed/joined. Full log/actual child0/completed/reaped receipt consumed at target/mailbox-compat-r1470/http-8i0voijl/, end2026-11-20T18:22:40Z. No source edit or further Native run needed.
+- [x] **RAM / SOURCE** — Serial fresh admissions11.1100/10.2264GiB, one build/test worker,135/5 host samples/min7.2206/10.1977GiB/max used69.9141/57.5097%, pressure1/no rising90 stop. All child processes reaped. Observations/timings are not job peaks or benchmarks. Guest533 reviewR1468 and workersR1455 107/50 unchanged; no pin/instrument/paid guard change. Outputs/cache/temp/fixtures ignored/root-derived/same-volume, other repositories read-only/submodules opaque.
+- [x] **LOCKSTEP / NEXT** — Messages and node-journal record the selected host/compatibility scope and continuing ordered/service/full verification limits. Task/index/MEMORY close6.6 by dependency and select existing ordered next-Call4.2.3.2 after normal COMMIT/brief0/untracked/clean. Recover original producer/request/slot/response/controller interfaces and decompose before source; no reset of failed first factory or DATA-derived credit. Objective/layout/standard commands/qualification snapshot unchanged. Full PNT continues.

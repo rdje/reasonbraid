@@ -1935,6 +1935,13 @@ Use the same pinned inputs and serial optimized command as the startup control,
 with filter `original_mailbox_node_controller_delivers_its_frozen_original_report`.
 The selected test passes both cases in43.68s after a2m21s build; these are
 observations, not benchmarks. PEER-COLLAB.4.4.6.5.4 owns this focused result.
+The current rerun after unused-host implementation also passes both cases under
+PEER-COLLAB.4.4.6.3.3.2.2. The selected single-Call host scope is complete with
+focused prepared-grammar and actual bounded HTTP compatibility checks under
+PEER-COLLAB.4.4.6.6.1: prepared9 refuses legacy versions and retains its finite
+strict exchange boundaries. This does not enable another Call; ordered next-Call
+factories remain pending, with the same original owners and first cutoff required.
+
 Its report responder is loopback: signed-service reply/quota/central settlement/
 input ACK, real-provider, ordered multi-Call, complete feature and rollout
 qualification remain separate. Public8/7 is unchanged and prepared9's production

@@ -1692,9 +1692,12 @@ foreign runtime, report/settlement faults, canceled retry, Offline exact replay,
 zero accounting/full history and unchanged cutoff. They also refuse possible
 Dispatch and public DATA, preserve original unknown full holds and leave all
 startup/Call registrations absent. PEER-COLLAB.4.4.6.3.3.2.1 owns implementation;
-affected Native known/unknown composition remains pending child2 after this
-feature commit. No full feature, service reply/ACK or rollout qualification is
-implied. Report transport remains the separate fixed outbox API.
+affected Native known/prior-unknown composition now also passes under child2:
+actual Node startup, source/worker/native joins, full65536 answer or immutable
+unknown, canceled delivery, receipt-write fault and fixed Offline retry. This is
+selected single-Call evidence, with a loopback report service. No full feature,
+service reply/ACK or rollout qualification is implied. Report transport remains
+the separate fixed outbox API.
 
 ### Retain a known single-Call host outcome
 

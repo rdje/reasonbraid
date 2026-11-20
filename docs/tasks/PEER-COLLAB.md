@@ -38502,14 +38502,20 @@ silently promoted.
                 boundary, cancellation/fault and cleanup checks; known-unused/
                 completion/accounting proof remains original sibling3.3, not waived.
           - ID: `PEER-COLLAB.4.4.6.3.3`
-            Status: `active`
-            Dependency activation: scoped complete-host6.6 follows1–5 and still
+            Status: `done`
+            Closure: R1467 never-hosted and R1468 attached Prepared-host unused
+              release plus R1461–63/66 actual joined known accounting cover this
+              contract. Child3.3.2.2/R1469 passes current composed Native known
+              and prior-unknown paths without source changes; close by dependency
+              on those canonical records. Selected single-Call scope only; later
+              ordered Calls and full9 remain separately pending. Return6.6.
+            Dependency activation (historical): scoped complete-host6.6 follows1–5 and still
               needs this original known-unused contract. R1461–63/66 implement
               and focused-test actual joined single-Call completion/accounting;
               never-started local release remains missing, not a maintenance task.
               Keep deferred verification/history deferred; implement this product
               prerequisite before closing6.6, then return immediately.
-            Recovery: actual Node closure.rs holds the original preparation mutex,
+            Recovery (before R1467): actual Node closure.rs holds the original preparation mutex,
               refuses state.host, fixes zero-usage known failure before awaits,
               verifies no possible-dispatch history and exact retained hold, but
               calls the DATA-only before_dispatch writer with no local settlement.
@@ -38567,7 +38573,11 @@ silently promoted.
                 fmt0. Attached-host unused and complete-host remain active.
               Commit: REASONBRAID-REPAIR-1467 (this slice).
             - ID: `PEER-COLLAB.4.4.6.3.3.2`
-              Status: `active`
+              Status: `done`
+              Closure: child1/R1468 implements actual unused proof and focused
+                entry controls; child2/R1469 verifies affected Native known/
+                prior-unknown composition0. Close by these records, no new or
+                broader qualification inferred.
               Recovery: actual local-intent type is returned only after strict
                 Dispatched marker/current checks; Startup and per-Call factories
                 require that unconstructible handle. Original mutex serializes
@@ -38616,13 +38626,30 @@ silently promoted.
                   explicitly pending child2; parent stays active.
                 Commit: REASONBRAID-REPAIR-1468 (this slice).
               - ID: `PEER-COLLAB.4.4.6.3.3.2.2`
-                Status: `pending`
+                Status: `done`
+                Owner: repo-local engineering; REASONBRAID-REPAIR-1469 before run.
+                Resume:26a1e1f5/R1468 all27 normal hooks0/281s, SELF115s/
+                  PROJECT99s; brief0/untracked/clean verified before activation.
+                Plan: unchanged selected original_mailbox_node_controller_delivers_its_frozen_original_report
+                  with explicit pinned artifact/assets, release/locked/j1/one
+                  test thread and fresh >=8GiB host admission/guarded own child.
+                  Read composed start/source/known/unknown/terminal accounting and
+                  outbox controls/book; no source edit while job is running.
                 Goal: run directly affected current selected Native known/unknown
                   composed startup/completion/outbox proof after child1; consume
                   actual full log/receipt/all joins, fix failures here, then close
                   parent only within the agreed known-unused/known contract.
                 Acceptance: fresh RAM admission/one worker; actual Native0/no
                   source guard/once-choice/accounting regression. Broad9 later.
+                Verification: unchanged selected command0,1pass/two Native cases/
+                  353filtered/38.49s, release build2m10. Actual source0/worker0/
+                  VM/reader/drain/root joins/Closed key, full65536 answer versus
+                  immutable prior unknown, canceled HTTP/receipt SQL fault/
+                  fixed retry/first acceptance/Offline replay and accounting
+                  unchanged. Full log and actual child0/completed/reaped receipt
+                  consumed at target/mailbox-host-unused-r1469/native-l5kc697q/,
+                  end18:13:35Z. No source edits; current review remainsR1468.
+                Commit: REASONBRAID-REPAIR-1469 (this slice).
 
               Goal: inspect/complete actual attached-host known-unused lifecycle
                 after child1, including canceled local intent with Prepared row;
@@ -42039,11 +42066,12 @@ silently promoted.
             Commit: REASONBRAID-REPAIR-1466 (this slice).
         - ID: `PEER-COLLAB.4.4.6.6`
           Status: `active`
-          Dependency: R1466 selected composed started-host path0 does not close
-            outstanding known-unused3.3. R1467 child3.3.1 supplies never-hosted
-            release; attached-host unused3.3.2 remains next before this selected
-            complete-host/compatibility closure. Ordered multi-Call4.2.3.2/full9
-            remain separately owned.
+          Dependency: known-unused3.3 closes through R1467–69, with current
+            selected composed Native known/prior-unknown proof0 after unused
+            implementation. Recover the directly relevant existing channel8/9
+            compatibility control and finish this selected host closure; no
+            repeated Native matrix. Ordered multi-Call4.2.3.2/full9 remain
+            separately owned; do not close broader4/host6 blanketly.
           Goal: selected complete original synthetic mailbox host path and focused
             compatibility after1–5, with current book/operator limits; broad9 later.
           Acceptance: actual consumed receipts/joins and relevant action source
@@ -46029,7 +46057,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.3.3.2.2` | `pending` | R1468 actual attached Prepared-host unused API/zero settlement/private first kind/inspection implemented; new and existing actual HTTP/SQLite controls0. After normal commit/brief0/clean run directly affected current selected Native known/unknown composed control with fresh RAM admission, consume all original joins, fix failures here, then assess parent3.3 closure/return6.6. Full9/history/maintenance remain deferred. |
+| 1 | `PEER-COLLAB.4.4.6.6` | `active` | R1469 affected current Native known/prior-unknown composition0 after R1468 unused implementation; full log/child0/reaped/all original joins consumed. Known-unused3.3 closes by its children. After normal commit/brief0/clean recover/decompose focused channel compatibility and complete this selected host scope, then ordered Calls/integration. Full9/history/maintenance remain deferred. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -86183,3 +86211,16 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 - [x] **NO REGRESSION / FOCUSED LIFECYCLE** — Same canonical invocation with filter preparation_and_host_attach_retain_one_origin_cut_and_hold_without_reconstructing_rows returns0,1pass/353filtered/5.87s/build0.21s. Existing actual original/host identity/weak ownership, preparation/intent/Call/startup/source/current-cut/cancellation/history and immutable unknown-report controls remain passing with the new private kind. Complete log/actual child0/reaped/end17:42:16Z receipt consumed at target/mailbox-host-unused-r1468/lifecycle-mv_pglj1/. cargo fmt --all -- --check0; no Rust/source/test edits after pass. Current Native known/unknown proof deliberately belongs to separate child2 after feature implementation, no broad verification implied. Initial normal commit is blocked1 solely by PROJECT secret scan: redacted staged diagnostic identifies the authored book-summary wording on this record as generic-api-key, with no credential or Rust finding. Rephrase that prose; retain the unmodified scanner and all source inputs, staged scan rerun0/no leaks, normal hook retry required. Initial SELF full bank0/106s; no commit yet.
 - [x] **SOURCE REVIEW / RAM** — Exact comparison againstf66f075e/R1467: guest531->533, add only host/terminal/unused.rs and its tests.rs; seven existing Rust inputs for reason helper/private exports, journal mode, kind/persistence, error and inspection. No removals, both instruments/literal contracts/all other runtime inputs unchanged; guest review R1468, mailbox/source-worker R1455 scopes107/50 unchanged. Ignored comparison target/mailbox-host-unused-r1468/source-review.json. Fresh serial admissions11.2674/11.1151GiB, one build/test worker; first124 host samples/min7.965GiB/max used66.811%, second10/min10.936/max54.431%, pressure1/no rising90 stop. Both actual child0/reaped, all logs/receipts consumed, no heavy job remains. Host observations/timings are not process peak/benchmark. No pin, paid guard or other-repo/submodule change; outputs/cache/temp ignored/root-derived/same-volume.
 - [x] **LOCKSTEP / NEXT** — Messages documents the host method with an example and explains actual custody, immutable unused/known/unknown choice, atomic zero accounting/first retry, unavailable credit and inspection distinctions. Node journal explains the distinct proof and unchanged DATA/central limits; never-hosted API still rejects attached hosts and now points to their separate method. Mark implementation focused-tested versus Native pending. Tree/index/MEMORY advance to pending child2 after normal COMMIT/brief0/untracked/clean, keeping parent3.3/6.6 active. Objective/layout/standard commands/qualification snapshot unchanged; generated outputs stay untracked. Full PNT continues.
+
+
+## Change record — PEER-COLLAB.4.4.6.3.3.2.2
+
+- Change record: 2026-11-20 | REASONBRAID-REPAIR-1469 | Verify original Native completion after attached-host unused implementation
+- Behavior: No source change. Verify the affected existing composed Node startup, Call, completion, cleanup and fixed outbox path against R1468. Known-unused parents close by their implementation and current verification children; selected host compatibility resumes next.
+- Limits: Selected two-case synthetic Native proof, with a loopback report service. No real provider, signed service reply/quota/central settlement/input ACK, ordered multi-Call, exhaustive fault matrix, full feature or rollout qualification. Broader9/history/publication/secondary maintenance stay deferred. Public8/7 unchanged and prepared9 unmounted.
+- Documentation: current
+- [x] **ROOT CAUSE (WHY + WHERE)** — R1468 separates private Unused/Known/Unknown terminal kinds and persistence. Focused actual unused and existing original lifecycle controls pass, but current affected Native known/unknown composition needs its own post-implementation verification. Activate from clean26a1e1f5 after all27 normal hooks0/281s, brief0/untracked. Read actual composed startup/source/known/terminal/accounting/outbox and relevant book; run only the selected existing control, with no source edits.
+- [x] **ADDRESSED (verified)** — With REASONBRAID_NATIVE_MAILBOX_ARTIFACTS=target/harness-gateway-probes/guest-composite/f7fa13e6ec564b42b6b6b700e6268427 and REASONBRAID_NATIVE_GUEST_ASSETS=target/harness-gateway-probes/assets, python3 -B scripts/project_env.py cargo test --release --locked -j1 -p reasonbraid-node --lib original_mailbox_node_controller_delivers_its_frozen_original_report -- --ignored --nocapture --test-threads=1 returns0:1pass/two Native cases/353filtered/38.49s, optimized build2m10. Full bank.log and actual guard receipt child0/reason completed/reaped consumed at target/mailbox-host-unused-r1469/native-l5kc697q/, end2026-11-20T18:13:35Z. No job or source edit remains.
+- [x] **NO REGRESSION** — Both KnownReport and KnownReportPriorUnknown retain actual Node start/first Call/exact TLS request/source0/worker0/VM/reader/drain/root joins/key Closed. Full65536 known answer charges measured dimensions once and releases slot; prior unknown stays the same first report with full hold/slot. Actual canceled HTTP, acceptance INSERT fault, fixed event/report replay, first receipt time/epoch/state, Offline replay, immutable attempt/full hold/deadline and one runtime all pass. Existing private join and current authority guards remain active; no empty-registry or public DATA credit is introduced.
+- [x] **RAM / SOURCE** — Fresh admission10.3161GiB; one build worker and test thread,170 total-host samples/min available7.0424GiB/max used70.6566%, pressure1/no rising90 stop. These observations/timings are not process peaks or benchmarks. All child/native owners consumed; quiet window released. No Rust/Python/runtime/pin/instrument changes: guest533 reviewR1468 and workersR1455 scopes107/50 remain. All outputs/fixtures/cache/temp stay ignored, repository-derived and same-volume; submodules opaque and other repositories read-only.
+- [x] **LOCKSTEP / NEXT** — Book records current selected Native result beside unused implementation, without claiming a Native launch for the unused path. Close attached-unused parent2 and known-unused3.3 by canonical child dependencies only. Tree/index/MEMORY return active6.6 after normal COMMIT/brief0/untracked/clean; recover its focused compatibility leaf before changes, keep ordered Calls and later feature verification separately owned. Objective/layout/standard commands/qualification snapshot unchanged. Full PNT continues.

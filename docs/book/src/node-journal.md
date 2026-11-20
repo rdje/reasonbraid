@@ -603,8 +603,11 @@ HostTerminalPending remains pending even if a write's commit is uncertain. No
 live host is reconstructed after reopen.
 
 Implementation and two focused HTTP/SQLite controls pass under
-PEER-COLLAB.4.4.6.3.3.2.1; affected selected Native known/unknown composition is
-owned by child2 after implementation, with broader9 still deferred. See
+PEER-COLLAB.4.4.6.3.3.2.1. Child2 now passes the affected selected Native
+known/prior-unknown composition: actual startup and all root joins precede known
+credit; prior unknown retains its first report/full hold; fixed outbox retry and
+receipt-write failure preserve local accounting. No source changes were needed.
+This is single-Call synthetic evidence; broader9 remains deferred. See
 [the actual-host API](messages.md#record-a-never-started-attached-host) for the
 example and exact conditions. Schema18/public8/7 and central effects are unchanged.
 

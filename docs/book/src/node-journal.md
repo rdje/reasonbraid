@@ -415,10 +415,13 @@ answer cannot change it. Prepared-only refusal remains separate and earns no
 credit through its ordinary report DATA API. Marked missing, conflicting or
 noncanonical settlement history refuses without repair or renewed execution.
 
-Focused SQLite transaction controls and current Native Node composition have
-separate owners: PEER-COLLAB.4.4.6.5.3.2.1 and .2. Current Native composition is
-pending until the changed implementation's command passes. No report delivery,
-server settlement, reply, quota or input ACK follows from local accounting.
+Six focused SQLite budget controls pass. The current optimized original Node
+composition also passes all four cases: full exact answer, absent token usage,
+explicit zero, and an immutable prior unknown. They verify original source0/
+worker0 and all native/root joins, once-only held/charged totals and correct slot
+release versus retention. Detailed result: PEER-COLLAB.4.4.6.5.3.2.2. Composed
+cancellation/controller and full feature qualification remain pending. No report
+delivery, server settlement, reply, quota or input ACK follows from local accounting.
 
 ## Prepared local mailbox boundary records
 

@@ -1736,19 +1736,33 @@ holds stayed full. Each case checks foreign/incomplete refusal, pre-choice Offli
 exact replay after key closure/Offline, current-versus-historical completion and
 body-free inspection. No caller DATA is passed as completion authority. This is
 focused original single-Call implementation verification on the pre-accounting
-source. The changed accounting expectations await current Native composition
-under PEER-COLLAB.4.4.6.5.3.2.2. Report delivery, reply/ACK, nonpublishable
-execution, multi-Call aggregation and
-composed cancellation/controller/full qualification remain separate work.
+source. The changed accounting implementation now also passes that same complete
+four-case Native test on R1461 source, with 345 filtered tests and 75.83 seconds
+of test execution after a 1m50s optimized build.
+
+| Current Native case | Root accounting after first report and replay |
+| --- | --- |
+| Full protected answer | Calls/input/output are charged1/1/1; wall stays at its original held amount; local slot0. |
+| Entire usage object omitted | Calls charged1; input/output and wall remain at their original held amounts; local slot0. |
+| Explicit token zero | Calls charged1, input/output charged0; wall stays held; local slot0. |
+| Earlier unknown report | No settlement: full original resources and local slot1 remain. |
+
+All four preserve the original full hold/per-Call maxima as historical DATA,
+first cutoff, exact report replay after cleanup/Offline and body-free inspection.
+Original source0/worker0 and all native/root cleanup joins precede a new known
+settlement; copied report/body/count DATA cannot supply that authority. Report
+delivery, reply/ACK, nonpublishable execution, multi-Call aggregation and composed
+cancellation/controller/full qualification remain separate work.
 
 Reproduce with current pinned inputs/RAM admission, optimized Rust (`--release`),
 `-j 1` and one test thread, using filter
 `original_mailbox_node_known_report_requires_completion_and_preserves_first_result`.
-The actual build took 1m53s and the test took 75.57s; these run observations are not a
-portable performance benchmark. The RAM guard consumes the actual command exit0
-and source/worker tests establish the product assertions. No generic diagnostic
-receipt, source0 or VM0 alone establishes original completion. Detailed scope and
-prior failures remain under PEER-COLLAB.4.4.6.5.3.1.2.2.2.
+The observed times are not portable performance benchmarks. The RAM guard
+consumes the actual command exit0 and source/worker tests establish the product
+assertions. No generic diagnostic receipt, source0 or VM0 alone establishes
+original completion. Current accounting evidence is owned by
+PEER-COLLAB.4.4.6.5.3.2.2; earlier completion/fixture history remains under
+PEER-COLLAB.4.4.6.5.3.1.2.2.2.
 
 ### Start through the original Node
 

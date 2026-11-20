@@ -1713,7 +1713,10 @@ source-only agreement and normalization checks; its bytes are unchanged.
 Twenty provider controls and thirteen actual held TLS controls pass, including
 the new omission shape and existing partial/zero/over-bound cases. The final
 current four-case Node type/native check remains pending
-PEER-COLLAB.4.4.6.5.3.1.2.2. The standalone CLI diagnosis supplies no original
+PEER-COLLAB.4.4.6.5.3.1.2.2.2. Fresh admission after the fixture repair refuses
+before Cargo/VM spawn at4.65GiB available, below the existing8GiB minimum; the
+requested quiet window and another RAM check must precede that run. This
+admission is no new Node test result. The standalone CLI diagnosis supplies no original
 Node completion or usage authority. The selected Node recipe requires optimized
 Rust (`--release`), current pinned inputs/RAM admission, `-j 1` and one test thread,
 with filter

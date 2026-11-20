@@ -41568,9 +41568,41 @@ silently promoted.
                     Final Node type/native bank pending child2, not claimed.
                   Commit: REASONBRAID-REPAIR-1458 (this slice).
                 - ID: `PEER-COLLAB.4.4.6.5.3.1.2.2`
-                  Status: `pending`
+                  Status: `active`
+                  Owner: repo-local engineering; REASONBRAID-REPAIR-1459.
+                  Resume: c7a7f384/R1458 normal hooks0/334s, clean/brief0/
+                    untracked boundary verified; fixture repair controls20/13
+                    pass, final current Rust routing/native outcome still pending.
                   Goal: consume final four-case native result after repair,
                     close parent1.2/known1 only with actual native0; full9 later.
+                  Admission: fresh physical4.645889GiB available/80.642% used/
+                    pressure1, below6GiB estimate plus2GiB reserve; command
+                    refuses before creating its output directory or spawning
+                    compiler/VM. No test result exists for this retry. Required
+                    five-minute quiet window/>=8GiB/other heavy builds paused
+                    requested again; wait for confirmation and recheck.
+                  Children: .1 durable admission checkpoint; .2 actual native
+                    result after resource window. This split records required
+                    RAM/handoff continuity, not additional product verification.
+                  - ID: `PEER-COLLAB.4.4.6.5.3.1.2.2.1`
+                    Status: `done`
+                    Owner: REASONBRAID-REPAIR-1459; documentation checkpoint.
+                    Goal: persist actual refused admission/current clean R1458
+                      boundary before waiting, with no producer/test changes or
+                      native-success implication; final result remains child2.
+                    Verification: actual admission1 before spawn, original
+                      native/diagnostic jobs already consumed, R1458 normal0/
+                      334s/brief0/untracked/clean verified. Book pending state
+                      remains explicit; normal commit workflow follows.
+                    Commit: REASONBRAID-REPAIR-1459 (this slice).
+                  - ID: `PEER-COLLAB.4.4.6.5.3.1.2.2.2`
+                    Status: `pending`
+                    Owner: repo-local engineering; next R1460.
+                    Goal: run the existing corrected optimized four-case native
+                      command after confirmed window/fresh >=8GiB; consume actual
+                      result/joins, repair failures, close verification parents
+                      only on0. No source change planned; full9 stays deferred.
+                    Blocker: confirmed quiet window and actual physical headroom.
                 Verification: original native101 root cause repaired with
                   focused fixture controls; final current native bank child2.
                 Commit: pending.
@@ -45581,7 +45613,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.5.3.1.2.2` | `pending` | R1458 repairs the unknown-positive fixture after public CLI root cause; provider20/TLS13 controls0 and format0. Run final current four-case native check before local accounting, with fresh RAM admission. R1455 unknown and R1456 startup remain focused passes. Generated history planning is deferred to its publication trigger; exact projection/source safety are complete. Ordered calls4.2.3.2/whole-host6/full9 remain later. |
+| 1 | `PEER-COLLAB.4.4.6.5.3.1.2.2.2` | `pending` | R1458 repairs the unknown-positive fixture after public CLI root cause; provider20/TLS13 controls0 and format0. Run final current four-case native check before local accounting, with fresh RAM admission. R1455 unknown and R1456 startup remain focused passes. Generated history planning is deferred to its publication trigger; exact projection/source safety are complete. Ordered calls4.2.3.2/whole-host6/full9 remain later. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -85606,3 +85638,15 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 - [x] **NO REGRESSION / CHECKED COMPARISON** — guarded public CLI diagnosis exits0/two serial cases; exact original partial packet fails CLI completion and omitted variant succeeds, with unchanged413136 input hash/boot/guards. Logs and actual capture paths remain ignored under target/mailbox-host-known-r1458/cli-wire-diagnosis-ub4vb7h6/ and target/harness-gateway-probes/mailbox-native/. Current generator absent packet equals the independently reconstructed diagnosed1694B packet; old partial packet exactly equals saved1950B bytes. Final python3 -B scripts/project_env.py cargo fmt --all -- --check exits0. Rust test routing type/native execution remains explicitly pending child2; formatting and the standalone CLI diagnostic are not a complete Node pass.
 - [x] **SOURCE REVIEW** — exact canonical comparison to4ebf1c4c/R1457 exits0: guest525→525/same paths, only two Rust fixture-routing/oracle files and scripts/probe_harness_provider_fixture.py change inside the runtime closure. New assertions are in two existing Python control files outside that runtime closure. Both guest instruments/literal premise fields remain unchanged; mailbox/source-worker R1455 source107/50 comparisons return no breaches and namespaces/contracts are unchanged. Static review renews only guest marker R1458; no native/runtime/release authority. Concise comparison target/mailbox-host-known-r1458/source-review.json remains ignored.
 - [x] **LOCKSTEP** — book distinguishes partial source-only usage from omitted-usage successful CLI fixture, records actual public-interface cause and preserves pending final Node verification. Parent/repair/final-verification ownership, task index and MEMORY route to child2 before accounting. All generated logs/captures/packets/review pages remain ignored on the repository volume. No schema/standard command/objective/qualification-snapshot change, full CI or publication.
+
+
+## Change record — PEER-COLLAB.4.4.6.5.3.1.2.2.1
+
+- Change record: 2026-11-20 | REASONBRAID-REPAIR-1459 | Preserve refused final-test RAM admission before waiting
+- Behavior: Record the required fresh RAM admission after the committed fixture repair. Available physical RAM is4.645889GiB/host used80.642%/pressure1, below the existing6GiB estimate plus2GiB reserve. The guarded command refuses before spawning Cargo/VM or creating its native output directory. Required five-minute quiet window with >=8GiB available and other heavy builds paused is requested; actual final verification remains pending its own leaf. This is a continuity checkpoint, not product or native verification progress.
+- Limits: No current four-case native result, source/test change, new runtime authority, accounting, complete feature or full CI claim. R1458 fixture repair and its focused provider20/TLS13 controls remain committed; earlier Node full-answer success and partial-usage failure remain distinct. Final actual Node result is owned by PEER-COLLAB.4.4.6.5.3.1.2.2.2 before accounting. Elapsed waiting is neither confirmation nor adequate RAM.
+- Documentation: current
+- [x] **ADMISSION OBSERVED** — actual admission command exits1 before child spawn after reading native physical counters. No test is claimed to fail or pass in this attempt. The prior native/diagnostic and R1458 commit jobs are consumed; R1458 native commit exit0/334s, full hash c7a7f3846d21a32c1b2fc50f36c2191279585d0e, brief0/index-exit1/status empty are verified before this checkpoint.
+- [x] **LOCKSTEP** — task/index/MEMORY and existing book pending-verification text retain the original cutoffs, all completion guards, full holds and explicit final native owner. All current changes are canonical documentation; no source-review renewal or generated artifacts are staged. The normal book/commit workflow and mandatory background-job census are required before handoff.
+- [x] **HANDOFF OBSERVATION** — bash scripts/check_no_background_jobs.sh exits0 and prints handoff: OK before this checkpoint commit: no project-owned background job, five advisory inherited-cwd processes with zero repo handles. Repeat at the actual final handoff after book/commit jobs are consumed. This current observation does not retroactively establish the omitted broad census at the earlier handoff, whose narrow fixture-marker check is not equivalent.
+- [x] **BOOK-RECORD CORRECTION** — first canonical build_book_pages.py exits1 because this documentation checkpoint used plain Check bullets and the view requires checked completed evidence. Convert the two already-observed checks to checked bullets and add the actual handoff result; no evidence, leaf status, producer or gate is fabricated or weakened. Regenerate before commit.

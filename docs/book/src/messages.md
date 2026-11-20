@@ -1711,18 +1711,34 @@ invented token counts. The original partial `usage-unknown` fixture remains for
 source-only agreement and normalization checks; its bytes are unchanged.
 
 Twenty provider controls and thirteen actual held TLS controls pass, including
-the new omission shape and existing partial/zero/over-bound cases. The final
-current four-case Node type/native check remains pending
-PEER-COLLAB.4.4.6.5.3.1.2.2.2. Fresh admission after the fixture repair refuses
-before Cargo/VM spawn at4.65GiB available, below the existing8GiB minimum; the
-requested quiet window and another RAM check must precede that run. This
-admission is no new Node test result. The standalone CLI diagnosis supplies no original
-Node completion or usage authority. The selected Node recipe requires optimized
-Rust (`--release`), current pinned inputs/RAM admission, `-j 1` and one test thread,
-with filter
+the omission shape and existing partial/zero/over-bound cases. The corrected
+four-case original Node test now also passes: one selected test, all four cases,
+with actual source0/worker0 and all original native/root cleanup joins consumed.
+The test keeps the original startup cutoff of 30 seconds and Call cutoff of 15 seconds.
+
+| Native case | First saved result |
+| --- | --- |
+| Full protected answer | All 65,536 UTF-8 bytes preserved, including CRLF, tabs and edge spaces; calls/input/output counts are 1/1/1. |
+| Entire usage object omitted | Known answer; calls: 1, input/output: unknown. |
+| Explicit token zero | Known answer; calls: 1, input/output: 0. Totals and details do not replace these dimensions. |
+| Earlier unknown report | The same CompletionUnavailable outcome, absent usage, event and time; accepted historical answer cannot replace it. |
+
+Wall time remains unknown and all root/per-Call holds remain full. Each case
+checks foreign/incomplete refusal, pre-choice Offline refusal with no report,
+exact replay after key closure/Offline, current-versus-historical completion and
+body-free inspection. No caller DATA is passed as completion authority. This is
+focused original single-Call implementation verification; local settlement,
+report delivery, reply/ACK, nonpublishable execution, multi-Call aggregation and
+composed cancellation/controller/full qualification remain separate work.
+
+Reproduce with current pinned inputs/RAM admission, optimized Rust (`--release`),
+`-j 1` and one test thread, using filter
 `original_mailbox_node_known_report_requires_completion_and_preserves_first_result`.
-It checks full-answer, omitted usage, reported-zero and prior-unknown cases;
-nonpublishable execution, multi-Call aggregation and full qualification remain later.
+The actual build took 1m53s and the test took 75.57s; these run observations are not a
+portable performance benchmark. The RAM guard consumes the actual command exit0
+and source/worker tests establish the product assertions. No generic diagnostic
+receipt, source0 or VM0 alone establishes original completion. Detailed scope and
+prior failures remain under PEER-COLLAB.4.4.6.5.3.1.2.2.2.
 
 ### Start through the original Node
 

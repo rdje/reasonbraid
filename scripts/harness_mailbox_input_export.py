@@ -1,4 +1,4 @@
-"""First original mailbox Call's eight readonly source leases; no source-use grant."""
+"""Original mailbox Call's eight readonly source leases; no source-use grant."""
 import array
 import os
 import selectors
@@ -9,6 +9,7 @@ import time
 from harness_guest_input_capsule import _PrivateOwner, encode_capsule, source_pin
 from harness_mailbox_producer_call import MailboxProducerCall
 from harness_mailbox_producer_inputs import _MailboxProducerPending
+from harness_mailbox_producer_inputs import _position, _closing
 import harness_private_store as store
 
 
@@ -75,28 +76,31 @@ class MailboxInputExport(_PrivateOwner):
             return self._published
 
     def close(self):
-        with self._lock:
-            object.__setattr__(self, '_closed', True)
-            if self._active:
-                raise MailboxInputExportPending(self)
-            if not self._finished:
-                errors = []
-                if self._channel is not None:
-                    # End each direction separately, without closing the borrowed
-                    # descriptor. Root startup still owns its actual native close.
-                    for how in (socket.SHUT_WR, socket.SHUT_RD):
-                        try:
-                            self._channel.shutdown(how)
-                        except OSError:
-                            pass  # Already ended/not connected, no native FD close.
-                        except BaseException as error:
-                            errors.append(error)
-                if errors:
-                    object.__setattr__(self, '_close_error', errors[0] if len(errors) == 1 else
-                                       BaseExceptionGroup('mailbox source bridge stop failures', errors))
-                object.__setattr__(self, '_finished', True)
-            if self._close_error is not None:
-                raise self._close_error
+        with _closing(self._call._staged._producer) as closed_by_root:
+            if closed_by_root:
+                return
+            with self._lock:
+                object.__setattr__(self, '_closed', True)
+                if self._active:
+                    raise MailboxInputExportPending(self)
+                if not self._finished:
+                    errors = []
+                    if self._channel is not None:
+                        # End each direction separately, without closing the borrowed
+                        # descriptor. Root startup still owns its actual native close.
+                        for how in (socket.SHUT_WR, socket.SHUT_RD):
+                            try:
+                                self._channel.shutdown(how)
+                            except OSError:
+                                pass  # Already ended/not connected, no native FD close.
+                            except BaseException as error:
+                                errors.append(error)
+                    if errors:
+                        object.__setattr__(self, '_close_error', errors[0] if len(errors) == 1 else
+                                           BaseExceptionGroup('mailbox source bridge stop failures', errors))
+                    object.__setattr__(self, '_finished', True)
+                if self._close_error is not None:
+                    raise self._close_error
 
     def __repr__(self):
         return '<MailboxInputExport original eight readonly leases; no source use permit>'
@@ -124,7 +128,8 @@ def _export(call):
         # Retain only the canonical original root bridge before validation, so
         # early refusal can wake its peer without trusting a changed Call field.
         slots = startup._root._slots
-        object.__setattr__(owner, '_channel', slots[0]._bridge if slots else None)
+        index = _position(state, call._staged._producer)
+        object.__setattr__(owner, '_channel', slots[index]._bridge if index < len(slots) else None)
         call.check_preparation()
         if not call._published:
             raise store.Refused('actual original Call publication required before source export')

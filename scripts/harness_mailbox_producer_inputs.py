@@ -1,4 +1,5 @@
 """Original mailbox producer input/FIFO and raw frame custody; no Call or use grant."""
+from contextlib import contextmanager
 import fcntl
 import io
 import os
@@ -14,6 +15,41 @@ from harness_mailbox_provider import MAX_REQUEST_BYTES
 
 def _close_reader(handle):
     handle.close()
+
+
+def _position(state, owner):
+    """Derive only from the actual retained original chain, never caller DATA."""
+    rows = state.producers
+    if (not 1 <= len(rows) <= 8 or state.producer is not rows[0]
+            or any(type(row) is not MailboxProducerInputs or row._state_ref() is not state
+                   or row._deadline != state.deadline for row in rows)):
+        raise store.Refused('actual original mailbox producer chain required')
+    for index, row in enumerate(rows):
+        previous = rows[index-1]._staged if index else None
+        if (row._previous is not (previous._call if previous is not None else None)
+                or index and (previous is None or previous._call is None)):
+            raise store.Refused('same retained original mailbox predecessor required')
+    for index, row in enumerate(rows):
+        if row is owner:
+            return index
+    raise store.Refused('same original mailbox producer inputs required')
+
+
+@contextmanager
+def _closing(producer):
+    """Close in root order; a later active owner retains every predecessor."""
+    state = producer._state_ref()
+    if state is None:
+        yield False
+        return
+    state.stop.set()  # Cancel before waiting for another source inspection.
+    with state.lock:
+        index = _position(state, producer)
+        if any(not later._finished for later in state.producers[index+1:]):
+            state.close()  # Pending propagates before any predecessor retires.
+            yield True
+        else:
+            yield False
 
 
 class _MailboxProducerPending(RuntimeError):
@@ -47,7 +83,7 @@ class MailboxProducerInputs(_PrivateOwner):
     """
     __slots__ = ('_state_ref', '_lock', '_reader', '_file', '_prepared', '_closed',
                  '_deadline', '_primary', '_errors', '_stop', '_reading',
-                 '_read_attempted', '_request', '_finished', '_staged', '_close_error')
+                 '_read_attempted', '_request', '_finished', '_staged', '_close_error', '_previous')
 
     def __init__(self):
         raise TypeError('original mailbox producer preparation required')
@@ -59,8 +95,9 @@ class MailboxProducerInputs(_PrivateOwner):
         state = self._state_ref()
         startup = state.startup() if state is not None else None
         if (state is None or startup is None or startup._sources is not state
-                or state.producer is not self or self._deadline != state.deadline):
+                or self._deadline != state.deadline):
             raise store.Refused('same original mailbox producer inputs required')
+        _position(state, self)
         return state
 
     def _check_files(self, state):
@@ -125,7 +162,7 @@ class MailboxProducerInputs(_PrivateOwner):
             return self._request
 
     def prepare_request(self):
-        """Once stage the actual retained first request and selected certificate."""
+        """Once stage this actual retained request and selected certificate."""
         from harness_mailbox_producer_request import _prepare
         return _prepare(self)
 
@@ -135,7 +172,7 @@ class MailboxProducerInputs(_PrivateOwner):
             return self._staged if self._staged is not None and self._staged._complete else None
 
     def read_request(self):
-        """Once read the first original RBINF1 frame, accepting no bytes or cut.
+        """Once read this original RBINF1 frame, accepting no bytes or cut.
 
         The actual caller retains and joins its reading thread. Close cancels
         without waiting under root locks, and refuses retirement while this
@@ -150,7 +187,7 @@ class MailboxProducerInputs(_PrivateOwner):
         try:
             with state.lock, self._lock:
                 if self._read_attempted:
-                    raise store.Refused('original mailbox first request already claimed')
+                    raise store.Refused('original mailbox request already claimed')
                 claimed = True
                 object.__setattr__(self, '_read_attempted', True)
                 object.__setattr__(self, '_reading', True)  # Before checks/native I/O.
@@ -191,39 +228,77 @@ class MailboxProducerInputs(_PrivateOwner):
 
     def close(self):
         """Retire the one reader exactly once; preserve any original close error."""
-        self._stop.set()
-        with self._lock:
-            object.__setattr__(self, '_closed', True)
-            if self._reading:
-                raise MailboxProducerReadPending(self)
-            if self._staged is not None:
-                try:
-                    self._staged.close()
-                except _MailboxProducerPending:
-                    raise
-                except BaseException as error:
-                    if not any(prior is error for prior in self._errors):
+        with _closing(self) as closed_by_root:
+            if closed_by_root:
+                return
+            self._stop.set()
+            with self._lock:
+                object.__setattr__(self, '_closed', True)
+                if self._reading:
+                    raise MailboxProducerReadPending(self)
+                if self._staged is not None:
+                    try:
+                        self._staged.close()
+                    except _MailboxProducerPending:
+                        raise
+                    except BaseException as error:
+                        if not any(prior is error for prior in self._errors):
+                            self._errors.append(error)
+                handle = self._file
+                object.__setattr__(self, '_file', None)
+                object.__setattr__(self, '_reader', -1)  # Never retry an ambiguously closed number.
+                if handle is not None:
+                    try:
+                        _close_reader(handle)
+                    except BaseException as error:
                         self._errors.append(error)
-            handle = self._file
-            object.__setattr__(self, '_file', None)
-            object.__setattr__(self, '_reader', -1)  # Never retry an ambiguously closed number.
-            if handle is not None:
-                try:
-                    _close_reader(handle)
-                except BaseException as error:
-                    self._errors.append(error)
-            object.__setattr__(self, '_finished', True)
-            if self._errors:
-                if self._close_error is None:
-                    object.__setattr__(self, '_close_error', self._errors[0] if len(self._errors) == 1 else
-                                       BaseExceptionGroup('mailbox producer input close failures', self._errors))
-                raise self._close_error
+                object.__setattr__(self, '_finished', True)
+                if self._errors:
+                    if self._close_error is None:
+                        object.__setattr__(self, '_close_error', self._errors[0] if len(self._errors) == 1 else
+                                           BaseExceptionGroup('mailbox producer input close failures', self._errors))
+                    raise self._close_error
 
     def __repr__(self):
         return '<MailboxProducerInputs original input/FIFO; no Call or use permit>'
 
 
-def _prepare(source):
+def _check_previous(state, call):
+    from harness_mailbox_producer_call import MailboxProducerCall
+    from harness_mailbox_producer_response import MailboxProducerReply, MailboxProducerDelivery
+    if type(call) is not MailboxProducerCall or call._state() is not state:
+        raise store.Refused('actual original mailbox predecessor Call required')
+    startup = state.startup()
+    # Historical write DATA alone never grants a next request: require the
+    # actual live original chain, current files/slot/cut and private owners.
+    call.check_preparation()
+    previous = call._staged._producer
+    if (state.producers[-1] is not previous or len(state.producers) >= len(startup._root._slots)
+            or len(state.producers) >= 8):
+        raise store.Refused('next original mailbox request capacity unavailable')
+    with call._lock:
+        reply, delivery = call._response, call._response_delivery
+        if (call._binding or call._publishing or call._response_active or call._delivery_active
+                or type(reply) is not MailboxProducerReply or type(delivery) is not MailboxProducerDelivery
+                or delivery._vm is not state.vm or delivery._fifo is not state.vm._fifos[0]):
+            raise store.Refused('actual original delivered mailbox reply required')
+        delivery.require_original(call, reply)
+    call.check_preparation()
+
+
+def _prepare_after(call):
+    from harness_mailbox_coordinator import _require_invoker
+    from harness_mailbox_producer_call import MailboxProducerCall
+    from harness_mailbox_sources import MailboxProfileSources
+    if type(call) is not MailboxProducerCall:
+        raise store.Refused('actual original mailbox predecessor Call required')
+    state = call._state()
+    startup = state.startup()
+    _require_invoker(startup, caller=True)
+    return _prepare(MailboxProfileSources._alias(startup, state), _predecessor=call)
+
+
+def _prepare(source, *, _predecessor=None):
     from harness_mailbox_sources import MailboxProfileSources
     if type(source) is not MailboxProfileSources:
         raise store.Refused('original mailbox profile sources required')
@@ -237,14 +312,20 @@ def _prepare(source):
                         ('_deadline', state.deadline), ('_primary', None), ('_errors', []),
                         ('_stop', threading.Event()), ('_reading', False),
                         ('_read_attempted', False), ('_request', None), ('_finished', False),
-                        ('_staged', None), ('_close_error', None)):
+                        ('_staged', None), ('_close_error', None), ('_previous', _predecessor)):
         object.__setattr__(owner, name, value)
     with state.lock:
+        from harness_mailbox_coordinator import _require_invoker
+        _require_invoker(startup, caller=True)
         if state.first_call is not None and state.first_call.active is not threading.current_thread():
             raise store.Refused('original first-Call controller owns producer preparation')
-        if state.producer is not None:
+        if _predecessor is None and state.producer is not None:
             raise store.Refused('original mailbox producer inputs already claimed')
-        state.producer = owner  # Before checks/open: root owns failed factories too.
+        if _predecessor is None:
+            state.producer = owner
+        else:
+            _check_previous(state, _predecessor)
+        state.producers.append(owner)  # Before checks/open: failures remain owned too.
         try:
             state.guard()
             state.check()
@@ -265,6 +346,8 @@ def _prepare(source):
         except BaseException as initial:
             if state.primary is None:
                 state.primary = initial
+            if _predecessor is not None:
+                state.stop.set()
             object.__setattr__(owner, '_primary', initial)
             object.__setattr__(owner, '_prepared', False)
             try:

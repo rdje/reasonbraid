@@ -35,6 +35,7 @@ class _ProfileSources:
         self.runtime = self.provider = self.certificate = self.certificate_directory = None
         self.artifacts = self.boot = self.work = self.marker = self.vm = None
         self.producer = None
+        self.producers = []
         self.execution_attempted = False
         self.execution_active = self.execution_result = None
         self.execution_job = None
@@ -67,8 +68,9 @@ class _ProfileSources:
         if self.work_attempted:
             from harness_mailbox_work import _check_work
             _check_work(self)
-        if self.producer is not None and self.producer._prepared and not self.producer._closed:
-            self.producer._check_files(self)
+        for producer in self.producers:
+            if producer._prepared and not producer._closed:
+                producer._check_files(self)
 
     def remember_close(self, error):
         if not any(prior is error for prior in self.errors):
@@ -103,10 +105,10 @@ class _ProfileSources:
                 if startup is not None and startup._parent is not None:
                     from harness_mailbox_parent import _require_retired as parent_retired
                     parent_retired(startup)
-                if self.producer is not None:
+                for producer in reversed(self.producers):
                     from harness_mailbox_producer_inputs import _MailboxProducerPending
                     try:
-                        self.producer.close()
+                        producer.close()
                     except _MailboxProducerPending:
                         # No wait under state.lock: read completion rechecks this
                         # same lock. Keep all outer scopes until explicit retry.

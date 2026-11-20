@@ -1,4 +1,4 @@
-"""First original mailbox slot/Call and native metadata publication; no source grant."""
+"""Original ordered mailbox slot/Call and native publication; no source grant."""
 import hashlib
 import selectors
 import threading
@@ -9,6 +9,7 @@ from harness_guest_input_capsule import _PrivateOwner
 from harness_inference_broker import strict_json
 from harness_mailbox_call_wire import MailboxCallData
 from harness_mailbox_producer_inputs import _MailboxProducerPending
+from harness_mailbox_producer_inputs import _position, _closing
 from harness_mailbox_producer_request import MailboxProducerRequest
 from harness_mailbox_request_inputs import MailboxValidatedRequest
 import harness_private_store as store
@@ -20,7 +21,7 @@ class MailboxProducerCallPending(_MailboxProducerPending):
 
 
 class MailboxProducerCall(_PrivateOwner):
-    """Root-retained first original slot/reply/request, never Node authority.
+    """Root-retained original slot/reply/request, never Node authority.
 
     The original caller owns and joins any thread it starts. Native send success
     records complete local metadata bytes only, not an original Node receive,
@@ -43,7 +44,7 @@ class MailboxProducerCall(_PrivateOwner):
         state = self._state_ref()
         startup = state.startup() if state is not None else None
         if (state is None or startup is None or startup._sources is not state
-                or state.producer is None or state.producer._staged is not self._staged
+                or self._staged._state() is not state
                 or self._staged._call is not self or self._deadline != state.deadline):
             raise store.Refused('same original mailbox Call/root required')
         return state
@@ -58,11 +59,11 @@ class MailboxProducerCall(_PrivateOwner):
                 raise store.Refused('same original mailbox Call binding required')
             startup = state.startup()
             startup._root._require_claimed_slot(self._source_slot, self._labels.sequence)
-            if (self._source_slot is not startup._root._slots[0]
+            if (self._source_slot is not startup._root._slots[_position(state, self._staged._producer)]
                     or self._labels.scope_id != state.offer.scope_id
                     or self._labels.work != self._staged._work.relative
                     or self._labels.input_sha256 != hashlib.sha256(state.vm.input.data).hexdigest()):
-                raise store.Refused('actual first original mailbox slot/input required')
+                raise store.Refused('actual original mailbox slot/input required')
             self._reply_reader.check()
             self._request.check(state.provider)
 
@@ -138,6 +139,15 @@ class MailboxProducerCall(_PrivateOwner):
         from harness_mailbox_producer_response import _deliver
         return _deliver(self)
 
+    def prepare_next_inputs(self):
+        """Retain the next original request reader after actual reply delivery.
+
+        No supplied ordinal, request, source owner or renewed cut. All earlier
+        owners remain retained. This creates no Node admission or usage credit.
+        """
+        from harness_mailbox_producer_inputs import _prepare_after
+        return _prepare_after(self)
+
     @property
     def response_delivery(self):
         """Actual completed local write binding, never guest-consumption proof."""
@@ -146,7 +156,7 @@ class MailboxProducerCall(_PrivateOwner):
 
     def _remember_failure(self, state, initial):
         with state.lock:
-            for owner in (self, self._staged, state.producer):
+            for owner in (self, self._staged, self._staged._producer):
                 if owner._primary is None:
                     object.__setattr__(owner, '_primary', initial)
             if state.primary is None:
@@ -225,23 +235,26 @@ class MailboxProducerCall(_PrivateOwner):
                     self._failed_cleanup(state, initial)
 
     def close(self):
-        with self._lock:
-            object.__setattr__(self, '_closed', True)
-            if self._binding or self._publishing or self._response_active or self._delivery_active:
-                raise MailboxProducerCallPending(self)
-            if self._input_export is not None:
-                try:
-                    self._input_export.close()
-                except _MailboxProducerPending:
-                    raise
-                except BaseException:
-                    object.__setattr__(self, '_finished', True)
-                    raise
-            # Slot/reply/control are borrowed from actual startup, not closed here.
-            object.__setattr__(self, '_finished', True)
+        with _closing(self._staged._producer) as closed_by_root:
+            if closed_by_root:
+                return
+            with self._lock:
+                object.__setattr__(self, '_closed', True)
+                if self._binding or self._publishing or self._response_active or self._delivery_active:
+                    raise MailboxProducerCallPending(self)
+                if self._input_export is not None:
+                    try:
+                        self._input_export.close()
+                    except _MailboxProducerPending:
+                        raise
+                    except BaseException:
+                        object.__setattr__(self, '_finished', True)
+                        raise
+                # Slot/reply/control are borrowed from actual startup, not closed here.
+                object.__setattr__(self, '_finished', True)
 
     def __repr__(self):
-        return '<MailboxProducerCall original first slot/request; no Node or use permit>'
+        return '<MailboxProducerCall original slot/request; no Node or use permit>'
 
 
 def _prepare(staged):
@@ -262,12 +275,12 @@ def _prepare(staged):
         object.__setattr__(owner, name, value)
     with state.lock:
         if staged._call is not None:
-            raise store.Refused('original first mailbox Call already claimed')
+            raise store.Refused('original mailbox Call already claimed')
         try:
             object.__setattr__(staged, '_call', owner)
             object.__setattr__(owner, '_binding', True)
             owner._guard(state)
-            candidate = startup._root._slots[0]  # Actual first slot, never a caller ordinal.
+            candidate = startup._root._slots[_position(state, staged._producer)]
             slot = startup._root.claim_slot(candidate.sequence)
             if slot is not candidate:
                 raise store.Refused('actual original mailbox source slot required')

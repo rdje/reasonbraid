@@ -10,6 +10,7 @@ from harness_guest_reply_pipe import GuestReplyReader
 from harness_inference_broker import response_frame
 from harness_mailbox_input_export import MailboxInputExport, _sources, _pins
 from harness_mailbox_producer_call import MailboxProducerCall
+from harness_mailbox_producer_inputs import _position
 from harness_mailbox_work import _check_work
 import harness_mailbox_source_messages as wire
 import harness_private_store as store
@@ -94,7 +95,7 @@ def _operation(call, attempted, active):
 def _live(call, state, cut):
     state.guard()
     if (call._state() is not state or call._closed or not call._complete
-            or state.producer._closed or call._staged._closed):
+            or call._staged._producer._closed or call._staged._closed):
         raise store.Refused('current original mailbox response owners required')
     _preparation_guard(cut, state.signal.is_set)
 
@@ -120,7 +121,7 @@ def _check(call, state, cut, *, full=True):
         startup._root._require_claimed_slot(call._source_slot, call.data.sequence)
         call._reply_reader.check()
         channel = exported._channel
-        if (call._source_slot is not startup._root._slots[0]
+        if (call._source_slot is not startup._root._slots[_position(state, call._staged._producer)]
                 or call._reply_reader is not call._source_slot._reply
                 or call._request._call is not call.data
                 or call._request.profile is not state.provider

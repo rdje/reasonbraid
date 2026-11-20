@@ -423,6 +423,25 @@ only the selected single-Call host scope. Ordered Calls, independent channel8
 preparation/drain, signed service effects and full feature qualification remain
 separate; no terminal row or report DATA supplies the next Call's authority.
 
+## Ordered local request custody
+
+The actual Python producer can retain a successor through
+`call.prepare_next_inputs()` after its original private reply and local guest
+write. The root derives the next slot from its actual retained request chain,
+keeps all predecessors and preserves the first cutoff. Direct predecessor close
+follows root order and remains pending while later I/O borrows source files.
+This supplies local custody, with no Node reservation, paid admission, source
+completion, known charge or release. See
+[the ordered request example](messages.md#prepare-the-next-original-request).
+
+The automatic controller and aggregate lifecycle remain separate work; current
+lifecycle publication refuses multiple producers. Existing first-Call accounting
+and unknown full holds are unchanged. PEER-COLLAB.4.4.6.4.2.3.2.1 owns focused
+native-pipe controls, with child2 integration and child3 actual Native multi-Call
+verification still pending. Earlier composed Native results apply to their
+recorded worker inputs; these changed worker sources have no renewed Native
+qualification yet. Schema18/public8/7 and prepared9 activation are unchanged.
+
 ## Prepared local mailbox budget ledger
 
 Schema15 adds `mailbox_local_roots`, `mailbox_local_holds` and a nullable local

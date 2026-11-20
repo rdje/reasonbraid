@@ -1935,12 +1935,15 @@ Use the same pinned inputs and serial optimized command as the startup control,
 with filter `original_mailbox_node_controller_delivers_its_frozen_original_report`.
 The selected test passes both cases in43.68s after a2m21s build; these are
 observations, not benchmarks. PEER-COLLAB.4.4.6.5.4 owns this focused result.
-The current rerun after unused-host implementation also passes both cases under
-PEER-COLLAB.4.4.6.3.3.2.2. The selected single-Call host scope is complete with
-focused prepared-grammar and actual bounded HTTP compatibility checks under
-PEER-COLLAB.4.4.6.6.1: prepared9 refuses legacy versions and retains its finite
-strict exchange boundaries. This does not enable another Call; ordered next-Call
-factories remain pending, with the same original owners and first cutoff required.
+The rerun after unused-host implementation passes both cases under
+PEER-COLLAB.4.4.6.3.3.2.2, against those earlier worker inputs. Focused prepared
+grammar and bounded HTTP compatibility also pass under PEER-COLLAB.4.4.6.6.1:
+prepared9 refuses legacy versions and retains its finite strict boundaries.
+Ordered request factories now retain local custody as described below. Their
+automatic controller loop and aggregate completion remain pending, with the same
+original owners and first cutoff required. Current changed-worker Native
+verification is owned by PEER-COLLAB.4.4.6.4.2.3.2.3 after that implementation;
+the earlier pass does not qualify those changed inputs.
 
 Its report responder is loopback: signed-service reply/quota/central settlement/
 input ACK, real-provider, ordered multi-Call, complete feature and rollout
@@ -5893,8 +5896,9 @@ malformed/oversize header, cancellation or expiry publishes no data and spends
 the claim. No caller supplies bytes, descriptors, deadline, scope or sequence.
 `request_data` is `None` until success and retains complete bytes after close.
 Those bytes are an observation, not a constructor for original Call custody.
-Subsequent per-call ordering remains with the future original Call controller;
-this first-request operation cannot be reset or retried.
+Subsequent frames require separate ordered readers described below; this
+first-request operation cannot be reset or retried. Automatic ordered controller
+execution remains a later integration slice.
 
 The caller owns and joins any thread it starts for this read. Close cancels
 without waiting under root locks. While a read is active, producer/source close
@@ -6222,6 +6226,65 @@ drain. Small controlled producer boot/runtime pins and synthetic reply bytes run
 no VM/firmware/SDK, Node/SQL grant, source POST or paid call. The default fixed
 main now uses the fixed coordinator below; original runtime/Node qualification
 and public selection remain separately owned.
+
+#### Prepare the next original request
+
+After the actual original Call has consumed its complete private reply and
+finished the local guest FIFO write, its no-argument factory can retain the next
+request reader:
+
+```python
+reply = call.receive_response()
+call.deliver_response()
+next_producer = call.prepare_next_inputs()  # No ordinal, bytes, path or deadline.
+raw_data = next_producer.read_request()     # Reads the next actual guest frame.
+next_request = next_producer.prepare_request()
+next_call = next_request.prepare_call()
+assert next_call.data.sequence == call.data.sequence + 1
+next_call.publish()
+next_call.export_inputs()
+# The actual Node still performs its own current per-Call admission and cleanup.
+# Retain the original startup and join every caller-owned I/O thread.
+```
+
+The factory holds the original source lock and requires the actual last retained
+producer, staged request and Call. It checks live original profiles/files/slot,
+first cutoff, coordinator ownership and absence of active prior I/O. Its private
+reply and delivery must belong to that exact Call and the original VM/FIFO.
+Historical delivery DATA, a published flag or copied labels alone supplies no
+next request. The original pool supplies the next slot; the caller cannot skip,
+reuse or choose an ordinal. Capacity is bounded by the actual pool, at most eight.
+An earlier alias cannot create another reader after its successor is retained.
+
+Each reader has separate immutable read/stage/Call claims. The root retains every
+completed or failed predecessor; the original source's
+`retained_producer_inputs()` still returns its first owner. A new factory is
+retained before native reader acquisition. A failure after that claim stops work
+and remains spent; it cannot reset an earlier reader or replace an original
+request. Each request gets separate exclusive private work, exact request and
+certificate guards, source-slot/reply binding and unchanged inherited cutoff.
+
+Closing any earlier reader, staged request, Call or source export cancels before
+waiting for the root lock and follows root order. A later active scope reports
+its actual pending owner before predecessor files retire. The caller joins that
+scope, then retries cleanup of the same owners. Root cleanup visits successors
+first and never waits for native joins under its locks. All prior replies and
+bindings remain historical DATA, supplying no renewed work or accounting credit.
+
+The focused controls cover two distinct requests, the actual eight-slot limit,
+wrong delivery, current-file/cut refusal, a failed next factory, canceled reads
+and direct predecessor close through all four interfaces. They use native pipes,
+received eight-file capsules and small controlled runtime pins, with no actual
+VM/SDK/Node/provider qualification. The original full-input first-Call flow has
+its separate compatibility control. PEER-COLLAB.4.4.6.4.2.3.2.1 owns this custody
+slice. The automatic worker still runs its one-Call controller; ordered
+controller/Node integration and aggregate lifecycle are child2, selected Native
+multi-Call verification child3. Until aggregate handling is implemented, lifecycle
+publication refuses multiple retained producers rather than describing only the
+first Call as complete. No new ledger charge, release or producer permission is
+created by these Python objects.
+
+#### Retain the original VM job
 
 The profile-source owner now provides a retained VM thread job for the original
 coordinator:

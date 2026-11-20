@@ -38817,7 +38817,91 @@ silently promoted.
                   only shared serial-startup hash reviewed, no qualification
                   renewal or attribution to historical unknown failures.
               - ID: `PEER-COLLAB.4.4.6.4.2.3.2`
-                Status: `pending`
+                Status: `active`
+                Activation: R1470 selected single-Call host6.6 complete, clean
+                  08533eaf/all27 hooks0/130s/brief0/untracked. Actual original
+                  completion/accounting3.3 and execution4.3 prerequisites covered.
+                Decomposition: .1 ordered retained producer/request/Call factories
+                  and actual two/eight-slot focused native-pipe controls; .2
+                  automatic original controller loop and aggregate lifecycle/
+                  actual Node per-Call integration; .3 selected affected Native
+                  multi-Call verification only after feature implementation.
+                  Keep broad9 and historical/secondary maintenance deferred.
+                - ID: `PEER-COLLAB.4.4.6.4.2.3.2.1`
+                  Status: `done`
+                  Owner: repo-local engineering; REASONBRAID-REPAIR-1471 before code.
+                  Goal: retain every original request/staging/Call owner, derive
+                    next slot from actual original predecessor and retained
+                    response delivery, expose no caller ordinal/bytes/new cut.
+                    Failed factories remain owned and poisoned; original first
+                    path/cleanup stay compatible. No automatic multi-Call claim.
+                  Plan: recover exact producer/request/Call/response/root-close/
+                    lifecycle contracts and focused fixtures/book first. Separate
+                    per-request immutable custody from singleton first pointer,
+                    preserving every actual failed or completed owner through
+                    root close. Next factory must use actual original delivered
+                    reply and live current guards, never published/phase/DATA.
+                    Keep final lifecycle conservative until child2 aggregates.
+                  Investigation: first two-request control1/7.357s reached
+                    response delivery after its5s fixture offer expired; guard
+                    correctly refused. Use an initial finite30s fixture offer
+                    for ordered controls (protocol maximum), keep5s actual-cut
+                    refusal separate, preserve immutable inherited cuts and all
+                    product guards. Reduce redundant intermediate alias rechecks,
+                    retain final actual prior-owner checks; rerun before claims.
+                  Implementation: root-retained ordered producer list,
+                    immutable original reader/staged/Call edges and derived slot;
+                    next factory checks actual delivered reply/VM/FIFO/current
+                    original chain under root lock. Reverse cleanup retains all
+                    outer scopes on pending; original first pointer unchanged.
+                    Lifecycle refuses multiple producers until aggregate child2.
+                    Initial two-control0/2.423s with initial30s fixture; first
+                    seven-control bank0/24.070s, expanded final result below.
+                  Defect(P1, fixed here): initial ordered list preserved files for
+                    root close, but direct earlier producer/request/Call close
+                    could retire predecessor guards while later native I/O lived.
+                    Reproduce with actual second-reader paused in native select,
+                    then close first producer; expected pending second owner and
+                    every prior FD held. Add control before repair; route ancestor
+                    close through root until all later owners retire, preserve
+                    ordinary final cleanup/errors and no native waits under locks.
+                    Actual RED1/1.747s after test-finally cancellation/join
+                    correction (initial RED1/3.651s also hit cleanup pending).
+                    Root-order closing context repairs inputs/staged/Call/export
+                    entries before component locks; source close proceeds reverse
+                    only after later scopes retire. Six targeted prior-close/
+                    canceled-read/two-request controls0/10.078s, explicit FD
+                    custody/thread joins/no leftovers. Final11 bank0/28.347s
+                    and original first-flow0/2.458s consumed after final close
+                    order/cancellation change; no source edits after passes.
+                  Acceptance: actual distinct native FIFO requests, original
+                    response/slot bindings, two then capacity8; prior aliases,
+                    failed/current/canceled/expired/foreign/limit refusal and
+                    complete cleanup. Small affected controls per slice; current
+                    source-review decisions before commit, no pin changes.
+                  Verification: final11 original native-pipe controls0/28.347s;
+                    final existing first-flow selected control0/2.458s, full
+                    413136 input/eight leases/actual diagnostic child and peer
+                    joins/no leftovers. All complete logs consumed, no job or
+                    source edit after pass. Exact mailbox worker107/seven input
+                    deltas, namespace/contracts/instruments unchanged; newR1471
+                    review. Guest533/R1468 and source-worker50/R1455 unchanged.
+                    Actual current worker Native proof remains child3, no renewal
+                    from historical R1469. Single canonical record below.
+                  Commit: REASONBRAID-REPAIR-1471 (this slice).
+                - ID: `PEER-COLLAB.4.4.6.4.2.3.2.2`
+                  Status: `pending`
+                  Goal: automatic original ordered request/controller loop and
+                    aggregate lifecycle with actual Node per-Call accounting;
+                    retain VM/thread/cut/first error, never infer next from flags.
+                  Acceptance: focused normal multi-request flow and terminal/
+                    failure/cleanup; exact aggregate counts and unknown holds.
+                - ID: `PEER-COLLAB.4.4.6.4.2.3.2.3`
+                  Status: `pending`
+                  Goal: selected original Native multi-Call proof after complete
+                    ordered feature implementation; fix failures here, full9 later.
+                  Acceptance: actual two distinct requests/slots/source results,
+                    current/refusal/cancel/once-accounting and all original joins.
                 Dependency: actual predecessor completion/accounting3.3 and
                   original producer execution4.3; not a barrier to first-call
                   exporter4/consumer continuation. Own before eight-call feature
@@ -46089,7 +46173,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.2.3.2` | `pending` | R1470 selected single-Call host6.6 closes by current Native and focused prepared grammar/HTTP controls0. Actual completion/accounting3.3 and original execution4.3 prerequisites now covered. After normal commit/brief0/clean recover and decompose ordered next request/staging/slot/Call custody before source; retain all predecessors/no supplied ordinals/no phase refunds. Integration7/service8/full9 and maintenance remain separate. |
+| 1 | `PEER-COLLAB.4.4.6.4.2.3.2.2` | `pending` | R1471 actual ordered request/Call custody and root-order predecessor close implemented; eleven native-pipe plus original first-flow controls0. After normal commit/brief0/clean recover/decompose automatic original controller loop, bounded aggregate lifecycle and actual Node per-Call integration. Native child3/full9 remain later; history/maintenance deferred. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -86269,3 +86353,16 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 - [x] **NO REGRESSION / ACTUAL HTTP** — Same canonical invocation with filter prepared_exchange_bounds_actual_http_and_only_creates_original_after_final_context_check returns0,1pass/353filtered/1.07s/build0.19s. Actual413166 original/full64KiB and22528 metadata, Content-Length/chunked excess before growth, strict headers/context/decoding, fixed status/redirect/truncation/timeout refusal, final replacement fence and opaque channel-family clone/foreign comparisons pass. Actual original can arise only from its successful exchange; every loopback listener is closed/joined. Full log/actual child0/completed/reaped receipt consumed at target/mailbox-compat-r1470/http-8i0voijl/, end2026-11-20T18:22:40Z. No source edit or further Native run needed.
 - [x] **RAM / SOURCE** — Serial fresh admissions11.1100/10.2264GiB, one build/test worker,135/5 host samples/min7.2206/10.1977GiB/max used69.9141/57.5097%, pressure1/no rising90 stop. All child processes reaped. Observations/timings are not job peaks or benchmarks. Guest533 reviewR1468 and workersR1455 107/50 unchanged; no pin/instrument/paid guard change. Outputs/cache/temp/fixtures ignored/root-derived/same-volume, other repositories read-only/submodules opaque.
 - [x] **LOCKSTEP / NEXT** — Messages and node-journal record the selected host/compatibility scope and continuing ordered/service/full verification limits. Task/index/MEMORY close6.6 by dependency and select existing ordered next-Call4.2.3.2 after normal COMMIT/brief0/untracked/clean. Recover original producer/request/slot/response/controller interfaces and decompose before source; no reset of failed first factory or DATA-derived credit. Objective/layout/standard commands/qualification snapshot unchanged. Full PNT continues.
+
+
+## Change record — PEER-COLLAB.4.4.6.4.2.3.2.1
+
+- Change record: 2026-11-20 | REASONBRAID-REPAIR-1471 | Retain ordered original mailbox requests and derive each next Call slot
+- Behavior: Add call.prepare_next_inputs() with no caller ordinal/request/source/cut. Under the original source lock require the actual last retained producer/staged/Call, current original files/slot/cut/coordinator and its actual private reply/local delivery bound to the original VM/FIFO. Derive the next slot from a root-retained ordered chain bounded by the actual pool, at most8. Each reader/stage/Call claim remains immutable and failed factories remain owned/spent; original first-pointer inspection stays compatible. Actual predecessor close now cancels before root lock and follows reverse root order through readers/staging/Calls/exports, preserving all earlier files while later I/O is pending. Current lifecycle refuses multiple producers until aggregate implementation.
+- Limits: Local custody feature with native FIFO/pipe/source-lease controls and diagnostic first-flow compatibility. No automatic ordered worker loop, actual VM/SDK/Node/source POST/paid result or aggregate accounting/terminal credit qualification. Current automatic controller still handles one Call; child2 owns loop/aggregate/Node integration and child3 current selected Native multi-Call proof after feature implementation. R1469 Native evidence predates these changed worker inputs and is not renewed. No Rust/schema/public8/7/prepared9 activation change. Broad9/history/publication/secondary maintenance stay deferred.
+- Documentation: current
+- [x] **ROOT CAUSE (WHY + WHERE)** — Activate/decompose from clean08533eaf/R1470, all27 normal hooks0/130s/brief0/untracked. Read actual source/producer/read/stage/Call/export/response/slot/coordinator/lifecycle contracts, native controls and book. Singleton state.producer and fixed slot0 could not create a second immutable original request. Preserve the first pointer while root retains every producer and each staged owner retains its exact producer. Do not reset any spent component or derive authority from published/DATA flags. Owned P1 found during review: direct first-producer close could retire predecessor files while a later actual reader was paused. Actual RED1/1.747s at predecessor-red-cleanup.log proves missing MailboxProducerReadPending; initial RED1/3.651s also exposed the control's finally joining before stopping its reader. Correct test-finally stop ordering and reproduce clean before repair. All paths remain within this leaf; no historical incident attribution.
+- [x] **ADDRESSED (verified)** — python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_harness_mailbox_ordered_calls.py has exit code 0; actual output: Ran 11 tests in 28.347s / OK. Actual two distinct native requests and all8 slots get separate private work/body/Call/reply/export bindings; no ninth or skipped/earlier-alias factory. Publication/export or a received-only reply cannot create next; another actual Call delivery refuses; equal-byte replaced staged request and original-cut expiry refuse before claim. Actual next-reader acquisition failure remains retained/spent and stops work. Root close and direct predecessor inputs/staging/Call/export close each preserve all native predecessor descriptors and original VM/source scopes while the next reader is paused; pending carries that same next owner, canceled thread joins, historical replies persist and final cleanup leaves0 descriptors. Full log target/mailbox-ordered-r1471/ordered-final-close.log consumed. Earlier focused7/24.070s, repaired subset6/10.078s and intermediate11/29.782s are progression, not additional unique coverage. Initial two-control1/7.357s hit its fixture5s cutoff; ordered controls now choose a finite initial30s offer within the existing protocol maximum, retain that original cut, and keep separate actual5s expiry refusal. No product guard/timer was relaxed.
+- [x] **NO REGRESSION / ORIGINAL FLOW** — python3 -B scripts/project_env.py python3 -B scripts/run_python_tests.py scripts/tests/test_harness_mailbox_first_call.py -k native_guest_request_original_call has exit code 0; actual output: Ran 1 test in 2.458s / OK after final close change. Existing full413136-byte input, actual diagnostic guest/first original request/eight leases/exact reply, original VM-job and peer joins, completed/retired flow and no leftovers pass. Full log target/mailbox-ordered-r1471/first-call-final-close.log consumed. This controlled diagnostic uses small runtime pins and qualifies no actual VM/Node/provider. Final source has no edits after these passes. Initial normal commit blocked1 only at TASK-ACCEPTANCE because authored returns0 shorthand matched none of its portable tool signatures; clarify the actual exit code 0 and unittest output here, without changing the checker. The same normal hook reports all16 affected Python modules pass, including coordinator, first flow, export, lifecycle, ordered, producer Call/execution/inputs/read/request/response, sources, startup channel, work, worker and worker execution. SELF full bank0/110s and PROJECT0/409s; complete commit.log consumed. This is required affected commit checking, not full feature/CI qualification. Normal retry remains required.
+- [x] **SOURCE REVIEW / STORAGE** — Complete staged seven existing Python source diffs and new297-line authored control reviewed. Exact comparison against08533eaf/R1470 at ignored target/mailbox-ordered-r1471/source-review.json: mailbox worker107 inputs, exactly those seven changed, no additions/removals/namespace or other contract field changes; all instruments/literal contracts unchanged. New mailbox-worker reviewR1471; guest533/R1468 and source-worker50/R1455 byte-exact. No SDK/pin/paid guard change, no new native startup authority; current worker Native qualification pending child3. Tests are small serial processes with native pipes and controlled tiny images, not memory-intensive VM jobs or benchmarks. All children/threads reaped; no heavy job remains. Outputs/caches/fixtures/temp stay ignored, repository-derived and same-volume; submodules opaque/other repos read-only.
+- [x] **LOCKSTEP / NEXT** — Book adds ordered factory example, live provenance/capacity/immutable ownership/first failure and root-order cleanup semantics, explains original first getter and unchanged Node/accounting boundary. Correct earlier pending-factory prose and distinguish earlier Native evidence from current changed-worker qualification. Node-journal links the local custody example and keeps aggregate/charge/unknown limits explicit. Tree/index/MEMORY select pending child2 only after normal COMMIT/brief0/untracked/clean; recover automatic loop/aggregate/Node contracts and decompose before source. Parent remains active; objective/layout/standard commands/qualification snapshot unchanged. Full PNT continues.

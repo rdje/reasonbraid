@@ -84,6 +84,8 @@ def _owners(owner):
     source = MailboxProfileSources._alias(root, root._sources)
     state = source._state
     with state.lock:
+        if len(state.producers) > 1:
+            raise store.Refused('ordered mailbox lifecycle aggregation remains unavailable')
         flow, job, answer = state.first_call, state.execution_job, state.answer
         if flow is not None:
             from harness_mailbox_first_call import _require_retired

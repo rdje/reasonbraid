@@ -1642,6 +1642,60 @@ refusal, a canceled blocked report write, immutable retry, full retained holds
 and refusal of further startup. It does not qualify complete host execution or
 the broader mailbox feature.
 
+### Record a never-started attached host
+
+`Node::record_mailbox_host_unused(host, reason)` resolves an actual attached host
+that never returned a local dispatch intent. The caller supplies only that host
+and a closed `MailboxBeforeDispatchReason`, not a report, count, timestamp or
+completion flag.
+
+```rust
+let saved = node.record_mailbox_host_unused(
+    &host,
+    MailboxBeforeDispatchReason::RuntimeUnavailable,
+).await?;
+// A named ordinary refusal with explicit zero usage; local accounting committed.
+// saved remains DATA and supplies no additional credit or delivery authority.
+```
+
+The operation holds the same original mutex as local-intent/start/terminal
+selection. It verifies the actual runtime/original/hold/binding and strict
+Prepared history. The private lifecycle must be Attached or a canceled
+IntentClaimed; no startup or Call may have been registered. Startup and Call
+factories require the unconstructible local-intent handle, which can return only
+after Dispatched. Those actual birth rules establish non-use; an empty registry,
+phase, row, EOF or report DATA alone never does.
+
+Before a report write can wait, the original fixes its private Unused kind,
+reason, event, report and timestamp and closes further work. Its separate private
+host borrow reaches the same atomic pre-dispatch terminal/report/zero-settlement
+writer as never-hosted closure. Local `held`, `charged` and slot become zero for
+that attempt; full hold, admission and deadline remain immutable history. Offline
+retry preserves the first choice. A changed reason refuses; report or settlement
+failure rolls back the transaction, and an uncertain commit reconciles the same
+first settlement. The unknown entry point may retry this already frozen unused
+choice but cannot select a new zero result.
+
+Any possible Dispatch, a different terminal kind or public zero-report history
+returns UnusedUnavailable and earns no unused credit, even when registrations
+are empty. Dispatched work whose completion is unavailable uses original unknown
+reporting and retains its full hold. Joined known completion still requires its
+actual source/worker and native cleanup evidence. The unused path starts no
+native work and does not claim a cleanup join.
+
+Inspection records HostTerminalPending until the actual writer confirms, then
+HostClosedBeforeDispatch, distinct from HostCompleted. Reopening supplies checked
+accounting/history without a live host or a new proof.
+
+Two focused HTTP/SQLite controls pass: attached and canceled-Prepared intent,
+foreign runtime, report/settlement faults, canceled retry, Offline exact replay,
+zero accounting/full history and unchanged cutoff. They also refuse possible
+Dispatch and public DATA, preserve original unknown full holds and leave all
+startup/Call registrations absent. PEER-COLLAB.4.4.6.3.3.2.1 owns implementation;
+affected Native known/unknown composition remains pending child2 after this
+feature commit. No full feature, service reply/ACK or rollout qualification is
+implied. Report transport remains the separate fixed outbox API.
+
 ### Retain a known single-Call host outcome
 
 After the same original consumer has accepted its actual source completion and
@@ -7124,8 +7178,8 @@ reports keep full holds; absent or conflicting settlement history is not repaire
 A no-hold closure checks that no hold or accounting marker appeared behind it.
 
 This known-unused path requires that the actual original never acquired a host.
-Any attached host still returns HostOwned; its unused lifecycle is separate work
-under PEER-COLLAB.4.4.6.3.3.2. Possible dispatch and recovery unknown retain all
+Any attached host still returns HostOwned; use the separate actual-host
+`record_mailbox_host_unused` operation described earlier while it remains eligible. Possible dispatch and recovery unknown retain all
 applicable holds. Actual joined known completion and fixed report delivery have
 their separate interfaces described earlier.
 
@@ -7171,6 +7225,7 @@ match observed.live {
 | HostAttached | The actual original slot retains its one host context; this grants no producer permission. |
 | HostTerminalPending | The host fixed its first terminal report and closed startup; its writer has not confirmed the report. |
 | HostOutcomeUnknown | The original host writer confirmed its immutable unknown report; full holds remain reserved. |
+| HostClosedBeforeDispatch | Actual retained host's unused writer confirmed its first named refusal and zero local settlement; no Native join is implied. |
 | HostCompleted | Original completion and native root joins preceded the confirmed known report and local settlement; unknown dimensions remain held, measured dimensions are charged, and the local slot is released. |
 
 `history` is Unrecorded or Command with the original request ID and optional

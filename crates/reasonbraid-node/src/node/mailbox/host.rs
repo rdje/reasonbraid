@@ -35,7 +35,7 @@ pub(super) mod terminal;
 pub(super) use terminal::assert_known_write_retry;
 #[cfg(test)]
 pub(super) use terminal::assert_unknown_report;
-pub(crate) use terminal::JoinedMailboxCompletion;
+pub(crate) use terminal::{JoinedMailboxCompletion, NeverStartedMailboxHost};
 mod calls;
 pub use calls::{MailboxHostCallLocalIntent, MailboxHostCallPhase, PendingMailboxHostCall};
 mod startup;
@@ -299,6 +299,7 @@ pub enum MailboxHostError {
     AlreadyAttached,
     LocalIntentClaimed,
     DispatchUnconfirmed,
+    UnusedUnavailable,
     CallCapacity,
     CallConflict,
     ExecutionClaimed,
@@ -393,6 +394,9 @@ impl std::fmt::Display for MailboxHostError {
             Self::AlreadyAttached => "mailbox original already has actual host custody",
             Self::LocalIntentClaimed => "mailbox host local intent is already claimed",
             Self::DispatchUnconfirmed => "mailbox host possible dispatch is not confirmed",
+            Self::UnusedUnavailable => {
+                "known-unused reporting is unavailable for this mailbox host"
+            }
             Self::CallCapacity => "mailbox host original call capacity is retained or exhausted",
             Self::CallConflict => "mailbox host original call lifecycle conflicts",
             Self::ExecutionClaimed => "mailbox original execution publication is already claimed",

@@ -16,6 +16,7 @@ pub enum MailboxLiveStage {
     HostTerminalPending,
     HostOutcomeUnknown,
     HostCompleted,
+    HostClosedBeforeDispatch,
 }
 
 /// Checked body-free historical DATA, including expiry and possible dispatch.
@@ -151,6 +152,8 @@ impl Node {
                             attempt.status
                                 == if intent.is_unknown() {
                                     ProviderAttemptState::OutcomeUnknown
+                                } else if intent.is_unused() {
+                                    ProviderAttemptState::FailedBeforeDispatch
                                 } else {
                                     ProviderAttemptState::Completed
                                 }
@@ -160,6 +163,8 @@ impl Node {
                     }
                     if intent.is_unknown() {
                         MailboxLiveStage::HostOutcomeUnknown
+                    } else if intent.is_unused() {
+                        MailboxLiveStage::HostClosedBeforeDispatch
                     } else {
                         MailboxLiveStage::HostCompleted
                     }

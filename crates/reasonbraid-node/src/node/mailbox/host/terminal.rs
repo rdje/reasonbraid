@@ -7,6 +7,8 @@ use reasonbraid_core::{
 };
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
+mod unused;
+pub(crate) use unused::NeverStartedMailboxHost;
 
 /// A borrow created only after the retained known choice's native cleanup has
 /// joined. No public constructor, Clone, serde or DATA-to-proof conversion.
@@ -40,6 +42,14 @@ pub(in crate::node::mailbox) struct Intent {
     report: MailboxReport,
     at: DateTime<Utc>,
     recorded: bool,
+    kind: Kind,
+}
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Kind {
+    Unknown,
+    #[cfg(unix)]
+    Known,
+    Unused,
 }
 impl Intent {
     #[cfg(unix)]
@@ -53,6 +63,7 @@ impl Intent {
             report,
             at: Utc::now(),
             recorded: false,
+            kind: Kind::Known,
         }
     }
     pub(in crate::node::mailbox) fn is_recorded(&self) -> bool {
@@ -60,6 +71,9 @@ impl Intent {
     }
     pub(in crate::node::mailbox) fn is_unknown(&self) -> bool {
         matches!(self.report.outcome, MailboxOutcome::OutcomeUnknown { .. })
+    }
+    pub(in crate::node::mailbox) fn is_unused(&self) -> bool {
+        self.kind == Kind::Unused
     }
     pub(in crate::node::mailbox) fn matches_saved(&self, saved: &MailboxSavedReport) -> bool {
         saved.event_id == self.event
@@ -99,11 +113,19 @@ pub(in crate::node::mailbox::host) async fn persist(
         .as_ref()
         .expect("first intent retained")
         .clone();
-    // A known choice was derived while its original completion guards were
-    // current. All retained root jobs must actually join before it can leave
-    // this Node. Cancellation retains the same intent and native owners; even
-    // the conservative unknown entry point cannot bypass this requirement.
-    if !intent.is_unknown() {
+    // The private unused choice requires actual unreturned-intent provenance;
+    // empty registration observations alone never grant credit. A known choice
+    // was derived under current completion guards and must join every root job.
+    // Cancellation or the unknown retry entry cannot bypass either requirement.
+    if intent.is_unused() {
+        unused::check_unregistered(host).await?;
+        node.journal
+            .record_unused_mailbox_host_report(&NeverStartedMailboxHost::retained(
+                state.host_terminal.as_ref().expect("first intent retained"),
+                host.local_hold(),
+            )?)
+            .await?;
+    } else if !intent.is_unknown() {
         host.finish_local_startup_cleanup().await?;
         node.journal
             .record_completed_mailbox_report(&JoinedMailboxCompletion {
@@ -144,8 +166,9 @@ impl Node {
     /// Cancellation retains the first report and closes further startup; retry
     /// persists only that report. Original full holds and resource owners remain.
     /// Stop/join existing native work with the same host's cleanup operation.
-    /// An already frozen known result is replayed only after its required joins;
-    /// this operation cannot replace that result or bypass its cleanup.
+    /// An already frozen result replays only through its required original
+    /// proof: native joins for known completion, never-started custody for unused.
+    /// This operation cannot replace that result or bypass its evidence.
     /// The returned report is DATA, not an ACK, release or completion authority.
     pub async fn record_mailbox_host_unknown(
         &self,
@@ -199,6 +222,7 @@ impl Node {
                 },
                 at: Utc::now(),
                 recorded: false,
+                kind: Kind::Unknown,
             });
             c.closing.store(true, Ordering::Release);
             *phase = MailboxHostLocalPhase::TerminalClaimed;

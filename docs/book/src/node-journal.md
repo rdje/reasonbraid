@@ -576,9 +576,37 @@ and settlement insertion, canceled blocked-write/Offline retry, exact replay,
 reopen, unchanged full hold, public DATA refusal and competing headroom. Native
 joined-completion mechanics keep their directly affected ledger controls; no new
 VM or whole-feature qualification is claimed here. Attached-host unused proof
-remains separate under PEER-COLLAB.4.4.6.3.3.2. See
+uses the separate actual-host operation described below. See
 [actual pre-dispatch closure](messages.md#close-an-actual-original-before-dispatch)
 for the API example; PEER-COLLAB.4.4.6.3.3.1 owns this result.
+
+## Resolve an attached host before dispatch
+
+`Node::record_mailbox_host_unused(&host, reason)` uses a separate private original
+host borrow. It holds the original mutex and requires actual host/original/hold
+identity, strict Prepared history and the private unreturned-intent lifecycle,
+with no startup or Call registration. All those factories require the sealed
+local intent returned only after Dispatched. No phase/absence/row DATA alone
+creates this proof.
+
+The first private Unused choice fixes its ordinary named refusal, event/time and
+all explicit zero counts. It closes new work and commits through the strict
+unused report/settlement transaction above. Repeat and Offline retry verify the
+same first intent and accounting; the unknown entry point can replay that choice
+without converting it into unknown or bypassing its original evidence. Known
+completion retains a separate kind and still joins actual native owners first.
+
+A possible Dispatch, a different terminal kind or an already-saved public DATA report
+refuses unused credit. Root resources and slot stay held for unknown work.
+HostClosedBeforeDispatch is checked inspection DATA after actual confirmation;
+HostTerminalPending remains pending even if a write's commit is uncertain. No
+live host is reconstructed after reopen.
+
+Implementation and two focused HTTP/SQLite controls pass under
+PEER-COLLAB.4.4.6.3.3.2.1; affected selected Native known/unknown composition is
+owned by child2 after implementation, with broader9 still deferred. See
+[the actual-host API](messages.md#record-a-never-started-attached-host) for the
+example and exact conditions. Schema18/public8/7 and central effects are unchanged.
 
 ## Prepared local mailbox boundary records
 

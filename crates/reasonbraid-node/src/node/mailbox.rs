@@ -34,11 +34,11 @@ mod closure;
 pub(crate) use closure::NeverStartedMailboxOriginal;
 pub use closure::{ClosedMailboxOriginal, MailboxBeforeDispatchReason, MailboxCloseError};
 mod host;
-pub(crate) use host::JoinedMailboxCompletion;
 #[cfg(unix)]
 pub(in crate::node) use host::MailboxStartupFrames;
 #[cfg(unix)]
 pub(in crate::node) use host::MailboxWorkerInputs;
+pub(crate) use host::{JoinedMailboxCompletion, NeverStartedMailboxHost};
 #[cfg(unix)]
 pub use host::{
     MailboxHostChannelPhase, MailboxHostEnvironmentPhase, MailboxHostSourcesPhase,

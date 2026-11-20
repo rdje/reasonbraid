@@ -272,6 +272,17 @@ impl Journal {
         finish(tx, result).await
     }
 
+    /// A distinct original attached-host proof, never a report/phase conversion.
+    pub(crate) async fn record_unused_mailbox_host_report(
+        &self,
+        host: &crate::node::NeverStartedMailboxHost<'_>,
+    ) -> Result<MailboxRecorded, MailboxJournalError> {
+        let (event, report, at, hold) = host.parts();
+        let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await?;
+        let result = write_unused(&mut tx, event, report, at, Some(hold)).await?;
+        finish(tx, result).await
+    }
+
     /// Historical fixed intent, even after expiry. No current delivery permit.
     pub async fn mailbox_report(
         &self,

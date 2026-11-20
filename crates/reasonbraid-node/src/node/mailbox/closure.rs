@@ -17,7 +17,7 @@ pub enum MailboxBeforeDispatchReason {
     RuntimeUnavailable,
 }
 impl MailboxBeforeDispatchReason {
-    fn failure(self) -> MailboxFailureReason {
+    pub(in crate::node::mailbox) fn failure(self) -> MailboxFailureReason {
         match self {
             Self::LocalAdmissionRefused => MailboxFailureReason::LocalAdmissionRefused,
             Self::InputUnsupported => MailboxFailureReason::InputUnsupported,

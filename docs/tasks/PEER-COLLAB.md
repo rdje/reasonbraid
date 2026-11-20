@@ -34337,7 +34337,7 @@ silently promoted.
                     Fresh paid gates/closure5.5.2.2/3 and host6 remain separate.
 
             - ID: `PEER-COLLAB.4.4.5.6.5.2`
-              Status: `active`
+              Status: `done` — closes by child2 dependency; no duplicate result record.
               Goal: immutable original report/disposition/event outbox delivery
                 and first acceptance through actual strict exchange, preserving
                 uncertain full-held saved answers and original context.
@@ -34408,14 +34408,48 @@ silently promoted.
                     full normal hook retry required before closure.
                 Commit: REASONBRAID-REPAIR-1464 (this slice).
               - ID: `PEER-COLLAB.4.4.5.6.5.2.2`
-                Status: `pending`
+                Status: `done`
+                Owner: repo-local engineering; REASONBRAID-REPAIR-1465 before code.
+                Resume:80ce9c02/R1464 normal hooks0/all27/282s, full SELF119s/
+                  PROJECT99s; brief0/untracked/clean verified before this slice.
                 Goal: bounded pending-report Node drain/reopen continuation through
                   the per-command path, preserving empty-page continuation and
                   durable partial progress on transport failure; no execution.
-                Acceptance: selected actual pending/replay/Offline/refusal/fault
-                  controls, cursor semantics explicit; broad9 remains deferred.
-                Verification: pending.
-                Commit: pending.
+                Recovery: read actual pending_mailbox_reports transaction/marker
+                  bound, full report/acceptance checks, per-command delivery/shared
+                  mutex, loopback controls and node-journal paging/outbox contracts.
+                Decision: deliver_pending_mailbox_reports(after,limit) scans one
+                  checked1..16-marker page, then uses per-command delivery for each
+                  pending id without recursively taking its mutex. Return observed
+                  receipts, deferred command ids and unchanged scan next_after.
+                  Errors preserve earlier durable acceptances; retry the same
+                  input cursor, not a speculative next cursor. Cursor is scan DATA,
+                  not a durable delivery watermark or all-delivered claim. Start
+                  fresh fromNone on a reconnect/new sweep to revisit deferred or
+                  newly inserted earlier ids. No background activation or new
+                  producer/local accounting authority. Empty continuation remains.
+                Acceptance: focused actual HTTP/SQLite controls for bounded scan,
+                  invalid limits/no RPC, empty-page continuation, Offline/reopen,
+                  later-item refusal with durable earlier success/same-cursor
+                  retry, and corrupt acknowledged history refusing before any send.
+                  Existing per-command controls rerun only because their shared
+                  fixture gains selected-event refusal. Broad9 stays deferred.
+                Test setup correction (owned, immediate): first selected run101,
+                  3 pass/1 fails at intentional accepted-report deletion because
+                  SQLite correctly enforces its receipt FK. Product behavior and
+                  preceding durable progress assertions pass, but no complete
+                  four-case pass claimed. Disable FK only on an explicitly held
+                  independent test-damage connection, delete the marked payload,
+                  restore FK and return it before exercising the normal Node
+                  reader. Production pool/constraints remain unchanged. Rerun
+                  affected failed control, then record actual result.
+                Verification: initial selected4 returned101 at intended corruption
+                  setup,3 controls passed/0.16s/build1m51. After test-only FK damage
+                  connection fix, affected final control0/1pass/0.05s/build1m44.
+                  Full logs and both actual child/reaped receipts consumed; no
+                  Rust/test edits after pass. Four distinct controls pass across
+                  runs, no claim initial command0 or broad9. fmt0.
+                Commit: REASONBRAID-REPAIR-1465 (this slice).
             - ID: `PEER-COLLAB.4.4.5.6.5.3`
               Status: `pending`
               Goal: actual historical inspection and read-only CLI DATA without
@@ -41810,9 +41844,9 @@ silently promoted.
           - ID: `PEER-COLLAB.4.4.6.5.4`
             Status: `active`
             Owner: repo-local engineering; controller composition active.
-            Dependency: actual outbox PEER-COLLAB.4.4.5.6.5.2 is now active
-              after scoped recovery; R1464 implements its coherent child1 before
-              this controller can hand off durable reports.
+            Dependency: actual outbox PEER-COLLAB.4.4.5.6.5.2 now closes through
+              R1464 per-command delivery and R1465 bounded pending replay. Resume
+              this controller after R1465 normal commit/brief0/clean.
             Resume:9e335180/R1463 normal hooks0/323.297s/all27 gates/full
               SELF113s/PROJECT96s, brief0/untracked/clean verified. Known/local
               accounting parent3 complete with actual current four-case Native0.
@@ -45813,7 +45847,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.5.6.5.2.2` | `pending` | R1464 per-command fixed outbox and conservative unknown replay receipt repair pass four focused controls. After normal commit/brief0/clean add bounded pending Node drain/continuation/partial durable progress through that path, then resume dependent controller4.4.6.5.4. No producer or local resource credit from outbox DATA; maintenance/history/full9 stay deferred under24. |
+| 1 | `PEER-COLLAB.4.4.6.5.4` | `active` | R1465 bounded Node report pages preserve empty continuation, Offline reopen and durable partial progress/same-cursor retry; focused controls pass after test-damage setup correction. Outbox parent4.4.5.6.5.2 closes by child2 dependency. After normal commit/brief0/clean recover/decompose retained controller composition using actual startup/terminal/report APIs. Whole-host6/full9/history/maintenance remain later. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -85915,3 +85949,16 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 - [x] **NO REGRESSION / FINAL SOURCE** — Directly affected existing cargo test --release --locked -j 1 -p reasonbraid-node --lib mailbox_receipts_are_fixed_and_pending_pages_validate_before_omission -- --test-threads=1 returns0,1 passed/348filtered/0.20s/build0.48s; preserves first/conflicting/read-only/fault receipt writes, invalid epoch/version/event/command, uncertain known-refusal, bounded empty continuation and malformed/missing-history refusal. During source review replace an explicit test guard drop with a lexical scope; final cargo test --release --locked -j 1 -p reasonbraid-node --lib mailbox_report_outbox_ -- --test-threads=1 returns0,2 passed/347filtered/0.09s/build1m55 before the fixture-only correction below. Wrong actor/no RPC, mismatched event, invalid new unknown, actual Refused, same-epoch token replacement during response, acceptance SQL fault, exact retry and missing marked payload/no RPC pass. cargo fmt --all -- --check0. Four unique focused controls, no full/broad suite; repeated two-case runs are rechecks, not additional distinct coverage. Logs at target/mailbox-outbox-r1464/focused-2-zaxwqz6x/ and outbox-final-jdgnmfg1/ consumed. Initial normal commit was blocked1 by SELF-TEST111s and PROJECT44s: static registry census treated this test fixture route plus fault-trigger SQL as a production route with unknown table on. The fixture now uses a fallback with exact POST/path assertions before bounded decode; no instrument/baseline/product route change. Final same two outbox controls return0/0.11s/build1m52,347filtered, at target/mailbox-outbox-r1464/fixture-final-1hqcjqi8/. Actual child0/reaped/end16:05:51Z and full log consumed. Affected census self-test46/46 and --check0; full logs consumed at census-self-test-fixed.log/census-check-fixed.log. No Rust/test edits after that pass; normal hook retry required. API rustdoc clarifies separate transport versus server-owned report effects.
 - [x] **SOURCE REVIEW / RAM** — Full staged source review against9e335180/R1463: guest528->530, two authored additions and five existing Rust files changed, no removals, both instruments/literal contracts unchanged; new guest review R1464. Mailbox/source-worker R1455 scopes107/50 and namespaces unchanged. Comparison remains ignored at target/mailbox-outbox-r1464/source-review.json. Serial one-worker/test-thread jobs each fresh admitted>=8GiB:12.5410/12.1563/12.5586/fixture-final11.4778GiB. First119 host samples/min3.854GiB/max used83.943%, warm4/min9.883/max58.820%, third117/min3.806/max84.143%, fixture-final115/min10.503/max56.239%; all pressure1/no rising90 stop. Actual all child0/reaped, final end2026-11-20T16:05:51Z, no heavy job remains. These are total-host observations, not process peak or benchmarks. No pin/paid guard relaxation or other-repository/submodule write.
 - [x] **LOCKSTEP** — Existing messages and node-journal book add the explicit per-command API example, current actor/pair/immutable mode/first receipt/reopen/Offline semantics and producer-proof limits. Correct receipt-state table and explain wire-verified ordinary conservative replay separately from local attempt/accounting. Finding is durably owned/resolved here, not a new maintenance detour. Tree/index/MEMORY advance to pending bounded drain2.2 only after normal COMMIT/brief0/clean, then controller dependency resumes. Objective/layout/standard commands/qualification snapshot unchanged; all logs/receipts/fixtures/derived views stay ignored and repository-derived. Full PNT continues.
+
+
+## Change record — PEER-COLLAB.4.4.5.6.5.2.2
+
+- Change record: 2026-11-20 | REASONBRAID-REPAIR-1465 | Deliver bounded pending mailbox report pages with durable retry progress
+- Behavior: Add Node::deliver_pending_mailbox_reports(after,limit) and exported MailboxReportDeliveryPage. Scan one checked1..16-marker transaction, including acknowledged markers, then call actual fixed per-command delivery sequentially. Return observed receipts, deferred ids and scan next_after; no recursive lock. Empty pages retain continuation. Earlier acceptances stay durable if a later exchange errors or the caller cancels; no partial successful page is returned on error. Retry the input cursor; start fresh fromNone on reconnect/new sweep for deferrals and earlier inserted events. Scan end is not delivery completion. No background producer, original reconstruction, payload/mode replacement or local accounting change; real server owns report effects.
+- Limits: Focused actual loopback HTTP/SQLite with seeded report DATA, not signed service/TLS/VM/provider/whole-controller/full feature qualification. Public8/7 unchanged, prepared9 route unmounted. Per-call marker bound is not a total traversal bound. Parent outbox2 closes by child2; retained controller4.4.6.5.4 and whole-host6/full9 follow. History/publication and maintenance remain deferred under24.
+- Documentation: current
+- [x] **ROOT CAUSE (WHY + WHERE)** — Clean80ce9c02/R1464 normal all27 hooks0/282s/brief0/untracked before activation. Read actual pending journal transaction/marker/checked omission interfaces, per-command transport/shared lock, loopback controls and node-journal paging contracts. Compose bounded reader and fixed delivery without a watermark or producer permit. Five existing Rust files change for API/type/exports/controls; no migration/schema change.
+- [x] **ADDRESSED (verified)** — python3 -B scripts/project_env.py cargo test --release --locked -j1 -p reasonbraid-node --lib mailbox_report_outbox_ -- --test-threads=1 initially returns101,3 pass/1 fail/347filtered/0.16s/build1m51. New paging control passes invalid0/17 limits/no RPC, accepted-marker scan bound/empty continuation, Offline deferrals including scan-endNone, reopen/new carrier/fresh sweep, exact first receipt, no duplicate RPC and unchanged reports/full holds/liveNone. Both existing per-command controls pass after shared fixture gains selected-event refusal. Partial-progress control passes earlier success/later refusal/no third send, same-cursor retry skipping first receipt and identical operation, then fails in deliberate corruption setup because SQLite correctly blocks deleting an accepted report. Full initial log/child101/reaped receipt consumed at target/mailbox-drain-r1465/focused-o8b6esxt/; that command is not passing.
+- [x] **NO REGRESSION / FINAL FAULT CONTROL** — Fix only deliberate damage setup on an explicitly held independent test connection: FKoff/delete marked payload/FKon/drop before normal Node read. Production pool, constraints, implementation and other controls unchanged. Final cargo test --release --locked -j1 -p reasonbraid-node --lib mailbox_report_outbox_page_failure_keeps_durable_progress_and_checks_omissions -- --test-threads=1 returns0,1pass/350filtered/0.05s/build1m44. Complete partial durable progress/retry and missing acknowledged history refusal before any new RPC pass. Full log/child0/reaped receipt consumed at target/mailbox-drain-r1465/page-fault-final-l_0blyrz/, end16:19:51Z. Four unique controls pass across runs; rerun only changed failed control. Initial normal commit1: TASK-ACCEPTANCE requires NO REGRESSION as the first bullet label, not the suffix after FINAL FAULT CONTROL; correct heading only, all other26 groups pass including SELF111s/PROJECT100s. Normal hooks must rerun; product source remains exact. cargo fmt --all -- --check0; no Rust/test edits after final pass. No broad verification implied.
+- [x] **SOURCE REVIEW / RAM** — Exact comparison against80ce9c02/R1464: guest530->530, exactly lib.rs/node.rs/node/mailbox.rs/report_delivery.rs/report_delivery/tests.rs change, no additions/removals, both instruments/literal contracts unchanged. Ignored comparison target/mailbox-drain-r1465/source-review.json; authored guest review R1465, unchanged mailbox/source-worker R1455 scopes107/50. Fresh serial one-worker/test-thread RAM admission11.0013/11.0719GiB; initial114 host samples/min9.150GiB/max used61.875%, final106/min9.321/max61.161%, pressure1/no rising90 stop. Both jobs consumed/reaped; no heavy job remains. Host observations/timings are not process peak/benchmark or runtime qualification. Other repos read-only/submodules opaque; all outputs/fixtures/cache/temp ignored/root-derived/same-volume.
+- [x] **LOCKSTEP / NEXT** — Node-journal book adds page API/type/example, marker bound/empty continuation, Offline scan-end limits, concurrent observed-receipt semantics, durable partial progress and same-input retry/fresh-sweep rules. Messages summary links bounded transport; controller/qualification limits retained. Tree/index/MEMORY close outbox parent by child2 and return frontier to active retained controller4.4.6.5.4 after normal COMMIT/brief0/untracked/clean. Objective/layout/standard commands/qualification snapshot unchanged. Full PNT continues; no generated output tracked.

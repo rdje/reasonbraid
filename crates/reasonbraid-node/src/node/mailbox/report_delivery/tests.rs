@@ -26,6 +26,7 @@ struct Server {
     receipts: Mutex<BTreeMap<String, Value>>,
     pause: AtomicBool,
     fault: AtomicUsize,
+    fault_event: Mutex<Option<EventId>>,
     started: tokio::sync::Notify,
     release: tokio::sync::Notify,
 }
@@ -55,14 +56,17 @@ async fn server() -> (String, Arc<Server>, tokio::task::JoinHandle<()>) {
                         "command_id":operation["report"]["command_id"],"channel_version":9,
                         "state":if unknown {"outcome_unknown"} else {"answered"},
                         "accepted_lease_epoch":value["lease_epoch"],"accepted_at":Utc::now(),"replayed":false});
-                    receipts.insert(key, receipt.clone()); receipt
+                    receipts.insert(key.clone(), receipt.clone()); receipt
                 }
             };
             state.requests.lock().unwrap().push(value);
             if state.pause.load(Ordering::SeqCst) {
                 state.started.notify_one(); state.release.notified().await;
             }
-            match state.fault.load(Ordering::SeqCst) {
+            let fault = if state.fault_event.lock().unwrap().is_none_or(|event| event.to_string() == key) {
+                state.fault.load(Ordering::SeqCst)
+            } else { 0 };
+            match fault {
                 1 => result["event_id"] = json!(EventId::new()),
                 2 => { result["state"] = json!("outcome_unknown"); result["replayed"] = json!(false); },
                 3 => result = json!({"kind":"refused","reason":{"code":"conflict"},"authorization_id":null}),
@@ -481,6 +485,203 @@ async fn mailbox_report_outbox_refuses_wrong_actor_response_and_preserves_pendin
         Err(MailboxReportDeliveryError::Journal(_))
     ));
     assert_eq!(state.requests.lock().unwrap().len(), before);
+    writes.close().await;
+    drop(node);
+    job.abort();
+    assert!(job.await.unwrap_err().is_cancelled());
+}
+
+#[tokio::test]
+async fn mailbox_report_outbox_pages_bound_markers_and_revisit_offline_after_reopen() {
+    let fixture =
+        reasonbraid_core::fixture::Fixture::create("mailbox-report-outbox", "pages").unwrap();
+    let path = fixture.join("node.db");
+    let (url, state, job) = server().await;
+    let id = NodeId::new();
+    let node = open(&path, &url, id, 7).await;
+    let writes = writer(&path).await;
+    let mut items = Vec::new();
+    for (uncertain, unknown) in [(false, false), (true, false), (false, true)] {
+        items.push(seed(&node, fixture.path(), &writes, uncertain, unknown).await);
+    }
+    items.sort_by_key(|item| item.saved.event_id.to_string());
+    for limit in [0, 17] {
+        assert!(matches!(
+            node.deliver_pending_mailbox_reports(None, limit).await,
+            Err(MailboxReportDeliveryError::Journal(_))
+        ));
+    }
+    assert!(state.requests.lock().unwrap().is_empty());
+    *node.state.write().await = NodeState::Schedulable;
+    let first = node
+        .deliver_mailbox_report(items[0].saved.report.command_id)
+        .await
+        .unwrap();
+    *node.state.write().await = NodeState::Offline;
+    let empty = node.deliver_pending_mailbox_reports(None, 1).await.unwrap();
+    assert!(empty.recorded.is_empty());
+    assert!(empty.deferred.is_empty());
+    assert_eq!(empty.next_after, Some(items[0].saved.event_id));
+    let offline = node
+        .deliver_pending_mailbox_reports(empty.next_after, 1)
+        .await
+        .unwrap();
+    assert!(offline.recorded.is_empty());
+    assert_eq!(offline.deferred, vec![items[1].saved.report.command_id]);
+    assert_eq!(offline.next_after, Some(items[1].saved.event_id));
+    let end = node
+        .deliver_pending_mailbox_reports(offline.next_after, 1)
+        .await
+        .unwrap();
+    assert!(end.recorded.is_empty());
+    assert_eq!(end.deferred, vec![items[2].saved.report.command_id]);
+    assert_eq!(end.next_after, None); // Scan end does not mean delivered.
+    assert_eq!(state.requests.lock().unwrap().len(), 1);
+    drop(node);
+
+    let node = open(&path, &url, id, 8).await;
+    *node.state.write().await = NodeState::Schedulable;
+    let resumed = node.deliver_pending_mailbox_reports(None, 2).await.unwrap();
+    assert_eq!(resumed.recorded.len(), 1); // Accepted marker still consumes a slot.
+    assert_eq!(
+        resumed.recorded[0].acceptance.command_id,
+        items[1].saved.report.command_id
+    );
+    assert_eq!(resumed.recorded[0].acceptance.accepted_lease_epoch, 8);
+    assert!(resumed.deferred.is_empty());
+    assert_eq!(resumed.next_after, Some(items[1].saved.event_id));
+    let last = node
+        .deliver_pending_mailbox_reports(resumed.next_after, 2)
+        .await
+        .unwrap();
+    assert_eq!(last.recorded.len(), 1);
+    assert_eq!(
+        last.recorded[0].acceptance.command_id,
+        items[2].saved.report.command_id
+    );
+    assert!(last.deferred.is_empty());
+    assert_eq!(last.next_after, None);
+    assert_eq!(state.requests.lock().unwrap().len(), 3);
+    assert_eq!(
+        node.deliver_mailbox_report(items[0].saved.report.command_id)
+            .await
+            .unwrap(),
+        first
+    );
+    let replay = node
+        .deliver_pending_mailbox_reports(None, 16)
+        .await
+        .unwrap();
+    assert!(replay.recorded.is_empty() && replay.deferred.is_empty());
+    assert_eq!(replay.next_after, None);
+    assert_eq!(state.requests.lock().unwrap().len(), 3);
+    for item in &items {
+        unchanged(&node, item).await;
+    }
+    writes.close().await;
+    drop(node);
+    job.abort();
+    assert!(job.await.unwrap_err().is_cancelled());
+}
+
+#[tokio::test]
+async fn mailbox_report_outbox_page_failure_keeps_durable_progress_and_checks_omissions() {
+    let fixture =
+        reasonbraid_core::fixture::Fixture::create("mailbox-report-outbox", "page-fault").unwrap();
+    let path = fixture.join("node.db");
+    let (url, state, job) = server().await;
+    let node = open(&path, &url, NodeId::new(), 7).await;
+    let writes = writer(&path).await;
+    let mut items = Vec::new();
+    for _ in 0..3 {
+        items.push(seed(&node, fixture.path(), &writes, false, false).await);
+    }
+    items.sort_by_key(|item| item.saved.event_id.to_string());
+    *state.fault_event.lock().unwrap() = Some(items[1].saved.event_id);
+    state.fault.store(3, Ordering::SeqCst);
+    *node.state.write().await = NodeState::Schedulable;
+    assert!(matches!(
+        node.deliver_pending_mailbox_reports(None, 3).await,
+        Err(MailboxReportDeliveryError::Refused(_))
+    ));
+    let first = node
+        .journal()
+        .mailbox_report_acceptance(items[0].saved.report.command_id)
+        .await
+        .unwrap()
+        .unwrap();
+    for item in &items[1..] {
+        assert!(node
+            .journal()
+            .mailbox_report_acceptance(item.saved.report.command_id)
+            .await
+            .unwrap()
+            .is_none());
+    }
+    assert_eq!(state.requests.lock().unwrap().len(), 2);
+    state.fault.store(0, Ordering::SeqCst);
+    // Retry the input cursor: the first durable receipt is omitted. The refused
+    // event is reconciled with its same saved intent, then the last is delivered.
+    let retried = node.deliver_pending_mailbox_reports(None, 3).await.unwrap();
+    assert_eq!(retried.recorded.len(), 2);
+    assert!(retried.deferred.is_empty());
+    assert_eq!(retried.next_after, None);
+    assert_eq!(
+        retried.recorded[0].acceptance.command_id,
+        items[1].saved.report.command_id
+    );
+    assert_eq!(
+        retried.recorded[1].acceptance.command_id,
+        items[2].saved.report.command_id
+    );
+    assert_eq!(
+        node.journal()
+            .mailbox_report_acceptance(items[0].saved.report.command_id)
+            .await
+            .unwrap()
+            .unwrap(),
+        first
+    );
+    {
+        let requests = state.requests.lock().unwrap();
+        assert_eq!(requests.len(), 4);
+        assert_eq!(requests[1]["operation"], requests[2]["operation"]);
+        assert_eq!(
+            requests[0]["operation"]["event_id"],
+            json!(items[0].saved.event_id)
+        );
+        assert_eq!(
+            requests[3]["operation"]["event_id"],
+            json!(items[2].saved.event_id)
+        );
+    }
+    for item in &items {
+        unchanged(&node, item).await;
+    }
+    // The whole scanned page is checked before network I/O, including marked
+    // reports whose existing acceptance would otherwise omit them.
+    // Simulate damaged storage on this independent test connection; production
+    // foreign keys correctly prevent deleting a report referenced by a receipt.
+    let mut damage = writes.acquire().await.unwrap();
+    sqlx::query("PRAGMA foreign_keys=OFF")
+        .execute(&mut *damage)
+        .await
+        .unwrap();
+    sqlx::query("DELETE FROM mailbox_outgoing_reports WHERE command_id=?")
+        .bind(items[0].saved.report.command_id.to_string())
+        .execute(&mut *damage)
+        .await
+        .unwrap();
+    sqlx::query("PRAGMA foreign_keys=ON")
+        .execute(&mut *damage)
+        .await
+        .unwrap();
+    drop(damage);
+    assert!(matches!(
+        node.deliver_pending_mailbox_reports(None, 3).await,
+        Err(MailboxReportDeliveryError::Journal(_))
+    ));
+    assert_eq!(state.requests.lock().unwrap().len(), 4);
     writes.close().await;
     drop(node);
     job.abort();

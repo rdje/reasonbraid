@@ -8622,9 +8622,14 @@ conservative history while leaving the ordinary local report unchanged. A new
 ordinary-known unknown response remains refused. The per-command loopback HTTP/
 SQLite controls pass with exact65536-byte saved answer, full holds and no live
 owner reconstruction. Signed-service/TLS/provider/complete-loop qualification,
-bounded pending Node draining and complete controller composition remain later
-owners. See the node journal's "Deliver a frozen mailbox report" section for the
-API example and limits; PEER-COLLAB.4.4.5.6.5.2.1 owns the focused result.
+complete controller composition remain later owners. Bounded pending Node
+delivery is now explicit: `deliver_pending_mailbox_reports(after, limit)` scans
+1 through 16 markers and returns receipts, deferred IDs and a scan continuation.
+Empty pages can continue; errors preserve earlier committed acceptances, so retry the
+same input cursor. Restart from `None` after reconnect; scan end does not promise
+all reports delivered. See the node journal's frozen-report and pending-page
+sections for API examples and limits; PEER-COLLAB.4.4.5.6.5.2.1–2 own the
+focused results.
 
 ## Prepared signed-service dispatch
 

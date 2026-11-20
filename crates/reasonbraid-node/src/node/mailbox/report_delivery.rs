@@ -7,7 +7,7 @@ use crate::{
     PreparedMailboxExchange,
 };
 use chrono::Utc;
-use reasonbraid_core::MailboxCommandId;
+use reasonbraid_core::{EventId, MailboxCommandId};
 
 /// Confirmed transport history or a pending fixed report. Neither grants
 /// execution, proves completion, settles resources or acknowledges an input.
@@ -15,6 +15,14 @@ use reasonbraid_core::MailboxCommandId;
 pub enum MailboxReportDeliveryProgress {
     Recorded(MailboxReportDeliveryReceipt),
     Deferred,
+}
+/// One bounded marker scan and its observed delivery results. The cursor is
+/// scan DATA, not a delivery watermark; deferred reports remain pending.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct MailboxReportDeliveryPage {
+    pub recorded: Vec<MailboxReportDeliveryReceipt>,
+    pub deferred: Vec<MailboxCommandId>,
+    pub next_after: Option<EventId>,
 }
 pub enum MailboxReportDeliveryError {
     MissingReport,
@@ -64,6 +72,39 @@ impl std::error::Error for MailboxReportDeliveryError {
 }
 
 impl Node {
+    /// Scan at most `limit` (1..=16) immutable report markers and deliver their
+    /// pending reports through `deliver_mailbox_report`. Acknowledged markers
+    /// count toward the limit and are validated before omission. Follow a scan
+    /// continuation even when both result vectors are empty.
+    ///
+    /// Each acceptance is durable before the next exchange. On error or caller
+    /// cancellation, retry the same input cursor: earlier acceptances are then
+    /// omitted, and remaining fixed intents are reconciled without new execution.
+    /// No partial page is returned on error. Start a fresh sweep from `None` on
+    /// reconnect to revisit Offline deferrals and newly inserted earlier events.
+    /// `next_after: None` means this scan reached its end, not that every report
+    /// was delivered. This method starts no background worker or producer.
+    pub async fn deliver_pending_mailbox_reports(
+        &self,
+        after: Option<EventId>,
+        limit: u32,
+    ) -> Result<MailboxReportDeliveryPage, MailboxReportDeliveryError> {
+        let pending = self.journal.pending_mailbox_reports(after, limit).await?;
+        let mut page = MailboxReportDeliveryPage {
+            recorded: Vec::new(),
+            deferred: Vec::new(),
+            next_after: pending.next_after,
+        };
+        for saved in pending.reports {
+            let command = saved.report.command_id;
+            match self.deliver_mailbox_report(command).await? {
+                MailboxReportDeliveryProgress::Recorded(receipt) => page.recorded.push(receipt),
+                MailboxReportDeliveryProgress::Deferred => page.deferred.push(command),
+            }
+        }
+        Ok(page)
+    }
+
     /// Deliver only the original immutable journal report, event, version and
     /// disposition. Caller supplies no report/body/count/mode or actor selector.
     /// Scope derives from its checked original command and issuing node.

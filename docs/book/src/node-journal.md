@@ -351,8 +351,61 @@ reopen/new carrier/old first receipt, full65536-byte body, ordinary/uncertain/
 unknown modes, clone one-RPC replay, wrong actor/event/new-unknown/refusal/pair,
 SQL failure and missing-history refusal. These use seeded report DATA and qualify
 no signed server, TLS, host/VM/provider completion, central reply or full feature.
-Bounded Node pending draining remains PEER-COLLAB.4.4.5.6.5.2.2; the complete
-retained controller remains PEER-COLLAB.4.4.6.5.4.
+Bounded page delivery is described below; complete retained controller
+composition remains PEER-COLLAB.4.4.6.5.4.
+
+## Deliver one pending report page
+
+`Node::deliver_pending_mailbox_reports(after, limit)` scans one checked page and
+uses the same per-command delivery for each pending identity. `limit` must be
+**1 through 16 markers**, including already accepted reports. It returns a
+`MailboxReportDeliveryPage` with `recorded` receipts, `deferred` command IDs and
+`next_after`. Receipts are observed transport history; concurrent delivery may
+have recorded one before this call reaches its command. There is no promise of
+one new RPC per returned receipt.
+
+```rust
+let mut after = None;
+loop {
+    let page = node.deliver_pending_mailbox_reports(after, 16).await?;
+    for receipt in page.recorded {
+        println!("{}", receipt.acceptance.event_id);
+    }
+    if !page.deferred.is_empty() {
+        // Offline: stop this sweep; restart from None after reconnecting.
+        break;
+    }
+    after = page.next_after;
+    if after.is_none() { break; }
+}
+```
+
+An empty page can still have a continuation: accepted markers consume the scan
+bound, so follow `next_after` even when both vectors are empty. The whole scanned
+page is checked before the first send, including accepted entries that will be
+omitted. Corrupt acceptance or missing marked report history fails the page
+before network I/O.
+
+Each acceptance is committed before the next exchange. If a later delivery
+fails, no successful page is returned, but earlier receipts stay durable. Retry
+with the **same input cursor**; those earlier accepted reports are omitted and
+remaining reports reconcile their exact saved intents. Caller cancellation has
+the same durable-progress rule. Failed or canceled transport never creates a
+replacement event, body, mode or execution.
+
+`next_after` describes this marker scan, not delivery completion. An Offline
+page can have deferred IDs and `next_after: None`. Start from `None` on a new
+sweep or reconnect to revisit deferrals and newly inserted earlier event IDs;
+never persist a scan cursor as an all-delivered watermark. One call is bounded;
+a caller's full traversal has no total-page bound. This explicit method starts
+no background worker and reconstructs no original host or producer. Complete
+controller and signed-service/whole-feature qualification remain later owners.
+
+Two additional focused paging controls pass across runs: accepted-marker empty
+continuation, invalid limits, Offline reopen, later refusal with durable earlier
+receipt, same-cursor retry and missing accepted history before send. These
+seeded loopback DATA checks remain separate from original completion and full
+feature qualification. PEER-COLLAB.4.4.5.6.5.2.2 owns this result.
 
 ## Prepared local mailbox budget ledger
 
@@ -480,7 +533,7 @@ by cancellation of an independently SQLite-blocked retry while Offline. The
 pending original keeps its exact known event/report/time and full budget until
 the original unknown-report entry commits that same known choice. No token count
 is defaulted and confirmed replay settles once. This selected sequence is owned
-by PEER-COLLAB.4.4.6.5.3.3; bounded outbox drain, complete controller and
+by PEER-COLLAB.4.4.6.5.3.3; complete controller and
 broader fault/full feature qualification remain pending. No report delivery, server settlement,
 reply, quota or input ACK follows from local accounting.
 

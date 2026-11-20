@@ -23,7 +23,9 @@ use std::sync::{Arc, Mutex};
 mod delivery;
 pub use delivery::{MailboxDeliveryError, MailboxDeliveryProgress};
 mod report_delivery;
-pub use report_delivery::{MailboxReportDeliveryError, MailboxReportDeliveryProgress};
+pub use report_delivery::{
+    MailboxReportDeliveryError, MailboxReportDeliveryPage, MailboxReportDeliveryProgress,
+};
 mod claim;
 pub use claim::{MailboxClaimError, MailboxClaimProgress};
 mod preparation;

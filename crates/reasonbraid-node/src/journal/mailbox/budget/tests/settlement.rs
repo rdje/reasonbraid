@@ -502,3 +502,165 @@ async fn local_settlement_charges_and_unknown_holds_both_constrain_new_admission
     ));
     journal.pool.close().await;
 }
+
+#[tokio::test]
+async fn local_settlement_unused_requires_fresh_atomic_intent_and_never_promotes_data() {
+    let fixture =
+        reasonbraid_core::fixture::Fixture::create("mailbox-settlement", "unused").unwrap();
+    let path = fixture.join("node.db");
+    let journal = Journal::open(&path).await.unwrap();
+    let scope = Scope {
+        tenant: TenantId::new(),
+        role: AgentRoleId::new(),
+        sender: AgentRoleId::new(),
+    };
+    let policy_path = fixture.join("policy.json");
+    let mut local_policy = policy(scope.tenant, scope.role, scope.sender);
+    local_policy["limits"]["per_root"]["input_tokens"] = json!(10);
+    local_policy["limits"]["max_concurrent"] = json!(1);
+    write(&policy_path, &local_policy);
+    let policy_name = policy_path
+        .strip_prefix(reasonbraid_core::repository_root().unwrap())
+        .unwrap()
+        .to_str()
+        .unwrap();
+    sqlx::query("INSERT INTO channel_state(key,value) VALUES('clock_offset_ms','0')")
+        .execute(&journal.pool)
+        .await
+        .unwrap();
+    let central = limits(10);
+    for data_only in [true, false] {
+        let root = MailboxMessageRef::new(format!("unused-{data_only}")).unwrap();
+        let original_command = command(
+            &journal,
+            &scope,
+            &root,
+            &central,
+            0,
+            10,
+            Utc::now() + chrono::TimeDelta::minutes(5),
+        )
+        .await;
+        let (_, hold) = journal
+            .reserve_mailbox_local_budget(original_command.as_parts().command_id, policy_name)
+            .await
+            .unwrap();
+        let next = if data_only {
+            None
+        } else {
+            let candidate = command(
+                &journal,
+                &scope,
+                &root,
+                &central,
+                1,
+                10,
+                Utc::now() + chrono::TimeDelta::minutes(5),
+            )
+            .await;
+            assert!(journal
+                .reserve_mailbox_local_budget(candidate.as_parts().command_id, policy_name)
+                .await
+                .is_err());
+            Some(candidate)
+        };
+        let mut report = answer(
+            &hold,
+            Some(MailboxUsage {
+                calls: Some(0),
+                input_tokens: Some(0),
+                output_tokens: Some(0),
+                wall_clock_seconds: Some(0),
+            }),
+        );
+        report.outcome = MailboxOutcome::KnownFailure {
+            reason: reasonbraid_core::MailboxFailureReason::RuntimeUnavailable,
+        };
+        let event = EventId::new();
+        let at = Utc::now();
+        if data_only {
+            journal
+                .record_mailbox_before_dispatch_report(event, &report, at)
+                .await
+                .unwrap();
+        }
+        let mut tx = journal.pool.begin_with("BEGIN IMMEDIATE").await.unwrap();
+        let result = report::write_unused(&mut tx, event, &report, at, Some(&hold)).await;
+        if data_only {
+            assert!(matches!(result, Err(MailboxJournalError::Incomplete)));
+            assert!(matches!(
+                report::write_unused(&mut tx, event, &report, at, None).await,
+                Err(MailboxJournalError::Incomplete)
+            ));
+            tx.rollback().await.unwrap();
+            let root = journal
+                .mailbox_local_root(scope.tenant, scope.role, &root)
+                .await
+                .unwrap()
+                .unwrap();
+            assert_eq!(root.held, hold.held);
+            assert_eq!(root.slots, 1);
+            continue;
+        }
+        assert_eq!(result.unwrap(), MailboxRecorded::New);
+        tx.commit().await.unwrap();
+        let saved = journal
+            .mailbox_report(hold.command_id)
+            .await
+            .unwrap()
+            .unwrap();
+        let snapshot = journal
+            .mailbox_attempt(hold.command_id)
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(snapshot.status, ProviderAttemptState::FailedBeforeDispatch);
+        assert_eq!(snapshot.transitions.len(), 2);
+        let mut tx = journal.pool.begin_with("BEGIN IMMEDIATE").await.unwrap();
+        assert_eq!(
+            report::write_unused(&mut tx, event, &report, at, Some(&hold))
+                .await
+                .unwrap(),
+            MailboxRecorded::Existing
+        );
+        tx.commit().await.unwrap();
+        let root_data = journal
+            .mailbox_local_root(scope.tenant, scope.role, &root)
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(root_data.held, zero());
+        assert_eq!(root_data.charged, zero());
+        assert_eq!(root_data.slots, 0);
+        assert_eq!(root_data.admissions, 1);
+        // Same root capacity becomes usable without rewriting its historic hold.
+        let next = next.unwrap();
+        journal
+            .reserve_mailbox_local_budget(next.as_parts().command_id, policy_name)
+            .await
+            .unwrap();
+        assert_eq!(
+            journal
+                .mailbox_local_hold(hold.command_id)
+                .await
+                .unwrap()
+                .unwrap(),
+            hold
+        );
+        assert_eq!(
+            journal
+                .mailbox_report(hold.command_id)
+                .await
+                .unwrap()
+                .unwrap(),
+            saved
+        );
+        report.usage.as_mut().unwrap().input_tokens = None;
+        let mut tx = journal.pool.begin_with("BEGIN IMMEDIATE").await.unwrap();
+        assert!(matches!(
+            report::write_unused(&mut tx, event, &report, at, Some(&hold)).await,
+            Err(MailboxJournalError::InvalidContext)
+        ));
+        tx.rollback().await.unwrap();
+    }
+}

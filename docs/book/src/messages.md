@@ -7074,7 +7074,8 @@ let closed = node.close_mailbox_original_before_dispatch(
     MailboxBeforeDispatchReason::InputUnsupported,
 ).await?;
 let saved_data = closed.saved_report();
-// Local version9 report DATA; no report RPC, input ACK or budget credit.
+// Actual closure already committed any known-unused local release.
+// saved_data grants no additional credit, report RPC or input ACK.
 ```
 
 The actual live slot fixes one attempt ID, event ID, reason, report and first
@@ -7087,19 +7088,28 @@ An earlier prepared alias cannot bypass that live closing state.
 The full original still requires its existing immutable claim intent. An Offline
 Node can persist local closure without a receipt RPC, fresh local policy or a
 server CheckStart. A new unprepared original needs no budget reservation merely
-to be refused; an already reserved original retains its same full hold, deadline,
-root admission and slot. Closure grants no execution or authority.
+to be refused. For an already reserved original, actual never-hosted closure
+records explicit zero charge and releases local held resources and its concurrency
+slot. Its full hold row, first deadline and cumulative root admission remain
+immutable history. Closure grants no execution or continuing authority.
 
-The journal freezes terminal transition, event binding and full report in one
-write transaction. `Journal::record_mailbox_before_dispatch_report` checks
-Prepared or FailedBeforeDispatch inside that transaction, including on replay.
+The actual Node supplies a private borrow of its retained first choice and
+expected optional hold under the original mutex. Its journal mode freezes the
+terminal transition, event binding, full report and any zero settlement/immutable
+marker in one write transaction. Exact replay verifies the same first timestamp
+and complete settlement; it cannot promote an older DATA report. The public
+`Journal::record_mailbox_before_dispatch_report` remains a DATA-only writer.
+Both paths check Prepared or FailedBeforeDispatch inside their own transaction,
+including on replay.
 A caller's earlier Prepared read cannot bypass a Dispatch that wins before the
 write. The general `record_mailbox_report` DATA API still supports known
 post-dispatch outcomes; using it alone supplies no original completion proof.
 
 Cancellation or an SQL failure leaves the first closing intent on Node's actual
 slot. Retrying the same reason persists that same intent; a changed reason
-refuses. A report-insert fault rolls back terminal, binding and report together.
+refuses. Report- or settlement-insert failure rolls back terminal, binding, report and
+accounting together. An uncommitted or rolled-back transaction retains the full
+reservation. After an uncertain commit, retry verifies the same first settlement.
 Once confirmed, missing marked history refuses without recreating it from the
 live report copy. Possible dispatch or recovery unknown refuses pre-dispatch
 closure and retains full applicable holds. Opening the same journal in a new
@@ -7108,13 +7118,23 @@ Node creates no live original or closure owner.
 `ClosedMailboxOriginal` has private fields, no Clone/serde/public constructor,
 and exposes only its actual live original and saved report DATA. Outer errors
 have fixed diagnostics and separately retained native causes. This entry sends
-no report, ACKs no input and releases no local or central resources. Actual host
-startup/completion, current final gates, local accounting and report delivery
-remain separately owned integration steps. The host startup must claim its
-once-only phase under the same live slot lock before its first boundary await;
-this implementation has no producer-start API. Selected loopback/SQLite controls
-establish these local behaviors, not issuer/TLS/actual server/provider or full
-mailbox qualification.
+no report, ACKs no input and changes no central reservation. Saved report and
+receipt DATA never grant additional local credit. Public/legacy before-dispatch
+reports keep full holds; absent or conflicting settlement history is not repaired.
+A no-hold closure checks that no hold or accounting marker appeared behind it.
+
+This known-unused path requires that the actual original never acquired a host.
+Any attached host still returns HostOwned; its unused lifecycle is separate work
+under PEER-COLLAB.4.4.6.3.3.2. Possible dispatch and recovery unknown retain all
+applicable holds. Actual joined known completion and fixed report delivery have
+their separate interfaces described earlier.
+
+Five focused controls pass: actual Node HTTP/SQLite closure plus four ledger
+controls. They cover blocked cancellation/Offline exact retry, report/settlement
+fault rollback, zero charge/hold/slot release, immutable history/reopen, no-hold
+refusal, public DATA refusal and newly available competing admission. These
+before-dispatch checks start no VM/provider; complete feature qualification is
+still separate. PEER-COLLAB.4.4.6.3.3.1 owns the result.
 
 ### Observe live custody separately from recovery history
 

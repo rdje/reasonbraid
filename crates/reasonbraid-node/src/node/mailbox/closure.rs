@@ -47,8 +47,33 @@ impl Intent {
     }
 }
 
-/// Live alias after local closure. Saved report access exposes DATA only; no
-/// public constructor/Clone/serde, budget release or central delivery is provided.
+/// Minted only under the actual never-hosted original's closing mutex after
+/// strict attempt/hold checks. No public constructor or DATA conversion.
+pub(crate) struct NeverStartedMailboxOriginal<'a> {
+    intent: &'a Intent,
+    hold: Option<&'a crate::MailboxLocalHold>,
+}
+impl NeverStartedMailboxOriginal<'_> {
+    pub(crate) fn parts(
+        &self,
+    ) -> (
+        EventId,
+        &MailboxReport,
+        DateTime<Utc>,
+        Option<&crate::MailboxLocalHold>,
+    ) {
+        (
+            self.intent.event,
+            &self.intent.report,
+            self.intent.at,
+            self.hold,
+        )
+    }
+}
+
+/// Live alias after atomic local closure, with no public constructor/Clone/serde.
+/// Closure already settled its actual known-unused local hold. Saved report
+/// access exposes DATA only, granting no additional credit or central delivery.
 #[must_use = "retain the actual closed original until report delivery or handoff"]
 pub struct ClosedMailboxOriginal {
     original: RetainedMailboxOriginal,
@@ -118,7 +143,8 @@ impl Node {
     /// Cancellation retains the first event/report/attempt in the slot. Offline
     /// closure needs no fresh authority or receipt RPC and grants no execution.
     /// The strict journal transaction refuses any possible-dispatch history.
-    /// Existing full holds stay full; actual host accounting remains separate.
+    /// Atomically record known-unused local accounting for the original hold;
+    /// its immutable full history stays intact. Actual hosted work is separate.
     pub async fn close_mailbox_original_before_dispatch(
         &self,
         original: &RetainedMailboxOriginal,
@@ -128,8 +154,8 @@ impl Node {
             return Err(MailboxCloseError::ForeignOriginal);
         }
         // Preparation and future actual host startup share this original slot.
-        // There is no producer-start API yet. Host integration must claim its
-        // once-only phase under this same lock before a dispatch/start await.
+        // Host attachment claims this same lock before retaining any host or
+        // allowing its once-only local intent/dispatch/start lifecycle.
         let mut state = original.original.preparation.lock().await;
         if state.host.is_some() {
             return Err(MailboxCloseError::HostOwned);
@@ -207,16 +233,20 @@ impl Node {
                 return Err(MailboxCloseError::History);
             }
         }
-        if !intent.recorded {
-            self.journal
-                .record_mailbox_before_dispatch_report(intent.event, &intent.report, intent.at)
-                .await?;
-            state
-                .closure
-                .as_mut()
-                .expect("first closure retained")
-                .recorded = true;
-        }
+        // Borrow the actual retained choice, not the report copy above. Repeat
+        // also verifies its first accounting marker; missing history is never
+        // promoted or repaired from a report that happens to contain zeros.
+        self.journal
+            .record_unused_mailbox_report(&NeverStartedMailboxOriginal {
+                intent: state.closure.as_ref().expect("first closure retained"),
+                hold: state.hold.as_ref(),
+            })
+            .await?;
+        state
+            .closure
+            .as_mut()
+            .expect("first closure retained")
+            .recorded = true;
         let saved = self
             .journal
             .mailbox_report(original.command_id())

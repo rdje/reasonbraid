@@ -482,7 +482,8 @@ with current policy data cannot turn this replay into a paid-launch owner.
 Unsettled attempts retain their full resources and slot. Expiry, a saved
 terminal report, an accepted receipt or reported zeros supply no completion
 proof and earn no credit. The original known-completion path below can settle
-once after its native owners join. Ordinary DATA reports, including reports
+once after its native owners join. The actual never-hosted closure below can
+also settle proved unused work. Ordinary DATA reports, including reports
 saved before schema18, keep the full original hold and slot. Public8/7 stays
 unchanged; rollout and full feature qualification remain separate.
 
@@ -533,8 +534,8 @@ answer cannot change it. Prepared-only refusal remains separate and earns no
 credit through its ordinary report DATA API. Marked missing, conflicting or
 noncanonical settlement history refuses without repair or renewed execution.
 
-Six focused SQLite budget controls pass. The current optimized original Node
-composition also passes all four cases: full exact answer, absent token usage,
+Six focused SQLite budget controls pass. The previously recorded optimized original Node
+composition passes all four cases: full exact answer, absent token usage,
 explicit zero, and an immutable prior unknown. They verify original source0/
 worker0 and all native/root joins, once-only held/charged totals and correct slot
 release versus retention. Detailed result: PEER-COLLAB.4.4.6.5.3.2.2. Composed
@@ -546,6 +547,38 @@ is defaulted and confirmed replay settles once. This selected sequence is owned
 by PEER-COLLAB.4.4.6.5.3.3; broader fault/full feature qualification remains
 pending. Selected controller composition is described above. No report delivery, server settlement,
 reply, quota or input ACK follows from local accounting.
+
+## Release a never-hosted original
+
+`Node::close_mailbox_original_before_dispatch` now atomically records known-unused
+local accounting for an actual original that has no host. Under its original
+preparation mutex, it fixes the named refusal and explicit zero counts, verifies
+the exact optional hold and lends a private nonconstructible proof to the journal.
+No copied report, terminal flag or reopened history can create that proof.
+
+The strict transaction admits only Prepared/FailedBeforeDispatch and a named
+nonexecution failure with all four dimensions explicitly zero. A held original
+gets one immutable schema18 settlement and marker together with its terminal,
+binding and report. Its root view becomes `held=0`, `charged=0`, `slots=0` for
+that attempt, while the full original hold, deadline and cumulative admission
+remain unchanged. New competing admission can use the released local capacity.
+No schema/version change or central settlement is involved.
+
+A no-hold original can close without inventing a reservation, but refuses an
+unexpected hold or accounting marker. Exact retry requires the same timestamp
+and complete first settlement; a saved DATA report without it cannot be promoted.
+Unknown/missing usage, execution-failed reason, possible dispatch, malformed or
+missing marked history refuses. Public `record_mailbox_before_dispatch_report`
+remains a DATA-only writer and releases nothing, including when counts are zero.
+
+The focused Node control and four settlement controls pass rollback at report
+and settlement insertion, canceled blocked-write/Offline retry, exact replay,
+reopen, unchanged full hold, public DATA refusal and competing headroom. Native
+joined-completion mechanics keep their directly affected ledger controls; no new
+VM or whole-feature qualification is claimed here. Attached-host unused proof
+remains separate under PEER-COLLAB.4.4.6.3.3.2. See
+[actual pre-dispatch closure](messages.md#close-an-actual-original-before-dispatch)
+for the API example; PEER-COLLAB.4.4.6.3.3.1 owns this result.
 
 ## Prepared local mailbox boundary records
 

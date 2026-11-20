@@ -266,6 +266,41 @@ async fn closure_and_inspection_keep_live_intent_and_historical_uncertainty_sepa
             .execute(&writer)
             .await
             .unwrap();
+        sqlx::query("CREATE TRIGGER owned_unused_settlement_fault BEFORE INSERT ON mailbox_local_settlements BEGIN SELECT RAISE(ABORT,'owned unused settlement fault'); END")
+            .execute(&writer).await.unwrap();
+        assert!(
+            matches!(node.close_mailbox_original_before_dispatch(original,
+            MailboxBeforeDispatchReason::LocalAdmissionRefused).await,
+            Err(MailboxCloseError::Journal(ref error)) if matches!(**error,MailboxJournalError::Storage(_)))
+        );
+        assert_eq!(
+            reader.mailbox_attempt(commands[0]).await.unwrap().unwrap(),
+            before
+        );
+        assert!(reader.mailbox_report(commands[0]).await.unwrap().is_none());
+        let pending_root = reader
+            .mailbox_local_root(
+                tenant,
+                role,
+                &original.data().command().as_parts().root.root_message_id,
+            )
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(pending_root.held, hold.held);
+        assert_eq!(pending_root.slots, 1);
+        let marker: Option<i64> = sqlx::query_scalar(
+            "SELECT local_settlement_recorded FROM mailbox_attempts WHERE command_id=?",
+        )
+        .bind(commands[0].to_string())
+        .fetch_one(&writer)
+        .await
+        .unwrap();
+        assert_eq!(marker, None);
+        sqlx::query("DROP TRIGGER owned_unused_settlement_fault")
+            .execute(&writer)
+            .await
+            .unwrap();
         let closed = node
             .close_mailbox_original_before_dispatch(
                 original,
@@ -323,8 +358,22 @@ async fn closure_and_inspection_keep_live_intent_and_historical_uncertainty_sepa
             .unwrap()
             .unwrap();
         assert_eq!(root.admissions, 1);
-        assert_eq!(root.slots, 1);
-        assert_eq!(root.held, hold.held);
+        assert_eq!(root.slots, 0);
+        let zero = reasonbraid_core::MailboxResources {
+            calls: 0,
+            input_tokens: 0,
+            output_tokens: 0,
+            wall_clock_seconds: 0,
+        };
+        assert_eq!(root.held, zero);
+        assert_eq!(root.charged, zero);
+        let settlements: i64 =
+            sqlx::query_scalar("SELECT COUNT(*) FROM mailbox_local_settlements WHERE command_id=?")
+                .bind(commands[0].to_string())
+                .fetch_one(&writer)
+                .await
+                .unwrap();
+        assert_eq!(settlements, 1);
         assert!(matches!(
             node.prepare_mailbox_original(prepared.original(), &policy_name)
                 .await,
@@ -433,6 +482,23 @@ async fn closure_and_inspection_keep_live_intent_and_historical_uncertainty_sepa
                 .unwrap(),
             second_hold
         );
+        let data_root = reader
+            .mailbox_local_root(
+                tenant,
+                role,
+                &originals[1]
+                    .data()
+                    .command()
+                    .as_parts()
+                    .root
+                    .root_message_id,
+            )
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(data_root.held, second_hold.held);
+        assert_eq!(data_root.charged, zero);
+        assert_eq!(data_root.slots, 1);
         assert!(reader.mailbox_report(commands[1]).await.unwrap().is_none());
         // General report DATA remains able to record a known postdispatch
         // outcome; it supplies no actual completion proof and credits no hold.
@@ -465,6 +531,23 @@ async fn closure_and_inspection_keep_live_intent_and_historical_uncertainty_sepa
                 .unwrap(),
             second_hold
         );
+        assert_eq!(
+            reader
+                .mailbox_local_root(
+                    tenant,
+                    role,
+                    &originals[1]
+                        .data()
+                        .command()
+                        .as_parts()
+                        .root
+                        .root_message_id
+                )
+                .await
+                .unwrap()
+                .unwrap(),
+            data_root
+        );
         // No preparation/hold or current schedulability is required to refuse a
         // third actual original locally. No protected profile is opened.
         let unused = node
@@ -492,6 +575,19 @@ async fn closure_and_inspection_keep_live_intent_and_historical_uncertainty_sepa
         assert_eq!(historical_closed.live, None);
         assert_eq!(historical_closed.history, observed_closed.history);
         assert!(reopened.pending_mailbox_original(commands[0]).is_none());
+        assert_eq!(
+            reopened
+                .journal()
+                .mailbox_local_root(
+                    tenant,
+                    role,
+                    &original.data().command().as_parts().root.root_message_id
+                )
+                .await
+                .unwrap()
+                .unwrap(),
+            root
+        );
         assert!(matches!(
             reopened
                 .close_mailbox_original_before_dispatch(
@@ -531,7 +627,7 @@ async fn closure_and_inspection_keep_live_intent_and_historical_uncertainty_sepa
         drop(reader);
         drop(reopened);
         drop(node);
-        println!("Node closure/inspection witness: body-free absent/retained/recorded/closing/closed observations, actual live facts separate from reopened historical unknown/terminal DATA; inspection neither creates owner nor changes recovery/history/transport/accounting. Actual retained original/first attempt/event/zero report survive blocked-write cancel and atomic report fault; Offline retry/replay preserves first terminal/full hold/slot, preparation and changed reason refuse. Strict report refuses post-precheck Dispatch; recovery unknown stays full held, general known-report DATA semantics unchanged. Unprepared actual refusal creates no hold, reopened runtime has no owner; missing confirmed report refuses repair. No provider/profile/RPC report/input ACK/credit, controlled lease/state/clock/HTTP+SQLite only, no full feature qualification");
+        println!("Node closure/inspection witness: actual never-hosted original/first attempt/event/zero report survive blocked-write cancel and atomic report/settlement faults; Offline exact retry releases local held resources/slot once at zero charge, immutable full hold/admission/first timestamp remain. Inspection/reopen supplies no owner/credit; public DATA and possible dispatch remain held, no-hold refusal creates none, missing confirmed history refuses repair. No provider/profile/report RPC/input ACK/central settlement; controlled HTTP+SQLite only, no full feature qualification");
     });
     let result = exercise.await;
     server.abort();

@@ -38502,7 +38502,78 @@ silently promoted.
                 boundary, cancellation/fault and cleanup checks; known-unused/
                 completion/accounting proof remains original sibling3.3, not waived.
           - ID: `PEER-COLLAB.4.4.6.3.3`
-            Status: `pending`
+            Status: `active`
+            Dependency activation: scoped complete-host6.6 follows1–5 and still
+              needs this original known-unused contract. R1461–63/66 implement
+              and focused-test actual joined single-Call completion/accounting;
+              never-started local release remains missing, not a maintenance task.
+              Keep deferred verification/history deferred; implement this product
+              prerequisite before closing6.6, then return immediately.
+            Recovery: actual Node closure.rs holds the original preparation mutex,
+              refuses state.host, fixes zero-usage known failure before awaits,
+              verifies no possible-dispatch history and exact retained hold, but
+              calls the DATA-only before_dispatch writer with no local settlement.
+              Reproduce by close_mailbox_original_before_dispatch after reservation:
+              full held resources/slot remain, as its current rustdoc states.
+              Goal3.3 requires actual known-unused release; do not infer it from
+              copied zero usage, a public saved report or a terminal row.
+            Children: .1 never-attached original local closure/release; .2 actual
+              attached-host known-unused resolution review/implementation, then
+              parent completion only after its full contract is covered.
+            - ID: `PEER-COLLAB.4.4.6.3.3.1`
+              Status: `done`
+              Owner: repo-local engineering; REASONBRAID-REPAIR-1467 before code.
+              Resume:2ef7eb91/R1466 normal all27 hooks0/278s/SELF109s/
+                PROJECT102s, brief0/untracked/clean verified before activation.
+              Goal: atomic original never-started terminal/report/local release
+                with private actual provenance, immutable full history, exact
+                first retry/cancellation and no copied-DATA credit. Retain actual
+                joined known/unknown/nullable accounting behavior unchanged.
+              Recovery: actual close/preparation/binding, strict report writer,
+                settlement/reconstruction/schema18, existing original closure and
+                ledger controls/book read. No host is attached in this slice;
+                attached/canceled host start and per-Call unused proof stay child2.
+              Decision before code: private nonconstructible borrow of the actual
+                retained first closure intent/expected optional hold under the
+                original mutex. A strict atomic before-dispatch writer records
+                terminal/report and zero settlement for a held original. Exact
+                FailedBeforeDispatch/named nonexecution failure/all explicit0
+                usage required; all legacy/public DATA remains full held. No
+                schema change: existing immutable marker/settlement can encode
+                this new closed terminal pair with strict reconstruction.
+                Replays verify first timestamp/settlement without promotion or
+                repair; no-hold closure checks no orphan hold/marker. Preserve
+                existing joined completion path and historical full hold rows.
+              Acceptance: smallest actual Node HTTP/SQLite positive/no-hold/
+                held/refusal/SQL fault/canceled retry/reopen/immutable marker
+                checks needed by the implementation. No VM before-dispatch;
+                broad/full9 remains deferred. Update book and normal commit.
+              Owned test correction: first selected Node101/0pass/352filtered/
+                0.04s/build2m54 reaches all unused settlement/rollback/replay/no-
+                hold/DATA/refusal assertions, then the new expected Budget error
+                is wrong. attempt::read itself calls report::load before budget
+                read; marked missing payload returns Journal::Incomplete at that
+                earlier boundary. Restore the original exact Journal expectation,
+                no production change. Read-only retained DB confirms marked
+                failed-before-dispatch settlement1/report0 versus public DATA
+                failed-known settlement0/report1. Final checks pending.
+              Verification: final selected local_settlement_0,4 tests/0.13s/
+                build2m01; actual Node closure0,1test/0.07s/build0.45s. Private
+                unhosted zero settlement/replay, public DATA no promotion, no-hold
+                orphan refusal and competing headroom pass; actual cancel/report
+                fault/settlement fault/Offline retry/reopen/missing history pass.
+                Full logs/actual receipts consumed, child0/reaped final17:13:44Z.
+                No behavior/test changes afterward; API rustdoc clarity only;
+                fmt0. Attached-host unused and complete-host remain active.
+              Commit: REASONBRAID-REPAIR-1467 (this slice).
+            - ID: `PEER-COLLAB.4.4.6.3.3.2`
+              Status: `pending`
+              Goal: inspect/complete actual attached-host known-unused lifecycle
+                after child1, including canceled local intent with Prepared row;
+                private actual ownership/registration proof only. Preserve full
+                held uncertainty after possible dispatch. Decompose before code.
+              Acceptance: focused actual original positive/refusal/cancel/storage
+                proof; no phase/EOF/receipt DATA alone grants zero accounting.
             Goal: original retained proof for known unused/actual joined source
               completion, conservative dimensional local charge and slot release,
               atomic terminal/report/accounting with frozen first uncertainty.
@@ -41911,7 +41982,12 @@ silently promoted.
               no Rust/test changes after pass, fmt0. Single canonical record below.
             Commit: REASONBRAID-REPAIR-1466 (this slice).
         - ID: `PEER-COLLAB.4.4.6.6`
-          Status: `pending`
+          Status: `active`
+          Dependency: R1466 selected composed started-host path0 does not close
+            outstanding known-unused3.3. R1467 child3.3.1 supplies never-hosted
+            release; attached-host unused3.3.2 remains next before this selected
+            complete-host/compatibility closure. Ordered multi-Call4.2.3.2/full9
+            remain separately owned.
           Goal: selected complete original synthetic mailbox host path and focused
             compatibility after1–5, with current book/operator limits; broad9 later.
           Acceptance: actual consumed receipts/joins and relevant action source
@@ -45897,7 +45973,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.6` | `pending` | R1466 actual composed Node start/Call/source/worker/known-or-first-unknown/outbox passes two Native cases with canceled HTTP/SQL acceptance fault/fixed retry and exact receipt/local accounting. Parent5 closes by child4. After normal commit/brief0/clean read complete-host6.6 requirements/remaining dependencies and choose its coherent focused product slice; ordered calls4.2.3.2/full9 and history/maintenance remain separately owned. |
+| 1 | `PEER-COLLAB.4.4.6.3.3.2` | `pending` | R1467 private actual never-hosted closure atomically releases local hold/slot at zero charge; four ledger and one actual Node controls pass. After normal commit/brief0/clean recover actual attached-host known-unused/Prepared intent/registration/source lifecycle and decompose its safe product slice. Parent3.3/complete-host6.6 remain active; public DATA/possible dispatch stays held, broad9/history/maintenance deferred. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -86025,3 +86101,16 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 - [x] **NO REGRESSION / OWNED CORRECTION** — Initial same command101,0pass/351filtered/20.76s/build2m05 at target/mailbox-controller-r1466/native-7fj3pmw5/. First full case reaches all completion/outbox/accounting assertions, then new fixture duplicates TLS finish. Tools confirm source/completed.rs::positive already consumes/verifies actual TLS stop/child wait and tls.rs::finish correctly rejects second consumption. Remove only duplicate final finish; normal Drop sees its already consumed child. Preserve existing completion proof/once-only guards, no weakening. Rerun both selected cases to actual0 above; initial second case did not run. cargo fmt --all -- --check0. Existing lower-level completion/local-accounting/per-command/page controls remain separately recorded; no broad suite or full feature proof claimed.
 - [x] **SOURCE REVIEW / RAM** — Exact comparison against386929db/R1465: guest530->531, add only preparation/tests/mailbox_native_ready/composed_start/terminal.rs; change existing mailbox_native_ready.rs and composed_start.rs. No removals; all production inputs, both instruments and literal contracts unchanged. Ignored comparison target/mailbox-controller-r1466/source-review.json; authored guest review R1466, mailbox/source-worker R1455 107/50 unchanged. Fresh serial admissions8.7682/10.7746GiB, one build/test worker; initial148 host samples/min5.704GiB/max used76.232%, final186/min6.796/max71.682%, pressure1/no rising90 stop. All actual child receipts/logs consumed/reaped; no heavy job remains. Host observations/timings are not process peaks or benchmarks. Existing public pinned build/integration only, submodules opaque/other repos read-only; all fixtures/logs/caches/generated views ignored/root-derived/same-volume.
 - [x] **LOCKSTEP / NEXT** — Book messages and node-journal explain tested actual composed startup/completion/outbox flow, usage example, first-choice/cancel/receipt-write retry behavior, local credit independence and actual qualification limits. Correct owned stale accounting/outbox prose. Tree/index/MEMORY close controller and parent5 by child4 dependency, select pending6.6 after normal COMMIT/brief0/untracked/clean. Read remaining host dependencies before choosing its safe focused slice; no blanket host/full feature completion inferred. Objective/layout/standard commands/qualification snapshot unchanged. Full PNT continues.
+
+
+## Change record — PEER-COLLAB.4.4.6.3.3.1
+
+- Change record: 2026-11-20 | REASONBRAID-REPAIR-1467 | Release actual never-hosted mailbox reservations atomically with local refusal
+- Behavior: The existing Node::close_mailbox_original_before_dispatch now lends a private nonconstructible borrow of its actual retained first closure intent and optional exact hold under the original mutex, after host absence/attempt/history checks. Private journal mode atomically records strict pre-dispatch terminal/history/binding/report and a zero settlement/immutable marker for a held original. Root held/charged/slot become0, while full original hold/deadline/cumulative admission/history stay exact. Exact replay verifies first time and settlement; old/public DATA zero reports cannot be promoted. No-hold refusal creates no reservation and refuses orphan holds/markers. Shared reconstruction accepts only ordinary FailedBeforeDispatch/named nonexecution failure/all four explicit0 dimensions for this mode; joined known completion retains its separate exact Completed mode.
+- Limits: Actual never-hosted original only; any retained host refuses HostOwned and any possible dispatch/recovery unknown remains fully held. Attached-host unused proof remains child3.3.2; parent3.3 and complete-host6.6 stay active. No central resource settlement, reply/quota/ACK, provider/native launch or full feature qualification. No schema/version change, public8/7 or prepared9 activation change. Public journal writers remain DATA-only; legacy history is never retroactively credited. Broader9/history/publication/maintenance remain deferred under24.
+- Documentation: current
+- [x] **ROOT CAUSE (WHY + WHERE)** — Clean2ef7eb91/R1466 normal all27 hooks0/278s/SELF109s/PROJECT102s/brief0/untracked before this product prerequisite. Complete-host6.6 still needs known-unused3.3. Code/tools confirm actual close freezes explicit zeros and excludes host/dispatch but calls a DATA-only writer, leaving local resources/slot full. Scope child1 to never-hosted branch; schedule attached-host branch as child2 rather than infer whole unused proof from phase/EOF/DATA. Read actual original/preparation/closure, report transaction, settlement/root reconstruction, schema18 constraints, Node/ledger controls and book before source.
+- [x] **ADDRESSED (verified)** — python3 -B scripts/project_env.py cargo test --release --locked -j1 -p reasonbraid-node --lib local_settlement_ -- --test-threads=1 returns0,4pass/349filtered/0.13s/build2m01. Three existing known/unknown/zero/over-hold/admission/rollback/DATA controls plus new unused mechanism control pass. New control refuses promotion of saved public pre-dispatch zeros with a hold or missing expected-hold witness, verifies fresh atomic FailedBeforeDispatch/zero settlement/first replay and unchanged full hold/report, rejects an unknown dimension, and proves the same competing admission refused before release succeeds after. Mechanics fixtures grant no actual custody; the Node control supplies that proof. Full log/child0/reaped receipt consumed at target/mailbox-unused-r1467/ledger-final-3drpphik/.
+- [x] **NO REGRESSION / NORMAL ENTRY** — Same canonical cargo invocation with filter closure_and_inspection_keep_live_intent_and_historical_uncertainty_separate returns0,1pass/352filtered/0.07s/build0.45s. Actual loopback Claim/Receipt/CheckStart and retained original, cancellation of SQLite-blocked close, report INSERT and settlement INSERT faults roll back terminal/report/marker/local credit. Offline exact retry/replay preserves first reason/event/attempt/time/full hold/admission, releases local resources/slot once at0, refuses preparation/old alias and changed reason. Public known DATA/dispatch/recovery unknown keep full holds; unprepared no-hold close, reopened zero accounting/no owner and missing marked history refusal pass. Full log/actual child0/reaped/end17:13:44Z receipt consumed at target/mailbox-unused-r1467/node-final-mg0rk0j4/. Initial Node101/0.04s/build2m54 at node-wnflhopk reached all functional checks then failed my changed error-layer assertion; attempt::read already validates report payload and returns Journal::Incomplete before budget read. Restore original exact expectation only. Read-only retained DB confirms marker1/report0 versus public DATA markerNone/report1; full failed log consumed. Final behavior/test source unchanged after pass, API rustdoc clarity only; fmt0.
+- [x] **SOURCE REVIEW / RAM** — Exact comparison against2ef7eb91/R1466: guest531->531, seven existing Rust files (closure/type/reexports, strict report mode, shared settlement mechanics and two focused controls), no additions/removals, both instruments/literal contracts unchanged. Ignored comparison target/mailbox-unused-r1467/source-review.json; guest authored review R1467, mailbox/source-worker R1455 107/50 unchanged. Fresh serial admissions9.8521/9.3833/9.4748GiB, one build/test worker; initial175 host observations/min7.038GiB/max used70.677%, ledger124/min7.579/max68.419%, warm Node4/min9.396/max60.848%, pressure1/no rising90 stop. All processes/logs/receipts consumed/reaped, no heavy job remains. Total-host observations/timings are not job peak/benchmark. Other repos read-only/submodules opaque; all artifacts/cache/temp ignored/root-derived/same-volume.
+- [x] **LOCKSTEP / NEXT** — Correct existing pre-dispatch book API/example/atomicity/hold/slot/error/replay/owner contract and stale no-producer-start claim. Node journal explains new trusted zero settlement separately from DATA and preserves attached-host, unknown and central-effect limits. Source API rustdoc agrees. Tree/index/MEMORY advance to pending3.3.2 only after normal COMMIT/brief0/untracked/clean; recover actual host registration/Prepared cancellation before choosing its safe slice, then return6.6. Parent3.3 remains active. Objective/layout/standard commands/qualification snapshot unchanged; no generated output tracked. Full PNT continues.

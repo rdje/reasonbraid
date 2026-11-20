@@ -20,6 +20,7 @@
 //! `reconcile` retries the whole protocol, which is idempotent by construction.
 
 pub(crate) use mailbox::JoinedMailboxCompletion;
+pub(crate) use mailbox::NeverStartedMailboxOriginal;
 #[cfg(unix)]
 pub use mailbox::StartedMailboxHost;
 #[cfg(unix)]

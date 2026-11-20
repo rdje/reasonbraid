@@ -260,6 +260,18 @@ impl Journal {
         finish(tx, result).await
     }
 
+    /// Actual never-hosted original only; public pre-dispatch report DATA stays
+    /// ineligible for local credit. The private borrow is minted under its lock.
+    pub(crate) async fn record_unused_mailbox_report(
+        &self,
+        original: &crate::node::NeverStartedMailboxOriginal<'_>,
+    ) -> Result<MailboxRecorded, MailboxJournalError> {
+        let (event, report, at, hold) = original.parts();
+        let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await?;
+        let result = write_unused(&mut tx, event, report, at, hold).await?;
+        finish(tx, result).await
+    }
+
     /// Historical fixed intent, even after expiry. No current delivery permit.
     pub async fn mailbox_report(
         &self,
@@ -373,5 +385,57 @@ pub(super) async fn write_completed(
         MailboxRecorded::Existing => budget::settlement::check_recorded(conn, hold).await,
     };
     accounting.map_err(budget::settlement::journal_error)?;
+    Ok(result)
+}
+
+// The production caller requires actual never-started original custody.
+pub(super) async fn write_unused(
+    conn: &mut Transaction<'_, Sqlite>,
+    event: EventId,
+    report: &MailboxReport,
+    at: DateTime<Utc>,
+    hold: Option<&super::MailboxLocalHold>,
+) -> Result<MailboxRecorded, MailboxJournalError> {
+    if !budget::settlement::unused_report(report) {
+        return Err(MailboxJournalError::InvalidContext);
+    }
+    let result = write(
+        conn,
+        event,
+        report,
+        MailboxReportDisposition::Ordinary,
+        at,
+        true,
+    )
+    .await?;
+    let attempt = attempt::read(conn, report.command_id)
+        .await?
+        .ok_or(MailboxJournalError::Incomplete)?;
+    let saved = load(conn, &attempt)
+        .await?
+        .ok_or(MailboxJournalError::Incomplete)?;
+    if saved.recorded_at != at {
+        return Err(MailboxJournalError::Conflict);
+    }
+    if let Some(hold) = hold {
+        let accounting = match result {
+            MailboxRecorded::New => budget::settlement::record_unused(conn, hold, &saved).await,
+            MailboxRecorded::Existing => {
+                budget::settlement::check_unused_recorded(conn, hold).await
+            }
+        };
+        accounting.map_err(budget::settlement::journal_error)?;
+    } else {
+        let (budget, settlement): (Option<i64>, Option<i64>) = sqlx::query_as(
+            "SELECT local_budget_recorded,local_settlement_recorded FROM mailbox_attempts WHERE command_id=?")
+            .bind(report.command_id.to_string()).fetch_one(&mut **conn).await?;
+        let rows: i64 = sqlx::query_scalar("SELECT (SELECT COUNT(*) FROM mailbox_local_holds WHERE command_id=? OR attempt_id=?) + (SELECT COUNT(*) FROM mailbox_local_settlements WHERE command_id=? OR attempt_id=?)")
+            .bind(report.command_id.to_string()).bind(report.attempt_id.to_string())
+            .bind(report.command_id.to_string()).bind(report.attempt_id.to_string())
+            .fetch_one(&mut **conn).await?;
+        if budget.is_some() || settlement.is_some() || rows != 0 {
+            return Err(MailboxJournalError::Incomplete);
+        }
+    }
     Ok(result)
 }

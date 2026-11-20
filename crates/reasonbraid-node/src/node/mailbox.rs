@@ -31,6 +31,7 @@ pub use claim::{MailboxClaimError, MailboxClaimProgress};
 mod preparation;
 pub use preparation::{MailboxPreparationError, PreparedMailboxOriginal};
 mod closure;
+pub(crate) use closure::NeverStartedMailboxOriginal;
 pub use closure::{ClosedMailboxOriginal, MailboxBeforeDispatchReason, MailboxCloseError};
 mod host;
 pub(crate) use host::JoinedMailboxCompletion;

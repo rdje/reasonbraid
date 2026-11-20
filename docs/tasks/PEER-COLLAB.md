@@ -41374,7 +41374,7 @@ silently promoted.
                   Acceptance: actual consumed scoped native receipts and joins;
                     no source usage/refund/full9/public qualification promotion.
         - ID: `PEER-COLLAB.4.4.6.5`
-          Status: `active`
+          Status: `done` — closes by child4 dependency, no duplicate result record.
           Goal: compose actual host seam with Node5.5.2.2.2 start phase under same
             preparation/closing lock; original terminal/report/local accounting,
             immutable uncertainty and full-held unknown, then outbox6.5.2.
@@ -41842,8 +41842,38 @@ silently promoted.
                 Full log/receipt consumed; no source/test edits after pass.
               Commit: REASONBRAID-REPAIR-1463 (this slice).
           - ID: `PEER-COLLAB.4.4.6.5.4`
-            Status: `active`
-            Owner: repo-local engineering; controller composition active.
+            Status: `done`
+            Owner: repo-local engineering; REASONBRAID-REPAIR-1466 before code.
+            Active scope: one coherent normal retained-controller composition
+              slice after source recovery, actual start_mailbox_host -> original
+              Call/source/worker completion -> frozen known or prior-unknown
+              report -> actual immutable outbox transport. No wrapper constructor
+              or reconstructed producer; reuse actual existing public interfaces.
+            Resume current:386929db/R1465 normal hooks0/all27/308s,
+              SELF111s/PROJECT127s; brief0/untracked/clean verified. Outbox
+              per-command and bounded page dependencies complete.
+            Recovery current: actual start/terminal/known/report APIs, composed
+              startup fixture versus manual known-result fixture, receive_request/
+              source::run/root cleanup/TLS/public pinned integration and relevant
+              messages/node-journal book read. Existing known Native proof builds
+              startup stage by stage; compose it through the actual Node method.
+            Plan: extend existing composed-start fixture with original binding/
+              policy/TLS owners and a bounded strict synthetic report responder.
+              Selected Native full Answer and sticky prior-unknown cases must
+              join actual source/worker/root, then deliver the exact frozen
+              event/report/mode once. Cancel an actual held HTTP response, force
+              receipt INSERT failure, retry fixed intent through bounded page,
+              preserve first server receipt and all original local accounting.
+              Offline receipt replay sends no RPC. Keep actual source guards,
+              full body/holds/cuts and first-choice invariants; no real provider
+              or signed-server/reply/central accounting/ACK qualification.
+            Owned small book defect (fix here): messages unknown-report prose
+              still says measured local accounting remains integration work even
+              though the following known section and R1461 implement it; old
+              controller paragraph also calls the now-implemented outbox pending.
+              Reproduce by those adjacent book sections on386929db. Impact is a
+              stale reviewer contract; correct during this required controller
+              documentation update, no unrelated maintenance reopening.
             Dependency: actual outbox PEER-COLLAB.4.4.5.6.5.2 now closes through
               R1464 per-command delivery and R1465 bounded pending replay. Resume
               this controller after R1465 normal commit/brief0/clean.
@@ -41855,11 +41885,31 @@ silently promoted.
               outbox6.5.2 shorthand to PEER-COLLAB.4.4.5.6.5.2; actual strict
               transport/receipt DATA existed; Node outbox delivery was missing.
               R1464 supplies the per-command path, with bounded draining next.
+            Owned test-composition correction (immediate): selected Native
+              command101,0pass/351filtered/20.76s/build2m05. First full case
+              proves actual source0/worker0/root joins and all composed outbox
+              cancel/SQL fault/fixed retry/Offline/resource assertions, then new
+              test redundantly calls TLS finish. completed::positive already
+              calls finish once and verifies actual child/thread stop and wait;
+              tls.rs::finish correctly refuses second consumption. Remove only
+              duplicate final finish, drop the already-consumed fixture normally,
+              preserve original completion proof/guards and rerun both selected
+              cases. Second sticky-unknown case did not run; no pass claimed.
+              Actual child101/reaped/end16:44:01Z; full log consumed at
+              target/mailbox-controller-r1466/native-7fj3pmw5/.
             Goal: compose startup/terminal/report handoff and relevant cancellation
               or storage fault through the normal retained controller, then
               coordinate durable report outbox6.5.2 and complete synthetic6.
             Acceptance: focused original-controller path passes; broader9 stays
               deferred until agreed feature implementation is complete.
+            Verification: final selected original_mailbox_node_controller_delivers_its_frozen_original_report
+              returns0,1test/two Native cases/351filtered/43.68s/build2m21.
+              Full Answer and sticky prior unknown, actual Node start/source0/
+              worker0/root joins/Closed key, HTTP cancel/receipt INSERT fault/
+              fixed retry/first receipt/Offline replay and unchanged local
+              accounting pass. Full log/child0/reaped/end16:47:59Z consumed;
+              no Rust/test changes after pass, fmt0. Single canonical record below.
+            Commit: REASONBRAID-REPAIR-1466 (this slice).
         - ID: `PEER-COLLAB.4.4.6.6`
           Status: `pending`
           Goal: selected complete original synthetic mailbox host path and focused
@@ -45847,7 +45897,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.5.4` | `active` | R1465 bounded Node report pages preserve empty continuation, Offline reopen and durable partial progress/same-cursor retry; focused controls pass after test-damage setup correction. Outbox parent4.4.5.6.5.2 closes by child2 dependency. After normal commit/brief0/clean recover/decompose retained controller composition using actual startup/terminal/report APIs. Whole-host6/full9/history/maintenance remain later. |
+| 1 | `PEER-COLLAB.4.4.6.6` | `pending` | R1466 actual composed Node start/Call/source/worker/known-or-first-unknown/outbox passes two Native cases with canceled HTTP/SQL acceptance fault/fixed retry and exact receipt/local accounting. Parent5 closes by child4. After normal commit/brief0/clean read complete-host6.6 requirements/remaining dependencies and choose its coherent focused product slice; ordered calls4.2.3.2/full9 and history/maintenance remain separately owned. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -85962,3 +86012,16 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 - [x] **NO REGRESSION / FINAL FAULT CONTROL** — Fix only deliberate damage setup on an explicitly held independent test connection: FKoff/delete marked payload/FKon/drop before normal Node read. Production pool, constraints, implementation and other controls unchanged. Final cargo test --release --locked -j1 -p reasonbraid-node --lib mailbox_report_outbox_page_failure_keeps_durable_progress_and_checks_omissions -- --test-threads=1 returns0,1pass/350filtered/0.05s/build1m44. Complete partial durable progress/retry and missing acknowledged history refusal before any new RPC pass. Full log/child0/reaped receipt consumed at target/mailbox-drain-r1465/page-fault-final-l_0blyrz/, end16:19:51Z. Four unique controls pass across runs; rerun only changed failed control. Initial normal commit1: TASK-ACCEPTANCE requires NO REGRESSION as the first bullet label, not the suffix after FINAL FAULT CONTROL; correct heading only, all other26 groups pass including SELF111s/PROJECT100s. Normal hooks must rerun; product source remains exact. cargo fmt --all -- --check0; no Rust/test edits after final pass. No broad verification implied.
 - [x] **SOURCE REVIEW / RAM** — Exact comparison against80ce9c02/R1464: guest530->530, exactly lib.rs/node.rs/node/mailbox.rs/report_delivery.rs/report_delivery/tests.rs change, no additions/removals, both instruments/literal contracts unchanged. Ignored comparison target/mailbox-drain-r1465/source-review.json; authored guest review R1465, unchanged mailbox/source-worker R1455 scopes107/50. Fresh serial one-worker/test-thread RAM admission11.0013/11.0719GiB; initial114 host samples/min9.150GiB/max used61.875%, final106/min9.321/max61.161%, pressure1/no rising90 stop. Both jobs consumed/reaped; no heavy job remains. Host observations/timings are not process peak/benchmark or runtime qualification. Other repos read-only/submodules opaque; all outputs/fixtures/cache/temp ignored/root-derived/same-volume.
 - [x] **LOCKSTEP / NEXT** — Node-journal book adds page API/type/example, marker bound/empty continuation, Offline scan-end limits, concurrent observed-receipt semantics, durable partial progress and same-input retry/fresh-sweep rules. Messages summary links bounded transport; controller/qualification limits retained. Tree/index/MEMORY close outbox parent by child2 and return frontier to active retained controller4.4.6.5.4 after normal COMMIT/brief0/untracked/clean. Objective/layout/standard commands/qualification snapshot unchanged. Full PNT continues; no generated output tracked.
+
+
+## Change record — PEER-COLLAB.4.4.6.5.4
+
+- Change record: 2026-11-20 | REASONBRAID-REPAIR-1466 | Compose original Node startup, completion and immutable report delivery
+- Behavior: Extend the actual retained-controller Native fixture to call Node::start_mailbox_host rather than assembling startup manually, then use its actual original Ready/operator/Call/budget/source/worker interfaces, frozen terminal writer and report outbox. Two cases cover the full65536-byte Answer and sticky prior unknown. After actual source0/worker0/VM/reader/drain/root joins/key Closed, deliver the exact journal event/report/disposition. Full case cancels a real paused HTTP exchange, hits controlled acceptance INSERT failure, then retries through bounded pending delivery. First server epoch/time/state remain fixed; Offline receipt replay sends no RPC. Compare original report/attempt/full hold/root accounting/live stage/cut afterward; one runtime directory, no reconstructed execution.
+- Limits: Actual pinned synthetic VM/TLS/source/worker and Node client composition, with a loopback report responder. This is not signed-service reply/quota/central settlement/input ACK, real provider, ordered multi-Call, whole feature or rollout qualification. Public8/7 unchanged/prepared9 production route unmounted. Production behavior/APIs/guards/pins unchanged; three test-source inputs only. Broader9/history/publication/unrelated maintenance deferred under24. Parent5 closes by this child; selected complete-host6.6 follows.
+- Documentation: current
+- [x] **ROOT CAUSE (WHY + WHERE)** — Clean386929db/R1465 normal all27 hooks0/308s/SELF111s/PROJECT127s/brief0/untracked before scope. Existing startup and known-report controls were separate, with known cases assembling startup manually. Read actual composed start/retained terminal/report APIs, original Call/source/root/TLS test recipes and current book. Extend composed fixture with actual retained binding/policy/TLS owners and strict finite report response. No new producer constructor, DATA permit or synthetic completion proof. Own adjacent stale book claims: measured local accounting was called pending despite R1461, and now-implemented outbox still called pending; correct here in relevant user documentation.
+- [x] **ADDRESSED (verified)** — With explicit REASONBRAID_NATIVE_MAILBOX_ARTIFACTS=target/harness-gateway-probes/guest-composite/f7fa13e6ec564b42b6b6b700e6268427 and REASONBRAID_NATIVE_GUEST_ASSETS=target/harness-gateway-probes/assets, python3 -B scripts/project_env.py cargo test --release --locked -j1 -p reasonbraid-node --lib original_mailbox_node_controller_delivers_its_frozen_original_report -- --ignored --nocapture --test-threads=1 returns0,1pass/351filtered/43.68s/build2m21, both selected Native cases complete. Full actual65536 answer and prior body-free unknown, accepted original source/worker completion and all native joins, fixed report operations/first returned server receipt, cancel/SQL receipt fault/same-id bounded retry/Offline no-RPC replay pass. Known calls charged once/slot0 versus prior unknown unchanged full resources/slot1; original full hold/attempt/report/live stage/cut remain exact. Full log and actual child0/reaped/end16:47:59Z receipt consumed at target/mailbox-controller-r1466/native-final-r0bcqt2o/. No Rust/test changes after pass.
+- [x] **NO REGRESSION / OWNED CORRECTION** — Initial same command101,0pass/351filtered/20.76s/build2m05 at target/mailbox-controller-r1466/native-7fj3pmw5/. First full case reaches all completion/outbox/accounting assertions, then new fixture duplicates TLS finish. Tools confirm source/completed.rs::positive already consumes/verifies actual TLS stop/child wait and tls.rs::finish correctly rejects second consumption. Remove only duplicate final finish; normal Drop sees its already consumed child. Preserve existing completion proof/once-only guards, no weakening. Rerun both selected cases to actual0 above; initial second case did not run. cargo fmt --all -- --check0. Existing lower-level completion/local-accounting/per-command/page controls remain separately recorded; no broad suite or full feature proof claimed.
+- [x] **SOURCE REVIEW / RAM** — Exact comparison against386929db/R1465: guest530->531, add only preparation/tests/mailbox_native_ready/composed_start/terminal.rs; change existing mailbox_native_ready.rs and composed_start.rs. No removals; all production inputs, both instruments and literal contracts unchanged. Ignored comparison target/mailbox-controller-r1466/source-review.json; authored guest review R1466, mailbox/source-worker R1455 107/50 unchanged. Fresh serial admissions8.7682/10.7746GiB, one build/test worker; initial148 host samples/min5.704GiB/max used76.232%, final186/min6.796/max71.682%, pressure1/no rising90 stop. All actual child receipts/logs consumed/reaped; no heavy job remains. Host observations/timings are not process peaks or benchmarks. Existing public pinned build/integration only, submodules opaque/other repos read-only; all fixtures/logs/caches/generated views ignored/root-derived/same-volume.
+- [x] **LOCKSTEP / NEXT** — Book messages and node-journal explain tested actual composed startup/completion/outbox flow, usage example, first-choice/cancel/receipt-write retry behavior, local credit independence and actual qualification limits. Correct owned stale accounting/outbox prose. Tree/index/MEMORY close controller and parent5 by child4 dependency, select pending6.6 after normal COMMIT/brief0/untracked/clean. Read remaining host dependencies before choosing its safe focused slice; no blanket host/full feature completion inferred. Objective/layout/standard commands/qualification snapshot unchanged. Full PNT continues.

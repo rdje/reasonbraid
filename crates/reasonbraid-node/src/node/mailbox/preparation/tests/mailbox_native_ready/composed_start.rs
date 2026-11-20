@@ -1,5 +1,7 @@
 //! Normal Node startup entry point, with the actual pinned child and cleanup.
 use super::*;
+mod terminal;
+pub(super) use terminal::ReportOutbox;
 
 pub(super) struct Context {
     pub node: Node,
@@ -9,9 +11,20 @@ pub(super) struct Context {
     pub fixture: reasonbraid_core::fixture::Fixture,
     pub writer: sqlx::SqlitePool,
     pub checks: Arc<AtomicUsize>,
+    pub bindings: Option<(
+        crate::PreparedMailboxHostCallSource,
+        crate::PreparedMailboxHostCallSource,
+    )>,
+    pub policy_data: Value,
+    pub tls: Option<tls::TlsFixture>,
+    pub outbox: Arc<ReportOutbox>,
 }
 impl Context {
     pub(super) async fn run(self, case: ExecutionCase) {
+        if case.known_report() {
+            terminal::run(self, case).await;
+            return;
+        }
         let host = self.intent.attachment();
         let hold = host.local_hold().clone();
         let command = hold.command_id;

@@ -351,8 +351,8 @@ reopen/new carrier/old first receipt, full65536-byte body, ordinary/uncertain/
 unknown modes, clone one-RPC replay, wrong actor/event/new-unknown/refusal/pair,
 SQL failure and missing-history refusal. These use seeded report DATA and qualify
 no signed server, TLS, host/VM/provider completion, central reply or full feature.
-Bounded page delivery is described below; complete retained controller
-composition remains PEER-COLLAB.4.4.6.5.4.
+Bounded page delivery is described below; the selected actual retained-controller
+composition is recorded separately under PEER-COLLAB.4.4.6.5.4.
 
 ## Deliver one pending report page
 
@@ -398,14 +398,24 @@ page can have deferred IDs and `next_after: None`. Start from `None` on a new
 sweep or reconnect to revisit deferrals and newly inserted earlier event IDs;
 never persist a scan cursor as an all-delivered watermark. One call is bounded;
 a caller's full traversal has no total-page bound. This explicit method starts
-no background worker and reconstructs no original host or producer. Complete
-controller and signed-service/whole-feature qualification remain later owners.
+no background worker and reconstructs no original host or producer. Signed-service
+and whole-feature qualification remain later owners.
 
 Two additional focused paging controls pass across runs: accepted-marker empty
 continuation, invalid limits, Offline reopen, later refusal with durable earlier
 receipt, same-cursor retry and missing accepted history before send. These
 seeded loopback DATA checks remain separate from original completion and full
 feature qualification. PEER-COLLAB.4.4.5.6.5.2.2 owns this result.
+
+A separate two-case Native controller control now connects actual
+`start_mailbox_host`, original Call/source/worker completion and root joins to
+these outbox APIs. It passes full65536-byte Answer and sticky prior-unknown
+report delivery, canceled HTTP, acceptance INSERT failure, fixed retry/first
+receipt and Offline replay. Original local accounting and native custody stay
+unchanged by delivery. This uses a loopback report responder and qualifies no
+signed-service reply/quota/central settlement/ACK or whole feature. See
+[the composed controller](messages.md#deliver-the-original-controller-result)
+for the flow, command and limits; PEER-COLLAB.4.4.6.5.4 owns the result.
 
 ## Prepared local mailbox budget ledger
 
@@ -533,8 +543,8 @@ by cancellation of an independently SQLite-blocked retry while Offline. The
 pending original keeps its exact known event/report/time and full budget until
 the original unknown-report entry commits that same known choice. No token count
 is defaulted and confirmed replay settles once. This selected sequence is owned
-by PEER-COLLAB.4.4.6.5.3.3; complete controller and
-broader fault/full feature qualification remain pending. No report delivery, server settlement,
+by PEER-COLLAB.4.4.6.5.3.3; broader fault/full feature qualification remains
+pending. Selected controller composition is described above. No report delivery, server settlement,
 reply, quota or input ACK follows from local accounting.
 
 ## Prepared local mailbox boundary records

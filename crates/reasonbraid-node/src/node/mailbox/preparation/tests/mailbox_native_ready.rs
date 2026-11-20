@@ -782,6 +782,8 @@ async fn run_case_with_start(
     let policy_for_rpc = fixture.join("policy.json");
     let policy_data = data.clone();
     let rpc_node = node.clone();
+    let outbox = Arc::new(composed_start::ReportOutbox::default());
+    let rpc_outbox = outbox.clone();
     let foreign = if execution.is_some() {
         Some(open(&fixture.join("foreign.db"), &url, id).await)
     } else {
@@ -789,6 +791,7 @@ async fn run_case_with_start(
     };
     let router = Router::new().route("/v1/nodes/mailbox",post(move |request: Request| {
         let frame = frame.clone(); let controller = controller.clone(); let rpc_node=rpc_node.clone();
+        let outbox=rpc_outbox.clone();
         let check_count=check_count.clone();let policy_for_rpc=policy_for_rpc.clone();let policy_data=policy_data.clone();
         async move {
             let bytes = to_bytes(request.into_body(),crate::MAX_MAILBOX_WIRE_REQUEST_JSON_BYTES).await.unwrap();
@@ -830,6 +833,8 @@ async fn run_case_with_start(
                     } else { json!({"channel_version":9,"result":{"kind":"start_checked","command_id":command_id,
                         "tenant_id":tenant,"recipient_role":role,"node_id":id,"lease_epoch":7,"checked_at":server_now(),
                         "handle_authorization_id":AuthorizationRecordId::new(),"send_authorization_id":AuthorizationRecordId::new()}}) } },
+                MailboxWireOperation::Report { .. } | MailboxWireOperation::ReportUncertain { .. } =>
+                    outbox.reply(&controller, &request).await,
                 _ => panic!("unexpected native preparation operation"),
             };
             Json(value)
@@ -928,6 +933,10 @@ async fn run_case_with_start(
                 fixture,
                 writer,
                 checks,
+                bindings,
+                policy_data: data,
+                tls,
+                outbox,
             };
             Box::pin(control.run(execution.unwrap())).await;
             return;

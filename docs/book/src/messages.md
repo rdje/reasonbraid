@@ -1636,8 +1636,8 @@ pending intent before its writer confirms it.
 
 Unknown reporting leaves root and call holds untouched, sends no report or ACK,
 and supplies no usage settlement, refund, completion proof or second attempt.
-Known reporting has the separate original-consumer operation below. Measured
-local accounting remains integration work. The focused Node HTTP/SQLite control checks original provenance, Prepared
+Known reporting and its local accounting require the separate original-consumer
+operation below. The focused Node HTTP/SQLite control checks original provenance, Prepared
 refusal, a canceled blocked report write, immutable retry, full retained holds
 and refusal of further startup. It does not qualify complete host execution or
 the broader mailbox feature.
@@ -1781,8 +1781,9 @@ once; unknown input/output/wall remain held and the known slot is released.
 There is no new producer, supplied DATA permit or production test hook. This
 selected recovery sequence passes within all four Native cases in87.16s after a
 2m03s build; those times are observations, not benchmarks. Detailed scope is
-PEER-COLLAB.4.4.6.5.3.3. Complete controller/outbox and broader fault qualification
-remain pending.
+PEER-COLLAB.4.4.6.5.3.3. Fixed report transport and bounded pending pages are
+implemented independently; selected controller composition is described below.
+Broader fault and complete service-loop qualification remain pending.
 
 ### Start through the original Node
 
@@ -1837,6 +1838,50 @@ and `--ignored --nocapture --test-threads=1`. The inputs must pass their current
 pins and RAM admission. This is focused Node startup/handoff evidence, not
 successful VM/SDK/provider use, known completion, accounting or full feature
 qualification.
+
+### Deliver the original controller result
+
+The selected composed controller now uses `start_mailbox_host` through actual
+original Call/source/worker completion and report delivery. It retains the same
+startup/operator/Ready/Call and consumer throughout. Accepted source/worker
+completion and all root native joins establish the original report; the outbox
+then transports that frozen report without reconstructing execution.
+
+After the original consumer's completion lifecycle described above:
+
+```rust
+let saved = node.record_mailbox_host_known(&consumer).await?;
+match node.deliver_mailbox_report(saved.report.command_id).await? {
+    MailboxReportDeliveryProgress::Recorded(receipt) => {
+        println!("{}", receipt.acceptance.event_id);
+    }
+    MailboxReportDeliveryProgress::Deferred => {
+        // The fixed intent remains pending for a later connected sweep.
+    }
+}
+```
+
+The focused Native control covers a full65536-byte Answer and a first unknown
+result that stays unknown. Both consume actual source0/worker0/VM/reader/drain/
+root waits and close the original key. The known case charges measured local
+counts and releases its slot; the unknown case retains its full hold and slot.
+Transport receipt DATA changes neither result nor local accounting.
+
+In the full-answer case, cancellation after the loopback service receives the
+report leaves no local receipt. A following acceptance INSERT fault also leaves
+it pending. Retrying through `deliver_pending_mailbox_reports` sends the same
+event/report/mode and keeps the first server acceptance epoch/time. Once recorded,
+Offline replay returns that receipt without another RPC. No failure starts
+another runtime or replaces the first cutoff.
+
+Use the same pinned inputs and serial optimized command as the startup control,
+with filter `original_mailbox_node_controller_delivers_its_frozen_original_report`.
+The selected test passes both cases in43.68s after a2m21s build; these are
+observations, not benchmarks. PEER-COLLAB.4.4.6.5.4 owns this focused result.
+Its report responder is loopback: signed-service reply/quota/central settlement/
+input ACK, real-provider, ordered multi-Call, complete feature and rollout
+qualification remain separate. Public8/7 is unchanged and prepared9's production
+route remains unmounted.
 
 ### Prepare one original startup profile
 
@@ -8603,8 +8648,8 @@ with its independent original-source gates. It can publish the exact archived
 answer without resolving original unknown execution or releasing its full hold.
 Private wire delivery has focused synthetic signed-service controls. Node
 admission and original single-Call host completion have their separately scoped
-controls described earlier; complete controller composition and activation remain
-later owned work.
+controls and selected controller composition described earlier; production
+activation and complete service-loop qualification remain later owned work.
 
 The Rust Node now exposes `deliver_mailbox_report(command_id)` for a report
 already frozen in its journal. It derives the original scope/issuing node and
@@ -8621,8 +8666,9 @@ reader verifies the replay flag and current pair; receipt storage accepts that
 conservative history while leaving the ordinary local report unchanged. A new
 ordinary-known unknown response remains refused. The per-command loopback HTTP/
 SQLite controls pass with exact65536-byte saved answer, full holds and no live
-owner reconstruction. Signed-service/TLS/provider/complete-loop qualification,
-complete controller composition remain later owners. Bounded pending Node
+owner reconstruction. Signed-service/TLS/real-provider/complete-loop qualification
+remain later owners. The selected actual Native controller composition is
+described in the startup section above. Bounded pending Node
 delivery is now explicit: `deliver_pending_mailbox_reports(after, limit)` scans
 1 through 16 markers and returns receipts, deferred IDs and a scan continuation.
 Empty pages can continue; errors preserve earlier committed acceptances, so retry the

@@ -306,7 +306,8 @@ budget marker on mailbox attempts. Old-field-only writes leave that new marker
 alone; no old field or unique key is narrowed. The root/hold tables are separate
 from ordinary thread budgets. These library APIs reserve local ledger headroom;
 they return DATA and create no original Node, authenticated session or host owner.
-Actual before-dispatch and Node/host integration remain separately owned work.
+Actual Node/host custody remains independent of these DATA APIs; the original
+known-settlement integration is described below.
 
 `reserve_mailbox_local_budget` takes a complete prepared mailbox command and an
 operator-selected repository-relative policy file. It begins IMMEDIATE before
@@ -360,13 +361,12 @@ after expiry or policy-file removal. Its stored policy is a bounded snapshot of
 that original read, never a continuing claim about the present file. A new call
 with current policy data cannot turn this replay into a paid-launch owner.
 
-At this implementation stage **every hold retains its full resources and slot**.
-Expiry, a saved terminal report, an accepted receipt or reported zeros do not
-supply unused/completion proof and cannot give credit. Actual original host/
-custody proof must drive known charges or unused release in the later host
-integration. The fresh existing-hold boundary records are described below;
-actual Node/session/custody, strict client, host, rollout and full feature
-qualification remain separate. Public8/7 stays unchanged.
+Unsettled attempts retain their full resources and slot. Expiry, a saved
+terminal report, an accepted receipt or reported zeros supply no completion
+proof and earn no credit. The original known-completion path below can settle
+once after its native owners join. Ordinary DATA reports, including reports
+saved before schema18, keep the full original hold and slot. Public8/7 stays
+unchanged; rollout and full feature qualification remain separate.
 
 The selected SQLite control verifies full hold/root persistence, rollback after
 a real hold-insert fault, competing connections for one remaining envelope,
@@ -376,6 +376,49 @@ admission after the wait. Unknown/zero-report/expiry retains holds, historical
 replay/reopen is fixed, old-field-only updates remain accepted, and missing hold
 history refuses. This is focused ledger evidence, not actual old-binary,
 producer, authenticated Node or full feature qualification.
+
+## Settle an original known mailbox completion
+
+Schema18 adds immutable `mailbox_local_settlements` and a nullable immutable
+attempt marker. The record binds the original command, attempt, event, first
+report time and conservative charge. The full original hold and per-Call maxima
+remain historical records. Old-field-only writers leave the new marker alone.
+
+`Node::record_mailbox_host_known` chooses its first report under the original
+custody lock and joins all retained native owners. Only that path can create the
+private joined-completion borrow required by the journal's accounting writer.
+It commits the terminal transition/history, fixed report/binding, settlement and
+marker together in one immediate transaction. Failure rolls them all back;
+cancellation retains the original intent for exact retry. A known replay must
+find the same complete settlement, never manufacture one from a saved report.
+Neither a reopened journal nor a copied report/hold can construct the borrow.
+
+Each root exposes `held` and `charged`. Their checked sum is the effective
+resource burden used by new admission and current paid-boundary checks:
+
+| Original maximum | Known completion reports | Retained `held` | Measured `charged` |
+| --- | --- | --- | --- |
+| calls1, input10, output10, wall3 | calls1, input2, output unknown, wall unknown | calls0, input0, output10, wall3 | calls1, input2, output0, wall0 |
+| Same | All dimensions explicitly0 | All0 | All0 |
+| Same | All dimensions unknown | Full original maximum | All0 |
+
+The stored conservative charge equals known observations with each missing
+dimension charged at its original held amount. The root view keeps unknown
+amounts in `held`; zero in the measured view for an unknown dimension is never a
+zero measurement. The original report preserves that unknown. Above-hold values
+are preserved, never clamped; checked aggregate overflow refuses the transaction.
+
+An actually joined known completion releases its concurrency slot even when
+some resource counts remain unknown. Admissions are cumulative and never reset.
+An unknown outcome keeps every original resource amount and its slot; a late
+answer cannot change it. Prepared-only refusal remains separate and earns no
+credit through its ordinary report DATA API. Marked missing, conflicting or
+noncanonical settlement history refuses without repair or renewed execution.
+
+Focused SQLite transaction controls and current Native Node composition have
+separate owners: PEER-COLLAB.4.4.6.5.3.2.1 and .2. Current Native composition is
+pending until the changed implementation's command passes. No report delivery,
+server settlement, reply, quota or input ACK follows from local accounting.
 
 ## Prepared local mailbox boundary records
 
@@ -396,8 +439,8 @@ journal.check_mailbox_budget_startup(&original_hold, policy_file).await?;
 The gate loads current policy and the required recorded server-clock correction,
 then samples actual local time after the write wait and history/file reads.
 Original server/local windows, frozen root and per-hold cuts, depth, the complete
-original envelope, aggregate full holds and slots must still fit. Runtime/provider
-names stay bound to the original policy. A smaller current answer cap refuses
+original envelope, aggregate retained amounts plus charges and active slots
+must still fit. Runtime/provider names stay bound to the original policy. A smaller current answer cap refuses
 this frozen context; a larger cap cannot enlarge the original source restriction.
 No referenced profile or credential file is opened by these journal operations.
 
@@ -405,7 +448,7 @@ The transition uses the canonical attempt state machine. Status and history
 commit together; a later history-insert failure rolls the provisional status
 back. Competing connections cannot both record the same first transition.
 Repeated intent and recovery unknown leave the original time/history/hold intact.
-No result or reported count gives headroom credit.
+No supplied result or reported count alone gives headroom credit.
 
 `check_mailbox_budget_startup` performs the same fresh serialized local checks
 for an already-dispatched record without writing another boundary. It observes
@@ -1272,8 +1315,8 @@ including concurrent exhaustion, current policy/original refusal, once-only
 intent and unchanged full root. A separate current Node control opens schema17
 and verifies the durability profile. Core ID unit, actual CLI/older-writer and
 older-binary checks remain pending PEER-COLLAB.4.4.6.3.2.2.3.2.2; the next
-compile is held after shared-host headroom fell. The schema17
-CLI example below is the expected output from rebuilt current source; it is not
+compile was held after shared-host headroom fell. The CLI example below
+reflects schema18 and is expected output from rebuilt current source; it is not
 a fresh runtime observation of that source. No provider or default worker is
 enabled by the schema expansion.
 
@@ -1319,7 +1362,7 @@ journal_mode: wal (recorded profile)
 synchronous: FULL (recorded profile)
 foreign_keys: 1
 busy_timeout_ms: 5000
-schema user_version: 17
+schema user_version: 18
 quick_check: ok
 commands: 3 · operations: 3
 attempts: prepared=1 dispatched=0 completed=1 failed_before_dispatch=0 failed_known=0 outcome_unknown=1 reconciled=0

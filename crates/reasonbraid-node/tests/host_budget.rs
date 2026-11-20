@@ -424,7 +424,7 @@ async fn host_budget_scope_closure_blocks_spending_preserves_late_facts_and_surv
     let journal = Journal::open(&path).await.unwrap();
     let now = DateTime::from_timestamp(1_800_000_000, 0).unwrap();
     let maximum = limits([1, 10, 10, 10, 10, 10]);
-    assert_eq!(journal.health().await.unwrap().user_version, 17);
+    assert_eq!(journal.health().await.unwrap().user_version, 18);
     assert!(journal
         .close_host_budget_scope("missing", now)
         .await

@@ -8,6 +8,7 @@ use std::fs;
 use std::os::unix::fs::PermissionsExt;
 
 mod calls;
+mod settlement;
 
 fn policy(tenant: TenantId, role: AgentRoleId, sender: AgentRoleId) -> serde_json::Value {
     let now = Utc::now();
@@ -116,7 +117,7 @@ async fn local_root_admission_is_serialized_full_held_fresh_and_never_report_cre
         .to_str()
         .unwrap();
     let journal = Journal::open(&path).await.unwrap();
-    assert_eq!(journal.health().await.unwrap().user_version, 17);
+    assert_eq!(journal.health().await.unwrap().user_version, 18);
     let baseline = journal.counts().await.unwrap();
     let tenant = TenantId::new();
     let role = AgentRoleId::new();

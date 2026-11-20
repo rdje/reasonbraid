@@ -83,6 +83,7 @@ pub(super) async fn read(
             limits: root_limits(&original, &policy, created, cut)?,
             created_at: created,
             held: zero(),
+            charged: zero(),
             slots: 0,
             admissions: u64::try_from(row.admission_count).map_err(|_| incomplete())?,
         },
@@ -94,6 +95,7 @@ pub(super) async fn read(
         return Err(incomplete());
     }
     let mut founder = false;
+    let mut scanned = 0u64;
     let mut after: Option<String> = None;
     loop {
         let page:Vec<HoldRow>=sqlx::query_as("SELECT command_id,attempt_id,held,policy_json,policy_sha256,command_sha256,clock_offset_ms,admitted_at,deadline FROM mailbox_local_holds WHERE tenant_id=? AND recipient_role=? AND root_message_id=? AND (? IS NULL OR command_id>?) ORDER BY command_id LIMIT 16")
@@ -162,11 +164,22 @@ pub(super) async fn read(
                 }
                 founder = true;
             }
+            let (retained, charged) = match settlement::load(conn, &attempt, maximum).await? {
+                Some(accounting) => (accounting.retained, accounting.measured),
+                None => {
+                    state.root.slots = state.root.slots.checked_add(1).ok_or_else(incomplete)?;
+                    (maximum, zero())
+                }
+            };
             state.root.held = MailboxResources::try_from(
-                state.root.held.dimensions().add(&maximum.dimensions())?,
+                state.root.held.dimensions().add(&retained.dimensions())?,
             )
             .map_err(|_| incomplete())?;
-            state.root.slots = state.root.slots.checked_add(1).ok_or_else(incomplete)?;
+            state.root.charged = MailboxResources::try_from(
+                state.root.charged.dimensions().add(&charged.dimensions())?,
+            )
+            .map_err(|_| incomplete())?;
+            scanned = scanned.checked_add(1).ok_or_else(incomplete)?;
             if selected == Some(command) {
                 state.selected = Some(MailboxLocalHold {
                     command_id: command,
@@ -184,8 +197,9 @@ pub(super) async fn read(
             break;
         }
     }
-    if !founder || state.root.slots != state.root.admissions {
+    if !founder || scanned != state.root.admissions {
         return Err(incomplete());
     }
+    state.root.burden()?;
     Ok(Some(state))
 }

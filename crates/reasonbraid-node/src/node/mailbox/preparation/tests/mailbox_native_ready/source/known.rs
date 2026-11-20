@@ -1,4 +1,4 @@
-//! Actual Node terminal reports from original source/worker joins, full holds.
+//! Actual Node terminal reports from original source/worker joins and conservative local accounting.
 use super::*;
 use reasonbraid_core::{MailboxOutcome, MailboxUnknownReason, MailboxUsage};
 
@@ -43,7 +43,7 @@ pub(super) async fn run(
     let command = host.local_hold().command_id;
     let original = host.original_data().command().as_parts();
     let input = original.input.as_parts();
-    let root = context
+    let mut root = context
         .node
         .journal
         .mailbox_local_root(
@@ -117,6 +117,23 @@ pub(super) async fn run(
             })
         );
     }
+    if case != ExecutionCase::KnownReportPriorUnknown {
+        let (calls, input_tokens, output_tokens) = context.tls.as_deref().unwrap().expected_usage();
+        root.held.calls = 0;
+        if input_tokens.is_some() {
+            root.held.input_tokens = 0;
+        }
+        if output_tokens.is_some() {
+            root.held.output_tokens = 0;
+        }
+        root.charged = reasonbraid_core::MailboxResources {
+            calls,
+            input_tokens: input_tokens.unwrap_or(0),
+            output_tokens: output_tokens.unwrap_or(0),
+            wall_clock_seconds: 0,
+        };
+        root.slots -= 1;
+    }
     assert!(std::ptr::eq(
         consumer.worker_completion_answer_data().unwrap(),
         call
@@ -181,5 +198,5 @@ pub(super) async fn run(
             .unwrap(),
         saved
     );
-    println!("mailbox Node known report witness: case={case:?}; foreign/incomplete refuses; actual TLS/source0/worker0/VM/reader joins and original current completion, exact full answer/nullable usage; first report replay after cleanup/Offline, prior unknown immutable, unchanged root/call holds and cut; no ACK/publication/local settlement qualification");
+    println!("mailbox Node known report witness: case={case:?}; foreign/incomplete refuses; actual TLS/source0/worker0/VM/reader joins and original current completion, exact full answer/nullable usage; first report replay after cleanup/Offline, prior unknown immutable, known dimensions charged once, unknown dimensions retained, known slot released versus prior unknown full hold/slot, immutable call maxima and cut; no ACK/report delivery/full feature qualification");
 }

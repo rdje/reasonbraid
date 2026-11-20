@@ -29,6 +29,7 @@ pub use preparation::{MailboxPreparationError, PreparedMailboxOriginal};
 mod closure;
 pub use closure::{ClosedMailboxOriginal, MailboxBeforeDispatchReason, MailboxCloseError};
 mod host;
+pub(crate) use host::JoinedMailboxCompletion;
 #[cfg(unix)]
 pub(in crate::node) use host::MailboxStartupFrames;
 #[cfg(unix)]

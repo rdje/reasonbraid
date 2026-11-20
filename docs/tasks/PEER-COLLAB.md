@@ -41629,12 +41629,59 @@ silently promoted.
                   one canonical R1460 record remains there, no duplication.
                 Commit: REASONBRAID-REPAIR-1460 (dependency closure).
             - ID: `PEER-COLLAB.4.4.6.5.3.2`
-              Status: `pending`
+              Status: `active`
+              Owner: repo-local engineering; R1461 implementation complete,
+                current Native composition next under child2.
+              Recovery: scoped roadmap, canonical ADR/book, actual budget/call
+                history, admission/boundary and private original terminal/report
+                contracts reviewed from clean90bca0d1/R1460 before source edits.
+                No DATA-derived credit or reopened owner; see decision below.
+              Checks: smallest meaningful ledger/normal-entry check per slice;
+                broad9 remains deferred until agreed feature completion.
               Goal: conservative original known local accounting with independent
                 unknown dimensions retaining their holds; sticky unknown and
                 once-only settlement, authenticated by retained original custody.
               Acceptance: actual known/unknown/nullable usage through public Node
                 lifecycle; storage repeat/conflict preserves first accounting.
+              Children: .1 atomic original-completion accounting implementation
+                and focused ledger controls; .2 actual native Node accounting
+                composition on the resulting source, before closing this parent.
+              Decision: keep immutable full hold/call history. Add a once-only
+                settlement child plus nullable immutable marker in SQLite18;
+                ordinary report DATA never earns credit, including legacy rows.
+                Only a private nonconstructible joined-completion borrow created
+                after original native cleanup reaches the atomic report writer.
+                Known dimensions become charges, unknown dimensions retain their
+                original amounts; completed known work releases its local slot.
+                Admission/current boundaries count retained plus charged amounts;
+                sticky unknown retains full resources and slot. Preserve above-
+                hold observations and checked overflow; no clamping or defaults.
+              - ID: `PEER-COLLAB.4.4.6.5.3.2.1`
+                Status: `done`
+                Owner: repo-local engineering; REASONBRAID-REPAIR-1461.
+                Goal: one coherent atomic known-report/settlement transaction
+                  integrated into retained original completion, bounded coherent
+                  root reconstruction and effective admission/boundary checks.
+                  No public DATA-to-credit API or retroactive legacy settlement.
+                Acceptance: focused SQLite controls for nullable/zero/over-hold,
+                  exact replay/conflict, fault rollback, retained marker/history,
+                  reopen and competing headroom; update normal Native Node oracle.
+                Verification: release focused local budget module0, six tests/
+                  6.23s/build1m56; cargo fmt0. Includes actual transaction fault,
+                  replay/conflict/reopen/retention/nullable/zero/over-hold and
+                  effective competing headroom/current policy. Current Native
+                  expectations compile; actual composition remains child2.
+                Commit: REASONBRAID-REPAIR-1461 (this slice).
+              - ID: `PEER-COLLAB.4.4.6.5.3.2.2`
+                Status: `pending`
+                Goal: run current original Node known-report Native cases with
+                  settlement expectations after child1, fresh RAM admission and
+                  actual all-owner joins; fix any composition failure here.
+                Acceptance: actual complete command0, known/nullable/zero charge
+                  versus unchanged prior unknown, exact first replay/no double
+                  accounting, full immutable historical call/hold data, cleanup.
+                Verification: pending; broader9 remains deferred.
+                Commit: pending.
             - ID: `PEER-COLLAB.4.4.6.5.3.3`
               Status: `pending`
               Goal: selected composed terminal/accounting cancellation and nullable
@@ -45635,7 +45682,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.5.3.2` | `pending` | Known original single-Call reporting now has R1460 current four-case Node native0; original source/worker/root joins, exact body/nullable usage/immutable first result/full holds pass. Next conservative local accounting under product priority24. Generated history planning is deferred to its publication trigger; exact projection/source safety are complete. Ordered calls4.2.3.2/whole-host6/full9 remain later. |
+| 1 | `PEER-COLLAB.4.4.6.5.3.2.2` | `pending` | R1461 implements atomic original known local settlement with six focused SQLite budget controls0; independent unknown holds, measured charges, released known slots and effective burden checks. After normal commit/brief0/clean, run the current four-case Native Node accounting oracle with fresh RAM admission. Composed5.3.3/controller5.4/whole-host6/full9 follow; maintenance/history remain deferred under24. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -85685,3 +85732,16 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 - [x] **NO REGRESSION / DIRECT REFUSAL AND REPLAY** — the same actual passing test checks foreign and incomplete consumers, pre-choice Offline refusal/no report, actual current source/worker agreement, exact first saved report after key closure/Offline, both terminal entry points' immutable replay, original answer DATA pointer, body-free inspection and exact unchanged local root/per-Call holds and cutoff. No copied body/count/status/receipt is supplied to an authority factory. No source/test edit occurs after this pass; no broad CI or verification campaign is run. Native log/full receipt at target/mailbox-host-known-r1460/native-release-2vdkcf0h/ consumed with actual child_exit0/reason completed/reaped, ended2026-11-20T13:55:27Z; quiet window released promptly.
 - [x] **RAM / SOURCE SCOPE** — confirmed retry follows R1459 normal commit0/131s/brief0/untracked/clean; fresh physical11.306763GiB available/52.888% used/pressure1 admits6GiB estimate plus2GiB reserve. One Cargo worker/test thread,189 native host observations/min available9.490GiB/max host used60.458%/pressure1/no trend stop. These are total-host observations, not process peak or portable performance. Code is unchanged committed R1458/c7a7f384 under doc-only87b6cb10; only current tracking/book docs change in this verification unit. Guest source review R1458 remains525 and mailbox/source-worker R1455 remain107/50; no review marker, instrument, runtime contract or native guard renewal is claimed.
 - [x] **LOCKSTEP** — update the current book from pending native verification/RAM to this scoped four-case pass, preserving the partial-usage versus omitted-object finding and all remaining feature/qualification limits. Task ancestors close by dependency; index/MEMORY advance to conservative local accounting5.3.2 only after normal COMMIT/brief0/clean boundary. No overall qualification snapshot category/objective/layout/standard-command change. All generated logs/receipts/captures/fixture data/book views remain ignored and on the repository volume; no publication or other-repository write.
+
+
+## Change record — PEER-COLLAB.4.4.6.5.3.2.1
+
+- Change record: 2026-11-20 | REASONBRAID-REPAIR-1461 | Settle original known mailbox usage atomically with its first report
+- Behavior: Add SQLite18 immutable original-bound settlement and nullable immutable marker; preserve full original hold/per-Call maxima. Only the actual retained known choice after successful original native cleanup creates a private nonconstructible joined-completion borrow. Its writer commits terminal/history/report/event/settlement/marker in one immediate transaction. Known measured dimensions become charges, unknown dimensions retain original amounts; actually completed known work releases its slot, admissions remain cumulative, and sticky unknown keeps full resources/slot. New admission and current paid boundaries use retained plus charged burden with checked arithmetic. Exact replay validates the first complete settlement/event/report/time and never charges again; public DATA writers and legacy saved reports cannot retroactively earn credit. Missing marked history refuses without reconstruction. Original report counts and above-hold observations remain unchanged; no clamping, artificial measurement, new execution or extended cut.
+- Limits: Implemented with focused SQLite checks passing and updated Native oracle compiled. Actual changed-source Native composition remains PEER-COLLAB.4.4.6.5.3.2.2; composed cancellation/controller, actual nonpublishable/multi-Call, report delivery/server settlement/reply/quota/ACK and complete feature/full9 remain later owners. Mechanical test fixtures explicitly provide no completion authority. Schema assertions in adjacent controls are advanced17->18 but those unrelated banks are not rerun or claimed. No old-binary compatibility/full CI/remote/live-provider qualification. No publication or generated output tracked.
+- Documentation: current
+- [x] **ROOT CAUSE (WHY + WHERE)** — Scoped roadmap14.3/14.6, canonical budgeted-mailbox ADR, local node-journal/messages book and actual budget storage/admission/boundary/report/original terminal sources read. Before this slice every root reader sums full original holds/slots despite successful current original completion; copied terminal DATA deliberately earns no credit. Retain that safety for DATA while integrating the real joined owner. Initial focused release compile101 at report.rs transaction extraction exposes SqliteConnection versus required Transaction mismatch; keep the original transaction contract, fix helper type and rerun. Actual failed and corrected full logs remain ignored at target/mailbox-accounting-r1461/ledger-release-cjjuema_/ and ledger-release-i8orxepp/.
+- [x] **ADDRESSED (verified)** — python3 -B scripts/project_env.py cargo test --release --locked -j 1 -p reasonbraid-node --lib journal::mailbox::budget -- --test-threads=1 returns0,6 passed/340 filtered/6.23s/build1m56. Three new settlement controls exercise known/independent unknown/explicit zero/all-unknown/above-hold, exact New->Existing replay and changed event/report/time refusal, immutable/update/delete/REPLACE guards, durable reopen, controlled settlement-insert failure rolling terminal/report/marker back, refusal to promote public saved DATA or first unknown, deliberately deleted marked history refusal, exactly one competing admission after known slot release and current policy counting charges plus holds. The same private transaction mechanics are used by the sealed production writer; fixture DATA is not relabeled original completion proof.
+- [x] **NO REGRESSION** — Same selected module includes existing local full-root reservation, fresh boundary wait/race and per-Call maximum tests; all three pass unchanged behavior apart from additive schema expectation18. python3 -B scripts/project_env.py cargo fmt --all -- --check0. Existing generic known/zero report still keeps full hold/slot, immutable original holds/calls/cuts preserved. Updated normal Native known-report oracle compiles but its actual four-case run is separately pending child2; no broad suite expanded.
+- [x] **SOURCE REVIEW / RAM** — Exact staged guest comparison against c7a7f384/R1458 is525->528, three authored additions and21 changed existing Rust files, nothing removed, both instruments/literal contracts unchanged; scoped guest review R1461 recorded. python3 -B scripts/project_env.py python3 -B scripts/check_mailbox_worker_sources.py0 confirms unchanged R1455 preparation107/consumer50 and namespace/contracts. Full staged code diff reviewed; source comparison remains ignored at target/mailbox-accounting-r1461/source-review.json. One monitored build/test worker admitted10.1269GiB,124 total-host samples/min5.340GiB/max used77.750%, no rising90 stop; actual child_exit0/reason completed/reaped/end14:17:31Z. Host observations are not job peak or benchmark. No other-project/submodule writes or guard relaxation.
+- [x] **LOCKSTEP** — Existing messages known-result and node-journal ledger/boundary/CLI expectation prose updated, including concrete independent held/charged examples, atomicity, legacy/no DATA credit, immutable history, slot semantics and explicit pending Native composition. Qualification snapshot/objective/layout/standard commands unchanged. Current tree/index/MEMORY retain exact next Native child, then composed/controller work; generated history, maintenance and broad9 remain deferred under24. Build derived book views and normal COMMIT workflow before activating the next leaf; no outputs staged. First normal commit attempt1/326.22s rejects only the pointer instrument's real-file positive self-control: my MEMORY active_work_unit wording omitted "frontier", so the imported parser could not read it. Keep the gate unchanged and restore canonical frontier leaf/status wording; rerun the targeted real self-test and complete normal workflow. PROJECT-SPECIFIC and all other groups pass; failed log target/mailbox-accounting-r1461/commit.log consumed.

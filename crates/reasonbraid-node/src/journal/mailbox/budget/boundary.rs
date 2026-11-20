@@ -49,9 +49,10 @@ pub(super) async fn checked(
     }
     let current = policy.limits().as_parts();
     let frozen = state.root.limits.as_parts();
+    let burden = state.root.burden()?;
     if !current.per_attempt.covers(&original.held)
-        || !current.per_root.covers(&state.root.held)
-        || !frozen.per_root.covers(&state.root.held)
+        || !current.per_root.covers(&burden)
+        || !frozen.per_root.covers(&burden)
         || state.root.slots
             > u64::from(
                 current

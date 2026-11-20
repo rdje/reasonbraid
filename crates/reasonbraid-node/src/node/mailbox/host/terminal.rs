@@ -1,4 +1,4 @@
-//! First terminal report retained on the actual original, never settlement proof.
+//! First terminal retained on the actual original; known settlement follows joins.
 use super::{MailboxHostAttachment, MailboxHostError, MailboxHostLocalPhase, Node};
 use crate::{MailboxReportDisposition, MailboxSavedReport};
 use chrono::{DateTime, Utc};
@@ -7,6 +7,30 @@ use reasonbraid_core::{
 };
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
+
+/// A borrow created only after the retained known choice's native cleanup has
+/// joined. No public constructor, Clone, serde or DATA-to-proof conversion.
+pub(crate) struct JoinedMailboxCompletion<'a> {
+    intent: &'a Intent,
+    hold: &'a crate::MailboxLocalHold,
+}
+impl JoinedMailboxCompletion<'_> {
+    pub(crate) fn parts(
+        &self,
+    ) -> (
+        EventId,
+        &MailboxReport,
+        DateTime<Utc>,
+        &crate::MailboxLocalHold,
+    ) {
+        (
+            self.intent.event,
+            &self.intent.report,
+            self.intent.at,
+            self.hold,
+        )
+    }
+}
 
 // Retained before the first report-write await, including on canceled writes.
 // No public constructor and no conversion from journal/report/receipt DATA.
@@ -81,15 +105,22 @@ pub(in crate::node::mailbox::host) async fn persist(
     // the conservative unknown entry point cannot bypass this requirement.
     if !intent.is_unknown() {
         host.finish_local_startup_cleanup().await?;
+        node.journal
+            .record_completed_mailbox_report(&JoinedMailboxCompletion {
+                intent: &intent,
+                hold: host.local_hold(),
+            })
+            .await?;
+    } else {
+        node.journal
+            .record_mailbox_report(
+                intent.event,
+                &intent.report,
+                MailboxReportDisposition::Ordinary,
+                intent.at,
+            )
+            .await?;
     }
-    node.journal
-        .record_mailbox_report(
-            intent.event,
-            &intent.report,
-            MailboxReportDisposition::Ordinary,
-            intent.at,
-        )
-        .await?;
     let saved = node
         .journal
         .mailbox_report(host.local_hold().command_id)

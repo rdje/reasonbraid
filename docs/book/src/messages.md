@@ -1652,7 +1652,8 @@ node.receive_mailbox_source_completion(&consumer).await?;
 node.receive_mailbox_worker_completion(&consumer).await?;
 let saved = node.record_mailbox_host_known(&consumer).await?;
 // Actual root cleanup has joined before a new known report is saved.
-// saved remains DATA: no reply, ACK or local settlement follows.
+// The original operation also settles local accounting atomically.
+// saved remains DATA; copying it grants no reply, ACK or additional credit.
 ```
 
 The consumer must belong to this Node's actual retained original. Current
@@ -1690,9 +1691,15 @@ creates neither a live consumer nor original completion authority.
 
 Inspection reports HostTerminalPending until the original writer confirms its
 matching first report, then HostCompleted for a known completed result or
-HostOutcomeUnknown for uncertainty. Root and per-Call holds remain full in all
-these paths. Local settlement, report delivery, server publication, reply/ACK and
-the broader mailbox feature remain separate work.
+HostOutcomeUnknown for uncertainty. The original known writer now commits local
+settlement with that report after actual cleanup: measured dimensions become
+charges, unknown dimensions retain their original amounts, and its concurrency
+slot is released. Root admission and current paid boundaries count retained
+amounts plus charges. Per-Call maxima and the original full hold remain immutable
+history. A prior unknown keeps every amount and its slot. See the node journal's
+"Settle an original known mailbox completion" section for examples and rollback/
+legacy rules. Report delivery, server publication, reply/ACK and the broader
+mailbox feature remain separate work.
 
 The selected optimized native retry completes the full-answer case, including
 all 65,536 exact bytes, pre-choice Offline refusal, original root joins, immutable
@@ -1712,7 +1719,8 @@ source-only agreement and normalization checks; its bytes are unchanged.
 
 Twenty provider controls and thirteen actual held TLS controls pass, including
 the omission shape and existing partial/zero/over-bound cases. The corrected
-four-case original Node test now also passes: one selected test, all four cases,
+pre-accounting four-case original Node test passed in R1460: one selected test,
+all four cases,
 with actual source0/worker0 and all original native/root cleanup joins consumed.
 The test keeps the original startup cutoff of 30 seconds and Call cutoff of 15 seconds.
 
@@ -1723,12 +1731,14 @@ The test keeps the original startup cutoff of 30 seconds and Call cutoff of 15 s
 | Explicit token zero | Known answer; calls: 1, input/output: 0. Totals and details do not replace these dimensions. |
 | Earlier unknown report | The same CompletionUnavailable outcome, absent usage, event and time; accepted historical answer cannot replace it. |
 
-Wall time remains unknown and all root/per-Call holds remain full. Each case
-checks foreign/incomplete refusal, pre-choice Offline refusal with no report,
+In that pre-accounting run wall time remained unknown and all root/per-Call
+holds stayed full. Each case checks foreign/incomplete refusal, pre-choice Offline refusal with no report,
 exact replay after key closure/Offline, current-versus-historical completion and
 body-free inspection. No caller DATA is passed as completion authority. This is
-focused original single-Call implementation verification; local settlement,
-report delivery, reply/ACK, nonpublishable execution, multi-Call aggregation and
+focused original single-Call implementation verification on the pre-accounting
+source. The changed accounting expectations await current Native composition
+under PEER-COLLAB.4.4.6.5.3.2.2. Report delivery, reply/ACK, nonpublishable
+execution, multi-Call aggregation and
 composed cancellation/controller/full qualification remain separate work.
 
 Reproduce with current pinned inputs/RAM admission, optimized Rust (`--release`),
@@ -7062,7 +7072,7 @@ match observed.live {
 | HostAttached | The actual original slot retains its one host context; this grants no producer permission. |
 | HostTerminalPending | The host fixed its first terminal report and closed startup; its writer has not confirmed the report. |
 | HostOutcomeUnknown | The original host writer confirmed its immutable unknown report; full holds remain reserved. |
-| HostCompleted | Original completion and native root joins preceded the confirmed known report; full holds remain reserved. |
+| HostCompleted | Original completion and native root joins preceded the confirmed known report and local settlement; unknown dimensions remain held, measured dimensions are charged, and the local slot is released. |
 
 `history` is Unrecorded or Command with the original request ID and optional
 checked `MailboxAttemptSnapshot`. It includes boundary/history facts and any

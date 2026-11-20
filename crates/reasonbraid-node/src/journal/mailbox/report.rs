@@ -242,65 +242,22 @@ impl Journal {
         at: DateTime<Utc>,
         before_dispatch: bool,
     ) -> Result<MailboxRecorded, MailboxJournalError> {
-        let bytes = serde_json::to_vec(report).map_err(|_| MailboxJournalError::Incomplete)?;
-        if bytes.len() > MAX_MAILBOX_REPORT_JSON_BYTES {
-            return Err(MailboxJournalError::InvalidContext);
-        }
         let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await?;
-        let original = attempt::read(&mut tx, report.command_id)
-            .await?
-            .ok_or(MailboxJournalError::Incomplete)?;
-        if original.attempt_id != report.attempt_id {
-            return Err(MailboxJournalError::Conflict);
-        }
-        if before_dispatch
-            && !matches!(
-                original.status,
-                ProviderAttemptState::Prepared | ProviderAttemptState::FailedBeforeDispatch
-            )
-        {
-            return Err(MailboxJournalError::Conflict);
-        }
-        if let Some(saved) = load(&mut tx, &original).await? {
-            if saved.event_id != event
-                || saved.report != *report
-                || saved.disposition != disposition
-            {
-                return Err(MailboxJournalError::Conflict);
-            }
-            return finish(tx, MailboxRecorded::Existing).await;
-        }
-        let used: bool = sqlx::query_scalar(
-            "SELECT EXISTS(SELECT 1 FROM mailbox_report_bindings WHERE event_id=?)",
-        )
-        .bind(event.to_string())
-        .fetch_one(&mut *tx)
-        .await?;
-        if used {
-            return Err(MailboxJournalError::Conflict);
-        }
-        if let Some(change) = transition(&original, report, disposition)? {
-            attempt::write(&mut tx, &original, change, at).await?;
-        }
-        sqlx::query(
-            "INSERT INTO mailbox_report_bindings(command_id,attempt_id,event_id) VALUES(?,?,?)",
-        )
-        .bind(report.command_id.to_string())
-        .bind(report.attempt_id.to_string())
-        .bind(event.to_string())
-        .execute(&mut *tx)
-        .await?;
-        sqlx::query("INSERT INTO mailbox_outgoing_reports(event_id,command_id,attempt_id,channel_version,disposition,report_json,report_sha256,recorded_at) VALUES(?,?,?,?,?,?,?,?)")
-            .bind(event.to_string()).bind(report.command_id.to_string()).bind(report.attempt_id.to_string())
-            .bind(MAILBOX_JOURNAL_CHANNEL_VERSION).bind(disposition.as_str())
-            .bind(std::str::from_utf8(&bytes).map_err(|_|MailboxJournalError::Incomplete)?)
-            .bind(Sha256::digest(&bytes).to_vec()).bind(at.to_rfc3339()).execute(&mut *tx).await?;
-        // Check the complete frozen chain before committing; storage failure or
-        // later consistency failure rolls state/history/marker/payload back.
-        attempt::read(&mut tx, report.command_id)
-            .await?
-            .ok_or(MailboxJournalError::Incomplete)?;
-        finish(tx, MailboxRecorded::New).await
+        let result = write(&mut tx, event, report, disposition, at, before_dispatch).await?;
+        finish(tx, result).await
+    }
+
+    /// Only an original known choice whose retained native owners have joined
+    /// can enter this mode. The unconstructible borrow is minted by that owner;
+    /// public report/hold DATA and reopened journals cannot request settlement.
+    pub(crate) async fn record_completed_mailbox_report(
+        &self,
+        completion: &crate::node::JoinedMailboxCompletion<'_>,
+    ) -> Result<MailboxRecorded, MailboxJournalError> {
+        let (event, report, at, hold) = completion.parts();
+        let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await?;
+        let result = write_completed(&mut tx, event, report, at, hold).await?;
+        finish(tx, result).await
     }
 
     /// Historical fixed intent, even after expiry. No current delivery permit.
@@ -316,4 +273,105 @@ impl Journal {
         tx.commit().await?;
         Ok(saved)
     }
+}
+
+// Caller owns the write transaction. Keeping report and settlement mechanics on
+// one connection makes every terminal/history/binding/accounting write atomic.
+pub(super) async fn write(
+    conn: &mut Transaction<'_, Sqlite>,
+    event: EventId,
+    report: &MailboxReport,
+    disposition: MailboxReportDisposition,
+    at: DateTime<Utc>,
+    before_dispatch: bool,
+) -> Result<MailboxRecorded, MailboxJournalError> {
+    let bytes = serde_json::to_vec(report).map_err(|_| MailboxJournalError::Incomplete)?;
+    if bytes.len() > MAX_MAILBOX_REPORT_JSON_BYTES {
+        return Err(MailboxJournalError::InvalidContext);
+    }
+    let original = attempt::read(conn, report.command_id)
+        .await?
+        .ok_or(MailboxJournalError::Incomplete)?;
+    if original.attempt_id != report.attempt_id {
+        return Err(MailboxJournalError::Conflict);
+    }
+    if before_dispatch
+        && !matches!(
+            original.status,
+            ProviderAttemptState::Prepared | ProviderAttemptState::FailedBeforeDispatch
+        )
+    {
+        return Err(MailboxJournalError::Conflict);
+    }
+    if let Some(saved) = load(conn, &original).await? {
+        if saved.event_id != event || saved.report != *report || saved.disposition != disposition {
+            return Err(MailboxJournalError::Conflict);
+        }
+        return Ok(MailboxRecorded::Existing);
+    }
+    let used: bool =
+        sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM mailbox_report_bindings WHERE event_id=?)")
+            .bind(event.to_string())
+            .fetch_one(&mut **conn)
+            .await?;
+    if used {
+        return Err(MailboxJournalError::Conflict);
+    }
+    if let Some(change) = transition(&original, report, disposition)? {
+        attempt::write(conn, &original, change, at).await?;
+    }
+    sqlx::query(
+        "INSERT INTO mailbox_report_bindings(command_id,attempt_id,event_id) VALUES(?,?,?)",
+    )
+    .bind(report.command_id.to_string())
+    .bind(report.attempt_id.to_string())
+    .bind(event.to_string())
+    .execute(&mut **conn)
+    .await?;
+    sqlx::query("INSERT INTO mailbox_outgoing_reports(event_id,command_id,attempt_id,channel_version,disposition,report_json,report_sha256,recorded_at) VALUES(?,?,?,?,?,?,?,?)")
+            .bind(event.to_string()).bind(report.command_id.to_string()).bind(report.attempt_id.to_string())
+            .bind(MAILBOX_JOURNAL_CHANNEL_VERSION).bind(disposition.as_str())
+            .bind(std::str::from_utf8(&bytes).map_err(|_|MailboxJournalError::Incomplete)?)
+            .bind(Sha256::digest(&bytes).to_vec()).bind(at.to_rfc3339()).execute(&mut **conn).await?;
+    // Check the complete frozen chain before committing; storage failure or
+    // later consistency failure rolls state/history/marker/payload back.
+    attempt::read(conn, report.command_id)
+        .await?
+        .ok_or(MailboxJournalError::Incomplete)?;
+    Ok(MailboxRecorded::New)
+}
+
+// Mechanical transaction core. The only production caller above requires the
+// original owner's joined-completion borrow; this helper issues no authority.
+pub(super) async fn write_completed(
+    conn: &mut Transaction<'_, Sqlite>,
+    event: EventId,
+    report: &MailboxReport,
+    at: DateTime<Utc>,
+    hold: &super::MailboxLocalHold,
+) -> Result<MailboxRecorded, MailboxJournalError> {
+    let result = write(
+        conn,
+        event,
+        report,
+        MailboxReportDisposition::Ordinary,
+        at,
+        false,
+    )
+    .await?;
+    let attempt = attempt::read(conn, report.command_id)
+        .await?
+        .ok_or(MailboxJournalError::Incomplete)?;
+    let saved = load(conn, &attempt)
+        .await?
+        .ok_or(MailboxJournalError::Incomplete)?;
+    if saved.recorded_at != at {
+        return Err(MailboxJournalError::Conflict);
+    }
+    let accounting = match result {
+        MailboxRecorded::New => budget::settlement::record(conn, hold, &saved).await,
+        MailboxRecorded::Existing => budget::settlement::check_recorded(conn, hold).await,
+    };
+    accounting.map_err(budget::settlement::journal_error)?;
+    Ok(result)
 }

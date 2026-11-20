@@ -7,7 +7,7 @@ async fn mailbox_receipts_are_fixed_and_pending_pages_validate_before_omission()
         reasonbraid_core::fixture::Fixture::create("mailbox-node-delivery", "receipt").unwrap();
     let path = fixture.join("node.db");
     let journal = Journal::open(&path).await.unwrap();
-    assert_eq!(journal.health().await.unwrap().user_version, 17);
+    assert_eq!(journal.health().await.unwrap().user_version, 18);
     let baseline = journal.counts().await.unwrap();
     let at = DateTime::from_timestamp(1_800_000_000, 0).unwrap();
     let later = at + chrono::TimeDelta::seconds(1);

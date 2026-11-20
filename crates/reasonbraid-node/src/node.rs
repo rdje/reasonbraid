@@ -19,6 +19,7 @@
 //! Any failure along the way leaves the node NOT schedulable (Offline): the next
 //! `reconcile` retries the whole protocol, which is idempotent by construction.
 
+pub(crate) use mailbox::JoinedMailboxCompletion;
 #[cfg(unix)]
 pub use mailbox::StartedMailboxHost;
 #[cfg(unix)]

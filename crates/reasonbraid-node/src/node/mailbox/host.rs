@@ -33,6 +33,7 @@ pub use start::StartedMailboxHost;
 pub(super) mod terminal;
 #[cfg(test)]
 pub(super) use terminal::assert_unknown_report;
+pub(crate) use terminal::JoinedMailboxCompletion;
 mod calls;
 pub use calls::{MailboxHostCallLocalIntent, MailboxHostCallPhase, PendingMailboxHostCall};
 mod startup;

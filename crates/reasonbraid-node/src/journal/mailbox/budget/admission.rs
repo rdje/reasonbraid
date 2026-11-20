@@ -54,6 +54,7 @@ pub(super) async fn reserve(
                 limits: root_limits(&p.root.limits, &policy, now, cut)?,
                 created_at: now,
                 held: zero(),
+                charged: zero(),
                 slots: 0,
                 admissions: 0,
             },
@@ -83,7 +84,7 @@ pub(super) async fn reserve(
     let total = MailboxResources::try_from(
         state
             .root
-            .held
+            .burden()?
             .dimensions()
             .add(&p.reservation.held.dimensions())?,
     )

@@ -10,6 +10,7 @@ mod admission;
 mod boundary;
 mod calls;
 pub use calls::MailboxHostCallHold;
+pub(super) mod settlement;
 mod storage;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -120,8 +121,9 @@ fn minimum(a: MailboxResources, b: MailboxResources) -> MailboxResources {
     }
 }
 
-/// Checked local ledger DATA. Ceilings/window are frozen at founding; all holds
-/// currently retain their full resource amount and slot, including terminal DATA.
+/// Checked local ledger DATA. Ceilings/window are frozen at founding. Unsettled
+/// attempts retain full holds/slots; joined known completions retain unknown
+/// dimensions and charge measured dimensions. Report DATA alone earns no credit.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MailboxLocalRoot {
     pub tenant_id: TenantId,
@@ -130,8 +132,15 @@ pub struct MailboxLocalRoot {
     pub limits: MailboxLimits,
     pub created_at: DateTime<Utc>,
     pub held: MailboxResources,
+    pub charged: MailboxResources,
     pub slots: u64,
     pub admissions: u64,
+}
+impl MailboxLocalRoot {
+    fn burden(&self) -> Result<MailboxResources, MailboxBudgetError> {
+        MailboxResources::try_from(self.held.dimensions().add(&self.charged.dimensions())?)
+            .map_err(|_| incomplete())
+    }
 }
 /// One immutable full original envelope, not a paid-launch or completion owner.
 #[derive(Clone, PartialEq, Eq)]

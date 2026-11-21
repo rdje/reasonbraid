@@ -43,7 +43,7 @@ pub(super) use terminal::assert_known_write_retry;
 #[cfg(test)]
 pub(super) use terminal::assert_unknown_report;
 pub(crate) use terminal::{
-    JoinedMailboxCompletion, JoinedMailboxControllerRetirement, NeverStartedMailboxHost,
+    CompletedMailboxControllerRetirement, JoinedMailboxCompletion, NeverStartedMailboxHost,
 };
 mod calls;
 pub use calls::{MailboxHostCallLocalIntent, MailboxHostCallPhase, PendingMailboxHostCall};
@@ -105,8 +105,6 @@ pub(super) struct Host {
     calls: Mutex<HashMap<MailboxCallId, Arc<calls::Call>>>,
     startup: OnceLock<Arc<startup::Startup>>,
     controller_retirement: OnceLock<terminal::RetiredController>,
-    #[cfg(test)]
-    controller_retirement_pause: std::sync::Mutex<Option<terminal::RetirementPause>>,
 }
 
 /// Local intent observation only, never server admission or provider status.
@@ -636,8 +634,6 @@ impl Node {
             calls: Mutex::new(HashMap::new()),
             startup: OnceLock::new(),
             controller_retirement: OnceLock::new(),
-            #[cfg(test)]
-            controller_retirement_pause: std::sync::Mutex::new(None),
             context: Context {
                 receive: original.original.receive.clone(),
                 runtime: Arc::downgrade(&self.mailbox),

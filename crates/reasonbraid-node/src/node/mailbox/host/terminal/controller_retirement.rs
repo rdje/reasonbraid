@@ -1,19 +1,30 @@
-//! Actual joined first-choice borrow for durable scheduling retirement only.
+//! Actual completed first-choice borrow for durable scheduling retirement only.
 use super::*;
+use crate::node::mailbox::{closure, Original};
 use crate::{MailboxJournalError, MailboxRecorded};
+mod closed_cycle;
 
-/// Constructed only below from the actual original's recorded choice and joined
-/// root. No public constructor, Clone, serde or DATA-to-owner conversion.
-pub(crate) struct JoinedMailboxControllerRetirement<'a> {
+// Both variants borrow the ACTUAL recorded choice under its original mutex.
+// Unhosted is minted only with host absent; Hosted requires actual root joins.
+enum First<'a> {
+    Hosted(&'a Intent),
+    Unhosted(&'a closure::Intent),
+}
+/// No public constructor, Clone, serde or DATA-to-owner conversion.
+pub(crate) struct CompletedMailboxControllerRetirement<'a> {
     source: &'a crate::MailboxWireOriginalData,
-    first: &'a Intent,
+    first: First<'a>,
     saved: &'a MailboxSavedReport,
 }
-impl JoinedMailboxControllerRetirement<'_> {
+impl CompletedMailboxControllerRetirement<'_> {
     pub(crate) fn parts(
         &self,
     ) -> Result<(&crate::MailboxWireOriginalData, &MailboxSavedReport), MailboxJournalError> {
-        if !self.first.is_recorded() || !self.first.matches_saved(self.saved) {
+        let exact = match self.first {
+            First::Hosted(first) => first.is_recorded() && first.matches_saved(self.saved),
+            First::Unhosted(first) => first.is_recorded() && first.matches_saved(self.saved),
+        };
+        if !exact {
             return Err(MailboxJournalError::Incomplete);
         }
         Ok((self.source, self.saved))
@@ -26,9 +37,35 @@ pub(in crate::node::mailbox::host) struct RetiredController {
     saved: MailboxSavedReport,
 }
 #[cfg(test)]
-pub(in crate::node::mailbox::host) struct RetirementPause {
+pub(in crate::node::mailbox) struct RetirementPause {
     arrived: tokio::sync::oneshot::Sender<()>,
     release: tokio::sync::oneshot::Receiver<()>,
+}
+#[cfg(test)]
+impl Original {
+    pub(in crate::node::mailbox) fn pause_controller_retirement_for_test(
+        &self,
+    ) -> (
+        tokio::sync::oneshot::Receiver<()>,
+        tokio::sync::oneshot::Sender<()>,
+    ) {
+        let (arrived, observed) = tokio::sync::oneshot::channel();
+        let (release, waiting) = tokio::sync::oneshot::channel();
+        let mut slot = self.retirement_pause.lock().unwrap();
+        assert!(slot.is_none());
+        *slot = Some(RetirementPause {
+            arrived,
+            release: waiting,
+        });
+        (observed, release)
+    }
+    async fn observe_controller_retirement_commit_for_test(&self) {
+        let pause = { self.retirement_pause.lock().unwrap().take() };
+        if let Some(pause) = pause {
+            let _ = pause.arrived.send(());
+            let _ = pause.release.await;
+        }
+    }
 }
 #[cfg(test)]
 impl MailboxHostAttachment {
@@ -38,15 +75,12 @@ impl MailboxHostAttachment {
         tokio::sync::oneshot::Receiver<()>,
         tokio::sync::oneshot::Sender<()>,
     ) {
-        let (arrived, observed) = tokio::sync::oneshot::channel();
-        let (release, waiting) = tokio::sync::oneshot::channel();
-        let mut slot = self.host.controller_retirement_pause.lock().unwrap();
-        assert!(slot.is_none());
-        *slot = Some(RetirementPause {
-            arrived,
-            release: waiting,
-        });
-        (observed, release)
+        self.host
+            .context
+            .original
+            .upgrade()
+            .unwrap()
+            .pause_controller_retirement_for_test()
     }
 }
 
@@ -79,7 +113,10 @@ impl Node {
                 .journal
                 .replay_mailbox_controller_retirement(host.original_data(), &retired.saved)
                 .await?;
-            self.evict_retired_mailbox_host(host)?;
+            self.evict_retired_mailbox_original(
+                host.original_data(),
+                host.host.context.original.upgrade().as_ref(),
+            )?;
             return Ok(recorded);
         }
         let c = &host.host.context;
@@ -111,7 +148,42 @@ impl Node {
         {
             return Err(MailboxHostError::ReportAcceptanceIncomplete);
         }
-        let request = host.original_data().request_id();
+        self.check_mailbox_controller_retirement_cycle(host.original_data(), &saved)
+            .await?;
+        original.retirement_requested.store(true, Ordering::Release);
+        let recorded = self
+            .journal
+            .record_mailbox_controller_terminal(
+                &CompletedMailboxControllerRetirement {
+                    source: host.original_data(),
+                    first: First::Hosted(first),
+                    saved: &saved,
+                },
+                Utc::now(),
+            )
+            .await?;
+        #[cfg(test)]
+        original
+            .observe_controller_retirement_commit_for_test()
+            .await;
+        host.host
+            .controller_retirement
+            .set(RetiredController { saved })
+            .map_err(|_| MailboxHostError::History)?;
+        // No production await separates the durable result, retained first
+        // choice and exact removal. Cancellation before return is reconciled
+        // from the still-retained actual original, never reconstructed history.
+        self.evict_retired_mailbox_original(host.original_data(), Some(&original))?;
+        Ok(recorded)
+    }
+
+    async fn check_mailbox_controller_retirement_cycle(
+        &self,
+        source: &crate::MailboxWireOriginalData,
+        saved: &MailboxSavedReport,
+    ) -> Result<(), MailboxHostError> {
+        let request = source.request_id();
+        let command = saved.report.command_id;
         let active = self.journal.mailbox_controller_claim().await?;
         let is_active = active
             .as_ref()
@@ -124,43 +196,16 @@ impl Node {
         {
             return Err(MailboxHostError::ControllerCycleIncomplete);
         }
-        original.retirement_requested.store(true, Ordering::Release);
-        let recorded = self
-            .journal
-            .record_mailbox_controller_terminal(
-                &JoinedMailboxControllerRetirement {
-                    source: host.original_data(),
-                    first,
-                    saved: &saved,
-                },
-                Utc::now(),
-            )
-            .await?;
-        #[cfg(test)]
-        {
-            let pause = { host.host.controller_retirement_pause.lock().unwrap().take() };
-            if let Some(pause) = pause {
-                let _ = pause.arrived.send(());
-                let _ = pause.release.await;
-            }
-        }
-        host.host
-            .controller_retirement
-            .set(RetiredController { saved })
-            .map_err(|_| MailboxHostError::History)?;
-        // No production await separates the durable result, retained first
-        // choice and exact removal. Cancellation before return is reconciled
-        // from the still-retained actual original, never reconstructed history.
-        self.evict_retired_mailbox_host(host)?;
-        Ok(recorded)
+        Ok(())
     }
 
-    fn evict_retired_mailbox_host(
+    fn evict_retired_mailbox_original(
         &self,
-        host: &MailboxHostAttachment,
+        source: &crate::MailboxWireOriginalData,
+        actual: Option<&Arc<Original>>,
     ) -> Result<(), MailboxHostError> {
-        let command = host.local_hold().command_id;
-        let request = host.original_data().request_id();
+        let command = source.command().as_parts().command_id;
+        let request = source.request_id();
         let mut entries = self
             .mailbox
             .entries
@@ -178,13 +223,8 @@ impl Node {
         match (owner, mapped) {
             (None, None) => Ok(()),
             (Some(owner), Some(mapped)) if mapped == command => {
-                let actual = host
-                    .host
-                    .context
-                    .original
-                    .upgrade()
-                    .ok_or(MailboxHostError::History)?;
-                if !Arc::ptr_eq(&owner, &actual) {
+                let actual = actual.ok_or(MailboxHostError::History)?;
+                if !Arc::ptr_eq(&owner, actual) {
                     return Err(MailboxHostError::ForeignOriginal);
                 }
                 entries.commands.remove(&command);
@@ -214,10 +254,15 @@ impl Node {
         for original in originals {
             let host = {
                 let state = original.preparation.lock().await;
-                state.host.clone().ok_or(MailboxHostError::History)?
+                state.host.clone()
             };
-            self.retire_mailbox_controller_locked(&MailboxHostAttachment { host })
-                .await?;
+            if let Some(host) = host {
+                self.retire_mailbox_controller_locked(&MailboxHostAttachment { host })
+                    .await?;
+            } else {
+                self.retire_closed_mailbox_controller_locked(&original, None)
+                    .await?;
+            }
         }
         Ok(())
     }

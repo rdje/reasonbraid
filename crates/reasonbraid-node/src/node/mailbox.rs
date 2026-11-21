@@ -45,7 +45,7 @@ pub(in crate::node) use host::MailboxStartupFrames;
 #[cfg(unix)]
 pub(in crate::node) use host::MailboxWorkerInputs;
 pub(crate) use host::{
-    JoinedMailboxCompletion, JoinedMailboxControllerRetirement, NeverStartedMailboxHost,
+    CompletedMailboxControllerRetirement, JoinedMailboxCompletion, NeverStartedMailboxHost,
 };
 #[cfg(unix)]
 pub use host::{
@@ -76,6 +76,8 @@ struct Original {
     preparation: tokio::sync::Mutex<preparation::State>,
     // Retry queue only. It never substitutes for original completion proof.
     retirement_requested: std::sync::atomic::AtomicBool,
+    #[cfg(test)]
+    retirement_pause: Mutex<Option<host::terminal::RetirementPause>>,
 }
 #[derive(Default)]
 struct Entries {
@@ -190,6 +192,8 @@ impl Node {
             delivery: tokio::sync::Mutex::new(()),
             preparation: tokio::sync::Mutex::new(preparation::State::default()),
             retirement_requested: std::sync::atomic::AtomicBool::new(false),
+            #[cfg(test)]
+            retirement_pause: Mutex::new(None),
         });
         entries.commands.insert(command, original.clone());
         entries.requests.insert(request, command);

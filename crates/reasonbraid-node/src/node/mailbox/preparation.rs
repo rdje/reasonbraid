@@ -20,6 +20,8 @@ pub(super) struct State {
     pub(super) binding: Binding,
     pub(super) hold: Option<MailboxLocalHold>,
     pub(super) closure: Option<super::closure::Intent>,
+    // Historical replay DATA only, after actual never-hosted retirement.
+    pub(super) closed_controller_retirement: Option<crate::MailboxSavedReport>,
     pub(super) host_terminal: Option<super::host::terminal::Intent>,
     pub(super) host: Option<std::sync::Arc<super::host::Host>>,
 }

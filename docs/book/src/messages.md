@@ -1543,10 +1543,39 @@ recorded first choice, real joined root, exact accepted report and durable marke
 then completes eviction. Any failure keeps its native cause in the Claim error
 and prevents a new Claim. No detached retirement job is spawned.
 
-Never-hosted closed-original retirement and actual Native acceptance integration
-remain the next owned slices before normal worker automation. Saved history
-never reconstructs native custody. Full window/older-binary and runtime
-qualification remain separate.
+An actual never-hosted closed original has a separate entry point:
+
+```rust
+let closed = node.close_mailbox_original_before_dispatch(
+    &original, MailboxBeforeDispatchReason::RuntimeUnavailable,
+).await?;
+// Deliver its first saved report and retain the checked acceptance first.
+let recorded = node.retire_closed_mailbox_controller(&closed).await?;
+```
+
+This accepts only the actual `ClosedMailboxOriginal` from the same Node runtime.
+Under the original's preparation mutex, it requires the recorded first closure
+and that no host was ever attached. A recorded closure prevents any later host
+attachment. No host, VM or cleanup owner is created merely to retire this cycle;
+report bytes containing zero usage do not supply that proof.
+
+The same transaction checks the exact first report and acceptance and retires
+only its scheduling row. The existing closure has already settled any actual
+known-unused hold exactly once. Retirement leaves that settlement, immutable full
+hold, first deadline and root admission unchanged. An original closed without a
+hold acquires none. Missing acceptance or a foreign runtime refuses.
+
+The closed original shares exact registry eviction, pending commit-loss
+reconciliation before Claim and checked read-only replay with the hosted path.
+After eviction, its client handle still retains the actual Original; dropping
+the last such handle permits collection. A later poll can finish an uncertain
+retirement from the same actual retained closed original even while Offline.
+Opening its journal in a new Node supplies only recovery DATA, with no restored
+closed handle or execution owner.
+
+Actual Native acceptance integration remains the next owned slice before normal
+worker automation. Saved history never reconstructs native custody. Full
+window/older-binary and runtime qualification remain separate.
 
 The focused original-host storage control passes missing-profile and explicitly
 closed startup variants, all readiness/acceptance refusals, SQLite abort and
@@ -1563,7 +1592,10 @@ Unknown holds and first producer/report results remain unchanged. A reproduced
 lost-marker/restored-row replay defect is fixed: cached replay now refuses
 missing or contradictory retirement history without a new write. The existing
 poll/cancel/reopen control passes as well. These use controlled acceptance DATA;
-actual never-hosted and Native acceptance integration remain the next slices.
+the never-hosted path also has focused hold/no-hold controls for actual poll,
+SQLite abort/cancellation, commit-loss reconciliation, unchanged unused accounting,
+read-only lost-marker refusal and collection after client-handle drop. Acceptance
+remains controlled fixture DATA; actual Native acceptance integration is next.
 
 ### Prepare an actual retained original
 
@@ -8004,7 +8036,10 @@ closure and retains full applicable holds. Opening the same journal in a new
 Node creates no live original or closure owner.
 
 `ClosedMailboxOriginal` has private fields, no Clone/serde/public constructor,
-and exposes only its actual live original and saved report DATA. Outer errors
+and exposes only its actual live original and saved report DATA. Once its exact
+report is accepted, [controller retirement](#retire-a-completed-durable-controller-cycle)
+removes its scheduling and live registry aliases using that same actual closure.
+Retirement does not repeat unused settlement. Outer errors
 have fixed diagnostics and separately retained native causes. This entry sends
 no report, ACKs no input and changes no central reservation. Saved report and
 receipt DATA never grant additional local credit. Public/legacy before-dispatch

@@ -1,4 +1,4 @@
-//! Atomic terminal scheduling marker, requiring an actual joined-original borrow.
+//! Atomic terminal scheduling marker, requiring an actual completed-original borrow.
 use super::*;
 use reasonbraid_core::EventId;
 
@@ -88,7 +88,7 @@ impl Journal {
 
     pub(crate) async fn record_mailbox_controller_terminal(
         &self,
-        original: &crate::node::JoinedMailboxControllerRetirement<'_>,
+        original: &crate::node::CompletedMailboxControllerRetirement<'_>,
         at: DateTime<Utc>,
     ) -> Result<MailboxRecorded, MailboxJournalError> {
         let (actual, expected) = original.parts()?;

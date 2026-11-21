@@ -57,7 +57,7 @@ These new data APIs do not enable automatic mailbox execution.
 | --- | --- |
 | `mailbox_claims` | Original request intent and immutable tenant/recipient/node/issuing-epoch context, recorded before a future RPC. |
 | `mailbox_controller_claims` | Schema19 keeps at most one active controller Claim and immutable first checked Empty decisions. Schema20 atomically moves an accepted terminal cycle to its separate marker; scheduling DATA supplies no receive/producer custody. |
-| `mailbox_controller_retirements` | Schema20 keeps the immutable first terminal event and retirement time after actual original-host cleanup/report/acceptance checks; canonical claim and accounting history remains. No hold credit or native owner is reconstructed. |
+| `mailbox_controller_retirements` | Schema20 keeps the immutable first terminal event and retirement time after actual joined-host or never-hosted closure/report/acceptance checks; canonical claim and accounting history remains. No hold credit or native owner is reconstructed. |
 | `mailbox_commands` | Complete original command, canonical JSON and source-body SHA256 digests, original source/root/reservation/policy/window and first local receipt time. |
 | `mailbox_transport_receipts` | Fixed server exposure/receipt instants, saved only after the complete local command is durable. |
 

@@ -21,7 +21,7 @@
 
 pub(crate) use mailbox::NeverStartedMailboxOriginal;
 pub(crate) use mailbox::{
-    JoinedMailboxCompletion, JoinedMailboxControllerRetirement, NeverStartedMailboxHost,
+    CompletedMailboxControllerRetirement, JoinedMailboxCompletion, NeverStartedMailboxHost,
 };
 #[cfg(unix)]
 pub use mailbox::{

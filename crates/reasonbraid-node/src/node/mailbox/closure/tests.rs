@@ -635,3 +635,5 @@ async fn closure_and_inspection_keep_live_intent_and_historical_uncertainty_sepa
     assert!(server.await.unwrap_err().is_cancelled());
     result.unwrap();
 }
+
+mod controller_terminal_closed;

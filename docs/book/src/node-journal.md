@@ -566,10 +566,10 @@ saved usage is calls2/input7/output unknown/wall unknown. The ordinary atomic
 writer charges calls/input, retains full output/wall and releases the completed
 slot once; full hold and admission history stay unchanged.
 
-This Node implementation checkpoint has formatting and static source review
-only. The Rust usage/type check is blocked by host RAM and must pass under P1
-child3.1 before actual multi-Call Native3.2; no type/runtime pass is claimed.
-Earlier single-Call Native results do not qualify the changed aggregation. See [the complete owner contract](messages.md#retain-a-known-ordered-host-outcome).
+The Node test binary now compiles in release mode, and the selected usage test
+passes under P1 child3.1. This checks type integration and arithmetic, including
+independent unknowns and overflow. Actual multi-Call Native3.2 remains pending;
+earlier single-Call Native results do not qualify the changed aggregation. See [the complete owner contract](messages.md#retain-a-known-ordered-host-outcome).
 
 Each root exposes `held` and `charged`. Their checked sum is the effective
 resource burden used by new admission and current paid-boundary checks:

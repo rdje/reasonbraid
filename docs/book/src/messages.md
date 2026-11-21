@@ -1895,13 +1895,13 @@ choice for exact retry after cleanup/Offline. An earlier unknown remains
 unknown with full holds. These paths grant no additional source use, reply,
 input acknowledgement or server settlement.
 
-PEER-COLLAB.4.4.6.4.2.3.2.2.2.2 records a formatting/static-review-only
-implementation checkpoint under COMMIT.md. Fresh RAM admission refused before
-spawning a build; types and runtime are unverified. P1 verification child3.1
-must run the selected Rust usage/type check after the requested quiet window
-and fresh RAM admission, before current multi-Call Native composition3.2.
-Full9 remains later. Earlier Native results retain their recorded source scope and do not
-qualify this changed Node implementation.
+PEER-COLLAB.4.4.6.4.2.3.2.3.1 records the successful release build of the
+Node test binary and one selected usage test: known sums, independent unknowns,
+explicit zero, overflow after an unknown and empty refusal. This verifies type
+integration and arithmetic. Actual multi-Call Native composition3.2 remains
+pending, including original authority, cutoff refusal, accounting and retry.
+Full9 remains later. Earlier Native results retain their recorded source scope
+and do not qualify this changed Node implementation.
 
 ### Start through the original Node
 

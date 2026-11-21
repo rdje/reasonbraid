@@ -39039,22 +39039,38 @@ silently promoted.
                   Acceptance: focused normal multi-request flow and terminal/
                     failure/cleanup; exact aggregate counts and unknown holds.
                 - ID: `PEER-COLLAB.4.4.6.4.2.3.2.3`
-                  Status: `pending`
+                  Status: `active`
                   Plan: implementation closes at R1474's documented formatting-only
                     checkpoint after actual RAM admission refuses5.77GiB. First
                     selected Rust usage/type check, then actual Native composition;
                     no type/runtime pass is inferred from syntax/static review.
                   - ID: `PEER-COLLAB.4.4.6.4.2.3.2.3.1`
-                    Status: `pending`
-                    Owner: repo-local engineering/P1; quiet-window request pending.
+                    Status: `done`
+                    Verification: R1475 selected release Rust test exit0/1passed,
+                      full Node test binary compiled; no VM. See change record.
+                    Commit: REASONBRAID-REPAIR-1475; exact revision via Git.
+                    Owner: repo-local engineering/P1; REASONBRAID-REPAIR-1475 before retry.
+                    Activation: cleanc537b7d3/cleanup0019, brief0/.githooks active;
+                      user retry renews the authorized check. Last cleanup remains
+                      within24h. No Rust source or build input change.
+                    Admission decision: retry is a single-worker Rust compile
+                      plus pure arithmetic unit test, no Native VM. Fresh host
+                     7.84GiB available/normal pressure covers a conservative
+                     4GiB expected compiler peak plus2GiB reserve. Those are
+                      planning estimates, not measured process peaks. Replace
+                      prior blanket8GiB estimate for this compile-only step with
+                     6GiB admission; keep8GiB for Native VM3.2. Existing one-job/
+                      j1/testthreads1 and >90%-and-rising stop policy unchanged.
                     Goal: run selected mailbox_ordered_usage_preserves_unknowns_and_checks_every_subtotal
                       with release/locked/j1/testthreads1 and actual guarded receipt;
                       resolve every compiler/test failure before Native composition.
-                    Blocker: fresh job admission refused at5.7725067GiB; no build
-                      started. Wait for requested five-minute user quiet window,
-                      then recheck >=8GiB. No elapsed-time approval or source edits
-                      during the job. Original feature code is reviewable/committed
-                      via COMMIT.md's explicit formatting-only implementation rule.
+                    Prior blocker:5.7725067GiB refused before spawn. Current
+                      retry uses the scoped compile-only admission above and
+                      fresh >=6GiB immediately before launch; no VM runs. No
+                      source/input edits during the job. Code is committed via
+                      COMMIT.md's explicit formatting-only implementation rule;
+                      actual type/unit evidence is recorded below; Native3.2
+                      remains pending.
                   - ID: `PEER-COLLAB.4.4.6.4.2.3.2.3.2`
                     Status: `pending`
                     Goal: selected actual original Native multi-Call composition
@@ -46339,7 +46355,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.2.3.2.3.1` | `pending` | R1474 implementation closes on explicit COMMIT formatting-only allowance after fresh5.77GiB admission refusal. After normal commit/brief0/clean, selected Rust usage/type test needs pending user-confirmed quiet window and fresh >=8GiB; fix all failures, then actual Native3.2/full9 later. Required daily cleanup5.2 complete; Rust check still awaits the pending quiet window. |
+| 1 | `PEER-COLLAB.4.4.6.4.2.3.2.3.2` | `pending` | R1475 type/selected usage check passes; next actual original multi-Call Native composition through public pinned integration. Keep fresh8GiB admission and existing rising-memory guard; no current Native pass yet. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -46801,6 +46817,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-1475` (`PEER-COLLAB.4.4.6.4.2.3.2.3.1`): full Node test binary compiles and selected usage test passes; Native3.2 next, exact revision via Git.
 
 - `REASONBRAID-REPAIR-1421` (`PEER-COLLAB.4.4.6.4.3.4.3.3.3.2.1`): owned before-request armed TLS fixture, six native client/EOF/cache/cleanup controls pass; confirmed legacy lookup repair3 then original positive integration2, exact revision via Git.
 
@@ -86573,3 +86591,16 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 - [x] **NO REGRESSION / FORMAT ONLY** — cargo fmt --all -- --check has exit code 0, empty output at target/mailbox-known-calls-r1474/format.log. No type or runtime regression pass is claimed. Source review confirms original public source/worker checks retain their current source/cut/file/key behavior; common native-join and stable Dispatch binding checks are factored without removing current checks. First known/unknown choice, original report event/time, root joins, atomic writer and Offline retry remain shared. Focused Rust type/test result remains P1 child3.1; selected current Native3.2 follows it.
 - [x] **SOURCE REVIEW / STORAGE** — Exact comparison to4c0c1ce2/R1473 at ignored target/mailbox-known-calls-r1474/source-review.json: guest533 to533, exactly four existing Rust inputs change (input_files completed/dispatch/worker_completion-known and source_jobs-completed), no additions/removals; all guest instruments/literal contract unchanged. Mailbox worker107/R1473 and source-worker50/R1455 byte-exact, namespaces/contracts/instruments unchanged. New guest reviewR1474 staged to satisfy the build's source-review contract before the focused compile; this is no Native execution grant. cargo fmt --all -- --check exit code 0, actual empty output at format.log. All outputs/cache/temp remain ignored/root-derived/same-volume, other repos read-only/submodules opaque. No intensive job started yet; prior10.3866GiB host observation is not job admission or a process-memory measurement.
 - [x] **LOCKSTEP / NEXT** — Book adds complete original-consumer API/example, accepted historical work versus final current authority and checked dimensional usage, while distinguishing earlier Native source scopes and pending current parent3. Record the actual RAM refusal/formatting-only boundary and P1 child3.1 blocker in this task/MEM/book; derive book and run normal COMMIT/brief0/untracked/clean before changing work. After user-confirmed quiet window and fresh admission, child3.1 must pass actual Rust type/usage check before actual Native3.2. Required daily cleanup is due since20:45Z and stays owned at the next safe clean boundary; no runtime/input edits during a live compile/hook. Full PNT continues.
+
+
+## Change record — PEER-COLLAB.4.4.6.4.2.3.2.3.1
+
+- Change record: 2026-11-21 | REASONBRAID-REPAIR-1475 | Verify original ordered Node aggregation types and checked usage
+- Behavior: Compile the committed Node aggregation and run its selected arithmetic control after the director's retry. No Rust, Python, runtime, instrument, pin or build-input changes were needed. Replace only the current book qualification wording with the observed type/usage result; the actual multi-Call Native composition remains next.
+- Limits: One selected pure arithmetic test and full Node test-binary type integration, no Native VM or source/worker execution. This does not qualify actual all-original authority, expired prior cutoff, final current refusal, once accounting or fault/retry; P1 child3.2 owns that composition. Broader9 and publication remain deferred. Historical R1474 formatting-only and earlier Native source scopes remain unchanged.
+- Documentation: current
+- [x] **ROOT CAUSE (WHY + WHERE)** — R1474 was committed under the explicit formatting-only allowance after RAM5.7725067GiB refused before spawn. Retry from cleanc537b7d3 reads the active original aggregation contract and keeps all source/build inputs unchanged. The single compile-only/no-VM job is admitted at >=6GiB/pressure1 using an estimated4GiB compiler peak plus2GiB reserve; these are planning estimates, not measured peaks. Native3.2 retains >=8GiB. Actual launch admission8.578598GiB also satisfies the former8GiB estimate.
+- [x] **ADDRESSED (verified)** — python3 -B scripts/project_env.py cargo test --release --locked -j1 -p reasonbraid-node --lib mailbox_ordered_usage_preserves_unknowns_and_checks_every_subtotal -- --nocapture --test-threads=1 has exit code 0. Actual output: Finished release profile in2m12s; running1test; selected test ok; test result ok,1passed/0failed/0ignored/354filtered,0.00s. Covers checked known sums, independent unknowns/explicit zero, known subtotal overflow after an unknown, call overflow and empty refusal. The full Node test binary compiles against the actual private accepted-source and all-consumer interfaces; no compiler/test fix required. Complete bank.log and actual guarded receipt consumed at target/mailbox-known-calls-r1475/usage-ow051xpt/; receipt reason completed/child_exit0,2026-11-20T23:59:34Z to2026-11-21T00:01:49Z.
+- [x] **NO REGRESSION** — The same selected cargo test has exit code 0 with1passed/354filtered; all affected Rust interfaces type-check together, including the unchanged original single-consumer delegation. No broader regression or Native pass is implied. No source input changed after this result; guest533/R1474, mailbox-worker107/R1473 and source-worker50/R1455 reviews remain unchanged.
+- [x] **RAM / CUSTODY** — Existing guarded one-worker/test-thread policy takes133 total-host samples, min available8.578476GiB/max used64.256350%, pressure1 throughout; no stop/intervention. Actual child result consumed and reaped. These host observations and timings are not process-memory peaks or benchmarks. All logs/cache/temp stay ignored, repository-derived and same-volume; submodules opaque and all other repositories read-only. Cleanup2026-11-20T21:00:43Z remains current.
+- [x] **LOCKSTEP / NEXT** — Current messages and node-journal book descriptions distinguish successful type/usage check from pending original Native3.2. Tree/index/MEMORY close3.1 and select pending3.2 only after normal COMMIT/brief0/untracked/clean. Original feature contracts, objective/layout/commands and LIVE_STATUS qualification snapshot do not change. Full PNT continues; no source/history/maintenance pivot.

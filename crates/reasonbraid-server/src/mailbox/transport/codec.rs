@@ -49,6 +49,7 @@ const ORIGINAL_FIXED: usize =
 pub(crate) const MAX_ORIGINAL_JSON_BYTES: usize = ORIGINAL_FIXED + MAX_MAILBOX_COMMAND_JSON_BYTES;
 
 #[derive(Clone, Serialize, Deserialize)]
+#[cfg_attr(test, derive(schemars::JsonSchema))]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Parts {
     pub channel_version: u32,
@@ -58,6 +59,8 @@ pub(crate) struct Parts {
     pub operation: Operation,
 }
 #[derive(Clone, Serialize, Deserialize)]
+#[cfg_attr(test, derive(schemars::JsonSchema))]
+#[cfg_attr(test, schemars(rename = "MailboxOperation"))]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub(crate) enum Operation {
     Claim {
@@ -86,6 +89,7 @@ pub(crate) enum Operation {
     PublishSaved {
         report_event_id: EventId,
         correction_id: EventId,
+        #[cfg_attr(test, schemars(schema_with = "request_schema::reason_schema"))]
         reason: AdministrativeReason,
     },
 }
@@ -208,3 +212,6 @@ impl std::error::Error for Error {}
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod request_schema;

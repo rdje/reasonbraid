@@ -150,6 +150,45 @@ verification remain pending. Regeneration from a checkout is available now.
 richer committed-event envelope that **no route serves**; do not build against
 it. The events read's shape is the one above.
 
+## Prepared channel9 mailbox request
+
+The request half of the planned mailbox vocabulary has an authored schema
+recipe over the actual closed server DTOs. It covers all eight intents listed
+in [the mailbox contract](messages.md#independent-node-request-data), with no
+new field or command added to8. The served window remains8/7 and the production
+mailbox route remains unmounted. Response publication and signed9 session
+admission are still prerequisites for a coherent9/8 activation.
+
+Regenerate this prepared request schema separately:
+
+```bash
+python3 -B scripts/project_env.py cargo test --release --locked -j1 \
+  -p reasonbraid-server --lib \
+  mailbox::transport::codec::request_schema::prepared_request_schema_write_prepared_channel9_request_schema \
+  -- --ignored --exact --test-threads=1
+```
+
+The ignored output is
+`crates/reasonbraid-server/schema/node-channel/9/mailbox-request.schema.json`.
+The existing `make schemas` current/historical set is unchanged; this prepared
+request is not yet a complete9 publication. Keep the generated JSON out of Git.
+
+The schema closes the five outer fields and every intent's fields, fixes the
+version to9, requires a positive lease epoch and publishes the existing finite
+frame limit. `x-rb-max-json-bytes` names the encoded frame allowance;
+`x-rb-max-utf8-bytes` names decoded token/reason byte limits. These annotations
+need the codec's byte checks: standard schema string lengths count characters.
+Node/Role identifiers reuse the shared published identifier schemas; the codec
+also validates complete UUID syntax and preserves submitted identity text.
+Submitted reasons are nonblank, bounded and free of control characters.
+
+Three selected schema/actual-codec/export controls pass on the final source,
+including uppercase identity preservation and reason byte/control boundaries;
+formatting also passes. Regenerate the ignored output for your checkout.
+These checks are not a full JSON Schema validator, authenticated9 HTTP/window,
+old-binary/rollback or provider qualification. Parsed DATA supplies no authority,
+original receive, custody or execution owner.
+
 ## Sending a command
 
 A command is a `CommandEnvelope` posted as JSON. `thread.create` goes to

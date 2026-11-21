@@ -97,6 +97,9 @@ Planned mailbox handling adds a distinct channel9 vocabulary and separate
 role-bound ledger; it is not enabled by the current8/7 implementation. The
 [mailbox design](messages.md#budgeted-node-handling-design) describes its
 receipt/answer distinction, budgets and old-node rollout prerequisites.
+The [prepared request schema](protocol.md#prepared-channel9-mailbox-request)
+now has an authored generator; response publication and actual signed9 session
+admission remain pending before any activation.
 
 ### Counted usage
 

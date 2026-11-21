@@ -21,6 +21,11 @@ This book is the public documentation surface. It stays in lockstep with the
 code: when a slice changes user-visible behavior this book already covers, the
 same commit updates the chapter (`COMMIT.md`).
 
+Every task, lane or slice ends with its required checks and normal commit before
+the next unit starts. The message brief is cleared and Git must be clean at that
+boundary. Incomplete work and verification stay with the active owner; a planned
+next-action pointer does not authorize starting the next unit early.
+
 The [recent changes](recent-changes.md) page derives each slice's behavior,
 actual checks and remaining limits directly from its owning task record. This
 keeps information available immediately without repeating it in several logs.

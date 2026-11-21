@@ -17,6 +17,17 @@ When the completed work belongs to a task-tree leaf (a node under `docs/tasks/`)
   e.g. `MYPROJ-AREA-0007 (leaf FEATURE-X.2): <summary>`.
 - **One commit per completed leaf** before selecting another leaf.
 
+**Commit boundary (director reaffirmed, 2026-11-21):** every task, lane or slice
+ends with this workflow before another unit starts. Consume required checks,
+commit through the normal hooks, clear and verify the message brief, then require
+`git status --porcelain=v1` to be empty. If work or verification is incomplete,
+remain with its current owner; do not begin the next unit. A next-action pointer
+prepared for the current commit does not authorize starting that action early.
+
+In a sole-writer session, reconcile uncommitted differences against the actual
+Git diff and this session's own operations. Different or recovered file views do
+not establish another writer; do not use that inference to abandon ownership.
+
 **Code-change doctrine (binding, non-negotiable):** it is strictly forbidden to make ANY
 code change (Rust sources, `Cargo.toml`, build scripts, generated artifacts, config that
 alters behavior) unless it is first tracked/owned by a task-tree leaf. Create/extend the

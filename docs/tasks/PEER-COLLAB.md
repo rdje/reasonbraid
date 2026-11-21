@@ -42724,10 +42724,37 @@ silently promoted.
               Limits: outer public8/7 check unchanged; no route, DTO/schema,
                 mailbox/provider/Node emitter or saved-event relabel change.
             - ID: `PEER-COLLAB.4.4.7.3.2.2`
-              Status: `pending`
+              Status: `active`
               Goal: recover/decompose remaining coherent9/8 window/publication,
                 Rust-node saved-context and required3 route dependencies before
                 activation. Preserve8, drain7, no partially promised9 vocabulary.
+              Children: prepared request publication1, response publication2,
+                actual signed-session guards and coordinated activation3.
+              - ID: `PEER-COLLAB.4.4.7.3.2.2.1`
+                Status: `done`
+                Owner: REASONBRAID-REPAIR-1489 before source, after clean02ccd929/
+                  R1488 normal27 gates0/165s/full log/status0/brief0/untracked.
+                Goal: prepare source-derived closed9 mailbox request schema for
+                  all eight existing intents, exact fields, version/session
+                  bounds and finite wire allowance; actual bounded codec controls
+                  and ignored runtime-root export. This publication is a required
+                  ADR036 product prerequisite, not a served9 capability.
+                Check: selected request-schema source/codec controls and ignored
+                  writer in one guarded Rust release run/j1/testthreads1, fresh
+                  >=6GiB admission. Current8 and preserved schemas untouched.
+                Limits: request only; response2 and signed9/current caller guards/
+                  full vocabulary/coordinated9/8 activation3 remain required.
+                  No new runtime reader, fields, route, issuer or paid opt-in.
+              - ID: `PEER-COLLAB.4.4.7.3.2.2.2`
+                Status: `pending`
+                Goal: complete original/metadata9 response publication from
+                  actual source shapes before coherent public9 vocabulary.
+              - ID: `PEER-COLLAB.4.4.7.3.2.2.3`
+                Status: `pending`
+                Goal: recover/decompose actual signed9 session guards, Node
+                  original context and coordinated9/8 publication/mounting with3.
+                  No activation until complete vocabulary/prerequisites; old8
+                  gets no new fields/messages, drain7 and keep P1/full9 gates.
           - ID: `PEER-COLLAB.4.4.7.3.3`
             Status: `pending`
             Goal: mount only authenticated9 mailbox protocol with actual bound
@@ -46744,7 +46771,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.7.3.2.2` | `pending` | R1488 prepared9 ordinary counted decoder/routing/strict targetless validation passes4 selected unit controls. Recover/decompose remaining coherent9/8 publication, saved-context and route dependencies before activation; no partially promised9 vocabulary. Public8/7/unmounted mailbox/P1/full9 holds remain. |
+| 1 | `PEER-COLLAB.4.4.7.3.2.2.2` | `pending` | R1489 prepared request publication passes final selected3/export/format. After its normal COMMIT/brief0/clean boundary, prepare source-derived original/metadata responses; signed9/coordinated integration3 follows. Public8/7 remains and no quiet window is needed. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | P1 earlier EOF/final-current failures did not recur in the current-Main retry. Retain bounded capture; attribute any recurrence and revisit before affected multi-Call runtime qualification. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -87234,3 +87261,19 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 - [x] **ADDRESSED / FOCUSED PROOF** — python3 -B scripts/project_env.py cargo test --release --locked -j1 -p reasonbraid-server --lib api::work_report::tests:: -- --nocapture --test-threads=1 has exit code 0: actual4passed/0failed/347filtered/0.00s, final release build3m47s. Initial selected4 also passes/build4m16s before simplifying the two contiguous version predicates to7..=9; the final same4 is rerun on the committable source. Exact8/9 success counts/all four dimensions/domain projection and full typed failure hash pass; missing/invalid counts remain unknown, zero/known overrun preserved through actual conservative dimension projection, both success and failure. Legacy6/7 one-call semantics/strict old call-field refusal and unsupported99 remain. Success/failure/dead-letter physical routing and targetless validation pass; added mailbox/reservation/authority fields refuse, mailbox_report never routes as ordinary work. No actual database settlement inferred from dimension assertions. Format check0 before launch, production/test sources unchanged after pass.
 - [x] **NO REGRESSION / RAM / LOCKSTEP** — Same selected cargo test --release --locked -j1 -p reasonbraid-server --lib api::work_report::tests:: -- --nocapture --test-threads=1 has exit code 0/4passed/0failed; cargo fmt --all -- --check has exit code 0. Initial selected-avrb46nj completes/child_exit0,13:40:15Z->13:44:35Z,256 host samples/minimum1.972321GiB/maxused91.781998%/pressure1/2; no rising90 guard stop, job finished/reaped. After inclusive-range simplification, final4hm56te9 completes/child_exit0,13:47:32Z->13:51:23Z; fresh13.300430GiB/pressure1 admission,227 host samples/minimum7.414902GiB/maxused69.104576%/pressure1, no stop/intervention. Full logs/receipts/statuses0 consumed/reaped, sources unchanged after final pass; format0. Established Rust-only6GiB floor (4GiB compiler estimate+2reserve), one job/j1/testthreads1/no PG/VM overlap. These are host observations, not process peaks/benchmarks; recheck before next intensive job. Exactly four unchanged Node dead-code warnings remain owned9.5; no cleanup/suppression. Public8/7, Node/constants, strict DTO/schema sources/SDK/profile/pin/action/cut/saved-event context and provider routes unchanged. Book explains prepared decoder and actual focused scope; task/index/MEMORY advance remaining7.3.2.2 only after normal COMMIT/brief0/clean. Outputs/caches/logs/temp ignored/root-derived/same-volume, other repos read-only/submodules opaque; no push/full9 or secondary maintenance pivot.
 - [x] **COMMIT LABEL CORRECTION** — First normal attempt consumes26 passing groups including PROJECT-SPECIFIC144s, then refuses checklist category because NO REGRESSION appeared after RAM in the bold label. Move the required category first and name its actual already-passing focused command/result. No new label spelling, policy exception or product source/test change; regenerate review and retry normal hooks.
+
+
+## Change record — PEER-COLLAB.4.4.7.3.2.2.1
+
+- Change record: 2026-11-21 | REASONBRAID-REPAIR-1489 | Prepare closed channel9 mailbox request publication
+- Behavior: Source-derived request schema over actual closed DTOs, all eight intents and explicit session/byte bounds; ignored runtime-root exporter. Public8/7/runtime behavior unchanged. Director-requested commit/clean boundary clarified in COMMIT/bootstrap/book.
+- Limits: Final selected3/schema-codec-export controls pass and format0. Not full JSON Schema validation, served9/HTTP/window/provider qualification; response2 and signed-session/coordinated integration3 remain separate.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — Actual DTOs define a closed prepared9 request with eight intents and finite byte predicates, but no regeneratable public request-schema source. Read exact codec/independent Node/public core report and AdministrativeReason contracts, ADR036 and affected book; prepare schema source before complete9 publication. Test-only derivations and field adapters avoid runtime/domain/ordinary8 schema changes.
+- [x] **ADDRESSED / ACTUAL PROOF** — Canonical cargo test --release --locked -j1 -p reasonbraid-server --lib mailbox::transport::codec::request_schema:: -- --include-ignored --nocapture --test-threads=1 has exit code 0 on final source: actual3passed/0failed/0ignored/351filtered/0.00s/build4m15s. All eight actual codec intents round-trip, including uppercase Node/Role identity text preservation. Injected authority/tenant/Role/budget/extensions at both levels, duplicate core version,8 version and over-byte Unicode token refuse. Submitted-reason blank/control/UTF-8 boundary cases pass. Authored field/requiredness/strictness and version/epoch/token/frame bounds, public descriptions and ignored writer pass. Fresh parsed export12541bytes/titleMailboxRequest/8intents/version9/396019 encoded-byte annotation; Git check-ignore0/tracked0. Candidate export was removed before final writer; sources unchanged after final pass.
+- [x] **NO REGRESSION / CURRENT LIMIT** — cargo fmt --all -- --check has exit code 0 on final source. No runtime serde/SQL/provider/source-profile/SDK/current8/7/preserved schema or mounted route change. Final selected controls establish authored schema shape, actual strict codec and export behavior, not full JSON Schema validator or authenticated9/window/rollback qualification. Response publication2 and signed-session/coordinated integration3 remain required; make schemas retains the complete current/historical set. Four unchanged Node warnings remain P2 owner9.5. Full verification/publication stays deferred until the feature is complete.
+- [x] **OWNED REPAIRS** — Initial selected-ytq8wjfg child_exit101/E0277 before tests: AdministrativeReason has bounded serde but no JsonSchema. Read its public MAX_BYTES/new/Deserialize contract and add a test-only field adapter without shared-type/runtime change. Corrected-hvy4_441 passes3/0.01s/build3m55s, then review replaces the adapter's invented lowercase-only identity grammar with shared Node/Role schemas and actual uppercase-preservation controls. Final selected3 above verifies these changes. Native Node pattern check disproves the suspected terminal-LF escape (oldPatternAccepts=false, diagnostic1 against mistaken expectation); do not classify the prior pattern as defective. Direct not(control-pattern) states the exclusion explicitly; old/new authored patterns agree on all8 ECMAScript cases. No runtime/prior-pattern defect or full validator pass is inferred.
+- [x] **RAM / CUSTODY** — Initial compile57 host samples/min4.016983GiB/maxused83.262571%/pressure1; corrected235samples/min4.045807/maxused83.142471%/pressure1. Final attempt first refuses3.657578GiB/pressure2 before spawn; later fresh11.858322GiB/pressure1 removes the quiet-window need. Final-y67tlpgz admits11.631775GiB/pressure1 and completes14:49:34Z->14:53:53Z/child_exit0:256 host samples/min7.164322GiB/maxused70.148659%/pressure1, no trend stop/intervention. Established Rust-only6GiB floor (4GiB compiler estimate+2reserve), j1/testthreads1/one job/existing guard, NativeVM8GiB unchanged. Host observations are not process peaks or benchmarks. All actual statuses/full logs/receipts consumed and owned children reaped; no PG/VM/quiet-window blocker remains.
+- [x] **DIRECTOR COMMIT-BOUNDARY REINFORCEMENT** — On2026-11-21 the director reiterates every task/lane/slice ends with a commit before another starts. Own the minimal COMMIT/bootstrap/book clarification under still-active R1489 before policy edits: consume checks, commit normally, clear/verify the brief and prove empty Git porcelain before beginning the next. In this sole-writer checkout reconcile differences against this session's own operations; differing/recovered views are not another-writer evidence. No response-publication unit starts while R1489 is dirty. This is an explicit director-requested prevention change, not a maintenance pivot.
+- [x] **LOCKSTEP / NEXT** — Book explains recipe, byte-vs-character limits, identity preservation, partial publication and exact checks. Task/index/MEMORY point to pending response2 only after R1489 normal COMMIT/brief0/clean; actual commit is its REASONBRAID-REPAIR-1489 Git record. README objective/layout/commands and LIVE_STATUS qualification unchanged. Outputs/caches/temp/data ignored/root-derived/same-volume; other repos read-only/submodules opaque; no push/full9 or unrelated cleanup.

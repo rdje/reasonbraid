@@ -39,7 +39,10 @@ human is working. Follow it exactly.
   changes are derived from these records. Cross-cutting facts/decisions go under
   `docs/decisions/`; link evidence instead of copying it. Use absolute dates.
 - **Commit per `COMMIT.md`** after each completed leaf, with the work-unit id in the
-  subject. A code change must pass the `TOOLBOX.md` / `DOCTRINE_ENFORCEMENT.md` acceptance
+  subject. Complete its checks, normal commit and brief cleanup; verify Git is
+  clean before starting another task, lane or slice. Reconcile your own unfinished
+  work before attributing differing file views to another writer. A code change
+  must pass the `TOOLBOX.md` / `DOCTRINE_ENFORCEMENT.md` acceptance
   checklist (root cause + addressed + no regression) in its task leaf. A published
   measurement follows `docs/CLAIM_VERIFICATION.md` (re-derive · falsify · durability).
 - **Activate the hooks once per clone:** `git config core.hooksPath .githooks`. The

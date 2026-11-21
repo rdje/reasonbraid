@@ -577,6 +577,9 @@ impl fmt::Debug for NodeChannel {
 struct Lease {
     token: String,
     epoch: i64,
+    /// Exact signed request version of this successful exchange, never the
+    /// advertised peer range or this binary's current version.
+    handshake_version: Option<u32>,
     /// Compatibility information from this same handshake. It is not authority.
     serves: Option<ChannelVersionRange>,
 }
@@ -732,6 +735,7 @@ impl NodeChannel {
         *self.lease.lock().expect("the lease lock is not poisoned") = Some(Lease {
             token,
             epoch,
+            handshake_version: None,
             serves: None,
         });
     }
@@ -747,6 +751,18 @@ impl NodeChannel {
             .clone()
             .ok_or(ChannelError::NotAuthenticated)?;
         Ok((lease.token, lease.epoch))
+    }
+
+    /// Latest successful handshake's exact signed request protocol, captured
+    /// with its token and epoch. A peer range is compatibility DATA. This
+    /// snapshot can stale immediately and grants no current lease, mailbox
+    /// admission or execution permission; unknown context stays None.
+    pub fn handshake_channel_version(&self) -> Result<Option<u32>, ChannelError> {
+        let lease = self.lease.lock().expect("the lease lock is not poisoned");
+        Ok(lease
+            .as_ref()
+            .ok_or(ChannelError::NotAuthenticated)?
+            .handshake_version)
     }
 
     fn event_lease(&self, version: u32) -> Result<(String, i64), ChannelError> {
@@ -856,11 +872,17 @@ impl NodeChannel {
             .send()
             .await?;
         let parsed: HandshakeResponse = self.parse(response).await?;
+        if parsed.channel_version != with_proof.channel_version {
+            return Err(ChannelError::Malformed(
+                "handshake response version differs from signed request".into(),
+            ));
+        }
         {
             let mut lease = self.lease.lock().expect("the lease lock is not poisoned");
             *lease = Some(Lease {
                 token: parsed.fencing_token.clone(),
                 epoch: parsed.lease_epoch,
+                handshake_version: Some(with_proof.channel_version),
                 serves: parsed.serves,
             });
         }
@@ -1464,11 +1486,16 @@ mod lease_generation {
     #[test]
     fn the_pair_is_absent_before_a_handshake_and_exact_after_one() {
         let channel = channel();
+        assert!(matches!(
+            channel.handshake_channel_version(),
+            Err(ChannelError::NotAuthenticated)
+        ));
         assert!(
             matches!(channel.current_lease(), Err(ChannelError::NotAuthenticated)),
             "no lease yet is the typed refusal, not a default"
         );
         channel.install_lease_for_test("fnc_7".to_string(), 7);
+        assert_eq!(channel.handshake_channel_version().unwrap(), None);
         assert_eq!(
             channel.current_lease().expect("installed"),
             ("fnc_7".to_string(), 7)

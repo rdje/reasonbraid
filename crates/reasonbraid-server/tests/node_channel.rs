@@ -31,6 +31,9 @@ mod lease_row_wait;
 #[path = "support/mailbox_caller.rs"]
 mod mailbox_caller;
 
+#[path = "support/handshake_protocol.rs"]
+mod handshake_protocol;
+
 use std::net::SocketAddr;
 use std::sync::{Arc, OnceLock};
 
@@ -2338,13 +2341,17 @@ async fn signed_handshake_protocol_is_bound_to_original_lease_pair() {
         None,
         "unversioned issuance never borrows this binary's version"
     );
+    let channel = reasonbraid_node::NodeChannel::new(
+        server.base_url(),
+        node.to_owned(),
+        cert.clone(),
+        key_from_der(&key),
+    );
+    assert!(matches!(
+        channel.handshake_channel_version(),
+        Err(reasonbraid_node::ChannelError::NotAuthenticated)
+    ));
     let handshake = async |version| {
-        let channel = reasonbraid_node::NodeChannel::new(
-            server.base_url(),
-            node.to_owned(),
-            cert.clone(),
-            key_from_der(&key),
-        );
         let response = channel
             .handshake(&reasonbraid_node::HandshakeRequest {
                 channel_version: version,
@@ -2360,6 +2367,11 @@ async fn signed_handshake_protocol_is_bound_to_original_lease_pair() {
             .await
             .unwrap();
         assert_eq!(response.channel_version, version);
+        assert_eq!(
+            channel.handshake_channel_version().unwrap(),
+            Some(version),
+            "retain exact signed version, not peer max8"
+        );
         (response.fencing_token, response.lease_epoch)
     };
     let mut previous = (unknown_token, unknown_epoch);
@@ -2392,6 +2404,34 @@ async fn signed_handshake_protocol_is_bound_to_original_lease_pair() {
         );
         previous = current;
     }
+    let refused = channel
+        .handshake(&reasonbraid_node::HandshakeRequest {
+            channel_version: 9,
+            node_id: node.to_owned(),
+            last_acked_cursor: 0,
+            pending_operations: vec![],
+            ambiguous_attempts: vec![],
+            cert_der: String::new(),
+            proof_signature: String::new(),
+            nonce: String::new(),
+            extensions: None,
+        })
+        .await;
+    assert!(
+        matches!(refused, Err(reasonbraid_node::ChannelError::Server { ref code, .. }) if code == "protocol_incompatible")
+    );
+    assert_eq!(
+        channel.handshake_channel_version().unwrap(),
+        Some(7),
+        "refused9 cannot relabel original signed7 session"
+    );
+    assert_eq!(
+        state
+            .lease_protocol_version(node, &previous.0, previous.1)
+            .await
+            .unwrap(),
+        Some(7)
+    );
     // Controlled legacy-style writes, not execution of a historical binary.
     // Each original binding component is necessary even when the other matches.
     sqlx::query("UPDATE node_leases SET fencing_token='fnc_controlled_legacy' WHERE node_id=$1")
@@ -2454,7 +2494,7 @@ async fn signed_handshake_protocol_is_bound_to_original_lease_pair() {
     );
     server.handle.abort();
     assert!(server.handle.await.unwrap_err().is_cancelled());
-    println!("signed lease protocol witness: actual8/7 proof and unchanged response types, atomic original token SHA256/epoch metadata, unversioned unknown, token-only/epoch-only legacy-style drift and expiry refuse metadata, incomplete tuple check and joined HTTP server; no9 window/route/provider or actual old-binary qualification");
+    println!("signed lease protocol witness: actual8/7 proof and unchanged response types, Node exact signed-version retention (not peer max), refused9 preserves signed7, atomic original token SHA256/epoch metadata, unversioned unknown, token-only/epoch-only legacy-style drift and expiry refuse metadata, incomplete tuple check and joined HTTP server; no9 window/route/provider or actual old-binary qualification");
 }
 
 /// The fencing contract: a second handshake rotates the lease — the OLD token is

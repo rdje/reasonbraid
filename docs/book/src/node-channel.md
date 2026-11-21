@@ -552,15 +552,40 @@ Actual current session, authority, policy, budget and custody checks remain
 separate. Saved events also keep their own delivery context: a signed8 session
 can replay an original7 receipt during the8/7 window without relabeling it.
 
+The Node client also retains the exact signed request version with the token
+and epoch installed by that successful exchange. It checks the reply's echoed
+version before installing lease or clock state. A mismatched reply returns the
+fixed `ChannelError::Malformed` message and leaves the preceding local lease
+metadata unchanged. This does not undo any remote issuance; reconcile the
+exchange before treating an old credential as current. A refused newer handshake
+also leaves the locally retained version unchanged. Neither
+`serves.max` nor the binary's current constant supplies a missing version.
+
+```rust
+let version = channel.handshake_channel_version()?;
+// Some(8) after a successful signed8 exchange, even when the peer serves8/9.
+```
+
+Before a successful exchange, the method returns `NotAuthenticated`; an internal
+lease installation without signed context retains `None`. This is a read-only
+snapshot, which can stale immediately. Pair/version capture and actual current
+server guards remain necessary for later mailbox admission; reading this value
+cannot relabel a saved event or authorize execution.
+
 The selected `signed_handshake_protocol_is_bound_to_original_lease_pair` control
-passes through real signed8/7 HTTP handshakes and PostgreSQL, including
-unversioned issuance, independent token/epoch drift, expiry, incomplete-tuple
-refusal and a joined HTTP server. The release test target compiled first, then
-the Cargo-reported executable ran alone in the canonical supervised PostgreSQL
-fixture; the single test passes in0.96s and that cluster is stopped and removed.
-This is focused integration proof with seeded enrollment, not an actual old
-binary, rollback qualification, mailbox9 session admission or full-suite proof.
-The served window remains8/7 and the production mailbox route remains unmounted.
+passes through real signed8/7 Node/server HTTP handshakes and PostgreSQL,
+including exact Node version retention, refused9 preserving the signed7 context,
+unversioned issuance, independent token/epoch drift, expiry and incomplete-tuple
+refusal. The controlled wrong-version reply test also passes and gracefully
+joins its endpoint. The release target compiled first; those two controls then
+ran from Cargo's reported executable in the canonical supervised PostgreSQL
+fixture, passing in0.62s. Its server joined and the cluster stopped and was
+removed. Two directly affected Node lease-generation controls also pass.
+These client checks do not renew existing guest/action runtime qualifications.
+They are focused checks with seeded enrollment and a separately controlled
+wrong reply, not an actual old binary, rollback qualification, mailbox9 session
+admission or full-suite proof. Public8/7 and the unmounted production mailbox
+remain unchanged.
 
 ## Presence and leases
 

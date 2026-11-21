@@ -42759,11 +42759,37 @@ silently promoted.
                 Limits: DATA/publication preparation only, no served9/window,
                   signed-session admission, authority/producer or provider change.
               - ID: `PEER-COLLAB.4.4.7.3.2.2.3`
-                Status: `pending`
+                Status: `active`
                 Goal: recover/decompose actual signed9 session guards, Node
                   original context and coordinated9/8 publication/mounting with3.
                   No activation until complete vocabulary/prerequisites; old8
                   gets no new fields/messages, drain7 and keep P1/full9 gates.
+                Children: original Node signed-protocol context1, remaining
+                  strict server/session/context/coordinated activation2.
+                - ID: `PEER-COLLAB.4.4.7.3.2.2.3.1`
+                  Status: `done`
+                  Owner: REASONBRAID-REPAIR-1491 before source, after R1490
+                    normal27 gates0/173s/full log/status consumed/brief0/untracked/
+                    cleanbb69ecf0. One committed slice before next child.
+                  Goal: retain exact signed request version with the original
+                    Node lease token/epoch; unknown test-only install stays
+                    unknown. Refuse a mismatched response version before lease
+                    installation. Read-only version DATA never admits mailbox.
+                  Defect: NodeChannel::handshake currently installs a typed
+                    response even when channel_version differs from its signed
+                    request; a controlled successful wrong-version reply
+                    reproduces wrong-context installation. Impact: cannot use
+                    that lease as authenticated version context for later9.
+                  Check: focused wrong-response preservation control plus real
+                    existing signed8/7 HTTP/PG Node/server protocol control;
+                    release/j1/testthreads1, split compile/PG memory peaks.
+                  Limits: public8/7, event origin contexts, prepared mailbox
+                    admission and actual9 activation unchanged.
+                - ID: `PEER-COLLAB.4.4.7.3.2.2.3.2`
+                  Status: `pending`
+                  Goal: recover/decompose strict server9/session guards, original
+                    Node context and coherent9/8 publication/mounting with7.3.3;
+                    no partial activation or authority from captured metadata.
           - ID: `PEER-COLLAB.4.4.7.3.3`
             Status: `pending`
             Goal: mount only authenticated9 mailbox protocol with actual bound
@@ -46780,7 +46806,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.7.3.2.2.3` | `pending` | R1490 prepared original/metadata schemas pass4 selected shape/encode/independent-read/export controls; after normal COMMIT/brief0/clean, recover signed9 session guards, original Node context and coherent9/8 activation dependencies. Public8/7 and production mailbox unmounted remain. |
+| 1 | `PEER-COLLAB.4.4.7.3.2.2.3.2` | `pending` | R1491 exact Node signed-version capture and wrong-reply refusal pass Node2 plus selected actual handshake2/PG; after normal COMMIT/brief0/clean, decompose remaining strict server/session guards, original context and coherent9/8 publication/mounting. Public8/7 remains. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | P1 earlier EOF/final-current failures did not recur in the current-Main retry. Retain bounded capture; attribute any recurrence and revisit before affected multi-Call runtime qualification. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -87301,3 +87327,21 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 - [x] **EXPORT / STORAGE** — Actual ignored writers and parsed original10731bytes/titleMailboxOriginalResponse/cap413166 and metadata28042bytes/titleMailboxMetadataResponse/cap22528/version9 pass; metadata13results/15refusals/18inspection fields all18required/usage required none. Both Git check-ignore0 and tracked0. Existing runtime-root canonical writer refuses path/repository/volume escapes. Keep authored recipes only, no JSON/log/receipt/index/capture committed. Separate request recipe plus response recipes are prepared vocabulary, not an already served9 capability; coordinated publication/mount remains3.
 - [x] **OWNED COMPILE REPAIR / RAM** — Initial selected-246aqjah completes15:10:29Z->15:11:30Z/child_exit101 before tests: duplicated test-only derive/rename/deny attribute pair on HistoricalEmpty causes duplicate attributes and dependent E0277. Reconcile the actual diff, remove only duplicate pair and rerun the same selected controls; no other-writer inference. Initial admission11.634720GiB/pressure1,61 host samples/min9.837769GiB/maxused59.009298%/pressure1. Corrected-xhbafyqw admits11.778824GiB/pressure1, completes15:12:03Z->15:15:41Z/child_exit0,216samples/min8.430313GiB/maxused64.873695%/pressure1/no trend stop. Both full logs/receipts/native statuses consumed and children reaped. Established Rust-only6GiB floor (4GiB compiler estimate+2reserve), one job/j1/testthreads1/existing above90 three-increasing guard; NativeVM8GiB unchanged, no PG/VM overlap. Host observations are not process peaks/benchmarks; no quiet-window blocker remains.
 - [x] **LOCKSTEP / NEXT** — Protocol book documents regeneration, carriers/caps, strict nullable semantics, actual focused scope and refusal example; node-channel links prepared response recipes. Task/index/MEMORY point to pending signed-session/original-context/coordinated integration3 only after R1490 normal COMMIT/brief0/clean. Its actual commit is the REASONBRAID-REPAIR-1490 Git record. README objective/layout/commands and LIVE_STATUS qualification unchanged. All data/temp/cache/logs ignored/root-derived/same-volume; other repositories read-only/submodules opaque. No push/full9 or unrelated maintenance pivot.
+
+
+## Change record — PEER-COLLAB.4.4.7.3.2.2.3.1
+
+- Change record: 2026-11-21 | REASONBRAID-REPAIR-1491 | Retain original Node signed-session protocol
+- Behavior: Node keeps exact signed request version with the original token/epoch under one lease lock; a mismatched reply version refuses before installing lease or clock state. Read-only snapshot exposes no credential or admission permission.
+- Limits: Node2 focused lease controls and two selected handshake controls (controlled mismatch plus actual signed8/7 HTTP/PG/refused9) pass. No full9 admission/window/rollback/old-binary/provider qualification, saved-event relabel or public8/7 change.
+- Documentation: current
+
+- [x] **ROOT CAUSE / REPRODUCED DEFECT** — NodeChannel::handshake parsed the strict response but installed its lease without comparing its channel_version to the exact signed request; the lease also retained only token/epoch/peer range. Typed JSON and serves.max cannot establish the exchange's actual protocol. Initial red-8bsaajiy compile101/E0063 before tests was our controlled constructor missing existing offers_pending; add0 only. Corrected red-corrected-l3hnin47 actual wrong_handshake_protocol_reply_preserves_original_node_session fails the fixed malformed-response assertion (0passed/1failed/63filtered/0.18s/build2m16s) after two completed requests and graceful endpoint join. The second typed reply names7 for signed8; actual client accepted it. No real-server certificate proof is inferred from this controlled endpoint. Own/fix this defect here before9 context consumption; R1490 normal27 gates0/173s/full log/status0/brief0/untracked/cleanbb69ecf0 precedes all R1491 source.
+- [x] **ADDRESSED / ACTUAL PROOF** — After source repair, canonical cargo test --release --locked -j1 -p reasonbraid-node --lib channel::lease_generation:: -- --nocapture --test-threads=1 has exit code 0:2passed/0failed/359filtered/0.01s/build2m06s. Final canonical cargo test --release --locked -j1 -p reasonbraid-server --test node_channel --no-run --message-format=json-render-diagnostics has exit code 0/build1m13s; consume all510 artifact/50build-script/1build-finished records and diagnostics, select Cargo-reported target/cargo-build/release/deps/node_channel-4dde5fefd3f68f30. That exact built executable with handshake_protocol --nocapture --test-threads=1 in canonical supervised Cluster has exit code 0:2passed/0failed/62filtered/0.62s. Controlled mismatched7 reply now produces only the fixed malformed error and retains signed8 local context despite advertised8/9. Actual signed8 then7 on the same Node client stores exact versions rather than max8; actual unsupported9 refuses before issuance and preserves both Node7 and original server7 pair. Server digest/epoch binding, unversioned unknown, independent token/epoch legacy-style drift, partial-tuple23514 and expiry controls still pass. Both HTTP servers join; cluster target/pg-tests/run-mptz1wxx stops/removes, no skipped database test.
+- [x] **NO REGRESSION / LIMITS** — cargo fmt --all -- --check has exit code 0 and all product/test sources remain unchanged after final selected passes. Current public8/7, exact DTOs/schema sources/ordinary delivery/saved event versions and provider/SDK/profile/pin/action/cut choices unchanged. Direct test-only lease install explicitly keeps unknown None; successful signed exchange captures Some(request version), never guesses current constant or peer range. Getter snapshot can stale immediately and does not expose token, compare atomically against a later read or authorize mailbox. Wrong local reply handling does not undo a remote issuance or prove an older credential remains live; book states reconciliation requirement. Strict server9/current caller/Node capture/coordinated publication/mount remains sibling3.2, no production9 route/paid activation. Four unchanged Node warnings remain P2 owner9.5; old P1/unavailable causes and full verification remain deferred under22/24.
+- [x] **RAM / CUSTODY** — One own job at a time, j1/testthreads1/existing above90 three-increasing guard, no compiler/PG/VM overlap. Rust-only6GiB floor (4GiB compiler estimate+2reserve), built PG4GiB (2GiB estimate+2reserve); NativeVM8GiB unchanged. Initial compile11.300583GiB admission/158 host samples/min5.300827/maxused77.913221%/pressure1,15:27:07Z->15:29:48Z/101. Corrected red12.097656/137/min8.665665/max63.893064%/pressure1,15:30:26Z->15:32:45Z/101. Fixed Node11.146729/128/min8.865738/max63.059425%/pressure1,15:35:16Z->15:37:26Z/0. Final compile11.950195/76/min10.083664/max57.984734%/pressure1,15:37:54Z->15:39:10Z/0. PG11.582840/6/min11.401398/max52.494176%/pressure1,15:40:13Z->15:40:18Z/0. No trend stop/intervention; host observations are not process peaks or benchmarks. Full native logs/receipts/statuses consumed, all owned children reaped; no quiet-window/background blocker.
+- [x] **LOCKSTEP / NEXT** — Book documents exact Node version capture/getter example, mismatch preservation/reconciliation and actual focused scope beside server metadata. Task/index/MEMORY advance only after R1491 normal COMMIT/brief0/empty Git porcelain to remaining3.2. Its actual commit is the REASONBRAID-REPAIR-1491 Git record; README objective/layout/commands and LIVE_STATUS qualification unchanged. Data/cache/temp/logs/receipts ignored/root-derived/same-volume, authored sources only tracked; other repositories read-only/submodules opaque. No push/full9 or secondary maintenance pivot.
+
+- [x] **NORMAL GATE / SCOPED SOURCE REVIEW** — First normal commit consumes26 passing groups, native1 solely GUEST-ACTION-PREMISES: owned Node channel.rs moved. Keep R1491 active and own only this required static review before metadata edits. Exact comparison to R1484 has534baseline/534current, no added/removed source, only channel.rs changed; all other contract fields and both review instruments unchanged. Review complete actual diff: exact request-version field retained with token/epoch; unknown test installNone; metadata getter; wrong response comparison before lease/clock state; existing pair test adds absent/unknown assertions. Node2 and actual handshake2 pass as above; all Python, SDK/profile/variant/cut/provider/native behavior outside this client exchange unchanged. Mailbox static check passes preparation107/consumer50 with original R1478/R1455 markers, namespace/byte/hash/build contracts/instruments unchanged. Move only guest_action to new R1491 authored review tied to this exact staged record/source; no hash snapshot, auto-bless, gate weakening or runtime qualification renewal. Current public8/7/no9 admission/P1/full-feature verification limits remain.
+
+- [x] **SOURCE REVIEW GATE PROOF** — Direct canonical check_guest_action_premises.py has exit code 0/534 inputs at new authored R1491 after staged-source review, and check_mailbox_worker_sources.py has exit code 0/preparation107/consumer50 at unchanged R1478/R1455. Normal first commit consumed native1 with all26 other groups passing; no code/test/selector/gate change follows those focused passes. Book/MEMORY explicitly retain runtime-qualification limits. Retry normal hooks after reviewed policy/docs staging; brief stays nonempty until successful commit.

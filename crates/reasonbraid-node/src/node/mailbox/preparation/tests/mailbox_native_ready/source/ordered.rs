@@ -32,6 +32,17 @@ async fn original_mailbox_node_ordered_expired_final_keeps_full_unknown_holds() 
     selected(ExecutionCase::KnownReportOrderedFinalExpired).await;
 }
 
+#[tokio::test]
+#[ignore = "optimized Rust/pinned assets/RAM; ordered first choices survive settlement fault/cancellation and Offline retry"]
+async fn original_mailbox_node_ordered_first_choices_survive_faults_and_retry() {
+    for case in [
+        ExecutionCase::KnownReportOrderedPriorUnknown,
+        ExecutionCase::KnownReportOrderedWriteRetry,
+    ] {
+        selected(case).await;
+    }
+}
+
 async fn selected(case: ExecutionCase) {
     let artifacts = std::env::var("REASONBRAID_NATIVE_MAILBOX_ARTIFACTS").unwrap();
     let assets = std::env::var("REASONBRAID_NATIVE_GUEST_ASSETS")
@@ -72,9 +83,14 @@ async fn prepare(
 }
 
 pub(in super::super) async fn run(mut control: composed_start::Context, case: ExecutionCase) {
-    let unknown_tokens = case == ExecutionCase::KnownReportOrderedUnknownUsage;
+    let unknown_tokens = matches!(
+        case,
+        ExecutionCase::KnownReportOrderedUnknownUsage | ExecutionCase::KnownReportOrderedWriteRetry
+    );
     let expired_prior = case == ExecutionCase::KnownReportOrderedPriorExpired;
     let expired_final = case == ExecutionCase::KnownReportOrderedFinalExpired;
+    let prior_unknown = case == ExecutionCase::KnownReportOrderedPriorUnknown;
+    let unknown_outcome = expired_final || prior_unknown;
     let host = control.intent.attachment();
     let hold = host.local_hold().clone();
     let command = hold.command_id;
@@ -285,6 +301,16 @@ pub(in super::super) async fn run(mut control: composed_start::Context, case: Ex
     }
     let saved = if expired_final {
         final_cut_refusal(&control, &host, &consumers).await
+    } else if prior_unknown {
+        unknown_first_choice(&control, &host, &consumers).await
+    } else if case == ExecutionCase::KnownReportOrderedWriteRetry {
+        crate::node::mailbox::host::assert_known_write_retry(
+            &control.node,
+            &originals,
+            &host,
+            &control.writer,
+        )
+        .await
     } else {
         control
             .node
@@ -292,7 +318,7 @@ pub(in super::super) async fn run(mut control: composed_start::Context, case: Ex
             .await
             .unwrap()
     };
-    if expired_final {
+    if unknown_outcome {
         assert!(matches!(
             &saved.report.outcome,
             MailboxOutcome::OutcomeUnknown {
@@ -403,9 +429,51 @@ pub(in super::super) async fn run(mut control: composed_start::Context, case: Ex
     control.writer.close().await;
     if expired_final {
         println!("mailbox expired final Node witness: actual two source0 completions/full65536 answer/worker0 precede original final-cut expiry; known refuses before first choice, honest unknown keeps full holds/slot with no settlement/charge, all original source/worker/VM/root joins/closed keys and exact Offline replay, immutable hold/maxima/cuts; synthetic loopback only");
+    } else if prior_unknown {
+        println!("mailbox ordered first unknown witness: actual source0/source0/full answer/worker0 still current when unknown wins; known entry preserves exact first unknown before expiry and after cleanup/Offline, full holds/slot and zero settlement/charge, all original native joins/closed keys and immutable hold/maxima/cut; synthetic loopback only");
     } else {
         println!("mailbox original ordered Node witness: actual pinned public CLI tool call/follow-up, two distinct original request/Call/budget/source0 completions, full65536 final answer/worker0/VM/root joins and closed keys; original aggregate calls2/unknown_tokens={unknown_tokens}/wall unknown, one settlement/slot release, immutable hold/maxima/cut and Offline first-choice replay without repeated charge; synthetic loopback only, selected refusals/cuts/faults remain separately owned");
     }
+}
+
+async fn unknown_first_choice(
+    control: &composed_start::Context,
+    host: &crate::MailboxHostAttachment,
+    consumers: &[crate::PreparedMailboxHostConsumer],
+) -> crate::MailboxSavedReport {
+    let final_consumer = consumers.last().unwrap();
+    let cut = final_consumer.monotonic_deadline();
+    final_consumer.check_worker_completion().await.unwrap();
+    assert!(std::time::Instant::now() < cut);
+    let saved = control
+        .node
+        .record_mailbox_host_unknown(host)
+        .await
+        .unwrap();
+    assert!(std::time::Instant::now() < cut);
+    let originals: Vec<_> = consumers.iter().collect();
+    assert_eq!(
+        control
+            .node
+            .record_mailbox_host_known_calls(&originals)
+            .await
+            .unwrap(),
+        saved
+    );
+    assert!(std::time::Instant::now() < cut);
+    for consumer in consumers {
+        assert!(consumer.source_completion_failure().is_none());
+        assert!(consumer.worker_completion_failure().is_none());
+    }
+    host.finish_local_startup_cleanup().await.unwrap();
+    assert_eq!(
+        sqlx::query_scalar::<_, i64>("SELECT COUNT(*) FROM mailbox_local_settlements")
+            .fetch_one(&control.writer)
+            .await
+            .unwrap(),
+        0
+    );
+    saved
 }
 
 async fn final_cut_refusal(

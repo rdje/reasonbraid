@@ -85,7 +85,7 @@ pub(super) async fn run(
     let saved = if case == ExecutionCase::KnownReportUnknownUsage {
         crate::node::mailbox::host::assert_known_write_retry(
             context.node,
-            consumer,
+            &[consumer],
             &host,
             context.writer,
         )

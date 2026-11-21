@@ -584,16 +584,16 @@ fixed-worker type/location diagnostics and Rust cause/cut observations support
 any attributable recurrence. The final capture-only directory-identity guard
 has seven passing entrypoint controls and now participates in R1479's selected
 current-Main Native pass (one test in 29.56 seconds). Neither older failure recurred; their P1 remains
-before affected runtime qualification. Product work resumes the separately owned
-nullable/cut slices, with no stability/full qualification claim. Nullable usage,
-cutoff refusal and first-choice/fault/cancel/retry remain children3.2.2/3.2.3.
+before affected runtime qualification. The selected nullable/cut and
+first-choice/fault/cancel/retry proofs are described below; these focused
+controls do not establish stability or full qualification.
 The omitted-earlier-usage composition now also passes one current Native
 control in 25.97 seconds, alongside its 17 TLS controls. Despite known final
 usage, missing earlier input/output remain unknown: their full original holds
 and the wall hold remain, token charges stay zero, and calls2/slot release/
 settlement occur once. All native joins, closed keys and exact Offline replay
-pass. The earlier test-only mode equality is fixed and verified. Earlier-cut,
-final-cut and fault/retry composition remain separately owned; older unknown
+pass. The earlier test-only mode equality is fixed and verified. The separately
+owned earlier-cut, final-cut and fault/retry results follow; older unknown
 causes still retain their qualification gate.
 
 The accepted-earlier-cut control also passes a final Native run in 29.49 seconds.
@@ -613,6 +613,18 @@ both terminal entries replay the exact unknown report Offline. This control
 uses compact normal input with the full final answer and unchanged deadlines;
 its initial maximum-input EOF was captured as publication deadline expiry.
 Older lost causes and full qualification remain separately owned.
+
+R1484's ordered first-choice control passes both sequential Native fixtures in
+29.92 seconds. Unknown wins while the final completion is current and remains
+exact through known entry, cleanup and Offline, retaining full holds and the
+slot with zero settlements/charges. The known-first fixture uses the real
+settlement-abort trigger and a canceled SQLite-blocked retry: report/accounting
+roll back, original intent/event/time survive, and unknown entry while Offline
+persists the exact known choice. Calls2 settle once; missing earlier usage keeps
+token/wall holds full. All native joins, closed keys, immutable original history
+and exact replay pass. See the linked owner contract for the focused command
+and limits. Independent node8 preparation/drain integration is next; full9 and
+older unknown-cause qualification gates remain separate.
 
 See [the complete owner contract](messages.md#retain-a-known-ordered-host-outcome).
 

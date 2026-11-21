@@ -75,6 +75,8 @@ enum ExecutionCase {
     KnownReportOrderedUnknownUsage,
     KnownReportOrderedPriorExpired,
     KnownReportOrderedFinalExpired,
+    KnownReportOrderedPriorUnknown,
+    KnownReportOrderedWriteRetry,
     SourceResponseFullCanceled,
     SourceResponsePartial,
     SourceResponsePartialObserverLost,
@@ -105,6 +107,8 @@ impl ExecutionCase {
                 | Self::KnownReportOrderedUnknownUsage
                 | Self::KnownReportOrderedPriorExpired
                 | Self::KnownReportOrderedFinalExpired
+                | Self::KnownReportOrderedPriorUnknown
+                | Self::KnownReportOrderedWriteRetry
         )
     }
     fn ordered_report(self) -> bool {
@@ -115,6 +119,8 @@ impl ExecutionCase {
                 | Self::KnownReportOrderedUnknownUsage
                 | Self::KnownReportOrderedPriorExpired
                 | Self::KnownReportOrderedFinalExpired
+                | Self::KnownReportOrderedPriorUnknown
+                | Self::KnownReportOrderedWriteRetry
         )
     }
     fn protected_response(self) -> bool {
@@ -168,7 +174,10 @@ impl ExecutionCase {
         )
     }
     fn tls_response(self) -> &'static str {
-        if self == Self::KnownReportOrderedUnknownUsage {
+        if matches!(
+            self,
+            Self::KnownReportOrderedUnknownUsage | Self::KnownReportOrderedWriteRetry
+        ) {
             "ordered-two-usage-absent"
         } else if self.ordered_report() {
             "ordered-two"
@@ -798,6 +807,14 @@ async fn run_case_with_start(
     let body = if execution == Some(ExecutionCase::KnownReportOrderedFinalExpired) {
         // Isolate final-cut admission from the separately checked input ceiling.
         "actual ordered final consumer cutoff".into()
+    } else if matches!(
+        execution,
+        Some(
+            ExecutionCase::KnownReportOrderedPriorUnknown
+                | ExecutionCase::KnownReportOrderedWriteRetry
+        )
+    ) {
+        "actual ordered first terminal choice".into()
     } else if receiving {
         "\u{1}".repeat(65536)
     } else {
@@ -1157,6 +1174,8 @@ async fn run_case_with_start(
                     | ExecutionCase::KnownReportOrderedUnknownUsage
                     | ExecutionCase::KnownReportOrderedPriorExpired
                     | ExecutionCase::KnownReportOrderedFinalExpired
+                    | ExecutionCase::KnownReportOrderedPriorUnknown
+                    | ExecutionCase::KnownReportOrderedWriteRetry
                     | ExecutionCase::SourceResponseFull
                     | ExecutionCase::SourceResponseFullCanceled
                     | ExecutionCase::SourceResponsePartial

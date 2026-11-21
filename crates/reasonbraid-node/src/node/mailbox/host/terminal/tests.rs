@@ -6,7 +6,7 @@ use std::time::Duration;
 #[cfg(unix)]
 pub(in crate::node::mailbox) async fn assert_known_write_retry(
     node: &Node,
-    consumer: &crate::PreparedMailboxHostConsumer,
+    consumers: &[&crate::PreparedMailboxHostConsumer],
     host: &MailboxHostAttachment,
     writer: &sqlx::SqlitePool,
 ) -> MailboxSavedReport {
@@ -25,7 +25,10 @@ pub(in crate::node::mailbox) async fn assert_known_write_retry(
         .unwrap();
     sqlx::query("CREATE TRIGGER known_settlement_fault BEFORE INSERT ON mailbox_local_settlements BEGIN SELECT RAISE(ABORT, 'controlled original known settlement failure'); END")
         .execute(writer).await.unwrap();
-    let error = node.record_mailbox_host_known(consumer).await.unwrap_err();
+    let error = node
+        .record_mailbox_host_known_calls(consumers)
+        .await
+        .unwrap_err();
     assert!(matches!(error, MailboxHostError::Journal(error)
         if matches!(*error, crate::MailboxJournalError::Storage(_))));
     sqlx::query("DROP TRIGGER known_settlement_fault")
@@ -53,7 +56,7 @@ pub(in crate::node::mailbox) async fn assert_known_write_retry(
     assert_eq!(
         first.report.usage,
         Some(reasonbraid_core::MailboxUsage {
-            calls: Some(1),
+            calls: Some(u64::try_from(consumers.len()).unwrap()),
             input_tokens: None,
             output_tokens: None,
             wall_clock_seconds: None,
@@ -66,7 +69,7 @@ pub(in crate::node::mailbox) async fn assert_known_write_retry(
     *node.state.write().await = NodeState::Offline;
     let block = writer.begin_with("BEGIN IMMEDIATE").await.unwrap();
     {
-        let pending = node.record_mailbox_host_known(consumer);
+        let pending = node.record_mailbox_host_known_calls(consumers);
         tokio::pin!(pending);
         assert!(
             tokio::time::timeout(Duration::from_millis(20), &mut pending)
@@ -133,7 +136,9 @@ pub(in crate::node::mailbox) async fn assert_known_write_retry(
         MailboxHostLocalPhase::TerminalRecorded
     );
     assert_eq!(
-        node.record_mailbox_host_known(consumer).await.unwrap(),
+        node.record_mailbox_host_known_calls(consumers)
+            .await
+            .unwrap(),
         saved
     );
     println!("mailbox known-write recovery witness: actual source/worker/root joins before controlled settlement Storage error; terminal/report/accounting rollback, canceled real SQLite-blocked retry retains first known choice/full holds, Offline original unknown entry persists exact known event/report/time/nullable usage once; no new execution or DATA-derived credit");

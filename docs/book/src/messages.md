@@ -1919,6 +1919,34 @@ choice for exact retry after cleanup/Offline. An earlier unknown remains
 unknown with full holds. These paths grant no additional source use, reply,
 input acknowledgement or server settlement.
 
+R1484 verifies both first choices through the actual ordered two-Call path.
+In the first fixture, both sources and the final worker complete while current,
+then unknown wins before the final cutoff. The known entry returns that exact
+unknown report while still current and again after original cleanup and Offline.
+Every hold and the slot remain; charges and settlements stay zero.
+
+In the second fixture, earlier usage is absent and final usage is known. A real
+SQLite settlement trigger aborts the first known write after original root joins.
+The report, terminal transition and accounting roll back together; the original
+known intent, event and report time remain frozen. An actual `BEGIN IMMEDIATE`
+writer then blocks a retry, whose waiting future is canceled. Calling the
+unknown entry while Offline persists that same first known choice. Calls2 are
+charged once and the slot is released once; unknown token/wall dimensions retain
+their full holds. Both fixtures verify all original native joins, closed keys,
+immutable hold/per-Call/cut history and exact replay without another charge.
+
+```bash
+python3 -B scripts/project_env.py cargo test --release --locked -j1 \
+  -p reasonbraid-node --lib \
+  original_mailbox_node_ordered_first_choices_survive_faults_and_retry \
+  -- --ignored --nocapture --test-threads=1
+```
+
+The selected test passes both sequential fixtures in 29.92 seconds. They use
+compact normal input and the full final answer with unchanged original cuts.
+This is synthetic loopback proof of these paths; full qualification and the
+older unknown causes remain separately owned.
+
 PEER-COLLAB.4.4.6.4.2.3.2.3.1 records the successful release build of the
 Node test binary and one selected usage test: known sums, independent unknowns,
 explicit zero, overflow after an unknown and empty refusal. This verifies type
@@ -2040,8 +2068,9 @@ current-Main retry, including the final private-directory guard, in 29.56 second
 Its final current check had 1.744 seconds remaining;
 neither older failure recurred. These values do not diagnose the old causes.
 Retain their P1 and scoped gate before affected multi-Call runtime qualification.
-Product work continues with the separately owned nullable usage, cutoff refusal
-and first-choice/fault/cancel/retry slices; full9 remains later. Earlier Native
+The selected nullable usage, cutoff refusal and first-choice/fault/cancel/retry
+slices now pass their focused controls. Product work proceeds to independent
+node8 preparation/drain integration; full9 remains later. Earlier Native
 results retain their recorded source scopes.
 
 #### Inspect a fixed-worker failure

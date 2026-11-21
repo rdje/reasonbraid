@@ -2216,10 +2216,53 @@ pins and RAM admission. This is focused Node startup/handoff evidence, not
 successful VM/SDK/provider use, known completion, accounting or full feature
 qualification.
 
+### Retain startup across canceled ticks
+
+`Node::mailbox_host_startup_controller(intent, startup_profile)` consumes an
+actual local intent and retains one original `start_mailbox_host` future. Its
+profile name is trusted repository-relative operator input. Construction starts
+no factory or native work; `start` polls that same future.
+
+Canceling a borrowed `controller.start()` observer leaves its future in the
+controller. A later tick continues it, preserving the original first cut,
+profile claim, local intent and all real native owners. It does not call a
+once-only factory again. Once completed, `start` and `result` borrow the same
+first result, including its original error. `intent` and `host` expose the
+actual retained intent/attachment for subsequent Call handling and diagnosis.
+
+`finish_cleanup` drops an unfinished startup observer, closes this controller
+with the fixed `Closing` result, then invokes the actual host's existing cleanup.
+That explicit stop is no producer outcome. An already completed result remains
+exact. Cleanup failure or cancellation leaves the same host for another cleanup
+call; neither case resets startup or earns credit. A startup that was never
+claimed still returns the existing `StartupIncomplete` cleanup refusal.
+
+The controller keeps the original Node registry alive without storing a
+future back inside that registry. It creates no background supervisor or
+replacement producer. Dropping a controller makes no successful-cleanup claim:
+the Node still retains the actual owners, whose native stop/join destructors
+run when their last actual owner is dropped. Consume explicit cleanup before
+retiring the controller's operation. Full Call/source/terminal orchestration
+and normal worker activation remain subsequent integration work.
+
+```rust
+let mut controller = node.mailbox_host_startup_controller(intent, "operator-startup.json")?;
+match controller.start().await {
+    Ok(started) => {
+        // Use this actual Ready and operator-source holder for bounded Calls.
+        let ready = started.ready();
+        let operator = started.operator_sources();
+    }
+    Err(error) => eprintln!("{error}"), // first failure stays in the controller
+}
+controller.finish_cleanup().await?;
+```
+
 ### Deliver the original controller result
 
-The selected composed controller now uses `start_mailbox_host` through actual
-original Call/source/worker completion and report delivery. It retains the same
+The selected composed control uses the retained startup controller around
+`start_mailbox_host` through actual original Call/source/worker completion and
+report delivery. Repeated starts borrow the same actual Started object. It retains the same
 startup/operator/Ready/Call and consumer throughout. Accepted source/worker
 completion and all root native joins establish the original report; the outbox
 then transports that frozen report without reconstructing execution.

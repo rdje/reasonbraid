@@ -20,8 +20,6 @@
 //! `reconcile` retries the whole protocol, which is idempotent by construction.
 
 pub(crate) use mailbox::NeverStartedMailboxOriginal;
-#[cfg(unix)]
-pub use mailbox::StartedMailboxHost;
 pub(crate) use mailbox::{JoinedMailboxCompletion, NeverStartedMailboxHost};
 #[cfg(unix)]
 pub use mailbox::{MailboxHostCallReceivePhase, PreparedMailboxHostReceivedCall};
@@ -36,6 +34,8 @@ pub use mailbox::{
 };
 #[cfg(unix)]
 pub use mailbox::{MailboxHostOperatorSourcesPhase, PreparedMailboxHostOperatorSources};
+#[cfg(unix)]
+pub use mailbox::{MailboxHostStartupController, StartedMailboxHost};
 use std::fmt;
 use std::path::Path;
 use std::sync::Arc;

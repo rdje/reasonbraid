@@ -102,19 +102,22 @@ pub(super) async fn run(mut control: Context, case: ExecutionCase) {
             .await,
         Err(MailboxHostError::ForeignOriginal)
     ));
-    let started = control
+    let mut startup_controller = control
         .node
-        .start_mailbox_host(&control.intent, &control.profile)
-        .await
+        .mailbox_host_startup_controller(control.intent, &control.profile)
         .unwrap();
-    assert!(started.startup().attachment().is_same_host(&host));
+    assert!(startup_controller.result().is_none());
+    let first = startup_controller.start().await.unwrap() as *const _ as usize;
     assert!(matches!(
         control
             .node
-            .start_mailbox_host(&control.intent, &control.profile)
+            .start_mailbox_host(startup_controller.intent(), &control.profile)
             .await,
         Err(MailboxHostError::StartupClaimed)
     ));
+    let started = startup_controller.start().await.unwrap();
+    assert_eq!(started as *const _ as usize, first);
+    assert!(started.startup().attachment().is_same_host(&host));
     let expected = host.run().encoded_payload().to_vec();
     let policy_path = control.fixture.join("policy.json");
     let (binding, foreign_binding) = control.bindings.take().unwrap();

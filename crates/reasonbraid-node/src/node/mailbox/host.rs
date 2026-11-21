@@ -30,6 +30,10 @@ use tokio::sync::{Mutex, RwLock};
 mod start;
 #[cfg(unix)]
 pub use start::StartedMailboxHost;
+#[cfg(unix)]
+mod start_controller;
+#[cfg(unix)]
+pub use start_controller::MailboxHostStartupController;
 pub(super) mod terminal;
 #[cfg(all(test, unix))]
 pub(super) use terminal::assert_known_write_retry;

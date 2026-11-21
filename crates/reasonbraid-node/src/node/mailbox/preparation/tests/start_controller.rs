@@ -1,0 +1,185 @@
+//! Retained actual startup future with a real SQLite wait; no native launch.
+use super::*;
+
+#[cfg(test)]
+#[tokio::test]
+async fn original_startup_controller_keeps_canceled_observer_and_first_result() {
+    for stop in [false, true] {
+        run(stop).await;
+    }
+}
+
+// Local compiler test scope keeps the loopback route out of product censuses.
+#[cfg(test)]
+async fn run(stop: bool) {
+    let fixture =
+        reasonbraid_core::fixture::Fixture::create("mailbox-controller", "startup-future").unwrap();
+    let path = fixture.join("node.db");
+    let root = reasonbraid_core::repository_root().unwrap();
+    let relative = fixture
+        .path()
+        .strip_prefix(&root)
+        .unwrap()
+        .to_str()
+        .unwrap();
+    let policy_name = format!("{relative}/policy.json");
+    let profile_name = format!("{relative}/missing-startup.json");
+    let (tenant, role, sender, id, key, command) = (
+        TenantId::new(),
+        AgentRoleId::new(),
+        AgentRoleId::new(),
+        NodeId::new(),
+        RequestId::new(),
+        MailboxCommandId::new(),
+    );
+    let mut policy_data = policy(tenant, role, sender);
+    policy_data["runtime_profile"] = json!(format!("{relative}/runtime.json"));
+    policy_data["provider_profile"] = json!(format!("{relative}/provider.json"));
+    std::fs::write(
+        fixture.join("policy.json"),
+        serde_json::to_vec(&policy_data).unwrap(),
+    )
+    .unwrap();
+    use std::os::unix::fs::PermissionsExt;
+    std::fs::set_permissions(
+        fixture.join("policy.json"),
+        std::fs::Permissions::from_mode(0o600),
+    )
+    .unwrap();
+    let issued = server_now() - TimeDelta::milliseconds(500);
+    let expiry = server_now() + TimeDelta::minutes(10);
+    let frame = json!({"channel_version":9,"result":{"kind":"original","request_id":key,"command":{
+        "command_id":command,"input":{"tenant_id":tenant,"message_id":"input","sender_role":sender,"recipient_role":role,
+        "kind":"question","body":"original startup input","created_at":issued-TimeDelta::seconds(1),"expires_at":expiry},
+        "root":{"root_message_id":"input","input_depth":0,"limits":{"per_attempt":resources(),"per_root":resources(),
+        "max_reply_depth":1,"max_concurrent":1,"issued_at":issued-TimeDelta::seconds(1),"expires_at":expiry}},
+        "reservation":{"reservation_id":reasonbraid_core::MailboxReservationId::new(),"held":resources(),"issued_at":issued,"expires_at":expiry},
+        "policy_version":1,"authorization_id":AuthorizationRecordId::new(),"lease_epoch":7}}});
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url = format!("http://{}", listener.local_addr().unwrap());
+    let checks = Arc::new(AtomicUsize::new(0));
+    let count = checks.clone();
+    let app = Router::new().route("/v1/nodes/mailbox", post(move |request: Request| {
+        let frame = frame.clone(); let count = count.clone();
+        async move {
+            let bytes = to_bytes(request.into_body(), crate::MAX_MAILBOX_WIRE_REQUEST_JSON_BYTES).await.unwrap();
+            let decoded = MailboxWireRequest::from_json_slice(&bytes).unwrap();
+            let result = match &decoded.as_parts().operation {
+                crate::MailboxWireOperation::Claim { request_id } => { assert_eq!(*request_id, key); return Json(frame); },
+                crate::MailboxWireOperation::Receipt { command_id } => { assert_eq!(*command_id, command);
+                    json!({"kind":"received","command_id":command,"exposed_at":issued,"received_at":server_now(),"replayed":false}) },
+                crate::MailboxWireOperation::CheckStart { command_id } => { assert_eq!(*command_id, command); count.fetch_add(1, Ordering::SeqCst);
+                    json!({"kind":"start_checked","command_id":command,"tenant_id":tenant,"recipient_role":role,"node_id":id,"lease_epoch":7,
+                        "checked_at":server_now(),"handle_authorization_id":AuthorizationRecordId::new(),"send_authorization_id":AuthorizationRecordId::new()}) },
+                _ => panic!("no execution publication expected"),
+            };
+            Json(json!({"channel_version":9,"result":result}))
+        }
+    }));
+    let server = tokio::spawn(async move {
+        axum::serve(listener, app).await.unwrap();
+    });
+    let node = open(&path, &url, id).await;
+    let MailboxClaimProgress::Original { original, .. } = node
+        .claim_mailbox_delivery(key, &policy_name)
+        .await
+        .unwrap()
+    else {
+        panic!("actual original required");
+    };
+    let prepared = node
+        .prepare_mailbox_original(&original, &policy_name)
+        .await
+        .unwrap();
+    let host = node
+        .attach_mailbox_host(prepared, &policy_name)
+        .await
+        .unwrap();
+    let intent = host.record_local_start_intent().await.unwrap();
+    let hold = host.local_hold().clone();
+    let cut = host.monotonic_deadline();
+    let mut controller = node
+        .mailbox_host_startup_controller(intent, &profile_name)
+        .unwrap();
+    assert!(controller.result().is_none());
+    assert!(controller.host().is_same_host(&host));
+    let writer = sqlx::sqlite::SqlitePoolOptions::new()
+        .max_connections(1)
+        .connect_with(
+            sqlx::sqlite::SqliteConnectOptions::new()
+                .filename(&path)
+                .foreign_keys(true),
+        )
+        .await
+        .unwrap();
+    let block = writer.begin_with("BEGIN IMMEDIATE").await.unwrap();
+    let mut observer = Box::pin(controller.start());
+    assert!(
+        tokio::time::timeout(Duration::from_millis(50), &mut observer)
+            .await
+            .is_err()
+    );
+    drop(observer);
+    assert!(controller.result().is_none());
+    assert_eq!(
+        host.local_startup_phase(),
+        crate::MailboxHostStartupPhase::Claimed
+    );
+    block.rollback().await.unwrap();
+    if stop {
+        controller.finish_cleanup().await.unwrap();
+        assert!(matches!(
+            controller.start().await,
+            Err(MailboxHostError::Closing)
+        ));
+    } else {
+        let first = controller.start().await.unwrap_err() as *const _ as usize;
+        assert!(
+            matches!(controller.result(), Some(Err(MailboxHostError::Source(error))) if error.kind() == std::io::ErrorKind::NotFound)
+        );
+        assert_eq!(
+            controller.start().await.unwrap_err() as *const _ as usize,
+            first
+        );
+        controller.finish_cleanup().await.unwrap();
+        assert_eq!(
+            controller.start().await.unwrap_err() as *const _ as usize,
+            first
+        );
+    }
+    assert_eq!(
+        host.local_startup_cleanup_phase(),
+        crate::MailboxHostStartupCleanupPhase::Joined
+    );
+    assert_eq!(checks.load(Ordering::SeqCst), 1);
+    assert_eq!(host.monotonic_deadline(), cut);
+    assert_eq!(
+        node.journal()
+            .mailbox_local_hold(command)
+            .await
+            .unwrap()
+            .unwrap(),
+        hold
+    );
+    assert!(node
+        .journal()
+        .mailbox_report(command)
+        .await
+        .unwrap()
+        .is_none());
+    assert_eq!(
+        node.journal()
+            .mailbox_attempt(command)
+            .await
+            .unwrap()
+            .unwrap()
+            .status,
+        reasonbraid_core::ProviderAttemptState::Dispatched
+    );
+    assert!(!fixture.join("missing-startup.json").exists());
+    writer.close().await;
+    drop(controller);
+    drop(node);
+    server.abort();
+    assert!(server.await.unwrap_err().is_cancelled());
+}

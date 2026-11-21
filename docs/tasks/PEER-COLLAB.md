@@ -42901,9 +42901,35 @@ silently promoted.
                 Verification: focused controller2, durability1 and existing Claim1
                   pass; see R1495 record. Commit: REASONBRAID-REPAIR-1495.
               - ID: `PEER-COLLAB.4.4.7.3.4.2.2`
-                Status: `pending`
+                Status: `active`
                 Goal: retain and progress actual original host/profile/Call
                   chain through canceled ticks; stop/join real producers.
+                Children: retained startup future1, bounded ordered Call/source
+                  composition2, integrated original terminal/failure flow3.
+                - ID: `PEER-COLLAB.4.4.7.3.4.2.2.1`
+                  Status: `done`
+                  Owner: REASONBRAID-REPAIR-1496 before source, after clean10278dc2/
+                    R1495 normal27 gates0/295s/full log/native0/brief0/untracked.
+                  Goal: own one actual Node startup future outside cancelable
+                    tick, preserving its exact intent/first result and existing
+                    Node native custody. Explicit cleanup cancels observer then
+                    consumes original startup cleanup; no reset/new attempt.
+                  Check: focused cancellation during actual startup SQLite wait,
+                    current original hold/intent and retained first failure;
+                    selected actual composed startup/outbox Native control
+                    through new owner if admitted, not full verification matrix.
+                  Limits: no worker/provider activation. Call/source orchestration2,
+                    terminal3/retirement parent3/worker4 and full9 remain.
+                  Verification: focused startup1 and composed Native1/both cases
+                    pass; R1496 record. Commit: REASONBRAID-REPAIR-1496.
+                - ID: `PEER-COLLAB.4.4.7.3.4.2.2.2`
+                  Status: `pending`
+                  Goal: compose bounded ordered original Call budgets, sources
+                    and completions with trusted finite operator maxima.
+                - ID: `PEER-COLLAB.4.4.7.3.4.2.2.3`
+                  Status: `pending`
+                  Goal: integrate original first known/unknown report and actual
+                    root cleanup through the retained controller flow.
               - ID: `PEER-COLLAB.4.4.7.3.4.2.3`
                 Status: `pending`
                 Goal: retire a completed cycle only from actual fixed accepted
@@ -46919,7 +46945,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.7.3.4.2.2` | `pending` | Decompose actual retained host orchestration after R1495 normal COMMIT/brief0/clean. Durable single controller Claim has focused2+durability1+existing Claim1 passes; terminal3/worker4/operator7.4/conversation8/full9 remain. |
+| 1 | `PEER-COLLAB.4.4.7.3.4.2.2.2` | `pending` | Bounded ordered original Call/source composition after R1496 normal COMMIT/brief0/clean. Startup controller focused1/composed Native1 pass; terminal/retirement/worker/operator/full9 remain. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | P1 earlier EOF/final-current failures did not recur in the current-Main retry. Retain bounded capture; attribute any recurrence and revisit before affected multi-Call runtime qualification. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -87543,3 +87569,22 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 - [x] **OWNED COMMIT FAILURE / TEST BOUNDARY** — First normal commit exits1;26 checks pass, PROJECT-SPECIFIC54s refuses only new loopback controller test as two production POST routes with unknown writes. Full hook log/native1 consumed. Inspect imported route_registrations/outside_tests/test_block_spans and existing claim test local cfg(test) boundary: the locator does not infer parent module configuration. Runtime fixture is already compiled only through its cfg(test) parent; add the same local compiler-enforced boundary to its test function. No route baseline/instrument/exclusion or production behavior changes; validate the actual route locator before/after and rerun the refusing gate, then normal hooks. Keep R1495 ownership and dirty-tree boundary.
 
 - [x] **COMMIT REPAIR CHECK** — Actual route_registrations on the new test changes from one loopback registration to none after local cfg(test). Canonical census_shared_registry_writes.py --check has exit code 0: all routes classified and original adjudicated baseline matches. Canonical check_guest_action_premises.py has exit code 0/540 after this explicit test-boundary review; format/diff checks0. The final two-control runtime pass precedes only this redundant compiler test attribute/comment; runtime body/production code are unchanged. No locator/baseline/gate changes or full runtime qualification. Retry normal hooks for the same R1495 leaf.
+
+
+## Change record — PEER-COLLAB.4.4.7.3.4.2.2.1
+
+- Change record: 2026-11-21 | REASONBRAID-REPAIR-1496 | Retain the original mailbox startup future across canceled ticks
+- Behavior: Add MailboxHostStartupController owning the actual local intent, Node registry and one boxed Send startup future outside cancelable ticks. Borrowed start observers resume that same future; first result/error remains the same object. Explicit cleanup closes an unfinished observer without reporting a producer outcome and joins the same original startup owners. Completed first result is preserved through cleanup; no restart, new lifetime/hold or copied-history constructor.
+- Limits: Focused actual SQLite cancellation plus selected pinned synthetic Native single-Call controller/outbox cases. No complete controller loop, ordered Call/source composition, actual signed server/PG settlement/ACK, live provider, old-binary/rollback/full CI or runtime qualification renewal. Worker/operator activation and existing P1/P2 owners stay separate.
+- Documentation: current
+
+- [x] **ROOT CAUSE / OWNERSHIP** — Recover accepted original custody design, Node start/preparation/local intent, once factories, pending host registry, startup/native cleanup and existing composed Native fixture. start_mailbox_host is deliberately once-only: dropping its observer then calling it again cannot continue the same startup. A controller must retain the original future and real intent across a canceled tick rather than re-enter factories. Own the future outside the tick, return borrowed first result and preserve Node's actual registry/native RAII custody; explicit cleanup drops only unfinished observer before invoking the same original host cleanup. No spawned replacement job, metadata owner, new budget/cut or provider route is authorized. Call envelopes remain separately finite trusted operator inputs under next child.
+
+- [x] **OWNED COMPILE FAILURE** — First guarded selected Node-lib build node-we9eebiq completes/native101,18:51:01Z–18:51:16Z; full bank.log/receipt consumed. The existing Native fixture runs its branch in tokio::spawn; new test-only raw first-result pointer crosses an await and makes that fixture future non-Send. Store its address as usize for identity comparison without dereferencing or converting DATA to ownership. The new production boxed startup future itself meets Send; no product guard or runtime expectation changes. Reformat/rebuild the selected control before runtime claims.
+
+- [x] **ADDRESSED / FOCUSED STARTUP** — python3 -B scripts/project_env.py cargo test --release --locked -j1 -p reasonbraid-node --lib original_startup_controller_keeps_canceled_observer_and_first_result -- --nocapture --test-threads=1 has exit code 0:1passed/365filtered/0.18s/build2m20s. Guarded node-7wkjnhhj completes/native0 18:52:04Z–18:54:28Z; full log/receipt consumed. Two controlled actual Node/HTTP/SQLite cases block startup after its once slot is claimed, cancel only the borrowed observer, then either resume to original missing-profile Source(NotFound) or explicitly stop/close and join. A restarted factory would return StartupClaimed instead. Repeated starts and cleanup preserve first error identity, original full hold/attempt/cut and no report; cleanup Joined, writer closed, HTTP aborted/joined. Local cfg(test) covers loopback fixture for the route census.
+- [x] **NO REGRESSION / ACTUAL NATIVE** — With unchanged explicit pinned artifacts target/harness-gateway-probes/guest-composite/f7fa13e6ec564b42b6b6b700e6268427 and assets target/harness-gateway-probes/assets, run the exact Cargo-reported regular same-volume final Node-lib binary through project_env.py. Public --list --ignored confirms exactly the intended original_mailbox_node_controller_delivers_its_frozen_original_report, then --exact --ignored --nocapture --test-threads=1 has exit code 0:1passed/365filtered/40.39s. Guarded native-c0v0hbfr completed/native0 18:55:48Z–18:56:30Z; complete54-line log/receipt consumed. Both actual KnownReport and prior-unknown cases use new controller, first borrowed Started identity and original factory refusal on re-entry. Actual pinned VM/SDK/Call/TLS/source0/worker0/reader/drain/root joins/key closure, full65536 answer versus sticky body-free unknown, immutable original report/disposition, paused HTTP cancellation/SQLite acceptance fault/retry/first receipt/Offline no-RPC behavior remain exact. No actual signed service/PG accounting or broader matrix inferred.
+- [x] **SCOPED SOURCE REVIEW** — Exact R1495 comparison:540baseline to542current, add only host/start_controller.rs and focused preparation/tests/start_controller.rs, six changed Node sources (exports/module wiring and composed test). None removed; review instruments/contracts unchanged. Review new future retention, consumed original intent, same Node registry, first result, explicit stop without terminal proof and existing actual cleanup. No background controller job, registry cycle, new profile/provider choice, hold/cut, producer factory, guard/pin/SDK change. Worker107/R1478 and consumer50/R1455 unchanged. Assign guest R1496 to exact staged source/owning record after above checks; static marker is not Native/runtime qualification renewal.
+- [x] **RAM / CUSTODY / LOCKSTEP** — Fresh Rust admission11.181473GiB, Native10.534439GiB pressure1 under unchanged6/8GiB floors; one own intensive job/j1/testthreads1/existing rising90 guard, no stop. These are host observations, not process peak/benchmark. Native post-run bash scripts/check_no_background_jobs.sh has exit code 0/handoff OK; advisory inherited-cwd sessions have0 repo handles and establish no other writer. Book describes constructor/borrowed result/cancel/explicit cleanup and example; no automatic worker activation. Outputs/fixtures/logs/cache/temp ignored/root-derived/same-volume; other repos read-only/submodules opaque. Normal COMMIT/native full log/brief0/clean before next Call/source child2; cleanup clock current/no push/full CI.
+
+- [x] **CLOSING CHECKS** — Canonical check_guest_action_premises.py has exit code 0/542 at new R1496, check_mailbox_worker_sources.py exit code 0/preparation107/consumer50 at unchanged markers. Actual route locator excludes the new locally cfg(test) loopback fixture. Canonical cargo fmt --all -- --check, staged diff check and complete-index check_generated_artifacts.py all have exit code 0. build_book_pages.py has exit code 0/748 records; ignored review/index/contents regenerated. Full staged authored diff reviewed; one duplicated illustrative book fragment removed. Normal hooks/native result/full log/brief0/empty porcelain remain required before next child2.

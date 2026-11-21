@@ -18,6 +18,8 @@ use std::time::Duration;
 
 const TOKEN: &str = "controlled-private-preparation-token";
 const OFFSET_MS: i64 = 5000;
+#[cfg(unix)]
+mod start_controller;
 fn server_now() -> DateTime<Utc> {
     Utc::now() + TimeDelta::milliseconds(OFFSET_MS)
 }

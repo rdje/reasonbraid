@@ -84,7 +84,7 @@ pub(super) async fn run(consumer: &crate::PreparedMailboxHostConsumer, context: 
     context
         .node
         .channel()
-        .install_lease_for_test("controlled-after-source-eof".into(), 7);
+        .install_mailbox_lease_for_test("controlled-after-source-eof".into(), 7);
     observations.push((
         "different token at epoch7",
         observe(consumer, context.node).await,
@@ -92,12 +92,12 @@ pub(super) async fn run(consumer: &crate::PreparedMailboxHostConsumer, context: 
     context
         .node
         .channel()
-        .install_lease_for_test(TOKEN.into(), 7);
+        .install_mailbox_lease_for_test(TOKEN.into(), 7);
 
     context
         .node
         .channel()
-        .install_lease_for_test(TOKEN.into(), 8);
+        .install_mailbox_lease_for_test(TOKEN.into(), 8);
     observations.push((
         "epoch8 with original token",
         observe(consumer, context.node).await,
@@ -105,7 +105,7 @@ pub(super) async fn run(consumer: &crate::PreparedMailboxHostConsumer, context: 
     context
         .node
         .channel()
-        .install_lease_for_test(TOKEN.into(), 7);
+        .install_mailbox_lease_for_test(TOKEN.into(), 7);
 
     // Restore each controlled fault before asserting, so actual root cleanup
     // inherits only the original physical source error, never a test mutation.

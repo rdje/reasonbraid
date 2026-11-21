@@ -263,7 +263,10 @@ async fn bound_host_turn_actual_fixed_tls_completion_through_original_terminal()
     .await
     .unwrap();
     assert_eq!(stub.events().len(), 1);
-    assert_eq!(stub.events()[0].channel_version, 8);
+    assert_eq!(
+        stub.events()[0].channel_version,
+        reasonbraid_node::CHANNEL_VERSION
+    );
     assert_eq!(stub.events()[0].payload, receipt.event().payload);
     assert_eq!(receipt.event().payload["usage"]["calls"], 1);
     println!("actual original Node/fixed-worker/TLS1.3/completion/reap/fact/terminal8/local-once/stub delivery consumed; synthetic endpoint only");

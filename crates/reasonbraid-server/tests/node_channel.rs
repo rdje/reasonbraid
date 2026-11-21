@@ -16,8 +16,17 @@
 //! renew the lease, a newer handshake fences the old token, and expiry flips
 //! presence to `offline` and refuses channel traffic.
 
+// Preserved8 uses only these old envelope/work-item declarations. Retain the
+// whole immutable source without altering unused historical report helpers.
+#[expect(
+    dead_code,
+    reason = "only the preserved8 envelope/work-item recipe is needed here"
+)]
 #[path = "../src/node_channel/schema_history/v7.rs"]
 mod channel_7_schema_source;
+use channel_7_schema_source as v7;
+#[path = "../src/node_channel/schema_history/v8.rs"]
+mod channel_8_schema_source;
 
 #[path = "support/mod.rs"]
 mod pg_test_support;
@@ -1674,21 +1683,21 @@ async fn handshake_rejects_version_mismatch_and_unknown_fields() {
     server.crash();
 }
 
-/// Version 7's schema for `message`, generated from preserved authored contracts.
-fn frozen_version_7(message: &str) -> Value {
-    let (_, schema) = channel_7_schema_source::schemas()
+/// Version 8's schema for `message`, generated from preserved authored contracts.
+fn frozen_version_8(message: &str) -> Value {
+    let (_, schema) = channel_8_schema_source::schemas()
         .into_iter()
         .find(|(name, _)| *name == message)
-        .unwrap_or_else(|| panic!("no version-7 schema source for `{message}`"));
+        .unwrap_or_else(|| panic!("no version-8 schema source for `{message}`"));
     serde_json::to_value(schema).unwrap()
 }
 
-/// `answer` holds exactly the vocabulary of `message`'s frozen version-7 schema:
+/// `answer` holds exactly the vocabulary of `message`'s frozen version-8 schema:
 /// every field it carries is one the schema names, every field the schema
-/// requires is there, and a versioned answer says version 7. A version-7 node
+/// requires is there, and a versioned answer says version 8. A version-8 node
 /// refuses an unknown field, so the first is what keeps it served.
-fn assert_answered_in_version_7(message: &str, answer: &Value) {
-    let schema = frozen_version_7(message);
+fn assert_answered_in_version_8(message: &str, answer: &Value) {
+    let schema = frozen_version_8(message);
     let named: Vec<&str> = schema["properties"]
         .as_object()
         .expect("the schema names its fields")
@@ -1699,14 +1708,14 @@ fn assert_answered_in_version_7(message: &str, answer: &Value) {
     for field in carried.keys() {
         assert!(
             named.contains(&field.as_str()),
-            "`{message}` carries `{field}`, which version 7 does not name: {answer}"
+            "`{message}` carries `{field}`, which version 8 does not name: {answer}"
         );
     }
     for required in schema["required"].as_array().into_iter().flatten() {
         let required = required.as_str().unwrap();
         assert!(
             carried.contains_key(required),
-            "`{message}` lacks version 7's required `{required}`: {answer}"
+            "`{message}` lacks version 8's required `{required}`: {answer}"
         );
     }
     if named.contains(&"channel_version") {
@@ -1714,12 +1723,12 @@ fn assert_answered_in_version_7(message: &str, answer: &Value) {
     }
 }
 
-/// `PHASE-8.6.4.4` (ADR-036 §4): a server at channel version 8 serves a version-7
+/// `PHASE-8.6.4.4` (ADR-036 §4): a server at channel version 9 serves a version-8
 /// node unchanged. Every exchange is built by hand, as a node written from the
-/// version-7 schemas builds it — handshake, rotation, poll, a result, an ack and a
-/// heartbeat — and each answer holds only the fields version 7's frozen schema
+/// version-8 schemas builds it — handshake, rotation, poll, a result, an ack and a
+/// heartbeat — and each answer holds only the fields version 8's frozen schema
 /// names. Both served versions keep `extensions`, validated and stored
-/// nowhere; version 7's handshake states the range, and a version outside it is
+/// nowhere; version 8's handshake states the range, and a version outside it is
 /// refused with the range named.
 #[tokio::test]
 async fn the_channel_serves_one_version_back() {
@@ -1772,10 +1781,10 @@ async fn the_channel_serves_one_version_back() {
         body
     };
 
-    // ── Version 7, by hand.
+    // ── Version 8, by hand.
     let (status, shook) = post("handshake", handshake(PREVIOUS_CHANNEL_VERSION, None)).await;
-    assert_eq!(status, 200, "a version-7 handshake is served: {shook}");
-    assert_answered_in_version_7("handshake-response", &shook);
+    assert_eq!(status, 200, "a version-8 handshake is served: {shook}");
+    assert_answered_in_version_8("handshake-response", &shook);
     assert_eq!(shook["replay"].as_array().map(Vec::len), Some(1), "{shook}");
     let token = shook["fencing_token"].clone();
     let epoch = shook["lease_epoch"].clone();
@@ -1793,8 +1802,8 @@ async fn the_channel_serves_one_version_back() {
     };
 
     let (status, polled) = post("poll", fenced(json!({ "after_cursor": 0 }))).await;
-    assert_eq!(status, 200, "a version-7 poll is served: {polled}");
-    assert_answered_in_version_7("poll-response", &polled);
+    assert_eq!(status, 200, "a version-8 poll is served: {polled}");
+    assert_answered_in_version_8("poll-response", &polled);
 
     let (status, receipt) = post(
         "events",
@@ -1805,17 +1814,17 @@ async fn the_channel_serves_one_version_back() {
         })),
     )
     .await;
-    assert_eq!(status, 200, "a version-7 result is served: {receipt}");
-    assert_answered_in_version_7("events-receipt", &receipt);
+    assert_eq!(status, 200, "a version-8 result is served: {receipt}");
+    assert_answered_in_version_8("events-receipt", &receipt);
     assert_eq!(receipt["accepted"], json!(true));
 
     let (status, acked) = post("ack", fenced(json!({ "ack_cursor": 1 }))).await;
-    assert_eq!(status, 200, "a version-7 ack is served: {acked}");
-    assert_answered_in_version_7("ack-response", &acked);
+    assert_eq!(status, 200, "a version-8 ack is served: {acked}");
+    assert_answered_in_version_8("ack-response", &acked);
 
     let (status, beat) = post("heartbeat", fenced(json!({}))).await;
-    assert_eq!(status, 200, "a version-7 heartbeat is served: {beat}");
-    assert_answered_in_version_7("heartbeat-response", &beat);
+    assert_eq!(status, 200, "a version-8 heartbeat is served: {beat}");
+    assert_answered_in_version_8("heartbeat-response", &beat);
 
     let rotate_nonce = reasonbraid_node::fresh_proof_nonce();
     let (status, rotated) = post(
@@ -1835,8 +1844,8 @@ async fn the_channel_serves_one_version_back() {
         }),
     )
     .await;
-    assert_eq!(status, 200, "a version-7 rotation is served: {rotated}");
-    assert_answered_in_version_7("rotate-response", &rotated);
+    assert_eq!(status, 200, "a version-8 rotation is served: {rotated}");
+    assert_answered_in_version_8("rotate-response", &rotated);
 
     // Both served versions keep the extension slot introduced in6.
     let (status, with_slot) = post(
@@ -1845,26 +1854,26 @@ async fn the_channel_serves_one_version_back() {
     )
     .await;
     assert_eq!(status, 200, "{with_slot}");
-    assert_answered_in_version_7("heartbeat-response", &with_slot);
+    assert_answered_in_version_8("heartbeat-response", &with_slot);
     let (status, with_slot) = post(
         "handshake",
         handshake(PREVIOUS_CHANNEL_VERSION, Some(json!({"acme.trace":"t-6"}))),
     )
     .await;
     assert_eq!(status, 200, "{with_slot}");
-    assert_answered_in_version_7("handshake-response", &with_slot);
+    assert_answered_in_version_8("handshake-response", &with_slot);
     assert_eq!(
         with_slot["serves"],
         json!({"min":PREVIOUS_CHANNEL_VERSION,"max":CHANNEL_VERSION})
     );
 
-    // ── Version 8: the range stated, a valid slot served and stored nowhere.
+    // ── Version 9: the range stated, a valid slot served and stored nowhere.
     let (status, shook) = post(
         "handshake",
         handshake(CHANNEL_VERSION, Some(json!({ "acme.trace": "t-6" }))),
     )
     .await;
-    assert_eq!(status, 200, "a version-8 handshake with a slot: {shook}");
+    assert_eq!(status, 200, "a version-9 handshake with a slot: {shook}");
     assert_eq!(shook["channel_version"], json!(CHANNEL_VERSION));
     assert_eq!(
         shook["serves"],
@@ -1884,7 +1893,7 @@ async fn the_channel_serves_one_version_back() {
         }),
     )
     .await;
-    assert_eq!(status, 200, "a version-8 result with a slot: {receipt}");
+    assert_eq!(status, 200, "a version-9 result with a slot: {receipt}");
     assert_eq!(receipt["channel_version"], json!(CHANNEL_VERSION));
     let stored: String =
         sqlx::query_scalar("SELECT payload::text FROM node_events WHERE event_id = 'evt_window_6'")
@@ -1922,7 +1931,8 @@ async fn the_channel_serves_one_version_back() {
             "the refusal names the range: {message}"
         );
     }
-    server.crash();
+    server.handle.abort();
+    assert!(server.handle.await.unwrap_err().is_cancelled());
 }
 
 /// The pending-operation exchange is load-bearing: when the server reports an event as
@@ -2370,23 +2380,29 @@ async fn signed_handshake_protocol_is_bound_to_original_lease_pair() {
         assert_eq!(
             channel.handshake_channel_version().unwrap(),
             Some(version),
-            "retain exact signed version, not peer max8"
+            "retain exact signed version, not peer max9"
         );
-        let captured = channel
-            .prepare_mailbox_exchange(
-                reasonbraid_node::MailboxWireOperation::Claim {
-                    request_id: reasonbraid_core::RequestId::new(),
-                },
-                reasonbraid_core::TenantId::new(),
-                reasonbraid_core::AgentRoleId::new(),
-            )
-            .unwrap();
-        assert_eq!(captured.handshake_channel_version_data(), Some(version));
-        assert_eq!(captured.context_data().lease_epoch, response.lease_epoch);
+        let captured = channel.prepare_mailbox_exchange(
+            reasonbraid_node::MailboxWireOperation::Claim {
+                request_id: reasonbraid_core::RequestId::new(),
+            },
+            reasonbraid_core::TenantId::new(),
+            reasonbraid_core::AgentRoleId::new(),
+        );
+        if version == 9 {
+            let captured = captured.unwrap();
+            assert_eq!(captured.handshake_channel_version_data(), Some(version));
+            assert_eq!(captured.context_data().lease_epoch, response.lease_epoch);
+        } else {
+            assert!(matches!(
+                captured,
+                Err(reasonbraid_node::MailboxExchangeError::RequiresChannel9)
+            ));
+        }
         (response.fencing_token, response.lease_epoch)
     };
     let mut previous = (unknown_token, unknown_epoch);
-    for version in [8, 7] {
+    for version in [9, 8] {
         let current = handshake(version).await;
         assert_eq!(
             state
@@ -2417,7 +2433,7 @@ async fn signed_handshake_protocol_is_bound_to_original_lease_pair() {
     }
     let refused = channel
         .handshake(&reasonbraid_node::HandshakeRequest {
-            channel_version: 9,
+            channel_version: 10,
             node_id: node.to_owned(),
             last_acked_cursor: 0,
             pending_operations: vec![],
@@ -2433,15 +2449,15 @@ async fn signed_handshake_protocol_is_bound_to_original_lease_pair() {
     );
     assert_eq!(
         channel.handshake_channel_version().unwrap(),
-        Some(7),
-        "refused9 cannot relabel original signed7 session"
+        Some(8),
+        "refused10 cannot relabel original signed8 session"
     );
     assert_eq!(
         state
             .lease_protocol_version(node, &previous.0, previous.1)
             .await
             .unwrap(),
-        Some(7)
+        Some(8)
     );
     // Controlled legacy-style writes, not execution of a historical binary.
     // Each original binding component is necessary even when the other matches.
@@ -2493,7 +2509,7 @@ async fn signed_handshake_protocol_is_bound_to_original_lease_pair() {
         error.as_database_error().unwrap().code().as_deref(),
         Some("23514")
     );
-    let current = handshake(7).await;
+    let current = handshake(9).await;
     sqlx::query("UPDATE node_leases SET lease_expires_at=clock_timestamp()-interval '1 second' WHERE node_id=$1")
         .bind(node).execute(&pool).await.unwrap();
     assert_eq!(
@@ -2505,7 +2521,7 @@ async fn signed_handshake_protocol_is_bound_to_original_lease_pair() {
     );
     server.handle.abort();
     assert!(server.handle.await.unwrap_err().is_cancelled());
-    println!("signed lease protocol witness: actual8/7 proof and unchanged response types, Node exact signed-version retention (not peer max), refused9 preserves signed7, atomic original token SHA256/epoch metadata, unversioned unknown, token-only/epoch-only legacy-style drift and expiry refuse metadata, incomplete tuple check and joined HTTP server; no9 window/route/provider or actual old-binary qualification");
+    println!("signed lease protocol witness: actual9/8 proof and unchanged ordinary8 response types, Node exact signed-version retention (not peer max), refused10 preserves signed8, atomic original token SHA256/epoch metadata, unversioned unknown, token-only/epoch-only legacy-style drift and expiry refuse metadata, incomplete tuple check and joined HTTP server; capture9/old8 refusal, no provider or actual old-binary qualification");
 }
 
 /// The fencing contract: a second handshake rotates the lease — the OLD token is

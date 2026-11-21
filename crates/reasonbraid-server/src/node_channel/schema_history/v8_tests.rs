@@ -2,8 +2,8 @@ use super::v8;
 use serde_json::json;
 
 #[test]
-fn channel_8_preservation_matches_every_current_schema_byte() {
-    let current: Vec<_> = super::super::published_schemas::messages()
+fn channel_9_preserves_every_ordinary_channel_8_schema_byte() {
+    let current: Vec<_> = super::super::published_schemas::ordinary_messages()
         .into_iter()
         .chain(super::super::published_schemas::payloads())
         .collect();
@@ -62,5 +62,39 @@ fn channel_8_preservation_keeps_strict_objects_and_independent_counts() {
 fn channel_8_preservation_write_historical_channel_8_schemas() {
     for (name, schema) in v8::schemas() {
         crate::published::write_schema("node-channel/8", &format!("{name}.schema.json"), &schema);
+    }
+}
+
+#[test]
+fn channel_9_publishes_all_nineteen_schemas_with_only_three_mailbox_additions() {
+    let current: Vec<_> = super::super::published_schemas::messages()
+        .into_iter()
+        .chain(super::super::published_schemas::payloads())
+        .collect();
+    assert_eq!(current.len(), 19);
+    let previous = v8::schemas();
+    let additions: Vec<_> = current
+        .iter()
+        .filter(|(name, _)| !previous.iter().any(|(old, _)| old == name))
+        .collect();
+    assert_eq!(
+        additions.iter().map(|(name, _)| *name).collect::<Vec<_>>(),
+        [
+            "mailbox-request",
+            "mailbox-original-response",
+            "mailbox-metadata-response"
+        ]
+    );
+    for (name, schema) in additions {
+        let schema = serde_json::to_value(schema).unwrap();
+        assert_eq!(
+            schema["properties"]["channel_version"]["const"], 9,
+            "{name}"
+        );
+        assert_eq!(schema["additionalProperties"], false, "{name}");
+        assert!(
+            schema["x-rb-max-json-bytes"].as_u64().unwrap() > 0,
+            "{name}"
+        );
     }
 }

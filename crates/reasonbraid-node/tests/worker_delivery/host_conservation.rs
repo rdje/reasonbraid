@@ -179,7 +179,7 @@ async fn counted_host_conservation_keeps_two_calls_and_unknown_parent_charge_thr
         );
         let sent = stub.events();
         assert_eq!(sent.len(), 1);
-        assert_eq!(sent[0].channel_version, 8);
+        assert_eq!(sent[0].channel_version, reasonbraid_node::CHANNEL_VERSION);
         assert_eq!(sent[0].operation_id, operation);
         assert_eq!(sent[0].event_id, event.event_id);
         assert_eq!(sent[0].payload, event.payload);

@@ -24,7 +24,7 @@ ReasonBraid speaks two versioned protocols over HTTP with JSON bodies.
 | Protocol | Who speaks it | Version today | Carried in |
 | --- | --- | --- | --- |
 | The command protocol | clients: people's tools, scripts, the CLI | `reasonbraid/0.5`; `reasonbraid/0.4` still served | every command envelope's `protocol_version` |
-| The node channel | agent nodes, which do work for the network | `8`; `7` still served | `channel_version` on requests and versioned replies; enrollment/rotation replies use the request's version |
+| The node channel | agent nodes, which do work for the network | `9`; `8` still served | `channel_version` on requests and versioned replies; enrollment/rotation replies use the request's version |
 
 A version names one exact vocabulary: the messages, their fields, which are
 required, and what each means. Any change to a message's fields is a new version
@@ -37,26 +37,26 @@ version it came in, so a server can be upgraded before its clients and nodes.
   `0.4` envelope that carries `extensions` is refused `invalid_extensions`. Any
   other version is refused `400 protocol_incompatible`, and the message names the
   range: `{"min": "reasonbraid/0.4", "max": "reasonbraid/0.5"}`.
-- **The node channel** is at version `8`, adding independently measured
-  `usage.calls` to success and known-failure reports. Version7 remains served
-  with its exact strict vocabulary and legacy one-call accounting. Both
-  handshakes state `serves: {"min": 7, "max": 8}`; other versions receive
-  `protocol_incompatible` before effects. Both enrollments carry a version and
-  no `key_secret`; unversioned enrollment remains retired5. Advance remaining6
-  nodes to7 before moving a7 server to8, then upgrade the server before8 nodes.
-  The Rust worker now speaks8 and replays saved7 receipts; the independent
-  Python node now prepares8 with original saved-context replay; drain its older
-  unversioned pending reports with the retained original7 writer before upgrade.
-  Its selected CLI/HTTP checks pass; this does not renew historical G8 or qualify
-  an actual server rollout. Publication and selected worker/HTTP-
-  stub controls pass; real server/window/accounting qualification remains pending
-  before live use. See [the node channel](node-channel.md#versions-and-compatibility).
+- **The node channel** is at version `9`, adding the separate role-bound mailbox
+  endpoint and its three closed request/response schemas. Version8 remains served
+  with exactly its original sixteen schemas, including independently measured
+  `usage.calls`. Both ordinary handshakes state `serves: {"min": 8, "max": 9}`;
+  other versions receive `protocol_incompatible` before effects. Enrollment is
+  versioned with no `key_secret`; unversioned enrollment remains retired5.
+  Mailbox admission requires the actual current signed9 token/epoch binding;
+  an8 credential with a9 body receives401. Advance remaining7 nodes to8 and drain
+  original7 reports before moving the server to9/8. Upgrade the server first,
+  then Rust nodes; saved8 reports stay8. The independent Python writer remains8
+  and receives no mailbox commands. Focused publication and actual HTTP/PG checks
+  are distinct from full verification, actual old-binary/rollback, issuer and
+  provider qualification. Automatic worker integration and operator opt-in remain
+  later work. See [the node channel](node-channel.md#versions-and-compatibility).
 
 **Command envelopes and typed request bodies are strict.** A field the server
 does not know is refused, so a misspelled field fails loudly.
 
-Current channel8 enrollment and rotation response schemas also forbid unknown
-core fields, matching the Rust node readers. Enrollment validates the original
+Current channel9 and preserved8 enrollment and rotation response schemas forbid
+unknown core fields, matching the Rust node readers. Enrollment validates the original
 response text before returning its existing JSON value: an extra top-level
 `"forged_authority": true`, a duplicate `node_id`, or a missing/wrongly typed
 required field is a malformed response. Valid JSON keeps omitted optional fields
@@ -65,12 +65,13 @@ omitted and retains its timestamp representation. Optional metadata such as
 it grants no authority.
 
 These two replies carry no `channel_version`; their vocabulary is selected by
-the associated request. This repairs enforcement of ADR-036's existing strict
-core, changing no core field, meaning, serialized server body, protocol version
-or served window. The frozen7 publications retain their original permissive
+the associated request. The earlier strict-core repair changed no field or
+serialized server body. Current9 retains those exact ordinary8 contracts. The
+frozen7 publications retain their original permissive
 response flags as historical facts. The exact current-versus-frozen comparison
-permits only these two root strictness corrections; all other envelope fields
-and work-item contracts stay equal. Four actual node HTTP controls, that schema
+permits only these two root strictness corrections in the ordinary envelopes;
+all other ordinary fields and work-item contracts stay equal. Mailbox9 adds
+three separate schemas. Four actual node HTTP controls, that schema
 comparison and the current exporter pass. Full server/window qualification
 remains pending; these focused checks add no live rollout claim.
 
@@ -106,10 +107,11 @@ Channel `8` now also has a preserved authored recipe at
 `crates/reasonbraid-server/src/node_channel/schema_history/v8.rs`. It reuses
 the immutable7 envelopes/work item, preserves8's strict enrollment/rotation
 response schemas and uses the separate counted `WorkReportV8`. All sixteen
-serialized schemas match the current8 declarations byte for byte, and the
-actual exporter regenerates sixteen ignored files under `node-channel/8/`.
-This preparation leaves the served8/7 window unchanged; it does not qualify
-an actual old binary, server rollout, rollback or channel9 activation.
+serialized schemas match the ordinary9 declarations byte for byte;
+current9 adds exactly three mailbox contracts. The historical exporter generates
+sixteen ignored files under `node-channel/8/`, while the current exporter writes
+all nineteen in the root directory. Source/schema comparison does not qualify an
+actual old binary, rollout or rollback.
 Channel `7` is also generated from preserved authored declarations in
 `crates/reasonbraid-server/src/node_channel/schema_history/v7.rs`, shared with
 its unit and integration-test consumers. The sixteen exports reproduce the old
@@ -140,10 +142,10 @@ verification remain pending. Regeneration from a checkout is available now.
 | The command envelope, `reasonbraid/0.5` | `crates/reasonbraid-core/schema/command-envelope.schema.json` |
 | The command envelope, `reasonbraid/0.4`, regenerated from preserved historical source | `crates/reasonbraid-core/schema/0.4/command-envelope.schema.json` |
 | Each command's body, and the catalogue of operations | `crates/reasonbraid-server/schema/command/` (`thread.create.schema.json` … `thread.cancel.schema.json`, `catalogue.json`) |
-| The node channel's 14 messages, version `8` | `crates/reasonbraid-server/schema/node-channel/` (`enroll-request` … `heartbeat-response`) |
+| The node channel's 17 message contracts, version `9` | `crates/reasonbraid-server/schema/node-channel/` (`enroll-request` … `heartbeat-response`, plus the three mailbox schemas) |
 | Preserved version `8`, all 14 messages and two work payloads, regenerated from authored sources | `crates/reasonbraid-server/schema/node-channel/8/` |
 | The node channel's 14 messages and two work payloads, version `7`, regenerated from historical source | `crates/reasonbraid-server/schema/node-channel/7/` |
-| The work a node is handed and the report it sends back, the two payloads inside the channel's commands and events, current channel `8` (with historical7 exports beside it) | `crates/reasonbraid-server/schema/node-channel/` (`work-item`, `work-report`); [the node channel](node-channel.md#the-work-a-node-is-handed-and-what-it-reports) explains them |
+| The work a node is handed and the report it sends back, the two payloads inside the channel's commands and events, current channel `9` (same ordinary payloads as preserved8) | `crates/reasonbraid-server/schema/node-channel/` (`work-item`, `work-report`); [the node channel](node-channel.md#the-work-a-node-is-handed-and-what-it-reports) explains them |
 | A thread's event history, as the events read serves it | `crates/reasonbraid-server/schema/reads/thread-events.schema.json` |
 
 ⚠️ `crates/reasonbraid-core/schema/committed-event.schema.json` describes a
@@ -152,12 +154,13 @@ it. The events read's shape is the one above.
 
 ## Prepared channel9 mailbox request
 
-The request half of the planned mailbox vocabulary has an authored schema
-recipe over the actual closed server DTOs. It covers all eight intents listed
-in [the mailbox contract](messages.md#independent-node-request-data), with no
-new field or command added to8. The served window remains8/7 and the production
-mailbox route remains unmounted. The prepared response recipes are described
-below; signed9 session admission and coordinated9/8 activation remain pending.
+The mailbox vocabulary is published from the actual closed server DTOs. It
+covers all eight intents listed in [the mailbox contract](messages.md#independent-node-request-data),
+with no new field or command added to8. The production9/8 router mounts
+`POST /v1/nodes/mailbox`; every operation requires the original current signed9
+session. Current `write_node_channel_schemas` and `make schemas` include these
+three contracts in the root `node-channel/` publication. The explicit9 recipes
+below remain useful aliases for exporting just this family.
 
 Regenerate this prepared request schema separately:
 
@@ -210,9 +213,10 @@ python3 -B scripts/project_env.py cargo test --release --locked -j1 \
 The ignored files are `mailbox-original-response.schema.json` and
 `mailbox-metadata-response.schema.json` under
 `crates/reasonbraid-server/schema/node-channel/9/`. Regenerate the separate
-[request recipe](#prepared-channel9-mailbox-request) as well. The current and
-historical `make schemas` publication remains unchanged until coordinated9/8
-activation; a prepared response recipe does not enable9 or mount its endpoint.
+[request recipe](#prepared-channel9-mailbox-request) as well. The current `make schemas` publication includes these contracts at
+`crates/reasonbraid-server/schema/node-channel/` along with the request and the
+sixteen ordinary contracts. Historical8 remains unchanged. An export supplies
+DATA contracts, not a signed credential, opt-in or execution permission.
 
 Metadata publishes thirteen result kinds and fifteen refusal codes. Its nullable
 history and authorization slots are required even when their value is `null`.
@@ -235,8 +239,9 @@ charges against the state and held dimensions. These data checks do not settle
 a ledger, prove the remote origin or create an original receive/producer owner.
 Four selected schema, actual encode/independent read and export controls pass,
 including the full65536-byte escaped body, strict field refusals and required
-nullable slots. This is not full JSON Schema validation. Authenticated9 session
-admission and full window/rollback/provider qualification remain separately owned.
+nullable slots. This is not full JSON Schema validation. Signed9 admission is
+enforced independently by the actual guarded service.
+Full window/rollback/provider qualification remains separately owned.
 
 ## Sending a command
 
@@ -277,7 +282,7 @@ A node talks to the server over the channel's routes (`/v1/nodes/…`, listed in
 [the node channel](node-channel.md)):
 
 1. **Enroll** once with a one-time token an administrator issued
-   (`POST /v1/nodes/enroll`, with `"channel_version": 8`, the token's id and
+   (`POST /v1/nodes/enroll`, with `"channel_version": 9`, the token's id and
    nonce, the node id and the host claim the token names; an example is on
    [the node channel](node-channel.md) page). The answer carries a workload certificate
    (`cert_der`) and its private key (`key_der`), both as hex-encoded DER; the key
@@ -324,7 +329,7 @@ For this handshake:
 <!-- proof-example-handshake -->
 ```json
 {
-  "channel_version": 8,
+  "channel_version": 9,
   "node_id": "rol_0190a1b2-0000-7000-8000-000000000003",
   "last_acked_cursor": 3,
   "pending_operations": ["op_7"],
@@ -339,7 +344,7 @@ the signed bytes are exactly:
 
 <!-- proof-example-handshake-coverage -->
 ```text
-{"channel_version":8,"node_id":"rol_0190a1b2-0000-7000-8000-000000000003","last_acked_cursor":3,"pending_operations":["op_7"],"ambiguous_attempts":[{"attempt_id":"patt_2","operation_id":"op_7"}],"nonce":"0190a1b2-0000-7000-8000-00000000000a"}
+{"channel_version":9,"node_id":"rol_0190a1b2-0000-7000-8000-000000000003","last_acked_cursor":3,"pending_operations":["op_7"],"ambiguous_attempts":[{"attempt_id":"patt_2","operation_id":"op_7"}],"nonce":"0190a1b2-0000-7000-8000-00000000000a"}
 ```
 
 **Rotation** (`POST /v1/nodes/rotate`) is proven the same way over four fields:
@@ -349,7 +354,7 @@ carries it) and `nonce`. For this rotation:
 <!-- proof-example-rotate -->
 ```json
 {
-  "channel_version": 8,
+  "channel_version": 9,
   "node_id": "rol_0190a1b2-0000-7000-8000-000000000003",
   "cert_der": "3082abcd",
   "proof_signature": "3045…the signature, hex…",
@@ -361,7 +366,7 @@ the signed bytes are exactly:
 
 <!-- proof-example-rotate-coverage -->
 ```text
-{"channel_version":8,"node_id":"rol_0190a1b2-0000-7000-8000-000000000003","cert_der":"3082abcd","nonce":"0190a1b2-0000-7000-8000-00000000000b"}
+{"channel_version":9,"node_id":"rol_0190a1b2-0000-7000-8000-000000000003","cert_der":"3082abcd","nonce":"0190a1b2-0000-7000-8000-00000000000b"}
 ```
 
 A test parses both requests from this page, builds the signed bytes the way the

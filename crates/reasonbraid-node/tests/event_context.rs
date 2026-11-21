@@ -65,7 +65,10 @@ async fn event_context_preserves_original_emission_and_refuses_conflicting_repla
         Err(JournalError::EventConflict { .. })
     ));
     let saved = journal.outgoing_event("event-context").await.unwrap();
-    assert_eq!(saved.channel_version, Some(8));
+    assert_eq!(
+        saved.channel_version,
+        Some(reasonbraid_node::CHANNEL_VERSION)
+    );
     assert_eq!(saved.operation_id, op);
     assert_eq!(
         serde_json::from_str::<Value>(&saved.payload).unwrap(),
@@ -143,7 +146,10 @@ async fn event_context_preserves_original_emission_and_refuses_conflicting_repla
         }
         let recorded = journal.outgoing_event(tag).await.unwrap();
         assert_eq!(recorded.operation_id, op);
-        assert_eq!(recorded.channel_version, Some(8));
+        assert_eq!(
+            recorded.channel_version,
+            Some(reasonbraid_node::CHANNEL_VERSION)
+        );
         assert_eq!(
             serde_json::from_str::<Value>(&recorded.payload).unwrap(),
             event.payload

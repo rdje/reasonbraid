@@ -1,4 +1,4 @@
-//! Unmounted prepared transport. Production node_router intentionally omits it.
+//! Bounded mailbox9 transport, admitted by the original signed9 caller guards.
 use super::{codec, Error};
 use crate::{
     authority::transaction::GuardError, mailbox::claim, MailboxCallerError, NodeChannelState,
@@ -18,8 +18,8 @@ use std::{sync::Arc, time::Duration};
 pub(crate) const PATH: &str = "/v1/nodes/mailbox";
 const BODY_DEADLINE: Duration = Duration::from_secs(15);
 
-/// Prepared fixture/integration constructor only. No production registration,
-/// protocol negotiation, credential issuance or opt-in is performed here.
+/// Reuse the production channel state; route registration grants no credential,
+/// current authority, recipient opt-in or provider permission.
 pub(crate) fn prepared_router(state: Arc<NodeChannelState>) -> Router {
     Router::new().route(PATH, post(handle)).with_state(state)
 }
@@ -73,7 +73,7 @@ fn caller(error: MailboxCallerError) -> HttpError {
         MailboxCallerError::Ineligible => HttpError {
             status: StatusCode::UNAUTHORIZED,
             code: "unauthorized",
-            message: "a current local mailbox session is required",
+            message: "a current signed channel9 mailbox session is required",
         },
     }
 }
@@ -180,7 +180,7 @@ async fn handle(
         codec::Error::UnsupportedVersion => HttpError {
             status: StatusCode::BAD_REQUEST,
             code: "protocol_incompatible",
-            message: "mailbox request requires prepared channel9",
+            message: "mailbox request requires channel9",
         },
         codec::Error::InvalidData { .. } | codec::Error::InvalidContext => {
             invalid(StatusCode::BAD_REQUEST)

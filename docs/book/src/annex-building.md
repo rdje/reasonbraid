@@ -278,8 +278,8 @@ complete clean cycle3.6.3.7 still needs fresh headroom and all actual receipts.
 
 That clean6721d792 cycle passes Rust, Python1178 and PG864/0/0. The demo stops04
 on three acceptance failures: retired6 duplicate request, its absent duplicate
-receipt, and retired5 restart polling. The actual response says supported7–8.
-Repair3.13 aligns only manual demo frames/labels with current8, preserving every
+receipt, and retired5 restart polling. That historical response said supported7–8.
+Repair3.13 aligned only manual demo frames/labels with the then-current8, preserving every
 acceptance assertion. The focused live node_channel collection62/0/0 and all34
 local demo acceptance points now pass. Local env evidence paths are relative.
 New3.14 repairs run-id traversal/collision custody with validated single names,

@@ -269,7 +269,7 @@ async fn task_cli_restart_delivers_original_known_event_without_new_work() {
     assert_eq!(events.len(), 2);
     assert_eq!(events[0], events[1]);
     assert_eq!(events[0], first_events[0]);
-    assert_eq!(events[1].channel_version, 8);
+    assert_eq!(events[1].channel_version, reasonbraid_node::CHANNEL_VERSION);
     assert_eq!(events[1].event_id, receipt.event().event_id);
     assert_eq!(events[1].payload, receipt.event().payload);
     assert!(node.journal().pending_events().await.unwrap().is_empty());

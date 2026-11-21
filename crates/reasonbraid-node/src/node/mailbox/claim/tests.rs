@@ -52,7 +52,8 @@ async fn open(path: &std::path::Path, url: &str, id: NodeId) -> Node {
     )
     .await
     .unwrap();
-    node.channel().install_lease_for_test(TOKEN.into(), 7);
+    node.channel()
+        .install_mailbox_lease_for_test(TOKEN.into(), 7);
     *node.state.write().await = NodeState::Schedulable; // Controlled state, no signed issuer qualification.
     node
 }
@@ -261,7 +262,8 @@ async fn actual_claim_commits_intent_and_retains_handoff_without_recreating_lost
         assert!(reader.mailbox_command(command2).await.unwrap().is_none());
         assert_eq!(claims.load(Ordering::SeqCst), 3);
         assert_eq!(receipts.load(Ordering::SeqCst), 1);
-        node.channel().install_lease_for_test(TOKEN.into(), 8);
+        node.channel()
+            .install_mailbox_lease_for_test(TOKEN.into(), 8);
         let recovery = node
             .claim_mailbox_delivery(key2, &policy_name)
             .await

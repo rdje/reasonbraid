@@ -28,7 +28,8 @@ use chrono::{DateTime, Utc};
 use reasonbraid_core::fixture::Fixture;
 use reasonbraid_core::{CommandEnvelope, RequestId, PROTOCOL_VERSION};
 use reasonbraid_server::{
-    api_router, ca::ensure_server_ca, node_router, CHANNEL_VERSION, PRINCIPAL_HEADER,
+    api_router, ca::ensure_server_ca, node_router, CHANNEL_VERSION, PREVIOUS_CHANNEL_VERSION,
+    PRINCIPAL_HEADER,
 };
 use serde_json::{json, Value};
 use sqlx::PgPool;
@@ -3791,8 +3792,8 @@ async fn an_operator_verdict_releases_or_charges_the_unknown_outcomes_hold() {
 /// type cannot read — an unknown field on a result, a dead letter with no
 /// reason — is refused in its receipt and changes NOTHING else: no
 /// contribution, no settlement, no quarantine. A corrected report under a new
-/// event id then folds, and it may still carry the four fields an older node
-/// sent, which are accepted and ignored.
+/// event id then folds. Both served strict readers refuse all four formerly
+/// ignored legacy fields without consuming the command or its hold.
 #[tokio::test]
 async fn an_unreadable_report_is_refused_in_its_receipt_and_changes_nothing() {
     let _g = guard().await;
@@ -3850,7 +3851,7 @@ async fn an_unreadable_report_is_refused_in_its_receipt_and_changes_nothing() {
     let ack = client
         .post(format!("{}/v1/nodes/ack", server.base()))
         .json(&json!({
-            "channel_version":7, "node_id":role, "fencing_token":token,
+            "channel_version":CHANNEL_VERSION, "node_id":role, "fencing_token":token,
             "lease_epoch":epoch, "ack_cursor":work["cursor"],
         }))
         .send()
@@ -3943,7 +3944,7 @@ async fn an_unreadable_report_is_refused_in_its_receipt_and_changes_nothing() {
         "an answer",
         "att_00000000-0000-7000-8000-0000000000a3",
     );
-    for version in [7, 8] {
+    for version in [PREVIOUS_CHANNEL_VERSION, CHANNEL_VERSION] {
         for (field, in_usage, value) in [
             ("work_kind", false, json!("contribute")),
             ("reservation_id", false, json!(reservation_id)),
@@ -4006,6 +4007,8 @@ async fn an_unreadable_report_is_refused_in_its_receipt_and_changes_nothing() {
         0,
         "a finalized corrected result frees capacity"
     );
+    server._handle.abort();
+    assert!(server._handle.await.unwrap_err().is_cancelled());
 }
 
 // R0719 reproduced this expiry gap; R0720 protects the offered hold.

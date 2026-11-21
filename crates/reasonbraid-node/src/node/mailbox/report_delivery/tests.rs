@@ -91,7 +91,8 @@ async fn open(path: &Path, url: &str, id: NodeId, epoch: i64) -> Node {
     )
     .await
     .unwrap();
-    node.channel().install_lease_for_test(TOKEN.into(), epoch);
+    node.channel()
+        .install_mailbox_lease_for_test(TOKEN.into(), epoch);
     node
 }
 
@@ -436,7 +437,7 @@ async fn mailbox_report_outbox_refuses_wrong_actor_response_and_preserves_pendin
         .await
         .unwrap();
     node.channel()
-        .install_lease_for_test("replacement-same-epoch-outbox-token".into(), 7);
+        .install_mailbox_lease_for_test("replacement-same-epoch-outbox-token".into(), 7);
     state.pause.store(false, Ordering::SeqCst);
     state.release.notify_one();
     assert!(matches!(

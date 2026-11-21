@@ -115,8 +115,8 @@ The selected pure control covers full65536-byte UTF-8 input, maximum finite
 counts, explicit zero token limits, scope/list/disclosure/cap comparisons,
 exact-byte digest, strict duplicate/missing/scalar/path rejection and the exact
 encoded boundary. Actual before-producer file recheck, paid-boundary gating,
-Node custody, strict prepared9 delivery, host integration and full feature
-qualification remain separate tasks. Public8/7 transport is unchanged.
+Node custody, automatic mailbox9 delivery, host integration and full feature
+qualification remain separate tasks. Ordinary8 is unchanged in the current9/8 window; signed9 mailbox admission is separate.
 
 
 ## Protected optional file loading

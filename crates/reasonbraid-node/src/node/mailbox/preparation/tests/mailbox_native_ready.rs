@@ -867,11 +867,11 @@ async fn run_case_with_start(
                     if index==3 {
                         match execution {
                             Some(ExecutionCase::SourceDispatchPair) => {
-                                rpc_node.channel().install_lease_for_test("controlled-source-replacement-token".into(),7);
+                                rpc_node.channel().install_mailbox_lease_for_test("controlled-source-replacement-token".into(),7);
                                 println!("mailbox actual fresh source CheckStart: original token replaced at same epoch7 after request capture");
                             },
                             Some(ExecutionCase::SourceDispatchEpoch) => {
-                                rpc_node.channel().install_lease_for_test(TOKEN.into(),8);
+                                rpc_node.channel().install_mailbox_lease_for_test(TOKEN.into(),8);
                                 println!("mailbox actual fresh source CheckStart: original epoch7 replaced by8 with same token after request capture");
                             },
                             _ => {},
@@ -1233,7 +1233,7 @@ async fn run_case_with_start(
                             &alias, &expected,
                         )
                         .await;
-                        node.channel().install_lease_for_test(
+                        node.channel().install_mailbox_lease_for_test(
                             "controlled-execution-replacement-token".into(),
                             7,
                         );
@@ -1241,7 +1241,8 @@ async fn run_case_with_start(
                             alias.check_local().await,
                             Err(MailboxHostError::Source(_))
                         ));
-                        node.channel().install_lease_for_test(TOKEN.into(), 7);
+                        node.channel()
+                            .install_mailbox_lease_for_test(TOKEN.into(), 7);
                         assert!(ready
                             .retained_execution_publication()
                             .unwrap()

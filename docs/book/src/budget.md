@@ -52,8 +52,8 @@ earlier direct-completion order, which reduced local usage before a failed
 write. The selected SQLite/fake-adapter control also checks direct and proven
 success/failure. This does not qualify a real provider or the central fold.
 
-The current Rust worker emits measured channel8 usage, including ordinary
-SDK1 calls1; SDK1 is unchanged. Aggregate host conservation and the real trusted
+The current Rust worker emits measured channel9 usage with the counted8 payload,
+including ordinary SDK1 calls1; SDK1 is unchanged. Aggregate host conservation and the real trusted
 issuer remain separate work. See
 `docs/decisions/2026-10-26_metered-terminal-reports-and-durable-settlement.md`.
 
@@ -267,13 +267,13 @@ it retains the possible consumption rather than erasing it.
 
 Channel7 introduced known-failure receipts bound to their own server-issued
 physical command/reservation, settling unknown dimensions at the held amount
-and emitting no thread answer. The current Rust worker emits channel8 receipts
-and journals each known terminal failure with its outgoing event atomically.
+and emitting no thread answer. The current Rust worker emits channel9 receipts
+with the unchanged counted8 payload and journals each known terminal failure with its outgoing event atomically.
 Recovered historical failures omit unmeasured usage rather than inventing it.
 Missing receipts keep the full allowance until authoritative settlement or
 explicit adjudication. The
 [node-channel chapter](node-channel.md#rust-worker8-and-saved-receipts) explains
-current8, saved7 replay and upgrade limits; its
+current9, saved8 replay and upgrade limits; its
 [known-failure section](node-channel.md#channel-7-known-failure-receipts) shows the
 compatible7 shape. SDK1 and explicit zero-charge adjudication remain distinct.
 Selected worker/HTTP-stub controls do not qualify the actual server/PG/accounting

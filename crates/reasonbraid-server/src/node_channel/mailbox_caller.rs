@@ -101,6 +101,9 @@ async fn mailbox_route_snapshot<'e>(
          CROSS JOIN route_clock
          WHERE n.node_id=$1 AND l.fencing_token=$2 AND l.lease_epoch=$3
            AND l.lease_expires_at>route_clock.at
+           AND l.handshake_channel_version=$4
+           AND l.handshake_lease_epoch=l.lease_epoch
+           AND l.handshake_token_sha256=sha256(convert_to(l.fencing_token, 'UTF8'))
            AND EXISTS(SELECT 1 FROM node_certificates c WHERE c.node_id=n.node_id
                       AND c.revoked_at IS NULL AND c.expires_at>route_clock.at)
            AND NOT EXISTS(SELECT 1 FROM card_imports ci WHERE ci.role_id=re.role_id)
@@ -108,7 +111,8 @@ async fn mailbox_route_snapshot<'e>(
     )
     .bind(node)
     .bind(token)
-    .bind(epoch);
+    .bind(epoch)
+    .bind(crate::mailbox::claim::PREPARED_CHANNEL_VERSION);
     let rows = tokio::time::timeout_at(
         tokio::time::Instant::from_std(deadline),
         query.fetch_all(executor),

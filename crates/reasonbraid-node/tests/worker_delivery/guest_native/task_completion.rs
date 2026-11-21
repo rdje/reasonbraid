@@ -141,7 +141,10 @@ async fn completion_case(case: &str) {
             .await
             .unwrap();
         assert_eq!(stub.events().len(), 1);
-        assert_eq!(stub.events()[0].channel_version, 8);
+        assert_eq!(
+            stub.events()[0].channel_version,
+            reasonbraid_node::CHANNEL_VERSION
+        );
         assert_eq!(stub.events()[0].payload, first.event().payload);
     } else {
         let expected_errors = result.errors().len();

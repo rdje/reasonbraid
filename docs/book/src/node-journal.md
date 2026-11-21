@@ -230,7 +230,7 @@ identity/body/count/disposition conflicts, reopen, conservative uncertain answer
 predispatch refusal and missing/corrupt report refusal. Fixed server acceptance
 receipts and bounded pending enumeration are described below; actual network
 handling, current session/policy/budget gates, process custody and full feature
-qualification remain separate. Current public8/7 transport is unchanged.
+qualification remain separate. Ordinary8 transport remains unchanged in the current9/8 window.
 
 ## Prepared mailbox report receipts and pending pages
 
@@ -289,7 +289,7 @@ loop {
 This cursor is correlation DATA, with no authority or execution-owner semantics.
 The page API bounds each read, not the total size of a caller's full traversal.
 Its coherent read transaction and saved context do not themselves permit a
-network send. Current public8/7 remains unchanged; the strict prepared9 client,
+network send. Ordinary8 remains unchanged in the current9/8 window; automatic Node integration,
 actual host completion/custody, protected policy, local root budgets, rollout and
 full qualification remain separately owned work.
 
@@ -305,8 +305,10 @@ is invoked by these methods.
 `Node::deliver_mailbox_report(command_id)` sends only an existing immutable
 journal report. The caller supplies no body, counts, event, disposition, tenant
 or recipient. The checked original command supplies scope and issuing node;
-another node refuses before network I/O. This is explicit prepared9 transport;
-its production route remains unmounted and ordinary8/7 behavior is unchanged.
+another node refuses before network I/O. This is explicit mailbox9 transport on an original signed9
+session. The
+production9/8 route is mounted; ordinary8 vocabulary is unchanged. Automatic
+controller/outbox integration remains separate.
 
 ```rust
 match node.deliver_mailbox_report(command_id).await? {
@@ -457,7 +459,7 @@ PEER-COLLAB.4.4.6.4.2.3.2.1 owns the underlying native-pipe custody controls.
 Child3 actual Native multi-Call verification remains pending after the complete
 aggregate implementation. Earlier composed Native results apply to their
 recorded worker inputs; these changed worker sources have no renewed Native
-qualification yet. Schema18/public8/7 and prepared9 activation are unchanged.
+qualification yet. Schema18 and ordinary8 remain unchanged; current9 admission is separately guarded.
 
 ## Prepared local mailbox budget ledger
 
@@ -526,7 +528,7 @@ terminal report, an accepted receipt or reported zeros supply no completion
 proof and earn no credit. The original known-completion path below can settle
 once after its native owners join. The actual never-hosted closure below can
 also settle proved unused work. Ordinary DATA reports, including reports
-saved before schema18, keep the full original hold and slot. Public8/7 stays
+saved before schema18, keep the full original hold and slot. Ordinary8 stays
 unchanged; rollout and full feature qualification remain separate.
 
 The selected SQLite control verifies full hold/root persistence, rollback after
@@ -725,7 +727,7 @@ credit; prior unknown retains its first report/full hold; fixed outbox retry and
 receipt-write failure preserve local accounting. No source changes were needed.
 This is single-Call synthetic evidence; broader9 remains deferred. See
 [the actual-host API](messages.md#record-a-never-started-attached-host) for the
-example and exact conditions. Schema18/public8/7 and central effects are unchanged.
+example and exact conditions. Schema18, ordinary8 and central effects are unchanged.
 
 ## Prepared local mailbox boundary records
 
@@ -788,7 +790,7 @@ observed after acquisition. Another wait crosses a frozen local cut while a
 newer policy widens its own window; the original cut still refuses the marker.
 These are local data-gate results, with no provider, Node/session/host proof or
 actual commit-fault qualification. Those remain separate implementation/full
-verification owners. Schema15 and public8/7 are unchanged.
+verification owners. Schema15 and ordinary8 are unchanged.
 
 ## Checked cached-admission metadata
 
@@ -833,7 +835,7 @@ one original emission succeeds.
 ```rust
 journal.record_outgoing_event(event_id, operation_id, &payload, now).await?;
 let saved = journal.outgoing_event(event_id).await?;
-assert_eq!(saved.channel_version, Some(8)); // current writer
+assert_eq!(saved.channel_version, Some(9)); // current Rust writer
 let replay = journal.record_outgoing_event(event_id, operation_id, &payload, later).await?;
 assert!(replay.already_known);
 assert_eq!(journal.outgoing_event(event_id).await?, saved);
@@ -907,10 +909,9 @@ the work as unused. Server-known receipts can
 still be acknowledged by reconciliation as described above. Retired-version
 receipts must drain before the server advances its compatibility window; a
 newer server cannot be assumed to serve them. Actual old-binary/rollback
-qualification remains required before live rollout. The current Rust node speaks8
-and replays saved7 receipts. Any pending6 receipts must drain with their original
-compatible writer before moving that writer to8; they cannot be upgraded by
-editing their context. SDK1 is unchanged.
+qualification remains required before live rollout. The current Rust node speaks9 and replays saved8 receipts unchanged. Pending7
+receipts must drain with their original compatible writer during8/7 before the
+server moves to9/8; they cannot be upgraded by editing their context. SDK1 is unchanged.
 
 ### Upgrade the independent Python writer
 
@@ -919,7 +920,7 @@ not a Rust SQLite journal and `rb-journal` does not inspect it. New8 report entr
 save explicit delivery context. Older pending entries without that field stay
 unknown; their body or the newly installed writer cannot identify their version.
 
-While the server still serves8/7, quiesce new work and retain the original7
+Before advancing an8/7 server to9/8, quiesce new work and retain the original7
 writer and a recoverable state-directory backup. Let that writer deliver its
 already-started reports, stop it and inspect its actual state again. For example,
 this read-only count prints no report bodies, certificate or key material:
@@ -1551,7 +1552,7 @@ settle a legitimately held local allowance once **after** the durable commit.
 No ledger mutation or network send happens in this storage method.
 
 **A compatible counted8 publisher is required.** The current Rust publisher
-speaks8 and can deliver an explicit8 pending receipt. The ordinary worker does
+speaks9 and can deliver an explicit8 pending receipt unchanged. The ordinary worker does
 not call this prepared API or activate host execution. Actual issuer admission,
 aggregate conservation and real producer cleanup remain separate gates. Neither scope data nor a finalization
 record authenticates a provider receipt or grants a fresh dispatch.
@@ -1559,7 +1560,7 @@ record authenticates a provider receipt or grants a fresh dispatch.
 The selected SQLite control exercises success/failure, concurrent exact replay,
 conflicts, collision rollback, unknown then late proof, missing measurements,
 text/range refusals and reopen. It runs no real server/HTTP/PG/provider. Actual
-8/7 publication, old-binary/rollback and issuer/custody qualification remain in
+9/8 rollout, old-binary/rollback and issuer/custody qualification remain in
 the later integration batch. See
 `docs/decisions/2026-10-26_counted-host-terminal-receipts.md`.
 

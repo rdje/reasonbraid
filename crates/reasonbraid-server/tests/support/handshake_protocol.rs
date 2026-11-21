@@ -1,5 +1,5 @@
 //! Controlled reply mismatch through the real Node client. This endpoint does
-//! not verify certificates; the adjacent signed8/7 PostgreSQL test owns that proof.
+//! not verify certificates; the adjacent signed9/8 PostgreSQL test owns that proof.
 use axum::{routing::post, Json, Router};
 use reasonbraid_node::{ChannelVersionRange, HandshakeRequest, HandshakeResponse, NodeChannel};
 use std::{

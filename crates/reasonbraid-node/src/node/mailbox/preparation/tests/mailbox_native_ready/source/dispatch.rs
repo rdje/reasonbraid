@@ -271,7 +271,7 @@ async fn cancel_before_native_write(
     // Cancellation is not a stop or non-delivery proof. This subsequent
     // fixture revocation drives a known native failure while nobody awaits it.
     node.channel()
-        .install_lease_for_test("controlled-lost-observer-token".into(), 8);
+        .install_mailbox_lease_for_test("controlled-lost-observer-token".into(), 8);
     let proceeded = proceed.send(());
     let after_entered = tokio::time::timeout(Duration::from_secs(2), async move {
         while after_wait.try_recv().is_err() {
@@ -280,7 +280,8 @@ async fn cancel_before_native_write(
     })
     .await;
     let first = consumer.source_dispatch_failure();
-    node.channel().install_lease_for_test(TOKEN.into(), 7);
+    node.channel()
+        .install_mailbox_lease_for_test(TOKEN.into(), 7);
     let inspected = match consumer.check_source_dispatch().await {
         Err(MailboxHostError::SourceDispatchFailed(cause)) => Some(cause),
         _ => None,
@@ -352,10 +353,13 @@ async fn replace_after_native_registration(
     let no_failure_before_replacement = consumer.source_dispatch_failure().is_none();
     if registered {
         if case == ExecutionCase::SourceDispatchNativePair {
-            node.channel()
-                .install_lease_for_test("controlled-native-source-replacement-token".into(), 7);
+            node.channel().install_mailbox_lease_for_test(
+                "controlled-native-source-replacement-token".into(),
+                7,
+            );
         } else {
-            node.channel().install_lease_for_test(TOKEN.into(), 8);
+            node.channel()
+                .install_mailbox_lease_for_test(TOKEN.into(), 8);
         }
     }
     // Always release and consume the actual writer before asserting a missed
@@ -568,7 +572,7 @@ pub(super) async fn run(
             context
                 .node
                 .channel()
-                .install_lease_for_test(TOKEN.into(), 7);
+                .install_mailbox_lease_for_test(TOKEN.into(), 7);
             println!("mailbox original native-write first cause: actual inner SessionChanged retained as native PermissionDenied after accepted StartChecked; restoring fixture lease cannot replace first error or spent claim; case={case:?}");
         } else if matches!(
             case,
@@ -584,7 +588,7 @@ pub(super) async fn run(
             context
                 .node
                 .channel()
-                .install_lease_for_test(TOKEN.into(), 7);
+                .install_mailbox_lease_for_test(TOKEN.into(), 7);
             println!("mailbox original captured-pair fence witness: actual fresh HTTP response rejected as SessionChanged after original token/epoch replacement, no accepted metadata/native writer/Dispatch; restoring fixture lease cannot replace same first cause or spent claim; case={case:?}");
         } else {
             assert!(matches!(&*first, MailboxHostError::Budget(_)));

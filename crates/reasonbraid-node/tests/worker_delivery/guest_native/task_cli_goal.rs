@@ -161,7 +161,7 @@ async fn task_cli_original_goal_is_durable_before_subsequent_local_refusal() {
     let events = stub.events();
     assert_eq!(events.len(), 1);
     assert_eq!(events[0].operation_id, operation);
-    assert_eq!(events[0].channel_version, 8);
+    assert_eq!(events[0].channel_version, reasonbraid_node::CHANNEL_VERSION);
     assert_eq!(
         events[0].payload["content"],
         "reasonbraid synthetic startup response"
@@ -334,7 +334,10 @@ async fn task_cli_two_original_tasks_have_distinct_correlated_answers() {
             .filter(|event| &event.operation_id == operation)
             .collect();
         assert_eq!(delivered.len(), 1);
-        assert_eq!(delivered[0].channel_version, 8);
+        assert_eq!(
+            delivered[0].channel_version,
+            reasonbraid_node::CHANNEL_VERSION
+        );
         assert_eq!(delivered[0].payload["content"], answer);
         let attempts = node
             .journal()

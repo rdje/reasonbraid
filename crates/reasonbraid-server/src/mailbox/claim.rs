@@ -18,9 +18,9 @@ use std::fmt;
 // Distinct from recruitment's 0x5EC5/0x5EC6 two-key classes. Hash collisions
 // only serialize unrelated request IDs; they never match a stored request.
 pub(crate) const CLAIM_LOCK_CLASS: i32 = 0x4D4243;
-// Prepared DATA context, not acceptance of channel9 network requests. The
-// actual channel remains8/7 until PEER-COLLAB.4.4.7 performs its rollout.
-pub(in crate::mailbox) const PREPARED_CHANNEL_VERSION: i64 = 9;
+// Mailbox format9 is DATA, never authentication or current authority.
+// Actual caller guards verify the original signed9 token/epoch binding.
+pub(crate) const PREPARED_CHANNEL_VERSION: i64 = 9;
 
 pub(crate) mod delivery;
 pub(crate) mod first;

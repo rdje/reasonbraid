@@ -1,4 +1,4 @@
-//! Prepared response contracts derived from the actual server serializers.
+//! Channel9 response contracts derived from the actual server serializers.
 use super::*;
 use crate::mailbox::transport::codec;
 use schemars::{generate::SchemaSettings, JsonSchema, Schema};
@@ -21,7 +21,7 @@ fn response<T: JsonSchema>(description: &str, maximum: usize) -> Schema {
     schema
 }
 
-fn original_schema() -> Schema {
+pub(in crate::mailbox::transport) fn original_schema() -> Schema {
     let mut schema = response::<codec::Original>(
         "Original channel9 mailbox command DATA with request correlation. Parsing or copying it proves no original receive, current permission or execution custody. Runtime bounds the encoded frame and validates command relationships independently.",
         codec::MAX_ORIGINAL_JSON_BYTES,
@@ -41,7 +41,7 @@ fn original_schema() -> Schema {
     schema
 }
 
-fn metadata_schema() -> Schema {
+pub(in crate::mailbox::transport) fn metadata_schema() -> Schema {
     let mut schema = response::<Frame>(
         "Body-free channel9 mailbox result DATA. Nullable history slots are explicit; omitted usage counts remain unknown. Schema and runtime data checks establish no current permission, original custody, accounting authority or stored-history proof. Chronology and cross-field state relationships require the independent bounded reader and actual guarded service.",
         MAX_JSON_BYTES,

@@ -5,13 +5,19 @@
 //! host claim, nonce, expiry — §16.2), then the node consumes it at
 //! `/v1/nodes/enroll`. The token is the credential; the server lands the host and
 //! node rows in the 0007/0008 identity tables, issues the workload certificate
-//! (ADR-007), and audits every attempt. Current channel version 8 and served
-//! version 7 both require an explicit version and carry no legacy secret.
+//! (ADR-007), and audits every attempt. Current channel version9 and served
+//! version8 both require an explicit version and carry no legacy secret.
 //! `the_enrolment_serves_one_version_back` covers both vocabularies, incompatible
 //! versions and legacy-key removal. These tests skip without `DATABASE_URL`.
 
+#[path = "../src/node_channel/schema_history/v8.rs"]
+mod channel_8_schema_source;
+#[expect(
+    dead_code,
+    reason = "preserved8 uses only prior envelopes and work item"
+)]
 #[path = "../src/node_channel/schema_history/v7.rs"]
-mod channel_7_schema_source;
+mod v7;
 
 #[path = "support/mod.rs"]
 mod pg_test_support;
@@ -306,12 +312,12 @@ async fn node_key(pool: &PgPool, node_id: &str) -> Option<(String, String)> {
         .expect("read node_keys")
 }
 
-/// ADR-036's enrollment window: current version 8 and previous version 7 both
+/// ADR-036's enrollment window: current version9 and previous version8 both
 /// require `channel_version`, accept extensions and refuse `key_secret` before
 /// consuming the token. The same token then enrolls successfully. Both supported
 /// replacements remove a lost machine's legacy key; retired/unversioned and
 /// future versions remain incompatible. Both supported replies remain within
-/// version 7's frozen enrollment response vocabulary.
+/// version8's preserved enrollment response vocabulary.
 #[tokio::test]
 async fn the_enrolment_serves_one_version_back() {
     let _guard = enroll_guard().await;
@@ -320,14 +326,14 @@ async fn the_enrolment_serves_one_version_back() {
     let base = server.base();
     let client = reqwest::Client::new();
     let (tenant, alice) = bootstrap_admin(&client, &base).await;
-    let (_, frozen) = channel_7_schema_source::schemas()
+    let (_, frozen) = channel_8_schema_source::schemas()
         .into_iter()
         .find(|(name, _)| *name == "enroll-response")
         .unwrap();
     let frozen = serde_json::to_value(frozen).unwrap();
     for (version, node_id) in [
-        (7, "nod_00000000-0000-7000-8000-000000000751"),
-        (8, "nod_00000000-0000-7000-8000-000000000852"),
+        (8, "nod_00000000-0000-7000-8000-000000000751"),
+        (9, "nod_00000000-0000-7000-8000-000000000852"),
     ] {
         let token = issue_token(
             &client,
@@ -355,8 +361,8 @@ async fn the_enrolment_serves_one_version_back() {
             (json!({}), 400, "protocol_incompatible"),
             (json!({"key_secret":"s"}), 400, "protocol_incompatible"),
             (json!({"channel_version":5}), 400, "protocol_incompatible"),
-            (json!({"channel_version":6}), 400, "protocol_incompatible"),
-            (json!({"channel_version":9}), 400, "protocol_incompatible"),
+            (json!({"channel_version":7}), 400, "protocol_incompatible"),
+            (json!({"channel_version":10}), 400, "protocol_incompatible"),
         ] {
             let (got, refused) = enrol(fields).await;
             assert_eq!(
@@ -404,6 +410,8 @@ async fn the_enrolment_serves_one_version_back() {
             "the lost secret is removed"
         );
     }
+    server._handle.abort();
+    assert!(server._handle.await.unwrap_err().is_cancelled());
 }
 
 /// The current node client enrolls through its own public API, and successful

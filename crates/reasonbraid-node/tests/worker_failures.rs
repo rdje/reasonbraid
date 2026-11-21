@@ -280,7 +280,7 @@ async fn known_failure_delivers_one_strict_receipt_without_retrying_the_provider
         );
         let events = stub.events();
         assert_eq!(events.len(), 1);
-        assert_eq!(reasonbraid_node::CHANNEL_VERSION, 8);
+        assert_eq!(reasonbraid_node::CHANNEL_VERSION, 9);
         let reasonbraid_core::WorkReportV8::WorkFailed(failure) =
             serde_json::from_value(events[0].payload.clone()).unwrap()
         else {

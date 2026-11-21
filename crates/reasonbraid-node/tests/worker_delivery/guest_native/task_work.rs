@@ -135,7 +135,10 @@ async fn bound_native_task_work_owns_original_admission_execution_and_host_finis
     .await
     .unwrap();
     assert_eq!(stub.events().len(), 1);
-    assert_eq!(stub.events()[0].channel_version, 8);
+    assert_eq!(
+        stub.events()[0].channel_version,
+        reasonbraid_node::CHANNEL_VERSION
+    );
     assert_eq!(stub.events()[0].payload, receipt.event().payload);
     drop(listener);
 }
@@ -585,7 +588,10 @@ async fn task_worker_original_goal_has_one_attempt_terminal_and_delivery() {
     assert_eq!(attempts.len(), 1);
     assert_eq!(attempts[0].status, "completed");
     assert_eq!(stub.events().len(), 1);
-    assert_eq!(stub.events()[0].channel_version, 8);
+    assert_eq!(
+        stub.events()[0].channel_version,
+        reasonbraid_node::CHANNEL_VERSION
+    );
     assert_eq!(
         stub.events()[0].payload["content"],
         "reasonbraid synthetic startup response"

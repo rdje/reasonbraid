@@ -41,7 +41,8 @@ async fn open(path: &std::path::Path, url: &str, id: NodeId) -> Node {
     )
     .await
     .unwrap();
-    node.channel().install_lease_for_test(TOKEN.into(), 7);
+    node.channel()
+        .install_mailbox_lease_for_test(TOKEN.into(), 7);
     *node.state.write().await = NodeState::Schedulable;
     let now = Utc::now();
     node.journal()

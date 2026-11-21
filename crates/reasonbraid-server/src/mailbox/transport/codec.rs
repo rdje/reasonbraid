@@ -218,4 +218,4 @@ impl std::error::Error for Error {}
 mod tests;
 
 #[cfg(test)]
-mod request_schema;
+pub(super) mod request_schema;

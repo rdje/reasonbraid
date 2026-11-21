@@ -256,4 +256,4 @@ pub(super) fn encode(result: ResultData) -> Result<Vec<u8>, super::Error> {
 pub(crate) mod tests;
 
 #[cfg(test)]
-mod response_schema;
+pub(super) mod response_schema;

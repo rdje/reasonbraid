@@ -82,14 +82,15 @@ mod schema_history;
 /// and the handshake's required `nonce` (`SIGNOFF-REPAIR.4.2.2`), which ADR-036
 /// rules part of version 5 as shipped; 6 the `extensions` slot and the served
 /// range (`PHASE-8.6.4.4`, ADR-036); 7 adds known-failure reports and drops the
-/// four legacy ignored work-report fields;8 adds independent measured calls.
-pub const CHANNEL_VERSION: u32 = 8;
+/// four legacy ignored work-report fields;8 adds independent measured calls;
+/// 9 adds the separate signed-session mailbox vocabulary.
+pub const CHANNEL_VERSION: u32 = 9;
 
 /// The previous channel version, which this server still serves (ADR-036's
-/// window): version7 keeps its strict known-failure and success vocabulary,
-/// extension/range/enrollment fields and legacy one-call accounting semantics.
+/// window): version8 keeps its exact counted work-report vocabulary and
+/// extension/range/enrollment fields, without mailbox fields or commands.
 /// Other versions are `protocol_incompatible`.
-pub const PREVIOUS_CHANNEL_VERSION: u32 = 7;
+pub const PREVIOUS_CHANNEL_VERSION: u32 = 8;
 
 /// The dev-profile lease TTL: a heartbeat renews a LIVE lease by this much. 60 s
 /// gives the demo's 15 s heartbeat cadence a 4× margin; a process that stops
@@ -2513,7 +2514,8 @@ pub fn node_router_with_ca_set(pool: PgPool, cas: Arc<crate::ca::CaSet>) -> Rout
         .route("/v1/nodes/presence", get(presence))
         .route("/v1/nodes/enroll", post(enroll))
         .route("/v1/nodes/rotate", post(rotate))
-        .with_state(state)
+        .with_state(state.clone())
+        .merge(crate::mailbox::transport::http::prepared_router(state))
 }
 
 /// ADR-036's window on the node channel (`PHASE-8.6.4.4`): the current version
@@ -3639,6 +3641,14 @@ mod published_schemas {
 
     /// Each current message name and the schema its wire type generates now.
     pub(super) fn messages() -> Vec<(&'static str, Schema)> {
+        ordinary_messages()
+            .into_iter()
+            .chain(crate::mailbox::transport::schemas())
+            .collect()
+    }
+
+    /// Both served versions retain these exact ordinary envelopes.
+    pub(super) fn ordinary_messages() -> Vec<(&'static str, Schema)> {
         vec![
             ("enroll-request", schema_for!(NodeEnrollRequest)),
             ("enroll-response", schema_for!(NodeEnrollResponse)),
@@ -3663,7 +3673,7 @@ mod published_schemas {
     /// a command or an event may carry something else; these say what the work
     /// payloads are. They were published without a channel version change, so
     /// version 5 has no frozen copy. Previous publications stay frozen;
-    /// current8 adds independently measured calls to the strict7 vocabulary.
+    /// current9 retains version8's independently measured calls unchanged.
     pub(super) fn payloads() -> Vec<(&'static str, Schema)> {
         vec![
             ("work-item", schema_for!(reasonbraid_core::WorkItem)),
@@ -3823,7 +3833,7 @@ mod published_schemas {
 
     #[test]
     fn version_8_preserves_version_7_envelopes_and_frozen_payloads() {
-        let current = messages();
+        let current = schema_history::v8::messages();
         let previous = frozen_version_7();
         assert_eq!(
             current.iter().map(|(name, _)| *name).collect::<Vec<_>>(),

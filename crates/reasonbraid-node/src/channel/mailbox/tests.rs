@@ -87,7 +87,7 @@ impl Fixture {
                 request: Duration::from_secs(1),
             },
         );
-        channel.install_lease_for_test(TOKEN.into(), 7);
+        channel.install_mailbox_lease_for_test(TOKEN.into(), 7);
         let shared = channel.clone();
         let (stop_tx, stop_rx) = tokio::sync::oneshot::channel();
         let server = tokio::spawn(async move {
@@ -102,7 +102,7 @@ impl Fixture {
             match change {
                 LeaseChange::None => (),
                 LeaseChange::Pair => {
-                    shared.install_lease_for_test("controlled-new-token".into(), 8)
+                    shared.install_mailbox_lease_for_test("controlled-new-token".into(), 8)
                 }
                 // Controlled private-state drift, not a real signed exchange.
                 LeaseChange::Protocol => {
@@ -134,7 +134,7 @@ impl Fixture {
             assert!(receive.was_received_by(&channel.clone().with_timeouts(channel.timeouts())));
             for origin in [&url, "http://127.0.0.1:1"] {
                 let independent = NodeChannel::for_enrollment(origin, self.node.to_string());
-                independent.install_lease_for_test(TOKEN.into(), 7);
+                independent.install_mailbox_lease_for_test(TOKEN.into(), 7);
                 assert!(!receive.was_received_by(&independent));
             }
         }
@@ -436,7 +436,7 @@ async fn prepared_exchange_bounds_actual_http_and_only_creates_original_after_fi
         "http://127.0.0.1:1#fragment",
     ] {
         let channel = NodeChannel::for_enrollment(base, f.node.to_string());
-        channel.install_lease_for_test(TOKEN.into(), 7);
+        channel.install_mailbox_lease_for_test(TOKEN.into(), 7);
         assert_eq!(
             channel
                 .prepared_mailbox_exchange(f.claim(), f.tenant, f.role)
@@ -469,7 +469,7 @@ async fn captured_request_keeps_one_actual_pair_across_wait_and_refuses_changed_
         channel.prepare_mailbox_exchange(f.claim(), f.tenant, f.role),
         Err(MailboxExchangeError::NotAuthenticated)
     ));
-    channel.install_lease_for_test(TOKEN.into(), 7);
+    channel.install_mailbox_lease_for_test(TOKEN.into(), 7);
     let capture = channel
         .prepare_mailbox_exchange(f.claim(), f.tenant, f.role)
         .unwrap();
@@ -490,7 +490,7 @@ async fn captured_request_keeps_one_actual_pair_across_wait_and_refuses_changed_
             .is_err(),
         "capture opened transport before consuming send"
     );
-    channel.install_lease_for_test("controlled-new-token".into(), 7);
+    channel.install_mailbox_lease_for_test("controlled-new-token".into(), 7);
     assert_eq!(
         channel
             .send_prepared_mailbox_exchange(capture)
@@ -503,11 +503,11 @@ async fn captured_request_keeps_one_actual_pair_across_wait_and_refuses_changed_
             .await
             .is_err()
     );
-    channel.install_lease_for_test(TOKEN.into(), 7);
+    channel.install_mailbox_lease_for_test(TOKEN.into(), 7);
     let capture = channel
         .prepare_mailbox_exchange(f.claim(), f.tenant, f.role)
         .unwrap();
-    channel.install_lease_for_test(TOKEN.into(), 8);
+    channel.install_mailbox_lease_for_test(TOKEN.into(), 8);
     assert_eq!(
         channel
             .send_prepared_mailbox_exchange(capture)
@@ -520,12 +520,12 @@ async fn captured_request_keeps_one_actual_pair_across_wait_and_refuses_changed_
             .await
             .is_err()
     );
-    channel.install_lease_for_test(TOKEN.into(), 7);
+    channel.install_mailbox_lease_for_test(TOKEN.into(), 7);
     let capture = channel
         .prepare_mailbox_exchange(f.claim(), f.tenant, f.role)
         .unwrap();
     let independent = NodeChannel::for_enrollment(&origin, f.node.to_string());
-    independent.install_lease_for_test(TOKEN.into(), 7);
+    independent.install_mailbox_lease_for_test(TOKEN.into(), 7);
     assert_eq!(
         independent
             .send_prepared_mailbox_exchange(capture)
@@ -581,7 +581,7 @@ async fn captured_request_keeps_one_actual_pair_across_wait_and_refuses_changed_
 fn original_prepared_mailbox_pair_pin_rechecks_same_epoch_token_after_waits() {
     let fixture = Fixture::new();
     let channel = NodeChannel::for_enrollment("http://127.0.0.1:1", fixture.node.to_string());
-    channel.install_lease_for_test(TOKEN.into(), 7);
+    channel.install_mailbox_lease_for_test(TOKEN.into(), 7);
     let capture = channel
         .prepare_mailbox_exchange(fixture.receipt(), fixture.tenant, fixture.role)
         .unwrap();
@@ -589,7 +589,7 @@ fn original_prepared_mailbox_pair_pin_rechecks_same_epoch_token_after_waits() {
     let pin = capture.lease_pin();
     drop(capture);
     pin.check_current().unwrap();
-    channel.install_lease_for_test("controlled-replacement-mailbox-token".into(), 7);
+    channel.install_mailbox_lease_for_test("controlled-replacement-mailbox-token".into(), 7);
     let current = channel
         .prepare_mailbox_exchange(fixture.receipt(), fixture.tenant, fixture.role)
         .unwrap();
@@ -602,7 +602,7 @@ fn original_prepared_mailbox_pair_pin_rechecks_same_epoch_token_after_waits() {
         pin.check_current(),
         Err(MailboxExchangeError::SessionChanged)
     ));
-    channel.install_lease_for_test(TOKEN.into(), 8);
+    channel.install_mailbox_lease_for_test(TOKEN.into(), 8);
     assert!(matches!(
         pin.check_current(),
         Err(MailboxExchangeError::SessionChanged)
@@ -616,13 +616,36 @@ async fn original_protocol_capture_fences_send_response_and_retained_pin() {
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let origin = format!("http://{}", listener.local_addr().unwrap());
     let channel = NodeChannel::for_enrollment(origin, f.node.to_string());
-    channel.install_lease_for_test(TOKEN.into(), 7);
+    // Neither unknown fixture metadata nor a signed8 context becomes9 merely
+    // because this client knows the new request body. No socket may open.
+    for version in [None, Some(8)] {
+        channel.install_lease_for_test(TOKEN.into(), 7);
+        channel
+            .lease
+            .lock()
+            .unwrap()
+            .as_mut()
+            .unwrap()
+            .handshake_version = version;
+        assert_eq!(
+            channel
+                .prepare_mailbox_exchange(f.claim(), f.tenant, f.role)
+                .unwrap_err(),
+            MailboxExchangeError::RequiresChannel9
+        );
+    }
+    assert!(
+        tokio::time::timeout(Duration::from_millis(50), listener.accept())
+            .await
+            .is_err()
+    );
+    channel.install_mailbox_lease_for_test(TOKEN.into(), 7);
     let capture = channel
         .prepare_mailbox_exchange(f.claim(), f.tenant, f.role)
         .unwrap();
     let pin = capture.lease_pin();
     let data = capture.context_data();
-    assert_eq!(capture.handshake_channel_version_data(), None);
+    assert_eq!(capture.handshake_channel_version_data(), Some(9));
     pin.check_current().unwrap();
     // A controlled metadata-only mutation leaves the visible original pair
     // untouched. Neither copied DATA nor a later snapshot can amend capture.
@@ -633,7 +656,7 @@ async fn original_protocol_capture_fences_send_response_and_retained_pin() {
         .as_mut()
         .unwrap()
         .handshake_version = Some(8);
-    assert_eq!(capture.handshake_channel_version_data(), None);
+    assert_eq!(capture.handshake_channel_version_data(), Some(9));
     assert_eq!(capture.context_data(), data);
     assert_eq!(
         pin.check_current(),

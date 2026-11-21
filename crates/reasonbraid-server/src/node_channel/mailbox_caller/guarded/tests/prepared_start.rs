@@ -1,4 +1,4 @@
-//! Actual signed private HTTP check; no original Node/host producer is enabled.
+//! Actual production signed9 HTTP check; no original Node/host producer is enabled.
 use super::factory_replay::unchanged;
 use super::offer_reader::Session;
 use super::transport_receipt::{held, offer, policy};
@@ -32,7 +32,7 @@ pub(super) async fn response(client: &reqwest::Client, url: &str, value: &Value)
 }
 
 #[tokio::test]
-async fn private_start_check_is_strict_scoped_body_free_and_not_publicly_mounted() {
+async fn production_start_check_is_strict_scoped_and_body_free() {
     metadata::tests::check_bound();
     let Some(pool) = pg_test_support::pool().await else {
         return;
@@ -103,23 +103,10 @@ async fn private_start_check_is_strict_scoped_body_free_and_not_publicly_mounted
         .unwrap();
     policy(&client, &base, tenant, role, owner, None, until).await;
     let original = offer(&session, &client, &base, sender, "start-http-original").await;
-    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-    let url = format!("http://{}{}", listener.local_addr().unwrap(), http::PATH);
-    let router = http::prepared_router(state);
-    let prepared = tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
+    let url = format!("{base}{}", http::PATH);
     let request = envelope(&session, original.command_id);
     let before = unchanged(&pool, tenant).await;
     let amount = held(&pool, tenant).await;
-    assert_eq!(
-        client
-            .post(format!("{base}{}", http::PATH))
-            .json(&request)
-            .send()
-            .await
-            .unwrap()
-            .status(),
-        404
-    );
     let (status, value) = response(&client, &url, &request).await;
     assert_eq!(status, 200);
     assert_eq!(value["channel_version"], 9);
@@ -254,11 +241,9 @@ async fn private_start_check_is_strict_scoped_body_free_and_not_publicly_mounted
     );
     assert_eq!(unchanged(&pool, tenant).await, after_policy);
     assert!(serde_json::to_vec(&request).unwrap().len() <= codec::MAX_REQUEST_JSON_BYTES);
-    println!("private check_start HTTP witness: unchanged public404, actual signed caller exact scoped/time/audit metadata only; strict selectors/duplicate/wrong-ID reject, bad/fenced credential401, actual Send revocation denied, policy replacement refuses across current lease; fixed request{}/metadata22528 caps and independent shape witnesses; domain/held unchanged; no Node/host owner/provider/production9/full qualification",codec::MAX_REQUEST_JSON_BYTES);
+    println!("production check_start HTTP witness: actual signed9 caller exact scoped/time/audit metadata only; strict selectors/duplicate/wrong-ID reject, bad/fenced credential401, actual Send revocation denied, policy replacement refuses across current lease; fixed request{}/metadata22528 caps and independent shape witnesses; domain/held unchanged; no Node/host owner/provider/full qualification",codec::MAX_REQUEST_JSON_BYTES);
     drop(channel);
-    prepared.abort();
     server.abort();
-    assert!(prepared.await.unwrap_err().is_cancelled());
     assert!(server.await.unwrap_err().is_cancelled());
     pool.close().await;
 }

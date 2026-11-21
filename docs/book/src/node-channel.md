@@ -31,13 +31,15 @@ POST /v1/nodes/poll        the live delivery tail after a cursor
 POST /v1/nodes/heartbeat   lease renewal
 GET  /v1/nodes/presence    observable online/offline state
 POST /v1/nodes/enroll      the one-time-token enrollment (`.1.2.1`)
+POST /v1/nodes/mailbox     the separate signed9 mailbox vocabulary
 ```
 
-Current channel requests carry a `channel_version` (protocol **8**). Typed
+Current channel requests carry a `channel_version` (protocol **9**). Typed
 request readers reject unknown fields, so a forged authoritative field or a
 misspelling fails loudly. Current Rust enrollment and rotation replies also enforce
 the strict core; their frozen historical publications are described in the protocol guide.
-Version8 adds independently measured `usage.calls`. Version7 added known-failure
+Version9 adds the separate mailbox endpoint, requiring an original signed9 session.
+Ordinary reports retain version8's vocabulary unchanged. Version8 added independently measured `usage.calls`. Version7 added known-failure
 receipts and removed the four legacy ignored work-report fields. The history: version 6 added the `extensions` slot and the served range
 (below, `PHASE-8.6.4.4`); version 5 the lease epoch (`PHASE-2.2.2`) and the
 handshake's `nonce`; version 4 the cached-decision fields (`PHASE-2.1.5.2`);
@@ -47,60 +49,50 @@ version 2 the key-proof handshake, fencing-token leases and heartbeats
 
 ### Versions and compatibility
 
-The server implementation serves **8 and 7**, answering each request in its
-own version, as ADR-036 requires. Version7 keeps its strict success/failure
-reports, one-call legacy accounting, extension slot, range and enrollment
-vocabulary. Its sixteen message/payload schemas regenerate from preserved
-sources into ignored `crates/reasonbraid-server/schema/node-channel/7/`.
-Versions6 and5 remain historical contracts outside the served window.
+The server and Rust node use **9**, with **8** still served. Each ordinary
+response keeps its request's version. Version8 retains its exact strict counted
+success/failure reports, extensions, range and enrollment vocabulary. Its sixteen
+schemas regenerate from preserved sources into ignored
+`crates/reasonbraid-server/schema/node-channel/8/`. Versions7,6 and5 remain
+historical contracts outside the served window.
 
 - Both versions accept bounded `extensions`: at most16 namespaced keys, each at
-  most64 bytes, and4,096 bytes of compact JSON. Invalid slots get
+  most64 bytes, and4096 bytes of compact JSON. Invalid slots receive
   `400 invalid_extensions`. Extensions carry no authority and are outside the
   proof's signed bytes.
-- Both handshakes return `"serves": {"min": 7, "max": 8}`. Other versions get
-  `400 protocol_incompatible`, with that range in the message:
+- Both handshakes return `"serves": {"min": 8, "max": 9}`. Other versions receive
+  `400 protocol_incompatible`, with the range in the message:
 
   ```text
-  channel protocol version 6 is not supported; this server serves {"min": 7, "max": 8}
+  channel protocol version 7 is not supported; this server serves {"min": 8, "max": 9}
   ```
 
-- Enrollment at7 or8 carries an explicit version and no `key_secret`. A secret
-  is refused `422 invalid_command`. Unversioned enrollment still refers to
-  retired5 and receives the range refusal before its token is consumed.
-  A supported replacement removes the lost machine's stored legacy secret. The live
-  enrollment control exercises both7 and8, rejects retired6 and future9 without
-  consuming its token, then enrolls and replaces the node with no legacy key.
-  Both responses remain within version7's frozen enrollment vocabulary.
+- Enrollment at8 or9 carries an explicit version and no `key_secret`. A secret
+  is refused `422 invalid_command`. Unversioned enrollment refers to retired5
+  and receives the range refusal before its token is consumed.
+- POST `/v1/nodes/mailbox` accepts the separate bounded9 vocabulary. Its body9
+  does not upgrade a signed8 or unknown session: the current original token,
+  epoch and signed9 binding must all match. Version8 receives no mailbox fields
+  or commands, so messages for an8 node stay waiting.
 
-Before moving an existing7 server to8, advance any remaining6 nodes to7 during
-that existing window. Then upgrade the server before8 nodes. The Rust worker now speaks8; the
-independent Python node now also prepares8; drain its original7 pending reports
-before upgrading it, as described below. An8 node cannot talk to
-a7 server. The Rust upgrade does not enable the real host issuer or a new
-provider route. Native rollout qualification remains required before live use.
+Before moving an8 server to9, advance remaining7 nodes to8 and drain their
+original7 pending reports during the8/7 window. Upgrade the server first, then
+Rust nodes to9. A9 node cannot talk to an8-only server. Saved8 reports remain8
+and replay unchanged during9/8; saved7 or unknown receipts cannot be relabeled,
+dropped or resent as9. Server-known identities can still acknowledge without
+resend. See [event identity and delivery context](node-journal.md#event-identity-and-delivery-context).
+The independent Python writer remains8 and handles ordinary work only.
 
-The context-aware Rust component also requires unversioned pending receipts to
-drain with their original compatible writer before upgrading that component.
-New receipts save their version; supported replay uses it unchanged. Unknown
-provenance stops delivery and stays pending, while server-known identities can
-still be acknowledged. See [event identity and delivery context](node-journal.md#event-identity-and-delivery-context)
-for the operator sequence and refusal behavior. This is an implementation
-prerequisite; actual old-binary rollout remains in the later qualification batch.
-
-The focused publication check passes. Server type/runtime, HTTP/PG accounting,
-old-journal upgrade, rollback and actual8/7 controls remain in the later native
-batch before live use. Historical G8 evidence does not qualify this change.
-See `docs/decisions/2026-10-26_server-8-window-and-publication.md`.
-
-Planned mailbox handling adds a distinct channel9 vocabulary and separate
-role-bound ledger; it is not enabled by the current8/7 implementation. The
-[mailbox design](messages.md#budgeted-node-handling-design) describes its
-receipt/answer distinction, budgets and old-node rollout prerequisites.
-The [prepared request schema](protocol.md#prepared-channel9-mailbox-request)
-and [prepared response schemas](protocol.md#prepared-channel9-mailbox-responses)
-now have authored generators and focused controls. Actual signed9 session
-admission and coordinated publication remain pending before activation.
+The complete publication includes all three mailbox schemas, with the original
+sixteen ordinary8 contracts unchanged. Actual signed9/8 admission, the hand-built
+ordinary8 window and production mailbox controls are checked separately from
+actual old-binary rollout, rollback, TLS/issuer/provider qualification and full CI.
+Automatic controller/outbox worker integration, protected operator opt-in and the
+complete service conversation remain separate work. Merely installing9 enables
+no provider route or host issuer. See the
+[mailbox contract](messages.md#budgeted-node-handling-design),
+[request schema](protocol.md#prepared-channel9-mailbox-request) and
+[response schemas](protocol.md#prepared-channel9-mailbox-responses).
 
 ### Counted usage
 
@@ -126,9 +118,9 @@ the added field. Failure idempotency hashes retain the full typed body,
 including8 calls; own physical reservation selection and ordinary answer hashes
 remain unchanged. SDK1 is unchanged.
 
-The prepared channel9 ordinary-report decoder now selects the same strict
+The channel9 ordinary-report decoder selects the same strict
 `WorkReportV8` payload as8. Known-failure routing and targetless validation use
-that same version selection, so a future9 failure cannot silently become an
+that same version selection, so a9 failure cannot silently become an
 unbound generic event. Mailbox reports remain separate: an ordinary report
 carrying `mailbox_command`, `reservation_id` or `handling_authority` is refused.
 No extra field or message is added to8.
@@ -136,10 +128,10 @@ No extra field or message is added to8.
 Four selected release server unit controls pass for8/9 counted success/failure,
 full failure hashes, missing/invalid/zero/overrun counts, strict routing and
 unchanged6/7 legacy decoding. Their conservative-charge assertions use the
-actual dimension projection, not a PostgreSQL settlement. The public window
-remains8/7; this preparation adds no channel9 endpoint, emitter, saved-context
-rewrite or provider opt-in. Coherent9/8 publication, authenticated routing and
-actual window/billing/rollout qualification remain pending.
+actual dimension projection, not a PostgreSQL settlement. The public window is now9/8. Ordinary9 and8 share
+this exact counted payload;
+mailbox operations use their separate endpoint. These decoder checks do not
+qualify full billing, old-binary rollout or provider activation.
 Method and limits: `docs/decisions/2026-10-26_count-preserving-server-report-decoder.md`
 and `docs/decisions/2026-10-26_server-8-window-and-publication.md`.
 
@@ -154,8 +146,9 @@ the message it shows.
 `enroll-response`, `handshake-request`, `handshake-response`, `rotate-request`,
 `rotate-response`, `events-request`, `events-receipt`, `ack-request`,
 `ack-response`, `poll-request`, `poll-response`, `heartbeat-request` and
-`heartbeat-response`. They are generated from the types the server reads and
-writes. These current exports are ignored local files: generate all sixteen
+`heartbeat-response`, plus `mailbox-request`, `mailbox-original-response` and
+`mailbox-metadata-response`. They are generated from the types the server reads and
+writes. These current exports are ignored local files: generate all nineteen
 message/work schemas with the `write_node_channel_schemas` recipe in
 [the protocol guide](protocol.md#where-the-schemas-are). Tests compare current
 message vocabulary with the previous channel contract and check public
@@ -167,7 +160,7 @@ files. The preserved8 recipe also regenerates all sixteen under
 `crates/reasonbraid-server/schema/node-channel/8/`. Its authored sources share
 the frozen7 envelope/work-item declarations, retain8's two strict response
 boundaries and use the versioned counted core report. The selected controls
-compare every current8 schema's serialized bytes, keep strict reports and
+compare every ordinary9 schema's serialized bytes with preserved8, keep strict reports and
 independent zero/unknown counts, and execute the actual exporter:
 
 ```bash
@@ -176,18 +169,17 @@ python3 -B scripts/project_env.py cargo test --release --locked -j1 \
   -- --include-ignored --nocapture --test-threads=1
 ```
 
-All three controls pass and sixteen valid exports remain ignored/untracked.
-The server test binary compiles; four existing Node dead-code warnings remain
-owned before strict qualification. This is source/publication preparation for
-the next version, with no served-window change, old-binary/rollback proof,
-mailbox activation or renewed G8 claim.
+Current publication adds only the three strict mailbox schemas; preserved8
+stays sixteen schemas. All generated files remain ignored/untracked. Four known
+Node dead-code warnings remain owned before strict qualification. Focused
+publication and HTTP checks establish their named boundaries, without actual
+old-binary/rollback or renewed G8 qualification.
 
 The [current response contract](protocol.md#the-two-protocols) now
 forbids unknown core fields for enrollment and rotation too. Both Rust enrollment
 methods still return the original JSON value, after raw typed validation that
-refuses unknown/duplicate core fields and malformed required data. The current
-publication changes only the two root strictness flags; valid server bodies,
-core vocabulary and the8/7 window stay unchanged. Four focused actual HTTP
+refuses unknown/duplicate core fields and malformed required data. The earlier strict-core repair changed only the two root strictness flags; valid server bodies,
+ordinary8 vocabulary stays unchanged in the9/8 window. Four focused actual HTTP
 controls and the complete current-versus-frozen schema comparison pass; this
 is not full server/window qualification. Version7's messages and work payloads are
 regenerated into ignored `node-channel/7/` with the
@@ -267,7 +259,7 @@ the channel identity is the certificate.
 
    ```json
    {
-     "channel_version": 8,
+     "channel_version": 9,
      "token_id": "tok_…",
      "node_id": "rol_…",
      "host_claim": "host-a",
@@ -404,7 +396,7 @@ the channel identity is the certificate.
 
    ```json
    {
-     "channel_version": 8,
+     "channel_version": 9,
      "node_id": "rol_…",
      "last_acked_cursor": 3,
      "pending_operations": ["op_…"],
@@ -537,7 +529,7 @@ binary nor a previous session supplies a missing version. Older rows stay unknow
 | Stored context | Actual lease | Read result |
 | --- | --- | --- |
 | Signed8, matching token digest and epoch | Current and unexpired | `Some(8)` |
-| Signed7 metadata left by an older writer | Token or epoch has changed | `None` |
+| Stale signed9 metadata left by an older writer | Token or epoch has changed | `None` |
 | No recorded protocol, or expired lease | Any | `None` |
 
 This binding matters during rollback: an older writer can rotate its ordinary
@@ -549,8 +541,8 @@ or three nulls, while allowing old writers to leave stale metadata behind.
 The result is a metadata snapshot that can become stale immediately, not mailbox admission,
 binary attestation, a renewed credential or permission to contact a provider.
 Actual current session, authority, policy, budget and custody checks remain
-separate. Saved events also keep their own delivery context: a signed8 session
-can replay an original7 receipt during the8/7 window without relabeling it.
+separate. Saved events also keep their own delivery context: a signed9 session
+can replay an original8 receipt during the9/8 window without relabeling it.
 
 The Node client also retains the exact signed request version with the token
 and epoch installed by that successful exchange. It checks the reply's echoed
@@ -575,19 +567,13 @@ mailbox admission. Reading metadata cannot relabel a saved event or authorize
 execution.
 
 The selected `signed_handshake_protocol_is_bound_to_original_lease_pair` control
-passes through real signed8/7 Node/server HTTP handshakes and PostgreSQL,
-including exact Node version retention, refused9 preserving the signed7 context,
-unversioned issuance, independent token/epoch drift, expiry and incomplete-tuple
-refusal. The controlled wrong-version reply test also passes and gracefully
-joins its endpoint. The release target compiled first; those two controls then
-ran from Cargo's reported executable in the canonical supervised PostgreSQL
-fixture, passing in0.62s. Its server joined and the cluster stopped and was
-removed. Two directly affected Node lease-generation controls also pass.
-These client checks do not renew existing guest/action runtime qualifications.
-They are focused checks with seeded enrollment and a separately controlled
-wrong reply, not an actual old binary, rollback qualification, mailbox9 session
-admission or full-suite proof. Public8/7 and the unmounted production mailbox
-remain unchanged.
+uses real signed9/8 Node/server HTTP handshakes and PostgreSQL. It checks exact
+retention, refused10 preserving signed8, unknown issuance, independent token/epoch
+drift, expiry and incomplete-tuple refusal. Mailbox capture accepts9 and refuses8.
+The separately controlled wrong-version reply test retains its original8 request
+and proves a mismatched reply cannot install local state; it does not verify
+certificates. These are focused checks with seeded enrollment, not an actual old
+binary, rollback, TLS, issuer or full-suite qualification.
 
 ## Presence and leases
 
@@ -786,22 +772,23 @@ adapter dispatch; SDK1 itself is unchanged. For example:
 ```
 
 Known failure has measured calls/time after dispatch even when tokens are
-unknown. A recovered old failure has no measured usage: the new8 receipt omits
+unknown. A recovered old failure has no measured usage: the new9 receipt omits
 `usage` instead of inventing calls1 or0 from historical reason/timestamps.
 Unknown outcomes still create no success/failure receipt. Dead-letter reports
-keep their existing body and use8 delivery context; they do not settle consumption.
+keep their existing body and use9 delivery context; they do not settle consumption.
 
-Pending7 receipts are sent with their original saved7 body, operation, id and
-context. They are not converted to8. Both client and advertised peer windows
-must permit the saved version; no advertised range permits only current8.
-Pending6/unknown context cannot be relabeled or dropped. Drain them with the
+Pending8 receipts are sent with their original saved8 body, operation, id and
+context. They are not converted to9. Both client and advertised peer windows
+must permit the saved version; without an advertised range, only current9 is
+permitted. Pending7/unknown context cannot be relabeled or dropped. Drain them with the
 original compatible writer **before upgrading that writer/window**. Server-known
 receipts can still acknowledge without resend. See the journal's
 [upgrade procedure](node-journal.md#upgrade-with-unversioned-pending-events).
 
-The selected worker/HTTP-stub controls exercise direct/proven success/failure,
-measured zero and unknown tokens, recovered historical unknown usage, current8/
-saved7 sends and retired6/future/peer/unknown refusals. A stub does not qualify
+The original worker8 controls covered direct/proven success/failure and
+measured zero/unknown tokens. The current focused saved-context control checks
+current9 and unchanged saved8 sends, retained7/future/peer/unknown refusals and
+server-known acknowledgment without resend. The counted payload is unchanged. A stub does not qualify
 authentication, server/PG/accounting folds, an actual old binary or rollback.
 Those remain in the later native batch before live deployment. The prepared
 host receipt API can now use a compatible publisher, but trusted host admission,
@@ -813,8 +800,8 @@ producer cleanup and conservation remain separate gates. See
 `scripts/independent_node/node.py` now enrolls, handshakes, polls and creates new
 reports at8. It still answers with fixed text and calls no provider. Its success
 report omits `usage`, preserving unknown measured dimensions rather than
-inventing calls or tokens. This changes neither SDK1 nor the server's current8/7
-window, and does not add mailbox handling to this independent implementation.
+inventing calls or tokens. SDK1 is unchanged. This writer remains8 during the server's9/8 window and has
+no mailbox handling.
 
 Before each report's first HTTP send, its `state.json` operation stores the
 original event id, payload and `channel_version`. Both an answer and a give-up
@@ -917,8 +904,8 @@ already-authorized attempt's answer. Physical redelivery does not settle twice;
 a contradictory success for the same physical command conflicts.
 
 In the frozen historical channel 6 vocabulary this kind had no failure-settlement
-effect. The current live server serves 7–8 and refuses 6 with HTTP 400 and
-`protocol_incompatible` before accepting an event. Versions 7 and 8 both reject
+effect. The current server serves 8–9 and refuses7 (and6) with HTTP 400 and
+`protocol_incompatible` before accepting an event. Versions8 and9 both reject
 all four legacy fields. A rejected report preserves its hold and in-flight
 capacity; a valid correction can then complete the same physical command.
 R1214's focused native node-work target passes all 29 tests, including explicit
@@ -1575,7 +1562,7 @@ charged nowhere. The reservation settled is the one the **server** put on the
 work item, never an id the node's payload names. And the receipt now says so:
 
 ```json
-{ "channel_version": 8, "accepted": true,
+{ "channel_version": 9, "accepted": true,
   "refused": { "code": "unauthorized", "message": "authorization denied (…): …" } }
 ```
 

@@ -90,7 +90,7 @@ impl Context {
                 *self.node.state.write().await = NodeState::Schedulable;
                 self.node
                     .channel()
-                    .install_lease_for_test("changed-composed-start-token".into(), 7);
+                    .install_mailbox_lease_for_test("changed-composed-start-token".into(), 7);
                 assert!(
                     started.publication().check_local().await.is_err(),
                     "same-epoch token replacement cannot renew publication"

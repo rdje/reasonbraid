@@ -94,10 +94,7 @@ async fn uncertain_report_wire_archives_exact_data_without_reply_or_credit() {
 
     let first = offer(&session, &client, &base, sender, "uncertain-first").await;
     let known = offer(&session, &client, &base, sender, "uncertain-known-mode").await;
-    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-    let url = format!("http://{}{}", listener.local_addr().unwrap(), http::PATH);
-    let router = http::prepared_router(state);
-    let prepared = tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
+    let url = format!("{base}{}", http::PATH);
     // All current recipient H/S grants are revoked; bookkeeping needs current
     // original custody scope, not new publication or provider permissions.
     let revoked:Vec<(String,Value)>=sqlx::query_as("UPDATE authority_grants SET status='revoked' WHERE tenant_id=$1 AND subject_kind='role' AND subject_id=$2 AND status='active' AND (actions @> '[\"message_send\"]'::jsonb OR actions @> '[\"message_handle\"]'::jsonb) RETURNING grant_id,actions")
@@ -120,16 +117,6 @@ async fn uncertain_report_wire_archives_exact_data_without_reply_or_credit() {
     let event = EventId::new();
     let request = report(&session, "report_uncertain", event, &saved);
     assert!(serde_json::to_vec(&request).unwrap().len() <= codec::MAX_REQUEST_JSON_BYTES);
-    assert_eq!(
-        client
-            .post(format!("{base}{}", http::PATH))
-            .json(&request)
-            .send()
-            .await
-            .unwrap()
-            .status(),
-        404
-    );
     let before = unchanged(&pool, tenant).await;
     let amount = held(&pool, tenant).await;
     let (status, accepted) = response(&client, &url, &request).await;
@@ -328,11 +315,9 @@ async fn uncertain_report_wire_archives_exact_data_without_reply_or_credit() {
     )
     .await;
     assert_eq!(last["result"], replayed);
-    println!("uncertain wire witness: actual signed private report_uncertain archives exact full64KiB sixfold answer/zero counts under unknown/full-held with H/S revoked; no reply/quota/input ACK, strict unknown fields and changed event refuse; ordinary/new-lease replays preserve first receipt and unknown, actual later insert fault rolls back; known receipt cannot acknowledge uncertain mode; explicit Admin+Send/Handle-revoked correction publishes exact saved data without releasing original unknown; current public404, no Node/provider/host completion or production9/full qualification");
+    println!("uncertain wire witness: actual signed9 production report_uncertain archives exact full64KiB sixfold answer/zero counts under unknown/full-held with H/S revoked; no reply/quota/input ACK, strict unknown fields and changed event refuse; ordinary/new-lease replays preserve first receipt and unknown, actual later insert fault rolls back; known receipt cannot acknowledge uncertain mode; explicit Admin+Send/Handle-revoked correction publishes exact saved data without releasing original unknown; no Node/provider/host completion or full qualification");
     drop(channel);
-    prepared.abort();
     server.abort();
-    assert!(prepared.await.unwrap_err().is_cancelled());
     assert!(server.await.unwrap_err().is_cancelled());
     pool.close().await;
 }

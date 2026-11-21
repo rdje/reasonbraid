@@ -106,7 +106,8 @@ async fn closure_and_inspection_keep_live_intent_and_historical_uncertainty_sepa
     )
     .await
     .unwrap();
-    node.channel().install_lease_for_test(TOKEN.into(), 7);
+    node.channel()
+        .install_mailbox_lease_for_test(TOKEN.into(), 7);
     *node.state.write().await = NodeState::Schedulable;
     let now = Utc::now();
     node.journal()

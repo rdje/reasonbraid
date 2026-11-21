@@ -346,7 +346,7 @@ test's controlled boundary/grant configuration.
 This is the permission foundation for completion. The private original
 publication and terminal controllers below compose source hash, policy, depth,
 manual ACK, answer-key, settlement and receipt gates. Actual original host
-completion remains separate before activation. Public direct and explicit
+completion remains separate before automatic worker activation. Public direct and explicit
 delegated sends retain their existing permission and replay contracts.
 
 ### Prepared current authority before a producer
@@ -379,9 +379,9 @@ Copying or decoding them cannot construct Node or host custody, prove that an
 original producer is retained, or supply continuing authority. Node admission
 must combine actual current context with its private original owner and local
 budget/policy gates. The private `check_start` transport operation returns these
-same scoped data. The actual Node/host path remains separately owned; public
-channel8/7 is unchanged and mailbox production is not enabled. The focused control uses signed sessions and actual unchanged
-accounting waits, with no provider execution.
+same scoped data. The actual Node/host path remains separately owned; ordinary8 is unchanged. Mailbox9 now has a separately guarded production
+endpoint. The focused control uses signed sessions and actual accounting waits,
+with no provider execution.
 
 ### Gated original reply, quota and ACK
 
@@ -681,9 +681,10 @@ unknown even if all four reported counts are zero: the later state machine and
 ledger must retain its complete applicable hold. Known outcomes still require
 conservative handling of missing counts against the original reservation.
 
-These examples are prepared core data, not requests accepted by the current
-channel. Channel 8 thread reports remain unchanged and cannot parse as mailbox
-reports, or the reverse. Prepared finite limits and handling decisions are described below. The prepared complete command is described below. Encoded bounds are described below; authenticated runtime integration remains
+These examples are core DATA, not complete authenticated wire requests. They
+must be carried in the strict9 mailbox envelope with an actual signed9 session.
+Ordinary8 thread reports remain unchanged and cannot parse as mailbox reports,
+or the reverse. Prepared finite limits and handling decisions are described below. The prepared complete command is described below. Encoded bounds are described below; automatic Node runtime integration remains
 separate implementation work. Parsing a report neither starts a provider nor
 acknowledges an input or commits a reply.
 
@@ -900,7 +901,7 @@ Full ASCII, Unicode and JSON-escaped control-character bodies through 65536
 UTF-8 bytes remain exact. The validated command exposes no mutable parts, and
 body debug output stays redacted. A thread work item and this command cannot
 parse as each other. Finite decoded fields alone do not establish a pre-decode byte bound; use the
-bounded readers described below. Current channel 8/7,
+bounded readers described below. Ordinary8 vocabulary,
 contribution profile, actual SDK, ledger and mailbox runtime remain unchanged.
 
 ## Prepared encoded JSON bounds
@@ -969,7 +970,7 @@ carrier's buffering, the SDK/profile framing or native large-input execution.
 positions. It omits serde's participant-controlled field/value text and underlying
 error chain. Parsing remains data validation: it creates no execution owner,
 reply, acknowledgement, authenticated measurement or accounting authority.
-Current channel 8/7 schemas, contribution profile and actual mailbox runtime are
+Preserved ordinary8 schemas, contribution profile and actual mailbox runtime are
 unchanged. Storage and authenticated integration follow these prepared core
 contracts; native transport/profile qualification remains separately owned.
 
@@ -996,7 +997,7 @@ or authority verification; current session checks still belong to actual service
 Every level rejects unknown or duplicate fields. There is no tenant, recipient,
 root, budget, actor, delegation, profile or extensions selector. Only version9
 is accepted by this prepared codec; an old version is not reinterpreted. Existing
-public8/7 request schemas and routes do not gain these fields or operations.
+ordinary8 request schemas and routes do not gain these fields or operations.
 
 For example, a claim envelope has this shape; the credential must come from the
 actual current handshake; the guarded service authenticates it:
@@ -1033,9 +1034,9 @@ prove original exposure; the dispatcher must select only the creating service's
 Original branch before returning a BODY.
 
 This codec supplies only bytes already presented to it. Actual service dispatch
-and the implemented private bounded HTTP fixture are described below. The
-production route remains unmounted; no9 handshake, host/provider execution or
-full feature qualification follows from parsing.
+and the bounded production HTTP endpoint are described below. The9/8 router
+mounts it with exact signed9 session guards; parsing alone proves no credential,
+current authority, host/provider execution or full feature qualification.
 
 ### Independent Node request DATA
 
@@ -1069,8 +1070,9 @@ and participant content; encoded requests contain their supplied credential.
 
 These constructors validate caller-supplied data only. They open no socket or
 journal, authenticate no workload, check no current permission/policy and create
-no original receive or producer owner. `PREPARED_MAILBOX_WIRE_VERSION` is distinct
-from the still-current public channel8/7 window. Independent reply readers and
+no original receive or producer owner. `PREPARED_MAILBOX_WIRE_VERSION` remains
+the public API name for this codec's9 constant. It does not classify an actual
+session or infer9 from the current9/8 window. Independent reply readers and
 request/reply DATA comparisons are described below. Actual bounded authenticated
 exchange is described below; original Node custody remains separately owned
 work before automatic handling is enabled.
@@ -1210,7 +1212,9 @@ match reply {
 
 The API captures node identity, one atomic current token/epoch pair and that
 exchange's exact signed handshake version itself. Unknown version context stays
-unknown; the prepared9 request body cannot supply it. Callers supply no
+unknown and refuses `RequiresChannel9` before transport; an original signed8
+session also refuses. The9 request body or peer range cannot supply signed9.
+Callers supply no
 credential or lease fields. Expected tenant/recipient are DATA
 constraints; the server's actual authenticated session still derives authority
 and routing. The endpoint must be an HTTP(S) origin with no user information,
@@ -1251,12 +1255,14 @@ can return ClaimKnown metadata. That metadata supplies no body or original recei
 and cannot start another paid attempt. The API performs no automatic retry,
 journal write, transport receipt, generic ACK or producer start.
 
-This explicit library API uses the current channel's session. The server's
-production router still omits the private route and public protocol remains8/7;
-there is no9 handshake or automatic worker activation. The selected native HTTP
-control uses a controlled lease fixture and owned loopback listeners. It qualifies
-these client boundaries, not signed issuance, TLS, actual server interoperability,
-retained Node/host completion, provider execution or full mailbox rollout.
+This explicit API requires the current channel's original signed9 session. The
+production9/8 router now mounts the bounded endpoint; it independently checks the
+same signed9 token/epoch binding under current caller guards. Automatic worker
+activation remains separate. The selected Node HTTP controls use explicit
+controlled9 metadata and owned loopback listeners, with unknown/8 refusal and
+protocol-only drift controls. Those fixtures establish client boundaries, not
+signed issuance, TLS, retained Node/host completion or provider qualification.
+Actual signed9/8 and production HTTP/PG controls cover server admission separately.
 
 ### Capture a request before journaling its intent
 
@@ -1312,9 +1318,10 @@ lost transport still requires reconciliation using the original identifiers.
 
 Four selected Node capture/HTTP controls pass, including controlled protocol-only
 private-state drift before send, after the actual response and through a retained
-pin. A real signed8/7 Node/server control also passes, checking the captured
-version and issued epoch. These are focused checks; they do not enable channel9
-admission or qualify a provider, native producer or full rollout.
+pin. A real signed9/8 Node/server control checks the captured
+version and issued epoch, admitting capture only for9. These focused client
+checks do not qualify a provider, native producer or full rollout. Server9
+admission is independently enforced by the guarded endpoint.
 
 ### Retain an actual original in Node
 
@@ -2226,8 +2233,8 @@ the earlier pass does not qualify those changed inputs.
 
 Its report responder is loopback: signed-service reply/quota/central settlement/
 input ACK, real-provider, ordered multi-Call, complete feature and rollout
-qualification remain separate. Public8/7 is unchanged and prepared9's production
-route remains unmounted.
+qualification remain separate. Ordinary8 is unchanged; the production9/8
+endpoint requires its original signed9 session.
 
 ### Prepare one original startup profile
 
@@ -7854,7 +7861,7 @@ length/hex/duplicate/extra/partial/complete-input refusals. The native bidirecti
 control carries actual Rust records for413136 bytes through Python reconstruction
 and the actual held private file, then Python encoding back through the Rust
 reader. It exercises all four producer time precisions in the same command and
-preserves every original byte. Contribution4, public8/7 and existing runtime/
+preserves every original byte. Contribution4, ordinary8 and existing runtime/
 worker selection stay unchanged. Answer records, actual transport/profile/source
 and original host integration remain separately owned; no parsed label or
 successful codec grants current admission, completion, usage or accounting proof.
@@ -7921,7 +7928,7 @@ are codec DATA facts. Actual transport still needs bounded receive buffers,
 original cut/cancel/source custody and current gates; actual joined producer/
 private completion and accounting proof remain separate. No frame/label releases
 a hold, supplies usage, ACKs input or activates a runtime/profile. Contribution4,
-input5 and public8/7 retain their contracts.
+input5 and ordinary8 retain their contracts.
 
 The Rust host also has a bounded physical terminal-stream assembler. It reads
 zero or more answer records, exactly one lifecycle record and terminal EOF
@@ -8478,7 +8485,7 @@ The returned cloneable data remains a snapshot if its file changes; fresh loadin
 can refuse that change, but the snapshot grants no continuing source attestation,
 original owner, hold, current permission, execution or accounting credit. Complete mailbox CLI projection is implemented below. Actual
 held-source/entrypoint/image preparation and startup/source/producer integration
-under the original mailbox host remain next. Public8/7 and current worker/runtime selection remain unchanged.
+under the original mailbox host remain next. Ordinary8 and current worker/runtime selection remain unchanged.
 
 #### Retain the operator profile source
 
@@ -8633,7 +8640,7 @@ It establishes no actual public-asset image or native firmware/CLI execution.
 The actual archive build/readback, protected input/image preparation, full
 capture and physical diagnostic follow below. Startup/source/producer binding
 under the original mailbox host remains separate. All existing image
-generic/task/action variant bytes, current selected workers and public8/7 remain unchanged.
+generic/task/action variant bytes, current selected workers and ordinary8 remain unchanged.
 
 ### Verified dedicated mailbox archive
 
@@ -8733,7 +8740,7 @@ open no runtime/provider profile or key, create no mailbox root/hold, and grant
 no current Node/source/producer, physical completion, usage or accounting credit.
 Original private input/image/VM/capture/result support and actual firmware/CLI
 measurement follow, before actual host/startup/source integration. Existing task/
-generic configuration, image pins and public8/7 remain unchanged.
+generic configuration, image pins and ordinary8 remain unchanged.
 
 ### Original mailbox input, disk and VM argument preparation
 
@@ -9248,19 +9255,34 @@ An actual service error produces no successful encoded result. Original typed
 errors, including unconfirmed commit/deadline outcomes, remain available to the
 transport boundary; they are not converted to a success or safe retry. The
 outward diagnostic is fixed and the boundary must not serialize underlying error
-causes. This adapter remains unmounted in production; the prepared HTTP fixture is
-described below. Production9 negotiation/activation is rollout7 and full
-fault/window qualification remains9. Supported signed-session fixtures do not qualify a9
-handshake, original host or provider execution.
+causes. The adapter is now mounted through the production9/8 router with actual
+signed9 caller guards. Full fault/window qualification remains the later9
+activity. These transport controls do not qualify an original host or provider.
 
-## Unmounted prepared HTTP fixture
+## Production mailbox9 HTTP
 
-The private prepared router offers POST `/v1/nodes/mailbox` only when explicitly
-mounted by an internal fixture. The production node router omits it and continues
-to serve8/7; that path returns404 there. This is prepared integration, not an
-operator endpoint or a qualified9 handshake. Its real HTTP control uses a
-certificate-issued supported session from the unchanged public router and a
-separate fixture listener sharing the actual state.
+The normal node router mounts POST `/v1/nodes/mailbox` beside the ordinary9/8
+routes. The three selected HTTP controls use that same application listener and
+real signed9 sessions, with synthetic Handle/policy/report inputs. They no longer
+mount a second private mailbox router.
+
+The actual guarded caller snapshot requires the signed version9, original
+handshake token digest and handshake epoch to match the current unexpired lease.
+It retains existing node/certificate, current Role/tenant, import, policy, clock
+and authority checks. After a lock wait and before commit, the caller locks the
+actual lease and re-reads this predicate with advancing database time. A separate
+version metadata lookup cannot grant admission. Signed8, unversioned issuance,
+and controlled token-only or epoch-only stale bindings all receive401 before
+claim, accounting, quota, ACK or authorization writes, even with a valid9 body.
+Old8 ordinary traffic retains its original vocabulary. Changing a request's
+version is no upgrade or credential repair.
+
+For example, first complete an actual signed9 handshake with the configured
+channel, then use the explicit Node API above. Keep the original request/event
+identifiers across uncertainty; a lost creating response can replay only BODY-free
+history. Route availability grants no recipient opt-in, Handle/Send/Admin,
+provider credential or producer custody. Automatic worker integration and
+protected operator setup remain later work.
 
 The request is body-only JSON, with no query selector and no compressed encoding.
 Uncompressed `identity` is accepted without ASCII case sensitivity.
@@ -9306,7 +9328,7 @@ later owners.
 
 The `message_handle` grant vocabulary and actual server evaluator's tenant-only
 rule are implemented. This prepares admission for the authenticated role's own
-mailbox; no handling endpoint is enabled yet. An explicit live matching grant
+mailbox through the signed9 endpoint. An explicit live matching grant
 must fit its original enrollment boundary. Administration, thread authority,
 ordinary `message_send` and membership imply no handling permission.
 
@@ -9321,7 +9343,8 @@ handling absent. Recognizing the new action never widens an old or new default
 boundary or its grants. Explicit [additional Handle grants and finite policies](authority.md#configuring-a-finite-mailbox-policy)
 have public administration workflows within an existing Handle-permitting
 parent. Those requests create no protected local opt-in or execution owner.
-Authenticated claim/completion endpoints remain separate work.
+Authenticated9 claim/completion dispatch is mounted; automatic Node/controller
+integration and protected operator opt-in remain separate work.
 
 ## Recipient policy and allocation storage
 
@@ -9331,7 +9354,7 @@ schema and private finite reservation, exposure and settlement services are
 implemented with focused checks described below. Public [policy configuration
 and inspection](authority.md#configuring-a-finite-mailbox-policy) and
 [additional Handle grants](authority.md#public-additional-handle-grant-request)
-are available; authenticated node handling endpoints remain pending.
+are available; authenticated node handling now uses the signed9 endpoint above.
 
 | Table | Record and constraints |
 | --- | --- |
@@ -9401,14 +9424,14 @@ forward/backward allocation selection, actual carried dependency order and owned
 cleanup. Other suites and complete export/import relocation were not run in this
 slice. Root storage is described below; full relocation/custody qualification and
 physical ledger/services stay separately owned before automation is enabled. Current
-channel 8/7, profile and provider execution remain unchanged.
+ordinary8, profile and provider execution remain unchanged.
 
 ## Immutable conversation roots
 
 Migration `0132_mailbox_roots.sql` adds `mailbox_roots`, keyed by tenant and the
 exact original message reference. It creates no rows or grants. Ordinary sending
-and enrollment do not create a root; guarded admission and reply inheritance
-remain pending.
+and enrollment do not create a root; guarded mailbox admission and reply
+inheritance create and retain the original finite root.
 
 A root records the founding recipient and immutable policy version, its finite
 issuance/deadline, audit reference and creation time. Its composite foreign keys
@@ -9549,13 +9572,15 @@ inheritance, actual dispatch, accounting or complete relocation. Portable
 lineage/admission/accounting history will remain separate from site-local
 original dispatch bindings: importing history must not create a delivery permit,
 even if the destination has the same node identifier and lease epoch. That local
-binding storage is described below; its authenticated gates remain future work.
+binding storage is described below; the signed9 endpoint independently checks
+its actual local binding and current caller.
 
 ## Original physical command and local binding storage
 
 Migration `0134_mailbox_original_commands.sql` adds immutable physical command
 and original reservation records. It creates no commands, bindings or grants.
-There is still no authenticated mailbox claim/dispatch endpoint.
+The signed9 production endpoint now dispatches claim and report operations;
+this storage primitive grants no admission by itself.
 
 | Table | Scope and record |
 | --- | --- |
@@ -9595,7 +9620,7 @@ original producer, host custody or completion proof.
 | --- | --- |
 | A command is exported with its original node and issuing epoch | Portable accounting/provenance history only |
 | The destination happens to use the same node id and epoch | No local binding is created, and that coincidence is no delivery authorization |
-| A later current lease authenticates an original saved report | Current proof and original issuing epoch must be checked separately by the future guarded endpoint |
+| A later current lease authenticates an original saved report | Current proof and original issuing epoch must be checked separately by the signed9 guarded endpoint |
 
 The actual export selector carries commands and excludes local bindings even
 when local rows exist. Import ordering places logical admission, policy and
@@ -9630,7 +9655,7 @@ sums, exposure/receipt and atomic ordinary/correction settlement are implemented
 privately. The existing thread breaker counts the shared conservative mailbox
 amount; new private admission shares that latch and usage inspection exposes
 conservative amounts/independent observations. Authenticated claim/replay
-endpoints remain pending.
+now uses the signed9 production endpoint.
 
 Each child references its exact original command and tenant. Its identity and
 recorded time are fixed. Exposure, receipt and closure timestamps must be finite
@@ -9723,7 +9748,7 @@ the shared validator without disabling database guards.
 Historical SQL fixtures establish no past/current issuer, lease, dispatch or
 host custody. Complete tenant import, protected local policy, actual provider
 execution, authenticated result replay and guarded tenant-wide accounting remain
-later work. Current thread accounting and channel 8/7 behavior are unchanged.
+later work. Current thread accounting and ordinary8 behavior are unchanged.
 
 ## Claim receipt storage
 
@@ -9741,9 +9766,9 @@ correlation through its actual creating transaction. The prepared bounded
 selector below composes that kernel and passes its focused runtime check.
 The complete original-offer metadata reader is implemented privately, including
 represented terminal history and both admission factories' fixed replay.
-The authenticated HTTP wrapper and supported carrier still need their own
-integration. Storing a positive version does not activate channel9 or make a
-receipt valid under the current server's channel8/7 API.
+The authenticated HTTP wrapper now uses the signed9 production carrier.
+Storing a positive version does not activate channel9 or make a
+receipt valid under the current server's mailbox9 API.
 
 | Stored result | Binding |
 | --- | --- |
@@ -9793,7 +9818,7 @@ command, immutable updates and stable empty data, carried selection/order and
 scoped cleanup. Its opaque fingerprint is a fixture, not a qualified request
 hash contract. Historical SQL data proves no past/current admission, actual
 body replay or import custody. Authenticated claim/replay remains separately
-owned. Report and answer storage follows below; current8/7 behavior is unchanged.
+owned. Report and answer storage follows below; ordinary8 behavior is unchanged.
 
 ## Report receipts and logical answer storage
 
@@ -9868,7 +9893,7 @@ audit precede receipts; receipts precede answers. Neither points into excluded
 site state. Checked cleanup plans name answers before receipts and their parents.
 Historical SQL fixtures qualify only structural storage. Actual guarded atomic
 completion/adjudication, authenticated replay, full tenant relocation and host
-custody remain later work; current channel8/7, SDK and profile are unchanged.
+custody remain later work; ordinary8, SDK and profile are unchanged.
 
 ## Immutable saved-answer correction storage
 
@@ -9876,7 +9901,7 @@ Migration `0138_mailbox_corrections.sql` adds tenant-owned correction history
 for publication of a saved original answer whose acceptance remains unknown.
 It is additive data storage: no backfill, default grants, adjudication endpoint
 or live policy installation. Guarded admission and private atomic correction
-publication are described below; authenticated endpoints remain later work.
+publication are described below; authenticated dispatch now uses the separately guarded signed9 endpoint.
 
 Each row names its correction identity, tenant, original report event, logical
 input/recipient, admission audit reference, submitted reason and recording time.
@@ -10006,7 +10031,7 @@ rollback, retirement data and an accounting wait crossing actual grant expiry.
 Its extension passes the selected native case; deliberately using BEGIN time
 failed before restoration. Grant-window/retirement changes are
 owned test configuration, not legitimate issuer or retirement qualification;
-authenticated endpoints and full feature verification remain later.
+automatic Node integration and full feature verification remain later.
 
 ## Prepared mailbox caller discovery
 
@@ -10040,10 +10065,11 @@ or storage error, including an unconfirmed helper commit.
 This is a metadata snapshot that can become stale immediately. Its scope IDs
 do not prove guards are retained, and the value grants no disclosure, handling
 or retirement permission. Discovery creates no handling grant or command and
-returns no message body. The prepared guarded callback runner below revalidates
-current facts around callback work. Actual claim/report services and prepared
-channel-9 activation remain pending; the active channel stays at version 8 with
-minimum 7.
+returns no message body. The guarded callback runner below revalidates current
+facts around callback work, including the signed9 binding after waits and under
+the retained lease lock. Claim/report services now sit behind the production9
+endpoint; ordinary8 remains served. Automatic worker integration and full
+rollout qualification remain separate.
 
 ### Prepared guarded caller callbacks
 
@@ -10102,7 +10128,8 @@ Its closed private intent contains only the existing request identifier:
 {"request_id":"req_00000000-0000-7000-8000-000000000001"}
 ```
 
-This is private intent data, not a request accepted by the active 8/7 channel.
+This is private intent DATA. The production9 route independently authenticates
+the signed9 session.
 Missing, duplicate or unknown fields and another identifier family refuse.
 There is no supplied Role, tenant, message, body, provider or capacity selector.
 The server hashes a fixed-order context with a domain prefix, format 1,
@@ -10209,8 +10236,8 @@ Focused controls use real signed sessions, current H and finite-policy fixture
 setup, exact source filtering/order/root hints, bounded pages, actual lease
 expiry and a real source-table wait crossing H expiry. The setup's one released
 private command and explicit ACK stay unchanged by discovery. The service adds
-no claim receipt, hold, ACK, producer or activated endpoint. Current channel
-8/7 and prepared-9 activation limits remain unchanged.
+no claim receipt, hold, ACK, producer or activated endpoint. The
+ordinary8 vocabulary and the separate automatic worker integration limits remain unchanged.
 
 ## Prepared first-source original admission
 
@@ -10269,7 +10296,7 @@ The same control rejects a binding-insert-only mutation, then passes after exact
 restoration. The directly affected empty-claim control also passes. Evidence and
 limits are owned by `PEER-COLLAB.4.4.4.2.2.2.2.1`. These focused checks do not
 qualify a new issuer, provider execution, body delivery, complete selection or
-channel9. The supported carrier remains8/7.
+channel9. The separate guarded9/8 endpoint provides current admission.
 
 ## Prepared bounded original selection
 
@@ -10321,7 +10348,7 @@ sequentially on one supervised database. The test uses explicit finite H and exp
 metadata fixtures; those are not legitimate issuer or root-creation proof.
 This selection control adds no body delivery, provider dispatch or mounted
 endpoint; complete original replay is described below. The supported carrier
-remains8/7.
+is9/8; this internal helper grants no admission by itself.
 
 ## Prepared original-offer metadata reader
 
@@ -10369,8 +10396,8 @@ passes without warnings. The directly affected existing empty-claim control
 passes too. Received and terminal accounting setup are explicit
 storage fixtures, not body-delivery or host-completion proof. The terminal
 extension passes its focused control in child2. Both prepared admission
-factories now call that complete reader, as described below. No endpoint is
-activated; the supported carrier remains8/7.
+factories now call that complete reader, as described below. This helper grants
+no admission; the separate production endpoint requires signed9.
 
 ### Represented terminal history
 
@@ -10482,8 +10509,8 @@ Successful original delivery remains conservative offered accounting. It does
 not record transport receipt, acknowledge the input, prove provider execution
 or create a host execution owner. The prepared transport-receipt wrapper is
 separately owned by `PEER-COLLAB.4.4.4.3.2`. Actual protected local opt-in,
-host-owned producer, framed carrier and rollout remain separate; supported8/7
-has no mounted mailbox endpoint.
+host-owned producer and rollout remain separate. Ordinary8 credentials cannot
+enter the mounted mailbox9 endpoint.
 
 The focused signed-session delivery control passes under
 `PEER-COLLAB.4.4.4.3.1`: exact full64KiB CRLF/UTF-8 body and strict command
@@ -10530,7 +10557,8 @@ allowed issuance audit remains required, and current node identity/lease/Role
 eligibility is still enforced. A late receipt cannot extend the original
 execution window or prove node journaling, host dispatch or completion.
 
-The service remains unmounted. Channel9 handler integration, node journal,
+The service is mounted through the signed9 guarded production endpoint.
+Automatic Node controller integration, node journal,
 original host custody and the supported-version rollout are separately owned.
 The focused signed-session control passes under `PEER-COLLAB.4.4.4.3.2.2`,
 including an unchanged-row accounting wait crossing lease expiry, a waiter reading
@@ -10568,7 +10596,7 @@ requires reconciliation of the same durable event and report.
 
 Ordinary Answer composition uses the same original command and current-caller
 boundary, as described below. Explicit saved-answer administrative correction
-remains separate. These are private prepared services; no channel9 endpoint,
+remains separate. These services now sit behind the signed9 production endpoint; no
 node journal, host completion proof or provider execution is enabled. The focused
 non-answer control passes under `PEER-COLLAB.4.4.4.4.1.1`; broad feature
 verification remains deferred.
@@ -10658,7 +10686,7 @@ any metadata is returned. An obsolete actual session is ineligible. Successful
 reads retain current Handle audits, but change no claim/cursor/command/ledger,
 input ACK or publication. Metadata grants no retry, cancellation, dispatch or
 new execution owner. Claim-key lookup is described below.
-This is private prepared inspection, with no mounted channel9 endpoint, host
+This inspection is available through the signed9 endpoint, with no host
 qualification or full feature verification. Focused evidence belongs to
 `PEER-COLLAB.4.4.4.5.1`.
 
@@ -10740,7 +10768,8 @@ denial fails the independent read test; exact restoration passes. The directly
 affected transfer-ledger and deployment-grant controls pass too. The bounded
 controller above composes confirmed probes, callback retention, wrap/truncation
 and the shared request deadline and passes its focused check. This store adds no client
-cursor field and activates no endpoint; the supported carrier remains8/7.
+cursor field or endpoint. The production9/8 carrier independently requires the
+actual signed9 caller; this helper grants no admission.
 
 ## Private finite reservation service
 
@@ -11432,7 +11461,8 @@ original unknown report, accounting or full hold. Missing binding or represented
 Applied effect refuses without repairing custody or history. A different node
 Role's target is hidden as not found, even when that Role has its own Admin/Send.
 
-This wrapper remains unmounted. The selected control uses the existing private
+The signed9 production endpoint dispatches this wrapper. The selected domain
+control uses the existing private
 CompletionUncertain producer to construct synthetic saved-answer origins in an
 actual signed context. The separate `report_uncertain` wire path above now
 archives actual authenticated report data; neither control proves original host

@@ -1,4 +1,4 @@
-//! Prepared9 service adapter. Unmounted, with no new authority predicates.
+//! Channel9 service adapter; actual caller guards retain all authority predicates.
 use crate::{
     mailbox::{
         claim, inspection, receipt,
@@ -254,4 +254,21 @@ fn received(value: receipt::Receipt, replayed: bool) -> Result<ResultData, Error
         received_at: value.received_at,
         replayed,
     })
+}
+
+/// The complete current mailbox publication comes from these actual DTOs.
+/// Kept test-only so production does not acquire a schema generator dependency.
+#[cfg(test)]
+pub(crate) fn schemas() -> Vec<(&'static str, schemars::Schema)> {
+    vec![
+        ("mailbox-request", codec::request_schema::schema()),
+        (
+            "mailbox-original-response",
+            metadata::response_schema::original_schema(),
+        ),
+        (
+            "mailbox-metadata-response",
+            metadata::response_schema::metadata_schema(),
+        ),
+    ]
 }

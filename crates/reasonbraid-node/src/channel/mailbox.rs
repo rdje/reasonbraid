@@ -1,4 +1,4 @@
-//! Explicit prepared exchange. The production server route remains unmounted.
+//! Explicit mailbox9 exchange bound to the original signed9 channel session.
 use super::{ChannelTimeouts, Lease, NodeChannel};
 use crate::{
     MailboxClaimContext, MailboxWireError, MailboxWireMetadata, MailboxWireOperation,
@@ -28,6 +28,7 @@ pub(super) fn client(timeouts: ChannelTimeouts) -> reqwest::Client {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum MailboxExchangeError {
     NotAuthenticated,
+    RequiresChannel9,
     InvalidEndpoint,
     Transport,
     Timeout,
@@ -42,6 +43,9 @@ impl std::fmt::Display for MailboxExchangeError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::NotAuthenticated => f.write_str("a current mailbox session is required"),
+            Self::RequiresChannel9 => {
+                f.write_str("mailbox exchange requires a signed channel9 session")
+            }
             Self::InvalidEndpoint => {
                 f.write_str("mailbox endpoint requires a plain configured origin")
             }
@@ -192,7 +196,8 @@ impl std::fmt::Debug for PreparedMailboxRequest {
 }
 
 impl NodeChannel {
-    /// Explicit prepared9 exchange; no negotiation or ordinary worker activation.
+    /// Explicit mailbox9 exchange on an original signed9 session.
+    /// Automatic ordinary worker activation remains a separate integration.
     /// Node/token/epoch come from this channel, never caller request fields.
     /// Expected tenant/Role are DATA constraints; the actual server session owns
     /// routing/authority. No outcome here proves host completion or paid usage.
@@ -238,6 +243,9 @@ impl NodeChannel {
             .clone()
             .ok_or(MailboxExchangeError::NotAuthenticated)?;
         let handshake_version = lease.handshake_version;
+        if handshake_version != Some(PREPARED_MAILBOX_WIRE_VERSION) {
+            return Err(MailboxExchangeError::RequiresChannel9);
+        }
         let request = MailboxWireRequest::new(MailboxWireRequestParts {
             channel_version: PREPARED_MAILBOX_WIRE_VERSION,
             node_id: self.node_id.clone(),

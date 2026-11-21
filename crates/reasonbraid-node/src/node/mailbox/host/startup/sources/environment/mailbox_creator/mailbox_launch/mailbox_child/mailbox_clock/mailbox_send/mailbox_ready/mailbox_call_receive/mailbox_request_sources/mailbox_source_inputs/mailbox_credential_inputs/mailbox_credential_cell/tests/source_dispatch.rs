@@ -161,7 +161,7 @@ pub(super) fn source_key(path: &str, call: &Value, cut: Instant) -> Arc<Credenti
 }
 pub(super) fn channel() -> NodeChannel {
     let channel = NodeChannel::for_enrollment("http://127.0.0.1:1", NodeId::new().to_string());
-    channel.install_lease_for_test("controlled-mailbox-dispatch-token".into(), 7);
+    channel.install_mailbox_lease_for_test("controlled-mailbox-dispatch-token".into(), 7);
     channel
 }
 pub(super) fn port() -> (std::os::fd::OwnedFd, u16) {
@@ -296,7 +296,7 @@ fn mailbox_dispatch_job_revoked_after_registration_canceled_wait_retains_key_unt
                 .is_err()
         );
         drop(waiting);
-        channel.install_lease_for_test("controlled-replaced-dispatch-token".into(), 8);
+        channel.install_mailbox_lease_for_test("controlled-replaced-dispatch-token".into(), 8);
         proceed.send(()).unwrap();
         after_wait.recv_timeout(Duration::from_secs(2)).unwrap();
         let first = jobs.process().first_error().unwrap();

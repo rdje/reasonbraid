@@ -41,7 +41,7 @@ pub use mailbox::{
 /// at this version or the next; the history is on `CHANNEL_VERSION` in
 /// `crates/reasonbraid-server/src/node_channel.rs` and in
 /// `docs/book/src/node-channel.md`.
-pub const CHANNEL_VERSION: u32 = 8;
+pub const CHANNEL_VERSION: u32 = 9;
 
 /// The exact fields the handshake proof covers, in canonical (serde field)
 /// order — the mirrored [`ProofCoverage`] shape the server verifies. Both sides
@@ -737,6 +737,18 @@ impl NodeChannel {
             epoch,
             handshake_version: None,
             serves: None,
+        });
+    }
+
+    /// Controlled mailbox fixture only, never proof of a signed server exchange.
+    /// The generic installer deliberately retains unknown protocol context.
+    #[cfg(test)]
+    pub(crate) fn install_mailbox_lease_for_test(&self, token: String, epoch: i64) {
+        *self.lease.lock().expect("the lease lock is not poisoned") = Some(Lease {
+            token,
+            epoch,
+            handshake_version: Some(crate::PREPARED_MAILBOX_WIRE_VERSION),
+            serves: Some(ChannelVersionRange { min: 8, max: 9 }),
         });
     }
 

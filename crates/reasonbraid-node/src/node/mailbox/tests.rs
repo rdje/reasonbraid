@@ -46,7 +46,8 @@ impl Fixture {
         )
         .await
         .unwrap();
-        node.channel().install_lease_for_test(TOKEN.into(), 7);
+        node.channel()
+            .install_mailbox_lease_for_test(TOKEN.into(), 7);
         node
     }
     async fn receive(&self, node: &Node, key: RequestId) -> MailboxOriginalReceive {

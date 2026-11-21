@@ -1,5 +1,5 @@
-//! Real HTTP on an explicitly mounted private fixture, separate from unchanged
-//! public8/7 routing. Report/H configuration is synthetic, not host/issuer proof.
+//! Real production mailbox9 HTTP. Report/H configuration remains synthetic,
+//! not host, producer or issuer qualification.
 use super::factory_replay::unchanged;
 use super::offer_reader::Session;
 use super::transport_receipt::policy;
@@ -143,25 +143,75 @@ async fn prepared_http_bounds_authenticates_and_keeps_failures_private() {
         .await
         .unwrap();
     policy(&client, &base, tenant, role, owner, None, until).await;
-    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-    let prepared_base = format!("http://{}", listener.local_addr().unwrap());
-    let prepared_router = http::prepared_router(channel_state.clone());
-    let prepared =
-        tokio::spawn(async move { axum::serve(listener, prepared_router).await.unwrap() });
-    let url = format!("{prepared_base}{}", http::PATH);
+    let url = format!("{base}{}", http::PATH);
     let key = RequestId::new();
+    let before_versions = unchanged(&pool, tenant).await;
+    let audit_versions = audits(&pool, tenant).await;
+    // A body naming9 cannot upgrade an actual signed8 or unversioned lease.
+    for version in [Some(8), None] {
+        let (token, epoch) = if let Some(version) = version {
+            let mut request = handshake(role);
+            request.channel_version = version;
+            let issued = channel.handshake(&request).await.unwrap();
+            (issued.fencing_token, issued.lease_epoch)
+        } else {
+            let (token, epoch, _) = channel_state.issue_lease(role, Utc::now()).await.unwrap();
+            (token, epoch)
+        };
+        let candidate = Session {
+            state: channel_state.clone(),
+            node: role.into(),
+            token,
+            epoch,
+        };
+        let (status, value) = response(
+            &client,
+            &url,
+            &envelope(&candidate, json!({"kind":"claim","request_id":key})),
+        )
+        .await;
+        assert_eq!(status, 401);
+        assert_eq!(value["code"], "unauthorized");
+        assert_eq!(unchanged(&pool, tenant).await, before_versions);
+        assert_eq!(audits(&pool, tenant).await, audit_versions);
+    }
+    // Even live credentials from a legacy-style write cannot inherit retained
+    // signed9 metadata when only the token or only the epoch has changed.
+    for change_token in [true, false] {
+        let issued = channel.handshake(&handshake(role)).await.unwrap();
+        let (token, epoch): (String, i64) = if change_token {
+            sqlx::query_as("UPDATE node_leases SET fencing_token='fnc_controlled_protocol_drift' WHERE node_id=$1 RETURNING fencing_token,lease_epoch")
+                .bind(role).fetch_one(&pool).await.unwrap()
+        } else {
+            sqlx::query_as("UPDATE node_leases SET lease_epoch=lease_epoch+1 WHERE node_id=$1 RETURNING fencing_token,lease_epoch")
+                .bind(role).fetch_one(&pool).await.unwrap()
+        };
+        assert!(token != issued.fencing_token || epoch != issued.lease_epoch);
+        let candidate = Session {
+            state: channel_state.clone(),
+            node: role.into(),
+            token,
+            epoch,
+        };
+        assert_eq!(
+            response(
+                &client,
+                &url,
+                &envelope(&candidate, json!({"kind":"claim","request_id":key}))
+            )
+            .await
+            .0,
+            401
+        );
+        assert_eq!(unchanged(&pool, tenant).await, before_versions);
+        assert_eq!(audits(&pool, tenant).await, audit_versions);
+    }
+    let issued = channel.handshake(&handshake(role)).await.unwrap();
+    session.token = issued.fencing_token;
+    session.epoch = issued.lease_epoch;
+    sqlx::query("UPDATE node_leases SET lease_expires_at=clock_timestamp()+interval '15 minutes' WHERE node_id=$1")
+        .bind(role).execute(&pool).await.unwrap();
     let valid = envelope(&session, json!({"kind":"claim","request_id":key}));
-    let public = client
-        .post(format!("{base}{}", http::PATH))
-        .json(&valid)
-        .send()
-        .await
-        .unwrap();
-    assert_eq!(
-        public.status(),
-        404,
-        "production router does not mount prepared mailbox path"
-    );
     let before = unchanged(&pool, tenant).await;
     let audit_before = audits(&pool, tenant).await;
     for version in [7, 8, 10] {
@@ -412,10 +462,8 @@ async fn prepared_http_bounds_authenticates_and_keeps_failures_private() {
     .await;
     assert_eq!(status, 409);
     assert_eq!(conflicted["code"], "invalid_transition");
-    println!("prepared HTTP witness: unchanged public8/7 router404; separate prepared fixture on actual supported certificate-issued session; JSON/query/encoding/duplicate/old-version/credential/principal controls, exact{} and content-length/chunked excess gate before parser; original full64KiB UTF8+CRLF once and full64KiB sixfold Answer exact atomic reply/ACK, real receipt SQL fault500 sanitized and whole audit/quota/publication rollback; fixed report replay/inspection metadata, actual15-second streaming deadline408 with no state/audit writes, fenced credential401/new-lease conflict409; typed commit uncertainty mapping only, no actual commit fault/production9/host/provider proof",codec::MAX_REQUEST_JSON_BYTES);
+    println!("prepared HTTP witness: production mailbox9 on actual signed9 certificate-issued session; signed8/unknown/token-only/epoch-only drift401 before domain/audit effects; JSON/query/encoding/duplicate/old-version/credential/principal controls, exact{} and content-length/chunked excess gate before parser; original full64KiB UTF8+CRLF once and full64KiB sixfold Answer exact atomic reply/ACK, real receipt SQL fault500 sanitized and whole audit/quota/publication rollback; fixed report replay/inspection metadata, actual15-second streaming deadline408 with no state/audit writes, fenced credential401/new-lease conflict409; typed commit uncertainty mapping only, no actual commit fault/host/provider qualification",codec::MAX_REQUEST_JSON_BYTES);
     drop(channel);
-    prepared.abort();
     server.abort();
-    assert!(prepared.await.unwrap_err().is_cancelled());
     assert!(server.await.unwrap_err().is_cancelled());
 }

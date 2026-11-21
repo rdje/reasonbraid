@@ -1,5 +1,4 @@
-//! Prepared request publication from the actual closed server DTOs.
-//! The active version window and HTTP mounting are separate prerequisites.
+//! Channel9 request publication from the actual closed server DTOs.
 use super::*;
 use schemars::{schema_for, Schema};
 use serde_json::{json, Value};
@@ -17,7 +16,7 @@ pub(super) fn reason_schema(_generator: &mut schemars::SchemaGenerator) -> Schem
     })
 }
 
-fn schema() -> Schema {
+pub(in crate::mailbox::transport) fn schema() -> Schema {
     let mut schema = schema_for!(Parts);
     let object = schema.as_object_mut().expect("mailbox request object");
     object.insert("title".into(), json!("MailboxRequest"));

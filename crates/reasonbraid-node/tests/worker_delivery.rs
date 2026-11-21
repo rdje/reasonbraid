@@ -233,7 +233,7 @@ async fn completed_attempt(journal: &Journal, command_id: &str) -> (String, Stri
 /// Saved identity/version reaches the HTTP boundary; missing provenance stays
 /// pending until the peer independently reports the original receipt known.
 #[tokio::test]
-async fn counted_worker_v8_saved_context_delivery_keeps_original_data_and_unknown_receipts_pending()
+async fn counted_worker_v9_saved_context_delivery_keeps_original_data_and_unknown_receipts_pending()
 {
     let stub = StubControlPlane::start().await;
     let (fixture, node) = node_at(&stub, "saved-context").await;
@@ -285,7 +285,10 @@ async fn counted_worker_v8_saved_context_delivery_keeps_original_data_and_unknow
             .unwrap(),
         EventDelivery::Delivered
     );
-    assert_eq!(stub.events()[0].channel_version, 8);
+    assert_eq!(
+        stub.events()[0].channel_version,
+        reasonbraid_node::CHANNEL_VERSION
+    );
     assert_eq!(stub.events()[0].payload, original);
     let saved = node
         .journal()
@@ -299,7 +302,7 @@ async fn counted_worker_v8_saved_context_delivery_keeps_original_data_and_unknow
     .unwrap();
 
     // Synthetic saved-context fixtures, not an old-binary migration claim.
-    sqlx::query("INSERT INTO outgoing_events(event_id,operation_id,payload,emitted_at,channel_version) SELECT 'previous-context',operation_id,payload,emitted_at,7 FROM outgoing_events WHERE event_id='saved-context'")
+    sqlx::query("INSERT INTO outgoing_events(event_id,operation_id,payload,emitted_at,channel_version) SELECT 'previous-context',operation_id,payload,emitted_at,8 FROM outgoing_events WHERE event_id='saved-context'")
         .execute(&pool).await.unwrap();
     assert_eq!(
         node.deliver_journaled_event(&operation, "previous-context", &original)
@@ -309,8 +312,8 @@ async fn counted_worker_v8_saved_context_delivery_keeps_original_data_and_unknow
     );
     assert_eq!(
         stub.events()[1].channel_version,
-        7,
-        "saved version is not relabeled as current8"
+        8,
+        "saved version is not relabeled as current9"
     );
     assert_eq!(
         node.journal()
@@ -318,19 +321,19 @@ async fn counted_worker_v8_saved_context_delivery_keeps_original_data_and_unknow
             .await
             .unwrap()
             .channel_version,
-        Some(7)
+        Some(8)
     );
 
-    // Frozen7 parses and sends unchanged; retired6 cannot be silently relabeled.
-    let _: reasonbraid_core::WorkReportV7 =
+    // Frozen8 parses and sends unchanged; retired7 cannot be silently relabeled.
+    let _: reasonbraid_core::WorkReportV8 =
         serde_json::from_value(stub.events()[1].payload.clone()).unwrap();
-    sqlx::query("INSERT INTO outgoing_events(event_id,operation_id,payload,emitted_at,channel_version) SELECT 'retired-context',operation_id,payload,emitted_at,6 FROM outgoing_events WHERE event_id='saved-context'")
+    sqlx::query("INSERT INTO outgoing_events(event_id,operation_id,payload,emitted_at,channel_version) SELECT 'retired-context',operation_id,payload,emitted_at,7 FROM outgoing_events WHERE event_id='saved-context'")
         .execute(&pool).await.unwrap();
     assert!(matches!(
         node.deliver_journaled_event(&operation, "retired-context", &original)
             .await,
         Err(NodeError::Channel(
-            reasonbraid_node::ChannelError::EventVersionUnavailable { version: 6 }
+            reasonbraid_node::ChannelError::EventVersionUnavailable { version: 7 }
         ))
     ));
     assert_eq!(stub.events().len(), 2);
@@ -346,7 +349,7 @@ async fn counted_worker_v8_saved_context_delivery_keeps_original_data_and_unknow
     assert_eq!(
         stub.events().len(),
         2,
-        "known6 acks without resend or context rewriting"
+        "known7 acks without resend or context rewriting"
     );
 
     sqlx::query("INSERT INTO outgoing_events(event_id,operation_id,payload,emitted_at,channel_version) SELECT 'future-context',operation_id,payload,emitted_at,99 FROM outgoing_events WHERE event_id='saved-context'")
@@ -375,15 +378,15 @@ async fn counted_worker_v8_saved_context_delivery_keeps_original_data_and_unknow
     );
 
     stub.set_serves(Some(reasonbraid_node::ChannelVersionRange {
-        min: 8,
-        max: 8,
+        min: 9,
+        max: 9,
     }));
-    sqlx::query("INSERT INTO outgoing_events(event_id,operation_id,payload,emitted_at,channel_version) SELECT 'peer-window-context',operation_id,payload,emitted_at,7 FROM outgoing_events WHERE event_id='saved-context'")
+    sqlx::query("INSERT INTO outgoing_events(event_id,operation_id,payload,emitted_at,channel_version) SELECT 'peer-window-context',operation_id,payload,emitted_at,8 FROM outgoing_events WHERE event_id='saved-context'")
         .execute(&pool).await.unwrap();
     assert!(matches!(
         node.reconcile().await,
         Err(NodeError::Channel(
-            reasonbraid_node::ChannelError::EventVersionUnavailable { version: 7 }
+            reasonbraid_node::ChannelError::EventVersionUnavailable { version: 8 }
         ))
     ));
     assert!(!node.is_schedulable().await);
@@ -396,12 +399,12 @@ async fn counted_worker_v8_saved_context_delivery_keeps_original_data_and_unknow
     node.reconcile().await.unwrap();
 
     stub.set_serves(None);
-    sqlx::query("INSERT INTO outgoing_events(event_id,operation_id,payload,emitted_at,channel_version) SELECT 'no-range-context',operation_id,payload,emitted_at,7 FROM outgoing_events WHERE event_id='saved-context'")
+    sqlx::query("INSERT INTO outgoing_events(event_id,operation_id,payload,emitted_at,channel_version) SELECT 'no-range-context',operation_id,payload,emitted_at,8 FROM outgoing_events WHERE event_id='saved-context'")
         .execute(&pool).await.unwrap();
     assert!(matches!(
         node.reconcile().await,
         Err(NodeError::Channel(
-            reasonbraid_node::ChannelError::EventVersionUnavailable { version: 7 }
+            reasonbraid_node::ChannelError::EventVersionUnavailable { version: 8 }
         ))
     ));
     assert_eq!(
@@ -415,7 +418,10 @@ async fn counted_worker_v8_saved_context_delivery_keeps_original_data_and_unknow
         .await
         .unwrap();
     assert_eq!(stub.events().len(), 3);
-    assert_eq!(stub.events()[2].channel_version, 8);
+    assert_eq!(
+        stub.events()[2].channel_version,
+        reasonbraid_node::CHANNEL_VERSION
+    );
 
     // Exact older-writer INSERT shape leaves context unknown on expanded schema.
     sqlx::query("INSERT INTO outgoing_events(event_id,operation_id,payload,emitted_at) SELECT 'unknown-context',operation_id,payload,emitted_at FROM outgoing_events WHERE event_id='saved-context'")
@@ -488,7 +494,7 @@ async fn counted_worker_v8_terminal_reports_preserve_measurements_and_historical
     use reasonbraid_core::WorkReportV8;
     use std::sync::atomic::Ordering;
 
-    assert_eq!(reasonbraid_node::CHANNEL_VERSION, 8);
+    assert_eq!(reasonbraid_node::CHANNEL_VERSION, 9);
     for proven in [false, true] {
         for failed in [false, true] {
             let stub = StubControlPlane::start().await;
@@ -545,7 +551,7 @@ async fn counted_worker_v8_terminal_reports_preserve_measurements_and_historical
             let events = stub.events();
             assert_eq!(events.len(), 1);
             let received = &events[0];
-            assert_eq!(received.channel_version, 8);
+            assert_eq!(received.channel_version, reasonbraid_node::CHANNEL_VERSION);
             assert_eq!(Some(&received.operation_id), item.operation_id.as_ref());
             let body: WorkReportV8 = serde_json::from_value(received.payload.clone()).unwrap();
             let usage = match body {
@@ -593,7 +599,10 @@ async fn counted_worker_v8_terminal_reports_preserve_measurements_and_historical
                 .outgoing_event(&received.event_id)
                 .await
                 .unwrap();
-            assert_eq!(saved.channel_version, Some(8));
+            assert_eq!(
+                saved.channel_version,
+                Some(reasonbraid_node::CHANNEL_VERSION)
+            );
             assert_eq!(
                 serde_json::from_str::<Value>(&saved.payload).unwrap(),
                 received.payload
@@ -654,7 +663,10 @@ async fn counted_worker_v8_terminal_reports_preserve_measurements_and_historical
         .filter(|event| event.payload["kind"] == "work_failed")
         .collect();
     assert_eq!(failures.len(), 1);
-    assert_eq!(failures[0].channel_version, 8);
+    assert_eq!(
+        failures[0].channel_version,
+        reasonbraid_node::CHANNEL_VERSION
+    );
     let WorkReportV8::WorkFailed(failure) =
         serde_json::from_value(failures[0].payload.clone()).unwrap()
     else {

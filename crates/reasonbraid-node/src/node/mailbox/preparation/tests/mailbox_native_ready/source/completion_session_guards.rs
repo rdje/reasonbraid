@@ -69,11 +69,11 @@ pub(super) async fn run(
         ExecutionCase::CompletedSessionTokenChanged => context
             .node
             .channel()
-            .install_lease_for_test("controlled-post-completion-token".into(), 7),
+            .install_mailbox_lease_for_test("controlled-post-completion-token".into(), 7),
         ExecutionCase::CompletedSessionEpochChanged => context
             .node
             .channel()
-            .install_lease_for_test(TOKEN.into(), 8),
+            .install_mailbox_lease_for_test(TOKEN.into(), 8),
         _ => panic!("fixed token/epoch session control required"),
     }
     let source = consumer.check_source_completion().await;
@@ -83,7 +83,7 @@ pub(super) async fn run(
     context
         .node
         .channel()
-        .install_lease_for_test(TOKEN.into(), 7);
+        .install_mailbox_lease_for_test(TOKEN.into(), 7);
     let first = consumer.source_native_failure_for_test().unwrap();
     assert_eq!(first.kind(), io::ErrorKind::PermissionDenied);
     assert!(matches!(

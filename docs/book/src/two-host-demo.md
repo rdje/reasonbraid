@@ -40,8 +40,11 @@ fetches (`audit-a.json`, `events-a.json`, `audit-b.json`, `budget-b.json`),
 node ids and enrollment tokens), and a `summary.md` mapping every acceptance point to
 its evidence.
 
-The manual duplicate and authenticated restart-poll requests use the same
-published current protocol8 as the enrolled node. The evidence labels name8;
+The manual duplicate and authenticated restart-poll requests use
+published ordinary protocol8, still supported by the9/8 server. The enrolled
+Rust node now speaks9; the manual frames and their labels remain8. The earlier
+focused demo evidence below predates the9/8 change; fresh full demo qualification
+remains in the later verification batch. The evidence labels name8;
 local binary and node-directory labels are relative to the repository root.
 Runtime paths are derived from the current checkout location.
 

@@ -182,7 +182,7 @@ fn mailbox_source_dispatch_copied_start_metadata_and_current_pin_cannot_create_n
         claim.metadata.set(Arc::new((*data).clone())).ok().unwrap();
         claim.check_metadata().unwrap();
         let channel = NodeChannel::for_enrollment("http://127.0.0.1:1", node.to_string());
-        channel.install_lease_for_test("controlled-private-source-claim-token".into(),7);
+        channel.install_mailbox_lease_for_test("controlled-private-source-claim-token".into(),7);
         let capture = channel.prepare_mailbox_exchange(MailboxWireOperation::CheckStart {command_id:command},tenant,role).unwrap();
         let pin = Arc::new(capture.lease_pin()); pin.check_current().unwrap();
         claim.pin.set(pin.clone()).ok().unwrap();

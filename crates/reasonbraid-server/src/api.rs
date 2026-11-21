@@ -10439,7 +10439,7 @@ fn node_work_report_kind(payload: &Value, channel_version: u32) -> Option<&str> 
     let kind = payload.get("kind").and_then(|v| v.as_str())?;
     if kind != "work_result"
         && kind != "work_dead_lettered"
-        && !(matches!(channel_version, 7 | 8) && kind == "work_failed")
+        && !(matches!(channel_version, 7..=9) && kind == "work_failed")
     {
         return None;
     }
@@ -10467,7 +10467,7 @@ pub(crate) fn validate_unbound_node_report(
     payload: &Value,
     channel_version: u32,
 ) -> Result<(), ControlApiError> {
-    if matches!(channel_version, 7 | 8) {
+    if matches!(channel_version, 7..=9) {
         if let Some(kind) = node_work_report_kind(payload, channel_version) {
             work_report::read(payload, channel_version).map_err(|error| {
                 ControlApiError::invalid_command(format!(

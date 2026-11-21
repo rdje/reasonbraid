@@ -42700,10 +42700,34 @@ silently promoted.
               Native VM8GiB floor unchanged. Decompose any
               larger routing/window change into later children, no broad matrix.
           - ID: `PEER-COLLAB.4.4.7.3.2`
-            Status: `pending`
+            Status: `active`
             Goal: coherent current9/previous8 server and Rust-node vocabulary,
               counted thread-report compatibility and exact saved context;
               preserve authored8 contracts and old-writer drain prerequisite.
+            Children: prepared counted ordinary-report decoder1, coherent
+              remaining window/publication/saved-context integration2. Keep
+              current8/7 until the complete9 vocabulary and route prerequisites
+              are ready; do not add messages under an already-promised9 version.
+            - ID: `PEER-COLLAB.4.4.7.3.2.1`
+              Status: `done`
+              Verification: selected release decoder4passed/0failed/347filtered/
+                0.00s, final build3m47s, format0. Prepared9 only; public8/7 unchanged.
+              Commit: REASONBRAID-REPAIR-1488; exact revision via Git.
+              Owner: REASONBRAID-REPAIR-1488 before code, after clean3fcce517/
+                R1487 normal27 gates0/297s/full log/brief0/untracked.
+              Goal: prepare explicit ordinary9 counted decoding through the
+                exact frozen8 payload, including recognized failure routing and
+                strict targetless validation. Preserve all four dimensions,
+                physical failure hash, unknown/zero/overrun and old7 semantics.
+              Check: selected api::work_report::tests release controls, one
+                Rust worker, fresh6GiB admission and existing RAM trend guard.
+              Limits: outer public8/7 check unchanged; no route, DTO/schema,
+                mailbox/provider/Node emitter or saved-event relabel change.
+            - ID: `PEER-COLLAB.4.4.7.3.2.2`
+              Status: `pending`
+              Goal: recover/decompose remaining coherent9/8 window/publication,
+                Rust-node saved-context and required3 route dependencies before
+                activation. Preserve8, drain7, no partially promised9 vocabulary.
           - ID: `PEER-COLLAB.4.4.7.3.3`
             Status: `pending`
             Goal: mount only authenticated9 mailbox protocol with actual bound
@@ -46720,7 +46744,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.7.3.2` | `pending` | R1487 signed protocol/token-digest/epoch binding passes actual8/7 HTTP/PG1/0.96s after release type build0. Next coherent9/8 server/Rust-node vocabulary and saved-context preservation; read required route/publication/activation dependencies first. Current8/7 and unmounted mailbox stay, P1/full9 holds remain. |
+| 1 | `PEER-COLLAB.4.4.7.3.2.2` | `pending` | R1488 prepared9 ordinary counted decoder/routing/strict targetless validation passes4 selected unit controls. Recover/decompose remaining coherent9/8 publication, saved-context and route dependencies before activation; no partially promised9 vocabulary. Public8/7/unmounted mailbox/P1/full9 holds remain. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | P1 earlier EOF/final-current failures did not recur in the current-Main retry. Retain bounded capture; attribute any recurrence and revisit before affected multi-Call runtime qualification. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -47191,6 +47215,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-1488` (`PEER-COLLAB.4.4.7.3.2.1`): prepare explicit9 ordinary counted payload decoding with recognized failure routing/strict targetless validation. Selected4 controls0/final build3m47s, public8/7 unchanged; remaining coherent integration2 next.
 
 - `REASONBRAID-REPAIR-1487` (`PEER-COLLAB.4.4.7.3.1`): bind verified handshake protocol atomically to original token digest/epoch, unknown legacy and stale metadata refuse classification. Selected actual signed8/7 HTTP/PG1 passes/0.96s after compile0/3m33s; owned cluster stopped/removed. Separate build/run peaks resolve initial combined RAM refusal; coherent9/8 vocabulary2 next.
 
@@ -87196,3 +87222,15 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 - [x] **FINITE NOTES GATE / REPAIR** — Third normal attempt consumes26 passing checks including147s instrument bank; PROJECT-SPECIFIC then refuses authored registry notes13806bytes against declared12583 ceiling. Keep the existing ceiling and retained historical judgments intact. Remove this slice's duplicated new scope paragraph (canonical decision already owns it) and overwrite only current fixed-source guidance concisely; new dated scope history belongs in the decision, not this finite destination. Route-control check exits0/33 assertions across37 rows; notes remain12583bytes. Direct project-hook recheck reaches only stale generated recent-changes after this new task note, so regenerate current review before normal retry. No producer/code/proof input changes.
 - [x] **MIGRATION REVIEW / OWNED FINAL GATE** — Fourth normal attempt consumes26 passing groups (instrument116s), then migration-expand refuses new constraint and mistakes CHECK's IS NOT NULL for a column NOT NULL declaration. Read canonical checker contract and existing reviewed migrations: its explicit expand-safe statement reason is intended for CHECKs solely over columns added by the same statement. All three new columns are nullable/no default; existing rows and older issuers write all-null or leave a complete tuple untouched; constraint compares no old fields, deliberately permits token/epoch mismatch, and cannot reject an older writer's ordinary updates. Add that bounded reviewed reason without changing SQL code, compare normalized statement code with the actually tested blob, then update the fixed baseline's exact authored blob/effective identity and rerun its affected controls. Do not mark this additive DDL a contraction or change any gate.
 - [x] **MIGRATION EXPAND REVIEW / FINAL INPUTS** — Fourth normal attempt consumes26 passing checks including116s instrument bank, then refuses the new-column CHECK. Canonical migration policy explicitly permits a reviewed expand-safe reason for constraints solely over same-statement new columns. Add only that reason: older writers leave all three NULL or preserve an existing complete tuple, and constraint deliberately does not compare old token/epoch fields. Normalized SQL statement comparison against tested original blob is identical; no production Rust/test or DDL semantics change, no old-binary qualification inferred. Migration gate exits0 and prints the reviewed reason. Final authored SQL blob1a8c2ec8074a461499565db993e837dc08f26127 and complete effective source identitya72c900f270e395ce2800cbcf55dc5e6f10e56ed4f584dd5ae03050dc560e743 are pinned; base identity unchanged. Fresh canonical provider18controls exit0/25.112s after comment identity update. Regenerate review, stage/review and retry normal hooks without bypass.
+
+
+## Change record — PEER-COLLAB.4.4.7.3.2.1
+
+- Change record: 2026-11-21 | REASONBRAID-REPAIR-1488 | Prepare count-preserving ordinary channel9 report decoding
+- Behavior: Explicit9 selects the exact strict counted8 payload. Recognized known-failure routing and targetless validation select9 together with8; keep original physical command/failure hash and all measured dimensions. No new ordinary field, mailbox kind or authority selector, no implicit legacy one-call conversion.
+- Limits: Four selected release server unit controls and format0; prepared internal path only, public8/7 remains. No PG settlement/window/HTTP/old-binary/rollback/full qualification, Node producer or saved-context relabel, published9 vocabulary, mailbox mount or provider opt-in. Four unchanged Node warnings stay deferred P2/9.5; older P1/full9 holds remain.
+- Documentation: current
+- [x] **ROOT CAUSE / SCOPE** — After clean3fcce517/R1487 normal27 gates0/297s/full log/status0/brief0/untracked, read ADR036, preserved8 schema source, work_report decoder, shared kind routing/targetless validator, channel constants/signed caller/saved-context rules and affected book. Ordinary9 must keep counted8 semantics; changing only decoder would leave known failures outside the shared kind predicate and targetless strict validation. Prepare all three together while outer8/7 check stays. Remaining coherent9 publication/route/window dependencies precede activation; do not promise9 then add messages under the same version.
+- [x] **ADDRESSED / FOCUSED PROOF** — python3 -B scripts/project_env.py cargo test --release --locked -j1 -p reasonbraid-server --lib api::work_report::tests:: -- --nocapture --test-threads=1 has exit code 0: actual4passed/0failed/347filtered/0.00s, final release build3m47s. Initial selected4 also passes/build4m16s before simplifying the two contiguous version predicates to7..=9; the final same4 is rerun on the committable source. Exact8/9 success counts/all four dimensions/domain projection and full typed failure hash pass; missing/invalid counts remain unknown, zero/known overrun preserved through actual conservative dimension projection, both success and failure. Legacy6/7 one-call semantics/strict old call-field refusal and unsupported99 remain. Success/failure/dead-letter physical routing and targetless validation pass; added mailbox/reservation/authority fields refuse, mailbox_report never routes as ordinary work. No actual database settlement inferred from dimension assertions. Format check0 before launch, production/test sources unchanged after pass.
+- [x] **NO REGRESSION / RAM / LOCKSTEP** — Same selected cargo test --release --locked -j1 -p reasonbraid-server --lib api::work_report::tests:: -- --nocapture --test-threads=1 has exit code 0/4passed/0failed; cargo fmt --all -- --check has exit code 0. Initial selected-avrb46nj completes/child_exit0,13:40:15Z->13:44:35Z,256 host samples/minimum1.972321GiB/maxused91.781998%/pressure1/2; no rising90 guard stop, job finished/reaped. After inclusive-range simplification, final4hm56te9 completes/child_exit0,13:47:32Z->13:51:23Z; fresh13.300430GiB/pressure1 admission,227 host samples/minimum7.414902GiB/maxused69.104576%/pressure1, no stop/intervention. Full logs/receipts/statuses0 consumed/reaped, sources unchanged after final pass; format0. Established Rust-only6GiB floor (4GiB compiler estimate+2reserve), one job/j1/testthreads1/no PG/VM overlap. These are host observations, not process peaks/benchmarks; recheck before next intensive job. Exactly four unchanged Node dead-code warnings remain owned9.5; no cleanup/suppression. Public8/7, Node/constants, strict DTO/schema sources/SDK/profile/pin/action/cut/saved-event context and provider routes unchanged. Book explains prepared decoder and actual focused scope; task/index/MEMORY advance remaining7.3.2.2 only after normal COMMIT/brief0/clean. Outputs/caches/logs/temp ignored/root-derived/same-volume, other repos read-only/submodules opaque; no push/full9 or secondary maintenance pivot.
+- [x] **COMMIT LABEL CORRECTION** — First normal attempt consumes26 passing groups including PROJECT-SPECIFIC144s, then refuses checklist category because NO REGRESSION appeared after RAM in the bold label. Move the required category first and name its actual already-passing focused command/result. No new label spelling, policy exception or product source/test change; regenerate review and retry normal hooks.

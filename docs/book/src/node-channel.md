@@ -122,9 +122,20 @@ the added field. Failure idempotency hashes retain the full typed body,
 including8 calls; own physical reservation selection and ordinary answer hashes
 remain unchanged. SDK1 is unchanged.
 
-Only core type/publication controls and the server syntax/format gate have run
-for these slices. The actual server decoder, window and billing controls remain
-pending; local counted reporting and the trusted issuer are still gated.
+The prepared channel9 ordinary-report decoder now selects the same strict
+`WorkReportV8` payload as8. Known-failure routing and targetless validation use
+that same version selection, so a future9 failure cannot silently become an
+unbound generic event. Mailbox reports remain separate: an ordinary report
+carrying `mailbox_command`, `reservation_id` or `handling_authority` is refused.
+No extra field or message is added to8.
+
+Four selected release server unit controls pass for8/9 counted success/failure,
+full failure hashes, missing/invalid/zero/overrun counts, strict routing and
+unchanged6/7 legacy decoding. Their conservative-charge assertions use the
+actual dimension projection, not a PostgreSQL settlement. The public window
+remains8/7; this preparation adds no channel9 endpoint, emitter, saved-context
+rewrite or provider opt-in. Coherent9/8 publication, authenticated routing and
+actual window/billing/rollout qualification remain pending.
 Method and limits: `docs/decisions/2026-10-26_count-preserving-server-report-decoder.md`
 and `docs/decisions/2026-10-26_server-8-window-and-publication.md`.
 

@@ -1937,6 +1937,31 @@ An incomplete slot refuses; the actual last Call supplies its original current
 cutoff. This fixes the earlier one-Call factory refusal without renewing any
 earlier source cutoff or accepting a supplied ordinal.
 
+R1482 also passes a selected earlier-budget-expiry composition. It reserves a
+new eight-second original budget only after the first actual Call arrives, and
+a separate forty-second budget after the second. It accepts the first source0
+completion while current, then observes that same earlier cut expire while the
+final consumer and root remain current. The original budget and source-input
+checks refuse `Expired`. The credential's retained-key guard runs first and
+refuses `Source(InvalidData)` with its generic lease-refusal cause. This preserves
+the existing private-key contract; it does not grant key or source reuse.
+
+The accepted earlier completion remains free of a first source failure. Its
+private original borrow still contributes to one valid calls2/input2/output2
+aggregate, with wall unknown, all native joins and closed keys, immutable hold
+and per-Call history, once settlement/slot release and exact Offline replay.
+The final selected run passes in 29.49 seconds. Startup30s, Call15s and the original
+root wall maximum80 remain unchanged. Supplied historical DATA cannot replace
+that actual accepted owner, and an expired final consumer remains a separate
+refusal case awaiting its selected proof.
+
+```bash
+python3 -B scripts/project_env.py cargo test --release --locked -j1 \
+  -p reasonbraid-node --lib \
+  original_mailbox_node_ordered_accepted_prior_cut_is_not_renewed \
+  -- --ignored --nocapture --test-threads=1
+```
+
 With the pinned Native input environment described below, run the focused
 positive through the canonical launcher with one worker/thread:
 

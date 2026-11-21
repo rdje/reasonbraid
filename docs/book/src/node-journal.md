@@ -596,6 +596,14 @@ pass. The earlier test-only mode equality is fixed and verified. Earlier-cut,
 final-cut and fault/retry composition remain separately owned; older unknown
 causes still retain their qualification gate.
 
+The accepted-earlier-cut control also passes a final Native run in 29.49 seconds.
+After accepted source0, the same earlier budget/input checks refuse `Expired`
+and its retained credential refuses `Source(InvalidData)`. They grant no new
+use; the original accepted completion still contributes to one aggregate while
+the final consumer/root remain current, followed by all joins/closed keys/once
+accounting and Offline replay. Final-consumer expiry is the next separately
+owned refusal control; no older unknown-cause or full qualification is implied.
+
 See [the complete owner contract](messages.md#retain-a-known-ordered-host-outcome).
 
 Each root exposes `held` and `charged`. Their checked sum is the effective

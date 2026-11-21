@@ -73,6 +73,7 @@ enum ExecutionCase {
     KnownReportOrdered,
     KnownReportOrderedRegistry,
     KnownReportOrderedUnknownUsage,
+    KnownReportOrderedPriorExpired,
     SourceResponseFullCanceled,
     SourceResponsePartial,
     SourceResponsePartialObserverLost,
@@ -101,6 +102,7 @@ impl ExecutionCase {
                 | Self::KnownReportOrdered
                 | Self::KnownReportOrderedRegistry
                 | Self::KnownReportOrderedUnknownUsage
+                | Self::KnownReportOrderedPriorExpired
         )
     }
     fn ordered_report(self) -> bool {
@@ -109,6 +111,7 @@ impl ExecutionCase {
             Self::KnownReportOrdered
                 | Self::KnownReportOrderedRegistry
                 | Self::KnownReportOrderedUnknownUsage
+                | Self::KnownReportOrderedPriorExpired
         )
     }
     fn protected_response(self) -> bool {
@@ -522,12 +525,19 @@ async fn assert_received_request(
 async fn prepare_budget_binding(
     intent: &crate::MailboxHostLocalIntent,
 ) -> crate::PreparedMailboxHostCallSource {
+    prepare_budget_binding_with_wall(intent, 40).await
+}
+
+async fn prepare_budget_binding_with_wall(
+    intent: &crate::MailboxHostLocalIntent,
+    wall_clock_seconds: u64,
+) -> crate::PreparedMailboxHostCallSource {
     let maximum = HostBudgetLimits::new(
         reasonbraid_core::BudgetDimensions {
             calls: Some(1),
             input_tokens: Some(10),
             output_tokens: Some(2048),
-            wall_clock_seconds: Some(40),
+            wall_clock_seconds: Some(wall_clock_seconds),
         },
         2 * 1024 * 1024,
         2 * 1024 * 1024,
@@ -886,7 +896,9 @@ async fn run_case_with_start(
         let expected = host.run().encoded_payload().to_vec();
         let intent = host.record_local_start_intent().await.unwrap();
         let mut input_probe_intent = None;
-        let mut bindings = if execution.is_some_and(ExecutionCase::binds_inputs) {
+        let mut bindings = if execution.is_some_and(|case| {
+            case.binds_inputs() && case != ExecutionCase::KnownReportOrderedPriorExpired
+        }) {
             let original = prepare_budget_binding(&intent).await;
             let foreign = foreign.as_ref().unwrap();
             let MailboxClaimProgress::Original {
@@ -1137,6 +1149,7 @@ async fn run_case_with_start(
                     | ExecutionCase::KnownReportOrdered
                     | ExecutionCase::KnownReportOrderedRegistry
                     | ExecutionCase::KnownReportOrderedUnknownUsage
+                    | ExecutionCase::KnownReportOrderedPriorExpired
                     | ExecutionCase::SourceResponseFull
                     | ExecutionCase::SourceResponseFullCanceled
                     | ExecutionCase::SourceResponsePartial

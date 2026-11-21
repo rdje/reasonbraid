@@ -20,6 +20,12 @@ async fn original_mailbox_node_ordered_missing_usage_retains_original_holds() {
     selected(ExecutionCase::KnownReportOrderedUnknownUsage).await;
 }
 
+#[tokio::test]
+#[ignore = "optimized Rust/pinned assets/RAM; accepted earlier source survives its original budget expiry only as history"]
+async fn original_mailbox_node_ordered_accepted_prior_cut_is_not_renewed() {
+    selected(ExecutionCase::KnownReportOrderedPriorExpired).await;
+}
+
 async fn selected(case: ExecutionCase) {
     let artifacts = std::env::var("REASONBRAID_NATIVE_MAILBOX_ARTIFACTS").unwrap();
     let assets = std::env::var("REASONBRAID_NATIVE_GUEST_ASSETS")
@@ -61,6 +67,7 @@ async fn prepare(
 
 pub(in super::super) async fn run(mut control: composed_start::Context, case: ExecutionCase) {
     let unknown_tokens = case == ExecutionCase::KnownReportOrderedUnknownUsage;
+    let expired_prior = case == ExecutionCase::KnownReportOrderedPriorExpired;
     let host = control.intent.attachment();
     let hold = host.local_hold().clone();
     let command = hold.command_id;
@@ -70,17 +77,34 @@ pub(in super::super) async fn run(mut control: composed_start::Context, case: Ex
         .start_mailbox_host(&control.intent, &control.profile)
         .await
         .unwrap();
-    let (first_binding, foreign_binding) = control.bindings.take().unwrap();
-    let mut bindings = vec![first_binding];
+    let mut bindings = Vec::new();
+    let foreign_binding = control.bindings.take().map(|(first, foreign)| {
+        bindings.push(first);
+        foreign
+    });
+    assert_eq!(foreign_binding.is_none(), expired_prior);
+    if expired_prior {
+        assert_eq!(control.intent.retained_call_count().await, 0);
+    }
     let mut sources = Vec::new();
     let mut consumers = Vec::new();
     let mut requests = Vec::new();
     let mut captures = Vec::new();
     for sequence in 1..=2 {
-        if sequence == 2 {
+        if sequence == 2 && !expired_prior {
             bindings.push(prepare_budget_binding(&control.intent).await);
         }
         let received = started.ready().receive_call().await.unwrap();
+        if expired_prior {
+            // Mint a new original budget after this actual Call arrives. Never
+            // replace a preallocated owner or alter an existing captured cut.
+            let wall = if sequence == 1 { 8 } else { 40 };
+            bindings.push(prepare_budget_binding_with_wall(&control.intent, wall).await);
+            assert_eq!(
+                control.intent.retained_call_count().await,
+                sequence as usize
+            );
+        }
         assert_eq!(received.data().sequence(), sequence);
         assert_eq!(
             received.data().scope_id(),
@@ -99,10 +123,12 @@ pub(in super::super) async fn run(mut control: composed_start::Context, case: Ex
             .prepare_request_sources(started.operator_sources())
             .await
             .unwrap();
-        assert!(matches!(
-            request.prepare_source_inputs(&foreign_binding).await,
-            Err(MailboxHostError::ForeignOriginal)
-        ));
+        if let Some(foreign) = &foreign_binding {
+            assert!(matches!(
+                request.prepare_source_inputs(foreign).await,
+                Err(MailboxHostError::ForeignOriginal)
+            ));
+        }
         let raw = std::fs::read(
             reasonbraid_core::repository_root()
                 .unwrap()
@@ -177,6 +203,44 @@ pub(in super::super) async fn run(mut control: composed_start::Context, case: Ex
     let final_consumer = &consumers[1];
     let answer = super::protected_response::full_answer();
     super::worker_terminal::accepted_answer(final_consumer, &control.node, &answer).await;
+    if expired_prior {
+        let prior_cut = consumers[0].monotonic_deadline();
+        assert_eq!(prior_cut, bindings[0].monotonic_deadline());
+        assert_eq!(prior_cut, sources[0].monotonic_deadline());
+        assert!(prior_cut < final_consumer.monotonic_deadline());
+        assert!(prior_cut < cut);
+        tokio::time::sleep_until(tokio::time::Instant::from_std(
+            prior_cut + Duration::from_millis(1),
+        ))
+        .await;
+        assert!(std::time::Instant::now() >= prior_cut);
+        assert!(std::time::Instant::now() < final_consumer.monotonic_deadline());
+        assert!(std::time::Instant::now() < cut);
+        assert!(matches!(
+            bindings[0].check_local().await,
+            Err(MailboxHostError::Expired)
+        ));
+        assert!(matches!(
+            sources[0].check_local().await,
+            Err(MailboxHostError::Expired)
+        ));
+        let credential = sources[0].retained_credential_inputs().unwrap();
+        assert_eq!(credential.monotonic_deadline(), prior_cut);
+        let credential_check = credential.check_local().await;
+        super::worker_terminal::diagnose_error("expired prior credential", &credential_check);
+        assert!(matches!(
+            credential_check,
+            Err(MailboxHostError::Source(error))
+                if error.kind() == std::io::ErrorKind::InvalidData
+        ));
+        assert!(consumers[0].source_completion_failure().is_none());
+        assert_eq!(
+            consumers[0].source_completion_usage_data(),
+            Some((1, Some(1), Some(1)))
+        );
+        final_consumer.check_worker_completion().await.unwrap();
+        println!("mailbox accepted prior-cut witness: original first budget/input refuse Expired and same-cut credential refuses Source(InvalidData) after accepted source0; retained first completion has no failure or renewed permission, final worker/root remain current before original ordered settlement");
+    }
     let original = host.original_data().command().as_parts();
     let input = original.input.as_parts();
     let mut root = control

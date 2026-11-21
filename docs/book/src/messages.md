@@ -1483,9 +1483,8 @@ message. Such recovery still needs the original inspection/ownership path.
 An actual Original remains in the Node registry; polling again returns its
 delivery progress. Even an accepted report does not retire that original through
 the Empty path. Actual joined-host terminal retirement uses the separate entry
-below. Live-registry retirement and normal worker/operator activation remain
-subsequent integration steps. Polling creates no producer, attempt, budget hold,
-input ACK or refund.
+below. Normal worker/operator activation remains subsequent integration work.
+Polling creates no producer, attempt, budget hold, input ACK or refund.
 Focused controls use actual SQLite and loopback HTTP with controlled lease
 metadata; they do not qualify signed service or Native execution.
 
@@ -1517,18 +1516,54 @@ an old retired cycle also leaves a newer active cycle unchanged.
 
 This permits the next durable controller request. It does not ACK an input,
 repeat a producer or release resources: an unknown report keeps the entire root
-and Call holds and the concurrency slot. Runtime registry aliases remain
-retained in this storage slice. Exact live-registry eviction, reconciliation of
-an uncertain commit and actual Native acceptance integration are the next owned
-slice before normal worker automation. Saved history never reconstructs native
-custody. Full window/older-binary and runtime qualification remain separate.
+and Call holds and the concurrency slot. After the exact durable result, the
+method retains historical first-choice retirement data on the same actual closed
+host and removes only the matching command/request registry aliases. No
+production await separates this bookkeeping and eviction. Dropping the last
+actual Original reference can collect it; the host retains no strong backreference.
+
+The same closed host can replay retirement bookkeeping after removal. This
+still verifies its complete canonical source/report/acceptance/first marker and
+joined root; the private retained data creates no producer, lifetime, fresh first
+choice or physical owner. Cached replay uses a checked read-only journal path
+and returns only Existing. A missing first marker or reappearing old active row
+refuses without creating or repairing retirement history. `is_retained_by`
+remains an actual runtime/receive identity observation, not current registry
+membership or continuing permission.
+`pending_mailbox_original` and `pending_mailbox_host` return no evicted object.
+Claiming its old bound request yields RecoveryRequired DATA, without rebuilding
+an original from history.
+
+Before its first retirement write, the method marks the actual original for
+restricted retry. This private signal queues revalidation, not completion proof.
+Polling serializes with retirement and reconciles these actual pending originals
+before choosing another Claim, even while Offline. Thus observer loss around
+commit can leave the actual original retained; the next poll checks the same
+recorded first choice, real joined root, exact accepted report and durable marker,
+then completes eviction. Any failure keeps its native cause in the Claim error
+and prevents a new Claim. No detached retirement job is spawned.
+
+Never-hosted closed-original retirement and actual Native acceptance integration
+remain the next owned slices before normal worker automation. Saved history
+never reconstructs native custody. Full window/older-binary and runtime
+qualification remain separate.
 
 The focused original-host storage control passes missing-profile and explicitly
 closed startup variants, all readiness/acceptance refusals, SQLite abort and
 cancellation, immutable replay and next-cycle preservation with unknown root
 holds intact. Acceptance is controlled fixture DATA here; no Call or Native
 producer starts. The directly affected Empty/reopen and schema20 health controls
-also pass. Actual Native acceptance and live retirement remain child2.
+also pass. Actual Native acceptance remains separately owned.
+
+The focused retirement pair also passes actual commit-before-eviction observer
+loss and next Offline poll reconciliation. The old Original is collected without
+a strong reference cycle; registry lookups are empty, old bound Claim stays
+recovery DATA and the same actual closed host preserves bookkeeping replay.
+Unknown holds and first producer/report results remain unchanged. A reproduced
+lost-marker/restored-row replay defect is fixed: cached replay now refuses
+missing or contradictory retirement history without a new write. The existing
+poll/cancel/reopen control passes as well. These use controlled acceptance DATA;
+actual never-hosted and Native acceptance integration remain the next slices.
 
 ### Prepare an actual retained original
 

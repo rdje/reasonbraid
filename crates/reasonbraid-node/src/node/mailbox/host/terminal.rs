@@ -10,6 +10,9 @@ use std::sync::Arc;
 mod controller_retirement;
 mod unused;
 pub(crate) use controller_retirement::JoinedMailboxControllerRetirement;
+pub(in crate::node::mailbox::host) use controller_retirement::RetiredController;
+#[cfg(test)]
+pub(in crate::node::mailbox::host) use controller_retirement::RetirementPause;
 pub(crate) use unused::NeverStartedMailboxHost;
 
 /// A borrow created only after the retained known choice's native cleanup has

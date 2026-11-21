@@ -27,6 +27,7 @@ pub enum MailboxClaimError {
     Channel(MailboxExchangeError),
     Retain(Box<MailboxRetainError>),
     Delivery(Box<MailboxDeliveryError>),
+    Retirement(Box<crate::MailboxHostError>),
     HistoryConflict,
 }
 impl From<MailboxJournalError> for MailboxClaimError {
@@ -59,6 +60,7 @@ impl std::fmt::Display for MailboxClaimError {
             }
             Self::Retain(_) => "mailbox actual original could not be retained",
             Self::Delivery(_) => "mailbox original delivery remains pending in Node",
+            Self::Retirement(_) => "mailbox original retirement remains pending in Node",
             Self::HistoryConflict => {
                 "mailbox claim intent history changed; reconcile original identifiers"
             }
@@ -78,6 +80,7 @@ impl std::error::Error for MailboxClaimError {
             Self::Channel(error) => Some(error),
             Self::Retain(error) => Some(&**error),
             Self::Delivery(error) => Some(&**error),
+            Self::Retirement(error) => Some(&**error),
             Self::HistoryConflict => None,
         }
     }

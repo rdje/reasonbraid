@@ -10,13 +10,18 @@ use reasonbraid_core::RequestId;
 impl Node {
     /// Poll one durable controller Claim. Clones serialize; cancellation/error
     /// keeps the same request across the next tick or process reopen. Only an
-    /// actual checked Empty retires a cycle. All other metadata/recovery stays
+    /// actual checked Empty or guarded original terminal retirement retires a
+    /// cycle. Pending retirement reconciles on its actual original before Claim.
+    /// All other metadata/recovery stays
     /// on its original key; no producer or paid admission is performed here.
     pub async fn poll_mailbox_delivery(
         &self,
         policy_file: &str,
     ) -> Result<MailboxClaimProgress, MailboxClaimError> {
         let _controller = self.mailbox.controller.lock().await;
+        self.reconcile_mailbox_controller_retirements()
+            .await
+            .map_err(|error| MailboxClaimError::Retirement(Box::new(error)))?;
         let claim = if let Some(claim) = self.journal.mailbox_controller_claim().await? {
             claim
         } else {

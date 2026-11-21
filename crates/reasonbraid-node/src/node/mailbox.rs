@@ -74,6 +74,8 @@ struct Original {
     receive: Arc<MailboxOriginalReceive>,
     delivery: tokio::sync::Mutex<()>,
     preparation: tokio::sync::Mutex<preparation::State>,
+    // Retry queue only. It never substitutes for original completion proof.
+    retirement_requested: std::sync::atomic::AtomicBool,
 }
 #[derive(Default)]
 struct Entries {
@@ -187,6 +189,7 @@ impl Node {
             receive: Arc::new(receive),
             delivery: tokio::sync::Mutex::new(()),
             preparation: tokio::sync::Mutex::new(preparation::State::default()),
+            retirement_requested: std::sync::atomic::AtomicBool::new(false),
         });
         entries.commands.insert(command, original.clone());
         entries.requests.insert(request, command);

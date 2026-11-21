@@ -43119,11 +43119,56 @@ silently promoted.
                     See R1502 record for controlled-acceptance/retained-alias limits.
                   Commit: REASONBRAID-REPAIR-1502, normal hooks required.
                 - ID: `PEER-COLLAB.4.4.7.3.4.2.3.2`
-                  Status: `pending`
+                  Status: `active`
                   Goal: finish actual live-original retirement and reconcile
                     canceled/uncertain durable commit without new producer/Claim
                     authority or custody reconstruction; selected actual Native
                     accepted known/unknown path and never-hosted closure support.
+                  Children: actual host eviction/commit-loss reconciliation1,
+                    never-hosted closed-original retirement2, selected Native
+                    accepted known/unknown integration3. Commit each before next.
+                  - ID: `PEER-COLLAB.4.4.7.3.4.2.3.2.1`
+                    Status: `done`
+                    Owner: REASONBRAID-REPAIR-1503 before changes; clean692c5119/
+                      R1502 normal27 gates0/294s/full log/native0/brief0/untracked/
+                      empty porcelain consumed before activation.
+                    Goal: evict only the actual completed host original from
+                      Node's registry after exact durable retirement; preserve
+                      first report/Native closure and idempotent retired-handle
+                      bookkeeping without reconstructing execution custody.
+                    Plan: actual private pending-retirement signal queues only
+                      revalidation of the same original; poll reconciles it before
+                      another Claim. Retain private first-choice retirement data
+                      on the existing closed host after commit, then synchronously
+                      remove only its exact registry command/request aliases.
+                      Historical provenance getters remain identity observations,
+                      not current registry membership or continuing permission.
+                    Check: existing focused storage control plus actual after-
+                      commit/pre-eviction pause/cancel and next poll reconciliation,
+                      weak original collection/exact replay/foreign refusal/full
+                      unknown holds/no new Claim, source/profile/format checks.
+                    Limits: controlled acceptance DATA/no Native; never-hosted
+                      closure2 and actual Native acceptance3 precede worker4.
+                    Verification: final retirement2/0.54s plus existing
+                      poll/cancel/reopen1/0.08s pass; source554/positional913/fmt0.
+                      Actual post-commit observer loss reconciles before Claim,
+                      weak collection/exact replay/unknown holds preserved.
+                    Commit: REASONBRAID-REPAIR-1503, normal hooks required.
+                    Owned defect R1503-REPLAY-001: P2 cached replay recreated
+                      missing marker with restored active row (observed Ok(New));
+                      fixed to read-only Existing-or-refuse, final controls pass.
+                  - ID: `PEER-COLLAB.4.4.7.3.4.2.3.2.2`
+                    Status: `pending`
+                    Goal: same guarded terminal/live retirement for actual never-
+                      hosted ClosedMailboxOriginal, preserving unused proof and
+                      first report across cancellation/reopen/retry, no history
+                      constructor or host/producer fabricated from DATA.
+                  - ID: `PEER-COLLAB.4.4.7.3.4.2.3.2.3`
+                    Status: `pending`
+                    Goal: selected actual Native retained Calls/known and unknown
+                      first reports through original report acceptance and final
+                      live retirement; exact retry/holds/joins/once effects and
+                      no custody reconstruction before normal worker integration.
               - ID: `PEER-COLLAB.4.4.7.3.4.2.4`
                 Status: `pending`
                 Goal: integrate retained controller through normal worker loop
@@ -47134,7 +47179,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.7.3.4.2.3.2` | `pending` | Actual live-registry retirement/canceled durable-commit reconciliation and Native accepted known/unknown integration after R1502 normal hooks/full log/native0/brief0/clean. Durable retirement focused1/Empty1/health1 pass; normal worker/operator/conversation/full9 and current/older EOF P1 remain. |
+| 1 | `PEER-COLLAB.4.4.7.3.4.2.3.2.2` | `pending` | Actual never-hosted closed-original retirement after R1503 normal hooks/full log/native0/brief0/clean. Final host retirement2/0.54s/poll1/0.08s pass, replay defect fixed. Native3 then normal worker/operator/conversation/full9; current/older EOF P1 remain. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | P1 earlier EOF/final-current failures did not recur in the current-Main retry. Retain bounded capture; attribute any recurrence and revisit before affected multi-Call runtime qualification. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -87906,3 +87951,16 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 - [x] **ADDRESSED / GUARDED TRANSACTION** — Same-Node retained host and actual original-preparation state are required; missing recorded first Intent, unfinished native root cleanup or absent checked report acceptance return typed refusal. Private non-Clone JoinedMailboxControllerRetirement borrows the actual complete wire original, first terminal Intent and matching saved report, no public factory/history conversion. Journal BEGIN IMMEDIATE compares source command/request binding, current complete attempt/report and strict acceptance on one connection, then inserts immutable first retirement event/time and deletes exactly one matched non-Empty active row. Exact repeat revalidates full history and requires old active row absent; a contradictory active/retired marker fails incomplete. Preserve schema19 active index/Empty columns/decisions, all canonical source/transport/report/acceptance/budget tables; SQL20 creates only its new table and triggers. No new execution, ACK, expiry renewal, producer or known/unknown accounting conversion. Runtime entry eviction/uncertain commit remains explicit child2.
 - [x] **NO REGRESSION / ACTUAL FOCUSED CHECKS** — Canonical cargo test --release --locked -j1 -p reasonbraid-node --lib original_controller_terminal_requires_joined_accepted_choice_and_keeps_unknown_holds -- --nocapture --test-threads=1 has exit code 0: terminal-4_zlb813 full bank.log/native receipt consumed, release2m21s/test1/0.30s/372 filtered; fresh Rust8.60GiB/pressure1,6GiB floor/j1/thread1/no RAM stop. Two actual HTTP/SQLite original startup variants (missing-profile failure and explicit cancellation/close) verify foreign runtime/unrecorded first report/unjoined cleanup/unaccepted report refusal. Controlled acceptance DATA then SQLite INSERT abort and actual blocked-write observer cancellation preserve the original cycle; retry retires once Offline, old marker event/time is immutable, repeat leaves a newer active cycle untouched. Original report/root/hold/cut/first startup error/one CheckStart remain exact, zero settlements. No Call or Native producer starts in this storage control; actual accepted Native/Call integration belongs child2. On the actual regular/root-contained/same-volume Cargo binary, --list selects exactly one full test name per run: existing Empty lifecycle1/0.02s including actual reopen at empty-rzk5528b, current schema20 WAL/FULL/foreign-key/quick_check health1/0.01s at health-koxkvoo7. Each guarded/native exit0/full log/receipt consumed, fresh4GiB admission floors respected. Current source554/R1502, migration expansion39, positional913/fmt checks exit0. Worker107/R1497 and consumer50/R1455 unchanged; no broad matrix, old-binary/window/Native qualification or current/older EOF P1 closure.
 - [x] **LOCKSTEP / NEXT BOUNDARY** — Messages book documents actual host retirement/typed refusal/atomic marker/next cycle/Offline/replay/unknown full holds and retained-live-alias limit; journal book adds the table and updates current health example20. Update owner/index/MEM and derive book review; source marker1501→1502 binds three new Rust sources plus SQL20 and affected exports/controller/health/tests, no instrument/SDK/pin/protocol/paid/cut change. Completed prior cd34e115/R1501 normal27 gates0/289s/full log/native0/brief0/untracked/empty porcelain before activation. Current normal COMMIT/full log/native result/brief0/untracked/empty porcelain precedes child2; full PNT continues. No generated Git proof, cross-repo write, unrelated cleanup, full9 or push; outputs stay ignored/repository-derived/same-volume, external OS/toolchain read-only necessities only.
+
+
+## Change record — PEER-COLLAB.4.4.7.3.4.2.3.2.1
+
+- Change record: 2026-11-21 | REASONBRAID-REPAIR-1503 | Evict actual retired hosts and reconcile canceled terminal commits
+- Behavior: After exact durable host retirement, retain only first saved-report DATA on that same actual closed host and synchronously remove matching registry command/request Arc aliases. A private pending signal queues full original proof revalidation before another Claim, including Offline commit-loss reconciliation. Collected Original is never rebuilt; cached replay is checked read-only and returns only Existing or refusal, never a new retirement write.
+- Limits: Controlled acceptance DATA/no Call or Native producer. Never-hosted retirement2 and accepted Native3 precede normal worker4; current/older EOF P1, full window/older-binary/qualification9 remain. Provenance getters keep runtime/actual receive identity meaning, not current map membership or permission.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNERSHIP** — R1502 deliberately keeps live registry aliases after durable retirement. Actual closed Host can outlive Original collection, so retain historical report data without a strong backreference and remove only exact aliases after the durable result. Prior clean692c5119/R1502 normal27 gates0/294s/full log/native0/brief0/untracked/empty porcelain is consumed before this owner/source. All unfinished sole-writer work remains ours; no next unit before normal commit/brief0/clean.
+- [x] **ADDRESSED / ACTUAL CUSTODY** — Private Original.retirement_requested queues retry only after actual recorded first choice/joined root/acceptance and matching controller cycle; it supplies no completion authority. Poll serializes and revalidates that same actual pending original before selecting another Claim, preserving errors as MailboxClaimError::Retirement with native source. After exact durable result, existing closed Host retains saved-report DATA and synchronously removes matching command/request aliases, rejecting partial/foreign maps. No production await separates completion/cache/eviction, no strong Original backreference, detached job, new producer/cut/grant/credit or native owner from DATA. Historical provenance remains actual identity; evicted pending lookups are empty and old bound Claim returns RecoveryRequired DATA.
+- [x] **OWNED DEFECT R1503-REPLAY-001 / REPRODUCE AND FIX (P2, closed)** — Final review finds cached replay still invokes the insertion-capable writer using cached Intent/report. Add exclusive SQLite fault control: after actual retirement/Original collection, drop only the fixture retention trigger, delete its first marker and restore its old active scheduling row. Actual selected repro at replay-repro-i549q58o exits101 (outer1), full log/native receipt consumed: release2m26s/test0passed1failed/0.14s, observed=Ok(New). Retained fixture target/mailbox-controller/startup-future-01a20062-da51-7571-8f9b-98c9474e7182. Marker loss/restored row takes writer's New branch and recreates retirement time; this is replay-integrity failure, not new Native execution or budget credit. Fix cached branch to checked read-only replay requiring existing matching first marker and absent old active row, returning only Existing. Remove cached Intent and cache-to-Joined construction. Share canonical source/report/acceptance validation; only actual original first-choice borrow can call the writer. Fixture fault repair restores exact original marker/trigger, no production guard/schema/instrument weakening. Earlier2/0.60s/poll0.09s proof predates this fault and does not establish its refusal.
+- [x] **NO REGRESSION / FINAL FOCUSED CHECKS** — Canonical cargo test --release --locked -j1 -p reasonbraid-node --lib node::mailbox::preparation::tests::start_controller::original_controller_ -- --nocapture --test-threads=1 has exit code 0: replay-fixed-ahj7rxre full log/native receipt consumed, release2m20s/tests2/0.54s/372 filtered. Both missing-profile and explicit-close variants retain SQL abort/canceled writer/refusal/marker immutability/newer cycle/full unknown root/hold/cut/report/first startup error/one CheckStart/zero settlements. Actual after-commit/pre-eviction pause proves row durably retired while Original remains; observer cancellation drops pause receiver, next Offline poll revalidates exact first choice/actual joined root/accepted report/marker and evicts before Deferred/no new Claim. Weak original fails upgrade (no strong cycle), command/request/host lookups empty, old bound Claim yields matching RecoveryRequired, same closed host replays only Existing. New missing-marker/restored-row control now refuses Incomplete, leaves marker absent and creates no owner/history; exact fixture restoration preserves original time and positive replay. On actual regular/root-contained/same-volume Cargo binary, --list selects exactly one existing polling control: controller_claim_reuses_key_after_cancel_reopen_and_refuses_unknown_history exits0/test1/0.08s at poll-final-6_rjprcc, full log/native receipt consumed. Final build10.00GiB/pressure1/6GiB floor, built polling10.45GiB/4GiB floor, j1/thread1/no RAM stop. Source554/R1503, positional913/fmt checks exit0; workers107/R1497 and50/R1455 unchanged. No Native/P1 cause attribution or qualification renewal.
+- [x] **LOCKSTEP / NEXT BOUNDARY** — Book documents exact eviction, saved-data read-only replay/refusal of lost or contradictory marker history, provenance versus membership, private retry signal/full revalidation before Claim, Offline commit-loss reconciliation and native error source. Never-hosted2/Native3 remain later before worker4. Update owner/index/MEM and derive book review; source1502→1503 covers nine changed Rust inputs, no additions/removals or schema20/instrument/SDK/pin/protocol/paid/cut change. Current normal COMMIT/full log/native result/brief0/untracked/empty porcelain precedes child2. Outputs remain ignored/repository-derived/same-volume, necessary external OS/toolchain inputs read-only; no cross-repo write, unrelated maintenance, full9 or push. PNT continues.

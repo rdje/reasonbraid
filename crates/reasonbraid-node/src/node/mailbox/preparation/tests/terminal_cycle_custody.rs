@@ -6,7 +6,13 @@ pub(super) async fn assert_retirement(
     node: &Node,
     host: &crate::MailboxHostAttachment,
     writer: &sqlx::SqlitePool,
+    cancel_after_commit: bool,
 ) {
+    let command = host.local_hold().command_id;
+    let original_weak = {
+        let entries = node.mailbox.entries.lock().unwrap();
+        Arc::downgrade(entries.commands.get(&command).unwrap())
+    };
     let saved = node.record_mailbox_host_unknown(host).await.unwrap();
     let command = saved.report.command_id;
     let request = host.original_data().request_id();
@@ -83,10 +89,70 @@ pub(super) async fn assert_retirement(
             .request_id,
         request
     );
-    assert_eq!(
-        node.retire_mailbox_controller(host).await.unwrap(),
-        crate::MailboxRecorded::New
+    if cancel_after_commit {
+        let (mut arrived, release) = host.pause_controller_retirement_after_commit_for_test();
+        let mut observer = Box::pin(node.retire_mailbox_controller(host));
+        tokio::time::timeout(Duration::from_secs(5), async {
+            tokio::select! {
+                result = &mut arrived => result.unwrap(),
+                result = &mut observer => panic!("retirement must pause after actual commit: {result:?}"),
+            }
+        }).await.unwrap();
+        assert!(node
+            .journal()
+            .mailbox_controller_claim()
+            .await
+            .unwrap()
+            .is_none());
+        assert!(original_weak.upgrade().is_some());
+        assert!(node
+            .mailbox
+            .entries
+            .lock()
+            .unwrap()
+            .commands
+            .contains_key(&command));
+        drop(observer);
+        assert!(
+            release.send(()).is_err(),
+            "canceled observer owns no detached pause job"
+        );
+        assert!(matches!(
+            node.poll_mailbox_delivery("target/unopened-retirement/policy.json")
+                .await
+                .unwrap(),
+            crate::MailboxClaimProgress::Deferred
+        ));
+    } else {
+        assert_eq!(
+            node.retire_mailbox_controller(host).await.unwrap(),
+            crate::MailboxRecorded::New
+        );
+    }
+    assert!(
+        original_weak.upgrade().is_none(),
+        "actual Original collected without a host backreference cycle"
     );
+    assert!(node.pending_mailbox_original(command).is_none());
+    assert!(node.pending_mailbox_host(command).await.is_none());
+    let crate::MailboxClaimProgress::RecoveryRequired(history) = node
+        .claim_mailbox_delivery(request, "target/unopened-retired-history/policy.json")
+        .await
+        .unwrap()
+    else {
+        panic!("retired history must not recreate an actual receive");
+    };
+    assert_eq!(history.request_id, request);
+    assert_eq!(history.command_id, Some(command));
+
+    assert!(!node
+        .mailbox
+        .entries
+        .lock()
+        .unwrap()
+        .requests
+        .contains_key(&request));
+
     assert!(node
         .journal()
         .mailbox_controller_claim()
@@ -107,7 +173,7 @@ pub(super) async fn assert_retirement(
     );
     assert!(
         host.is_retained_by(node),
-        "runtime eviction remains retirement child2"
+        "historical provenance remains actual runtime/receive identity"
     );
     assert!(sqlx::query(
         "UPDATE mailbox_controller_retirements SET retired_at=retired_at WHERE request_id=?"
@@ -123,6 +189,64 @@ pub(super) async fn assert_retirement(
             .await
             .is_err()
     );
+    // Corrupt only this exclusive fixture: lost terminal history plus a restored
+    // scheduling row must never turn cached DATA into a new retirement write.
+    let retention_sql: String = sqlx::query_scalar("SELECT sql FROM sqlite_master WHERE type='trigger' AND name='mailbox_controller_retirement_retained'")
+        .fetch_one(writer).await.unwrap();
+    let mut fault = writer.begin_with("BEGIN IMMEDIATE").await.unwrap();
+    sqlx::query("DROP TRIGGER mailbox_controller_retirement_retained")
+        .execute(&mut *fault)
+        .await
+        .unwrap();
+    sqlx::query("DELETE FROM mailbox_controller_retirements WHERE request_id=?")
+        .bind(request.to_string())
+        .execute(&mut *fault)
+        .await
+        .unwrap();
+    sqlx::query("INSERT INTO mailbox_controller_claims(request_id) VALUES(?)")
+        .bind(request.to_string())
+        .execute(&mut *fault)
+        .await
+        .unwrap();
+    fault.commit().await.unwrap();
+    let replay = node.retire_mailbox_controller(host).await;
+    assert!(matches!(&replay,
+        Err(MailboxHostError::Journal(error)) if matches!(**error, crate::MailboxJournalError::Incomplete)),
+        "cached retirement must refuse missing first marker instead of creating history; observed={replay:?}");
+    let missing: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*) FROM mailbox_controller_retirements WHERE request_id=?",
+    )
+    .bind(request.to_string())
+    .fetch_one(writer)
+    .await
+    .unwrap();
+    assert_eq!(missing, 0);
+    assert!(original_weak.upgrade().is_none());
+    let mut restore = writer.begin_with("BEGIN IMMEDIATE").await.unwrap();
+    sqlx::query(
+        "INSERT INTO mailbox_controller_retirements(request_id,event_id,retired_at) VALUES(?,?,?)",
+    )
+    .bind(request.to_string())
+    .bind(&first.0)
+    .bind(&first.1)
+    .execute(&mut *restore)
+    .await
+    .unwrap();
+    sqlx::query("DELETE FROM mailbox_controller_claims WHERE request_id=?")
+        .bind(request.to_string())
+        .execute(&mut *restore)
+        .await
+        .unwrap();
+    sqlx::query(&retention_sql)
+        .execute(&mut *restore)
+        .await
+        .unwrap();
+    restore.commit().await.unwrap();
+    assert_eq!(
+        node.retire_mailbox_controller(host).await.unwrap(),
+        crate::MailboxRecorded::Existing
+    );
+
     let context = node
         .journal()
         .mailbox_command(command)
@@ -182,5 +306,5 @@ pub(super) async fn assert_retirement(
         .await
         .unwrap();
     assert_eq!(settlements, 0);
-    println!("controller terminal storage witness: actual same-Node recorded first unknown/joined original required, controlled acceptance DATA, SQLite abort/cancellation preserve original cycle, exact immutable repeat permits next cycle without changing unknown holds/report/settlement; runtime alias eviction/Native transport remain later");
+    println!("controller terminal storage witness: actual same-Node recorded first unknown/joined original required, controlled acceptance DATA, SQLite abort/cancellation preserve original cycle, exact immutable repeat permits next cycle without changing unknown holds/report/settlement; exact live alias removal/first-choice bookkeeping replay; Native transport remains later");
 }

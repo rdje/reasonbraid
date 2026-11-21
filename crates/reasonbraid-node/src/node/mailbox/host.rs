@@ -104,6 +104,9 @@ pub(super) struct Host {
     phase: Mutex<MailboxHostLocalPhase>,
     calls: Mutex<HashMap<MailboxCallId, Arc<calls::Call>>>,
     startup: OnceLock<Arc<startup::Startup>>,
+    controller_retirement: OnceLock<terminal::RetiredController>,
+    #[cfg(test)]
+    controller_retirement_pause: std::sync::Mutex<Option<terminal::RetirementPause>>,
 }
 
 /// Local intent observation only, never server admission or provider status.
@@ -311,6 +314,7 @@ pub enum MailboxHostError {
     TerminalReportIncomplete,
     StartupCleanupIncomplete,
     ReportAcceptanceIncomplete,
+    ControllerCycleIncomplete,
     UnusedUnavailable,
     CallCapacity,
     CallConflict,
@@ -403,6 +407,7 @@ impl std::fmt::Display for MailboxHostError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(match self {
             Self::TerminalReportIncomplete => "original mailbox terminal report is not recorded",
+            Self::ControllerCycleIncomplete => "original mailbox controller cycle is not recorded",
             Self::StartupCleanupIncomplete => "original mailbox root cleanup has not joined",
             Self::ReportAcceptanceIncomplete => {
                 "original mailbox report acceptance is not recorded"
@@ -630,6 +635,9 @@ impl Node {
             phase: Mutex::new(MailboxHostLocalPhase::Attached),
             calls: Mutex::new(HashMap::new()),
             startup: OnceLock::new(),
+            controller_retirement: OnceLock::new(),
+            #[cfg(test)]
+            controller_retirement_pause: std::sync::Mutex::new(None),
             context: Context {
                 receive: original.original.receive.clone(),
                 runtime: Arc::downgrade(&self.mailbox),

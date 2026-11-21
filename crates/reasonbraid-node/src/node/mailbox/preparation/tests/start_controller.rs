@@ -5,7 +5,7 @@ use super::*;
 #[tokio::test]
 async fn original_startup_controller_keeps_canceled_observer_and_first_result() {
     for stop in [false, true] {
-        run(stop, false, false).await;
+        run(stop, ControllerCase::Startup).await;
     }
 }
 
@@ -13,7 +13,7 @@ async fn original_startup_controller_keeps_canceled_observer_and_first_result() 
 #[tokio::test]
 async fn original_startup_controller_reports_unknown_without_replacing_first_failure() {
     for stop in [false, true] {
-        run(stop, true, false).await;
+        run(stop, ControllerCase::UnknownReport).await;
     }
 }
 
@@ -21,13 +21,34 @@ async fn original_startup_controller_reports_unknown_without_replacing_first_fai
 #[tokio::test]
 async fn original_controller_terminal_requires_joined_accepted_choice_and_keeps_unknown_holds() {
     for stop in [false, true] {
-        run(stop, false, true).await;
+        run(stop, ControllerCase::Retirement).await;
     }
+}
+
+#[cfg(test)]
+#[tokio::test]
+async fn original_controller_retirement_evicts_after_commit_and_reconciles_lost_observation() {
+    for stop in [false, true] {
+        run(stop, ControllerCase::CommitCanceled).await;
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum ControllerCase {
+    Startup,
+    UnknownReport,
+    Retirement,
+    CommitCanceled,
 }
 
 // Local compiler test scope keeps the loopback route out of product censuses.
 #[cfg(test)]
-async fn run(stop: bool, report_unknown: bool, retire: bool) {
+async fn run(stop: bool, case: ControllerCase) {
+    let report_unknown = case == ControllerCase::UnknownReport;
+    let retire = matches!(
+        case,
+        ControllerCase::Retirement | ControllerCase::CommitCanceled
+    );
     let fixture =
         reasonbraid_core::fixture::Fixture::create("mailbox-controller", "startup-future").unwrap();
     let path = fixture.join("node.db");
@@ -126,6 +147,11 @@ async fn run(stop: bool, report_unknown: bool, retire: bool) {
         .attach_mailbox_host(prepared, &policy_name)
         .await
         .unwrap();
+    if retire {
+        // Let registry removal collect the real Original. Host/intent retain
+        // actual closed-root custody but never a strong backreference to it.
+        drop(original);
+    }
     let intent = host.record_local_start_intent().await.unwrap();
     if retire {
         assert!(matches!(
@@ -271,7 +297,13 @@ async fn run(stop: bool, report_unknown: bool, retire: bool) {
     }
     if retire {
         let first = controller.result().unwrap().unwrap_err() as *const _ as usize;
-        super::terminal_cycle_custody::assert_retirement(&node, &host, &writer).await;
+        super::terminal_cycle_custody::assert_retirement(
+            &node,
+            &host,
+            &writer,
+            case == ControllerCase::CommitCanceled,
+        )
+        .await;
         assert_eq!(
             controller.start().await.unwrap_err() as *const _ as usize,
             first

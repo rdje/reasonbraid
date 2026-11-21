@@ -71,6 +71,8 @@ git_message_brief.txt
 /crates/reasonbraid-server/schema/reads/
 # Current channel exports.
 /crates/reasonbraid-server/schema/node-channel/*.schema.json
+# Preserved channel8 exports; authored7 fields plus counted8 report are sources.
+/crates/reasonbraid-server/schema/node-channel/8/
 # Historical channel7 exports; preserved source profiles are canonical inputs.
 /crates/reasonbraid-server/schema/node-channel/7/
 # Historical channel6 exports are regenerated from archived sources/wording.

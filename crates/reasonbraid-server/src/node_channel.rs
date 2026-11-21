@@ -3584,7 +3584,7 @@ mod published_schemas {
     use schemars::{schema_for, Schema};
 
     /// Each current message name and the schema its wire type generates now.
-    fn messages() -> Vec<(&'static str, Schema)> {
+    pub(super) fn messages() -> Vec<(&'static str, Schema)> {
         vec![
             ("enroll-request", schema_for!(NodeEnrollRequest)),
             ("enroll-response", schema_for!(NodeEnrollResponse)),
@@ -3610,7 +3610,7 @@ mod published_schemas {
     /// payloads are. They were published without a channel version change, so
     /// version 5 has no frozen copy. Previous publications stay frozen;
     /// current8 adds independently measured calls to the strict7 vocabulary.
-    fn payloads() -> Vec<(&'static str, Schema)> {
+    pub(super) fn payloads() -> Vec<(&'static str, Schema)> {
         vec![
             ("work-item", schema_for!(reasonbraid_core::WorkItem)),
             ("work-report", schema_for!(reasonbraid_core::WorkReportV8)),

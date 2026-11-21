@@ -148,7 +148,26 @@ schema descriptions. The core's ordinary schema check holds channel8's report
 to channel7 plus only the optional call count; its lightweight
 `python3 -B scripts/project_env.py cargo test -p reasonbraid-core --lib write_channel_8_work_schemas -- --ignored`
 command exports just the two work payloads, without requiring the other fourteen
-files. The [current response contract](protocol.md#the-two-protocols) now
+files. The preserved8 recipe also regenerates all sixteen under
+`crates/reasonbraid-server/schema/node-channel/8/`. Its authored sources share
+the frozen7 envelope/work-item declarations, retain8's two strict response
+boundaries and use the versioned counted core report. The selected controls
+compare every current8 schema's serialized bytes, keep strict reports and
+independent zero/unknown counts, and execute the actual exporter:
+
+```bash
+python3 -B scripts/project_env.py cargo test --release --locked -j1 \
+  -p reasonbraid-server --lib node_channel::schema_history::v8_tests:: \
+  -- --include-ignored --nocapture --test-threads=1
+```
+
+All three controls pass and sixteen valid exports remain ignored/untracked.
+The server test binary compiles; four existing Node dead-code warnings remain
+owned before strict qualification. This is source/publication preparation for
+the next version, with no served-window change, old-binary/rollback proof,
+mailbox activation or renewed G8 claim.
+
+The [current response contract](protocol.md#the-two-protocols) now
 forbids unknown core fields for enrollment and rotation too. Both Rust enrollment
 methods still return the original JSON value, after raw typed validation that
 refuses unknown/duplicate core fields and malformed required data. The current

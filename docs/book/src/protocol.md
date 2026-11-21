@@ -90,6 +90,7 @@ python3 -B scripts/project_env.py cargo test -p reasonbraid-core --lib write_his
 python3 -B scripts/project_env.py cargo test -p reasonbraid-server --lib write_command_schemas -- --ignored
 python3 -B scripts/project_env.py cargo test -p reasonbraid-server --lib write_read_schemas -- --ignored
 python3 -B scripts/project_env.py cargo test -p reasonbraid-server --lib write_node_channel_schemas -- --ignored
+python3 -B scripts/project_env.py cargo test -p reasonbraid-server --lib channel_8_preservation_write_historical_channel_8_schemas -- --ignored
 python3 -B scripts/project_env.py cargo test -p reasonbraid-server --lib write_historical_channel_7_schemas -- --ignored
 python3 -B scripts/project_env.py cargo test -p reasonbraid-server --lib write_historical_channel_6_schemas -- --ignored
 python3 -B scripts/project_env.py cargo test -p reasonbraid-server --lib write_historical_channel_5_schemas -- --ignored
@@ -101,6 +102,14 @@ ignored export, regenerated from preserved pre-extension declarations in
 `crates/reasonbraid-core/src/envelope/v0_4.rs`. Its vocabulary, required fields
 and rejection of extension/authority fields have focused controls. The generated
 bytes reproduce the old publication; this is no replay of the old server binary.
+Channel `8` now also has a preserved authored recipe at
+`crates/reasonbraid-server/src/node_channel/schema_history/v8.rs`. It reuses
+the immutable7 envelopes/work item, preserves8's strict enrollment/rotation
+response schemas and uses the separate counted `WorkReportV8`. All sixteen
+serialized schemas match the current8 declarations byte for byte, and the
+actual exporter regenerates sixteen ignored files under `node-channel/8/`.
+This preparation leaves the served8/7 window unchanged; it does not qualify
+an actual old binary, server rollout, rollback or channel9 activation.
 Channel `7` is also generated from preserved authored declarations in
 `crates/reasonbraid-server/src/node_channel/schema_history/v7.rs`, shared with
 its unit and integration-test consumers. The sixteen exports reproduce the old
@@ -132,6 +141,7 @@ verification remain pending. Regeneration from a checkout is available now.
 | The command envelope, `reasonbraid/0.4`, regenerated from preserved historical source | `crates/reasonbraid-core/schema/0.4/command-envelope.schema.json` |
 | Each command's body, and the catalogue of operations | `crates/reasonbraid-server/schema/command/` (`thread.create.schema.json` … `thread.cancel.schema.json`, `catalogue.json`) |
 | The node channel's 14 messages, version `8` | `crates/reasonbraid-server/schema/node-channel/` (`enroll-request` … `heartbeat-response`) |
+| Preserved version `8`, all 14 messages and two work payloads, regenerated from authored sources | `crates/reasonbraid-server/schema/node-channel/8/` |
 | The node channel's 14 messages and two work payloads, version `7`, regenerated from historical source | `crates/reasonbraid-server/schema/node-channel/7/` |
 | The work a node is handed and the report it sends back, the two payloads inside the channel's commands and events, current channel `8` (with historical7 exports beside it) | `crates/reasonbraid-server/schema/node-channel/` (`work-item`, `work-report`); [the node channel](node-channel.md#the-work-a-node-is-handed-and-what-it-reports) explains them |
 | A thread's event history, as the events read serves it | `crates/reasonbraid-server/schema/reads/thread-events.schema.json` |

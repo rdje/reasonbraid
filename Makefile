@@ -72,6 +72,7 @@ schemas:
 	$(SCHEMA_TEST) -p reasonbraid-server --lib threads::published_schemas::write_command_schemas -- --ignored --exact --test-threads=1
 	$(SCHEMA_TEST) -p reasonbraid-server --lib api::published_read_schemas::write_read_schemas -- --ignored --exact --test-threads=1
 	$(SCHEMA_TEST) -p reasonbraid-server --lib node_channel::published_schemas::write_node_channel_schemas -- --ignored --exact --test-threads=1
+	$(SCHEMA_TEST) -p reasonbraid-server --lib node_channel::schema_history::v8_tests::channel_8_preservation_write_historical_channel_8_schemas -- --ignored --exact --test-threads=1
 	$(SCHEMA_TEST) -p reasonbraid-server --lib node_channel::schema_history::v7_tests::write_historical_channel_7_schemas -- --ignored --exact --test-threads=1
 	$(SCHEMA_TEST) -p reasonbraid-server --lib node_channel::schema_history::v6_tests::write_historical_channel_6_schemas -- --ignored --exact --test-threads=1
 	$(SCHEMA_TEST) -p reasonbraid-server --lib node_channel::schema_history::v5_tests::write_historical_channel_5_schemas -- --ignored --exact --test-threads=1

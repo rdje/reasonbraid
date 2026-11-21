@@ -42641,7 +42641,23 @@ silently promoted.
             stdlib/OpenSSL; no Rust implementation-derived fields, usage guesses,
             automatic old-context migration, mailbox dispatch or9 activation.
         - ID: `PEER-COLLAB.4.4.7.2`
-          Status: `pending`
+          Status: `done`
+          Verification: selected release server-lib three controls0/0.04s,
+            build3m25s; all16 serialized schemas byte-equal/current8, actual16
+            valid ignored/untracked exports, formatting0. Canonical record below.
+          Commit: REASONBRAID-REPAIR-1486; exact revision via Git.
+          Owner: REASONBRAID-REPAIR-1486 before code; clean7afc8140,
+            normal27 hooks0/295s/fresh CLI7 controls0/9.94s/brief0/untracked.
+          Plan: reuse immutable authored7 envelope/work-item declarations,
+            preserving8's two already-strict response schemas as an authored
+            overlay, plus versioned core WorkReportV8. Keep all16 current
+            serialized schema bytes/names exact in a focused preservation test
+            before any9 change; future current9 comparisons belong to7.3.
+            Add ignored8 export destination and serial make schemas recipe,
+            use existing runtime-root/same-volume writer, no output tracking.
+          Check: selected preserved8 source/strict report controls and actual
+           16-output regeneration, one guarded release build/j1/testthreads1.
+            No server/Node runtime window, old-binary/rollback or9 activation.
           Goal: preserve authored8 schema declarations/export recipe before
             current version moves, strict unchanged8 vocabulary and source-only
             generation; focused old-reader controls, no generated JSON tracking.
@@ -42738,6 +42754,25 @@ silently promoted.
             test descriptors, exact first errors and no retry of reused numbers.
             Candidate is unclassified; do not infer other constructors defective
             or run a broad between-slice audit (doctrine22).
+        - ID: `PEER-COLLAB.4.4.9.5`
+          Status: `pending`
+          Owner: repo-local engineering/P2; scheduled by R1486 before strict
+            affected-runtime/checkpoint qualification, after feature integration.
+          Reproduce: selected release server-lib build emits four dead_code
+            warnings from unchanged Node library inputs: source_process.rs
+            MailboxSourceProcess::control_published, input_directories.rs
+            MailboxInputDirectories::source_metadata, mailbox_ready.rs
+            MailboxSourceReadyData::response_bytes, operator_files/input_files.rs
+            MailboxInputFiles::source_metadata. Exact full paths/log belong to
+            R1486 canonical record/source-k09bt230, no runtime failure inferred.
+          Impact: these warnings prevent a clean -D warnings gate in the affected
+            build configuration; they do not block current schema controls.
+          Goal: verify actual production/test callers after integration, then
+            narrowly remove obsolete helpers or scope true test-only helpers;
+            do not suppress needed guards or broadly allow dead_code.
+          Acceptance: directly affected compile/lint and ownership controls0,
+            normal commit/book sync. Keep deferred until its qualification
+            boundary or a concrete integration blocker, per director24/22.
       - ID: `PEER-COLLAB.4.4.10`
         Status: `done` — REPAIR-1063; source candidate falsified, existing
           permanent response/rollback qualified, no production repair
@@ -46634,7 +46669,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.7.2` | `pending` | R1485 independent8/durable exact receipt replay has seven CLI/HTTP controls passing; original give-up persistence defect fixed. Preserve authored8 schema/export and strict old vocabulary before coherent9/8 integration3. Server public8/7 unchanged; older P1/actual old-writer/full9 qualification remain separate. |
+| 1 | `PEER-COLLAB.4.4.7.3` | `pending` | R1486 preserved8 recipe has three selected controls0/all16 current serialized schemas byte-equal and regenerated ignored. Recover/decompose authenticated9/8 server/Rust-node integration before code; preserve8 contracts, no activation before prerequisites. Public8/7 unchanged; P1/old-writer/full9 holds remain. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | P1 earlier EOF/final-current failures did not recur in the current-Main retry. Retain bounded capture; attribute any recurrence and revisit before affected multi-Call runtime qualification. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -47105,6 +47140,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-1486` (`PEER-COLLAB.4.4.7.2`): preserve authored8 recipe/all16 current schema bytes, strict counted reports and ignored actual export; selected3 controls0/build3m25s. Correct new test-only type assertions; four unchanged Node warnings owned9.5. Coherent9/8 integration3 next, no activation.
 
 - `REASONBRAID-REPAIR-1485` (`PEER-COLLAB.4.4.7.1`): independent writer8 saves original report context before HTTP, exact saved7/8 replay/window refusal, unknown retention/server-known ACK. Fix ephemeral give-up and frozen ambiguous recovery; seven actual CLI/HTTP controls0, independence0. Preserved8 schema2 next, no server9 activation.
 
@@ -87072,3 +87109,15 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 - [x] **ADDRESSED / FOCUSED CHECK** — python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_independent_node.py has exit code 0: Ran7tests/19.798s/OK at ignored target/independent-node-controls-final-r1485.log, complete output consumed. Prior current-source direct seven controls0/9.259s. Actual child entrypoint, enrollment/handshake8 and OpenSSL signing execute; controlled peer snapshots original pending JSON at events HTTP. New8 answer/give-up context, exact original saved7/8 body/event/operation, unknown/retired6/future9/peer-excluded/no-range saved7 retention, matching known pair without resend, wrong-version receipt and failed give-up/ambiguous original event replay all pass. Deduplicated accepted=false receipt remains valid when context matches and no refusal, as published. All owned CLI children and loopback server threads terminate/join; fixture stores remain repository-derived/same-volume and are retired by their own context manager.
 - [x] **NO REGRESSION / INDEPENDENCE** — python3 -B scripts/project_env.py python3 -B scripts/check_independent_node.py has exit code 0 on final source: stdlib imports only/no Rust source paths/every sending function names published source, existing nine cached-decision/rotation self-controls pass. Existing recovery diagnostic given up, retry_requires_authorization is preserved. No Rust/core/server/schema/SDK/pin/profile/cut/action or ordinary mailbox activation change. Actual PG/old binaries/rollback remain the later named verification scope; no broad collection run or historical G8 renewal is implied.
 - [x] **LOCKSTEP / NEXT** — Protocol/node-channel book now states independent8 and its scoped evidence, conservative omitted usage, exact saved context/refusal/recovery and original-writer prerequisite; node-journal gives read-only body/key-free pending-count example and upgrade/blocking procedure for the independent JSON state. Task/index/MEMORY advance to7.2 preserved authored8 declarations/export recipe and strict vocabulary before version9 integration3, only after normal COMMIT/brief0/clean. README commands/objective/layout and LIVE_STATUS qualification unchanged. No generated outputs or fixture keys/state/logs are tracked; other repositories remain read-only/submodules opaque. No current memory/quiet-window blocker.
+
+
+## Change record — PEER-COLLAB.4.4.7.2
+
+- Change record: 2026-11-21 | REASONBRAID-REPAIR-1486 | Preserve channel8 authored schema contracts before channel9 integration
+- Behavior: Add source-only preserved8 recipe over immutable authored7 envelopes/work item, the existing strict enrollment/rotation response boundary and versioned core WorkReportV8. Keep all16 current serialized schema bytes/names exact before version9 changes. Add ignored8 output directory and serial Makefile exporter through existing runtime-root/same-volume writer. Production current8/7/schema/SDK/dispatch unchanged.
+- Limits: Corrected selected release server-lib3passes/0.04s/build3m25s, exact all16 schema serialization and actual16 ignored exports; format0. Four unchanged Node dead-code warnings remain P2/9.5 before affected strict qualification. No generated JSON tracked, old-binary/rollback/PG/window/full qualification, current served-version change or9 activation. Full9 remains later.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNED COMPILE FAILURE** — Initial selected guarded source-k09bt230 completed/child_exit101,11:37:43Z->11:43:40Z; actual compile fails E0608 at v8_tests.rs28 (Schema has no string Index), E0308 at37/39 (raw WorkUsageV8 fields are Option<Value>, not projected u64). Entire log/receipt consumed/reaped, tests never execute. Read actual public dimensions() projection and Schema object access before repair; use projected dimensions for measured assertions and object.get for strictness. Initial fmt also finds one test assertion wrap, to fix with these test-only errors before the next build. No recipe/production behavior or evidence predicate is relaxed. Admission6.262985GiB/351 total-host samples/min4.465927GiB/maxused81.391970%/pressure1, no rising90 stop; observations are not process peaks. Four unchanged Node dead-code warnings also observed; exact names/repro/priority owned by post-feature P2 PEER-COLLAB.4.4.9.5 before affected strict qualification, no unrelated cleanup here. Failed-build read-only census exit0/handoff OK; five advisory inherited-cwd sessions have zero repo handles.
+- [x] **ADDRESSED / FOCUSED PROOF** — python3 -B scripts/project_env.py cargo test --release --locked -j1 -p reasonbraid-server --lib node_channel::schema_history::v8_tests:: -- --include-ignored --nocapture --test-threads=1 has exit code 0: release build3m25s, actual3passed/0failed/347filtered/0.04s. Corrected guarded2p3fx0fw completed/child_exit0,11:44:55Z->11:48:25Z; full bank.log/actual receipt consumed/reaped, no source edits afterward. All sixteen names and complete serialized current8 schemas match preserved authored sources byte for byte, including ordering/descriptions. Fourteen top-level object schemas remain strict. Original WorkReportV8 preserves explicit calls0/output3/input+wall unknown; V7 refuses counted usage, V8 refuses added mailbox fields/usage keys/unknown mailbox report kind. Actual exporter writes all16 through existing runtime-root/same-volume boundary; independent post-check parses all16 and confirms ignored/untracked output. Current publication remains8, previous7 unchanged.
+- [x] **NO REGRESSION / SCOPE** — Same selected3 includes preserved-versus-current exact byte comparison and actual regeneration; cargo fmt --all -- --check has exit code 0. Only cfg-test server schema helpers/recipe/control inputs change, plus serial Makefile/ignore/book/task wiring. No production Rust/Node/core/SDK/profile/guard/pin/protocol/window or mailbox activation change; protected guest/worker source inputs unchanged. Existing source-only7/6/5 profiles are reused/untouched, with no generated JSON dependency introduced. Four pre-existing non-test Node dead-code warnings are tracked P2 PEER-COLLAB.4.4.9.5 before affected -D warnings qualification, not suppressed or silently called clean lint. Broader PG/old-binary/rollback/full9 remains deferred.
+- [x] **RAM / CUSTODY / LOCKSTEP** — One intensive compiler at a time/j1/testthreads1 with fresh Rust-only6GiB admission floor (4GiB expected compiler peak plus2GiB reserve, estimates) and existing above90/three-increasing guard. First admission6.262985GiB/351 host samples/minimum4.465927GiB/maxused81.391970%/pressure1; corrected admission7.581253GiB/206 samples/minimum6.384323GiB/maxused73.398654%/pressure1. No rising90 stop or intervention; both actual statuses consumed. Observations/build times are not process peaks/benchmarks. Failed-run read-only census0/handoff OK before repair; final Rust controls/export finish without VM/provider/service children. Protocol/node-channel book, task/index/MEMORY advance to7.3 recovery/decomposition after normal COMMIT/brief0/clean. Preserve immutable8 and adapt the current8 preservation comparison deliberately under7.3 when9 declarations change; no accidental future comparison to the wrong version. Outputs/caches/temp/logs/schema JSON ignored/root-derived/same-volume; other repos read-only/submodules opaque. No push/full9/secondary maintenance pivot.

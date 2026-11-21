@@ -1208,8 +1208,10 @@ match reply {
 }
 ```
 
-The API captures node identity and one atomic current token/epoch pair itself.
-Callers supply no credential or lease fields. Expected tenant/recipient are DATA
+The API captures node identity, one atomic current token/epoch pair and that
+exchange's exact signed handshake version itself. Unknown version context stays
+unknown; the prepared9 request body cannot supply it. Callers supply no
+credential or lease fields. Expected tenant/recipient are DATA
 constraints; the server's actual authenticated session still derives authority
 and routing. The endpoint must be an HTTP(S) origin with no user information,
 path prefix, query or fragment. The fixed path cannot be supplied by participant
@@ -1228,7 +1230,8 @@ chunked responses without Content-Length. Claim metadata still has its own22528
 reader bound within the larger possible original response allowance.
 
 The client applies the strict readers and request/reply comparisons above, then
-checks the captured token/epoch again under one local lock. A replacement during
+checks the captured token/epoch and original handshake version again under one
+local lock. A replacement during
 the exchange returns SessionChanged. Only the actual successful original branch
 can privately construct `MailboxOriginalReceive`; this type has no Clone, serde
 reader or public constructor. Its read-only `data()`, `node_id()` and
@@ -1259,7 +1262,8 @@ retained Node/host completion, provider execution or full mailbox rollout.
 
 Use the two-stage API when a durable write must precede transport. A
 `PreparedMailboxRequest` holds the actual channel family, one captured atomic
-credential/epoch pair, fixed endpoint, expected scope and complete bounded JSON.
+credential/epoch pair with its exact original handshake version, fixed endpoint,
+expected scope and complete bounded JSON.
 The whole request is validated and encoded before preparation returns; preparing
 opens no socket or journal.
 
@@ -1269,6 +1273,7 @@ let captured = channel.prepare_mailbox_exchange(
     MailboxWireOperation::Claim { request_id }, tenant, recipient,
 )?;
 let context = captured.context_data();
+let signed_version = captured.handshake_channel_version_data(); // retained DATA
 journal.prepare_mailbox_claim(request_id, &context, now).await?;
 let reply = channel.send_prepared_mailbox_exchange(captured).await?;
 ```
@@ -1280,8 +1285,15 @@ or copying that data cannot edit the capture or construct a sendable request.
 The capture has private fields, opaque Debug, no Clone, no serde reader/writer
 and no public constructor from raw request parts or context DATA.
 
+`handshake_channel_version_data()` reads the version already retained with this
+capture, not a later channel snapshot. It returns `None` for unknown context.
+The internal retained lease pin carries the same original protocol after the
+request is consumed or dropped; checking it grants no server or producer
+permission. The existing serialized claim context and wire shape are unchanged.
+
 Send consumes the capture. It first requires the same opaque channel family and
-checks the captured token/epoch against the current atomic pair. Clones, including
+checks the captured token/epoch and original protocol against the current atomic
+lease context. Clones, including
 timeout-rebuilt clones, share that family. An independent channel with identical
 visible node/token/epoch values does not. A replacement already visible at this
 check returns SessionChanged before HTTP is invoked; the client never silently
@@ -1297,6 +1309,12 @@ whole-exchange deadline. Finite request/response limits, fixed error diagnostics
 strict DATA comparisons and actual original-receive provenance remain the same.
 Neither API writes a journal/receipt/ACK or starts a producer itself. Failed or
 lost transport still requires reconciliation using the original identifiers.
+
+Four selected Node capture/HTTP controls pass, including controlled protocol-only
+private-state drift before send, after the actual response and through a retained
+pin. A real signed8/7 Node/server control also passes, checking the captured
+version and issued epoch. These are focused checks; they do not enable channel9
+admission or qualify a provider, native producer or full rollout.
 
 ### Retain an actual original in Node
 

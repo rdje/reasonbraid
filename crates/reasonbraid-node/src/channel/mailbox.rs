@@ -125,6 +125,7 @@ enum Decoded {
 /// This is neither an original receive nor a producer/current-authority permit.
 pub struct PreparedMailboxRequest {
     request: MailboxWireRequest,
+    handshake_version: Option<u32>,
     bytes: Vec<u8>,
     endpoint: Url,
     tenant_id: TenantId,
@@ -138,6 +139,7 @@ pub(crate) struct MailboxLeasePin {
     lease: Arc<Mutex<Option<Lease>>>,
     epoch: i64,
     token: String,
+    handshake_version: Option<u32>,
 }
 impl MailboxLeasePin {
     pub(crate) fn check_current(&self) -> Result<(), MailboxExchangeError> {
@@ -145,10 +147,11 @@ impl MailboxLeasePin {
             .lease
             .lock()
             .map_err(|_| MailboxExchangeError::SessionChanged)?;
-        if !lease
-            .as_ref()
-            .is_some_and(|actual| actual.epoch == self.epoch && actual.token == self.token)
-        {
+        if !lease.as_ref().is_some_and(|actual| {
+            actual.epoch == self.epoch
+                && actual.token == self.token
+                && actual.handshake_version == self.handshake_version
+        }) {
             return Err(MailboxExchangeError::SessionChanged);
         }
         Ok(())
@@ -161,7 +164,14 @@ impl PreparedMailboxRequest {
             lease: self.channel_lease.clone(),
             epoch: parts.lease_epoch,
             token: parts.fencing_token.clone(),
+            handshake_version: self.handshake_version,
         }
+    }
+    /// Exact signed request protocol retained with this capture's original
+    /// lease pair; None stays unknown. This DATA does not admit channel9,
+    /// authenticate a current server or create execution permission.
+    pub fn handshake_channel_version_data(&self) -> Option<u32> {
+        self.handshake_version
     }
     /// Scope/epoch DATA for recording the intent BEFORE sending. This omits the
     /// credential; copying it cannot construct a sendable capture or owner.
@@ -221,20 +231,25 @@ impl NodeChannel {
             return Err(MailboxExchangeError::InvalidEndpoint);
         }
         url.set_path(PATH);
-        let (fencing_token, lease_epoch) = self
-            .current_lease()
-            .map_err(|_| MailboxExchangeError::NotAuthenticated)?;
+        let lease = self
+            .lease
+            .lock()
+            .expect("the lease lock is not poisoned")
+            .clone()
+            .ok_or(MailboxExchangeError::NotAuthenticated)?;
+        let handshake_version = lease.handshake_version;
         let request = MailboxWireRequest::new(MailboxWireRequestParts {
             channel_version: PREPARED_MAILBOX_WIRE_VERSION,
             node_id: self.node_id.clone(),
-            fencing_token,
-            lease_epoch,
+            fencing_token: lease.token,
+            lease_epoch: lease.epoch,
             operation,
         })
         .map_err(MailboxExchangeError::Wire)?;
         let bytes = request.to_json_vec().map_err(MailboxExchangeError::Wire)?;
         Ok(PreparedMailboxRequest {
             request,
+            handshake_version,
             bytes,
             endpoint: url,
             tenant_id,
@@ -266,13 +281,16 @@ impl NodeChannel {
             let lease = self.lease.lock().expect("the lease lock is not poisoned");
             let expected = captured.request.as_parts();
             if !lease.as_ref().is_some_and(|current| {
-                current.epoch == expected.lease_epoch && current.token == expected.fencing_token
+                current.epoch == expected.lease_epoch
+                    && current.token == expected.fencing_token
+                    && current.handshake_version == captured.handshake_version
             }) {
                 return Err(MailboxExchangeError::SessionChanged);
             }
         }
         let PreparedMailboxRequest {
             request,
+            handshake_version,
             bytes,
             endpoint,
             tenant_id,
@@ -328,7 +346,9 @@ impl NodeChannel {
         let lease = self.lease.lock().expect("the lease lock is not poisoned");
         let captured = request.as_parts();
         if !lease.as_ref().is_some_and(|current| {
-            current.epoch == captured.lease_epoch && current.token == captured.fencing_token
+            current.epoch == captured.lease_epoch
+                && current.token == captured.fencing_token
+                && current.handshake_version == handshake_version
         }) {
             return Err(MailboxExchangeError::SessionChanged);
         }

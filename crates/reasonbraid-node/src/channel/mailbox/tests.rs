@@ -17,6 +17,11 @@ struct Fixture {
     key: RequestId,
     command: MailboxCommandId,
 }
+enum LeaseChange {
+    None,
+    Pair,
+    Protocol,
+}
 impl Fixture {
     fn new() -> Self {
         Self {
@@ -57,6 +62,23 @@ impl Fixture {
         response: Option<Vec<u8>>,
         replace_lease: bool,
     ) -> Result<PreparedMailboxExchange, MailboxExchangeError> {
+        self.exchange_with_change(
+            operation,
+            response,
+            if replace_lease {
+                LeaseChange::Pair
+            } else {
+                LeaseChange::None
+            },
+        )
+        .await
+    }
+    async fn exchange_with_change(
+        &self,
+        operation: MailboxWireOperation,
+        response: Option<Vec<u8>>,
+        change: LeaseChange,
+    ) -> Result<PreparedMailboxExchange, MailboxExchangeError> {
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let url = format!("http://{}", listener.local_addr().unwrap());
         let channel = NodeChannel::for_enrollment(&url, self.node.to_string()).with_timeouts(
@@ -77,8 +99,21 @@ impl Fixture {
                 tokio::time::timeout(Duration::from_secs(2), read_request(&mut socket))
                     .await
                     .unwrap();
-            if replace_lease {
-                shared.install_lease_for_test("controlled-new-token".into(), 8);
+            match change {
+                LeaseChange::None => (),
+                LeaseChange::Pair => {
+                    shared.install_lease_for_test("controlled-new-token".into(), 8)
+                }
+                // Controlled private-state drift, not a real signed exchange.
+                LeaseChange::Protocol => {
+                    shared
+                        .lease
+                        .lock()
+                        .unwrap()
+                        .as_mut()
+                        .unwrap()
+                        .handshake_version = Some(8);
+                }
             }
             if let Some(response) = response {
                 // An early refusal can close the peer while this fixture writes.
@@ -573,4 +608,59 @@ fn original_prepared_mailbox_pair_pin_rechecks_same_epoch_token_after_waits() {
         Err(MailboxExchangeError::SessionChanged)
     ));
     println!("mailbox actual-pair pin witness: original captured channel lease retained after request loss; same visible scope/epoch DATA with replaced token refuses, epoch change refuses. No server/current producer/source authority from this fence");
+}
+
+#[tokio::test]
+async fn original_protocol_capture_fences_send_response_and_retained_pin() {
+    let f = Fixture::new();
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let origin = format!("http://{}", listener.local_addr().unwrap());
+    let channel = NodeChannel::for_enrollment(origin, f.node.to_string());
+    channel.install_lease_for_test(TOKEN.into(), 7);
+    let capture = channel
+        .prepare_mailbox_exchange(f.claim(), f.tenant, f.role)
+        .unwrap();
+    let pin = capture.lease_pin();
+    let data = capture.context_data();
+    assert_eq!(capture.handshake_channel_version_data(), None);
+    pin.check_current().unwrap();
+    // A controlled metadata-only mutation leaves the visible original pair
+    // untouched. Neither copied DATA nor a later snapshot can amend capture.
+    channel
+        .lease
+        .lock()
+        .unwrap()
+        .as_mut()
+        .unwrap()
+        .handshake_version = Some(8);
+    assert_eq!(capture.handshake_channel_version_data(), None);
+    assert_eq!(capture.context_data(), data);
+    assert_eq!(
+        pin.check_current(),
+        Err(MailboxExchangeError::SessionChanged)
+    );
+    assert_eq!(
+        channel
+            .send_prepared_mailbox_exchange(capture)
+            .await
+            .unwrap_err(),
+        MailboxExchangeError::SessionChanged
+    );
+    assert!(
+        tokio::time::timeout(Duration::from_millis(50), listener.accept())
+            .await
+            .is_err()
+    );
+    drop(listener);
+    // The same drift after the actual HTTP request refuses before constructing
+    // an original receive, even though response/request DATA still match.
+    let original = serde_json::to_vec(&f.original()).unwrap();
+    let result = f
+        .exchange_with_change(
+            f.claim(),
+            Some(response(200, JSON, &original, true)),
+            LeaseChange::Protocol,
+        )
+        .await;
+    assert!(matches!(result, Err(MailboxExchangeError::SessionChanged)));
 }

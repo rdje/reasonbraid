@@ -2372,6 +2372,17 @@ async fn signed_handshake_protocol_is_bound_to_original_lease_pair() {
             Some(version),
             "retain exact signed version, not peer max8"
         );
+        let captured = channel
+            .prepare_mailbox_exchange(
+                reasonbraid_node::MailboxWireOperation::Claim {
+                    request_id: reasonbraid_core::RequestId::new(),
+                },
+                reasonbraid_core::TenantId::new(),
+                reasonbraid_core::AgentRoleId::new(),
+            )
+            .unwrap();
+        assert_eq!(captured.handshake_channel_version_data(), Some(version));
+        assert_eq!(captured.context_data().lease_epoch, response.lease_epoch);
         (response.fencing_token, response.lease_epoch)
     };
     let mut previous = (unknown_token, unknown_epoch);

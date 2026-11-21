@@ -42786,10 +42786,35 @@ silently promoted.
                   Limits: public8/7, event origin contexts, prepared mailbox
                     admission and actual9 activation unchanged.
                 - ID: `PEER-COLLAB.4.4.7.3.2.2.3.2`
-                  Status: `pending`
+                  Status: `active`
                   Goal: recover/decompose strict server9/session guards, original
                     Node context and coherent9/8 publication/mounting with7.3.3;
                     no partial activation or authority from captured metadata.
+                  Children: original captured Node protocol fence1, remaining
+                    coordinated signed9/current8/window/publication/mount2.
+                  - ID: `PEER-COLLAB.4.4.7.3.2.2.3.2.1`
+                    Status: `done`
+                    Owner: REASONBRAID-REPAIR-1492 before source, after R1491
+                      normal27 gates0/370s/full log/status0/brief0/untracked/
+                      clean60c84056; no next unit before own normal COMMIT.
+                    Goal: capture original signed request version atomically
+                      with mailbox token/epoch, retain in the noncopyable
+                      prepared request and lease pin, compare before/after
+                      exchange and across retained pre-producer waits. Unknown
+                      context stays unknown; metadata carries no permission.
+                    Check: focused Node prepared exchange/pin controls including
+                      protocol-only controlled drift, plus actual signed8/7
+                      capture in the existing Node/server PG control; one job/
+                      j1/testthreads1/6GiB Rust then4GiB built PG admission.
+                    Limits: explicit prepared exchange remains preparation,
+                      not actual9 admission. Public8/7/serde/journal event origins/
+                      current caller permissions/provider/SDK/pins unchanged.
+                  - ID: `PEER-COLLAB.4.4.7.3.2.2.3.2.2`
+                    Status: `pending`
+                    Goal: recover/decompose coherent signed9 server/current
+                      caller guards, Node strict9 admission and9/8 window/
+                      publication/mounting with7.3.3; preserve8, drain7 and keep
+                      provider opt-in/full qualification separate.
           - ID: `PEER-COLLAB.4.4.7.3.3`
             Status: `pending`
             Goal: mount only authenticated9 mailbox protocol with actual bound
@@ -46806,7 +46831,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.7.3.2.2.3.2` | `pending` | R1491 exact Node signed-version capture and wrong-reply refusal pass Node2 plus selected actual handshake2/PG; after normal COMMIT/brief0/clean, decompose remaining strict server/session guards, original context and coherent9/8 publication/mounting. Public8/7 remains. |
+| 1 | `PEER-COLLAB.4.4.7.3.2.2.3.2.2` | `pending` | R1492 original captured Node protocol/pair/pin checks pass Node4 and real signed8/7 capture1/PG; after normal COMMIT/brief0/clean, recover coordinated strict9/current8/session guards, full vocabulary/publication/mounting. No partial9 promise; public8/7 remains. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | P1 earlier EOF/final-current failures did not recur in the current-Main retry. Retain bounded capture; attribute any recurrence and revisit before affected multi-Call runtime qualification. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -87345,3 +87370,21 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 - [x] **NORMAL GATE / SCOPED SOURCE REVIEW** — First normal commit consumes26 passing groups, native1 solely GUEST-ACTION-PREMISES: owned Node channel.rs moved. Keep R1491 active and own only this required static review before metadata edits. Exact comparison to R1484 has534baseline/534current, no added/removed source, only channel.rs changed; all other contract fields and both review instruments unchanged. Review complete actual diff: exact request-version field retained with token/epoch; unknown test installNone; metadata getter; wrong response comparison before lease/clock state; existing pair test adds absent/unknown assertions. Node2 and actual handshake2 pass as above; all Python, SDK/profile/variant/cut/provider/native behavior outside this client exchange unchanged. Mailbox static check passes preparation107/consumer50 with original R1478/R1455 markers, namespace/byte/hash/build contracts/instruments unchanged. Move only guest_action to new R1491 authored review tied to this exact staged record/source; no hash snapshot, auto-bless, gate weakening or runtime qualification renewal. Current public8/7/no9 admission/P1/full-feature verification limits remain.
 
 - [x] **SOURCE REVIEW GATE PROOF** — Direct canonical check_guest_action_premises.py has exit code 0/534 inputs at new authored R1491 after staged-source review, and check_mailbox_worker_sources.py has exit code 0/preparation107/consumer50 at unchanged R1478/R1455. Normal first commit consumed native1 with all26 other groups passing; no code/test/selector/gate change follows those focused passes. Book/MEMORY explicitly retain runtime-qualification limits. Retry normal hooks after reviewed policy/docs staging; brief stays nonempty until successful commit.
+
+
+## Change record — PEER-COLLAB.4.4.7.3.2.2.3.2.1
+
+- Change record: 2026-11-21 | REASONBRAID-REPAIR-1492 | Retain original protocol through Node mailbox capture
+- Behavior: Noncopyable prepared request and retained lease pin keep the exact original handshake version with token/epoch; pre-send, final-response and pin checks compare the same context. Metadata-only accessor preserves unknown context.
+- Limits: Four focused Node capture/HTTP controls and one actual signed8/7 Node/server capture control pass. Controlled protocol-only private-state drift is not an externally reachable attack claim; no actual9 admission/window/provider/native qualification. Wire, durable claim context and saved event versions unchanged.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — R1491 retains signed protocol in the actual Node lease, but prepared mailbox capture/pin retained only token/epoch. A later snapshot or supplied9 body cannot supply that original context for future strict9 admission. Recover capture/send/final Original construction, retained pin consumers, independent DATA/custody contracts and book before edits; R1491 normal27 gates0/370s including conservative bank/full log/status0/brief0/untracked/clean60c84056 precedes this leaf. Capture all three fields in one lock snapshot, privately retain optional original version in request/pin, keep serialized claim context unchanged, no new authority or served version.
+- [x] **ADDRESSED / ACTUAL NODE PROOF** — Canonical cargo test --release --locked -j1 -p reasonbraid-node --lib channel::mailbox::tests:: -- --nocapture --test-threads=1 has exit code 0:4passed/0failed/358filtered/1.33s/build2m02s. Existing full-body/metadata/encoded growth/header/strict/sanitized/timeout/foreign-family/token/epoch/capture/pin controls pass. New controlled protocol-only drift leaves visible pair equal, keeps captured None and copied scope immutable, refuses pin and consuming send before HTTP; same drift after actual request refuses before constructing Original despite matching response DATA. Every socket/listener/fixture child joins/closes. No real signed issuer/producer qualification inferred from this controlled endpoint.
+- [x] **ADDRESSED / ACTUAL SIGNED CAPTURE** — Final canonical cargo test --release --locked -j1 -p reasonbraid-server --test node_channel --no-run --message-format=json-render-diagnostics has exit code 0/build1m23s. Consume all510 artifact/50build-script/1build-finished messages and diagnostics, select actual target/cargo-build/release/deps/node_channel-4dde5fefd3f68f30. Exact built signed_handshake_protocol_is_bound_to_original_lease_pair --exact --nocapture --test-threads=1 in canonical owned PG Cluster has exit code 0:1passed/0failed/63filtered/0.48s. Actual supported signed8 and7 captures retain Some(original version) plus the issued epoch; peer max/current binary/request9 DATA do not replace it. Actual refused9 preserves original7, independent server token digest/epoch/unknown/expiry/check-constraint controls remain. Expected scope in this capture is DATA, not actual Role routing/H. Server joins, cluster target/pg-tests/run-wisrh2sq stops/removes, no skipped PG test.
+- [x] **NO REGRESSION / LIMITS** — cargo fmt --all -- --check has exit code 0; product/test sources unchanged after passes. Existing one-shot facade delegates to same capture/send; clone family and exact original pair checks remain. None stays unknown, no version inferred from body9 or serves range. New accessor returns only retained DATA; it can neither amend a capture nor admit a current server or producer. Current8/7, all runtime serde/SQLite/journal/claim-context and event-origin shapes, server routes/guards and provider/SDK/profile/pin/cut behavior unchanged. Future coordinated strict9/session/window/publication/mount remains sibling2 with7.3.3; no partially promised9. Four unchanged Node warnings remain P2 owner9.5; old P1/full-feature/native qualification remains deferred under22/24.
+- [x] **RAM / CUSTODY** — Established Rust6GiB floor (4GiB compiler estimate+2reserve), built PG4GiB (2GiB estimate+2reserve), NativeVM8GiB unchanged. One own job/j1/testthreads1/existing above90 three-increasing guard, no compiler/PG/VM overlap. Node node-9hce88pl admission12.594650GiB/pressure1,16:05:57Z->16:08:04Z/child_exit0,126 host samples/min10.594193/maxused55.857531%/pressure1. Compile-ljb0jefb admission11.819794/pressure1,16:08:44Z->16:10:10Z/0,85samples/min9.151871/max61.867205%/pressure1. PG-t0zp395t admission11.088409/pressure1,16:11:39Z->16:11:44Z/0,6samples/min10.859360/max54.752668%/pressure1. No trend stop/intervention. Host observations are not process peaks/benchmarks. All full logs/native statuses/receipts consumed and children reaped; no RAM/quiet-window/background blocker.
+- [x] **SCOPED SOURCE REVIEW OWNERSHIP** — Before policy edits, own only the required guest source-review update in this leaf. Exact comparison to R1491 has534baseline/534current, only channel/mailbox.rs and channel/mailbox/tests.rs changed; no added/removed input or other contract/instrument drift. Review the complete actual diff against above focused Node4/real signed8/7 capture1. All other reviewed Rust/Python, fixed profile/serial-actions labels, SDK/pins/guards/cuts and protected Native/host controllers unchanged. Mailbox static preparation107/consumer50 passes at original R1478/R1455, namespace/bytes/hashes/build contracts unchanged. Assign guest_action new R1492 authored marker to this exact staged record/source; no generated hash snapshot, auto-bless, selector change or runtime qualification renewal. Full/native/P1 limits remain.
+- [x] **LOCKSTEP / NEXT** — Messages book documents same-lock capture, metadata accessor example, pre/post/retained version fence and actual focused scope; node-channel links this original capture. Task/index/MEMORY advance only after R1492 normal COMMIT/brief0/empty Git porcelain to sibling2 coordinated activation. Actual commit is the REASONBRAID-REPAIR-1492 Git record. README objective/layout/commands and LIVE_STATUS qualification unchanged. Outputs/cache/temp/logs/receipts ignored/root-derived/same-volume; other repos read-only/submodules opaque, authored sources only tracked. No push/full9 or maintenance pivot.
+
+- [x] **STATIC REVIEW CHECKS** — Canonical check_guest_action_premises.py has exit code 0/534 inputs at new authored R1492, exact staged source/owning record; check_mailbox_worker_sources.py has exit code 0/preparation107/consumer50 at unchanged R1478/R1455. No instrument or runtime/profile/pin qualification changes. Normal COMMIT remains required before moving on.

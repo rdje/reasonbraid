@@ -568,9 +568,11 @@ let version = channel.handshake_channel_version()?;
 
 Before a successful exchange, the method returns `NotAuthenticated`; an internal
 lease installation without signed context retains `None`. This is a read-only
-snapshot, which can stale immediately. Pair/version capture and actual current
-server guards remain necessary for later mailbox admission; reading this value
-cannot relabel a saved event or authorize execution.
+snapshot, which can stale immediately. The [mailbox request capture](messages.md#capture-a-request-before-journaling-its-intent)
+retains this version with its original pair in one lock snapshot; later channel
+reads cannot replace it. Actual current server guards remain necessary for
+mailbox admission. Reading metadata cannot relabel a saved event or authorize
+execution.
 
 The selected `signed_handshake_protocol_is_bound_to_original_lease_pair` control
 passes through real signed8/7 Node/server HTTP handshakes and PostgreSQL,

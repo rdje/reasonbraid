@@ -123,7 +123,10 @@ impl TlsFixture {
         expected.sync_all().unwrap();
     }
     pub(super) fn expect_ordered_request(&self, sequence: u64, raw: &[u8]) {
-        assert_eq!(self.response_kind, "ordered-two");
+        assert!(matches!(
+            self.response_kind,
+            "ordered-two" | "ordered-two-usage-absent"
+        ));
         assert!((1..=2).contains(&sequence));
         self.write_expectation(&format!("expected-request-{sequence}.json"), raw);
     }

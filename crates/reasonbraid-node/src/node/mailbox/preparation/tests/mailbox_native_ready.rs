@@ -72,6 +72,7 @@ enum ExecutionCase {
     KnownReportPriorUnknown,
     KnownReportOrdered,
     KnownReportOrderedRegistry,
+    KnownReportOrderedUnknownUsage,
     SourceResponseFullCanceled,
     SourceResponsePartial,
     SourceResponsePartialObserverLost,
@@ -99,12 +100,15 @@ impl ExecutionCase {
                 | Self::KnownReportPriorUnknown
                 | Self::KnownReportOrdered
                 | Self::KnownReportOrderedRegistry
+                | Self::KnownReportOrderedUnknownUsage
         )
     }
     fn ordered_report(self) -> bool {
         matches!(
             self,
-            Self::KnownReportOrdered | Self::KnownReportOrderedRegistry
+            Self::KnownReportOrdered
+                | Self::KnownReportOrderedRegistry
+                | Self::KnownReportOrderedUnknownUsage
         )
     }
     fn protected_response(self) -> bool {
@@ -158,7 +162,9 @@ impl ExecutionCase {
         )
     }
     fn tls_response(self) -> &'static str {
-        if self.ordered_report() {
+        if self == Self::KnownReportOrderedUnknownUsage {
+            "ordered-two-usage-absent"
+        } else if self.ordered_report() {
             "ordered-two"
         } else if self.full_answer() || self == Self::KnownReport {
             "mailbox-ceiling"
@@ -1130,6 +1136,7 @@ async fn run_case_with_start(
                     | ExecutionCase::KnownReportPriorUnknown
                     | ExecutionCase::KnownReportOrdered
                     | ExecutionCase::KnownReportOrderedRegistry
+                    | ExecutionCase::KnownReportOrderedUnknownUsage
                     | ExecutionCase::SourceResponseFull
                     | ExecutionCase::SourceResponseFullCanceled
                     | ExecutionCase::SourceResponsePartial

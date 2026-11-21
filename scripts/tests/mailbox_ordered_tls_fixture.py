@@ -37,6 +37,22 @@ def history_matches(body, sequence):
             and type(outputs[0]) is str and 'reasonbraid-ordered-call' in outputs[0])
 
 
+def first_response(usage_absent):
+    """Fixed function-call events, optionally omitting all provider usage DATA."""
+    if type(usage_absent) is not bool:
+        raise store.Refused('fixed ordered usage case required')
+    packet = function_stream(COMMAND)
+    if not usage_absent:
+        return packet
+    events = [json.loads(line[6:]) for line in packet.decode().splitlines()
+              if line.startswith('data: ')]
+    for event in events:
+        if 'response' in event:
+            event['response'].pop('usage', None)
+    return ''.join(f'event: {event["type"]}\ndata: {json.dumps(event)}\n\n'
+                   for event in events).encode()
+
+
 class Phase:
     def __init__(self, packet):
         self.packet = packet
@@ -44,8 +60,9 @@ class Phase:
         self.arrival, self.release, self.finished = (threading.Event() for _ in range(3))
 
 
-def run(work, relative, lookup, input_stream, await_arrival, key, maximum):
-    phases = [Phase(function_stream(COMMAND)), Phase(mailbox_ceiling_response())]
+def run(work, relative, lookup, input_stream, await_arrival, key, maximum,
+        *, first_usage_absent=False):
+    phases = [Phase(first_response(first_usage_absent)), Phase(mailbox_ceiling_response())]
     for sequence, phase in enumerate(phases, 1):
         work.create_file(f'fixture-response-{sequence}.raw', phase.packet, maximum=maximum)
     os.mkdir('fixture-tls', 0o700, dir_fd=work.fd)

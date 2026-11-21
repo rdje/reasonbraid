@@ -14,6 +14,12 @@ async fn original_mailbox_node_ordered_consumer_refusals_preserve_the_first_choi
     selected(ExecutionCase::KnownReportOrderedRegistry).await;
 }
 
+#[tokio::test]
+#[ignore = "optimized Rust/pinned assets/RAM; omitted earlier usage retains full original token holds"]
+async fn original_mailbox_node_ordered_missing_usage_retains_original_holds() {
+    selected(ExecutionCase::KnownReportOrderedUnknownUsage).await;
+}
+
 async fn selected(case: ExecutionCase) {
     let artifacts = std::env::var("REASONBRAID_NATIVE_MAILBOX_ARTIFACTS").unwrap();
     let assets = std::env::var("REASONBRAID_NATIVE_GUEST_ASSETS")
@@ -54,6 +60,7 @@ async fn prepare(
 }
 
 pub(in super::super) async fn run(mut control: composed_start::Context, case: ExecutionCase) {
+    let unknown_tokens = case == ExecutionCase::KnownReportOrderedUnknownUsage;
     let host = control.intent.attachment();
     let hold = host.local_hold().clone();
     let command = hold.command_id;
@@ -146,7 +153,11 @@ pub(in super::super) async fn run(mut control: composed_start::Context, case: Ex
         assert_eq!(consumer.source_exit_for_test(), Some(0));
         assert_eq!(
             consumer.source_completion_usage_data(),
-            Some((1, Some(1), Some(1)))
+            Some(if unknown_tokens && sequence == 1 {
+                (1, None, None)
+            } else {
+                (1, Some(1), Some(1))
+            })
         );
         captures.push(raw);
         requests.push(received);
@@ -214,18 +225,20 @@ pub(in super::super) async fn run(mut control: composed_start::Context, case: Ex
         saved.report.usage,
         Some(MailboxUsage {
             calls: Some(2),
-            input_tokens: Some(2),
-            output_tokens: Some(2),
+            input_tokens: (!unknown_tokens).then_some(2),
+            output_tokens: (!unknown_tokens).then_some(2),
             wall_clock_seconds: None
         })
     );
     root.held.calls = 0;
-    root.held.input_tokens = 0;
-    root.held.output_tokens = 0;
+    if !unknown_tokens {
+        root.held.input_tokens = 0;
+        root.held.output_tokens = 0;
+    }
     root.charged = MailboxResources {
         calls: 2,
-        input_tokens: 2,
-        output_tokens: 2,
+        input_tokens: if unknown_tokens { 0 } else { 2 },
+        output_tokens: if unknown_tokens { 0 } else { 2 },
         wall_clock_seconds: 0,
     };
     root.slots -= 1;
@@ -303,7 +316,7 @@ pub(in super::super) async fn run(mut control: composed_start::Context, case: Ex
     );
     drop(control.tls.take());
     control.writer.close().await;
-    println!("mailbox original ordered Node witness: actual pinned public CLI tool call/follow-up, two distinct original request/Call/budget/source0 completions, full65536 final answer/worker0/VM/root joins and closed keys; original aggregate calls2/input2/output2/wall unknown, one settlement/slot release, immutable hold/maxima/cut and Offline first-choice replay without repeated charge; synthetic loopback only, selected refusals/cuts/faults remain separately owned");
+    println!("mailbox original ordered Node witness: actual pinned public CLI tool call/follow-up, two distinct original request/Call/budget/source0 completions, full65536 final answer/worker0/VM/root joins and closed keys; original aggregate calls2/unknown_tokens={unknown_tokens}/wall unknown, one settlement/slot release, immutable hold/maxima/cut and Offline first-choice replay without repeated charge; synthetic loopback only, selected refusals/cuts/faults remain separately owned");
 }
 
 async fn registry_refusals(

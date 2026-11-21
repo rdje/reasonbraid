@@ -90,12 +90,13 @@ def run(relative, response_kind='positive'):
     from probe_harness_provider_tls import material
 
     relative_path(relative)
-    if response_kind == 'ordered-two':
+    if response_kind in ('ordered-two', 'ordered-two-usage-absent'):
         sys.path.insert(0, str(ROOT / 'scripts' / 'tests'))
         import mailbox_ordered_tls_fixture
         with store.Directory.root() as root, root.walk(relative, private=True) as work:
             mailbox_ordered_tls_fixture.run(work, relative, lookup, sys.stdin.buffer,
-                                           await_arrival, SYNTHETIC_VALUE, MAX_REQUEST)
+                                           await_arrival, SYNTHETIC_VALUE, MAX_REQUEST,
+                                           first_usage_absent=response_kind == 'ordered-two-usage-absent')
         return
     usage_cases = tuple('usage-'+case for case in MAILBOX_USAGE_CASES)
     if response_kind not in ('positive', 'mailbox-ceiling', 'partial') + usage_cases:

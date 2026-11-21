@@ -144,10 +144,30 @@ class MailboxSourceTlsFixtureTests(unittest.TestCase):
         return packet
 
     def test_ordered_two_posts_have_separate_holds_bound_tool_history_and_complete_cleanup(self):
-        from probe_harness_action_fixture import CALL_ID, function_stream
+        from probe_harness_action_fixture import function_stream
+        packet = self.complete_ordered_exchange('ordered-two')
+        self.assertEqual(packet, function_stream('printf reasonbraid-ordered-call'))
+
+    def test_ordered_absent_first_usage_preserves_tool_events_and_known_final_response(self):
+        from probe_harness_action_fixture import function_stream
+        packet = self.complete_ordered_exchange('ordered-two-usage-absent')
+        events = [json.loads(line[6:]) for line in packet.decode().splitlines()
+                  if line.startswith('data: ')]
+        original = [json.loads(line[6:]) for line in
+                    function_stream('printf reasonbraid-ordered-call').decode().splitlines()
+                    if line.startswith('data: ')]
+        self.assertEqual(len(events), 6)
+        for actual, expected in zip(events, original):
+            if 'response' in expected:
+                self.assertNotIn('usage', actual['response'])
+                expected['response'].pop('usage')
+            self.assertEqual(actual, expected)
+
+    def complete_ordered_exchange(self, response_kind):
+        from probe_harness_action_fixture import CALL_ID
         from probe_harness_provider_fixture import mailbox_ceiling_response
-        ready = self.start(response_kind='ordered-two')
-        self.assertEqual(self.first_ordered_response(ready), function_stream('printf reasonbraid-ordered-call'))
+        ready = self.start(response_kind=response_kind)
+        first = self.first_ordered_response(ready)
         arguments = json.dumps({'cmd': 'printf reasonbraid-ordered-call',
                                 'yield_time_ms': 1000, 'max_output_tokens': 2048})
         body = json.dumps({'input': [
@@ -175,6 +195,7 @@ class MailboxSourceTlsFixtureTests(unittest.TestCase):
         self.assertTrue(state['threads_consumed'] and state['lookup_empty'])
         self.assertFalse(state['response_hold_timed_out'])
         self.assert_closed_port(ready['port'])
+        return first
 
     def test_ordered_eof_after_first_response_consumes_listener_without_a_second_post(self):
         ready = self.start(response_kind='ordered-two')

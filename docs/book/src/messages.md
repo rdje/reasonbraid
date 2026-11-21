@@ -1889,6 +1889,29 @@ output and unknown wall time. Known dimensions are charged once; unknown
 dimensions retain their original full amounts. The original hold/per-Call
 maxima remain history and no empty list can establish unused work.
 
+R1480 implements a selected composition with omitted usage in the earlier
+function-call response and known usage in the final response. For example,
+`(1, None, None)` followed by `(1, Some(1), Some(1))` must produce calls2 with
+unknown input/output and wall time. Under the fixture's original hold, calls2
+are charged once, input20/output4096/wall80 remain held, and the completed slot
+is released once. The same original report and accounting must replay Offline.
+The focused command is:
+
+```bash
+python3 -B scripts/project_env.py cargo test --release --locked -j1 \
+  -p reasonbraid-node --lib \
+  original_mailbox_node_ordered_missing_usage_retains_original_holds \
+  -- --ignored --nocapture --test-threads=1
+```
+
+The 17 transport controls pass, including exact tool history, separate response
+holds and cleanup for both fixed ordered modes. Initial compilation passed, but
+Native exposed a test-helper equality that accepted only the original known
+mode, before source dispatch. Its exact allowlist repair has formatting/static
+checks; current type/Native confirmation remains P1 child3.2.2.2.2 after RAM
+admission refused at5.82GiB (8GiB required). This is implemented and transport
+checked, without a passing nullable Native composition yet.
+
 The first terminal choice, original root cleanup and atomic report/accounting
 writer are shared with the single-consumer entry. Cancellation preserves that
 choice for exact retry after cleanup/Offline. An earlier unknown remains

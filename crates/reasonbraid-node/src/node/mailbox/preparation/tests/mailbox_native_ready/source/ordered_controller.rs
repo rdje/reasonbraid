@@ -1,6 +1,7 @@
 //! New composed Ready owner, using existing original source/terminal proof APIs.
 use super::*;
 use sha2::Digest;
+mod dispatch;
 
 #[tokio::test]
 #[ignore = "optimized Rust/pinned assets/RAM; retained two-Call source Ready controller"]
@@ -20,7 +21,25 @@ async fn original_mailbox_call_controller_retains_two_ready_sources_and_first_re
     .await;
 }
 
-pub(in super::super) async fn run(mut control: composed_start::Context) {
+#[tokio::test]
+#[ignore = "optimized Rust/pinned assets/RAM; retained guarded source operations after observer loss"]
+async fn original_mailbox_source_controller_retains_dispatch_completion_and_first_results() {
+    let artifacts = std::env::var("REASONBRAID_NATIVE_MAILBOX_ARTIFACTS").unwrap();
+    let assets = std::env::var("REASONBRAID_NATIVE_GUEST_ASSETS")
+        .unwrap_or_else(|_| "target/harness-gateway-probes/assets".into());
+    crate::configuration_path::relative(&artifacts).unwrap();
+    crate::configuration_path::relative(&assets).unwrap();
+    run_case_with_start(
+        &assets,
+        &artifacts,
+        false,
+        Some(ExecutionCase::KnownReportOrderedSourceController),
+        true,
+    )
+    .await;
+}
+
+pub(in super::super) async fn run(mut control: composed_start::Context, retained_source: bool) {
     assert!(control.bindings.is_none());
     let host = control.intent.attachment();
     let hold = host.local_hold().clone();
@@ -83,78 +102,75 @@ pub(in super::super) async fn run(mut control: composed_start::Context) {
         );
         block.rollback().await.unwrap();
         let first = call.prepare().await.unwrap() as *const _ as usize;
-        let ready = call.prepare().await.unwrap();
-        assert_eq!(ready as *const _ as usize, first);
-        assert_eq!(
-            startup.intent().retained_call_count().await,
-            sequence as usize
-        );
-        assert_eq!(ready.received().data().sequence(), sequence);
-        remaining("Call source Ready", cut);
-        assert_eq!(ready.received().data().scope_id(), host.scope_id());
-        assert_eq!(
-            ready.received().data().input_sha256(),
-            format!("{:x}", sha2::Sha256::digest(host.run().encoded_payload()))
-        );
-        let raw = std::fs::read(
-            reasonbraid_core::repository_root()
-                .unwrap()
-                .join(ready.received().data().work())
-                .join("request.json"),
-        )
-        .unwrap();
-        assert_eq!(raw.len(), ready.request_sources().request_bytes());
-        assert_eq!(
-            format!("{:x}", sha2::Sha256::digest(&raw)),
-            ready.received().data().request_sha256()
-        );
-        assert!(ready
-            .consumer()
-            .source_dispatch_server_check_data()
-            .is_none());
-        assert!(matches!(
-            control
-                .node
-                .receive_mailbox_source_completion(ready.consumer())
-                .await,
-            Err(MailboxHostError::SourceDispatchIncomplete)
-        ));
+        let raw = {
+            let ready = call.prepare().await.unwrap();
+            assert_eq!(ready as *const _ as usize, first);
+            assert_eq!(
+                startup.intent().retained_call_count().await,
+                sequence as usize
+            );
+            assert_eq!(ready.received().data().sequence(), sequence);
+            remaining("Call source Ready", cut);
+            assert_eq!(ready.received().data().scope_id(), host.scope_id());
+            assert_eq!(
+                ready.received().data().input_sha256(),
+                format!("{:x}", sha2::Sha256::digest(host.run().encoded_payload()))
+            );
+            let raw = std::fs::read(
+                reasonbraid_core::repository_root()
+                    .unwrap()
+                    .join(ready.received().data().work())
+                    .join("request.json"),
+            )
+            .unwrap();
+            assert_eq!(raw.len(), ready.request_sources().request_bytes());
+            assert_eq!(
+                format!("{:x}", sha2::Sha256::digest(&raw)),
+                ready.received().data().request_sha256()
+            );
+            assert!(ready
+                .consumer()
+                .source_dispatch_server_check_data()
+                .is_none());
+            assert!(matches!(
+                control
+                    .node
+                    .receive_mailbox_source_completion(ready.consumer())
+                    .await,
+                Err(MailboxHostError::SourceDispatchIncomplete)
+            ));
+            raw
+        };
         let fixture = control.tls.as_mut().unwrap();
         fixture.expect_ordered_request(sequence, &raw);
         fixture.arm_ordered(sequence);
-        control
-            .node
-            .publish_mailbox_source_dispatch(ready.consumer())
-            .await
-            .unwrap();
-        fixture.post_arrived_ordered(sequence);
-        let mut receiving = Box::pin(
+        if retained_source {
+            dispatch::run(&mut call, &control.node, &control.writer, fixture, sequence).await;
+        } else {
+            let ready = call.result().unwrap().unwrap();
             control
                 .node
-                .receive_mailbox_source_completion(ready.consumer()),
-        );
-        let pending = tokio::time::timeout(Duration::from_millis(10), &mut receiving).await;
-        if sequence == 1 {
-            fixture.release_ordered_first();
-        } else {
-            let stopped = fixture.finish().unwrap();
-            assert_eq!(stopped["phase"], "stopped");
-            let state = &stopped["state"];
-            assert_eq!(state["requests"].as_array().unwrap().len(), 2);
-            assert_eq!(state["responses_written"], 2);
-            assert_eq!(state["handler_errors"], 0);
-            assert_eq!(state["threads_consumed"], true);
-            assert_eq!(state["lookup_empty"], true);
-            assert_eq!(state["response_hold_timed_out"], false);
+                .publish_mailbox_source_dispatch(ready.consumer())
+                .await
+                .unwrap();
+            fixture.post_arrived_ordered(sequence);
+            let mut receiving = Box::pin(
+                control
+                    .node
+                    .receive_mailbox_source_completion(ready.consumer()),
+            );
+            let pending = tokio::time::timeout(Duration::from_millis(10), &mut receiving).await;
+            dispatch::release_response(fixture, sequence);
+            let (was_pending, result) = match pending {
+                Err(_) => (true, receiving.as_mut().await),
+                Ok(result) => (false, result),
+            };
+            drop(receiving);
+            result.unwrap();
+            assert!(was_pending);
         }
-        let (was_pending, result) = match pending {
-            Err(_) => (true, receiving.as_mut().await),
-            Ok(result) => (false, result),
-        };
-        drop(receiving);
-        result.unwrap();
         remaining("source completed", cut);
-        assert!(was_pending);
+        let ready = call.result().unwrap().unwrap();
         ready.consumer().check_source_completion().await.unwrap();
         assert_eq!(ready.consumer().source_exit_for_test(), Some(0));
         assert_eq!(
@@ -170,6 +186,7 @@ pub(in super::super) async fn run(mut control: composed_start::Context) {
         .iter()
         .map(|call| call.result().unwrap().unwrap().consumer())
         .collect();
+    let mut unprepared = retained_source.then(|| startup.call_controller(maximum).unwrap());
     super::worker_terminal::accepted_answer(
         consumers[1],
         &control.node,
@@ -263,6 +280,20 @@ pub(in super::super) async fn run(mut control: composed_start::Context) {
     assert_eq!(sqlx::query_as::<_,(String,i64,i64,i64,i64,i64,i64)>("SELECT call_id,calls,input_tokens,output_tokens,wall_clock_seconds,request_bytes,response_bytes FROM mailbox_host_call_holds ORDER BY call_id").fetch_all(&control.writer).await.unwrap(),maxima);
     assert_eq!(host.monotonic_deadline(), cut);
     drop(consumers);
+    if let Some(call) = unprepared.as_mut() {
+        assert!(call.result().is_none() && call.source_result().is_none());
+        let first = call.dispatch_and_complete_source().await.unwrap_err() as *const _ as usize;
+        assert_eq!(
+            call.dispatch_and_complete_source().await.unwrap_err() as *const _ as usize,
+            first
+        );
+        assert_eq!(
+            call.source_result().unwrap().unwrap_err() as *const _ as usize,
+            first
+        );
+        call.finish_root_cleanup().await.unwrap();
+        assert_eq!(startup.intent().retained_call_count().await, 2);
+    }
     calls[0].finish_root_cleanup().await.unwrap();
     startup.finish_cleanup().await.unwrap();
     assert!(matches!(

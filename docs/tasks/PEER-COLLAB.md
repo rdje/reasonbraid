@@ -42950,7 +42950,7 @@ silently promoted.
                   Verification: focused startup1 and composed Native1/both cases
                     pass; R1496 record. Commit: REASONBRAID-REPAIR-1496.
                 - ID: `PEER-COLLAB.4.4.7.3.4.2.2.2`
-                  Status: `active`
+                  Status: `done`
                   Goal: compose bounded ordered original Call budgets, sources
                     and completions with trusted finite operator maxima.
                   Children: original source-Ready future1, retained guarded
@@ -42977,10 +42977,33 @@ silently promoted.
                       no runtime qualification/activation or incident closure.
                     Commit: REASONBRAID-REPAIR-1497; normal hooks required.
                   - ID: `PEER-COLLAB.4.4.7.3.4.2.2.2.2`
-                    Status: `pending`
+                    Status: `done`
+                    Owner: REASONBRAID-REPAIR-1498 before source, after clean60474ffb/
+                      R1497 normal27 gates0/330s/full native0/log/brief0/untracked.
+                    Plan: keep one explicit guarded Dispatch then original source
+                      completion future outside canceled borrowed observers;
+                      retain same actual Ready/Node, first result/error and root
+                      cleanup. No replacement publisher/reader/CheckStart/cut.
+                    Check: distinct selected two-Call Native control with real
+                      SQL cancellation after Dispatch claim, cancellation while
+                      TLS response held, original source0/full65536/worker0/root
+                      joins/once accounting/Offline replay and first failure.
+                      Use compact normal input only in new focused case, keeping
+                      older maximum-input cases and all production cuts unchanged.
+                    Limits: source completion is no worker/terminal receipt or
+                      budget credit. Current/older P1 remain qualification holds;
+                      inspect current first-reason capture on any recurrence.
+
                     Goal: retain actual guarded Dispatch and source completion
                       future across canceled ticks, with original first cause
                       and known/unknown boundaries, no relaunch or credit.
+                    Verification: current selected Native1/14.05s/source0/source0/
+                      full65536/worker0/aggregate joins/once accounting/Offline
+                      replay and startup1/0.16s pass; R1498 record. Actual SQL
+                      and held-TLS cancellation resume same claims; first closed
+                      root failure retains identity/no new allocation. Current
+                      and older EOF P1 remain separate qualification holds.
+                    Commit: REASONBRAID-REPAIR-1498; normal hooks required.
                 - ID: `PEER-COLLAB.4.4.7.3.4.2.2.3`
                   Status: `pending`
                   Goal: integrate original first known/unknown report and actual
@@ -47000,7 +47023,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.7.3.4.2.2.2.2` | `pending` | Retained guarded source Dispatch/completion after R1497 normal hooks/native0/full log/brief0/clean; Ready implemented/focused startup1/Native two-Call1/entry7/execution15 pass, current EOF and old P1 retain scoped qualification holds. |
+| 1 | `PEER-COLLAB.4.4.7.3.4.2.2.3` | `pending` | Retained original worker/terminal known-unknown flow after R1498 normal hooks/native0/full log/brief0/clean. Ready/source futures implemented/focused startup1/Native1 pass, current and older EOF P1 remain before affected qualification. Retirement/worker/operator/full9 follow. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | P1 earlier EOF/final-current failures did not recur in the current-Main retry. Retain bounded capture; attribute any recurrence and revisit before affected multi-Call runtime qualification. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -87681,3 +87704,29 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 - [x] **CLOSING CHECKS** — Current staged source reviews check_guest_action_premises.py/545 and check_mailbox_worker_sources.py/107+50 have exit code 0; canonical cargo fmt --all -- --check exit code 0. Canonical build_book_pages.py exits0/749 records and writes only ignored review/index/contents. Authored staged source/task/book/policy diff reviewed in full; correct book wording that prepare borrows controller-owned Ready, without source changes after selected pass. Normal commit hooks/full native result/log/brief0/empty porcelain remain mandatory before next owner.
 
 - [x] **OWNED NORMAL-HOOK POINTER FAILURE** — First normal commit attempt exits1; entire target/mailbox-call-controller-r1497/commit-r1497-1.log/native result consumed.26 groups pass, including current source gates, task acceptance and fresh entrypoint7/execution15; sole failure is check_pointer_currency.py --self-test: my rewritten active_work_unit lacked the required frontier/backticked leaf/status. Actual classify_frontier deliberately returns unparsed without frontier; its live-corpus self-test refuses that invisibility. Restore the existing carried `PEER-COLLAB` frontier `.4.4.7.3.4.2.2.2.2` pending format. No parser/instrument/gate or product-source change, no Native pass renewal needed; selected parser self-test and normal commit retry must pass before proceeding.
+
+
+## Change record — PEER-COLLAB.4.4.7.3.4.2.2.2.2
+
+- Change record: 2026-11-21 | REASONBRAID-REPAIR-1498 | Retain guarded original source Dispatch and completion
+- Behavior: Explicit dispatch_and_complete_source retains one original guarded Node publisher then original completion future across canceled borrowed observers, from the same actual Ready/consumer and Node. source_result retains first preparation/source failure or historical success. Pending source future closes before original entire-root cleanup; completed first result remains unchanged, no work outcome/refund follows from controller close.
+- Limits: Owned before code after clean60474ffb81f14c27d3c741dbe6b443bc5b6ceecd/R1497 normal27 gates0/330s/full log/native0/brief0/untracked/empty porcelain. No full verification or current/older incident closure.
+- Documentation: current
+
+- [x] **ROOT CAUSE / OWNERSHIP** — Read actual Node publisher claim-before-SQL/CheckStart/lease-pin/native-write/current final gates and completion claim-before-reader/wait/current accepted report. Both original operations are once-only: re-entering after canceled caller refuses, whereas the normal tick needs the same original future retained. Extend actual Call controller with an internal Arc to its same Ready and one optional retained Dispatch-then-completion future; explicit method prepares if necessary then uses only original Node/consumer/public guarded operations. Preserve borrowed Ready API, first prep/source error and explicit whole-root cleanup; no registry cycle/spawn/paid authority from history. Distinct selected Native case owns SQL-after-Dispatch-claim cancellation and held-TLS completion cancellation/repeated result/first failure. New case uses compact normal input to isolate this behavior, retaining full final65536 answer; existing maximum-input cases unchanged. Current R1497 closed-startup EOF remains independent P1 before affected runtime qualification/activation, with fixed parent reason available for recurrence, never inferred from a pass.
+
+- [x] **EXPLICIT CURRENT SOURCE REVIEW** — Compare actual HEAD60474ffb/R1497 to current staged inputs: guest545→546, add only ordered_controller/dispatch.rs and change call_controller.rs, mailbox_native_ready.rs, composed_start.rs and ordered_controller.rs; no removals or changed instruments/contracts. Worker107/R1497 and consumer50/R1455 are exact unchanged, including namespace. Review actual internal Arc Ready (public borrow API unchanged), one optional Retained source future using original Node publisher/completion APIs, same first preparation/source failure, and pending-source drop before original entire-root cleanup. No new spawn/registry cycle/history-derived authority/paid guard/cut/profile/SDK/pin change. New case uses compact normal input/full65536 final answer; existing maximum-input cases unchanged. Distinct controlled fixture asserts actual claims through duplicate public-operation refusal before cancel/resume, source0/worker0/root/accounting/replay and no allocation after closed-root first failure. Formatting passes; type/Native result remains pending. Assign new guest R1498 only, retain workerR1497/consumerR1455. Static source review supplies no runtime qualification or current/older P1 closure.
+
+- [x] **OWNED NATIVE FIXTURE FAILURE / ATTRIBUTABLE REPAIR** — First R1498 native-4fflkpin completes101/20:26:07Z–20:29:17Z, build2m29s/test37.98s/1failed/367filtered; full log/native receipt consumed. It fails in new dispatch.rs55 waiting for an awaited check_source_dispatch as-of predicate, before first source completion. Current retained TLS state proves first exact TLS1.3/body/history POST arrived, response_hold_timed_out=true/responses_written0/handlers0. Private worker capture worker-01a1ffcb-f740-7162-ac2e-406a65e547d2 has first response _receive/exact EOF, parent_reason=stopped, elapsed8197ms/remaining21317ms: this is not startup-cut expiry or the R1497 worker EOF. New test delayed the required TLS reply until an asynchronous current-use predicate became green while repeatedly pausing its original producer future. That predicate is not a passive progress observation; the test discarded its errors. Replace only the fixture condition with a test-only read of the original DispatchSlot.published atomic, whose sole production store follows all original native/current checks. Continue polling same controller future, then actual completion-claim refusal and TLS release; no added permission/state, producer/guard/deadline change or classification of the public as-of API as defective. Current post-failure process census0/handoff OK; retained output ignored/same-volume. Review new read-only cfg(test) seam before updating the exact guest marker reason; selected Native must pass before acceptance.
+
+- [x] **ADDRESSED / ACTUAL CURRENT NATIVE** — python3 -B scripts/project_env.py cargo test --release --locked -j1 -p reasonbraid-node --lib original_mailbox_source_controller_retains_dispatch_completion_and_first_results -- --ignored --nocapture --test-threads=1 has exit code 0 at target/mailbox-source-controller-r1498/native-passive-pm4rjk3d. Actual guarded completed/child_exit0/20:36:08Z–20:38:43Z/build2m17s/test14.05s/1passed/367filtered; entire log/native receipt consumed. Two actual SDK Calls each cancel after original Dispatch claim under real BEGIN IMMEDIATE (duplicate publisher refuses SourceDispatchClaimed), then resume same retained future. Passive original published-slot observation permits timely TLS response orchestration; while reply held, cancel actual completion observer and require duplicate reader SourceCompletionClaimed, then release/resume source0 with first retained success/no repeated producer. Full65536 answer/worker0, both sources/keys/VM/readers/root cleanup, known aggregate2/2/2/wall unknown, immutable full hold/maxima/cut, Offline replay and one runtime/two provider attempts all pass. A controller constructed before settlement and left unprepared returns same first preparation failure when invoked after root close through repeated source calls/source_result, without a third allocation. New case alone has compact normal input, not maximum-input qualification renewal. Current/older P1 causes do not recur and remain separate, never attributed or closed. No source edits after this pass.
+
+- [x] **NO REGRESSION / FOCUSED STARTUP** — Same actual built binary derived from Cargo log, regular/root-contained/same-volume checked and public --list confirms exactly one selected startup test; python3 -B scripts/project_env.py target/cargo-build/release/deps/reasonbraid_node-0fcce8a54120e9b0 node::mailbox::preparation::tests::start_controller::original_startup_controller_keeps_canceled_observer_and_first_result --exact --nocapture --test-threads=1 has exit code 0. Guarded startup-ir1r9hfz completed/child_exit0/20:40:01Z–20:40:04Z; actual1passed/367filtered/0.16s, entire log/native receipt consumed. Existing canceled-start observer/resume/first failure/explicit stop/unchanged holds and current Call constructor refusals remain. Current Native additionally checks borrowed Ready identity/count once, no source completion before Dispatch, actual once-source guards/cancellation/first failure and whole-root native/accounting/replay. No broad between-slice regression, live provider/production signed service/default worker or full9 qualification claim.
+
+- [x] **RAM / CUSTODY / SOURCE REVIEW** — First Native admission9.478210GiB, corrected Native9.918716GiB and built startup11.376709GiB, each admission pressure1; unchanged floors8/8/4GiB, one own intensive job/j1/testthreads1/existing rising90 guard, no RAM stop. Values are admission/host observations, not process peaks or benchmarks. Actual failure capture attributes only current fixture hold timeout, not older EOFs. Both post-Native process censuses exit0/handoff OK. Exact guest546/R1498 now adds one helper and changes five Rust inputs including read-only cfg(test) published-slot getter; sole production store/current checks unchanged. Workers107/R1497 and50/R1455/instruments/contracts/flat namespaces unchanged. Static decision grants no runtime qualification, new source/key/metadata authority or historical cause recovery. Outputs/cache/temp/logs ignored/root-derived/same-volume, other repos read-only/submodules opaque.
+
+- [x] **LOCKSTEP / NEXT** — Book documents explicit paid-source method, first result and prepare-failure semantics, no direct-claim adoption, cancellation/current guards/native custody/cleanup/example and historical DATA limits. Normal worker/terminal/report sibling2.2.3, retirement parent3/worker4/operator7.4/conversation8/full9 remain. Complete normal COMMIT/full log/native0/brief0/untracked/empty porcelain before any next unit, with current and older P1 qualification holds unchanged. Daily cleanup2026-11-20T21:00:43Z remains current at this unit's checks; no maintenance pivot or push.
+
+- [x] **OWNED REVIEW-TEXT CAP / CLOSING** — Closing static source checks refuse the updated authored R1498 reason: actual TOML parse measures2055 characters against existing2048 cap (other reasons1224/1630). Condense only this authored explanation, preserving the exact scoped review/fixture fix/Native and startup limits; do not change the parser, cap, source population or code. Current canonical formatting check has exit code 0; source checks must be consumed fresh after staging the bounded reason. No Rust/Python source edits or runtime evidence renewal follow the passing checks.
+
+- [x] **CLOSING CHECKS** — Fresh individual canonical check_guest_action_premises.py exit code 0/546 at R1498 and check_mailbox_worker_sources.py exit code 0/107+50 at unchanged worker markers after condensing review1613 characters. Canonical cargo fmt --all -- --check exit code 0; build_book_pages.py exit code 0/750 records, ignored review/index/contents only. Full staged authored source/task/book/policy diff reviewed; restore missing repo-local owner cell in the task index before final staging, and clarify direct once-claim refusal in book. No production/test source edits after actual current Native/startup passes. Complete-index artifact/staged-diff checks and normal COMMIT/native full log/brief0/empty porcelain remain before next leaf.

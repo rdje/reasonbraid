@@ -2298,7 +2298,7 @@ preparation borrows the same first Ready or failure, without another allocation
 or factory. Keep every Call controller through source/worker completion and
 aggregate terminal recording. Ready alone supplies no source-use grant, known
 usage, input ACK or budget credit. Guarded Dispatch and source completion remain
-separate operations; retaining their future is the next integration step.
+separate operations, composed by the explicit retained source method below.
 
 `call.finish_root_cleanup()` explicitly stops an unfinished observer and joins
 the entire original startup root, including earlier Calls. It closes further
@@ -2314,6 +2314,51 @@ owned P1: its capture records closed startup during response delivery but lacks
 the first parent stop reason. Later passes do not attribute or close it. The
 current bounded capture retains that reason for a recurrence; affected runtime
 qualification and activation remain held until attributable resolution.
+
+### Retain guarded source Dispatch and completion
+
+`call.dispatch_and_complete_source()` explicitly runs guarded source use. It
+prepares the original Call if needed, then keeps one future that invokes the
+original Node's `publish_mailbox_source_dispatch` and
+`receive_mailbox_source_completion` in order. The future holds the same actual
+Ready and consumer; it accepts no caller-supplied metadata, grant, key, body,
+lease pin or cutoff.
+Directly claiming either stage first makes the composite method refuse its
+original once guard.
+
+```rust
+let mut call = controller.call_controller(maximum)?;
+call.prepare().await?; // Only source Ready; no provider use yet.
+call.dispatch_and_complete_source().await?;
+let consumer = call.result().unwrap().unwrap().consumer();
+// Keep this actual consumer for original worker and aggregate terminal checks.
+```
+
+Canceling a borrowed observer during SQL, server, native publication or
+completion waits leaves that original future in the controller. A later call
+resumes it. It does not re-enter either once-only operation or create another
+CheckStart, publisher, source or completion reader. The original publisher
+still enforces fresh server capture, lease pin, current original resources and
+native write/join checks; completion still needs the original source report,
+actual joins and current original agreement.
+
+`source_result()` is absent while pending and borrows the first failure or
+returns the retained `Ok(())` after completion. A preparation failure is also
+reported there, without a source attempt. Repeated calls retain the same first
+result. A historical success supplies no continuing provider permission,
+worker answer, terminal report, input ACK or budget credit. Original worker and
+aggregate terminal recording remain separate.
+
+`finish_root_cleanup()` first closes any pending retained preparation/source
+observer, then consumes the original entire-root cleanup. Closing an unfinished
+observer records the fixed controller-close failure; completed results stay
+unchanged. No outcome, successful cleanup or refund follows from that fixed
+failure alone. Cleanup failure retains original custody for another cleanup
+call. Normal worker/terminal integration and runtime qualification remain later
+work, with the current and older P1 incidents still open. The focused source
+control uses compact normal input while preserving the full final answer and
+original deadlines. It does not renew maximum-input qualification or resolve
+those incidents.
 
 ### Deliver the original controller result
 

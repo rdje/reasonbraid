@@ -1,4 +1,4 @@
-//! Original Call/source preparation only; Ready supplies no source-use grant.
+//! Original Call/source preparation and explicit retained guarded source use.
 use super::{
     MailboxHostError, MailboxHostLocalIntent, MailboxHostStartupController, Node, Retained,
     StartedMailboxHost,
@@ -46,15 +46,16 @@ impl std::fmt::Debug for ReadyMailboxHostCall {
 /// The maximum is trusted operator DATA, checked against actual local/root gates.
 #[must_use = "retain actual Call and source owners through completion and root cleanup"]
 pub struct MailboxHostCallController {
-    _node: Node,
+    node: Node,
     _startup: Arc<StartedMailboxHost>,
     intent: Arc<MailboxHostLocalIntent>,
     maximum: HostBudgetLimits,
-    preparation: Retained<ReadyMailboxHostCall>,
+    preparation: Retained<Arc<ReadyMailboxHostCall>>,
+    source: Option<Retained<()>>,
 }
 impl std::fmt::Debug for MailboxHostCallController {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str("MailboxHostCallController { retained original source preparation }")
+        f.write_str("MailboxHostCallController { retained original Call and source operations }")
     }
 }
 impl MailboxHostCallController {
@@ -62,16 +63,55 @@ impl MailboxHostCallController {
         self.maximum
     }
     pub fn result(&self) -> Option<Result<&ReadyMailboxHostCall, &MailboxHostError>> {
-        self.preparation.result()
+        self.preparation
+            .result()
+            .map(|result| result.map(Arc::as_ref))
     }
     pub async fn prepare(&mut self) -> Result<&ReadyMailboxHostCall, &MailboxHostError> {
-        self.preparation.wait().await
+        self.preparation.wait().await.map(Arc::as_ref)
+    }
+    /// First result of this controller's source operation, including an original
+    /// preparation failure. Historical success is no continuing use permission,
+    /// worker completion, terminal report or budget credit.
+    pub fn source_result(&self) -> Option<Result<(), &MailboxHostError>> {
+        match self.source.as_ref() {
+            Some(source) => source.result().map(|result| result.map(|_| ())),
+            None => self
+                .preparation
+                .result()
+                .and_then(|result| result.err().map(Err)),
+        }
+    }
+    /// Explicit source use through the original Node's guarded Dispatch, then
+    /// original completion acceptance. Prepare if necessary, retain both once
+    /// operations across canceled observers, and borrow the same first failure.
+    /// No caller metadata, grant, body, key, pin or replacement cut is accepted.
+    pub async fn dispatch_and_complete_source(&mut self) -> Result<(), &MailboxHostError> {
+        if self.source.is_none() {
+            let ready = self.preparation.wait().await?.clone();
+            let node = self.node.clone();
+            self.source = Some(Retained::new(async move {
+                node.publish_mailbox_source_dispatch(ready.consumer())
+                    .await?;
+                node.receive_mailbox_source_completion(ready.consumer())
+                    .await
+            }));
+        }
+        self.source
+            .as_mut()
+            .expect("original source future retained above")
+            .wait()
+            .await
+            .map(|_| ())
     }
     /// Stop an unfinished observer and join the entire original startup root,
     /// including any earlier Calls. This closes further root work; it is not
     /// merely per-Call cleanup, completion evidence or accounting credit.
     pub async fn finish_root_cleanup(&mut self) -> Result<(), MailboxHostError> {
         self.preparation.close_pending();
+        if let Some(source) = self.source.as_mut() {
+            source.close_pending();
+        }
         self.intent
             .attachment()
             .finish_local_startup_cleanup()
@@ -127,20 +167,21 @@ impl MailboxHostStartupController {
             consumer.prepare_input_files().await?;
             consumer.receive_ready().await?;
             consumer.check_ready().await?;
-            Ok(ReadyMailboxHostCall {
+            Ok(Arc::new(ReadyMailboxHostCall {
                 received,
                 request,
                 binding,
                 inputs,
                 consumer,
-            })
+            }))
         });
         Ok(MailboxHostCallController {
-            _node: self._node.clone(),
+            node: self._node.clone(),
             _startup: started,
             intent,
             maximum,
             preparation,
+            source: None,
         })
     }
 }

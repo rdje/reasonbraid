@@ -121,6 +121,15 @@ impl InputFilesSlot {
     }
 }
 impl PreparedMailboxHostConsumer {
+    /// Passive test observation of the original publisher's completed checks;
+    /// never a current-use check, replacement owner or permission to dispatch.
+    #[cfg(test)]
+    pub(in crate::node::mailbox) fn source_dispatch_accepted_for_test(&self) -> bool {
+        self.dispatch_inputs()
+            .ok()
+            .and_then(|inputs| inputs.dispatch.get())
+            .is_some_and(|slot| slot.published.load(Ordering::Acquire))
+    }
     pub(super) fn dispatch_inputs(&self) -> Result<&Arc<InputFilesSlot>, MailboxHostError> {
         self.input_certificate()?
             .inputs

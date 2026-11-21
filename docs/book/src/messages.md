@@ -1905,12 +1905,13 @@ python3 -B scripts/project_env.py cargo test --release --locked -j1 \
 ```
 
 The 17 transport controls pass, including exact tool history, separate response
-holds and cleanup for both fixed ordered modes. Initial compilation passed, but
-Native exposed a test-helper equality that accepted only the original known
-mode, before source dispatch. Its exact allowlist repair has formatting/static
-checks; current type/Native confirmation remains P1 child3.2.2.2.2 after RAM
-admission refused at5.82GiB (8GiB required). This is implemented and transport
-checked, without a passing nullable Native composition yet.
+holds and cleanup for both fixed ordered modes. R1481 also compiled and passed
+one current selected Native run in 25.97 seconds. The first actual accepted
+source reports missing tokens, the final source reports known tokens, and the
+aggregate retains the original full token/wall holds with zero token charges.
+All original joins, once settlement and Offline replay pass. This verifies the
+specific nullable composition and the earlier test-helper allowlist repair;
+older unattributed failures and full qualification remain separately owned.
 
 The first terminal choice, original root cleanup and atomic report/accounting
 writer are shared with the single-consumer entry. Cancellation preserves that

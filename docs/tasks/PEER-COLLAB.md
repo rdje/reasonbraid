@@ -39198,7 +39198,7 @@ silently promoted.
                         Check: selected actual Native refusal control, fresh
                           >=8GiB/pressure1/j1/testthreads1/rising-memory guard.
                       - ID: `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.2`
-                        Status: `active`
+                        Status: `done`
                         - ID: `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.2.1`
                           Status: `done`
                           Owner: REASONBRAID-REPAIR-1480; parent owned before
@@ -39210,18 +39210,20 @@ silently promoted.
                             Native pending child2. COMMIT implementation allowance.
                           Commit: REASONBRAID-REPAIR-1480; exact via Git.
                         - ID: `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.2.2`
-                          Status: `pending`
-                          Owner: repo-local engineering/P1; current selected
-                            original_mailbox_node_ordered_missing_usage_retains_original_holds
-                            after child1 normal COMMIT/clean, fresh>=8GiB/pressure1/
-                            j1/testthreads1/existing rising-memory guard.
-                          Blocker: repaired helper retry refused5.818054GiB before
-                            spawn. Final helper types/Native unverified. First
-                            Native101/13.74s has attributable test-only equality
-                            at tls.rs126, not an omitted-usage product result.
-                          Goal: actual current compiled helper/first unknown tuple/
-                            final known tuple/aggregate full holds/once settlement/
-                            all native joins/Offline replay; fix every failure.
+                          Status: `done`
+                          Owner: REASONBRAID-REPAIR-1481 before current-input
+                            Native; clean3d9e7005/normal27 checks0/296s/full log/
+                            brief0/untracked. Actual admission14.122406GiB/
+                            pressure1, one guarded worker/test thread.
+                          Verification: current committed helper release build
+                            1m51s/Native1passed/25.97s, all
+                            original sources/worker/VM/root/closed keys/once
+                            calls2 charge and full original token/wall holds/
+                            exact Offline replay. Full log/receipt0 consumed.
+                          Limits: selected nullable composition, no full/runtime
+                            activation or older unknown-cause closure. Earlier
+                            old-mode helper equality failure now fixed/verified.
+                          Commit: REASONBRAID-REPAIR-1481; exact via Git.
                         Owner: REASONBRAID-REPAIR-1480 before code; cleanbd02bb57,
                           normal27 checks0/138s/full log consumed/brief0/untracked.
                         Scope: fixed earlier function-call response omits usage,
@@ -46533,7 +46535,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.2.2` | `pending` | R1480 nullable implementation/TLS17/format/static pass. Initial compile passes before final helper edit; actual Native fails old ordered-mode equality before dispatch. Exact helper repair implemented; current types/Native pending after5.818GiB admission refusal. Fresh8GiB, selected proof before cut siblings. |
+| 1 | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.3` | `pending` | R1481 current nullable Native1 passes/25.97s; actual helper repair and full unknown token/wall holds/once calls2 settlement/replay verified. Next original earlier-short-cut expiry after accepted source0 while final/root remain current; no source reuse or cutoff renewal. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | P1 earlier EOF/final-current failures did not recur in the current-Main retry. Retain bounded capture; attribute any recurrence and revisit before affected multi-Call runtime qualification. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -47004,6 +47006,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-1481` (`PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.2.2`): current omitted-earlier-usage Native1passes/25.97s; exact helper repair verified, full unknown token/wall holds and once calls2 settlement/native joins/Offline replay. Earlier-cut slice3 next after clean commit.
 
 - `REASONBRAID-REPAIR-1480` (`PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.2.1`): implement omitted-earlier-usage selected control/TLS17 pass; initial compile0 then attributable TLS helper equality failure, final helper repair format/static only while Native5.818GiB refuses. P1 child2 current validation next.
 
@@ -86882,3 +86886,14 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 - [x] **ROOT CAUSE / HELPER REPAIR IMPLEMENTED** — First guarded Native native-vkhd1ajm has completed/child_exit101; actual test1failed/357filtered/13.74s. Full bank.log/receipt consumed/reaped. tls.rs126 expect_ordered_request still asserts response_kind equals ordered-two; new exact ordered-two-usage-absent is rejected before source dispatch. Add only that fixed variant to the test helper allowlist, preserving original sequence1..2/bounded bytes/exclusive file checks. Failed-fixture target/mailbox-native-ready/prepared-01a1fd75-a362-77a3-923d-7aa9c0afaf5f and lookup retained, not tracked. Read-only residue census has exit0/handoff OK; five inherited-cwd advisories/zero repo handles. This new failure is attributable to the owned test helper; it does not classify either older P1. Current repair confirmation remains pending, no verified fix is claimed from formatting.
 - [x] **COMPILE / FINAL CHECK LIMITS** — python3 -B scripts/project_env.py cargo test --release --locked -j1 -p reasonbraid-node --lib original_mailbox_node_ordered_missing_usage_retains_original_holds --no-run has exit code 0; actual release build2m01s at compile-bdorliti, guarded completed/child_exit0 consumed. That proves the implementation before the final helper allowlist edit. Actual Native admission10.029510GiB/pressure1 then first test101; final helper retry refuses5.818054GiB/pressure1 below8 before child/output receipt. Final cargo fmt --all -- --check has exit code 0/empty format-fixed.log; guest534 R1480 static0 and worker107/50 static0. Source review updates exactly three owned Rust test inputs, no production or instrument change. Final types/Native remain P1 child2; do not inherit the earlier compile as proof of that last edit.
 - [x] **RAM / NEXT / LOCKSTEP** — Compile admission6.010529GiB, actual123 total-host observations/minimum4.080048GiB/maxused82.999802%/pressure1, no90-trend stop. Native admission10.029510GiB, actual18 observations/minimum6.149719GiB/maxused74.376170%/pressure1, one worker/thread/existing guard; all direct statuses consumed. Only selected compile/test and focused transport17 run, no broader regression campaign. Book/task/index/MEMORY distinguish implemented/transport-checked from final type/Native pending. Source/cache/temp/logs ignored/root-derived/same-volume, all other repos read-only/submodules opaque. After normal COMMIT/brief0/clean recheck fresh8GiB, request quiet window only if needed, execute P1 child2 before prior/final-cut siblings; full9/publication remain later. Earlier unknown causes keep their separate P1 before affected qualification.
+
+
+## Change record — PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.2.2
+
+- Change record: 2026-11-21 | REASONBRAID-REPAIR-1481 | Verify original ordered missing-usage holds through Native settlement
+- Behavior: Current committed omitted-earlier-usage composition and fixed TLS helper now pass the normal two-Call Native entrypoint. First accepted source tuple is1/None/None, final source1/Some1/Some1; report calls2 with input/output/wall unknown. Original input20/output4096/wall80 remain fully held, token charges stay zero, calls2 charge and slot release occur once. Every original source/worker/VM/root joins, keys close, exact report/accounting replay Offline, immutable hold/maxima/cut persist. No runtime/test/source-review changes in this slice.
+- Limits: One selected current-input Native pass, not full qualification, activation, stability or attribution of either older unknown cause. The attributable R1480 test-only mode-equality failure is now fixed and verified by the same entrypoint; the older P1 remains separate before affected qualification. Earlier-cut/final-cut/fault and full9 remain later.
+- Documentation: current
+- [x] **ADDRESSED / NORMAL ENTRY** — python3 -B scripts/project_env.py cargo test --release --locked -j1 -p reasonbraid-node --lib original_mailbox_node_ordered_missing_usage_retains_original_holds -- --ignored --nocapture --test-threads=1 has exit code 0; actual release build1m51s, test result: ok. 1 passed; 0 failed;357 filtered out;25.97s. Complete bank.log and guarded actual receipt completed/child_exit0 consumed/reaped,09:46:20Z to09:48:40Z at target/mailbox-nullable-native-r1481/native-dh0uxd1j/. Original fixed function response has no usage, final full65536 answer retains known usage; all original accepted source tuples/report/root/holds/zero token charges/once calls2 settlement/released slot/joins/closed keys/Offline retry assertions pass. Exact retained fixture path is available in the consumed bank.log.
+- [x] **NO REGRESSION / SCOPED** — Same selected command exits0 and validates unchanged original current cuts/provenance/full root and per-Call hold history, private native source0/source0/worker0/VM/reader/root custody and both known/unknown Offline terminal-entry replay without repeated accounting. No source edit after the successful run, no broad regression or full9 claim. Both production worker closures107/R1478 and50/R1455, guest534/R1480 remain unchanged; static review grants no new qualification. R1480's17 actual transport controls retain their recorded source scope.
+- [x] **RAM / NEXT / LOCKSTEP** — Actual admission14.122406GiB/pressure1; one build worker/test thread/existing rising-above90 guard,139 total-host observations/minimum11.707794GiB/maximum used51.217524%, pressure1 throughout/no stop/intervention. These are host observations, not process peaks/benchmarks. All direct statuses consumed. Book/task/index/MEMORY now distinguish verified nullable composition from older unknown P1 and later cut/fault/full9 work. R1480 normal27 checks0/296s, fresh affected TLS module0, full log consumed/brief0/untracked/clean before current task. Outputs/cache/temp ignored/root-derived/same-volume, other repositories read-only/submodules opaque. Normal COMMIT/brief0/clean then original earlier-cut slice3; no push or secondary cleanup pivot.

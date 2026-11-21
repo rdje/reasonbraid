@@ -587,12 +587,14 @@ current-Main Native pass (one test in 29.56 seconds). Neither older failure recu
 before affected runtime qualification. Product work resumes the separately owned
 nullable/cut slices, with no stability/full qualification claim. Nullable usage,
 cutoff refusal and first-choice/fault/cancel/retry remain children3.2.2/3.2.3.
-The omitted-earlier-usage composition is implemented with 17 passing TLS
-controls. Its initial Native attempt exposed a test-only mode equality before
-dispatch; the exact helper repair has formatting/static checks while current
-types/Native remain P1 child3.2.2.2.2 after RAM refusal. Unknown token dimensions
-must retain their full original holds despite a later known source; no passing
-nullable Native composition is claimed yet.
+The omitted-earlier-usage composition now also passes one current Native
+control in 25.97 seconds, alongside its 17 TLS controls. Despite known final
+usage, missing earlier input/output remain unknown: their full original holds
+and the wall hold remain, token charges stay zero, and calls2/slot release/
+settlement occur once. All native joins, closed keys and exact Offline replay
+pass. The earlier test-only mode equality is fixed and verified. Earlier-cut,
+final-cut and fault/retry composition remain separately owned; older unknown
+causes still retain their qualification gate.
 
 See [the complete owner contract](messages.md#retain-a-known-ordered-host-outcome).
 

@@ -25,12 +25,9 @@ impl Context {
             case,
             ExecutionCase::KnownReportOrderedController
                 | ExecutionCase::KnownReportOrderedSourceController
+                | ExecutionCase::KnownReportOrderedWorkerController
         ) {
-            source::ordered_controller::run(
-                self,
-                case == ExecutionCase::KnownReportOrderedSourceController,
-            )
-            .await;
+            source::ordered_controller::run(self, case).await;
             return;
         }
         if case.ordered_report() {

@@ -2360,6 +2360,41 @@ control uses compact normal input while preserving the full final answer and
 original deadlines. It does not renew maximum-input qualification or resolve
 those incidents.
 
+### Retain the original final worker completion
+
+After accepting the actual final Call's source completion, use
+`call.complete_worker()` to retain the original worker reader and agreement:
+
+```rust
+calls.last_mut().expect("actual final Call").complete_worker().await?;
+let originals: Vec<_> = calls.iter()
+    .map(|call| call.result().unwrap().unwrap().consumer()).collect();
+let saved = node.record_mailbox_host_known_calls(&originals).await?;
+```
+
+The caller selects the actual final Call. The wrapper infers no finality from
+counts or saved DATA. The original Node validates accepted source custody,
+terminal sequence, complete answer/lifecycle/EOF, the actual worker wait and
+current original scope and cutoff. `complete_worker` may prepare the Call if
+needed, but it does not dispatch provider work; original source acceptance must
+already exist. Call it after the source operation. A first refusal, including an
+early precondition refusal, stays this controller's first worker result.
+
+Canceling a borrowed worker observer keeps that same future. A later call resumes
+its original SQL/native waits rather than re-entering the once-only worker API.
+`worker_result()` remains absent while pending and returns the first borrowed
+failure or historical `Ok(())` afterward; an original preparation failure is also
+reported there without a worker attempt. Success is no terminal report, input
+ACK, continuing use permission or budget credit.
+
+Whole-root cleanup closes a pending worker observer before source/preparation
+cleanup, retaining the original native owners through their real joins. Completed
+first results stay unchanged. The explicit stop supplies no successful producer
+outcome. Keeping a worker result and retrying persistence of a frozen report are
+separate operations: report failure must not start another worker reader. The
+retained report/retry integration remains the next slice, and normal worker,
+operator and full runtime qualification remain later work.
+
 ### Deliver the original controller result
 
 The selected composed control uses the retained startup controller around

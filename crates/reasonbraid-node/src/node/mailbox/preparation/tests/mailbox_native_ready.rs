@@ -74,6 +74,7 @@ enum ExecutionCase {
     KnownReportOrderedRegistry,
     KnownReportOrderedController,
     KnownReportOrderedSourceController,
+    KnownReportOrderedWorkerController,
     KnownReportOrderedUnknownUsage,
     KnownReportOrderedPriorExpired,
     KnownReportOrderedFinalExpired,
@@ -108,6 +109,7 @@ impl ExecutionCase {
                 | Self::KnownReportOrderedRegistry
                 | Self::KnownReportOrderedController
                 | Self::KnownReportOrderedSourceController
+                | Self::KnownReportOrderedWorkerController
                 | Self::KnownReportOrderedUnknownUsage
                 | Self::KnownReportOrderedPriorExpired
                 | Self::KnownReportOrderedFinalExpired
@@ -122,6 +124,7 @@ impl ExecutionCase {
                 | Self::KnownReportOrderedRegistry
                 | Self::KnownReportOrderedController
                 | Self::KnownReportOrderedSourceController
+                | Self::KnownReportOrderedWorkerController
                 | Self::KnownReportOrderedUnknownUsage
                 | Self::KnownReportOrderedPriorExpired
                 | Self::KnownReportOrderedFinalExpired
@@ -810,7 +813,9 @@ async fn run_case_with_start(
     let issued = server_now() - TimeDelta::milliseconds(500);
     let expiry = server_now() + TimeDelta::minutes(10);
     let receiving = execution.is_some_and(ExecutionCase::receives_call);
-    let body = if execution == Some(ExecutionCase::KnownReportOrderedSourceController) {
+    let body = if execution == Some(ExecutionCase::KnownReportOrderedWorkerController) {
+        "actual retained ordered worker controller".into()
+    } else if execution == Some(ExecutionCase::KnownReportOrderedSourceController) {
         "actual retained ordered source controller".into()
     } else if execution == Some(ExecutionCase::KnownReportOrderedFinalExpired) {
         // Isolate final-cut admission from the separately checked input ceiling.
@@ -934,6 +939,7 @@ async fn run_case_with_start(
                     ExecutionCase::KnownReportOrderedPriorExpired
                         | ExecutionCase::KnownReportOrderedController
                         | ExecutionCase::KnownReportOrderedSourceController
+                        | ExecutionCase::KnownReportOrderedWorkerController
                 )
         }) {
             let original = prepare_budget_binding(&intent).await;
@@ -1187,6 +1193,7 @@ async fn run_case_with_start(
                     | ExecutionCase::KnownReportOrderedRegistry
                     | ExecutionCase::KnownReportOrderedController
                     | ExecutionCase::KnownReportOrderedSourceController
+                    | ExecutionCase::KnownReportOrderedWorkerController
                     | ExecutionCase::KnownReportOrderedUnknownUsage
                     | ExecutionCase::KnownReportOrderedPriorExpired
                     | ExecutionCase::KnownReportOrderedFinalExpired

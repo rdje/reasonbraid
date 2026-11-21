@@ -52,6 +52,7 @@ pub struct MailboxHostCallController {
     maximum: HostBudgetLimits,
     preparation: Retained<Arc<ReadyMailboxHostCall>>,
     source: Option<Retained<()>>,
+    worker: Option<Retained<()>>,
 }
 impl std::fmt::Debug for MailboxHostCallController {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -104,10 +105,45 @@ impl MailboxHostCallController {
             .await
             .map(|_| ())
     }
+    /// First worker observation, including a preparation failure. This is
+    /// historical DATA, not a terminal report, continuing use or budget credit.
+    pub fn worker_result(&self) -> Option<Result<(), &MailboxHostError>> {
+        match self.worker.as_ref() {
+            Some(worker) => worker.result().map(|result| result.map(|_| ())),
+            None => self
+                .preparation
+                .result()
+                .and_then(|result| result.err().map(Err)),
+        }
+    }
+    /// Receive the original final worker once, retaining its future across lost
+    /// borrowed observers. Original source acceptance must already exist; this
+    /// method prepares if necessary but never dispatches provider work. A first
+    /// refusal remains this controller's first result, including early misuse.
+    /// The original Node judges terminal sequence, complete DATA and all joins.
+    pub async fn complete_worker(&mut self) -> Result<(), &MailboxHostError> {
+        if self.worker.is_none() {
+            let ready = self.preparation.wait().await?.clone();
+            let node = self.node.clone();
+            self.worker = Some(Retained::new(async move {
+                node.receive_mailbox_worker_completion(ready.consumer())
+                    .await
+            }));
+        }
+        self.worker
+            .as_mut()
+            .expect("original worker future retained above")
+            .wait()
+            .await
+            .map(|_| ())
+    }
     /// Stop an unfinished observer and join the entire original startup root,
     /// including any earlier Calls. This closes further root work; it is not
     /// merely per-Call cleanup, completion evidence or accounting credit.
     pub async fn finish_root_cleanup(&mut self) -> Result<(), MailboxHostError> {
+        if let Some(worker) = self.worker.as_mut() {
+            worker.close_pending();
+        }
         self.preparation.close_pending();
         if let Some(source) = self.source.as_mut() {
             source.close_pending();
@@ -182,6 +218,7 @@ impl MailboxHostStartupController {
             maximum,
             preparation,
             source: None,
+            worker: None,
         })
     }
 }

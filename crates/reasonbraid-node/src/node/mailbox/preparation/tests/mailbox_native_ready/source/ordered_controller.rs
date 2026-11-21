@@ -2,6 +2,7 @@
 use super::*;
 use sha2::Digest;
 mod dispatch;
+mod worker_custody;
 
 #[tokio::test]
 #[ignore = "optimized Rust/pinned assets/RAM; retained two-Call source Ready controller"]
@@ -39,7 +40,31 @@ async fn original_mailbox_source_controller_retains_dispatch_completion_and_firs
     .await;
 }
 
-pub(in super::super) async fn run(mut control: composed_start::Context, retained_source: bool) {
+#[tokio::test]
+#[ignore = "optimized Rust/pinned assets/RAM; retained original final worker completion"]
+async fn original_mailbox_worker_controller_retains_terminal_and_first_results() {
+    let artifacts = std::env::var("REASONBRAID_NATIVE_MAILBOX_ARTIFACTS").unwrap();
+    let assets = std::env::var("REASONBRAID_NATIVE_GUEST_ASSETS")
+        .unwrap_or_else(|_| "target/harness-gateway-probes/assets".into());
+    crate::configuration_path::relative(&artifacts).unwrap();
+    crate::configuration_path::relative(&assets).unwrap();
+    run_case_with_start(
+        &assets,
+        &artifacts,
+        false,
+        Some(ExecutionCase::KnownReportOrderedWorkerController),
+        true,
+    )
+    .await;
+}
+
+pub(in super::super) async fn run(mut control: composed_start::Context, case: ExecutionCase) {
+    let retained_source = matches!(
+        case,
+        ExecutionCase::KnownReportOrderedSourceController
+            | ExecutionCase::KnownReportOrderedWorkerController
+    );
+    let retained_worker = case == ExecutionCase::KnownReportOrderedWorkerController;
     assert!(control.bindings.is_none());
     let host = control.intent.attachment();
     let hold = host.local_hold().clone();
@@ -182,17 +207,21 @@ pub(in super::super) async fn run(mut control: composed_start::Context, retained
     }
     assert_ne!(captures[0], captures[1]);
     remaining("before worker completion", cut);
+    let mut unprepared = retained_source.then(|| startup.call_controller(maximum).unwrap());
+    if retained_worker {
+        worker_custody::run(&mut calls[1], &control.node, &control.writer).await;
+    } else {
+        super::worker_terminal::accepted_answer(
+            calls[1].result().unwrap().unwrap().consumer(),
+            &control.node,
+            &super::protected_response::full_answer(),
+        )
+        .await;
+    }
     let consumers: Vec<_> = calls
         .iter()
         .map(|call| call.result().unwrap().unwrap().consumer())
         .collect();
-    let mut unprepared = retained_source.then(|| startup.call_controller(maximum).unwrap());
-    super::worker_terminal::accepted_answer(
-        consumers[1],
-        &control.node,
-        &super::protected_response::full_answer(),
-    )
-    .await;
     remaining("worker completed", cut);
     let maxima = sqlx::query_as::<_,(String,i64,i64,i64,i64,i64,i64)>("SELECT call_id,calls,input_tokens,output_tokens,wall_clock_seconds,request_bytes,response_bytes FROM mailbox_host_call_holds ORDER BY call_id").fetch_all(&control.writer).await.unwrap();
     assert_eq!(maxima.len(), 2);
@@ -282,15 +311,27 @@ pub(in super::super) async fn run(mut control: composed_start::Context, retained
     drop(consumers);
     if let Some(call) = unprepared.as_mut() {
         assert!(call.result().is_none() && call.source_result().is_none());
-        let first = call.dispatch_and_complete_source().await.unwrap_err() as *const _ as usize;
-        assert_eq!(
-            call.dispatch_and_complete_source().await.unwrap_err() as *const _ as usize,
-            first
-        );
-        assert_eq!(
-            call.source_result().unwrap().unwrap_err() as *const _ as usize,
-            first
-        );
+        if retained_worker {
+            let first = call.complete_worker().await.unwrap_err() as *const _ as usize;
+            assert_eq!(
+                call.complete_worker().await.unwrap_err() as *const _ as usize,
+                first
+            );
+            assert_eq!(
+                call.worker_result().unwrap().unwrap_err() as *const _ as usize,
+                first
+            );
+        } else {
+            let first = call.dispatch_and_complete_source().await.unwrap_err() as *const _ as usize;
+            assert_eq!(
+                call.dispatch_and_complete_source().await.unwrap_err() as *const _ as usize,
+                first
+            );
+            assert_eq!(
+                call.source_result().unwrap().unwrap_err() as *const _ as usize,
+                first
+            );
+        }
         call.finish_root_cleanup().await.unwrap();
         assert_eq!(startup.intent().retained_call_count().await, 2);
     }

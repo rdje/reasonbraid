@@ -103,6 +103,21 @@ async fn run(stop: bool) {
         .unwrap();
     assert!(controller.result().is_none());
     assert!(controller.host().is_same_host(&host));
+    let maximum = HostBudgetLimits::new(
+        reasonbraid_core::BudgetDimensions {
+            calls: Some(1),
+            input_tokens: Some(1),
+            output_tokens: Some(1),
+            wall_clock_seconds: Some(1),
+        },
+        1024,
+        1024,
+    )
+    .unwrap();
+    assert!(matches!(
+        controller.call_controller(maximum),
+        Err(MailboxHostError::StartupIncomplete)
+    ));
     let writer = sqlx::sqlite::SqlitePoolOptions::new()
         .max_connections(1)
         .connect_with(
@@ -152,6 +167,10 @@ async fn run(stop: bool) {
         crate::MailboxHostStartupCleanupPhase::Joined
     );
     assert_eq!(checks.load(Ordering::SeqCst), 1);
+    assert!(matches!(
+        controller.call_controller(maximum),
+        Err(MailboxHostError::StartupIncomplete)
+    ));
     assert_eq!(host.monotonic_deadline(), cut);
     assert_eq!(
         node.journal()

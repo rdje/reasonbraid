@@ -199,8 +199,9 @@ def main_case(case, *, capture=True):
                 assert all(value not in raw for value in (
                     b'controlled post-close main failure', b'wrong-mailbox-model', str(ROOT).encode()))
                 failure = json.loads(raw)
-                assert set(failure) == {'scope', 'errors', 'elapsed_ms', 'remaining_ms'}
+                assert set(failure) == {'scope', 'errors', 'elapsed_ms', 'remaining_ms', 'parent_reason'}
                 assert failure['scope'] == 'fixed-mailbox-failure-data-only'
+                assert failure['parent_reason'] is None  # No post-Execute parent reader exists.
                 assert 1 <= len(failure['errors']) <= 8
                 for row in failure['errors']:
                     assert set(row) == {'module', 'type', 'frames'} and len(row['frames']) <= 8

@@ -2142,6 +2142,11 @@ The opened directory must match the actual process working directory by device
 and inode; a different private path cannot receive the capture.
 It records at most eight error types/modules and eight final traceback
 locations per error, plus original startup elapsed/remaining milliseconds.
+It also records the actual parent watch's first fixed reason: `stopped`,
+`deadline`, `unexpected_input`, `parent_closed` or `reader_error`. A missing
+watch or any other value records `null`. This distinguishes the observed
+parent stop from later cleanup errors; capture timing alone cannot establish
+what first closed the startup.
 Exception messages, arguments, source lines, request/body/key values and full
 host paths are excluded. Existing capture files are preserved. Success and
 foreign working directories create no capture.
@@ -2257,6 +2262,58 @@ match controller.start().await {
 }
 controller.finish_cleanup().await?;
 ```
+
+### Retain one bounded Call through source Ready
+
+After actual startup succeeds, `controller.call_controller(maximum)` prepares
+one original Call using a trusted finite `HostBudgetLimits`. The maximum comes
+from operator configuration. It is fixed for this controller and checked by the
+existing one-call/request/response bounds and the original local/root ledger;
+message text supplies neither limits nor runtime, provider or credential choices.
+
+```rust
+let mut call = controller.call_controller(maximum)?;
+match call.prepare().await {
+    Ok(ready) => {
+        let request = ready.request_sources();
+        let consumer = ready.consumer();
+        // Source use still needs Node::publish_mailbox_source_dispatch.
+    }
+    Err(error) => eprintln!("{error}"),
+}
+```
+
+Construction requires this controller's actual successful, open startup, but
+starts no work. `prepare` freshly checks the actual Ready before allocating,
+then reserves one local Call, records its intent and source
+binding, receives the next actual SDK Call, prepares its original request/input
+sources, endpoint, credential, consumer, clock, certificate and input files, and
+receives source Ready. Each existing factory retains its current checks and
+first cut. The controller retains those actual objects in `ReadyMailboxHostCall`;
+`prepare` returns a borrowed reference. There is no history constructor or
+serialization conversion.
+
+Canceling a borrowed `prepare` observer retains the same future. Repeated
+preparation borrows the same first Ready or failure, without another allocation
+or factory. Keep every Call controller through source/worker completion and
+aggregate terminal recording. Ready alone supplies no source-use grant, known
+usage, input ACK or budget credit. Guarded Dispatch and source completion remain
+separate operations; retaining their future is the next integration step.
+
+`call.finish_root_cleanup()` explicitly stops an unfinished observer and joins
+the entire original startup root, including earlier Calls. It closes further
+root work. A completed first result remains historical data, and cleanup supplies
+no replacement producer, terminal outcome or refund. Normal worker/operator
+activation and complete controller orchestration remain separate.
+
+The selected controller control passes two distinct actual SDK Calls, separately
+checked Dispatch and source completion, the exact 65,536-byte final worker
+answer, aggregate native cleanup, once accounting and Offline replay. This is
+focused integration evidence. A preceding run's worker EOF remains a separately
+owned P1: its capture records closed startup during response delivery but lacks
+the first parent stop reason. Later passes do not attribute or close it. The
+current bounded capture retains that reason for a recurrence; affected runtime
+qualification and activation remain held until attributable resolution.
 
 ### Deliver the original controller result
 

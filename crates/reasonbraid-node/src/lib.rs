@@ -17,6 +17,11 @@
 //! `docs/book/src/node-channel.md` and `docs/book/src/adapter-boundary.md`.
 
 #[cfg(unix)]
+pub use node::{
+    MailboxHostCallController, MailboxHostStartupController, ReadyMailboxHostCall,
+    StartedMailboxHost,
+};
+#[cfg(unix)]
 pub use node::{MailboxHostCallReceivePhase, PreparedMailboxHostReceivedCall};
 pub use node::{MailboxHostCallSourcePhase, PreparedMailboxHostCallSource};
 #[cfg(unix)]
@@ -29,8 +34,6 @@ pub use node::{
 };
 #[cfg(unix)]
 pub use node::{MailboxHostOperatorSourcesPhase, PreparedMailboxHostOperatorSources};
-#[cfg(unix)]
-pub use node::{MailboxHostStartupController, StartedMailboxHost};
 mod channel;
 mod configuration_file;
 mod configuration_path;

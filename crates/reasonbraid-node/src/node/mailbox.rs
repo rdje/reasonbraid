@@ -2,9 +2,9 @@
 use super::Node;
 use crate::{MailboxOriginalReceive, MailboxWireOriginalData};
 #[cfg(unix)]
-pub use host::MailboxHostStartupController;
-#[cfg(unix)]
 pub use host::StartedMailboxHost;
+#[cfg(unix)]
+pub use host::{MailboxHostCallController, MailboxHostStartupController, ReadyMailboxHostCall};
 #[cfg(unix)]
 pub use host::{MailboxHostCallReceivePhase, PreparedMailboxHostReceivedCall};
 pub use host::{MailboxHostCallSourcePhase, PreparedMailboxHostCallSource};

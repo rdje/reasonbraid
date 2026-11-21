@@ -39148,6 +39148,33 @@ silently promoted.
                                 build3m02s/guard completed child_exit0; all original
                                 joins/closed keys/once aggregate/Offline replay.
                               Commit: REASONBRAID-REPAIR-1479; exact via Git.
+                            - ID: `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2.2`
+                              Status: `pending`
+                              Owner: repo-local engineering/P1, captured and
+                                investigated within R1497 before Ready signoff.
+                              Reproduce: R1497 selected ordered Call-controller
+                                Native test, native-1wids37q/19:34:09Z–19:36:57Z,
+                                fixture prepared-01a1ff9c-2763-7da0-92e2-abea7c9701b3.
+                              Impact: after two accepted source completions,
+                                original worker agreement and cleanup fail EOF;
+                                cannot qualify affected runtime reliability.
+                              Evidence: retained private first Refused ends at
+                                startup._guard closed-state predicate, not the
+                                deadline predicate. Cleanup remaining−9ms cannot
+                                identify the first close; original watch reason
+                                was not captured. Separate from older incidents.
+                              Schedule: before affected multi-Call runtime
+                                qualification/activation, immediately on any
+                                distinguishing recurrence during integration.
+                              Plan: use current R1497 fixed first parent reason,
+                                actual original cuts/worker causes/native joins
+                                to attribute the mechanism, repair narrowly and
+                                verify it; never infer an old cause from a pass.
+                              Limit: current Ready implementation and selected
+                                full path pass after new fixture-oracle repairs;
+                                no correction or closure of this incident is
+                                claimed. Source/runtime qualification remains
+                                limited; keep this owner until attributable fix.
                             Owner: repo-local engineering/P1; resume when an
                               attributable failure recurs, and revisit before
                               affected multi-Call runtime qualification. Prior
@@ -42923,9 +42950,37 @@ silently promoted.
                   Verification: focused startup1 and composed Native1/both cases
                     pass; R1496 record. Commit: REASONBRAID-REPAIR-1496.
                 - ID: `PEER-COLLAB.4.4.7.3.4.2.2.2`
-                  Status: `pending`
+                  Status: `active`
                   Goal: compose bounded ordered original Call budgets, sources
                     and completions with trusted finite operator maxima.
+                  Children: original source-Ready future1, retained guarded
+                    source Dispatch/completion future2. Worker terminal/report
+                    and root failure flow remain sibling2.2.3.
+                  - ID: `PEER-COLLAB.4.4.7.3.4.2.2.2.1`
+                    Status: `done`
+                    Owner: REASONBRAID-REPAIR-1497 before source, after clean6648107b/
+                      R1496 normal27 gates0/286s/full log/native0/brief0/untracked.
+                    Goal: one retained original Call/source-Ready future from
+                      actual Started/intent and trusted finite per-Call maximum;
+                      preserve cancellation, first result and original cleanup.
+                    Check: startup-focused regression plus selected actual
+                      two-Call Native path through new owner and existing guarded
+                      Dispatch/source completion/known report/root joins.
+                    Limits: Ready alone grants no provider use. Retained source
+                      Dispatch/completion2, worker terminal/retirement/normal
+                      worker/operator/full9 follow; old P1 causes remain owned.
+                    Verification: focused startup1 and selected two-Call
+                      Native1 pass; source0/source0/full65536/worker0/aggregate
+                      root joins/once accounting/Offline replay. Python entry7
+                      and execution15 pass; source/format checks0. R1497 record.
+                      Current EOF first cause remains separate P1 .6.4.2.3.2.3.2.2.1.2.2.2;
+                      no runtime qualification/activation or incident closure.
+                    Commit: REASONBRAID-REPAIR-1497; normal hooks required.
+                  - ID: `PEER-COLLAB.4.4.7.3.4.2.2.2.2`
+                    Status: `pending`
+                    Goal: retain actual guarded Dispatch and source completion
+                      future across canceled ticks, with original first cause
+                      and known/unknown boundaries, no relaunch or credit.
                 - ID: `PEER-COLLAB.4.4.7.3.4.2.2.3`
                   Status: `pending`
                   Goal: integrate original first known/unknown report and actual
@@ -46945,7 +47000,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.7.3.4.2.2.2` | `pending` | Bounded ordered original Call/source composition after R1496 normal COMMIT/brief0/clean. Startup controller focused1/composed Native1 pass; terminal/retirement/worker/operator/full9 remain. |
+| 1 | `PEER-COLLAB.4.4.7.3.4.2.2.2.2` | `pending` | Retained guarded source Dispatch/completion after R1497 normal hooks/native0/full log/brief0/clean; Ready implemented/focused startup1/Native two-Call1/entry7/execution15 pass, current EOF and old P1 retain scoped qualification holds. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | P1 earlier EOF/final-current failures did not recur in the current-Main retry. Retain bounded capture; attribute any recurrence and revisit before affected multi-Call runtime qualification. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -87588,3 +87643,41 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 - [x] **RAM / CUSTODY / LOCKSTEP** — Fresh Rust admission11.181473GiB, Native10.534439GiB pressure1 under unchanged6/8GiB floors; one own intensive job/j1/testthreads1/existing rising90 guard, no stop. These are host observations, not process peak/benchmark. Native post-run bash scripts/check_no_background_jobs.sh has exit code 0/handoff OK; advisory inherited-cwd sessions have0 repo handles and establish no other writer. Book describes constructor/borrowed result/cancel/explicit cleanup and example; no automatic worker activation. Outputs/fixtures/logs/cache/temp ignored/root-derived/same-volume; other repos read-only/submodules opaque. Normal COMMIT/native full log/brief0/clean before next Call/source child2; cleanup clock current/no push/full CI.
 
 - [x] **CLOSING CHECKS** — Canonical check_guest_action_premises.py has exit code 0/542 at new R1496, check_mailbox_worker_sources.py exit code 0/preparation107/consumer50 at unchanged markers. Actual route locator excludes the new locally cfg(test) loopback fixture. Canonical cargo fmt --all -- --check, staged diff check and complete-index check_generated_artifacts.py all have exit code 0. build_book_pages.py has exit code 0/748 records; ignored review/index/contents regenerated. Full staged authored diff reviewed; one duplicated illustrative book fragment removed. Normal hooks/native result/full log/brief0/empty porcelain remain required before next child2.
+
+
+## Change record — PEER-COLLAB.4.4.7.3.4.2.2.2.1
+
+- Change record: 2026-11-21 | REASONBRAID-REPAIR-1497 | Retain bounded original Call source preparation through Ready
+- Behavior: Retain one actual bounded Call/source-Ready future across canceled borrowed prepare observers. Require actual successful open startup and fresh current Ready before reserving once with trusted finite HostBudgetLimits; preserve first Ready/error and original request, budget, input and consumer custody. Explicit cleanup stops pending observation then joins the entire original startup root. Ready alone grants no Dispatch or provider use.
+- Limits: Owned before source after clean6648107b0ba7d4ae404ac5fb72cef629605a781a/R1496 normal27 gates0/286s/full log/native0/brief0/untracked/empty porcelain. Ready is not Dispatch/provider authority; retained source completion, terminal/worker/operator/full verification remain later.
+- Documentation: current
+
+- [x] **ROOT CAUSE / OWNERSHIP** — Read actual ordered Call receive/request/source chain, finite per-Call HostBudgetLimits and existing root/1024-retention caps, once source factories, protected profile/key/certificate/input/Ready interfaces, current completed-source/terminal and TLS fixture contracts. Normal controller needs one actual source preparation future across cancellation, not re-entry into once factories. Consume only actual Started/intent, validate trusted finite maximum with existing checker, reserve once and retain original Call/request/binding/inputs/consumer through Ready. Keep paid Dispatch separate and current; no callback, participant-selected profile or metadata owner. Reuse internal future-result retention between startup and Call without changing first-result semantics. Add a distinct selected Native fixture case, preserving prior refusal cases; current multi-Call evidence cannot attribute older unavailable P1 causes, whose bounded capture remains current before any recurrence.
+
+- [x] **OWNED COMPILE FAILURE** — First guarded selected startup regression/build node-fppx0gjk completes/native101,19:19:35Z–19:19:51Z; full log/receipt consumed. E0004 at mailbox_native_ready.rs1116: new distinct KnownReportOrderedController case omitted from the existing exhaustive known/source fixture branch. Add that exact variant beside the other ordered-known cases; no wildcard, suppression or changed production guard. Six associated unused diagnostics are retained in the failed log and will be checked after the exhaustive fix; no runtime pass claimed.
+
+- [x] **OWNED SEND FAILURE / CURRENT STARTUP** — Corrected exhaustive build node-4sxjy17_ completes/native101,19:21:06Z–19:21:17Z; full log/receipt consumed. Compiler points to immutable slice iteration over Call controllers across async root checks: the retained Send future is intentionally not Sync. Drop temporary consumer references, iterate with exclusive mutable controller custody, then reborrow the same actual consumers for Offline replay; no unsafe Sync assertion or runtime guard relaxation. Before final build, also require open actual cleanup state at Call construction and fresh actual Ready.check_local before any local allocation, including a future constructed before cleanup. This preserves the composite current-startup contract without starting work from a historical successful result.
+
+- [x] **OWNED NATIVE ORACLE FAILURE** — Selected pinned Native native-9edx6kpo completes/native101,19:26:37Z–19:26:43Z,0passed/1failed/3.10s; full bank.log/receipt consumed. Exact assertion at ordered_controller.rs79 expected Call count1 but observed0 during the first blocked fresh Ready check. Read actual new composite order: Ready.check_local awaits the existing BEGIN IMMEDIATE startup boundary before reserve_local_call. The fixture retained its earlier allocation-before-wait expectation. Correct the pre-allocation count to previous sequence count, retain exact one allocation after resume and final two physical maxima; do not remove/reorder the current-startup guard. Failure precedes source construction/Dispatch and is unrelated to older unavailable EOF/final-current P1 causes. Retained failed fixture stays ignored/same-volume; process census is required before another material job. Final Rust startup regression had native0/1pass/0.17s/build2m08s and no warnings after exhaustive/Send fixes.
+
+- [x] **OWNED ACCOUNTING ORACLE FAILURE** — Native Cargo run native-final-qm96lft7 completes/native101,19:29:02Z–19:31:43Z, build2m11s/test27.28s. Complete log/receipt consumed: actual two source completions, strict full answer/worker0 and joined known writer precede new expected-root assertion failure (held input/output actual0/0 versus erroneous18/4094). Inspect primary settlement::amounts and root storage aggregation: known dimensions retain0 and charge measured usage; only unknown dimensions retain original maxima. Existing ordered control sets known token holds0, and node-journal settlement contract independently agrees. Correct only new oracle token holds to0; keep measured2/2, unknown wall80 held, immutable original full hold/maxima/limits and slot0. Later physical root/Offline assertions did not execute in this failed run. No accounting/producer change or historical P1 attribution. Post-failure process census exits0/handoff OK; rerun this selected control after the test-only correction.
+
+- [ ] **CURRENT WORKER EOF / OWNED P1 INVESTIGATION** — Native rerun native-1wids37q completes/native101,19:34:09Z–19:36:57Z, build2m14s/test30.56s. Full log/native receipt consumed: worker agreement and cleanup retain UnexpectedEof after both source-completion calls, before corrected accounting oracle. Current reproduction is selected original_mailbox_call_controller_retains_two_ready_sources_and_first_results with unchanged pins/8GiB guard; failed fixture prepared-01a1ff9c-2763-7da0-92e2-abea7c9701b3 retained ignored/same-volume. Impact: cannot qualify current complete-loop behavior; current R1497 owns tools-first diagnosis; the affected runtime claim stays unqualified pending attributable resolution under the separate P1 child recorded below. Existing unavailable historical causes at PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2 remain separate; current original bounded capture/worker/VM/cut evidence must be inspected, never infer old attribution or rerun away this failure.
+
+- [x] **BOUNDED FIRST-STOP CAPTURE** — Current private capture records closed startup at response delivery and remaining−9ms after cleanup; it cannot attribute the original close to deadline versus parent EOF or reader failure. Read actual retained MailboxParentWatch.reason (first-write under lock). Within current R1497, add only that fixed allowlisted reason to existing private bounded failure DATA and adversarial/fixed-main controls. Preserve once exclusive held-cwd capture,16KiB/error limits, sanitized no messages/values, original status/causes/cuts/cleanup. No cutoff or production guard changes. Reproduce current selected Native with current capture before deciding a correction; no retry-for-green or historical-cause closure.
+
+- [x] **DIAGNOSTIC CONTROLS / STALE BINARY REFUSAL** — Canonical selected Python entrypoint7 pass/3.335s and execution15 pass/26.641s. Actual failed main in private worker cwd records original parent_closed; success writes no capture, bounded sanitization/exclusive/cwd/original status and joins remain green. Native prebuilt native-reason-g9rbhxwu completes101/19:47:49Z–19:47:52Z/test0.63s before startup, source-verification refusal; full log/native consumed, post-run census0. Actual startup/sources/files.rs embeds OUT_DIR mailbox_worker_sources.json and build.rs fingerprints Python inputs. Changing worker source requires a rebuilt binary; refusal is correct, not the current worker EOF. Rebuild selected Native through Cargo with the same8GiB guard and unchanged original profile/cuts. Earlier command-construction errors (--run takes one module; native Memory uses used_bytes/total_bytes) are corrected, no admission or product guard changed.
+
+- [x] **EXPLICIT CURRENT SOURCE REVIEW** — Cargo native-reason-build-l9nrm44g completes101/19:48:37Z–19:48:42Z before Rust compilation: build generator refuses changed worker fingerprint under old R1478 marker. Full log/native consumed; no runtime evidence. Exact authored census against clean R1496/HEAD: guest542→545, three added Rust inputs (retained.rs, call_controller.rs, ordered_controller.rs), nine changed Node inputs, none removed; worker107 changes only harness_mailbox_worker.py, consumer50 unchanged, namespaces/instruments/contracts unchanged. Review actual finite/once/current Ready/first-result/root cleanup semantics and fixed allowlisted after-cleanup parent reason above, then assign guest/worker R1497 and retain consumerR1455. Staged marker binds exact current sources/owning leaf; no generated baseline or runtime qualification renewal. Required rebuilding is not bypassed. cargo fmt --all -- --check has exit code 0. Current EOF remains unresolved until concrete new evidence, not closed by this static review.
+
+- [x] **OWNED AGGREGATE CLEANUP ORACLE** — Rebuilt selected native-reviewed-n_u25yuz completes101/19:50:53Z–19:54:26Z, build2m59s/test30.73s. Full log/native consumed; actual two sources, strict worker0/full answer, known report and corrected root accounting pass before new fixture calls generic assert_root_closed on first Call. That existing single-Call helper expects an accepted worker answer on its input; the aggregate terminal reader belongs only to the final consumer. Existing ordered.rs instead checks every stopped source/closed credential and original VM, with the final answer separately. Correct only new fixture to those actual aggregate contracts plus retained final answer/first consumer no answer; do not change shared helper or producer. Post-run process census0. Current worker EOF did not recur, so its first cause remains open; no historical attribution. Add fixed per-phase remaining-cut DATA to the new selected control for diagnosis, retaining all original limits/assertions.
+
+- [x] **ADDRESSED / CURRENT ACTUAL NATIVE** — python3 -B scripts/project_env.py cargo test --release --locked -j1 -p reasonbraid-node --lib original_mailbox_call_controller_retains_two_ready_sources_and_first_results -- --ignored --nocapture --test-threads=1 has exit code 0 at target/mailbox-call-controller-r1497/native-aggregate-6wg5lyu0. Guarded completed/child_exit0,19:56:28Z–19:59:23Z; build2m24s/test27.61s/1passed/366filtered. Entire bank.log/native receipt consumed. Two distinct actual SDK Calls, finite original maxima, canceled SQL observers before allocation resume same future, repeated prepare borrows same actual Ready/count once. Ready alone refuses source completion; separate original guarded Dispatch/held TLS/source0/source0/usage1+1, exact full65536 final answer/worker0, once known aggregate, all sources/closed keys/VM/reader/root joins, final accepted answer retained and first consumer no worker answer, immutable full hold/maxima/cut, Offline replay, one runtime/two provider attempts all pass. Post-Native process census exit0/handoff OK. No source edits follow this pass.
+
+- [x] **NO REGRESSION / DIAGNOSTIC PRIVACY / LIMITS** — Canonical focused startup regression1 passes/0.17s as above; generic retention preserves its first failure/explicit stop/actual cleanup semantics. Canonical test_harness_mailbox_worker.py entrypoint7 passes/3.335s; current test_harness_mailbox_worker_execution.py15 passes/28.799s after adding actual private-cwd capture checks and adversarial parent-reason canary: unknown reason becomes null, no arbitrary text/path leaks, actual parent EOF remains parent_closed, success writes no capture, original failure/native joins unchanged. Fresh local_directory creates the private root rather than relying on warmed output. Earlier execution15/26.641s predates the added canary and retains its own scope. Source review guest545/worker107 at R1497, consumer50/R1455; no instrument/schema/protocol/SDK/pin/producer/paid guard/cut change. Native current pass is focused integration evidence, not full qualification/stability/live provider/signed service/activation. Current EOF first cause remains unknown: record independently owned P1 PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2.2 before affected runtime qualification and immediate recurrence diagnosis. New first-reason capture cannot reconstruct the old value. Explicitly narrow R1497 signoff to implemented Ready behavior/focused checks, preserve failed result and open incident; never count that failure as a pass or close it from later success. Existing older causes remain separate. Terminal/completion orchestration and full9 are later owners under22/24, no repeated unchanged verification campaign.
+
+- [x] **LOCKSTEP / NEXT** — Book documents retained actual Ready/finite maximum/first result/cancellation/entire-root cleanup and fixed sanitized first parent reason, with focused-versus-qualified limits. Exact source decision references current owning record, outputs ignored/root-derived/same-volume, other repos read-only/submodules opaque. Complete normal COMMIT/full native result/full log/brief0/untracked/empty porcelain before activating pending guarded Dispatch/completion child2. No next unit is started by preparing this pointer.
+
+- [x] **CLOSING CHECKS** — Current staged source reviews check_guest_action_premises.py/545 and check_mailbox_worker_sources.py/107+50 have exit code 0; canonical cargo fmt --all -- --check exit code 0. Canonical build_book_pages.py exits0/749 records and writes only ignored review/index/contents. Authored staged source/task/book/policy diff reviewed in full; correct book wording that prepare borrows controller-owned Ready, without source changes after selected pass. Normal commit hooks/full native result/log/brief0/empty porcelain remain mandatory before next owner.
+
+- [x] **OWNED NORMAL-HOOK POINTER FAILURE** — First normal commit attempt exits1; entire target/mailbox-call-controller-r1497/commit-r1497-1.log/native result consumed.26 groups pass, including current source gates, task acceptance and fresh entrypoint7/execution15; sole failure is check_pointer_currency.py --self-test: my rewritten active_work_unit lacked the required frontier/backticked leaf/status. Actual classify_frontier deliberately returns unparsed without frontier; its live-corpus self-test refuses that invisibility. Restore the existing carried `PEER-COLLAB` frontier `.4.4.7.3.4.2.2.2.2` pending format. No parser/instrument/gate or product-source change, no Native pass renewal needed; selected parser self-test and normal commit retry must pass before proceeding.

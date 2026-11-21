@@ -9,6 +9,7 @@ mod completion_session_guards;
 mod dispatch;
 mod known;
 pub(super) mod ordered;
+pub(super) mod ordered_controller;
 mod protected_response;
 mod ready;
 mod worker_terminal;

@@ -111,7 +111,12 @@ def _retain_failure(startup, failures, coordinator):
             trace = trace.tb_next
         errors.append({'module': type(error).__module__[:64],
                        'type': type(error).__qualname__[:64], 'frames': frames[-8:]})
+    watch = startup.retained_parent_watch()
+    reason = watch.reason if watch is not None else None
+    if reason not in ('stopped', 'deadline', 'unexpected_input', 'parent_closed', 'reader_error'):
+        reason = None
     record = {'scope': 'fixed-mailbox-failure-data-only', 'errors': errors,
+              'parent_reason': reason,
               'elapsed_ms': int((time.monotonic() - startup.startup_started) * 1000),
               'remaining_ms': int((startup.deadline - time.monotonic()) * 1000)}
     raw = json.dumps(record, sort_keys=True).encode()

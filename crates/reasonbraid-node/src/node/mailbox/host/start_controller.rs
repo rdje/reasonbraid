@@ -2,13 +2,11 @@
 use super::{
     MailboxHostAttachment, MailboxHostError, MailboxHostLocalIntent, Node, StartedMailboxHost,
 };
-use std::{future::Future, pin::Pin, sync::Arc};
-
-type Starting = Pin<Box<dyn Future<Output = Result<StartedMailboxHost, MailboxHostError>> + Send>>;
-enum State {
-    Starting(Starting),
-    Finished(Result<StartedMailboxHost, MailboxHostError>),
-}
+use std::sync::Arc;
+mod retained;
+use retained::Retained;
+mod call_controller;
+pub use call_controller::{MailboxHostCallController, ReadyMailboxHostCall};
 
 /// One real intent and its once-only startup future. Canceling a borrowed start
 /// observer preserves the future here; it never re-enters a claimed factory.
@@ -19,7 +17,7 @@ pub struct MailboxHostStartupController {
     // Keep the actual registry alive even after the startup future completes.
     _node: Node,
     intent: Arc<MailboxHostLocalIntent>,
-    state: State,
+    startup: Retained<Arc<StartedMailboxHost>>,
 }
 impl std::fmt::Debug for MailboxHostStartupController {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -36,24 +34,14 @@ impl MailboxHostStartupController {
     /// Borrow only the actual completed first result. Pending is not a terminal
     /// observation or permission to construct another startup.
     pub fn result(&self) -> Option<Result<&StartedMailboxHost, &MailboxHostError>> {
-        match &self.state {
-            State::Starting(_) => None,
-            State::Finished(result) => Some(result.as_ref()),
-        }
+        self.startup.result().map(|result| result.map(Arc::as_ref))
     }
 
     /// Await the same original future. Dropping this borrowed observer does not
     /// drop that future. Once finished, return the same borrowed result, including
     /// its first failure; no new attempt, lifetime, hold or permission is created.
     pub async fn start(&mut self) -> Result<&StartedMailboxHost, &MailboxHostError> {
-        if let State::Starting(future) = &mut self.state {
-            let result = future.as_mut().await;
-            self.state = State::Finished(result);
-        }
-        match &self.state {
-            State::Finished(result) => result.as_ref(),
-            State::Starting(_) => unreachable!("the awaited startup result was retained"),
-        }
+        self.startup.wait().await.map(Arc::as_ref)
     }
 
     /// Cancel an unfinished observer before joining the original startup owners.
@@ -61,9 +49,7 @@ impl MailboxHostStartupController {
     /// A previously completed first result stays exact. Cleanup errors/cancellation
     /// retain the same actual host for another cleanup call, never another start.
     pub async fn finish_cleanup(&mut self) -> Result<(), MailboxHostError> {
-        if matches!(self.state, State::Starting(_)) {
-            self.state = State::Finished(Err(MailboxHostError::Closing));
-        }
+        self.startup.close_pending();
         self.host().finish_local_startup_cleanup().await
     }
 }
@@ -85,11 +71,15 @@ impl Node {
         let original = intent.clone();
         let node = self.clone();
         let profile = startup_profile.to_owned();
-        let future = Box::pin(async move { node.start_mailbox_host(&original, &profile).await });
+        let startup = Retained::new(async move {
+            node.start_mailbox_host(&original, &profile)
+                .await
+                .map(Arc::new)
+        });
         Ok(MailboxHostStartupController {
             _node: self.clone(),
             intent,
-            state: State::Starting(future),
+            startup,
         })
     }
 }

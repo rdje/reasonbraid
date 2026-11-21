@@ -33,7 +33,9 @@ pub use start::StartedMailboxHost;
 #[cfg(unix)]
 mod start_controller;
 #[cfg(unix)]
-pub use start_controller::MailboxHostStartupController;
+pub use start_controller::{
+    MailboxHostCallController, MailboxHostStartupController, ReadyMailboxHostCall,
+};
 pub(super) mod terminal;
 #[cfg(all(test, unix))]
 pub(super) use terminal::assert_known_write_retry;

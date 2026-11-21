@@ -72,6 +72,7 @@ enum ExecutionCase {
     KnownReportPriorUnknown,
     KnownReportOrdered,
     KnownReportOrderedRegistry,
+    KnownReportOrderedController,
     KnownReportOrderedUnknownUsage,
     KnownReportOrderedPriorExpired,
     KnownReportOrderedFinalExpired,
@@ -104,6 +105,7 @@ impl ExecutionCase {
                 | Self::KnownReportPriorUnknown
                 | Self::KnownReportOrdered
                 | Self::KnownReportOrderedRegistry
+                | Self::KnownReportOrderedController
                 | Self::KnownReportOrderedUnknownUsage
                 | Self::KnownReportOrderedPriorExpired
                 | Self::KnownReportOrderedFinalExpired
@@ -116,6 +118,7 @@ impl ExecutionCase {
             self,
             Self::KnownReportOrdered
                 | Self::KnownReportOrderedRegistry
+                | Self::KnownReportOrderedController
                 | Self::KnownReportOrderedUnknownUsage
                 | Self::KnownReportOrderedPriorExpired
                 | Self::KnownReportOrderedFinalExpired
@@ -920,7 +923,12 @@ async fn run_case_with_start(
         let intent = host.record_local_start_intent().await.unwrap();
         let mut input_probe_intent = None;
         let mut bindings = if execution.is_some_and(|case| {
-            case.binds_inputs() && case != ExecutionCase::KnownReportOrderedPriorExpired
+            case.binds_inputs()
+                && !matches!(
+                    case,
+                    ExecutionCase::KnownReportOrderedPriorExpired
+                        | ExecutionCase::KnownReportOrderedController
+                )
         }) {
             let original = prepare_budget_binding(&intent).await;
             let foreign = foreign.as_ref().unwrap();
@@ -1171,6 +1179,7 @@ async fn run_case_with_start(
                     | ExecutionCase::KnownReportPriorUnknown
                     | ExecutionCase::KnownReportOrdered
                     | ExecutionCase::KnownReportOrderedRegistry
+                    | ExecutionCase::KnownReportOrderedController
                     | ExecutionCase::KnownReportOrderedUnknownUsage
                     | ExecutionCase::KnownReportOrderedPriorExpired
                     | ExecutionCase::KnownReportOrderedFinalExpired

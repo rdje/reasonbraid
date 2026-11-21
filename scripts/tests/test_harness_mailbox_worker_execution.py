@@ -25,11 +25,13 @@ from harness_mailbox_answer_wire import decode_answer_frames
 from harness_mailbox_execute_wire import execution_frame
 from harness_mailbox_lifecycle_wire import parse_lifecycle_frame
 from harness_mailbox_sources import MailboxProfileSources
+from harness_mailbox_parent import MailboxParentWatch
 from harness_mailbox_startup import MailboxStartup
 from harness_mailbox_startup_channel import CLOCK_STARTED
 import harness_mailbox_input_wire as wire
 import harness_monitored_worker as monitor
 import harness_owned_child as owned
+from project_env import local_directory
 from test_harness_guest_task_answer import console, events
 from test_harness_mailbox_first_call import GUEST, RESPONSE, NATIVE_POPEN, join_peer
 from test_harness_mailbox_input import sample, encode
@@ -139,6 +141,10 @@ def child_main(case, relative):
         return native_send(channel, data)
 
     with controlled(None, parent, 'original'), ExitStack() as patches:
+        if case == 'query-error':
+            # A diagnostic property must not turn arbitrary text into capture DATA.
+            patches.enter_context(patch.object(MailboxParentWatch, 'reason',
+                new=property(lambda _owner: 'private-parent-reason-canary')))
         def prepare(source):
             result = native_prepare(source)
             for name, data in (('controlled.request', request_frame(body(source._startup.input))),
@@ -179,6 +185,8 @@ def child_main(case, relative):
         for launcher in launchers:
             native_join(launcher); assert not launcher.is_alive()
         root = roots[0]; state = root._sources; owner = root.retained_coordinator()
+        if case == 'query-error':
+            assert root.retained_parent_watch() is not None
         assert root._finished and root._root._finished and state.finished and state.vm._closed
         assert not root._receiving and not root._publishing and live() == before
         assert len(threading.enumerate()) == 1 and not any(os.get_inheritable(fd) for fd in (0, 1, 2))
@@ -210,7 +218,10 @@ def child_main(case, relative):
 
 
 def run_main(case):
-    with roles() as (bootstrap, incoming, outgoing, peer, reply_writer, publish), retained_control() as parent:
+    with roles() as (bootstrap, incoming, outgoing, peer, reply_writer, publish), retained_control() as parent, \
+            tempfile.TemporaryDirectory(dir=local_directory(ROOT, 'target/mailbox-workers'),
+                                        prefix='worker-') as work_name:
+        work = Path(work_name)
         relative = parent.relative_to(ROOT).as_posix()
         lookup = parent/'worker-lookup'; lookup.mkdir(mode=0o700)
         peer_lookup = parent/'peer-lookup'; peer_lookup.mkdir(mode=0o700)
@@ -241,7 +252,7 @@ def run_main(case):
 
         try:
             child = NATIVE_POPEN([sys.executable, '-I', '-B', '-S', '-X', 'pycache_prefix='+str(lookup),
-                __file__, '--worker', case, relative], cwd=ROOT, stdin=bootstrap,
+                __file__, '--worker', case, relative], cwd=work, stdin=bootstrap,
                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
             publish(); bootstrap.close()
             assert exact(outgoing, len(CLOCK_STARTED), cut) == CLOCK_STARTED
@@ -306,6 +317,19 @@ def run_main(case):
             assert actual == expected and not error, (actual, error)
             result = json.loads((parent/'worker-result.json').read_text())
             assert result['status'] == expected and result['leftovers'] == 0 and result['all_threads_joined']
+            diagnostic = work/'mailbox-failure.json'
+            if expected == 0:
+                assert not diagnostic.exists()
+            else:
+                raw = diagnostic.read_bytes()
+                assert len(raw) <= 16384 and all(value not in raw for value in (
+                    b'controlled fixed main', b'private-parent-reason-canary', str(ROOT).encode()))
+                failure = json.loads(raw)
+                assert failure['parent_reason'] in (None, 'stopped', 'deadline', 'unexpected_input', 'parent_closed', 'reader_error')
+                if case == 'parent-stop':
+                    assert failure['parent_reason'] == 'parent_closed'
+                if case == 'query-error':
+                    assert failure['parent_reason'] is None
             assert result['full_input_bytes'] == len(data) == 413136
             if case in INVALID: assert not received and not peer_records
             else:

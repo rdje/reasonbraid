@@ -76,14 +76,35 @@ async fn original_mailbox_report_controller_retains_choice_and_retries_only_pers
     .await;
 }
 
+#[tokio::test]
+#[ignore = "optimized Rust/pinned assets/RAM; unknown after canceled pre-choice known observer"]
+async fn original_mailbox_report_controller_preserves_unknown_after_prechoice_cleanup() {
+    let artifacts = std::env::var("REASONBRAID_NATIVE_MAILBOX_ARTIFACTS").unwrap();
+    let assets = std::env::var("REASONBRAID_NATIVE_GUEST_ASSETS")
+        .unwrap_or_else(|_| "target/harness-gateway-probes/assets".into());
+    crate::configuration_path::relative(&artifacts).unwrap();
+    crate::configuration_path::relative(&assets).unwrap();
+    run_case_with_start(
+        &assets,
+        &artifacts,
+        false,
+        Some(ExecutionCase::KnownReportOrderedUnknownController),
+        true,
+    )
+    .await;
+}
+
 pub(in super::super) async fn run(mut control: composed_start::Context, case: ExecutionCase) {
     let retained_source = matches!(
         case,
         ExecutionCase::KnownReportOrderedSourceController
             | ExecutionCase::KnownReportOrderedWorkerController
             | ExecutionCase::KnownReportOrderedReportController
+            | ExecutionCase::KnownReportOrderedUnknownController
     );
-    let retained_report = case == ExecutionCase::KnownReportOrderedReportController;
+    let unknown_report = case == ExecutionCase::KnownReportOrderedUnknownController;
+    let retained_report =
+        unknown_report || case == ExecutionCase::KnownReportOrderedReportController;
     let retained_worker =
         retained_report || case == ExecutionCase::KnownReportOrderedWorkerController;
     assert!(control.bindings.is_none());
@@ -256,9 +277,37 @@ pub(in super::super) async fn run(mut control: composed_start::Context, case: Ex
             startup.known_report_controller(&actual).unwrap()
         };
         assert!(report.result().is_none());
-        let saved = report
-            .assert_storage_retry_for_test(&host, &control.writer)
-            .await;
+        let saved = if unknown_report {
+            let block = control.writer.begin_with("BEGIN IMMEDIATE").await.unwrap();
+            let mut observer = Box::pin(report.persist());
+            assert!(
+                tokio::time::timeout(Duration::from_millis(30), &mut observer)
+                    .await
+                    .is_err()
+            );
+            drop(observer);
+            assert!(report.result().is_none());
+            block.rollback().await.unwrap();
+            report.finish_root_cleanup().await.unwrap();
+            // The paused first-choice future may hold the phase mutex. Inspect
+            // only after explicit cleanup drops that retained observer.
+            assert_eq!(
+                host.local_phase().await,
+                crate::MailboxHostLocalPhase::IntentRecorded
+            );
+            assert!(matches!(
+                report.result(),
+                Some(Err(MailboxHostError::Closing))
+            ));
+            let mut unknown = startup.unknown_report_controller();
+            let saved = unknown.assert_unknown_retry_for_test(&control.writer).await;
+            assert_eq!(report.retry().await.unwrap(), &saved);
+            saved
+        } else {
+            report
+                .assert_storage_retry_for_test(&host, &control.writer)
+                .await
+        };
         assert!(calls[1].worker_result().unwrap().is_ok());
         assert!(calls
             .iter()
@@ -271,25 +320,33 @@ pub(in super::super) async fn run(mut control: composed_start::Context, case: Ex
             .await
             .unwrap()
     };
-    assert!(
-        matches!(&saved.report.outcome, reasonbraid_core::MailboxOutcome::Answer { body } if body.as_str() == super::protected_response::full_answer())
-    );
-    assert_eq!(
-        saved.report.usage,
-        Some(reasonbraid_core::MailboxUsage {
-            calls: Some(2),
-            input_tokens: Some(2),
-            output_tokens: Some(2),
-            wall_clock_seconds: None
-        })
-    );
-    expected_root.held.calls = 0;
-    expected_root.held.input_tokens = 0;
-    expected_root.held.output_tokens = 0;
-    expected_root.charged.calls = 2;
-    expected_root.charged.input_tokens = 2;
-    expected_root.charged.output_tokens = 2;
-    expected_root.slots -= 1;
+    if unknown_report {
+        assert!(matches!(
+            saved.report.outcome,
+            reasonbraid_core::MailboxOutcome::OutcomeUnknown { .. }
+        ));
+        assert_eq!(saved.report.usage, None);
+    } else {
+        assert!(
+            matches!(&saved.report.outcome, reasonbraid_core::MailboxOutcome::Answer { body } if body.as_str() == super::protected_response::full_answer())
+        );
+        assert_eq!(
+            saved.report.usage,
+            Some(reasonbraid_core::MailboxUsage {
+                calls: Some(2),
+                input_tokens: Some(2),
+                output_tokens: Some(2),
+                wall_clock_seconds: None
+            })
+        );
+        expected_root.held.calls = 0;
+        expected_root.held.input_tokens = 0;
+        expected_root.held.output_tokens = 0;
+        expected_root.charged.calls = 2;
+        expected_root.charged.input_tokens = 2;
+        expected_root.charged.output_tokens = 2;
+        expected_root.slots -= 1;
+    }
     assert_eq!(
         control
             .node

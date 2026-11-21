@@ -3,14 +3,24 @@ use super::*;
 use crate::MailboxSavedReport;
 #[cfg(test)]
 mod report_retry;
+#[cfg(test)]
+mod report_unknown;
 
-/// One report operation backed by the actual bounded ordered Call owners.
+#[derive(Clone)]
+enum ReportOperation {
+    Known(Vec<Arc<ReadyMailboxHostCall>>),
+    Unknown,
+}
+
+/// One report operation backed by the actual original host and, for known
+/// completion, its bounded ordered Call owners.
 /// Storage failure is retryable; producer results and the original terminal
 /// choice stay with their original owners. No Clone or history constructor.
 #[must_use = "retain original report persistence through cancellation and retry"]
 pub struct MailboxHostReportController {
     node: Node,
-    calls: Vec<Arc<ReadyMailboxHostCall>>,
+    intent: Arc<MailboxHostLocalIntent>,
+    operation: ReportOperation,
     attempt: Retained<MailboxSavedReport>,
 }
 impl std::fmt::Debug for MailboxHostReportController {
@@ -18,13 +28,21 @@ impl std::fmt::Debug for MailboxHostReportController {
         f.write_str("MailboxHostReportController { actual original report persistence }")
     }
 }
-fn known_attempt(
+fn report_attempt(
     node: Node,
-    calls: Vec<Arc<ReadyMailboxHostCall>>,
+    intent: Arc<MailboxHostLocalIntent>,
+    operation: ReportOperation,
 ) -> Retained<MailboxSavedReport> {
     Retained::new(async move {
-        let consumers: Vec<_> = calls.iter().map(|call| call.consumer()).collect();
-        node.record_mailbox_host_known_calls(&consumers).await
+        match operation {
+            ReportOperation::Known(calls) => {
+                let consumers: Vec<_> = calls.iter().map(|call| call.consumer()).collect();
+                node.record_mailbox_host_known_calls(&consumers).await
+            }
+            ReportOperation::Unknown => {
+                node.record_mailbox_host_unknown(&intent.attachment()).await
+            }
+        }
     })
 }
 impl MailboxHostReportController {
@@ -44,12 +62,45 @@ impl MailboxHostReportController {
     /// exact persistence and once accounting. No producer operation is called.
     pub async fn retry(&mut self) -> Result<&MailboxSavedReport, &MailboxHostError> {
         if matches!(self.attempt.result(), Some(Err(_))) {
-            self.attempt = known_attempt(self.node.clone(), self.calls.clone());
+            self.attempt = report_attempt(
+                self.node.clone(),
+                self.intent.clone(),
+                self.operation.clone(),
+            );
         }
         self.persist().await
     }
+    /// Drop a pending report future before joining the original root, releasing
+    /// its held original locks. Completed results remain unchanged. This closes
+    /// work, not report retry: an actual first choice survives and may still be
+    /// persisted. Without a first choice, cleanup grants no known outcome.
+    /// Stop pending startup/Call producer controllers separately before cleanup.
+    pub async fn finish_root_cleanup(&mut self) -> Result<(), MailboxHostError> {
+        self.attempt.close_pending();
+        self.intent
+            .attachment()
+            .finish_local_startup_cleanup()
+            .await
+    }
 }
 impl MailboxHostStartupController {
+    /// Retain conservative reporting on this actual host, including after a
+    /// failed startup. Stop pending producer controllers first; this method
+    /// starts no work and creates no completion proof. The original Node must
+    /// establish possible dispatch and retains the exact first terminal choice
+    /// and full unknown holds. Original cleanup remains explicit.
+    pub fn unknown_report_controller(&self) -> MailboxHostReportController {
+        MailboxHostReportController {
+            node: self._node.clone(),
+            attempt: report_attempt(
+                self._node.clone(),
+                self.intent.clone(),
+                ReportOperation::Unknown,
+            ),
+            intent: self.intent.clone(),
+            operation: ReportOperation::Unknown,
+        }
+    }
     /// Retain one to eight actual prepared Calls from this startup, in received
     /// order. This only keeps live aliases; original Node terminal guards still
     /// require the exact complete registry and current accepted worker result
@@ -73,10 +124,12 @@ impl MailboxHostStartupController {
                 .ok_or(MailboxHostError::CallReceiveIncomplete)?;
             originals.push(ready.clone());
         }
+        let operation = ReportOperation::Known(originals);
         Ok(MailboxHostReportController {
             node: self._node.clone(),
-            attempt: known_attempt(self._node.clone(), originals.clone()),
-            calls: originals,
+            attempt: report_attempt(self._node.clone(), self.intent.clone(), operation.clone()),
+            intent: self.intent.clone(),
+            operation,
         })
     }
 }

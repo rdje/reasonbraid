@@ -2392,9 +2392,8 @@ cleanup, retaining the original native owners through their real joins. Complete
 first results stay unchanged. The explicit stop supplies no successful producer
 outcome. Keeping a worker result and retrying persistence of a frozen report are
 separate operations: report failure must not start another worker reader. The
-retained known-report operation below implements that separation. Conservative
-unknown/failure cleanup integration, normal worker, operator and full runtime
-qualification remain later work.
+retained report operations below implement that separation. Normal worker,
+operator and full runtime qualification remain later work.
 
 ### Retain known-report persistence and retry
 
@@ -2435,16 +2434,65 @@ cleanup and Offline retry. Before any first choice, its current completion
 checks still apply. Source and worker controllers retain their own first
 producer results; storage retries never dispatch, reread a worker or renew a
 lifetime. The cached report is historical DATA and grants no execution or
-accounting authority. Conservative unknown/failure cleanup integration and normal
-worker automation remain subsequent work; affected runtime qualification stays
+accounting authority. Normal worker automation remains subsequent work;
+affected runtime qualification stays
 subject to the separately owned EOF incidents and full verification.
 
 The selected two-Call Native control passes the original source/worker/root
 path, a real settlement-write abort and a canceled SQLite-blocked retry while
 Offline. It checks exact first choice, rollback, one settlement, cached success
 and unchanged producer results. This focused control uses compact normal input
-and the full final answer; maximum-input qualification, unknown/failure flow and
-full runtime verification remain separate.
+and the full final answer; maximum-input qualification and full runtime
+verification remain separate.
+
+### Retain conservative reporting and explicit cleanup
+
+When current original completion is unavailable after possible dispatch, create
+an unknown-report operation from the same startup controller. It also works
+after startup failure; its constructor needs no successful Ready or Call DATA.
+Stop pending producer operations before conservative reporting. For a failed or
+canceled startup with no Call operations:
+
+```rust
+controller.finish_cleanup().await?; // Stops its pending startup future, then joins.
+let mut report = controller.unknown_report_controller();
+let saved = report.persist().await?;
+report.finish_root_cleanup().await?;
+```
+
+For started Calls, stop their pending controller operations before the original
+root cleanup as well. Reporting does not stop those retained producer futures.
+The unknown operation invokes only the original Node's
+`record_mailbox_host_unknown`: checked possible Dispatched identity and the
+original full hold are still required. It cannot replace a first known choice;
+that choice still requires original native joins and exact accounting. A first
+unknown remains `CompletionUnavailable`, usage stays absent and all root/Call
+holds and the concurrency slot stay retained. Native cleanup supplies no credit.
+
+`report.finish_root_cleanup()` drops its own pending persistence future before
+joining the actual root. This releases any original locks retained by a canceled
+report observer. It sets an unfinished attempt's controller-close failure;
+already completed attempt results remain unchanged. Cleanup failure/cancellation
+keeps the original native owners for another cleanup call. This operation grants
+no known outcome and starts no replacement producer.
+
+A first terminal choice remains on the actual original even when cleanup drops
+the pending writer. Afterward, `report.retry()` can persist that exact choice
+through the same original API, including while Offline. Without a first choice,
+closed historical worker success cannot become new known completion; use the
+conservative operation. A later known-report operation replays a first unknown
+unchanged. Startup/source/worker controllers retain their own first producer
+errors, separately from retryable report storage and explicit-close failures.
+Normal worker automation and terminal retirement remain separate integration.
+
+Focused controls pass failed-profile and explicitly closed startup variants,
+unknown-report INSERT rollback, canceled SQLite retry, explicit writer/root
+cleanup and exact Offline persistence with full holds. The Native pair also
+passes known reporting canceled before its first choice, root cleanup followed
+by conservative unknown and unchanged known-entry replay, plus the existing
+known-report retry control. These use actual two-Call source/worker custody and
+full answers. They do not close the separately owned EOF incidents or qualify
+normal worker automation, maximum inputs or full runtime behavior.
 
 ### Deliver the original controller result
 

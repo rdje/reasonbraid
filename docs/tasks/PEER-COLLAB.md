@@ -42928,7 +42928,7 @@ silently promoted.
                 Verification: focused controller2, durability1 and existing Claim1
                   pass; see R1495 record. Commit: REASONBRAID-REPAIR-1495.
               - ID: `PEER-COLLAB.4.4.7.3.4.2.2`
-                Status: `active`
+                Status: `done`
                 Goal: retain and progress actual original host/profile/Call
                   chain through canceled ticks; stop/join real producers.
                 Children: retained startup future1, bounded ordered Call/source
@@ -43005,7 +43005,7 @@ silently promoted.
                       and older EOF P1 remain separate qualification holds.
                     Commit: REASONBRAID-REPAIR-1498; normal hooks required.
                 - ID: `PEER-COLLAB.4.4.7.3.4.2.2.3`
-                  Status: `active`
+                  Status: `done`
                   Goal: integrate original first known/unknown report and actual
                     root cleanup through the retained controller flow.
                   Children: retained final worker completion1, first-choice
@@ -43032,7 +43032,7 @@ silently promoted.
                       aggregate/Offline/first closed-root failure. R1499 record.
                     Commit: REASONBRAID-REPAIR-1499; normal hooks required.
                   - ID: `PEER-COLLAB.4.4.7.3.4.2.2.3.2`
-                    Status: `active`
+                    Status: `done`
                     Goal: retain actual first known/unknown terminal choice and
                       original persistence/cleanup retry without another worker
                       reader or changed event/report/time/usage/credit. Separate
@@ -43061,10 +43061,28 @@ silently promoted.
                         fixed first choice/once settlement/full65536/root joins.
                       Commit: REASONBRAID-REPAIR-1500, normal hooks required.
                     - ID: `PEER-COLLAB.4.4.7.3.4.2.2.3.2.2`
-                      Status: `pending`
+                      Status: `done`
                       Goal: conservative original unknown reporting and retained
                         failure/root cleanup with same first-choice retry; no
                         fabricated known outcome or hold credit after uncertainty.
+                      Owner: REASONBRAID-REPAIR-1501 before source; cleanb1a88e22/
+                        R1500 normal27 gates0/272s/full log/native0/brief0/
+                        untracked/empty porcelain consumed before activation.
+                      Plan: retain original unknown-entry future from actual
+                        startup/Node/host even after failed startup. Explicit
+                        report cleanup drops pending report observation before
+                        actual root joins; retry still uses original fixed choice.
+                        Stop pending producer controllers before conservative
+                        reporting; no status/history creates completion authority.
+                      Check: focused actual failed/canceled startup SQLite proof,
+                        unknown INSERT abort/canceled retry/cleanup/Offline/exact
+                        first choice/full holds, and selected Native current known
+                        observer canceled before first choice then root cleanup/
+                        honest unknown plus known-entry replay without credit.
+                      Verification: startup1/0.29s and final Native2/28.16s
+                        pass, original known retry regression included. Source550/
+                        positional913/fmt0; see R1501 record and exact limits.
+                      Commit: REASONBRAID-REPAIR-1501, normal hooks required.
               - ID: `PEER-COLLAB.4.4.7.3.4.2.3`
                 Status: `pending`
                 Goal: retire a completed cycle only from actual fixed accepted
@@ -47080,7 +47098,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.7.3.4.2.2.3.2.2` | `pending` | Conservative unknown/failure cleanup after R1500 normal hooks/full log/native0/brief0/clean. Known-report future Native1/14.27s passes; current/older EOF P1 stay open. Retirement/worker/operator/conversation/full9 follow. |
+| 1 | `PEER-COLLAB.4.4.7.3.4.2.3` | `pending` | Verified terminal retirement from actual accepted fixed report plus original joined cleanup after R1501 normal hooks/full log/native0/brief0/clean. Original-host controller2 complete with focused checks; normal worker/operator/conversation/full9 follow, current/older EOF P1 remain. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | P1 earlier EOF/final-current failures did not recur in the current-Main retry. Retain bounded capture; attribute any recurrence and revisit before affected multi-Call runtime qualification. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -87826,3 +87844,17 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 - [x] **ADDRESSED / ORIGINAL CUSTODY** — known_report_controller validates bounded prepared actual Call aliases and exact startup-intent Arc identity, retaining private Ready aliases/actual Node, no constructor from IDs/history. persist/retry invoke only record_mailbox_host_known_calls: complete ordered registry/current actual source/worker/root/cut guards before first choice, exact retained event/report/time/usage afterward, original joins and once settlement. Public Debug reveals no body/keys. No source Dispatch, worker reader, replacement deadline, spawned supervisor or accounting authority from result(). Earlier fixed unknown is still replayed by that original API; full conservative failure composition remains child2.
 - [x] **NO REGRESSION / FOCUSED CHECK** — Actual canonical cargo test --release --locked -j1 -p reasonbraid-node --lib original_mailbox_report_controller_retains_choice_and_retries_only_persistence --no-run has exit code 0; guarded build-fixed-_bzrb939 full log/native receipt consumed, release2m11s. Actual executable derived from that Cargo log is regular/root-contained/same-volume; --list finds exactly one full selected name. Fresh Native admission8.16GiB/pressure1, exact built --ignored --nocapture --test-threads=1 control exits0: native-built-tq55szus/full log/receipt consumed,1 passed/369 filtered/14.27s. Distinct compact-input case drives retained startup/two Calls/Dispatch/source/worker through actual SQL and native reader cancellation, source0/source0/full65536/worker0/all root joins. Controlled settlement INSERT abort preserves Dispatched2 transitions/no report/no settlement/unchanged full root; persist failure pointer stable. Explicit retry blocked on real BEGIN IMMEDIATE survives observer loss and resumes Offline, first Intent.matches_saved exact, one settlement/cached success/original unknown-entry exact replay; producer results and one VM/two provider attempts unchanged. Common assertions retain2/2/2 known accounting/wall unknown/original hold/maxima/cut/closed-root first failure/no third allocation. No RAM stop or native failure occurred in this slice; initial admission/compiler failures above are not runtime proofs. Source-premise549 and positional913/fmt checks exit0, workers107/R1497 and50/R1455 unchanged. No full qualification or current/older EOF P1 closure.
 - [x] **LOCKSTEP / COMMIT BOUNDARY** — Update messages book with constructor/persist/result/retry examples, bounded actual provenance/current versus first-choice semantics, producer/storage separation, historical DATA limits and pending unknown/worker/qualification. Tree/index/MEM advance pending child2 only after this normal COMMIT/full log/native result/brief0/untracked/empty porcelain; source review1499 becomes1500 for two added/nine changed Rust inputs, no instrument/SDK/pin/protocol/schema/guard changes. Prior clean93826ffe/CLEANUP0020 all27 normal gates0/126s/full log/native0/brief0/untracked consumed before ownership. Generated logs/book views remain ignored/root-derived/same-volume, installed toolchains/native OS read-only necessary inputs only; no cross-repo write, broad verification/history pivot or push.
+
+
+## Change record — PEER-COLLAB.4.4.7.3.4.2.2.3.2.2
+
+- Change record: 2026-11-21 | REASONBRAID-REPAIR-1501 | Retain conservative unknown reporting and original root cleanup
+- Behavior: Add conservative unknown_report_controller from the actual startup intent/Node, including failed startup; shared report-attempt retention and retry keep original known/unknown first choice. Add explicit report finish_root_cleanup that drops a pending report future before original native joins, preserves completed results and permits exact first-choice persistence retry without producer restart or unknown hold credit.
+- Limits: Owned after cleanb1a88e22/R1500 normal27 gates0/272s/full log/native0/brief0/untracked/empty porcelain. Current/older EOF P1 remain before affected qualification; retirement/normal worker/operator/conversation/full9 remain separate.
+- Documentation: current
+- [x] **ROOT CAUSE / DESIGN** — Known report retention alone cannot resolve failed/closed startup or unavailable current completion. Use only original Node.record_mailbox_host_unknown with the actual startup's retained host/Node; it validates possible Dispatched identity/full hold and preserves any first known/unknown choice. Add explicit report cleanup that drops a pending report future before original root joins, releasing its held original mutex; completed result stays exact and cleanup supplies no outcome/refund. A canceled before-choice known observer followed by cleanup cannot manufacture known completion from the historical worker result. Keep producer cancellation/root cleanup explicit before unknown reporting, preserve original producer errors and separately retry storage. Read original first-choice/known/unknown/cleanup code, affected startup/Native tests and book sections before source; no guard or instrument changes.
+- Implementation check: startup-0qeulns5 guarded compile exits101 with four attempts to clone the intentionally non-Clone MailboxHostAttachment. Full output consumed. Preserve that contract: retain the startup controller's existing Arc<MailboxHostLocalIntent>, derive its actual attachment for each original report/cleanup operation, never add Clone or a DATA constructor. Retry focused compile/runtime checks on corrected inputs.
+- Focused startup pass: startup-intent-vf2_bkap actual canonical selected test exits0, full log/native receipt consumed, release2m14s/test1/0.29s (failed-profile and explicit-close variants). Before Native execution, source inspection finds the paused before-choice known future holds the phase mutex across its SQL check. Move only the new test phase observation after finish_root_cleanup drops that future, then require IntentRecorded (no first choice). No paused-lock query/hang is executed, no original lock/guard changes; rerun final-input selected Native controls after recompilation.
+- [x] **ADDRESSED / ORIGINAL OWNERS** — Report controller retains the existing actual intent Arc and Node, with private Known(actual bounded Call aliases) or Unknown operation; attachments remain non-Clone and derive only from intent. Original Node still owns possible-dispatch/full-hold checks, exact complete known registry/current source/worker/cut proof, first choice and required native/accounting gates. Explicit cleanup drops only pending report future before root joins, releases original locks and records controller-close failure, without replacing any completed result or terminal choice. Stop pending producer controllers separately; no caller outcome/count/ID/flag/history becomes proof. Failed/canceled startup first errors remain on original startup controller, storage retry remains separate. No source/worker operation, lifetime renewal or budget credit is introduced.
+- [x] **NO REGRESSION / FOCUSED CHECKS** — Actual canonical cargo test --release --locked -j1 -p reasonbraid-node --lib original_startup_controller_reports_unknown_without_replacing_first_failure -- --nocapture --test-threads=1 has exit code 0: startup-intent-vf2_bkap complete log/native receipt consumed, release2m14s/test1/0.29s; failed-profile and explicit-close variants preserve same first startup error, one CheckStart/original cut/full hold through unknown reporting. Actual unknown INSERT abort rolls back report/attempt, keeps first unknown event/report/time, canceled real SQL retry survives observer loss, report cleanup drops writer before original joins, Offline retry exact/usageNone/root unchanged/zero settlements/OutcomeUnknown3 transitions/cached success. After only new Native test lock-observation adjustment, final canonical cargo test --release --locked -j1 -p reasonbraid-node --lib original_mailbox_report_controller_ -- --ignored --nocapture --test-threads=1 has exit code 0: native-pair-lbxkwa7y complete log/native receipt consumed, release3m02s/tests2/28.16s/370 filtered. New Native case cancels actual known observer at before-choice SQLite wait, cleanup leaves IntentRecorded and controller Closing, then same original unknown failure/cancel/cleanup/retry preserves full root/Call holds/slot and replays unchanged through known controller and Node known entry. Existing known-report retry passes on same final sources. Both actual two-Call retained source/worker paths preserve source0/source0/exact65536/worker0/all native root joins, first producer results, one VM/two providers/hold/maxima/cut/Offline guards. Known case settles once; unknown case never settles. Fresh Native12.95GiB/pressure1, one worker/thread, unchanged8GiB floor/no RAM stop. Guest550/R1501, positional913/fmt/full-index artifact checks exit0; worker107/R1497 and consumer50/R1455 unchanged. Focused startup proof's production/test inputs are unchanged by the final Native-only phase observation move. No full qualification or current/older EOF P1 attribution/closure.
+- [x] **LOCKSTEP / COMPLETION BOUNDARY** — Book documents failed-startup unknown example, pending producer responsibility, report cleanup releasing locks, exact first-choice persistence after close, historical completion refusal, preserved producer errors/full unknown holds and later normal worker/retirement/full qualification. Complete child2 and its original report/terminal/orchestration parents with focused checks; index/MEM advance pending terminal retirement parent3 only after current normal COMMIT/full hook log/native result/brief0/untracked/empty porcelain. Parent b1a88e22/R1500 normal27 gates0/272s/full log/native0/brief0/clean consumed before activation. No instrument/protocol/schema/SDK/pin/paid/current-cut changes, generated Git evidence, cross-repo writes, historical cleanup, full9 or push. Outputs/book views remain ignored/repository-derived/same-volume, external OS/toolchain read-only necessities only.

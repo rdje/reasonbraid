@@ -5,13 +5,21 @@ use super::*;
 #[tokio::test]
 async fn original_startup_controller_keeps_canceled_observer_and_first_result() {
     for stop in [false, true] {
-        run(stop).await;
+        run(stop, false).await;
+    }
+}
+
+#[cfg(test)]
+#[tokio::test]
+async fn original_startup_controller_reports_unknown_without_replacing_first_failure() {
+    for stop in [false, true] {
+        run(stop, true).await;
     }
 }
 
 // Local compiler test scope keeps the loopback route out of product censuses.
 #[cfg(test)]
-async fn run(stop: bool) {
+async fn run(stop: bool, report_unknown: bool) {
     let fixture =
         reasonbraid_core::fixture::Fixture::create("mailbox-controller", "startup-future").unwrap();
     let path = fixture.join("node.db");
@@ -195,6 +203,25 @@ async fn run(stop: bool) {
             .status,
         reasonbraid_core::ProviderAttemptState::Dispatched
     );
+    if report_unknown {
+        let first = controller.result().unwrap().unwrap_err() as *const _ as usize;
+        let mut report = controller.unknown_report_controller();
+        report.assert_unknown_retry_for_test(&writer).await;
+        assert_eq!(
+            controller.start().await.unwrap_err() as *const _ as usize,
+            first
+        );
+        assert_eq!(checks.load(Ordering::SeqCst), 1);
+        assert_eq!(host.monotonic_deadline(), cut);
+        assert_eq!(
+            node.journal()
+                .mailbox_local_hold(command)
+                .await
+                .unwrap()
+                .unwrap(),
+            hold
+        );
+    }
     assert!(!fixture.join("missing-startup.json").exists());
     writer.close().await;
     drop(controller);

@@ -27,6 +27,7 @@ impl Context {
                 | ExecutionCase::KnownReportOrderedSourceController
                 | ExecutionCase::KnownReportOrderedWorkerController
                 | ExecutionCase::KnownReportOrderedReportController
+                | ExecutionCase::KnownReportOrderedUnknownController
         ) {
             source::ordered_controller::run(self, case).await;
             return;

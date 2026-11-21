@@ -1,6 +1,19 @@
 //! Shared connection readers; never reenter the one-connection journal pool.
 use super::*;
 
+pub(super) async fn insert_claim(
+    conn: &mut SqliteConnection,
+    key: RequestId,
+    context: &MailboxClaimContext,
+    at: DateTime<Utc>,
+) -> Result<(), MailboxJournalError> {
+    sqlx::query("INSERT INTO mailbox_claims(request_id,tenant_id,recipient_role,node_id,lease_epoch,channel_version,created_at) VALUES(?,?,?,?,?,?,?)")
+        .bind(key.to_string()).bind(context.tenant_id.to_string()).bind(context.recipient_role.to_string())
+        .bind(&context.node_id).bind(context.lease_epoch).bind(MAILBOX_JOURNAL_CHANNEL_VERSION)
+        .bind(at.to_rfc3339()).execute(conn).await?;
+    Ok(())
+}
+
 #[derive(sqlx::FromRow)]
 pub(super) struct ClaimRow {
     request_id: String,

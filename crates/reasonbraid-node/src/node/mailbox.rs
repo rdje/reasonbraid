@@ -27,6 +27,7 @@ pub use report_delivery::{
     MailboxReportDeliveryError, MailboxReportDeliveryPage, MailboxReportDeliveryProgress,
 };
 mod claim;
+mod controller;
 pub use claim::{MailboxClaimError, MailboxClaimProgress};
 mod preparation;
 pub use preparation::{MailboxPreparationError, PreparedMailboxOriginal};
@@ -76,6 +77,7 @@ struct Entries {
 pub(super) struct Runtime {
     entries: Mutex<Entries>,
     report_delivery: tokio::sync::Mutex<()>,
+    controller: tokio::sync::Mutex<()>,
 }
 
 /// Live alias of the Node's retained actual receive, never a restored execution

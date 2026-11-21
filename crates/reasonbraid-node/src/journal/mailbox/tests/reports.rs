@@ -33,7 +33,7 @@ async fn mailbox_saved_report_and_terminal_are_atomic_fixed_and_uncertainty_pres
         reasonbraid_core::fixture::Fixture::create("mailbox-node-reports", "terminal").unwrap();
     let path = fixture.join("node.db");
     let journal = Journal::open(&path).await.unwrap();
-    assert_eq!(journal.health().await.unwrap().user_version, 18);
+    assert_eq!(journal.health().await.unwrap().user_version, 19);
     let schema: String =
         sqlx::query_scalar("SELECT sql FROM sqlite_master WHERE name='mailbox_outgoing_reports'")
             .fetch_one(&journal.pool)

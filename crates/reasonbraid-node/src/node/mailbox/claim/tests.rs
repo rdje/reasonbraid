@@ -15,6 +15,7 @@ const TOKEN: &str = "controlled-private-claim-token";
 const BODY: &str = "claim full exact\r\nbody";
 const T0: &str = "2000-01-01T00:00:00Z";
 const T1: &str = "2000-01-01T00:00:01Z";
+mod controller;
 fn resources() -> Value {
     json!({"calls":1,"input_tokens":1,"output_tokens":1,"wall_clock_seconds":1})
 }

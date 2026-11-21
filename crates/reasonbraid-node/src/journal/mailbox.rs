@@ -14,6 +14,7 @@ pub use budget::{
     MailboxBudgetError, MailboxBudgetRefusal, MailboxHostCallHold, MailboxLocalHold,
     MailboxLocalRoot,
 };
+mod controller;
 mod delivery;
 mod recovery;
 mod report;
@@ -153,10 +154,7 @@ impl Journal {
             }
             return finish(tx, MailboxRecorded::Existing).await;
         }
-        sqlx::query("INSERT INTO mailbox_claims(request_id,tenant_id,recipient_role,node_id,lease_epoch,channel_version,created_at) VALUES(?,?,?,?,?,?,?)")
-            .bind(key.to_string()).bind(context.tenant_id.to_string()).bind(context.recipient_role.to_string())
-            .bind(&context.node_id).bind(context.lease_epoch).bind(MAILBOX_JOURNAL_CHANNEL_VERSION)
-            .bind(at.to_rfc3339()).execute(&mut *tx).await?;
+        storage::insert_claim(&mut tx, key, context, at).await?;
         finish(tx, MailboxRecorded::New).await
     }
 

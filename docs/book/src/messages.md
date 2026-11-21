@@ -1456,6 +1456,38 @@ Selected controls use controlled lease/state and a loopback controller; signed
 issuance, TLS, actual server interoperability and full mailbox qualification are
 separately owned work.
 
+### Poll one durable controller Claim
+
+`Node::poll_mailbox_delivery(policy_file)` owns the next Claim identifier instead
+of requiring the caller to allocate one for each tick:
+
+```rust
+let progress = node.poll_mailbox_delivery("mailbox-policy.json").await?;
+// Same result variants as claim_mailbox_delivery; no producer starts here.
+```
+
+Cloned Nodes serialize this method. Before any Claim POST, schema19 atomically
+records one active controller request with its original tenant/recipient/node/
+issuing-epoch context. Cancellation, transport failure and process reopen reuse
+that request. A competing journal writer also receives the existing active
+cycle. Missing/disabled policy or an Offline Node creates no new cycle.
+
+Only a strict matching `Empty` response records its first decision and retires
+this unbound cycle, allowing the next poll to choose another request. A wrong
+request response leaves it active. `NotAdmitted`, `Denied`, refusal and
+`ClaimKnown` metadata keep the same request; they never supply an original body.
+A changed issuing context or a reopened bound command returns
+`RecoveryRequired`. The controller does not skip that history to claim another
+message. Such recovery still needs the original inspection/ownership path.
+
+An actual Original remains in the Node registry; polling again returns its
+delivery progress. Even an accepted report does not retire that original through
+the Empty path. Retained host progression, verified terminal retirement and
+normal worker/operator activation remain subsequent integration steps. This
+entrypoint creates no producer, attempt, budget hold, input ACK or refund.
+Focused controls use actual SQLite and loopback HTTP with controlled lease
+metadata; they do not qualify signed service or Native execution.
+
 ### Prepare an actual retained original
 
 `Node::prepare_mailbox_original(&retained, policy_file)` requires that Node's

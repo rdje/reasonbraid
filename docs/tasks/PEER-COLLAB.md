@@ -42880,10 +42880,39 @@ silently promoted.
               Verification: selected five Node report-delivery controls pass;
                 see the R1494 change record. Commit: REASONBRAID-REPAIR-1494.
             - ID: `PEER-COLLAB.4.4.7.3.4.2`
-              Status: `pending`
-              Goal: decompose and implement the bounded retained controller and
-                actual original host/profile wiring after reconnect outbox1;
-                preserve custody/clock/policy/first-choice and finite budgets.
+              Status: `active`
+              Goal: bounded retained controller and actual original host/profile
+                wiring, preserving custody/clock/policy/first-choice/budgets.
+              Children: durable single active Claim1, original host orchestration2,
+                verified terminal retirement3, worker integration4. Decompose
+                later children before code; no activation before prerequisites.
+              - ID: `PEER-COLLAB.4.4.7.3.4.2.1`
+                Status: `done`
+                Owner: REASONBRAID-REPAIR-1495 before source, after clean4e1a70ad/
+                  R1494 normal27 gates0/275s/full log/native0/brief0/untracked.
+                Goal: journal-backed single active Claim cycle; Node polling
+                  reuses exact request across cancellation/reopen, serializes
+                  clone callers and retires only a checked Empty decision.
+                Check: focused actual Node/HTTP/SQLite disabled/offline, lost
+                  response/cancel/reopen/concurrent/Empty controls, no producer.
+                Limits: historical command or changed issuing lease keeps
+                  RecoveryRequired; no metadata owner reconstruction. Actual
+                  host/terminal retirement/worker wiring2–4 and full9 later.
+                Verification: focused controller2, durability1 and existing Claim1
+                  pass; see R1495 record. Commit: REASONBRAID-REPAIR-1495.
+              - ID: `PEER-COLLAB.4.4.7.3.4.2.2`
+                Status: `pending`
+                Goal: retain and progress actual original host/profile/Call
+                  chain through canceled ticks; stop/join real producers.
+              - ID: `PEER-COLLAB.4.4.7.3.4.2.3`
+                Status: `pending`
+                Goal: retire a completed cycle only from actual fixed accepted
+                  report plus consumed original native cleanup, preserving
+                  first outcome, unknown holds and recovery requirements.
+              - ID: `PEER-COLLAB.4.4.7.3.4.2.4`
+                Status: `pending`
+                Goal: integrate retained controller through normal worker loop
+                  and protected operator startup after prior prerequisites.
           Goal: decompose coherent authenticated9/8 server/Rust-node integration
             after writer/publication preparation; current mailbox entry remains
             explicit until actual prerequisites and version guards are complete.
@@ -46890,7 +46919,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.7.3.4.2` | `pending` | Decompose bounded retained-controller/original-host integration after R1494 normal commit/brief0/clean. Fixed mailbox outbox now replays before schedulable; operator7.4/conversation8/full9 remain. |
+| 1 | `PEER-COLLAB.4.4.7.3.4.2.2` | `pending` | Decompose actual retained host orchestration after R1495 normal COMMIT/brief0/clean. Durable single controller Claim has focused2+durability1+existing Claim1 passes; terminal3/worker4/operator7.4/conversation8/full9 remain. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | P1 earlier EOF/final-current failures did not recur in the current-Main retry. Retain bounded capture; attribute any recurrence and revisit before affected multi-Call runtime qualification. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -87491,3 +87520,26 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 - [x] **LOCKSTEP / NEXT** — node-channel/book schedulability and node-journal explicit API now document automatic saved-report replay, bounded pages, canceled/failed reconnect and original first acceptance. messages corrects the stale public9 activation sentence while keeping retained-controller automation separate. Tree/index/MEMORY carry pending7.3.4.2 only as next action; begin it after normal COMMIT/full hook result/brief0/empty porcelain. All current unfinished work remains ours. No maintenance pivot or new operator/provider selection.
 
 - [x] **CLOSING CHECKS** — Canonical check_guest_action_premises.py has exit code 0/535 at new R1494; check_mailbox_worker_sources.py has exit code 0/preparation107/consumer50 at unchanged markers. Canonical cargo fmt --all -- --check has exit code 0. Canonical build_book_pages.py has exit code 0/746 records with generated index/contents ignored; no generated output staged. Full staged authored diff reviewed, normal hooks remain required.
+
+
+## Change record — PEER-COLLAB.4.4.7.3.4.2.1
+
+- Change record: 2026-11-21 | REASONBRAID-REPAIR-1495 | Retain one durable mailbox controller Claim
+- Behavior: Add schema19 single active controller Claim and immutable first checked Empty decision. Node.poll_mailbox_delivery serializes clones, stores original request/context atomically before HTTP and reuses it through loss/cancel/reopen. Only matching checked Empty retires an unbound cycle; all other metadata and changed/reopened issuing history stay on the same key. Actual retained originals resume receipt without another Claim; reopened command DATA remains RecoveryRequired. No producer starts.
+- Limits: Focused2 controller/SQLite/HTTP controls plus existing durability1/Claim1, controlled lease and synthetic origins only. No actual signed server/PG/provider/Native, rollback/whole-library/CLI qualification or worker activation. Actual host/terminal/worker children2–4 and full9 remain; changed or reopened original context requires recovery, never a fresh Claim or fabricated owner.
+- Documentation: current
+
+- [x] **ROOT CAUSE / OWNERSHIP** — Recover accepted design channel/journal and retained-owner contracts, actual Claim/delivery/preparation/start/terminal APIs, Worker tick/task custody, protected policy and bounded wire metadata. Existing caller-supplied RequestId is durable but no normal controller owns the next ID. A canceled/lost response must not produce a fresh Claim, and a completed Empty must allow a later poll. Add a single active durable cycle under SQLite transaction/unique constraint, retain exact original Claim scope and first Empty decision, and serialize cloned Node polls. Known/lost original or changed lease remains conservative recovery, never a reconstructed producer. This owns the planned integration gap; host/control execution is a separate dependency, not part of this slice.
+
+- [x] **INITIAL FOCUSED CHECK** — Canonical cargo test --release --locked -j1 -p reasonbraid-node --lib controller_claim -- --nocapture --test-threads=1 has exit code 0:2passed/363filtered/0.11s/build2m23s. Guarded node-_u_bdxz7 completes/native0 at18:14:22Z–18:16:48Z; full log/receipt consumed, no RAM stop. After this pass, the schema census finds ten existing current-journal version18 assertions; inspect their actual current-open/reopen/CLI contexts, update only those literals to19 under this migration owner. Preserved migrations remain byte unchanged. Recompile/rerun focused controls after these test-only corrections, plus the current durability and existing original Claim controls; integration/CLI/full compilation remains later full9.
+
+- [x] **ADDRESSED / FOCUSED BEHAVIOR** — python3 -B scripts/project_env.py cargo test --release --locked -j1 -p reasonbraid-node --lib controller_claim -- --nocapture --test-threads=1 has exit code 0: final2passed/363filtered/0.09s/build2m10s, guarded final-r3poi6jz completed/native0 18:18:06Z–18:20:19Z. Initial node-_u_bdxz7 also native0/2passed/0.11s/build2m23s,18:14:22Z–18:16:48Z. Both full logs/receipts consumed, no failing runtime. Actual two journal connections select the same request, unique active constraint refuses a second marker, first Empty is immutable and idempotent across reopen with changed replay flag, conflicting authorization refuses. Node control verifies missing/Offline no intent/RPC, durable before send, blocked clone and canceled/joined caller retention, reopen/same-key wrong response refusal, checked Empty retirement, NotAdmitted same-key retry, changed lease recovery without RPC, actual Original receipt reuse and reopened bound history without owner reconstruction. Server abort/join and writer close complete.
+- [x] **NO REGRESSION / DIRECT PATHS** — Reuse the exact Cargo-reported final regular same-volume Node-lib binary through canonical launcher, with --exact --nocapture --test-threads=1. journal::tests::open_applies_and_records_the_durability_profile has exit code 0/1passed/0.02s and node::mailbox::claim::tests::actual_claim_commits_intent_and_retains_handoff_without_recreating_lost_or_reopened_original has exit code 0/1passed/0.03s. Guarded health-122gu3r2/claim-xx_a2wqg both completed/native0 at18:20:56Z–18:21:02Z, full logs consumed. WAL/FULL/foreign keys/current19 health and existing full-body-before-Receipt/lost original/canceled handoff semantics remain. Exact insert SQL is shared without changing original Claim behavior. Eleven current schema assertions and book CLI sample advance18→19; historical migrations are untouched. Other collections/CLI/Native/rollback/full CI remain deferred, not implied by these focused passes.
+- [x] **SCOPED SOURCE REVIEW** — Exact R1494 comparison:535baseline to540current, five added inputs (migration19, journal controller/control, Node poll/control), fifteen changed Node inputs and none removed. Production changes are mailbox module wiring, shared identical Claim insert helper, durable scheduling API and Node poll. Remaining changes add controls or update current schema assertions. Other source contracts/review instruments are unchanged. Worker107/R1478/consumer50/R1455, SDK/pins/profiles/producer/cleanup/cut/OS guards/selectors unchanged. Assign guest R1495 to these exact staged inputs/owning record after focused checks; static review grants no Native/runtime qualification.
+- [x] **LOCKSTEP / NEXT** — Book messages documents poll entrypoint and recovery/Empty behavior; node-journal names schema19 table and current CLI health example. Root-relative policy and ignored same-volume output/temp/cache preserved; no generated outputs tracked or other repository writes. Initial/final Rust admissions10.941360/12.236862GiB pressure1 with one j1 compiler and rising90 guard; no stop. Built controls admitted13.389191GiB, observations not process peaks. Four warnings/P1 causes remain deferred under existing owners. After normal COMMIT/native result/full log/brief0/clean, decompose host2; do not start it early.
+
+- [x] **CLOSING CHECKS** — Canonical check_guest_action_premises.py has exit code 0/540 at new R1495; check_mailbox_worker_sources.py has exit code 0/preparation107/consumer50 at unchanged markers. cargo fmt --all -- --check, git diff --cached --check and complete-index check_generated_artifacts.py have exit code 0. build_book_pages.py has exit code 0/747 records; generated views/index/contents ignored. Full staged authored diff reviewed; normal hooks/native result and brief0/empty porcelain remain required before host2.
+
+- [x] **OWNED COMMIT FAILURE / TEST BOUNDARY** — First normal commit exits1;26 checks pass, PROJECT-SPECIFIC54s refuses only new loopback controller test as two production POST routes with unknown writes. Full hook log/native1 consumed. Inspect imported route_registrations/outside_tests/test_block_spans and existing claim test local cfg(test) boundary: the locator does not infer parent module configuration. Runtime fixture is already compiled only through its cfg(test) parent; add the same local compiler-enforced boundary to its test function. No route baseline/instrument/exclusion or production behavior changes; validate the actual route locator before/after and rerun the refusing gate, then normal hooks. Keep R1495 ownership and dirty-tree boundary.
+
+- [x] **COMMIT REPAIR CHECK** — Actual route_registrations on the new test changes from one loopback registration to none after local cfg(test). Canonical census_shared_registry_writes.py --check has exit code 0: all routes classified and original adjudicated baseline matches. Canonical check_guest_action_premises.py has exit code 0/540 after this explicit test-boundary review; format/diff checks0. The final two-control runtime pass precedes only this redundant compiler test attribute/comment; runtime body/production code are unchanged. No locator/baseline/gate changes or full runtime qualification. Retry normal hooks for the same R1495 leaf.

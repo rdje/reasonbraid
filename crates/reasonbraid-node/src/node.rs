@@ -66,6 +66,9 @@ pub enum NodeState {
 pub enum NodeError {
     Journal(JournalError),
     Channel(ChannelError),
+    /// An immutable mailbox report could not be reconciled. Its original
+    /// intent remains in the separate outbox; no new work is admitted.
+    MailboxReports(Box<MailboxReportDeliveryError>),
     /// The journal holds a malformed stored payload (should be unreachable — the
     /// journal only stores values it serialized itself).
     MalformedJournal(String),
@@ -83,6 +86,7 @@ impl fmt::Display for NodeError {
         match self {
             NodeError::Journal(e) => write!(f, "node journal error: {e}"),
             NodeError::Channel(e) => write!(f, "node channel error: {e}"),
+            NodeError::MailboxReports(e) => write!(f, "mailbox outbox reconciliation failed: {e}"),
             NodeError::MalformedJournal(detail) => {
                 write!(f, "node journal holds a malformed payload: {detail}")
             }
@@ -101,6 +105,7 @@ impl std::error::Error for NodeError {
         match self {
             NodeError::Journal(e) => Some(e),
             NodeError::Channel(e) => Some(e),
+            NodeError::MailboxReports(e) => Some(&**e),
             _ => None,
         }
     }
@@ -115,6 +120,12 @@ impl From<JournalError> for NodeError {
 impl From<ChannelError> for NodeError {
     fn from(e: ChannelError) -> Self {
         NodeError::Channel(e)
+    }
+}
+
+impl From<MailboxReportDeliveryError> for NodeError {
+    fn from(error: MailboxReportDeliveryError) -> Self {
+        Self::MailboxReports(Box::new(error))
     }
 }
 
@@ -185,6 +196,7 @@ pub struct Node {
     journal: Journal,
     channel: NodeChannel,
     state: Arc<RwLock<NodeState>>,
+    reconciliation: Arc<tokio::sync::Mutex<()>>,
     mailbox: Arc<mailbox::Runtime>,
 }
 
@@ -232,6 +244,7 @@ impl Node {
             journal: Journal::open(journal_path).await?,
             channel,
             state: Arc::new(RwLock::new(NodeState::Offline)),
+            reconciliation: Arc::new(tokio::sync::Mutex::new(())),
             mailbox: Arc::new(mailbox::Runtime::default()),
         })
     }
@@ -263,6 +276,7 @@ impl Node {
     /// On ANY failure the node returns to [`NodeState::Offline`] (nothing half-applied is
     /// claimed as schedulable); the protocol is idempotent, so retrying is always safe.
     pub async fn reconcile(&self) -> Result<(), NodeError> {
+        let _reconciliation = self.reconciliation.lock().await;
         if let Err(e) = self.reconcile_inner().await {
             *self.state.write().await = NodeState::Offline;
             return Err(e);
@@ -461,6 +475,11 @@ impl Node {
         // 7. Acknowledge the cursor server-side and record it locally.
         self.channel.acknowledge(max_cursor).await?;
         self.journal.set_last_acked_cursor(max_cursor).await?;
+
+        // 8. Reconcile fixed mailbox reports before admitting any new work.
+        // The private delivery phase requires this actual Reconciling state;
+        // it never temporarily marks the Node schedulable to send history.
+        self.reconcile_mailbox_reports().await?;
 
         Ok(())
     }

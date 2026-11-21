@@ -42851,10 +42851,39 @@ silently promoted.
               signed9 session/current caller guards and finite strict published
               codecs. Old8 receives no new fields/commands; no provider opt-in.
           - ID: `PEER-COLLAB.4.4.7.3.4`
-            Status: `pending`
+            Status: `active`
             Goal: actual retained Node/controller/outbox integration under same
               custody/policy/clock and first-choice protections; operator opt-in
               remains7.4 and qualified service conversation8 follows.
+            Children: fixed outbox reconnect1, bounded retained controller and
+              actual original-host integration2 (decompose before its code).
+            - ID: `PEER-COLLAB.4.4.7.3.4.1`
+              Status: `done`
+              Owner: REASONBRAID-REPAIR-1494 before source, after cleanbdef8942/
+                R1493 normal27 gates0/276s/full log/status0/brief0/untracked.
+              Goal: reconnect automatically replays immutable mailbox report
+                outbox in bounded pages before marking the Node schedulable.
+                Preserve original event/body/version/disposition and first
+                acceptance; no paid work, hold credit or owner reconstruction.
+              Plan: serialize Node-clone reconciliations, private reconciling
+                delivery phase after actual handshake/ordinary cursor sync,
+                retain public Offline deferral, typed failures keep Node offline.
+                Start fresh scan atNone each reconnect and follow continuation
+                through acknowledged pages; no cursor as delivery watermark.
+              Check: one focused actual Node.reconcile/HTTP/SQLite control for
+                reconnect pending/replay, held-state before acceptance, canceled
+                or failed delivery retention and later original reconciliation;
+                directly affected existing outbox controls, guarded Rust6GiB.
+              Limits: seeded command/report DATA and controlled signed-request
+                reply fixture, no actual server/PG/issuer/provider/Native/full9
+                qualification. Controller2/operator7.4/conversation8 still next.
+              Verification: selected five Node report-delivery controls pass;
+                see the R1494 change record. Commit: REASONBRAID-REPAIR-1494.
+            - ID: `PEER-COLLAB.4.4.7.3.4.2`
+              Status: `pending`
+              Goal: decompose and implement the bounded retained controller and
+                actual original host/profile wiring after reconnect outbox1;
+                preserve custody/clock/policy/first-choice and finite budgets.
           Goal: decompose coherent authenticated9/8 server/Rust-node integration
             after writer/publication preparation; current mailbox entry remains
             explicit until actual prerequisites and version guards are complete.
@@ -46861,7 +46890,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.7.3.4` | `pending` | R1493 coherent9/8 guards/publication/mounting focused checks complete. After its normal COMMIT/brief0/empty Git porcelain, recover/decompose automatic retained Node/controller/outbox wiring; operator opt-in/full9 qualification stay separate. |
+| 1 | `PEER-COLLAB.4.4.7.3.4.2` | `pending` | Decompose bounded retained-controller/original-host integration after R1494 normal commit/brief0/clean. Fixed mailbox outbox now replays before schedulable; operator7.4/conversation8/full9 remain. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | P1 earlier EOF/final-current failures did not recur in the current-Main retry. Retain bounded capture; attribute any recurrence and revisit before affected multi-Call runtime qualification. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -87443,3 +87472,22 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 - [x] **CLOSING / NATIVE STATUSES** — Canonical cargo test --release --locked -j1 -p reasonbraid-node --lib channel::mailbox::tests:: -- --nocapture --test-threads=1 has exit code 0 (4passed/1.40s/build1m51s); all later selected built-runtime results above have native exit code 0. Canonical cargo fmt --all -- --check has exit code 0 after the final comment-only corrections. Final canonical build_book_pages.py has exit code 0, CHANGE-VIEWS745 records and book index/contents regenerated in ignored storage. git diff --cached --check and complete-index check_generated_artifacts.py both have exit code 0, including forced additions. Full staged diff reviewed; no generated output staged. Normal commit hooks remain the final integrity gate, followed by brief0/untracked and empty porcelain before next7.3.4.
 
 - [x] **COMMIT INTEGRITY / POINTER FIX** — First normal commit attempt exits1:26 doctrine checks pass, full instrument bank118s flags only check_pointer_currency.py self-test because closing MEMORY active_work_unit is unparseable. Read the imported canonical parser: carried frontier requires a named tree and backticked leaf/status. Restore PEER-COLLAB/frontier7.3.4 pending and backticked latest work-unit format, preserving the actual next action; no instrument/gate change. Full hook log/native1 consumed, PROJECT-SPECIFIC102s passes. Actual canonical staged pointer check exits0 and its self-test exits0/17controls. Regenerate review after this record and retry the same unit's normal workflow; no next lane has started.
+
+
+## Change record — PEER-COLLAB.4.4.7.3.4.1
+
+- Change record: 2026-11-21 | REASONBRAID-REPAIR-1494 | Replay fixed mailbox reports during reconnect
+- Behavior: Node.reconcile serializes across clones and replays the immutable mailbox report outbox after ordinary cursor ACK, before Schedulable. Private actual-Reconciling delivery follows every bounded16-marker continuation from None; public Offline delivery still defers. Typed failure returns Offline, cancellation stays unschedulable, later reconnect reuses original event/body/version/disposition and first acceptance. No producer reconstruction, new work, hold credit or input ACK is supplied by report replay.
+- Limits: Five focused actual Node/loopback HTTP/SQLite controls with synthetic journal origins and controlled handshake replies. No actual server/PG/signed issuer/provider/Native/full qualification. Controller2/operator7.4/conversation8/full9 and existing P1/P2 owners remain. Generated outputs stay ignored/root-derived/same-volume; no push.
+- Documentation: current
+
+- [x] **ROOT CAUSE / OWNERSHIP** — Recover accepted mailbox design channel/journal section, actual Node.reconcile lifecycle, immutable report delivery/page/acceptance readers and tests, current book and normal worker retry boundary. Reconcile currently resends ordinary events only; mailbox outbox requires explicit calls, so normal reconnect cannot finish that existing fixed intent. Public report delivery defers before Schedulable, so the actual reconciler needs a private phase-bound path, not a temporary schedulable state or public supplied allowance. Serialize clone reconciliations while adding that phase, retain Offline on error and unschedulable on cancellation. No row, cursor or version metadata recreates original producer custody or earns accounting credit.
+
+- [x] **OWNED COMPILE FAILURE** — First guarded selected Node-lib build node-7dm18s5p completes with native101, 2026-11-21T17:52:45Z–17:53:04Z; full bank.log/receipt consumed. E0425: no exported AckRequest (actual channel builds its ACK JSON directly). E0624: Fixture.remove is private (Drop owns cleanup). Correct only the controlled ACK parser to Value with explicit version assertion and retire Fixture through Drop after joining the server. No product predicate or test expectation relaxed. Formatting0; focused rerun pending, no runtime pass claimed.
+
+- [x] **ADDRESSED / FOCUSED BEHAVIOR** — python3 -B scripts/project_env.py cargo test --release --locked -j1 -p reasonbraid-node --lib node::mailbox::report_delivery::tests:: -- --nocapture --test-threads=1 has exit code 0: 5passed/0failed/358filtered/0.38s, build2m04s. Guarded node-yhg4zwks completes/native0, 17:53:56Z–17:56:03Z; full log/receipt consumed. New actual reconcile control traverses sixteen acknowledged markers before two pending reports, refuses wrong event into Offline, holds Reconciling while response blocked, prevents queued clone lease rotation, aborts/joins both reconciliations, then replays identical operation at epochs8/9/10 and preserves first accepted epoch8. Following reconnect sends nothing extra; all immutable reports/local full holds remain exact and journal DATA creates no live original owner. HTTP server aborted/joined, writer closed and owned Fixture dropped.
+- [x] **NO REGRESSION / DIRECT CONTROLS** — The same selected cargo test command has exit code 0 for all four existing outbox controls: full Answer/frozen disposition/first receipt across reopen, actor/response/fault refusal, marker bounds/Offline continuation, and durable partial progress/missing history. Public Offline calls still make no request. One intensive job/j1/testthreads1, fresh6GiB/pressure1 admission and existing rising90 guard; final admitted12.159393GiB/49.335861% host used, no guard stop. These host observations are not compiler process peaks. Full CI/whole-library/VM checks remain deferred, with no historical qualification renewal.
+- [x] **SCOPED SOURCE REVIEW / OWNERSHIP** — Compare exact R1493 source contract:534baseline to535current, add only reconnect.rs, change only node.rs/report_delivery.rs/tests.rs, remove none; unchanged review instruments. Inspect complete private phase, NodeError, shared reconnect lock and bounded fresh sweep against focused results. Worker107/R1478 and consumer50/R1455 sources/contracts, SDK/pins, runtime profiles, guards and selectors unchanged. Assign new guest R1494 marker to exact staged sources and this record after checks; source review is static, not runtime authority. No generated inventory tracked.
+- [x] **LOCKSTEP / NEXT** — node-channel/book schedulability and node-journal explicit API now document automatic saved-report replay, bounded pages, canceled/failed reconnect and original first acceptance. messages corrects the stale public9 activation sentence while keeping retained-controller automation separate. Tree/index/MEMORY carry pending7.3.4.2 only as next action; begin it after normal COMMIT/full hook result/brief0/empty porcelain. All current unfinished work remains ours. No maintenance pivot or new operator/provider selection.
+
+- [x] **CLOSING CHECKS** — Canonical check_guest_action_premises.py has exit code 0/535 at new R1494; check_mailbox_worker_sources.py has exit code 0/preparation107/consumer50 at unchanged markers. Canonical cargo fmt --all -- --check has exit code 0. Canonical build_book_pages.py has exit code 0/746 records with generated index/contents ignored; no generated output staged. Full staged authored diff reviewed, normal hooks remain required.

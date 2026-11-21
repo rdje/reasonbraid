@@ -87,8 +87,9 @@ The complete publication includes all three mailbox schemas, with the original
 sixteen ordinary8 contracts unchanged. Actual signed9/8 admission, the hand-built
 ordinary8 window and production mailbox controls are checked separately from
 actual old-binary rollout, rollback, TLS/issuer/provider qualification and full CI.
-Automatic controller/outbox worker integration, protected operator opt-in and the
-complete service conversation remain separate work. Merely installing9 enables
+Normal reconnect now replays saved mailbox reports before schedulability, as
+described below. Automatic retained-controller integration, protected operator
+opt-in and the complete service conversation remain separate work. Installing9 enables
 no provider route or host issuer. See the
 [mailbox contract](messages.md#budgeted-node-handling-design),
 [request schema](protocol.md#prepared-channel9-mailbox-request) and
@@ -1417,9 +1418,15 @@ much it holds. It never said what it can take, so there is no limit to be at.
 A node is `Offline → Reconciling → Schedulable`, and it becomes `Schedulable`
 **only** after the full handshake round-trip is applied: crashed attempts
 classified, replay journaled, directives applied, pending results re-emitted
-(or acknowledged as known), cursor acknowledged on both sides. Any failure
+(or acknowledged as known), cursor acknowledged on both sides, then the immutable
+mailbox report outbox replayed in pages of at most sixteen event markers. An
+acknowledged page can be empty and still have a continuation; every reconnect
+starts at the beginning. Report delivery uses the actual `Reconciling` state
+without opening new-work admission. Any failure
 drops the node back to `Offline`; retrying the whole protocol is always safe
-because every step is idempotent.
+because every step is idempotent. Cloned Nodes serialize complete reconciliations,
+so a second reconnect cannot rotate the lease during the first. Cancellation
+leaves the Node unschedulable and saved reports pending for the next reconnect.
 
 Until the node is `Schedulable`:
 

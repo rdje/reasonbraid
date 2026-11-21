@@ -22,6 +22,7 @@ const TOKEN: &str = "controlled-private-outbox-token";
 
 #[derive(Default)]
 struct Server {
+    handshakes: AtomicUsize,
     requests: Mutex<Vec<Value>>,
     receipts: Mutex<BTreeMap<String, Value>>,
     pause: AtomicBool,
@@ -40,8 +41,24 @@ async fn server() -> (String, Arc<Server>, tokio::task::JoinHandle<()>) {
         let state = handler.clone();
         async move {
             assert_eq!(request.method(), axum::http::Method::POST);
-            assert_eq!(request.uri().path(), "/v1/nodes/mailbox");
+            let path = request.uri().path().to_owned();
             let bytes = to_bytes(request.into_body(), crate::MAX_MAILBOX_WIRE_REQUEST_JSON_BYTES).await.unwrap();
+            if path == "/v1/nodes/handshake" {
+                let request: crate::channel::HandshakeRequest = serde_json::from_slice(&bytes).unwrap();
+                assert_eq!(request.channel_version, 9);
+                let epoch = 8 + state.handshakes.fetch_add(1, Ordering::SeqCst);
+                return Json(json!({"channel_version":9,"current_cursor":0,"replay":[],
+                    "directives":[],"known_events":[],"fencing_token":TOKEN,
+                    "lease_epoch":epoch,"lease_expires_at":Utc::now()+chrono::TimeDelta::minutes(10),
+                    "revocation_epochs":{},"server_time":Utc::now(),"offers_pending":0,
+                    "serves":{"min":8,"max":9}}));
+            }
+            if path == "/v1/nodes/ack" {
+                let request: Value = serde_json::from_slice(&bytes).unwrap();
+                assert_eq!(request["channel_version"], 9);
+                return Json(json!({"channel_version":9,"acknowledged":request["ack_cursor"]}));
+            }
+            assert_eq!(path, "/v1/nodes/mailbox");
             let decoded = crate::MailboxWireRequest::from_json_slice(&bytes).unwrap();
             let value = serde_json::to_value(&decoded).unwrap();
             let operation = &value["operation"];
@@ -80,6 +97,8 @@ async fn server() -> (String, Arc<Server>, tokio::task::JoinHandle<()>) {
     });
     (url, state, job)
 }
+
+mod reconnect;
 
 async fn open(path: &Path, url: &str, id: NodeId, epoch: i64) -> Node {
     let node = Node::open(

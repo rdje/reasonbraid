@@ -1,5 +1,6 @@
 //! Fixed durable report transport, independent of original execution custody.
 use super::Node;
+use crate::NodeState;
 use crate::{
     MailboxExchangeError, MailboxJournalError, MailboxReportAcceptance,
     MailboxReportAcceptanceState, MailboxReportDeliveryReceipt, MailboxReportDisposition,
@@ -71,6 +72,13 @@ impl std::error::Error for MailboxReportDeliveryError {
     }
 }
 
+/// Private lifecycle path, never a caller-supplied permission or transport field.
+#[derive(Clone, Copy)]
+enum DeliveryPhase {
+    Schedulable,
+    Reconciling,
+}
+
 impl Node {
     /// Scan at most `limit` (1..=16) immutable report markers and deliver their
     /// pending reports through `deliver_mailbox_report`. Acknowledged markers
@@ -89,6 +97,16 @@ impl Node {
         after: Option<EventId>,
         limit: u32,
     ) -> Result<MailboxReportDeliveryPage, MailboxReportDeliveryError> {
+        self.deliver_mailbox_report_page(after, limit, DeliveryPhase::Schedulable)
+            .await
+    }
+
+    async fn deliver_mailbox_report_page(
+        &self,
+        after: Option<EventId>,
+        limit: u32,
+        phase: DeliveryPhase,
+    ) -> Result<MailboxReportDeliveryPage, MailboxReportDeliveryError> {
         let pending = self.journal.pending_mailbox_reports(after, limit).await?;
         let mut page = MailboxReportDeliveryPage {
             recorded: Vec::new(),
@@ -97,12 +115,32 @@ impl Node {
         };
         for saved in pending.reports {
             let command = saved.report.command_id;
-            match self.deliver_mailbox_report(command).await? {
+            match self.deliver_mailbox_report_in_phase(command, phase).await? {
                 MailboxReportDeliveryProgress::Recorded(receipt) => page.recorded.push(receipt),
                 MailboxReportDeliveryProgress::Deferred => page.deferred.push(command),
             }
         }
         Ok(page)
+    }
+
+    /// Only the actual reconnect path uses this phase, after its handshake and
+    /// ordinary cursor synchronization. Every reconnect begins a fresh sweep.
+    pub(in crate::node) async fn reconcile_mailbox_reports(
+        &self,
+    ) -> Result<(), MailboxReportDeliveryError> {
+        let mut after = None;
+        loop {
+            let page = self
+                .deliver_mailbox_report_page(after, 16, DeliveryPhase::Reconciling)
+                .await?;
+            if !page.deferred.is_empty() {
+                return Err(MailboxReportDeliveryError::Incomplete);
+            }
+            match page.next_after {
+                Some(next) => after = Some(next),
+                None => return Ok(()),
+            }
+        }
     }
 
     /// Deliver only the original immutable journal report, event, version and
@@ -121,6 +159,15 @@ impl Node {
         &self,
         command: MailboxCommandId,
     ) -> Result<MailboxReportDeliveryProgress, MailboxReportDeliveryError> {
+        self.deliver_mailbox_report_in_phase(command, DeliveryPhase::Schedulable)
+            .await
+    }
+
+    async fn deliver_mailbox_report_in_phase(
+        &self,
+        command: MailboxCommandId,
+        phase: DeliveryPhase,
+    ) -> Result<MailboxReportDeliveryProgress, MailboxReportDeliveryError> {
         let _delivery = self.mailbox.report_delivery.lock().await;
         let original = self
             .journal
@@ -138,7 +185,11 @@ impl Node {
         if let Some(receipt) = self.journal.mailbox_report_acceptance(command).await? {
             return Ok(MailboxReportDeliveryProgress::Recorded(receipt));
         }
-        if !self.is_schedulable().await {
+        let allowed = match phase {
+            DeliveryPhase::Schedulable => self.is_schedulable().await,
+            DeliveryPhase::Reconciling => self.state().await == NodeState::Reconciling,
+        };
+        if !allowed {
             return Ok(MailboxReportDeliveryProgress::Deferred);
         }
         let input = original.command.as_parts().input.as_parts();

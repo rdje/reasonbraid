@@ -1409,7 +1409,9 @@ original host completion before automation is enabled.
 `Node::claim_mailbox_delivery(request_id, policy_file)` combines capture, intent,
 actual response handoff and retained delivery. The policy path is an operator
 repository-relative name, never message content. This is an explicit library
-entry; the ordinary worker and public9 negotiation remain unactivated.
+entry; public9 negotiation is available, while automatic retained-controller
+execution remains separate. Normal reconnect replays only already-saved reports;
+it does not call this Claim entry or reconstruct an original producer.
 
 ```rust
 let progress = node.claim_mailbox_delivery(request_id, "mailbox-policy.json").await?;

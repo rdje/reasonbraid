@@ -307,8 +307,9 @@ journal report. The caller supplies no body, counts, event, disposition, tenant
 or recipient. The checked original command supplies scope and issuing node;
 another node refuses before network I/O. This is explicit mailbox9 transport on an original signed9
 session. The
-production9/8 route is mounted; ordinary8 vocabulary is unchanged. Automatic
-controller/outbox integration remains separate.
+production9/8 route is mounted; ordinary8 vocabulary is unchanged. Normal
+`Node::reconcile` also delivers this outbox after ordinary cursor synchronization
+and before becoming schedulable. Retained-controller automation remains separate.
 
 ```rust
 match node.deliver_mailbox_report(command_id).await? {
@@ -322,7 +323,7 @@ match node.deliver_mailbox_report(command_id).await? {
 ```
 
 Node clones serialize these deliveries. A pending report needs a schedulable
-Node and its actual current channel capture; the channel rechecks the token/epoch
+Node for this public method and its actual current channel capture; the channel rechecks the token/epoch
 pair before send and after the bounded strict response. Ordinary intent sends
 `report`; CompletionUncertain sends `report_uncertain`, preserving a saved full
 answer and unknown accounting. Reopening can resend that same fixed event,
@@ -400,8 +401,14 @@ page can have deferred IDs and `next_after: None`. Start from `None` on a new
 sweep or reconnect to revisit deferrals and newly inserted earlier event IDs;
 never persist a scan cursor as an all-delivered watermark. One call is bounded;
 a caller's full traversal has no total-page bound. This explicit method starts
-no background worker and reconstructs no original host or producer. Signed-service
-and whole-feature qualification remain later owners.
+no background worker and reconstructs no original host or producer. The normal
+reconnect path uses a private delivery phase while actually `Reconciling`,
+following every continuation before admitting new work. It starts at `None` each
+time and serializes reconnects across Node clones. A response or journal failure
+returns the Node to Offline; cancellation leaves it unschedulable. Neither case
+changes the fixed report, grants credit, nor reconstructs a producer. A later
+replay retains the peer's first acceptance even when its delivery lease is newer.
+Signed-service and whole-feature qualification remain later owners.
 
 Two additional focused paging controls pass across runs: accepted-marker empty
 continuation, invalid limits, Offline reopen, later refusal with durable earlier

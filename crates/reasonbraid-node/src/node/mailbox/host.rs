@@ -42,7 +42,9 @@ pub(super) mod terminal;
 pub(super) use terminal::assert_known_write_retry;
 #[cfg(test)]
 pub(super) use terminal::assert_unknown_report;
-pub(crate) use terminal::{JoinedMailboxCompletion, NeverStartedMailboxHost};
+pub(crate) use terminal::{
+    JoinedMailboxCompletion, JoinedMailboxControllerRetirement, NeverStartedMailboxHost,
+};
 mod calls;
 pub use calls::{MailboxHostCallLocalIntent, MailboxHostCallPhase, PendingMailboxHostCall};
 mod startup;
@@ -306,6 +308,9 @@ pub enum MailboxHostError {
     AlreadyAttached,
     LocalIntentClaimed,
     DispatchUnconfirmed,
+    TerminalReportIncomplete,
+    StartupCleanupIncomplete,
+    ReportAcceptanceIncomplete,
     UnusedUnavailable,
     CallCapacity,
     CallConflict,
@@ -397,6 +402,11 @@ impl From<GuestMailboxDataError> for MailboxHostError {
 impl std::fmt::Display for MailboxHostError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(match self {
+            Self::TerminalReportIncomplete => "original mailbox terminal report is not recorded",
+            Self::StartupCleanupIncomplete => "original mailbox root cleanup has not joined",
+            Self::ReportAcceptanceIncomplete => {
+                "original mailbox report acceptance is not recorded"
+            }
             Self::ForeignOriginal => "mailbox preparation belongs to another Node runtime",
             Self::AlreadyAttached => "mailbox original already has actual host custody",
             Self::LocalIntentClaimed => "mailbox host local intent is already claimed",

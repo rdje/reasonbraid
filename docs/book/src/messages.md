@@ -1482,11 +1482,53 @@ message. Such recovery still needs the original inspection/ownership path.
 
 An actual Original remains in the Node registry; polling again returns its
 delivery progress. Even an accepted report does not retire that original through
-the Empty path. Retained host progression, verified terminal retirement and
-normal worker/operator activation remain subsequent integration steps. This
-entrypoint creates no producer, attempt, budget hold, input ACK or refund.
+the Empty path. Actual joined-host terminal retirement uses the separate entry
+below. Live-registry retirement and normal worker/operator activation remain
+subsequent integration steps. Polling creates no producer, attempt, budget hold,
+input ACK or refund.
 Focused controls use actual SQLite and loopback HTTP with controlled lease
 metadata; they do not qualify signed service or Native execution.
+
+### Retire a completed durable controller cycle
+
+After the actual original host's first report is recorded, its root cleanup has
+joined and that exact report has a saved acceptance, retire the scheduling cycle:
+
+```rust
+let recorded = node.retire_mailbox_controller(&host).await?;
+// New or Existing is scheduling DATA, with no resource or execution grant.
+```
+
+The method accepts only this Node's actual retained host. A report row, an
+acceptance or a caller-supplied cleanup flag cannot construct its private joined
+borrow. It serializes with polling and the original first-choice mutex, checks
+the recorded first terminal intent and actual joined root, and requires report
+acceptance. Missing terminal report, unfinished cleanup or missing acceptance
+refuses before scheduling retirement. Offline retirement is allowed.
+
+Schema20 adds an immutable terminal marker without changing schema19's Empty
+columns or active index. One transaction rechecks the complete original command,
+its fixed first report and checked acceptance, inserts the first event/time
+marker and removes only that cycle's active scheduling row. The canonical
+claim, command, attempt, report, acceptance and accounting histories remain.
+Storage failure or canceled uncommitted writes keep the original active cycle;
+a repeat verifies the same marker and cannot replace its event/time. Retrying
+an old retired cycle also leaves a newer active cycle unchanged.
+
+This permits the next durable controller request. It does not ACK an input,
+repeat a producer or release resources: an unknown report keeps the entire root
+and Call holds and the concurrency slot. Runtime registry aliases remain
+retained in this storage slice. Exact live-registry eviction, reconciliation of
+an uncertain commit and actual Native acceptance integration are the next owned
+slice before normal worker automation. Saved history never reconstructs native
+custody. Full window/older-binary and runtime qualification remain separate.
+
+The focused original-host storage control passes missing-profile and explicitly
+closed startup variants, all readiness/acceptance refusals, SQLite abort and
+cancellation, immutable replay and next-cycle preservation with unknown root
+holds intact. Acceptance is controlled fixture DATA here; no Call or Native
+producer starts. The directly affected Empty/reopen and schema20 health controls
+also pass. Actual Native acceptance and live retirement remain child2.
 
 ### Prepare an actual retained original
 

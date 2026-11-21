@@ -1,6 +1,7 @@
 //! One unresolved controller Claim, independent of live producer custody.
 use super::*;
 use reasonbraid_core::AuthorizationRecordId;
+mod terminal_retirement;
 
 #[derive(sqlx::FromRow)]
 struct EmptyRow {
@@ -28,6 +29,15 @@ async fn active(
     let partial: bool = sqlx::query_scalar("SELECT empty_authorization_id IS NOT NULL OR empty_decided_at IS NOT NULL OR empty_replayed IS NOT NULL FROM mailbox_controller_claims WHERE request_id=?")
         .bind(key.to_string()).fetch_one(&mut *conn).await?;
     if partial {
+        return Err(MailboxJournalError::Incomplete);
+    }
+    let retired: bool = sqlx::query_scalar(
+        "SELECT EXISTS(SELECT 1 FROM mailbox_controller_retirements WHERE request_id=?)",
+    )
+    .bind(key.to_string())
+    .fetch_one(&mut *conn)
+    .await?;
+    if retired {
         return Err(MailboxJournalError::Incomplete);
     }
     let claim = storage::claim(conn, key)

@@ -44,7 +44,9 @@ mod host;
 pub(in crate::node) use host::MailboxStartupFrames;
 #[cfg(unix)]
 pub(in crate::node) use host::MailboxWorkerInputs;
-pub(crate) use host::{JoinedMailboxCompletion, NeverStartedMailboxHost};
+pub(crate) use host::{
+    JoinedMailboxCompletion, JoinedMailboxControllerRetirement, NeverStartedMailboxHost,
+};
 #[cfg(unix)]
 pub use host::{
     MailboxHostChannelPhase, MailboxHostEnvironmentPhase, MailboxHostSourcesPhase,

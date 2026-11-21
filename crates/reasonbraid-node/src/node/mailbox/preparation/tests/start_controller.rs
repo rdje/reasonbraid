@@ -5,7 +5,7 @@ use super::*;
 #[tokio::test]
 async fn original_startup_controller_keeps_canceled_observer_and_first_result() {
     for stop in [false, true] {
-        run(stop, false).await;
+        run(stop, false, false).await;
     }
 }
 
@@ -13,13 +13,21 @@ async fn original_startup_controller_keeps_canceled_observer_and_first_result() 
 #[tokio::test]
 async fn original_startup_controller_reports_unknown_without_replacing_first_failure() {
     for stop in [false, true] {
-        run(stop, true).await;
+        run(stop, true, false).await;
+    }
+}
+
+#[cfg(test)]
+#[tokio::test]
+async fn original_controller_terminal_requires_joined_accepted_choice_and_keeps_unknown_holds() {
+    for stop in [false, true] {
+        run(stop, false, true).await;
     }
 }
 
 // Local compiler test scope keeps the loopback route out of product censuses.
 #[cfg(test)]
-async fn run(stop: bool, report_unknown: bool) {
+async fn run(stop: bool, report_unknown: bool, retire: bool) {
     let fixture =
         reasonbraid_core::fixture::Fixture::create("mailbox-controller", "startup-future").unwrap();
     let path = fixture.join("node.db");
@@ -88,6 +96,21 @@ async fn run(stop: bool, report_unknown: bool) {
         axum::serve(listener, app).await.unwrap();
     });
     let node = open(&path, &url, id).await;
+    if retire {
+        node.journal()
+            .prepare_mailbox_controller_claim(
+                key,
+                &crate::MailboxClaimContext {
+                    tenant_id: tenant,
+                    recipient_role: role,
+                    node_id: id.to_string(),
+                    lease_epoch: 7,
+                },
+                server_now(),
+            )
+            .await
+            .unwrap();
+    }
     let MailboxClaimProgress::Original { original, .. } = node
         .claim_mailbox_delivery(key, &policy_name)
         .await
@@ -104,6 +127,17 @@ async fn run(stop: bool, report_unknown: bool) {
         .await
         .unwrap();
     let intent = host.record_local_start_intent().await.unwrap();
+    if retire {
+        assert!(matches!(
+            node.retire_mailbox_controller(&host).await,
+            Err(MailboxHostError::TerminalReportIncomplete)
+        ));
+        let foreign = open(&path, &url, id).await;
+        assert!(matches!(
+            foreign.retire_mailbox_controller(&host).await,
+            Err(MailboxHostError::ForeignOriginal)
+        ));
+    }
     let hold = host.local_hold().clone();
     let cut = host.monotonic_deadline();
     let mut controller = node
@@ -164,6 +198,13 @@ async fn run(stop: bool, report_unknown: bool) {
             controller.start().await.unwrap_err() as *const _ as usize,
             first
         );
+        if retire {
+            node.record_mailbox_host_unknown(&host).await.unwrap();
+            assert!(matches!(
+                node.retire_mailbox_controller(&host).await,
+                Err(MailboxHostError::StartupCleanupIncomplete)
+            ));
+        }
         controller.finish_cleanup().await.unwrap();
         assert_eq!(
             controller.start().await.unwrap_err() as *const _ as usize,
@@ -188,12 +229,14 @@ async fn run(stop: bool, report_unknown: bool) {
             .unwrap(),
         hold
     );
-    assert!(node
-        .journal()
-        .mailbox_report(command)
-        .await
-        .unwrap()
-        .is_none());
+    assert_eq!(
+        node.journal()
+            .mailbox_report(command)
+            .await
+            .unwrap()
+            .is_some(),
+        retire && !stop
+    );
     assert_eq!(
         node.journal()
             .mailbox_attempt(command)
@@ -201,12 +244,34 @@ async fn run(stop: bool, report_unknown: bool) {
             .unwrap()
             .unwrap()
             .status,
-        reasonbraid_core::ProviderAttemptState::Dispatched
+        if retire && !stop {
+            reasonbraid_core::ProviderAttemptState::OutcomeUnknown
+        } else {
+            reasonbraid_core::ProviderAttemptState::Dispatched
+        }
     );
     if report_unknown {
         let first = controller.result().unwrap().unwrap_err() as *const _ as usize;
         let mut report = controller.unknown_report_controller();
         report.assert_unknown_retry_for_test(&writer).await;
+        assert_eq!(
+            controller.start().await.unwrap_err() as *const _ as usize,
+            first
+        );
+        assert_eq!(checks.load(Ordering::SeqCst), 1);
+        assert_eq!(host.monotonic_deadline(), cut);
+        assert_eq!(
+            node.journal()
+                .mailbox_local_hold(command)
+                .await
+                .unwrap()
+                .unwrap(),
+            hold
+        );
+    }
+    if retire {
+        let first = controller.result().unwrap().unwrap_err() as *const _ as usize;
+        super::terminal_cycle_custody::assert_retirement(&node, &host, &writer).await;
         assert_eq!(
             controller.start().await.unwrap_err() as *const _ as usize,
             first

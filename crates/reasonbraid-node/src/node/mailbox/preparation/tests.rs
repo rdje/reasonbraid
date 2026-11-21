@@ -20,6 +20,7 @@ const TOKEN: &str = "controlled-private-preparation-token";
 const OFFSET_MS: i64 = 5000;
 #[cfg(unix)]
 mod start_controller;
+mod terminal_cycle_custody;
 fn server_now() -> DateTime<Utc> {
     Utc::now() + TimeDelta::milliseconds(OFFSET_MS)
 }

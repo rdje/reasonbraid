@@ -7,7 +7,9 @@ use reasonbraid_core::{
 };
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
+mod controller_retirement;
 mod unused;
+pub(crate) use controller_retirement::JoinedMailboxControllerRetirement;
 pub(crate) use unused::NeverStartedMailboxHost;
 
 /// A borrow created only after the retained known choice's native cleanup has

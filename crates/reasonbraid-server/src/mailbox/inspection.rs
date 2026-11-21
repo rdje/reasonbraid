@@ -13,6 +13,8 @@ use sqlx::types::Json;
 pub(crate) mod request;
 
 #[derive(Debug, PartialEq, Eq, Serialize)]
+#[cfg_attr(test, derive(schemars::JsonSchema))]
+#[cfg_attr(test, schemars(rename = "MailboxReportReceipt", deny_unknown_fields))]
 pub(crate) struct ReportReceipt {
     pub event_id: EventId,
     pub accepted_lease_epoch: i64,
@@ -21,12 +23,19 @@ pub(crate) struct ReportReceipt {
     pub reply_message_id: Option<MailboxMessageRef>,
 }
 #[derive(Debug, PartialEq, Eq, Serialize)]
+#[cfg_attr(test, derive(schemars::JsonSchema))]
+#[cfg_attr(
+    test,
+    schemars(rename = "MailboxCorrectionReceipt", deny_unknown_fields)
+)]
 pub(crate) struct CorrectionReceipt {
     pub correction_id: EventId,
     pub reply_message_id: MailboxMessageRef,
     pub recorded_at: DateTime<Utc>,
 }
 #[derive(Debug, PartialEq, Eq, Serialize)]
+#[cfg_attr(test, derive(schemars::JsonSchema))]
+#[cfg_attr(test, schemars(rename = "MailboxInspection", deny_unknown_fields))]
 pub(crate) struct Snapshot {
     pub command_id: MailboxCommandId,
     pub request_id: RequestId,

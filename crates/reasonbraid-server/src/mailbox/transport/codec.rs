@@ -131,12 +131,16 @@ impl Request {
 }
 
 #[derive(Serialize, Deserialize)]
+#[cfg_attr(test, derive(schemars::JsonSchema))]
+#[cfg_attr(test, schemars(rename = "MailboxOriginalResponse"))]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Original {
     pub channel_version: u32,
     pub result: OriginalResult,
 }
 #[derive(Serialize, Deserialize)]
+#[cfg_attr(test, derive(schemars::JsonSchema))]
+#[cfg_attr(test, schemars(rename = "MailboxOriginalResult"))]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub(crate) enum OriginalResult {
     Original {

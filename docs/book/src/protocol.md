@@ -156,8 +156,8 @@ The request half of the planned mailbox vocabulary has an authored schema
 recipe over the actual closed server DTOs. It covers all eight intents listed
 in [the mailbox contract](messages.md#independent-node-request-data), with no
 new field or command added to8. The served window remains8/7 and the production
-mailbox route remains unmounted. Response publication and signed9 session
-admission are still prerequisites for a coherent9/8 activation.
+mailbox route remains unmounted. The prepared response recipes are described
+below; signed9 session admission and coordinated9/8 activation remain pending.
 
 Regenerate this prepared request schema separately:
 
@@ -188,6 +188,55 @@ formatting also passes. Regenerate the ignored output for your checkout.
 These checks are not a full JSON Schema validator, authenticated9 HTTP/window,
 old-binary/rollback or provider qualification. Parsed DATA supplies no authority,
 original receive, custody or execution owner.
+
+## Prepared channel9 mailbox responses
+
+The original and metadata response recipes derive from the actual server
+serializers. They retain separate carriers: the original response contains the
+full command and request correlation; metadata has no body or credential field.
+Their encoded allowances are413166 and22528 bytes respectively. Standard schema
+constraints do not replace the bounded readers, UUID parsing, UTF-8 byte checks,
+chronology or cross-field state checks described in [the mailbox contract](messages.md#prepared-closed-transport-envelopes).
+
+Regenerate both prepared responses with:
+
+```bash
+python3 -B scripts/project_env.py cargo test --release --locked -j1 \
+  -p reasonbraid-server --lib \
+  mailbox::transport::metadata::response_schema::prepared_response_schema_write_prepared_channel9_responses \
+  -- --ignored --exact --test-threads=1
+```
+
+The ignored files are `mailbox-original-response.schema.json` and
+`mailbox-metadata-response.schema.json` under
+`crates/reasonbraid-server/schema/node-channel/9/`. Regenerate the separate
+[request recipe](#prepared-channel9-mailbox-request) as well. The current and
+historical `make schemas` publication remains unchanged until coordinated9/8
+activation; a prepared response recipe does not enable9 or mount its endpoint.
+
+Metadata publishes thirteen result kinds and fifteen refusal codes. Its nullable
+history and authorization slots are required even when their value is `null`.
+For example, a refusal without an authorization reference is:
+
+```json
+{
+  "channel_version": 9,
+  "result": {
+    "kind": "refused",
+    "reason": {"code": "window_closed"},
+    "authorization_id": null
+  }
+}
+```
+
+Within `reported_usage`, omitted dimensions remain unknown. A known zero or
+above-hold count retains that value; the independent reader checks represented
+charges against the state and held dimensions. These data checks do not settle
+a ledger, prove the remote origin or create an original receive/producer owner.
+Four selected schema, actual encode/independent read and export controls pass,
+including the full65536-byte escaped body, strict field refusals and required
+nullable slots. This is not full JSON Schema validation. Authenticated9 session
+admission and full window/rollback/provider qualification remain separately owned.
 
 ## Sending a command
 

@@ -6,6 +6,8 @@ use reasonbraid_core::{AuthorizationRecordId, MailboxCommandId, RequestId};
 use serde::Serialize;
 
 #[derive(Debug, PartialEq, Eq, Serialize)]
+#[cfg_attr(test, derive(schemars::JsonSchema))]
+#[cfg_attr(test, schemars(rename = "MailboxHistoricalEmpty", deny_unknown_fields))]
 pub(crate) struct HistoricalEmpty {
     pub request_id: RequestId,
     pub issuing_lease_epoch: i64,

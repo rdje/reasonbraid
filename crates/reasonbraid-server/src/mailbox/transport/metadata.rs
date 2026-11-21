@@ -17,11 +17,18 @@ use serde::Serialize;
 pub(crate) const MAX_JSON_BYTES: usize = 6 * 3 * MAX_MAILBOX_REFERENCE_BYTES + 4096;
 
 #[derive(Serialize)]
+#[cfg_attr(test, derive(schemars::JsonSchema))]
+#[cfg_attr(
+    test,
+    schemars(rename = "MailboxMetadataResponse", deny_unknown_fields)
+)]
 struct Frame {
     channel_version: u32,
     result: ResultData,
 }
 #[derive(Serialize)]
+#[cfg_attr(test, derive(schemars::JsonSchema))]
+#[cfg_attr(test, schemars(rename = "MailboxMetadataResult", deny_unknown_fields))]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub(crate) enum ResultData {
     ClaimKnown {
@@ -88,6 +95,8 @@ pub(crate) enum ResultData {
     },
 }
 #[derive(Serialize)]
+#[cfg_attr(test, derive(schemars::JsonSchema))]
+#[cfg_attr(test, schemars(rename = "MailboxReportState"))]
 #[serde(rename_all = "snake_case")]
 pub(crate) enum ReportState {
     Answered,
@@ -95,6 +104,8 @@ pub(crate) enum ReportState {
     OutcomeUnknown,
 }
 #[derive(Serialize)]
+#[cfg_attr(test, derive(schemars::JsonSchema))]
+#[cfg_attr(test, schemars(rename = "MailboxRefusal", deny_unknown_fields))]
 #[serde(tag = "code", rename_all = "snake_case")]
 pub(crate) enum Refusal {
     NotFound,
@@ -243,3 +254,6 @@ pub(super) fn encode(result: ResultData) -> Result<Vec<u8>, super::Error> {
 
 #[cfg(test)]
 pub(crate) mod tests;
+
+#[cfg(test)]
+mod response_schema;

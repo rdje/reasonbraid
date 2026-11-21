@@ -9,6 +9,8 @@ use crate::{
     PreparedMailboxHostSourceInputs,
 };
 use std::sync::Arc;
+mod report_controller;
+pub use report_controller::MailboxHostReportController;
 
 /// Actual objects from one original Call and finite local allocation. No Clone,
 /// serde or public constructor. Source Dispatch and completion remain separate.

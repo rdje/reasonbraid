@@ -23,8 +23,8 @@ pub(crate) use mailbox::NeverStartedMailboxOriginal;
 pub(crate) use mailbox::{JoinedMailboxCompletion, NeverStartedMailboxHost};
 #[cfg(unix)]
 pub use mailbox::{
-    MailboxHostCallController, MailboxHostStartupController, ReadyMailboxHostCall,
-    StartedMailboxHost,
+    MailboxHostCallController, MailboxHostReportController, MailboxHostStartupController,
+    ReadyMailboxHostCall, StartedMailboxHost,
 };
 #[cfg(unix)]
 pub use mailbox::{MailboxHostCallReceivePhase, PreparedMailboxHostReceivedCall};

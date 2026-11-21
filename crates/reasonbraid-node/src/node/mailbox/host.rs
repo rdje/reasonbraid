@@ -34,7 +34,8 @@ pub use start::StartedMailboxHost;
 mod start_controller;
 #[cfg(unix)]
 pub use start_controller::{
-    MailboxHostCallController, MailboxHostStartupController, ReadyMailboxHostCall,
+    MailboxHostCallController, MailboxHostReportController, MailboxHostStartupController,
+    ReadyMailboxHostCall,
 };
 pub(super) mod terminal;
 #[cfg(all(test, unix))]

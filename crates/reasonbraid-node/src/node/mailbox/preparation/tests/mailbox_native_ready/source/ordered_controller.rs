@@ -58,13 +58,34 @@ async fn original_mailbox_worker_controller_retains_terminal_and_first_results()
     .await;
 }
 
+#[tokio::test]
+#[ignore = "optimized Rust/pinned assets/RAM; retained original known report storage retry"]
+async fn original_mailbox_report_controller_retains_choice_and_retries_only_persistence() {
+    let artifacts = std::env::var("REASONBRAID_NATIVE_MAILBOX_ARTIFACTS").unwrap();
+    let assets = std::env::var("REASONBRAID_NATIVE_GUEST_ASSETS")
+        .unwrap_or_else(|_| "target/harness-gateway-probes/assets".into());
+    crate::configuration_path::relative(&artifacts).unwrap();
+    crate::configuration_path::relative(&assets).unwrap();
+    run_case_with_start(
+        &assets,
+        &artifacts,
+        false,
+        Some(ExecutionCase::KnownReportOrderedReportController),
+        true,
+    )
+    .await;
+}
+
 pub(in super::super) async fn run(mut control: composed_start::Context, case: ExecutionCase) {
     let retained_source = matches!(
         case,
         ExecutionCase::KnownReportOrderedSourceController
             | ExecutionCase::KnownReportOrderedWorkerController
+            | ExecutionCase::KnownReportOrderedReportController
     );
-    let retained_worker = case == ExecutionCase::KnownReportOrderedWorkerController;
+    let retained_report = case == ExecutionCase::KnownReportOrderedReportController;
+    let retained_worker =
+        retained_report || case == ExecutionCase::KnownReportOrderedWorkerController;
     assert!(control.bindings.is_none());
     let host = control.intent.attachment();
     let hold = host.local_hold().clone();
@@ -225,11 +246,31 @@ pub(in super::super) async fn run(mut control: composed_start::Context, case: Ex
     remaining("worker completed", cut);
     let maxima = sqlx::query_as::<_,(String,i64,i64,i64,i64,i64,i64)>("SELECT call_id,calls,input_tokens,output_tokens,wall_clock_seconds,request_bytes,response_bytes FROM mailbox_host_call_holds ORDER BY call_id").fetch_all(&control.writer).await.unwrap();
     assert_eq!(maxima.len(), 2);
-    let saved = control
-        .node
-        .record_mailbox_host_known_calls(&consumers)
-        .await
-        .unwrap();
+    let saved = if retained_report {
+        assert!(matches!(
+            startup.known_report_controller(&[]),
+            Err(MailboxHostError::CallConflict)
+        ));
+        let mut report = {
+            let actual: Vec<_> = calls.iter().collect();
+            startup.known_report_controller(&actual).unwrap()
+        };
+        assert!(report.result().is_none());
+        let saved = report
+            .assert_storage_retry_for_test(&host, &control.writer)
+            .await;
+        assert!(calls[1].worker_result().unwrap().is_ok());
+        assert!(calls
+            .iter()
+            .all(|call| call.source_result().unwrap().is_ok()));
+        saved
+    } else {
+        control
+            .node
+            .record_mailbox_host_known_calls(&consumers)
+            .await
+            .unwrap()
+    };
     assert!(
         matches!(&saved.report.outcome, reasonbraid_core::MailboxOutcome::Answer { body } if body.as_str() == super::protected_response::full_answer())
     );

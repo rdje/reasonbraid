@@ -2392,8 +2392,59 @@ cleanup, retaining the original native owners through their real joins. Complete
 first results stay unchanged. The explicit stop supplies no successful producer
 outcome. Keeping a worker result and retrying persistence of a frozen report are
 separate operations: report failure must not start another worker reader. The
-retained report/retry integration remains the next slice, and normal worker,
-operator and full runtime qualification remain later work.
+retained known-report operation below implements that separation. Conservative
+unknown/failure cleanup integration, normal worker, operator and full runtime
+qualification remain later work.
+
+### Retain known-report persistence and retry
+
+After actual source and final worker completion, retain a report operation from
+one through eight prepared Call controllers belonging to the same startup:
+
+```rust
+let mut report = {
+    let actual_calls: Vec<_> = calls.iter().collect();
+    controller.known_report_controller(&actual_calls)?
+};
+let saved = report.persist().await?; // Borrowed immutable report DATA.
+```
+
+The constructor keeps private live aliases, starts no native work and accepts
+no report body, event, usage, IDs or cutoff. Empty or oversized input refuses;
+an unprepared Call or Call from another startup refuses. Preparation alone is
+no completion proof: the original Node still checks the exact complete ordered
+Call registry, accepted source and current final worker custody, scope and cut
+before choosing a first known report. A previously chosen unknown stays unknown.
+Known recording consumes the original native root joins before atomic local
+report/accounting persistence. No input ACK or server settlement follows.
+
+Canceling a borrowed `persist()` observer leaves the same future pending.
+`result()` is absent while pending, then borrows that attempt's result. Repeated
+`persist()` calls retain the same failure until an explicit retry:
+
+```rust
+// After observing a storage failure, keep all original controllers alive.
+let saved = report.retry().await?;
+```
+
+`retry()` replaces only a finished failed persistence attempt. It calls only the
+original report API with the same actual consumers. If an attempt is pending,
+it resumes that future; success stays cached. The original Node preserves the
+first event, report, time and nullable usage across storage failure, cancellation,
+cleanup and Offline retry. Before any first choice, its current completion
+checks still apply. Source and worker controllers retain their own first
+producer results; storage retries never dispatch, reread a worker or renew a
+lifetime. The cached report is historical DATA and grants no execution or
+accounting authority. Conservative unknown/failure cleanup integration and normal
+worker automation remain subsequent work; affected runtime qualification stays
+subject to the separately owned EOF incidents and full verification.
+
+The selected two-Call Native control passes the original source/worker/root
+path, a real settlement-write abort and a canceled SQLite-blocked retry while
+Offline. It checks exact first choice, rollback, one settlement, cached success
+and unchanged producer results. This focused control uses compact normal input
+and the full final answer; maximum-input qualification, unknown/failure flow and
+full runtime verification remain separate.
 
 ### Deliver the original controller result
 

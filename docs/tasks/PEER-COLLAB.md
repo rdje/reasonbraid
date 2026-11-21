@@ -43032,12 +43032,39 @@ silently promoted.
                       aggregate/Offline/first closed-root failure. R1499 record.
                     Commit: REASONBRAID-REPAIR-1499; normal hooks required.
                   - ID: `PEER-COLLAB.4.4.7.3.4.2.2.3.2`
-                    Status: `pending`
+                    Status: `active`
                     Goal: retain actual first known/unknown terminal choice and
                       original persistence/cleanup retry without another worker
                       reader or changed event/report/time/usage/credit. Separate
                       completed producer result from retryable storage failures;
                       use original owners and Node terminal gates, never history.
+                    Children: retained known report/persistence retry1, conservative
+                      unknown/failure cleanup2. Complete normal commit/brief0/clean
+                      after each child before moving to another slice.
+                    - ID: `PEER-COLLAB.4.4.7.3.4.2.2.3.2.1`
+                      Status: `done`
+                      Owner: REASONBRAID-REPAIR-1500 before source; clean93826ffe/
+                        CLEANUP0020 normal27 gates0/126s/full log/native0/brief0/
+                        untracked/empty porcelain consumed before this unit.
+                      Goal: retain original known report future and retry storage
+                        explicitly without another worker reader or new first
+                        event/report/time. Actual bounded ordered Call owners,
+                        original Node guards/joins/accounting remain authoritative.
+                      Check: distinct actual two-Call Native control, SQL abort
+                        after first known choice, canceled blocked retry, same
+                        choice/rollback/Offline/once settlement and producer results.
+                      Limits: current/older EOF P1 and full9 qualification remain;
+                        unknown/failure cleanup child2 and normal worker follow.
+                      Verification: guarded release compile0/2m11s and exact
+                        built Native1/14.27s pass; current source549/fmt0.
+                        Storage abort/real SQL observer cancellation/Offline/
+                        fixed first choice/once settlement/full65536/root joins.
+                      Commit: REASONBRAID-REPAIR-1500, normal hooks required.
+                    - ID: `PEER-COLLAB.4.4.7.3.4.2.2.3.2.2`
+                      Status: `pending`
+                      Goal: conservative original unknown reporting and retained
+                        failure/root cleanup with same first-choice retry; no
+                        fabricated known outcome or hold credit after uncertainty.
               - ID: `PEER-COLLAB.4.4.7.3.4.2.3`
                 Status: `pending`
                 Goal: retire a completed cycle only from actual fixed accepted
@@ -47053,7 +47080,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.7.3.4.2.2.3.2` | `pending` | First-choice report persistence/retry after R1499 normal hooks/native0/full log/brief0/clean and mandatory due cleanup. Worker future focused Native1/startup1 pass; current and older EOF P1 remain before affected qualification. Retirement/worker/operator/full9 follow. |
+| 1 | `PEER-COLLAB.4.4.7.3.4.2.2.3.2.2` | `pending` | Conservative unknown/failure cleanup after R1500 normal hooks/full log/native0/brief0/clean. Known-report future Native1/14.27s passes; current/older EOF P1 stay open. Retirement/worker/operator/conversation/full9 follow. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | P1 earlier EOF/final-current failures did not recur in the current-Main retry. Retain bounded capture; attribute any recurrence and revisit before affected multi-Call runtime qualification. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -87786,3 +87813,16 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 - [x] **OWNED NORMAL POSITIONAL-REF FAILURE** — First normal R1499 commit exits1; full target/mailbox-worker-controller-r1499/commit-r1499-1.log/native result consumed.26 groups pass; sole failure PROJECT-SPECIFIC/POSITIONAL-REF: adding new test worker.rs makes12 existing bare worker.rs source-position citations name two files instead of original crates/reasonbraid-node/src/worker.rs. Existing citations were unambiguous at parent d8cd3503. Rename only this new test helper to previously absent worker_custody.rs and update its private module use; preserve established references and checker unchanged, no historical cleanup. Review same one-file addition/four changed Rust inputs/guest547 under R1499, worker profiles unchanged. No production behavior or cutoff/pin change. Because test source identity changed after13.43s pass, rerun the selected Native test on final inputs and consume it before normal commit retry; old pass keeps its prior scope. Mandatory due cleanup stays next only after this unit is committed/clean.
 
 - [x] **FINAL INPUTS AFTER UNIQUE RENAME** — Same canonical selected cargo test --release --locked -j1 -p reasonbraid-node --lib original_mailbox_worker_controller_retains_terminal_and_first_results -- --ignored --nocapture --test-threads=1 has exit code 0 at native-unique-l552qc24, guarded completed/child_exit0/21:27:45Z–21:30:07Z/build2m06s/1passed/368filtered/12.89s. Entire bank.log/native receipt consumed; final fixture prepared-01a20004-0929-7d80-9060-d665c6616944. All same SQL/native worker and source cancellation/claims/first results/full answer/root cleanup/accounting/Offline assertions pass on final helper name/module; no source edits follow. Canonical census_positional_refs.py --check exit code 0/913 references, guest source547 R1499 exit code 0 and fmt0 after rename. Unchanged production startup inputs retain the exact earlier0.19s focused proof; no unrelated regression rerun or qualification renewal. Fresh Native admission11.787933GiB/pressure1/unchanged8GiB floor/one worker+thread/no RAM stop; post-Native census0/handoff OK. Full authored rename/module/policy/task diff reviewed, existing citations and instruments unchanged; normal commit retry/full log/native0/brief0/clean still required before due cleanup.
+
+
+## Change record — PEER-COLLAB.4.4.7.3.4.2.2.3.2.1
+
+- Change record: 2026-11-21 | REASONBRAID-REPAIR-1500 | Retain original known report persistence separately from producer completion
+- Behavior: Add non-Clone MailboxHostReportController from one to eight actual prepared Calls of the same startup. Keep the original Node known-report future outside canceled observers; persist borrows the same attempt result, explicit retry replaces only a finished failure, pending retry resumes unchanged and success stays cached. Producer results remain separate; original Node still owns first choice, current completion proof, native joins and atomic accounting.
+- Limits: Owned after clean93826ffe/CLEANUP0020 normal27 gates0/126s/full log/native0/brief0/untracked/empty porcelain. Original first-choice Node guards/cleanup/accounting unchanged. Focused integration only; current/older EOF P1, unknown/failure cleanup2, retirement/normal worker/operator/conversation/full9 remain.
+- Documentation: current
+- [x] **ROOT CAUSE / DESIGN** — Producer controllers already preserve once-only startup/source/worker futures and first results, but direct report observers still own persistence futures. Original terminal.rs fixes event/report/time before cleanup/write awaits and known.rs reuses that choice under the original mutex. Retain that API future over cancellation; distinguish completed worker result from retryable storage failure, explicit retry re-enters only original report API with exact actual consumers. No caller outcomes/usage/history-to-proof, background supervisor, deadline renewal, changed native/cut/paid guards or instrument amendment. Read owner/roadmap/affected interfaces, original known/unknown persistence and SQL fault controls, and messages book controller/worker/report sections before source.
+- Implementation check: Native spawn refused at7.88GiB before child creation; compile-only6GiB admission8.29GiB/pressure1. First guarded build-2k69liz4 exits101: missing intermediate node.rs public re-export and a test-local Vec of borrowed non-Sync Call controllers held across await. Consume complete compiler output; add required existing export and confine temporary borrows to constructor scope (book example likewise). Actual Send controllers/private live aliases remain unchanged; no unsafe Sync, producer/source/cut or guard relaxation. Retry compilation before Native8GiB execution.
+- [x] **ADDRESSED / ORIGINAL CUSTODY** — known_report_controller validates bounded prepared actual Call aliases and exact startup-intent Arc identity, retaining private Ready aliases/actual Node, no constructor from IDs/history. persist/retry invoke only record_mailbox_host_known_calls: complete ordered registry/current actual source/worker/root/cut guards before first choice, exact retained event/report/time/usage afterward, original joins and once settlement. Public Debug reveals no body/keys. No source Dispatch, worker reader, replacement deadline, spawned supervisor or accounting authority from result(). Earlier fixed unknown is still replayed by that original API; full conservative failure composition remains child2.
+- [x] **NO REGRESSION / FOCUSED CHECK** — Actual canonical cargo test --release --locked -j1 -p reasonbraid-node --lib original_mailbox_report_controller_retains_choice_and_retries_only_persistence --no-run has exit code 0; guarded build-fixed-_bzrb939 full log/native receipt consumed, release2m11s. Actual executable derived from that Cargo log is regular/root-contained/same-volume; --list finds exactly one full selected name. Fresh Native admission8.16GiB/pressure1, exact built --ignored --nocapture --test-threads=1 control exits0: native-built-tq55szus/full log/receipt consumed,1 passed/369 filtered/14.27s. Distinct compact-input case drives retained startup/two Calls/Dispatch/source/worker through actual SQL and native reader cancellation, source0/source0/full65536/worker0/all root joins. Controlled settlement INSERT abort preserves Dispatched2 transitions/no report/no settlement/unchanged full root; persist failure pointer stable. Explicit retry blocked on real BEGIN IMMEDIATE survives observer loss and resumes Offline, first Intent.matches_saved exact, one settlement/cached success/original unknown-entry exact replay; producer results and one VM/two provider attempts unchanged. Common assertions retain2/2/2 known accounting/wall unknown/original hold/maxima/cut/closed-root first failure/no third allocation. No RAM stop or native failure occurred in this slice; initial admission/compiler failures above are not runtime proofs. Source-premise549 and positional913/fmt checks exit0, workers107/R1497 and50/R1455 unchanged. No full qualification or current/older EOF P1 closure.
+- [x] **LOCKSTEP / COMMIT BOUNDARY** — Update messages book with constructor/persist/result/retry examples, bounded actual provenance/current versus first-choice semantics, producer/storage separation, historical DATA limits and pending unknown/worker/qualification. Tree/index/MEM advance pending child2 only after this normal COMMIT/full log/native result/brief0/untracked/empty porcelain; source review1499 becomes1500 for two added/nine changed Rust inputs, no instrument/SDK/pin/protocol/schema/guard changes. Prior clean93826ffe/CLEANUP0020 all27 normal gates0/126s/full log/native0/brief0/untracked consumed before ownership. Generated logs/book views remain ignored/root-derived/same-volume, installed toolchains/native OS read-only necessary inputs only; no cross-repo write, broad verification/history pivot or push.

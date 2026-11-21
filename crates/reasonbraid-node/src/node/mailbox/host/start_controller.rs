@@ -6,7 +6,9 @@ use std::sync::Arc;
 mod retained;
 use retained::Retained;
 mod call_controller;
-pub use call_controller::{MailboxHostCallController, ReadyMailboxHostCall};
+pub use call_controller::{
+    MailboxHostCallController, MailboxHostReportController, ReadyMailboxHostCall,
+};
 
 /// One real intent and its once-only startup future. Canceling a borrowed start
 /// observer preserves the future here; it never re-enters a claimed factory.

@@ -39118,9 +39118,10 @@ silently promoted.
                             Native pass. Canonical record below, COMMIT pending.
                         - ID: `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2`
                           Status: `active`
-                          Plan: verified current Native control/cause-capture
-                            child1; unresolved earlier failure reproduction child2
-                            remains P1 before moving to nullable/cut siblings.
+                          Plan: current Native control/cause-capture child1 and
+                            current-Main retry child2.1 pass. Earlier causes stay
+                            P1 before affected qualification; product-first rule24
+                            resumes nullable/cut implementation after commit.
                           - ID: `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.1`
                             Status: `done`
                             Owner: REASONBRAID-REPAIR-1478; parent owned before
@@ -39135,9 +39136,22 @@ silently promoted.
                             Commit: REASONBRAID-REPAIR-1478; exact revision via Git.
                           - ID: `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2`
                             Status: `pending`
-                            Owner: repo-local engineering/P1; next actual work
-                              after child1 normal COMMIT/clean. Prior causes
-                              discarded/unavailable; no retrospective diagnosis.
+                            - ID: `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2.1`
+                              Status: `done`
+                              Owner: REASONBRAID-REPAIR-1479 before launch; retry
+                                current committed Main and selected Native control
+                                after director try-again/fresh12.669479GiB/pressure1.
+                              Scope: one guarded normal-entry reproduction with
+                                current bounded worker/Rust causes; no cut/profile
+                                change, no historical attribution from a pass.
+                              Verification: current Main Native1passed/29.56s,
+                                build3m02s/guard completed child_exit0; all original
+                                joins/closed keys/once aggregate/Offline replay.
+                              Commit: REASONBRAID-REPAIR-1479; exact via Git.
+                            Owner: repo-local engineering/P1; resume when an
+                              attributable failure recurs, and revisit before
+                              affected multi-Call runtime qualification. Prior
+                              causes unavailable; no retrospective diagnosis.
                             Reproduce: same selected Native refusal control with
                               current private worker capture and bounded Rust
                               cause/cut observations, fresh>=8GiB/one worker/guard.
@@ -39150,9 +39164,14 @@ silently promoted.
                               Do not infer timing from later4.041s remaining/pass.
                               If not reproduced, retain this P1 and scoped hold
                               before affected multi-Call runtime qualification;
-                              no full/stability/unknown-cause closure. Warm retry
-                              refused5.766388GiB before spawn; new quiet window
-                              needed for Native>=8GiB.
+                              no full/stability/unknown-cause closure. R1479's
+                              current Main retry passes with final1744ms DATA;
+                              neither earlier cause recurs. Do not repeat unchanged
+                              passes as an unbounded verification campaign.
+                              Rule24 returns product work to nullable/cut siblings;
+                              scheduled P1 investigation remains before affected
+                              qualification, with current private causes retained
+                              on any new failure. Fresh8GiB for any Native job.
                           Owner: repo-local engineering/P1; REASONBRAID-REPAIR-1478
                             before retry. Cleanceccbb01, normal27 checks0/293s,
                             SELF127/PROJECT99/full log consumed/brief0/untracked.
@@ -46484,7 +46503,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | R1478 current six-list Native control passes and private cause capture is tested, but two earlier failures remain unattributed/P1. One warm unchanged-input reproduction refused5.766388GiB before spawn; fresh8GiB/quiet window needed. Preserve scoped qualification hold, no stability/unknown-cause closure. |
+| 1 | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.2` | `pending` | R1479 current-Main six-list Native passes1/29.56s. Resume planned nullable usage under rule24 after normal COMMIT/clean; P1 earlier causes stay scheduled before affected qualification, no stability or cause closure. |
+| 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | P1 earlier EOF/final-current failures did not recur in the current-Main retry. Retain bounded capture; attribute any recurrence and revisit before affected multi-Call runtime qualification. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -46495,6 +46515,14 @@ silently promoted.
 | 8 | `PEER-COLLAB.1` | `done` | ✅ REPAIR-0678 — the census: the channel carries the conversation inside one tenant; no real agent can use it yet |
 
 ## Decisions
+
+- `2026-11-21` R1479: current-Main Native retry passes after the director's
+  quiet-window retry. Neither earlier failure recurs, so their discarded causes
+  remain open/P1 and cannot be retrospectively classified. Apply director24 and
+  the existing scoped-qualification principle: continue planned product slices
+  after the clean commit, retain the P1 before affected runtime qualification,
+  and capture/repair any recurrence. Repeating unchanged passes indefinitely
+  would not recover old causes; no stability or unknown-cause closure is granted.
 
 - `2026-11-06` R1266: director delegates engineering decisions. Current
   incident disposition and source-publication/affected-production distinction:
@@ -46946,6 +46974,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-1479` (`PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2.1`): current committed Main and six-list Native pass1/29.56s; earlier causes remain P1 before affected qualification, next planned nullable product slice after clean commit.
 
 - `REASONBRAID-REPAIR-1478` (`PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.1`): original six-list Native1passes and final private bounded failure-capture7controls pass; final Main Native and two earlier causes remain open/P1 child2 after warm reproduction RAM refusal, exact revision via Git.
 
@@ -86792,3 +86822,15 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 - [x] **RAM / CLAIM LIMITS** — Three actual guarded Native admissions11.657288/9.853439/12.898590GiB, each one build worker/test thread. Host samples160/168/150, minimum available9.774612/4.130234/3.983932GiB, maximum used59.272448/82.790693/83.400281%, pressure1 throughout/no rising90 intervention. These are total-host observations and timings, never process peaks/benchmarks. Final warm attempt5.766388GiB refuses before creating a child/output receipt. Current proof and unresolved failures stay separate; no new intensive job until fresh admission. No generated diagnostic/log/proof is tracked.
 - Staged review P1 owned before repair: new diagnostic writer opens the private path derived from Path.cwd but does not yet compare that named descriptor to the actual process cwd. A replaced/misreported private worker path could receive another worker's diagnostic. Bind dev/inode to os.stat('.') before exclusive creation, and add an actual-entrypoint mismatched-cwd adversarial control. This is required hardening of the current capture, no source/credential authority or broader maintenance. The final Native pass predates this late capture-only guard; do not claim it qualifies the new writer version. Focused entrypoint control must pass; current Native rerun remains P1 child2/resource-blocked.
 - [x] **CAPTURE IDENTITY DEFECT / VERIFIED FIX** — Selected python3 -B scripts/project_env.py python3 -B scripts/run_python_tests.py discover -s scripts/tests -p test_harness_mailbox_worker.py -k mismatched has exit code 1/Ran 1 test in 0.284s/FAILED: actual original startup and null-stdio child writes diagnostic into another private worker path returned by the controlled cwd seam. Full cwd-identity-red.log consumed. Compare actual os.stat('.') device/inode with the held named directory descriptor before exclusive creation; no source/credential/cut change. Final python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_harness_mailbox_worker.py has exit code 0; actual Ran 7 tests in 3.206s / OK, full failure-capture-final.log consumed. Actual-entrypoint mismatch now creates no file in either worker directory, retains original failure/status/cleanup; all prior6 controls still pass. This final guard is after the third Native pass; no claim that the prior pass qualifies this last Main revision. P1 child2 owns the next current-input Native reproduction and both unresolved older failures.
+
+
+## Change record — PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2.1
+
+- Change record: 2026-11-21 | REASONBRAID-REPAIR-1479 | Verify the current fixed Main through the original six-list Native control
+- Behavior: Current committed Main at a91b89c0, including the actual-directory identity guard, now passes the real two-Call original Native consumer-refusal/valid aggregate/Offline replay control. No runtime/test/source-review input changes in this slice.
+- Limits: One selected current-input pass, not full qualification or stability. Neither earlier worker EOF nor final-current failure recurs; their discarded causes remain unavailable/open P1 parent2. The current final1744ms value is DATA, not a margin guarantee or cause diagnosis. Full9 and affected runtime qualification remain later.
+- Documentation: current
+- [x] **ADDRESSED / CURRENT INPUTS** — python3 -B scripts/project_env.py cargo test --release --locked -j1 -p reasonbraid-node --lib original_mailbox_node_ordered_consumer_refusals_preserve_the_first_choice -- --ignored --nocapture --test-threads=1 has exit code 0. Actual release build3m02s; test result: ok. 1 passed; 0 failed; 356 filtered out;29.56s. Complete bank.log and guarded actual receipt completed/child_exit0 consumed/reaped under target/mailbox-registry-native-r1479/current-main-t49rzueu/,09:18:46Z to09:22:20Z. All six exact refusals/unchanged original phase/attempt/root/no report/settlement/first failure then full65536 answer/source0/source0/worker0/VM/reader/root joins/closed keys, calls2/input2/output2/wall unknown once settlement/slot release/immutable hold/maxima/cut and Offline replay pass. Retained original fixture target/mailbox-native-ready/prepared-01a1fd69-7bc4-7241-985c-fda10ceec984.
+- [x] **NO REGRESSION / FOCUSED** — The same selected Native command has exit code 0 and exercises the valid original aggregate after all six refused calls. Original current-cut DATA for empty/over-capacity/missing/duplicate/reversed/foreign/final check are2060/2057/2054/1902/1751/1748/1744ms. No error branch fires; this does not explain an old discarded cause. All source inputs stay unchanged throughout; no budget/profile/cut/guard/SDK/pin/public activation/protocol/schema change.
+- [x] **RAM / CUSTODY** — Initial fresh observation12.669479GiB, actual admission12.635147GiB/pressure1. One build worker/test thread with existing rising-above90 guard. Actual211 total-host samples/minimum available3.000015GiB/maximum used87.499936%, pressure1 or2; no above90 trend stop/intervention. Host observations are not process peaks/benchmarks. Actual direct guarded child_exit0 consumed; quiet window released immediately after completion. All outputs/cache/temp remain ignored/root-derived/same-volume; other repositories read-only/submodules opaque.
+- [x] **ROUTING / LOCKSTEP** — Earlier two failures remain owned P1 parent2 before affected multi-Call runtime qualification and any recurrence receives immediate attribution/repair. Current-Main proof gap is closed by this selected actual run, not by inherited evidence. Under director24 continue planned nullable usage and cut product slices after normal COMMIT/brief0/clean rather than repeat unchanged passing inputs indefinitely; no broader qualification or cause closure. Book/task/index/MEMORY distinguish current pass from unresolved old causes. R1478 normal27 checks0/305s, full log consumed, brief0/untracked/clean before this leaf. No source-review marker renewal because all runtime sources remain byte-exact.

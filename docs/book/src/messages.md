@@ -1958,11 +1958,14 @@ Two earlier attempts remain an open P1 under child3.2.2.1.2.2: worker EOF before
 the list helper, then a separate final-current recheck refusal after worker0 and
 all six list assertions. Their underlying causes were discarded or hidden by a
 generic error display. A later passing run with 4.041 seconds remaining at its
-final check does not explain them or establish stability. The next warm
-reproduction was refused before spawn at 5.77 GiB (8 GiB required). Retain the
-scoped gate before affected multi-Call runtime qualification. Nullable usage,
-cutoff refusal, first-choice/fault/cancel/retry and full9 remain separately
-owned; earlier Native results retain their recorded source scopes.
+final check does not explain them or establish stability. R1479 then passed a
+current-Main retry, including the final private-directory guard, in 29.56 seconds.
+Its final current check had 1.744 seconds remaining;
+neither older failure recurred. These values do not diagnose the old causes.
+Retain their P1 and scoped gate before affected multi-Call runtime qualification.
+Product work continues with the separately owned nullable usage, cutoff refusal
+and first-choice/fault/cancel/retry slices; full9 remains later. Earlier Native
+results retain their recorded source scopes.
 
 #### Inspect a fixed-worker failure
 
@@ -1989,11 +1992,10 @@ record supplies no source use, completion, accounting or cleanup authority, and
 cannot recover an older discarded cause. Seven actual-entrypoint controls verify
 private bounded capture, sanitization, success/no capture, outside-directory
 refusal, matching actual directory identity, unchanged canary/failure status and
-closed descriptors. This final directory guard was added after the selected
-Native pass; its entrypoint controls pass, while the next whole-main Native
-run remains P1. The original
-Rust control also retains bounded error-chain and remaining-cut observations;
-those values cannot renew a cutoff or supply a receipt.
+closed descriptors. The final directory guard also participates in R1479's
+current-Main selected Native pass. That pass does not close either older failure.
+The original Rust control retains bounded error-chain and remaining-cut
+observations; those values cannot renew a cutoff or supply a receipt.
 
 ### Start through the original Node
 

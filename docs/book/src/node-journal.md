@@ -581,11 +581,13 @@ same correct list settles once and replays Offline. Two earlier worker-EOF and
 final-current failures remain unattributed/P1 under child3.2.2.1.2.2; a later
 pass does not establish stability or close their causes. New private bounded
 fixed-worker type/location diagnostics and Rust cause/cut observations support
-the next attributable reproduction, currently RAM-blocked before spawn. A final
-capture-only directory-identity guard has seven passing entrypoint controls;
-that last Main revision still awaits its current-input Native run. No full
-qualification is claimed. Nullable usage/cutoff refusal and first-choice/fault/
-cancel/retry remain children3.2.2/3.2.3. See [the complete owner contract](messages.md#retain-a-known-ordered-host-outcome).
+any attributable recurrence. The final capture-only directory-identity guard
+has seven passing entrypoint controls and now participates in R1479's selected
+current-Main Native pass (one test in 29.56 seconds). Neither older failure recurred; their P1 remains
+before affected runtime qualification. Product work resumes the separately owned
+nullable/cut slices, with no stability/full qualification claim. Nullable usage,
+cutoff refusal and first-choice/fault/cancel/retry remain children3.2.2/3.2.3.
+See [the complete owner contract](messages.md#retain-a-known-ordered-host-outcome).
 
 Each root exposes `held` and `charged`. Their checked sum is the effective
 resource burden used by new admission and current paid-boundary checks:

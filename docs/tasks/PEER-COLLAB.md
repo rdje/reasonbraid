@@ -42612,7 +42612,49 @@ silently promoted.
               reviews unchanged. Parent closes only selected single-Call scope.
             Commit: REASONBRAID-REPAIR-1470 (this slice).
       - ID: `PEER-COLLAB.4.4.7`
-        Status: `pending`
+        Status: `active`
+        Owner: repo-local engineering; R1485 recovery after clean c876b55a,
+          normal27 hooks0/276s/full log/brief0/untracked. No runtime activation.
+        Children: independent writer1, preserved8 publication2, coherent9/8
+          server/node integration3, operator opt-in and old-node waiting4.
+        - ID: `PEER-COLLAB.4.4.7.1`
+          Status: `done`
+          Verification: actual CLI/HTTP seven controls exit0/19.798s; original
+            give-up red control exit1/0.785s, final independence/self-test0.
+            No actual server/PG/old-writer/rollback or renewed G8 qualification.
+          Commit: REASONBRAID-REPAIR-1485; exact revision via Git.
+          Owner: REASONBRAID-REPAIR-1485 before source/test changes.
+          Goal: advance independent Python writer to published8; save exact
+            receipt version before HTTP, replay original7/8 only within both
+            client/advertised windows, retain unknown provenance without relabel.
+            Server-known receipt acknowledgement precedes resend/context checks.
+          Owned defect: report() gives up with an ephemeral entry, never saving
+            its event before HTTP; response loss cannot replay the original id.
+            Reproduce with a refused/lost give-up events response then restart.
+            Impact: required historical drain/recovery lacks original custody.
+            Fix the directly affected durable report path and ambiguous recovery
+            reuse here; no unrelated identity/path/transport cleanup.
+          Check: focused actual CLI/loopback HTTP controls for current8,
+            saved7/8 exact replay, unknown/out-of-window retention, known ACK
+            and frozen give-up recovery; existing independence/self-test gate.
+          Constraints: independent node follows published book/schemas only,
+            stdlib/OpenSSL; no Rust implementation-derived fields, usage guesses,
+            automatic old-context migration, mailbox dispatch or9 activation.
+        - ID: `PEER-COLLAB.4.4.7.2`
+          Status: `pending`
+          Goal: preserve authored8 schema declarations/export recipe before
+            current version moves, strict unchanged8 vocabulary and source-only
+            generation; focused old-reader controls, no generated JSON tracking.
+        - ID: `PEER-COLLAB.4.4.7.3`
+          Status: `pending`
+          Goal: decompose coherent authenticated9/8 server/Rust-node integration
+            after writer/publication preparation; current mailbox entry remains
+            explicit until actual prerequisites and version guards are complete.
+        - ID: `PEER-COLLAB.4.4.7.4`
+          Status: `pending`
+          Goal: protected operator opt-in/current examples and focused8-node
+            messages-waiting/drain controls; no silent downgrade/new fields to8.
+            Actual rollout/rollback/full qualification remain9 and older P1 gates.
         Goal: independent node8 preparation/drain old receipts, freeze8 and
           coherent channel9/8 server/Rust-node/operator integration, no new fields
           or mailbox commands to8, old-node messages stay waiting.
@@ -46592,7 +46634,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.7` | `pending` | R1484 ordered first-choice/fault/cancel/retry Native1 passes both fixtures/29.92s. Recover and decompose independent node8 preparation/drain and coherent9/8 integration before code. Selected multi-Call proofs implemented; older unknown P1 retains affected qualification hold, service8/full9 later. |
+| 1 | `PEER-COLLAB.4.4.7.2` | `pending` | R1485 independent8/durable exact receipt replay has seven CLI/HTTP controls passing; original give-up persistence defect fixed. Preserve authored8 schema/export and strict old vocabulary before coherent9/8 integration3. Server public8/7 unchanged; older P1/actual old-writer/full9 qualification remain separate. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | P1 earlier EOF/final-current failures did not recur in the current-Main retry. Retain bounded capture; attribute any recurrence and revisit before affected multi-Call runtime qualification. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -47063,6 +47105,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-1485` (`PEER-COLLAB.4.4.7.1`): independent writer8 saves original report context before HTTP, exact saved7/8 replay/window refusal, unknown retention/server-known ACK. Fix ephemeral give-up and frozen ambiguous recovery; seven actual CLI/HTTP controls0, independence0. Preserved8 schema2 next, no server9 activation.
 
 - `REASONBRAID-REPAIR-1484` (`PEER-COLLAB.4.4.6.4.2.3.2.3.2.3`): selected Native1passes/two fixtures/29.92s; current unknown wins, real known-write rollback/canceled retry preserves first intent, exact Offline replay and once nullable accounting/all original joins. Independent node8 preparation/drain integration7 next; old P1/full9 remain separate.
 
@@ -87016,3 +87060,15 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 - [x] **VERIFIED / SELECTED NATIVE** — Canonical launcher cargo test --release --locked -j1 -p reasonbraid-node --lib original_mailbox_node_ordered_first_choices_survive_faults_and_retry -- --ignored --nocapture --test-threads=1 has exit code 0: release build2m04s, actual1passed/0failed/360filtered/29.92s, two original fixtures sequentially. Guarded native-7udkuk1y receipt reason completed/child_exit0,11:04:12Z->11:06:50Z; entire bank.log/actual receipt consumed/reaped. Actual current unknown-first stays exact through known before expiry and cleanup/Offline, full holds+slot/zero charge/zero settlement. Actual nullable known-first reaches real settlement ABORT Storage failure after original root joins, exact atomic rollback/TerminalClaimed/first event+report+time/full holds; real SQLite-blocked retry future is canceled, then unknown entry while Offline persists that exact known. Calls2 charged/slot released once, token/wall holds full, all source/worker/VM/root joins and closed keys, original hold/maxima/cut and exact known+unknown replay pass. No source edits after this run.
 - [x] **NO REGRESSION / SCOPE** — Same selected control verifies both terminal choices and the complete current two-source/worker path. cargo fmt --all -- --check has exit code 0/empty format-final.log; guest534 reviewR1484 and production preparation107/R1478/consumer50/R1455 static checks0. Exactly four owned Rust test inputs change. Generalized cfg-test retry helper retains actual singleton caller; no production Rust/Python/TLS fixture/profile/deadline/budget/pin/SDK/protocol/schema/public activation change. Prior positive/registry/nullable/cut controls retain their recorded scopes, with full9 later. No old unknown cause is closed by this pass.
 - [x] **RAM / CUSTODY / LOCKSTEP** — Admission11.453842GiB/pressure1,155 total-host samples/minimum9.126633GiB/maximum used61.972364%, pressure1 throughout; no rising90 stop/intervention. One intensive job/j1/testthreads1, both original fixtures drain sequentially, actual guard and test status consumed. Observations/timing are not process peaks/benchmarks. Quiet window released after completion. Book/task/index/MEMORY advance to independent node8 preparation/drain integration7 after normal COMMIT/brief0/clean; recover interfaces and decompose before code, no activation before prerequisites. Selected multi-Call implementation/proofs complete, but broader parents retain older P1/qualification scope. Current outputs/source comparison/RAM/logs ignored/root-derived/same-volume; other repos read-only/submodules opaque. Full9/publication and secondary maintenance remain deferred.
+
+
+## Change record — PEER-COLLAB.4.4.7.1
+
+- Change record: 2026-11-21 | REASONBRAID-REPAIR-1485 | Prepare the independent channel8 writer with durable original receipt replay
+- Behavior: Independent stdlib/OpenSSL node now enrolls/handshakes and emits new reports at published8. Save report delivery context with actual event/operation/payload before HTTP; replay explicit saved7/8 unchanged only within local and advertised peer windows, no range permits current8 only. Unknown/out-of-window context refuses before events HTTP/new work and remains pending; matching server-known original pair acknowledges before context lookup. Wrong-version receipt leaves original pending. Give-ups now save before HTTP and settle once; ambiguous recovery reuses original operation and freezes its first report across failed sends instead of replacing it on each reconnect. No provider/usage measurement is invented; fixed answers still omit usage.
+- Limits: Seven focused actual CLI/loopback HTTP controls, generated local OpenSSL test keys and seeded historical entries, not authenticated server/PostgreSQL accounting, actual original old-writer upgrade/rollback/full qualification or renewed G8. Current server/Rust8/7, SDK1/mailbox prepared9 production route unchanged. No real node/state migration is performed. Older unversioned reports require original compatible writer/drain before upgrade, never payload/timestamp-derived context. Full9 and older P1 qualification holds remain separate.
+- Documentation: current
+- [x] **ROOT CAUSE / OWNED DEFECT** — After clean c876b55a/R1484/27hooks0/276s/full log/brief0/untracked, recover published protocol/channel8/report/receipt schemas, independent program and current integration fixture/recovery assertions, accepted mailbox design1023–1097/roadmap10.6–10.7,11.1–11.4,17.6–17.7. Existing report() builds only an ephemeral give-up entry; failed HTTP leaves no original event in operations, so restart cannot replay it. New actual CLI/controlled503 give-up control has exit code 1, Ran1test/0.785s/1failure: expected one saved pending operation, observed0. This directly blocks the required receipt-drain/recovery path, so fix within owned7.1, not an unrelated maintenance pivot. Discovery/reproduction/impact/repair scheduled before code in this leaf.
+- [x] **ADDRESSED / FOCUSED CHECK** — python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_independent_node.py has exit code 0: Ran7tests/19.798s/OK at ignored target/independent-node-controls-final-r1485.log, complete output consumed. Prior current-source direct seven controls0/9.259s. Actual child entrypoint, enrollment/handshake8 and OpenSSL signing execute; controlled peer snapshots original pending JSON at events HTTP. New8 answer/give-up context, exact original saved7/8 body/event/operation, unknown/retired6/future9/peer-excluded/no-range saved7 retention, matching known pair without resend, wrong-version receipt and failed give-up/ambiguous original event replay all pass. Deduplicated accepted=false receipt remains valid when context matches and no refusal, as published. All owned CLI children and loopback server threads terminate/join; fixture stores remain repository-derived/same-volume and are retired by their own context manager.
+- [x] **NO REGRESSION / INDEPENDENCE** — python3 -B scripts/project_env.py python3 -B scripts/check_independent_node.py has exit code 0 on final source: stdlib imports only/no Rust source paths/every sending function names published source, existing nine cached-decision/rotation self-controls pass. Existing recovery diagnostic given up, retry_requires_authorization is preserved. No Rust/core/server/schema/SDK/pin/profile/cut/action or ordinary mailbox activation change. Actual PG/old binaries/rollback remain the later named verification scope; no broad collection run or historical G8 renewal is implied.
+- [x] **LOCKSTEP / NEXT** — Protocol/node-channel book now states independent8 and its scoped evidence, conservative omitted usage, exact saved context/refusal/recovery and original-writer prerequisite; node-journal gives read-only body/key-free pending-count example and upgrade/blocking procedure for the independent JSON state. Task/index/MEMORY advance to7.2 preserved authored8 declarations/export recipe and strict vocabulary before version9 integration3, only after normal COMMIT/brief0/clean. README commands/objective/layout and LIVE_STATUS qualification unchanged. No generated outputs or fixture keys/state/logs are tracked; other repositories remain read-only/submodules opaque. No current memory/quiet-window blocker.

@@ -45,7 +45,10 @@ version it came in, so a server can be upgraded before its clients and nodes.
   no `key_secret`; unversioned enrollment remains retired5. Advance remaining6
   nodes to7 before moving a7 server to8, then upgrade the server before8 nodes.
   The Rust worker now speaks8 and replays saved7 receipts; the independent
-  Python node stays7 and remains supported. Publication and selected worker/HTTP-
+  Python node now prepares8 with original saved-context replay; drain its older
+  unversioned pending reports with the retained original7 writer before upgrade.
+  Its selected CLI/HTTP checks pass; this does not renew historical G8 or qualify
+  an actual server rollout. Publication and selected worker/HTTP-
   stub controls pass; real server/window/accounting qualification remains pending
   before live use. See [the node channel](node-channel.md#versions-and-compatibility).
 

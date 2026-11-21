@@ -912,6 +912,45 @@ and replays saved7 receipts. Any pending6 receipts must drain with their origina
 compatible writer before moving that writer to8; they cannot be upgraded by
 editing their context. SDK1 is unchanged.
 
+### Upgrade the independent Python writer
+
+The independent Python node uses its own `state.json` under `--state-dir`; it is
+not a Rust SQLite journal and `rb-journal` does not inspect it. New8 report entries
+save explicit delivery context. Older pending entries without that field stay
+unknown; their body or the newly installed writer cannot identify their version.
+
+While the server still serves8/7, quiesce new work and retain the original7
+writer and a recoverable state-directory backup. Let that writer deliver its
+already-started reports, stop it and inspect its actual state again. For example,
+this read-only count prints no report bodies, certificate or key material:
+
+```bash
+python3 -B - .project-data/independent-node/state.json <<'PY'
+import json
+import sys
+from pathlib import Path
+state = json.loads(Path(sys.argv[1]).read_text())
+pending = [entry for entry in state.get("operations", {}).values()
+           if entry.get("state") == "pending"]
+print("Pending operations:", len(pending))
+print("Pending reports:", sum(bool(entry.get("payload")) for entry in pending))
+PY
+```
+
+Use the actual repository-relative state path. Resolve pending original work
+before replacing the writer or retiring7 at the server; a zero count is only a
+local observation, not server consumption proof. Preserve operation/event ids
+and payloads. Do not edit missing context into an old entry or run the older
+writer against a state directory that has begun producing8 reports.
+
+If an unversioned report remains after upgrade, the new writer refuses its send
+and retains it. Only an actual server-known pair can acknowledge it without
+resend. Restore the retained original compatible writer/state under the existing
+supported window, or keep the upgrade blocked for verified reconciliation.
+The focused [Python8 controls](node-channel.md#independent-python8-preparation)
+use seeded historical state and an HTTP fixture; actual old-writer recovery and
+rollback qualification remain in the post-feature batch.
+
 ## Terminal reports in one transaction
 
 The journal can now commit a known failure and its outgoing receipt together,

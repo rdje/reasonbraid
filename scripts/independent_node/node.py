@@ -47,8 +47,8 @@ import uuid
 from datetime import datetime
 from pathlib import Path
 
-# source: protocol.md, "The two protocols" — the node channel is at version 7.
-CHANNEL_VERSION = 7
+# source: protocol.md, "The two protocols" — the node channel is at version 8.
+CHANNEL_VERSION = 8
 # source: node-channel.md, "Authentication", step 5 — a node heartbeats every ~15 s.
 HEARTBEAT_SECONDS = 15
 # source: node-channel.md, "Cached decisions" — a cached allow stands for at most
@@ -148,6 +148,7 @@ class Node:
         self.state.setdefault("operations", {})
         self.token = ""
         self.epoch = 0
+        self.serves = None
         self.last_heartbeat = 0.0
         self.reports = 0
         self.epochs: dict = {}
@@ -277,6 +278,16 @@ class Node:
         # source: handshake-response.schema.json — the lease: `fencing_token`
         # and `lease_epoch`, carried by every later events, ack, poll, heartbeat.
         self.token, self.epoch = answer["fencing_token"], answer["lease_epoch"]
+        # source: node-channel.md, "Rust worker8 and saved receipts" —
+        # saved receipts need both the local and the advertised peer window.
+        self.serves = answer.get("serves")
+        if self.serves is not None:
+            if (not isinstance(self.serves, dict)
+                    or type(self.serves.get("min")) is not int
+                    or type(self.serves.get("max")) is not int
+                    or not 0 <= self.serves["min"] <= CHANNEL_VERSION
+                    <= self.serves["max"] <= 4294967295):
+                raise Refused("handshake returned an invalid supported-version range")
         # source: node-channel.md, "Cached decisions" — the node adopts the map
         # wholesale: a tenant the response does not name is dropped.
         self.epochs = dict(answer["revocation_epochs"])
@@ -315,11 +326,13 @@ class Node:
             # `retry_requires_authorization`, naming the attempt
             # (work-report.schema.json, `work_dead_lettered.attempt_id`).
             entry = operations[op]
+            if entry.get("payload"):
+                # A terminal report already exists. Replay its first event below,
+                # never replace it with another give-up on each reconnect.
+                continue
             self.report({"kind": "work_dead_lettered", "command_id": entry["command_id"],
                          "reason": "retry_requires_authorization",
-                         "attempt_id": entry["attempt_id"]})
-            self.settled(op, "its attempt's outcome is unknown: given up, "
-                             "retry_requires_authorization")
+                         "attempt_id": entry["attempt_id"]}, operation=op)
         for op, entry in operations.items():
             if entry["state"] == "pending" and entry.get("payload"):
                 # A report sent or about to be when the node stopped, and no receipt
@@ -368,24 +381,50 @@ class Node:
         self.state["cursor"] = max(self.state["cursor"], cursor)
         self.save()
 
-    def report(self, payload: dict) -> dict:
-        """Send a report that needs no recovery (a give-up decided now)."""
-        op = f"op_{uuid.uuid4()}"
-        entry = {"command_id": payload["command_id"], "state": "pending", "attempt": "none",
-                 "event_id": f"evt_{uuid.uuid4()}", "payload": payload}
-        return self.send(op, entry)
+    def report(self, payload: dict, operation: str | None = None) -> dict:
+        """Save a give-up before HTTP, including one for an original ambiguous
+        operation. source: node-channel.md, "Reconnect and cursor resume" —
+        recovery re-emits the original durable event without repeating work."""
+        op = operation or f"op_{uuid.uuid4()}"
+        entry = self.state["operations"].setdefault(op, {
+            "command_id": payload["command_id"], "state": "pending", "attempt": "none"})
+        entry.update(event_id=f"evt_{uuid.uuid4()}", payload=payload,
+                     channel_version=CHANNEL_VERSION)
+        self.save()
+        receipt = self.send(op, entry)
+        how = ("its attempt's outcome is unknown: given up, retry_requires_authorization"
+               if operation is not None else "its original give-up report was accepted")
+        self.settled(op, how)
+        return receipt
 
     def send(self, op: str, entry: dict) -> dict:
         """Send a work report in an event. source: node-channel.md, "The work a
         node is handed, and what it reports"; events-request.schema.json (the
         node's own `event_id` and `operation_id`), work-report.schema.json, and
         events-receipt.schema.json (`accepted`, `refused`)."""
+        # source: node-journal.md, "Event identity and delivery context" — an
+        # unknown saved context stays unknown; drain with its original writer
+        # before upgrading. No payload/timestamp/current version can backfill it.
+        version = entry.get("channel_version")
+        if type(version) is not int:
+            raise Refused("pending report has unknown channel context; retain it and drain "
+                          "with its original compatible writer before upgrading")
+        local = version in (CHANNEL_VERSION - 1, CHANNEL_VERSION)
+        peer = (version == CHANNEL_VERSION if self.serves is None
+                else self.serves["min"] <= version <= self.serves["max"])
+        if not local or not peer:
+            raise Refused(f"pending report channel {version} is outside the supported window")
         payload = entry["payload"]
         receipt = post(self.server, "/v1/nodes/events", self.leased({
+            "channel_version": version,
             "event_id": entry["event_id"],
             "operation_id": op,
             "payload": payload,
         }))
+        if (type(receipt.get("channel_version")) is not int
+                or receipt["channel_version"] != version
+                or type(receipt.get("accepted")) is not bool):
+            raise Refused("report receipt does not match the original channel context")
         if receipt.get("refused"):
             raise Refused(f"the {payload['kind']} report for {payload['command_id']} was refused: "
                           f"{receipt['refused']}")
@@ -426,7 +465,6 @@ class Node:
         if reason is not None:
             # source: work-report.schema.json, `work_dead_lettered`.
             self.report({"kind": "work_dead_lettered", "command_id": command_id, "reason": reason})
-            self.reports += 1
             log(f"gave up {command_id}: {reason}")
         else:
             # The attempt is journaled as dispatched BEFORE the answer exists, so
@@ -443,6 +481,7 @@ class Node:
             # no provider and measures nothing, so it sends no `usage`, which the
             # server charges at the reserved amount (node-channel.md).
             entry.update(attempt="completed", event_id=f"evt_{uuid.uuid4()}",
+                         channel_version=CHANNEL_VERSION,
                          payload={"kind": "work_result", "command_id": command_id,
                                   "content": answer, "attempt_id": entry["attempt_id"]})
             self.save()
@@ -451,7 +490,8 @@ class Node:
             entry["state"] = "done"
             self.reports += 1
             log(f"answered {command_id} ({payload['kind']})")
-        self.state["reported"].append(command_id)
+        if command_id not in self.state["reported"]:
+            self.state["reported"].append(command_id)
         self.save()
         self.ack(command["cursor"])
 

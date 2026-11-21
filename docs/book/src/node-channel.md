@@ -75,7 +75,8 @@ Versions6 and5 remain historical contracts outside the served window.
 
 Before moving an existing7 server to8, advance any remaining6 nodes to7 during
 that existing window. Then upgrade the server before8 nodes. The Rust worker now speaks8; the
-independent Python node stays7 and is supported by8. An8 node cannot talk to
+independent Python node now also prepares8; drain its original7 pending reports
+before upgrading it, as described below. An8 node cannot talk to
 a7 server. The Rust upgrade does not enable the real host issuer or a new
 provider route. Native rollout qualification remains required before live use.
 
@@ -708,11 +709,53 @@ host receipt API can now use a compatible publisher, but trusted host admission,
 producer cleanup and conservation remain separate gates. See
 `docs/decisions/2026-10-26_rust-worker-8-counted-reports.md`.
 
+### Independent Python8 preparation
+
+`scripts/independent_node/node.py` now enrolls, handshakes, polls and creates new
+reports at8. It still answers with fixed text and calls no provider. Its success
+report omits `usage`, preserving unknown measured dimensions rather than
+inventing calls or tokens. This changes neither SDK1 nor the server's current8/7
+window, and does not add mailbox handling to this independent implementation.
+
+Before each report's first HTTP send, its `state.json` operation stores the
+original event id, payload and `channel_version`. Both an answer and a give-up
+use that saved context. On reconnect, explicit saved7 or8 reports keep their
+original version and content. Both the local8/7 window and the peer's advertised
+range must permit it; without an advertised range, only current8 can be sent.
+Unknown context and out-of-window versions stay pending and stop startup before
+new work. A mismatched receipt version also leaves the original report pending.
+An independently server-known operation/event pair can acknowledge it without
+resending or assigning missing context.
+
+Give-ups now survive response failure with the same stored event. If an
+ambiguous original attempt needs `retry_requires_authorization`, that terminal
+report is retained on its original operation; reconnect replays it rather than
+creating another report or rerunning work. The earlier implementation sent a
+give-up without saving it, losing that identity on a failed response.
+
+Run the focused actual CLI/loopback controls:
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py \
+  --run test_independent_node.py
+python3 -B scripts/project_env.py python3 -B scripts/check_independent_node.py
+```
+
+Seven controls pass, including original pending-state inspection at HTTP send,
+new8/explicit saved7/8, unknown and unavailable contexts, server-known recovery,
+wrong-version receipt and failed give-up replay. The independence gate still
+requires standard-library imports, published source references and the node's
+own nine controls. The HTTP peer is a controlled fixture; these checks do not
+qualify certificate authentication, PostgreSQL folds, actual historical writers,
+rollback or a live server rollout, and do not renew historical G8 evidence.
+Follow the [independent-state upgrade procedure](node-journal.md#upgrade-the-independent-python-writer)
+before replacing an older writer.
+
 ### Channel-7 known-failure receipts
 
 Channel7 reads the separate `WorkReportV7` vocabulary during the window.
 Current8 uses `WorkReportV8` and its independent calls dimension above; the
-Version7 nodes, including the independent Python node, retain this compatible
+Version7 nodes, including the retained previous independent Python writer, retain this compatible
 receipt shape. The server accepts
 `work_failed` as an accounting receipt for a known failure after dispatch, not
 as a contribution. The Rust worker now uses the atomic journal/supervisor

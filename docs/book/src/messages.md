@@ -1898,10 +1898,38 @@ input acknowledgement or server settlement.
 PEER-COLLAB.4.4.6.4.2.3.2.3.1 records the successful release build of the
 Node test binary and one selected usage test: known sums, independent unknowns,
 explicit zero, overflow after an unknown and empty refusal. This verifies type
-integration and arithmetic. Actual multi-Call Native composition3.2 remains
-pending, including original authority, cutoff refusal, accounting and retry.
-Full9 remains later. Earlier Native results retain their recorded source scope
-and do not qualify this changed Node implementation.
+integration and arithmetic. Child3.2.1 now also passes an actual pinned Native
+two-Call positive: the public CLI consumes a fixed function-call response, sends
+the matching tool result in a distinct second request and receives the full
+65,536-byte final answer. Both original source completions, final worker/VM and
+root joins precede one aggregate settlement. Two calls, two input tokens and two output tokens
+are charged; wall remains unknown and held, and the completed slot is released once. Full
+hold/per-Call history and cutoff remain unchanged; Offline replay preserves the
+first report and charge.
+
+The physical terminal factory derives its reader from the last actual Call in
+a nonempty, fully received sequence bounded by the original channel capacity.
+An incomplete slot refuses; the actual last Call supplies its original current
+cutoff. This fixes the earlier one-Call factory refusal without renewing any
+earlier source cutoff or accepting a supplied ordinal.
+
+With the pinned Native input environment described below, run the focused
+positive through the canonical launcher with one worker/thread:
+
+```bash
+python3 -B scripts/project_env.py cargo test --release --locked -j1 \
+  -p reasonbraid-node --lib \
+  original_mailbox_node_ordered_calls_settle_their_original_completions_once \
+  -- --ignored --nocapture --test-threads=1
+```
+
+Fresh host RAM admission is required before this build/VM test. The two-step
+TLS fixture has separate bounded response holds and validates actual captured
+request bytes and matching tool history/output. Its 16 transport controls and
+the original missing-Call/spent-claim guard also pass. These checks use synthetic
+loopback service data. Selected nullable usage, registry/cutoff refusals and
+first-choice/fault/cancel/retry composition remain children3.2.2/3.2.3; full9
+remains later. Earlier Native results retain their recorded source scopes.
 
 ### Start through the original Node
 
@@ -6549,8 +6577,10 @@ that sequence. The fixed coordinator uses these same publishers.
 The Node now has a bounded [all-original consumer entry](#retain-a-known-ordered-host-outcome)
 for known aggregation. Its single-Call entry still requires exactly one Call
 before a first known choice. Local flow/terminal DATA alone cannot establish
-known completion or release a reservation. Current Native multi-Call composition
-remains child3 after implementation, followed later by full9.
+known completion or release a reservation. The selected actual Native two-Call
+positive and aggregate settlement now pass under child3.2.1. Nullable usage,
+registry/cutoff refusal and fault/retry composition remain children3.2.2/3.2.3,
+followed later by full9.
 
 Seven aggregate controls extend the nine ordered-loop controls. They exercise
 the fixed coordinator with two and eight distinct Calls, a complete65,536-byte
@@ -7726,8 +7756,11 @@ with its private empty Python lookup retained. These use the generic physical
 two-pipe probe and establish no original worker receipt.
 
 The internal original Call stage derives a terminal reader from its actual
-serial worker channel, complete received Call and immutable first cutoff. It
-claims that direction before I/O, without accepting caller frames, a reader,
+serial worker channel and the last complete received Call. The sequence must
+be nonempty, fully received and bounded by the actual channel capacity. The
+last Call supplies its immutable original cutoff; an earlier accepted source
+cutoff is not renewed. The factory claims that direction before I/O, without
+accepting caller frames, an ordinal, a reader,
 source labels, exit status or replacement cutoff. The original Call retains
 the native job before caller waits; dropping its observer leaves the same
 job, received DATA and first error in custody. Another terminal receive or

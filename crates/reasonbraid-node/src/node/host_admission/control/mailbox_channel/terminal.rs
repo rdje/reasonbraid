@@ -176,8 +176,8 @@ impl MailboxChannel {
             .is_ok_and(|state| state.status.is_some() && state.child.is_none())
     }
     /// Claim the original worker direction before native I/O or caller waits.
-    /// This fixed first-Call coordinator has one terminal stream. Derive all
-    /// context from the actual received Call; no supplied bytes/clock/owner.
+    /// The ordered coordinator has one terminal stream. Derive its context from
+    /// the last actual received Call; no supplied bytes/clock/ordinal/owner.
     pub(in crate::node) fn prepare_terminal_read(
         &self,
     ) -> io::Result<Arc<MailboxWorkerTerminalRead>> {
@@ -194,18 +194,25 @@ impl MailboxChannel {
         state.terminal_attempted = true;
         let result = (|| {
             state.check()?;
-            if !state.clock_received || !state.execution_sent || state.call_payloads.len() != 1 {
+            if !state.clock_received
+                || !state.execution_sent
+                || state.call_payloads.is_empty()
+                || state.call_payloads.len() > state.channels.capacity()
+                || state.call_payloads.iter().any(Option::is_none)
+            {
                 return Err(io::Error::from(io::ErrorKind::WouldBlock));
             }
-            let actual = state.call_payloads[0]
-                .as_ref()
+            let actual = state
+                .call_payloads
+                .last()
+                .and_then(Option::as_ref)
                 .ok_or_else(|| io::Error::from(io::ErrorKind::WouldBlock))?;
             remaining(actual.cut)?;
             let call: MailboxStartupCallData = serde_json::from_slice(&actual.bytes)
                 .map_err(|_| refused("actual bounded worker Call required"))?;
             call.source_labels().map_err(io::Error::other)?;
-            if call.sequence() != 1 {
-                return Err(refused("actual first worker Call required"));
+            if call.sequence() != state.call_payloads.len() as u64 {
+                return Err(refused("actual last worker Call required"));
             }
             let inputs = state
                 .inputs

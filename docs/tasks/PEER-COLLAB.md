@@ -39072,7 +39072,39 @@ silently promoted.
                       actual type/unit evidence is recorded below; Native3.2
                       remains pending.
                   - ID: `PEER-COLLAB.4.4.6.4.2.3.2.3.2`
-                    Status: `pending`
+                    Status: `active`
+                    Plan: coherent two-original-Call positive first, then selected
+                      refusal/cut/nullable usage and first-choice/fault/retry slices.
+                    - ID: `PEER-COLLAB.4.4.6.4.2.3.2.3.2.1`
+                      Status: `done`
+                      Verification: R1476 actual Native two-Call positive1passed,
+                        missing-Call claim1passed, focused transport16passed.
+                      Commit: REASONBRAID-REPAIR-1476; exact revision via Git.
+                      Owner: repo-local engineering/P1; REASONBRAID-REPAIR-1476
+                        before fixture/source/test changes, clean93b4ff94,
+                        all27 normal checks0/128s/brief0/hooks active.
+                      Goal: fixed two-step synthetic TLS fixture using owned
+                        published Responses function-call recipe and actual pinned
+                        CLI follow-up; original Node start/two distinct Call slots,
+                        source0/source0/final worker0, all root joins and once
+                        aggregate known accounting with preserved hold history.
+                      Check: focused fixture transport controls then selected
+                        actual Native positive, fresh >=8GiB/pressure1, j1/
+                        testthreads1 and existing >90%-and-rising guard. Review
+                        exact owned source closure changes before actual build.
+                      Constraint: no runtime permission/pin/paid guard relaxation,
+                        no submodule implementation or other repository write;
+                        outputs/cache/temp ignored/root-derived/same-volume.
+                    - ID: `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2`
+                      Status: `pending`
+                      Goal: selected actual all-consumer missing/duplicate/foreign/
+                        order refusals, nullable usage and expired prior cutoff
+                        versus final current refusal; no historical DATA authority.
+                    - ID: `PEER-COLLAB.4.4.6.4.2.3.2.3.2.3`
+                      Status: `pending`
+                      Goal: original first known/unknown choice, atomic accounting
+                        fault/canceled observer/exact Offline retry and all native
+                        joins; immutable maxima/hold history and no repeated charge.
                     Goal: selected actual original Native multi-Call composition
                       after3.1; exact all-consumer known/unknown usage/accounting,
                       original expired prior cut versus final current refusal,
@@ -46355,7 +46387,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.2.3.2.3.2` | `pending` | R1475 type/selected usage check passes; next actual original multi-Call Native composition through public pinned integration. Keep fresh8GiB admission and existing rising-memory guard; no current Native pass yet. |
+| 1 | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2` | `pending` | R1476 actual original two-Call Native positive/once-accounting passes after repairing physical terminal selection. Next selected original registry refusals, nullable usage and prior versus final cutoff; first-choice/fault/retry3 follows, full9 later. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -46817,6 +46849,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-1476` (`PEER-COLLAB.4.4.6.4.2.3.2.3.2.1`): fix physical last-Call terminal derivation; actual original two-Call Native positive/once-accounting, missing-Call claim and16 TLS transport controls pass; selected refusal/cut/retry siblings next, exact revision via Git.
 
 - `REASONBRAID-REPAIR-1475` (`PEER-COLLAB.4.4.6.4.2.3.2.3.1`): full Node test binary compiles and selected usage test passes; Native3.2 next, exact revision via Git.
 
@@ -86604,3 +86638,19 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 - [x] **NO REGRESSION** — The same selected cargo test has exit code 0 with1passed/354filtered; all affected Rust interfaces type-check together, including the unchanged original single-consumer delegation. No broader regression or Native pass is implied. No source input changed after this result; guest533/R1474, mailbox-worker107/R1473 and source-worker50/R1455 reviews remain unchanged.
 - [x] **RAM / CUSTODY** — Existing guarded one-worker/test-thread policy takes133 total-host samples, min available8.578476GiB/max used64.256350%, pressure1 throughout; no stop/intervention. Actual child result consumed and reaped. These host observations and timings are not process-memory peaks or benchmarks. All logs/cache/temp stay ignored, repository-derived and same-volume; submodules opaque and all other repositories read-only. Cleanup2026-11-20T21:00:43Z remains current.
 - [x] **LOCKSTEP / NEXT** — Current messages and node-journal book descriptions distinguish successful type/usage check from pending original Native3.2. Tree/index/MEMORY close3.1 and select pending3.2 only after normal COMMIT/brief0/untracked/clean. Original feature contracts, objective/layout/commands and LIVE_STATUS qualification snapshot do not change. Full PNT continues; no source/history/maintenance pivot.
+
+
+## Change record — PEER-COLLAB.4.4.6.4.2.3.2.3.2.1
+
+- Change record: 2026-11-21 | REASONBRAID-REPAIR-1476 | Complete actual original two-Call Native terminal and aggregate accounting
+- Behavior: Derive the physical terminal reader from the last actual received Call in a nonempty complete sequence within the original channel capacity. Retain the spent once claim, actual final sequence/current cutoff, original channel/inputs, first failure and native read/direct-child joins. Add an owned two-step held TLS fixture using the existing published Responses function-call recipe then full65536-byte answer; capture each exact request and require matching tool history/output. The selected original Node control obtains two distinct actual Call/request/budget/source consumers, receives both source completions and the final worker completion, and checks aggregate known accounting/cleanup/immutable history/Offline replay.
+- Limits: One actual pinned public CLI/VM two-Call positive under synthetic loopback TLS. Selected nullable usage/registry refusals/prior versus final cutoff remain sibling2; first-choice/fault/cancel/retry remains sibling3; broader9/publication stay deferred. No production permission, source cutoff, SDK/pin, schema18/protocol5, paid guard or public8/7/prepared9 activation change. Prior qualification scopes remain historical.
+- Documentation: current
+- [x] **ROOT CAUSE (WHY + WHERE)** — First actual selected cargo test has child exit101, build1m53s,1failed/355filtered/22.53s at target/mailbox-ordered-native-r1476/native-1a6fkjtg/. Both original source0 completions succeed, then final worker agreement retains WouldBlock; original cleanup returns Ok before panic. Tools trace this to node/host_admission/control/mailbox_channel/terminal.rs::prepare_terminal_read: hardcoded payload count1, payload[0], sequence1. The generic Source error label does not establish operator-file corruption or mutex contention. Existing receive_call claims sequential slots bounded by actual channel capacity and blocks after incomplete/terminal claim. Require all retained physical slots complete and select actual last payload/sequence/cut; no caller ordinal and no earlier-cut renewal. Own P1 before repair; actual failing test is the regression control.
+- [x] **ADDRESSED (verified)** — python3 -B scripts/project_env.py cargo test --release --locked -j1 -p reasonbraid-node --lib original_mailbox_node_ordered_calls_settle_their_original_completions_once -- --ignored --nocapture --test-threads=1 has exit code 0 after repair, with the recorded repository-relative pinned mailbox artifact and guest-assets inputs. Actual output build1m55s,1passed/0failed/0ignored/355filtered,26.38s. Full log and actual guard receipt completed/child_exit0 consumed at target/mailbox-ordered-native-r1476/native-fixed-jeainarr/,2026-11-21T00:25:46Z to00:28:11Z. Actual CLI exec_command output produces the second distinct request/work/digest/slot; original source0/source0/final worker0/VM/reader/root joins and keys Closed precede report. Full65536 final answer and calls2/input2/output2/wall unknown settle once, release one slot, retain wall hold and preserve original full hold/per-Call maxima/first cutoff. Offline known and unknown replay return the same first report without repeated charge. Finite fixture root calls2/input20/output4096/wall80 admits two unchanged calls1/input10/output2048/wall40 maxima; no runtime guard is relaxed.
+- [x] **NO REGRESSION** — python3 -B scripts/project_env.py cargo test --release --locked -j1 -p reasonbraid-node --lib mailbox_worker_terminal_custody_missing_call_spends_physical_claim_without_new_reader -- --nocapture --test-threads=1 has exit code 0, actual1passed/355filtered/0.00s, warm build0.49s; complete missing-call.log consumed. Missing actual Call still refuses and spends the original once claim, no new reader. python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_mailbox_source_tls_fixture.py has exit code 0; actual Ran 16 tests in 7.629s / OK, complete fixture-native.log consumed. Includes13 legacy transport controls plus3 new two-POST/separate-hold, bound-tool-output refusal and EOF-after-first controls; listener/handlers/children join. No Rust/fixture/test input changes after final passing checks. These are focused checks, no full regression or remaining negative-case pass implied.
+- [x] **TOOLS / BOUNDARIES** — Initial sandbox transport attempt exit1/Ran16/6.353s/14failures refuses before TLS readiness; independent loopback bind probe exit1/PermissionError1 confirms native service restriction. The unchanged bank passes outside it; no automatic review rejection or product relaxation. Initial expanded new review prose exceeds the existing2048-character reason bound and is refused before rebuild; shorten that uncommitted reason, leave checker/limits unchanged. All actual child results consumed/reaped. Submodules remain opaque and other repositories read-only; all outputs/cache/temp ignored, repository-derived and same-volume.
+- [x] **SOURCE REVIEW / RAM** — Exact final comparison to93b4ff94 at ignored target/mailbox-ordered-native-r1476/source-review.json: guest533->534, add only owned source/ordered.rs, change four existing Native test helpers and the identified production mailbox_channel/terminal.rs, no removals. Both guest instruments/literal contracts and all other production runtime inputs unchanged. Mailbox closures107/R1473 and50/R1455, namespaces/contracts/instruments byte-exact. Authored guest reviewR1476 staged before build; retire only unreferenced R1474 section, retain referenced immutable meanings. cargo fmt --all -- --check exit0/empty format-fixed.log; static guest checker exit0/534inputs. Serial Native admissions8.75635/9.53970GiB, one build worker/test thread; first138 host samples/min6.633804GiB/max used72.359149%, final143/min7.600235/max68.332354%, pressure1/no rising90 stop. These host observations/timings are not process peaks/benchmarks. Cleanup2026-11-20T21:00:43Z remains current.
+- [x] **LOCKSTEP / NEXT** — Messages and node-journal book describe last complete physical Call/current-cut selection and selected actual two-Call positive/settlement, with explicit pending nullable/refusal/cut/fault siblings. Tree/index/MEMORY close1 and select pending2 only after normal COMMIT/brief0/untracked/clean; full PNT continues. Objective/layout/standard commands and public LIVE_STATUS qualification snapshot unchanged; no history/publication/maintenance pivot.
+- P1 commit blocker owned before repair: first normal commit attempt exits1, solely SELF-TEST live pointer parse refusal (109s); all other gates pass, including PROJECT109s and fresh16 transport controls in8.12s. Read canonical classify_frontier and exact MEMORY diffs: b1aec816 carries the required word frontier and parses; cleanup c537b7d3 removes it, R1475/HEAD retains that unparsed form. Actual imported parser returns carried for b1aec816, unparsed for c537b7d3 and HEAD. Restore only MEMORY active_work_unit's literal frontier leaf wording; no checker/gate change or wider maintenance. Product sources/results remain exact. First hook fully consumed/reaped before editing its inputs; retry normal hooks after focused pointer self-test.
+- [x] **COMMIT BLOCKER / VERIFIED FIX** — Restore MEMORY's frontier leaf wording. python3 -B scripts/project_env.py python3 -B scripts/check_pointer_currency.py --self-test prints POINTER-CURRENCY self-test:17controls pass, including the actual live-file positive; the following ordinary check_pointer_currency.py command has exit code 0. The new pointer parses and agrees with pending sibling2; historical c537/R1475 unparsed state is disclosed above, not retrospectively marked checked. No instrument/source/runtime/test input changes, no additional Native verification needed. Regenerate current book and retry normal COMMIT; all code results/once claims/cuts remain unchanged.

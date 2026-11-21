@@ -109,15 +109,47 @@ impl TlsFixture {
             .contains("protected provider response refused"));
     }
     pub(super) fn expect_request(&self, raw: &[u8]) {
+        self.write_expectation("expected-request.json", raw);
+    }
+    fn write_expectation(&self, name: &str, raw: &[u8]) {
         assert!(!raw.is_empty() && raw.len() <= 2 * 1024 * 1024);
         let mut expected = std::fs::OpenOptions::new()
             .write(true)
             .create_new(true)
             .mode(0o600)
-            .open(self.work.join("expected-request.json"))
+            .open(self.work.join(name))
             .unwrap();
         expected.write_all(raw).unwrap();
         expected.sync_all().unwrap();
+    }
+    pub(super) fn expect_ordered_request(&self, sequence: u64, raw: &[u8]) {
+        assert_eq!(self.response_kind, "ordered-two");
+        assert!((1..=2).contains(&sequence));
+        self.write_expectation(&format!("expected-request-{sequence}.json"), raw);
+    }
+    pub(super) fn arm_ordered(&mut self, sequence: u64) {
+        let input = self.input.as_mut().unwrap();
+        input.write_all(b"A").unwrap();
+        input.flush().unwrap();
+        assert_eq!(
+            self.read().unwrap(),
+            json!({"phase":"armed","sequence":sequence})
+        );
+    }
+    pub(super) fn post_arrived_ordered(&mut self, sequence: u64) {
+        assert_eq!(
+            self.read().unwrap(),
+            json!({"phase":"post_arrived","sequence":sequence})
+        );
+    }
+    pub(super) fn release_ordered_first(&mut self) {
+        let input = self.input.as_mut().unwrap();
+        input.write_all(b"R").unwrap();
+        input.flush().unwrap();
+        assert_eq!(
+            self.read().unwrap(),
+            json!({"phase":"released","sequence":1})
+        );
     }
     pub(super) fn arm(&mut self) {
         let input = self.input.as_mut().unwrap();

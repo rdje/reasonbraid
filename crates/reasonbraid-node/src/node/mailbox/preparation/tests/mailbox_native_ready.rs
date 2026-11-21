@@ -70,6 +70,7 @@ enum ExecutionCase {
     KnownReportUnknownUsage,
     KnownReportZeroUsage,
     KnownReportPriorUnknown,
+    KnownReportOrdered,
     SourceResponseFullCanceled,
     SourceResponsePartial,
     SourceResponsePartialObserverLost,
@@ -95,6 +96,7 @@ impl ExecutionCase {
                 | Self::KnownReportUnknownUsage
                 | Self::KnownReportZeroUsage
                 | Self::KnownReportPriorUnknown
+                | Self::KnownReportOrdered
         )
     }
     fn protected_response(self) -> bool {
@@ -148,7 +150,9 @@ impl ExecutionCase {
         )
     }
     fn tls_response(self) -> &'static str {
-        if self.full_answer() || self == Self::KnownReport {
+        if self == Self::KnownReportOrdered {
+            "ordered-two"
+        } else if self.full_answer() || self == Self::KnownReport {
             "mailbox-ceiling"
         } else if self.partial_response() {
             "partial"
@@ -748,6 +752,12 @@ async fn run_case_with_start(
     {
         held_resources["output_tokens"] = json!(2048);
     }
+    if execution == Some(ExecutionCase::KnownReportOrdered) {
+        held_resources["calls"] = json!(2);
+        held_resources["input_tokens"] = json!(20);
+        held_resources["output_tokens"] = json!(4096);
+        held_resources["wall_clock_seconds"] = json!(80);
+    }
     let mut data = policy(tenant, role, sender);
     data["limits"]["per_attempt"] = held_resources.clone();
     data["limits"]["per_root"] = held_resources.clone();
@@ -1110,6 +1120,7 @@ async fn run_case_with_start(
                     | ExecutionCase::KnownReportUnknownUsage
                     | ExecutionCase::KnownReportZeroUsage
                     | ExecutionCase::KnownReportPriorUnknown
+                    | ExecutionCase::KnownReportOrdered
                     | ExecutionCase::SourceResponseFull
                     | ExecutionCase::SourceResponseFullCanceled
                     | ExecutionCase::SourceResponsePartial

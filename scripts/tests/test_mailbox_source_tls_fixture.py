@@ -1,4 +1,4 @@
-"""Native public CLI controls for the owned mailbox_source_tls_fixture.py."""
+"""Transport controls for mailbox_source_tls_fixture.py/mailbox_ordered_tls_fixture.py."""
 import hashlib
 import json
 import os
@@ -111,6 +111,97 @@ class MailboxSourceTlsFixtureTests(unittest.TestCase):
         with self.assertRaises(ConnectionRefusedError):
             with socket.create_connection(('127.0.0.1', port), timeout=1):
                 pass
+
+    def arm_ordered(self, sequence, body):
+        expected = self.work / f'expected-request-{sequence}.json'
+        expected.write_bytes(body)
+        expected.chmod(0o600)
+        self.child.stdin.write(b'A')
+        self.assertEqual(self.read(), {'phase': 'armed', 'sequence': sequence})
+
+    def read_response(self, connection):
+        response = bytearray()
+        while True:
+            piece = connection.recv(16384)
+            if not piece:
+                return bytes(response).split(b'\r\n\r\n', 1)[1]
+            response.extend(piece)
+            self.assertLessEqual(len(response), 2 * 1024 * 1024 + 4096)
+
+    def first_ordered_response(self, ready):
+        body = b'{"tools":[{"type":"function","name":"exec_command"}]}'
+        self.arm_ordered(1, body)
+        connection = self.tls_post(ready, body)
+        self.assertEqual(self.read(), {'phase': 'post_arrived', 'sequence': 1})
+        connection.settimeout(.05)
+        with self.assertRaises(TimeoutError):
+            connection.recv(1)
+        connection.settimeout(2)
+        self.child.stdin.write(b'R')
+        self.assertEqual(self.read(), {'phase': 'released', 'sequence': 1})
+        packet = self.read_response(connection)
+        self.assertEqual(packet, (self.work / 'fixture-response-1.raw').read_bytes())
+        return packet
+
+    def test_ordered_two_posts_have_separate_holds_bound_tool_history_and_complete_cleanup(self):
+        from probe_harness_action_fixture import CALL_ID, function_stream
+        from probe_harness_provider_fixture import mailbox_ceiling_response
+        ready = self.start(response_kind='ordered-two')
+        self.assertEqual(self.first_ordered_response(ready), function_stream('printf reasonbraid-ordered-call'))
+        arguments = json.dumps({'cmd': 'printf reasonbraid-ordered-call',
+                                'yield_time_ms': 1000, 'max_output_tokens': 2048})
+        body = json.dumps({'input': [
+            {'type': 'function_call', 'call_id': CALL_ID, 'name': 'exec_command', 'arguments': arguments},
+            {'type': 'function_call_output', 'call_id': CALL_ID, 'output': 'reasonbraid-ordered-call'},
+        ]}).encode()
+        self.arm_ordered(2, body)
+        connection = self.tls_post(ready, body)
+        self.assertEqual(self.read(), {'phase': 'post_arrived', 'sequence': 2})
+        connection.settimeout(.05)
+        with self.assertRaises(TimeoutError):
+            connection.recv(1)
+        connection.settimeout(2)
+        self.eof()
+        self.assertEqual(self.read_response(connection), mailbox_ceiling_response())
+        stopped = self.read()
+        self.wait()
+        self.assertEqual(stopped['phase'], 'stopped')
+        state = stopped['state']
+        self.assertEqual([row['sequence'] for row in state['requests']], [1, 2])
+        self.assertNotEqual(state['requests'][0]['body_sha256'], state['requests'][1]['body_sha256'])
+        self.assertTrue(all(row['body_matches'] and row['history_matches'] for row in state['requests']))
+        self.assertEqual(state['responses_written'], 2)
+        self.assertEqual(state['handler_errors'], 0)
+        self.assertTrue(state['threads_consumed'] and state['lookup_empty'])
+        self.assertFalse(state['response_hold_timed_out'])
+        self.assert_closed_port(ready['port'])
+
+    def test_ordered_eof_after_first_response_consumes_listener_without_a_second_post(self):
+        ready = self.start(response_kind='ordered-two')
+        self.first_ordered_response(ready)
+        self.eof()
+        stopped = self.read(timeout=2)
+        self.wait()
+        self.assertEqual(stopped['state']['responses_written'], 1)
+        self.assertEqual(len(stopped['state']['requests']), 1)
+        self.assertTrue(stopped['state']['threads_consumed'])
+        self.assertFalse((self.work / 'expected-request-2.json').exists())
+        self.assert_closed_port(ready['port'])
+
+    def test_ordered_second_post_requires_actual_bound_tool_output_and_drains_on_refusal(self):
+        ready = self.start(response_kind='ordered-two')
+        self.first_ordered_response(ready)
+        body = b'{"input":[{"role":"user","content":"reasonbraid-ordered-call"}]}'
+        self.arm_ordered(2, body)
+        connection = self.tls_post(ready, body)
+        self.assertEqual(self.read()['phase'], 'refused')
+        self.read_response(connection)
+        self.wait(expected=1)
+        state = json.loads((self.work / 'tls-state.json').read_text())
+        self.assertTrue(state['requests'][1]['body_matches'])
+        self.assertFalse(state['requests'][1]['history_matches'])
+        self.assertTrue(state['threads_consumed'] and state['lookup_empty'])
+        self.assert_closed_port(ready['port'])
 
     def test_full_body_tls_is_held_until_eof_and_all_native_owners_finish(self):
         ready = self.start()

@@ -8,6 +8,7 @@ mod completion_observer_loss;
 mod completion_session_guards;
 mod dispatch;
 mod known;
+pub(super) mod ordered;
 mod protected_response;
 mod ready;
 mod worker_terminal;

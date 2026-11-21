@@ -568,8 +568,14 @@ slot once; full hold and admission history stay unchanged.
 
 The Node test binary now compiles in release mode, and the selected usage test
 passes under P1 child3.1. This checks type integration and arithmetic, including
-independent unknowns and overflow. Actual multi-Call Native3.2 remains pending;
-earlier single-Call Native results do not qualify the changed aggregation. See [the complete owner contract](messages.md#retain-a-known-ordered-host-outcome).
+independent unknowns and overflow. The selected actual Native two-Call positive
+also passes under child3.2.1: two distinct public CLI requests and original
+source completions, final full answer/worker/VM/root joins and closed keys precede
+one calls2/input2/output2 settlement. Wall remains unknown and held; full hold,
+per-Call maxima and cutoff remain history, and Offline replay adds no charge.
+The physical terminal reader derives the last actual Call from the complete
+bounded received sequence. Selected nullable usage/registry/cutoff refusal and
+first-choice/fault/cancel/retry composition remain children3.2.2/3.2.3. See [the complete owner contract](messages.md#retain-a-known-ordered-host-outcome).
 
 Each root exposes `held` and `charged`. Their checked sum is the effective
 resource burden used by new admission and current paid-boundary checks:

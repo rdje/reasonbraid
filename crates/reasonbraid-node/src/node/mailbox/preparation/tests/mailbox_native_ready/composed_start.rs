@@ -21,6 +21,10 @@ pub(super) struct Context {
 }
 impl Context {
     pub(super) async fn run(self, case: ExecutionCase) {
+        if case == ExecutionCase::KnownReportOrdered {
+            source::ordered::run(self).await;
+            return;
+        }
         if case.known_report() {
             terminal::run(self, case).await;
             return;

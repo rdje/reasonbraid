@@ -232,21 +232,33 @@ def bind_chain(text: str, start: int) -> list[str]:
     return args
 
 
-def split_top_level(s: str) -> list[str]:
-    """Split on commas that are not inside parentheses."""
-    out, depth, cur = [], 0, []
-    for ch in s:
-        if ch == "(":
+def top_level_delimiters(sql: str):
+    """Commas/FROM outside parentheses and SQL quoted strings/identifiers.
+
+    This is a bounded literal-expression walk, not a general SQL parser.
+    Doubled quote escapes keep a literal comma or FROM inside its value.
+    """
+    tokens = re.compile(r"'(?:''|[^'])*'|\"(?:\"\"|[^\"])*\"|[(),]|\bfrom\b", re.I)
+    depth = 0
+    for match in tokens.finditer(sql):
+        token = match.group()
+        if token == "(":
             depth += 1
-        elif ch == ")":
+        elif token == ")":
             depth -= 1
-        if ch == "," and depth == 0:
-            out.append("".join(cur).strip())
-            cur = []
-            continue
-        cur.append(ch)
-    if "".join(cur).strip():
-        out.append("".join(cur).strip())
+        elif depth == 0 and token.lower() in (",", "from"):
+            yield match.start(), token.lower()
+
+
+def split_top_level(s: str) -> list[str]:
+    """Split literal expressions at unquoted, non-nested commas."""
+    out, start = [], 0
+    for index, token in top_level_delimiters(s):
+        if token == ",":
+            out.append(s[start:index].strip())
+            start = index + 1
+    if s[start:].strip():
+        out.append(s[start:].strip())
     return out
 
 
@@ -276,18 +288,28 @@ def analyse(sql: str, binds: list[str],
     # node_inbox i SET …` and `INSERT INTO t AS x (…)` were read as no statement
     # at all, so four aliased writes stood outside a census that reported every
     # site adjudicated.
-    ins = re.search(r"(?i)\binsert\s+into\s+([\w.]+)(?:\s+as\s+\w+)?\s*\((.*?)\)\s*values\s*\(", flat)
+    ins = re.search(r"(?i)\binsert\s+into\s+([\w.]+)(?:\s+as\s+\w+)?\s*\((.*?)\)\s*(values\s*\(|select\b)", flat)
     if ins:
         statement, table = "insert", ins.group(1)
-        depth, k = 1, ins.end()
-        while k < len(flat) and depth:
-            if flat[k] == "(":
-                depth += 1
-            elif flat[k] == ")":
-                depth -= 1
-            k += 1
         cols = split_top_level(ins.group(2))
-        vals = split_top_level(flat[ins.end():k - 1])
+        if ins.group(3).lower() == "select":
+            projection = flat[ins.end():]
+            end = next((index for index, token in top_level_delimiters(projection)
+                        if token == "from"), None)
+            if end is None:
+                return []  # SELECT without FROM remains outside this bounded walk.
+            vals = split_top_level(projection[:end])
+            if len(cols) != len(vals):
+                return []  # No positional claim for SELECT * or mismatched projections.
+        else:
+            depth, k = 1, ins.end()
+            while k < len(flat) and depth:
+                if flat[k] == "(":
+                    depth += 1
+                elif flat[k] == ")":
+                    depth -= 1
+                k += 1
+            vals = split_top_level(flat[ins.end():k - 1])
         pairs = list(zip(cols, vals))
     else:
         upd = re.search(
@@ -758,11 +780,11 @@ ADJUDICATION: dict[tuple[str, str, str], tuple[str, str, str, str]] = {
         ("rust_clock", "contained", "contained",
          "written and never read back, so the caller's clock is irrelevant: no second copy exists for the column to disagree with"),
     ("reasonbraid-server/src/node_channel.rs",
-     "issue_lease", "node_leases.issued_at"):
+     "issue_lease_at_version", "node_leases.issued_at"):
         ("caller_supplied", "contained", "contained",
          "written and never read back, so the caller's clock is irrelevant: no second copy exists for the column to disagree with"),
     ("reasonbraid-server/src/node_channel.rs",
-     "issue_lease", "node_leases.last_seen_at"):
+     "issue_lease_at_version", "node_leases.last_seen_at"):
         ("caller_supplied", "contained", "contained",
          "written and never read back, so the caller's clock is irrelevant: no second copy exists for the column to disagree with"),
     ("reasonbraid-server/src/node_channel.rs",
@@ -977,6 +999,35 @@ def self_test() -> int:
     check("an ON CONFLICT clause does not join the VALUES list",
           [(c.name, c.value, c.verdict) for c in analyse(upsert, ["i", "when"])],
           [("made_at", "$2", "bound_unread")])
+
+    # R1487: the issuer's CTE keeps one generated token while SELECT supplies
+    # the same positional timestamp bindings. Do not lose them with VALUES.
+    selected = ("WITH issued AS MATERIALIZED (SELECT 'token' AS token) "
+                "INSERT INTO t (id, label, created_at, last_seen_at, expires_at) "
+                "SELECT $1, 'a'' FROM, b', $2, $2::TIMESTAMPTZ, "
+                "now() + make_interval(secs => $3) FROM issued WHERE true "
+                "ON CONFLICT (id) DO UPDATE SET label='unrelated' RETURNING expires_at")
+    projected = analyse(selected, ["the_id", "at", "ttl"])
+    check("CTE SELECT maps timestamp binds positionally without conflict tail",
+          [(c.name, c.value, c.verdict, c.bound) for c in projected],
+          [("created_at", "$2", "bound_unread", "at"),
+           ("last_seen_at", "$2::TIMESTAMPTZ", "bound_unread", "at"),
+           ("expires_at", "now() + make_interval(secs => $3)", "db_generated", None)])
+    check("SELECT read-back timestamp retains the stored-value verdict",
+          [(c.verdict, c.bound) for c in analyse(
+              "INSERT INTO t (made_at) SELECT $1 FROM source RETURNING made_at", ["at"])],
+          [("read_back", "at")])
+    check("quoted identifiers and nested subquery FROM keep projection positions",
+          [(c.name, c.bound) for c in analyse(
+              'INSERT INTO t (id, label, made_at) SELECT (SELECT id FROM source), "FROM,", $1 FROM issued',
+              ["at"])], [("made_at", "at")])
+    check("quoted and nested commas do not split expressions",
+          split_top_level("'a'' FROM, b', f(a, (SELECT x FROM t)), \"FROM,\", $1"),
+          ["'a'' FROM, b'", "f(a, (SELECT x FROM t))", '"FROM,"', "$1"])
+    check("SELECT star has no positional timestamp claim",
+          analyse("INSERT INTO t (id, made_at) SELECT * FROM source", ["at"]), [])
+    check("SELECT without FROM remains outside the bounded walk",
+          analyse("INSERT INTO t (made_at) SELECT $1", ["at"]), [])
 
     # The schema reader, and the multi-clause ALTER that the first version lost.
     mig = ("CREATE TABLE t (\n  id TEXT NOT NULL,\n  made_at TIMESTAMPTZ NOT NULL,\n"

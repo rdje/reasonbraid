@@ -24,8 +24,17 @@ RULES = (
 RULES_SHA256 = '81179f154c4cf08aba5afa5371a0deec3fc558e6df3ce9a5d013f848e552d8c8'
 PROFILES = {
     'read': {
-        'subject': 'REASONBRAID-REPAIR-1130 (leaf PEER-COLLAB.4.4.4.2.2.2.1):',
-        'sources_sha256': '14bc2cebb82da3d6bdf101c0cd041207d68346d5aa50d7004c3cd9d9d0aca4bb',
+        'subject': 'REASONBRAID-REPAIR-1486 (leaf PEER-COLLAB.4.4.7.2):',
+        'base_sources_sha256': '7c03491f5c42cfe98800979049c41eb53de734c90bc3e2931fd938264e1e4bdf',
+        # R1487 adjudicates only the own-session protocol metadata reader.
+        # These are normal authored source blobs retained by that same commit.
+        'overlays': (
+            ('crates/reasonbraid-server/src/node_channel.rs', '100644',
+             '7519db19c2f61b9bf1eb405a2c3bca3a37474dff'),
+            ('migrations/0145_node_handshake_protocol.sql', '100644',
+             '1a8c2ec8074a461499565db993e837dc08f26127'),
+        ),
+        'sources_sha256': 'a72c900f270e395ce2800cbcf55dc5e6f10e56ed4f584dd5ae03050dc560e743',
     },
     'write': {
         'subject': 'REASONBRAID-REPAIR-1119 (leaf PEER-COLLAB.4.4.3.7.4.1):',
@@ -72,11 +81,61 @@ def selected(name):
             or (name.startswith('migrations/') and name.count('/') == 1 and name.endswith('.sql')))
 
 
+def reviewed_overlays(entries):
+    """Only explicitly named normal authored blobs, never a candidate source scan."""
+    result, names = [], set()
+    for entry in entries:
+        if (not isinstance(entry, (tuple, list)) or len(entry) != 3
+                or not all(isinstance(value, str) for value in entry)):
+            raise ValueError('named authored source overlay required')
+        name, mode, oid = entry
+        if (not selected(name) or PurePosixPath(name).as_posix() != name
+                or any(part in ('.', '..', '.git') for part in name.split('/'))
+                or any(value in name for value in ('\0', '\n', '\r'))
+                or mode not in ('100644', '100755')
+                or not re.fullmatch(r'[0-9a-f]{40}', oid) or name in names):
+            raise ValueError('unique regular authored source overlay required')
+        names.add(name)
+        result.append((name, mode, oid))
+    return tuple(result)
+
+
+def read_inputs(root, entries):
+    packed = subprocess.check_output(
+        ['git', 'cat-file', '--batch'], cwd=root,
+        input=''.join(oid + '\n' for _, _, oid in entries).encode())
+    cursor, inputs = 0, []
+    for name, mode, oid in entries:
+        end = packed.index(b'\n', cursor)
+        header = packed[cursor:end].decode('ascii').split()
+        if len(header) != 3 or header[:2] != [oid, 'blob'] or not header[2].isdigit():
+            raise ValueError('complete authored Git source object required')
+        size = int(header[2])
+        if size > 8 * 1024 * 1024:
+            raise ValueError('registry source exceeds reviewed file bound')
+        cursor = end + 1
+        body = packed[cursor:cursor + size]
+        cursor += size
+        if len(body) != size or packed[cursor:cursor + 1] != b'\n':
+            raise ValueError('truncated authored Git source object')
+        cursor += 1
+        body.decode('utf-8')
+        inputs.append((name, mode, body))
+    if cursor != len(packed):
+        raise ValueError('unexpected trailing Git source data')
+    return inputs
+
+
 class SourceTree:
-    """An immutable source-only Git view, with explicit census input methods."""
-    def __init__(self, root, revision):
+    """Committed authored epoch plus explicitly reviewed authored Git blobs.
+
+    Prospective blobs let a coherent source/adjudication commit pass its own gate.
+    Both identities are pinned by the profile; nothing reads the candidate index.
+    """
+    def __init__(self, root, revision, *, overlays=()):
         if not re.fullmatch(r'[0-9a-f]{40}', revision):
             raise ValueError('complete source revision required')
+        overlays = reviewed_overlays(overlays)
         raw = subprocess.check_output(['git', 'ls-tree', '-rz', '--full-tree', revision], cwd=root)
         entries = []
         for record in raw.split(b'\0'):
@@ -95,28 +154,14 @@ class SourceTree:
             entries.append((name, mode, oid))
         if not entries or len({name for name, _, _ in entries}) != len(entries):
             raise ValueError('nonempty unique registry source membership required')
-        packed = subprocess.check_output(
-            ['git', 'cat-file', '--batch'], cwd=root,
-            input=''.join(oid + '\n' for _, _, oid in entries).encode())
-        cursor, contents, inputs = 0, {}, []
-        for name, mode, oid in entries:
-            end = packed.index(b'\n', cursor)
-            header = packed[cursor:end].decode('ascii').split()
-            if len(header) != 3 or header[:2] != [oid, 'blob'] or not header[2].isdigit():
-                raise ValueError('complete authored Git source object required')
-            size = int(header[2])
-            if size > 8 * 1024 * 1024:
-                raise ValueError('registry source exceeds reviewed file bound')
-            cursor = end + 1
-            body = packed[cursor:cursor + size]
-            cursor += size
-            if len(body) != size or packed[cursor:cursor + 1] != b'\n':
-                raise ValueError('truncated authored Git source object')
-            cursor += 1
-            inputs.append((name, mode, body))
-            contents[name] = body.decode('utf-8')
-        if cursor != len(packed):
-            raise ValueError('unexpected trailing Git source data')
+        inputs = read_inputs(root, entries)
+        self.base_sha256 = identity(inputs)
+        if overlays:
+            by_name = {name: (mode, body) for name, mode, body in inputs}
+            for name, mode, body in read_inputs(root, overlays):
+                by_name[name] = (mode, body)
+            inputs = [(name, mode, body) for name, (mode, body) in by_name.items()]
+        contents = {name: body.decode('utf-8') for name, _, body in inputs}
         self.revision = revision
         self.sha256 = identity(inputs)
         self.paths = tuple(sorted(contents))
@@ -149,8 +194,9 @@ def rows(profile, root=ROOT):
     if rules_identity(root) != RULES_SHA256:
         raise ValueError('reviewed registry detector identity changed; re-adjudication required')
     rule = PROFILES[profile]
-    source = SourceTree(root, resolve(root, rule['subject']))
-    if source.sha256 != rule['sources_sha256']:
+    source = SourceTree(root, resolve(root, rule['subject']), overlays=rule.get('overlays', ()))
+    if (source.base_sha256 != rule.get('base_sources_sha256', rule['sources_sha256'])
+            or source.sha256 != rule['sources_sha256']):
         raise ValueError('complete adjudicated registry source identity changed')
     if profile == 'read':
         import census_registry_read_reach as census

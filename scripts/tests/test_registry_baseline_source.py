@@ -55,6 +55,7 @@ class RegistryBaselineSource(unittest.TestCase):
         read_rows = {row.split('\t')[0]: row.split('\t')[1:] for row in self.fixed['read']}
         self.assertEqual(read_rows['quota_events'], ['quota_events→usage_quotas', 'check_in_tx!'])
         self.assertIn('revalidate_window!', read_rows['node_leases'][1].split(','))
+        self.assertIn('lease_protocol_version!', read_rows['node_leases'][1].split(','))
         self.assertNotIn('revalidate!', read_rows['node_leases'][1].split(','))
         self.assertIn('POST /v1/admin/mailbox/handle-grants\tsite authority\tsite_audit\twalk', self.fixed['write'])
         precise = [row.split('\t') for row in self.fixed['write'] if row.endswith('\twalk')]
@@ -80,7 +81,7 @@ class RegistryBaselineSource(unittest.TestCase):
         subject = baseline.PROFILES['read']['subject']
         record = '0' * 40 + '\0' + subject + ' named source\n'
         for response in ('', record + record, 'bad\0' + subject + ' invalid\n',
-                         '0' * 40 + '\0' + subject.replace('1130', '11300') + ' unrelated\n'):
+                         '0' * 40 + '\0' + subject + '0 unrelated\n'):
             with self.subTest(response=response), mock.patch.object(
                     subprocess, 'check_output', side_effect=[b'false\n', response]), \
                     self.assertRaisesRegex(ValueError, 'one complete adjudicated'):
@@ -113,13 +114,72 @@ class RegistryBaselineSource(unittest.TestCase):
             source.read('migrations/missing.sql')
 
     def test_changed_source_identity_refuses_before_detector_execution(self):
-        source = mock.Mock(sha256='changed')
-        with mock.patch.object(baseline, 'resolve', return_value='0' * 40), \
-                mock.patch.object(baseline, 'SourceTree', return_value=source), \
-                mock.patch.object(reads, 'collect') as collect, \
-                self.assertRaisesRegex(ValueError, 'source identity changed'):
-            baseline.rows('read')
-        collect.assert_not_called()
+        rule = baseline.PROFILES['read']
+        for base, combined in ((rule['base_sources_sha256'], 'changed'),
+                               ('changed', rule['sources_sha256'])):
+            source = mock.Mock(base_sha256=base, sha256=combined)
+            with self.subTest(base=base, combined=combined), \
+                    mock.patch.object(baseline, 'resolve', return_value='0' * 40), \
+                    mock.patch.object(baseline, 'SourceTree', return_value=source), \
+                    mock.patch.object(reads, 'collect') as collect, \
+                    self.assertRaisesRegex(ValueError, 'source identity changed'):
+                baseline.rows('read')
+            collect.assert_not_called()
+
+    def test_reviewed_blobs_replace_and_add_only_named_authored_sources(self):
+        revision, old_oid, new_oid, added_oid = ('0' * 40, '1' * 40, '2' * 40, '3' * 40)
+        name, added = 'migrations/probe.sql', 'crates/probe/src/reader.rs'
+        old, new, extra = b'old source', b'reviewed replacement', b'reviewed addition'
+        tree = f'100644 blob {old_oid}\t{name}\0'.encode()
+        def pack(oid, body):
+            return f'{oid} blob {len(body)}\n'.encode() + body + b'\n'
+        overlays = ((name, '100644', new_oid), (added, '100755', added_oid))
+        with mock.patch.object(subprocess, 'check_output', side_effect=[
+                tree, pack(old_oid, old), pack(new_oid, new) + pack(added_oid, extra)]) as git, \
+                mock.patch.object(Path, 'read_bytes', side_effect=AssertionError('no candidate read')):
+            source = baseline.SourceTree(ROOT, revision, overlays=overlays)
+        self.assertEqual(source.base_sha256, baseline.identity([(name, '100644', old)]))
+        self.assertEqual(source.sha256, baseline.identity([
+            (name, '100644', new), (added, '100755', extra)]))
+        self.assertEqual(source.paths, tuple(sorted((name, added))))
+        self.assertEqual(source.read(name), new.decode())
+        self.assertEqual(source.read(added), extra.decode())
+        self.assertEqual(git.call_args_list[-1].kwargs['input'], (new_oid + '\n' + added_oid + '\n').encode())
+        self.assertTrue(all(call.args[0][1] in ('ls-tree', 'cat-file') for call in git.call_args_list))
+        for damaged in (b'', pack(new_oid, new)[:-1], pack(new_oid, new),
+                        pack(new_oid, new) + f'{added_oid} missing\n'.encode()):
+            with self.subTest(damaged=damaged), mock.patch.object(
+                    subprocess, 'check_output', side_effect=[tree, pack(old_oid, old), damaged]), \
+                    self.assertRaises(ValueError):
+                baseline.SourceTree(ROOT, revision, overlays=overlays)
+
+    def test_overlay_specs_refuse_before_git_without_candidate_fallback(self):
+        good = ('migrations/probe.sql', '100644', '1' * 40)
+        invalid = [(), ('migrations/probe.sql', '100644'), ('migrations/probe.sql', 100644, '1' * 40)]
+        invalid += [(path, good[1], good[2]) for path in (
+            'migrations/../probe.sql', '/migrations/probe.sql', 'migrations//probe.sql',
+            'migrations/./probe.sql', 'target/generated.rs', 'migrations/rows.tsv',
+            'crates/probe/src/.git/probe.rs', 'migrations/bad\n.sql', 'migrations/bad\0.sql')]
+        invalid += [(good[0], mode, good[2]) for mode in ('120000', '160000')]
+        invalid += [(good[0], good[1], oid) for oid in ('bad', '1' * 39, 'A' * 40)]
+        for entries in [(entry,) for entry in invalid] + [(good, good)]:
+            with self.subTest(entries=entries), mock.patch.object(subprocess, 'check_output') as git, \
+                    self.assertRaises(ValueError):
+                baseline.SourceTree(ROOT, '0' * 40, overlays=entries)
+            git.assert_not_called()
+
+    def test_reviewed_read_delta_is_only_the_original_lease_metadata_reader(self):
+        rule = baseline.PROFILES['read']
+        source = baseline.SourceTree(ROOT, baseline.resolve(ROOT, rule['subject']))
+        before = reads.baseline_rows(reads.collect(source))
+        after = self.fixed['read']
+        self.assertEqual(len(before), len(after))
+        removed = [row for row in before if row not in after]
+        added = [row for row in after if row not in before]
+        self.assertEqual(len(removed), 1)
+        self.assertTrue(removed[0].startswith('node_leases\tnode_leases→nodes\t'))
+        self.assertEqual(added, [removed[0].replace('classify_renewal_refusal!',
+                                                 'lease_protocol_version!,classify_renewal_refusal!')])
 
     def test_changed_or_missing_detector_refuses_before_historical_Git(self):
         with tempfile.TemporaryDirectory(dir=ROOT / 'target', prefix='registry-detector-fault-') as directory:
@@ -152,7 +212,8 @@ class RegistryBaselineSource(unittest.TestCase):
 
     def test_explicit_candidate_read_cannot_change_fixed_source_or_baseline(self):
         rule = baseline.PROFILES['read']
-        source = baseline.SourceTree(ROOT, baseline.resolve(ROOT, rule['subject']))
+        source = baseline.SourceTree(ROOT, baseline.resolve(ROOT, rule['subject']),
+                                     overlays=rule.get('overlays', ()))
         old_read = source.read
         before = reads.readers({'workflow_profiles'}, source)
         self.assertFalse(any(row['fn'] == 'baseline_probe' for row in before['workflow_profiles']))

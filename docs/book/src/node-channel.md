@@ -509,6 +509,44 @@ the channel identity is the certificate.
    may no longer extend its lease is handed no further work either; see
    [Revocation and a running session](annex-channel.md#revocation-and-a-running-session).
 
+## Signed handshake protocol metadata
+
+Migration145 records the verified handshake's channel version with the issued
+lease's token digest and epoch. The server writes all three in the same statement
+that issues the fresh token and increments its epoch. The ordinary unversioned
+`NodeChannelState::issue_lease` entry records unknown context; neither the current
+binary nor a previous session supplies a missing version. Older rows stay unknown.
+
+`lease_protocol_version` reads metadata only for the exact, unexpired pair:
+
+| Stored context | Actual lease | Read result |
+| --- | --- | --- |
+| Signed8, matching token digest and epoch | Current and unexpired | `Some(8)` |
+| Signed7 metadata left by an older writer | Token or epoch has changed | `None` |
+| No recorded protocol, or expired lease | Any | `None` |
+
+This binding matters during rollback: an older writer can rotate its ordinary
+lease fields while leaving new columns untouched. The stale version alone must
+not classify the replacement session. The token digest avoids storing another
+copy of the credential text. A check constraint accepts either a complete tuple
+or three nulls, while allowing old writers to leave stale metadata behind.
+
+The result is a metadata snapshot that can become stale immediately, not mailbox admission,
+binary attestation, a renewed credential or permission to contact a provider.
+Actual current session, authority, policy, budget and custody checks remain
+separate. Saved events also keep their own delivery context: a signed8 session
+can replay an original7 receipt during the8/7 window without relabeling it.
+
+The selected `signed_handshake_protocol_is_bound_to_original_lease_pair` control
+passes through real signed8/7 HTTP handshakes and PostgreSQL, including
+unversioned issuance, independent token/epoch drift, expiry, incomplete-tuple
+refusal and a joined HTTP server. The release test target compiled first, then
+the Cargo-reported executable ran alone in the canonical supervised PostgreSQL
+fixture; the single test passes in0.96s and that cluster is stopped and removed.
+This is focused integration proof with seeded enrollment, not an actual old
+binary, rollback qualification, mailbox9 session admission or full-suite proof.
+The served window remains8/7 and the production mailbox route remains unmounted.
+
 ## Presence and leases
 
 `GET /v1/nodes/presence?node_id=…` exposes one node's observable state **to a

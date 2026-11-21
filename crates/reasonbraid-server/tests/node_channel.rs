@@ -2314,6 +2314,149 @@ async fn heartbeat_renews_the_lease_and_presence_shows_online() {
     server.crash();
 }
 
+/// Signed protocol metadata belongs to the exact issued token/epoch, including
+/// after a controlled older-style write leaves the metadata columns untouched.
+#[tokio::test]
+async fn signed_handshake_protocol_is_bound_to_original_lease_pair() {
+    use sha2::{Digest, Sha256};
+
+    let _guard = channel_guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let state = NodeChannelState::new(
+        pool.clone(),
+        Arc::new(ensure_server_ca(&pool).await.unwrap()),
+    );
+    let node = "nod_00000000-0000-7000-8000-000000000145";
+    let (cert, key) = seed_node(&pool, node).await;
+    let (unknown_token, unknown_epoch, _) = state.issue_lease(node, Utc::now()).await.unwrap();
+    assert_eq!(
+        state
+            .lease_protocol_version(node, &unknown_token, unknown_epoch)
+            .await
+            .unwrap(),
+        None,
+        "unversioned issuance never borrows this binary's version"
+    );
+    let handshake = async |version| {
+        let channel = reasonbraid_node::NodeChannel::new(
+            server.base_url(),
+            node.to_owned(),
+            cert.clone(),
+            key_from_der(&key),
+        );
+        let response = channel
+            .handshake(&reasonbraid_node::HandshakeRequest {
+                channel_version: version,
+                node_id: node.to_owned(),
+                last_acked_cursor: 0,
+                pending_operations: vec![],
+                ambiguous_attempts: vec![],
+                cert_der: String::new(),
+                proof_signature: String::new(),
+                nonce: String::new(),
+                extensions: None,
+            })
+            .await
+            .unwrap();
+        assert_eq!(response.channel_version, version);
+        (response.fencing_token, response.lease_epoch)
+    };
+    let mut previous = (unknown_token, unknown_epoch);
+    for version in [8, 7] {
+        let current = handshake(version).await;
+        assert_eq!(
+            state
+                .lease_protocol_version(node, &current.0, current.1)
+                .await
+                .unwrap(),
+            Some(version)
+        );
+        assert_eq!(
+            state
+                .lease_protocol_version(node, &previous.0, previous.1)
+                .await
+                .unwrap(),
+            None
+        );
+        let binding: (Option<i64>, Option<Vec<u8>>, Option<i64>) = sqlx::query_as(
+            "SELECT handshake_channel_version,handshake_token_sha256,handshake_lease_epoch FROM node_leases WHERE node_id=$1",
+        ).bind(node).fetch_one(&pool).await.unwrap();
+        assert_eq!(
+            binding,
+            (
+                Some(i64::from(version)),
+                Some(Sha256::digest(current.0.as_bytes()).to_vec()),
+                Some(current.1)
+            )
+        );
+        previous = current;
+    }
+    // Controlled legacy-style writes, not execution of a historical binary.
+    // Each original binding component is necessary even when the other matches.
+    sqlx::query("UPDATE node_leases SET fencing_token='fnc_controlled_legacy' WHERE node_id=$1")
+        .bind(node)
+        .execute(&pool)
+        .await
+        .unwrap();
+    assert_eq!(
+        state
+            .lease_protocol_version(node, "fnc_controlled_legacy", previous.1)
+            .await
+            .unwrap(),
+        None
+    );
+    let current = handshake(8).await;
+    let changed_epoch: i64 = sqlx::query_scalar(
+        "UPDATE node_leases SET lease_epoch=lease_epoch+1 WHERE node_id=$1 RETURNING lease_epoch",
+    )
+    .bind(node)
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert_eq!(
+        state
+            .lease_protocol_version(node, &current.0, changed_epoch)
+            .await
+            .unwrap(),
+        None
+    );
+    let (token, epoch, _) = state.issue_lease(node, Utc::now()).await.unwrap();
+    assert_eq!(
+        state
+            .lease_protocol_version(node, &token, epoch)
+            .await
+            .unwrap(),
+        None
+    );
+    let binding: (Option<i64>, Option<Vec<u8>>, Option<i64>) = sqlx::query_as(
+        "SELECT handshake_channel_version,handshake_token_sha256,handshake_lease_epoch FROM node_leases WHERE node_id=$1",
+    ).bind(node).fetch_one(&pool).await.unwrap();
+    assert_eq!(binding, (None, None, None));
+    let error = sqlx::query("UPDATE node_leases SET handshake_channel_version=8 WHERE node_id=$1")
+        .bind(node)
+        .execute(&pool)
+        .await
+        .unwrap_err();
+    assert_eq!(
+        error.as_database_error().unwrap().code().as_deref(),
+        Some("23514")
+    );
+    let current = handshake(7).await;
+    sqlx::query("UPDATE node_leases SET lease_expires_at=clock_timestamp()-interval '1 second' WHERE node_id=$1")
+        .bind(node).execute(&pool).await.unwrap();
+    assert_eq!(
+        state
+            .lease_protocol_version(node, &current.0, current.1)
+            .await
+            .unwrap(),
+        None
+    );
+    server.handle.abort();
+    assert!(server.handle.await.unwrap_err().is_cancelled());
+    println!("signed lease protocol witness: actual8/7 proof and unchanged response types, atomic original token SHA256/epoch metadata, unversioned unknown, token-only/epoch-only legacy-style drift and expiry refuse metadata, incomplete tuple check and joined HTTP server; no9 window/route/provider or actual old-binary qualification");
+}
+
 /// The fencing contract: a second handshake rotates the lease — the OLD token is
 /// fenced and every channel surface refuses it, while the new token works. A
 /// stale process (one that missed the rotation) cannot write anything.

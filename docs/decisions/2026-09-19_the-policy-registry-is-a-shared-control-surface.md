@@ -63,8 +63,9 @@ python3 -B scripts/census_registry_read_reach.py --self-test
 It reuses `census_get_route_binding.tenant_dimensioned_tables()` and
 `census_shared_registry_writes.collect()` rather than re-deriving either, so
 there is one answer to *does this table carry a tenant dimension*, not two that
-can drift. The current gate reconstructs the fixed adjudicated R1130 Rust/SQL source
-epoch through `scripts/registry_baseline_source.py`, with pinned current
+can drift. The current gate reconstructs the fixed adjudicated R1486 Rust/SQL
+base plus two explicitly reviewed R1487 authored source blobs through
+`scripts/registry_baseline_source.py`, with pinned current
 detectors. The generated TSV is removed/ignored; its authored comments remain
 in `docs/registry_baseline_adjudications.md`. Missing source and exact-set drift
 refuse. This storage change adds no runtime or historical replay qualification.
@@ -466,3 +467,34 @@ Refresh only that reader name after this unchanged own-session scope judgment
 and final focused controls. All31 tables, ownership derivations and other
 readers stay unchanged; the no-tenant-literal ! marker still records the bound
 node key's lexical form, not unbounded authority. The detector/corpus is unchanged.
+
+
+## Original signed lease protocol metadata — 2026-11-21
+
+R1487 adds lease_protocol_version as a reader of node_leases. Its SQL binds
+the exact original node, token and epoch, requires the actual lease to be
+unexpired, and matches its stored signed version/token digest/bound epoch.
+Legacy unversioned issuance or token/epoch replacement cannot borrow a prior
+signed version. Ownership still derives through nodes. The census correctly
+marks lease_protocol_version! because the SQL has no literal tenant predicate.
+
+This is narrowly scoped session metadata. It accepts no tenant or Role
+selector and reads no other tenant's policy. It does not check current usable
+credentials, retain tenant guards, grant H/BODY or authorize a mailbox action.
+The value can stale immediately. Later mailbox admission must independently
+retain/revalidate its original caller and current domain permissions; a body
+declaring9 cannot substitute for a verified signed9 lease. Saved per-event
+protocol context remains independent. Current public8/7 behavior, prepared
+mailbox route mounting and paid execution authority do not change here.
+
+The first normal commit gate refuses exactly this added reader. After this
+scope judgment, refresh only its name: all31 table identities, ownership
+derivations and other readers remain unchanged. The committed R1486 source
+base reproduces the prior R1130 set; two explicitly reviewed normal authored
+R1487 Rust/SQL blobs supply the delta. Both complete source identities are
+pinned, without executing historical Python, storing generated rows or reading
+the candidate as its own baseline. Detector identities and the write epoch
+stay unchanged. Five restating documents require no current count correction;
+historical figures keep their original revision scope. Actual signed8/7
+HTTP/PostgreSQL evidence and provider refusal controls belong to
+PEER-COLLAB.4.4.7.3.1; neither lexical markers nor hashes prove runtime admission.

@@ -57,8 +57,12 @@ Missing or ambiguous source refuses; a bare work-unit name is not globally uniqu
 
 Both registry read-reach/shared-write baseline TSVs are now untracked/ignored
 through `GENERATED-ARTIFACTS.3.2.5.3`. Their default drift gates reconstruct the
-fixed adjudicated R1130/read and R1119/write Rust/SQL epochs using six pinned
-current detectors. They never take the candidate as its own baseline. Full
+fixed adjudicated read sources (R1486 plus two explicitly reviewed R1487
+authored Rust/SQL blobs) and R1119 write epoch using six pinned current
+detectors. Complete base and effective source identities are checked; the
+prospective blobs allow source and adjudication to commit together without
+reading the candidate index or worktree. They never take the candidate as its
+own baseline. Full
 history is required; historical Python and TSV blobs are not producer inputs.
 Missing/ambiguous/changed source and exact-set drift refuse, including a
 same-count changed row. Explicit local comparison arguments remain controlled

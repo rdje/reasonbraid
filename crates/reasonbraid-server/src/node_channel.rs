@@ -1960,25 +1960,78 @@ impl NodeChannelState {
         node_id: &str,
         now: DateTime<Utc>,
     ) -> Result<(String, i64, DateTime<Utc>), sqlx::Error> {
+        // This entry has no signed handshake context. Never infer its protocol
+        // from the current binary, a previous lease or the caller's labels.
+        self.issue_lease_at_version(node_id, now, None).await
+    }
+
+    /// Only the verified handshake handler supplies Some(version). Keep the
+    /// binding in the same statement that rotates the actual token and epoch.
+    async fn issue_lease_at_version(
+        &self,
+        node_id: &str,
+        now: DateTime<Utc>,
+        version: Option<u32>,
+    ) -> Result<(String, i64, DateTime<Utc>), sqlx::Error> {
         let (token, epoch, expires): (String, i64, DateTime<Utc>) = sqlx::query_as(
-            "INSERT INTO node_leases (node_id, fencing_token, lease_expires_at, last_seen_at, \
-                                      issued_at, lease_epoch) \
-             VALUES ($1, 'fnc_' || gen_random_uuid()::text, \
-                     now() + make_interval(secs => $3), $2, $2, 1) \
+            "WITH issued AS MATERIALIZED (SELECT 'fnc_' || gen_random_uuid()::text AS token) \
+             INSERT INTO node_leases (node_id, fencing_token, lease_expires_at, last_seen_at, \
+                                      issued_at, lease_epoch, handshake_channel_version, \
+                                      handshake_token_sha256, handshake_lease_epoch) \
+             SELECT $1, issued.token, now() + make_interval(secs => $3), $2, $2, 1, $4, \
+                    CASE WHEN $4::BIGINT IS NOT NULL \
+                         THEN sha256(convert_to(issued.token, 'UTF8')) END, \
+                     CASE WHEN $4::BIGINT IS NOT NULL THEN 1 END FROM issued WHERE true \
              ON CONFLICT (node_id) DO UPDATE SET \
                fencing_token = EXCLUDED.fencing_token, \
                lease_expires_at = EXCLUDED.lease_expires_at, \
                last_seen_at = EXCLUDED.last_seen_at, \
                issued_at = EXCLUDED.issued_at, \
-               lease_epoch = node_leases.lease_epoch + 1 \
+               lease_epoch = node_leases.lease_epoch + 1, \
+               handshake_channel_version = EXCLUDED.handshake_channel_version, \
+               handshake_token_sha256 = EXCLUDED.handshake_token_sha256, \
+               handshake_lease_epoch = CASE WHEN EXCLUDED.handshake_channel_version IS NOT NULL \
+                                           THEN node_leases.lease_epoch + 1 END \
              RETURNING fencing_token, lease_epoch, lease_expires_at",
         )
         .bind(node_id)
         .bind(now)
         .bind(lease_ttl_seconds())
+        .bind(version.map(i64::from))
         .fetch_one(&self.pool)
         .await?;
         Ok((token, epoch, expires))
+    }
+
+    /// Read the signed protocol metadata for this exact, unexpired lease pair.
+    /// None includes unknown historical context and metadata left behind by an
+    /// older writer's rotation. This snapshot can stale immediately; it is no
+    /// mailbox admission, credential renewal, provider or completion permit.
+    pub async fn lease_protocol_version(
+        &self,
+        node_id: &str,
+        token: &str,
+        epoch: i64,
+    ) -> Result<Option<u32>, sqlx::Error> {
+        let version: Option<i64> = sqlx::query_scalar(
+            "SELECT handshake_channel_version FROM node_leases \
+             WHERE node_id=$1 AND fencing_token=$2 AND lease_epoch=$3 \
+               AND lease_expires_at>clock_timestamp() \
+               AND handshake_channel_version IS NOT NULL \
+               AND handshake_lease_epoch=lease_epoch \
+               AND handshake_token_sha256=sha256(convert_to(fencing_token, 'UTF8'))",
+        )
+        .bind(node_id)
+        .bind(token)
+        .bind(epoch)
+        .fetch_optional(&self.pool)
+        .await?;
+        version
+            .map(|version| {
+                u32::try_from(version)
+                    .map_err(|_| sqlx::Error::Protocol("invalid stored handshake protocol".into()))
+            })
+            .transpose()
     }
 
     /// Renew a LIVE lease (the caller already verified the fencing token): push
@@ -2569,8 +2622,9 @@ async fn handshake(
     // The authenticated reconnect issued a fresh lease: a NEW fencing token and
     // a bumped epoch, so a stale process fenced by this rotation is refused from
     // here on — its token, its epoch-bound renewals, and its writes all fail.
-    let (fencing_token, lease_epoch, lease_expires_at) =
-        state.issue_lease(&req.node_id, Utc::now()).await?;
+    let (fencing_token, lease_epoch, lease_expires_at) = state
+        .issue_lease_at_version(&req.node_id, Utc::now(), Some(req.channel_version))
+        .await?;
     let (revocation_epochs, server_time) = state.epochs_and_server_time(&req.node_id).await?;
     // The prompt half of the advertisement (`SIGNOFF-REPAIR.5.3.5.1.1`): the
     // node is told how many offers await its role, and reads them as its role.

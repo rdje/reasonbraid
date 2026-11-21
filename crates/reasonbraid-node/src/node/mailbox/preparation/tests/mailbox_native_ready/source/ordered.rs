@@ -5,19 +5,22 @@ use reasonbraid_core::{MailboxOutcome, MailboxResources, MailboxUsage};
 #[tokio::test]
 #[ignore = "optimized Rust/pinned assets/RAM; actual original two-Call Node/source/worker joins and accounting"]
 async fn original_mailbox_node_ordered_calls_settle_their_original_completions_once() {
+    selected(ExecutionCase::KnownReportOrdered).await;
+}
+
+#[tokio::test]
+#[ignore = "optimized Rust/pinned assets/RAM; actual original consumer-list refusals before first known choice"]
+async fn original_mailbox_node_ordered_consumer_refusals_preserve_the_first_choice() {
+    selected(ExecutionCase::KnownReportOrderedRegistry).await;
+}
+
+async fn selected(case: ExecutionCase) {
     let artifacts = std::env::var("REASONBRAID_NATIVE_MAILBOX_ARTIFACTS").unwrap();
     let assets = std::env::var("REASONBRAID_NATIVE_GUEST_ASSETS")
         .unwrap_or_else(|_| "target/harness-gateway-probes/assets".into());
     crate::configuration_path::relative(&artifacts).unwrap();
     crate::configuration_path::relative(&assets).unwrap();
-    run_case_with_start(
-        &assets,
-        &artifacts,
-        false,
-        Some(ExecutionCase::KnownReportOrdered),
-        true,
-    )
-    .await;
+    run_case_with_start(&assets, &artifacts, false, Some(case), true).await;
 }
 
 async fn prepare(
@@ -50,7 +53,7 @@ async fn prepare(
     (inputs, consumer)
 }
 
-pub(in super::super) async fn run(mut control: composed_start::Context) {
+pub(in super::super) async fn run(mut control: composed_start::Context, case: ExecutionCase) {
     let host = control.intent.attachment();
     let hold = host.local_hold().clone();
     let command = hold.command_id;
@@ -181,6 +184,23 @@ pub(in super::super) async fn run(mut control: composed_start::Context) {
         .fetch_all(&control.writer).await.unwrap();
     assert_eq!(maxima.len(), 2);
     let originals: Vec<_> = consumers.iter().collect();
+    if case == ExecutionCase::KnownReportOrderedRegistry {
+        registry_refusals(&control, &host, &consumers).await;
+        assert_eq!(
+            control
+                .node
+                .journal()
+                .mailbox_local_root(
+                    input.tenant_id,
+                    input.recipient_role,
+                    &original.root.root_message_id
+                )
+                .await
+                .unwrap()
+                .unwrap(),
+            root
+        );
+    }
     let saved = control
         .node
         .record_mailbox_host_known_calls(&originals)
@@ -284,4 +304,109 @@ pub(in super::super) async fn run(mut control: composed_start::Context) {
     drop(control.tls.take());
     control.writer.close().await;
     println!("mailbox original ordered Node witness: actual pinned public CLI tool call/follow-up, two distinct original request/Call/budget/source0 completions, full65536 final answer/worker0/VM/root joins and closed keys; original aggregate calls2/input2/output2/wall unknown, one settlement/slot release, immutable hold/maxima/cut and Offline first-choice replay without repeated charge; synthetic loopback only, selected refusals/cuts/faults remain separately owned");
+}
+
+async fn registry_refusals(
+    control: &composed_start::Context,
+    host: &crate::MailboxHostAttachment,
+    consumers: &[crate::PreparedMailboxHostConsumer],
+) {
+    enum Expected {
+        Registry,
+        Foreign,
+        LastWorker,
+    }
+    let (first, last) = (&consumers[0], &consumers[1]);
+    let command = host.local_hold().command_id;
+    let attempt = control
+        .node
+        .journal()
+        .mailbox_attempt(command)
+        .await
+        .unwrap()
+        .unwrap();
+    for (label, node, originals, expected) in [
+        ("empty", &control.node, vec![], Expected::Registry),
+        (
+            "over-capacity",
+            &control.node,
+            vec![last; 9],
+            Expected::Registry,
+        ),
+        (
+            "missing-earlier",
+            &control.node,
+            vec![last],
+            Expected::Registry,
+        ),
+        (
+            "duplicate",
+            &control.node,
+            vec![last, last],
+            Expected::Registry,
+        ),
+        (
+            "reversed",
+            &control.node,
+            vec![last, first],
+            Expected::LastWorker,
+        ),
+        (
+            "foreign-Node",
+            &control.foreign,
+            vec![first, last],
+            Expected::Foreign,
+        ),
+    ] {
+        let error = node
+            .record_mailbox_host_known_calls(&originals)
+            .await
+            .unwrap_err();
+        assert!(
+            matches!(
+                (expected, &error),
+                (Expected::Registry, MailboxHostError::CallConflict)
+                    | (Expected::Foreign, MailboxHostError::ForeignOriginal)
+                    | (
+                        Expected::LastWorker,
+                        MailboxHostError::WorkerCompletionIncomplete
+                    )
+            ),
+            "{label}: actual original refusal required: {error:?}"
+        );
+        assert_eq!(
+            host.local_phase().await,
+            crate::MailboxHostLocalPhase::IntentRecorded
+        );
+        assert!(control
+            .node
+            .journal()
+            .mailbox_report(command)
+            .await
+            .unwrap()
+            .is_none());
+        assert_eq!(
+            control
+                .node
+                .journal()
+                .mailbox_attempt(command)
+                .await
+                .unwrap()
+                .unwrap(),
+            attempt
+        );
+        assert_eq!(
+            sqlx::query_scalar::<_, i64>("SELECT COUNT(*) FROM mailbox_local_settlements")
+                .fetch_one(&control.writer)
+                .await
+                .unwrap(),
+            0
+        );
+        for consumer in consumers {
+            assert!(consumer.source_completion_failure().is_none());
+            assert!(consumer.worker_completion_failure().is_none());
+        }
+    }
+    last.check_worker_completion().await.unwrap();
+    println!("mailbox original consumer refusal witness: empty/over-capacity/missing-earlier/duplicate/reversed/foreign-Node actual borrowed lists refuse before first choice; last-worker incompleteness is preserved for reversed order; original phase/attempt/root/full holds/cuts unchanged, no report/settlement/first native failure, same final completion still current before one valid aggregate");
 }

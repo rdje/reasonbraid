@@ -39096,7 +39096,64 @@ silently promoted.
                         no submodule implementation or other repository write;
                         outputs/cache/temp ignored/root-derived/same-volume.
                     - ID: `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2`
-                      Status: `pending`
+                      Status: `active`
+                      Plan: original registry refusals first, then nullable usage,
+                        expired earlier source cutoff and expired final current
+                        boundary as separate coherent selected Native slices.
+                      - ID: `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1`
+                        Status: `active`
+                        Plan: R1477 implementation checkpoint uses COMMIT.md's
+                          explicit format/static-only allowance after Native8GiB
+                          and compile-only6GiB admission both refuse before spawn.
+                        - ID: `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.1`
+                          Status: `done`
+                          Commit: REASONBRAID-REPAIR-1477; exact revision via Git.
+                          Owner: REASONBRAID-REPAIR-1477; parent owned before
+                            code, refined before final review/commit after actual
+                            RAM refusals6.060913/5.864441GiB, no child started.
+                          Goal: implement actual six-list original refusal control
+                            with formatting/static source review and correct book/
+                            resume state; type/Native explicitly remain child2.
+                          Verification: format0/static guest534 check0; no type/
+                            Native pass. Canonical record below, COMMIT pending.
+                        - ID: `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2`
+                          Status: `pending`
+                          Owner: repo-local engineering/P1; pending quiet-window
+                            answer, Native fresh >=8GiB/pressure1/j1/testthreads1/
+                            rising-memory guard. Do not infer elapsed approval.
+                          Goal: first actual type/selected Native refusal control
+                            after child1 committed/clean; fix every exposed failure
+                            before nullable usage/cutoff siblings. No stale pass.
+                        Owner: repo-local engineering/P1; REASONBRAID-REPAIR-1477
+                          before test/source changes, cleanc43bb403, normal27
+                          checks0/287s/SELF111/PROJECT110/fresh transport16 in8.13s,
+                          full log consumed/brief0/untracked/hooks active.
+                        Goal: actual original two-Call control rejects empty,
+                          missing earlier, duplicate, reversed and foreign-Node
+                          consumer lists before first known choice; unchanged
+                          original report/root/hold/cut/native custody remains
+                          usable for one valid aggregate settlement and replay.
+                        Scope: owned test helpers only unless an actual defect
+                          requires minimal owned repair. Reuse public pinned CLI/
+                          two-step TLS/Node APIs, no copied completion authority.
+                        Check: selected actual Native refusal control, fresh
+                          >=8GiB/pressure1/j1/testthreads1/rising-memory guard.
+                      - ID: `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.2`
+                        Status: `pending`
+                        Goal: actual earlier source with omitted usage, final
+                          known usage and independent unknown aggregate dimensions
+                          retain full corresponding holds through one settlement.
+                      - ID: `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.3`
+                        Status: `pending`
+                        Goal: actual earlier short source budget expires only
+                          after its accepted source0 completion; final/root stay
+                          current and accepted historical original borrow settles
+                          both without granting earlier source/key reuse.
+                      - ID: `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.4`
+                        Status: `pending`
+                        Goal: expired actual final consumer refuses first known
+                          choice, leaves report/accounting absent/full holds and
+                          still drains original root jobs through honest unknown.
                       Goal: selected actual all-consumer missing/duplicate/foreign/
                         order refusals, nullable usage and expired prior cutoff
                         versus final current refusal; no historical DATA authority.
@@ -46387,7 +46444,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2` | `pending` | R1476 actual original two-Call Native positive/once-accounting passes after repairing physical terminal selection. Next selected original registry refusals, nullable usage and prior versus final cutoff; first-choice/fault/retry3 follows, full9 later. |
+| 1 | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2` | `pending` | R1477 six-list refusal control is implemented with format/static review only; types/Native unverified. Actual Native admission6.060913 below8GiB and compile-only5.864441 below6 both refuse before spawn. Pending quiet-window reply/fresh8GiB; first type/selected Native check before nullable/cut siblings. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -46849,6 +46906,8 @@ silently promoted.
 - `2026-10-03` (`.1`): the demonstration, 34 checks passed; the live suites 21, 5, 46, 6 + 1 and 104 passed, 0 failed; the library claims 11 passed; `rb-node --help` run; strict clippy clean.
 
 ## Commit Log
+
+- `REASONBRAID-REPAIR-1477` (`PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.1`): implement six-list original Native refusal control with format/static review; real RAM refusals leave type/Native P1 child1.2 pending, exact revision via Git.
 
 - `REASONBRAID-REPAIR-1476` (`PEER-COLLAB.4.4.6.4.2.3.2.3.2.1`): fix physical last-Call terminal derivation; actual original two-Call Native positive/once-accounting, missing-Call claim and16 TLS transport controls pass; selected refusal/cut/retry siblings next, exact revision via Git.
 
@@ -86654,3 +86713,20 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 - [x] **LOCKSTEP / NEXT** — Messages and node-journal book describe last complete physical Call/current-cut selection and selected actual two-Call positive/settlement, with explicit pending nullable/refusal/cut/fault siblings. Tree/index/MEMORY close1 and select pending2 only after normal COMMIT/brief0/untracked/clean; full PNT continues. Objective/layout/standard commands and public LIVE_STATUS qualification snapshot unchanged; no history/publication/maintenance pivot.
 - P1 commit blocker owned before repair: first normal commit attempt exits1, solely SELF-TEST live pointer parse refusal (109s); all other gates pass, including PROJECT109s and fresh16 transport controls in8.12s. Read canonical classify_frontier and exact MEMORY diffs: b1aec816 carries the required word frontier and parses; cleanup c537b7d3 removes it, R1475/HEAD retains that unparsed form. Actual imported parser returns carried for b1aec816, unparsed for c537b7d3 and HEAD. Restore only MEMORY active_work_unit's literal frontier leaf wording; no checker/gate change or wider maintenance. Product sources/results remain exact. First hook fully consumed/reaped before editing its inputs; retry normal hooks after focused pointer self-test.
 - [x] **COMMIT BLOCKER / VERIFIED FIX** — Restore MEMORY's frontier leaf wording. python3 -B scripts/project_env.py python3 -B scripts/check_pointer_currency.py --self-test prints POINTER-CURRENCY self-test:17controls pass, including the actual live-file positive; the following ordinary check_pointer_currency.py command has exit code 0. The new pointer parses and agrees with pending sibling2; historical c537/R1475 unparsed state is disclosed above, not retrospectively marked checked. No instrument/source/runtime/test input changes, no additional Native verification needed. Regenerate current book and retry normal COMMIT; all code results/once claims/cuts remain unchanged.
+
+
+## Change record — PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.1
+
+- Change record: 2026-11-21 | REASONBRAID-REPAIR-1477 | Reject invalid original consumer lists before choosing a known report
+- Behavior: Extend the owned actual two-Call Native control with empty/over-capacity/missing-earlier/duplicate/reversed/foreign-Node borrowed lists. Require exact refusal kinds, original IntentRecorded phase/attempt, absent report/settlement/no first native failure, unchanged root, then the same original final current completion and one valid aggregate/Offline replay. Reversed order must retain the actual incomplete-last-worker refusal, not invent a final worker for the earlier consumer.
+- Limits: COMMIT.md format/static-review-only implementation checkpoint after both real RAM admissions refuse before spawn. Types and Native execution are unverified, now P1 child1.2 under the pending quiet-window request. No production behavior/pin/guard/SDK/activation change. This is the selected same-original registry and foreign-Node boundary, not cross-original mixed-consumer proof. Nullable usage/earlier expiry/final expiry siblings2..4 and first-choice/fault/retry3/full9 remain separately owned.
+- Documentation: current
+- Root cause / scope: R1476 positive is actual Native, but invalid caller-borrow lists have not yet been exercised through the original path. Read actual known.rs, public book contract and current leaf before changes; use only returned opaque original consumers, no DATA receipt or constructed authority. Original root/attempt/phase and native first-error observations are checks only.
+- Pointer format owned before repair: canonical classify_latest recognizes backticked work-unit/hash tokens; the R1476 bare latest work unit and new activation's bare hash are unparsed. Keep current resume update readable by restoring canonical backticks without changing the parser. Frontier leaf wording retained from R1476's verified repair. This is limited to current resume data, no instrument/history maintenance expansion.
+- Source/format review: cargo fmt --all -- --check has exit code 0, empty target/mailbox-registry-native-r1477/format.log. Exact comparison to c43bb403: guest534->534, only three existing owned Native test inputs (mailbox_native_ready.rs, composed_start.rs, source/ordered.rs) change, no additions/removals; all production/Python fixture inputs and guest instruments/literal contracts unchanged. Guest reviewR1477 advances before build, retire only unreferenced R1476 review section; workers107/R1473 and50/R1455 remain exact. Imported parser directly shows HEAD latest unparsed versus current carried R1476, current frontier carried active child2.1; canonical backticks fix current resume data without parser changes. Native result pending.
+- Native resource blocker: fresh admission6.060913GiB/pressure1 refuses before spawn, no Native/build child created. Requested a new five-minute quiet window from confirmation with other heavy builds paused and >=8GiB. Pending answer is not elapsed-time approval. Continue the necessary full test-binary type check through the existing pure usage unit (no VM), using R1475's scoped >=6GiB/pressure1 compile-only budget (estimated4GiB compiler peak plus2GiB reserve, not measured process peaks), j1/testthreads1 and unchanged rising-memory guard. Native threshold stays8GiB and cannot start concurrently with that compile.
+- Compile-only resource blocker: actual fresh5.864441GiB/pressure1 also refuses before spawn at6GiB, no child/build or VM runs. Preserve implemented test with COMMIT.md's explicit formatting/static-only allowance; refine owner to completed implementation child1.1 after final record/review/normal COMMIT and pending P1 type/Native child1.2. Pending quiet-window answer remains required for the arranged window; actual Native still needs fresh>=8GiB. No elapsed-time approval or test result is inferred. Keep R1476's real positive qualification and unchanged production inputs separate from this unrun new control.
+- [x] **ROOT CAUSE (WHY + WHERE)** — Read actual record_mailbox_host_known_calls and book original-consumer contract: last original worker must agree before exact allocation/receive-slot checks, so reversed two-Call list must refuse as WorkerCompletionIncomplete; missing earlier/duplicate lists reach CallConflict, foreign Node checks actual runtime original before claim. R1476 original positive does not exercise those bad lists. Add a selected case to the existing real two-step CLI/TLS/Node control with six actual borrowed-list variants; no constructed source authority and no claimed runtime defect from an unrun control.
+- [x] **ADDRESSED / IMPLEMENTATION ONLY** — cargo fmt --all -- --check has exit code 0, empty target/mailbox-registry-native-r1477/format.log. COMMIT.md's explicit formatting-only implementation allowance applies after fresh Native admission6.060913GiB below8 and compile-only admission5.864441 below6 refuse before any build/child spawn. This verifies syntax/format only, not types or behavior. P1 child1.2 owns the first actual release/locked/j1/testthreads1 original_mailbox_node_ordered_consumer_refusals_preserve_the_first_choice run after pending quiet-window answer/fresh>=8GiB. No elapsed approval or execution pass. Six invalid list expectations preserve original phase/attempt/root/holds/cut and absent report/settlement/first failure before one valid same-owner settlement/Offline replay.
+- [x] **NO REGRESSION / FORMAT ONLY** — cargo fmt --all -- --check has exit code 0/empty format.log; no type/Native regression pass is claimed. Exact static source review shows guest534 unchanged in size, only three existing owned test helpers change, no production/Python fixture/instrument/literal changes. R1476's actual two-Call positive remains its recorded source scope; this new selected control has no runtime result. All current source/native/once/error/terminal/accounting guards and normal hooks stay active.
+- [x] **POINTER / LOCKSTEP** — Imported canonical parsers directly return HEAD latest unparsed versus current carried R1476 after restoring backticks; frontier remains carried and includes the required frontier leaf wording. No parser/instrument change. Book describes implemented six-list control and actual pending type/Native threshold, retaining R1476 positive and full9 limits. Tree/index/MEMORY select P1 child1.2 after normal COMMIT/brief0/untracked/clean. All other repositories read-only/submodules opaque; outputs/cache/temp ignored/root-derived/same-volume. Cleanup clock2026-11-20T21:00:43Z remains current, no background test job was started. Full PNT resumes actual selected verification when resource admission permits; no secondary maintenance pivot.

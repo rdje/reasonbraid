@@ -71,6 +71,7 @@ enum ExecutionCase {
     KnownReportZeroUsage,
     KnownReportPriorUnknown,
     KnownReportOrdered,
+    KnownReportOrderedRegistry,
     SourceResponseFullCanceled,
     SourceResponsePartial,
     SourceResponsePartialObserverLost,
@@ -97,6 +98,13 @@ impl ExecutionCase {
                 | Self::KnownReportZeroUsage
                 | Self::KnownReportPriorUnknown
                 | Self::KnownReportOrdered
+                | Self::KnownReportOrderedRegistry
+        )
+    }
+    fn ordered_report(self) -> bool {
+        matches!(
+            self,
+            Self::KnownReportOrdered | Self::KnownReportOrderedRegistry
         )
     }
     fn protected_response(self) -> bool {
@@ -150,7 +158,7 @@ impl ExecutionCase {
         )
     }
     fn tls_response(self) -> &'static str {
-        if self == Self::KnownReportOrdered {
+        if self.ordered_report() {
             "ordered-two"
         } else if self.full_answer() || self == Self::KnownReport {
             "mailbox-ceiling"
@@ -752,7 +760,7 @@ async fn run_case_with_start(
     {
         held_resources["output_tokens"] = json!(2048);
     }
-    if execution == Some(ExecutionCase::KnownReportOrdered) {
+    if execution.is_some_and(ExecutionCase::ordered_report) {
         held_resources["calls"] = json!(2);
         held_resources["input_tokens"] = json!(20);
         held_resources["output_tokens"] = json!(4096);
@@ -1121,6 +1129,7 @@ async fn run_case_with_start(
                     | ExecutionCase::KnownReportZeroUsage
                     | ExecutionCase::KnownReportPriorUnknown
                     | ExecutionCase::KnownReportOrdered
+                    | ExecutionCase::KnownReportOrderedRegistry
                     | ExecutionCase::SourceResponseFull
                     | ExecutionCase::SourceResponseFullCanceled
                     | ExecutionCase::SourceResponsePartial

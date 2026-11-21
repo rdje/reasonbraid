@@ -1927,8 +1927,22 @@ Fresh host RAM admission is required before this build/VM test. The two-step
 TLS fixture has separate bounded response holds and validates actual captured
 request bytes and matching tool history/output. Its 16 transport controls and
 the original missing-Call/spent-claim guard also pass. These checks use synthetic
-loopback service data. Selected nullable usage, registry/cutoff refusals and
-first-choice/fault/cancel/retry composition remain children3.2.2/3.2.3; full9
+loopback service data.
+
+A separate selected control is implemented for six invalid borrowed lists:
+empty, more than eight consumers, missing the earlier consumer, a duplicate,
+reversed order and a foreign Node. It checks that each refusal leaves the
+original phase/attempt/root and native first-error state unchanged, with no
+report or settlement, before the same valid original list can settle once.
+Reversed two-Call order is expected to refuse at the missing final-worker
+agreement; the earlier consumer cannot stand in for the actual final one.
+
+That control is formatting/static-review-only under child3.2.2.1.1. Fresh RAM
+admission refused before any build: 6.06 GiB for the Native step (8 GiB required),
+then 5.86 GiB for the compile-only step (6 GiB required). Its types and actual
+Native behavior are unverified; P1 child3.2.2.1.2 owns the first run after the
+requested quiet window and fresh admission. Nullable usage/cutoff refusal and
+first-choice/fault/cancel/retry composition remain separately owned; full9
 remains later. Earlier Native results retain their recorded source scopes.
 
 ### Start through the original Node

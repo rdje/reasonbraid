@@ -574,8 +574,11 @@ source completions, final full answer/worker/VM/root joins and closed keys prece
 one calls2/input2/output2 settlement. Wall remains unknown and held; full hold,
 per-Call maxima and cutoff remain history, and Offline replay adds no charge.
 The physical terminal reader derives the last actual Call from the complete
-bounded received sequence. Selected nullable usage/registry/cutoff refusal and
-first-choice/fault/cancel/retry composition remain children3.2.2/3.2.3. See [the complete owner contract](messages.md#retain-a-known-ordered-host-outcome).
+bounded received sequence. A new six-list original-consumer refusal control is
+implemented with formatting/static review only; fresh RAM admission refused
+before build, so types and Native behavior remain unverified under P1
+child3.2.2.1.2. Selected nullable usage/cutoff refusal and first-choice/fault/
+cancel/retry composition remain children3.2.2/3.2.3. See [the complete owner contract](messages.md#retain-a-known-ordered-host-outcome).
 
 Each root exposes `held` and `charged`. Their checked sum is the effective
 resource burden used by new admission and current paid-boundary checks:

@@ -1,7 +1,7 @@
 //! Actual original worker reader custody through canceled observers; no Node receipt grant.
 use super::*;
 
-fn diagnose_error(label: &str, result: &Result<(), MailboxHostError>) {
+pub(super) fn diagnose_error(label: &str, result: &Result<(), MailboxHostError>) {
     if let Err(error) = result {
         let mut cause: Option<&(dyn std::error::Error + 'static)> = Some(error);
         for index in 0..16 {

@@ -4,6 +4,7 @@ Original Node/interpreter/source selection and native runtime qualification
 remain separate. No flags or arguments select a task, command or producer.
 """
 import fcntl
+import json
 import os
 from pathlib import Path
 import stat
@@ -72,11 +73,61 @@ def _finish_coordinator(coordinator, failures):
                     failures.append(error)
 
 
+def _retain_failure(startup, failures, coordinator):
+    """Bounded private diagnostic DATA after cleanup; never completion authority.
+
+    Keep only types/locations, never exception messages, values or source text.
+    A failed capture cannot replace the original causes or change their status.
+    """
+    if type(startup) is not MailboxStartup:
+        return
+    relative = Path.cwd().relative_to(store.ROOT)
+    if (len(relative.parts) != 3 or relative.parts[:2] != ('target', 'mailbox-workers')
+            or not relative.name.startswith('worker-')):
+        return
+    pending = list(failures[:8])
+    if coordinator is not None:
+        pending.extend(coordinator.private_causes[:8])
+    errors, seen = [], set()
+    while pending and len(errors) < 8:
+        error = pending.pop(0)
+        if not isinstance(error, BaseException) or id(error) in seen:
+            continue
+        seen.add(id(error))
+        if isinstance(error, BaseExceptionGroup):
+            pending[:0] = list(error.exceptions[:8])
+        cause = error.__cause__
+        if cause is None and not error.__suppress_context__:
+            cause = error.__context__
+        if cause is not None:
+            pending.insert(0, cause)
+        frames, trace = [], error.__traceback__
+        for _ in range(64):
+            if trace is None:
+                break
+            code = trace.tb_frame.f_code
+            frames.append({'file': Path(code.co_filename).name[:64],
+                           'function': code.co_name[:64], 'line': trace.tb_lineno})
+            trace = trace.tb_next
+        errors.append({'module': type(error).__module__[:64],
+                       'type': type(error).__qualname__[:64], 'frames': frames[-8:]})
+    record = {'scope': 'fixed-mailbox-failure-data-only', 'errors': errors,
+              'elapsed_ms': int((time.monotonic() - startup.startup_started) * 1000),
+              'remaining_ms': int((startup.deadline - time.monotonic()) * 1000)}
+    raw = json.dumps(record, sort_keys=True).encode()
+    with store.Directory.root() as root, root.walk(relative.as_posix(), private=True) as work:
+        actual, named = os.stat('.'), os.fstat(work.fd)
+        if (actual.st_dev, actual.st_ino) != (named.st_dev, named.st_ino):
+            raise store.Refused('actual private mailbox working directory required')
+        work.create_file('mailbox-failure.json', raw, maximum=16384)
+
+
 def main():
     if (len(sys.argv) != 1 or not sys.flags.isolated or not sys.flags.no_site
             or not sys.flags.ignore_environment or not sys.dont_write_bytecode):
         return 2
     startup = None
+    coordinator = None
     status = 1
     failures = []  # Keep original causes through every cleanup attempt.
     try:
@@ -105,6 +156,11 @@ def main():
                     startup.finish()  # No coordinator/native job was created.
                 except BaseException as error:
                     failures.append(error)
+        if status != 0 or failures:
+            try:
+                _retain_failure(startup, failures, coordinator)
+            except BaseException:
+                pass  # Diagnostics cannot replace the retained original failure.
     return status if not failures else 1
 
 

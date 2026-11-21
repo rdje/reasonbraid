@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'scripts'))
 sys.path.insert(0, str(ROOT / 'scripts/tests'))
 import harness_mailbox_worker as worker
+from project_env import local_directory
 from harness_mailbox_sources import MailboxProfileSources
 from harness_mailbox_startup import MailboxStartup
 from harness_mailbox_startup_channel import CLOCK_STARTED
@@ -35,9 +36,15 @@ def child_main(case, relative):
     observed, close_faults = [], []
     original_factory = MailboxStartup.from_stdio
     original_close = MailboxProfileSources.close
+    cwd_override = None
     def factory():
+        nonlocal cwd_override
         owner = original_factory()
         observed.append(owner)
+        if case == 'cwd-mismatch':
+            other = ROOT / (parent / 'other-worker.txt').read_text()
+            cwd_override = patch.object(Path, 'cwd', return_value=other)
+            cwd_override.start()
         return owner
     def close(owner):
         original_close(owner)
@@ -48,7 +55,7 @@ def child_main(case, relative):
     with controlled(None, parent, 'original'), \
             patch.object(MailboxStartup, 'from_stdio', side_effect=factory), \
             patch.object(MailboxProfileSources, 'close', close):
-        if case == 'provider-error':
+        if case in ('provider-error', 'capture-error', 'cwd-mismatch'):
             path = parent / 'provider.json'
             value = json.loads(path.read_bytes())
             value['model'] = 'wrong-mailbox-model'
@@ -61,6 +68,8 @@ def child_main(case, relative):
             status = result.code
         else:
             raise AssertionError('fixed script did not consume its main result')
+        if cwd_override is not None:
+            cwd_override.stop()
         assert len(observed) == 1
         startup = observed[0]
         assert live() == before, 'fixed main left descriptors or changed original stdio'
@@ -116,10 +125,21 @@ raise SystemExit(worker.main())
             child.wait(timeout=6)
 
 
-def main_case(case):
+def main_case(case, *, capture=True):
     with roles() as (bootstrap, incoming, outgoing, _producer, _reply, publish), \
-            tempfile.TemporaryDirectory(dir=ROOT / 'target', prefix='mailbox-main-control-') as temporary:
+            tempfile.TemporaryDirectory(dir=ROOT / 'target', prefix='mailbox-main-control-') as temporary, \
+            tempfile.TemporaryDirectory(dir=local_directory(ROOT, 'target/mailbox-workers'),
+                                        prefix='worker-') as worker_temporary, \
+            tempfile.TemporaryDirectory(dir=local_directory(ROOT, 'target/mailbox-workers'),
+                                        prefix='worker-') as other_temporary:
         parent = Path(temporary)
+        work = Path(worker_temporary)
+        diagnostic = work / 'mailbox-failure.json'
+        other = Path(other_temporary)
+        (parent / 'other-worker.txt').write_text(other.relative_to(ROOT).as_posix())
+        if case == 'capture-error':
+            diagnostic.write_bytes(b'original diagnostic canary')
+            diagnostic.chmod(0o600)
         relative = parent.relative_to(ROOT).as_posix()
         settings = preparation()
         for key, name in (('runtime_profile', 'runtime.json'), ('provider_profile', 'provider.json'),
@@ -129,7 +149,7 @@ def main_case(case):
         assert len(data) == 413136
         raw = frame(settings) + b''.join(wire.input_frames(settings['scope_id'], data))
         child = subprocess.Popen([sys.executable, '-I', '-B', '-S', __file__, '--main', case, relative],
-                                 cwd=ROOT, stdin=bootstrap,
+                                 cwd=work if capture else ROOT, stdin=bootstrap,
                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try:
             publish()
@@ -147,7 +167,7 @@ def main_case(case):
                     continue
                 assert count > 0
                 remaining = remaining[count:]
-            if case == 'provider-error':
+            if case in ('provider-error', 'capture-error', 'cwd-mismatch'):
                 assert select.select([outgoing], [], [], max(0, cut - time.monotonic()))[0]
                 assert outgoing.read(1) == b'', 'invalid provider emitted Ready'
             else:
@@ -162,10 +182,29 @@ def main_case(case):
             assert child.wait(timeout=6) == expected
             assert outgoing.read() == b''
             record = json.loads((parent / 'main-control.json').read_bytes())
-            assert record == {'case': case, 'status': expected, 'ready': case != 'provider-error',
-                'received_bytes': 413136, 'files_closed': True, 'source_primary': case == 'provider-error',
+            assert record == {'case': case, 'status': expected, 'ready': case not in ('provider-error', 'capture-error', 'cwd-mismatch'),
+                'received_bytes': 413136, 'files_closed': True, 'source_primary': case in ('provider-error', 'capture-error', 'cwd-mismatch'),
                 'calls_claimed': 0, 'vm_started': False, 'leftovers': 0,
                 'close_fault_seen': case == 'close-error'}
+            if case == 'cwd-mismatch':
+                assert not (other / 'mailbox-failure.json').exists(), 'capture followed another worker path'
+                assert not diagnostic.exists()
+            elif not capture or expected == 0:
+                assert not diagnostic.exists()
+            elif case == 'capture-error':
+                assert diagnostic.read_bytes() == b'original diagnostic canary'
+            else:
+                raw = diagnostic.read_bytes()
+                assert len(raw) <= 16384 and diagnostic.stat().st_mode & 0o777 == 0o600
+                assert all(value not in raw for value in (
+                    b'controlled post-close main failure', b'wrong-mailbox-model', str(ROOT).encode()))
+                failure = json.loads(raw)
+                assert set(failure) == {'scope', 'errors', 'elapsed_ms', 'remaining_ms'}
+                assert failure['scope'] == 'fixed-mailbox-failure-data-only'
+                assert 1 <= len(failure['errors']) <= 8
+                for row in failure['errors']:
+                    assert set(row) == {'module', 'type', 'frames'} and len(row['frames']) <= 8
+                    assert all(Path(frame['file']).name == frame['file'] for frame in row['frames'])
             return record
         finally:
             incoming.close()
@@ -173,6 +212,18 @@ def main_case(case):
 
 
 class MailboxFixedWorkerControls(unittest.TestCase):
+    def test_actual_capture_refuses_mismatched_private_cwd_identity(self):
+        main_case('cwd-mismatch')
+
+    def test_actual_failure_capture_refuses_replacement_without_changing_original_failure(self):
+        main_case('capture-error')
+
+    def test_actual_failure_outside_private_worker_cwd_creates_no_capture(self):
+        outside = ROOT / 'mailbox-failure.json'
+        before = outside.read_bytes() if outside.exists() else None
+        main_case('provider-error', capture=False)
+        self.assertEqual(outside.read_bytes() if outside.exists() else None, before)
+
     def test_actual_fixed_main_bootstrap_clock_and_stdio_before_post_entry_seam(self):
         main_shape()
 

@@ -574,11 +574,18 @@ source completions, final full answer/worker/VM/root joins and closed keys prece
 one calls2/input2/output2 settlement. Wall remains unknown and held; full hold,
 per-Call maxima and cutoff remain history, and Offline replay adds no charge.
 The physical terminal reader derives the last actual Call from the complete
-bounded received sequence. A new six-list original-consumer refusal control is
-implemented with formatting/static review only; fresh RAM admission refused
-before build, so types and Native behavior remain unverified under P1
-child3.2.2.1.2. Selected nullable usage/cutoff refusal and first-choice/fault/
-cancel/retry composition remain children3.2.2/3.2.3. See [the complete owner contract](messages.md#retain-a-known-ordered-host-outcome).
+bounded received sequence. The six-list original-consumer control now compiles
+and passes one complete selected Native run: all exact refusals preserve the
+original first-choice/attempt/root state and absent report/settlement, then the
+same correct list settles once and replays Offline. Two earlier worker-EOF and
+final-current failures remain unattributed/P1 under child3.2.2.1.2.2; a later
+pass does not establish stability or close their causes. New private bounded
+fixed-worker type/location diagnostics and Rust cause/cut observations support
+the next attributable reproduction, currently RAM-blocked before spawn. A final
+capture-only directory-identity guard has seven passing entrypoint controls;
+that last Main revision still awaits its current-input Native run. No full
+qualification is claimed. Nullable usage/cutoff refusal and first-choice/fault/
+cancel/retry remain children3.2.2/3.2.3. See [the complete owner contract](messages.md#retain-a-known-ordered-host-outcome).
 
 Each root exposes `held` and `charged`. Their checked sum is the effective
 resource burden used by new admission and current paid-boundary checks:

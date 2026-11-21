@@ -358,6 +358,13 @@ async fn registry_refusals(
             Expected::Foreign,
         ),
     ] {
+        let remaining = last
+            .monotonic_deadline()
+            .saturating_duration_since(std::time::Instant::now());
+        eprintln!(
+            "original consumer list {label}: remaining_ms={}",
+            remaining.as_millis()
+        );
         let error = node
             .record_mailbox_host_known_calls(&originals)
             .await
@@ -407,6 +414,15 @@ async fn registry_refusals(
             assert!(consumer.worker_completion_failure().is_none());
         }
     }
-    last.check_worker_completion().await.unwrap();
+    let remaining = last
+        .monotonic_deadline()
+        .saturating_duration_since(std::time::Instant::now());
+    eprintln!(
+        "original consumer list final current check: remaining_ms={}",
+        remaining.as_millis()
+    );
+    let checked = last.check_worker_completion().await;
+    super::worker_terminal::diagnose_error("consumer-list final current check", &checked);
+    checked.unwrap();
     println!("mailbox original consumer refusal witness: empty/over-capacity/missing-earlier/duplicate/reversed/foreign-Node actual borrowed lists refuse before first choice; last-worker incompleteness is preserved for reversed order; original phase/attempt/root/full holds/cuts unchanged, no report/settlement/first native failure, same final completion still current before one valid aggregate");
 }

@@ -1937,13 +1937,63 @@ report or settlement, before the same valid original list can settle once.
 Reversed two-Call order is expected to refuse at the missing final-worker
 agreement; the earlier consumer cannot stand in for the actual final one.
 
-That control is formatting/static-review-only under child3.2.2.1.1. Fresh RAM
-admission refused before any build: 6.06 GiB for the Native step (8 GiB required),
-then 5.86 GiB for the compile-only step (6 GiB required). Its types and actual
-Native behavior are unverified; P1 child3.2.2.1.2 owns the first run after the
-requested quiet window and fresh admission. Nullable usage/cutoff refusal and
-first-choice/fault/cancel/retry composition remain separately owned; full9
-remains later. Earlier Native results retain their recorded source scopes.
+R1478 compiled and passed one complete selected Native control, including
+one valid same-owner aggregate and Offline replay after all six refusals. The
+observed boundaries are:
+
+| Borrowed original list or caller | Refusal before a first known choice |
+| --- | --- |
+| Empty, or more than eight references | `CallConflict` |
+| Only the actual final consumer, omitting the earlier one | `CallConflict` |
+| The final consumer twice | `CallConflict` |
+| Final consumer followed by the earlier consumer | `WorkerCompletionIncomplete` for that earlier, unaccepted final-worker slot |
+| A foreign Node given the two actual consumers | `ForeignOriginal` |
+
+Each refusal leaves the original phase and attempt unchanged, with no report,
+settlement or first native failure. The current final completion remains usable
+for the correct list. This control covers the foreign-Node boundary; it does not
+establish mixed-consumer behavior across separate actual originals.
+
+Two earlier attempts remain an open P1 under child3.2.2.1.2.2: worker EOF before
+the list helper, then a separate final-current recheck refusal after worker0 and
+all six list assertions. Their underlying causes were discarded or hidden by a
+generic error display. A later passing run with 4.041 seconds remaining at its
+final check does not explain them or establish stability. The next warm
+reproduction was refused before spawn at 5.77 GiB (8 GiB required). Retain the
+scoped gate before affected multi-Call runtime qualification. Nullable usage,
+cutoff refusal, first-choice/fault/cancel/retry and full9 remain separately
+owned; earlier Native results retain their recorded source scopes.
+
+#### Inspect a fixed-worker failure
+
+The fixed main preserves null stdout/stderr. After original cleanup, a failed
+run can create `target/mailbox-workers/worker-*/mailbox-failure.json` through
+its actual private working directory. It is ignored generated diagnostic DATA:
+mode600, at most16KiB, exclusive first creation and no caller-selected path.
+The opened directory must match the actual process working directory by device
+and inode; a different private path cannot receive the capture.
+It records at most eight error types/modules and eight final traceback
+locations per error, plus original startup elapsed/remaining milliseconds.
+Exception messages, arguments, source lines, request/body/key values and full
+host paths are excluded. Existing capture files are preserved. Success and
+foreign working directories create no capture.
+
+For example, locate available captures from the repository root with:
+
+```bash
+rg --files --no-ignore target/mailbox-workers | rg '/mailbox-failure.json$'
+```
+
+Absence means the diagnostic may be unavailable, never proof of success. The
+record supplies no source use, completion, accounting or cleanup authority, and
+cannot recover an older discarded cause. Seven actual-entrypoint controls verify
+private bounded capture, sanitization, success/no capture, outside-directory
+refusal, matching actual directory identity, unchanged canary/failure status and
+closed descriptors. This final directory guard was added after the selected
+Native pass; its entrypoint controls pass, while the next whole-main Native
+run remains P1. The original
+Rust control also retains bounded error-chain and remaining-cut observations;
+those values cannot renew a cutoff or supply a receipt.
 
 ### Start through the original Node
 

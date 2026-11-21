@@ -74,6 +74,7 @@ enum ExecutionCase {
     KnownReportOrderedRegistry,
     KnownReportOrderedUnknownUsage,
     KnownReportOrderedPriorExpired,
+    KnownReportOrderedFinalExpired,
     SourceResponseFullCanceled,
     SourceResponsePartial,
     SourceResponsePartialObserverLost,
@@ -103,6 +104,7 @@ impl ExecutionCase {
                 | Self::KnownReportOrderedRegistry
                 | Self::KnownReportOrderedUnknownUsage
                 | Self::KnownReportOrderedPriorExpired
+                | Self::KnownReportOrderedFinalExpired
         )
     }
     fn ordered_report(self) -> bool {
@@ -112,6 +114,7 @@ impl ExecutionCase {
                 | Self::KnownReportOrderedRegistry
                 | Self::KnownReportOrderedUnknownUsage
                 | Self::KnownReportOrderedPriorExpired
+                | Self::KnownReportOrderedFinalExpired
         )
     }
     fn protected_response(self) -> bool {
@@ -792,7 +795,10 @@ async fn run_case_with_start(
     let issued = server_now() - TimeDelta::milliseconds(500);
     let expiry = server_now() + TimeDelta::minutes(10);
     let receiving = execution.is_some_and(ExecutionCase::receives_call);
-    let body = if receiving {
+    let body = if execution == Some(ExecutionCase::KnownReportOrderedFinalExpired) {
+        // Isolate final-cut admission from the separately checked input ceiling.
+        "actual ordered final consumer cutoff".into()
+    } else if receiving {
         "\u{1}".repeat(65536)
     } else {
         "actual original native mailbox file preparation".into()
@@ -1150,6 +1156,7 @@ async fn run_case_with_start(
                     | ExecutionCase::KnownReportOrderedRegistry
                     | ExecutionCase::KnownReportOrderedUnknownUsage
                     | ExecutionCase::KnownReportOrderedPriorExpired
+                    | ExecutionCase::KnownReportOrderedFinalExpired
                     | ExecutionCase::SourceResponseFull
                     | ExecutionCase::SourceResponseFullCanceled
                     | ExecutionCase::SourceResponsePartial

@@ -1952,13 +1952,41 @@ aggregate, with wall unknown, all native joins and closed keys, immutable hold
 and per-Call history, once settlement/slot release and exact Offline replay.
 The final selected run passes in 29.49 seconds. Startup30s, Call15s and the original
 root wall maximum80 remain unchanged. Supplied historical DATA cannot replace
-that actual accepted owner, and an expired final consumer remains a separate
-refusal case awaiting its selected proof.
+that actual accepted owner. The separately tested final-consumer refusal is
+described below.
 
 ```bash
 python3 -B scripts/project_env.py cargo test --release --locked -j1 \
   -p reasonbraid-node --lib \
   original_mailbox_node_ordered_accepted_prior_cut_is_not_renewed \
+  -- --ignored --nocapture --test-threads=1
+```
+
+The final consumer has a different boundary. R1483 receives both actual
+source0 completions and the full 65,536-byte answer/worker0 agreement while
+current, then crosses that same final cutoff before requesting a first known
+report. Admission refuses `Source(TimedOut)` from the original channel cutoff.
+The actual attempt and phase remain unchanged, no report or settlement exists,
+and the complete root hold remains.
+
+Recording `CompletionUnavailable` unknown afterward keeps usage absent, all
+holds and the local slot intact, with zero charge and no settlement. Separate
+original cleanup joins every source/worker/VM/root owner and closes the keys;
+both original known and unknown entries replay that exact first unknown report
+while Offline. This selected control passes in 23.63 seconds.
+
+This final-cut control uses compact normal input to isolate admission timing;
+it retains the full final answer and unchanged startup30s/Call15s/root budget.
+Its initial inherited maximum-input setup expired during answer publication,
+before the intended wait. The private failure capture traced that current EOF
+to the original deadline guard and a later lifecycle cutoff. Earlier controls
+retain their maximum-input scope. Neither this captured expiry nor the later
+pass can recover the older discarded causes.
+
+```bash
+python3 -B scripts/project_env.py cargo test --release --locked -j1 \
+  -p reasonbraid-node --lib \
+  original_mailbox_node_ordered_expired_final_keeps_full_unknown_holds \
   -- --ignored --nocapture --test-threads=1
 ```
 

@@ -26,6 +26,12 @@ async fn original_mailbox_node_ordered_accepted_prior_cut_is_not_renewed() {
     selected(ExecutionCase::KnownReportOrderedPriorExpired).await;
 }
 
+#[tokio::test]
+#[ignore = "optimized Rust/pinned assets/RAM; expired actual final consumer refuses known and retains full unknown holds"]
+async fn original_mailbox_node_ordered_expired_final_keeps_full_unknown_holds() {
+    selected(ExecutionCase::KnownReportOrderedFinalExpired).await;
+}
+
 async fn selected(case: ExecutionCase) {
     let artifacts = std::env::var("REASONBRAID_NATIVE_MAILBOX_ARTIFACTS").unwrap();
     let assets = std::env::var("REASONBRAID_NATIVE_GUEST_ASSETS")
@@ -68,6 +74,7 @@ async fn prepare(
 pub(in super::super) async fn run(mut control: composed_start::Context, case: ExecutionCase) {
     let unknown_tokens = case == ExecutionCase::KnownReportOrderedUnknownUsage;
     let expired_prior = case == ExecutionCase::KnownReportOrderedPriorExpired;
+    let expired_final = case == ExecutionCase::KnownReportOrderedFinalExpired;
     let host = control.intent.attachment();
     let hold = host.local_hold().clone();
     let command = hold.command_id;
@@ -276,36 +283,50 @@ pub(in super::super) async fn run(mut control: composed_start::Context, case: Ex
             root
         );
     }
-    let saved = control
-        .node
-        .record_mailbox_host_known_calls(&originals)
-        .await
-        .unwrap();
-    let MailboxOutcome::Answer { body } = &saved.report.outcome else {
-        panic!("actual final original answer required")
+    let saved = if expired_final {
+        final_cut_refusal(&control, &host, &consumers).await
+    } else {
+        control
+            .node
+            .record_mailbox_host_known_calls(&originals)
+            .await
+            .unwrap()
     };
-    assert_eq!(body.as_str(), answer);
-    assert_eq!(
-        saved.report.usage,
-        Some(MailboxUsage {
-            calls: Some(2),
-            input_tokens: (!unknown_tokens).then_some(2),
-            output_tokens: (!unknown_tokens).then_some(2),
-            wall_clock_seconds: None
-        })
-    );
-    root.held.calls = 0;
-    if !unknown_tokens {
-        root.held.input_tokens = 0;
-        root.held.output_tokens = 0;
+    if expired_final {
+        assert!(matches!(
+            &saved.report.outcome,
+            MailboxOutcome::OutcomeUnknown {
+                reason: reasonbraid_core::MailboxUnknownReason::CompletionUnavailable
+            }
+        ));
+        assert_eq!(saved.report.usage, None);
+    } else {
+        let MailboxOutcome::Answer { body } = &saved.report.outcome else {
+            panic!("actual final original answer required")
+        };
+        assert_eq!(body.as_str(), answer);
+        assert_eq!(
+            saved.report.usage,
+            Some(MailboxUsage {
+                calls: Some(2),
+                input_tokens: (!unknown_tokens).then_some(2),
+                output_tokens: (!unknown_tokens).then_some(2),
+                wall_clock_seconds: None
+            })
+        );
+        root.held.calls = 0;
+        if !unknown_tokens {
+            root.held.input_tokens = 0;
+            root.held.output_tokens = 0;
+        }
+        root.charged = MailboxResources {
+            calls: 2,
+            input_tokens: if unknown_tokens { 0 } else { 2 },
+            output_tokens: if unknown_tokens { 0 } else { 2 },
+            wall_clock_seconds: 0,
+        };
+        root.slots -= 1;
     }
-    root.charged = MailboxResources {
-        calls: 2,
-        input_tokens: if unknown_tokens { 0 } else { 2 },
-        output_tokens: if unknown_tokens { 0 } else { 2 },
-        wall_clock_seconds: 0,
-    };
-    root.slots -= 1;
     assert_eq!(
         host.local_startup_cleanup_phase(),
         crate::MailboxHostStartupCleanupPhase::Joined
@@ -380,7 +401,120 @@ pub(in super::super) async fn run(mut control: composed_start::Context, case: Ex
     );
     drop(control.tls.take());
     control.writer.close().await;
-    println!("mailbox original ordered Node witness: actual pinned public CLI tool call/follow-up, two distinct original request/Call/budget/source0 completions, full65536 final answer/worker0/VM/root joins and closed keys; original aggregate calls2/unknown_tokens={unknown_tokens}/wall unknown, one settlement/slot release, immutable hold/maxima/cut and Offline first-choice replay without repeated charge; synthetic loopback only, selected refusals/cuts/faults remain separately owned");
+    if expired_final {
+        println!("mailbox expired final Node witness: actual two source0 completions/full65536 answer/worker0 precede original final-cut expiry; known refuses before first choice, honest unknown keeps full holds/slot with no settlement/charge, all original source/worker/VM/root joins/closed keys and exact Offline replay, immutable hold/maxima/cuts; synthetic loopback only");
+    } else {
+        println!("mailbox original ordered Node witness: actual pinned public CLI tool call/follow-up, two distinct original request/Call/budget/source0 completions, full65536 final answer/worker0/VM/root joins and closed keys; original aggregate calls2/unknown_tokens={unknown_tokens}/wall unknown, one settlement/slot release, immutable hold/maxima/cut and Offline first-choice replay without repeated charge; synthetic loopback only, selected refusals/cuts/faults remain separately owned");
+    }
+}
+
+async fn final_cut_refusal(
+    control: &composed_start::Context,
+    host: &crate::MailboxHostAttachment,
+    consumers: &[crate::PreparedMailboxHostConsumer],
+) -> crate::MailboxSavedReport {
+    let final_consumer = consumers.last().unwrap();
+    let command = host.local_hold().command_id;
+    let original = host.original_data().command().as_parts();
+    let input = original.input.as_parts();
+    let root = control
+        .node
+        .journal()
+        .mailbox_local_root(
+            input.tenant_id,
+            input.recipient_role,
+            &original.root.root_message_id,
+        )
+        .await
+        .unwrap()
+        .unwrap();
+    let attempt = control
+        .node
+        .journal()
+        .mailbox_attempt(command)
+        .await
+        .unwrap()
+        .unwrap();
+    let cut = final_consumer.monotonic_deadline();
+    final_consumer.check_worker_completion().await.unwrap();
+    tokio::time::sleep_until(tokio::time::Instant::from_std(
+        cut + Duration::from_millis(1),
+    ))
+    .await;
+    assert!(std::time::Instant::now() >= cut);
+    assert_eq!(final_consumer.monotonic_deadline(), cut);
+    let originals: Vec<_> = consumers.iter().collect();
+    let refusal = control
+        .node
+        .record_mailbox_host_known_calls(&originals)
+        .await
+        .map(|_| ());
+    super::worker_terminal::diagnose_error("expired final known choice", &refusal);
+    assert!(matches!(
+        refusal,
+        Err(MailboxHostError::Source(error))
+            if error.kind() == std::io::ErrorKind::TimedOut
+    ));
+    assert_eq!(
+        host.local_phase().await,
+        crate::MailboxHostLocalPhase::IntentRecorded
+    );
+    assert!(control
+        .node
+        .journal()
+        .mailbox_report(command)
+        .await
+        .unwrap()
+        .is_none());
+    assert_eq!(
+        control
+            .node
+            .journal()
+            .mailbox_attempt(command)
+            .await
+            .unwrap()
+            .unwrap(),
+        attempt
+    );
+    for consumer in consumers {
+        assert!(consumer.source_completion_failure().is_none());
+        assert!(consumer.worker_completion_failure().is_none());
+    }
+    assert_eq!(
+        control
+            .node
+            .journal()
+            .mailbox_local_root(
+                input.tenant_id,
+                input.recipient_role,
+                &original.root.root_message_id,
+            )
+            .await
+            .unwrap()
+            .unwrap(),
+        root
+    );
+    assert_eq!(
+        sqlx::query_scalar::<_, i64>("SELECT COUNT(*) FROM mailbox_local_settlements")
+            .fetch_one(&control.writer)
+            .await
+            .unwrap(),
+        0
+    );
+    let saved = control
+        .node
+        .record_mailbox_host_unknown(host)
+        .await
+        .unwrap();
+    host.finish_local_startup_cleanup().await.unwrap();
+    assert_eq!(
+        sqlx::query_scalar::<_, i64>("SELECT COUNT(*) FROM mailbox_local_settlements")
+            .fetch_one(&control.writer)
+            .await
+            .unwrap(),
+        0
+    );
+    saved
 }
 
 async fn registry_refusals(

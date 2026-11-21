@@ -601,8 +601,18 @@ After accepted source0, the same earlier budget/input checks refuse `Expired`
 and its retained credential refuses `Source(InvalidData)`. They grant no new
 use; the original accepted completion still contributes to one aggregate while
 the final consumer/root remain current, followed by all joins/closed keys/once
-accounting and Offline replay. Final-consumer expiry is the next separately
-owned refusal control; no older unknown-cause or full qualification is implied.
+accounting and Offline replay. This earlier-cut proof does not imply closure of
+older unknown causes or full qualification.
+
+The final-consumer expiry control now passes one Native run in 23.63 seconds.
+After actual worker0 acceptance, crossing the same final cut refuses a first
+known report with `Source(TimedOut)`, preserving attempt/root/phase and absent
+report/settlement. Honest unknown recording retains full holds and the slot,
+without charges; original cleanup closes all keys/joins all native owners and
+both terminal entries replay the exact unknown report Offline. This control
+uses compact normal input with the full final answer and unchanged deadlines;
+its initial maximum-input EOF was captured as publication deadline expiry.
+Older lost causes and full qualification remain separately owned.
 
 See [the complete owner contract](messages.md#retain-a-known-ordered-host-outcome).
 

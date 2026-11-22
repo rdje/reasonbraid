@@ -22,14 +22,33 @@ struct Flow {
 #[tokio::test]
 #[ignore = "explicit pinned mailbox assets/artifact and 8GiB admission; actual normal Worker known Native cycle"]
 async fn known_normal_tick_retains_native_sources_report_and_retirement() {
+    run_normal_case(false).await;
+}
+
+#[cfg(test)]
+#[tokio::test]
+#[ignore = "explicit pinned mailbox assets/artifact and 8GiB admission; actual normal Worker unknown Native cycle"]
+async fn unknown_normal_tick_preserves_full_hold_first_report_and_retirement() {
+    run_normal_case(true).await;
+}
+
+// Local cfg preserves the exact production-census exclusion after sharing.
+#[cfg(test)]
+async fn run_normal_case(unknown: bool) {
     let artifacts = std::env::var("REASONBRAID_NATIVE_MAILBOX_ARTIFACTS").unwrap();
     let assets = std::env::var("REASONBRAID_NATIVE_GUEST_ASSETS")
         .unwrap_or_else(|_| "target/harness-gateway-probes/assets".into());
     crate::configuration_path::relative(&artifacts).unwrap();
     crate::configuration_path::relative(&assets).unwrap();
-    let mut fixture =
-        reasonbraid_core::fixture::Fixture::create("mailbox-native-ready", "normal-worker-known")
-            .unwrap();
+    let mut fixture = reasonbraid_core::fixture::Fixture::create(
+        "mailbox-native-ready",
+        if unknown {
+            "normal-worker-unknown"
+        } else {
+            "normal-worker-known"
+        },
+    )
+    .unwrap();
     fixture.retain();
     std::fs::set_permissions(fixture.path(), std::fs::Permissions::from_mode(0o700)).unwrap();
     let base = relative(fixture.path());
@@ -103,7 +122,7 @@ async fn known_normal_tick_retains_native_sources_report_and_retirement() {
         "command_id": command,
         "input": {
             "tenant_id": tenant, "message_id": "native-normal-worker", "sender_role": sender,
-            "recipient_role": role, "kind": "question", "body": "Actual normal Worker known Native cycle",
+            "recipient_role": role, "kind": "question", "body": if unknown { "Actual normal Worker unknown Native cycle" } else { "Actual normal Worker known Native cycle" },
             "created_at": issued - TimeDelta::seconds(1), "expires_at": expires,
         },
         "root": {"root_message_id": "native-normal-worker", "input_depth": 0, "limits": {
@@ -175,20 +194,32 @@ async fn known_normal_tick_retains_native_sources_report_and_retirement() {
                         "recipient_role": role, "node_id": id, "lease_epoch": 7, "checked_at": server_now(),
                         "handle_authorization_id": AuthorizationRecordId::new(), "send_authorization_id": AuthorizationRecordId::new()})
                 }
-                MailboxWireOperation::Report { event_id, report } => {
+                MailboxWireOperation::Report { event_id, report }
+                | MailboxWireOperation::ReportUncertain { event_id, report } => {
+                    let disposition = if matches!(&request.as_parts().operation, MailboxWireOperation::Report { .. }) {
+                        crate::MailboxReportDisposition::Ordinary
+                    } else {
+                        crate::MailboxReportDisposition::CompletionUncertain
+                    };
                     let saved = journal.mailbox_report(command).await.unwrap().unwrap();
                     assert_eq!(saved.event_id, *event_id);
                     assert_eq!(saved.report, *report);
-                    assert_eq!(saved.disposition, crate::MailboxReportDisposition::Ordinary);
-                    assert!(matches!(report.outcome, reasonbraid_core::MailboxOutcome::Answer { .. }));
+                    assert_eq!(saved.disposition, disposition);
+                    if unknown {
+                        assert!(matches!(report.outcome, reasonbraid_core::MailboxOutcome::OutcomeUnknown { .. }));
+                        assert!(report.usage.is_none());
+                    } else {
+                        assert_eq!(disposition, crate::MailboxReportDisposition::Ordinary);
+                        assert!(matches!(report.outcome, reasonbraid_core::MailboxOutcome::Answer { .. }));
+                    }
                     control.reports.lock().unwrap().push(serde_json::to_value(&request.as_parts().operation).unwrap());
                     control.report_started.notify_one();
                     control.report_release.notified().await;
                     json!({"kind": "report_accepted", "event_id": event_id, "command_id": command,
-                        "channel_version": 9, "accepted_lease_epoch": 7, "state": "answered",
+                        "channel_version": 9, "accepted_lease_epoch": 7, "state": if unknown { "outcome_unknown" } else { "answered" },
                         "accepted_at": server_now(), "replayed": false})
                 }
-                _ => panic!("known actual normal Worker must choose only its fixed ordinary report"),
+                _ => panic!("actual normal Worker must choose only its fixed native report"),
             };
             Json(json!({"channel_version": 9, "result": result}))
         }
@@ -241,6 +272,8 @@ async fn known_normal_tick_retains_native_sources_report_and_retirement() {
     );
     let mut observer = Box::pin(worker.tick());
     let mut observed_paths = BTreeSet::new();
+    let mut deferred_report = None;
+    let mut retained_failure = None;
     for sequence in 1..=2 {
         tokio::time::timeout(Duration::from_secs(35), async {
             tokio::select! {
@@ -249,6 +282,87 @@ async fn known_normal_tick_retains_native_sources_report_and_retirement() {
             }
         }).await.unwrap();
         assert_eq!(flow.gated_sources.load(Ordering::SeqCst), sequence);
+        if unknown && sequence == 2 {
+            // A real current native gate denies continuation after the first
+            // actual completed source; this test gate provides no outcome.
+            *node.state.write().await = NodeState::Offline;
+            flow.source_release.notify_one();
+            let error = observer.await.unwrap_err();
+            println!("unknown normal native returned error: {error:?}");
+            let mut cause = std::error::Error::source(&error);
+            while let Some(native) = cause {
+                println!("unknown normal native error source: {native}");
+                cause = native.source();
+            }
+            let first_cause = worker
+                .mailbox_failure_for_test()
+                .await
+                .expect("retained native stop cause");
+            println!("unknown normal native first cause: {first_cause:?}");
+            let mut state_refused = matches!(&*first_cause, MailboxHostError::NotSchedulable);
+            let mut cause = std::error::Error::source(first_cause.as_ref());
+            while let Some(native) = cause {
+                println!("unknown normal native first source: {native}");
+                state_refused |= matches!(
+                    native.downcast_ref::<MailboxHostError>(),
+                    Some(MailboxHostError::NotSchedulable)
+                );
+                cause = native.source();
+            }
+            assert!(
+                state_refused,
+                "actual first native cause must be current-state refusal"
+            );
+            let actual_host = node.pending_mailbox_host(command).await.unwrap();
+            println!(
+                "unknown normal native actual cleanup phase: {:?}",
+                actual_host.local_startup_cleanup_phase()
+            );
+            assert!(
+                matches!(
+                    error,
+                    crate::WorkerError::Node(crate::NodeError::NotSchedulable)
+                ),
+                "actual native stop result: {error:?}"
+            );
+            assert!(error.calls_for_reconcile());
+            assert_eq!(
+                worker.mailbox_progress().await,
+                Some(crate::MailboxWorkerProgress::ReportDeferred)
+            );
+            let cleanup_error = actual_host
+                .finish_local_startup_cleanup()
+                .await
+                .unwrap_err();
+            assert!(
+                matches!(cleanup_error, MailboxHostError::Source(_)),
+                "legacy cleanup retains native producer error: {cleanup_error:?}"
+            );
+            let first = reader.mailbox_report(command).await.unwrap().unwrap();
+            assert!(matches!(
+                first.report.outcome,
+                reasonbraid_core::MailboxOutcome::OutcomeUnknown { .. }
+            ));
+            assert!(first.report.usage.is_none());
+            let checks = flow.checks.load(Ordering::SeqCst);
+            let repeated = worker.tick().await.unwrap_err();
+            assert!(repeated.calls_for_reconcile());
+            assert_eq!(
+                reader.mailbox_report(command).await.unwrap().unwrap(),
+                first
+            );
+            assert_eq!(flow.checks.load(Ordering::SeqCst), checks);
+            assert!(flow.reports.lock().unwrap().is_empty());
+            assert!(Arc::ptr_eq(
+                &worker.mailbox_failure_for_test().await.unwrap(),
+                &first_cause
+            ));
+            retained_failure = Some(first_cause);
+            deferred_report = Some(first);
+            *node.state.write().await = NodeState::Schedulable;
+            observer = Box::pin(worker.tick());
+            break;
+        }
         let paths: BTreeSet<_> = std::fs::read_dir(fixture.join("provider-attempts"))
             .unwrap()
             .map(|entry| entry.unwrap().path().join("request.json"))
@@ -275,7 +389,10 @@ async fn known_normal_tick_retains_native_sources_report_and_retirement() {
         }
     }
     let stopped = tls.finish().unwrap();
-    assert_eq!(stopped["state"]["requests"].as_array().unwrap().len(), 2);
+    assert_eq!(
+        stopped["state"]["requests"].as_array().unwrap().len(),
+        if unknown { 1 } else { 2 }
+    );
     assert_eq!(stopped["state"]["threads_consumed"], true);
     assert_eq!(stopped["state"]["handler_errors"], 0);
     for row in stopped["state"]["requests"].as_array().unwrap() {
@@ -294,40 +411,72 @@ async fn known_normal_tick_retains_native_sources_report_and_retirement() {
     tokio::time::timeout(Duration::from_secs(10), async {
         tokio::select! {
             _=flow.report_started.notified()=>{},
-            result=&mut observer=>panic!("actual known report must wait for receipt: {result:?}"),
+            result=&mut observer=>panic!("actual frozen report must wait for receipt: {result:?}"),
         }
     })
     .await
     .unwrap();
     drop(observer);
     let saved = reader.mailbox_report(command).await.unwrap().unwrap();
-    assert!(
-        matches!(&saved.report.outcome, reasonbraid_core::MailboxOutcome::Answer { body }
+    if let Some(first) = &deferred_report {
+        assert_eq!(&saved, first);
+    }
+    if unknown {
+        assert!(matches!(
+            saved.report.outcome,
+            reasonbraid_core::MailboxOutcome::OutcomeUnknown { .. }
+        ));
+        assert!(saved.report.usage.is_none());
+    } else {
+        assert!(
+            matches!(&saved.report.outcome, reasonbraid_core::MailboxOutcome::Answer { body }
         if body.as_str() == format!("\r\n{}\t x\r\n", "\u{20ac}".repeat(21843)))
-    );
-    assert_eq!(
-        saved.report.usage,
-        Some(reasonbraid_core::MailboxUsage {
-            calls: Some(2),
-            input_tokens: Some(2),
-            output_tokens: Some(2),
-            wall_clock_seconds: None,
-        })
-    );
+        );
+        assert_eq!(
+            saved.report.usage,
+            Some(reasonbraid_core::MailboxUsage {
+                calls: Some(2),
+                input_tokens: Some(2),
+                output_tokens: Some(2),
+                wall_clock_seconds: None,
+            })
+        );
+    }
     let root_ref = reasonbraid_core::MailboxMessageRef::new("native-normal-worker").unwrap();
     let root_before = reader
         .mailbox_local_root(tenant, role, &root_ref)
         .await
         .unwrap()
         .unwrap();
-    assert_eq!(root_before.held.calls, 0);
-    assert_eq!(root_before.charged.calls, 2);
-    assert_eq!(root_before.slots, 0);
+    if unknown {
+        let original_hold = reader.mailbox_local_hold(command).await.unwrap().unwrap();
+        assert_eq!(root_before.held, original_hold.held);
+        assert_eq!(
+            (
+                root_before.charged.calls,
+                root_before.charged.input_tokens,
+                root_before.charged.output_tokens,
+                root_before.charged.wall_clock_seconds
+            ),
+            (0, 0, 0, 0)
+        );
+        assert_eq!(root_before.slots, 1);
+    } else {
+        assert_eq!(root_before.held.calls, 0);
+        assert_eq!(root_before.charged.calls, 2);
+        assert_eq!(root_before.slots, 0);
+    }
     let host = node.pending_mailbox_host(command).await.unwrap();
     assert_eq!(
         host.local_startup_cleanup_phase(),
         crate::MailboxHostStartupCleanupPhase::Joined
     );
+    if unknown {
+        assert_eq!(
+            node.record_mailbox_host_unknown(&host).await.unwrap(),
+            saved
+        );
+    }
     let (weak, mut arrived, release) = {
         let actual = node.pending_mailbox_original(command).unwrap();
         let (arrived, release) = actual.original.pause_controller_retirement_for_test();
@@ -351,6 +500,12 @@ async fn known_normal_tick_retains_native_sources_report_and_retirement() {
         Some(crate::MailboxWorkerProgress::Retired)
     );
     assert!(weak.upgrade().is_none());
+    if let Some(first) = &retained_failure {
+        assert!(Arc::ptr_eq(
+            &worker.mailbox_failure_for_test().await.unwrap(),
+            first
+        ));
+    }
     assert!(node.pending_mailbox_original(command).is_none());
     assert!(node.pending_mailbox_host(command).await.is_none());
     assert!(reader.mailbox_controller_claim().await.unwrap().is_none());
@@ -396,7 +551,11 @@ async fn known_normal_tick_retains_native_sources_report_and_retirement() {
             .count(),
         2
     );
-    println!("normal known Native witness: actual two ordered TLS Calls/full65536 answer/private known report/root joins/once accounting; canceled source/report/postcommit tick observers resume same owners, one report acceptance/retirement/weak collection while Worker alive, fresh native Empty; no adapter fallback or owner from fixture DATA");
+    if unknown {
+        println!("normal unknown Native witness: actual first TLS Call completes and second Call current-state gate refuses; same original unknown report/usageNone/full holds/slot and root joins survive Offline repeated ticks/native first-report replay, accepted retirement/weak collection/fresh Empty, no producer or report retry replacement");
+    } else {
+        println!("normal known Native witness: actual two ordered TLS Calls/full65536 answer/private known report/root joins/once accounting; canceled source/report/postcommit tick observers resume same owners, one report acceptance/retirement/weak collection while Worker alive, fresh native Empty; no adapter fallback or owner from fixture DATA");
+    }
     drop(worker);
     drop(host);
     drop(reader);

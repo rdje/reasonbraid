@@ -48,6 +48,10 @@ impl MailboxWorkerController {
     pub fn failure(&self) -> Option<&MailboxHostError> {
         self.first_failure.as_deref()
     }
+    #[cfg(test)]
+    pub(crate) fn first_failure_for_test(&self) -> Option<Arc<MailboxHostError>> {
+        self.first_failure.clone()
+    }
     pub fn last_error(&self) -> Option<&MailboxHostError> {
         self.last_error.as_deref()
     }

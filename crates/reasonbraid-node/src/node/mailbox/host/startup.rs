@@ -20,6 +20,7 @@ use std::time::Instant;
 mod frame;
 pub use frame::{MailboxStartupCallData, MailboxStartupReadyData};
 mod mailbox_cleanup;
+pub(in crate::node::mailbox) use mailbox_cleanup::JoinedMailboxStartup;
 pub use mailbox_cleanup::MailboxHostStartupCleanupPhase;
 #[cfg(unix)]
 mod mailbox_operator_sources;

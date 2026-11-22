@@ -58,6 +58,12 @@ impl MailboxHostStartupController {
         self.startup.close_pending();
         self.host().finish_local_startup_cleanup().await
     }
+    pub(in crate::node::mailbox) async fn join_cleanup(
+        &mut self,
+    ) -> Result<super::startup::JoinedMailboxStartup, MailboxHostError> {
+        self.startup.close_pending();
+        self.host().join_local_startup_cleanup().await
+    }
 }
 
 impl Node {

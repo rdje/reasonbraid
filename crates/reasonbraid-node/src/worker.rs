@@ -289,6 +289,14 @@ impl<A: Adapter> Worker<A> {
         }
     }
 
+    #[cfg(all(test, unix))]
+    pub(crate) async fn mailbox_failure_for_test(&self) -> Option<Arc<crate::MailboxHostError>> {
+        match &self.mailbox {
+            Some(mailbox) => mailbox.failure_for_test().await,
+            None => None,
+        }
+    }
+
     /// Run until an error. On a channel failure the CALLER reconciles and calls
     /// `run` again — reconciliation re-emits anything pending with original ids, so
     /// nothing is lost or doubled across the reconnect.

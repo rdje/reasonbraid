@@ -43227,7 +43227,9 @@ silently promoted.
                 Implementation closure: R1517 normal Worker5 now uses actual
                   bounded routing through the same retained cycle driver;
                   focused normal tick cancellation/report/retirement passes.
-                  Selected composed Native6 and full9 qualification remain.
+                  R1519 selected composed Native6 known/unknown passes; full9
+                  and EOF qualification remain. Protected operator startup is
+                  still owned by7.4; this parent stays active until that boundary.
                 Impact: originally blocked safe variable-length integration;
                   existing explicit Call/terminal APIs retain their stated scope.
                 Reproduce: inspect actual receive_call (reads next framed payload
@@ -43517,7 +43519,7 @@ silently promoted.
                     tick progression/reconcile/error retention with all actual
                     cycle owners and existing ordinary work behavior preserved.
                 - ID: `PEER-COLLAB.4.4.7.3.4.2.4.6`
-                  Status: `active`
+                  Status: `done`
                   Children: known normal Native tick/cancellation/retirement1,
                     conservative unknown normal Native tick/finishing2. Each
                     owns focused evidence and normal COMMIT/brief0/clean before
@@ -43537,7 +43539,15 @@ silently promoted.
                     Check: one actual protected Native known control, fresh8GiB
                       admission/j1/thread1/rising90 guard, no broad matrix.
                   - ID: `PEER-COLLAB.4.4.7.3.4.2.4.6.2`
-                    Status: `pending`
+                    Status: `done`
+                    Owner: REASONBRAID-REPAIR-1519 after clean63258722/R1518,
+                      normal27 gates0/280s/full log/native receipt0/actual commit/
+                      brief0/untracked/empty porcelain consumed before this unit.
+                    Plan: reuse actual known fixture under shared test-only
+                      helper; current Node Offline at second Call fresh check
+                      denies continuation, original unknown retains full holds.
+                      Repeat deferred observation then restore current state for
+                      same frozen report/accepted retirement; no producer retry.
                     Goal: selected actual conservative unknown normal Worker
                       control, original first report/full holds/native joins,
                       frozen delivery/retirement and no producer replay.
@@ -47547,7 +47557,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.7.3.4.2.4.6.2` | `pending` | R1518 known normal Native1/13.54s passes. Finish normal COMMIT/full log/native result/brief0/untracked/empty porcelain before selected unknown normal Native6.2, then operator/full9. EOF P1 remains. |
+| 1 | `PEER-COLLAB.4.4.7.4` | `pending` | R1519 repaired normal Native pair2/23.44s and existing startup1/0.30s pass. Finish normal COMMIT/full log/native result/brief0/untracked/empty porcelain before protected operator7.4, then authenticated conversation8/full9. EOF P1 remains. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | P1 earlier EOF/final-current failures did not recur in the current-Main retry. Retain bounded capture; attribute any recurrence and revisit before affected multi-Call runtime qualification. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -88569,3 +88579,38 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 - Status: closed P3 after typed authored root label and selected known Native control pass. First selected known-d9xb_4_q compile native101/outer1 (full log/receipt consumed), no test/VM started: two new root read assertions supplied &str to Journal::mailbox_local_root, whose actual interface requires &MailboxMessageRef. Read exact journal signature and bounded core text constructor. Use the typed authored root label for these diagnostic reads; no production/interface change or owner construction. Re-run the same selected Native case on corrected source.
 
 - Verified resolution: corrected known-typed-jebcbx16 actual native0/outer0, release2m45s/test1/13.54s; full log/receipt consumed. No production interface change; bounded MailboxMessageRef labels serve diagnostic ledger reads only. Source frozen after selected build.
+
+
+## Change record — PEER-COLLAB.4.4.7.3.4.2.4.6.2
+
+- Change record: 2026-11-22 | REASONBRAID-REPAIR-1519 | Verify conservative unknown normal Native Worker finishing
+- Behavior: Active source refusal previously left a joined cycle without its conservative report because cleanup also preserved the producer error. Consume a private same-startup actual join value separately from its diagnostic, retain public cleanup error semantics and first cause, then persist the original unknown report/full holds. Selected normal Native known/unknown controls verify deferred replay and accepted retirement without producer replay.
+- Limits: Selected compact-input synthetic Native pair/loopback report acceptance, no default activation or full qualification. Protected operator7.4/authenticated conversation8/full9/max-input renewal/EOF P1 remain separate.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — After clean63258722 read known normal Native fixture and its exact HTTP/TLS controls, actual normal Worker serialized controller/native deferral/reconcile, original host unknown/report/root/retirement contracts and book qualification limits. Shared locally cfg(test) helper retains the same actual native APIs/held settings. At the second actual Call CheckStart gate, after first source completes and CLI produces the next request, actual current Node Offline denies further execution; no outcome or unused credit follows from the test gate/count. Verify original unknown usageNone/full root holds/slot, actual root Joined, repeated Offline deferred observation with same first report/check count, then current state restore allows fixed report acceptance/native retirement and fresh Empty. Actual retained host may replay only its native first unknown report. No owner from saved report/rows/status or new producer. Recheck known case because its fixture is shared; one selected pair, no broad matrix.
+- [x] **ADDRESSED / FOCUSED CHECK** — python3 -B scripts/project_env.py cargo test --release --locked -j1 -p reasonbraid-node --lib node::mailbox::preparation::tests::mailbox_native_ready::normal_worker:: -- --ignored --nocapture --test-threads=1 has exit code0 after UNKNOWN-001 repair: target/mailbox-normal-native-r1519/pair-joined-cmscgqb4 release2m44s/test2/23.44s/392 filtered, full bank.log/receipt/native0/outer0 consumed. Shared known case preserves two actual TLS Calls/full65536 answer/private known report/once accounting. Unknown case completes first actual TLS source then actual current Node Offline denies continuation at second received Call fresh check. Typed retained first cause SourceDispatchFailed(NotSchedulable) is asserted through native chain, same Arc identity survives deferred retry/retirement. Actual root Joined, public legacy cleanup still returns Source error, private native join value lets cycle save original unknown report/usageNone. Full original hold (2/20/4096/80), slot1 and charged0 dimensions remain; repeated Offline tick sends no report/CheckStart/provider and keeps first report. Restore current state only to deliver same event/report, replay first unknown through actual native host, accept and retire same joined original. One actual POST, two received request directories/Dispatch markers/one VM, no producer replay, source/report/postcommit borrowed observers retained, exact report/root survive retirement and weak Original collects with Worker/host/first-cause aliases alive. Next tick independently gets new Claim key/Empty; ordinary adapter receives no payload. Retained known fixture normal-worker-known-01a201ef-ccf5-73f3-8a23-0f37d755c6b2 and unknown normal-worker-unknown-01a201f0-0100-7660-9438-20f02fa7343b remain ignored.
+- [x] **NO REGRESSION** — Same selected pair directly rechecks shared known path and private known/root/receipt/retirement contracts after native cleanup change. Directly affected existing original_host_cycle_retains_failed_startup_and_report_retry on final Cargo-log-derived regular/nonsymlink/root-contained/same-volume binary, exact --list1: startup-4g3dv99e1/0.30s/393 filtered/native0/outer0, full bank/receipt consumed. It preserves canceled startup SQL/explicit stop/closed registration, first error/result, report INSERT abort/canceled SQLite retry/Offline replay/full holds/no settlement. Public cleanup error/first-result semantics, actual native source walk/physical finish-child/join requirements, registration gates and jobs remain unchanged; new sealed private value retains actual Startup Arc and native diagnostic, cannot be built from phase/row/caller flag or reused as execution/refund permit. Incomplete/canceled joins still return errors with owners retained. Cycle exposes cleanup_failure and preserves first producer cause; cfg(test) diagnostic aliases clone only existing actual error Arcs. Source582/R1519/fmt0, original route detector0, workers107/R1497+50/R1455/schema20/Worker-action-boundary pins/SDK/Python/instruments/protocol/profiles/paid guards/caps/cuts unchanged. Final Native admission9.92GiB/floor8/pressure1,188 samples/max68.52%; existing9.93/4/pressure1,4/max59.00%. One own job/j1/thread1/no RAM stop; no Rust changes after final build. Earlier pair-mg0llva8 native101 (known pass/unknown fail28.06s) and unknown-cause-kggiktz5 native101 (11.95s) remain failures with root cause below; neither is relabeled. No broad matrix/full9/old EOF attribution or qualification snapshot renewal.
+- [x] **LOCKSTEP** — Book documents selected known/unknown normal Native behavior and precise first native cause/full held uncertainty/joins/repeated deferral/accepted retirement, public cleanup diagnostic versus cycle private actual-join result, cleanup_failure and lack of permission from phase. Correct remaining current component wiring deferrals and keep historical evidence limits. Native6 closes at selected scope; worker4 stays active for protected operator7.4, then authenticated conversation8/full9. Owner/index/MEMORY select7.4 only after normal COMMIT/full log/native result/brief0/untracked/empty porcelain. Derive ignored book view; README objective/layout/commands and global qualification snapshot unchanged. No generated Git outputs/cross-repo writes/deferred maintenance/push/full9. Full PNT continues.
+
+- Initial selected pair verification: pair-mg0llva8, fresh9.56GiB/floor8/pressure1/j1/thread1/guard; actual native101/outer1, known pass/unknown failure as documented below. No pass was inferred while it ran.
+
+
+### R1519-UNKNOWN-001 — unexpected active-cycle stop/cleanup result
+
+- Status: closed P2 after private actual-join integration repair and final Native pair/existing startup control pass; owned within current Native unknown6.2. Selected pair-mg0llva8 compiles3m23s, known passes, unknown panics expecting NodeNotSchedulable (bank1 pass/1 failure/28.06s/native101/outer1, full log/receipt consumed). The assertion omitted the actual native error diagnostic; retain it on the next exact unknown run, do not relabel this failure.
+- Tools-first observations: original failed fixture normal-worker-unknown-01a201e1-6d4f-7fc2-85b6-78c734701069 read-only SQLite has zero outgoing reports/report bindings/settlements, parent attempt Dispatched, two actual Call hold/Dispatch markers and active controller. Native worker worker-01a201e1-6ff0-75d0-98e6-c0f606453e96 bounded capture has parent_reason parent_closed, elapsed11625/remaining17824, producer_response._check107 and startup._guard104 and coordinator._require_retired, with MailboxCoordinatorPending. Positive remaining time rules out classifying this as an expired cut from the final capture alone; do not attribute older EOF P1 causes.
+- Diagnostic performed: retain returned WorkerError/source chain, actual first native cause and actual host cleanup observation on the same live owner after stop, using cfg(test) aliases of existing native error Arcs. The typed first cause establishes current-state refusal; no owner/proof derives from status or later report deferral. The concrete cleanup/report integration repair below preserves native errors/caps and gives no unused credit. Original source/report/full-hold assertions remain.
+
+
+- UNKNOWN-001 live root cause: exact unknown-cause-kggiktz5 release2m49s/test1 failed11.95s/native101/outer1, full bank/receipt consumed. Returned WorkerError::Mailbox(Source) retains source chain NotSchedulable; first retained native cause is SourceDispatchFailed(NotSchedulable); actual cleanup observation Joined. Original child cleanup requires successful physical finish_child plus consumed actual jobs to set joined, but separately preserves prior producer/input/source failure in its Result. Hosted cycle Cleanup incorrectly treats any Result error as unfinished, returning before conservative report even when the same original native cleanup has completed. Both first causes remain real; do not suppress/convert them or read published phase as proof.
+- Minimal integration repair: factor the same native cleanup walk into a private actual result that can seal a same-startup join value only after that complete original walk. Keep public finish_local_startup_cleanup error/replay semantics unchanged. Hosted cycle consumes that private join value, retains its diagnostic separately, and may then persist the original conservative report; incomplete/canceled joins still return errors and retain owners. No join from status/row/boolean supplied by caller; actual Startup Arc is retained in the sealed private value, no public constructor/Clone/serde or execution/refund authority. Add causal first-error identity assertions to the selected unknown control and check the unchanged legacy cleanup-error contract after final Native pair.
+
+- Final repaired pair verification: pair-joined-cmscgqb4, fresh9.92GiB/floor8/pressure1/j1/thread1/guard, actual native0/outer0/known+unknown2/23.44s, full log/receipt consumed and source frozen afterward. Original route detector/source review0 supply no runtime permit.
+
+
+- UNKNOWN-001 verified resolution: pair-joined-cmscgqb4 actual native0/outer0 (2/23.44s), existing startup-4g3dv99e actual native0/outer0 (1/0.30s). Actual first NotSchedulable cause and cleanup diagnostic survive, legacy public error remains, same completed native walk seals same-startup join without reading phase, conservative report now persists (previous failed fixture had zero rows). Full holds/slot and no settlement remain after accepted retirement, one provider POST/no producer retry. Read-only final fixture SQLite COUNT(*) checks independently find report/acceptance/retirement1 in each case, settlements known1/unknown0 (native probe0). No historical EOF cause is attributed.
+
+### R1519-BOOK-001 — remaining current wiring deferrals
+
+- Status: closed P3 in this slice. Scoped current API review finds remaining polling/next-frame/setup/refusal/hosted/report paragraphs saying normal wiring or composed Native validation is future after R1517/R1518. Link the actual explicit Worker and selected known/unknown Native scope, retaining operator/authenticated server/full qualification and historical evidence limits. The actual cleanup diagnostic contract is documented with the repaired cycle, no unrelated book/history audit.

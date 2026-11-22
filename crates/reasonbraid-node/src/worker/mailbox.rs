@@ -20,6 +20,10 @@ impl MailboxRuntime {
     pub(super) async fn progress(&self) -> Option<MailboxWorkerProgress> {
         self.controller.lock().await.progress()
     }
+    #[cfg(test)]
+    pub(super) async fn failure_for_test(&self) -> Option<std::sync::Arc<MailboxHostError>> {
+        self.controller.lock().await.first_failure_for_test()
+    }
     // Erase this scheduling observer at the normal Worker boundary. Its deeply
     // nested cycle future remains inside the same retained native controller;
     // callers do not inherit its layout or own its pending operations.

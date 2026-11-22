@@ -36,6 +36,7 @@ pub struct MailboxHostCycleController {
     calls: Vec<MailboxHostCallController>,
     report: Option<MailboxHostReportController>,
     phase: MailboxHostCyclePhase,
+    cleanup: Option<super::super::startup::JoinedMailboxStartup>,
     failure: Option<Arc<MailboxHostError>>,
     last_error: Option<Arc<MailboxHostError>>,
     delivery: Option<Retained<MailboxReportDeliveryProgress>>,
@@ -75,12 +76,18 @@ impl MailboxHostCycleController {
     pub fn failure(&self) -> Option<&MailboxHostError> {
         self.failure.as_deref()
     }
+    /// Historical native diagnostic from an actually completed cleanup walk.
+    /// A cleanup error can coexist with native joins; no phase is used as proof.
+    pub fn cleanup_failure(&self) -> Option<&MailboxHostError> {
+        self.cleanup.as_ref()?.failure()
+    }
     /// Borrow only the first locally saved report after actual root cleanup.
     /// Report DATA supplies no acceptance, retirement or continuing permission.
     pub fn result(&self) -> Option<&MailboxSavedReport> {
         if self.phase != MailboxHostCyclePhase::Reported {
             return None;
         }
+        self.cleanup.as_ref()?;
         self.report.as_ref()?.result()?.ok()
     }
 
@@ -279,9 +286,19 @@ impl MailboxHostCycleController {
                 }
                 Cleanup => {
                     self.close_observers();
-                    if let Err(error) = self.startup.finish_cleanup().await {
-                        self.last_error = Some(Arc::new(error));
-                        return Err(self.last_error.as_deref().unwrap());
+                    if self.cleanup.is_none() {
+                        match self.startup.join_cleanup().await {
+                            Ok(joined) => {
+                                if let Some(error) = joined.failure_arc() {
+                                    self.failure.get_or_insert(error);
+                                }
+                                self.cleanup = Some(joined);
+                            }
+                            Err(error) => {
+                                self.last_error = Some(Arc::new(error));
+                                return Err(self.last_error.as_deref().unwrap());
+                            }
+                        }
                     }
                     if self
                         .report
@@ -350,6 +367,7 @@ impl Node {
             calls: Vec::new(),
             report: None,
             phase: MailboxHostCyclePhase::Startup,
+            cleanup: None,
             failure: None,
             last_error: None,
             delivery: None,

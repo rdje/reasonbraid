@@ -1483,7 +1483,8 @@ message. Such recovery still needs the original inspection/ownership path.
 An actual Original remains in the Node registry; polling again returns its
 delivery progress. Even an accepted report does not retire that original through
 the Empty path. Actual joined-host terminal retirement uses the separate entry
-below. Normal worker/operator activation remains subsequent integration work.
+below. The explicit normal Worker composes these operations; protected operator
+activation remains separate.
 Polling creates no producer, attempt, budget hold, input ACK or refund.
 Focused controls use actual SQLite and loopback HTTP with controlled lease
 metadata; they do not qualify signed service or Native execution.
@@ -1684,9 +1685,25 @@ preserves their same inner operations. One frozen report is accepted and retired
 and the Original collects while the Worker stays alive. The next normal tick
 passes native gates with a new Claim key and receives Empty. Ordinary work gets
 no mailbox payload or adapter fallback. This is a compact-input synthetic Native
-known-path control with loopback report acceptance. Conservative unknown normal
-ticks, protected operator startup, signed central reply/ACK, maximum-input renewal
-and full runtime qualification remain separate; historical EOF causes stay open.
+known-path control with loopback report acceptance.
+
+The selected conservative unknown control also passes. After one completed
+actual TLS call, the second received Call loses current Node schedulability at
+its fresh check. The retained native cause is `NotSchedulable`. The original
+cleanup joins the real root while preserving that source error; the cycle then
+records the original unknown report with no usage claim. The full original root
+hold and occupied slot remain, with no settled charge or unused credit inferred.
+Repeated Offline ticks preserve the same report and cause without another
+CheckStart or provider POST. Restoring current state permits only frozen report
+delivery and accepted retirement. The first report, full hold and cause survive;
+the Original collects and a later normal tick receives Empty under a fresh key.
+A diagnostic error from completed cleanup is retained independently; it cannot
+strand that conservative report.
+
+Both controls use compact input and synthetic pinned Native/TLS execution with
+loopback acceptance metadata. Protected operator startup, signed central
+reply/ACK, maximum-input renewal and full runtime qualification remain separate;
+historical EOF causes stay open.
 
 ### Retire a completed durable controller cycle
 
@@ -2734,8 +2751,8 @@ registered next read before its completed-root predicate can succeed. Pending
 Node reads prevent a separate Call or terminal factory from consuming the same
 frame. A completed family still supplies no outcome or accounting proof.
 
-Normal worker automation remains subsequent integration. Existing public Call
-and final-worker methods retain their explicit contracts; a worker must not guess
+The explicit normal Worker uses this actual routing. Existing public Call and
+final-worker methods retain their explicit contracts; a worker must not guess
 finality from capacity, count or timeout.
 
 Five focused controls pass bounded routing DATA, exact bytes, cut expiry,
@@ -2924,8 +2941,8 @@ startup refusal and setup-alias collection through actual retirement. Controlled
 acceptance DATA isolates that last lifetime check; strict HTTP delivery is covered
 by the separate finishing control. The existing startup cancellation and first-
 result regression also passes. These checks start no VM. Retained Claim/cycle
-progression is described above. Normal worker wiring remains subsequent work;
-these APIs alone enable no default mailbox mode.
+progression and the explicit normal Worker wiring are described above; these
+APIs alone enable no default mailbox mode.
 
 ### Close a setup refusal through its actual owner
 
@@ -2975,7 +2992,7 @@ and accepted-retirement APIs. They do not convert the report into custody.
 After the finishing method below observes native retirement, those aliases are
 released and both getters return `None`. The saved local report stays available.
 Local `Reported` is neither central acceptance nor controller retirement.
-Retained Claim/cycle progression is described above; normal tick wiring remains pending.
+Retained Claim/cycle progression and explicit normal tick wiring are described above.
 
 The focused real Original/SQLite control passes all three boundaries with report
 INSERT rollback, canceled SQL observation and Offline retry. It verifies the
@@ -3078,8 +3095,16 @@ unused choice and its proof requirements; it cannot manufacture another choice,
 known outcome or resource credit from the error or phase. Without an existing
 choice, actual possible-dispatch history governs the conservative unknown report.
 
-Cleanup or report-storage errors return to the caller with owners retained.
-A later `progress()` retries only the original cleanup or report persistence,
+Incomplete cleanup or report-storage errors return with their actual owners
+retained. Cleanup can also complete every native join while preserving an earlier
+source/job error. The cycle consumes the original cleanup operation's private
+joined value and retains that diagnostic in `cleanup_failure()`. Its `failure()`
+still keeps the first native cause. That completed stop can proceed to the
+original conservative report; the public `finish_local_startup_cleanup()` method
+continues returning its native error. Published `Joined` phase DATA cannot replace
+the actual operation or supply a join, outcome or refund.
+
+A later `progress()` retries only incomplete original cleanup or report persistence,
 including while Offline; it never restarts a failed producer. Event, report,
 usage and first choice remain with the original Node. Explicit
 `finish_root_cleanup()` closes pending observers before the actual root join.
@@ -3095,16 +3120,17 @@ Repeated `progress()` then returns the same first local result. `failure()` stay
 historical if conservative reporting succeeds. `Reported` does not establish
 central delivery, acceptance or controller retirement. Use the finishing method
 below for those original operations. The retained pre-host refusal and finishing
-paths are described above. Normal tick integration and explicit operator mode
-remain subsequent tasks.
+paths and explicit normal tick integration are described above. Protected
+operator startup and full runtime qualification remain separate.
 
 The focused actual failed-startup control passes missing-profile and explicit-
 stop variants with canceled SQLite startup/report waits, first-cause retention,
 report INSERT failure/retry, root joins and unchanged full holds/no settlement.
 The existing standalone startup cancellation/first-result control also passes.
-Happy-path composed Native validation remains in the selected worker integration
-task after tick wiring; the earlier individual-controller Native passes do not
-qualify this new composed driver.
+Selected actual normal Worker known/unknown Native controls now pass, including
+first-cause retention when an active source loses schedulability, actual joined
+cleanup with its diagnostic, frozen reporting and accepted retirement. The
+earlier individual-controller passes keep their own narrower scope.
 
 ### Deliver and retire the same hosted cycle
 
@@ -3231,9 +3257,9 @@ cleanup and Offline retry. Before any first choice, its current completion
 checks still apply. Source and worker controllers retain their own first
 producer results; storage retries never dispatch, reread a worker or renew a
 lifetime. The cached report is historical DATA and grants no execution or
-accounting authority. Normal worker automation remains subsequent work;
-affected runtime qualification stays
-subject to the separately owned EOF incidents and full verification.
+accounting authority. The explicit normal Worker composes these same owners;
+affected runtime qualification stays subject to the separately owned EOF
+incidents and full verification.
 
 The selected two-Call Native control passes the original source/worker/root
 path, a real settlement-write abort and a canceled SQLite-blocked retry while

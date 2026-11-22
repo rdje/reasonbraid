@@ -50,6 +50,31 @@ pub enum MailboxHostStartupCleanupPhase {
     Joined,
 }
 
+/// Sealed completion of the same actual native cleanup walk, with its retained
+/// producer diagnostic kept separate from the completed stop/join. No public
+/// constructor, phase conversion, execution permission or resource credit.
+#[must_use]
+pub(in crate::node::mailbox) struct JoinedMailboxStartup {
+    _startup: Arc<Startup>,
+    failure: Option<Arc<MailboxHostError>>,
+}
+impl JoinedMailboxStartup {
+    pub(in crate::node::mailbox) fn failure(&self) -> Option<&MailboxHostError> {
+        self.failure.as_deref()
+    }
+    pub(in crate::node::mailbox) fn failure_arc(&self) -> Option<Arc<MailboxHostError>> {
+        self.failure.clone()
+    }
+}
+
+// Only the original closed registration and actual native walk produce this
+// internal observation. It is never accepted from a caller or published phase.
+struct StartupDrain {
+    startup: Arc<Startup>,
+    joined: bool,
+    result: Result<(), MailboxHostError>,
+}
+
 impl MailboxHostAttachment {
     /// Refusal only: close the same registration gate without claiming a join.
     pub(in crate::node::mailbox::host) fn close_startup_registration(
@@ -80,6 +105,28 @@ impl MailboxHostAttachment {
     /// Cancellation retains the closing state/jobs for this same method to join.
     /// Joined is not successful preparation, dropped file guards or a refund.
     pub async fn finish_local_startup_cleanup(&self) -> Result<(), MailboxHostError> {
+        self.drain_local_startup_cleanup().await?.result
+    }
+
+    /// The private cycle integration needs actual join completion separately
+    /// from a prior source/job failure preserved by the public cleanup API.
+    pub(in crate::node::mailbox) async fn join_local_startup_cleanup(
+        &self,
+    ) -> Result<JoinedMailboxStartup, MailboxHostError> {
+        let drained = self.drain_local_startup_cleanup().await?;
+        if !drained.joined {
+            return Err(drained
+                .result
+                .err()
+                .unwrap_or(MailboxHostError::StartupCleanupIncomplete));
+        }
+        Ok(JoinedMailboxStartup {
+            _startup: drained.startup,
+            failure: drained.result.err().map(Arc::new),
+        })
+    }
+
+    async fn drain_local_startup_cleanup(&self) -> Result<StartupDrain, MailboxHostError> {
         let startup = self.host.startup.get_or_init(|| {
             Arc::new(Startup {
                 lifecycle: Lifecycle::closed(),
@@ -97,6 +144,10 @@ impl MailboxHostAttachment {
         if joined {
             startup.lifecycle.joined.store(true, Ordering::Release);
         }
-        result
+        Ok(StartupDrain {
+            startup: startup.clone(),
+            joined,
+            result,
+        })
     }
 }

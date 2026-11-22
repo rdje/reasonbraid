@@ -25,6 +25,9 @@ mod pg_test_support;
 #[path = "support/cleanup.rs"]
 mod pg_cleanup;
 
+#[path = "support/enrollment_row_wait.rs"]
+mod enrollment_row_wait;
+
 use std::net::SocketAddr;
 use std::sync::{Arc, OnceLock};
 

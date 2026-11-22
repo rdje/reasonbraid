@@ -1165,7 +1165,12 @@ POST /v1/nodes/enroll-tokens    issue a one-time enrollment token
 
 An operator issues a one-time token bound to a tenant, an expected node id, a
 host claim, a nonce and an expiry; the node consumes it once at
-`POST /v1/nodes/enroll`.
+`POST /v1/nodes/enroll`. Redemption locks the actual token row, then samples the
+advancing database clock. Expiry during that row wait refuses with a committed
+audit and no identity publication or token consumption; a request-start time
+cannot extend the token's lifetime. The same transaction retains the row lock.
+See the [enrollment contract](node-channel.md#authentication-122-certificate-proofed)
+for the focused repair's verification scope.
 
 **Who "an operator" is, exactly** (`SIGNOFF-REPAIR.4.1.4`): whoever holds the
 `tenant_admin` grant in that tenant. That is a grant, not a kind of principal —

@@ -42,3 +42,24 @@ PostgreSQL versions or all locking plans evaluate every projection identically.
 The timestamp-binding census measures stored Rust instants and precision; it
 does not prove SQL evaluation order. Review of other relevant projection
 candidates is separately owned by `PEER-COLLAB.4.4.9.1` after feature completion.
+
+The post-feature review found a related pre-wait capture in public node enrollment
+(`PEER-COLLAB.4.4.9.1.1`, R1527). That handler read `Utc::now()` before taking the
+token-row lock. An actual HTTP control used a legally issued five-second token,
+observed its request blocked while live, retained unchanged holder `xmin` without
+an UPDATE, and released only after database expiry. The old handler returned200
+and published the host/node/certificate while consuming the token. This is a
+measured public mutation, beyond the original lease verifier's allowance-only
+counterexample. The repair samples the advancing database clock on the same
+transaction after token-row acquisition. The original HTTP regression now returns
+401 with one refusal audit and no identity publication or token use; valid once
+redemption, natural-expiry supersession and declared clock-agreement controls
+also pass. This proves the repaired admission point, not every later wait. The
+parent projection review remains separate and no other candidate is thereby
+defective.
+
+The stored-instant census answers provenance, precision and escape, not expiry
+freshness. The enrollment time was contained in its handler and still made a
+stale authorization decision after a wait. Its four stored metadata bindings now
+correctly record database-clock provenance; that classification does not replace
+the observed public HTTP contention control or qualify other admission points.

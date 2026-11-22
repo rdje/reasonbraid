@@ -3195,7 +3195,6 @@ async fn enroll(
     }
 
     let mut tx = crate::db::begin(&state.pool).await?;
-    let now = Utc::now();
 
     // The token row is the serialization point: one token, one use, ever.
     let token: Option<EnrollmentTokenRow> = sqlx::query_as(
@@ -3206,6 +3205,10 @@ async fn enroll(
     .fetch_optional(&mut *tx)
     .await?;
 
+    // The unchanged row may have waited past expiry. Sample advancing time only
+    // after its lock is held; neither BEGIN time nor a pre-lock process instant
+    // can decide whether this actual token is still redeemable (R1527).
+    let now = crate::authority::transaction::database_now_in_tx(&mut tx).await?;
     let token_tenant: Option<String> = token.as_ref().map(|t| t.tenant_id.clone());
 
     // The token validation is one pure decision; the refusal audit row commits
@@ -3456,9 +3459,9 @@ async fn enroll(
     let (cert_der, key_der) = (leaf.cert_der, leaf.key_der);
     let cert_fingerprint = crate::ca::cert_fingerprint(&cert_der);
     // `SIGNOFF-REPAIR.3.4.3.1.1`: the certificate's own expiry. This site's `now`
-    // is sampled before the enrollment transaction's database work, so the old
-    // `now + LEAF_TTL_SECS` under-reported the certificate's real validity by
-    // however long that work took.
+    // is sampled after token-row acquisition, before the later certificate work,
+    // so deriving `now + LEAF_TTL_SECS` would under-report the certificate's real
+    // validity by however long that work takes.
     let cert_expires_at = leaf.not_after;
     sqlx::query(
         "INSERT INTO node_certificates \

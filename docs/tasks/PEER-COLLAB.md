@@ -43638,7 +43638,10 @@ silently promoted.
         Acceptance: full actual receipts/logs, root-cause/fix any failure in bounded
           owned committed slices; no focused-only implementation promoted to full.
         - ID: `PEER-COLLAB.4.4.9.1`
-          Status: `pending`
+          Status: `active`
+          Owner: REASONBRAID-REPAIR-1527 after clean90d3c3cc, normal27
+            gates0/133s/full log/native receipt0/actual commit,
+            brief0/untracked/empty porcelain consumed.
           Priority: P1 within post-feature verification, after agreed implementation
             and before mailbox/full checkpoint qualification; owner repo-local.
           Trigger: R1124 actual expired-lease allowance proves a volatile SELECT
@@ -43652,6 +43655,26 @@ silently promoted.
             any confirmed defect gets an owned bounded repair with focused proof.
             No other occurrence is presently classified as defective. This task
             is deliberately not activated between implementation slices (doctrine22).
+          - ID: `PEER-COLLAB.4.4.9.1.1`
+            Status: `done`
+            Owner: REASONBRAID-REPAIR-1527, discovered during owned9.1 after
+              clean90d3c3cc; parent review resumes only after this repair commit.
+            Priority: P1; fix immediately before current-channel qualification.
+            Defect: actual enrollment request waits on unchanged issued token row
+              while its legal TTL expires, then HTTP200 consumes token and
+              publishes host/node/certificate. Utc::now captured before lock
+              supplies stale expiry/consumption time; no holder UPDATE involved.
+            Reproduce: enroll-before-_d99jqzn original HTTP regression101/6.45s,
+              exact holder44740/waiter45079, legal TTL5, live observed wait,
+              actual database expiry/xmin unchanged; identity counts1/1/1,
+              used=true/enrolled1/refused0. Owned PG stopped/retained.
+            Goal: sample advancing database time after actual token-row lock on
+              same transaction; refuse expired token with committed audit, no
+              identity publication/use; preserve valid once enrollment and
+              natural expiry/certificate precision/error contracts.
+            Acceptance: exact original failing control becomes green, original
+              focused valid/expired/clock controls pass, book/current9.1 inventory
+              pointer stays honest; normal commit/brief0/clean before parent.
         - ID: `PEER-COLLAB.4.4.9.2`
           Status: `done`
           Active owner: REASONBRAID-REPAIR-1526 after clean255a37f1,
@@ -47627,7 +47650,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.9.1` | `pending` | After R1526 normal commit/clean: selected twelve-family send/custody1/21.40s passes; next bounded waited-locking projection review and actual no-update row-wait controls where relevant. Other9/EOF qualification remains separate. |
+| 1 | `PEER-COLLAB.4.4.9.1` | `active` | After R1527 normal commit/clean: child1 expired-token enrollment repaired/focused4 pass; resume bounded locking projection inventory and actual producer-specific unchanged-row controls. No other defect or complete-review claim. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | P1 earlier EOF/final-current failures did not recur in the current-Main retry. Retain bounded capture; attribute any recurrence and revisit before affected multi-Call runtime qualification. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -88826,3 +88849,20 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 - [x] **LOCKSTEP** — Book replaces pending twelve-family claim with actual operator-service import/re-export and exact conservative refusal behavior, links accounting/scan examples and distinguishes separate selected authenticated Native handling from full rollout/provisioning/host qualification. Task9.2 done, parent9 stays active, index/MEMORY next9.1 pending only after normal COMMIT/full log/native receipt/actual Git/brief0/untracked/empty. Source583/R1520/workers107/R1497+50/R1455/schema20/Rust/SDK/pins/instruments unchanged; docs-only verification closure. No README objective/layout/standard commands or qualification snapshot change, generated Git artifact/other-repo write/full checkpoint/push; full PNT continues.
 
 - R1526 composed-jfq3tzmz completed0/outer0, full actual result/PG teardown consumed above. Rust stayed frozen throughout; no running job remains. Normal closing workflow pending before any next unit.
+
+
+## Change record — PEER-COLLAB.4.4.9.1.1
+
+- Change record: 2026-11-22 | REASONBRAID-REPAIR-1527 | Refuse expired node enrollment after actual token-row contention
+- Behavior: Public node enrollment samples advancing database time after the actual token-row lock on the same transaction. A token expiring during unchanged-row contention now returns audited401 without token use or host/node/certificate publication. Valid once enrollment and actual certificate expiry remain intact.
+- Limits: Four selected public enrollment controls pass; this verifies token-row admission, not every later transaction wait, G6 mandate/provisioning signoff, Native/production/EOF/full checkpoint qualification. Parent9.1 projection inventory/other producer controls remain active. No other candidate is classified defective.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — Owned9.1 after clean90d3c3cc/R1526 normal27/133s/full native0/brief0/untracked/empty; canonical R1124/knowledge-map record distinguishes actual unchanged-row wait from updated-tuple races or volatile-clock spelling. Scoped production review found node_channel::enroll captures Utc::now after BEGIN but before token-row FOR UPDATE, then reuses it for expiry/consumption. Own child9.1.1 before production edit; inspect complete endpoint/one-time issuer/public typed response/canonical DB clock helper and original enrollment/clock/book contracts. Baseline production diff0, new actual HTTP control issues legal TTL5 through normal public issuer, observes request live with2s headroom blocked on exact holder44740/waiter45079, keeps holder xmin unchanged/no UPDATE and crosses actual database expiry. enroll-before-_d99jqzn native101/outer1,0passed1failed6.45s/26filtered/release1m18s; full bank/receipt consumed. Actual HTTP200 commits host1/node1/cert1/token use/enrolled1/refused0. Request/server tasks joined, PG run-ufnez6j1 actually stopped/retained. This confirms public identity publication, beyond R1124 verifier allowance. No other defect inferred.
+- [x] **ADDRESSED / FOCUSED CHECK** — Remove pre-lock process time; existing database_now_in_tx runs only after actual token-row acquisition, same held transaction, SQL errors propagate. Existing audit/one-time/binding checks remain. cargo test --release --locked -j1 -p reasonbraid-server --test node_enrollment enrollment_row_wait::enrollment_refuses_a_token_that_expires_during_its_unchanged_row_wait -- --exact --nocapture --test-threads=1 has exit code 0,1/6.38s/26filtered/release2m39s in enroll-fixed-2tywq1np. Actual holder65835/waiter65844/live natural TTL5/no holder UPDATE/xmin unchanged now yields HTTP401, one exact expired-token refusal audit, used=false and host/node/key/cert/enrolled counts0. Original request/server joined; regression body not edited after baseline, current frozen d138d980dcb17a96bb59346956ff6dcb42c531efaa2d84bdcf7c2a771d45a96d matches before/after final run.
+- [x] **NO REGRESSION** — Same original Cluster/project_env/run_guarded sequence runs exact existing cargo test node_enrollment cases a_token_enrolls_exactly_once_and_lands_identity_rows1/0.20s, a_lapsed_token_is_superseded_rather_than_locking_the_node_out1/1.75s and the_servers_database_and_process_clocks_agree1/0.03s; all exit code 0/26filtered each. Valid identity/certificate's actual expiry, one-time consumption/reuse refusal, natural expiry/replacement and declared two-clock bound pass. Full four-case bank/receipt/child0/outer0 consumed; PG run-db0rzkcg stopped/removed and absence verified. Fresh8.566GiB/floor6/pressure1,171 samples/max79.085%, one intensive job/j1/thread1/sources frozen/no stop. Earlier final admission4.736GiB refused before output/PG/Cargo spawn; after actual headroom recovery8.403GiB, unneeded quiet request withdrawn, no elapsed-time approval/quiet guarantee inferred. Baseline89 samples/max86.528% had no guard stop. Four unchanged Node warnings remain owned9.5.
+- [x] **LOCKSTEP** — Book/authority/canonical locking-clock note explain post-lock DB time, existing audited401/no identity/use and actual focused scope, preserving certificate's own expiry. Fix related book version drift in this same enrollment contract: channel.rs44/1105 actually sends current9 while prose said8 and JSON already9; no Node runtime change. Child9.1.1 done/P1 R1527-ENROLL-CLOCK-001 closed; parent9.1 stays active. Index/MEMORY resume parent review only after normal COMMIT/full log/native receipt/actual Git/brief0/untracked/empty. Partial review read scalar/data locks and separate later clocks in mailbox reservation/scan/settlement/receipt/Pending/history/inspection/ancestry/policy/grants and ordinary channel data locks; complete inventory and ordinary/caller/scan/admission producer-specific controls remain with parent, no audit-complete claim. Source583/R1520/workers107/R1497+50/R1455/schema20/SDK/pins/wire unchanged; only four census adjudication facts align to the changed clock origin, classifier/guards unchanged. No generated Git artifact/other-repo write/full checkpoint/push or broad matrix; full PNT continues.
+
+- R1527 required timestamp-record alignment owned before edit: first normal commit native1/164.963s/full log/receipt consumed;26 gates0, PROJECT-SPECIFIC refuses four BOUND-INSTANTS origins moved by the actual fix (incarnations.valid_from/valid_to, node_certificates.issued_at, node_enrollment_tokens.used_at). HEAD stays90d3c3cc, no commit. Read accepted database-clock policy and canonical ADJUDICATION contract: hand judgments are keyed to actual origin/escape; automatic acceptance or weakening would be wrong. All four use the same post-lock DB-derived now and remain contained in this handler; actual returned certificate expiry remains leaf.not_after/value_granularity. Update only these four origin facts/reasons, retain contained verdicts/classifier/guard; required census/self-test then normal full instrument/script workflow. Rust/native four-case results unchanged, no gratuitous rerun. Late quiet reply acknowledged/released: no further Rust build or quiet window needed.
+
+- R1527 four reviewed adjudication facts now match actual database_clock/contained; python3 -B scripts/project_env.py python3 -B scripts/census_bound_instants.py --check has exit code 0 (79 sites/77 keys), original --self-test exit code0/33 controls. Verifier/verdicts unchanged; actual four-case Rust controls remain final/unchanged. Canonical knowledge explicitly separates containment/precision from post-wait authorization freshness. Normal full instrument/script retry pending before parent review resumes.

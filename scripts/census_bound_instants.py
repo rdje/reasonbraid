@@ -761,24 +761,24 @@ ADJUDICATION: dict[tuple[str, str, str], tuple[str, str, str, str]] = {
          "written and never read back, so the caller's clock is irrelevant: no second copy exists for the column to disagree with"),
     ("reasonbraid-server/src/node_channel.rs",
      "enroll", "incarnations.valid_from"):
-        ("rust_clock", "contained", "contained",
-         "written and never read back, so the caller's clock is irrelevant: no second copy exists for the column to disagree with"),
+        ("database_clock", "contained", "contained",
+         "R1527: now comes from database_now_in_tx after the token-row lock; this handler stores it without returning a second copy"),
     ("reasonbraid-server/src/node_channel.rs",
      "enroll", "incarnations.valid_to"):
-        ("rust_clock", "contained", "contained",
-         "written and never read back, so the caller's clock is irrelevant: no second copy exists for the column to disagree with"),
+        ("database_clock", "contained", "contained",
+         "R1527: now comes from database_now_in_tx after the token-row lock; this handler stores it without returning a second copy"),
     ("reasonbraid-server/src/node_channel.rs",
      "enroll", "node_certificates.expires_at"):
         ("other", "reaches_return", "value_granularity",
          "leaf.not_after is built in ca.rs as from_timestamp(unix_timestamp(), 0) — whole seconds, nanosecond component literally zero"),
     ("reasonbraid-server/src/node_channel.rs",
      "enroll", "node_certificates.issued_at"):
-        ("rust_clock", "contained", "contained",
-         "written and never read back, so the caller's clock is irrelevant: no second copy exists for the column to disagree with"),
+        ("database_clock", "contained", "contained",
+         "R1527: now comes from database_now_in_tx after the token-row lock; this handler stores it without returning a second copy"),
     ("reasonbraid-server/src/node_channel.rs",
      "enroll", "node_enrollment_tokens.used_at"):
-        ("rust_clock", "contained", "contained",
-         "written and never read back, so the caller's clock is irrelevant: no second copy exists for the column to disagree with"),
+        ("database_clock", "contained", "contained",
+         "R1527: now comes from database_now_in_tx after the token-row lock; this handler stores it without returning a second copy"),
     ("reasonbraid-server/src/node_channel.rs",
      "issue_lease_at_version", "node_leases.issued_at"):
         ("caller_supplied", "contained", "contained",

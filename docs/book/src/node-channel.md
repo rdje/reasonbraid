@@ -254,7 +254,7 @@ the channel identity is the certificate.
 
 1. **Enrollment** registers the node with a one-time token
    (`rb node issue-token` + `rb-node --enroll-token … --enroll-nonce …`).
-   `rb-node` enrolls at version 8 and sends no legacy secret. The retired
+   `rb-node` enrolls at current version 9 and sends no legacy secret. The retired
    `--node-secret` argument is removed; an old script must drop it before
    upgrading. The enrollment body is:
 
@@ -272,6 +272,19 @@ the channel identity is the certificate.
    certificate** — CN = the node id, SAN = the token's host claim — and the
    node persists `cert.der`/`key.der` beside its journal (the server-generated
    key is dev-escrowed: the `.1.2.1` trust-store stance).
+
+   Enrollment locks the matching one-time token row before reading the advancing
+   database clock on that same transaction. It checks expiry against this
+   post-lock instant and uses that instant for token consumption. A token that
+   expires while its unchanged row is locked by another transaction must return
+   the existing audited `401 unauthorized`, with no host, node, certificate or
+   token-use publication. The lock remains held through validation and mutation;
+   token metadata and an earlier request-start time cannot authorize redemption.
+   The focused unchanged-row HTTP regression now passes under
+   `PEER-COLLAB.4.4.9.1.1`, alongside valid once-only enrollment, natural-expiry
+   supersession and the declared database/process clock-agreement controls.
+   This verifies the token-row admission point, not all later transaction waits
+   or complete deployment/provisioning qualification.
 
    **Local storage protection:** enrollment and rotation share a writer for
    Linux POSIX permissions and macOS

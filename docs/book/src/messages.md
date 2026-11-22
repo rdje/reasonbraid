@@ -2581,11 +2581,14 @@ not a producer outcome or unused-resource proof. Cleanup failure retains origina
 custody for another cleanup call. Protected configuration and the normal worker
 cycle/tick integration remain subsequent work.
 
-The constructor/refusal integration passes its focused startup check. The actual
-prefetched terminal and after-read canceled-observer Native controls are ready;
-execution currently awaits sufficient host memory under its separate required
-verification task. These runtime paths have not yet passed their selected checks;
-further worker integration waits for that result.
+The constructor/refusal integration passes its focused startup check. Both
+selected actual Native known/unknown two-Call controllers also pass Call and
+prefetched-terminal routing, after-read observer cancellation, competing-reader
+refusal and replay of the same first result after cleanup and retirement. They
+retain the strict source/worker validation, full 65,536-byte answer, original root
+joins, report retry, acceptance and retirement checks. These are pinned synthetic
+loopback controls. Normal worker configuration/cycle/tick integration and full
+verification remain pending; the pass does not attribute historical EOF failures.
 
 ### Retain the original final worker completion
 

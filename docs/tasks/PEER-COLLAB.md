@@ -43278,28 +43278,38 @@ silently promoted.
                     new root cut/Call max/profile or broader Native matrix.
                   Limits: actual worker driver/config/tick remain3–6, existing
                     EOF P1/full9/activation limits unchanged.
-                  Result: R1507 implemented with source563/fmt and focused
-                    startup1/0.18s passing; selected actual Native verification
-                    not run because admission4.88GiB refused before spawn.
-                    Required verification7 precedes config3 or further driver
-                    work. This is not actual prefetched-terminal runtime proof.
+                  Result: R1507 implementation/source563/fmt and focused
+                    startup1/0.18s pass. At implementation close Native was
+                    refused before spawn at4.88GiB; R1508 child7 now passes
+                    selected actual known/unknown next-step Native2/31.22s,
+                    including prefetched terminal and after-read cancellation.
+                    Normal worker configuration/driver/tick remain3–6.
                 - ID: `PEER-COLLAB.4.4.7.3.4.2.4.7`
-                  Status: `pending`
+                  Status: `done`
+                  Owner: REASONBRAID-REPAIR-1508 after actual R1507 commit
+                    13dd0a86/all27 normal gates green285s/full41-line log,
+                    brief0/untracked/empty porcelain verified before activation.
                   Goal: complete required selected Native verification of current
                     implemented retained next-step2 before config3/driver4.
                   Reason: R1507 native pair ready/compiled/listed exactly2, but
                     actual host admission4.88GiB/pressure1 refused before spawn
-                    under unchanged8GiB. Fresh quiet-window confirmation and RAM
-                    recheck required; no source change to admitted binary inputs.
+                    under unchanged8GiB. On resume actual host9.36GiB/60.99%
+                    used/pressure1 clears that resource condition; this is a
+                    correctness check, not a benchmark needing a quiet host.
+                    No new quiet window is needed when fresh admission passes;
+                    recheck before spawn, no source change to compiled inputs.
                   Plan: same actual known/unknown retained two-Call cases, real
                     next Call and terminal prefix/after-read canceled observers,
                     separate-reader refusal/same first result/cut/all joins,
                     accounting/outbox/retirement unchanged. Original pinned
                     artifacts/assets/j1/testthreads1/rising90 guard remain.
-                  Next: consume actual full log/receipt/native result, release
-                    window; repair any failure here with owned source review,
-                    update book/current2 limits and normal COMMIT/brief0/clean
-                    before config3. Do not infer pass from compiled tests.
+                  Result: R1508 selected actual Native2/31.22s pass under
+                    unchanged8GiB admission/rising90 guard, full log/receipt/
+                    native0/outer0 consumed. Actual family/canceled observations,
+                    strict worker/source/joins/report/outbox/retirement pass.
+                    No source change or quiet window used; original pinned
+                    synthetic loopback scope only. Normal COMMIT/brief0/clean
+                    before config3; EOF P1/full9 remain separate.
                 - ID: `PEER-COLLAB.4.4.7.3.4.2.4.3`
                   Status: `pending`
                   Goal: strict bounded protected repository-relative mailbox
@@ -47328,7 +47338,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.7.3.4.2.4.7` | `pending` | Required selected actual Native next-step verification after R1507 implementation normal COMMIT/full log/brief0/clean. Build/startup1/0.18s passed, Native admission4.88GiB refused before spawn; await confirmed8GiB quiet window. Before config3/driver/tick/Native6/operator/conversation/full9; EOF P1 remains. |
+| 1 | `PEER-COLLAB.4.4.7.3.4.2.4.3` | `pending` | Protected bounded normal-worker configuration after R1508 selected actual next-step Native2/31.22s/native0/outer0/full log/receipt and normal COMMIT/brief0/clean. Then cycle4/tick5/Native6/operator/conversation/full9; EOF P1 remains. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | P1 earlier EOF/final-current failures did not recur in the current-Main retry. Retain bounded capture; attribute any recurrence and revisit before affected multi-Call runtime qualification. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -88158,8 +88168,8 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 ## Change record — PEER-COLLAB.4.4.7.3.4.2.4.2
 
 - Change record: 2026-11-22 | REASONBRAID-REPAIR-1507 | Retain the actual Node Call-or-terminal next-step operation
-- Behavior: Implemented actual Ready native next-read registration, sealed controller retaining one future/first result, Call/terminal exclusion during pending reads and root stop/join integration. Family remains routing DATA with strict original Call/worker completion required. Focused startup check passes; required actual Native routing verification is pending PEER-COLLAB.4.4.7.3.4.2.4.7 after real RAM admission refusal.
-- Limits: Owned after clean0375f406/R1506 normal27 gates0/321s/full log/native0/brief0/untracked/empty porcelain. Current source563/R1507; workers107/R1497+50/R1455/schema20 unchanged. Implemented with focused startup1 passing; actual Native prefetched-terminal/cancellation verification7 has NOT run and is required before config3/further integration. No full9/activation/EOF P1 attribution.
+- Behavior: Implemented actual Ready native next-read registration, sealed controller retaining one future/first result, Call/terminal exclusion during pending reads and root stop/join integration. Family remains routing DATA with strict original Call/worker completion required. Focused startup check passes; at this implementation close required actual Native routing verification was pending PEER-COLLAB.4.4.7.3.4.2.4.7 after real RAM admission refusal. R1508 follow-through in that leaf now passes the selected actual Native pair.
+- Limits: Owned after clean0375f406/R1506 normal27 gates0/321s/full log/native0/brief0/untracked/empty porcelain. Current source563/R1507; workers107/R1497+50/R1455/schema20 unchanged. At R1507 close implemented with focused startup1 passing; actual Native prefetched-terminal/cancellation verification7 had NOT run. R1508 child7 now supplies that selected pass before config3/further integration. No full9/activation/EOF P1 attribution.
 - Documentation: current
 - [x] **ROOT CAUSE / DESIGN** — R1506 physical channel retains bounded family bytes/first cut, but normal driver still lacks an actual Node once read/root-owned native job and canceled-observer owner. Register each next read on actual Ready before I/O, derive position only from actual received Call slots, retain native first result/family before postchecks, and include original jobs in stop/join predicates. New controller can be constructed only from successful actual startup; retain its original future/first result and explicit cleanup, no DATA constructor. Its kind is routing DATA only: Call preparation consumes matching actual pending prefix; terminal still requires actual last Call/source/current cut/strict full worker/EOF/direct wait/root joins. Add real after-read test pause, cancel borrowed observers while exact bytes stay physical, and progress same future. Extend selected actual known/unknown two-Call cases to obtain actual next family before each Call and final worker. Read Ready/call/terminal/root cleanup/native-job APIs and current controller/Native fixture/book contracts before edits. No new protocol/profile/paid authority or known outcome from type/count/timeout/history. WORKER-FINALITY-001 stays parent-owned until normal driver complete; all unfinished work ours.
 - [x] **IMPLEMENTED / FOCUSED STARTUP CHECK** — Add actual Ready next-slot/native-job registration, physical same-buffer family getter, Call/terminal exclusion while Node read is pending or has the other family, root snapshot/join/predicate coverage and sealed original next controller with retained first future/result/explicit whole-root cleanup. New native closures hold physical channel/test pause only, no Host/Startup/Original backreference. Constructor requires actual successful startup and open cleanup phase; result kind is DATA, strict Call/worker completion remains mandatory. Canonical python3 -B scripts/project_env.py cargo test --release --locked -j1 -p reasonbraid-node --lib node::mailbox::preparation::tests::start_controller::original_startup_controller_keeps_canceled_observer_and_first_result -- --exact --nocapture --test-threads=1 has exit code 0: target/mailbox-next-controller-r1507/startup-97etutbd full bank.log/receipt/native0/outer0 consumed, release3m01s/test1/0.18s/379 filtered. Existing missing-profile and explicit-close startup/canceled SQL/first result pass; next constructor refuses pending/failed startup. Source563/R1507/fmt0,14 changed Rust inputs/3 new, workers107/R1497+50/R1455/schema20 unchanged. Build admitted8.78GiB/6GiB/pressure1, no RAM stop. Actual next-frame/terminal/cancellation Native proof remains pending; compile/startup check is not that proof.
@@ -88167,3 +88177,17 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 - [x] **ADDRESSED / SCOPE** — Actual current Ready/root owns each next-read slot and native thread; controller can be minted only from successful original startup, starts no read on construction, preserves first success/failure across borrowed receive cancellation and closes pending observation before actual whole-root cleanup. Both competing reader families consult same actual pending Node slot before claiming their native reader, while physical prefix/cut/current/source/worker validators remain unchanged. The code and compiled selected cases are complete; current host RAM blocks their actual Native execution, separately owned7 before further implementation, not silently waived or called a pass.
 - [x] **NO REGRESSION / IMPLEMENTATION CHECK** — The exact canonical cargo test --release --locked -j1 -p reasonbraid-node --lib node::mailbox::preparation::tests::start_controller::original_startup_controller_keeps_canceled_observer_and_first_result -- --exact --nocapture --test-threads=1 has exit code 0 through project_env.py; full startup-97etutbd bank.log/native receipt/outer0 consumed as above. One selected actual startup/SQLite control includes incomplete/failed next-constructor refusal and original first failure/canceled wait, release3m01s/test1/0.18s. All new code/tests type check; source563/R1507 and fmt checks exit0. This is implemented with focused checks passing, not actual Native next routing verified. Runtime7 is a concrete memory-blocked requirement, not full CI or a substituted broad matrix.
 - [x] **LOCKSTEP / HANDOFF BOUNDARY** — Book documents actual next API/example, routing DATA versus strict original completion, once-read/current cut/root jobs/canceled observer/cleanup/historical result contracts and explicitly pending Native runtime proof. Required verification7 is first frontier before config3, with exact current binary/command/guard and quiet-window request retained; child2 closes only implemented/focused-check scope. Parent WORKER-FINALITY-001 remains owned until actual routing and driver complete. Normal COMMIT/full log/native result/brief0/untracked/empty porcelain precedes any new task. No pending Native job, no claimed runtime pass; if window remains unavailable, stop only at real resource blocker with authored implementation committed and current resume pointer. No other writer, generated Git output, cross-repo write, unrelated maintenance, full9 or push.
+
+
+## Change record — PEER-COLLAB.4.4.7.3.4.2.4.7
+
+- Change record: 2026-11-22 | REASONBRAID-REPAIR-1508 | Verify retained next-step routing through the selected Native controllers
+- Behavior: The selected actual known and unknown retained two-Call controllers pass original next-step Call/terminal routing, after-read cancellation and competing-reader refusal, unchanged strict worker/source/root/report/delivery/retirement behavior. No source changes.
+- Limits: Selected actual pinned synthetic loopback controls only, not full runtime qualification. Source563/R1507, workers107/R1497+50/R1455 and schema20 remain frozen. Full9, normal worker integration and older EOF P1 remain separate; a pass does not attribute historical failures.
+- Documentation: current
+- [x] **ROOT CAUSE / VERIFICATION INPUTS** — R1507 actual commit13dd0a86 contains retained next operation and compiled real after-read cancellation/prefetched-terminal controls; focused startup1 passed but actual Native pair was refused before spawn at4.88GiB. Its full41-line normal-hook log shows all27 green/285s and actual commit; the previous process session is unavailable after compaction, so no reconstructed native wrapper status is claimed. Brief0/untracked/empty porcelain independently verified before this leaf activation. Fresh host sample9.36GiB/60.99% used/pressure1 clears the earlier headroom condition; no quiet window is needed for this nonbenchmark correctness check if fresh unchanged8GiB admission passes. No user response or elapsed-time approval is inferred.
+- [x] **REPRODUCE / ISSUE** — Required runtime paths were compiled but unexecuted after the actual R1507 admission refusal. Derive the unchanged current binary from startup-97etutbd/bank.log and verify regular/non-symlink/root-contained/same-volume; its original_mailbox_report_controller_ filter lists exactly2. All Rust/review inputs match committed R1507. The resource condition clears on fresh admission9.17GiB/61.81%/pressure1 against unchanged8GiB; no response or elapsed-time approval is inferred, no new quiet window needed.
+- [x] **FIX / VERIFICATION** — Run only those actual cases serially through canonical project_env.py, unchanged original artifacts target/harness-gateway-probes/guest-composite/f7fa13e6ec564b42b6b6b700e6268427 and assets target/harness-gateway-probes/assets, no rebuild/source/profile/cut/cap/SDK/pin/instrument change. Actual RAM guard finishes/reaps its child; no producer job remains.
+- [x] **ADDRESSED / ACTUAL NATIVE RESULT** — python3 -B scripts/project_env.py target/cargo-build/release/deps/reasonbraid_node-0fcce8a54120e9b0 node::mailbox::preparation::tests::mailbox_native_ready::source::ordered_controller::original_mailbox_report_controller_ --ignored --nocapture --test-threads=1 has exit code 0 under run_guarded. target/mailbox-next-verification-r1508/native-pair-6a42t6zm full bank.log and receipt consumed, reason completed/native child0/outer0; 2 passed/0 failed/378 filtered/31.22s. Both actual Call/Call/Terminal routes pass, first Call and terminal after-read observers canceled/resumed, competing readers refuse before claim, same first result survives root joins/retirement. Strict worker0/full65536/source0/source0/actual original cuts and current checks remain. RAM34 samples/pressure1/max68.05% used/min7.67GiB during run, no rising90 stop; admission floor is before spawn, not an artificial stop threshold.
+- [x] **NO REGRESSION** — Both existing known/unknown cases also pass original first report after INSERT abort/canceled SQLite retry/Offline retry, known once settlement versus unknown full holds/no settlement, strict HTTP exchange loss/acceptance rollback/same-id retry/first receipt, actual retirement commit loss/Offline poll reconciliation/weak collection/read-only replay/newer cycle/reopen DATA. Original maxima/one VM/two providers unchanged. No broad matrix, full9 or historical EOF cause closure claimed.
+- [x] **LOCKSTEP** — Book now states the selected actual prefetched-terminal/cancellation pass with pinned synthetic scope and pending normal driver/full9. Owning child2 links this child7 follow-through, owner/index/MEMORY select pending config3 only after normal COMMIT/full log/brief0/untracked/empty porcelain. No source or qualification snapshot change, generated output tracked, cross-repo write or push. Full PNT continues.

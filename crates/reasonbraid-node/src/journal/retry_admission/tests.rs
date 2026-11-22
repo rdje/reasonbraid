@@ -136,7 +136,7 @@ async fn new_cursor_retires_only_completed_refusals_without_rewriting_history() 
     journal.pool.close().await;
     let reopened = Journal::open(fixture.join("node.db")).await.unwrap();
     assert_eq!(count(&reopened, &operation).await, 3);
-    assert_eq!(reopened.health().await.unwrap().user_version, 19);
+    assert_eq!(reopened.health().await.unwrap().user_version, 20);
 }
 
 #[tokio::test]

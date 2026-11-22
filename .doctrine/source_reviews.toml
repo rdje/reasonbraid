@@ -1,9 +1,14 @@
 # Authored review decisions. Fingerprints and namespaces are derived, never saved here.
 version = 1
-guest_action = "REASONBRAID-REPAIR-1537"
+guest_action = "REASONBRAID-REPAIR-1539"
 mailbox_worker = "REASONBRAID-REPAIR-1537"
 mailbox_source_worker = "REASONBRAID-REPAIR-1537"
 
 [reviews.REASONBRAID-REPAIR-1537]
 leaf = "PEER-COLLAB.4.4.9.11"
 reason = "Review R1537: guest586, worker110/1034197 bytes, consumer53/395849 bytes, within original limits. Actual HeldBytes validation reproduces two directory-FD leaks before publication/context registration. Extend fixed native ownership to validation directories with readonly/directory/nofollow/cloexec flags and no caller flags. The private bootstrap verifies source/ABI/closed manifest/output and an actually held native FileIO image without raw directory acquisition. The three exact extension-load calls remain; their fixed loader/origin use only that held image's read-only OS fd alias. Retain one source/image per interpreter, lock initialization, reject source changes and close the retained image at exit. Before exposing file acquisition, repeat full native-owned parent/file/private/ACL/source/ABI/output checks; public pre-child build/cache inspection retains full guards. Drain all validation directories and preserve exact primary plus cleanup exceptions. No general loader allowance, compiler in acquisition or additional producer authority. Complete six-input native/build closure remains included; Node accepts only the fixed C source as DATA and original Python entrypoints. Directory interruption/live/error4, native/cache/cold-ACL5, file acquisition5, close1, source alarm10+10 and provider20 pass. Native integration refresh remains pending. Static staged-source review only; no full runtime, Linux/other ABI, historical incident, SDK/pin/wire/profile/cap/paid-authority claim."
+
+
+[reviews.REASONBRAID-REPAIR-1539]
+leaf = "PEER-COLLAB.4.4.9.13"
+reason = "Review R1539 after clean R1538: only six existing Node journal test sources change in the guest586 closure. Original six exact controls all fail native101 at actual schema20 versus stale19. Current additive migration20 and production Journal::open are unchanged; central durability control already pins20. Correct six explicit fresh/reopened test pins to20 and five current witness labels from SQLite16 to SQLite schema20. Every substantive data/history/rollback/recovery/uncertainty/receipt paging/budget/retry assertion stays byte-exact. No production Rust, native C/helper/build input, Python, manifest, SDK, pin, profile, selector, limit, wire or paid authority change. Both mailbox source profiles remain at R1537 with unchanged110/1034197 and53/395849 byte closures. Final identical six-case execution passes6/4.12s; formatting and original source alarm pass. Static staged-source binding only, no Native runtime renewal, old-binary rollback or full qualification."

@@ -30,7 +30,7 @@ async fn mailbox_attempt_boundary_and_recovery_are_atomic_sticky_data() {
         reasonbraid_core::fixture::Fixture::create("mailbox-node-attempts", "boundary").unwrap();
     let path = fixture.join("node.db");
     let journal = Journal::open(&path).await.unwrap();
-    assert_eq!(journal.health().await.unwrap().user_version, 19);
+    assert_eq!(journal.health().await.unwrap().user_version, 20);
     let baseline = journal.counts().await.unwrap();
     let at = DateTime::from_timestamp(1_800_000_000, 0).unwrap();
     let later = at + chrono::TimeDelta::seconds(1);
@@ -335,5 +335,5 @@ async fn mailbox_attempt_boundary_and_recovery_are_atomic_sticky_data() {
     ));
     assert_eq!(journal.counts().await.unwrap(), baseline);
     journal.pool.close().await;
-    println!("mailbox attempt DATA witness: SQLite16, atomic original binding and boundary/history rollback; second read-only connection observes committed possible dispatch before any external action; reopen converts once to sticky unknown, prepared stays unchanged, no replacement attempt/redispatch/usage/refund/input ACK/owner/provider/thread work; missing attempt/history refuses without repair");
+    println!("mailbox attempt DATA witness: SQLite schema20, atomic original binding and boundary/history rollback; second read-only connection observes committed possible dispatch before any external action; reopen converts once to sticky unknown, prepared stays unchanged, no replacement attempt/redispatch/usage/refund/input ACK/owner/provider/thread work; missing attempt/history refuses without repair");
 }

@@ -61,6 +61,14 @@ These new data APIs do not enable automatic mailbox execution.
 | `mailbox_commands` | Complete original command, canonical JSON and source-body SHA256 digests, original source/root/reservation/policy/window and first local receipt time. |
 | `mailbox_transport_receipts` | Fixed server exposure/receipt instants, saved only after the complete local command is durable. |
 
+The current writer opens and migrates journals through schema20. Six selected
+current-schema controls pass for mailbox data, attempt recovery, fixed reports,
+receipt paging, local budget admission and ordinary retry history after reopen.
+Their rollback, corruption refusal, immutable replay, conservative uncertainty
+and retained-hold assertions remain intact. This is focused SQLite verification;
+installed older binaries, deployment rollback and full runtime qualification
+remain separate.
+
 For example, the journal can first record a request intent, then save the full
 original command in one serialized SQLite transaction. A second read-only
 connection can observe that complete data before the node acknowledges command

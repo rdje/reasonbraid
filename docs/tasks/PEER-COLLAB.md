@@ -43929,21 +43929,41 @@ silently promoted.
             honest scoped book/normal COMMIT/brief0/clean. No historical EOF
             attribution, full CI or unchanged positive campaign.
         - ID: `PEER-COLLAB.4.4.9.13`
-          Status: `pending`
-          Owner: repo-local engineering after R1538 normal COMMIT/brief0/clean.
+          Status: `done`
+          Owner: REASONBRAID-REPAIR-1539 after clean43d61475, normal27
+            gates0/133s/wrapper197.522s/full log/native0/actual Git/brief0/
+            untracked/empty consumed.
           Priority: P2 immediately before selected post-feature mailbox journal
             recovery/report atomicity qualification; parent9 owns this boundary.
-          Candidate: original attempts and reports tests assert fresh journal
+          Result: six original controls reproduce schema20/expected19 failures;
+            six pins and five current witness labels corrected, same six
+            controls pass4.12s with original substantive assertions retained.
+          Candidate: six original journal controls assert fresh/reopened journal
             user_version19, but current additive migration20 sets user_version20.
             Current durability-profile control already expects20. Source mismatch
-            only; reproduce the two original controls before classifying/fixing.
+            only; reproduce all six exact controls before classifying/fixing.
           Goal: refresh actual selected mailbox attempt recovery/report rollback
             controls on the current complete migration set. Own any failure,
             repair only stale test expectation if confirmed; retain every
             transaction/history/unknown/reopen/corruption/once assertion.
-          Acceptance: actual original baseline/result, scoped repair and both
-            controls0/full logs/native receipts, relevant book/normal commit.
+          Acceptance: actual original baseline/result, scoped repair and all
+            six controls0/full logs/native receipts, relevant book/normal commit.
             No old-binary rollback or full journal/runtime qualification claim.
+        - ID: `PEER-COLLAB.4.4.9.14`
+          Status: `pending`
+          Owner: repo-local engineering after R1539 normal COMMIT/brief0/clean.
+          Priority: post-feature mailbox storage qualification under parent9.
+          Goal: run the complete existing journal::mailbox:: test family after
+            current-schema blockers are repaired. Installed libtest list shows
+            thirteen tests: data/attempt/report/receipts/controller and local
+            budget/call/boundary/known-unused-unknown settlement invariants.
+          Scope: actual SQLite/current complete schema, original fault/reopen/
+            history/credit/concurrency assertions, no provider or Native VM.
+          Acceptance: all thirteen actual results/full log/native receipt under
+            fresh6GiB/pressure1/j1/thread1/original trend guard; root-cause/own
+            failures, book/normal COMMIT/brief0/clean. No full feature/old-binary
+            rollback claim; old EOF/9.3/9.8 retain separate deferred scopes.
+
       - ID: `PEER-COLLAB.4.4.10`
         Status: `done` — REPAIR-1063; source candidate falsified, existing
           permanent response/rollback qualified, no production repair
@@ -47840,7 +47860,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.9.13` | `pending` | After R1538 Native refresh/normal commit: selected mailbox journal recovery/report atomicity boundary; original tests pin schema19 while current migration sets20. Reproduce before classifying/fixing; no old-binary claim. Old EOF/9.3/9.8 deferred. |
+| 1 | `PEER-COLLAB.4.4.9.14` | `pending` | After R1539 six stale schema pins repaired/normal commit: complete thirteen-test mailbox journal family under post-feature storage qualification; no old-binary/full runtime claim. Old EOF/9.3/9.8 deferred. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -89323,3 +89343,27 @@ Then switch only HeldBytes to this owner, retain existing check/rewind/close/pub
 - R1538 known-worker-linx9a66 completed/native0/outer0: actual one-test Native13.88s/build2m55s/full witness and receipt consumed,190samples/max82.386589%/no stop. Handoff census0 and source diff0; no compiler/VM/TLS job remains or quiet window needed. Next journal candidate9.13 is source-only19vs20 until actual original controls. Current normal COMMIT/full output/brief0/clean before next work unit.
 
 - R1538 complete staged review catches my task-edit boundary matching whitespace inside its own ID line, leaving the node pending and misindenting the proposed next node. Rebuild only the exact9.11-to9.13 section using newline-delimited full IDs;9.12 now done with actual result,9.13 pending. No runtime/test/review source change or other writer. Regenerate book after corrected authored input before normal commit.
+
+
+## Change record — PEER-COLLAB.4.4.9.13
+
+- Change record: 2026-11-22 | REASONBRAID-REPAIR-1539 | Verify current-schema journal recovery and report atomicity controls
+- Behavior: Six current journal controls now check the actual complete schema20, reaching their original data/recovery/report/receipt/budget/retry invariants. Five diagnostic witnesses explicitly label the current SQLite schema20; production journal and migrations remain unchanged.
+- Limits: Exact six selected SQLite journal controls only; no old-binary rollback, historical receipt renewal, provider/VM or full journal/runtime qualification.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — Activate after R1538 clean43d61475/full normal27 gates0/133s/wrapper197.522s/full log/native0/actual Git/brief0/untracked/empty. Read original complete attempts/reports, data/receipt/budget/retry paths and migration20 plus current journal/book/roadmap17.4 contracts before repair. Source inventory finds six exact user_version19 assertions; current production durability control expects20 and migration20 is additive retirement data. Use installed libtest public help/list to verify six exact selectors and multiple filters, canonical Cargo/j1/thread1/fresh6GiB/pressure1/original rising90 guard. Reproduce before classification or test/runtime edits; keep all substantive history/rollback/unknown/reopen/admission/credit invariants.
+- [x] **ADDRESSED / FOCUSED CHECK** — Original canonical cargo test --release --locked -j1 -p reasonbraid-node --lib -- --exact with the six fixed selectors and --nocapture --test-threads=1 reproduces native101/0passed6failed/389filtered/0.07s/build2m53s; all exactly actual20/expected19. Repair only six pins to20 and five diagnostic schema labels. The identical final selected command has exit code 0:6passed/0failed/0ignored/389filtered/4.12s/build2m48s, full fixed-r0ny8u8b bank/native receipt0/outer0 consumed. Actual root/hold/history/rollback/reopen/unknown/receipt and retry assertions execute unchanged. R1539-SCHEMA-001 resolved at this test-oracle scope; no production/migration repair inferred.
+- [x] **NO REGRESSION** — Same six exact original controls pass: complete full-body command persistence and WAL/FULL/FK, atomic attempt/dispatch/recovery history, fixed full answer/report/uncertainty, receipt validation before pending omission, serialized full holds/no zero-report or expiry credit, and ordinary completed-refusal retirement preserved across reopen. Canonical cargo fmt --all -- --check has exit code0; original guest source alarm0/586 at authored R1539. Both mailbox source profiles unchangedR1537/worker110(1034197 bytes)/consumer53(395849 bytes). Final fresh13.391602GiB/floor6/pressure1/173samples/max57.470004%/no stop; no compiler/native job or quiet window needed. No Python/C/native recipe/runtime/profile/pin/wire/cap/authority change or additional broad suite.
+- [x] **LOCKSTEP** — Node journal book declares current schema20 and exact six-control scope; historical source/schema/receipt records unchanged. New guest reviewR1539 binds only six existing test sources in unchanged586 closure; other profile meanings remain immutableR1537. Next9.14 separately owns full thirteen-test existing mailbox journal family after implementation and this normal COMMIT/full log/native result/actual Git/brief0/untracked/empty. Old-binary rollback/full runtime and deferred9.3/9.8/old EOF retain scopes; generated book views regenerated/untracked, no full checkpoint/push.
+
+- R1539 original six exact journal baseline active target/journal-schema-r1539/before-yqq96cbi/native session7436; fresh13.399048GiB/floor6/pressure1/j1/thread1/original rising90 guard. No Rust/test/review edit or result before full original bank/native receipt/actual status; read remaining related control paths before any repair.
+
+### R1539-SCHEMA-001 — stale current-journal test pins
+
+- Status: resolved at the scoped six-test oracle boundary by R1539; actual six final controls pass, production journal/migrations unchanged. Original canonical Cargo six exact controls has native101/outer1,0passed/6failed/0ignored/389filtered/0.07s, build2m53s; complete before-yqq96cbi bank/native receipt consumed. All six fail exactly user_version actual20/expected19: data, attempt recovery, report, receipt pages, local budget and ordinary retry reopen. Fresh13.399048GiB/floor6/pressure1/174samples/max86.483892%/no guard stop; no remaining native job.
+- Root cause: current Journal::open applies additive migration20 (controller retirement history), and the central durability-profile test already expects20. These older fresh/reopened-journal tests retained19; five current witness strings still say SQLite16. The stale guard prevents reaching substantive behavior (retry reaches its final reopened guard), not evidence of a production migration/storage failure. Update only these six pins to20 and five labels to explicit SQLite schema20. Retain exact fault/rollback/history/reopen/uncertainty/credit and all other assertions, then run the same six controls; no production or migration edit.
+
+- R1539 original static guest alarm has exit code0/586 at new authored R1539; canonical cargo fmt --all -- --check has exit code0. Reviewed exact diff is six test pins19-to20 and five current witness labels only. Repaired same six-case fixed-r0ny8u8b active/native session9619, fresh13.391602GiB/floor6/pressure1/j1/thread1/original rising90 guard. No verdict until full original bank/native receipt/actual status; sources frozen.
+
+- R1539 final fixed-r0ny8u8b completed/native0/outer0: six actual tests pass4.12s/build2m48s, no failures/ignores/389filtered; full original bank/native receipt consumed. Exact current-schema witnesses and every substantive assertion retained. Only six existing Rust test files change, plus authored guest review/docs/task. Fresh13.391602GiB/floor6/pressure1/173samples/max57.470004%/no guard stop; quiet host released/no native job. Finish normal COMMIT/full log/brief0/clean before full mailbox journal13 owner9.14.

@@ -117,7 +117,7 @@ async fn local_root_admission_is_serialized_full_held_fresh_and_never_report_cre
         .to_str()
         .unwrap();
     let journal = Journal::open(&path).await.unwrap();
-    assert_eq!(journal.health().await.unwrap().user_version, 19);
+    assert_eq!(journal.health().await.unwrap().user_version, 20);
     let baseline = journal.counts().await.unwrap();
     let tenant = TenantId::new();
     let role = AgentRoleId::new();
@@ -453,7 +453,7 @@ async fn local_root_admission_is_serialized_full_held_fresh_and_never_report_cre
         .is_err());
     assert_eq!(journal.counts().await.unwrap(), baseline);
     journal.pool.close().await;
-    println!("local mailbox budget witness: SQLite16 complete original full envelope/root and frozen local cut; serialized competing headroom, immutable-marker/history fault rollback, full u64 and checked overflow, actual unchanged write wait crosses original expiry, unknown/zero-report/expiry never credits holds or slots, exact historical replay/reopen/missing-history refusal; no producer, host/session permission, measured usage/refund or thread work");
+    println!("local mailbox budget witness: SQLite schema20 complete original full envelope/root and frozen local cut; serialized competing headroom, immutable-marker/history fault rollback, full u64 and checked overflow, actual unchanged write wait crosses original expiry, unknown/zero-report/expiry never credits holds or slots, exact historical replay/reopen/missing-history refusal; no producer, host/session permission, measured usage/refund or thread work");
 }
 
 mod boundary;

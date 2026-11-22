@@ -51,6 +51,7 @@ impl MailboxSourceReadyData {
         }
         Ok(())
     }
+    #[cfg(test)]
     pub(in crate::node) fn response_bytes(&self) -> u64 {
         self.data.response_bytes
     }

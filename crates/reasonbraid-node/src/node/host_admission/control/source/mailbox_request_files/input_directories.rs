@@ -2,7 +2,9 @@
 use super::{directory, refused, same_directory, walk, MailboxRequestFiles};
 use rustix::fs::fcntl_getfl;
 use rustix::io::{fcntl_getfd, FdFlags};
-use std::fs::{File, Metadata};
+use std::fs::File;
+#[cfg(test)]
+use std::fs::Metadata;
 use std::io;
 use std::os::unix::fs::MetadataExt;
 use std::sync::Arc;
@@ -73,6 +75,7 @@ impl MailboxInputDirectories {
         }
         self.request.check()
     }
+    #[cfg(test)]
     pub(in crate::node) fn source_metadata(&self) -> io::Result<[Metadata; 2]> {
         self.check()?;
         let result = [self.profile.metadata()?, self.credential.metadata()?];

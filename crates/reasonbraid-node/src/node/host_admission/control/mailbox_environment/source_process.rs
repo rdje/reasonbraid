@@ -350,6 +350,7 @@ impl MailboxSourceProcess {
     pub(in crate::node) fn clock_received(&self) -> Option<Instant> {
         self.clock_received.get().copied()
     }
+    #[cfg(test)]
     pub(in crate::node) fn control_published(&self) -> bool {
         self.control.get().is_some()
     }

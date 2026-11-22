@@ -43727,9 +43727,15 @@ silently promoted.
             Candidate is unclassified; do not infer other constructors defective
             or run a broad between-slice audit (doctrine22).
         - ID: `PEER-COLLAB.4.4.9.5`
-          Status: `active`
-          Current hold: strict-lint admission below6GiB; no Cargo run or Rust
-            edit. Preparation child1 closes separately for a durable wait.
+          Status: `done`
+          Result: R1531 strict production-lib clippy0 and five exact physical/
+            refusal controls0; four diagnostic methods test-only, private
+            refusal helpers preserve held controllers/awaits/first results.
+            No full all-targets/Native/checkpoint qualification.
+          Resumed owner: REASONBRAID-REPAIR-1531 after clean d731eb9e,
+            R1530 normal27 gates0/133s/full log/native receipt0/actual commit/
+            brief0/untracked/empty and handoff0 consumed. Director retry now,
+            fresh7.802GiB/pressure1; initial strict-lint reproduction before edits.
           Active owner: REASONBRAID-REPAIR-1530 after clean90ba7f2b, normal27
             gates0/282s/full log/native receipt0/actual commit/brief0/untracked/
             empty porcelain consumed. Enter bounded production Node lib strict
@@ -47682,7 +47688,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.9.5` | `active` | R1530 after clean90ba7f2b: bounded Node production-library strict lint, repair only its confirmed test-only helpers and verify directly affected ownership controls.9.3 stays secondary/9.4 acquisition separate. |
+| 1 | `PEER-COLLAB.4.4.9.4` | `pending` | After R1531 normal commit/clean: selected source/file acquisition qualification via published HeldBytes interfaces and actual FD census; keep submodules opaque.9.5 strict-lib/five controls closed;9.3 history labels stay secondary. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | P1 earlier EOF/final-current failures did not recur in the current-Main retry. Retain bounded capture; attribute any recurrence and revisit before affected multi-Call runtime qualification. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -88981,3 +88987,32 @@ Module labels refer to the control-plane crate rooted at crates/reasonbraid-serv
 - R1530 initial strict-lint admission refused before spawn: available4.465973GiB/floor6/pressure1. No run directory/Cargo child/result created. Five-minute quiet window requested with heavy builds paused/at least6GiB; fresh native observation required before starting, release when done. Continue bounded source/caller/book review only; no Rust edit before original lint result.
 
 - R1530 quiet-window question remains pending, no approval inferred from elapsed time. Follow-up native headroom4.954 then4.533GiB still below floor. No independent preparation remains. Commit this completed same-parent preparation before waiting; parent original strict-lint result and repair remain unstarted, not failed/skipped/passed. Resume only after fresh6GiB headroom; if quiet becomes unnecessary through measured recovery, explicitly withdraw question before proceeding.
+
+
+## Change record — PEER-COLLAB.4.4.9.5
+
+- Change record: 2026-11-22 | REASONBRAID-REPAIR-1531 | Restore strict Node library lint with test-only observers
+- Behavior: Strict production-library Node lint passes. Four physical diagnostic observers and their imports are test-only; two hosted delegation branches use private refusal helpers before taking their retained hosted borrow. Existing ownership checks, pending futures, first outcomes and awaited results remain in place.
+- Limits: Selected production-library lint and physical ownership controls; no full checkpoint/Native qualification renewal or historical incident attribution.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — Resume only after R1530 preparation clean d731eb9e/full normal27/133s/receipt0/brief0/untracked/empty/handoff0. Director retry now; initial fresh7.802GiB/pressure1, recheck6GiB before original guarded cargo clippy --release --locked -j1 -p reasonbraid-node --lib -- -D warnings. Child1 exact source/caller/book/roadmap review retained: four warned methods used only by cfg(test), production custody checks separate. No Rust edits before full native result. Then narrowly cfg(test) methods/imports, preserve production guards/FD ownership/once limits, same strict lint and selected Ready/directory/eight-source controls. Required authored source review after exact diff and actual checks, no allow suppression or API change.
+- [x] **ADDRESSED / FOCUSED CHECK** — Original strict-lib before-o90qqomz native101 and first rewrite fixed-xb9ak782 native101 consumed below. Final cargo clippy --release --locked -j1 -p reasonbraid-node --lib -- -D warnings has exit code 0, borrow-fixed-e854dfg2 native0/outer0/5.40s/full bank+receipt consumed. Four actual test-only methods/two imports cfg(test), no lint suppression; private progress_refusal/finish_refusal bodies retain original state operations. R1531-LINT-001 and R1531-BORROW-001 resolved at this bounded scope, with final Rust unchanged afterward.
+- [x] **NO REGRESSION** — Five exact selected cargo test --release --locked -j1 -p reasonbraid-node --lib controls have exit code 0: complete argv/bank/receipt in target/node-strict-r1531/controls-gj2pwtby, native0/outer0 consumed. Build3m02s; physical Ready1/0.24s, noninheritable directory1/0.00s, eight-source owner/order1/0.01s, original refusal canceled storage/first choice1/0.19s, accepted refusal retirement/alias release1/0.34s;393 filtered each/no skips. Same current observers retained in tests, production guarded source/FD checks unchanged. Three actual never-hosted/Prepared/Dispatched refusal cases preserve SQL rollback/canceled same observer/Offline retry/first event-cause-result, zero-once versus full unknown holds; actual strict HTTP receipt/retirement rollback/cancellation and registry eviction/weak collection retain exact cached state. Expected fixture clock offset is not a host-clock measurement. Final fmt0; one intensive job/j1/thread1/pressure1/original guard, controls fresh12.458GiB/floor6/185 samples/max84.879% total-host usage/no stop. Quiet window released after selected job ended; no VM/provider/full-suite or old EOF cause claim.
+- [x] **LOCKSTEP** — Book messages records bounded strict-lib/five-control result and preserves full-runtime limits. Required exact guest source review R1531 owns six existing Node Rust changes,583 inputs/no additions/removals; workers107/R1497+50/R1455, instruments/Python/SDK/pins/protocols/caps/cuts unchanged. Source-only authored metadata, no generated fingerprints tracked. Next acquisition-boundary pointer remains pending until normal COMMIT/full log/native receipt/actual Git/brief0/untracked/empty.9.3 historical-label review remains secondary.
+
+- R1531 original strict-lib lint active: target/node-strict-r1531/before-o90qqomz, native session16768; actual fresh admission10.436GiB/floor6/pressure1/j1/original rising90 guard. Source frozen; no Rust edit or verdict until full bank/receipt/native status consumed. Worker/source contracts reviewed as unchanged flat Python closures/instruments; only guest all-Node premise will need a new marker if planned Rust cfg(test) diff is verified.
+
+- R1531 original before-o90qqomz completed/native101/outer1, full bank/receipt/native result consumed. Six strict-lib errors: four original dead_code methods plus clippy::unnecessary_unwrap in refusal_cycle progress86-87 and refusal_delivery finish69-70. Actual admission10.436GiB/floor6/pressure1/j1,39 host samples/max56.526% used/no guard stop. Quiet window released after selected reproduction, no compiler remains. Own P2 R1531-LINT-001: two checked-Some/as_mut/unwrap branches block the same strict gate; no runtime panic or wrong result established. Read actual retained controller methods/tests before a narrow if-let mutable borrow repair, preserving await/result/custody and None flow. Fix within current bounded gate blocker; no suppression or unrelated cleanup.
+
+- R1531 bounded six-file Rust edit implemented: cfg(test) four observer/accessor methods and two Metadata imports, direct mutable if-let borrows for existing hosted progress/finish returns. cargo fmt --all -- --check has exit code0. Follow-up strict-lint admission5.035GiB/floor6/pressure1 refuses before directory/child/result; new five-minute quiet window requested for same lint plus selected physical ownership controls. No Rust compile/runtime pass yet; current direct borrowed branch still requires actual type/lint check.
+
+- R1531 follow-up native headroom4.557083GiB/81.012% used/pressure1 remains below6GiB. Required quiet-window question pending; no approval inferred/no compiler active. Existing exact five controls selected for final validation: physical Ready encoder, noninheritable directory guard, eight-file owner/order, original refusal canceled storage/first choice, original refusal accepted retirement/alias release. Edits uncommitted and type/lint/runtime verification pending; remain current9.5/R1531, no next-unit pivot or signoff claim.
+
+- R1531 director quieter-host retry: edited-source fixed-xb9ak782 admitted12.397GiB/floor6/pressure1 and completed/native101/outer1; full bank/receipt/native result consumed. Actual E0502 in progress final self.result and E0499 in finish self.progress: direct if-let field borrow returning a reference lives for the method return lifetime and conflicts with other-path self borrows. My rewrite is not type-correct; no tests executed. Own R1531-BORROW-001 and repair within this unit: dispatch None to private unchanged refusal-body helpers before taking the hosted borrow; retain preparation, original controller, exact await/results and all refusal state transitions. No suppression or new runtime permit. Then repeat exact strict lint and selected controls.
+
+- R1531 corrected borrow-fixed-e854dfg2 strict-lib lint has exit code0/native0/outer0,5.40s release check; full bank/receipt/native result consumed. None path enters private unchanged refusal-body helpers before hosted field borrow; production state/await/result/custody preserved. R1531-BORROW-001 type errors resolved; same production lint now clears all six original errors without suppression. Fresh12.370GiB/floor6/pressure1,9 host samples/max51.901% used/no guard stop. Original failed rewrite remains101. Final selected five controls active controls-gj2pwtby/native session47328, fresh12.458GiB/floor6/pressure1/j1/thread1/original guard; Rust frozen, no runtime pass inferred until full bank/receipt/native result.
+
+- R1531 final controls-gj2pwtby completed/native0/outer0; full five-case bank/receipt/native process result consumed, all actual one-test selections/no skips. Final source frozen since before this build; initial failed native results retain their original scope. Quiet window explicitly released. Exact reviewed diff is six existing Node Rust files: four cfg(test) observers/two imports plus private unchanged refusal bodies with hosted borrowing after the None path; no Python/instrument/manifest/build/SDK/profile/limit/paid authority changes. Required guest marker now owned before edit, then original static check and normal full commit workflow; no further runtime rerun for metadata-only alignment.
+
+- R1531 original python3 -B scripts/project_env.py python3 -B scripts/check_guest_action_premises.py has exit code0:583 source inputs at authored R1531; static drift comparison only, no runtime grant/qualification renewal. All final native checks/full logs/receipts already consumed; Rust unchanged after them. Proceed normal staged artifact check/COMMIT and consume full native result before brief0/clean and next owner.

@@ -3,6 +3,7 @@ use super::{Arc, OperatorFiles};
 use crate::node::host_admission::{
     MailboxInputDirectories, MailboxRequestFiles, MailboxWorkCertificate,
 };
+#[cfg(test)]
 use std::fs::Metadata;
 use std::io;
 
@@ -71,6 +72,7 @@ impl MailboxInputFiles {
     }
     /// Work, request, CA, provider, profile directory, credential directory,
     /// attempts, repository. Fixed order from actual retained sources only.
+    #[cfg(test)]
     pub(in crate::node::mailbox::host::startup) fn source_metadata(
         &self,
     ) -> io::Result<[Metadata; 8]> {

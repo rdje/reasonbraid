@@ -3254,6 +3254,15 @@ report, cause, result and marker stay exact, with zero settlement once or full
 unknown holds unchanged. The directly affected existing hosted-finish control
 also passes. No VM or normal tick qualification is implied.
 
+Post-feature verification now passes strict production-library Node lint and
+five selected controls: physical Ready decoding, noninheritable input-directory
+guards, all eight retained source identities, canceled refusal storage, and
+accepted refusal retirement. Four diagnostic accessors are compiled only for
+tests; production source checks remain in place. Hosted delegation and the
+separate refusal helpers retain the original controller, pending futures and
+first results. These results do not establish a full suite or renew VM/provider
+qualification.
+
 ### Retain one hosted cycle through its local report
 
 `MailboxHostCycleController` composes the original startup, next-read, Call,

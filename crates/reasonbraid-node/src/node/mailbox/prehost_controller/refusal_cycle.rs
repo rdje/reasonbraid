@@ -83,9 +83,17 @@ impl MailboxCycleController {
         if self.preparation.is_some() {
             let _ = self.prepare().await;
         }
-        if self.hosted.is_some() {
-            return self.hosted.as_mut().unwrap().progress().await;
+        if self.hosted.is_none() {
+            return self.progress_refusal().await;
         }
+        self.hosted
+            .as_mut()
+            .expect("prepared hosted controller")
+            .progress()
+            .await
+    }
+
+    async fn progress_refusal(&mut self) -> Result<&MailboxSavedReport, &MailboxHostError> {
         self.last_error = None;
         if self.refusal.is_none() {
             if self.refusal_pending.is_none() {

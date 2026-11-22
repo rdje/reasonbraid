@@ -2656,8 +2656,73 @@ Referenced profiles, artifacts, credentials, journal and producer stay unopened.
 Four focused parser/protected-file controls pass the exact JSON bounds,
 explicit maxima and capacities, closed-field/type/path refusals, unopened
 references and original source change/replacement/deletion/link/mode checks.
-The retained cycle driver, normal `Worker::tick` integration and operator CLI
-opt-in follow in their separate tasks; these settings alone enable no automation.
+The hosted component below uses these settings. Pre-host progression, report
+delivery/retirement, normal `Worker::tick` integration and operator CLI opt-in
+remain separate tasks; these settings alone enable no automation.
+
+### Retain one hosted cycle through its local report
+
+`MailboxHostCycleController` composes the original startup, next-read, Call,
+source, final-worker and report operations. Construct it from an actual returned
+`MailboxHostLocalIntent` and an actual held worker configuration. Its policy name
+must match that original host; no command ID, phase, report or restored journal
+row can construct this owner. Construction starts no producer:
+
+```rust
+let settings = MailboxWorkerConfig::hold_file(
+    "target/mailbox-operator/worker.json",
+)?;
+let mut cycle = node.mailbox_host_cycle_controller(intent, settings)?;
+let first_local_report = cycle.progress().await?;
+```
+
+The controller keeps each original operation as a field while a borrowed
+`progress()` observer waits. Canceling that observer retains the same pending
+startup, frame read, source, worker or report future. The next observation resumes
+it. Actual Call frames create bounded Call controllers using the configured
+maximum; each source must pass original guarded Dispatch and completion before
+the next read. An actual terminal frame selects the last actual Call's strict
+worker-completion path. Capacity never predicts terminal success. A terminal
+without an actual Call or an additional Call beyond capacity takes the
+conservative path through the original host.
+
+Held configuration is checked between observed executing operations, including
+after awaited operations before further execution. These are as-of source checks;
+the original Node still enforces current policy, held profiles, budget, paid
+start and original cuts inside each operation. Configuration changes stop further
+progression and do not prevent cleanup or persistence of the original report.
+
+A startup, Call, source, worker or known-report refusal preserves its first actual
+error in `failure()`, including the native cause. The controller stops every
+unfinished observer synchronously before awaiting whole-root cleanup, releasing
+locks held by a canceled report future. It then uses the actual original
+conservative report entry. That entry preserves an already frozen known or
+unused choice and its proof requirements; it cannot manufacture another choice,
+known outcome or resource credit from the error or phase. Without an existing
+choice, actual possible-dispatch history governs the conservative unknown report.
+
+Cleanup or report-storage errors return to the caller with owners retained.
+A later `progress()` retries only the original cleanup or report persistence,
+including while Offline; it never restarts a failed producer. Event, report,
+usage and first choice remain with the original Node. Explicit
+`finish_root_cleanup()` closes pending observers before the actual root join.
+It preserves any completed first result and grants no known-unused credit.
+
+`phase()` and `call_count()` are scheduling DATA. `result()` stays absent until
+phase `Reported`: the first report is saved locally and the actual root is joined.
+Repeated `progress()` then returns the same first local result. `failure()` stays
+historical if conservative reporting succeeds. `Reported` does not establish
+central delivery, acceptance or controller retirement. Those operations, the
+pre-host/known-unused path, normal tick integration and explicit operator mode
+remain subsequent tasks.
+
+The focused actual failed-startup control passes missing-profile and explicit-
+stop variants with canceled SQLite startup/report waits, first-cause retention,
+report INSERT failure/retry, root joins and unchanged full holds/no settlement.
+The existing standalone startup cancellation/first-result control also passes.
+Happy-path composed Native validation remains in the selected worker integration
+task after tick wiring; the earlier individual-controller Native passes do not
+qualify this new composed driver.
 
 ### Retain the original final worker completion
 

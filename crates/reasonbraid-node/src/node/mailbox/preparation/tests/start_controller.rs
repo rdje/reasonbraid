@@ -1,5 +1,6 @@
 //! Retained actual startup future with a real SQLite wait; no native launch.
 use super::*;
+mod host_cycle_custody;
 
 #[cfg(test)]
 #[tokio::test]
@@ -33,8 +34,17 @@ async fn original_controller_retirement_evicts_after_commit_and_reconciles_lost_
     }
 }
 
+#[cfg(test)]
+#[tokio::test]
+async fn original_host_cycle_retains_failed_startup_and_report_retry() {
+    for stop in [false, true] {
+        run(stop, ControllerCase::HostCycle).await;
+    }
+}
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum ControllerCase {
+    HostCycle,
     Startup,
     UnknownReport,
     Retirement,
@@ -147,11 +157,6 @@ async fn run(stop: bool, case: ControllerCase) {
         .attach_mailbox_host(prepared, &policy_name)
         .await
         .unwrap();
-    if retire {
-        // Let registry removal collect the real Original. Host/intent retain
-        // actual closed-root custody but never a strong backreference to it.
-        drop(original);
-    }
     let intent = host.record_local_start_intent().await.unwrap();
     if retire {
         assert!(matches!(
@@ -166,6 +171,29 @@ async fn run(stop: bool, case: ControllerCase) {
     }
     let hold = host.local_hold().clone();
     let cut = host.monotonic_deadline();
+    if case == ControllerCase::HostCycle {
+        host_cycle_custody::assert_cycle(&node, &original, &host, intent, &fixture, stop).await;
+        assert_eq!(checks.load(Ordering::SeqCst), 1);
+        assert_eq!(host.monotonic_deadline(), cut);
+        assert_eq!(
+            node.journal()
+                .mailbox_local_hold(command)
+                .await
+                .unwrap()
+                .unwrap(),
+            hold
+        );
+        assert!(!fixture.join("missing-startup.json").exists());
+        drop(node);
+        server.abort();
+        assert!(server.await.unwrap_err().is_cancelled());
+        return;
+    }
+    if retire {
+        // Let registry removal collect the real Original. Host/intent retain
+        // actual closed-root custody but never a strong backreference to it.
+        drop(original);
+    }
     let mut controller = node
         .mailbox_host_startup_controller(intent, &profile_name)
         .unwrap();

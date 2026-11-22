@@ -18,7 +18,8 @@
 
 #[cfg(unix)]
 pub use node::{
-    MailboxHostCallController, MailboxHostNextController, MailboxHostNextKind, MailboxHostNextStep,
+    MailboxHostCallController, MailboxHostCycleController, MailboxHostCyclePhase,
+    MailboxHostNextController, MailboxHostNextKind, MailboxHostNextStep,
     MailboxHostReportController, MailboxHostStartupController, ReadyMailboxHostCall,
     StartedMailboxHost,
 };

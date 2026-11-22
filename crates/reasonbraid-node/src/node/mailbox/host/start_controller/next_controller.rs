@@ -38,6 +38,12 @@ impl std::fmt::Debug for MailboxHostNextController {
     }
 }
 impl MailboxHostNextController {
+    pub(super) fn failure(&self) -> Option<Arc<MailboxHostError>> {
+        self.receive.error_arc()
+    }
+    pub(super) fn close_observers(&mut self) {
+        self.receive.close_pending();
+    }
     pub fn result(&self) -> Option<Result<&MailboxHostNextStep, &MailboxHostError>> {
         self.receive.result()
     }
@@ -49,7 +55,7 @@ impl MailboxHostNextController {
     /// Drop a pending observer before joining the original entire root. This
     /// closes the operation, not a producer outcome or resource-credit proof.
     pub async fn finish_root_cleanup(&mut self) -> Result<(), MailboxHostError> {
-        self.receive.close_pending();
+        self.close_observers();
         self.host.finish_local_startup_cleanup().await
     }
     #[cfg(test)]

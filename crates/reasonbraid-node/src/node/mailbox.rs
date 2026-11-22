@@ -5,7 +5,8 @@ use crate::{MailboxOriginalReceive, MailboxWireOriginalData};
 pub use host::StartedMailboxHost;
 #[cfg(unix)]
 pub use host::{
-    MailboxHostCallController, MailboxHostNextController, MailboxHostNextKind, MailboxHostNextStep,
+    MailboxHostCallController, MailboxHostCycleController, MailboxHostCyclePhase,
+    MailboxHostNextController, MailboxHostNextKind, MailboxHostNextStep,
     MailboxHostReportController, MailboxHostStartupController, ReadyMailboxHostCall,
 };
 #[cfg(unix)]

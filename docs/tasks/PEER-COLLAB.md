@@ -43338,11 +43338,56 @@ silently promoted.
                     driver4/tick5/Native6/operator opt-in remain. Normal COMMIT/
                     full log/native result/brief0/clean before child4.
                 - ID: `PEER-COLLAB.4.4.7.3.4.2.4.4`
-                  Status: `pending`
+                  Status: `active`
                   Goal: retain actual one-cycle startup/next Call/source/worker/
                     first report/delivery/retirement operations outside canceled
                     ticks; safe variable Call sequence/cleanup/unknown/unused
                     failure paths and no producer retry or custody from history.
+                  Children: retained hosted execution/report/cleanup1, original
+                    delivery/retirement2, pre-host preparation/unused closure3.
+                    Keep each coherent source/API/check slice normal committed
+                    and clean before the next; Worker.tick remains sibling5.
+                  - ID: `PEER-COLLAB.4.4.7.3.4.2.4.4.1`
+                    Status: `done`
+                    Owner: REASONBRAID-REPAIR-1510 after clean31f7f95d/R1509
+                      normal27 gates0/320s/full log/native0/brief0/untracked/
+                      empty porcelain consumed before this unit.
+                    Goal: actual local-intent plus held config to retained
+                      startup/variable actual next/Call/source/final worker,
+                      strict first report and joined root. Preserve first
+                      producer failure and use original conservative report
+                      entry after cleanup; storage retries never run producers.
+                    Plan: compose existing original controllers as fields,
+                      retain their first error through private Arc aliases,
+                      close all pending observers synchronously before any
+                      root cleanup wait. Config1..8 only restricts actual Calls;
+                      no terminal inference from capacity/count/EOF. Reported
+                      means local report/root only, not accepted/retired cycle.
+                    Check: actual missing-profile startup after canceled SQL
+                      observer, original first failure/unknown report fault and
+                      canceled same persistence/cleanup/full unchanged holds.
+                      Happy variable-Call Native integration remains6 after5.
+                    Result: R1510 actual hosted failure/report-retry control1/
+                      0.29s/release2m35s and original startup regression1/0.19s
+                      pass, full logs/receipts/native0/outer0 consumed. Preserve
+                      first cause/result, canceled waits, original unknown/full
+                      holds and all-root cleanup; new fixture PoolTimedOut is
+                      tools-attributed and fixed by baseline ordering only.
+                      Source567/R1510/fmt0, workers107/50/schema20 unchanged.
+                      Hosted Reported is local only; normal COMMIT/brief0/clean
+                      before delivery-retirement child2, then pre-host3/tick5/6.
+                  - ID: `PEER-COLLAB.4.4.7.3.4.2.4.4.2`
+                    Status: `pending`
+                    Goal: same actual hosted driver report through frozen
+                      outbox/acceptance and joined accepted retirement, retain
+                      work across Offline/canceled delivery/commit loss, never
+                      reconstruct a producer from journal DATA.
+                  - ID: `PEER-COLLAB.4.4.7.3.4.2.4.4.3`
+                    Status: `pending`
+                    Goal: retain actual Claim/preparation/attachment/intent
+                      progression plus original never-hosted/never-returned
+                      intent closure, unused accounting/delivery/retirement;
+                      no fallback to ordinary work or producer replay.
                 - ID: `PEER-COLLAB.4.4.7.3.4.2.4.5`
                   Status: `pending`
                   Goal: optional explicit normal Worker mailbox mode, serial
@@ -47359,7 +47404,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.7.3.4.2.4.4` | `pending` | Retained one-cycle mailbox driver after R1509 configuration4/0.01s/release2m24s/native0 and normal COMMIT/full log/brief0/clean. Then tick5/Native6/operator/conversation/full9; EOF P1 remains. |
+| 1 | `PEER-COLLAB.4.4.7.3.4.2.4.4.2` | `pending` | Actual hosted driver delivery/retirement after R1510 hosted failure/retry1/0.29s+startup1/0.19s and normal COMMIT/full log/brief0/clean. Then pre-host4.3/tick5/Native6/operator/conversation/full9; EOF P1 remains. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | P1 earlier EOF/final-current failures did not recur in the current-Main retry. Retain bounded capture; attribute any recurrence and revisit before affected multi-Call runtime qualification. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -88226,3 +88271,19 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 - [x] **ADDRESSED / FOCUSED CHECK** — python3 -B scripts/project_env.py cargo test --release --locked -j1 -p reasonbraid-node --lib mailbox_worker_config::configuration_checks:: -- --nocapture --test-threads=1 has exit code 0 under original run_guarded: target/mailbox-worker-config-r1509/config-io1q6e0j full bank.log/receipt/native0/outer0 consumed, release2m24s,4 passed/0 failed/380 filtered/0.01s. Exact8192 accepted/8193 refused, capacities1/8 and hard-zero dimensions preserved; missing/unknown/duplicate including escaped-key alias/scalar coercion/trailing JSON/overflow/bad paths/same names/non-one Call/zero wall/source-cap overflow refuse with fixed parser diagnostics. Actual file controls demonstrate held source byte change, equal-byte inode replacement and deletion refuse; clone remains DATA, fresh load sees new data, nonexistent references remain unopened.
 - [x] **NO REGRESSION** — The same four selected controls include positive protected loading and refusal of noncanonical names/symlink/extra hardlink/group-other write/empty/oversize/invalid source. They reuse the unchanged shared reader's deeper ownership/ACL/nested-repository checks without a redundant matrix. Configuration creates no Node/journal/original host/producer; real fixture has only its one operator file and no referenced directory. Current Call validator supplies the same maxima rules used by actual controllers; full hold/current policy/headroom/cuts remain later actual admission gates. Rust admission10.27GiB/6GiB/pressure1,146 samples/max66.20%/pressure1/noRAMstop, serial j1/thread1. No Native/full9/qualification or historical EOF closure claimed.
 - [x] **LOCKSTEP** — Book explains complete JSON/example, exact maxima/zero/capacity semantics, original dynamic headroom and actual-family requirements, snapshot versus held-source APIs/recheck/equal-byte replacement and explicit absence of automation. Update owning tree/index/MEMORY to pending driver4 after normal COMMIT/full log/native result/brief0/untracked/empty porcelain. Qualification snapshot/objective/layout/standard commands unchanged. Generate ignored review only; no generated Git output/cross-repo write/deferred cleanup/full9/push. Full PNT continues.
+
+
+## Change record — PEER-COLLAB.4.4.7.3.4.2.4.4.1
+
+- Change record: 2026-11-22 | REASONBRAID-REPAIR-1510 | Retain original hosted cycle through first report and root cleanup
+- Behavior: MailboxHostCycleController composes actual retained startup/next/Call/source/final-worker/report operations from returned local intent and held settings. Failures stop all pending observers before root joins and preserve original conservative/first-choice persistence without producer retry. Reported is local report plus actual joined root.
+- Limits: Focused actual failed-startup/SQLite control1 and directly affected startup regression1 pass; composed happy variable-Call Native proof remains6 after5. Reported is local first report plus original joined root only; delivery/retirement4.2, pre-host/unused4.3, tick5/operator/full9 remain. No source/paid authority or budget credit from driver DATA. EOF P1 remains open before affected qualification.
+- Documentation: current
+- [x] **ROOT CAUSE / DESIGN** — Original controllers retain individual futures but ordinary Worker has no composed cycle owner. Read actual Claim/retained original/preparation/closure, local-intent/startup/next/Call/source/worker, known/unknown report first-choice/retry, root registration/join and accepted retirement interfaces plus book before changes. Separate producer progression from report persistence: failure cannot restart producer; original unknown entry must preserve an existing first known choice and strict joined proof. Close every pending observer before awaiting root cleanup so a canceled future cannot retain the original mutex that cleanup/report needs. Existing Retained stores first error by value; privately retain it in Arc with the same borrowed public result contract, allowing composed ownership to preserve the actual first native cause without copying an authority value. Actual hosted input is returned local intent, so possible-dispatch history already exists; pre-host/known-unused path belongs4.3. Constructor requires actual held settings/provenance and matching original policy name, no IDs/phase/history constructor. Revalidate held settings around observed operation waits; original current policy/paid gates still run inside those operations.
+- **R1510-FIXTURE-WAIT-001 / owned P2, active before fix** — First focused run target/mailbox-hosted-cycle-r1510/hosted-85_6cfoc compiles0/release2m30s, then test fails native101/30.08s/outer1. Full log/receipt/native status consumed; run_guarded completed/reaped, no Native guest started. Exact failing tool is original_host_cycle_retains_failed_startup_and_report_retry: helper host_cycle_custody.rs:85 unwraps Journal(Storage(PoolTimedOut)) while reading its baseline root after canceling the retained SQL startup observer and before resuming it. Journal's actual pool is max_connections(1), journal.rs:446/501; the retained future keeps that connection across the observer loss as designed. This newly authored fixture order blocks its own baseline read, not evidence of a product cleanup defect. Move only the root baseline observation before the deliberate BEGIN IMMEDIATE/cancellation, then rerun the exact control to falsify that attribution; preserve producer/controller behavior, pool size and timeouts. Also clarify call_count's scheduling-only comment: it counts retained controllers, not accepted physical Calls.
+- [x] **REPRODUCE / ISSUE** — Individual original controllers and protected config existed at31f7f95d but no composed hosted owner. The new actual fixture begins at real received/prepared/attached/Dispatched local intent, blocks startup's actual journal wait, cancels only its borrowed cycle observer and observes the same startup slot Claimed. No fake phase/result constructor or Native producer is involved; source/worker happy path is compiled but remains selected integration6.
+- [x] **FIX / IMPLEMENTATION** — Add sealed MailboxHostCycleController and scheduling-only phase enum, requiring same-runtime actual returned local intent, actual held settings source and exact original policy name. Retain all actual startup/next/Call/source/worker/report controllers as fields; actual family chooses path, trusted maximum and extra1..8 ceiling cannot enlarge root or supply finality. Private Retained uses Arc for its first native error while public borrowed result/error identity remains unchanged; private getters preserve that cause in the cycle. Close every pending observer before root waits, retain cleanup failures, then use actual original conservative report entry so any first known/unused choice and proof survive. Only report storage/cleanup retries after failure; Reported requires actual local saved report and joins. Held settings checks occur between observed execution operations; invalid source never blocks cleanup/persistence. No default automation or detached job. Source567/R1510/fmt0; ten changed Rust inputs/two new, no removals, workers107/R1497+50/R1455/schema20 and all instruments/Python/SDK/pins/profiles/caps/cuts/paid gates unchanged.
+- [x] **ADDRESSED / FOCUSED CHECK** — python3 -B scripts/project_env.py cargo test --release --locked -j1 -p reasonbraid-node --lib node::mailbox::preparation::tests::start_controller::original_host_cycle_retains_failed_startup_and_report_retry -- --exact --nocapture --test-threads=1 has exit code 0 under run_guarded: target/mailbox-hosted-cycle-r1510/hosted-fixed-7eg5kets full bank.log/receipt/native0/outer0 consumed, release2m35s/test1/0.29s/384 filtered. Both missing-profile and explicit-stop variants preserve actual canceled SQL startup owner, first Source(NotFound) or Closing cause, all-observer closure before same-root joins, first unknown after actual INSERT abort, canceled SQLite retry resumed Offline, exact first event/report/time/cause/result after repeated cleanup, full original root/hold/cut/no settlement/once CheckStart. No referenced runtime/profile/producer opened.
+- [x] **R1510-FIXTURE-WAIT-001 / VERIFIED FIX** — Move only the baseline root read before deliberate BEGIN IMMEDIATE/observer cancellation. First tool failure is PoolTimedOut precisely at the old late baseline query; actual journal pool max1 and the retained SQL startup owns that connection until resumed. Operative product code, pool size and timeouts unchanged; identical selected control now completes1/0.29s instead of native101/30.08s. This falsifies a product cleanup failure and closes the owned new-fixture P2. Failed full log/receipt/native101/outer1 retained locally, not reclassified as pass or guest Native incident. Current call_count comment clarifies retained controllers, not accepted Calls; no behavioral change.
+- [x] **NO REGRESSION** — Derive regular/non-symlink/root-contained/same-volume current binary from successful Cargo log and --list exactly1. Canonical python3 -B scripts/project_env.py target/cargo-build/release/deps/reasonbraid_node-0fcce8a54120e9b0 node::mailbox::preparation::tests::start_controller::original_startup_controller_keeps_canceled_observer_and_first_result --exact --nocapture --test-threads=1 has exit code 0 under original guard, target/mailbox-hosted-cycle-r1510/startup-0x526gy1 full log/receipt/native0/outer0 consumed,1/0.19s/384 filtered. Existing canceled-startup/explicit-close first result and pending/failed Call/next refusal remain. Rust admissions8.47/7.48GiB at6GiB, final built8.07GiB at4GiB, all pressure1; failed/fixed build maxima75.58/78.87%, no rising90 stop, j1/thread1. No broad matrix, composed happy Native/full9/activation or historical EOF cause closure claimed.
+- [x] **LOCKSTEP** — Book adds actual constructor/progress/cleanup/phase/result/failure example and contracts, source checks/first-choice/persistence retry/actual family/capacity/native ownership and explicit local-only Reported boundary. State selected failure/startup checks passed while happy composed Native remains6 after5. Task children separate delivery-retirement2, pre-host/unused3 and tick5; tree/index/MEMORY select pending child2 only after normal COMMIT/full log/native result/brief0/untracked/empty porcelain. Objective/layout/standard commands/qualification snapshot unchanged. Derive ignored review only, no generated Git output/cross-repo write/deferred maintenance/full9/push. Full PNT continues.

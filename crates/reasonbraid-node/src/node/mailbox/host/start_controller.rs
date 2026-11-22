@@ -6,10 +6,12 @@ use std::sync::Arc;
 mod retained;
 use retained::Retained;
 mod call_controller;
+mod host_cycle;
 mod next_controller;
 pub use call_controller::{
     MailboxHostCallController, MailboxHostReportController, ReadyMailboxHostCall,
 };
+pub use host_cycle::{MailboxHostCycleController, MailboxHostCyclePhase};
 pub use next_controller::{MailboxHostNextController, MailboxHostNextKind, MailboxHostNextStep};
 
 /// One real intent and its once-only startup future. Canceling a borrowed start

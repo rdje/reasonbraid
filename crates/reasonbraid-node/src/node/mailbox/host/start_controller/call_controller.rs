@@ -62,6 +62,30 @@ impl std::fmt::Debug for MailboxHostCallController {
     }
 }
 impl MailboxHostCallController {
+    pub(super) fn preparation_failure(&self) -> Option<Arc<MailboxHostError>> {
+        self.preparation.error_arc()
+    }
+    pub(super) fn source_failure(&self) -> Option<Arc<MailboxHostError>> {
+        self.source
+            .as_ref()
+            .and_then(Retained::error_arc)
+            .or_else(|| self.preparation_failure())
+    }
+    pub(super) fn worker_failure(&self) -> Option<Arc<MailboxHostError>> {
+        self.worker
+            .as_ref()
+            .and_then(Retained::error_arc)
+            .or_else(|| self.preparation_failure())
+    }
+    pub(super) fn close_observers(&mut self) {
+        if let Some(worker) = self.worker.as_mut() {
+            worker.close_pending();
+        }
+        self.preparation.close_pending();
+        if let Some(source) = self.source.as_mut() {
+            source.close_pending();
+        }
+    }
     pub fn maximum(&self) -> HostBudgetLimits {
         self.maximum
     }
@@ -143,13 +167,7 @@ impl MailboxHostCallController {
     /// including any earlier Calls. This closes further root work; it is not
     /// merely per-Call cleanup, completion evidence or accounting credit.
     pub async fn finish_root_cleanup(&mut self) -> Result<(), MailboxHostError> {
-        if let Some(worker) = self.worker.as_mut() {
-            worker.close_pending();
-        }
-        self.preparation.close_pending();
-        if let Some(source) = self.source.as_mut() {
-            source.close_pending();
-        }
+        self.close_observers();
         self.intent
             .attachment()
             .finish_local_startup_cleanup()

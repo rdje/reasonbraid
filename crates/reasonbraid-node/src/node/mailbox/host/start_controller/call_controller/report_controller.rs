@@ -46,6 +46,14 @@ fn report_attempt(
     })
 }
 impl MailboxHostReportController {
+    pub(in crate::node::mailbox::host::start_controller) fn failure(
+        &self,
+    ) -> Option<Arc<MailboxHostError>> {
+        self.attempt.error_arc()
+    }
+    pub(in crate::node::mailbox::host::start_controller) fn close_observers(&mut self) {
+        self.attempt.close_pending();
+    }
     /// Result of the current persistence attempt. A failed attempt remains the
     /// same borrowed failure until explicit retry; pending is no terminal proof.
     pub fn result(&self) -> Option<Result<&MailboxSavedReport, &MailboxHostError>> {
@@ -76,7 +84,7 @@ impl MailboxHostReportController {
     /// persisted. Without a first choice, cleanup grants no known outcome.
     /// Stop pending startup/Call producer controllers separately before cleanup.
     pub async fn finish_root_cleanup(&mut self) -> Result<(), MailboxHostError> {
-        self.attempt.close_pending();
+        self.close_observers();
         self.intent
             .attachment()
             .finish_local_startup_cleanup()

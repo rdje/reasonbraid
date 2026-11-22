@@ -34,8 +34,8 @@ pub use start::StartedMailboxHost;
 mod start_controller;
 #[cfg(unix)]
 pub use start_controller::{
-    MailboxHostCallController, MailboxHostReportController, MailboxHostStartupController,
-    ReadyMailboxHostCall,
+    MailboxHostCallController, MailboxHostNextController, MailboxHostNextKind, MailboxHostNextStep,
+    MailboxHostReportController, MailboxHostStartupController, ReadyMailboxHostCall,
 };
 pub(super) mod terminal;
 #[cfg(all(test, unix))]
@@ -363,6 +363,8 @@ pub enum MailboxHostError {
     ClockIncomplete,
     InputClaimed,
     InputIncomplete,
+    NextStepClaimed,
+    NextStepIncomplete,
     CallReceiveClaimed,
     CallReceiveIncomplete,
     WorkerTerminalClaimed,
@@ -478,6 +480,8 @@ impl std::fmt::Display for MailboxHostError {
             Self::ClockIncomplete => "mailbox original bootstrap/clock is incomplete",
             Self::InputClaimed => "mailbox original full input send is already claimed",
             Self::InputIncomplete => "mailbox original full input send is incomplete",
+            Self::NextStepClaimed => "mailbox original next-step read is already claimed",
+            Self::NextStepIncomplete => "mailbox original next-step read is incomplete",
             Self::CallReceiveClaimed => "mailbox original Call receive is already claimed",
             Self::CallReceiveIncomplete => "mailbox original Call receive is incomplete",
             Self::WorkerTerminalClaimed => {

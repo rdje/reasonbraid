@@ -16,6 +16,7 @@ use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Instant;
 mod mailbox_call_receive;
 mod mailbox_execution_publish;
+mod mailbox_next_receive;
 #[cfg(test)]
 pub(in crate::node::mailbox::host::startup) use mailbox_call_receive::assert_canceled_call_read;
 pub use mailbox_call_receive::{MailboxHostCallReceivePhase, PreparedMailboxHostReceivedCall};
@@ -28,6 +29,9 @@ pub(super) struct ReadySlot {
     pub(super) native: Job,
     data: OnceLock<MailboxStartupReadyData>,
     calls: Mutex<Vec<Arc<mailbox_call_receive::CallSlot>>>,
+    next: Mutex<Vec<Arc<mailbox_next_receive::NextSlot>>>,
+    #[cfg(test)]
+    next_pause: Mutex<Option<mailbox_next_receive::NativePause>>,
     execution: OnceLock<Arc<mailbox_execution_publish::ExecutionSlot>>,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -78,6 +82,9 @@ impl PreparedMailboxHostInput {
             native: OnceLock::new(),
             data: OnceLock::new(),
             calls: Mutex::new(Vec::new()),
+            next: Mutex::new(Vec::new()),
+            #[cfg(test)]
+            next_pause: Mutex::new(None),
             execution: OnceLock::new(),
         });
         {

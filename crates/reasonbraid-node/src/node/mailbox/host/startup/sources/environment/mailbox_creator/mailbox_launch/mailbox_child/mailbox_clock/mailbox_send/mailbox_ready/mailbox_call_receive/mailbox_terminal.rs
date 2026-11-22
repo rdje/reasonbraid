@@ -76,6 +76,9 @@ impl PreparedMailboxHostReceivedCall {
                 {
                     return Err(MailboxHostError::WorkerTerminalIncomplete);
                 }
+                if self.ready.slot.next_blocks_terminal(calls.len())? {
+                    return Err(MailboxHostError::WorkerTerminalClaimed);
+                }
             }
             let physical = child
                 .launch

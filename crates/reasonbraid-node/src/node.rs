@@ -25,8 +25,9 @@ pub(crate) use mailbox::{
 };
 #[cfg(unix)]
 pub use mailbox::{
-    MailboxHostCallController, MailboxHostReportController, MailboxHostStartupController,
-    ReadyMailboxHostCall, StartedMailboxHost,
+    MailboxHostCallController, MailboxHostNextController, MailboxHostNextKind, MailboxHostNextStep,
+    MailboxHostReportController, MailboxHostStartupController, ReadyMailboxHostCall,
+    StartedMailboxHost,
 };
 #[cfg(unix)]
 pub use mailbox::{MailboxHostCallReceivePhase, PreparedMailboxHostReceivedCall};

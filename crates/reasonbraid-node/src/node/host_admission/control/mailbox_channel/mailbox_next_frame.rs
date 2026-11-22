@@ -69,6 +69,18 @@ fn read(
     })
 }
 impl MailboxChannel {
+    // Same actual pending frame only; historical kind DATA supplies no owner.
+    pub(in crate::node) fn next_frame_family(&self) -> io::Result<Family> {
+        let state = self.current_state()?;
+        state.check()?;
+        state
+            .next
+            .as_ref()
+            .filter(|read| read.after_calls == state.call_payloads.len())
+            .and_then(|read| read.frame.as_ref())
+            .map(|frame| frame.family)
+            .ok_or_else(invalid)
+    }
     /// One original read after the currently received Calls. No supplied frame,
     /// ordinal or I/O callback. Its stored bytes must be consumed by an existing
     /// strict Call/terminal path; this return value grants no semantic acceptance.

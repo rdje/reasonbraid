@@ -18,8 +18,9 @@
 
 #[cfg(unix)]
 pub use node::{
-    MailboxHostCallController, MailboxHostReportController, MailboxHostStartupController,
-    ReadyMailboxHostCall, StartedMailboxHost,
+    MailboxHostCallController, MailboxHostNextController, MailboxHostNextKind, MailboxHostNextStep,
+    MailboxHostReportController, MailboxHostStartupController, ReadyMailboxHostCall,
+    StartedMailboxHost,
 };
 #[cfg(unix)]
 pub use node::{MailboxHostCallReceivePhase, PreparedMailboxHostReceivedCall};

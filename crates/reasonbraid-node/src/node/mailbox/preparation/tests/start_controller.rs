@@ -170,6 +170,10 @@ async fn run(stop: bool, case: ControllerCase) {
         .mailbox_host_startup_controller(intent, &profile_name)
         .unwrap();
     assert!(controller.result().is_none());
+    assert!(matches!(
+        controller.next_step_controller(),
+        Err(MailboxHostError::StartupIncomplete)
+    ));
     assert!(controller.host().is_same_host(&host));
     let maximum = HostBudgetLimits::new(
         reasonbraid_core::BudgetDimensions {
@@ -295,6 +299,10 @@ async fn run(stop: bool, case: ControllerCase) {
             hold
         );
     }
+    assert!(matches!(
+        controller.next_step_controller(),
+        Err(MailboxHostError::StartupIncomplete)
+    ));
     if retire {
         let first = controller.result().unwrap().unwrap_err() as *const _ as usize;
         super::terminal_cycle_custody::assert_retirement(

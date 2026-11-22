@@ -28,7 +28,7 @@ pub(super) use process::spawn_command;
 mod mailbox_channel;
 mod mailbox_environment;
 pub(in crate::node) use mailbox_channel::{
-    MailboxChannel, MailboxSourceEndpoint, MailboxWorkerTerminalRead,
+    MailboxChannel, MailboxNextFrameFamily, MailboxSourceEndpoint, MailboxWorkerTerminalRead,
 };
 mod program;
 pub(in crate::node) use mailbox_environment::{

@@ -6,6 +6,7 @@ use std::time::{Duration, Instant};
 
 use super::{refused, MailboxWorkerEnvironment};
 mod mailbox_next_frame;
+pub(in crate::node) use mailbox_next_frame::Family as MailboxNextFrameFamily;
 mod source_endpoint;
 mod terminal;
 use crate::node::host_admission::data_control::with_cleanup;

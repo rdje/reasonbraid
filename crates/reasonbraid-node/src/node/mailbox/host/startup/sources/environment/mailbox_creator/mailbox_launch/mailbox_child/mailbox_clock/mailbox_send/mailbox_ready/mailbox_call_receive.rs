@@ -94,6 +94,20 @@ impl PreparedMailboxHostReady {
             .load(Ordering::Acquire)
             .then(|| alias(self, slot.clone(), sequence))
     }
+    pub(super) fn next_call_extent(&self) -> Result<usize, MailboxHostError> {
+        let calls = self
+            .slot
+            .calls
+            .lock()
+            .map_err(|_| MailboxHostError::NextStepIncomplete)?;
+        if calls
+            .iter()
+            .any(|call| !call.received.load(Ordering::Acquire) || call.terminal.get().is_some())
+        {
+            return Err(MailboxHostError::NextStepClaimed);
+        }
+        Ok(calls.len())
+    }
     /// Claim the next actual serial read before awaits. An incomplete previous
     /// claim cannot be retried or skipped. Accept no bytes/path/cut/ordinal.
     pub async fn receive_call(&self) -> Result<PreparedMailboxHostReceivedCall, MailboxHostError> {
@@ -134,6 +148,9 @@ impl PreparedMailboxHostReady {
             }
             if calls.len() as u64 >= startup.host.context.hold.held.calls.min(8) {
                 return Err(MailboxHostError::CallCapacity);
+            }
+            if self.slot.next_blocks_call(calls.len())? {
+                return Err(MailboxHostError::CallReceiveClaimed);
             }
             sequence = calls.len() as u64 + 1;
             calls.push(slot.clone());
@@ -281,7 +298,7 @@ impl ReadySlot {
         // Poison never permits skipping actual retained handles. Recover only
         // bookkeeping to join them, and preserve the conservative error.
         let (calls, poison) = self.call_snapshot();
-        let mut result = poison.map_or(Ok(()), Err);
+        let mut result = poison.map_or(Ok(()), Err).and(self.join_next_jobs().await);
         for slot in &calls {
             if slot.native.get().is_some() {
                 let joined = wait(&slot.native).await;
@@ -323,14 +340,15 @@ impl ReadySlot {
         result
     }
     pub(in super::super) fn calls_joined(&self) -> bool {
-        self.call_snapshot().0.iter().all(|slot| {
-            super::super::super::super::joined(&slot.native)
-                && slot.terminal.get().is_none_or(|terminal| terminal.joined())
-                && slot
-                    .request
-                    .get()
-                    .is_none_or(|request| request.credential_cleanup_joined())
-        })
+        self.next_jobs_joined()
+            && self.call_snapshot().0.iter().all(|slot| {
+                super::super::super::super::joined(&slot.native)
+                    && slot.terminal.get().is_none_or(|terminal| terminal.joined())
+                    && slot
+                        .request
+                        .get()
+                        .is_none_or(|request| request.credential_cleanup_joined())
+            })
     }
 }
 

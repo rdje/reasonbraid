@@ -2523,10 +2523,15 @@ physical stream. It still requires the last actual Call's cutoff, complete
 answer/lifecycle/EOF and actual direct-child/source/worker/root joins.
 An unfinished read or buffered Call cannot supply terminal custody.
 
-This is an internal prerequisite for variable-length worker orchestration.
-The retained Node next-step operation and normal worker loop remain subsequent
-integration. Existing public Call and final-worker methods retain their explicit
-contracts; a worker must not guess finality from capacity, count or timeout.
+The actual Ready/root registers each next-read slot before its checks and retains
+the native job before waiting for its result. Original cleanup closes registration, requests physical EOF and joins every
+registered next read before its completed-root predicate can succeed. Pending
+Node reads prevent a separate Call or terminal factory from consuming the same
+frame. A completed family still supplies no outcome or accounting proof.
+
+Normal worker automation remains subsequent integration. Existing public Call
+and final-worker methods retain their explicit contracts; a worker must not guess
+finality from capacity, count or timeout.
 
 Five focused controls pass bounded routing DATA, exact bytes, cut expiry,
 untouched-creator once-refusal and unchanged strict terminal DATA decoding.
@@ -2534,6 +2539,53 @@ The selected actual Native two-Call path also passes the new Call buffer,
 original direct terminal completion, report/receipt retry and final retirement.
 Successful original prefetched terminal routing remains part of the retained
 Node next-step integration; these checks do not establish that later path.
+
+### Retain the actual next-step operation
+
+After successful actual startup, create one next-step operation from that same
+startup controller. Construction starts no native read. Keep the operation while
+awaiting its original receive:
+
+```rust
+let mut next = controller.next_step_controller()?;
+let family = next.receive().await?.kind();
+```
+
+`MailboxHostNextKind::Call` means the actual pending frame belongs to the Call
+family. Use the existing `call_controller(maximum)` and its preparation/source
+operations to consume it under the trusted finite maximum and original cutoff.
+`Terminal` routes the actual pending prefix to the original final-worker path.
+It does not establish that the work succeeded: the last actual Call's accepted
+source, strict answer/lifecycle/EOF, direct wait and original joins still govern
+`complete_worker()`. A terminal family with no actual Call supplies no known
+completion; preserve a conservative result through the original reporting path.
+
+The step has private fields, no Clone/serde/public constructor, and exposes only
+routing DATA. Copying a kind or choosing an enum value cannot create the actual
+pending frame, Call or worker owner. Incomplete, failed or already closed startup
+refuses the next-step constructor. Another operation at the same actual Call
+position cannot claim a second native read; only consumption of that actual Call
+permits the next position. Neither a supplied ordinal nor a Call count chooses
+terminal success.
+
+Canceling a borrowed `receive()` observer leaves its same future pending in the
+controller. `result()` is absent while pending, then borrows the first success or
+failure. Repeated `receive()` returns that same result without rereading a frame
+or renewing any cut. A completed result remains historical DATA after cleanup or
+registry eviction, with no continuing permission.
+
+`next.finish_root_cleanup()` first closes its own unfinished observer, then joins
+the actual entire root, including registered next reads and existing Call/source/
+worker jobs. A finished result remains unchanged. Explicit observer closure is
+not a producer outcome or unused-resource proof. Cleanup failure retains original
+custody for another cleanup call. Protected configuration and the normal worker
+cycle/tick integration remain subsequent work.
+
+The constructor/refusal integration passes its focused startup check. The actual
+prefetched terminal and after-read canceled-observer Native controls are ready;
+execution currently awaits sufficient host memory under its separate required
+verification task. These runtime paths have not yet passed their selected checks;
+further worker integration waits for that result.
 
 ### Retain the original final worker completion
 

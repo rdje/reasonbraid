@@ -3,6 +3,7 @@ use super::*;
 use sha2::Digest;
 mod accepted_cycle;
 mod dispatch;
+mod next_custody;
 mod worker_custody;
 
 #[tokio::test]
@@ -145,7 +146,19 @@ pub(in super::super) async fn run(mut control: composed_start::Context, case: Ex
     .unwrap();
     let mut calls = Vec::new();
     let mut captures = Vec::new();
+    let mut next_reads = Vec::new();
     for sequence in 1..=2 {
+        if case.accepted_retirement() {
+            let mut next = startup.next_step_controller().unwrap();
+            next_custody::receive(
+                &mut next,
+                startup.result().unwrap().unwrap().ready(),
+                crate::MailboxHostNextKind::Call,
+                sequence == 1,
+            )
+            .await;
+            next_reads.push(next);
+        }
         let mut call = startup.call_controller(maximum).unwrap();
         assert_eq!(call.maximum(), maximum);
         assert!(call.result().is_none());
@@ -251,6 +264,17 @@ pub(in super::super) async fn run(mut control: composed_start::Context, case: Ex
     assert_ne!(captures[0], captures[1]);
     remaining("before worker completion", cut);
     let mut unprepared = retained_source.then(|| startup.call_controller(maximum).unwrap());
+    if case.accepted_retirement() {
+        let mut next = startup.next_step_controller().unwrap();
+        next_custody::receive(
+            &mut next,
+            startup.result().unwrap().unwrap().ready(),
+            crate::MailboxHostNextKind::Terminal,
+            true,
+        )
+        .await;
+        next_reads.push(next);
+    }
     if retained_worker {
         worker_custody::run(&mut calls[1], &control.node, &control.writer).await;
     } else {
@@ -434,6 +458,9 @@ pub(in super::super) async fn run(mut control: composed_start::Context, case: Ex
         call.finish_root_cleanup().await.unwrap();
         assert_eq!(startup.intent().retained_call_count().await, 2);
     }
+    for next in &mut next_reads {
+        next.finish_root_cleanup().await.unwrap();
+    }
     calls[0].finish_root_cleanup().await.unwrap();
     startup.finish_cleanup().await.unwrap();
     assert!(matches!(
@@ -474,6 +501,14 @@ pub(in super::super) async fn run(mut control: composed_start::Context, case: Ex
             startup.start().await.unwrap() as *const _ as usize,
             first_start
         );
+        for next in &mut next_reads {
+            let first = next.result().unwrap().unwrap() as *const _ as usize;
+            assert_eq!(next.receive().await.unwrap() as *const _ as usize, first);
+        }
+        assert!(matches!(
+            startup.next_step_controller(),
+            Err(MailboxHostError::StartupClosed)
+        ));
         assert!(calls[1].worker_result().unwrap().is_ok());
         assert!(calls
             .iter()

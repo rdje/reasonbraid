@@ -43727,7 +43727,13 @@ silently promoted.
             Candidate is unclassified; do not infer other constructors defective
             or run a broad between-slice audit (doctrine22).
         - ID: `PEER-COLLAB.4.4.9.5`
-          Status: `pending`
+          Status: `active`
+          Current hold: strict-lint admission below6GiB; no Cargo run or Rust
+            edit. Preparation child1 closes separately for a durable wait.
+          Active owner: REASONBRAID-REPAIR-1530 after clean90ba7f2b, normal27
+            gates0/282s/full log/native receipt0/actual commit/brief0/untracked/
+            empty porcelain consumed. Enter bounded production Node lib strict
+            lint qualification now; no full checkpoint or unrelated cleanup.
           Owner: repo-local engineering/P2; scheduled by R1486 before strict
             affected-runtime/checkpoint qualification, after feature integration.
           Reproduce: selected release server-lib build emits four dead_code
@@ -43745,6 +43751,18 @@ silently promoted.
           Acceptance: directly affected compile/lint and ownership controls0,
             normal commit/book sync. Keep deferred until its qualification
             boundary or a concrete integration blocker, per director24/22.
+          - ID: `PEER-COLLAB.4.4.9.5.1`
+            Status: `done`
+            Owner: REASONBRAID-REPAIR-1530, bounded same-parent preparation
+              before RAM-blocked strict lint; no task-tree pivot or code repair.
+            Goal: confirm exact test-only callers and preserve actual admission
+              refusal/current plan in a clean committed state before waiting.
+            Result: all four warned helpers have only cfg(test) callers;
+              metadata/Ready/retained control observers are separate from
+              production checks. Native headroom4.466/4.954/4.533GiB remains
+              below6GiB, pressure1; no compiler/test/Rust edit or runtime verdict.
+            Acceptance: authored task/pointer/index and derived book align;
+              normal hooks/brief0/clean before wait, parent9.5 stays active.
         - ID: `PEER-COLLAB.4.4.9.6`
           Status: `done`
           Result: R1529 original malformed-response failure reproduced; typed
@@ -47664,7 +47682,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.9.5` | `pending` | After R1529 normal commit/clean: enter affected Node strict-lint qualification, own only warnings that block it.9.6 six exact CLI identity controls pass;9.3 remains deferred secondary and9.4 keeps acquisition boundary. |
+| 1 | `PEER-COLLAB.4.4.9.5` | `active` | R1530 after clean90ba7f2b: bounded Node production-library strict lint, repair only its confirmed test-only helpers and verify directly affected ownership controls.9.3 stays secondary/9.4 acquisition separate. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | P1 earlier EOF/final-current failures did not recur in the current-Main retry. Retain bounded capture; attribute any recurrence and revisit before affected multi-Call runtime qualification. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -88946,3 +88964,20 @@ Module labels refer to the control-plane crate rooted at crates/reasonbraid-serv
 - R1529 normal commit native1/133.144s, full log/receipt consumed;26 gates0 and PROJECT-SPECIFIC correctly refuses changed protected rb_node_cli source at guest R1520 baseline. No commit; HEAD07f33c49. I incorrectly treated this test file as outside the source premise; canonical policy explicitly includes all owned Node Rust tests. Required same-unit static review before metadata: exact committed Node diff088b2572->HEAD empty, working/index change only complete typed synthetic response; review the already-read full CLI fixture/writer/parser and six actual unchanged assertions. Set new authored guest review R1529/own9.6; keep583 inputs (no added files), worker reviews107/R1497+50/R1455 and all instruments/contracts/guards unchanged. No runtime evidence rerun needed for metadata only; original static check then normal commit retry.
 
 - R1529 original python3 -B scripts/project_env.py python3 -B scripts/check_guest_action_premises.py has exit code0:583 exact authored inputs at new guest R1529, static drift check only. Worker107/R1497+source50/R1455 and instruments unchanged; no qualification renewal. Final fixture/test assertions unchanged after six actual passing controls; normal retry required and no next unit before clean.
+
+
+## Change record — PEER-COLLAB.4.4.9.5.1
+
+- Change record: 2026-11-22 | REASONBRAID-REPAIR-1530 | Preserve Node strict-lint preparation and RAM admission hold
+- Behavior: Complete bounded test-only caller review and commit the exact pre-spawn RAM blocker. Parent9.5 strict-lint reproduction, helper scope repair and runtime controls remain pending; no Rust source changes.
+- Limits: Preparation only; parent production-library lint and focused ownership controls remain unstarted. No broad checkpoint/full suite/Native qualification renewal.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — Activate only after R1529 full normal commit/brief0/untracked/empty, at agreed affected-runtime strict-lint qualification boundary. Read current producer/check/physical owner code, all four method bodies and exact source/test callers, roadmap17.4/14 and relevant book. Four recorded warnings are methods used only in cfg(test) paths; original runtime check pending. Reproduce cargo clippy --release --locked -j1 -p reasonbraid-node --lib -- -D warnings with fresh6GiB/original guard before any source edit. Then cfg(test) only confirmed observers/metadata accessors and their imports, preserve all production checks/FD ownership/current admission, run same lint and directly affected controls. Required authored source review only after actual diff/checks; no allow(dead_code), bypass or new public API.
+- [x] **ADDRESSED / FOCUSED CHECK** — Actual read-only native_memory calls through project_env report4.465973/4.953598/4.532669GiB available with pressure1, below unchanged6GiB floor. Admission refuses before creating a run directory or compiler child. No cargo clippy test result exists. Exact source reads/caller searches show control_published used only by cfg(test) panic/credential controllers, Ready response_bytes only by its physical parser test, directory metadata only through the test-only eight-file observer, and the latter only by custody tests. This closes preparation, not parent lint or runtime acceptance.
+- [x] **NO REGRESSION** — git diff --exit-code -- crates/reasonbraid-node .doctrine/source_reviews.toml has exit code0: no Rust/test/manifest/review change. Parent plan remains original strict lib lint before edits, narrowly cfg(test) confirmed observers/imports, same lint plus exact physical Ready/directory/eight-source controls; production checks/FD ownership/once admission retained. Source583/R1529/workers107/R1497+50/R1455/schema20 unchanged; no previous native result recast as this unstarted check.
+- [x] **LOCKSTEP** — Parent9.5 stays active under the same task-tree; child1 only owns this completed preparation/durable wait. Current pointer/index record exact RAM blocker/pending quiet-window question; book review derives from this authored record. No user-visible behavior change or new lint/full qualification claim; normal COMMIT/full log/native receipt/brief0/empty before wait. Actual repair needs a fresh work unit/record after this boundary, not reuse of a committed review marker.
+
+- R1530 initial strict-lint admission refused before spawn: available4.465973GiB/floor6/pressure1. No run directory/Cargo child/result created. Five-minute quiet window requested with heavy builds paused/at least6GiB; fresh native observation required before starting, release when done. Continue bounded source/caller/book review only; no Rust edit before original lint result.
+
+- R1530 quiet-window question remains pending, no approval inferred from elapsed time. Follow-up native headroom4.954 then4.533GiB still below floor. No independent preparation remains. Commit this completed same-parent preparation before waiting; parent original strict-lint result and repair remain unstarted, not failed/skipped/passed. Resume only after fresh6GiB headroom; if quiet becomes unnecessary through measured recovery, explicitly withdraw question before proceeding.

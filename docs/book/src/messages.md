@@ -11080,9 +11080,12 @@ selection/order and scoped cleanup. It also checks invalid typed data through
 the shared validator without disabling database guards.
 
 Historical SQL fixtures establish no past/current issuer, lease, dispatch or
-host custody. Complete tenant import, protected local policy, actual provider
-execution, authenticated result replay and guarded tenant-wide accounting remain
-later work. Current thread accounting and ordinary8 behavior are unchanged.
+host custody. The selected composed control now verifies all twelve carried
+mailbox families through [tenant import and exact re-export](site-authority.md#prepared-mailbox-history-during-a-tenant-transfer),
+including conservative accounting and missing-history refusal. This storage
+control itself grants no execution authority; protected local policy, provider
+execution and authenticated replay have their separate integration controls.
+Current thread accounting and ordinary8 behavior are unchanged.
 
 ## Claim receipt storage
 
@@ -12091,6 +12094,10 @@ and the operator's documented export/import grants. It contains no node,
 credential, lease epoch, body, provider, budget, hold or execution owner. Import
 cannot turn it into local custody. Missing scan progress can start discovery
 again; missing paid history still cannot be repaired this way.
+
+The metadata also participates in the passing twelve-family
+[composed tenant-transfer control](site-authority.md#prepared-mailbox-history-during-a-tenant-transfer),
+with exact re-export and no imported execution owner.
 
 The focused signed-session store control passes under
 `PEER-COLLAB.4.4.4.2.2.2.2.2.1`: actual transaction identity and uncommitted

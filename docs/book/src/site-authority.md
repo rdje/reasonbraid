@@ -645,16 +645,29 @@ binding is missing is incomplete and cannot replay successfully. A correction
 whose Applied effect is missing is likewise incomplete. Neither refusal repairs
 the missing child or grants execution permission from portable metadata.
 
-The extended custody fixture includes twelve nonempty mailbox tables through
-the audited operator acts, re-exports them for exact row/digest comparison and
-checks conservative amounts and missing-history refusals on the destination.
-The added twelve-family composed case awaits post-feature task .4.4.9.2; its
-earlier eleven-family result does not qualify that extension. A separate focused
-signed-session control passes actual scan-position transfer/import and cleanup,
-exact row preservation and absence of local execution ownership.
-This covers prepared private history. Authenticated mailbox delivery, legitimate
-recipient provisioning, node/host custody and the complete rollout verification
-remain separate work; the transfer control does not activate them.
+The extended composed control now passes with all twelve mailbox table families
+nonempty, including scan-position metadata. It exports through the audited
+operator act, imports into a fresh migrated destination and checks the import
+receipt's original digest. Re-export preserves every carried row and the table
+manifest exactly while naming the destination's own exporter key. Original
+identifiers, report bytes, fingerprints, policies, epochs, times and accounting
+amounts remain unchanged.
+
+The destination has no local command bindings, nodes or hosts. Its ledger totals
+match the source, and looking up imported history cannot create a private Pending
+or admit the same handling under a changed command ID. Removing a required
+answer binding or Applied effect inside a controlled transaction refuses replay
+without reconstructing the missing child or releasing unknown holds. Whole
+rollback preserves the exact original exportable history. The destination
+connection/database and the owned test cluster are closed and removed.
+
+This is the selected post-feature send/custody control under
+`PEER-COLLAB.4.4.9.2`, alongside the separate signed-session scan-position transfer
+control. It covers prepared private history and the public operator service acts.
+The distinct [two-peer authenticated Native control](messages.md#two-authenticated-peers-stop-at-the-reply-depth-limit)
+covers selected live mailbox handling. Neither transfer metadata nor this test
+qualifies legitimate recipient provisioning, original node/host custody or the
+complete rollout/fault matrix; the transfer control activates none of them.
 
 Run the real binary controls alongside the existing service suite:
 

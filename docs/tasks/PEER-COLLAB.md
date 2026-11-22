@@ -43624,7 +43624,7 @@ silently promoted.
         Acceptance: focused complete-loop positive plus directly relevant
           refusal/replay control; no real-provider/semantic/repository repair claim.
       - ID: `PEER-COLLAB.4.4.9`
-        Status: `pending`
+        Status: `active`
         Prerequisite: close P2 acceptance Cargo-global-option recognition
           repair PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.2.3.1.1 before activation;
           actual passing native commands must be recognized without fabricated
@@ -43653,7 +43653,10 @@ silently promoted.
             No other occurrence is presently classified as defective. This task
             is deliberately not activated between implementation slices (doctrine22).
         - ID: `PEER-COLLAB.4.4.9.2`
-          Status: `pending`
+          Status: `done`
+          Active owner: REASONBRAID-REPAIR-1526 after clean255a37f1,
+            normal27 gates0/305s/full log/native receipt0/actual commit,
+            brief0/untracked/empty porcelain consumed.
           Owner: post-feature verification after agreed mailbox implementation.
           Goal: run the extended composed send/custody control with all twelve
             nonempty mailbox families, including R1132 scan metadata, and exact
@@ -47624,7 +47627,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.9.2` | `pending` | After R1525 normal commit/clean: both explicit full9 prerequisites closed and feature8 implemented at focused scope; run the retained twelve-family composed send/custody control before broader qualification. Existing audit/EOF/strict-lint/CLI prerequisites keep their own scope. |
+| 1 | `PEER-COLLAB.4.4.9.1` | `pending` | After R1526 normal commit/clean: selected twelve-family send/custody1/21.40s passes; next bounded waited-locking projection review and actual no-update row-wait controls where relevant. Other9/EOF qualification remains separate. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | P1 earlier EOF/final-current failures did not recur in the current-Main retry. Retain bounded capture; attribute any recurrence and revisit before affected multi-Call runtime qualification. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -88808,3 +88811,18 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 - R1525 reproduction before seam repair: target/cargo-evidence-r1525/before.log/receipt actual1, one new actual checker control/0.404s fails only missing FOCUSED CHECK for cargo --config profile.release.package.reasonbraid-node.codegen-units=2 test --release --locked -j1. Full log/native receipt consumed; no Rust execution fabricated. Project row now permits optional toolchain/recognized flag tokens, bounded quoted/unquoted value forms and focused command boundaries; generic checker/extractor unchanged. Final targeted20-test bank0/16.083s and full native log/receipt consumed; normal workflow pending.
 
 - R1525 closing-docs defect owned/fixed: initial normal commit1/385.856s/full log/native receipt consumed; HEAD staysa55f5316. TASK-ACCEPTANCE rejects my result wording native exit0 because its existing core signature requires the actual exit code 0 form. Full SELF-TEST107s catches my MEMORY active_work_unit full-leaf span: classify_frontier requires separate tree/leaf tokens and otherwise reads no frontier. This malformed format was introduced in my R1524 pointer and carried into R1525; correct current pointer to canonical PEER-COLLAB/frontier9.2/pending, without changing either checker. Actual project controls ran the unchanged targeted module0/15.64s. Recheck original acceptance and pointer self-test before normal retry; no production behavior/test result change or next-unit start.
+
+
+## Change record — PEER-COLLAB.4.4.9.2
+
+- Change record: 2026-11-22 | REASONBRAID-REPAIR-1526 | Verify the retained twelve-family mailbox send and custody composition
+- Behavior: Existing extended composed send/custody control passes with all twelve nonempty carried mailbox families including scan metadata, exact signed destination import/re-export, unchanged conservative amounts and required missing-history refusals. No Rust code repair needed.
+- Limits: Selected existing composed control only; explicit synthetic origins/private guarded services do not qualify actual original Node/lease/host/provisioning or all feature timing/faults. No full checkpoint/remote/production/EOF qualification. Other9 tasks retain separate scope.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — After clean255a37f1/R1525 normal27/305s/full native0/brief0/untracked/empty, feature8 selected authenticated Native pair complete and both explicit9 prerequisites closed (Cargo recognition1525/footer1453/1454). Activate post-feature9 and this retained runtime task, prioritizing product behavior under director24. Read actual caller_composes_reply_quota_and_ack_before_commit composition, custody transfer helpers/public operator acts and canonical tenant_export::CARRIED twelve mailbox tables. Control populates twelve nonempty families, preserves exact rows/manifest through a new owned migrated destination, excludes site-local node/host/binding, refuses imported Pending/missing answer/Applied effect while keeping unknown holds. Same runner-owned disposable PG; no other-repo/submodule input or Native VM. Inspect affected book transfer/scan claims and exact command before starting one j1/thread1 Rust6GiB-admitted guarded job. No source edit during build/runtime; own actual failures before any repair.
+- [x] **ADDRESSED / FOCUSED CHECK** — cargo test --release --locked -j1 -p reasonbraid-server --lib messages::send::tests::caller_composes_reply_quota_and_ack_before_commit -- --exact --nocapture --test-threads=1 has exit code 0,1/21.40s/358 filtered, release4m45s. target/mailbox-custody-r1526/composed-jfq3tzmz full bank/receipt/child0/outer0 consumed, original project_env/Cluster/run_guarded; actual destination connection closed/database dropped and runner PG run-z2vfl7ox stopped/removed, absence verified. Fresh8.028GiB/floor6/pressure1,307 samples/max77.475%, one intensive job/j1/thread1, no RAM stop/Rust edit. No absent-DB skip or zero-test pass.
+- [x] **NO REGRESSION** — Same actual original composed control verifies caller provisional effects/rollback/commit, replay/mismatch/quota-storage/NUL refusals and retained delegation/current Handle/Admin/Send, ordinary completion/correction, shared spend/usage, finite policy/site/grant controls. Custody specifically has twelve nonempty carried tables, original digest receipt/exact re-exported rows/table manifest/new exporter key, no imported local bindings/nodes/hosts/Pending, unchanged totals/full unknown holds; missing answer/Applied effect refuse without repair, whole rollback preserves exact source/destination collection. Expected owned fault500 diagnostics are asserted control outcomes, not unexpected failures. Four unchanged Node warnings remain deferred9.5; no broader runtime/EOF attribution.
+- [x] **LOCKSTEP** — Book replaces pending twelve-family claim with actual operator-service import/re-export and exact conservative refusal behavior, links accounting/scan examples and distinguishes separate selected authenticated Native handling from full rollout/provisioning/host qualification. Task9.2 done, parent9 stays active, index/MEMORY next9.1 pending only after normal COMMIT/full log/native receipt/actual Git/brief0/untracked/empty. Source583/R1520/workers107/R1497+50/R1455/schema20/Rust/SDK/pins/instruments unchanged; docs-only verification closure. No README objective/layout/standard commands or qualification snapshot change, generated Git artifact/other-repo write/full checkpoint/push; full PNT continues.
+
+- R1526 composed-jfq3tzmz completed0/outer0, full actual result/PG teardown consumed above. Rust stayed frozen throughout; no running job remains. Normal closing workflow pending before any next unit.

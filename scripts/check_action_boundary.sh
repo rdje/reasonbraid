@@ -108,9 +108,11 @@ PINNED_TASK_INVOKE = "aa58be21bb8f990668e79fc91b19e27a560f0ebb9d5bbec26e7aeb81b9
 # Reviewed original issuer→separate actual join→private proof→frozen finishing.
 PINNED_TASK_WORK_FLOW = "959688dddc0397977245613171f6b04561f4c69a7cc323a49d6a2c0f14f2a44d"
 # Explicit typed Worker/registry scope; actual native success and Drop controls.
-PINNED_TASK_WORKER_CTOR = "e83b4bd04b8efadd5eee263b6a5c115104bb87301efaf70a6d5e7ffbe73a2bfb"
+# R1517: mailbox-disabled task ctor and optional tick prefix reviewed; selected
+# original Native frozen-terminal tick passes. All other task premises unchanged.
+PINNED_TASK_WORKER_CTOR = "ca8d1b0b3376d1a339f408ad99bde0f70f5f261e607c172f63dc9fdfae4204dc"
 PINNED_TASK_WORKER_PROCESS = "ca3f2a018a6f0bd98f1872e5a67bc65cc17d877285d19485bbfbb064826fe603"
-PINNED_TASK_WORKER_TICK = "94caa8dc0a88f125515b7f6cff5ae3e9013b604ff580a017f7b91c77fcac2161"
+PINNED_TASK_WORKER_TICK = "86f795f4a5c562f1358ad4151110b32a2b84e825fb1065a3acb213b07bccbce1"
 PINNED_TASK_REGISTRY_START = "9eddff228f43ab7900118a1108c234de7385f44d66e13995422d49e486e2880f"
 PINNED_TASK_REGISTRY_POLL = "08ad02d25a0908ee7ad7db830fab9842a703f1f74354b8b7bdc1e037ccc6a8e1"
 PINNED_TASK_REGISTRY_DROP = "cd3ae4f0a4064cd048c87aff7efa084100f5db443c1c918e18e3214424f29dda"

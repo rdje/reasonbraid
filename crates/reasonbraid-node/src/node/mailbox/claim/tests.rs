@@ -20,6 +20,8 @@ mod controller;
 mod poll_custody;
 #[cfg(unix)]
 mod worker_poll_flow;
+#[cfg(unix)]
+mod worker_tick;
 fn resources() -> Value {
     json!({"calls":1,"input_tokens":1,"output_tokens":1,"wall_clock_seconds":1})
 }

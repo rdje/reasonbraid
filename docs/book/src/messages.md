@@ -1549,8 +1549,8 @@ checks the durable key before network and full body before one Receipt, with no
 producer or CheckStart. The directly affected existing public setup-constructor
 control also passes, including its separate SQL cancellation and actual alias
 release checks. The explicit repeated controller below composes subsequent
-operations. Normal `Worker::tick` wiring follows separately. No VM or runtime
-qualification is implied by this polling component.
+operations. Explicit normal `Worker::tick` wiring is described below. No VM or
+runtime qualification is implied by this polling component.
 
 ### Advance retained polls through retirement
 
@@ -1610,9 +1610,66 @@ report deferral, fresh-Node recovery DATA, retained report/postcommit observers,
 accepted retirement with weak collection, next Empty and repeated same-key
 non-admission. First causes and one retired report remain exact. The existing
 one-poll control also passes. This control starts no CheckStart, hold, producer
-or VM. Normal Worker integration, selected composed Native validation and
-operator activation remain separate tasks; construction of this explicit
-controller enables no default mailbox mode.
+or VM. The normal Worker entry point below uses this same driver. Selected
+composed Native validation and operator activation remain separate tasks;
+construction of this explicit controller enables no default mailbox mode.
+
+### Run mailbox progress through normal Worker ticks
+
+On Unix, `Worker::new_mailbox` explicitly adds the retained mailbox driver to an
+ordinary adapter worker. Hold the protected settings first, then keep the Worker
+alive across ticks and reconciliation:
+
+```rust
+let settings = MailboxWorkerConfig::hold_file(
+    "target/mailbox-operator/worker.json",
+)?;
+let worker = Worker::new_mailbox(
+    node.clone(), adapter, local_budget, poll_interval, settings,
+);
+match worker.tick().await {
+    Ok(()) => { /* Continue with the same Worker. */ }
+    Err(error) if error.calls_for_reconcile() => {
+        // Reconcile this Node through the normal lifecycle, then tick this Worker.
+    }
+    Err(error) => { /* Inspect the native cause while retaining this Worker. */ }
+}
+```
+
+Each tick first advances the same actual mailbox poll/cycle through its native
+finishing APIs, then runs the ordinary channel poll, journal, acknowledgement and
+work processing. The actual mailbox driver is serialized under an async mutex.
+Canceling either an active borrowed tick or a waiting tick leaves native pending
+Claim, report, SQL and retirement operations retained. The next tick observes
+those same operations. A later ordinary channel failure does not undo completed
+mailbox retirement or restart producer work. Mailbox payloads do not become
+ordinary adapter work items. Calls and the terminal outcome follow the actual
+bounded frame routing; configured capacity, timeouts and EOF cannot choose
+finality. Original root guards and physical handoffs remain in force.
+
+`WorkerError::Mailbox` retains the actual native error through an `Arc`; its error
+source chain is available for diagnosis. Existing transport/session failures,
+including mailbox HTTP errors, request the normal reconcile loop. Source,
+policy, channel-version, wire and storage failures do not become handshake
+retries. A deferred poll or report combined with current native unschedulable
+state returns `NodeError::NotSchedulable` so normal reconciliation can restore
+scheduling. This negative state check supplies no outcome, unused credit or
+execution permission. Retain the same Worker after errors; creating a fresh
+one cannot recover a live cycle from journal DATA.
+
+`mailbox_progress().await` returns the last completed scheduling observation and
+waits for an active mailbox observer to release its lock. `RecoveryRequired`
+remains explicit DATA; this Worker does not take over an absent original owner.
+The status does not supply authority to execute or repair history.
+
+`Worker::new` and `Worker::new_guest_task` leave mailbox mode disabled. This
+constructor enables no production defaults or operator configuration. Selected
+composed Native known/unknown validation and protected operator startup remain
+separate work; the normal tick control uses real HTTP/SQLite with a refusal
+before any CheckStart, local hold, producer or VM. The directly affected existing
+GuestTask frozen-terminal tick control separately passes through its actual
+synthetic Native execution and once-only finishing with mailbox disabled. That
+preserves its stated scope; it does not qualify composed mailbox execution.
 
 ### Retire a completed durable controller cycle
 

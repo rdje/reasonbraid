@@ -51,6 +51,10 @@ impl MailboxWorkerController {
     pub fn last_error(&self) -> Option<&MailboxHostError> {
         self.last_error.as_deref()
     }
+    /// Diagnostic alias of the actual current error, without cloning custody.
+    pub(crate) fn last_error_arc(&self) -> Option<Arc<MailboxHostError>> {
+        self.last_error.clone()
+    }
     /// Only one last retired report/cause is cached, both historical DATA.
     pub fn last_retired_report(&self) -> Option<&MailboxSavedReport> {
         self.last_retired_report.as_ref()

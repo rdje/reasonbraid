@@ -47,6 +47,8 @@ use crate::supervisor::{
 };
 
 #[cfg(unix)]
+mod mailbox;
+#[cfg(unix)]
 mod task;
 
 enum ExecutionMode<A> {
@@ -81,6 +83,9 @@ pub enum WorkerError {
     /// Original guest task custody remains with this Worker. No successful or
     /// failed work report is inferred from an unverified execution result.
     GuestTask(std::io::Error),
+    /// Actual mailbox owners remain with this Worker across errors and cancellation.
+    #[cfg(unix)]
+    Mailbox(Arc<crate::MailboxHostError>),
     /// A stored payload that does not parse (should be unreachable — the journal
     /// only stores values it serialized itself).
     MalformedPayload(String),
@@ -94,6 +99,8 @@ impl fmt::Display for WorkerError {
             WorkerError::Node(e) => write!(f, "worker node error: {e}"),
             WorkerError::Supervision(e) => write!(f, "worker supervision error: {e}"),
             WorkerError::GuestTask(e) => write!(f, "worker guest task error: {e}"),
+            #[cfg(unix)]
+            WorkerError::Mailbox(e) => write!(f, "worker mailbox error: {e}"),
             WorkerError::MalformedPayload(detail) => {
                 write!(f, "worker read a malformed inbox payload: {detail}")
             }
@@ -111,6 +118,10 @@ impl WorkerError {
     /// `rb-node`'s loop asks this, so the decision is testable here rather than
     /// buried in a binary.
     pub fn calls_for_reconcile(&self) -> bool {
+        #[cfg(unix)]
+        if let WorkerError::Mailbox(error) = self {
+            return mailbox::calls_for_reconcile(error);
+        }
         matches!(
             self,
             WorkerError::Channel(_)
@@ -147,6 +158,8 @@ impl std::error::Error for WorkerError {
             WorkerError::Node(e) => Some(e),
             WorkerError::Supervision(e) => Some(e),
             WorkerError::GuestTask(e) => Some(e),
+            #[cfg(unix)]
+            WorkerError::Mailbox(e) => Some(e.as_ref()),
             _ => None,
         }
     }
@@ -183,6 +196,8 @@ pub struct Worker<A: Adapter> {
     mode: ExecutionMode<A>,
     local: Arc<LocalBudget>,
     poll_interval: Duration,
+    #[cfg(unix)]
+    mailbox: Option<mailbox::MailboxRuntime>,
 }
 
 #[cfg(unix)]
@@ -231,6 +246,7 @@ impl Worker<crate::GuestTaskAdapter> {
             mode: ExecutionMode::GuestTask(Box::new(task::TaskRuntime::new(config))),
             local,
             poll_interval,
+            mailbox: None,
         })
     }
 }
@@ -242,6 +258,34 @@ impl<A: Adapter> Worker<A> {
             mode: ExecutionMode::Adapter(adapter),
             local: Arc::new(local),
             poll_interval,
+            #[cfg(unix)]
+            mailbox: None,
+        }
+    }
+
+    /// Explicit mailbox progression alongside ordinary adapter work. Construction
+    /// starts no poll or producer; default constructors leave mailbox disabled.
+    #[cfg(unix)]
+    pub fn new_mailbox(
+        node: Node,
+        adapter: A,
+        local: LocalBudget,
+        poll_interval: Duration,
+        settings: crate::HeldMailboxWorkerConfig,
+    ) -> Self {
+        let mailbox = mailbox::MailboxRuntime::new(&node, settings);
+        let mut worker = Self::new(node, adapter, local, poll_interval);
+        worker.mailbox = Some(mailbox);
+        worker
+    }
+
+    /// Last completed mailbox scheduling observation, never execution authority.
+    /// Waits for a currently borrowed tick; None also denotes default disabled mode.
+    #[cfg(unix)]
+    pub async fn mailbox_progress(&self) -> Option<crate::MailboxWorkerProgress> {
+        match &self.mailbox {
+            Some(mailbox) => mailbox.progress().await,
+            None => None,
         }
     }
 
@@ -257,6 +301,12 @@ impl<A: Adapter> Worker<A> {
 
     /// One poll-then-process pass.
     pub async fn tick(&self) -> Result<(), WorkerError> {
+        #[cfg(unix)]
+        if let Some(mailbox) = &self.mailbox {
+            // The original mailbox operation survives a canceled tick and must
+            // finish cleanup/reporting even if the ordinary channel then fails.
+            mailbox.progress_tick(&self.node).await?;
+        }
         #[cfg(unix)]
         if let ExecutionMode::GuestTask(task) = &self.mode {
             // Cleanup/frozen recovery belongs to the original owner even when

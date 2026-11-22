@@ -35,6 +35,10 @@ pub use report_delivery::{
 mod claim;
 mod controller;
 #[cfg(unix)]
+mod poll_controller;
+#[cfg(unix)]
+pub use poll_controller::{MailboxPollController, MailboxPollProgress};
+#[cfg(unix)]
 mod prehost_controller;
 pub use claim::{MailboxClaimError, MailboxClaimProgress};
 #[cfg(unix)]

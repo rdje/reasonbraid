@@ -234,55 +234,93 @@ impl Node {
         original: RetainedMailboxOriginal,
         settings: HeldMailboxWorkerConfig,
     ) -> Result<MailboxCycleController, MailboxCycleBuildError> {
-        let check = || -> Result<(), MailboxHostError> {
-            if !original.is_retained_by(self) {
-                return Err(MailboxHostError::ForeignOriginal);
-            }
-            source(&settings)?;
-            let entries = self
-                .mailbox
-                .entries
-                .lock()
-                .map_err(|_| MailboxHostError::History)?;
-            if !entries
-                .commands
-                .get(&original.command_id())
-                .is_some_and(|actual| Arc::ptr_eq(actual, &original.original))
-            {
-                return Err(MailboxHostError::History);
-            }
-            original
-                .original
-                .cycle_controller_claimed
-                .compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire)
-                .map_err(|_| MailboxHostError::CycleControllerClaimed)?;
-            Ok(())
+        let check = if !original.is_retained_by(self) {
+            Err(MailboxHostError::ForeignOriginal)
+        } else {
+            source(&settings).and_then(|()| self.claim_cycle_driver(&original))
         };
-        if let Err(error) = check() {
+        if let Err(error) = check {
             return Err(MailboxCycleBuildError {
                 error,
                 original,
                 settings: Box::new(settings),
             });
         }
+        Ok(self.new_mailbox_cycle(original, Arc::new(settings), None))
+    }
+
+    fn claim_cycle_driver(
+        &self,
+        original: &RetainedMailboxOriginal,
+    ) -> Result<(), MailboxHostError> {
+        if !original.is_retained_by(self) {
+            return Err(MailboxHostError::ForeignOriginal);
+        }
+        let entries = self
+            .mailbox
+            .entries
+            .lock()
+            .map_err(|_| MailboxHostError::History)?;
+        if !entries
+            .commands
+            .get(&original.command_id())
+            .is_some_and(|actual| Arc::ptr_eq(actual, &original.original))
+        {
+            return Err(MailboxHostError::History);
+        }
+        original
+            .original
+            .cycle_controller_claimed
+            .compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire)
+            .map_err(|_| MailboxHostError::CycleControllerClaimed)?;
+        Ok(())
+    }
+
+    // The poll owner already retains this physical settings source. A source
+    // change after receive must retain an actual refused cycle for closure,
+    // never grant preparation from stale settings or discard the Original.
+    pub(super) fn mailbox_cycle_controller_shared(
+        &self,
+        original: RetainedMailboxOriginal,
+        settings: Arc<HeldMailboxWorkerConfig>,
+    ) -> Result<MailboxCycleController, Box<(MailboxHostError, RetainedMailboxOriginal)>> {
+        if !original.is_retained_by(self) {
+            return Err(Box::new((MailboxHostError::ForeignOriginal, original)));
+        }
+        let failure = source(&settings).err();
+        if let Err(error) = self.claim_cycle_driver(&original) {
+            return Err(Box::new((error, original)));
+        }
+        Ok(self.new_mailbox_cycle(original, settings, failure))
+    }
+
+    fn new_mailbox_cycle(
+        &self,
+        original: RetainedMailboxOriginal,
+        settings: Arc<HeldMailboxWorkerConfig>,
+        failure: Option<MailboxHostError>,
+    ) -> MailboxCycleController {
         let request = original.request_id();
         let command = original.command_id();
         let original = Arc::new(original);
-        let settings = Arc::new(settings);
-        let preparation = Box::pin(prepare_actual(
-            self.clone(),
-            original.clone(),
-            settings.clone(),
-        ));
-        Ok(MailboxCycleController {
+        let preparation = if failure.is_none() {
+            Some(Box::pin(prepare_actual(
+                self.clone(),
+                original.clone(),
+                settings.clone(),
+            )) as Preparation)
+        } else {
+            None
+        };
+        MailboxCycleController {
             node: self.clone(),
             _settings: settings,
             original: Some(original),
             request,
             command,
-            preparation: Some(preparation),
+            preparation,
             hosted: None,
-            failure: None,
+            failure: failure.map(Arc::new),
             refused_host: None,
             refusal_pending: None,
             refusal: None,
@@ -290,6 +328,6 @@ impl Node {
             last_error: None,
             delivery: None,
             retirement: None,
-        })
+        }
     }
 }

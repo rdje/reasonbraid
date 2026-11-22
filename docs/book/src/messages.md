@@ -1488,6 +1488,70 @@ Polling creates no producer, attempt, budget hold, input ACK or refund.
 Focused controls use actual SQLite and loopback HTTP with controlled lease
 metadata; they do not qualify signed service or Native execution.
 
+### Retain one actual poll and its cycle
+
+`Node::mailbox_poll_controller(settings)` retains the actual Node and held worker
+settings before polling. Construction starts no transport or producer. The first
+`poll()` checks that same physical settings source and observes one actual
+`Node::poll_mailbox_delivery` operation through its Original delivery receipt:
+
+```rust
+let settings = MailboxWorkerConfig::hold_file(
+    "target/mailbox-operator/worker.json",
+)?;
+let mut poll = node.mailbox_poll_controller(settings);
+let first = poll.poll().await?;
+if let Some(cycle) = poll.cycle_mut() {
+    // This is the actual returned Original's cycle, with its original guards.
+    let retirement = cycle.finish().await?;
+}
+```
+
+Canceling a borrowed `poll()` observer leaves the same pending HTTP/SQL future
+inside the controller. Resuming observes it unchanged, preserving the native
+durable Claim key and original body-before-receipt ordering. Repeated completed
+poll calls return the same first result or native cause, with no new request.
+A separate poll must independently re-enter the original durable gates.
+
+An actual Original is synchronously handed to an actual cycle before any further
+wait. The same runtime, exact live registry object and per-Original once driver
+claim remain required. The actual held settings file is privately shared through
+the cycle; a parsed snapshot or report cannot replace it. `cycle()` and
+`cycle_mut()` borrow that real owner. Polling itself selects no attempt, hold,
+CheckStart, startup or producer. The cycle's original APIs still govern them.
+
+If the file changes while receive/delivery waits, including equal bytes on a
+replacement inode, handoff initializes only a refused actual cycle. It retains
+the Original and first source cause, with no preparation future. The original
+closure APIs can then resolve its actual never-hosted/unused/possible-dispatch
+state. Source failure supplies no resource credit. The existing explicit public
+cycle constructor keeps its strict source-refusal/input-return contract.
+
+If another actual cycle already claimed the Original, or its exact membership
+refuses, the poll owner keeps the rejected actual input in
+`rejected_original()` and returns the native failure. It does not take over the
+existing cycle or reconstruct a replacement from history. A source failure
+before the native poll retains its first cause and creates no Claim.
+
+`MailboxPollProgress` and `result()` describe the first poll observation:
+Disabled, Deferred, RecoveryRequired, Metadata or Cycle. They are scheduling DATA.
+`metadata()` and `recovery()` borrow the fixed bounded native DATA; neither can
+construct an execution owner. `delivery_result()` preserves Original transport
+receipt/defer DATA; the actual cycle owns subsequent report delivery. A fresh
+Node reading a bound journal still returns recovery DATA with no live cycle.
+Cached Empty metadata creates no new poll; a new actual operation must pass the
+Node's current policy/state and durable controller checks.
+
+The focused real HTTP/SQLite control passes lost borrowed HTTP observation,
+Original handoff, equal-byte file replacement during receive, duplicate input
+retention, first error/result, fresh-Node recovery and cached Empty metadata. It
+checks the durable key before network and full body before one Receipt, with no
+producer or CheckStart. The directly affected existing public setup-constructor
+control also passes, including its separate SQL cancellation and actual alias
+release checks. Automatic repeated progression and normal `Worker::tick` wiring
+follow separately. No VM or runtime qualification is implied by this explicit
+polling component.
+
 ### Retire a completed durable controller cycle
 
 After the actual original host's first report is recorded, its root cleanup has

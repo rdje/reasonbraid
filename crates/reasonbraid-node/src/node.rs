@@ -28,7 +28,8 @@ pub use mailbox::{
     MailboxCycleBuildError, MailboxCycleController, MailboxCyclePhase, MailboxHostCallController,
     MailboxHostCycleController, MailboxHostCyclePhase, MailboxHostNextController,
     MailboxHostNextKind, MailboxHostNextStep, MailboxHostReportController,
-    MailboxHostStartupController, ReadyMailboxHostCall, StartedMailboxHost,
+    MailboxHostStartupController, MailboxPollController, MailboxPollProgress, ReadyMailboxHostCall,
+    StartedMailboxHost,
 };
 #[cfg(unix)]
 pub use mailbox::{MailboxHostCallReceivePhase, PreparedMailboxHostReceivedCall};

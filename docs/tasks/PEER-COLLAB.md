@@ -43517,10 +43517,30 @@ silently promoted.
                     tick progression/reconcile/error retention with all actual
                     cycle owners and existing ordinary work behavior preserved.
                 - ID: `PEER-COLLAB.4.4.7.3.4.2.4.6`
-                  Status: `pending`
+                  Status: `active`
+                  Children: known normal Native tick/cancellation/retirement1,
+                    conservative unknown normal Native tick/finishing2. Each
+                    owns focused evidence and normal COMMIT/brief0/clean before
+                    the next; broader9/EOF qualification stays separate.
                   Goal: selected actual Native normal tick known/unknown and
                     canceled-observer/retirement proof under unchanged guards,
                     only focused cases, book accurate before operator7.4.
+                  - ID: `PEER-COLLAB.4.4.7.3.4.2.4.6.1`
+                    Status: `done`
+                    Owner: REASONBRAID-REPAIR-1518 after cleanb1ae57cb/R1517,
+                      normal27 gates0/279s/full log/native receipt0/actual commit/
+                      brief0/untracked/empty porcelain consumed before this unit.
+                    Goal: selected actual known normal Worker mailbox tick,
+                      real Native two Calls/terminal/known report/once settlement,
+                      canceled HTTP/postcommit observers, accepted retirement/GC
+                      and next Claim through the same normal Worker owner.
+                    Check: one actual protected Native known control, fresh8GiB
+                      admission/j1/thread1/rising90 guard, no broad matrix.
+                  - ID: `PEER-COLLAB.4.4.7.3.4.2.4.6.2`
+                    Status: `pending`
+                    Goal: selected actual conservative unknown normal Worker
+                      control, original first report/full holds/native joins,
+                      frozen delivery/retirement and no producer replay.
           Goal: decompose coherent authenticated9/8 server/Rust-node integration
             after writer/publication preparation; current mailbox entry remains
             explicit until actual prerequisites and version guards are complete.
@@ -47527,7 +47547,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.7.3.4.2.4.6` | `pending` | R1517 final normal tick1/0.03s and scoped existing GuestTask Native tick1/5.07s pass; layout repair/two-pin review/original gate controls pass. Finish normal COMMIT retry/full log/native result/brief0/untracked/empty porcelain before composed Native6/operator/full9; EOF P1 remains. |
+| 1 | `PEER-COLLAB.4.4.7.3.4.2.4.6.2` | `pending` | R1518 known normal Native1/13.54s passes. Finish normal COMMIT/full log/native result/brief0/untracked/empty porcelain before selected unknown normal Native6.2, then operator/full9. EOF P1 remains. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | P1 earlier EOF/final-current failures did not recur in the current-Main retry. Retain bounded capture; attribute any recurrence and revisit before affected multi-Call runtime qualification. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -88525,3 +88545,27 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 - Fix: erase only the borrowed scheduling future at private MailboxRuntime::progress_tick boundary. Keep the same retained controller/mutex/native pending operations, no background work or owner replacement. Focused normal mailbox tick and original GuestTask frozen-terminal tick pass on final production source, followed by exact two source-pin review and original gate controls. No next slice while dirty.
 
 - Verified resolution: guest-task-layout-6pl_xtz7 actual native0/outer0, release3m17s/test1/5.07s; tick-layout-final-oekqu9yu actual native0/outer0, release2m36s/test1/0.03s. Full logs/receipts consumed on final Rust source. Two original task body diffs are only mailbox:None and optional mailbox tick prefix. Exact pins updated, no parser/allowlist/mutation/check/recursion-limit changes; original production/self-tests0. First integration compile failure guest-task-np_7alli and first normal commit native1 remain recorded, not relabeled as passes.
+
+
+## Change record — PEER-COLLAB.4.4.7.3.4.2.4.6.1
+
+- Change record: 2026-11-22 | REASONBRAID-REPAIR-1518 | Verify known composed Native execution through normal Worker ticks
+- Behavior: Selected actual known normal Worker Native control passes two strict TLS Calls/full answer/known report/root joins/once local accounting, canceled source/report/postcommit observers, accepted retirement/weak collection and fresh Claim. The same physical settings and actual inner owners remain retained; fixture expectations only observe exact produced requests and create no authority.
+- Limits: Compact-input synthetic protected Native known control, loopback acceptance metadata. Unknown6.2/operator/full9/EOF qualification and max-input renewal remain. No default activation or broader runtime qualification.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — After cleanb1ae57cb read normal Worker mailbox constructor/tick/serialized actual driver, hosted source/next/worker/known-report/finishing, existing Native fixtures/protected profiles/actual original root and TLS control interfaces, bounded request/frame contracts and affected book sections. Add one selected normal-entry known control under Native fixture module, reusing fixed TLS/credential inputs. The fixture observes actual created request files in its own provider-attempts directory at native CheckStart waits, arms strict TLS expectations and never constructs a Source/Call/host from those DATA. Retain a nonblocking borrowed TLS event observer over the same Child/pipe to drive it concurrently with normal tick; keep existing fixture controls unchanged. Preserve first producer/report choice, actual root joins, acceptance and retirement/GC; source-count/status metadata never chooses finality or proves execution. Native8GiB admission/j1/thread1/one own heavy job/rising90 guard, same root-relative assets/artifact inputs and original cut/caps.
+- [x] **ADDRESSED / FOCUSED CHECK** — python3 -B scripts/project_env.py cargo test --release --locked -j1 -p reasonbraid-node --lib node::mailbox::preparation::tests::mailbox_native_ready::normal_worker::known_normal_tick_retains_native_sources_report_and_retirement -- --exact --ignored --nocapture --test-threads=1 has exit code0: target/mailbox-normal-native-r1518/known-typed-jebcbx16 release2m45s/test1/13.54s/392 filtered, full bank.log/receipt/native0/outer0 consumed. Actual normal Worker constructor uses same protected settings/Node poll/receipt/prepare/driver, first durable key before Claim and full body before Receipt. Two real ordered TLS Calls validate exact request bytes/auth/TLS/history (fixed guest synthetic tool continuation), actual full65536 UTF-8 answer and private known report usage2/2/2. Native root held.calls0/charged.calls2/slots0; root cleanup Joined precedes delivery. Borrowed source tick loss after first actual POST retains original pending operations; canceled report HTTP/postcommit retirement observers resume without duplicate producer/report. One accepted report/retirement/weak Original collection occurs with Worker and actual host alias alive; next normal tick independently passes gates/new key/Empty. Exactly one VM/two request directories, one report/two ordinary polls, no ordinary work item/adapter fallback. Native TLS child/thread cleanup and exact saved report/root state survive retirement. Fixture retained ignored under target/mailbox-native-ready/normal-worker-known-01a201d2-1fdd-7c81-9238-6ce820e70b9d.
+- [x] **NO REGRESSION** — Original Node/Worker/producer/closure/report/retirement production logic and action-boundary pins unchanged; only new Native test/module registration and passive async TLS event observer over same Child/pipe/pending buffer/deadline. Existing synchronous fixture paths unchanged. New control exercises original APIs through normal entry, explicit6-field maxima/current physical source/fixed profiles, actual known first report/root/acceptance/retirement proof, no owner from fixture paths/count/status/DATA or producer replay. Original route detector0 before build, source582/R1518/fmt0; workers107/R1497+50/R1455/schema20/SDK/Python/instruments/protocol/guards/caps/cuts unchanged. Selected Native f7fa13e6ec564b42b6b6b700e6268427 with assets under target/harness-gateway-probes, no generated Git outputs. Fresh8.98GiB then8.90GiB/floor8/pressure1, failed compile19 samples/max68.47% and corrected180/max71.42%, j1/thread1/one own intensive job/no RAM stop. Initial compile-only typed root fixture error101 is owned/fixed below; no VM outcome inferred from that failure. Final Rust source unchanged after selected build. No broad collection/full9/default activation/EOF attribution or qualification snapshot renewal.
+- [x] **LOCKSTEP** — Book adds selected actual known normal Native usage/scope and two Calls/full answer/known local accounting/joins/source/report/postcommit cancellation/accepted retirement/GC/fresh Claim; unknown normal6.2/operator/signed central/max-input/full9 remain explicit. BOOK-001 corrects current component descriptions still deferring implemented driver, and never-started native cleanup closed registration, while preserving older evidence limits. Owner/index/MEMORY select unknown6.2 only after normal COMMIT/full log/native result/brief0/untracked/empty porcelain. Derive ignored book review view; README objective/layout/commands and qualification snapshot unchanged. No generated tracked artifacts/cross-repo writes/deferred maintenance/push/full9; full PNT continues.
+
+### R1518-BOOK-001 — earlier component descriptions still defer implemented integration
+
+- Status: closed P3 by corrected current component contracts/cross-links and known Native scope in this slice. Reproduce: messages.md startup/source/next/settings/report component paragraphs still call normal cycle/tick integration subsequent after R1517. Startup cleanup paragraph also says never-claimed startup always returns StartupIncomplete, although R1512 native cleanup now installs the actual closed registration and joins it. Correct current contracts and link the implemented normal Worker entry point, preserving historical focused Native evidence limits and pending operator/full qualification; no unrelated documentation audit.
+
+
+### R1518-FIXTURE-TYPE-001 — typed root query input
+
+- Status: closed P3 after typed authored root label and selected known Native control pass. First selected known-d9xb_4_q compile native101/outer1 (full log/receipt consumed), no test/VM started: two new root read assertions supplied &str to Journal::mailbox_local_root, whose actual interface requires &MailboxMessageRef. Read exact journal signature and bounded core text constructor. Use the typed authored root label for these diagnostic reads; no production/interface change or owner construction. Re-run the same selected Native case on corrected source.
+
+- Verified resolution: corrected known-typed-jebcbx16 actual native0/outer0, release2m45s/test1/13.54s; full log/receipt consumed. No production interface change; bounded MailboxMessageRef labels serve diagnostic ledger reads only. Source frozen after selected build.

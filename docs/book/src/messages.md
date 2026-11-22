@@ -1663,13 +1663,30 @@ remains explicit DATA; this Worker does not take over an absent original owner.
 The status does not supply authority to execute or repair history.
 
 `Worker::new` and `Worker::new_guest_task` leave mailbox mode disabled. This
-constructor enables no production defaults or operator configuration. Selected
-composed Native known/unknown validation and protected operator startup remain
-separate work; the normal tick control uses real HTTP/SQLite with a refusal
-before any CheckStart, local hold, producer or VM. The directly affected existing
-GuestTask frozen-terminal tick control separately passes through its actual
-synthetic Native execution and once-only finishing with mailbox disabled. That
-preserves its stated scope; it does not qualify composed mailbox execution.
+constructor enables no production defaults or operator configuration. The first
+normal tick control uses real HTTP/SQLite with a refusal before any CheckStart,
+local hold, producer or VM. The directly affected existing GuestTask frozen
+terminal tick control separately passes through its actual synthetic Native
+execution and once-only finishing with mailbox disabled.
+
+The selected composed known Native control now also passes through this normal
+Worker entry point. One real VM makes two distinct ordered TLS calls, including
+the fixed synthetic tool continuation, and returns the complete 65,536-byte UTF-8
+answer. Actual private completion records usage of two calls/two input and output
+tokens, releases the known call holds and root slot once, and joins the original
+root. The fixture validates exact produced request bytes, TLS/auth/history and
+actual fixture thread/child cleanup; those observations create no execution
+owner or accounting authority.
+
+Canceling a tick while the first actual source waits for its response resumes
+that same source. Canceling report HTTP and postcommit retirement observers also
+preserves their same inner operations. One frozen report is accepted and retired,
+and the Original collects while the Worker stays alive. The next normal tick
+passes native gates with a new Claim key and receives Empty. Ordinary work gets
+no mailbox payload or adapter fallback. This is a compact-input synthetic Native
+known-path control with loopback report acceptance. Conservative unknown normal
+ticks, protected operator startup, signed central reply/ACK, maximum-input renewal
+and full runtime qualification remain separate; historical EOF causes stay open.
 
 ### Retire a completed durable controller cycle
 
@@ -2561,16 +2578,20 @@ actual retained intent/attachment for subsequent Call handling and diagnosis.
 with the fixed `Closing` result, then invokes the actual host's existing cleanup.
 That explicit stop is no producer outcome. An already completed result remains
 exact. Cleanup failure or cancellation leaves the same host for another cleanup
-call; neither case resets startup or earns credit. A startup that was never
-claimed still returns the existing `StartupIncomplete` cleanup refusal.
+call; neither case resets startup or earns credit. If cleanup wins before any
+startup factory, the native owner installs its actual closed registration and
+joins it. A later startup factory refuses that same once slot. This closes native
+custody without inventing an unused fact, outcome or refund.
 
 The controller keeps the original Node registry alive without storing a
 future back inside that registry. It creates no background supervisor or
 replacement producer. Dropping a controller makes no successful-cleanup claim:
 the Node still retains the actual owners, whose native stop/join destructors
 run when their last actual owner is dropped. Consume explicit cleanup before
-retiring the controller's operation. Full Call/source/terminal orchestration
-and normal worker activation remain subsequent integration work.
+retiring the controller's operation. The retained cycle and
+[explicit normal Worker](#run-mailbox-progress-through-normal-worker-ticks)
+compose Call/source/terminal orchestration. Protected operator activation and
+full runtime qualification remain separate.
 
 ```rust
 let mut controller = node.mailbox_host_startup_controller(intent, "operator-startup.json")?;
@@ -2676,8 +2697,9 @@ observer, then consumes the original entire-root cleanup. Closing an unfinished
 observer records the fixed controller-close failure; completed results stay
 unchanged. No outcome, successful cleanup or refund follows from that fixed
 failure alone. Cleanup failure retains original custody for another cleanup
-call. Normal worker/terminal integration and runtime qualification remain later
-work, with the current and older P1 incidents still open. The focused source
+call. Worker/terminal owners and the explicit normal Worker driver compose this
+component as described above. Full runtime qualification remains pending, with
+the current and older P1 incidents still open. The focused source
 control uses compact normal input while preserving the full final answer and
 original deadlines. It does not renew maximum-input qualification or resolve
 those incidents.
@@ -2762,7 +2784,8 @@ the actual entire root, including registered next reads and existing Call/source
 worker jobs. A finished result remains unchanged. Explicit observer closure is
 not a producer outcome or unused-resource proof. Cleanup failure retains original
 custody for another cleanup call. The protected settings below supply only
-configuration; normal worker cycle/tick integration remains subsequent work.
+configuration; the explicit normal Worker cycle/tick driver uses these same
+actual frame owners.
 
 The constructor/refusal integration passes its focused startup check. Both
 selected actual Native known/unknown two-Call controllers also pass Call and
@@ -2770,13 +2793,14 @@ prefetched-terminal routing, after-read observer cancellation, competing-reader
 refusal and replay of the same first result after cleanup and retirement. They
 retain the strict source/worker validation, full 65,536-byte answer, original root
 joins, report retry, acceptance and retirement checks. These are pinned synthetic
-loopback controls. Normal worker cycle/tick integration and full verification
-remain pending; the pass does not attribute historical EOF failures.
+loopback controls. The normal Worker cycle/tick driver is implemented separately;
+composed normal Native validation and full verification retain their own scope.
+These earlier controls do not attribute historical EOF failures.
 
 ### Prepare explicit mailbox worker settings
 
-`MailboxWorkerConfig` supplies bounded operator settings for the subsequent
-normal worker integration. It has no default and starts nothing. The complete
+`MailboxWorkerConfig` supplies bounded operator settings for the explicit
+normal Worker entry point. It has no default and starts nothing. The complete
 configuration is closed version 1 JSON with an 8,192-byte limit before decoding:
 
 ```json
@@ -3258,7 +3282,8 @@ unchanged. Startup/source/worker controllers retain their own first producer
 errors, separately from retryable report storage and explicit-close failures.
 The selected retained controller path also composes actual strict outbox
 acceptance and [terminal retirement](#retire-a-completed-durable-controller-cycle).
-Normal worker automation remains separate integration.
+The explicit normal Worker now composes these actual owners; protected operator
+activation and full runtime qualification remain separate.
 
 Focused controls pass failed-profile and explicitly closed startup variants,
 unknown-report INSERT rollback, canceled SQLite retry, explicit writer/root

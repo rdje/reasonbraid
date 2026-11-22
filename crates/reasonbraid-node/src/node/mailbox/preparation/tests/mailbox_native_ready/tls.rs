@@ -145,6 +145,35 @@ impl TlsFixture {
             json!({"phase":"post_arrived","sequence":sequence})
         );
     }
+    /// Observe the same owned nonblocking pipe while a normal tick is polled.
+    /// This is fixture DATA only; it creates no Native execution/source owner.
+    pub(super) async fn post_arrived_ordered_async(&mut self, sequence: u64) {
+        let cut = std::time::Instant::now() + Duration::from_secs(15);
+        let event = loop {
+            if let Some(index) = self.pending.iter().position(|byte| *byte == b'\n') {
+                let line: Vec<_> = self.pending.drain(..=index).collect();
+                break serde_json::from_slice::<Value>(&line).unwrap();
+            }
+            assert!(
+                std::time::Instant::now() < cut,
+                "original TLS event deadline"
+            );
+            let mut bytes = [0; 4096];
+            match self.output.read(&mut bytes) {
+                Ok(0) => panic!("original TLS fixture EOF before arrival"),
+                Ok(count) => {
+                    self.pending.extend_from_slice(&bytes[..count]);
+                    assert!(self.pending.len() <= 65536);
+                }
+                Err(error) if error.kind() == std::io::ErrorKind::Interrupted => {}
+                Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => {
+                    tokio::time::sleep(Duration::from_millis(1)).await;
+                }
+                Err(error) => panic!("original TLS fixture event: {error}"),
+            }
+        };
+        assert_eq!(event, json!({"phase":"post_arrived","sequence":sequence}));
+    }
     pub(super) fn release_ordered_first(&mut self) {
         let input = self.input.as_mut().unwrap();
         input.write_all(b"R").unwrap();

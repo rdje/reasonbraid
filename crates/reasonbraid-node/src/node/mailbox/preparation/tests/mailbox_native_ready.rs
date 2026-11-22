@@ -5,6 +5,7 @@ use std::os::unix::fs::{DirBuilderExt, PermissionsExt};
 use std::path::Path;
 mod composed_start;
 mod credential;
+mod normal_worker;
 mod source;
 mod tls;
 

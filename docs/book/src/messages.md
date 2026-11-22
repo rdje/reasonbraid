@@ -1848,6 +1848,12 @@ controls. They require the explicit pinned artifacts/assets, owned PostgreSQL
 and RAM admission described above. Full runtime/deployment verification,
 real-provider integration and historical EOF root causes remain separate work.
 
+The post-native-owner refresh of this selected conversation is prepared but
+awaits RAM admission. Its November 22 attempt observes 5.758 GiB available against
+the unchanged 8 GiB minimum and refuses before PostgreSQL, Cargo or a VM starts.
+There is no new conversation result from that attempt. The separately passing
+normal Worker positive and refusal controls retain their narrower scope.
+
 ### Select mailbox progress in the node CLI
 
 On Darwin arm64, explicitly select the fixed synthetic mailbox profile with

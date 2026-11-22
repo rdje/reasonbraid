@@ -43857,19 +43857,38 @@ silently promoted.
             explicitly forbids unbounded unchanged positives without recurrence;
             read its plan, leave that conditional hold deferred under24.
         - ID: `PEER-COLLAB.4.4.9.10`
-          Status: `pending`
+          Status: `active`
+          Active owner: REASONBRAID-REPAIR-1535 after clean205fa573, normal27
+            gates0/142s/wrapper197.394s/full log/native0/actual Git/brief0/
+            untracked/empty consumed. One selected authenticated conversation.
+          State: original command prepared; actual8GiB RAM admission refuses
+            before PG/Cargo/VM spawn. Preparation child1 closes independently;
+            actual selected runtime result remains this parent.
           Owner: repo-local engineering after R1534 normal commit/brief0/clean.
           Priority: P1 post-feature product integration through shipped entry
             points after native file-owner/build dependency repair.
           Goal: read the original R1524 authenticated signed channel9 two-role
             Native conversation driver and run its one selected existing control
             with current source/ABI helper integration. Keep original server,
-            Node/CLI/public channel/input/accounting/ACK/cleanup contracts, pins
-            and cuts; no new source edit or full checkpoint implied.
+            normal Node Worker/public channel/input/accounting/ACK/cleanup
+            contracts, pinned guest CLI and cuts; no new source edit or full
+            checkpoint implied.
           Acceptance: original focused command/native receipt/full log and all
             original joins consumed; own any failure in bounded slices before
             further qualification. Fresh RAM and one own intensive job. No
             real-provider semantic-repair or historical EOF attribution.
+          - ID: `PEER-COLLAB.4.4.9.10.1`
+            Status: `done`
+            Owner: REASONBRAID-REPAIR-1535 within the same parent after actual
+              pre-spawn resource refusal; no new task-tree or dirty pivot.
+            Goal: complete exact original-test/public Cluster preparation,
+              frozen-source check and honest durable blocked resume pointer.
+            Result: full source/API/book review and exact one-case recipe ready;
+              initial8.787GiB later drops5.758GiB/floor8/pressure1, before new
+              output directory/PG/compiler/VM/test spawn. No Native verdict.
+            Acceptance: no runtime/test/instrument/review source change; normal
+              COMMIT/full native result/brief0/clean before waiting or resuming
+              parent with a fresh work unit and fresh unchanged RAM admission.
       - ID: `PEER-COLLAB.4.4.10`
         Status: `done` — REPAIR-1063; source candidate falsified, existing
           permanent response/rollback qualified, no production repair
@@ -47766,7 +47785,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.9.10` | `pending` | After R1534 normal commit/brief0/clean: original authenticated signed channel9 two-role Native conversation through shipped entry points, current native-owner integration. Historical EOF/9.3/9.8 remain separate deferred holds. |
+| 1 | `PEER-COLLAB.4.4.9.10` | `active` | R1535 preparation child1 closes at RAM admission refusal5.758GiB/floor8, no PG/compiler/VM/test spawned. After normal commit/clean recheck RAM and resume original authenticated two-role Native conversation; historical EOF/9.3/9.8 separate deferred holds. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -89171,3 +89190,18 @@ Then switch only HeldBytes to this owner, retain existing check/rewind/close/pub
 - R1534 selected unknown normal Worker Native bank active target/native-refusal-integration-r1534/unknown-worker-46gc7tfg/native session97940; fresh actual9.538GiB/floor8/pressure1/optimized Rust/j1/testthreads1/original rising90 guard. Explicit pinned artifact/assets and exact --ignored/--exact case unchanged. No runtime/test source edit or verdict before full original bank/native receipt/cleanup is consumed.
 
 - R1534 unknown-worker-46gc7tfg completed/native0/outer0, full original bank/receipt/assertions consumed. Test11.02s/build2m52s/1passed/no skip; exact actual refusal chain/root Joined/full holds/no charges/first report/accepted retirement/fresh Empty preserved. Handoff census0, original source diff empty. Current task/book/pointer/index updates only; normal COMMIT/full log/native receipt/actual Git/brief0/untracked/empty before next public-entry integration9.10.
+
+
+## Change record — PEER-COLLAB.4.4.9.10.1
+
+- Change record: 2026-11-22 | REASONBRAID-REPAIR-1535 | Prepare authenticated two-role Native verification at the RAM admission boundary
+- Behavior: Exact original real-service signed9 two-role Native conversation and public owned-PG recipe are ready. Actual RAM admission refuses before producer/build/test spawn; parent Native result remains pending. Runtime and fixture sources unchanged.
+- Limits: One selected synthetic-authority/provider Native control using production HTTP handlers and normal Node Worker APIs, sequential pinned CLI VMs and an owned PostgreSQL cluster. No rb-node executable, real paid model, semantic repair, full checkpoint or historical EOF attribution claim.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — Activate after R1534 clean205fa573/full normal27 gates0/142s/wrapper197.394s/full log/native0/actual Git/brief0/untracked/empty. Read exact R1524 record, complete conversation/NativePeer/TLS owners and accepted-answer assertions, public Cluster start/run_test_command/finish API, roadmap14/17.4 and book two-peer contract. Select exact mailbox_caller::authenticated_native::conversation::two_signed_peers_reply_once_and_stop_at_depth_before_third_native_attempt only. Keep real api_router/node_router, signed9 handshake, actual committed first reply as second input, distinct small/full65536 answers, root/depth0/1/2, conservative unknown wall accounting, ACK/quota and exact report replay; original depth barrier independent of remaining four-dimensional budget. Owned Cluster supplies DATABASE_URL/test-owner identity; require actual Native witness, no offline pool skip. Original pinned artifact/assets/profile/cuts unchanged. Initial RAM8.787GiB/pressure1; fresh8GiB before guarded j1/thread1 native job, compiler/PG/TLS/VM owned as one job. No test/runtime/instrument/review source edit planned.
+- [x] **ADDRESSED / FOCUSED CHECK** — Read complete original conversation/NativePeer/TLS/accepted-answer and public Cluster API. Prepared exact cargo test --release --locked -j1 -p reasonbraid-server --test node_channel mailbox_caller::authenticated_native::conversation::two_signed_peers_reply_once_and_stop_at_depth_before_third_native_attempt -- --ignored --exact --nocapture --test-threads=1 under canonical project_env/public Cluster/original guard. Fresh admission prints available5.757950GiB/pressure1, then refuses floor8 before output directory, PG, Cargo, VM or test process. Outer admission exit1/0.282s is not a Native test result. No runtime pass/failure/skip or teardown result exists for this unstarted job. Parent9.10 stays active; child1 closes only preparation.
+- [x] **NO REGRESSION** — git diff --exit-code -- crates scripts .doctrine/source_reviews.toml Cargo.lock has exit code0: no source/test/instrument/ABI recipe/pin/profile/cut/schema/authority change since R1532. All existing original assertions remain: first committed reply supplies second input, distinct full65536 answer, unknown wall held locally/charged centrally, root/depth0/1/2 with budget headroom, exact report replay/ACK/quota and no third VM. Canonical Cluster supplies guarded DATABASE_URL/owner identity and consumes all child groups in finally; actual new runtime and PG teardown remain pending, not inferred from R1524 or R1533/R1534.
+- [x] **LOCKSTEP** — Book marks this post-native-owner conversation refresh pending unchanged RAM admission; earlier qualified conversation and separate normal Native known/refusal keep their scopes. Parent9.10 remains active, child1 only owns completed preparation/admission refusal; same task-tree throughout. Same all reviewsR1532/guest586/worker110/consumer53, no generated Git output or broad CI/push. Normal COMMIT/full log/native receipt/actual Git/brief0/untracked/empty before quiet-window wait or fresh parent runtime work unit. No floor/guard reduction or Native result manufactured.
+
+- R1535 actual selected admission refused before spawn: available5.757950GiB/floor8/pressure1, outer1/0.282s. Initial8.786789GiB read was not permission to use a stale sample. No run directory/PG/compiler/test/VM exists. Refine same-parent ownership to completed preparation child9.10.1; preserve parent9.10 runtime pending. Concrete one-case recipe uses public Cluster start/run_test_command/finish with terminal-signal forwarding and original exact Cargo arguments; full actual Native witness/one-test result and PG stop/removal must be consumed after future admission. Finish current normal commit/brief0/clean, recheck current RAM, then request five-minute quiet window only if8GiB headroom is still unavailable.

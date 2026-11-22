@@ -2,6 +2,24 @@
 use super::*;
 
 impl MailboxCycleController {
+    // Native diagnostic aliases only, never a replacement for actual custody.
+    pub(in crate::node::mailbox) fn first_failure_arc(&self) -> Option<Arc<MailboxHostError>> {
+        self.failure.clone().or_else(|| {
+            self.hosted
+                .as_ref()
+                .and_then(|hosted| hosted.first_failure_arc())
+        })
+    }
+    pub(in crate::node::mailbox) fn finish_error_arc(&self) -> Option<Arc<MailboxHostError>> {
+        if let Some(hosted) = &self.hosted {
+            return hosted.finish_error_arc();
+        }
+        self.last_error
+            .clone()
+            .or_else(|| self.delivery.as_ref().and_then(Retained::error_arc))
+            .or_else(|| self.retirement.as_ref().and_then(Retained::error_arc))
+    }
+
     /// Current original delivery observation; Deferred is not acceptance.
     pub fn delivery_result(
         &self,

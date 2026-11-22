@@ -44,6 +44,8 @@ pub use mailbox::{
 };
 #[cfg(unix)]
 pub use mailbox::{MailboxHostOperatorSourcesPhase, PreparedMailboxHostOperatorSources};
+#[cfg(unix)]
+pub use mailbox::{MailboxWorkerController, MailboxWorkerProgress};
 use std::fmt;
 use std::path::Path;
 use std::sync::Arc;

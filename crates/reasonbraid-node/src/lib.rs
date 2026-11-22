@@ -37,6 +37,8 @@ pub use node::{
 };
 #[cfg(unix)]
 pub use node::{MailboxHostOperatorSourcesPhase, PreparedMailboxHostOperatorSources};
+#[cfg(unix)]
+pub use node::{MailboxWorkerController, MailboxWorkerProgress};
 mod channel;
 mod configuration_file;
 mod configuration_path;

@@ -43338,7 +43338,7 @@ silently promoted.
                     driver4/tick5/Native6/operator opt-in remain. Normal COMMIT/
                     full log/native result/brief0/clean before child4.
                 - ID: `PEER-COLLAB.4.4.7.3.4.2.4.4`
-                  Status: `active`
+                  Status: `done`
                   Goal: retain actual one-cycle startup/next Call/source/worker/
                     first report/delivery/retirement operations outside canceled
                     ticks; safe variable Call sequence/cleanup/unknown/unused
@@ -43406,7 +43406,7 @@ silently promoted.
                       work across Offline/canceled delivery/commit loss, never
                       reconstruct a producer from journal DATA.
                   - ID: `PEER-COLLAB.4.4.7.3.4.2.4.4.3`
-                    Status: `active`
+                    Status: `done`
                     Goal: retain actual Claim/preparation/attachment/intent
                       progression plus original never-hosted/never-returned
                       intent closure, unused accounting/delivery/retirement;
@@ -43469,7 +43469,7 @@ silently promoted.
                           all actual Original aliases only after observed native
                           success, no DATA-derived owner or additional credit.
                     - ID: `PEER-COLLAB.4.4.7.3.4.2.4.4.3.3`
-                      Status: `active`
+                      Status: `done`
                       Goal: retain durable poll/Claim progression and actual
                         cycle handoff/status/recovery across canceled ticks,
                         before normal Worker wiring5; no owner from saved rows.
@@ -43490,7 +43490,10 @@ silently promoted.
                           once handoff/duplicate input custody/reopen recovery,
                           bounded metadata cache, no producer or row-born owner.
                       - ID: `PEER-COLLAB.4.4.7.3.4.2.4.4.3.3.2`
-                        Status: `pending`
+                        Status: `done`
+                        Owner: REASONBRAID-REPAIR-1516 after clean92cc7ccd,
+                          normal27 gates0/286s/full log/actual commit/brief0/
+                          untracked/empty porcelain consumed before this unit.
                         Goal: progress retained cycle finishing and subsequent
                           original polls under durable gates; stable state/error,
                           explicit non-Original/recovery handling before Worker5.
@@ -47510,7 +47513,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.7.3.4.2.4.4.3.3.2` | `pending` | R1515 retained poll focused1/0.06s and existing public setup1/0.36s pass. Finish normal COMMIT/full log/native result/brief0/untracked/empty porcelain before repeated progression2, then Worker5/Native6/operator/full9; EOF P1 remains. |
+| 1 | `PEER-COLLAB.4.4.7.3.4.2.4.5` | `pending` | R1516 progression1/0.04s and existing poll1/0.07s pass. Finish normal COMMIT/full log/native result/brief0/untracked/empty porcelain before normal Worker5, then composed Native6/operator/full9. WORKER-FINALITY-001 and EOF P1 remain. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | P1 earlier EOF/final-current failures did not recur in the current-Main retry. Retain bounded capture; attribute any recurrence and revisit before affected multi-Call runtime qualification. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -88469,3 +88472,15 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 - **R1515-FIXTURE-SCOPE-001 / owned P2, fixed and focused-verified** — First normal commit attempt exits1/full log consumed (target/mailbox-poll-r1515/commit-r1515.log): PROJECT-SPECIFIC refuses two collected POST /v1/nodes/mailbox rows in new poll_custody fixture as unclassified writes; all other26 gates pass, SELF106s/project44s. Tools-first exact census.RB.route_registrations on that file returns one product candidate at offset2840 inside exercise; census_route_documentation.test_block_spans covers local #[cfg(test)] items only and does not infer parent module attributes. The helper inherits test-only compilation through claim/tests.rs but lacks the per-file local cfg marker already used by existing fixture run functions. Add #[cfg(test)] to exercise, prove the same detector returns zero product candidates, rerun unchanged shared-registry gate plus same selected poll on final source. No census/parser/baseline/verdict/bound change, no actual production route or paid behavior change; remain R1515 until normal commit/brief0/clean.
 
 - **R1515-FIXTURE-SCOPE-001 verified repair** — Local #[cfg(test)] now bounds exercise itself. Exact original route detector changes one product candidate to zero; python3 -B scripts/project_env.py python3 -B scripts/census_shared_registry_writes.py --check has exit code0 (82 mutating routes/all classified/23 site-global/9 identity-only/10 tables/residue0, adjudicated baseline unchanged). Source577/R1515/fmt0 pass. Same exact selected poll control on repaired source passes in poll-scope-final-njynqaum release2m31s/test1/0.06s/389 filtered, full log/receipt/native0/outer0 consumed, admission9.93GiB/6/pressure1,153 samples/max70.11%, no RAM stop. No Rust edits afterward. All production/public setup inputs and control values remain unchanged; normal COMMIT retries original hooks with log commit-r1515-retry.log before any next task.
+
+
+## Change record — PEER-COLLAB.4.4.7.3.4.2.4.4.3.3.2
+
+- Change record: 2026-11-22 | REASONBRAID-REPAIR-1516 | Progress retained mailbox cycles and subsequent durable polls
+- Behavior: Explicit retained mailbox worker controller advances one actual poll/cycle through frozen delivery and native accepted retirement. Pending operations survive canceled observers; only after observed retirement does it schedule another native poll. Native first cause and one last retired report/cause remain bounded historical DATA.
+- Limits: Focused actual HTTP/SQLite progression1 and existing one-poll1 pass, no CheckStart/hold/producer/VM in this control. Normal Worker wiring5/composed Native6/operator/full9, WORKER-FINALITY-001 and EOF P1 remain. No runtime qualification or default activation.
+- Documentation: current
+- [x] **ROOT CAUSE / DESIGN** — Read one-poll owner, actual cycle preparation/closure/hosted finish/retirement and native pending-error Arc storage, Node durable controller selection/recovery/Empty and frozen outbox, Worker tick/modes/errors and book poll/cycle/finishing sections before changes. Compose a separate explicit worker controller so one-poll first-result contract stays unchanged. One advance observes retained poll and actual cycle finish; pending HTTP/SQL/retirement remains in actual inner owners across canceled advance. Only after observed native retirement schedule a fresh actual poll; metadata/defer retries re-enter original Node gates and preserve active key, recovery/rejected input stays explicit without takeover. Share only actual held file privately across polls, check source before each native poll, never load new settings silently. Preserve real native error Arcs (diagnostics only), first observed failure and last retired report/cause DATA bounded to one record. Retry only completed native transport/cleanup/report/retirement errors, no producer replay or owner from phase/row/receipt. Focused normal API control should cover canceled Claim/first transport error/same durable key, actual never-hosted refusal and report deferral, retained HTTP/postcommit observer/accepted retirement/GC, next Empty and same-key non-admission/reopened recovery, without a VM. Native composed happy/unknown proof remains6 after normal Worker5.
+- [x] **ADDRESSED / FOCUSED CHECK** — python3 -B scripts/project_env.py cargo test --release --locked -j1 -p reasonbraid-node --lib node::mailbox::claim::tests::worker_poll_flow::worker_controller_retains_observers_retires_and_reenters_durable_poll_gates -- --exact --nocapture --test-threads=1 has exit code0: target/mailbox-progression-r1516/flow-id34_n8s release2m39s/test1/0.04s/390 filtered, full bank.log/receipt/native0/outer0 consumed. Borrowed advance loss retains original delayed Claim; native503 cause/chain stays first and next advance re-enters same durable key. Actual full body/receipt is recorded then controlled current Node state becomes Offline, forcing native preparation refusal before CheckStart/hold. Actual never-hosted closure saves known-unused0 report, original report delivery defers. Fresh Node yields cached RecoveryRequired DATA/no owner/no extra network. Actual report HTTP observer and actual postcommit retirement observer survive cancel/resume without a duplicate request; native accepted retirement occurs once, exact registry evicts and weak Original collects while controller remains alive. Next advance uses current original gates/new key for Empty, later non-admission reuses its same active key. Bounded last report/native cycle cause and first transport cause remain exact.
+- [x] **NO REGRESSION** — Directly affected existing retained_poll_keeps_actual_handoff_source_refusal_and_recovery passes on final actual built binary derived from Cargo log (regular/root-contained/same-volume, exact --list1): poll-4zn8l3mo test1/0.07s/390 filtered, full log/receipt/native0/outer0 consumed. Same one-poll first-result/pending operation, source replacement/refused actual cycle, duplicate input/first error, fresh-Node recovery and Empty behavior remain intact. Original preparation/producer/closure/report/retirement APIs unchanged; error bridges clone only existing native error Arcs within mailbox. Advance keeps the same cycle on cleanup/storage/delivery errors or deferral; no producer replay, row/phase/receipt-born owner or current permit from cache. Loopback helper local cfg(test)/original route detector0 before build, no instrument/baseline change. Source579/R1516/fmt0, workers107/R1497+50/R1455/schema20, Python/SDK/pins/profiles/protocol/paid guards/caps/cuts unchanged. Admissions9.16GiB/6 and10.15GiB/4 at pressure1,161 samples/max67.76% and4/max57.98%; one own job/j1/thread1, no RAM stop. No Rust edits after selected build, no broad matrix/VM/full9/EOF attribution or activation renewal.
+- [x] **LOCKSTEP** — Book adds explicit repeated-controller advance/error-retention usage, actual finishing before next native poll, pending observer preservation, completed-only Claim retry/same key and cycle cleanup/storage retry, metadata/defer/Empty/recovery handling, same physical source across polls, bounded first/last cause and one last retired report as DATA. Correct prior pending Claim-progression sentences while keeping normal Worker5/Native6/operator/full9 and activation pending. Parent explicit-driver/pre-host/Claim components close at focused scope; WORKER-FINALITY-001 stays open until normal Worker5. Owner/index/MEMORY select5 only after normal COMMIT/full log/native result/brief0/untracked/empty porcelain. Derive ignored book view; no generated Git outputs/cross-repo writes/deferred maintenance/push/full9. Objective/layout/standard commands/qualification unchanged; full PNT continues.

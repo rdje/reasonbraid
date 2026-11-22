@@ -5,6 +5,8 @@ use crate::{
     MailboxDeliveryProgress, MailboxHostError, MailboxWireMetadata,
 };
 use std::{future::Future, pin::Pin, sync::Arc};
+mod worker_progression;
+pub use worker_progression::{MailboxWorkerController, MailboxWorkerProgress};
 
 /// First poll observation DATA, never an Original, permission or retirement proof.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -124,7 +126,13 @@ impl Node {
         &self,
         settings: HeldMailboxWorkerConfig,
     ) -> MailboxPollController {
-        let settings = Arc::new(settings);
+        self.mailbox_poll_controller_shared(Arc::new(settings))
+    }
+
+    pub(super) fn mailbox_poll_controller_shared(
+        &self,
+        settings: Arc<HeldMailboxWorkerConfig>,
+    ) -> MailboxPollController {
         let (node, source) = (self.clone(), settings.clone());
         let pending = Box::pin(async move {
             source.check_source().map_err(MailboxHostError::Source)?;

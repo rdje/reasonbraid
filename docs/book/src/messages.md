@@ -1548,9 +1548,71 @@ retention, first error/result, fresh-Node recovery and cached Empty metadata. It
 checks the durable key before network and full body before one Receipt, with no
 producer or CheckStart. The directly affected existing public setup-constructor
 control also passes, including its separate SQL cancellation and actual alias
-release checks. Automatic repeated progression and normal `Worker::tick` wiring
-follow separately. No VM or runtime qualification is implied by this explicit
-polling component.
+release checks. The explicit repeated controller below composes subsequent
+operations. Normal `Worker::tick` wiring follows separately. No VM or runtime
+qualification is implied by this polling component.
+
+### Advance retained polls through retirement
+
+`Node::mailbox_worker_controller(settings)` composes sequential explicit mailbox
+progression while keeping each actual poll and cycle outside borrowed observers:
+
+```rust
+let settings = MailboxWorkerConfig::hold_file(
+    "target/mailbox-operator/worker.json",
+)?;
+let mut mailbox = node.mailbox_worker_controller(settings);
+match mailbox.advance().await {
+    Ok(step) => { /* Inspect the scheduling observation. */ }
+    Err(error) => { /* Inspect the native cause; retain mailbox for recovery. */ }
+}
+// Keep mailbox for the next explicit advance, including after observer loss.
+```
+
+One `advance()` observes a real poll and, if it receives an actual cycle,
+progresses that cycle through local report, frozen delivery and accepted native
+retirement. Canceling the borrowed advance leaves pending Claim, report, SQL or
+postcommit retirement operations in their same actual inner owners. No
+background task or ordinary adapter fallback is created.
+
+A report-delivery deferral returns `ReportDeferred` and retains that cycle.
+Cleanup, report-storage, delivery or retirement errors keep their native cause
+and actual owners for the next advance. That next observation resumes pending
+operations or retries only a finished original operation. Producer work and the
+first report choice do not restart. Finished Claim errors re-enter the original
+Node poll on the next advance, preserving its durable request key.
+
+After observing native retirement, `Retired` schedules a fresh actual poll for
+the next advance. This scheduling result and cached report grant no new Claim:
+the Node again checks current source, policy, state, active cycle and original
+retirement gates. The same physical worker settings owner stays held across
+polls. A changed file is never silently replaced by newly parsed settings.
+
+Disabled and Deferred observations allow a later native poll. Metadata also
+re-enters native polling: strict Empty has retired its unbound cycle, while
+non-admission and other metadata keep the original active request. Recovery data
+and rejected actual inputs stay explicit, with no takeover or fabricated
+execution owner. `RecoveryRequired` remains observable without another network
+request until an explicit new controller is selected after recovery decisions.
+
+`poll_controller()` borrows the real current poll, including its bounded native
+metadata/recovery DATA. `cycle()` and `cycle_mut()` borrow only its actual cycle.
+`progress()` is the last completed scheduling observation. `last_error()` is the
+current returned operational cause; `failure()` keeps the historical first
+native cause, including a conservative cycle refusal that later retires.
+`last_retired_report()` and `last_retired_cause()` retain at most one completed
+cycle's report and native first cause as historical DATA. They cannot recreate
+an Original, release resources or supply current execution permission.
+
+The focused real HTTP/SQLite progression control passes retained Claim
+observation/503 cause/same-key retry, actual Offline preparation refusal and
+report deferral, fresh-Node recovery DATA, retained report/postcommit observers,
+accepted retirement with weak collection, next Empty and repeated same-key
+non-admission. First causes and one retired report remain exact. The existing
+one-poll control also passes. This control starts no CheckStart, hold, producer
+or VM. Normal Worker integration, selected composed Native validation and
+operator activation remain separate tasks; construction of this explicit
+controller enables no default mailbox mode.
 
 ### Retire a completed durable controller cycle
 
@@ -2720,9 +2782,9 @@ Referenced profiles, artifacts, credentials, journal and producer stay unopened.
 Four focused parser/protected-file controls pass the exact JSON bounds,
 explicit maxima and capacities, closed-field/type/path refusals, unopened
 references and original source change/replacement/deletion/link/mode checks.
-The setup and hosted components below use these settings. Durable
-Claim progression, normal `Worker::tick` integration and operator CLI opt-in
-follow separately; these settings alone enable no automation.
+The explicit poll, progression, setup and hosted components use these settings.
+Normal `Worker::tick` integration and operator CLI opt-in follow separately;
+these settings alone enable no default mailbox mode.
 
 ### Retain actual preparation before hosted work
 
@@ -2780,9 +2842,9 @@ and hosted handoff. It also checks cleanup before the first startup poll, later
 startup refusal and setup-alias collection through actual retirement. Controlled
 acceptance DATA isolates that last lifetime check; strict HTTP delivery is covered
 by the separate finishing control. The existing startup cancellation and first-
-result regression also passes. These checks start no VM. Durable Claim
-progression and normal worker wiring remain subsequent tasks;
-these APIs alone enable no automatic mailbox loop.
+result regression also passes. These checks start no VM. Retained Claim/cycle
+progression is described above. Normal worker wiring remains subsequent work;
+these APIs alone enable no default mailbox mode.
 
 ### Close a setup refusal through its actual owner
 
@@ -2832,7 +2894,7 @@ and accepted-retirement APIs. They do not convert the report into custody.
 After the finishing method below observes native retirement, those aliases are
 released and both getters return `None`. The saved local report stays available.
 Local `Reported` is neither central acceptance nor controller retirement.
-Automatic Claim/tick progression remains pending.
+Retained Claim/cycle progression is described above; normal tick wiring remains pending.
 
 The focused real Original/SQLite control passes all three boundaries with report
 INSERT rollback, canceled SQL observation and Offline retry. It verifies the

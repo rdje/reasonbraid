@@ -2,6 +2,16 @@
 use super::*;
 
 impl MailboxHostCycleController {
+    pub(in crate::node::mailbox) fn first_failure_arc(&self) -> Option<Arc<MailboxHostError>> {
+        self.failure.clone()
+    }
+    pub(in crate::node::mailbox) fn finish_error_arc(&self) -> Option<Arc<MailboxHostError>> {
+        self.last_error
+            .clone()
+            .or_else(|| self.delivery.as_ref().and_then(Retained::error_arc))
+            .or_else(|| self.retirement.as_ref().and_then(Retained::error_arc))
+    }
+
     /// Release pending finishing futures and their locks. Original outbox and
     /// retirement intents remain for guarded retry; completed results stay exact.
     /// This is not report, root-join, credit or retirement proof.

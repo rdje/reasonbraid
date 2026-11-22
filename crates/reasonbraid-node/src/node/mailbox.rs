@@ -37,7 +37,9 @@ mod controller;
 #[cfg(unix)]
 mod poll_controller;
 #[cfg(unix)]
-pub use poll_controller::{MailboxPollController, MailboxPollProgress};
+pub use poll_controller::{
+    MailboxPollController, MailboxPollProgress, MailboxWorkerController, MailboxWorkerProgress,
+};
 #[cfg(unix)]
 mod prehost_controller;
 pub use claim::{MailboxClaimError, MailboxClaimProgress};

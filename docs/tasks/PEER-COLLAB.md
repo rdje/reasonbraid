@@ -42691,7 +42691,7 @@ silently promoted.
         - ID: `PEER-COLLAB.4.4.7.3`
           Status: `active`
           Owner: repo-local engineering; R1487 recovery after cleand225714a,
-            normal27 hooks0/189s/full log/brief0/untracked. Coherent9/8 closes in R1493; automatic Node wiring4 remains.
+            normal27 hooks0/189s/full log/brief0/untracked. Coherent9/8 closes in R1493; Node wiring4/operator7.4 has focused evidence through R1521; separate parent closure precedes conversation8/full9.
           Children: bound signed-handshake protocol1, coherent9/8 window2,
             gated authenticated mailbox route/publication3, retained Node wiring4.
           - ID: `PEER-COLLAB.4.4.7.3.1`
@@ -43228,8 +43228,10 @@ silently promoted.
                   bounded routing through the same retained cycle driver;
                   focused normal tick cancellation/report/retirement passes.
                   R1519 selected composed Native6 known/unknown passes; full9
-                  and EOF qualification remain. Protected operator startup is
-                  still owned by7.4; this parent stays active until that boundary.
+                  and EOF qualification remain. R1520/R1521 protected CLI selection
+                  and focused signed8/9 controls complete operator7.4. This original
+                  integration task retains active status until its own closing
+                  acceptance record/commit; full9 remains separate.
                 Impact: originally blocked safe variable-length integration;
                   existing explicit Call/terminal APIs retain their stated scope.
                 Reproduce: inspect actual receive_call (reads next framed payload
@@ -43555,7 +43557,7 @@ silently promoted.
             after writer/publication preparation; current mailbox entry remains
             explicit until actual prerequisites and version guards are complete.
         - ID: `PEER-COLLAB.4.4.7.4`
-          Status: `active`
+          Status: `done`
           Children: protected explicit CLI selection/retained handoff1;
             focused previous8 waiting/drain/current-version controls2.
           - ID: `PEER-COLLAB.4.4.7.4.1`
@@ -43572,7 +43574,10 @@ silently promoted.
               directly affected existing GuestTask selection and exact source
               premise review. No real enrollment/deployment/default activation.
           - ID: `PEER-COLLAB.4.4.7.4.2`
-            Status: `pending`
+            Status: `done`
+            Owner: REASONBRAID-REPAIR-1521 after clean088b2572/R1520,
+              normal27 gates0/274s/full log/native receipt0/actual commit/
+              brief0/untracked/empty porcelain consumed before this unit.
             Goal: focused previous8 messages waiting/drain compatibility and
               current9 mailbox opt-in refusal/version controls, no downgrade or
               new fields/commands to frozen8. Operator/full qualification stays9.
@@ -47593,7 +47598,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.7.4.2` | `pending` | R1520 protected CLI6/task startup5/actual task CLI refusal1 pass; finish normal COMMIT/full log/native result/brief0/untracked/empty porcelain before previous8 waiting/drain/current9 controls, then authenticated conversation8/full9. EOF P1 remains. |
+| 1 | `PEER-COLLAB.4.4.7.3.4.2.4` | `active` | R1521 compatibility7.4.2 closes after normal COMMIT/brief0/clean. Original worker integration requires its separate closing acceptance/commit before ancestor7 closure and authenticated conversation8/full9. No further implementation is inferred missing; EOF P1 remains. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | P1 earlier EOF/final-current failures did not recur in the current-Main retry. Retain bounded capture; attribute any recurrence and revisit before affected multi-Call runtime qualification. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -88677,3 +88682,24 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 ### R1520-BOOK-LINK-001 — invalid intra-book navigation
 
 - Status: closed P3 after correcting the authored navigation link; normal commit retry still required. First normal commit native1 (commit-r1520.log/receipt, full consumed) passes26 of27 groups including SELF-TEST107s, then original BOOK-LINKS refuses repo-root href resolved relative to messages.md. Use sibling messages.md#prepare-explicit-mailbox-worker-settings, preserving portable prose path rules and original checker. Focused original link checker has native exit0; regenerate review and retry normal hooks. No Rust change or product-test rerun required.
+
+
+## Change record — PEER-COLLAB.4.4.7.4.2
+
+- Change record: 2026-11-22 | REASONBRAID-REPAIR-1521 | Preserve waiting mail and original version8 receipts across the channel window
+- Behavior: Actual signed8 ordinary poll/event/ACK/heartbeat leaves full role mail readable/unacknowledged. Current client refuses mailbox capture on signed8 and forged9 body returns401 before mailbox/audit effects. Actual signed9 upgrade recognizes original event; resend keeps8/id/operation/payload and stores one event. Current9 capture alone creates no mailbox command/hold/claim. No production wire/schema/default changes.
+- Limits: Final selected owned PG case1/0.55s and directly related unchanged frozen8 window1/0.40s pass. No prior installed8 executable, independent-node old-journal/rollback, producer/VM or full9 qualification claim. Full role input remains waiting; positive9 capture is provenance only. Authenticated synthetic conversation8 follows; EOF P1/deferred qualification remain.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — After clean088b2572 reviewed operator7.4 contracts, ADR036 strict core/window, accepted mailbox design Channel and node journal, exact frozen8 response assertion/hand-written full window control, actual certificate handshake/lease protocol capture/current9 mailbox preparation and HTTP guard, public role message APIs and owned PG runner. Add one public integration case under existing mailbox_caller helpers: create/send role mail, actual signed8 lease/raw version8 ordinary poll/event/ACK/heartbeat, refuse client capture and forged body9 on signed8 before mailbox domain effects, upgrade through actual signed9 handshake, preserve original version8 event identity/payload/version under renewed lease and no duplicate event, retain waiting message/zero mailbox commands/holds. Positive9 capture is channel provenance only, no policy/producer grant. Ordinary synthetic fixture command contains no mailbox body/admission. Run this selected case and unchanged frozen8 compatibility case only through existing owned PG lifecycle, single-worker RAM guard. No service/instrument/pin/schema change or broad compatibility matrix.
+- [x] **ADDRESSED / FOCUSED CHECK** — cargo test --release --locked -j1 -p reasonbraid-server --test node_channel mailbox_caller::mailbox_versions::signed8_keeps_mail_waiting_while_original_receipts_drain_across_signed9_upgrade -- --exact --nocapture --test-threads=1 has exit code0 through original scripts/run_pg_tests.py Cluster lifecycle/project_env/run_guarded, target/mailbox-versions-r1521/signed-final-3brhttmr: release37.53s/test1/0.55s/64 filtered, full bank/receipt/native0/outer0 consumed. Actual public role send/read and certificate-backed signed8 lease; strict frozen8 ordinary replies/one exact payload/no mailbox text, original ready event and inbox ACK/heartbeat, client RequiresChannel9 and forged9 body401 with unchanged audit/zero mailbox commands/allocations/claim receipts. Real signed9 rehandshake has no replay and recognizes original event; same saved8 id/operation/payload/version redelivers into one stored event. Current9 capture records actual protocol only, no send/admission; full CRLF/multibyte body stays manually readable and NULL acknowledged_at in DB. PG run-4l_01k8m actually stopped/removed; no skipped absent-DB test or provider/VM.
+- [x] **NO REGRESSION** — cargo test --release --locked -j1 -p reasonbraid-server --test node_channel the_channel_serves_one_version_back -- --exact --nocapture --test-threads=1 has exit code0 in initial signed-window-su2aeoxw: release3m41s/test1/0.40s/64 filtered. Unchanged frozen8 schema source/exact vocabulary covers handshake/poll/event/ACK/heartbeat/rotation, extension bounds/supported range/out-of-window refusal. Initial new case also1/0.39s/native0; full combined bank/receipt/native0/outer0 and PG run-gv_xe02n actual stop/removal consumed. Final build changes only the new case absence oracle, no original control/runtime/source edit. Fresh initial8.57GiB/floor6/pressure1,224 samples/max73.23%; final8.73/6/pressure1,43/max67.32%, j1/thread1/one intensive job/no RAM stop. No Rust edits after final build. Node source583/R1520/workers107/R1497+50/R1455/schema20/SDK/Python/instruments/pins/protocol constants unchanged, four warnings remain deferred9.5. No broad matrix/full9 or historical G8 renewal.
+- [x] **LOCKSTEP** — Correct book current9/8 contract from future-only wording, distinguish signed lease from body version, waiting role mail versus ordinary inbox ACK, original8 receipt resend under renewed9 lease, illustrative old poll and explicit CLI link. Describe focused selected evidence without installed-old-binary/independent-journal/rollback/producer qualification. Close operator7.4 at selected implementation/focused scope. Original worker integration7.3.4.2.4 remains active for its own closing acceptance/commit before ancestor7/conversation8/full9/EOF gates. Owner/index/MEMORY point to that required closure only after normal COMMIT/full log/native receipt/actual Git/brief0/untracked/empty porcelain. Derive ignored view; qualification snapshot/README objective/layout/standard commands unchanged. No generated Git artifact/other-repo write/push/deferred cleanup; full PNT continues.
+
+### R1521-ASSERT-001 — escaped-body absence oracle
+
+- Status: closed P3 after final signed-final-3brhttmr1/0.55s/native0/outer0. Review found raw BODY includes CRLF, so serialized-JSON search for unescaped text cannot establish absence. After actual first compile/test/teardown completed, replace with exact ordinary payload equality and escaping-independent text prefix; retain frozen8 vocabulary/count/manual-read/DB assertions. Final selected case passes repaired oracle, no Rust edits during build and no production defect inferred.
+
+### R1521-CLOSURE-001 — distinct original integration acceptance boundary
+
+- Status: closed P3 in current compatibility slice by restoring the separate original worker task/ancestors active; its owned closing record/commit is next after this slice commits. First normal commit native1 (commit-r1521.log/receipt, full consumed): TASK-ACCEPTANCE36s and PROJECT-SPECIFIC139s reject closing original7.3.4.2.4 without its own deepest newly closed acceptance/change record. Read original build_change_views/leaf selection: deepest closed task owns the record even when logically a parent. Preserve normal instruments/labels; close only current compatibility7.4.2 and its operator parent here. Existing runtime checks remain passing; no Rust edit/retest required. Focused acceptance/derivation and normal retry remain before next unit.

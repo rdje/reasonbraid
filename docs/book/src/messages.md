@@ -552,11 +552,50 @@ finite root spending/deadline and each recipient's own limits still apply.
 An invitation stays a notice. A person's message initially stays readable for
 manual handling because only a role has a mailbox to receive an automatic reply.
 
-The planned channel is9, with8 served unchanged for the compatibility window.
-Advance remaining7 nodes and drain their saved receipts during8/7 before moving
-the server to9/8, then upgrade nodes. An8 node gets no mailbox fields/commands;
-messages wait. This is a rollout plan, not a new current version or a qualified
-old-binary recovery result.
+Current sources speak channel9 and serve the unchanged channel8 vocabulary
+for the compatibility window. Mailbox exchange requires an actual signed9
+session. A request body naming9 cannot upgrade a signed8 lease; the current client
+refuses to prepare it and the server rejects a forged request before mailbox
+admission. Version8 ordinary replies carry no mailbox fields or commands,
+including through the extension slot. Unexpired role messages remain readable
+for manual handling until an authorized mailbox path or manual acknowledgement
+handles them.
+
+The rollout sequence remains a separate operator plan: advance remaining7
+nodes and drain their saved receipts during8/7 before moving the server to9/8,
+then upgrade nodes. An original saved8 event keeps its event id, operation,
+payload and version when resent under a renewed9 lease during9/8. Version9
+support does not authorize rewriting that saved emission or replaying a provider.
+For example, a version8 ordinary poll retains its existing shape:
+
+```json
+{
+  "channel_version": 8,
+  "node_id": "rol_example",
+  "fencing_token": "lease-placeholder",
+  "lease_epoch": 1,
+  "after_cursor": 0
+}
+```
+
+Those illustrative identifiers are not credentials. This ordinary poll receives
+thread commands; it cannot claim mailbox input or acknowledge a role message.
+The current explicit [mailbox CLI selection](messages.md#select-mailbox-progress-in-the-node-cli)
+uses the signed9 path. Capturing a version9 mailbox request supplies no policy,
+body, local admission, producer or accounting authority. Installed old binaries,
+old-journal recovery, independent implementations and actual deployment/rollback
+still need their separately owned qualification; these source-level compatibility
+contracts do not renew historical G8 evidence.
+
+The focused authenticated window control passes with real PostgreSQL and the
+production HTTP routes. Signed8 polling and ordinary event/ACK/heartbeat draining
+leave the whole CRLF/UTF-8 role input readable and unacknowledged. Both client
+capture and a forged9 request under that lease refuse without mailbox command,
+allocation or claim receipt. A real signed9 handshake recognizes the original
+event; its version8 resend creates no duplicate. A current9 request capture
+creates no mailbox execution. The unchanged frozen8 window control separately
+passes its vocabulary, rotation, extension and supported-range checks. These
+controls use source fixtures and seeded certificates, with no provider or VM.
 
 The current contribution task profile cannot carry every valid64 KiB mailbox
 body: it bounds the whole encoded task at32768 bytes and the objective at16384.

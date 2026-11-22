@@ -5,6 +5,9 @@ use reasonbraid_core::{AgentRoleId, NodeId, TenantId};
 use reasonbraid_server::{MailboxCallerError, MailboxCallerRoute};
 use std::collections::BTreeSet;
 
+#[path = "mailbox_caller/mailbox_versions.rs"]
+mod mailbox_versions;
+
 async fn enroll(client: &reqwest::Client, server: &TestServer, body: Value) -> Value {
     let response = client
         .post(format!("{}/v1/enrollments", server.base_url()))

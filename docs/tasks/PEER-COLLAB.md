@@ -43084,7 +43084,7 @@ silently promoted.
                         positional913/fmt0; see R1501 record and exact limits.
                       Commit: REASONBRAID-REPAIR-1501, normal hooks required.
               - ID: `PEER-COLLAB.4.4.7.3.4.2.3`
-                Status: `active`
+                Status: `done`
                 Goal: retire a completed cycle only from actual fixed accepted
                   report plus consumed original native cleanup, preserving
                   first outcome, unknown holds and recovery requirements.
@@ -43119,7 +43119,7 @@ silently promoted.
                     See R1502 record for controlled-acceptance/retained-alias limits.
                   Commit: REASONBRAID-REPAIR-1502, normal hooks required.
                 - ID: `PEER-COLLAB.4.4.7.3.4.2.3.2`
-                  Status: `active`
+                  Status: `done`
                   Goal: finish actual live-original retirement and reconcile
                     canceled/uncertain durable commit without new producer/Claim
                     authority or custody reconstruction; selected actual Native
@@ -43186,11 +43186,32 @@ silently promoted.
                       unused settlement/root/hold stays unchanged; Native3 next
                       only after current normal COMMIT/full log/brief0/clean.
                   - ID: `PEER-COLLAB.4.4.7.3.4.2.3.2.3`
-                    Status: `pending`
+                    Status: `done`
                     Goal: selected actual Native retained Calls/known and unknown
                       first reports through original report acceptance and final
                       live retirement; exact retry/holds/joins/once effects and
                       no custody reconstruction before normal worker integration.
+                    Owner: REASONBRAID-REPAIR-1505 before source, after clean
+                      50e4e8cc/R1504 normal27 gates0/278s/full log/native0,
+                      brief0/untracked/empty porcelain consumed.
+                    Plan: extend the two selected real retained report-controller
+                      Native cases with durable controller Claim before receive,
+                      exact original report delivery through strict loopback HTTP,
+                      canceled exchange/acceptance SQL rollback/retry and first
+                      acceptance, then actual joined-host terminal/live retirement.
+                      Preserve first source/worker/report results, unknown holds
+                      versus known once accounting, cut/maxima/one VM/two sources;
+                      actual commit-loss reconciliation, replay/reopen no owner.
+                    Check: build once j1/6GiB, exact selected Native pair serial
+                      under unchanged8GiB admission/guard; no broad matrix/full9.
+                    Limits: synthetic pinned TLS/loopback acceptance, no signed
+                      production server/central reply/ACK/paid traffic or EOF P1
+                      attribution; normal worker4/operator/conversation later.
+                    Result: R1505 Native pair2/27.03s passes exact strict
+                      outbox/first receipt/joined retirement/commit loss/weak
+                      collection/replay, known once versus unknown full holds.
+                      Worker4 only after normal COMMIT/full log/native result/
+                      brief0/untracked/empty porcelain; full9/EOF P1 remain.
               - ID: `PEER-COLLAB.4.4.7.3.4.2.4`
                 Status: `pending`
                 Goal: integrate retained controller through normal worker loop
@@ -47201,7 +47222,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.7.3.4.2.3.2.3` | `pending` | Actual accepted Native known/unknown retirement after R1504 normal COMMIT/full log/native result/brief0/clean. Closed hold/no-hold1/0.18s and host pair2/0.54s pass; normal worker/operator/conversation/full9 and current/older EOF P1 remain. |
+| 1 | `PEER-COLLAB.4.4.7.3.4.2.4` | `pending` | Normal retained controller worker-loop integration after R1505 normal COMMIT/full log/native result/brief0/clean. Actual Native accepted known/unknown pair2/27.03s passes; operator/conversation/full9 and current/older EOF P1 remain. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | P1 earlier EOF/final-current failures did not recur in the current-Main retry. Retain bounded capture; attribute any recurrence and revisit before affected multi-Call runtime qualification. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -87999,3 +88020,16 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 - [x] **NO REGRESSION / FOCUSED CHECKS** — Canonical python3 -B scripts/project_env.py cargo test --release --locked -j1 -p reasonbraid-node --lib node::mailbox::closure::tests::controller_terminal_closed:: -- --nocapture --test-threads=1 has exit code 0: target/mailbox-controller-closed-r1504/closed-na7bfvv0 full bank.log/native receipt/outer0 consumed; release2m41s/test1/0.18s/374 filtered. Actual normal durable poll/HTTP receipt, hold/no-hold variants, genuine first closure/host absence, preparation closed, foreign runtime/missing acceptance refuses with no pending queue before acceptance. Controlled acceptance DATA then Offline SQL INSERT abort and blocked canceled writer preserve active row/no marker; actual post-commit pause proves retired durable row with original still in registry, dropped observer leaves no job, next Offline poll reconciles and returns Deferred/no Claim. Exact aliases removed, client closure retains actual Original until drop then weak upgrade fails; reopened and existing Node old Claim produce matching RecoveryRequired/no owner. First event/time immutable, cached missing-marker/restored-row control refuses Incomplete without INSERT, exact fixture restoration preserves first marker, later active cycle unchanged. First report/acceptance/full optional hold/root exactly equal, prepared case stays1 admission/0 slots/0 held/0 charge/one original unused settlement, no-hold stays no root/hold/settlement; exactly2+reserve HTTP operations and reserve CheckStart. Actual first selected compile passes, no source change after that build.
 - [x] **NO REGRESSION / HOSTED CONTRACT** — Derive regular root-contained same-volume binary from current Cargo log, --list selects exactly2 existing original_controller_ tests. Guarded selected pair at target/mailbox-controller-closed-r1504/host-9ps5fj4p has exit code 0, full bank.log/receipt/native0 consumed:2/0.54s/373 filtered. Missing-profile and explicit-close variants preserve actual joined-root/first unknown/acceptance refusals, SQL abort/cancellation, commit loss/Offline poll, weak collection/read-only missing-marker refusal/immutable replay/newer cycle, unchanged unknown holds/cut/first startup result/CheckStart/zero settlements. Rust admission7.52GiB/6GiB floor, built host7.72GiB/4GiB floor, pressure1/j1/thread1/no RAM stop. Source556/R1504, positional913 and fmt exit0; worker107/R1497+consumer50/R1455 unchanged. No Native or signed service qualification/P1 cause attribution.
 - [x] **LOCKSTEP / NEXT BOUNDARY** — Book adds actual closed-handle retirement example, no-host proof versus zero-usage DATA, unchanged unused accounting, client-handle lifetime, commit-loss/read-only replay/reopen limits; journal schema20 description includes actual closed path. Owner/index/MEM point to pending Native3; derive ignored book review. Eight changed Rust inputs/two new, no removals, schema/instrument/SDK/pin/protocol/paid/cut change. Current normal COMMIT/full log/native result/brief0/untracked/empty porcelain precedes Native3. No full9, push, cross-repo write or unrelated deferred maintenance; PNT continues.
+
+
+## Change record — PEER-COLLAB.4.4.7.3.4.2.3.2.3
+
+- Change record: 2026-11-22 | REASONBRAID-REPAIR-1505 | Integrate actual retained Native reports with accepted controller retirement
+- Behavior: Selected real retained two-Call known/unknown controls compose actual durable Claim, strict report delivery, fixed first acceptance and actual joined-host durable/live retirement. Canceled HTTP/receipt SQL failure retry exactly, commit loss reconciles before Claim, and replay/reopen grants no new custody. Production APIs/guards/profiles unchanged.
+- Limits: Owned after clean50e4e8cc/R1504 normal27 gates0/278s/full log/native0/brief0/untracked/empty porcelain. Synthetic pinned Native/TLS plus loopback metadata, no paid traffic/signed central reply/ACK/full9 or current/older EOF P1 attribution.
+- Documentation: current
+- [x] **ROOT CAUSE / DESIGN** — Current focused actual Native retained controller cases stop after local first report/root joins; retirement controls use acceptance fixture DATA separately. Compose those actual retained known/unknown source/worker/report owners with a real durable controller Claim and strict original outbox HTTP acceptance, preserving all original once/cut/hold/maxima checks. Require missing-acceptance refusal first, actual canceled HTTP/receipt-insert failure/no saved acceptance, same first wire operation/receipt retry, then original joined-host retirement and actual observer loss/reconciliation/alias collection/reopen recovery DATA. Read current Native fixture/ordered controllers/composed startup/outbox, production report-delivery and retirement interfaces, owning roadmap and book before source. New test helpers only; no producer, policy guard or native profile change. All unfinished work belongs to this sole writer.
+- [x] **OWNED COMPILE CORRECTION** — Initial selected compile at target/mailbox-controller-accepted-r1505/build-1ah9docz exits101/outer1, full log/native receipt consumed. E0382: startup has consumed control.intent, so borrowing entire partially moved fixture is invalid. New test Acceptance borrows only remaining Node/foreign/writer/fixture/outbox fields; no Clone/new intent/production API. Build admitted9.46GiB/6GiB floor/pressure1, no RAM stop. Correct the fixture and rerun the selected build; no runtime pass inferred.
+- [x] **ADDRESSED** — Extend only two existing retained report-controller Native cases, preserving compact input/full65536 answer/pinned profile/one VM/two sources/original finite cuts/maxima. Prepare managed Claim before actual HTTP receive; drop only extra fixture original alias. Borrow remaining Acceptance fields after startup consumes actual intent. Outbox helper cancels actual strict HTTP, aborts receipt INSERT, checks no acceptance, Offline deferral and same operation/first receipt retry. Actual joined-host retirement refuses foreign/missing acceptance, then real commit pause/canceled observer/Offline poll reconcile exact aliases, collection/replay/new cycle/reopen. No production source/schema20/profile/SDK/pin/Python/instrument/paid/cut change.
+- [x] **NO REGRESSION / EXACT FOCUSED NATIVE** — Canonical python3 -B scripts/project_env.py cargo test --release --locked -j1 -p reasonbraid-node --lib node::mailbox::preparation::tests::mailbox_native_ready::source::ordered_controller::original_mailbox_report_controller_ --no-run has exit code 0: target/mailbox-controller-accepted-r1505/build-fixed-2292be9r full bank.log/receipt/native0/outer0 consumed, release3m03s. Derive actual regular root-contained same-volume binary from Cargo log; --list selects exactly2 intended tests. Under explicit unchanged pinned artifact/assets, python3 -B scripts/project_env.py target/cargo-build/release/deps/reasonbraid_node-0fcce8a54120e9b0 node::mailbox::preparation::tests::mailbox_native_ready::source::ordered_controller::original_mailbox_report_controller_ --ignored --nocapture --test-threads=1 has exit code 0: native-pair-w12s2qki full bank.log/receipt/native0/outer0 consumed,2 passed/27.03s/373 filtered. Actual source0/source0/full65536 final answer/worker0/root joins, retained SQL/after-read/held-TLS observers and first report retries pass. Each sends exactly3 equivalent first report operations across canceled HTTP/receipt SQL abort/success; first server acceptance time/event/command/epoch7/state preserved. Offline pending defers, retry delivers, cached receipt requires no network. Foreign/missing acceptance refuses retirement. Real post-commit cancellation and next Offline poll evict exact aliases before any new Claim; weak original fails while actual closed controllers remain, exact first marker read-only Existing replay leaves newer cycle unchanged. Existing/reopened old-bound Claim yields RecoveryRequired/no owner. First report/receipt/attempt/full hold/root/maxima/cut/cached startup pointer/source+worker results unchanged; known one settlement/aggregate2/2/2/None versus unknown usageNone/full holds/slot1/no settlement. Original cleanup/one VM/two providers pass. Final build9.61GiB/6GiB, Native8.66GiB/8GiB, pressure1/j1/thread1/rising90/no RAM stop. Initial compile failure retains its correction scope; later passes do not attribute current/older EOF P1.
+- [x] **LOCKSTEP / NEXT BOUNDARY** — Book connects explicit delivery to actual retirement and selected Native HTTP/receipt retry/commit loss/collection/replay/unchanged accounting with synthetic loopback limits. Worker/operator/signed central conversation/full9 remain. Guest558/R1505 covers three changed Rust fixtures/two new helpers; workers107/R1497+50/R1455 unchanged, no removal. Format check performed; normal hooks retain mandatory source/instrument checks. Own closing-doc check catches substring anchor matching own leaf indentation: new R1505 plan was at prior leaf tail while canonical R1505 change record/frontier owned work. Restore correct leaf indentation/placement/status using exact line anchors; failed closing assertions wrote nothing. Earlier independent book derivation consumed0, regenerate corrected final docs. No other writer or previous-unit changes inferred. Terminal parents done within focused implementation scope, index/MEM pending worker4. Normal COMMIT/full log/native result/brief0/untracked/empty porcelain before next unit. No unrelated deferred maintenance/cross-repo write/full9/push. EOF P1 and four warnings remain owned before affected qualification; PNT continues.

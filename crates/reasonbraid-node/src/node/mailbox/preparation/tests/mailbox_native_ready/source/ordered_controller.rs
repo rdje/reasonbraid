@@ -1,6 +1,7 @@
 //! New composed Ready owner, using existing original source/terminal proof APIs.
 use super::*;
 use sha2::Digest;
+mod accepted_cycle;
 mod dispatch;
 mod worker_custody;
 
@@ -129,7 +130,7 @@ pub(in super::super) async fn run(mut control: composed_start::Context, case: Ex
         .node
         .mailbox_host_startup_controller(control.intent, &control.profile)
         .unwrap();
-    startup.start().await.unwrap();
+    let first_start = startup.start().await.unwrap() as *const _ as usize;
     remaining("startup Ready", cut);
     let maximum = HostBudgetLimits::new(
         reasonbraid_core::BudgetDimensions {
@@ -455,6 +456,31 @@ pub(in super::super) async fn run(mut control: composed_start::Context, case: Ex
             .count(),
         2
     );
+    if case.accepted_retirement() {
+        accepted_cycle::run(
+            accepted_cycle::Acceptance {
+                node: &control.node,
+                foreign: &control.foreign,
+                writer: &control.writer,
+                fixture: &control.fixture,
+                outbox: &control.outbox,
+            },
+            &host,
+            &saved,
+            unknown_report,
+        )
+        .await;
+        assert_eq!(
+            startup.start().await.unwrap() as *const _ as usize,
+            first_start
+        );
+        assert!(calls[1].worker_result().unwrap().is_ok());
+        assert!(calls
+            .iter()
+            .all(|call| call.source_result().unwrap().is_ok()));
+        assert_eq!(host.monotonic_deadline(), cut);
+        assert_eq!(sqlx::query_as::<_,(String,i64,i64,i64,i64,i64,i64)>("SELECT call_id,calls,input_tokens,output_tokens,wall_clock_seconds,request_bytes,response_bytes FROM mailbox_host_call_holds ORDER BY call_id").fetch_all(&control.writer).await.unwrap(), maxima);
+    }
     control.writer.close().await;
     println!("retained Call controller witness: two distinct actual SDK Calls with finite original maxima, canceled SQL observers resume without repeated allocation/factory; source Ready needs separate guarded Dispatch, original source0/source0/full65536 answer/worker0/root joins, aggregate once accounting and Offline first-result replay; synthetic pinned fixture only");
 }

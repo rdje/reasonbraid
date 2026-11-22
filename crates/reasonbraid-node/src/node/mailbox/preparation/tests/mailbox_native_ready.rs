@@ -100,6 +100,12 @@ enum ExecutionCase {
     CompletedSessionEpochChanged,
 }
 impl ExecutionCase {
+    fn accepted_retirement(self) -> bool {
+        matches!(
+            self,
+            Self::KnownReportOrderedReportController | Self::KnownReportOrderedUnknownController
+        )
+    }
     fn known_report(self) -> bool {
         matches!(
             self,
@@ -853,6 +859,21 @@ async fn run_case_with_start(
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let url = format!("http://{}", listener.local_addr().unwrap());
     let node = open(&fixture.join("node.db"), &url, id).await;
+    if execution.is_some_and(ExecutionCase::accepted_retirement) {
+        node.journal()
+            .prepare_mailbox_controller_claim(
+                key,
+                &crate::MailboxClaimContext {
+                    tenant_id: tenant,
+                    recipient_role: role,
+                    node_id: id.to_string(),
+                    lease_epoch: 7,
+                },
+                server_now(),
+            )
+            .await
+            .unwrap();
+    }
     let reader = Journal::open_readonly(fixture.join("node.db"))
         .await
         .unwrap();
@@ -880,7 +901,11 @@ async fn run_case_with_start(
             assert_eq!(request.as_parts().lease_epoch,7);
             let value = match request.as_parts().operation {
                 MailboxWireOperation::Claim{request_id} => { assert_eq!(request_id,key);
-                    assert!(controller.mailbox_claim(request_id).await.unwrap().is_some()); frame },
+                    assert!(controller.mailbox_claim(request_id).await.unwrap().is_some());
+                    if execution.is_some_and(ExecutionCase::accepted_retirement) {
+                        assert_eq!(controller.mailbox_controller_claim().await.unwrap().unwrap().request_id, request_id);
+                    }
+                    frame },
                 MailboxWireOperation::Receipt{command_id} => { assert_eq!(command_id,command);
                     assert!(controller.mailbox_command(command_id).await.unwrap().is_some());
                     json!({"channel_version":9,"result":{"kind":"received","command_id":command_id,
@@ -1009,6 +1034,11 @@ async fn run_case_with_start(
             None
         };
         if composed {
+            // All physical custody stays in the actual retained host/controllers.
+            // Let exact retirement collect the original after registry eviction.
+            if execution.is_some_and(ExecutionCase::accepted_retirement) {
+                drop(original);
+            }
             let writer = sqlx::sqlite::SqlitePoolOptions::new()
                 .max_connections(1)
                 .connect_with(

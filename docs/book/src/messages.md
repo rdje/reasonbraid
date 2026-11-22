@@ -1573,16 +1573,27 @@ retirement from the same actual retained closed original even while Offline.
 Opening its journal in a new Node supplies only recovery DATA, with no restored
 closed handle or execution owner.
 
-Actual Native acceptance integration remains the next owned slice before normal
-worker automation. Saved history never reconstructs native custody. Full
-window/older-binary and runtime qualification remain separate.
+Retained Native Call controllers use the same explicit delivery and retirement
+entry points after their first report and actual root joins:
+
+```rust
+node.deliver_mailbox_report(command_id).await?;
+// The exact first acceptance must be durably recorded before this succeeds.
+node.retire_mailbox_controller(&host).await?;
+```
+
+A deferred delivery leaves the cycle active. Acceptance records transport history;
+retirement still requires the actual joined host. Normal worker automation,
+signed production service integration and full window/older-binary/runtime
+qualification remain separate. Saved history never reconstructs native custody.
 
 The focused original-host storage control passes missing-profile and explicitly
 closed startup variants, all readiness/acceptance refusals, SQLite abort and
 cancellation, immutable replay and next-cycle preservation with unknown root
 holds intact. Acceptance is controlled fixture DATA here; no Call or Native
 producer starts. The directly affected Empty/reopen and schema20 health controls
-also pass. Actual Native acceptance remains separately owned.
+also pass. These storage controls use fixture acceptance DATA; the selected
+retained Native controls compose the actual outbox exchange as described below.
 
 The focused retirement pair also passes actual commit-before-eviction observer
 loss and next Offline poll reconciliation. The old Original is collected without
@@ -1595,7 +1606,26 @@ poll/cancel/reopen control passes as well. These use controlled acceptance DATA;
 the never-hosted path also has focused hold/no-hold controls for actual poll,
 SQLite abort/cancellation, commit-loss reconciliation, unchanged unused accounting,
 read-only lost-marker refusal and collection after client-handle drop. Acceptance
-remains controlled fixture DATA; actual Native acceptance integration is next.
+remains controlled fixture DATA for those storage cases.
+
+Two focused retained known/unknown two-Call Native controls pass. They connect their first
+local report to strict loopback report delivery and actual host retirement. They
+keep the original source/worker/root joins and full final answer, then exercise a
+canceled HTTP observer, an acceptance INSERT failure, Offline deferral and a
+same-event retry. The first server acceptance instant survives both failed local
+observations. Retirement first refuses missing acceptance, then its actual
+commit-before-eviction observer loss is reconciled by the next Offline poll.
+Exact aliases disappear; closed controllers remain usable for historical replay,
+with no strong reference preventing Original collection. A newer active cycle
+is unchanged, and reopening the old bound request yields recovery DATA only.
+
+Delivery and retirement leave the first report, attempt, full hold, root ledger,
+Call maxima, cut and producer results unchanged. Known completion retains its
+one settlement; a first unknown retains full holds and no settlement. Each case
+uses one actual VM and two synthetic provider sources. This is focused Native
+composition with loopback acceptance metadata; it does not qualify a signed
+central server, central reply/ACK, normal worker automation or the separately
+owned runtime incidents.
 
 ### Prepare an actual retained original
 
@@ -2592,7 +2622,9 @@ closed historical worker success cannot become new known completion; use the
 conservative operation. A later known-report operation replays a first unknown
 unchanged. Startup/source/worker controllers retain their own first producer
 errors, separately from retryable report storage and explicit-close failures.
-Normal worker automation and terminal retirement remain separate integration.
+The selected retained controller path also composes actual strict outbox
+acceptance and [terminal retirement](#retire-a-completed-durable-controller-cycle).
+Normal worker automation remains separate integration.
 
 Focused controls pass failed-profile and explicitly closed startup variants,
 unknown-report INSERT rollback, canceled SQLite retry, explicit writer/root

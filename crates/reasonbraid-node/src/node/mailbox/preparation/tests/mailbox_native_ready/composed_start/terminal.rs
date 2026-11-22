@@ -1,5 +1,6 @@
 //! Actual composed startup/completion/outbox controls; the service is loopback.
 use super::*;
+mod retirement_outbox;
 use crate::{
     MailboxReportAcceptanceState, MailboxReportDeliveryError, MailboxReportDeliveryProgress,
     MailboxReportDisposition,

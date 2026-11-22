@@ -45,6 +45,7 @@ mod identity;
 mod journal;
 mod mailbox_policy;
 mod mailbox_wire;
+mod mailbox_worker_config;
 mod node;
 mod report_text;
 mod request_input;
@@ -71,6 +72,9 @@ pub use mailbox_wire::{
     MailboxWireRequestParts, MAX_MAILBOX_WIRE_METADATA_JSON_BYTES,
     MAX_MAILBOX_WIRE_ORIGINAL_JSON_BYTES, MAX_MAILBOX_WIRE_REQUEST_JSON_BYTES,
     PREPARED_MAILBOX_WIRE_VERSION,
+};
+pub use mailbox_worker_config::{
+    HeldMailboxWorkerConfig, MailboxWorkerConfig, MAX_MAILBOX_WORKER_CONFIG_BYTES,
 };
 
 pub use channel::{

@@ -2578,8 +2578,8 @@ registry eviction, with no continuing permission.
 the actual entire root, including registered next reads and existing Call/source/
 worker jobs. A finished result remains unchanged. Explicit observer closure is
 not a producer outcome or unused-resource proof. Cleanup failure retains original
-custody for another cleanup call. Protected configuration and the normal worker
-cycle/tick integration remain subsequent work.
+custody for another cleanup call. The protected settings below supply only
+configuration; normal worker cycle/tick integration remains subsequent work.
 
 The constructor/refusal integration passes its focused startup check. Both
 selected actual Native known/unknown two-Call controllers also pass Call and
@@ -2587,8 +2587,77 @@ prefetched-terminal routing, after-read observer cancellation, competing-reader
 refusal and replay of the same first result after cleanup and retirement. They
 retain the strict source/worker validation, full 65,536-byte answer, original root
 joins, report retry, acceptance and retirement checks. These are pinned synthetic
-loopback controls. Normal worker configuration/cycle/tick integration and full
-verification remain pending; the pass does not attribute historical EOF failures.
+loopback controls. Normal worker cycle/tick integration and full verification
+remain pending; the pass does not attribute historical EOF failures.
+
+### Prepare explicit mailbox worker settings
+
+`MailboxWorkerConfig` supplies bounded operator settings for the subsequent
+normal worker integration. It has no default and starts nothing. The complete
+configuration is closed version 1 JSON with an 8,192-byte limit before decoding:
+
+```json
+{
+  "version": 1,
+  "policy": "target/mailbox-operator/policy.json",
+  "startup_profile": "target/mailbox-operator/mailbox-profile.json",
+  "max_calls": 2,
+  "call_maximum": {
+    "calls": 1,
+    "input_tokens": 4096,
+    "output_tokens": 4096,
+    "wall_clock_seconds": 10,
+    "request_bytes": 2097152,
+    "response_bytes": 2097152
+  }
+}
+```
+
+All fields are required. Unknown or duplicate fields, scalar coercions and
+trailing JSON refuse. Both names must be distinct canonical repository-relative
+paths. Parsing opens neither name. The existing protected mailbox policy and
+startup profile remain separate files with their own formats and current checks;
+configuration does not replace the policy's explicit enabled/disclosure decisions.
+
+`max_calls` is an additional ceiling from 1 through 8, applied to actual Calls.
+It cannot enlarge the original root's available resources or tell the driver
+whether the next frame is terminal. Actual routing still determines the family;
+only strict original completion can establish an outcome. One fixed
+`call_maximum` supplies the trusted maximum for each Call. It uses the existing
+Call validator: exactly one Call, positive wall seconds, all six values finite
+and within the exact SQLite integer range, with dedicated request/response byte
+caps. Zero input/output-token or byte maxima remain hard ceilings. The original
+ledger must still admit each Call against actual remaining root headroom; this
+example does not promise that two Calls fit an arbitrary root or lifetime.
+
+Use `parse(bytes)` for a data snapshot or `load_file(relative)` for a fresh
+protected snapshot. For the actual configuration source, retain its file owner:
+
+```rust
+let settings = MailboxWorkerConfig::hold_file(
+    "target/mailbox-operator/worker.json",
+)?;
+settings.check_source()?;
+let policy_name = settings.config().policy();
+let profile_name = settings.config().startup_profile();
+let maximum = settings.config().call_maximum();
+// Keep settings through its consumer; recheck its source after waits.
+```
+
+File loading uses the existing protected same-volume reader: owned regular file,
+canonical components, no symlinks, extra hard links, extended ACLs, writable
+group/other components or nested repositories. The nonclone
+`HeldMailboxWorkerConfig` retains the original descriptor and exact source
+identity/bytes. Equal-byte file replacement, source changes or deletion make its
+next source check refuse. Cloning the configuration snapshot retains only DATA;
+it cannot substitute for that file owner, current policy or original host custody.
+Referenced profiles, artifacts, credentials, journal and producer stay unopened.
+
+Four focused parser/protected-file controls pass the exact JSON bounds,
+explicit maxima and capacities, closed-field/type/path refusals, unopened
+references and original source change/replacement/deletion/link/mode checks.
+The retained cycle driver, normal `Worker::tick` integration and operator CLI
+opt-in follow in their separate tasks; these settings alone enable no automation.
 
 ### Retain the original final worker completion
 

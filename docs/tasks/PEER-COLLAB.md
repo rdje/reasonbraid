@@ -43311,11 +43311,32 @@ silently promoted.
                     synthetic loopback scope only. Normal COMMIT/brief0/clean
                     before config3; EOF P1/full9 remain separate.
                 - ID: `PEER-COLLAB.4.4.7.3.4.2.4.3`
-                  Status: `pending`
+                  Status: `done`
+                  Owner: REASONBRAID-REPAIR-1509 after actual acc35292/R1508
+                    normal27 gates0/131s/full log/native0/brief0/untracked/
+                    empty porcelain consumed before this unit.
+                  Plan: closed version1 at most8192-byte operator JSON with
+                    canonical distinct policy/startup-profile names, max_calls
+                    1..8 and one finite per-Call maximum checked by existing
+                    MailboxHostCallHold rules. Capacity restricts actual Calls;
+                    never use it to infer finality or enlarge original budgets.
+                    Parse/load opens no referenced source and grants no owner.
+                    Hold actual configuration descriptor for later driver and
+                    revalidate original identity/bytes after waits through the
+                    existing protected same-volume/no-links reader.
+                  Check: focused parser boundaries/closed types and actual
+                    protected source replacement/refusal, no broad Native bank.
                   Goal: strict bounded protected repository-relative mailbox
                     worker configuration, original policy/startup profile/trusted
                     per-Call maxima/capacity with no producer on parse or default
                     opt-in. CLI/operator activation remains7.4.
+                  Result: R1509 focused configuration4/0.01s/release2m24s
+                    passes: closed exact JSON/maxima/paths/capacity, protected
+                    held source change/equal-byte replacement/deletion/links/
+                    modes/extent and unopened references. Source565/R1509/fmt0,
+                    workers107/50/schema20 unchanged. Configuration only; normal
+                    driver4/tick5/Native6/operator opt-in remain. Normal COMMIT/
+                    full log/native result/brief0/clean before child4.
                 - ID: `PEER-COLLAB.4.4.7.3.4.2.4.4`
                   Status: `pending`
                   Goal: retain actual one-cycle startup/next Call/source/worker/
@@ -47338,7 +47359,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.7.3.4.2.4.3` | `pending` | Protected bounded normal-worker configuration after R1508 selected actual next-step Native2/31.22s/native0/outer0/full log/receipt and normal COMMIT/brief0/clean. Then cycle4/tick5/Native6/operator/conversation/full9; EOF P1 remains. |
+| 1 | `PEER-COLLAB.4.4.7.3.4.2.4.4` | `pending` | Retained one-cycle mailbox driver after R1509 configuration4/0.01s/release2m24s/native0 and normal COMMIT/full log/brief0/clean. Then tick5/Native6/operator/conversation/full9; EOF P1 remains. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | P1 earlier EOF/final-current failures did not recur in the current-Main retry. Retain bounded capture; attribute any recurrence and revisit before affected multi-Call runtime qualification. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -88191,3 +88212,17 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 - [x] **ADDRESSED / ACTUAL NATIVE RESULT** — python3 -B scripts/project_env.py target/cargo-build/release/deps/reasonbraid_node-0fcce8a54120e9b0 node::mailbox::preparation::tests::mailbox_native_ready::source::ordered_controller::original_mailbox_report_controller_ --ignored --nocapture --test-threads=1 has exit code 0 under run_guarded. target/mailbox-next-verification-r1508/native-pair-6a42t6zm full bank.log and receipt consumed, reason completed/native child0/outer0; 2 passed/0 failed/378 filtered/31.22s. Both actual Call/Call/Terminal routes pass, first Call and terminal after-read observers canceled/resumed, competing readers refuse before claim, same first result survives root joins/retirement. Strict worker0/full65536/source0/source0/actual original cuts and current checks remain. RAM34 samples/pressure1/max68.05% used/min7.67GiB during run, no rising90 stop; admission floor is before spawn, not an artificial stop threshold.
 - [x] **NO REGRESSION** — Both existing known/unknown cases also pass original first report after INSERT abort/canceled SQLite retry/Offline retry, known once settlement versus unknown full holds/no settlement, strict HTTP exchange loss/acceptance rollback/same-id retry/first receipt, actual retirement commit loss/Offline poll reconciliation/weak collection/read-only replay/newer cycle/reopen DATA. Original maxima/one VM/two providers unchanged. No broad matrix, full9 or historical EOF cause closure claimed.
 - [x] **LOCKSTEP** — Book now states the selected actual prefetched-terminal/cancellation pass with pinned synthetic scope and pending normal driver/full9. Owning child2 links this child7 follow-through, owner/index/MEMORY select pending config3 only after normal COMMIT/full log/brief0/untracked/empty porcelain. No source or qualification snapshot change, generated output tracked, cross-repo write or push. Full PNT continues.
+
+
+## Change record — PEER-COLLAB.4.4.7.3.4.2.4.3
+
+- Change record: 2026-11-22 | REASONBRAID-REPAIR-1509 | Bound protected mailbox worker configuration without starting execution
+- Behavior: Explicit closed bounded MailboxWorkerConfig binds canonical policy/startup names, existing finite per-Call maximum and additional1..8 Call capacity. HeldMailboxWorkerConfig retains the actual protected source for rechecks through its later consumer. No default opt-in or runtime wiring.
+- Limits: Four focused parser/protected-file controls pass, not Native worker or full runtime qualification. Original policy/profile/current admission, actual hold and next-family/strict completion remain independent. No producer/paid permission from configuration; cycle4/tick5/Native6/operator7.4/full9 and EOF P1 remain.
+- Documentation: current
+- [x] **ROOT CAUSE / DESIGN** — Actual Worker currently has ordinary adapter and distinct fixed task mode; mailbox public original controllers now pass selected Native routing, but no normal mailbox operator configuration binds trusted policy/startup names and per-Call maxima. Read actual task configuration/worker mode, shared configuration_file HeldConfiguration and configuration_path, GuestMailboxProfile held-source contract, MailboxPolicy fresh optional reader, HostBudgetLimits exact finite range and MailboxHostCallHold::checked_maximum before edits. Reuse those public/internal contracts without reading submodules. Add no execution integration in this leaf; the following retained driver owns it. Original root/Call ledger still checks dynamic coverage and current admission; max_calls is only an additional1..8 restriction, never a finality signal. Explicit zero input/output/byte maxima remain hard ceilings when existing Call rules permit them.
+- [x] **REPRODUCE / ISSUE** — The existing actual controllers accept trusted per-Call maximum and startup name, but no mailbox worker settings type/export/loader existed at acc35292. Source inventory finds only the separate task configuration and mailbox policy/profile readers. This implementation introduces no default mode or ordinary Worker behavior change; actual driver integration is next.
+- [x] **FIX** — Add MailboxWorkerConfig with required version1/policy/startup_profile/max_calls/call_maximum fields,8192-byte predecode bound, closed nested exact integer schema, canonical distinct names and existing finite/one-Call/wall/source-cap validation. Explicit zero token/byte limits stay hard zero. Add snapshot parse/load and nonclone HeldMailboxWorkerConfig using unchanged actual HeldConfiguration descriptor, with config view and check_source; referenced sources stay unopened. Export only settings types/cap, no new execution factory. New helper basenames inventoried unique; Rust formatting has exit code 0. Authored guest review565/R1509 covers one changed export/two new sources, no removal; existing workers107/R1497+50/R1455/schema20 and all Python/instruments/SDK/pins/profile/cut/current gates unchanged.
+- [x] **ADDRESSED / FOCUSED CHECK** — python3 -B scripts/project_env.py cargo test --release --locked -j1 -p reasonbraid-node --lib mailbox_worker_config::configuration_checks:: -- --nocapture --test-threads=1 has exit code 0 under original run_guarded: target/mailbox-worker-config-r1509/config-io1q6e0j full bank.log/receipt/native0/outer0 consumed, release2m24s,4 passed/0 failed/380 filtered/0.01s. Exact8192 accepted/8193 refused, capacities1/8 and hard-zero dimensions preserved; missing/unknown/duplicate including escaped-key alias/scalar coercion/trailing JSON/overflow/bad paths/same names/non-one Call/zero wall/source-cap overflow refuse with fixed parser diagnostics. Actual file controls demonstrate held source byte change, equal-byte inode replacement and deletion refuse; clone remains DATA, fresh load sees new data, nonexistent references remain unopened.
+- [x] **NO REGRESSION** — The same four selected controls include positive protected loading and refusal of noncanonical names/symlink/extra hardlink/group-other write/empty/oversize/invalid source. They reuse the unchanged shared reader's deeper ownership/ACL/nested-repository checks without a redundant matrix. Configuration creates no Node/journal/original host/producer; real fixture has only its one operator file and no referenced directory. Current Call validator supplies the same maxima rules used by actual controllers; full hold/current policy/headroom/cuts remain later actual admission gates. Rust admission10.27GiB/6GiB/pressure1,146 samples/max66.20%/pressure1/noRAMstop, serial j1/thread1. No Native/full9/qualification or historical EOF closure claimed.
+- [x] **LOCKSTEP** — Book explains complete JSON/example, exact maxima/zero/capacity semantics, original dynamic headroom and actual-family requirements, snapshot versus held-source APIs/recheck/equal-byte replacement and explicit absence of automation. Update owning tree/index/MEMORY to pending driver4 after normal COMMIT/full log/native result/brief0/untracked/empty porcelain. Qualification snapshot/objective/layout/standard commands unchanged. Generate ignored review only; no generated Git output/cross-repo write/deferred cleanup/full9/push. Full PNT continues.

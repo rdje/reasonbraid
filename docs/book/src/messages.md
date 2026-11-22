@@ -8680,9 +8680,14 @@ controls also pass, including a cold interpreter refusing an extended parent ACL
 before usable file acquisition. The verified library image remains owned until
 interpreter shutdown; full directory/ACL/source/ABI checks precede usable
 acquisition. These establish the helper validation scope, not general
-private-store constructor/reader interruption safety. A normal Native integration
-refresh for this directory repair remains pending: fresh RAM admission refused
-before build/test spawn at 6.44 GiB available against the unchanged 8 GiB floor.
+private-store constructor/reader interruption safety. The selected known normal
+Worker Native refresh for this directory repair now passes in 13.88 seconds:
+two ordered TLS Calls, the full 65,536-byte answer, once accounting, retained
+canceled observers, joined native roots, report acceptance/retirement, collection
+and fresh Empty all retain their original assertions. The earlier 6.44 GiB RAM
+refusal started no build/test; this later run was freshly admitted at 12.89 GiB
+against the unchanged 8 GiB floor. One selected synthetic integration result
+does not establish full runtime qualification or a historical EOF cause.
 
 The preceding regular-file repair also passes the selected actual known normal Worker Native
 control through the original isolated preparation and source mains. Both ordered

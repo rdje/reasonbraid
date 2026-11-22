@@ -43910,19 +43910,40 @@ silently promoted.
             review; book/decision/normal COMMIT/brief0/clean. General private-
             store constructor/reader qualification remains separate.
         - ID: `PEER-COLLAB.4.4.9.12`
-          Status: `pending`
-          Owner: repo-local engineering after R1537 normal COMMIT/brief0/clean.
+          Status: `done`
+          Owner: REASONBRAID-REPAIR-1538 after cleand11b1122, normal27
+            gates0/297s/wrapper349.561s/full log/native0/actual Git/brief0/
+            untracked/empty consumed before this unit.
+          Result: original known normal Worker Native1/13.88s/build2m55s,
+            both TLS Calls/full65536 answer/once accounting/canceled observers/
+            report acceptance/retirement/weak collection/fresh Empty pass.
+            Actual roots Joined/TLS handlers and server wait consumed, census0.
           Priority: P1 selected product integration of changed native loader.
           Goal: refresh one existing known normal Worker Native control through
             original isolated preparation/source mains after ABI2 directory
-            repair. Keep fixed pinned artifact/assets, exact original two TLS
-            Calls/full65536 answer/once accounting/observer/report/retirement/
-            join assertions. Runtime/test sources unchanged.
-          Admission: fresh8GiB/pressure1/j1/thread1/original rising90 guard;
-            R1537 preparation refused6.443GiB before any build/test spawn.
-          Acceptance: actual one-test Native witness/full log/native receipt/
-            original child cleanup consumed, honest scoped book/normal commit.
-            No historical EOF attribution, full CI or unchanged pass campaign.
+            repair. Runtime/test/review sources unchanged at R1537.
+          Admission: fresh12.888245GiB/floor8/pressure1/j1/thread1/original
+            rising90 guard,190samples/max82.386589%/no stop; quiet host released.
+            Earlier6.443GiB refused before any build/test spawn, separate result.
+          Acceptance: full original bank/native receipt0/outer0/cleanup consumed,
+            honest scoped book/normal COMMIT/brief0/clean. No historical EOF
+            attribution, full CI or unchanged positive campaign.
+        - ID: `PEER-COLLAB.4.4.9.13`
+          Status: `pending`
+          Owner: repo-local engineering after R1538 normal COMMIT/brief0/clean.
+          Priority: P2 immediately before selected post-feature mailbox journal
+            recovery/report atomicity qualification; parent9 owns this boundary.
+          Candidate: original attempts and reports tests assert fresh journal
+            user_version19, but current additive migration20 sets user_version20.
+            Current durability-profile control already expects20. Source mismatch
+            only; reproduce the two original controls before classifying/fixing.
+          Goal: refresh actual selected mailbox attempt recovery/report rollback
+            controls on the current complete migration set. Own any failure,
+            repair only stale test expectation if confirmed; retain every
+            transaction/history/unknown/reopen/corruption/once assertion.
+          Acceptance: actual original baseline/result, scoped repair and both
+            controls0/full logs/native receipts, relevant book/normal commit.
+            No old-binary rollback or full journal/runtime qualification claim.
       - ID: `PEER-COLLAB.4.4.10`
         Status: `done` — REPAIR-1063; source candidate falsified, existing
           permanent response/rollback qualified, no production repair
@@ -47819,7 +47840,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.9.12` | `pending` | After R1537 focused ABI2 directory repair/normal commit: one existing known normal Worker Native refresh. Fresh6.443GiB/floor8 refused before spawn; original guards retained. Old EOF/9.3/9.8 remain separate. |
+| 1 | `PEER-COLLAB.4.4.9.13` | `pending` | After R1538 Native refresh/normal commit: selected mailbox journal recovery/report atomicity boundary; original tests pin schema19 while current migration sets20. Reproduce before classifying/fixing; no old-binary claim. Old EOF/9.3/9.8 deferred. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -89283,3 +89304,22 @@ Then switch only HeldBytes to this owner, retain existing check/rewind/close/pub
 - R1537 source-review schema initially refuses an obsolete unreferenced R1532 table (exact currently referenced reviews required). Remove only that obsolete table while preserving its immutable historical Git record; new R1537 owns all three current markers. Original limits/instruments unchanged. Source/test/runtime sources frozen.
 
 - R1537 final native/cache5 passes0/0.674s after explicit /bin/chmod fixture correction; original ACL refusal executes in a cold interpreter after checked image load but before usable acquisition. File5/0.023s, close1/0.011s, source alarm10/0.031s+10/0.027s, provider20/0.263s all0/full logs and native receipts consumed. Initial stale mutation anchor now asserts presence before injecting unreviewed exec; the original source gate remains unchanged. Actual directory4/0.322s has no ResourceWarnings. Fresh Native admission6.443GiB/floor8/pressure1 refuses before output directory/compiler/test/VM, no runtime verdict. Source markers R1537/current exact schema then both original source alarms0; no caps weakened.
+
+
+## Change record — PEER-COLLAB.4.4.9.12
+
+- Change record: 2026-11-22 | REASONBRAID-REPAIR-1538 | Refresh normal Native Worker after native validation-directory repair
+- Behavior: The exact original known normal Worker Native control passes through isolated preparation/source mains with ABI2 native validation ownership: two ordered TLS Calls/full65536 answer, once accounting, retained canceled observers/report acceptance/retirement/collection/fresh Empty and native joins.
+- Limits: One selected synthetic TLS/provider actual Native control; original input/profile/cut/once-accounting/report/retirement/cleanup assertions. No full runtime/checkpoint or historical EOF attribution.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — Activate only after R1537 cleand11b1122/full normal27 gates0/297s/wrapper349.561s/full log/native0/actual Git/brief0/untracked/empty. Existing complete original fixture/normal Worker/isolated mains and roadmap14/17.4/book review remains current; implementation unchanged since focused repair. Exact known_normal_tick_retains_native_sources_report_and_retirement, original pinned f7fa13e6ec564b42b6b6b700e6268427/assets, optimized j1/thread1/exact/ignored. Require actual two ordered TLS Calls/full65536 answer/once accounting/canceled observers/first report/accepted retirement/weak collection/fresh Empty/native joins. Fresh8GiB/pressure1/original rising90 guard immediately before spawn; prior6.443GiB refusal not a Native result.
+- [x] **ADDRESSED / FOCUSED CHECK** — Original python3 -B scripts/project_env.py cargo test --release --locked -j1 -p reasonbraid-node --lib node::mailbox::preparation::tests::mailbox_native_ready::normal_worker::known_normal_tick_retains_native_sources_report_and_retirement -- --ignored --exact --nocapture --test-threads=1 has exit code 0:1passed/0failed/0ignored/394filtered/13.88s, optimized build2m55s. Full actual Native witness/bank/receipt/native0/outer0 consumed at target/native-validation-r1538/known-worker-linx9a66; no skip/zero-test verdict. Fresh12.888245GiB/floor8/pressure1/j1/thread1/190samples/max82.386589%/no guard stop; all job results consumed and quiet host no longer needed.
+- [x] **NO REGRESSION** — Original two distinct ordered TLS request/history/body matches and full65536 answer, original root Joined/TLS handler consumption/error0/server task wait, once report/accounting, canceled source/report/postcommit observers retain same native owners, one accepted retirement/weak collection/fresh Empty all assert unchanged. Original bash scripts/check_no_background_jobs.sh has exit code0/handoff OK; five inherited-cwd/zero-handle session processes advisory only. git diff --exit-code -- crates scripts .doctrine/source_reviews.toml Cargo.lock has exit code0. Fixture5000ms offset is intentional, not a host clock diagnosis.
+- [x] **LOCKSTEP** — Book private-file section replaces pending ABI2 Native refresh with exact current13.88s success and preserves prior6.443GiB pre-spawn refusal as separate. Runtime/test/review sources unchanged at R1537/guest586/worker110(1034197 bytes)/consumer53(395849 bytes); no broad qualification renewal. Next9.13 owns the selected journal recovery/report boundary and source-only schema19/current20 expectation mismatch; reproduce before classifying/repair, after current normal COMMIT/full log/native0/actual Git/brief0/untracked/empty.9.3/9.8 and old EOF remain deferred; no full CI/push/generated Git output.
+
+- R1538 original exact known normal Worker Native bank active target/native-validation-r1538/known-worker-linx9a66/native session24260; fresh12.888245GiB/floor8/pressure1/j1/thread1/original rising90 guard and original pinned artifact/assets. Runtime/test/review sources frozen at R1537. Require full original bank/native receipt/actual status/cleanup before verdict.
+
+- R1538 known-worker-linx9a66 completed/native0/outer0: actual one-test Native13.88s/build2m55s/full witness and receipt consumed,190samples/max82.386589%/no stop. Handoff census0 and source diff0; no compiler/VM/TLS job remains or quiet window needed. Next journal candidate9.13 is source-only19vs20 until actual original controls. Current normal COMMIT/full output/brief0/clean before next work unit.
+
+- R1538 complete staged review catches my task-edit boundary matching whitespace inside its own ID line, leaving the node pending and misindenting the proposed next node. Rebuild only the exact9.11-to9.13 section using newline-delimited full IDs;9.12 now done with actual result,9.13 pending. No runtime/test/review source change or other writer. Regenerate book after corrected authored input before normal commit.

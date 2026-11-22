@@ -223,7 +223,22 @@ fn synthetic_identity() -> serde_json::Value {
         }
         encoded
     };
-    serde_json::json!({"cert_der": hex(&cert), "key_der": hex(&key), "cert_fingerprint": "fixture"})
+    let (_, certificate) = x509_parser::parse_x509_certificate(&cert).unwrap();
+    let response = reasonbraid_node::NodeEnrollResponse {
+        node_id: "nod_00000000-0000-7000-8000-000000000661".into(),
+        host_id: "synthetic-identity-host".into(),
+        cert_der: hex(&cert),
+        key_der: hex(&key),
+        cert_fingerprint: "fixture".into(),
+        cert_expires_at: chrono::DateTime::from_timestamp(
+            certificate.validity().not_after.timestamp(),
+            0,
+        )
+        .unwrap(),
+        incarnation_id: None,
+        extensions: None,
+    };
+    serde_json::to_value(response).expect("typed synthetic enrollment response")
 }
 
 #[cfg(any(target_os = "macos", target_os = "linux"))]

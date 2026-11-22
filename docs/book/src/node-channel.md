@@ -362,6 +362,15 @@ the channel identity is the certificate.
    verification remains due with the replay repair, and the earlier suite
    counts above are historical evidence.
 
+   The current shipped CLI's six selected enrollment-storage controls also
+   pass through the strict response parser: private files under `umask 000`,
+   invalid or mismatched material preserving the old pair, redirected names,
+   writable directories, inherited macOS ACLs and non-ASCII hexadecimal data.
+   Their enrollment-only stub now supplies the complete typed response; its
+   earlier missing identity metadata stopped the tests before storage. These
+   synthetic controls use a stub that refuses every handshake and establish
+   neither live enrollment nor a new full-suite or cross-platform result.
+
    The previous-binary rollback procedure is: stop all processes
    using the node directory, use the newer binary's offline recovery command
    to finish and validate the pair, then start the previous binary with the

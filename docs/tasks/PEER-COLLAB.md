@@ -43746,7 +43746,14 @@ silently promoted.
             normal commit/book sync. Keep deferred until its qualification
             boundary or a concrete integration blocker, per director24/22.
         - ID: `PEER-COLLAB.4.4.9.6`
-          Status: `pending`
+          Status: `done`
+          Result: R1529 original malformed-response failure reproduced; typed
+            synthetic metadata repair restores six exact shipped CLI storage/
+            refusal controls. Production parser/writer unchanged, no full suite.
+          Active owner: REASONBRAID-REPAIR-1529 after clean07f33c49, normal27
+            gates0/171s/full log/native receipt0/actual commit/brief0/untracked/
+            empty porcelain consumed. Activate selected shipped CLI identity
+            test boundary now, before its broader collection; no full suite.
           Owner: repo-local engineering/P2, R1520 discovery; after product
             integration and before the full shipped CLI/checkpoint collection.
           Reproduce: rb_node_cli::synthetic_identity supplies only cert/key/
@@ -47657,7 +47664,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.9.6` | `pending` | After R1528 normal commit/clean: selected shipped CLI identity test boundary, reproduce/repair incomplete synthetic response through strict parser and verify original identity assertions. Bounded9.1 inventory/five controls and child1 closed;9.3 remains deferred secondary. |
+| 1 | `PEER-COLLAB.4.4.9.5` | `pending` | After R1529 normal commit/clean: enter affected Node strict-lint qualification, own only warnings that block it.9.6 six exact CLI identity controls pass;9.3 remains deferred secondary and9.4 keeps acquisition boundary. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | P1 earlier EOF/final-current failures did not recur in the current-Main retry. Retain bounded capture; attribute any recurrence and revisit before affected multi-Call runtime qualification. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -88918,3 +88925,24 @@ Scope is literal locking SELECTs in current mailbox modules and main current-cha
 Module labels refer to the control-plane crate rooted at crates/reasonbraid-server/src. These findings distinguish stored metadata and clock placement; only actual selected producer controls can establish the tested unchanged-row outcomes. R1526 actual composed send/custody and its report/correction/quota expiry controls remain separately recorded; this review does not silently broaden their scope or reclassify earlier failures.
 
 - R1528 reviewed report/correction/share projections and advancing clock consumers; structural accounting validator inspected directly (immutable finite history, no current clock), grants admitted callback uses post-site-guard time for current administration. git diff --exit-code90d3c3cc HEAD over mailbox/messages/authority/budget/quota and actual mailbox caller/guarded production files has native0/empty: recent R1526 composed report/correction/quota controls retain their original unchanged-production scope, not silently rerun or broadened. New cfg(test) control remains the only Rust edit in this unit.
+
+
+## Change record — PEER-COLLAB.4.4.9.6
+
+- Change record: 2026-11-22 | REASONBRAID-REPAIR-1529 | Restore shipped CLI identity controls through the strict enrollment response
+- Behavior: Restore six shipped CLI enrollment-storage controls through the current strict response parser. The test-only helper now serializes public NodeEnrollResponse with actual fixture node ID, explicit synthetic host and expiry from its generated certificate; production parser and protected writer remain unchanged.
+- Limits: Synthetic self-signed identities/local HTTP enrollment-only stub; no live enrollment/production trust or full CLI/checkpoint qualification.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — Task boundary activated only after R1528 full normal commit/brief0/untracked/empty. Read ROADMAP3.1 identity requirement, channel NodeEnrollResponse/enroll_with_facts, actual save/persist writer, shipped CLI helper/tests, relevant book and canonical recovery decision. Original fixture synthetic_identity returned cert/key/fingerprint and omitted required node_id/host_id/cert_expires_at; actual selected runtime reproduction confirms the parser barrier. Original permissive-umask control ran at fresh Rust6GiB/j1/thread1/original RAM guard before the helper change; final typed metadata repair restores directly affected enrollment storage/refusal controls. No parser/guard/assertion weakening.
+- [x] **ADDRESSED / FOCUSED CHECK** — Original selected malformed-response failure reproduced as recorded below. Final cargo test --release --locked -j1 -p reasonbraid-node --test rb_node_cli enrollment_keeps_identity_files_private_under_a_permissive_umask -- --exact --nocapture --test-threads=1 has exit code 0; same exact selection for each other five directly affected controls also has exit code0. Full original argv/bank/receipt in target/cli-identity-r1529/fixed-public-idj_2irh and native0/outer0 consumed. Release6.76s; privacy1/0.20s, invalid/mixed1/0.29s, redirect1/0.19s, writable-directory1/0.21s, native ACL1/0.22s, non-ASCII1/0.18s;22 filtered each, no skips. Actual first parser failure101 and my initial private-module compile failure101 remain separately recorded; neither is recast as a pass.
+- [x] **NO REGRESSION** — All original assertions unchanged: correct bytes/mode0600 even under permissive umask, malformed/mismatched material preserves both old files/no pending record, symlink canary untouched/no sibling publication, directory and native inherited-ACL refusal before any identity/staging file, non-ASCII refuses without panic/files. Stub still refuses handshake/no worker or real trust. cargo fmt --all -- --check has exit code0. Final fresh12.823GiB/floor6/pressure1/j1/thread1/original guard,13 host samples/max49.800% used/no stop. No production Node/SDK/pin/runtime limit/qualification changes; required fixture-only authored guest review R1529 keeps583 inputs, worker reviews107/R1497+50/R1455 unchanged. Four existing warnings deferred until their own strict-lint boundary9.5.
+- [x] **LOCKSTEP** — node-channel book records actual six scoped CLI storage controls and the prior parser barrier separately from historical suite counts/live enrollment. Pointer/index prepares affected strict Node lint9.5 only after current normal COMMIT/full log/native receipt/actual Git/brief0/untracked/empty. No generated output tracked.
+
+- R1529 original permissive-umask control reproduced native101/outer1 in target/cli-identity-r1529/before-5sf8c7oe; full bank/receipt/native result consumed, release1m31s/0passed1failed0.27s/22 filtered. Actual stderr is malformed response: missing field node_id, before protected writer/handshake; fixture retained under target/journal-tests. Fresh12.476GiB/floor6/pressure1,94 host samples/max56.594% used, no RAM stop. Root cause is incomplete synthetic response, not product storage or memory. Repair only synthetic_identity using public NodeEnrollResponse with the CLI's actual node ID, explicit synthetic host and expiry derived from its generated certificate; preserve all original six assertions. Production parser/writer untouched.
+
+- R1529 first repair compile stopped native101/outer1 in fixed-raebo5h4 before any test: E0603, I used private reasonbraid_node::channel instead of the existing root re-export. Full bank/receipt/native result consumed; no runtime pass. Inspect actual lib.rs87 public exports and same-crate support fixture imports; use reasonbraid_node::NodeEnrollResponse only. No visibility/API change. Then repeat same six exact controls under fresh admission.
+
+- R1529 normal commit native1/133.144s, full log/receipt consumed;26 gates0 and PROJECT-SPECIFIC correctly refuses changed protected rb_node_cli source at guest R1520 baseline. No commit; HEAD07f33c49. I incorrectly treated this test file as outside the source premise; canonical policy explicitly includes all owned Node Rust tests. Required same-unit static review before metadata: exact committed Node diff088b2572->HEAD empty, working/index change only complete typed synthetic response; review the already-read full CLI fixture/writer/parser and six actual unchanged assertions. Set new authored guest review R1529/own9.6; keep583 inputs (no added files), worker reviews107/R1497+50/R1455 and all instruments/contracts/guards unchanged. No runtime evidence rerun needed for metadata only; original static check then normal commit retry.
+
+- R1529 original python3 -B scripts/project_env.py python3 -B scripts/check_guest_action_premises.py has exit code0:583 exact authored inputs at new guest R1529, static drift check only. Worker107/R1497+source50/R1455 and instruments unchanged; no qualification renewal. Final fixture/test assertions unchanged after six actual passing controls; normal retry required and no next unit before clean.

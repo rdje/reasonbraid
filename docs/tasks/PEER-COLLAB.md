@@ -43950,10 +43950,17 @@ silently promoted.
             six controls0/full logs/native receipts, relevant book/normal commit.
             No old-binary rollback or full journal/runtime qualification claim.
         - ID: `PEER-COLLAB.4.4.9.14`
-          Status: `active`
+          Status: `done`
+          Runtime owner: REASONBRAID-REPAIR-1541 after cleana05ec300,
+            normal27 gates0/166s/wrapper218.357s/full log/native0/actual Git/
+            brief0/untracked/empty consumed. Fresh11.051GiB/pressure1; new
+            fresh6GiB admission required immediately before guarded spawn.
           Preparation owner: REASONBRAID-REPAIR-1540 child1 after cleanf3b056a9, normal27
             gates0/287s/wrapper344.030s/full log/native0/actual Git/brief0/
             untracked/empty consumed.
+          Result: R1541 original13 mailbox journal tests pass6.58s,
+            build2m59s/full bank/native0/outer0 consumed; all original
+            current-schema data/history/credit/rollback assertions unchanged.
           Priority: post-feature mailbox storage qualification under parent9.
           Goal: run the complete existing journal::mailbox:: test family after
             current-schema blockers are repaired. Installed libtest list shows
@@ -43974,6 +43981,21 @@ silently promoted.
               directory/compiler/test spawn. No thirteen-case verdict exists.
             Acceptance: original assertions/sources unchanged; book/task/pointer/
               normal COMMIT/brief0/clean before quiet-window wait or fresh parent.
+
+        - ID: `PEER-COLLAB.4.4.9.15`
+          Status: `pending`
+          Owner: repo-local engineering after R1541 normal COMMIT/brief0/clean.
+          Priority: next post-feature current channel-window qualification.
+          Goal: refresh the original signed8 waiting-mail/original-event drain
+            across signed9 upgrade control and unchanged frozen8 window control,
+            through public owned PG/current production HTTP routes after mailbox
+            implementation and enrollment expiry repair. Read exact original
+            source/helpers/window contracts before execution; no source edit.
+          Acceptance: both actual exact native results/full logs/PG cleanup,
+            unchanged vocabulary/event identity/no duplicate/no mailbox effect
+            on8 and original assertions, fresh6GiB/pressure1/j1/thread1/guard,
+            book/normal COMMIT/brief0/clean. This is current source-fixture
+            compatibility, not an installed-old-binary or full rollout verdict.
 
       - ID: `PEER-COLLAB.4.4.10`
         Status: `done` — REPAIR-1063; source candidate falsified, existing
@@ -47871,7 +47893,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.9.14` | `active` | Thirteen-test mailbox journal family pending fresh6GiB admission; R1540 preparation child1 records5.938GiB pre-spawn refusal. Commit/clean before waiting or resuming parent. Old EOF/9.3/9.8 deferred. |
+| 1 | `PEER-COLLAB.4.4.9.15` | `pending` | After R1541 complete mailbox journal13/normal commit: original two current signed8/9/frozen8 PG window controls, current production HTTP routes; actual old binaries remain separate. Check fresh RAM before activation; old EOF/9.3/9.8 deferred. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -89393,3 +89415,20 @@ Then switch only HeldBytes to this owner, retain existing check/rewind/close/pub
 - [x] **LOCKSTEP** — Book journal section labels full13 refresh pending at actual5.938GiB pre-spawn refusal; prior selected6/current schema20 claims retain scope. Parent9.14 stays active, completed preparation child1 closes only command/admission/pointer work. GuestR1539/586 and both mailboxR1537/110/53 reviews unchanged; no full feature/old-binary/checkpoint claim. Normal COMMIT/full log/native result/actual Git/brief0/untracked/empty before quiet window or fresh parent unit; old EOF/9.3/9.8 remain deferred.
 
 - R1540 actual admission refuses fresh5.938461GiB/floor6/pressure1 before target/mailbox-journal-r1540 run directory/compiler/test spawn, native admission exit1, no family result. Exact original13 command/list and scope prepared, no production/test/review edit. Refine current ownership to completed preparation child9.14.1; parent9.14 runtime remains pending. Complete normal COMMIT/brief0/clean, then recheck current RAM and ask for five-minute quiet window only if6GiB remains unavailable.
+
+
+## Change record — PEER-COLLAB.4.4.9.14
+
+- Change record: 2026-11-22 | REASONBRAID-REPAIR-1541 | Verify the complete mailbox journal storage family
+- Behavior: The complete existing thirteen-test mailbox journal family passes on schema20: data/attempt/report/receipt/controller and local budget/call/boundary/known-unused-unknown settlement cases. Original runtime and test sources unchanged.
+- Limits: Current SQLite library family/source only; no provider/Native VM, installed-old-binary rollback, full feature/checkpoint or historical cause attribution.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — Resume parent only after R1540 child1 cleana05ec300/full normal27 gates0/166s/wrapper218.357s/full log/native0/actual Git/brief0/untracked/empty. Exact original13 list/command and current schema/data/attempt/report/receipt/controller/local budget/calls/boundary/settlement contracts/book/roadmap17.4/17.6/17.7 review are unchanged. Current11.051GiB/pressure1 makes an extra quiet-window question unnecessary; require fresh6GiB immediately before original guarded canonical release Cargo/j1/thread1 family. No runtime/test/review edit or result inferred from earlier refusal/selected6.
+- [x] **ADDRESSED / FOCUSED CHECK** — Original python3 -B scripts/project_env.py cargo test --release --locked -j1 -p reasonbraid-node --lib journal::mailbox:: -- --nocapture --test-threads=1 has exit code0:13passed/0failed/0ignored/382filtered/6.58s, optimized build2m59s. Full actual family-91yiq7_7 bank/native receipt0/outer0 consumed; no skip/zero-test verdict. Fresh11.224945GiB/floor6/pressure1/j1/thread1/186samples/max88.790957%/no guard stop. Native job finished; quiet host no longer needed. Earlier5.938GiB pre-spawn refusal remains separate.
+- [x] **NO REGRESSION** — All13 actual original cases execute unchanged: atomic history/report/receipt rollback and reopen, conservative unknown, validation before omission, first controller Claim/Empty history, serialized full holds/Call maxima, post-wait source/clock/window/boundary rechecks and independent known-zero-unknown/overhold/unused settlement conservation. git diff --exit-code -- crates scripts .doctrine/source_reviews.toml Cargo.lock has exit code0. Original direct Cargo child fully consumed by guard; local SQLite controls start no Native VM/paid provider/PG, no job remains. No old-binary or full feature inference.
+- [x] **LOCKSTEP** — Node journal book replaces pending13 refresh with actual complete family/current-schema success and preserves original refused admission. Parent9.14 and preparation child1 close at distinct scopes; guestR1539/586 and both mailboxR1537/110(1034197 bytes)/53(395849 bytes) meanings unchanged. Next9.15 owns original current signed8/9 plus frozen8 window PG refresh after product implementation/enrollment repair; no activation before normal COMMIT/full log/native result/actual Git/brief0/untracked/empty. Fresh RAM check precedes metadata activation; old EOF/9.3/9.8 remain deferred. No generated Git output, full checkpoint or push.
+
+- R1541 original thirteen-case mailbox journal family active target/mailbox-journal-r1541/family-91yiq7_7/native session3395; fresh11.224945GiB/floor6/pressure1/j1/thread1/original rising90 guard. Runtime/test/review sources unchangedR1539; require full original bank/native receipt/actual result before verdict. Earlier5.938GiB refusal remains separate.
+
+- R1541 family-91yiq7_7 completed/native0/outer0: full original13 pass6.58s/build2m59s/0failed0ignored/382filtered, full original bank/native receipt consumed. Fresh11.224945GiB/floor6/pressure1/186samples/max88.790957%/no stop; no native/compiler job or quiet host needed. Source diff0, only current book/task/pointer/index updates. Finish normal COMMIT/full log/native result/brief0/clean; then fresh RAM before activating next signed8/9/frozen8 PG window9.15.

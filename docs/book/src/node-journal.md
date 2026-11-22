@@ -69,9 +69,13 @@ and retained-hold assertions remain intact. This is focused SQLite verification;
 installed older binaries, deployment rollback and full runtime qualification
 remain separate.
 
-The complete thirteen-test mailbox journal family is the next storage check.
-Its current refresh is pending: fresh RAM admission refused at 5.94 GiB
-available against the unchanged 6 GiB floor, before any build or test started.
+The complete thirteen-test mailbox journal family also passes on schema20,
+including controller Claim/Empty history, local Call maxima, boundary rechecks,
+and known, unused and unknown settlement cases. The run executes all thirteen
+tests with no failures or ignored tests in 6.58 seconds. The earlier 5.94 GiB
+admission refusal started no build/test; this later run was freshly admitted at
+11.22 GiB against the unchanged 6 GiB floor. These are current library/storage
+results; installed-old-binary compatibility and full runtime remain unqualified.
 
 For example, the journal can first record a request intent, then save the full
 original command in one serialized SQLite transaction. A second read-only

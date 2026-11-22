@@ -43594,7 +43594,7 @@ silently promoted.
           current examples and focused version/independent-reader controls; full
           actual rollout/rollback remains .9. No historic G8 promotion.
       - ID: `PEER-COLLAB.4.4.8`
-        Status: `active`
+        Status: `done`
         Children: complete authenticated Native cycle1; second peer reply/
           original report replay/finite chain refusal2, each normal commit/clean.
         - ID: `PEER-COLLAB.4.4.8.1`
@@ -43607,7 +43607,10 @@ silently promoted.
             reply/accounting/ACK, original owners joined/retired. Keep reusable
             test composition for second peer without producer authority from it.
         - ID: `PEER-COLLAB.4.4.8.2`
-          Status: `pending`
+          Status: `done`
+          Owner: REASONBRAID-REPAIR-1524 after clean8f2ec65e/R1523, normal27
+            gates0/162s/full log/native receipt0/actual commit/brief0/untracked/
+            empty porcelain consumed before this unit.
           Goal: extend same actual authenticated composition to second role
             handling first reply, distinct second reply and root once accounting;
             original report replay/finite depth refusal, no third provider.
@@ -47618,7 +47621,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.8.2` | `pending` | R1523 one actual signed9 server/normal Worker Native cycle passes1/9.14s. Finish normal COMMIT/full log/native result/brief0/untracked/empty before second peer/distinct reply/replay/chain refusal; full9/EOF qualification separate. |
+| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.2.3.1.1` | `deferred` | Select after R1524 normal commit/clean: completed feature8 makes this owned Cargo global-option acceptance repair a concrete prerequisite to full9. Footer projection prerequisite is already closed R1453/R1454; do not reopen it. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | P1 earlier EOF/final-current failures did not recur in the current-Main retry. Retain bounded capture; attribute any recurrence and revisit before affected multi-Call runtime qualification. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -88759,3 +88762,29 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 - Status: closed P3 after compile-public-v4a5de6h native0 and native-built-xyb64se5 actual1/9.14s/native0. Compile-only75qmv3cd native101/outer1 (full bank/receipt consumed) refuses private reasonbraid_server::authority path, before any PG/provider/VM. Read actual public lib reexports and existing authority integration imports: create_grant is published at crate root. Use reasonbraid_server::create_grant for the explicit synthetic grant fixture; no visibility change/authority bypass/production relaxation. Formatting0 and final public-interface build/Native control pass; initial failure remains101.
 
 - Corrected compile-public-v4a5de6h has actual native0/outer0 (release50.40s), full bank/receipt consumed. Built bank is exact Cargo-log-derived regular/nonsymlink/root-contained/same-volume artifact with exact --list1. Fresh8.166GiB/floor8/pressure1 admits native-built-xyb64se5, one selected Native case/owned PG under original process guard, completed/native0/outer0/1passed9.14s and actual PG stop/removal consumed. Rust stayed frozen through final build/runtime. Earlier second Native request at7.81GiB refused before spawn; no floor weakened.
+
+
+## Change record — PEER-COLLAB.4.4.8.2
+
+- Change record: 2026-11-22 | REASONBRAID-REPAIR-1524 | Complete the authenticated two-peer synthetic mailbox conversation
+- Behavior: Two actual signed9 roles/normal Native Workers through the real service handle the original question and committed first reply, publish distinct small/full65536 replies with inherited root/depth0/1/2, charge/ACK/quota once and retire original owners. Exact original report replays preserve all domain rows and attempt counts; depth2 prevents third execution while all four resource dimensions permit another attempt.
+- Limits: Selected first-cycle1/9.27s and two-peer1/19.24s pass,66 filtered each. Synthetic H/policy/provider, no real paid-model/semantic/repository repair or production/full9/EOF qualification. First attempt101 is retained as my test-oracle defect; no production accounting relaxation. Source583/R1520/workers107/R1497+50/R1455/schema20/SDK/Python/instruments/pins unchanged.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — After clean8f2ec65e/R1523 normal27/162s/full native0/brief0/untracked/empty, read current authenticated fixture/real replay metadata, inherited ancestry/depth reservation/select/scan and quota event contracts. Two Node roles with independent held settings/actual TLS owners, sequential Native cycles: A question->B small known reply->A distinct full65536 reply->B. Both policies/root limits allow2-call attempts against6-call root, so after two actual1-call completions enough budget remains; max depth2 is the independent next-step barrier. Keep final input manually readable/unacknowledged, no third command/provider/VM. Resend exact original saved reports under actual channels, require replay receipts and unchanged commands/answers/quota/charges. Make explicit synthetic boundary helper idempotent for two grants; factor common accepted-answer assertions, then rerun existing first cycle plus new conversation only. No production/SDK/Python/pin/schema/instrument changes or broad matrix.
+- [x] **ADDRESSED / FOCUSED CHECK** — cargo test --release --locked -j1 -p reasonbraid-server --test node_channel mailbox_caller::authenticated_native::conversation::two_signed_peers_reply_once_and_stop_at_depth_before_third_native_attempt -- --ignored --exact --nocapture --test-threads=1 has native exit0,1/19.24s/66 filtered in target/mailbox-conversation-r1524/pair-fixed-xzxqswd3. Full bank/receipt/outer0/child0 consumed; original Cluster/project_env/run_guarded, PG run-5wlgdvg_ actually stopped/removed. Fresh10.607GiB/floor8/pressure1,86 samples/max63.803%, no stop, one intensive job/j1/thread1 and sources frozen. Two sequential actual original VM/TLS completions, exact two replies/routing/root/depth, two ACKs/charges and three sender quota uses. Exact original signed report replays leave complete domain rows and producer counts unchanged; third normal tick cannot produce command/provider/VM at depth2, final full body remains manually readable/unacknowledged. Root headroom covers another attempt in all four dimensions.
+- [x] **NO REGRESSION** — cargo test --release --locked -j1 -p reasonbraid-server --test node_channel mailbox_caller::authenticated_native::signed_service_and_normal_native_worker_publish_one_atomic_answer -- --ignored --exact --nocapture --test-threads=1 has native exit0,1/9.27s/66 filtered in the same fully consumed corrected pair; release build53.10s. Original first-cycle accepted/retired once with exact routing/ACK/answer and no ordinary events. Shared assertions explicitly preserve unknown wall usage: local retained0/0/0/80, measured1/1/1/0, central conservative1/1/1/80; slots0/admissions1. R1524-ORACLE-001 fixed/verified by both cases; initial pair101 remains a failure, not EOF evidence. Four existing Node warnings remain owned/deferred9.5, no unrelated cleanup.
+- [x] **LOCKSTEP** — Book documents actual two-peer example/exact65536 whitespace, root/depth/all-dimensional headroom, ACK/quota/once replay and unknown wall accounting, with synthetic/focused-only limits. Close8.2 and completed parent8, update owner/index/MEMORY for normal COMMIT/full log/native receipt/actual Git/brief0/untracked/empty before selecting the deferred acceptance prerequisite. Footer projection prerequisite already done R1453/R1454, do not reopen. No README objective/layout/command or qualification snapshot change, no generated Git artifact/other-repo write/full9/push. Full PNT continues.
+
+- Initial pair-d69zqxjk:11.41GiB/floor8/pressure1/j1/thread1/owned PG; completed101 in the new shared oracle, before the second case. Sources stayed frozen until full bank/receipt/native result and actual cluster stop were consumed.
+
+### R1524-ORACLE-001 — preserve unknown wall-time accounting
+
+- Status: closed P2 after corrected pair-fixed-xzxqswd3 actual0 for both cases. Original reproduce: pair-d69zqxjk exact first authenticated Native case fails101 at the shared all-held-zero assertion; new conversation is not reached. Full bank/receipt consumed, owned PG run-jp9gfk7u actually stopped/retained, no job remains. Admission11.410GiB/floor8/pressure1,114 samples/max60.642%, no RAM stop.
+- Root cause: my new oracle incorrectly treated absent wall usage as measured zero. The saved ordinary report has calls/input/output1 and no wall measurement; original local settlement explicitly records1/1/1/80, attempt completed/settlement1. Canonical Node settlement retains unknown wall80 while charging measured1/1/1/0 and releasing the occupied slot; core unknown_charged_at and server mailbox_known_charge conservatively account80. Do not change production accounting or manufacture a usage measurement. Correct fixture assertions to distinguish measured charges, retained unknown hold and effective central charge; verify remaining budget in all four dimensions before attributing third-step refusal to depth. Initial101 stays recorded; no EOF or product defect attribution.
+
+- R1524-ORACLE-001 correction implemented/format0: assert explicit missing wall measurement; local retained0/0/0/80, measured1/1/1/0, central conservative1/1/1/80; root availability compared in all four dimensions. Corrected pair-fixed-xzxqswd3 ran under fresh10.607GiB/floor8/pressure1/j1/thread1/original owned PG guard. Rust stayed frozen until full result/teardown.
+
+- R1524 final pair-fixed-xzxqswd3 completed0/outer0; actual first1/9.27s + two-peer1/19.24s and PG stop/removal fully consumed. R1524-ORACLE-001 closed verified: preserve unknown wall accounting; no production code change. Book derivation native0/777 records consumed; complete staged review/whitespace/index artifact0. Normal COMMIT pending; no next unit begins before clean boundary.
+
+- R1524 commit-index correction owned/fixed in this slice: first normal hook native1/258.741s, full log/receipt consumed,26 of27 checks0; INDEX-FRONTIER correctly refused index naming completed8.2 while tree row1 names the deferred Cargo prerequisite. HEAD stayed8f2ec65e, no commit. Correct index first frontier to the actual tree row1; keep completed8 scope in explanatory prose. Native sources/results unchanged; rerun original frontier check and normal workflow, no bypass.

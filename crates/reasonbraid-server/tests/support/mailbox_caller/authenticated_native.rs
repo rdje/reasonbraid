@@ -22,6 +22,8 @@ use std::sync::{
 };
 use std::time::Duration;
 
+#[path = "authenticated_native/conversation.rs"]
+mod conversation;
 #[path = "authenticated_native/tls_peer.rs"]
 mod tls_peer;
 
@@ -153,7 +155,7 @@ async fn grant_and_policy(
     role: &str,
 ) {
     // Explicit synthetic authority fixture, not qualification of an issuer.
-    let boundary: String = sqlx::query_scalar("UPDATE enrollment_boundaries SET permitted_actions=permitted_actions || jsonb_build_array('message_handle') WHERE tenant_id=$1 AND status='active' RETURNING boundary_id")
+    let boundary: String = sqlx::query_scalar("UPDATE enrollment_boundaries SET permitted_actions=CASE WHEN permitted_actions @> jsonb_build_array('message_handle') THEN permitted_actions ELSE permitted_actions || jsonb_build_array('message_handle') END WHERE tenant_id=$1 AND status='active' RETURNING boundary_id")
         .bind(tenant).fetch_one(pool).await.unwrap();
     let now = Utc::now();
     let grant = AuthorityGrant {
@@ -193,6 +195,8 @@ async fn grant_and_policy(
 }
 
 struct NativePeer {
+    tenant: TenantId,
+    sender: String,
     worker: Worker<FakeAdapter>,
     node: Node,
     tls: tls_peer::TlsPeer,
@@ -310,6 +314,8 @@ impl NativePeer {
         });
         gates.lock().unwrap().push(gate.clone());
         Self {
+            tenant: tenant.parse().unwrap(),
+            sender: sender.into(),
             worker,
             node,
             tls,
@@ -357,6 +363,122 @@ impl NativePeer {
     }
 }
 
+struct Accepted {
+    reply: String,
+    saved: reasonbraid_node::MailboxSavedReport,
+}
+
+async fn accepted_answer(
+    pool: &PgPool,
+    peer: &NativePeer,
+    input: &str,
+    root: &str,
+    expected: &str,
+) -> Accepted {
+    let tenant = peer.tenant.to_string();
+    let command: String = sqlx::query_scalar(
+        "SELECT command_id FROM mailbox_commands WHERE tenant_id=$1 AND input_message_id=$2",
+    )
+    .bind(&tenant)
+    .bind(input)
+    .fetch_one(pool)
+    .await
+    .unwrap();
+    let command: MailboxCommandId = command.parse().unwrap();
+    let saved = peer
+        .node
+        .journal()
+        .mailbox_report(command)
+        .await
+        .unwrap()
+        .unwrap();
+    match &saved.report.outcome {
+        MailboxOutcome::Answer { body } => assert_eq!(body.as_str(), expected),
+        other => panic!("actual known answer required: {other:?}"),
+    }
+    let usage = saved.report.usage.as_ref().unwrap();
+    assert_eq!(
+        (usage.calls, usage.input_tokens, usage.output_tokens),
+        (Some(1), Some(1), Some(1))
+    );
+    assert_eq!(usage.wall_clock_seconds, None);
+    assert!(peer
+        .node
+        .journal()
+        .mailbox_report_acceptance(command)
+        .await
+        .unwrap()
+        .is_some());
+    assert!(peer.node.pending_mailbox_host(command).await.is_none());
+    let local = peer
+        .node
+        .journal()
+        .mailbox_local_root(
+            peer.tenant,
+            peer.node.node_id().parse().unwrap(),
+            &reasonbraid_core::MailboxMessageRef::new(root).unwrap(),
+        )
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(
+        local.held.dimensions(),
+        BudgetDimensions {
+            calls: Some(0),
+            input_tokens: Some(0),
+            output_tokens: Some(0),
+            wall_clock_seconds: Some(80)
+        }
+    );
+    // The synthetic receipt measures no wall time. Its original wall hold
+    // remains conservative; only the measured dimensions become local charges.
+    assert_eq!(
+        local.charged.dimensions(),
+        BudgetDimensions {
+            calls: Some(1),
+            input_tokens: Some(1),
+            output_tokens: Some(1),
+            wall_clock_seconds: Some(0)
+        }
+    );
+    assert_eq!((local.slots, local.admissions), (0, 1));
+    let result: (String,String,Value,String) = sqlx::query_as("SELECT r.completion_status,r.reply_message_id,a.charged_dimensions,m.body FROM mailbox_report_receipts r JOIN mailbox_command_accounting a USING(tenant_id,command_id) JOIN role_messages m ON m.message_id=r.reply_message_id WHERE r.tenant_id=$1 AND r.event_id=$2")
+        .bind(&tenant).bind(saved.event_id.to_string()).fetch_one(pool).await.unwrap();
+    assert_eq!(result.0, "answered");
+    assert_eq!(
+        result.2,
+        json!({"calls":1,"input_tokens":1,"output_tokens":1,"wall_clock_seconds":80})
+    );
+    assert_eq!(result.3, expected);
+    let reply: (String,String,String) = sqlx::query_as("SELECT sender_id,recipient_role,reply_to FROM role_messages WHERE tenant_id=$1 AND message_id=$2")
+        .bind(&tenant).bind(&result.1).fetch_one(pool).await.unwrap();
+    assert_eq!(
+        reply,
+        (
+            peer.node.node_id().into(),
+            peer.sender.clone(),
+            input.into()
+        )
+    );
+    assert!(sqlx::query_scalar::<_,bool>("SELECT acknowledged_at IS NOT NULL FROM role_messages WHERE tenant_id=$1 AND message_id=$2")
+        .bind(&tenant).bind(input).fetch_one(pool).await.unwrap());
+    assert_eq!(
+        sqlx::query_scalar::<_, i64>(
+            "SELECT count(*) FROM mailbox_answers WHERE tenant_id=$1 AND input_message_id=$2"
+        )
+        .bind(&tenant)
+        .bind(input)
+        .fetch_one(pool)
+        .await
+        .unwrap(),
+        1
+    );
+    Accepted {
+        reply: result.1,
+        saved,
+    }
+}
+
 #[tokio::test]
 #[ignore = "explicit pinned Native mailbox artifacts/assets, owned PG and 8GiB admission; actual signed9 complete cycle"]
 async fn signed_service_and_normal_native_worker_publish_one_atomic_answer() {
@@ -395,7 +517,7 @@ async fn signed_service_and_normal_native_worker_publish_one_atomic_answer() {
             .fetch_one(&pool)
             .await
             .unwrap();
-    let response = client.post(format!("{}/v1/messages", server.base_url())).header(PRINCIPAL_HEADER, a)
+    let response = client.post(format!("{}/v1/messages",server.base_url())).header(PRINCIPAL_HEADER,a)
         .json(&json!({"recipient_role":b,"kind":"question","body":INPUT,"idempotency_key":"native-first-input"}))
         .send().await.unwrap();
     assert_eq!(response.status(), 201);
@@ -404,75 +526,8 @@ async fn signed_service_and_normal_native_worker_publish_one_atomic_answer() {
         .unwrap()
         .to_owned();
     peer.complete("First authenticated mailbox input").await;
-    let command: String = sqlx::query_scalar(
-        "SELECT command_id FROM mailbox_commands WHERE tenant_id=$1 AND input_message_id=$2",
-    )
-    .bind(tenant)
-    .bind(&input)
-    .fetch_one(&pool)
-    .await
-    .unwrap();
-    let command: MailboxCommandId = command.parse().unwrap();
-    let saved = peer
-        .node
-        .journal()
-        .mailbox_report(command)
-        .await
-        .unwrap()
-        .unwrap();
-    match &saved.report.outcome {
-        MailboxOutcome::Answer { body } => assert_eq!(body.as_str(), ANSWER),
-        other => panic!("actual known answer required: {other:?}"),
-    }
-    let usage = saved.report.usage.as_ref().unwrap();
-    assert_eq!(
-        (usage.calls, usage.input_tokens, usage.output_tokens),
-        (Some(1), Some(1), Some(1))
-    );
-    assert!(peer
-        .node
-        .journal()
-        .mailbox_report_acceptance(command)
-        .await
-        .unwrap()
-        .is_some());
-    assert!(peer.node.pending_mailbox_host(command).await.is_none());
-    let root = peer
-        .node
-        .journal()
-        .mailbox_local_root(
-            tenant.parse().unwrap(),
-            b.parse().unwrap(),
-            &reasonbraid_core::MailboxMessageRef::new(input.clone()).unwrap(),
-        )
-        .await
-        .unwrap()
-        .unwrap();
-    assert_eq!(root.held.dimensions().calls, Some(0));
-    assert_eq!(root.charged.dimensions().calls, Some(1));
-    assert_eq!((root.slots, root.admissions), (0, 1));
-    let result: (String, String, Value, String) = sqlx::query_as("SELECT r.completion_status,r.reply_message_id,a.charged_dimensions,m.body FROM mailbox_report_receipts r JOIN mailbox_command_accounting a USING(tenant_id,command_id) JOIN role_messages m ON m.message_id=r.reply_message_id WHERE r.tenant_id=$1 AND r.event_id=$2")
-        .bind(tenant).bind(saved.event_id.to_string()).fetch_one(&pool).await.unwrap();
-    assert_eq!(result.0, "answered");
-    assert_eq!(result.2["calls"], 1);
-    assert_eq!(result.3, ANSWER);
-    let reply: (String, String, String) = sqlx::query_as("SELECT sender_id,recipient_role,reply_to FROM role_messages WHERE tenant_id=$1 AND message_id=$2")
-        .bind(tenant).bind(&result.1).fetch_one(&pool).await.unwrap();
-    assert_eq!(reply, (b.into(), a.into(), input.clone()));
-    let acked: bool = sqlx::query_scalar("SELECT acknowledged_at IS NOT NULL FROM role_messages WHERE tenant_id=$1 AND message_id=$2")
-        .bind(tenant).bind(&input).fetch_one(&pool).await.unwrap();
-    assert!(acked);
-    assert_eq!(
-        sqlx::query_scalar::<_, i64>(
-            "SELECT count(*) FROM mailbox_answers WHERE tenant_id=$1 AND input_message_id=$2"
-        )
-        .bind(tenant)
-        .bind(&input)
-        .fetch_one(&pool)
-        .await
-        .unwrap(),
-        1
-    );
+    let accepted = accepted_answer(&pool, &peer, &input, &input, ANSWER).await;
+    assert_ne!(accepted.reply, input);
     assert_eq!(
         sqlx::query_scalar::<_, i64>("SELECT count(*) FROM node_events WHERE node_id=$1")
             .bind(b)

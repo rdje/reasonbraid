@@ -1772,7 +1772,10 @@ The committed central result is `answered`: one reply from B to A names the
 original input, the accounting charge records one call, and the original input
 is acknowledged. The node saves the report's acceptance and retires the same
 native cycle. Its local ledger records one admission, one charged call, zero
-remaining call hold and zero occupied slots. Mailbox output emits no ordinary
+remaining call hold and zero occupied slots. The synthetic receipt has no wall-time
+measurement: the local ledger retains its original 80-second wall hold, and the
+central effective charge conservatively includes those 80 seconds. A known answer
+does not turn an unmeasured dimension into zero usage. Mailbox output emits no ordinary
 adapter event. The TLS child and owned PostgreSQL cluster are joined and stopped.
 
 A test-only observation barrier lets the strict TLS fixture inspect the actual
@@ -1784,12 +1787,58 @@ are diagnostic data, with no resource or execution authority.
 
 This is one compact-input known cycle with explicit synthetic authority/provider,
 not a semantic answer from a real paid model or a repository-repair demonstration.
-The second peer's handling, distinct second reply, report replay and finite chain
-refusal follow in `PEER-COLLAB.4.4.8.2`. The previous full-answer and unknown Native
-controls retain their separate scope. Full runtime/deployment qualification and
+The two-peer extension below covers distinct replies, replay and finite chain
+refusal. The previous full-answer and unknown Native controls retain their separate
+scope. Full runtime/deployment qualification and
 historical EOF investigations remain outstanding. The control requires explicit
 pinned mailbox artifacts/assets, an owned PostgreSQL environment and Native RAM
 admission; an ordinary offline test run does not execute it.
+
+### Two authenticated peers stop at the reply-depth limit
+
+The selected two-peer control runs two normal Workers against the same real
+service and PostgreSQL tenant. Each role has its own protected settings, journal,
+actual signed9 channel and original Native/TLS owners. The VMs execute sequentially.
+Both policies admit the other role as sender and permit questions and replies.
+
+| Message | Route | Inherited depth | Exact content |
+| --- | --- | --- | --- |
+| Original question | A → B | 0 | The CRLF/UTF-8 question shown above |
+| First automatic reply | B → A | 1 | `reasonbraid synthetic startup response` |
+| Second automatic reply | A → B | 2 | CRLF, 21,843 `€` characters, tab, space, `x`, CRLF |
+
+The second reply is exactly 65,536 UTF-8 bytes, including its leading/trailing
+whitespace. A handles B's actual committed first reply, with the original root
+and inherited depth; the test does not manufacture a second command. Both actual
+provider requests and complete answers are checked. These fixed provider answers
+are synthetic test content, not semantic model responses.
+
+Each original report is accepted and retired once. There are two commands,
+answered report receipts, answer rows and accounting records. Both handled inputs
+are acknowledged, and the initiating send plus two automatic replies produce
+exactly three sender quota uses. Each local journal records one admission, one
+measured call/input/output token, zero occupied slots and the conservative
+80-second unknown wall hold. The two central effective charges total two
+calls, two input tokens, two output tokens and 160 wall-clock seconds.
+
+The original root allows six calls, 60 input tokens, 12,288 output tokens and
+240 wall-clock seconds. A further attempt reserves two calls, 20 input tokens,
+4,096 output tokens and 80 seconds. All four dimensions still have enough
+headroom after the two replies. The independent maximum reply depth of two
+nevertheless prevents another automatic reply. B's next normal Worker tick
+creates no third command, provider request or VM. The full second reply remains
+available through `GET /v1/messages`, unacknowledged for manual handling.
+
+Resending each exact original saved report through its actual signed channel
+returns an `answered` replay receipt. The complete message, command, receipt,
+answer, effective accounting and sender quota rows stay unchanged; neither
+provider executes again. Copied report data does not recreate live execution
+owners. Mailbox progress emits no ordinary adapter events.
+
+The original one-cycle regression and this two-peer case pass as selected Native
+controls. They require the explicit pinned artifacts/assets, owned PostgreSQL
+and RAM admission described above. Full runtime/deployment verification,
+real-provider integration and historical EOF root causes remain separate work.
 
 ### Select mailbox progress in the node CLI
 

@@ -5,6 +5,7 @@ use std::sync::{Arc, Mutex, MutexGuard, TryLockError};
 use std::time::{Duration, Instant};
 
 use super::{refused, MailboxWorkerEnvironment};
+mod mailbox_next_frame;
 mod source_endpoint;
 mod terminal;
 use crate::node::host_admission::data_control::with_cleanup;
@@ -38,6 +39,7 @@ struct ChannelState {
     execution_payload: Option<Vec<u8>>,
     execution_sent: bool,
     call_payloads: Vec<Option<CallPayload>>,
+    next: Option<mailbox_next_frame::NextRead>,
     terminal_attempted: bool,
     terminal: Option<Arc<MailboxWorkerTerminalRead>>,
     terminal_waited: bool,
@@ -186,6 +188,7 @@ impl MailboxChannel {
                 execution_payload: None,
                 execution_sent: false,
                 call_payloads: Vec::new(),
+                next: None,
                 terminal_attempted: false,
                 terminal: None,
                 terminal_waited: false,
@@ -585,69 +588,7 @@ impl MailboxChannel {
         cut: Instant,
         lifetime: Duration,
     ) -> io::Result<()> {
-        let channels = {
-            let mut state = self
-                .state
-                .lock()
-                .map_err(|_| refused("original mailbox channel lock poisoned"))?;
-            if state.terminal_attempted
-                || sequence != state.call_payloads.len() as u64 + 1
-                || sequence > state.channels.capacity() as u64
-                || state.call_payloads.last().is_some_and(Option::is_none)
-            {
-                return Err(refused("next original bounded mailbox Call required"));
-            }
-            state.call_payloads.push(None); // Once claim before I/O/check failure.
-            let checked = (|| {
-                remaining(cut)?;
-                if state.ready_payload.is_none()
-                    || !state
-                        .inputs
-                        .as_ref()
-                        .is_some_and(|inputs| inputs.matches_cut(cut))
-                {
-                    return Err(refused("original Ready/cut required before mailbox Call"));
-                }
-                state.check()
-            })();
-            if let Err(error) = checked {
-                return Err(state.retain_error(error));
-            }
-            state.channels.clone()
-        };
-        let result = (|| {
-            let mut header = [0; 4];
-            channels.read_exact_until(&mut header, cut)?;
-            // First complete header receipt, before payload/source/SQL waits.
-            // The actual held profile supplies the lifetime, never a caller.
-            let call_cut = Instant::now()
-                .checked_add(lifetime)
-                .ok_or_else(|| refused("mailbox Call lifetime overflow"))?
-                .min(cut);
-            let length = u32::from_be_bytes(header) as usize;
-            if !(1..=crate::HOST_CONTROL_FRAME_BYTES).contains(&length) {
-                return Err(refused("bounded original mailbox Call payload required"));
-            }
-            let mut payload = vec![0; length];
-            channels.read_exact_until(&mut payload, call_cut)?;
-            Ok(CallPayload {
-                bytes: payload,
-                cut: call_cut,
-                source: None,
-            })
-        })();
-        let mut state = self
-            .state
-            .lock()
-            .map_err(|_| refused("original mailbox channel lock poisoned"))?;
-        let result = result.and_then(|payload| {
-            // capacity is at most8; the claim above bounds this conversion/index.
-            let call_cut = payload.cut;
-            state.call_payloads[sequence as usize - 1] = Some(payload);
-            state.check()?;
-            remaining(call_cut)
-        });
-        result.map_err(|error| state.retain_error(error))
+        self.receive_call_frame(sequence, cut, lifetime)
     }
     pub(in crate::node) fn call_payload(&self, sequence: u64) -> io::Result<Vec<u8>> {
         if !(1..=8).contains(&sequence) {
@@ -682,7 +623,8 @@ impl MailboxChannel {
     }
     #[cfg(test)]
     pub(in crate::node) fn call_read_attempted_for_test(&self) -> bool {
-        !self.state.lock().unwrap().call_payloads.is_empty()
+        let state = self.state.lock().unwrap();
+        state.next.is_some() || !state.call_payloads.is_empty()
     }
     #[cfg(test)]
     pub(in crate::node) fn native_exit_code_for_test(&self) -> Option<i32> {

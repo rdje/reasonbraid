@@ -43213,9 +43213,74 @@ silently promoted.
                       Worker4 only after normal COMMIT/full log/native result/
                       brief0/untracked/empty porcelain; full9/EOF P1 remain.
               - ID: `PEER-COLLAB.4.4.7.3.4.2.4`
-                Status: `pending`
+                Status: `active`
                 Goal: integrate retained controller through normal worker loop
                   and protected operator startup after prior prerequisites.
+                Integration finding WORKER-FINALITY-001: current public Call
+                  reader and worker-terminal reader are separately once-claimed;
+                  existing focused callers know the fixture's final Call. A
+                  normal worker cannot choose finality from configured capacity,
+                  Call count, timeout or EOF. Wrong choice consumes the stream
+                  or permanently claims its reader. Add actual bounded family
+                  routing under original channel custody, preserving first bytes,
+                  once claims and original cuts before normal automation.
+                Impact: blocks safe variable-length normal worker integration;
+                  existing explicit Call/terminal APIs retain their stated scope.
+                Reproduce: inspect actual receive_call (reads next framed payload
+                  as Call) versus prepare_terminal_read (claims terminal, then
+                  reads answer/lifecycle) and final-Call caller contract in book.
+                  Child1 adds focused real-byte/physical-handoff controls; no
+                  inferred finality or borrowed history/boolean creates custody.
+                Children: physical next-frame handoff1, retained Node routing2,
+                  bounded protected configuration3, retained cycle driver4,
+                  normal Worker.tick wiring5, selected Native worker controls6.
+                  Complete normal COMMIT/brief0/clean after each before next.
+                - ID: `PEER-COLLAB.4.4.7.3.4.2.4.1`
+                  Status: `done`
+                  Owner: REASONBRAID-REPAIR-1506 before source, after clean
+                    a52b4a64/R1505 normal27 gates0/270s/full log/native0,
+                    brief0/untracked/empty porcelain consumed.
+                  Goal: actual bounded original next-frame routing for Call or
+                    terminal family, keep original received prefix/payload/cut
+                    exactly once without caller DATA/ordinal/IO callback as
+                    physical ownership. Never infer outcome or native joins.
+                  Check: focused actual channel/byte routing and refusal controls
+                    for both families, bounds/truncation/duplicate claim/cuts;
+                    retain existing explicit Call/terminal APIs. No full matrix.
+                  Limits: internal prerequisite; actual retained Node routing2,
+                    config/driver/worker/Native follow before operator7.4/full9.
+                  Result: R1506 routing5/0.02s and actual selected Native
+                    original two-Call1/13.35s pass. Exact payload/cut retained,
+                    first claim/strict terminal DATA controls; actual Node next-
+                    step/canceled routing operation remains child2. Normal COMMIT/
+                    full log/native result/brief0/clean before child2.
+                - ID: `PEER-COLLAB.4.4.7.3.4.2.4.2`
+                  Status: `pending`
+                  Goal: actual Ready/sealed retained next-step future and handoff
+                    into same Call or original final-worker reader; no fabricated
+                    completion from routing family, known or terminal DATA.
+                - ID: `PEER-COLLAB.4.4.7.3.4.2.4.3`
+                  Status: `pending`
+                  Goal: strict bounded protected repository-relative mailbox
+                    worker configuration, original policy/startup profile/trusted
+                    per-Call maxima/capacity with no producer on parse or default
+                    opt-in. CLI/operator activation remains7.4.
+                - ID: `PEER-COLLAB.4.4.7.3.4.2.4.4`
+                  Status: `pending`
+                  Goal: retain actual one-cycle startup/next Call/source/worker/
+                    first report/delivery/retirement operations outside canceled
+                    ticks; safe variable Call sequence/cleanup/unknown/unused
+                    failure paths and no producer retry or custody from history.
+                - ID: `PEER-COLLAB.4.4.7.3.4.2.4.5`
+                  Status: `pending`
+                  Goal: optional explicit normal Worker mailbox mode, serial
+                    tick progression/reconcile/error retention with all actual
+                    cycle owners and existing ordinary work behavior preserved.
+                - ID: `PEER-COLLAB.4.4.7.3.4.2.4.6`
+                  Status: `pending`
+                  Goal: selected actual Native normal tick known/unknown and
+                    canceled-observer/retirement proof under unchanged guards,
+                    only focused cases, book accurate before operator7.4.
           Goal: decompose coherent authenticated9/8 server/Rust-node integration
             after writer/publication preparation; current mailbox entry remains
             explicit until actual prerequisites and version guards are complete.
@@ -47222,7 +47287,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.7.3.4.2.4` | `pending` | Normal retained controller worker-loop integration after R1505 normal COMMIT/full log/native result/brief0/clean. Actual Native accepted known/unknown pair2/27.03s passes; operator/conversation/full9 and current/older EOF P1 remain. |
+| 1 | `PEER-COLLAB.4.4.7.3.4.2.4.2` | `pending` | Actual retained Node Call-or-terminal next-step operation after R1506 normal COMMIT/full log/native result/brief0/clean. Low-level routing5/0.02s and affected Native1/13.35s pass; config/driver/tick/Native6/operator/conversation/full9 and EOF P1 remain. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | P1 earlier EOF/final-current failures did not recur in the current-Main retry. Retain bounded capture; attribute any recurrence and revisit before affected multi-Call runtime qualification. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -88033,3 +88098,17 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 - [x] **ADDRESSED** — Extend only two existing retained report-controller Native cases, preserving compact input/full65536 answer/pinned profile/one VM/two sources/original finite cuts/maxima. Prepare managed Claim before actual HTTP receive; drop only extra fixture original alias. Borrow remaining Acceptance fields after startup consumes actual intent. Outbox helper cancels actual strict HTTP, aborts receipt INSERT, checks no acceptance, Offline deferral and same operation/first receipt retry. Actual joined-host retirement refuses foreign/missing acceptance, then real commit pause/canceled observer/Offline poll reconcile exact aliases, collection/replay/new cycle/reopen. No production source/schema20/profile/SDK/pin/Python/instrument/paid/cut change.
 - [x] **NO REGRESSION / EXACT FOCUSED NATIVE** — Canonical python3 -B scripts/project_env.py cargo test --release --locked -j1 -p reasonbraid-node --lib node::mailbox::preparation::tests::mailbox_native_ready::source::ordered_controller::original_mailbox_report_controller_ --no-run has exit code 0: target/mailbox-controller-accepted-r1505/build-fixed-2292be9r full bank.log/receipt/native0/outer0 consumed, release3m03s. Derive actual regular root-contained same-volume binary from Cargo log; --list selects exactly2 intended tests. Under explicit unchanged pinned artifact/assets, python3 -B scripts/project_env.py target/cargo-build/release/deps/reasonbraid_node-0fcce8a54120e9b0 node::mailbox::preparation::tests::mailbox_native_ready::source::ordered_controller::original_mailbox_report_controller_ --ignored --nocapture --test-threads=1 has exit code 0: native-pair-w12s2qki full bank.log/receipt/native0/outer0 consumed,2 passed/27.03s/373 filtered. Actual source0/source0/full65536 final answer/worker0/root joins, retained SQL/after-read/held-TLS observers and first report retries pass. Each sends exactly3 equivalent first report operations across canceled HTTP/receipt SQL abort/success; first server acceptance time/event/command/epoch7/state preserved. Offline pending defers, retry delivers, cached receipt requires no network. Foreign/missing acceptance refuses retirement. Real post-commit cancellation and next Offline poll evict exact aliases before any new Claim; weak original fails while actual closed controllers remain, exact first marker read-only Existing replay leaves newer cycle unchanged. Existing/reopened old-bound Claim yields RecoveryRequired/no owner. First report/receipt/attempt/full hold/root/maxima/cut/cached startup pointer/source+worker results unchanged; known one settlement/aggregate2/2/2/None versus unknown usageNone/full holds/slot1/no settlement. Original cleanup/one VM/two providers pass. Final build9.61GiB/6GiB, Native8.66GiB/8GiB, pressure1/j1/thread1/rising90/no RAM stop. Initial compile failure retains its correction scope; later passes do not attribute current/older EOF P1.
 - [x] **LOCKSTEP / NEXT BOUNDARY** — Book connects explicit delivery to actual retirement and selected Native HTTP/receipt retry/commit loss/collection/replay/unchanged accounting with synthetic loopback limits. Worker/operator/signed central conversation/full9 remain. Guest558/R1505 covers three changed Rust fixtures/two new helpers; workers107/R1497+50/R1455 unchanged, no removal. Format check performed; normal hooks retain mandatory source/instrument checks. Own closing-doc check catches substring anchor matching own leaf indentation: new R1505 plan was at prior leaf tail while canonical R1505 change record/frontier owned work. Restore correct leaf indentation/placement/status using exact line anchors; failed closing assertions wrote nothing. Earlier independent book derivation consumed0, regenerate corrected final docs. No other writer or previous-unit changes inferred. Terminal parents done within focused implementation scope, index/MEM pending worker4. Normal COMMIT/full log/native result/brief0/untracked/empty porcelain before next unit. No unrelated deferred maintenance/cross-repo write/full9/push. EOF P1 and four warnings remain owned before affected qualification; PNT continues.
+
+
+## Change record — PEER-COLLAB.4.4.7.3.4.2.4.1
+
+- Change record: 2026-11-22 | REASONBRAID-REPAIR-1506 | Preserve actual next-frame custody before choosing Call or terminal routing
+- Behavior: Actual channel retains one next-frame read/prefix/payload/first header/cut before original resource postchecks. Existing Call path consumes it exactly once under first captured payload cut and matching root/profile lifetime. Actual terminal factory can move a terminal prefix into its once reader, then unchanged strict decoder reads the remaining physical stream. Family DATA grants no accepted Call, completion, owner or credit; pending/duplicate/invalid claims refuse. No normal worker activation.
+- Limits: Owned after cleana52b4a64/R1505 normal27 gates0/270s/full log/native0/brief0/untracked/empty porcelain. Reviewed source560/R1506; workers107/R1497+50/R1455 and schema20 unchanged. Actual retained Node routing/config/driver/tick/Native/operator/conversation/full9 follow; current/older EOF P1 remain. Selected Native path checks direct terminal completion, not actual prefetched terminal routing.
+- Documentation: current
+- [x] **ROOT CAUSE / INTEGRATION FINDING WORKER-FINALITY-001** — Existing exact Native callers select the final Call from known fixture behavior; current receive_call and worker-terminal APIs separately claim the same direction. Normal automation cannot select from capacity, count, timeout or EOF: receive_call assumes the next complete payload is Call, while terminal read claims once and requires answer/lifecycle/EOF. Keep each explicit API's contract, add actual bounded family routing under the same channel ownership, preserve original first prefix/payload/cut once, route into existing strict validators. No caller frame/type label/boolean supplies physical ownership or completion. Own physical prerequisite1, then retained Node2/config3/cycle4/Worker5/focused Native6 before operator7.4/full9. Read normal Worker/bin/config patterns, current retained startup/Call/report/retirement and actual physical receive/terminal codecs/book before source; continue relevant low-level contracts/tests before changing them. No submodule implementation or cross-repo write. All unfinished work ours.
+- [x] **OWNED COMPILE CORRECTION** — Initial focused build at target/mailbox-next-frame-r1506/frame-x5l59d24 exits101/outer1, full bank.log/native receipt consumed. E0502: terminal factory still borrows last Call while mutably moving pending prefix. Copy that exact immutable Instant before taking prefix under the same channel mutex; no new clock/cut/owner. Admitted7.70GiB/6GiB floor/pressure1, no RAM stop. Rerun selected controls; no test pass inferred.
+- [x] **ADDRESSED** — Add private NextRead to actual ChannelState, claim by current received-Call extent before checks/I/O, fixed real SerialChannels read, retain one valid bounded family frame before resource postchecks. Next read eligible only after prior actual Call consumption; no supplied bytes/ordinal/reader as physical owner. Existing Call native operation delegates to same frame path, validates root/profile lifetime/first-header cutoff and retains CallPayload once; payload I/O is bounded by that captured cutoff, not later root or handoff time. Test-only read-attempt observer names actual next claim after vector representation change. Actual terminal factory moves only terminal prefix under same mutex, retains original last Call/Instant, feeds exact bytes before physical tail via once native reader; original strict decode/EOF/direct Child/source/worker/root checks unchanged. No strong original backreference/new producer/paid guard/cap/schema/protocol/profile/SDK/Python/instrument change. Broader retained next-step/Native prefetched routing remains child2.
+- [x] **NO REGRESSION / FIVE SMALL CONTROLS** — Canonical python3 -B scripts/project_env.py cargo test --release --locked -j1 -p reasonbraid-node --lib node::host_admission::control::mailbox_channel::mailbox_next_frame::tests:: -- --nocapture --test-threads=1 has exit code 0: target/mailbox-next-frame-r1506/frame-fixed-syiih_q2 full bank.log/receipt/native0/outer0 consumed, release2m19s/tests5/0.02s/375 filtered. Closed family routing preserves noncanonical original whitespace/prefix/payload and accepts intentionally incomplete labels only as DATA, strict Call decoder still refuses. Empty/partial headers/payloads/zero4097/unknown kinds/scalars/invalid JSON refuse; exact4096 framing succeeds. Callback observes original header/payload cuts, min root/lifetime and delayed expired payload refusal. Actual untouched channel creator missing Ready spends once claim before failure; repeat AlreadyExists preserves same first native error/no Call payload. Buffered answer DATA followed by lifecycle/EOF feeds unchanged strict terminal decoder with exact body and one full stream consumption. This uses controlled byte inputs plus actual untouched-creator refusal, not original successful native/prefetched terminal custody. Initial compiler101 E0502 correction remains separately recorded.
+- [x] **NO REGRESSION / AFFECTED NATIVE PATH** — From current Cargo log derive regular root-contained same-volume binary; --list selects exactly one original_mailbox_report_controller_retains_choice_and_retries_only_persistence. Explicit unchanged artifact/assets plus python3 -B scripts/project_env.py target/cargo-build/release/deps/reasonbraid_node-0fcce8a54120e9b0 node::mailbox::preparation::tests::mailbox_native_ready::source::ordered_controller::original_mailbox_report_controller_retains_choice_and_retries_only_persistence --exact --ignored --nocapture --test-threads=1 has exit code 0: native-li8eee6s full bank.log/receipt/native0/outer0 consumed,1pass/13.35s/379 filtered. Two actual distinct Calls use new channel buffer; source0/source0/full65536 answer/worker0/native joins/one VM/two providers, source/worker observers, known report storage abort/canceled Offline retry/once settlement, canceled HTTP/receipt SQL rollback/first acceptance, actual commit-loss/Offline reconcile/weak collection/replay/new cycle/reopen all pass with original cut/maxima/producer results. Terminal reader here uses existing direct terminal path; successful actual prefetched terminal/retained Node next-step routing is explicitly child2, not established by this pass. Build7.70GiB/6GiB, Native9.54GiB/8GiB, pressure1/j1/thread1/rising90/no RAM stop. Guest560/R1506 static0/fmt0; worker107/R1497+consumer50/R1455 unchanged. No full qualification/activation or current/older EOF P1 attribution.
+- [x] **LOCKSTEP / NEXT BOUNDARY** — Book documents physical prefix/cut/claim handoff, routing DATA versus strict Call/terminal acceptance, original terminal joins and internal prerequisite/public explicit final-Call limits. WORKER-FINALITY-001 stays owned by parent4 until retained routing/normal driver exists; no finality guessed from capacity/count/timeouts. Current1 done, next2 pending, config3/cycle4/tick5/Native6 then operator7.4/conversation8/full9. Owner/index/MEM updated, derive ignored review. Two changed physical Rust files/two new routing/test files, no removals. Normal COMMIT/full log/native result/brief0/untracked/empty porcelain before next child. No generated Git output/cross-repo write/unrelated deferred maintenance/full9/push; PNT continues.

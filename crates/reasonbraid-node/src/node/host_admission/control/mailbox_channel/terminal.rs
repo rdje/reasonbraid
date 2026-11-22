@@ -12,6 +12,7 @@ pub(in crate::node) struct MailboxWorkerTerminalRead {
     call: MailboxStartupCallData,
     cut: Instant,
     attempted: AtomicBool,
+    prefetched: Mutex<Option<Vec<u8>>>,
     data: OnceLock<MailboxWorkerTerminalData>,
     first: Mutex<Option<Arc<io::Error>>>,
 }
@@ -71,8 +72,25 @@ impl MailboxWorkerTerminalRead {
         }
         let result = (|| {
             self.check()?;
+            // This prefix came only from the same actual channel's claimed
+            // read. Feed it once to the unchanged strict decoder, then its tail.
+            let mut prefetched = std::io::Cursor::new(
+                self.prefetched
+                    .lock()
+                    .map_err(|_| refused("terminal prefix lock poisoned"))?
+                    .take()
+                    .unwrap_or_default(),
+            );
             let data = mailbox_terminal::read(
-                |bytes| self.channels.read_exact_until(bytes, self.cut),
+                |bytes| {
+                    use std::io::Read;
+                    let copied = prefetched.read(bytes)?;
+                    if copied < bytes.len() {
+                        self.channels
+                            .read_exact_until(&mut bytes[copied..], self.cut)?;
+                    }
+                    Ok(())
+                },
                 self.call.scope_id(),
                 self.call.sequence(),
                 self.cut,
@@ -221,12 +239,15 @@ impl MailboxChannel {
                 .clone();
             // Serial allocation must stay unique through stdio/bootstrap
             // publication. Only this post-Call factory shares its actual Arc.
+            let original_cut = actual.cut;
+            let prefetched = state.take_terminal_prefix()?;
             Ok(Arc::new(MailboxWorkerTerminalRead {
                 channels: state.channels.clone(),
                 inputs,
                 call,
-                cut: actual.cut,
+                cut: original_cut,
                 attempted: AtomicBool::new(false),
+                prefetched: Mutex::new(prefetched),
                 data: OnceLock::new(),
                 first: Mutex::new(None),
             }))

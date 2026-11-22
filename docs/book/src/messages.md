@@ -2499,6 +2499,42 @@ control uses compact normal input while preserving the full final answer and
 original deadlines. It does not renew maximum-input qualification or resolve
 those incidents.
 
+### Preserve the original next frame
+
+The physical channel now keeps one bounded next frame before handing its bytes
+to the Call or terminal decoder. It claims that read on the actual channel
+before checks or I/O. Once framing and family routing succeed, it retains the
+exact length prefix, payload and first header instant before the original
+resource postchecks. A duplicate or failed claim cannot restart the read. Another
+frame is eligible only after the preceding actual Call consumed its frame.
+
+The routing family is DATA: Call, or the answer/nonpublishable/lifecycle terminal
+family. It does not accept a Call, prove finality or establish any outcome.
+Unknown families, invalid lengths and partial frames refuse. The strict original
+Call and terminal decoders still validate the full records and actual owners.
+No caller-supplied buffer, ordinal or reader constructs this channel handoff.
+
+A Call consumes the buffered bytes once and uses the payload cutoff captured
+at the original header receipt, bounded by the original root and profile
+lifetime. Handoff cannot renew that cutoff. Only the actual terminal factory
+can move a terminal prefix to its once-only reader. That reader feeds the exact
+prefix and payload to the existing strict decoder before reading the remaining
+physical stream. It still requires the last actual Call's cutoff, complete
+answer/lifecycle/EOF and actual direct-child/source/worker/root joins.
+An unfinished read or buffered Call cannot supply terminal custody.
+
+This is an internal prerequisite for variable-length worker orchestration.
+The retained Node next-step operation and normal worker loop remain subsequent
+integration. Existing public Call and final-worker methods retain their explicit
+contracts; a worker must not guess finality from capacity, count or timeout.
+
+Five focused controls pass bounded routing DATA, exact bytes, cut expiry,
+untouched-creator once-refusal and unchanged strict terminal DATA decoding.
+The selected actual Native two-Call path also passes the new Call buffer,
+original direct terminal completion, report/receipt retry and final retirement.
+Successful original prefetched terminal routing remains part of the retained
+Node next-step integration; these checks do not establish that later path.
+
 ### Retain the original final worker completion
 
 After accepting the actual final Call's source completion, use

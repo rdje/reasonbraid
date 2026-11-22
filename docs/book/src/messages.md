@@ -8661,6 +8661,15 @@ boundaries, not every private-store constructor, simultaneous OS close failure,
 whole VM cleanup or full Native qualification. See the native build prerequisites
 in [the building annex](annex-building.md#native-ownership-for-private-harness-files).
 
+The repaired owner also passes the selected actual known normal Worker Native
+control through the original isolated preparation and source mains. Both ordered
+TLS calls and the full 65,536-byte answer complete, with original root joins,
+once accounting, retained canceled observers, report acceptance, retirement and
+collection. The selected test passes in 14.78 seconds with the original profiles
+and cuts; no runtime or fixture source changes were needed. This is one synthetic
+loopback integration result, not full Native qualification or an explanation of
+the separately owned historical EOF failures.
+
 After the actual SDK request and eight leases have been received and all input
 bytes independently matched, two more driver scenarios fault only that fresh
 private request file. After fresh RAM admission for each job, run one at a time:

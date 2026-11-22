@@ -43800,7 +43800,16 @@ silently promoted.
           Acceptance: focused shipped CLI identity controls reach original
             assertions; keep deferred under director24 until this test boundary.
         - ID: `PEER-COLLAB.4.4.9.7`
-          Status: `pending`
+          Status: `done`
+          Result: R1533 original known normal Worker Native positive passes
+            two ordered TLS Calls/full65536 answer/once accounting/root joins/
+            canceled observer retention/accepted retirement/weak collection/
+            fresh Empty; runtime and fixture sources unchanged. One selected
+            synthetic result only, no full qualification or old EOF attribution.
+          Active owner: REASONBRAID-REPAIR-1533 after clean9c4f4e7b,
+            normal27 gates0/669s/wrapper725.095s/full log/native0/actual Git/
+            brief0/untracked/empty consumed. Selected known normal Worker
+            Native two-Call integration through original isolated mains.
           Owner: repo-local engineering after R1532 normal commit/brief0/clean.
           Priority: P1 product integration before affected Native qualification.
           Goal: exercise the repaired file owner through the original isolated
@@ -47722,8 +47731,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.9.7` | `pending` | After R1532 native file repair normal commit/brief0/clean: selected original isolated Native mailbox integration, actual receipt/cleanup and any bounded repair.9.3 historical RAM labels/9.8 private-store candidate stay deferred under24; EOF/full qualification separate. |
-| 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | P1 earlier EOF/final-current failures did not recur in the current-Main retry. Retain bounded capture; attribute any recurrence and revisit before affected multi-Call runtime qualification. |
+| 1 | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | After R1533 normal commit/brief0/clean: resume bounded original EOF/final-current owner from exact retained evidence/capture path before affected multi-Call qualification. Current normal Native positive passes but does not attribute historical cause.9.3/9.8 stay secondary deferred. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -89093,3 +89101,20 @@ Then switch only HeldBytes to this owner, retain existing check/rewind/close/pub
 - R1532 first normal commit blocked/native1/276.789s; full log/receipt consumed and HEAD remains80beabfc. Own R1532-DOCS-001: README prerequisite edit grows landing page to61lines/2401bytes over unchanged60/2400 caps, and new decision is missing its authored index row. MEMORY-ARCH/README-STABILITY/PROJECT-SPECIFIC route control correctly refuse; normal acceptance/frontier/format/full instrument106s all pass. Shorten prerequisite to one line, add canonical decision index row, keep caps/guards unchanged. Product/Rust/native sources unchanged; rerun original two documentation guards and full normal workflow. No next-unit start.
 
 - R1532-DOCS-001 corrected: original bash scripts/check_memory_architecture.sh has exit code0; original bash scripts/check_readme_stability.sh has exit code0 at unchanged60line/2400byte caps, actual60/2373. Authored decision-index row now present. Full final staged diff reviewed; no implementation/test/review-source change after passing native controls. Normal full hook retry still required, including original route control and affected Python banks.
+
+
+## Change record — PEER-COLLAB.4.4.9.7
+
+- Change record: 2026-11-22 | REASONBRAID-REPAIR-1533 | Verify native file ownership through the normal mailbox Worker
+- Behavior: The repaired native file owner passes the existing exact known normal Worker Native two-Call control through original isolated preparation/source mains, including actual full answer, once accounting, native/root joins and accepted report retirement. Runtime and fixture sources are unchanged.
+- Limits: One selected synthetic loopback actual Native control, fixed original profiles/inputs/cuts/claims and joins; no real provider, semantic repository repair, full checkpoint or historical incident attribution.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — Activate after R1532 clean9c4f4e7b/normal27 gates0/669s/full log/native receipt0/wrapper725.095s/actual Git/brief0/untracked/empty. R1532-DOCS-001 original documentation guards and original route control now pass; required78 mapped control modules pass fresh, implementation unchanged. Read roadmap14/17.4, complete known normal Worker fixture, original isolated mains/owner contract and relevant book. Select existing exact known_normal_tick_retains_native_sources_report_and_retirement with original pinned artifact f7fa13e6ec564b42b6b6b700e6268427/assets, optimized Rust/j1/testthreads1. Two ordered strict TLS requests/full65536 answer/once accounting/root and native joins/canceled observer/first report/accepted retirement/weak collection/fresh Empty assertions retained. Initial actual headroom8.887GiB/pressure1; fresh8GiB before native job required. No test/production source edit or new claim from source review.
+- [x] **ADDRESSED / FOCUSED CHECK** — Original python3 -B scripts/project_env.py cargo test --release --locked -j1 -p reasonbraid-node --lib node::mailbox::preparation::tests::mailbox_native_ready::normal_worker::known_normal_tick_retains_native_sources_report_and_retirement -- --ignored --exact --nocapture --test-threads=1 has exit code 0:1passed/0failed/0ignored/394filtered/14.78s, optimized build3m08s. Explicit original artifact/assets retained. Full original bank.log/receipt/native0/outer0 consumed at target/native-file-integration-r1533/known-worker-zalu19qe; not a zero-test/skip verdict. Actual admission11.724GiB/floor8/pressure1,204 samples/max82.570% total-host usage/no guard stop. Original rising90 guard/j1/thread1 unchanged; no compiler/Native job remains or quiet window needed.
+- [x] **NO REGRESSION** — Original exact test asserts two distinct ordered TLS/history/body matches/full65536 answer/once report and accounting, canceled source/report/postcommit observers retaining the same native owners, accepted retirement/weak collection/fresh Empty. TLS handlers consumed/error0, original host root Joined and server task abort awaited; one runtime attempt/two provider attempts. Fixture clock offset5000ms is intentional, not a host skew measurement. Original bash scripts/check_no_background_jobs.sh has exit code0/handoff OK; five inherited-cwd session processes with zero repo handles are advisory only. git diff --exit-code -- crates scripts .doctrine/source_reviews.toml Cargo.lock has exit code0: no runtime/test/instrument/ABI recipe/profile/pin/wire/source-bound/authority change since R1532.
+- [x] **LOCKSTEP** — Book private-file ownership section records this one actual normal Native integration result and its limits. Source reviewsR1532/guest586/worker110(1026458 bytes)/consumer53(388110 bytes) unchanged; no new qualification snapshot or historical-cause closure. Scope stays one selected synthetic control. Original EOF/final-current P1 returns to frontier only after this normal COMMIT/full log/native receipt/actual Git/brief0/untracked/empty;9.3/9.8 remain secondary deferred. No new code, generated Git output, broad CI or push.
+
+- R1533 selected known normal Worker Native bank active target/native-file-integration-r1533/known-worker-zalu19qe/native session71459. Fresh actual11.724GiB/floor8/pressure1, optimized Rust/j1/testthreads1/original rising90 guard. Explicit original artifacts/assets and exact --ignored/--exact test selected; no source edit, no Native verdict until full bank/native receipt/actual cleanup consumed.
+
+- R1533 known-worker-zalu19qe completed/native0/outer0; full original bank/receipt/selected assertions consumed. Actual test14.78s/build3m08s, no skip; root Joined/TLS threads consumed, scoped handoff census0. Only current task/pointer/index/book prose change; runtime/test/instrument/source review unchanged. Proceed normal COMMIT/full log/native receipt/actual Git/brief0/untracked/empty before original EOF owner, with no implied historical attribution.

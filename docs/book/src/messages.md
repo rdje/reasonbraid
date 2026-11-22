@@ -1848,11 +1848,13 @@ controls. They require the explicit pinned artifacts/assets, owned PostgreSQL
 and RAM admission described above. Full runtime/deployment verification,
 real-provider integration and historical EOF root causes remain separate work.
 
-The post-native-owner refresh of this selected conversation is prepared but
-awaits RAM admission. Its November 22 attempt observes 5.758 GiB available against
-the unchanged 8 GiB minimum and refuses before PostgreSQL, Cargo or a VM starts.
-There is no new conversation result from that attempt. The separately passing
-normal Worker positive and refusal controls retain their narrower scope.
+After the native file-owner repair, this original two-peer control passes again:
+one executed test in 20.00 seconds after the release build. Its actual Native
+witness, original assertions and PostgreSQL/TLS/VM cleanup are consumed. The
+earlier 5.758 GiB admission refusal started no job; fresh adequate headroom
+permits this later run. Runtime and fixture sources remain unchanged. This is
+selected real-service integration with synthetic authority/provider content;
+the full runtime and historical-cause limits above still apply.
 
 ### Select mailbox progress in the node CLI
 

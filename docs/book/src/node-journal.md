@@ -69,6 +69,10 @@ and retained-hold assertions remain intact. This is focused SQLite verification;
 installed older binaries, deployment rollback and full runtime qualification
 remain separate.
 
+The complete thirteen-test mailbox journal family is the next storage check.
+Its current refresh is pending: fresh RAM admission refused at 5.94 GiB
+available against the unchanged 6 GiB floor, before any build or test started.
+
 For example, the journal can first record a request intent, then save the full
 original command in one serialized SQLite transaction. A second read-only
 connection can observe that complete data before the node acknowledges command

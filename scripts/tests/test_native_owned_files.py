@@ -1,8 +1,11 @@
 """Real native build/cache boundaries and a fixed, non-configurable owner API."""
 import copy
+import fcntl
 import json
 import os
 from pathlib import Path
+import stat
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -15,6 +18,31 @@ from test_harness_private_store import fixture
 
 
 class NativeOwnedFilesControls(unittest.TestCase):
+    def test_directory_factory_and_loaded_image_keep_fixed_readonly_native_owners(self):
+        module = native._load(native.identity()[0])
+        with fixture() as (path, root), root.walk('work', create=True, private=True):
+            owner = module.open_directory_path(str(path / 'work'))
+            try:
+                self.assertTrue(stat.S_ISDIR(os.fstat(owner.fileno()).st_mode))
+                self.assertFalse(os.get_inheritable(owner.fileno()))
+                self.assertEqual(fcntl.fcntl(owner.fileno(), fcntl.F_GETFL) & os.O_ACCMODE, os.O_RDONLY)
+                for value in (True, 'relative', 'directory\0suffix'):
+                    with self.subTest(value=value), self.assertRaises((TypeError, ValueError)):
+                        module.open_directory_path(value)
+                alias = path / 'alias'
+                alias.symlink_to(path / 'work', target_is_directory=True)
+                with self.assertRaises(OSError):
+                    module.open_directory_path(str(alias))
+            finally:
+                owner.close()
+            self.assertEqual(owner.fileno(), -1)
+        self.assertFalse(native._IMAGE.closed)
+        self.assertFalse(os.get_inheritable(native._IMAGE.fileno()))
+        self.assertEqual(module.__file__, '/dev/fd/' + str(native._IMAGE.fileno()))
+        self.assertEqual(fcntl.fcntl(native._IMAGE.fileno(), fcntl.F_GETFL) & os.O_ACCMODE, os.O_RDONLY)
+        with self.assertRaisesRegex(ValueError, 'source changed'):
+            native._load('0' * 64)
+
     def test_native_owner_cannot_be_constructed_or_copied_from_descriptor_data(self):
         with fixture() as (_, root), root.walk('work', create=True, private=True) as work:
             work.create_file('body', b'synthetic')
@@ -89,6 +117,54 @@ class NativeOwnedFilesControls(unittest.TestCase):
             self.assertNotEqual(receipt['exit_code'], 0)
             self.assertFalse(path.exists())
             self.assertFalse((path.parent / 'build.json').exists())
+
+    @unittest.skipUnless(sys.platform == 'darwin', 'native macOS extended ACL')
+    def test_cold_image_bootstrap_refuses_directory_acl_before_usable_acquisition(self):
+        parent = build.directory(native.ROOT, native.ROOT / 'target/native-owner-controls')
+        with tempfile.TemporaryDirectory(dir=parent) as temporary:
+            root = Path(temporary)
+            for name in native.INPUTS:
+                destination = root / name
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                destination.write_bytes((native.ROOT / name).read_bytes())
+            build.prepare(root)
+            work = root / 'work'
+            work.mkdir(mode=0o700)
+            (work / 'body').write_bytes(b'synthetic cold bootstrap')
+            (work / 'body').chmod(0o600)
+            scripts = (root / 'scripts').relative_to(native.ROOT).as_posix()
+            subprocess.run(['/bin/chmod', '+a', 'everyone allow read', scripts], cwd=native.ROOT, check=True)
+            program = """import os, sys
+from pathlib import Path
+root = Path(sys.argv[1])
+sys.path.insert(0,str(root/'scripts'))
+import harness_native_file as native
+import harness_private_store as store
+directory = os.open(root/'work',os.O_RDONLY|os.O_DIRECTORY|os.O_CLOEXEC)
+opened = None
+try:
+    try:
+        opened = native.open_readonly_at(directory,'body')
+    except store.Refused as error:
+        assert str(error) == 'extended ACL refused'
+        assert native._DIRECTORY_MODULE is not None
+        assert native._MODULE is None
+        print('cold directory ACL refused before usable acquisition')
+    else:
+        raise AssertionError('invalid parent ACL reached usable acquisition')
+finally:
+    if opened is not None:
+        opened.close()
+    os.close(directory)
+"""
+            try:
+                result = subprocess.run([sys.executable, '-B', '-c', program, str(root)],
+                                        cwd=native.ROOT, capture_output=True, text=True, timeout=30)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn('cold directory ACL refused before usable acquisition', result.stdout)
+            finally:
+                # This ACL belongs only to this newly created synthetic fixture.
+                subprocess.run(['/bin/chmod', '-N', scripts], cwd=native.ROOT, check=True)
 
 
 if __name__ == '__main__':

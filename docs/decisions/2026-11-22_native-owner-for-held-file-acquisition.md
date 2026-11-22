@@ -6,7 +6,8 @@ answers:
 ---
 # Native ownership before private-file publication
 
-Owner: PEER-COLLAB.4.4.9.4; REASONBRAID-REPAIR-1532.
+Owners: PEER-COLLAB.4.4.9.4 / REASONBRAID-REPAIR-1532 and
+PEER-COLLAB.4.4.9.11 / REASONBRAID-REPAIR-1537.
 
 The original `HeldBytes` constructor published a raw `os.open` result into a
 Python field. Deterministic native-descriptor controls reproduce leaks both
@@ -33,6 +34,25 @@ volume. The installed C compiler and matching CPython headers are necessary
 read-only external dependencies. The fixed loader validates current source,
 ABI, closed metadata and output bytes through existing file/ACL checks. This
 is a trusted-host integration, not native-code confinement against its owner.
+
+The helper's own source/cache validation also opens directories. Separate actual
+`HeldBytes` controls reproduced directory leaks during publication and context
+registration; the regular-file owner could not close these distinct resources.
+Internal native ABI2 adds directory acquisition with fixed read-only, directory,
+no-follow and close-on-exec flags. Every successful directory open enters its
+native owner before Python publication. Validation drains all acquired owners,
+retaining the exact primary and separate cleanup exceptions.
+
+Bootstrap first verifies the fixed source/ABI/build record and actual library
+bytes using native-owned FileIO. Retain that verified open image and load only
+through its read-only OS `/dev/fd/` alias. This necessary OS read interface is not
+project storage. Before exposing any usable acquisition, repeat complete source,
+output, directory, ownership and ACL validation with the new native directory
+owners. Public pre-child build/cache inspection retains its full original
+validation. Initialization is locked, one source/image is retained per interpreter,
+source changes require a new interpreter, and shutdown closes the retained image.
+The compiler still runs only before child entry. This scoped repair does not
+qualify every private-store constructor or reader.
 
 Both source-review walkers include the complete declared native/build closure.
 Only the reviewed loader's three exact extension-load calls are admitted;

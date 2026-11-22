@@ -101,6 +101,28 @@ supported interpreter/platform combinations still require their own CI results.
 These checks assume the trusted host/toolchain and are not hostile-host native
 code confinement or reproducible-build qualification.
 
+Internal native ABI2 owns the directories used to validate the helper as well as
+the requested regular file. Directory acquisition fixes read-only, directory,
+no-follow and close-on-exec flags; successful acquisition enters native custody
+before Python publication. The loader initially verifies an actual FileIO-owned
+library image and retains it while loading through its read-only `/dev/fd/`
+alias. This OS interface is not a writable project store. It then repeats the
+complete parent-directory, ACL, file, source, ABI and output checks using native
+directory owners before exposing usable file acquisition. Ordinary build/cache
+inspection retains full validation too.
+
+Only one source/image is loaded per interpreter, with locked initialization and
+an image owner retained until interpreter shutdown. After changing a declared
+native input, start a fresh interpreter through the canonical launcher; an
+already-running interpreter refuses a changed source identity. The build-record
+schema remains version1; changed source identity selects a fresh ignored ABI
+output. For focused directory, cold-bootstrap ACL and cache controls, run:
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_native_validation_acquisition.py
+python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_native_owned_files.py
+```
+
 ### Source review and command environments
 
 The node build derives its two fixed mailbox source-custody contracts from the

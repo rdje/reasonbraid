@@ -131,8 +131,50 @@ static PyObject *open_readonly_at(PyObject *module, PyObject *args)
     return (PyObject *)owner;
 }
 
+static PyObject *open_directory_path(PyObject *module, PyObject *path)
+{
+    (void)module;
+    if (!PyUnicode_CheckExact(path)) {
+        PyErr_SetString(PyExc_TypeError, "exact absolute directory path required");
+        return NULL;
+    }
+    PyObject *encoded = PyUnicode_EncodeFSDefault(path);
+    if (encoded == NULL)
+        return NULL;
+    const char *name = PyBytes_AS_STRING(encoded);
+    Py_ssize_t length = PyBytes_GET_SIZE(encoded);
+    if (length < 1 || length > PATH_MAX || name[0] != '/'
+            || memchr(name, '\0', (size_t)length)) {
+        Py_DECREF(encoded);
+        PyErr_SetString(PyExc_ValueError, "bounded absolute directory path required");
+        return NULL;
+    }
+    OwnedFd *owner = PyObject_New(OwnedFd, &owner_type);
+    if (owner == NULL) {
+        Py_DECREF(encoded);
+        return NULL;
+    }
+    owner->fd = -1;
+    owner->fd = open(name, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+    int saved_errno = errno;
+    Py_DECREF(encoded);
+    if (owner->fd < 0) {
+        Py_DECREF(owner);
+        if (PyErr_CheckSignals() < 0)
+            return NULL;
+        errno = saved_errno;
+        return PyErr_SetFromErrnoWithFilenameObject(PyExc_OSError, path);
+    }
+    if (PyErr_CheckSignals() < 0) {
+        Py_DECREF(owner);
+        return NULL;
+    }
+    return (PyObject *)owner;
+}
+
 static PyMethodDef methods[] = {
     {"open_readonly_at", open_readonly_at, METH_VARARGS, "Fixed private-file acquisition."},
+    {"open_directory_path", open_directory_path, METH_O, "Fixed validation-directory acquisition."},
     {NULL, NULL, 0, NULL}
 };
 static struct PyModuleDef definition = {
@@ -148,7 +190,7 @@ PyMODINIT_FUNC PyInit__reasonbraid_owned_fd(void)
     PyObject *module = PyModule_Create(&definition);
     if (module == NULL)
         return NULL;
-    if (PyModule_AddIntConstant(module, "ABI_VERSION", 1) < 0) {
+    if (PyModule_AddIntConstant(module, "ABI_VERSION", 2) < 0) {
         Py_DECREF(module);
         return NULL;
     }

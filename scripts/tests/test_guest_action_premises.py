@@ -85,8 +85,10 @@ class ActionPremiseControls(unittest.TestCase):
         for before, after in [
                 (b'MODULE = \'_reasonbraid_owned_fd\'', b'MODULE = \'caller_selected\''),
                 (b'spec.loader.exec_module(module)', b'spec.loader.exec_module(caller)'),
-                (b'return module', b'exec("unreviewed")\n    return module')]:
+                (b'spec.loader.exec_module(module)',
+                 b'exec("unreviewed")\n            spec.loader.exec_module(module)')]:
             changed = dict(bodies)
+            self.assertIn(before, changed[gate.NATIVE_LOADER])
             changed[gate.NATIVE_LOADER] = changed[gate.NATIVE_LOADER].replace(before, after)
             with self.assertRaises(ValueError):
                 collect(changed)

@@ -43896,24 +43896,33 @@ silently promoted.
               COMMIT/full native result/brief0/clean before waiting or resuming
               parent with a fresh work unit and fresh unchanged RAM admission.
         - ID: `PEER-COLLAB.4.4.9.11`
+          Status: `done`
+          Owner: REASONBRAID-REPAIR-1537 after clean8b2bf5de.
+          Result: actual HeldBytes validation reproduces two directory leaks;
+            native ABI2 directory ownership and verified held-image bootstrap
+            repair publication/registration. Directory4/native-cache5/file5/
+            close1/source-alarm10+10/provider20 pass. Full native-owned parent/
+            ACL/source/ABI checks precede usable acquisition; original public
+            build/cache guards and all bounds retained. Native refresh9.12
+            pending after fresh6.443GiB/floor8 refuses before spawn.
+          Acceptance: scoped independent actual FD census, exact first+cleanup
+            objects, unrelated canary, directly affected controls and source
+            review; book/decision/normal COMMIT/brief0/clean. General private-
+            store constructor/reader qualification remains separate.
+        - ID: `PEER-COLLAB.4.4.9.12`
           Status: `pending`
-          Owner: repo-local engineering after R1536 normal commit/brief0/clean.
-          Priority: P1 current native-helper acquisition qualification, direct
-            dependency of R1532 ownership repair rather than historical cleanup.
-          Candidate: helper regular() acquires Directory.root/walk owners while
-            validating source/ABI-cache paths. Existing interruption controls
-            census only the requested regular file, so they do not establish
-            ownership of these newly introduced validation directory descriptors.
-            No directory leak is classified without an actual native control.
-          Goal: scoped actual HeldBytes invocation with independent own-directory
-            FD census and deterministic interruption at validation acquisition/
-            registration. Preserve exact first cause and unrelated canary;
-            clean only witnessed owned descriptors if the baseline fails.
-            Classify from tools, then repair only a confirmed native-helper
-            gap without weakening fixed flags/private/ACL/source/ABI checks.
-          Acceptance: real baseline/repaired or falsified outcome and directly
-            affected controls, scoped book/review/normal commit. No universal
-            private-store constructor audit; deferred reader9.8 stays separate.
+          Owner: repo-local engineering after R1537 normal COMMIT/brief0/clean.
+          Priority: P1 selected product integration of changed native loader.
+          Goal: refresh one existing known normal Worker Native control through
+            original isolated preparation/source mains after ABI2 directory
+            repair. Keep fixed pinned artifact/assets, exact original two TLS
+            Calls/full65536 answer/once accounting/observer/report/retirement/
+            join assertions. Runtime/test sources unchanged.
+          Admission: fresh8GiB/pressure1/j1/thread1/original rising90 guard;
+            R1537 preparation refused6.443GiB before any build/test spawn.
+          Acceptance: actual one-test Native witness/full log/native receipt/
+            original child cleanup consumed, honest scoped book/normal commit.
+            No historical EOF attribution, full CI or unchanged pass campaign.
       - ID: `PEER-COLLAB.4.4.10`
         Status: `done` — REPAIR-1063; source candidate falsified, existing
           permanent response/rollback qualified, no production repair
@@ -47810,7 +47819,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.9.11` | `pending` | After R1536 authenticated two-role Native pass/normal commit/clean: verify actual directory-FD ownership during the new native-helper validation path; existing file-only census does not cover it. No leak classification yet; old EOF/9.3/9.8 remain separate. |
+| 1 | `PEER-COLLAB.4.4.9.12` | `pending` | After R1537 focused ABI2 directory repair/normal commit: one existing known normal Worker Native refresh. Fresh6.443GiB/floor8 refused before spawn; original guards retained. Old EOF/9.3/9.8 remain separate. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -89247,3 +89256,30 @@ Then switch only HeldBytes to this owner, retain existing check/rewind/close/pub
 - R1536 original authenticated two-role bank active target/authenticated-native-integration-r1536/two-role-ustmq2nu/native session19455; fresh actual10.831406GiB/floor8/pressure1, original guard/j1/thread1 and public owned Cluster. Exact ignored one-case selector/original pinned artifact/assets, no source/test edit. Require actual Native witness/full one-test result and actual PG stop/removal/native receipt before any verdict.
 
 - R1536 two-role-ustmq2nu completed/native0/outer0; full original actual witness/one-case20.00s/build1m57s/native receipt and owned PG stop/removal consumed, path absent. Handoff census0 and source diff0. No job remains. Same runtime/test/instrument/review sources as R1532; scoped book/task/pointer updates only, normal COMMIT/full log/native receipt/actual Git/brief0/untracked/empty before current helper-directory candidate9.11.
+
+
+## Change record — PEER-COLLAB.4.4.9.11
+
+- Change record: 2026-11-22 | REASONBRAID-REPAIR-1537 | Verify directory acquisition during native file-owner validation
+- Behavior: Native ABI2 owns helper-validation directories before Python publication and through context registration. A verified FileIO-owned image supplies bootstrap; complete native-owned directory/ACL/source/ABI/output checks precede usable acquisition. Fixed flags, public build/cache validation and source bounds remain.
+- Limits: Original HeldBytes invocation and native-helper validation directory descriptors only, exact controlled interruption/first cause/canary and scoped own-FD cleanup. No deferred reader9.8 reopening, universal private-store audit, submodule implementation or other-project writes.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — Activate after R1536 clean8b2bf5de/full normal27 gates0/130s/wrapper184.526s/full log/native0/actual Git/brief0/untracked/empty. Read actual helper regular/identity/_load, HeldBytes ctor/check/close, private-store root/walk/validate/no-ACL and existing FD controls, roadmap14/17.4 and native ownership book/decision. Directory.root opens raw fd before constructing its Python owner; regular registers that returned owner in a with scope. Current two file-only interruption controls cannot measure these new validation directory fds. Scope an independent actual repo-root inode FD census through original HeldBytes call, single controlled interruption immediately after directory acquisition and before context registration, exact first cause and unrelated canary, cleanup only witnessed still-matching new FDs on failed baseline. Classify from native result before editing production code. No broader constructor audit or source-count/flags/ACL/ABI guard relaxation.
+- [x] **ADDRESSED / FOCUSED CHECK** — Original canonical python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_native_validation_acquisition.py reproduces two actual directory-FD leaks before repair (three tests, twofail/livepass0.034s). Repaired four controls have exit code 0/0.322s: actual publication/registration interruption, live file/directory lifetime and exact first+two cleanup exceptions while draining both owners. Native allocation precedes fixed directory open, no raw integer publication; full directory validation now uses these owners. Verified held native FileIO image bootstrap avoids unowned validation directories, retains one source/image per locked interpreter, rejects changed source and closes image at exit. R1537-VALIDATION-001 resolved at this scope; no universal private-store constructor/reader guarantee.
+- [x] **NO REGRESSION** — Canonical native/cache5 (including fixed flags, held image, changed-source refusal and cold parent-ACL refusal), file acquisition5, close1, source alarms10+10 and provider20 all have exit code 0; final full logs/native receipts consumed. Original static guest alarm0/586 and mailbox alarm0/preparation110/consumer53 at authored R1537; source bytes1034197/395849 remain below unchanged1048576 limit. Exact three loader calls, six declared native/build inputs and fixed C-only source DATA remain. Original public pre-child build/cache validation stays complete. One selected normal Native refresh admission refuses before spawn at fresh6.443GiB/floor8/pressure1; no Native test result exists, follow-up9.12 owns it after clean commit.
+- [x] **LOCKSTEP** — Building annex documents ABI2 directory ownership/held image/OS alias/source restart/commands and current Darwin-CPython3.14.7 limit; messages separates scoped directory controls from earlier regular-file Native results and pending refresh. Existing architecture decision updated. All three authored source reviews R1537 bind exact staged closure under original bounds; generated book views regenerated and never staged. Current9.11 closes focused repair only; next9.12 cannot activate before normal COMMIT/full native result/actual Git/brief0/untracked/empty. Deferred9.3/9.8 and old EOF retain scopes; no full checkpoint/push.
+
+### R1537-VALIDATION-001 — actual native-helper validation directory leaks
+
+- Status: resolved at the scoped helper validation boundaries by R1537 native repair/four actual controls; broader private-store qualification remains separate. Original canonical test_native_validation_acquisition.py has native exit1/outer1/1.071s, three controls/two failures/live positive passes0.034s; full before.log/native receipt and first failure-3yhx8sq_ consumed. Actual repo-root directory fd6 remains after interruption following os.open before publication and after root return before validation context registration. Exact original KeyboardInterrupt objects survive, independent dev/inode census excludes existing root handles, and each failed control closes only witnessed still-matching new descriptors while its unrelated canary remains intact.
+- Root cause: helper regular() acquires private-store Directory.root/walk scopes to verify source/cache directories. Those directory objects contain a raw integer with no native automatic owner across publication/registration. The native regular-file owner cannot close these different validation descriptors. Repair only this helper acquisition chain; deferred reader9.8 and general private-store constructors remain separate.
+- Required repair design: native directory owner with the original fixed read-only/directory/no-follow/close-on-exec flags and no caller-selected flags. Bootstrap must preserve all existing file/directory/ACL/source/ABI/output checks without first acquiring an unowned directory. Probe fixed verified-library loading from an actually held native FileIO image via its necessary read-only OS fd alias; then native-owned directory validation can run before publishing any usable runtime acquisition. Pin one loaded source/image per process and retain its image owner, so an fd alias cannot be reused for another image. No code or producer authority comes from the alias or build metadata. Validate the native mechanism experimentally before adopting it; no flags/ACL reduction or generic dynamic-import permission.
+
+- R1537 mechanism probe: first held-image probe exits1 before loading because my diagnostic omitted scripts/tests from its import lookup; no native verdict. Corrected fixed probe exits0/0.552s with original ABI1 image, actual native readonly/noninheritable file read, image fd still held and module origin equal to its read-only /dev/fd alias. Full logs/native receipts consumed, no producer/VM. This necessary OS alias is an image read interface, not off-volume project storage.
+- R1537 native repair initial validation3 exits0/0.440s, two interruption cases and live positive pass; output exposes ResourceWarnings for an interrupted source-file context entry and the process-lifetime image handle. Preserve a direct native directory context-registration boundary and explicitly close the retained image at interpreter shutdown. Final same three controls0/0.323s with no warnings; added first-plus-two-cleanup-errors control yields validation4/0.322s, exact original error objects and both native directory drains.
+- Own R1537-ACL-SETUP-001: native build/cache bank5 has exit1/one error0.326s, before cold runtime guard executes; bare chmod resolves GNU coreutils under canonical PATH, which rejects macOS +a syntax. Other four cases pass. Full first output/failure-zseq55id consumed. Select required read-only OS executable /bin/chmod explicitly for ACL mutation only on newly created synthetic fixture, retain exact test/guard and remove only that fixture ACL afterward. No ACL or flag weakening, no test skip.
+
+- R1537 source-review schema initially refuses an obsolete unreferenced R1532 table (exact currently referenced reviews required). Remove only that obsolete table while preserving its immutable historical Git record; new R1537 owns all three current markers. Original limits/instruments unchanged. Source/test/runtime sources frozen.
+
+- R1537 final native/cache5 passes0/0.674s after explicit /bin/chmod fixture correction; original ACL refusal executes in a cold interpreter after checked image load but before usable acquisition. File5/0.023s, close1/0.011s, source alarm10/0.031s+10/0.027s, provider20/0.263s all0/full logs and native receipts consumed. Initial stale mutation anchor now asserts presence before injecting unreviewed exec; the original source gate remains unchanged. Actual directory4/0.322s has no ResourceWarnings. Fresh Native admission6.443GiB/floor8/pressure1 refuses before output directory/compiler/test/VM, no runtime verdict. Source markers R1537/current exact schema then both original source alarms0; no caps weakened.

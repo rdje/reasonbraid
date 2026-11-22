@@ -8669,7 +8669,22 @@ boundaries, not every private-store constructor, simultaneous OS close failure,
 whole VM cleanup or full Native qualification. See the native build prerequisites
 in [the building annex](annex-building.md#native-ownership-for-private-harness-files).
 
-The repaired owner also passes the selected actual known normal Worker Native
+The helper's source/cache validation directories now have native ownership too.
+Two additional controls reproduced actual directory leaks through the original
+`HeldBytes` invocation, during directory publication and before context
+registration. All four repaired directory controls pass: both interruptions,
+live acquisition, and preservation of the exact primary plus two distinct cleanup
+errors while draining both directory owners. Independent directory-inode censuses
+exclude existing handles and preserve an unrelated canary. Five native/cache
+controls also pass, including a cold interpreter refusing an extended parent ACL
+before usable file acquisition. The verified library image remains owned until
+interpreter shutdown; full directory/ACL/source/ABI checks precede usable
+acquisition. These establish the helper validation scope, not general
+private-store constructor/reader interruption safety. A normal Native integration
+refresh for this directory repair remains pending: fresh RAM admission refused
+before build/test spawn at 6.44 GiB available against the unchanged 8 GiB floor.
+
+The preceding regular-file repair also passes the selected actual known normal Worker Native
 control through the original isolated preparation and source mains. Both ordered
 TLS calls and the full 65,536-byte answer complete, with original root joins,
 once accounting, retained canceled observers, report acceptance, retirement and
@@ -8684,7 +8699,7 @@ The original not-schedulable cause survives cleanup and repeated Offline ticks;
 the retained unknown report has unknown usage, full resource holds, no charges
 and its original slot. Cleanup reaches `Joined`. That same report is accepted
 and retired, its Original is collected, and the next poll observes fresh Empty.
-The native owner and fixture sources remain unchanged. This qualifies the named
+Those native-owner and fixture sources were unchanged during that check. This qualifies the named
 current refusal path; the historical EOF cause remains open.
 
 After the actual SDK request and eight leases have been received and all input

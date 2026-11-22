@@ -771,6 +771,25 @@ author obligation remains in `docs/tasks/TEMPLATE.md` and
 `DOCTRINE_ENFORCEMENT.md`. Conditional evidence and normal commit checks retain
 their existing policy; full local CI still precedes a push.
 
+For Rust paths, the project signature recognizes `test`, `check`, `clippy`, `fmt`
+and `build`, including an optional Cargo toolchain and known global flags before
+the subcommand. For example, this invocation can be cited directly in the owning
+leaf's ticked focused-check bullet:
+
+```bash
+python3 -B scripts/project_env.py cargo --config profile.release.package.reasonbraid-node.codegen-units=2 test --release --locked -j1 -p reasonbraid-node --lib SELECTED_TEST
+```
+
+Replace `SELECTED_TEST` with the meaningful test for the change and record the
+actual result. The signature accepts separate or equals-form configuration
+values, ordinary quoted values, repeated configuration overrides, verbosity,
+color, lock/offline flags and the `-C`/`-Z` global forms. Recognizing a nightly flag
+citation does not make it usable on a stable toolchain. Unknown option names,
+unrelated Cargo subcommands, incidental notes and unticked or other-leaf
+citations cannot supply this conditional evidence. This is a bounded citation
+signature, not a shell parser or validation of Cargo option values; authors still
+consume the actual command and result.
+
 ## Cargo xtask
 
 Contributor automation is moving gradually into the repository's small Rust

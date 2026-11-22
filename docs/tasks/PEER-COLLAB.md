@@ -41634,7 +41634,10 @@ silently promoted.
                               book/live/task/premise/commit workflow. Wrong Call
                               index only; input2/other pointer branches separate.
                             - ID: `PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.2.3.1.1`
-                              Status: `deferred`
+                              Status: `done`
+                              Owner: REASONBRAID-REPAIR-1525 after cleana55f5316,
+                                normal27 gates0/168s/native0/complete log/receipt,
+                                brief0/untracked/empty porcelain consumed.
                               Priority: P2; engineering owned, fix scheduled
                                 after current feature batch and before full9.
                               Trigger: next affected acceptance-instrument work
@@ -47621,7 +47624,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.2.3.1.1` | `deferred` | Select after R1524 normal commit/clean: completed feature8 makes this owned Cargo global-option acceptance repair a concrete prerequisite to full9. Footer projection prerequisite is already closed R1453/R1454; do not reopen it. |
+| 1 | `PEER-COLLAB.4.4.9.2` | `pending` | After R1525 normal commit/clean: both explicit full9 prerequisites closed and feature8 implemented at focused scope; run the retained twelve-family composed send/custody control before broader qualification. Existing audit/EOF/strict-lint/CLI prerequisites keep their own scope. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | P1 earlier EOF/final-current failures did not recur in the current-Main retry. Retain bounded capture; attribute any recurrence and revisit before affected multi-Call runtime qualification. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -88788,3 +88791,20 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 - R1524 final pair-fixed-xzxqswd3 completed0/outer0; actual first1/9.27s + two-peer1/19.24s and PG stop/removal fully consumed. R1524-ORACLE-001 closed verified: preserve unknown wall accounting; no production code change. Book derivation native0/777 records consumed; complete staged review/whitespace/index artifact0. Normal COMMIT pending; no next unit begins before clean boundary.
 
 - R1524 commit-index correction owned/fixed in this slice: first normal hook native1/258.741s, full log/receipt consumed,26 of27 checks0; INDEX-FRONTIER correctly refused index naming completed8.2 while tree row1 names the deferred Cargo prerequisite. HEAD stayed8f2ec65e, no commit. Correct index first frontier to the actual tree row1; keep completed8 scope in explanatory prose. Native sources/results unchanged; rerun original frontier check and normal workflow, no bypass.
+
+
+## Change record — PEER-COLLAB.4.4.6.4.3.4.3.4.5.3.2.3.1.1
+
+- Change record: 2026-11-22 | REASONBRAID-REPAIR-1525 | Recognize focused Cargo checks with global options
+- Behavior: Project focused-evidence signature recognizes optional Cargo toolchain and known global flags/value forms before the existing test/check/clippy/fmt/build subcommands, with command boundaries. Indexed path/ticked/own-leaf scope and generic checker stay unchanged; malformed/noncheck/unticked/incidental/old-leaf citations refuse.
+- Limits: Structural command citation recognition only, never proof a command ran or passed. No Rust runtime/policy/qualification change. Deferred work activates now solely because completed feature8 makes this an explicit full9 prerequisite; footer repair already closed R1453/R1454 remains closed.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — After cleana55f5316/R1524 normal27/168s/full native0/brief0/untracked/empty, read exact deferred defect, indexed conditional row, actual unanswered_conditions/leaf extraction and existing isolated checker controls, book author-evidence contract and installed cargo --help. Current cargo followed immediately by test/check/clippy/fmt/build ERE misses cargo --config ... test; no need to change generic checker/owner or invent alternate invocations. Extend only project signature to recognized global option tokens and optional toolchain, with command boundaries; add actual-checker controls for equals/separate/repeated/quoted options and negative malformed/noncheck/unticked/incidental/wrong-leaf citations. Normal mandatory instrument/script gates remain. No broad product verification before this prerequisite closes.
+- [x] **ADDRESSED / FOCUSED CHECK** — python3 -B scripts/project_env.py python3 -B scripts/run_python_tests.py scripts.tests.test_task_acceptance -v has exit code 0,20 tests/16.083s (outer16.271s), target/cargo-evidence-r1525/after.log/receipt fully consumed. Original actual checker regression first fails1/0.404s for cargo --config profile.release.package.reasonbraid-node.codegen-units=2 test --release --locked -j1, then passes after changing only the indexed project ERE. Positive controls cover separate/equals/quoted/repeated configuration, optional toolchain, lock/offline/verbosity/color and -C/-Z forms; these are synthetic citation inputs, not claims those Cargo jobs ran.
+- [x] **NO REGRESSION** — Same actual targeted20-test bank native0 includes existing bare focused commands, diff-only refusal, deepest-own-leaf/parent/sibling/unrelated-tree/unticked/no-evidence controls and original generic checker self-test. New negatives refuse missing/unknown flag or command, unrelated clean/subcommand-prefix noise, incidental/unticked notes and a previously closed leaf citation. No generic checker/leaf reader/global ownership seam change, no fabricated alternate invocation/waiver or historical pass reclassification. Source583/R1520/workers107/R1497+50/R1455/schema20/Rust/SDK/production behavior unchanged.
+- [x] **LOCKSTEP** — Canonical project row comments/book author-evidence section document recognized forms, direct invocation example, stable/nightly and bounded signature/execution-truth limits. Update owning status/frontier/index/MEMORY; normal hooks retain mandatory full instrument/script controls for the changed seam. Both explicit post-feature prerequisites now closed, footer repair already R1453/R1454; next selected composed9.2 only after normal COMMIT/full log/native receipt/actual Git/brief0/untracked/empty. No README objective/layout/standard-command or qualification snapshot change, generated artifact in Git, other-project write, broad CI or push. Full PNT continues.
+
+- R1525 reproduction before seam repair: target/cargo-evidence-r1525/before.log/receipt actual1, one new actual checker control/0.404s fails only missing FOCUSED CHECK for cargo --config profile.release.package.reasonbraid-node.codegen-units=2 test --release --locked -j1. Full log/native receipt consumed; no Rust execution fabricated. Project row now permits optional toolchain/recognized flag tokens, bounded quoted/unquoted value forms and focused command boundaries; generic checker/extractor unchanged. Final targeted20-test bank0/16.083s and full native log/receipt consumed; normal workflow pending.
+
+- R1525 closing-docs defect owned/fixed: initial normal commit1/385.856s/full log/native receipt consumed; HEAD staysa55f5316. TASK-ACCEPTANCE rejects my result wording native exit0 because its existing core signature requires the actual exit code 0 form. Full SELF-TEST107s catches my MEMORY active_work_unit full-leaf span: classify_frontier requires separate tree/leaf tokens and otherwise reads no frontier. This malformed format was introduced in my R1524 pointer and carried into R1525; correct current pointer to canonical PEER-COLLAB/frontier9.2/pending, without changing either checker. Actual project controls ran the unchanged targeted module0/15.64s. Recheck original acceptance and pointer self-test before normal retry; no production behavior/test result change or next-unit start.

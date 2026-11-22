@@ -15,4 +15,8 @@
 # activity. Fast syntax/format checks are explicitly implementation-only; they
 # do not qualify types or runtime behaviour. Keep evidence without strict clippy on every Rust
 # commit. This supersedes the per-commit STRICT LINT row from11.81.1.
-FOCUSED CHECK	\.rs$|(^|/)Cargo\.(toml|lock)$	cargo[[:space:]]+(test|check|clippy|fmt|build)|run_pg_tests|rustfmt
+# Cargo citations may include +toolchain and known global flags before the
+# existing focused subcommands. Value options accept ordinary quoted/unquoted
+# tokens; a bare option cannot consume the next flag as its unquoted value.
+# This recognizes a citation, not shell syntax, execution or a passing result.
+FOCUSED CHECK	\.rs$|(^|/)Cargo\.(toml|lock)$	(^|[^[:alnum:]_-])cargo([[:space:]]+\+[^[:space:]]+)?([[:space:]]+(--(locked|offline|frozen|quiet|verbose)|-q|-v+|--color(=|[[:space:]]+)(auto|always|never)|--config(=|[[:space:]]+)([^[:space:]"'-][^[:space:]"']*|"[^"]*"|'[^']*')|-(C|Z)[[:space:]]*([^[:space:]"'-][^[:space:]"']*|"[^"]*"|'[^']*')))*[[:space:]]+(test|check|clippy|fmt|build)([^[:alnum:]_-]|$)|run_pg_tests|rustfmt

@@ -116,6 +116,68 @@ class TaskAcceptanceTests(unittest.TestCase):
         })
         self.check(1, "FOCUSED CHECK")
 
+    def check_default_command(self, command, expected):
+        self.stage({
+            ".doctrine/conditional_evidence.txt": (ROOT / ".doctrine/conditional_evidence.txt").read_text(),
+            "src/main.rs": "fn main() {}\n",
+            "docs/tasks/VALID.md": leaf("PROJ.1").replace("cargo test", command),
+        })
+        self.check(expected, "task-acceptance: OK" if expected == 0 else "FOCUSED CHECK")
+
+    def test_default_policy_accepts_cargo_config_before_subcommand(self):
+        self.check_default_command(
+            "cargo --config profile.release.package.reasonbraid-node.codegen-units=2 test --release --locked -j1",
+            0,
+        )
+
+    def test_default_policy_accepts_recognized_cargo_global_options(self):
+        for command in (
+            "cargo --config=build.jobs=1 check",
+            "cargo --config 'build.jobs = 1' build",
+            'cargo --config "build.jobs = 1" test',
+            "cargo --locked --offline --config .cargo/local.toml --config=build.jobs=1 clippy",
+            "cargo +stable --frozen -vv --color=never fmt -- --check",
+            "cargo --quiet -q --verbose --color never test",
+            "cargo +nightly -Z unstable-options -C target/checker-fixture check",
+            "cargo +nightly -Zunstable-options -Ctarget/checker-fixture test",
+        ):
+            with self.subTest(command=command):
+                self.check_default_command(command, 0)
+
+    def test_default_policy_rejects_noncheck_or_malformed_cargo_prefixes(self):
+        for command in (
+            "cargo --config", "cargo --config test", "cargo --config --locked test",
+            "cargo --unknown test", "cargo --config file.toml clean",
+            "cargo --config file.toml testimony", "notcargo --config file.toml test",
+            "cargo someday test", "cargo --config file.toml and then test",
+            "cargo --color sometimes test",
+        ):
+            with self.subTest(command=command):
+                self.check_default_command(command, 1)
+
+    def test_global_option_citations_need_a_ticked_box(self):
+        for note in (
+            "- Note: cargo --config build.jobs=1 test rc=0\n",
+            "- [ ] **FOCUSED CHECK** — cargo --config build.jobs=1 test rc=0\n",
+        ):
+            with self.subTest(note=note):
+                self.stage({
+                    ".doctrine/conditional_evidence.txt": (ROOT / ".doctrine/conditional_evidence.txt").read_text(),
+                    "src/main.rs": "fn main() {}\n",
+                    "docs/tasks/VALID.md": leaf("PROJ.1").replace("cargo test", "git diff --check") + note,
+                })
+                self.check(1, "FOCUSED CHECK")
+
+    def test_global_option_citation_from_an_old_leaf_cannot_answer(self):
+        old = leaf("PROJ.1").replace("cargo test", "cargo --config build.jobs=1 test")
+        self.commit({"docs/tasks/TREE.md": old})
+        self.stage({
+            ".doctrine/conditional_evidence.txt": (ROOT / ".doctrine/conditional_evidence.txt").read_text(),
+            "src/main.rs": "fn main() {}\n",
+            "docs/tasks/TREE.md": old + leaf("PROJ.2").replace("cargo test", "git diff --check"),
+        })
+        self.check(1, "leaf PROJ.2 closes")
+
     def test_the_leaf_this_commit_closes_is_the_one_asked(self):
         """🔴 THE REGRESSION TEST FOR THE DEFECT (`SIGNOFF-REPAIR.11.2.6`).
 

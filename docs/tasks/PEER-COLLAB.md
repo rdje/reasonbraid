@@ -42639,7 +42639,7 @@ silently promoted.
               reviews unchanged. Parent closes only selected single-Call scope.
             Commit: REASONBRAID-REPAIR-1470 (this slice).
       - ID: `PEER-COLLAB.4.4.7`
-        Status: `active`
+        Status: `done`
         Owner: repo-local engineering; R1485 recovery after clean c876b55a,
           normal27 hooks0/276s/full log/brief0/untracked. No automatic worker/provider activation.
         Children: independent writer1, preserved8 publication2, coherent9/8
@@ -42689,9 +42689,9 @@ silently promoted.
             current version moves, strict unchanged8 vocabulary and source-only
             generation; focused old-reader controls, no generated JSON tracking.
         - ID: `PEER-COLLAB.4.4.7.3`
-          Status: `active`
+          Status: `done`
           Owner: repo-local engineering; R1487 recovery after cleand225714a,
-            normal27 hooks0/189s/full log/brief0/untracked. Coherent9/8 closes in R1493; Node wiring4/operator7.4 has focused evidence through R1521; separate parent closure precedes conversation8/full9.
+            normal27 hooks0/189s/full log/brief0/untracked. Coherent9/8 closes in R1493; Node wiring4/operator7.4 closes at R1522 selected implementation/focused scope; conversation8/full9 remain.
           Children: bound signed-handshake protocol1, coherent9/8 window2,
             gated authenticated mailbox route/publication3, retained Node wiring4.
           - ID: `PEER-COLLAB.4.4.7.3.1`
@@ -42878,7 +42878,7 @@ silently promoted.
               signed9 session/current caller guards and finite strict published
               codecs. Old8 receives no new fields/commands; no provider opt-in.
           - ID: `PEER-COLLAB.4.4.7.3.4`
-            Status: `active`
+            Status: `done`
             Goal: actual retained Node/controller/outbox integration under same
               custody/policy/clock and first-choice protections; operator opt-in
               remains7.4 and qualified service conversation8 follows.
@@ -42907,7 +42907,7 @@ silently promoted.
               Verification: selected five Node report-delivery controls pass;
                 see the R1494 change record. Commit: REASONBRAID-REPAIR-1494.
             - ID: `PEER-COLLAB.4.4.7.3.4.2`
-              Status: `active`
+              Status: `done`
               Goal: bounded retained controller and actual original host/profile
                 wiring, preserving custody/clock/policy/first-choice/budgets.
               Children: durable single active Claim1, original host orchestration2,
@@ -43213,7 +43213,10 @@ silently promoted.
                       Worker4 only after normal COMMIT/full log/native result/
                       brief0/untracked/empty porcelain; full9/EOF P1 remain.
               - ID: `PEER-COLLAB.4.4.7.3.4.2.4`
-                Status: `active`
+                Status: `done`
+                Closing owner: REASONBRAID-REPAIR-1522 after clean9909af32/
+                  R1521 normal27 gates0/167s/full log/native receipt0/actual
+                  commit/brief0/untracked/empty porcelain consumed.
                 Goal: integrate retained controller through normal worker loop
                   and protected operator startup after prior prerequisites.
                 Integration finding WORKER-FINALITY-001: current public Call
@@ -43229,9 +43232,9 @@ silently promoted.
                   focused normal tick cancellation/report/retirement passes.
                   R1519 selected composed Native6 known/unknown passes; full9
                   and EOF qualification remain. R1520/R1521 protected CLI selection
-                  and focused signed8/9 controls complete operator7.4. This original
-                  integration task retains active status until its own closing
-                  acceptance record/commit; full9 remains separate.
+                  and focused signed8/9 controls complete operator7.4. R1522 owns
+                  this original task closing acceptance/commit at selected
+                  implementation/focused scope; conversation8/full9 remain.
                 Impact: originally blocked safe variable-length integration;
                   existing explicit Call/terminal APIs retain their stated scope.
                 Reproduce: inspect actual receive_call (reads next framed payload
@@ -47598,7 +47601,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.7.3.4.2.4` | `active` | R1521 compatibility7.4.2 closes after normal COMMIT/brief0/clean. Original worker integration requires its separate closing acceptance/commit before ancestor7 closure and authenticated conversation8/full9. No further implementation is inferred missing; EOF P1 remains. |
+| 1 | `PEER-COLLAB.4.4.8` | `pending` | R1522 original worker integration closes at implemented/focused scope from19 completed descendants and unchanged runtime. Finish normal COMMIT/full log/native result/brief0/untracked/empty before authenticated synthetic conversation8, then full9/EOF qualification. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | P1 earlier EOF/final-current failures did not recur in the current-Main retry. Retain bounded capture; attribute any recurrence and revisit before affected multi-Call runtime qualification. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -88703,3 +88706,18 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 ### R1521-CLOSURE-001 — distinct original integration acceptance boundary
 
 - Status: closed P3 in current compatibility slice by restoring the separate original worker task/ancestors active; its owned closing record/commit is next after this slice commits. First normal commit native1 (commit-r1521.log/receipt, full consumed): TASK-ACCEPTANCE36s and PROJECT-SPECIFIC139s reject closing original7.3.4.2.4 without its own deepest newly closed acceptance/change record. Read original build_change_views/leaf selection: deepest closed task owns the record even when logically a parent. Preserve normal instruments/labels; close only current compatibility7.4.2 and its operator parent here. Existing runtime checks remain passing; no Rust edit/retest required. Focused acceptance/derivation and normal retry remain before next unit.
+
+
+## Change record — PEER-COLLAB.4.4.7.3.4.2.4
+
+- Change record: 2026-11-22 | REASONBRAID-REPAIR-1522 | Close retained normal-worker and protected operator integration at focused scope
+- Behavior: Formal closure of implemented bounded frame routing, retained normal Worker/known and unknown finishing, protected explicit CLI and signed8/9 compatibility. No runtime change; existing child evidence supplies the focused scope.
+- Limits: Reconsume existing actual evidence and verify unchanged affected runtime; no fresh Native run/full qualification implied. Authenticated central synthetic conversation8/full9/EOF P1 remain separate; no default/production activation.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — After clean9909af32/R1521 normal27 gates0/167s/full log/native0/brief0/untracked/empty porcelain, original deepest-closed task needs its own acceptance/change record. Read parent finality/worker/operator goals and book. Original leaf_reader finds19 descendants, not_done=[]. git diff --exit-code 5ea232172cbbebf8d11cd37661d810a05b70a8af HEAD -- crates/reasonbraid-node/src scripts/harness_mailbox_worker.py :(exclude)crates/reasonbraid-node/src/bin/rb-node.rs has native0/empty output: actual Node library/runtime worker unchanged since final R1519 Native pair. R1520 CLI and R1521 protocol fixtures have independent focused checks. No new implementation or verification campaign is needed.
+- [x] **FIX / ACTUAL EVIDENCE** — Reconsumed complete R1519 pair-joined-cmscgqb4 bank/receipt: cargo test --release --locked -j1 -p reasonbraid-node --lib node::mailbox::preparation::tests::mailbox_native_ready::normal_worker:: -- --ignored --nocapture --test-threads=1 native0/outer0,2/23.44s. Same normal Worker actual bounded Calls/terminal, two TLS Calls/full65536 UTF8 known answer/private once accounting, canceled source/report/postcommit observers, accepted retirement/weak collection/fresh Empty. Unknown first NotSchedulable cause survives joined cleanup, same conservative report/full holds/no usage/occupied slot; repeated Offline tick gives no new provider/report. Same frozen delivery/retirement follows current restoration. Public cleanup error remains; private original actual join permits report, not unused credit. Existing actual output, no new Native execution or owner from receipt/DATA.
+- [x] **NO REGRESSION** — Reconsumed complete R1520 cli-sxlkmmzz bank: cargo test --release --locked -j1 -p reasonbraid-node --test rb_node_cli mailbox_mode:: -- --nocapture --test-threads=1 native0/outer0,6/0.30s; protected selection/early refusal/fixed configured-only declaration. Task CLI central/local refusal task-refusal-fixed-80labsd9 receipt completed/native0, original1/0.39s; R1520 owns full check evidence/unchanged production parser and owning teardown. R1521 final actual signed8/9 PG1/0.55s plus frozen8 window1/0.40s closes compatibility with no producer/duplicate original event. Current runtime comparison0 and19 completed descendants establish this closure changes no code. Source583/R1520/workers107/R1497+50/R1455/schema20/SDK/instruments/pins/protocol unchanged; no fresh runtime test/qualification/EOF attribution.
+- [x] **LOCKSTEP / FOCUSED CHECK** — python3 -B scripts/project_env.py bash scripts/check_task_acceptance.sh has native exit0 for the staged documentation-only closure; python3 -B scripts/project_env.py python3 -B scripts/build_book_pages.py has native exit0,775 records/ignored book views derived. Review original task goals/19 completed descendants and exact unchanged runtime0, close original task/ancestor7 at selected scope. Book states selected integration completion and separate authenticated conversation/full runtime/EOF gates. Owner/index/MEMORY point8 pending only after normal COMMIT/full log/native result/actual Git/brief0/untracked/empty. README objective/layout/commands and qualification snapshot unchanged. No runtime edit/extra Native run/generated Git artifact/other-repo write/push/deferred cleanup; full PNT continues.
+
+- Record-creation guard correction: initial exact-parent-heading check accidentally used a prefix matching14 child records, so it refused before any write. Tools found exact heading count0 and clean Git; require the newline-delimited complete heading, then create this single owned parent record. No repository content was lost or attributed to another writer.

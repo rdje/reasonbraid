@@ -1796,9 +1796,10 @@ claim that a producer has executed or that the runtime is qualified.
 Focused shipped CLI controls check conflicts, required script/enrollment,
 malformed/unprotected configuration, unbounded local ceiling and the exact
 synthetic declaration using a loopback recorder that refuses before issuing an
-identity. They start no native producer or VM. Selected normal Worker Native
-controls remain the execution evidence; authenticated central conversation,
-previous-version compatibility and full qualification have separate owners.
+identity. They start no native producer or VM. The selected normal Worker Native,
+protected CLI startup and signed8/9 window controls complete this integration at
+its implemented, focused-check scope. Authenticated central conversation and full
+runtime qualification remain separate; the historical EOF holds still apply.
 
 ### Retire a completed durable controller cycle
 

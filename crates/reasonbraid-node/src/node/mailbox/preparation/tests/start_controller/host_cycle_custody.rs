@@ -1,13 +1,16 @@
 //! Actual failed startup, retained cycle observer and original storage retry.
 use super::*;
+mod hosted_delivery;
+pub(super) use hosted_delivery::ReportGate;
 
 pub(super) async fn assert_cycle(
     node: &Node,
-    original: &crate::RetainedMailboxOriginal,
+    original: crate::RetainedMailboxOriginal,
     host: &crate::MailboxHostAttachment,
     intent: crate::MailboxHostLocalIntent,
     fixture: &reasonbraid_core::fixture::Fixture,
     stop: bool,
+    report_gate: Option<&ReportGate>,
 ) {
     use std::os::unix::fs::PermissionsExt;
     let path = fixture.join("node.db");
@@ -190,6 +193,12 @@ pub(super) async fn assert_cycle(
     assert_eq!(settled, 0);
     assert!(!fixture.join("missing-startup.json").exists());
     println!("retained hosted cycle witness: stop={stop}, actual canceled SQL startup observer/first native failure, all-observer stop before original root joins, frozen unknown report after INSERT abort and canceled same SQLite retry, exact first result/cause/Offline replay/full holds/no settlement; no runtime/profile/producer opened, Reported is local only");
+    if let Some(outbox) = report_gate {
+        drop(original);
+        hosted_delivery::assert_retired(node, host, &mut cycle, &writer, outbox, stop).await;
+        assert_eq!(cycle.failure().unwrap() as *const _ as usize, failure);
+        assert_eq!(cycle.result().unwrap() as *const _ as usize, first_result);
+    }
     drop(cycle);
     writer.close().await;
 }

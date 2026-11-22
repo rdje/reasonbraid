@@ -2712,9 +2712,9 @@ It preserves any completed first result and grants no known-unused credit.
 phase `Reported`: the first report is saved locally and the actual root is joined.
 Repeated `progress()` then returns the same first local result. `failure()` stays
 historical if conservative reporting succeeds. `Reported` does not establish
-central delivery, acceptance or controller retirement. Those operations, the
-pre-host/known-unused path, normal tick integration and explicit operator mode
-remain subsequent tasks.
+central delivery, acceptance or controller retirement. Use the finishing method
+below for those original operations. The pre-host/known-unused path, normal tick
+integration and explicit operator mode remain subsequent tasks.
 
 The focused actual failed-startup control passes missing-profile and explicit-
 stop variants with canceled SQLite startup/report waits, first-cause retention,
@@ -2723,6 +2723,57 @@ The existing standalone startup cancellation/first-result control also passes.
 Happy-path composed Native validation remains in the selected worker integration
 task after tick wiring; the earlier individual-controller Native passes do not
 qualify this new composed driver.
+
+### Deliver and retire the same hosted cycle
+
+`cycle.finish()` first progresses that same hosted execution to its local report,
+then delivers the original frozen outbox report and retires the actual joined
+host after durable central acceptance:
+
+```rust
+match cycle.finish().await? {
+    Some(first_retirement) => {
+        // Historical insertion result of this completed original operation.
+    }
+    None => {
+        // Delivery deferred; retain this cycle for a later observation.
+    }
+}
+```
+
+The controller retains each pending HTTP and retirement future. Canceling a
+borrowed `finish()` observer leaves the same operation pending. A later call
+resumes it, including a retirement that committed before its observer was lost.
+Only a finished delivery error/deferral or retirement error creates another
+attempt through the original API. The report event, body, disposition and first
+acceptance remain fixed; successful delivery is reused while retirement retries.
+No producer operation is restarted, and no separate input ACK or accounting path
+is added.
+
+`delivery_result()` borrows the current transport attempt. `Deferred` supplies no
+acceptance; the next explicit finishing attempt may retry when the Node becomes
+schedulable. Native transport or receipt-storage failures are preserved under
+`MailboxHostError::ReportDelivery`, including their original error source.
+`retirement_result()` borrows the actual retirement attempt. Receipt DATA never
+replaces its actual same-Node host, original joins, first report, durable
+acceptance and controller-cycle checks.
+
+Explicit `finish_root_cleanup()` also closes unfinished finishing observers,
+releasing their held locks. The fixed outbox and pending retirement remain owned
+by the original Node APIs; cleanup grants no producer retry or budget credit.
+Completed local report, delivery and retirement results stay unchanged. A
+successful finishing result is historical DATA, with no continuing permission or
+new owner. Every later Claim still uses the original durable controller gates.
+`phase()` remains `Reported` for the local component, and `result()` keeps its
+same first local report throughout finishing and registry eviction.
+
+The focused actual strict HTTP/SQLite control passes canceled delivery, receipt
+rollback, Offline deferral, retirement rollback/canceled SQL, actual postcommit
+observation loss and weak collection. It preserves first report/cause/acceptance/
+marker/results and full unknown holds after missing-profile or explicit-stop
+startup. These are synthetic loopback controls without a VM or happy-known
+execution. Happy-path composed Native validation, pre-host progression, normal
+tick wiring and full runtime qualification remain separate.
 
 ### Retain the original final worker completion
 

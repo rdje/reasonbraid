@@ -42,8 +42,17 @@ async fn original_host_cycle_retains_failed_startup_and_report_retry() {
     }
 }
 
+#[cfg(test)]
+#[tokio::test]
+async fn original_host_cycle_delivers_and_retires_after_canceled_observer() {
+    for stop in [false, true] {
+        run(stop, ControllerCase::HostCycleRetirement).await;
+    }
+}
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum ControllerCase {
+    HostCycleRetirement,
     HostCycle,
     Startup,
     UnknownReport,
@@ -57,7 +66,9 @@ async fn run(stop: bool, case: ControllerCase) {
     let report_unknown = case == ControllerCase::UnknownReport;
     let retire = matches!(
         case,
-        ControllerCase::Retirement | ControllerCase::CommitCanceled
+        ControllerCase::Retirement
+            | ControllerCase::CommitCanceled
+            | ControllerCase::HostCycleRetirement
     );
     let fixture =
         reasonbraid_core::fixture::Fixture::create("mailbox-controller", "startup-future").unwrap();
@@ -106,11 +117,18 @@ async fn run(stop: bool, case: ControllerCase) {
     let url = format!("http://{}", listener.local_addr().unwrap());
     let checks = Arc::new(AtomicUsize::new(0));
     let count = checks.clone();
+    let report_gate = Arc::new(host_cycle_custody::ReportGate::default());
+    let outbox = report_gate.clone();
+    let report_path = path.clone();
     let app = Router::new().route("/v1/nodes/mailbox", post(move |request: Request| {
         let frame = frame.clone(); let count = count.clone();
+        let outbox = outbox.clone(); let report_path = report_path.clone();
         async move {
             let bytes = to_bytes(request.into_body(), crate::MAX_MAILBOX_WIRE_REQUEST_JSON_BYTES).await.unwrap();
             let decoded = MailboxWireRequest::from_json_slice(&bytes).unwrap();
+            if case == ControllerCase::HostCycleRetirement && matches!(decoded.as_parts().operation,crate::MailboxWireOperation::Report { .. }) {
+                return Json(outbox.reply(&report_path,&decoded).await);
+            }
             let result = match &decoded.as_parts().operation {
                 crate::MailboxWireOperation::Claim { request_id } => { assert_eq!(*request_id, key); return Json(frame); },
                 crate::MailboxWireOperation::Receipt { command_id } => { assert_eq!(*command_id, command);
@@ -171,8 +189,13 @@ async fn run(stop: bool, case: ControllerCase) {
     }
     let hold = host.local_hold().clone();
     let cut = host.monotonic_deadline();
-    if case == ControllerCase::HostCycle {
-        host_cycle_custody::assert_cycle(&node, &original, &host, intent, &fixture, stop).await;
+    if matches!(
+        case,
+        ControllerCase::HostCycle | ControllerCase::HostCycleRetirement
+    ) {
+        let outbox = (case == ControllerCase::HostCycleRetirement).then_some(report_gate.as_ref());
+        host_cycle_custody::assert_cycle(&node, original, &host, intent, &fixture, stop, outbox)
+            .await;
         assert_eq!(checks.load(Ordering::SeqCst), 1);
         assert_eq!(host.monotonic_deadline(), cut);
         assert_eq!(

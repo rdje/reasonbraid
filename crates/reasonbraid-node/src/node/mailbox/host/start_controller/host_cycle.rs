@@ -1,10 +1,15 @@
 //! Original hosted progression; Reported is local report plus root joins only.
+use super::Retained;
 use super::{
     MailboxHostCallController, MailboxHostError, MailboxHostLocalIntent, MailboxHostNextController,
     MailboxHostNextKind, MailboxHostReportController, MailboxHostStartupController, Node,
 };
-use crate::{HeldMailboxWorkerConfig, MailboxHostAttachment, MailboxSavedReport};
+use crate::{
+    HeldMailboxWorkerConfig, MailboxHostAttachment, MailboxRecorded, MailboxReportDeliveryProgress,
+    MailboxSavedReport,
+};
 use std::sync::Arc;
+mod cycle_delivery;
 
 /// Scheduling observations only. No phase supplies a producer or completion grant.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -33,6 +38,8 @@ pub struct MailboxHostCycleController {
     phase: MailboxHostCyclePhase,
     failure: Option<Arc<MailboxHostError>>,
     last_error: Option<Arc<MailboxHostError>>,
+    delivery: Option<Retained<MailboxReportDeliveryProgress>>,
+    retirement: Option<Retained<MailboxRecorded>>,
 }
 
 impl std::fmt::Debug for MailboxHostCycleController {
@@ -81,6 +88,12 @@ impl MailboxHostCycleController {
         }
         if let Some(report) = self.report.as_mut() {
             report.close_observers();
+        }
+        if let Some(delivery) = self.delivery.as_mut() {
+            delivery.close_pending();
+        }
+        if let Some(retirement) = self.retirement.as_mut() {
+            retirement.close_pending();
         }
     }
 
@@ -298,8 +311,9 @@ impl MailboxHostCycleController {
 impl Node {
     /// Retain only actual local intent and the actual held settings source.
     /// Construction starts no read or producer; the original policy name must
-    /// match. This hosted component ends at local report/root cleanup. Delivery,
-    /// accepted retirement and pre-host known-unused closure remain separate.
+    /// match. Progress ends at the local report/root cleanup; finish additionally
+    /// delivers that frozen report and retires this actual accepted host. The
+    /// pre-host known-unused path remains separate.
     pub fn mailbox_host_cycle_controller(
         &self,
         intent: MailboxHostLocalIntent,
@@ -324,6 +338,8 @@ impl Node {
             phase: MailboxHostCyclePhase::Startup,
             failure: None,
             last_error: None,
+            delivery: None,
+            retirement: None,
         })
     }
 }

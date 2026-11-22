@@ -333,6 +333,7 @@ pub enum MailboxHostError {
     WorkerCompletionRefused,
     WorkerCompletionFailed(Arc<MailboxHostError>),
     Exchange(crate::MailboxExchangeError),
+    ReportDelivery(Box<crate::MailboxReportDeliveryError>),
     StartupClaimed,
     StartupIncomplete,
     StartupClosed,
@@ -444,6 +445,7 @@ impl std::fmt::Display for MailboxHostError {
             }
             Self::WorkerCompletionFailed(_) => "mailbox original worker completion did not agree",
             Self::Exchange(_) => "mailbox original execution exchange did not complete",
+            Self::ReportDelivery(_) => "mailbox original report delivery did not complete",
             Self::StartupClaimed => "mailbox host original startup is already claimed",
             Self::StartupIncomplete => "mailbox host original startup preparation is incomplete",
             Self::CallSourceClaimed => "mailbox original call source binding is already claimed",
@@ -519,6 +521,7 @@ impl std::error::Error for MailboxHostError {
             Self::Run(e) => Some(e),
             Self::Source(e) => Some(e),
             Self::Exchange(e) => Some(e),
+            Self::ReportDelivery(e) => Some(&**e),
             Self::SourceDispatchFailed(e) => Some(&**e),
             Self::SourceCompletionFailed(e) => Some(&**e),
             Self::WorkerCompletionFailed(e) => Some(&**e),

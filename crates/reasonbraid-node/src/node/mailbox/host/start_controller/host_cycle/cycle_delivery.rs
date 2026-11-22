@@ -2,6 +2,18 @@
 use super::*;
 
 impl MailboxHostCycleController {
+    /// Release pending finishing futures and their locks. Original outbox and
+    /// retirement intents remain for guarded retry; completed results stay exact.
+    /// This is not report, root-join, credit or retirement proof.
+    pub fn close_finishing_observers(&mut self) {
+        if let Some(delivery) = self.delivery.as_mut() {
+            delivery.close_pending();
+        }
+        if let Some(retirement) = self.retirement.as_mut() {
+            retirement.close_pending();
+        }
+    }
+
     /// Current original delivery attempt. Pending and Deferred are not central
     /// acceptance; a recorded receipt is historical transport DATA only.
     pub fn delivery_result(

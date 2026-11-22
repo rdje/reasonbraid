@@ -100,12 +100,7 @@ impl MailboxHostCycleController {
         if let Some(report) = self.report.as_mut() {
             report.close_observers();
         }
-        if let Some(delivery) = self.delivery.as_mut() {
-            delivery.close_pending();
-        }
-        if let Some(retirement) = self.retirement.as_mut() {
-            retirement.close_pending();
-        }
+        self.close_finishing_observers();
     }
 
     /// Explicitly stop pending observers before joining the same entire root.

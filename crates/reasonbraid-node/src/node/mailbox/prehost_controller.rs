@@ -1,10 +1,12 @@
 //! Retain actual preparation owners; setup starts no guest or source producer.
-use super::{Node, RetainedMailboxOriginal};
+use super::{host::Retained, Node, RetainedMailboxOriginal};
 use crate::{
     ClosedMailboxOriginal, HeldMailboxWorkerConfig, MailboxHostAttachment,
-    MailboxHostCycleController, MailboxHostError, MailboxSavedReport,
+    MailboxHostCycleController, MailboxHostError, MailboxRecorded, MailboxReportDeliveryProgress,
+    MailboxSavedReport,
 };
 mod refusal_cycle;
+mod refusal_delivery;
 use reasonbraid_core::{MailboxCommandId, RequestId};
 use std::{
     future::Future,
@@ -67,11 +69,11 @@ enum Prepared {
 }
 type Preparation = Pin<Box<dyn Future<Output = Prepared> + Send>>;
 enum RefusalOwner {
-    Closed(Box<ClosedMailboxOriginal>),
-    Host(MailboxHostAttachment),
+    Closed(Arc<ClosedMailboxOriginal>),
+    Host(Arc<MailboxHostAttachment>),
 }
 struct Refusal {
-    owner: RefusalOwner,
+    owner: Option<RefusalOwner>,
     saved: MailboxSavedReport,
 }
 type RefusalFuture = Pin<Box<dyn Future<Output = Result<Refusal, MailboxHostError>> + Send>>;
@@ -93,6 +95,8 @@ pub struct MailboxCycleController {
     refusal: Option<Refusal>,
     refusal_joined: bool,
     last_error: Option<Arc<MailboxHostError>>,
+    delivery: Option<Retained<MailboxReportDeliveryProgress>>,
+    retirement: Option<Retained<MailboxRecorded>>,
 }
 impl std::fmt::Debug for MailboxCycleController {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -284,6 +288,8 @@ impl Node {
             refusal: None,
             refusal_joined: false,
             last_error: None,
+            delivery: None,
+            retirement: None,
         })
     }
 }

@@ -8,6 +8,7 @@ pub(super) async fn assert_refusal(
     policy: &str,
     profile: &str,
     case: ControllerCase,
+    outbox: Option<&super::refusal_finish::ReportGate>,
 ) {
     use std::os::unix::fs::PermissionsExt;
     let file = fixture.join("refusal-settings.json");
@@ -205,5 +206,9 @@ pub(super) async fn assert_refusal(
         .is_none());
     assert!(!fixture.join("missing-startup.json").exists());
     println!("retained refusal witness: never-hosted={}, possible-Dispatched={}, native report INSERT rollback/canceled same SQL observer/Offline retry/first event-cause-result, original zero settlement once or unknown full holds, actual owner retained and host root joined after saved report; no producer, receipt or retirement", host.is_none(),case==ControllerCase::RefusalDispatched);
+    drop(alias);
+    if let Some(outbox) = outbox {
+        super::refusal_finish::assert_retired(node, &mut cycle, &writer, outbox).await;
+    }
     writer.close().await;
 }

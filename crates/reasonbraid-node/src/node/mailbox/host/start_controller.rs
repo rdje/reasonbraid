@@ -4,7 +4,7 @@ use super::{
 };
 use std::sync::Arc;
 mod retained;
-use retained::Retained;
+pub(in crate::node::mailbox) use retained::Retained;
 mod call_controller;
 mod host_cycle;
 mod next_controller;

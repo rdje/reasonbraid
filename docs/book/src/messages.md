@@ -2656,7 +2656,7 @@ Referenced profiles, artifacts, credentials, journal and producer stay unopened.
 Four focused parser/protected-file controls pass the exact JSON bounds,
 explicit maxima and capacities, closed-field/type/path refusals, unopened
 references and original source change/replacement/deletion/link/mode checks.
-The setup and hosted components below use these settings. Remaining refusal/
+The setup and hosted components below use these settings. Durable
 Claim progression, normal `Worker::tick` integration and operator CLI opt-in
 follow separately; these settings alone enable no automation.
 
@@ -2716,8 +2716,8 @@ and hosted handoff. It also checks cleanup before the first startup poll, later
 startup refusal and setup-alias collection through actual retirement. Controlled
 acceptance DATA isolates that last lifetime check; strict HTTP delivery is covered
 by the separate finishing control. The existing startup cancellation and first-
-result regression also passes. These checks start no VM. Refusal finishing,
-durable Claim progression and normal worker wiring remain subsequent tasks;
+result regression also passes. These checks start no VM. Durable Claim
+progression and normal worker wiring remain subsequent tasks;
 these APIs alone enable no automatic mailbox loop.
 
 ### Close a setup refusal through its actual owner
@@ -2765,8 +2765,10 @@ its controller exposes its own detailed execution phase.
 `closed_original()` and `refusal_host()` borrow the actual successful closure or
 attached refusal owner for explicit use with the existing frozen-report delivery
 and accepted-retirement APIs. They do not convert the report into custody.
+After the finishing method below observes native retirement, those aliases are
+released and both getters return `None`. The saved local report stays available.
 Local `Reported` is neither central acceptance nor controller retirement.
-Retained refusal finishing and automatic Claim/tick progression remain pending.
+Automatic Claim/tick progression remains pending.
 
 The focused real Original/SQLite control passes all three boundaries with report
 INSERT rollback, canceled SQL observation and Offline retry. It verifies the
@@ -2774,6 +2776,59 @@ first event/report/time and setup cause, actual retained owner, host root joins,
 zero accounting once versus unknown full holds, and one original CheckStart.
 The Dispatched case drops an actual returned intent; it does not claim a test at
 the unreturned-intent boundary. No VM or central report acceptance is used.
+
+### Finish the same setup or refusal cycle
+
+`MailboxCycleController::finish()` composes setup, the actual hosted execution or
+local refusal, frozen-report delivery and native accepted retirement:
+
+```rust
+match cycle.finish().await? {
+    Some(retirement) => {
+        // Historical result of this completed native retirement operation.
+    }
+    None => {
+        // Original report delivery deferred; keep the cycle and observe later.
+    }
+}
+```
+
+A hosted handoff delegates to that same actual hosted controller's finish.
+A refused setup keeps its actual closed Original or attached host. Delivery uses
+the original frozen outbox; retirement receives that actual owner and still
+checks the native first choice, root joins, durable central acceptance and
+scheduling cycle. A saved report, receipt or phase cannot stand in for custody.
+
+Pending HTTP, SQL and postcommit retirement futures remain in the controller
+when a borrowed finish observer is canceled. Another observation resumes the
+same future. Only a finished delivery error/deferral or retirement error starts
+another attempt through the original API. Setup, producer work and the first
+report choice do not restart. `delivery_result()` and `retirement_result()`
+borrow the current attempt's observation; a deferral is not acceptance.
+
+After observing native retirement success, the refusal controller releases both
+its setup Original and actual closure/host aliases. This permits the Original
+to collect while the wrapper stays alive. `result()` and `setup_failure()` keep
+the exact first local report and cause; the cached retirement result remains
+historical DATA. Repeated finish reuses that result without recreating an owner,
+repeating a request or authorizing a fresh Claim. The original normal Claim
+entry must independently satisfy its durable gates.
+
+Both cycle types expose `close_finishing_observers()` to drop only unfinished
+transport/retirement futures and release their locks. Native original owners,
+frozen report and any pending retirement intent remain for guarded retry or
+reconciliation, including after an uncertain commit. A completed first result
+stays unchanged. This method neither stops pending preparation/local refusal
+nor claims root cleanup, unused credit, acceptance or retirement.
+
+The focused actual strict HTTP/SQLite finishing control passes never-hosted and
+Prepared known-unused refusal plus Dispatched unknown. It checks retained HTTP
+observation, receipt rollback and first acceptance, retirement rollback, canceled
+SQL, explicit finishing-observer close and retained postcommit observation.
+Actual registry eviction and weak collection occur with the wrapper alive; first
+report, cause, result and marker stay exact, with zero settlement once or full
+unknown holds unchanged. The directly affected existing hosted-finish control
+also passes. No VM or normal tick qualification is implied.
 
 ### Retain one hosted cycle through its local report
 
@@ -2832,9 +2887,9 @@ phase `Reported`: the first report is saved locally and the actual root is joine
 Repeated `progress()` then returns the same first local result. `failure()` stays
 historical if conservative reporting succeeds. `Reported` does not establish
 central delivery, acceptance or controller retirement. Use the finishing method
-below for those original operations. The retained pre-host refusal path is described above. Its delivery/retirement
-composition, normal tick integration and explicit operator mode remain
-subsequent tasks.
+below for those original operations. The retained pre-host refusal and finishing
+paths are described above. Normal tick integration and explicit operator mode
+remain subsequent tasks.
 
 The focused actual failed-startup control passes missing-profile and explicit-
 stop variants with canceled SQLite startup/report waits, first-cause retention,

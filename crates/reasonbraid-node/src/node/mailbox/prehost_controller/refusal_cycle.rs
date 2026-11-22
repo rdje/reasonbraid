@@ -24,7 +24,7 @@ async fn close_actual(
             Err(error) => return Err(error),
         };
         Ok(Refusal {
-            owner: RefusalOwner::Host(host),
+            owner: Some(RefusalOwner::Host(Arc::new(host))),
             saved,
         })
     } else {
@@ -34,7 +34,7 @@ async fn close_actual(
             .map_err(|error| MailboxHostError::Closure(Box::new(error)))?;
         let saved = closed.saved_report().clone();
         Ok(Refusal {
-            owner: RefusalOwner::Closed(Box::new(closed)),
+            owner: Some(RefusalOwner::Closed(Arc::new(closed))),
             saved,
         })
     }
@@ -53,16 +53,18 @@ impl MailboxCycleController {
 
     /// Borrow the actual never-hosted closure for explicit delivery/retirement.
     /// No stored report or phase can construct this handle.
+    /// Observed successful finish releases it; this getter then returns None.
     pub fn closed_original(&self) -> Option<&ClosedMailboxOriginal> {
-        match &self.refusal.as_ref()?.owner {
+        match self.refusal.as_ref()?.owner.as_ref()? {
             RefusalOwner::Closed(closed) => Some(closed),
             RefusalOwner::Host(_) => None,
         }
     }
 
     /// Borrow the actual attached refusal owner, not a report-derived host.
+    /// Observed successful finish releases this alias too.
     pub fn refusal_host(&self) -> Option<&MailboxHostAttachment> {
-        match &self.refusal.as_ref()?.owner {
+        match self.refusal.as_ref()?.owner.as_ref()? {
             RefusalOwner::Host(host) => Some(host),
             RefusalOwner::Closed(_) => None,
         }
@@ -109,7 +111,14 @@ impl MailboxCycleController {
             }
         }
         if !self.refusal_joined {
-            if let RefusalOwner::Host(host) = &self.refusal.as_ref().unwrap().owner {
+            if let RefusalOwner::Host(host) = self
+                .refusal
+                .as_ref()
+                .unwrap()
+                .owner
+                .as_ref()
+                .expect("actual refusal owner before completed retirement")
+            {
                 if let Err(error) = host.finish_local_startup_cleanup().await {
                     self.last_error = Some(Arc::new(error));
                     return Err(self.last_error.as_deref().unwrap());

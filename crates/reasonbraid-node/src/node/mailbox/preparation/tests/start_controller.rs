@@ -3,6 +3,7 @@ use super::*;
 mod host_cycle_custody;
 mod prehost_checks;
 mod prehost_refusal;
+mod refusal_finish;
 
 #[cfg(test)]
 #[tokio::test]
@@ -73,6 +74,18 @@ async fn original_cycle_refusal_preserves_first_choice_across_canceled_storage()
     }
 }
 
+#[cfg(test)]
+#[tokio::test]
+async fn original_cycle_refusal_finishes_accepted_retirement_and_releases_aliases() {
+    for case in [
+        ControllerCase::RefusalNeverHosted,
+        ControllerCase::RefusalPrepared,
+        ControllerCase::RefusalDispatched,
+    ] {
+        run(true, case).await;
+    }
+}
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum ControllerCase {
     RefusalNeverHosted,
@@ -92,6 +105,12 @@ enum ControllerCase {
 #[cfg(test)]
 async fn run(stop: bool, case: ControllerCase) {
     let report_unknown = case == ControllerCase::UnknownReport;
+    let refusal = matches!(
+        case,
+        ControllerCase::RefusalNeverHosted
+            | ControllerCase::RefusalPrepared
+            | ControllerCase::RefusalDispatched
+    );
     let retire = matches!(
         case,
         ControllerCase::Retirement
@@ -99,7 +118,7 @@ async fn run(stop: bool, case: ControllerCase) {
             | ControllerCase::HostCycleRetirement
             | ControllerCase::Prehost
             | ControllerCase::PrehostReplaced
-    );
+    ) || (stop && refusal);
     let fixture =
         reasonbraid_core::fixture::Fixture::create("mailbox-controller", "startup-future").unwrap();
     let path = fixture.join("node.db");
@@ -149,13 +168,20 @@ async fn run(stop: bool, case: ControllerCase) {
     let count = checks.clone();
     let report_gate = Arc::new(host_cycle_custody::ReportGate::default());
     let outbox = report_gate.clone();
+    let refusal_gate = Arc::new(refusal_finish::ReportGate::new(
+        case == ControllerCase::RefusalDispatched,
+    ));
+    let refusal_outbox = refusal_gate.clone();
     let report_path = path.clone();
     let app = Router::new().route("/v1/nodes/mailbox", post(move |request: Request| {
         let frame = frame.clone(); let count = count.clone();
-        let outbox = outbox.clone(); let report_path = report_path.clone();
+        let outbox = outbox.clone(); let report_path = report_path.clone(); let refusal_outbox = refusal_outbox.clone();
         async move {
             let bytes = to_bytes(request.into_body(), crate::MAX_MAILBOX_WIRE_REQUEST_JSON_BYTES).await.unwrap();
             let decoded = MailboxWireRequest::from_json_slice(&bytes).unwrap();
+            if stop && refusal && matches!(decoded.as_parts().operation,crate::MailboxWireOperation::Report { .. }) {
+                return Json(refusal_outbox.reply(&report_path,&decoded).await);
+            }
             if case == ControllerCase::HostCycleRetirement && matches!(decoded.as_parts().operation,crate::MailboxWireOperation::Report { .. }) {
                 return Json(outbox.reply(&report_path,&decoded).await);
             }
@@ -210,6 +236,7 @@ async fn run(stop: bool, case: ControllerCase) {
             &policy_name,
             &profile_name,
             case,
+            stop.then_some(&*refusal_gate),
         )
         .await;
         assert_eq!(checks.load(Ordering::SeqCst), 1);

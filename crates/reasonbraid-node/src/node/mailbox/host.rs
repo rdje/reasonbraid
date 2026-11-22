@@ -33,6 +33,8 @@ pub use start::StartedMailboxHost;
 #[cfg(unix)]
 mod start_controller;
 #[cfg(unix)]
+pub(super) use start_controller::Retained;
+#[cfg(unix)]
 pub use start_controller::{
     MailboxHostCallController, MailboxHostCycleController, MailboxHostCyclePhase,
     MailboxHostNextController, MailboxHostNextKind, MailboxHostNextStep,

@@ -10,6 +10,7 @@ import time
 
 import harness_monitored_worker as monitor
 import harness_private_store as store
+from harness_native_file import open_readonly_at
 from harness_provider_credentials import CredentialLease, guard
 from harness_provider_response import AcceptedStream
 from harness_provider_receipt import CompletedResponse
@@ -23,23 +24,35 @@ OUTPUT_BYTES = 16384
 TLS_LIBRARY = b'OpenSSL/3.6.4'
 
 
+def _close_file_owner(owner):
+    owner.close()
+
+
 class HeldBytes:
     """Bounded exact private fixture file, held and still named, read-only."""
 
     def __init__(self, work, name, expected, *, maximum):
-        self.fd = -1
+        self._file_owner = None
         try:
             store.component(name); store.size_limit(maximum)
             if not work.private or type(expected) is not bytes or not 0 < len(expected) <= maximum:
                 raise store.Refused('bounded private fixture file required')
             work.check()
             self.work, self.name, self.expected, self.maximum = work, name, expected, maximum
-            self.fd = os.open(name, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=work.fd)
+            self._file_owner = open_readonly_at(work.fd, name)
             self.stamp = metadata_stamp(store.validate(self.fd, work.device, directory=False, private=True))
             self.check()
-        except BaseException:
-            self.close()
+        except BaseException as error:
+            try:
+                self.close()
+            except BaseException as cleanup:
+                raise BaseExceptionGroup('private file acquisition and cleanup failed',
+                                         [error, cleanup]) from None
             raise
+
+    @property
+    def fd(self):
+        return -1 if self._file_owner is None else self._file_owner.fileno()
 
     def check(self):
         if self.fd < 0: raise store.Refused('closed private fixture file')
@@ -59,8 +72,8 @@ class HeldBytes:
         os.lseek(self.fd, 0, os.SEEK_SET)
 
     def close(self):
-        fd, self.fd = self.fd, -1
-        if fd >= 0: os.close(fd)
+        owner, self._file_owner = self._file_owner, None
+        if owner is not None: _close_file_owner(owner)
 
     def __enter__(self): return self
     def __exit__(self, *args): self.close()

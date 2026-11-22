@@ -8626,6 +8626,41 @@ and partial writes establish no full response delivery or source completion.
 
 #### Refuse changed current request files
 
+`harness_provider_fixture.HeldBytes` holds each bounded private regular file
+through a native owner. The owner is allocated before the descriptor-relative
+`openat` and takes the result before Python can publish a field or receive the
+returned object. It keeps fixed read-only, nonblocking, no-follow and close-on-exec
+flags. Existing private-directory, same-volume, single-link, ACL, current-name,
+metadata, extent and exact-byte checks still apply. `fd` exposes a borrowed number
+for inspection and I/O; it does not transfer custody. For example:
+
+```python
+with HeldBytes(work, 'request', expected, maximum=limit) as held:
+    held.check()
+    held.rewind()
+    # The retained native owner keeps held.fd alive through this scope.
+```
+
+Native member cleanup also covers loss of the returned object before normal
+`ExitStack.enter_context` registration. Explicit close claims the native slot
+before the syscall and never retries an ambiguously closed number. If constructor
+validation fails and explicit cleanup also fails, `BaseExceptionGroup` preserves
+both original exception objects in that order. Automatic destruction preserves
+an exception already unwinding and reports a native close error separately.
+References, including retained exception tracebacks, can prolong an owner's
+lifetime; this is not prompt collection while those references remain live.
+
+Five focused controls pass: actual interruption before field publication and
+before context registration, live file flags/lifetime, native close error with
+descriptor reuse, and combined constructor/cleanup error. The interruption
+controls independently census only their own native file descriptors, release
+their trace references, and preserve an unrelated canary. Both interruption
+cases reproduced real leaks before the repair. The existing file/directory
+close-reuse control also passes. These establish the named `HeldBytes`
+boundaries, not every private-store constructor, simultaneous OS close failure,
+whole VM cleanup or full Native qualification. See the native build prerequisites
+in [the building annex](annex-building.md#native-ownership-for-private-harness-files).
+
 After the actual SDK request and eight leases have been received and all input
 bytes independently matched, two more driver scenarios fault only that fresh
 private request file. After fresh RAM admission for each job, run one at a time:

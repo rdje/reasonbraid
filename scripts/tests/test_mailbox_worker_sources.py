@@ -15,6 +15,20 @@ import check_mailbox_worker_sources as module
 
 
 class MailboxWorkerSourceRecordControls(unittest.TestCase):
+    def test_native_loader_adds_the_complete_fixed_native_dependency_set(self):
+        bodies = {name: (ROOT / name).read_bytes() for name in module.NATIVE_INPUTS}
+        bodies[module.ENTRYPOINT] = b'import harness_native_file\n'
+        bodies['scripts/build_native_owned_files.py'] = b'RECIPE = 1\n'
+        bodies['scripts/project_env.py'] = b'LAUNCHER = 1\n'
+        original = module.snapshot(set(bodies), set(bodies), bodies.__getitem__)
+        self.assertTrue(set(module.NATIVE_INPUTS) <= original['sources'].keys())
+        changed = dict(bodies)
+        changed['scripts/harness_native_owned_fd.c'] += b'\n/* changed */\n'
+        self.assertTrue(module.breaches(original, module.snapshot(set(changed), set(changed), changed.__getitem__)))
+        del changed['scripts/harness_native_owned_fd.c']
+        with self.assertRaises(ValueError):
+            module.snapshot(set(changed), set(changed), changed.__getitem__)
+
     def test_archived_literal_contract_is_data_and_retains_original_bounds(self):
         source = Path(module.__file__).read_bytes()
         contract = module.authored_contract(source + b'\nraise AssertionError("never execute archived code")\n')

@@ -63,6 +63,40 @@ class ActionPremiseControls(unittest.TestCase):
             with self.subTest(raw=raw), self.assertRaises(ValueError):
                 gate.python_inputs(inventory, {'scripts/main.py'}, lambda _: raw, ('scripts/main.py',))
 
+    def test_fixed_native_loader_censuses_native_code_and_recipe_without_general_dynamic_execution(self):
+        bodies = {name: (gate.ROOT / name).read_bytes() for name in gate.NATIVE_INPUTS}
+        bodies['scripts/main.py'] = b'import harness_native_file\n'
+        # Keep only the actual native recipe/launcher bytes as reviewed DATA in this
+        # small closure; their transitive production imports get their own traversal.
+        bodies['scripts/build_native_owned_files.py'] = b'RECIPE = 1\n'
+        bodies['scripts/project_env.py'] = b'LAUNCHER = 1\n'
+        def collect(values):
+            return gate.python_inputs(set(values), set(values), values.__getitem__, ('scripts/main.py',))
+        original = collect(bodies)
+        self.assertTrue(set(gate.NATIVE_INPUTS) <= original.keys())
+        for name in ('scripts/harness_native_owned_fd.c', 'scripts/build_native_owned_files.py'):
+            changed = dict(bodies); changed[name] += b'\n/* changed */\n'
+            if name.endswith('.py'):
+                changed[name] = b'RECIPE = 2\n'
+            self.assertNotEqual(collect(changed), original)
+            missing = dict(bodies); del missing[name]
+            with self.assertRaises(ValueError):
+                collect(missing)
+        for before, after in [
+                (b'MODULE = \'_reasonbraid_owned_fd\'', b'MODULE = \'caller_selected\''),
+                (b'spec.loader.exec_module(module)', b'spec.loader.exec_module(caller)'),
+                (b'return module', b'exec("unreviewed")\n    return module')]:
+            changed = dict(bodies)
+            changed[gate.NATIVE_LOADER] = changed[gate.NATIVE_LOADER].replace(before, after)
+            with self.assertRaises(ValueError):
+                collect(changed)
+        for call in (b'importlib.util.module_from_spec(spec)', b'importlib.util.spec_from_file_location(name, path)',
+                     b'spec.loader.exec_module(module)'):
+            changed = dict(bodies)
+            changed['scripts/main.py'] = call + b'\n'
+            with self.assertRaises(ValueError):
+                collect(changed)
+
     def test_reader_refuses_symlink_ancestors_and_noncanonical_paths(self):
         parent = gate.ROOT / 'target' / 'action-premise-controls'
         parent.mkdir(parents=True, exist_ok=True)

@@ -1,4 +1,4 @@
-"""Ambiguous native close must not let a wrapper close a reused foreign fd."""
+"""harness_native_owned_fd.c and directory wrappers must never retry reused FDs."""
 import errno
 import os
 from pathlib import Path
@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import harness_private_store as store
+import harness_provider_fixture as transport
 from harness_provider_fixture import HeldBytes
 from test_harness_private_store import fixture
 
@@ -25,13 +26,21 @@ class DescriptorCloseControls(unittest.TestCase):
                     subject = work.walk('source',create=True,private=True)
                 original_fd = subject.fd
                 native_close = os.close
-                def ambiguous(fd):
-                    native_close(fd)
-                    if fd == original_fd:
+                if kind == 'file':
+                    def ambiguous(owner):
+                        owner.close()
                         raise OSError(errno.EIO,'controlled close reported after release')
-                with patch.object(os,'close',side_effect=ambiguous):
-                    with self.assertRaises(OSError):
+                    fault = patch.object(transport, '_close_file_owner', side_effect=ambiguous)
+                else:
+                    def ambiguous(fd):
+                        native_close(fd)
+                        if fd == original_fd:
+                            raise OSError(errno.EIO,'controlled close reported after release')
+                    fault = patch.object(os, 'close', side_effect=ambiguous)
+                with fault:
+                    with self.assertRaises(OSError) as caught:
                         subject.close()
+                    self.assertEqual(caught.exception.errno, errno.EIO)
                 foreign = os.open('foreign',os.O_RDONLY|os.O_CLOEXEC,dir_fd=work.fd)
                 if foreign != original_fd:
                     os.dup2(foreign,original_fd,inheritable=False)

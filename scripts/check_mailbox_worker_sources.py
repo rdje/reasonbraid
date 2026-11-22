@@ -31,6 +31,10 @@ IGNORED_NAMESPACE = ('scripts/__pycache__', 'scripts/__pycache__/',
 REVIEW_INSTRUMENTS = ('scripts/check_mailbox_worker_sources.py',
                       'scripts/check_guest_action_premises.py', '.githooks/check_source_reviews.py',
                       '.githooks/generate_mailbox_sources.py', 'crates/reasonbraid-node/build.rs')
+NATIVE_LOADER = 'scripts/harness_native_file.py'
+NATIVE_INPUTS = ('scripts/harness_native_owned_fd.c', 'scripts/build_native_owned_files.py',
+                 'scripts/harness_native_file.py', 'scripts/project_env.py',
+                 'scripts/harness_owned_child.py', 'scripts/harness_private_store.py')
 
 
 def snapshot(inventory, tracked, read):
@@ -60,7 +64,8 @@ def _snapshot(inventory, tracked, read, entrypoint, scope, contract=None):
             raw[name] = data
             total += len(data)
         return raw[name]
-    inputs = shared.python_inputs(inventory, tracked, bounded, roots=(entrypoint,))
+    inputs = shared.python_inputs(inventory, tracked, bounded, roots=(entrypoint,),
+                                  native=shared.native_contract(values))
     return {'version': values['RECORD_VERSION'], 'scope': scope, 'entrypoint': entrypoint,
             'namespace': sorted(inventory - set(values['IGNORED_NAMESPACE'])),
             'sources': {name: {'bytes': len(raw[name]), 'sha256': digest}
@@ -112,15 +117,17 @@ def authored_contract(raw):
              'MAX_FILES', 'MAX_SOURCE_BYTES', 'MAX_NAMESPACE', 'MAX_RECORD_BYTES',
              'IGNORED_NAMESPACE', 'REVIEW_INSTRUMENTS'}
     values = {}
+    optional = {'NATIVE_LOADER', 'NATIVE_INPUTS'}
     for statement in ast.parse(raw).body:
         if isinstance(statement, ast.Assign) and len(statement.targets) == 1:
             target = statement.targets[0]
-            if isinstance(target, ast.Name) and target.id in names:
+            if isinstance(target, ast.Name) and target.id in names | optional:
                 if target.id in values:
                     raise ValueError('one authored mailbox declaration required')
                 values[target.id] = ast.literal_eval(statement.value)
     integers = ('RECORD_VERSION', 'MAX_FILES', 'MAX_SOURCE_BYTES', 'MAX_NAMESPACE', 'MAX_RECORD_BYTES')
-    if (set(values) != names
+    shared.native_contract(values)
+    if (set(values) - optional != names
             or any(type(values[key]) is not int or values[key] <= 0 for key in integers)
             or any(type(values[key]) is not str or not values[key]
                    for key in ('ENTRYPOINT', 'SCOPE', 'CONSUMER_ENTRYPOINT', 'CONSUMER_SCOPE'))

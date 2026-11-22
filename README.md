@@ -17,7 +17,7 @@ Execution and repair ownership: [`docs/TASK_TREE.md`](docs/TASK_TREE.md).
 
 ## Quick start
 
-Requires Python 3.11+, pinned Rust and curl; mdBook builds the book.
+Requires CPython 3.11+ and headers, a C compiler, pinned Rust and curl; mdBook builds the book.
 
 ```bash
 git config core.hooksPath .githooks

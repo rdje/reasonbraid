@@ -19,6 +19,7 @@ const CONSUMER_RECORD: &str = include_str!(concat!(
 ));
 const CONSUMER_SCRIPT: &str = "scripts/harness_mailbox_source_worker.py";
 const CONSUMER_SCOPE: &str = "unselected-mailbox-source-main-flat-source-review";
+const NATIVE_SOURCE: &str = "scripts/harness_native_owned_fd.c";
 const MAX_FILES: usize = 128;
 const MAX_BYTES: u64 = 1024 * 1024;
 const MAX_NAMESPACE: usize = 2048;
@@ -102,7 +103,7 @@ impl Snapshot {
         let mut total = 0_u64;
         for (name, input) in &snapshot.sources {
             if local_name(name).is_none()
-                || !name.ends_with(".py")
+                || !(name.ends_with(".py") || name == NATIVE_SOURCE)
                 || input.bytes == 0
                 || input.sha256.len() != 64
                 || !input
@@ -406,6 +407,27 @@ mod tests {
 
     fn root(fixture: &Fixture) -> File {
         File::from(open(fixture.path(), DIRECTORY, Mode::empty()).unwrap())
+    }
+
+    #[test]
+    fn native_owner_source_is_fixed_data_not_an_additional_entrypoint() {
+        let mut record: serde_json::Value = serde_json::from_str(RECORD).unwrap();
+        let sources = record["sources"].as_object_mut().unwrap();
+        let native = sources
+            .remove(NATIVE_SOURCE)
+            .expect("compiled native source input");
+        for name in ["scripts/other.c", "scripts/../harness_native_owned_fd.c"] {
+            let mut changed = record.clone();
+            changed["sources"][name] = native.clone();
+            assert!(Snapshot::parse(&changed.to_string()).is_err());
+        }
+        let mut native_entrypoint: serde_json::Value = serde_json::from_str(RECORD).unwrap();
+        native_entrypoint["entrypoint"] = NATIVE_SOURCE.into();
+        assert!(Snapshot::parse(&native_entrypoint.to_string()).is_err());
+        assert!(Snapshot::parse(RECORD)
+            .unwrap()
+            .sources
+            .contains_key(NATIVE_SOURCE));
     }
 
     #[test]

@@ -43710,10 +43710,17 @@ silently promoted.
             committed; native pressure percentages never imply physical usage.
             No broad history audit between implementation slices (doctrine22).
         - ID: `PEER-COLLAB.4.4.9.4`
-          Status: `pending`
-          Priority: P2 after mailbox implementation, before full source/file
-            acquisition qualification; repo-local engineering owns investigation
-            and any confirmed repair, not the director or an upstream submodule.
+          Status: `done`
+          Result: R1532 independent actual FD census confirms two acquisition
+            leaks; native owner repair passes five acquisition/error controls,
+            native build/cache3, existing close1, affected Python banks and six
+            actual Node source-custody controls. Full Native qualification separate.
+          Active owner: REASONBRAID-REPAIR-1532 after clean80beabfc, normal27
+            gates0/286s/full log/native receipt0/actual commit/brief0/untracked/
+            empty consumed. Enter bounded native acquisition qualification
+            now; project-owned HeldBytes only, no submodule implementation.
+          Priority: P1 actual R1532 acquisition leaks, repaired before full
+            source/file qualification; repo-local engineering owns closure.
           Trigger: staging reuses existing HeldBytes public guards. Its native
             open-to-field publication and returned-owner registration boundaries
             need an explicit interruption control; no new universal exception-
@@ -43724,8 +43731,8 @@ silently promoted.
             slice with directly affected controls before claiming qualification.
           Acceptance: actual independent control/result, cleanup of only known
             test descriptors, exact first errors and no retry of reused numbers.
-            Candidate is unclassified; do not infer other constructors defective
-            or run a broad between-slice audit (doctrine22).
+            Original candidate is confirmed/repaired only at the two tested
+            boundaries; other constructors remain separately unqualified.
         - ID: `PEER-COLLAB.4.4.9.5`
           Status: `done`
           Result: R1531 strict production-lib clippy0 and five exact physical/
@@ -43792,6 +43799,33 @@ silently promoted.
             intended identity behavior, normal commit/book. No real enrollment.
           Acceptance: focused shipped CLI identity controls reach original
             assertions; keep deferred under director24 until this test boundary.
+        - ID: `PEER-COLLAB.4.4.9.7`
+          Status: `pending`
+          Owner: repo-local engineering after R1532 normal commit/brief0/clean.
+          Priority: P1 product integration before affected Native qualification.
+          Goal: exercise the repaired file owner through the original isolated
+            mailbox preparation/source mains with an existing selected Native
+            control. Keep original input, deadline, flags, program, once claims,
+            accounting and actual child/VM cleanup; no synthetic bypass for the
+            new build dependency. Own any failure before wider qualification.
+          Acceptance: actual selected normal-entry native receipt/full log and
+            cleanup consumed, scoped result/book/normal commit; no historical
+            EOF attribution or full checkpoint pass from a later positive.
+        - ID: `PEER-COLLAB.4.4.9.8`
+          Status: `pending`
+          Owner: repo-local engineering/P2 before full private-store acquisition
+            qualification; deferred under director24 while product integration
+            can progress. Do not activate merely by touching the dependency.
+          Candidate: private-store Directory._reader opens a raw descriptor
+            before its Python try body. This is a source observation only;
+            no leak or wrong result is established for that constructor.
+          Goal: at its qualification boundary, reproduce through its original
+            public API with independent own-file descriptor census. Classify
+            from the actual result and repair any confirmed gap in its own
+            bounded native-owner slice; no universal audit or inferred defect.
+          Acceptance: exact original cause, scoped cleanup/canary and actual
+            result; normal commit before another task. Current HeldBytes result
+            does not qualify this different acquisition path.
       - ID: `PEER-COLLAB.4.4.10`
         Status: `done` — REPAIR-1063; source candidate falsified, existing
           permanent response/rollback qualified, no production repair
@@ -47688,7 +47722,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.9.4` | `pending` | After R1531 normal commit/clean: selected source/file acquisition qualification via published HeldBytes interfaces and actual FD census; keep submodules opaque.9.5 strict-lib/five controls closed;9.3 history labels stay secondary. |
+| 1 | `PEER-COLLAB.4.4.9.7` | `pending` | After R1532 native file repair normal commit/brief0/clean: selected original isolated Native mailbox integration, actual receipt/cleanup and any bounded repair.9.3 historical RAM labels/9.8 private-store candidate stay deferred under24; EOF/full qualification separate. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | P1 earlier EOF/final-current failures did not recur in the current-Main retry. Retain bounded capture; attribute any recurrence and revisit before affected multi-Call runtime qualification. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -89016,3 +89050,46 @@ Module labels refer to the control-plane crate rooted at crates/reasonbraid-serv
 - R1531 final controls-gj2pwtby completed/native0/outer0; full five-case bank/receipt/native process result consumed, all actual one-test selections/no skips. Final source frozen since before this build; initial failed native results retain their original scope. Quiet window explicitly released. Exact reviewed diff is six existing Node Rust files: four cfg(test) observers/two imports plus private unchanged refusal bodies with hosted borrowing after the None path; no Python/instrument/manifest/build/SDK/profile/limit/paid authority changes. Required guest marker now owned before edit, then original static check and normal full commit workflow; no further runtime rerun for metadata-only alignment.
 
 - R1531 original python3 -B scripts/project_env.py python3 -B scripts/check_guest_action_premises.py has exit code0:583 source inputs at authored R1531; static drift comparison only, no runtime grant/qualification renewal. All final native checks/full logs/receipts already consumed; Rust unchanged after them. Proceed normal staged artifact check/COMMIT and consume full native result before brief0/clean and next owner.
+
+
+## Change record — PEER-COLLAB.4.4.9.4
+
+- Change record: 2026-11-22 | REASONBRAID-REPAIR-1532 | Verify native HeldBytes acquisition and registration interruption
+- Behavior: HeldBytes acquires its fixed read-only file through a native owner before Python publication and retains native cleanup through returned-object registration. Explicit close claims once; constructor plus cleanup failures preserve both exact exception objects. Canonical pre-child build and fixed source/ABI/output validation retain original private/file/ACL/byte guards.
+- Limits: Project-owned harness_provider_fixture.HeldBytes and direct mailbox consumers, owned native test descriptors only; no submodule internals, universal constructor/OS/runtime/VM qualification or other-project writes.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — Resume only after R1531 clean80beabfc/full normal27/286s/native0/brief0/untracked/empty. Read own actual HeldBytes constructor/check/close, ExitStack mailbox consumers, existing descriptor-close/refusal controls, original9.4/R1386 task boundary, claim-before-close knowledge and relevant book. Preserve readonly/nonblocking/nofollow/cloexec/private/same-volume/name/byte guards and no retry of ambiguously closed numbers. Candidate remains unclassified. Add narrow independent control using original public constructor and actual own-file FD census with deterministic single interruption before field publication and before returned owner registers; retain original cause, clean only witnessed owned descriptors before a failed assertion. No production edit before actual result/root cause.
+- [x] **ADDRESSED / FOCUSED CHECK** — Original two actual publication/registration leaks reproduce native1 before edits. Final canonical python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_harness_held_bytes_acquisition.py has exit code 0,5tests/0.029s; full log/native receipt consumed. Native object owns successful openat before Python return, retaining all fixed flags and original file guards. Actual FD census/canary proves scoped cleanup; real EBADF plus reuse and exact constructor/cleanup BaseExceptionGroup pass. R1532-ACQUIRE-001 and R1532-FIRST-001 resolved at this scope; build key-shadowing failure corrected without weakening identity check.
+- [x] **NO REGRESSION** — Native build/cache3, launcher12, source alarm10+10, close-reuse1 and provider20/mailbox input4/firmware4/request12 all have exit code 0/full logs+receipts consumed. Latest ABI-cache ACL integration3 and acquisition5 rerun0. Original cargo test --release --locked -j1 -p reasonbraid-node --lib node::mailbox::host::startup::sources::files::tests:: -- --nocapture --test-threads=1 has exit code 0:6passed/0failed/0ignored/389filtered/0.03s, build3m43s; original flags/bytes/name/namespace/current-cut/consumer distinction and fixed C-data-only refusal retained. Actual native receipt completed/child0, outer0/full bank consumed; fresh8.711GiB/floor6/pressure1,224 samples/max86.407% host usage/no guard stop. No own compiler job remains or quiet window needed. No full Native/VM/checkpoint or old incident claim.
+- [x] **LOCKSTEP** — README/building annex declare CPython/matching headers/C compiler and ignored ABI/source build outputs; messages documents exact ownership, error and lifetime limits. Cross-cutting authored decision links canonical behavior; generated views regenerated, never staged. Required three reviews R1532 bind guest586, worker110/1026458 bytes and consumer53/388110 bytes under unchanged bounds, complete native inputs and exact loader calls. No SDK/pin/wire/schema/cap/paid grant change. Next9.7 integration remains pending until normal COMMIT/full native result/actual Git/brief0/untracked/empty;9.3 and source-only9.8 remain deferred.
+
+### R1532-ACQUIRE-001 — actual HeldBytes interruption leaks
+
+- Status: resolved by R1532 native owner/five exact controls; no full file-acquisition qualification claim. Original python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_harness_held_bytes_acquisition.py has native exit1/0.875s; full target/held-bytes-r1532/before.log/receipt consumed. Three actual controls: two fail/one live positive passes. Deterministic opcode interruption after actual native open before fd publication strands owned fd6; normal constructor return before ExitStack registration also strands fd6. Exact original KeyboardInterrupt preserved, independent /dev/fd fstat dev/inode census sees actual own file; control closes only witnessed still-matching leaked descriptors and preserves unrelated canary before failing, so no test FD remains. No provider/VM/submodule/other-repo write.
+- Root cause: raw integer has no native owner during publication; completed HeldBytes has no native automatic owner during returned-object registration. Existing close claims its field before syscall and is correct for already-published explicit cleanup, not these acquisition gaps. Keep original readonly/nonblocking/nofollow/cloexec and all private/same-volume/name/extent/byte checks; do not move the bare-int gap into another Python helper or weaken flags. Native ownership repair is implemented and focused controls pass below; no universal constructor or simultaneous close-fault claim.
+
+### R1532 repair decision — native acquisition ownership, no flag relaxation
+
+The original API needs a native resource owner before the first interruptible Python publication and through returned-object registration. A Python helper around raw os.open only moves the gap. Ordinary FileIO pathname opening cannot preserve the existing descriptor-relative O_NOFOLLOW/O_NONBLOCK flags by itself. Own a small project-local CPython native owner with fixed readonly/nonblocking/nofollow/cloexec openat, claim-before-close, borrowed fileno and no caller-selected flags/native entrypoint. Native object allocation precedes open and its C field owns the successful fd before signal checking or Python return. Explicit destructor cleanup preserves the original exception and reports cleanup errors separately; no universal simultaneous native-close-fault guarantee.
+
+Authored C source and build recipe stay tracked; ABI-specific compiled output/manifest/logs stay ignored under target on the repository volume. Canonical project_env prepares it before the child command, never by spawning a compiler inside HeldBytes or a producer window. Required compiler/Python headers are read-only OS/toolchain inputs, identified by the recipe/receipt. Fixed loader verifies current source/build/ABI/output identity before loading; no caller path/module selection. Extend source alarms to include complete native source/recipe and the exact fixed loader (no general dynamic-import allowance), and update original instrument controls. No submodule/global-cache/other-repository write or new downloaded dependency.
+
+Then switch only HeldBytes to this owner, retain existing check/rewind/close/public fd inspection and all original flags/private/name/extent/byte checks. Repeat the original three interruption/live controls plus ambiguous-close/canary and directly affected provider/mailbox controls; own any source alarm/build integration failure before normal commit. This native/build/provenance work is required to repair the reproduced product defect, not a deferred maintenance pivot.
+
+- R1532 native-first integration proof: project-local C owner compiles with -std=c11/-Wall/-Wextra/-Werror; unchanged original three-control module now has native exit0/3tests0.155s, target/held-bytes-r1532/native-first.log/receipt consumed. Native object owns openat result before Python return, and native member destruction covers returned-object registration gap; no Python finalizer/raw descriptor reconstruction added. Integration/provenance still pending, not signoff.
+- Own R1532-FIRST-001: added exact constructor+cleanup fault control exposes cleanup OSError as primary in place of original KeyboardInterrupt (which remains implicit context). Actual five-test module native1/0.019s, four pass/one error, full native output/failure-0f178bve consumed. Preserve both original exception objects explicitly in BaseExceptionGroup if cleanup also fails; ordinary original-cause propagation unchanged. Direct native close-error/reused-canary control already passes real EBADF, no mocked native syscall; wrapper postrelease EIO control adapts to actual native owner close boundary.
+
+- R1532 native build integration failure owned: canonical preflight exits1 before controls with native inputs changed during compilation. Exact recipe source shows my compiler-temp env loop reused source-identity variable key, replacing its64-character hash with TEMP; not another writer or an actual source drift observation. Correct only loop variable; keep before/after source identity guard. Native compiler receipt remains actual0, no test result credited for this preflight failure.
+
+- R1532 first integration banks all native0/full logs+receipts consumed under target/held-bytes-r1532: native build/cache3, guest source alarm10, mailbox source alarm10, launcher12, acquisition/error5 and close-reuse1; directly affected provider20, mailbox input4, firmware4 and staged request12 all pass. Full-input request controls retain413136 bytes/482192 canonical bytes, actual readers/writers joined/zero leftovers and no Call/key. New Rust source predicate/guard control formatted, type/runtime pending until source metadata is aligned.
+- Complete current census from canonical collectors: guest586 inputs, worker110/1025770 bytes and consumer53/387422 bytes, within unchanged128 files/1048576-byte worker bound. C source is flat scripts/harness_native_owned_fd.c; only that exact non-Python input is admitted as source DATA by Node, never a new entrypoint. Native loader requires fixed module/input declarations and exact three validated extension-load calls; all other dynamic execution/import remains refused. Current ABI-cache validation reuses existing directory/file ACL guards. All compiled outputs/metadata/logs stay ignored under target/native-owned-files; installed C compiler and Python headers are necessary read-only OS/toolchain inputs.
+
+- R1532 final ACL integration native controls: canonical test_native_owned_files.py has exit code 0,3tests/0.289s/wrapper1.473s; original acquisition/error module has exit code 0,5tests/0.029s/wrapper1.286s. Full final-prefixed logs/native receipts consumed; former39321 process status unavailable after recovery, so no verdict is credited to it. Original current source alarms both exit0 at R1532/guest586/worker110/consumer53; final complete source bytes1026458/388110, within unchanged bounds. Scoped new authored review reason covers native owner/recipe/loader and exact three loader calls; no generated metadata tracked.
+- R1532 selected Rust source-custody bank active target/held-bytes-r1532/source-custody-fvfmyxeg/native session18080. Actual fresh8.711GiB/floor6/pressure1/j1/thread1/original rising90 guard; source frozen until native status/full bank/receipt consumed. Earlier sandboxed sysctl query failed before any build admission; authorized read-only host query succeeds outside sandbox. No runtime result inferred from compilation progress.
+
+- R1532 final source-custody-fvfmyxeg completed/native0/outer0, full six-test bank and original receipt consumed. Source unchanged after this check; quiet host no longer needed. Architecture decision/building/messages updated, three exact source markers aligned, generated book views regenerated. Full normal commit gates and actual Git/brief0/clean remain required before selecting9.7.
+
+- R1532 first normal commit blocked/native1/276.789s; full log/receipt consumed and HEAD remains80beabfc. Own R1532-DOCS-001: README prerequisite edit grows landing page to61lines/2401bytes over unchanged60/2400 caps, and new decision is missing its authored index row. MEMORY-ARCH/README-STABILITY/PROJECT-SPECIFIC route control correctly refuse; normal acceptance/frontier/format/full instrument106s all pass. Shorten prerequisite to one line, add canonical decision index row, keep caps/guards unchanged. Product/Rust/native sources unchanged; rerun original two documentation guards and full normal workflow. No next-unit start.
+
+- R1532-DOCS-001 corrected: original bash scripts/check_memory_architecture.sh has exit code0; original bash scripts/check_readme_stability.sh has exit code0 at unchanged60line/2400byte caps, actual60/2373. Authored decision-index row now present. Full final staged diff reviewed; no implementation/test/review-source change after passing native controls. Normal full hook retry still required, including original route control and affected Python banks.

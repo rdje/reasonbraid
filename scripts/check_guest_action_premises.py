@@ -48,6 +48,10 @@ QUALIFICATIONS = ('PEER-COLLAB.4.3.2.3.2', 'PEER-COLLAB.4.3.2.3.3.1',
                   'PEER-COLLAB.4.3.2.3.3.3.2', 'PEER-COLLAB.4.3.2.3.3.4',
                   'PEER-COLLAB.4.3.2.3.4.2', 'PEER-COLLAB.4.3.2.3.4.3')
 MAX_SOURCE = 4 * 1024 * 1024
+NATIVE_LOADER = 'scripts/harness_native_file.py'
+NATIVE_INPUTS = ('scripts/harness_native_owned_fd.c', 'scripts/build_native_owned_files.py',
+                 'scripts/harness_native_file.py', 'scripts/project_env.py',
+                 'scripts/harness_owned_child.py', 'scripts/harness_private_store.py')
 
 
 def canonical(name):
@@ -76,7 +80,47 @@ def read_source(root, name):
     return raw
 
 
-def python_inputs(inventory, tracked, read, roots=PYTHON_ROOTS):
+def native_loader_calls(tree, inputs):
+    """Only the reviewed fixed loader may execute its one validated extension."""
+    declarations = {}
+    for item in tree.body:
+        if isinstance(item, ast.Assign) and len(item.targets) == 1 and isinstance(item.targets[0], ast.Name):
+            name = item.targets[0].id
+            if name in ('MODULE', 'INPUTS'):
+                if name in declarations:
+                    raise ValueError('one fixed native loader declaration required')
+                declarations[name] = ast.literal_eval(item.value)
+    if declarations != {'MODULE': '_reasonbraid_owned_fd', 'INPUTS': inputs}:
+        raise ValueError('fixed complete native loader inputs required')
+    functions = [item for item in tree.body if isinstance(item, ast.FunctionDef) and item.name == '_load']
+    if len(functions) != 1:
+        raise ValueError('one fixed native load operation required')
+    wanted = {ast.dump(ast.parse(expression, mode='eval').body, include_attributes=False) for expression in (
+        'importlib.util.spec_from_file_location(MODULE, path)',
+        'importlib.util.module_from_spec(spec)', 'spec.loader.exec_module(module)')}
+    allowed = {item for item in ast.walk(functions[0]) if isinstance(item, ast.Call)
+               and ast.dump(item, include_attributes=False) in wanted}
+    if len(allowed) != len(wanted):
+        raise ValueError('exact fixed native loader calls required')
+    return allowed
+
+
+def native_contract(values):
+    fields = {'NATIVE_LOADER', 'NATIVE_INPUTS'}
+    if not fields & values.keys():
+        return '', ()  # Older authored reviews had only Python inputs.
+    if (not fields <= values.keys() or type(values['NATIVE_LOADER']) is not str
+            or not canonical(values['NATIVE_LOADER']) or not values['NATIVE_LOADER'].endswith('.py')
+            or type(values['NATIVE_INPUTS']) is not tuple or not values['NATIVE_INPUTS']
+            or any(type(name) is not str or not canonical(name) for name in values['NATIVE_INPUTS'])
+            or len(set(values['NATIVE_INPUTS'])) != len(values['NATIVE_INPUTS'])
+            or values['NATIVE_LOADER'] not in values['NATIVE_INPUTS']):
+        raise ValueError('literal complete native source contract required')
+    return values['NATIVE_LOADER'], values['NATIVE_INPUTS']
+
+
+def python_inputs(inventory, tracked, read, roots=PYTHON_ROOTS, native=None):
+    loader, native_inputs = (NATIVE_LOADER, NATIVE_INPUTS) if native is None else native
     pending, result = list(roots), {}
     while pending:
         name = pending.pop()
@@ -87,12 +131,23 @@ def python_inputs(inventory, tracked, read, roots=PYTHON_ROOTS):
         raw = read(name)
         result[name] = hashlib.sha256(raw).hexdigest()
         tree = ast.parse(raw, filename=name)
+        allowed = set()
+        if name == loader:
+            allowed = native_loader_calls(tree, native_inputs)
+            for source in native_inputs:
+                if source not in tracked:
+                    raise ValueError('tracked native source/build input required')
+                if source.endswith('.py'):
+                    pending.append(source)
+                else:
+                    result[source] = hashlib.sha256(read(source)).hexdigest()
         for item in ast.walk(tree):
             if isinstance(item, ast.Call):
                 direct = isinstance(item.func, ast.Name) and item.func.id in ('__import__', 'eval', 'exec')
                 reflective = isinstance(item.func, ast.Attribute) and item.func.attr in (
-                    'import_module', 'exec_module', 'run_module', 'run_path')
-                if direct or reflective:
+                    'import_module', 'exec_module', 'run_module', 'run_path',
+                    'spec_from_file_location', 'module_from_spec')
+                if (direct or reflective) and item not in allowed:
                     raise ValueError(f'dynamic execution/import requires review: {name}:{item.lineno}')
             if isinstance(item, ast.ImportFrom) and item.level:
                 raise ValueError(f'relative local import requires review: {name}:{item.lineno}')
@@ -155,14 +210,16 @@ def authored_contract(raw):
     names = {'RECORD_VERSION', 'SCOPE', 'PROFILE', 'REQUIRED_PROGRAM_VARIANT',
              'PYTHON_ROOTS', 'QUALIFICATIONS', 'FIXED', 'RUST_PREFIXES', 'REVIEW_INSTRUMENTS'}
     values = {}
+    optional = {'NATIVE_LOADER', 'NATIVE_INPUTS'}
     for statement in ast.parse(raw).body:
         if isinstance(statement, ast.Assign) and len(statement.targets) == 1:
             target = statement.targets[0]
-            if isinstance(target, ast.Name) and target.id in names:
+            if isinstance(target, ast.Name) and target.id in names | optional:
                 if target.id in values:
                     raise ValueError('one authored premise declaration required')
                 values[target.id] = ast.literal_eval(statement.value)
-    if (set(values) != names or type(values['RECORD_VERSION']) is not int
+    native_contract(values)
+    if (set(values) - optional != names or type(values['RECORD_VERSION']) is not int
             or values['RECORD_VERSION'] < 1
             or any(type(values[key]) is not str or not values[key]
                    for key in ('SCOPE', 'PROFILE', 'REQUIRED_PROGRAM_VARIANT'))
@@ -178,7 +235,8 @@ def authored_contract(raw):
 def collect_reviewed(view):
     contract = authored_contract(view.read('scripts/check_guest_action_premises.py'))
     inventory = view.inventory('scripts') | view.inventory('scripts/tests')
-    result = python_inputs(inventory, view.paths, view.read, roots=contract['PYTHON_ROOTS'])
+    result = python_inputs(inventory, view.paths, view.read, roots=contract['PYTHON_ROOTS'],
+                           native=native_contract(contract))
     for name in sorted(rust_and_schema_paths(view.paths, contract['FIXED'], contract['RUST_PREFIXES'])):
         result[name] = hashlib.sha256(view.read(name)).hexdigest()
     return dict(sorted(result.items())), contract

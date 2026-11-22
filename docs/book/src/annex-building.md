@@ -60,12 +60,48 @@ contract check. Actual521c9c30 checkout/upload steps and complete artifacts
 pass on runner2.338.2, and paginated annotations contain no Node20 deprecation.
 Later workflow changes still require their own actual remote qualification.
 
-Development now requires Python 3.11+, Git with complete local history, and an installed toolchain matching
+Development now requires CPython 3.11+ on macOS or Linux, its matching development
+headers, an installed C compiler, Git with complete local history, and a toolchain matching
 `rust-toolchain.toml`. Makefile build/check/dev/book commands use
 `scripts/project_env.py` to derive writable stores from the current repository.
 Build output stays in `target/`; Cargo packages, temporary files, XDG data and CLI
 state live under ignored `.project-data/`. A symlink or volume escape in those
 store paths is refused. Moving the checkout does not require editing saved paths.
+
+### Native ownership for private harness files
+
+The canonical launcher prepares the small native file owner before executing its
+child command. Its authored inputs are `scripts/harness_native_owned_fd.c`, the
+fixed loader and the build recipe, together with their declared Python inputs.
+There is no package download. The installed compiler and matching interpreter
+headers are necessary read-only toolchain inputs. For example:
+
+```bash
+python3 -B scripts/project_env.py python3 -B scripts/build_native_owned_files.py
+python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_harness_held_bytes_acquisition.py
+```
+
+The first command prints the prepared artifact's repository-relative path. A
+valid existing build needs no compiler invocation. Compiled output, build metadata,
+compiler logs, temporary files and compiler cache stay ignored below
+`target/native-owned-files/<interpreter-ABI-and-machine>/<source-identity>/`.
+The recipe uses a private build lock, consumes its original compiler process and
+status, and validates source identity again before publishing the output. Only
+the authored source and recipe belong in Git. Delete disposable native build
+outputs only when no command is using them; the same recipe regenerates them.
+
+The loader accepts only its fixed module and source list. It checks current
+source identity, interpreter ABI, output bytes and the closed build record,
+including existing same-volume, ownership, link and ACL checks. A missing or
+invalid build refuses file acquisition; `HeldBytes` never starts a compiler
+inside a producer or Call window. Run the launcher with the interpreter that
+will consume the helper. A different ABI requires its own build and matching
+headers. Current focused execution is on macOS with CPython 3.14.7; other
+supported interpreter/platform combinations still require their own CI results.
+These checks assume the trusted host/toolchain and are not hostile-host native
+code confinement or reproducible-build qualification.
+
+### Source review and command environments
 
 The node build derives its two fixed mailbox source-custody contracts from the
 authored reviews in `.doctrine/source_reviews.toml`. No generated JSON input is

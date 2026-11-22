@@ -16,7 +16,9 @@ from pathlib import Path
 import platform
 import re
 import shutil
+import signal
 import stat
+import subprocess
 import sys
 import tempfile
 import tomllib
@@ -268,6 +270,34 @@ def seed_cargo_cache(root: Path, source_home: Path) -> dict[str, object]:
     return {"files": len(records), "bytes": copied_bytes, "receipt": str(receipt_path.relative_to(root))}
 
 
+def prepare_native(env: dict[str, str]) -> int:
+    if not (ROOT / "scripts/harness_native_owned_fd.c").exists():
+        return 0
+    if signal.getsignal(signal.SIGCHLD) != signal.SIG_DFL:
+        raise ValueError("exclusive native preparation status required")
+    child = subprocess.Popen(
+        [sys.executable, "-B", "scripts/build_native_owned_files.py", "--quiet"],
+        cwd=ROOT, env=env)
+    try:
+        return child.wait()
+    except BaseException as primary:
+        cleanup_error = None
+        if child.returncode is None:
+            try:
+                child.send_signal(signal.SIGINT)
+            except BaseException as error:
+                cleanup_error = error
+        while child.returncode is None:
+            try:
+                child.wait()
+            except BaseException as error:
+                if cleanup_error is None:
+                    cleanup_error = error
+        if cleanup_error is not None:
+            raise BaseExceptionGroup('native preparation and cleanup failed', [primary, cleanup_error])
+        raise
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--print", action="store_true", dest="show")
@@ -291,6 +321,10 @@ def main() -> int:
                 if not command:
                     parser.error("missing command after --")
                 os.chdir(ROOT)
+                # Prepare before child execution, outside any provider/Call cut.
+                prepared = prepare_native(env)
+                if prepared:
+                    return prepared if prepared > 0 else 128-prepared
                 os.execvpe(command[0], command, env)
     except (OSError, ValueError, KeyError) as error:
         print(f"project-env: refused: {error}", file=sys.stderr)

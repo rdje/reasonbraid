@@ -26,7 +26,7 @@ use axum::routing::post;
 use axum::{Json, Router};
 use reasonbraid_node::{
     AckResponse, ChannelVersionRange, EventReceipt, HandshakeResponse, HeartbeatResponse,
-    KnownEvent, Node, PollResponse, CHANNEL_VERSION,
+    KnownEvent, Node, NodeEnrollResponse, PollResponse, CHANNEL_VERSION,
 };
 use serde_json::Value;
 use sha2::{Digest, Sha256};
@@ -334,7 +334,30 @@ async fn enroll(
     recorded
         .enrollment_fingerprints
         .push((fingerprint("token_id"), fingerprint("nonce")));
-    Ok(Json(identity))
+    // Certificate material alone is not a current enrollment response. Keep
+    // the same synthetic identity while supplying the strict public core.
+    let field = |name: &str| {
+        identity[name]
+            .as_str()
+            .map(str::to_owned)
+            .ok_or(StatusCode::INTERNAL_SERVER_ERROR)
+    };
+    let response = NodeEnrollResponse {
+        node_id: body["node_id"]
+            .as_str()
+            .ok_or(StatusCode::BAD_REQUEST)?
+            .to_owned(),
+        host_id: "synthetic-cli-host".into(),
+        cert_der: field("cert_der")?,
+        key_der: field("key_der")?,
+        cert_fingerprint: field("cert_fingerprint")?,
+        cert_expires_at: chrono::Utc::now() + chrono::Duration::hours(1),
+        incarnation_id: None,
+        extensions: None,
+    };
+    Ok(Json(
+        serde_json::to_value(response).expect("typed fixture response"),
+    ))
 }
 
 async fn heartbeat(

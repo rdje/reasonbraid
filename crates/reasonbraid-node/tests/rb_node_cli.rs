@@ -11,6 +11,10 @@ const BIN: &str = env!("CARGO_BIN_EXE_rb-node");
 #[path = "rb_node_cli/task_mode.rs"]
 mod task_mode;
 
+#[cfg(any(target_os = "macos", target_os = "linux"))]
+#[path = "rb_node_cli/mailbox_mode.rs"]
+mod mailbox_mode;
+
 /// What `rb-node` writes to stderr when started on an empty journal directory
 /// with `extra` arguments. With no enrolment token it has no workload
 /// certificate, so it stops before any connection, after reading its arguments.

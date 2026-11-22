@@ -1664,7 +1664,8 @@ remains explicit DATA; this Worker does not take over an absent original owner.
 The status does not supply authority to execute or repair history.
 
 `Worker::new` and `Worker::new_guest_task` leave mailbox mode disabled. This
-constructor enables no production defaults or operator configuration. The first
+constructor enables no production defaults. The explicit CLI selection below
+passes the same held settings into this constructor. The first
 normal tick control uses real HTTP/SQLite with a refusal before any CheckStart,
 local hold, producer or VM. The directly affected existing GuestTask frozen
 terminal tick control separately passes through its actual synthetic Native
@@ -1701,9 +1702,64 @@ A diagnostic error from completed cleanup is retained independently; it cannot
 strand that conservative report.
 
 Both controls use compact input and synthetic pinned Native/TLS execution with
-loopback acceptance metadata. Protected operator startup, signed central
-reply/ACK, maximum-input renewal and full runtime qualification remain separate;
-historical EOF causes stay open.
+loopback acceptance metadata. Shipped CLI startup controls are described below;
+signed central reply/ACK, maximum-input renewal and full runtime qualification
+remain separate; historical EOF causes stay open.
+
+### Select mailbox progress in the node CLI
+
+On Darwin arm64, explicitly select the fixed synthetic mailbox profile with
+`--mailbox-worker-config`. Supply the protected version 1 worker settings shown
+under [Prepare explicit mailbox worker settings](messages.md#prepare-explicit-mailbox-worker-settings).
+The ordinary adapter remains an explicitly supplied fake script:
+
+```bash
+target/release/rb-node \
+  --journal target/mailbox-operator/node.db \
+  --server http://127.0.0.1:4310 \
+  --node-id "$NODE_ID" \
+  --fake-script '[{"step":"complete"}]' \
+  --mailbox-worker-config target/mailbox-operator/worker.json \
+  --enroll-token "$ENROLL_TOKEN" \
+  --enroll-nonce "$ENROLL_NONCE"
+```
+
+The variables stand for the node identity and fresh token/nonce issued through
+the normal enrollment workflow. This example neither issues credentials nor
+activates a server policy. Every mailbox CLI startup requires fresh enrollment
+arguments to declare the selected configuration, even when identity files exist.
+There is no implicit fake script or mailbox default. `--status-lookup` remains
+available for the ordinary fake adapter. The mailbox option conflicts with
+`--guest-task-config`, offline identity recovery and the arbitrary `--provider`,
+`--model`, `--harness` and `--config` lineage overrides.
+
+Startup holds only the protected worker configuration, rejects malformed or
+unprotected files, requires Darwin arm64 and a finite four-dimensional local
+ceiling, then rechecks the actual held source before enrollment. Referenced
+policy, startup, runtime, provider and credential inputs are opened only through
+their later native admission paths. After successful enrollment and reconciliation,
+the actual held settings move into `Worker::new_mailbox`; that same Worker stays
+alive through ticks and normal reconciliation. Heartbeat cancellation and fatal
+return retain the existing owning teardown.
+
+Enrollment declares provider `synthetic-loopback`, model
+`reasonbraid-probe-model`, harness `codex-0.160.0-serial-mailbox` and profile
+`darwin_arm64_serial_mailbox`. Its bounded configuration declares version 1,
+`mailbox_worker`, `synthetic-loopback-tls`, `configured-only`, `max_calls`, the
+finite Call maxima and byte bounds, plus `ordinary_work_adapter: fake`.
+`ordinary_budget: local-ceiling` and `mailbox_budget: protected-local-policy`
+make the two budget paths explicit: `--local-ceiling` bounds ordinary adapter
+headroom; the existing protected policy and durable mailbox ledger bound mailbox
+execution. No protected file names, input bytes, script or credentials are copied
+into this configuration declaration. It describes selected settings, with no
+claim that a producer has executed or that the runtime is qualified.
+
+Focused shipped CLI controls check conflicts, required script/enrollment,
+malformed/unprotected configuration, unbounded local ceiling and the exact
+synthetic declaration using a loopback recorder that refuses before issuing an
+identity. They start no native producer or VM. Selected normal Worker Native
+controls remain the execution evidence; authenticated central conversation,
+previous-version compatibility and full qualification have separate owners.
 
 ### Retire a completed durable controller cycle
 
@@ -2881,8 +2937,8 @@ Four focused parser/protected-file controls pass the exact JSON bounds,
 explicit maxima and capacities, closed-field/type/path refusals, unopened
 references and original source change/replacement/deletion/link/mode checks.
 The explicit poll, progression, setup and hosted components use these settings.
-Normal `Worker::tick` integration and operator CLI opt-in follow separately;
-these settings alone enable no default mailbox mode.
+Normal `Worker::tick` integration and explicit CLI selection use the actual held
+settings as described above; these settings alone enable no default mailbox mode.
 
 ### Retain actual preparation before hosted work
 

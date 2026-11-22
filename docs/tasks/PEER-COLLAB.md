@@ -43555,7 +43555,27 @@ silently promoted.
             after writer/publication preparation; current mailbox entry remains
             explicit until actual prerequisites and version guards are complete.
         - ID: `PEER-COLLAB.4.4.7.4`
-          Status: `pending`
+          Status: `active`
+          Children: protected explicit CLI selection/retained handoff1;
+            focused previous8 waiting/drain/current-version controls2.
+          - ID: `PEER-COLLAB.4.4.7.4.1`
+            Status: `done`
+            Owner: REASONBRAID-REPAIR-1520 after clean5ea23217/R1519,
+              normal27 gates0/275s/full log/native receipt0/actual commit/
+              brief0/untracked/empty porcelain consumed before this unit.
+            Goal: explicit protected mailbox worker CLI opt-in alongside the
+              existing explicitly configured fake script, preserving default
+              and GuestTask modes. Hold actual settings through normal Worker,
+              fixed synthetic/configured-only enrollment facts, no secret/path
+              disclosure or referenced-input opening during selection.
+            Check: focused shipped CLI parse/early refusal/enrollment metadata,
+              directly affected existing GuestTask selection and exact source
+              premise review. No real enrollment/deployment/default activation.
+          - ID: `PEER-COLLAB.4.4.7.4.2`
+            Status: `pending`
+            Goal: focused previous8 messages waiting/drain compatibility and
+              current9 mailbox opt-in refusal/version controls, no downgrade or
+              new fields/commands to frozen8. Operator/full qualification stays9.
           Goal: protected operator opt-in/current examples and focused8-node
             messages-waiting/drain controls; no silent downgrade/new fields to8.
             Actual rollout/rollback/full qualification remain9 and older P1 gates.
@@ -43661,6 +43681,22 @@ silently promoted.
           Acceptance: directly affected compile/lint and ownership controls0,
             normal commit/book sync. Keep deferred until its qualification
             boundary or a concrete integration blocker, per director24/22.
+        - ID: `PEER-COLLAB.4.4.9.6`
+          Status: `pending`
+          Owner: repo-local engineering/P2, R1520 discovery; after product
+            integration and before the full shipped CLI/checkpoint collection.
+          Reproduce: rb_node_cli::synthetic_identity supplies only cert/key/
+            fingerprint to enroll_into, while current NodeEnrollResponse also
+            requires node_id/host_id/cert_expires_at. Selected Task CLI control
+            reproduced the same incomplete-response pattern in a separate stub;
+            repair of that blocking stub belongs to current7.4.1 only.
+          Impact: identity-publication controls cannot reach their intended
+            persistence/refusal assertions through the current strict parser.
+          Goal: reproduce selected identity controls, complete their synthetic
+            response metadata without weakening production validation, verify
+            intended identity behavior, normal commit/book. No real enrollment.
+          Acceptance: focused shipped CLI identity controls reach original
+            assertions; keep deferred under director24 until this test boundary.
       - ID: `PEER-COLLAB.4.4.10`
         Status: `done` — REPAIR-1063; source candidate falsified, existing
           permanent response/rollback qualified, no production repair
@@ -47557,7 +47593,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.7.4` | `pending` | R1519 repaired normal Native pair2/23.44s and existing startup1/0.30s pass. Finish normal COMMIT/full log/native result/brief0/untracked/empty porcelain before protected operator7.4, then authenticated conversation8/full9. EOF P1 remains. |
+| 1 | `PEER-COLLAB.4.4.7.4.2` | `pending` | R1520 protected CLI6/task startup5/actual task CLI refusal1 pass; finish normal COMMIT/full log/native result/brief0/untracked/empty porcelain before previous8 waiting/drain/current9 controls, then authenticated conversation8/full9. EOF P1 remains. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | P1 earlier EOF/final-current failures did not recur in the current-Main retry. Retain bounded capture; attribute any recurrence and revisit before affected multi-Call runtime qualification. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -88614,3 +88650,30 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 ### R1519-BOOK-001 — remaining current wiring deferrals
 
 - Status: closed P3 in this slice. Scoped current API review finds remaining polling/next-frame/setup/refusal/hosted/report paragraphs saying normal wiring or composed Native validation is future after R1517/R1518. Link the actual explicit Worker and selected known/unknown Native scope, retaining operator/authenticated server/full qualification and historical evidence limits. The actual cleanup diagnostic contract is documented with the repaired cycle, no unrelated book/history audit.
+
+
+## Change record — PEER-COLLAB.4.4.7.4.1
+
+- Change record: 2026-11-22 | REASONBRAID-REPAIR-1520 | Select protected mailbox progress through the shipped node CLI
+- Behavior: Explicit --mailbox-worker-config adds mailbox progress alongside an explicitly supplied ordinary fake script. Protected held settings transfer to normal Worker; startup requires fresh enrollment/finite local ceiling/Darwin arm64, conflicts task/recovery/arbitrary lineage, rechecks source and declares fixed synthetic/configured-only maxima plus separate ordinary/mailbox budget paths without protected names/inputs.
+- Limits: Six shipped mailbox CLI controls, five existing task startup controls and one rebuilt actual task CLI central/local refusal control pass. No actual production enrollment/activation, native producer/VM in these CLI checks or qualification renewal. Previous8 compatibility7.4.2/authenticated conversation8/full9/EOF P1 remain separate; unrelated identity-fixture repair9.6 scheduled before its full collection.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — After clean5ea23217 read actual CLI args/selected modes/enrollment/main/owning teardown/reconcile, protected held mailbox configuration and normal Worker constructor, existing shipped CLI task-mode controls/native task CLI helpers, canonical9/previous8 roadmap/task/book scope. Add optional --mailbox-worker-config for the already implemented additive Worker path, retaining explicit fake-script behavior rather than inventing a fallback adapter. Require fresh enrollment/configuration declaration and finite local ceiling/Darwin arm64; conflict with task/recovery and arbitrary lineage overrides. Hold only worker configuration; referenced policy/startup/provider/credential/runtime inputs remain for original native APIs. Fixed synthetic native profile and explicit ordinary fake adapter declaration are configured-only, not observed execution or qualification. Preserve original Worker ownership/reconcile/heartbeat/teardown and all frozen8 wire types. Four changed CLI source bodies need exact scoped task-premise review with directly affected original task CLI checks; no guard weakening or unrelated verification.
+- [x] **ADDRESSED / FOCUSED CHECK** — python3 -B scripts/project_env.py cargo test --release --locked -j1 -p reasonbraid-node --test rb_node_cli mailbox_mode:: -- --nocapture --test-threads=1 has exit code0: target/mailbox-operator-r1520/cli-sxlkmmzz release1m25s/test6/0.30s/17 filtered, complete bank/receipt/native0/outer0 consumed. Conflicts before source loading, explicit script and each enrollment argument, malformed/unprotected source, unbounded ordinary local ceiling all refuse before identity/network; exact recorder declaration includes finite bounds/fixed lineage/separate budget paths, ordinary status lookup remains available, referenced paths stay unopened and no journal/identity created. Recorder refuses before issuing identity; no producer/VM or production enrollment.
+- [x] **NO REGRESSION** — Existing current Cargo-log-derived rb_node_cli bank task_mode::5/0.04s/18 filtered/native0/outer0 (task-mode-oxc1zyd_) complete log/receipt consumed. Original action-boundary production0/self-test0 (20 audit/3 real-file/2 struct/5 census/33 scope negatives/capability mutation), exact four CLI whole-body pins reviewed; original Task selection/facts and owning teardown/reconcile bodies unchanged. Staged guest premises583/R1520 pass; blocking shared task CLI enrollment fixture repaired with public typed response and same actual synthetic key/cert. Recompiled selected central/local refusal task-refusal-fixed-80labsd9 release3m16s/test1/0.39s/165 filtered/native0/outer0, full bank/receipt consumed: production strict parser now reaches original central/local headroom refusal, no candidate/event/report, actual CLI fatal return through owning teardown. Original production parser/Task code unchanged. Fresh admission9.31GiB/floor6/pressure1,197 samples/max67.37%; CLI6 admission6.11/6/pressure1,88/max78.74%; task startup5.31/4/pressure1,4/max77.86%. One own intensive job/j1/thread1/no RAM stop, no Rust changes after final build. Workers107/R1497+50/R1455/schema20/SDK/Python runtime/protocol/caps/cuts unchanged; no broad campaign.
+- [x] **LOCKSTEP** — Update operator command/settings/current integration prose, fixed configured-only facts and two budget paths, startup refusals and scoped execution evidence. Current owner/index/MEMORY select previous8 controls7.4.2 only after normal COMMIT/full native log/receipt/actual commit/brief0/untracked/empty porcelain. Book view derived ignored; README objective/layout/standard commands and qualification snapshot unchanged. No generated Git output/other-repo write/history maintenance/push/full9; full PNT continues.
+
+
+### R1520-CLI-FIXTURE-001 — incomplete synthetic enrollment response
+
+- Status: closed P2/current7.4.1 after typed fixture repair and rebuilt selected control pass. Existing compiled task-refusal-built-r17l_4n4 has native101/outer1, one selected test fails0.02s before worker construction: current strict NodeEnrollResponse rejects missing node_id. Read actual parser and stub enrollment response; fixture returns certificate/key/fingerprint only and also omits host_id/cert_expires_at. Keep production parser/identity checks unchanged; complete only blocking shared task CLI stub metadata from its actual request and synthetic host/time. Recompile that changed fixture, rerun the selected central/local refusal control. Separate rb_node_cli identity helper has the same source-confirmed incomplete-response pattern; own/schedule9.6 before its full collection, do not expand current product slice.
+- Harness correction: first built-control wrapper assumed final CLI was in target/cargo-build/release, failed assertion before test spawn. Actual project launcher separates intermediate build root from target/release; inspect embedded CLI path and actual regular/nonsymlink/root-contained/same-volume artifact. Corrected wrapper then exposed the real fixture failure above. Neither attempt is a pass. The requested integration rebuild was separately refused before spawn at5.47GiB/floor6; five existing task startup controls passed independently.
+
+- CLI-FIXTURE-001 resolution: task-refusal-fixed-80labsd9 actual native0/outer0, one selected test0.39s reaches both original central/local budget-denial assertions after public typed response supplies request node_id/synthetic host/expiry. No production parser relaxation or test assertion weakening. Original failed control remains101, wrapper assertion failed before spawn, refused build did not run. Separate identity helper repair remains deferred9.6/P2.
+
+- Record-format correction: initial book derivation exits1 because Documentation must be literal current or pending <leaf>, not free-form complete prose. Read canonical template/parser, use current; unchanged documentation detail stays in LOCKSTEP. Rerun derivation before normal commit; no failed view is treated as success.
+
+### R1520-BOOK-LINK-001 — invalid intra-book navigation
+
+- Status: closed P3 after correcting the authored navigation link; normal commit retry still required. First normal commit native1 (commit-r1520.log/receipt, full consumed) passes26 of27 groups including SELF-TEST107s, then original BOOK-LINKS refuses repo-root href resolved relative to messages.md. Use sibling messages.md#prepare-explicit-mailbox-worker-settings, preserving portable prose path rules and original checker. Focused original link checker has native exit0; regenerate review and retry normal hooks. No Rust change or product-test rerun required.

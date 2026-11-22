@@ -22,7 +22,10 @@ use reasonbraid_node::{
     LocalBudget, Node, NodeChannel, Worker,
 };
 #[cfg(unix)]
-use reasonbraid_node::{GuestTaskAdapter, GuestTaskWorkerConfig, GUEST_TASK_PROFILE};
+use reasonbraid_node::{
+    GuestTaskAdapter, GuestTaskWorkerConfig, HeldMailboxWorkerConfig, MailboxWorkerConfig,
+    GUEST_MAILBOX_PROFILE, GUEST_TASK_PROFILE,
+};
 
 type Error = Box<dyn std::error::Error>;
 
@@ -35,7 +38,7 @@ struct Args {
 
     /// Recover and validate the local identity offline; stop all node processes
     /// using this directory before preparing a previous-binary rollback.
-    #[arg(long, conflicts_with_all = ["enroll_token", "node_id", "fake_script", "guest_task_config"])]
+    #[arg(long, conflicts_with_all = ["enroll_token", "node_id", "fake_script", "guest_task_config", "mailbox_worker_config"])]
     recover_identity: bool,
 
     /// Control-plane base URL.
@@ -67,9 +70,18 @@ struct Args {
         requires_all = ["enroll_token", "enroll_nonce"])]
     guest_task_config: Option<String>,
 
+    /// Add fixed synthetic mailbox progress to the explicit ordinary fake script.
+    /// Hold protected repository-relative version1 JSON; declare each startup.
+    #[arg(long, value_name = "REPO_PATH",
+        conflicts_with_all = ["guest_task_config", "recover_identity",
+            "provider", "model", "harness", "config"],
+        requires_all = ["enroll_token", "enroll_nonce"])]
+    mailbox_worker_config: Option<String>,
+
     /// The node's LOCAL budget ceiling (JSON BudgetDimensions). The server-side
     /// ceiling and reservation are the durable counterpart; this bounds the
-    /// node's own headroom.
+    /// ordinary adapter/task headroom. Mailbox execution uses its separate
+    /// protected local policy and durable mailbox ledger.
     #[arg(
         long,
         default_value = r#"{"calls":1000,"input_tokens":1000000,"output_tokens":1000000,"wall_clock_seconds":3600}"#,
@@ -122,6 +134,11 @@ enum SelectedMode {
     Fake(FakeAdapter),
     #[cfg(unix)]
     Task(GuestTaskWorkerConfig),
+    #[cfg(unix)]
+    Mailbox {
+        adapter: FakeAdapter,
+        settings: Box<HeldMailboxWorkerConfig>,
+    },
 }
 
 struct EnrollmentFacts {
@@ -180,7 +197,38 @@ impl SelectedMode {
             tool_support: false,
             policy_injection: PolicyInjectionMode::None,
         };
-        Ok(Self::Fake(FakeAdapter::new(script, lookup, capabilities)))
+        let adapter = FakeAdapter::new(script, lookup, capabilities);
+        if let Some(path) = args.mailbox_worker_config.as_deref() {
+            #[cfg(unix)]
+            {
+                let settings = MailboxWorkerConfig::hold_file(path)
+                    .map_err(|e| format!("--mailbox-worker-config refused: {e}"))?;
+                if !cfg!(all(target_os = "macos", target_arch = "aarch64")) {
+                    return Err("rb-node: mailbox worker requires Darwin arm64".into());
+                }
+                if [
+                    ceiling.calls,
+                    ceiling.input_tokens,
+                    ceiling.output_tokens,
+                    ceiling.wall_clock_seconds,
+                ]
+                .iter()
+                .any(Option::is_none)
+                {
+                    return Err("rb-node: mailbox worker local ceiling must be finite".into());
+                }
+                return Ok(Self::Mailbox {
+                    adapter,
+                    settings: Box::new(settings),
+                });
+            }
+            #[cfg(not(unix))]
+            {
+                let _ = path;
+                return Err("rb-node: mailbox worker requires Darwin arm64".into());
+            }
+        }
+        Ok(Self::Fake(adapter))
     }
 
     fn enrollment_facts(&self, args: &Args) -> Result<EnrollmentFacts, Error> {
@@ -196,6 +244,28 @@ impl SelectedMode {
                     .transpose()
                     .map_err(|e| format!("--config is not JSON: {e}"))?,
             }),
+            #[cfg(unix)]
+            Self::Mailbox { settings, .. } => {
+                settings
+                    .check_source()
+                    .map_err(|e| format!("--mailbox-worker-config changed: {e}"))?;
+                let maximum = settings.config().call_maximum();
+                Ok(EnrollmentFacts {
+                    provider: Some("synthetic-loopback".into()),
+                    model: Some("reasonbraid-probe-model".into()),
+                    harness: Some("codex-0.160.0-serial-mailbox".into()),
+                    config: Some(serde_json::json!({
+                        "mode": "mailbox_worker", "profile": GUEST_MAILBOX_PROFILE, "version": 1,
+                        "transport": "synthetic-loopback-tls", "lineage": "configured-only",
+                        "ordinary_work_adapter": "fake", "ordinary_budget": "local-ceiling",
+                        "mailbox_budget": "protected-local-policy",
+                        "max_calls": settings.config().max_calls(),
+                        "call_limits": maximum.dimensions(),
+                        "call_request_bytes": maximum.request_bytes(),
+                        "call_response_bytes": maximum.response_bytes(),
+                    })),
+                })
+            }
             #[cfg(unix)]
             Self::Task(config) => Ok(EnrollmentFacts {
                 provider: Some("synthetic-loopback".into()),
@@ -295,6 +365,11 @@ async fn main() -> Result<(), Error> {
     match mode {
         SelectedMode::Fake(adapter) => {
             let worker = Worker::new(node.clone(), adapter, local, poll);
+            run_worker(node, worker, heartbeat).await
+        }
+        #[cfg(unix)]
+        SelectedMode::Mailbox { adapter, settings } => {
+            let worker = Worker::new_mailbox(node.clone(), adapter, local, poll, *settings);
             run_worker(node, worker, heartbeat).await
         }
         #[cfg(unix)]

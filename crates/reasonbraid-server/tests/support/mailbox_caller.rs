@@ -8,6 +8,10 @@ use std::collections::BTreeSet;
 #[path = "mailbox_caller/mailbox_versions.rs"]
 mod mailbox_versions;
 
+#[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+#[path = "mailbox_caller/authenticated_native.rs"]
+mod authenticated_native;
+
 async fn enroll(client: &reqwest::Client, server: &TestServer, body: Value) -> Value {
     let response = client
         .post(format!("{}/v1/enrollments", server.base_url()))

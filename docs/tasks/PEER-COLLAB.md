@@ -43594,7 +43594,24 @@ silently promoted.
           current examples and focused version/independent-reader controls; full
           actual rollout/rollback remains .9. No historic G8 promotion.
       - ID: `PEER-COLLAB.4.4.8`
-        Status: `pending`
+        Status: `active`
+        Children: complete authenticated Native cycle1; second peer reply/
+          original report replay/finite chain refusal2, each normal commit/clean.
+        - ID: `PEER-COLLAB.4.4.8.1`
+          Status: `done`
+          Owner: REASONBRAID-REPAIR-1523 after cleaneb5a1714/R1522, normal27
+            gates0/140s/full log/native receipt0/actual commit/brief0/untracked/
+            empty porcelain consumed before this unit.
+          Goal: one complete actual signed9 server/normal Node Worker Native
+            mailbox cycle, synthetic TLS source, actual known report and atomic
+            reply/accounting/ACK, original owners joined/retired. Keep reusable
+            test composition for second peer without producer authority from it.
+        - ID: `PEER-COLLAB.4.4.8.2`
+          Status: `pending`
+          Goal: extend same actual authenticated composition to second role
+            handling first reply, distinct second reply and root once accounting;
+            original report replay/finite depth refusal, no third provider.
+            No real-provider/semantic repair or broad/full9 qualification.
         Goal: selected actual authenticated server/node synthetic mailbox
           conversation, two distinct input/replies and once accounting/atomic
           reply/quota/settlement/ACK, all original owners consumed.
@@ -47601,7 +47618,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.8` | `pending` | R1522 original worker integration closes at implemented/focused scope from19 completed descendants and unchanged runtime. Finish normal COMMIT/full log/native result/brief0/untracked/empty before authenticated synthetic conversation8, then full9/EOF qualification. |
+| 1 | `PEER-COLLAB.4.4.8.2` | `pending` | R1523 one actual signed9 server/normal Worker Native cycle passes1/9.14s. Finish normal COMMIT/full log/native result/brief0/untracked/empty before second peer/distinct reply/replay/chain refusal; full9/EOF qualification separate. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | P1 earlier EOF/final-current failures did not recur in the current-Main retry. Retain bounded capture; attribute any recurrence and revisit before affected multi-Call runtime qualification. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -88721,3 +88738,24 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 - [x] **LOCKSTEP / FOCUSED CHECK** — python3 -B scripts/project_env.py bash scripts/check_task_acceptance.sh has native exit0 for the staged documentation-only closure; python3 -B scripts/project_env.py python3 -B scripts/build_book_pages.py has native exit0,775 records/ignored book views derived. Review original task goals/19 completed descendants and exact unchanged runtime0, close original task/ancestor7 at selected scope. Book states selected integration completion and separate authenticated conversation/full runtime/EOF gates. Owner/index/MEMORY point8 pending only after normal COMMIT/full log/native result/actual Git/brief0/untracked/empty. README objective/layout/commands and qualification snapshot unchanged. No runtime edit/extra Native run/generated Git artifact/other-repo write/push/deferred cleanup; full PNT continues.
 
 - Record-creation guard correction: initial exact-parent-heading check accidentally used a prefix matching14 child records, so it refused before any write. Tools found exact heading count0 and clean Git; require the newline-delimited complete heading, then create this single owned parent record. No repository content was lost or attributed to another writer.
+
+
+## Change record — PEER-COLLAB.4.4.8.1
+
+- Change record: 2026-11-22 | REASONBRAID-REPAIR-1523 | Compose authenticated mailbox handling through the real server and Native worker
+- Behavior: One complete signed9 real server/Node normal Worker Native synthetic cycle passes: actual Claim/Receipt/current checks/private known completion/report, central answered/reply/charge/input ACK and native retirement. Exact role routing/first report/local one admission/one charge/zero held calls/zero slots, no ordinary adapter event. Test-only source observation arms strict TLS and forwards original bytes through real admission.
+- Limits: Focused composed Native1/9.14s passes on final source, not full qualification. Explicit synthetic H/policy/provider and seeded server-CA identity; no real paid model/semantic repository repair or production activation/older EOF attribution. Compact input/small known answer only; second peer/distinct reply/replay/chain refusal8.2/full9 remain separate.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — After cleaneb5a1714/R1522 normal27/140s/full native0/brief0/untracked/empty, read original8 goal, actual real-server signed mailbox HTTP/H/policy fixtures, public role/node enrollment/channel APIs, normal Worker/held configuration and existing strict Native TLS fixtures/source gates. One real authenticated cycle first, then second peer distinct reply/replay/finite chain in8.2. Use actual Node reconcile and production mailbox routes/guards, explicit synthetic H/policy/finite central+local limits. Test-only middleware retains exact bounded request bytes and waits only to arm expected TLS bytes from actual source file; production auth/current-H/source/lease checks still run after release, no metadata response or permission is fabricated. Reuse fixed synthetic TLS child recipe/public SDK artifacts; no submodule implementation/pin changes. Shared Node fixture has no server dependency; compose in server integration test with explicit test-only dependencies as needed. No broad verification/qualification or live-agent claim.
+- [x] **ADDRESSED / FOCUSED CHECK** — cargo test --release --locked -j1 -p reasonbraid-server --test node_channel --no-run has exit code0 (compile-public-v4a5de6h release50.40s/full bank/receipt/native0/outer0). Run the exact Cargo-log-derived regular/nonsymlink/root-contained/same-volume bank, --list1, mailbox_caller::authenticated_native::signed_service_and_normal_native_worker_publish_one_atomic_answer --ignored --exact --nocapture --test-threads=1 through original Cluster/project_env/run_guarded: target/mailbox-authenticated-r1523/native-built-xyb64se5 native0/outer0,1/9.14s/65 filtered/full bank/receipt consumed. Actual signed9 Node reconcile, real production mailbox/H/current checks, one Native VM/TLS1.3 POST with exact captured original input, private known completion and same normal Worker accepted report/retirement. Central receipt answered, reply B->A/reply_to exact input/body, one answer row/charged call/input ACK; local report acceptance, original host absent after native retirement, one admission/charged call/zero held calls/zero slots. No ordinary node-event delta. TLS actual child/thread/empty lookup and current response release checked/joined; real owned PG run-p_j71do_ stopped/removed. Retained peer-01a20256-9bc5-77e3-82b0-dcf7c7905208 ignored fixture. No missing-DB skip or invented Native output.
+- [x] **NO REGRESSION** — Composition adds only Darwin arm64 ignored server integration fixture/TLS process owner and explicit dev rustix fs feature, using existing locked dependency and unchanged Python TLS entrypoint/public SDK/production routes/Node runtime. Cargo.lock and Node library/worker/Python source/protocol/schema20/pins unchanged; no original source method/instrument modified. Exact original request bytes pass real production decoder/auth/current checks after test-only barrier; file count schedules observation only, cannot infer finality or issue permission. Own actual Child/empty private lookup before fallible setup, retain through successful wait, async bounded same-pipe observations, EOF response release and wait before lookup retirement; server abort/await consumed. Initial compile-only75qmv3cd native101/private module is an owned fixture error, not runtime failure; public export correction below verified by final compile/Native. Corrected compile fresh8.02GiB/floor6/pressure1,53 samples/max70.32%; actual Native8.166/floor8/pressure1,14/max72.73%; initial failed compile7.62/6,56/max72.22%, one intensive job/j1/thread1/no RAM stop. No Rust edits after final build; no broad matrix/full9/EOF qualification or unrelated warning cleanup.
+- [x] **LOCKSTEP** — Book separates prior loopback known/unknown Native scope from new actual signed9 service/Node/private completion/central reply/accounting/ACK/retirement, with explicit synthetic H/provider/source-observation limits and one-cycle example. Second peer/replay/depth/quota and full9 stay pending. Owner/index/MEMORY select8.2 only after normal COMMIT/full log/native result/actual commit/brief0/untracked/empty porcelain. Derive ignored book view; README objective/layout/standard commands and qualification snapshot unchanged. No generated Git proof/other-repo write/push/maintenance pivot; full PNT continues.
+
+- Initial implementation checks: cargo fmt initially refused before compilation because nested TLS module needed an explicit authenticated_native/tls_peer.rs path; corrected and formatting0. Keep actual TLS child owner through wait success and retain exclusive lookup until joined. First Native admission7.975GiB/floor8/pressure1 refused before spawn, so no PG/VM ran. Guarded selected-target compile-only75qmv3cd (--no-run) started at7.62GiB/floor6/pressure1 and failed before runtime as recorded below; corrected final compile/Native results above supersede that attempt.
+
+### R1523-FIXTURE-TYPE-001 — public grant interface
+
+- Status: closed P3 after compile-public-v4a5de6h native0 and native-built-xyb64se5 actual1/9.14s/native0. Compile-only75qmv3cd native101/outer1 (full bank/receipt consumed) refuses private reasonbraid_server::authority path, before any PG/provider/VM. Read actual public lib reexports and existing authority integration imports: create_grant is published at crate root. Use reasonbraid_server::create_grant for the explicit synthetic grant fixture; no visibility change/authority bypass/production relaxation. Formatting0 and final public-interface build/Native control pass; initial failure remains101.
+
+- Corrected compile-public-v4a5de6h has actual native0/outer0 (release50.40s), full bank/receipt consumed. Built bank is exact Cargo-log-derived regular/nonsymlink/root-contained/same-volume artifact with exact --list1. Fresh8.166GiB/floor8/pressure1 admits native-built-xyb64se5, one selected Native case/owned PG under original process guard, completed/native0/outer0/1passed9.14s and actual PG stop/removal consumed. Rust stayed frozen through final build/runtime. Earlier second Native request at7.81GiB refused before spawn; no floor weakened.

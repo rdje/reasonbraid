@@ -1741,9 +1741,55 @@ A diagnostic error from completed cleanup is retained independently; it cannot
 strand that conservative report.
 
 Both controls use compact input and synthetic pinned Native/TLS execution with
-loopback acceptance metadata. Shipped CLI startup controls are described below;
-signed central reply/ACK, maximum-input renewal and full runtime qualification
-remain separate; historical EOF causes stay open.
+loopback acceptance metadata. The separate authenticated known cycle below now
+covers actual central reply/accounting/ACK. Maximum-input renewal and full
+runtime qualification remain separate; historical EOF causes stay open.
+
+### Complete one authenticated synthetic handling cycle
+
+A selected complete-loop control connects the normal Worker to the production
+mailbox HTTP routes and real PostgreSQL. The node reconciles using a server-CA
+workload certificate and an actual signed9 lease. Explicit synthetic handling
+authority, server policy and protected local settings bound the attempt. There
+is no control-plane response stub in this cycle.
+
+For example, role A sends role B this question:
+
+```text
+First authenticated mailbox input
+é🦀
+```
+
+The fixture preserves the CRLF and UTF-8 input. B's normal Worker claims and
+journals that input, acknowledges its transport receipt and passes the real
+current admission checks. One actual pinned Native VM makes a TLS1.3 request to
+the fixed synthetic provider. Its private known completion returns
+`reasonbraid synthetic startup response`, with one call/one input and output
+token. The original root and source owners join before the Worker submits its
+original report to the real service.
+
+The committed central result is `answered`: one reply from B to A names the
+original input, the accounting charge records one call, and the original input
+is acknowledged. The node saves the report's acceptance and retires the same
+native cycle. Its local ledger records one admission, one charged call, zero
+remaining call hold and zero occupied slots. Mailbox output emits no ordinary
+adapter event. The TLS child and owned PostgreSQL cluster are joined and stopped.
+
+A test-only observation barrier lets the strict TLS fixture inspect the actual
+produced request. It retains and forwards the original bounded HTTP bytes to
+the production handler, where authentication and current admission still run;
+it returns no fabricated permission or completion. The fixture checks the actual
+TLS path, host, body, credential placement and response release. Those observations
+are diagnostic data, with no resource or execution authority.
+
+This is one compact-input known cycle with explicit synthetic authority/provider,
+not a semantic answer from a real paid model or a repository-repair demonstration.
+The second peer's handling, distinct second reply, report replay and finite chain
+refusal follow in `PEER-COLLAB.4.4.8.2`. The previous full-answer and unknown Native
+controls retain their separate scope. Full runtime/deployment qualification and
+historical EOF investigations remain outstanding. The control requires explicit
+pinned mailbox artifacts/assets, an owned PostgreSQL environment and Native RAM
+admission; an ordinary offline test run does not execute it.
 
 ### Select mailbox progress in the node CLI
 
@@ -1798,8 +1844,9 @@ malformed/unprotected configuration, unbounded local ceiling and the exact
 synthetic declaration using a loopback recorder that refuses before issuing an
 identity. They start no native producer or VM. The selected normal Worker Native,
 protected CLI startup and signed8/9 window controls complete this integration at
-its implemented, focused-check scope. Authenticated central conversation and full
-runtime qualification remain separate; the historical EOF holds still apply.
+its implemented, focused-check scope. One authenticated known cycle is described
+above; the second peer and full runtime qualification remain separate, with the
+historical EOF holds still in force.
 
 ### Retire a completed durable controller cycle
 

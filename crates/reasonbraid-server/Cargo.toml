@@ -145,4 +145,4 @@ tokio-rustls = { version = "0.26", default-features = false, features = ["ring"]
 # adds no package; chromiumoxide carries no TLS feature, so the single-provider
 # rule above is untouched.
 chromiumoxide = "0.9"
-rustix = { version = "1", features = ["process"] }
+rustix = { version = "1", features = ["fs", "process"] }

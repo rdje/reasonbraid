@@ -2,6 +2,7 @@
 use super::*;
 mod host_cycle_custody;
 mod prehost_checks;
+mod prehost_refusal;
 
 #[cfg(test)]
 #[tokio::test]
@@ -60,8 +61,23 @@ async fn original_cycle_setup_retains_canceled_preparation_and_inputs() {
     run(false, ControllerCase::PrehostReplaced).await;
 }
 
+#[cfg(test)]
+#[tokio::test]
+async fn original_cycle_refusal_preserves_first_choice_across_canceled_storage() {
+    for case in [
+        ControllerCase::RefusalNeverHosted,
+        ControllerCase::RefusalPrepared,
+        ControllerCase::RefusalDispatched,
+    ] {
+        run(false, case).await;
+    }
+}
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum ControllerCase {
+    RefusalNeverHosted,
+    RefusalPrepared,
+    RefusalDispatched,
     Prehost,
     PrehostReplaced,
     HostCycleRetirement,
@@ -181,6 +197,27 @@ async fn run(stop: bool, case: ControllerCase) {
     else {
         panic!("actual original required");
     };
+    if matches!(
+        case,
+        ControllerCase::RefusalNeverHosted
+            | ControllerCase::RefusalPrepared
+            | ControllerCase::RefusalDispatched
+    ) {
+        prehost_refusal::assert_refusal(
+            &node,
+            original,
+            &fixture,
+            &policy_name,
+            &profile_name,
+            case,
+        )
+        .await;
+        assert_eq!(checks.load(Ordering::SeqCst), 1);
+        drop(node);
+        server.abort();
+        assert!(server.await.unwrap_err().is_cancelled());
+        return;
+    }
     if matches!(
         case,
         ControllerCase::Prehost | ControllerCase::PrehostReplaced

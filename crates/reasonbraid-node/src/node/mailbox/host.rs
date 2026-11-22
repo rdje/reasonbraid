@@ -336,6 +336,7 @@ pub enum MailboxHostError {
     Exchange(crate::MailboxExchangeError),
     ReportDelivery(Box<crate::MailboxReportDeliveryError>),
     Preparation(Box<crate::MailboxPreparationError>),
+    Closure(Box<crate::MailboxCloseError>),
     StartupClaimed,
     StartupIncomplete,
     StartupClosed,
@@ -450,6 +451,7 @@ impl std::fmt::Display for MailboxHostError {
             Self::Exchange(_) => "mailbox original execution exchange did not complete",
             Self::ReportDelivery(_) => "mailbox original report delivery did not complete",
             Self::Preparation(_) => "mailbox original preparation did not complete",
+            Self::Closure(_) => "mailbox original refusal closure did not complete",
             Self::StartupClaimed => "mailbox host original startup is already claimed",
             Self::StartupIncomplete => "mailbox host original startup preparation is incomplete",
             Self::CallSourceClaimed => "mailbox original call source binding is already claimed",
@@ -527,6 +529,7 @@ impl std::error::Error for MailboxHostError {
             Self::Exchange(e) => Some(e),
             Self::ReportDelivery(e) => Some(&**e),
             Self::Preparation(e) => Some(&**e),
+            Self::Closure(e) => Some(&**e),
             Self::SourceDispatchFailed(e) => Some(&**e),
             Self::SourceCompletionFailed(e) => Some(&**e),
             Self::WorkerCompletionFailed(e) => Some(&**e),
@@ -674,7 +677,15 @@ impl Node {
         command: MailboxCommandId,
     ) -> Option<MailboxHostAttachment> {
         let original = self.pending_mailbox_original(command)?;
-        let host = original.original.preparation.lock().await.host.clone()?;
+        original.retained_host().await
+    }
+}
+
+impl super::RetainedMailboxOriginal {
+    // Alias this exact live Original's actual host, including when a setup
+    // observer never received it. Absence supplies no unused/dispatch proof.
+    pub(super) async fn retained_host(&self) -> Option<MailboxHostAttachment> {
+        let host = self.original.preparation.lock().await.host.clone()?;
         Some(MailboxHostAttachment { host })
     }
 }

@@ -43435,13 +43435,36 @@ silently promoted.
                         config replacement after wait/explicit stop/first error,
                         actual hosted handoff and no repeated CheckStart.
                     - ID: `PEER-COLLAB.4.4.7.3.4.2.4.4.3.2`
-                      Status: `pending`
+                      Status: `active`
                       Goal: actual same retained pre-host refusal to original
                         never-hosted or Prepared-only attached unused closure,
                         otherwise strict possible-Dispatch unknown with full
                         holds; frozen report delivery/actual accepted retirement
                         and release aliases after observed completion, no credit
                         from error/empty registry/unreturned handle alone.
+                      Children: actual local refusal/cleanup1, then frozen
+                        delivery/actual accepted retirement/alias release2.
+                      - ID: `PEER-COLLAB.4.4.7.3.4.2.4.4.3.2.1`
+                        Status: `done`
+                        Owner: REASONBRAID-REPAIR-1513 after clean c5fe23ff,
+                          normal27 gates0/281s/full log/native0/brief0/untracked/
+                          empty porcelain consumed before any new unit writes.
+                        Goal: actual retained setup refusal to original closure
+                          or strict Prepared-only unused host, otherwise checked
+                          Dispatched unknown; keep first choice and real owner
+                          across canceled SQL observers/retries/Offline, join
+                          host after saved unused report without replaying it.
+                        Check: focused actual Original/SQLite three-boundary
+                          control, report INSERT fault/canceled same closure,
+                          immutable first cause/report/attempt/hold/CheckStart,
+                          exact zero once or unknown full holds/no settlement;
+                          no VM or receipt/retirement claim.
+                      - ID: `PEER-COLLAB.4.4.7.3.4.2.4.4.3.2.2`
+                        Status: `pending`
+                        Goal: retain original frozen delivery and actual closed
+                          Original/host retirement after accepted report; release
+                          all actual Original aliases only after observed native
+                          success, no DATA-derived owner or additional credit.
                     - ID: `PEER-COLLAB.4.4.7.3.4.2.4.4.3.3`
                       Status: `pending`
                       Goal: retain durable poll/Claim progression and actual
@@ -47463,7 +47486,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.7.3.4.2.4.4.3.2` | `pending` | R1512 setup/handoff focused1 plus existing startup1 pass; normal COMMIT/full log/native result/brief0/clean must finish before refusal closure3.2. Then Claim3.3/tick5/Native6/operator/conversation/full9; EOF P1 remains. |
+| 1 | `PEER-COLLAB.4.4.7.3.4.2.4.4.3.2.2` | `pending` | R1513 actual refusal closure focused1 passes three boundaries; finish normal COMMIT/full log/native result/brief0/untracked/empty porcelain before refusal delivery/retirement2. Then Claim3.3/tick5/Native6/operator/conversation/full9; EOF P1 remains. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | P1 earlier EOF/final-current failures did not recur in the current-Main retry. Retain bounded capture; attribute any recurrence and revisit before affected multi-Call runtime qualification. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -88378,3 +88401,15 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 - **R1512-STOP-001 / owned P2, fixed and focused-verified** — Exact selected setup control fails at prehost_checks.rs:158 before any startup poll: finish_root_cleanup closes the retained unpolled startup future, then finish_local_startup_cleanup rejects absent native Startup at mailbox_cleanup.rs:79 with StartupIncomplete (native101, release2m23s/test0.11s, setup-lz_bpa1g full log/receipt consumed; old outer process no longer recoverable, no invented outer status). Existing R1510 stop control polls startup before stopping, so it misses this normal pre-host handoff boundary. Fix actual native startup registration closure: atomically install a closed actual Startup slot when cleanup wins before startup registration, then join the same root; later startup factory must lose its original once slot, with no producer/known-unused/credit from absence. Extend focused assertions for actual closed slot/late startup refusal and unknown full holds. This is required for the current actual handoff control, not deferred cleanup.
 
 - **R1512-STOP-001 implementation** — Startup::new retains the original native fields. Cleanup uses the same OnceLock get_or_init to install an actual Startup with lifecycle already closed when it wins before any factory poll; a concurrent original factory either owns the existing slot drained under its registration gate, or its set refuses StartupClaimed. The closed slot publishes no profile/cut/prepared/source owners and cannot reopen. The focused fixture asserts original Unclaimed before stop, actual Joined afterward and actual late prepare_local_startup refusal through the retained original intent. This root closure supplies no zero/known proof; original Dispatched conservative reporting remains required. Final source gate571/R1512/fmt0 consumed; exact rerun setup-fixed-_s8qmfti passes1/0.31s plus existing startup1/0.19s, full logs/receipts/native0/outer0 consumed. Actual early cleanup and late original factory refusal verify repair; no producer or known-unused credit.
+
+
+## Change record — PEER-COLLAB.4.4.7.3.4.2.4.4.3.2.1
+
+- Change record: 2026-11-22 | REASONBRAID-REPAIR-1513 | Retain actual setup refusal through its local report and cleanup
+- Behavior: Actual setup refusal progresses to guarded never-hosted closure or strict Prepared-only unused host, otherwise checked Dispatched unknown. Pending closure survives lost observers; saved report and actual owner survive separate root cleanup without re-running unused persistence.
+- Limits: Focused actual Original/SQLite control1 passes never-hosted/Prepared/Dispatched boundaries. Dispatched control drops a real returned intent; it does not claim cancellation at an unreturned Dispatched boundary. No VM/receipt/retirement/default loop, or unused proof from error/absence. Refusal finishing2, Claim3.3/tick5/Native6/operator/full9 and EOF P1 remain.
+- Documentation: current
+- [x] **ROOT CAUSE / DESIGN** — Read actual never-hosted closure, unused-host strict birth checks/persist, unknown first-choice replay, root cleanup and both actual retirement APIs plus book sections1553/1845 and roadmap26.1 normal recovery/no-duplicate/uncertainty acceptance. R1512 retains actual refusal inputs but caller still manually closes them. Split coherent local report/cleanup from finishing before changes. Use only retained actual Original/attached host aliases; select closure through original APIs, not journal rows. Retry only finished storage failures; canceled observer retains same future and first setup cause never changes. Only UnusedUnavailable permits original unknown entry, which independently requires checked Dispatched or exact frozen first choice; native errors alone grant no credit. Persist unused report before closing native registration: native unused replay requires no registered startup, so retain completed first saved report/actual host outside cleanup and never replay it merely to retry joins. Never-hosted path retains actual ClosedMailboxOriginal without manufacturing a host. Public getters borrow actual closure/host for explicit manual finishing until child2; saved report/phase remain DATA. No broad checks or unrelated deferred cleanup.
+- [x] **ADDRESSED / FOCUSED CHECK** — python3 -B scripts/project_env.py cargo test --release --locked -j1 -p reasonbraid-node --lib node::mailbox::preparation::tests::start_controller::original_cycle_refusal_preserves_first_choice_across_canceled_storage -- --exact --nocapture --test-threads=1 has exit code 0: target/mailbox-refusal-r1513/refusal-fyg6_lc_ release2m26s/test1/0.22s/387 filtered, full bank.log/receipt/native0/outer0 consumed. Three actual boundaries use real HTTP Original/receipt/one CheckStart and actual prepared hold; never-hosted stops original setup before its poll, attached Prepared refuses setup from actual existing host, Dispatched loses a real returned native intent before driver setup. Original APIs select exact known-unused or conservative unknown, with native report INSERT rollback, canceled same SQLite closure future and Offline retry. First private closure/host event-report-time matches actual saved report after retry; first setup cause and repeated report pointer remain exact. Actual ClosedMailboxOriginal/host getters retain native custody, no reconstructed owner.
+- [x] **NO REGRESSION** — Same focused control proves original full hold unchanged and one completed CheckStart per variant, original known-unused zero charged/held/slot and exactly one settlement versus unknown usage None/full original root/no settlement. Actual attached root joins only after saved report; repeated progress succeeds with identical report without re-entering unused after native registration closes. No report transport/central acceptance, VM, profile or producer opened. Original Node pending-host API delegates the exact live Original helper; it still cannot construct absent hosts from rows/IDs. Existing public hosted signature/progression stays unchanged. Source573/R1513/fmt0; workers107/R1497+50/R1455/schema20, original proof/accounting/paid guards/profiles/pins/SDK/protocol/Python/instruments/caps/cuts unchanged. Fresh compile admission11.72GiB at unchanged6GiB/pressure1, one own job/j1/thread1, guard completed without RAM stop. No broad matrix/full9/EOF attribution or new activation qualification.
+- [x] **LOCKSTEP** — Book documents progress/local result and exact actual closure/host getter examples, native never-hosted/Prepared/Dispatched proof boundaries, retained canceled closure/finished storage retry/Offline handling, immutable first setup cause/choice, report-before-registration-close and cleanup-only retry, zero once versus full unknown holds, phases as DATA and delivery/retirement still pending. Owner/index/MEMORY select finishing2 only after normal COMMIT/full log/native result/brief0/untracked/empty porcelain. Derive ignored book view; no generated outputs/cross-repo writes/deferred maintenance/push/full9. Objective/layout/standard commands/qualification snapshot unchanged. Full PNT continues.

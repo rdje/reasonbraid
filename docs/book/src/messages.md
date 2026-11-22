@@ -2716,9 +2716,64 @@ and hosted handoff. It also checks cleanup before the first startup poll, later
 startup refusal and setup-alias collection through actual retirement. Controlled
 acceptance DATA isolates that last lifetime check; strict HTTP delivery is covered
 by the separate finishing control. The existing startup cancellation and first-
-result regression also passes. These checks start no VM. Automatic
-refusal closure/finishing, durable Claim progression and normal worker wiring
-remain subsequent tasks; these APIs alone enable no automatic mailbox loop.
+result regression also passes. These checks start no VM. Refusal finishing,
+durable Claim progression and normal worker wiring remain subsequent tasks;
+these APIs alone enable no automatic mailbox loop.
+
+### Close a setup refusal through its actual owner
+
+`MailboxCycleController::progress()` observes the same setup future and then
+progresses its actual hosted controller, or resolves the first setup refusal
+through the original local closure APIs:
+
+```rust
+let first_local_report = cycle.progress().await?;
+// Borrowed report DATA after local closure/root cleanup; retain the cycle.
+```
+
+The refusal path uses the actual Original and any actual attached host. It does
+not reconstruct either from an ID, phase, saved report or journal row. A host
+whose observation was lost is selected only as an existing alias on that exact
+Original. The original APIs then independently enforce their proof requirements:
+
+- A never-hosted Original uses guarded pre-dispatch closure and retains its
+  actual `ClosedMailboxOriginal`. No host or native job is fabricated.
+- An attached host first uses strict Prepared-only unused reporting. Its actual
+  hold and birth rules must prove that no startup or Call registered. This may
+  settle the original known-unused hold once.
+- Only `UnusedUnavailable` selects the original conservative entry. That entry
+  requires checked possible-Dispatch history or the exact first frozen choice.
+  Empty registrations, a failed setup or a dropped intent do not earn zero
+  usage. An unknown report preserves full holds and has no known usage.
+
+A pending SQL closure future stays inside the controller when a borrowed
+`progress()` observer is canceled. A finished storage error permits another
+attempt through the same original API, preserving its first reason, event,
+report and time. `setup_failure()` keeps the first setup cause even after local
+closure succeeds. Closing does not require the changed settings file to become
+valid again or fresh execution admission; it is also available while Offline.
+
+The actual saved report and owner remain outside subsequent cleanup. An unused
+report must commit before startup registration closes. Once saved, another
+observation retries only the actual root join and never re-enters unused
+persistence after that close. No failed producer restarts. `result()` stays
+absent until the actual closure or host root cleanup finishes; later progress
+returns the same local report. For this refusal branch, phase `Reported` means
+that local boundary. Phase `Hosted` records the separate actual hosted handoff;
+its controller exposes its own detailed execution phase.
+
+`closed_original()` and `refusal_host()` borrow the actual successful closure or
+attached refusal owner for explicit use with the existing frozen-report delivery
+and accepted-retirement APIs. They do not convert the report into custody.
+Local `Reported` is neither central acceptance nor controller retirement.
+Retained refusal finishing and automatic Claim/tick progression remain pending.
+
+The focused real Original/SQLite control passes all three boundaries with report
+INSERT rollback, canceled SQL observation and Offline retry. It verifies the
+first event/report/time and setup cause, actual retained owner, host root joins,
+zero accounting once versus unknown full holds, and one original CheckStart.
+The Dispatched case drops an actual returned intent; it does not claim a test at
+the unreturned-intent boundary. No VM or central report acceptance is used.
 
 ### Retain one hosted cycle through its local report
 
@@ -2777,8 +2832,9 @@ phase `Reported`: the first report is saved locally and the actual root is joine
 Repeated `progress()` then returns the same first local result. `failure()` stays
 historical if conservative reporting succeeds. `Reported` does not establish
 central delivery, acceptance or controller retirement. Use the finishing method
-below for those original operations. The pre-host/known-unused path, normal tick
-integration and explicit operator mode remain subsequent tasks.
+below for those original operations. The retained pre-host refusal path is described above. Its delivery/retirement
+composition, normal tick integration and explicit operator mode remain
+subsequent tasks.
 
 The focused actual failed-startup control passes missing-profile and explicit-
 stop variants with canceled SQLite startup/report waits, first-cause retention,

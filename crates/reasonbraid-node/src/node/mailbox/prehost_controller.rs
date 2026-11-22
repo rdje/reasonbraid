@@ -1,8 +1,10 @@
 //! Retain actual preparation owners; setup starts no guest or source producer.
 use super::{Node, RetainedMailboxOriginal};
 use crate::{
-    HeldMailboxWorkerConfig, MailboxHostAttachment, MailboxHostCycleController, MailboxHostError,
+    ClosedMailboxOriginal, HeldMailboxWorkerConfig, MailboxHostAttachment,
+    MailboxHostCycleController, MailboxHostError, MailboxSavedReport,
 };
+mod refusal_cycle;
 use reasonbraid_core::{MailboxCommandId, RequestId};
 use std::{
     future::Future,
@@ -16,6 +18,8 @@ pub enum MailboxCyclePhase {
     Preparing,
     Hosted,
     Refused,
+    /// First local report and actual closure/root cleanup, not delivery or retirement.
+    Reported,
 }
 
 /// Refusal retains both actual rejected inputs for the caller to recover.
@@ -62,12 +66,21 @@ enum Prepared {
     },
 }
 type Preparation = Pin<Box<dyn Future<Output = Prepared> + Send>>;
+enum RefusalOwner {
+    Closed(Box<ClosedMailboxOriginal>),
+    Host(MailboxHostAttachment),
+}
+struct Refusal {
+    owner: RefusalOwner,
+    saved: MailboxSavedReport,
+}
+type RefusalFuture = Pin<Box<dyn Future<Output = Result<Refusal, MailboxHostError>> + Send>>;
 
 /// Actual retained setup, not a journal/ID/phase reconstruction. Keep this owner
 /// through hosted handoff or separately guarded refusal closure. No Clone/serde.
 #[must_use = "retain actual preparation and refusal owners through their lifecycle"]
 pub struct MailboxCycleController {
-    _node: Node,
+    node: Node,
     _settings: Arc<HeldMailboxWorkerConfig>,
     original: Option<Arc<RetainedMailboxOriginal>>,
     request: RequestId,
@@ -75,7 +88,11 @@ pub struct MailboxCycleController {
     preparation: Option<Preparation>,
     hosted: Option<Box<MailboxHostCycleController>>,
     failure: Option<Arc<MailboxHostError>>,
-    _refused_host: Option<MailboxHostAttachment>,
+    refused_host: Option<MailboxHostAttachment>,
+    refusal_pending: Option<RefusalFuture>,
+    refusal: Option<Refusal>,
+    refusal_joined: bool,
+    last_error: Option<Arc<MailboxHostError>>,
 }
 impl std::fmt::Debug for MailboxCycleController {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -139,7 +156,9 @@ impl MailboxCycleController {
         self.command
     }
     pub fn phase(&self) -> MailboxCyclePhase {
-        if self.hosted.is_some() {
+        if self.refusal_joined {
+            MailboxCyclePhase::Reported
+        } else if self.hosted.is_some() {
             MailboxCyclePhase::Hosted
         } else if self.preparation.is_some() {
             MailboxCyclePhase::Preparing
@@ -174,7 +193,7 @@ impl MailboxCycleController {
                 }
                 Prepared::Refused { error, host } => {
                     self.failure = Some(Arc::new(error));
-                    self._refused_host = host;
+                    self.refused_host = host;
                 }
             }
         }
@@ -252,7 +271,7 @@ impl Node {
             settings.clone(),
         ));
         Ok(MailboxCycleController {
-            _node: self.clone(),
+            node: self.clone(),
             _settings: settings,
             original: Some(original),
             request,
@@ -260,7 +279,11 @@ impl Node {
             preparation: Some(preparation),
             hosted: None,
             failure: None,
-            _refused_host: None,
+            refused_host: None,
+            refusal_pending: None,
+            refusal: None,
+            refusal_joined: false,
+            last_error: None,
         })
     }
 }

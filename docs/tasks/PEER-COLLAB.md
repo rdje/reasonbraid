@@ -43835,6 +43835,41 @@ silently promoted.
           Acceptance: exact original cause, scoped cleanup/canary and actual
             result; normal commit before another task. Current HeldBytes result
             does not qualify this different acquisition path.
+        - ID: `PEER-COLLAB.4.4.9.9`
+          Status: `done`
+          Result: R1534 selected original normal unknown Native control0;
+            actual first Call/current-state second-Call refusal/retained first
+            cause/root Joined/full holds/no charges/accepted retirement/fresh
+            Empty pass with unchanged native owner and fixture source.
+          Owner: REASONBRAID-REPAIR-1534 after clean2225d792, normal27 gates0/
+            140s/wrapper194.699s/full log/native0/actual Git/brief0/untracked/
+            empty consumed. Current post-feature Native refusal qualification.
+          Priority: P1 current normal Worker integration after native file-owner
+            repair; original historical EOF tasks remain separately pending.
+          Goal: run the existing exact unknown normal Worker Native control
+            through original isolated mains after R1532. Preserve actual first
+            current-state refusal, completed first TLS Call, joined cleanup,
+            frozen unknown report/full holds/no charges, accepted retirement
+            and fresh Empty. No new source/fixture/profile/cut change planned.
+          Acceptance: one selected actual native receipt/full log/cleanup and
+            same original ledger/first-cause assertions; normal commit/brief0/
+            clean. No old incident closure from a later pass. Historical owner
+            explicitly forbids unbounded unchanged positives without recurrence;
+            read its plan, leave that conditional hold deferred under24.
+        - ID: `PEER-COLLAB.4.4.9.10`
+          Status: `pending`
+          Owner: repo-local engineering after R1534 normal commit/brief0/clean.
+          Priority: P1 post-feature product integration through shipped entry
+            points after native file-owner/build dependency repair.
+          Goal: read the original R1524 authenticated signed channel9 two-role
+            Native conversation driver and run its one selected existing control
+            with current source/ABI helper integration. Keep original server,
+            Node/CLI/public channel/input/accounting/ACK/cleanup contracts, pins
+            and cuts; no new source edit or full checkpoint implied.
+          Acceptance: original focused command/native receipt/full log and all
+            original joins consumed; own any failure in bounded slices before
+            further qualification. Fresh RAM and one own intensive job. No
+            real-provider semantic-repair or historical EOF attribution.
       - ID: `PEER-COLLAB.4.4.10`
         Status: `done` — REPAIR-1063; source candidate falsified, existing
           permanent response/rollback qualified, no production repair
@@ -47731,7 +47766,8 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | After R1533 normal commit/brief0/clean: resume bounded original EOF/final-current owner from exact retained evidence/capture path before affected multi-Call qualification. Current normal Native positive passes but does not attribute historical cause.9.3/9.8 stay secondary deferred. |
+| 1 | `PEER-COLLAB.4.4.9.10` | `pending` | After R1534 normal commit/brief0/clean: original authenticated signed channel9 two-role Native conversation through shipped entry points, current native-owner integration. Historical EOF/9.3/9.8 remain separate deferred holds. |
+| 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
 | 3 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.1.2.3.3.2.2` | `blocked` | Original runtime ERROR still needs an attributable traceback and causal repair; full pass does not close it |
@@ -89118,3 +89154,20 @@ Then switch only HeldBytes to this owner, retain existing check/rewind/close/pub
 - R1533 selected known normal Worker Native bank active target/native-file-integration-r1533/known-worker-zalu19qe/native session71459. Fresh actual11.724GiB/floor8/pressure1, optimized Rust/j1/testthreads1/original rising90 guard. Explicit original artifacts/assets and exact --ignored/--exact test selected; no source edit, no Native verdict until full bank/native receipt/actual cleanup consumed.
 
 - R1533 known-worker-zalu19qe completed/native0/outer0; full original bank/receipt/selected assertions consumed. Actual test14.78s/build3m08s, no skip; root Joined/TLS threads consumed, scoped handoff census0. Only current task/pointer/index/book prose change; runtime/test/instrument/source review unchanged. Proceed normal COMMIT/full log/native receipt/actual Git/brief0/untracked/empty before original EOF owner, with no implied historical attribution.
+
+
+## Change record — PEER-COLLAB.4.4.9.9
+
+- Change record: 2026-11-22 | REASONBRAID-REPAIR-1534 | Verify normal Native refusal after native file ownership repair
+- Behavior: The original normal Worker unknown Native control passes after the native-owner repair: actual first TLS Call, current-state refusal before second dispatch, original first cause, joined cleanup, frozen unknown report/full holds/no charges and accepted retirement. Runtime and fixture sources are unchanged.
+- Limits: One selected synthetic loopback actual Native control; fixed original inputs/profiles/cuts/claims and actual cleanup. No full checkpoint, real-provider work or historical-cause attribution.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — Activate after R1533 clean2225d792/full normal27 gates0/140s/wrapper194.699s/full log/native0/actual Git/brief0/untracked/empty. Read original EOF owner and current known/unknown normal Worker fixture completely, roadmap14/17.4 and relevant book. Old plan requires attributable recurrence and explicitly forbids unbounded unchanged positive retries; no new recurrence exists, so preserve old P1/conditional qualification hold rather than reopen it under24. Current negative is newly relevant to R1532 native file-owner integration: exact unknown_normal_tick_preserves_full_hold_first_report_and_retirement, original first successful TLS Call then actual second current-state gate refusal, retained NotSchedulable first cause, cleanup/unknown reporting/full holds/accepted retirement/weak collection/fresh Empty. Source/fixture unchanged; fresh8GiB/pressure1/j1/thread1/original guard and explicit pinned artifact/assets before launch.
+- [x] **ADDRESSED / FOCUSED CHECK** — Original python3 -B scripts/project_env.py cargo test --release --locked -j1 -p reasonbraid-node --lib node::mailbox::preparation::tests::mailbox_native_ready::normal_worker::unknown_normal_tick_preserves_full_hold_first_report_and_retirement -- --ignored --exact --nocapture --test-threads=1 has exit code 0:1passed/0failed/0ignored/394filtered/11.02s, optimized build2m52s. Complete original bank.log/native receipt0/outer0 consumed at target/native-refusal-integration-r1534/unknown-worker-46gc7tfg. Actual first error Node(NotSchedulable), retained source-dispatch error chain includes original MailboxHostError::NotSchedulable; cleanup phase Joined. No skip/zero-test verdict. Admission9.538GiB/floor8/pressure1/184samples/max72.923% host usage/no guard stop; j1/thread1/original rising90 guard. No own native/compiler job or quiet window remains needed.
+- [x] **NO REGRESSION** — Actual first TLS Call completes, second current-state gate refuses; repeated Offline tick retains same first cause/report/usageNone/full resource holds/slot1/no charges. Original root Joined/TLS handlers consumed/error0, accepted report retirement/weak collection/fresh Empty and no producer/report replacement all assert in the unchanged fixture. Original bash scripts/check_no_background_jobs.sh has exit code0/handoff OK, inherited-cwd/zero-handle session processes advisory only. git diff --exit-code -- crates scripts .doctrine/source_reviews.toml Cargo.lock has exit code0. Fixture5000ms offset is intentional, no host-clock diagnosis. Code/test/pins/profiles/cuts/bounds/review identity unchanged after R1532.
+- [x] **LOCKSTEP** — Book private-file section adds this one current normal Native refusal result beside the R1533 positive; historical EOF and full runtime limits remain. Same guest586/worker110(1026458 bytes)/consumer53(388110 bytes), all authored reviewsR1532. Next9.10 owns current public server/two-role Native integration after native dependency repair; no activation before normal COMMIT/full log/native receipt/actual Git/brief0/untracked/empty.9.3/9.8 and old EOF conditional hold remain deferred under24. No broad CI, generated Git output or push.
+
+- R1534 selected unknown normal Worker Native bank active target/native-refusal-integration-r1534/unknown-worker-46gc7tfg/native session97940; fresh actual9.538GiB/floor8/pressure1/optimized Rust/j1/testthreads1/original rising90 guard. Explicit pinned artifact/assets and exact --ignored/--exact case unchanged. No runtime/test source edit or verdict before full original bank/native receipt/cleanup is consumed.
+
+- R1534 unknown-worker-46gc7tfg completed/native0/outer0, full original bank/receipt/assertions consumed. Test11.02s/build2m52s/1passed/no skip; exact actual refusal chain/root Joined/full holds/no charges/first report/accepted retirement/fresh Empty preserved. Handoff census0, original source diff empty. Current task/book/pointer/index updates only; normal COMMIT/full log/native receipt/actual Git/brief0/untracked/empty before next public-entry integration9.10.

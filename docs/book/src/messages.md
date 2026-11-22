@@ -8670,6 +8670,15 @@ and cuts; no runtime or fixture source changes were needed. This is one syntheti
 loopback integration result, not full Native qualification or an explanation of
 the separately owned historical EOF failures.
 
+The corresponding normal Worker refusal control passes in 11.02 seconds. After
+the first actual TLS Call completes, the second Call's current-state gate refuses.
+The original not-schedulable cause survives cleanup and repeated Offline ticks;
+the retained unknown report has unknown usage, full resource holds, no charges
+and its original slot. Cleanup reaches `Joined`. That same report is accepted
+and retired, its Original is collected, and the next poll observes fresh Empty.
+The native owner and fixture sources remain unchanged. This qualifies the named
+current refusal path; the historical EOF cause remains open.
+
 After the actual SDK request and eight leases have been received and all input
 bytes independently matched, two more driver scenarios fault only that fresh
 private request file. After fresh RAM admission for each job, run one at a time:

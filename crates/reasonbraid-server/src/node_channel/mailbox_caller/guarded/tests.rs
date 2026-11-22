@@ -476,3 +476,6 @@ mod preproducer;
 mod prepared_start;
 
 mod uncertain_transport;
+
+#[path = "tests/lease_row_wait.rs"]
+mod lease_row_wait;

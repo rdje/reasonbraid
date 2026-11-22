@@ -383,6 +383,14 @@ same scoped data. The actual Node/host path remains separately owned; ordinary8 
 endpoint. The focused control uses signed sessions and actual accounting waits,
 with no provider execution.
 
+The guarded caller's lease check has its own unchanged-row wait control. A
+holder keeps the actual lease row locked without an update; the signed caller
+begins waiting while its lease is live and resumes after natural expiry. It
+cannot enter the supplied callback, mutate its host or create a command. Only
+a new signed handshake restores admission, using the new token and epoch.
+This check complements the accounting-wait Handle/Send control: a current
+action permission and a current node session are separate requirements.
+
 ### Gated original reply, quota and ACK
 
 A private original-publication entry now derives the reply recipient, reply

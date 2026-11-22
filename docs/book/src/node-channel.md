@@ -519,6 +519,18 @@ the channel identity is the certificate.
    locked the row without updating it. That case now refuses after the wait;
    token/epoch changes and an already expired lease keep their existing refusals.
    The caller still owns the transaction, including rollback of earlier writes.
+
+   The mailbox guarded caller also takes the matching lease-row lock before its
+   separate current-context clock read. A signed-session control holds that row
+   without changing it, observes the actual blocked caller while the lease is
+   live, and releases it after expiry. The caller refuses before entering its
+   callback, with no host mutation, command or lease renewal. A fresh signed
+   handshake restores admission only for its new token and epoch. Separate
+   controls cover current Handle/Send checks after accounting waits, scan
+   position restoration and first-admission rollback. These are selected
+   producer results; the bounded locking-query review establishes where stored
+   data and later time checks occur, not a universal guarantee for every SQL
+   statement or a full runtime qualification.
 6. **A renewal also requires a usable certificate.** Extending a lease is the
    one channel operation that asks whether the node is still trusted: if the
    node holds no workload certificate that is both unrevoked and unexpired, the

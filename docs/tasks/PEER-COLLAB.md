@@ -43638,7 +43638,14 @@ silently promoted.
         Acceptance: full actual receipts/logs, root-cause/fix any failure in bounded
           owned committed slices; no focused-only implementation promoted to full.
         - ID: `PEER-COLLAB.4.4.9.1`
-          Status: `active`
+          Status: `done`
+          Result: R1528 bounded production inventory complete; selected five
+            actual unchanged-row producer controls pass, including new guarded
+            MailboxCaller lease-row refusal. Child1 confirmed enrollment defect
+            repaired separately. No universal freshness/full qualification claim.
+          Resumed owner: REASONBRAID-REPAIR-1528 after child1 clean48b8003c,
+            normal27 gates0/276s/full log/native receipt0/actual commit,
+            brief0/untracked/empty porcelain consumed.
           Owner: REASONBRAID-REPAIR-1527 after clean90d3c3cc, normal27
             gates0/133s/full log/native receipt0/actual commit,
             brief0/untracked/empty porcelain consumed.
@@ -47650,7 +47657,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.9.1` | `active` | After R1527 normal commit/clean: child1 expired-token enrollment repaired/focused4 pass; resume bounded locking projection inventory and actual producer-specific unchanged-row controls. No other defect or complete-review claim. |
+| 1 | `PEER-COLLAB.4.4.9.6` | `pending` | After R1528 normal commit/clean: selected shipped CLI identity test boundary, reproduce/repair incomplete synthetic response through strict parser and verify original identity assertions. Bounded9.1 inventory/five controls and child1 closed;9.3 remains deferred secondary. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | P1 earlier EOF/final-current failures did not recur in the current-Main retry. Retain bounded capture; attribute any recurrence and revisit before affected multi-Call runtime qualification. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -88866,3 +88873,48 @@ Regenerate review and retry normal hooks. Runtime candidate remains exact.
 - R1527 required timestamp-record alignment owned before edit: first normal commit native1/164.963s/full log/receipt consumed;26 gates0, PROJECT-SPECIFIC refuses four BOUND-INSTANTS origins moved by the actual fix (incarnations.valid_from/valid_to, node_certificates.issued_at, node_enrollment_tokens.used_at). HEAD stays90d3c3cc, no commit. Read accepted database-clock policy and canonical ADJUDICATION contract: hand judgments are keyed to actual origin/escape; automatic acceptance or weakening would be wrong. All four use the same post-lock DB-derived now and remain contained in this handler; actual returned certificate expiry remains leaf.not_after/value_granularity. Update only these four origin facts/reasons, retain contained verdicts/classifier/guard; required census/self-test then normal full instrument/script workflow. Rust/native four-case results unchanged, no gratuitous rerun. Late quiet reply acknowledged/released: no further Rust build or quiet window needed.
 
 - R1527 four reviewed adjudication facts now match actual database_clock/contained; python3 -B scripts/project_env.py python3 -B scripts/census_bound_instants.py --check has exit code 0 (79 sites/77 keys), original --self-test exit code0/33 controls. Verifier/verdicts unchanged; actual four-case Rust controls remain final/unchanged. Canonical knowledge explicitly separates containment/precision from post-wait authorization freshness. Normal full instrument/script retry pending before parent review resumes.
+
+
+## Change record — PEER-COLLAB.4.4.9.1
+
+- Change record: 2026-11-22 | REASONBRAID-REPAIR-1528 | Verify current mailbox and lease checks after unchanged-row waits
+- Behavior: Complete bounded waited-lock projection review for current mailbox/current channel producers. New actual signed MailboxCaller unchanged lease-row wait refuses before callback after expiry; fresh handshake admits only new credentials. Confirmed enrollment child1 remains separately repaired and committed; no other product defect established.
+- Limits: Literal locking-query inventory and stored-instant provenance/containment are source findings, not runtime freshness proof. No source counts, volatile clock spelling or updated-tuple control promoted to unchanged-row evidence; no universal SQL/other host/G6/Native/EOF/full checkpoint qualification.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — Resume parent only after child1 clean48b8003c/R1527 normal27/276s/full native0/brief0/untracked/empty. Existing canonical R1124 and newly confirmed/fixed public token expiry separate clock origin from sampling after actual wait; child original/fixed controls retained at focused scope. Prior source reads cover scalar/data locks and separate later clocks in mailbox reservation/scan/settlement/receipt/Pending/history/inspection/ancestry/policy/grants and main ordinary channel locks. Complete exact bounded production inventory (exclude cfg(test) helpers, inspect structural SQL helpers) and consume relevant original actual producer-specific no-update row-wait controls. Reuse original owned PG runner/fresh Rust6GiB admission/j1/thread1; no implementation change without a confirmed reproduction/owned narrow repair. Parent completion does not imply broad timing/fault/rollout qualification.
+- [x] **ADDRESSED / FOCUSED CHECK** — Actual five exact selected cargo test --release --locked -j1 -p reasonbraid-server controls have exit code 0: original commands and full bank/receipt in ignored target/locking-projections-r1528/wait-corrected-6rajkhkd consumed, native0/outer0. New guarded tests::lease_row_wait1/3.54s, scan_position1/3.95s, first_admission1/6.51s, preproducer1/4.50s (359 filtered each), ordinary node_channel lease_row_wait1/8.31s (66 filtered). Release server lib3m26s/integration54.19s. Actual holder5962/waiter5966 starts live, unchanged xmin crosses expiry; original guarded caller refuses before callback/no host/command/renewal; new handshake admits only new epoch. Fixture defect below resolved at original5s lock limit, not a production limit change.
+- [x] **NO REGRESSION** — Same actual controls preserve live callback commit, wrong/superseded token/epoch refusal, current H+Send conjunction, original window expiry, scan restoration, manual ACK/H/session waits and whole transaction rollback. Production sources unchanged since clean child1; source comparison against R1526 is empty for the retained composed report/correction/quota paths. Fresh13.456GiB/floor6/pressure1, one own job/j1/thread1/original guard,289 host samples/max84.525% used/no stop; these are total-host observations, not process peaks. Owned PG run-uvmix50c actually stopped/removed and absence verified. Earlier failed run remains native101, four unreached cases not credited retroactively. No full suite/host/provider/G6/EOF qualification.
+- [x] **LOCKSTEP** — Book node-channel/messages now separate current session from current action permission and explain actual unchanged lease-row refusal/restored new handshake; table below records source findings separately from runtime outcomes. Current pointer/index advance only for the next bounded shipped CLI identity test boundary; normal COMMIT/full log/native receipt/brief0/empty required before activation. No generated output staged.
+
+- R1528 control coverage decision before code: existing original verify_fencing control owns actual unchanged lease wait; preproducer/accounting, scan-position and first-admission controls own real unchanged lower-row waits. No direct actual mailbox-caller lease-row wait control found in scoped current tests. Add one narrow test of original with_mailbox_caller: actual signed9 session/own Role, live positive/wrong credential, precommitted short lease then exact unchanged row holder/live observed waiter/natural DB expiry, callback never runs/no host change, current new signed handshake restores admission. This witnesses the actual guarded caller rather than a copied query or route-data constructor. Test-only change, production source reviewed unchanged since child1; then selected original ordinary lease plus directly relevant scan/admission/preproducer controls under one owned PG/j1/thread1 admission, not whole suite.
+
+- R1528 initial test-only control/module implemented/format0, production unchanged since child1. Initial wait-controls-wp5bfpqa native101/outer1 is resolved below; all outcomes and original stopped/retained PG consumed before correction. No initial pass inferred.
+
+### R1528-CONTROL-LIMIT-001 — actual caller wait ceiling
+
+- Status: closed P2 fixture defect after corrected actual five-case native0/outer0. Original wait-controls-wp5bfpqa native101/outer1, release4m24s/first0passed1failed6.56s/359filtered, full bank/receipt/PG stop consumed; other four controls not reached. PG run-r9u1etz_ stopped/retained. Original postgres.log backend91985 explicitly reports canceling statement due to lock timeout while locking node_leases tuple at the actual SELECT node_id ... FOR UPDATE. The early assertion did not join the returned Rust error; original native DB cause is retained and was consumed, not reconstructed from a retry.
+- Root cause: my six-second fixture lease wait outlasts principal_write_limits alias profile_admin_limits, which caps actual lock waiting at five seconds (statement10/total15). Existing producer correctly stops waiting; no product expiry defect or RAM attribution. Fresh12.290GiB/floor6/pressure1,272 samples/max88.910%, no guard stop. Shorten only fixture lease to3s and observed-live headroom1s, keep original limits/deadline/guards. Join actual result before post-expiry assertion and capture any pre-wait early result so diagnostics retain native cause. Bind the test callback mutation to its actual tenant as well as owned host. Then rerun the same five cases under fresh admission; production unchanged.
+
+- Corrected wait-corrected-6rajkhkd completed/native0/outer0, full five-case bank/receipt/native result/teardown consumed. Fixture expiry3s fits unchanged5s lock cap, live-observed headroom1s; early result now joined/reported, callback mutation explicitly tenant-bound. No production code or limit change; final Rust unchanged after this run.
+
+### R1528 bounded source findings (not runtime proof)
+
+Scope is literal locking SELECTs in current mailbox modules and main current-channel methods, with their surrounding clock/check consumers. Exclude cfg(test) helpers and nonlocking route/epoch clock observations. The structural accounting validator is immutable, finite-history DATA and has no wall-clock read; its returned flag is not current permission. No other timing defect is established by these source findings.
+
+| Reviewed producer | Locked projection | Subsequent time/current check | Finding scope |
+| --- | --- | --- | --- |
+| Ordinary verify_fencing_in_tx | Matched stored lease expiry | Separate SELECT clock_timestamp on same retained transaction | Original actual lease-row regression passes |
+| Public node enrollment | Actual token fields/expiry | Child1 now samples database_now_in_tx after row acquisition | Confirmed defect fixed/committed48b8003c, four actual controls0 |
+| MailboxCaller revalidate_window | Matched lease node id | Separate route-clock snapshot after lease lock; runner rechecks after callback | New actual unchanged lease-row control passes |
+| mailbox::claim::scan | Stored cursor pair and diagnostic audit | current_handle/revalidate after seed and row wait, restore under same owner on denial | Existing scan row-wait control passes |
+| mailbox::reservation and mailbox::ancestry | Allocation/policy fields, root/source IDs and data, logical admission, source digest | Re-read lineage after all source waits; take spend latch then database_now_in_tx for current H/source/window/budget checks | Existing first-admission row-wait control passes |
+| mailbox::receipt, mailbox::settlement, mailbox::pending | Original/accounting IDs and structural state | Related contents re-read after waits; separate receipt/closure/exposure clock DML after actual accounting locks | Storage metadata/private original ownership, not a live permit |
+| mailbox::claim::history and mailbox::settlement::report history/answered/correction | Stored claim/report/answer/reply/audit/effect fields | Joined history read separately; actual caller current revalidation after history waits and final controller return; correction Admin/Send after quota wait | Immutable history never current permission; no clock projected by locking SELECT |
+| mailbox::inspection | Scoped accounting ID | Read complete history then actual current_handle after all waits | Metadata only, no recovered execution owner |
+| mailbox::policy and mailbox::grants | Selected allocation fields and represented administrative-effect DATA | Policy permission refresh after row lock; grant admitted callback uses fresh site-guard time and current administration | No initial preflight time promoted past the wait |
+| Other ordinary channel locks | Inbox/budget IDs and payload DATA, rotation node/host DATA | Cleanup samples tx.database_now after locks; rotation validates actual proof/certificate after node lock; command lookup returns DATA only | No claimed universal final-commit expiry proof |
+
+Module labels refer to the control-plane crate rooted at crates/reasonbraid-server/src. These findings distinguish stored metadata and clock placement; only actual selected producer controls can establish the tested unchanged-row outcomes. R1526 actual composed send/custody and its report/correction/quota expiry controls remain separately recorded; this review does not silently broaden their scope or reclassify earlier failures.
+
+- R1528 reviewed report/correction/share projections and advancing clock consumers; structural accounting validator inspected directly (immutable finite history, no current clock), grants admitted callback uses post-site-guard time for current administration. git diff --exit-code90d3c3cc HEAD over mailbox/messages/authority/budget/quota and actual mailbox caller/guarded production files has native0/empty: recent R1526 composed report/correction/quota controls retain their original unchanged-production scope, not silently rerun or broadened. New cfg(test) control remains the only Rust edit in this unit.

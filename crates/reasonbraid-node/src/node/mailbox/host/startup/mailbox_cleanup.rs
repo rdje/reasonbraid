@@ -1,7 +1,7 @@
 //! Cleanup of the same retained startup, including incomplete preparation.
-use super::{MailboxHostAttachment, MailboxHostError};
+use super::{MailboxHostAttachment, MailboxHostError, Startup};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Mutex, MutexGuard};
+use std::sync::{Arc, Mutex, MutexGuard};
 
 #[derive(Default)]
 pub(super) struct Lifecycle {
@@ -10,6 +10,12 @@ pub(super) struct Lifecycle {
     joined: AtomicBool,
 }
 impl Lifecycle {
+    fn closed() -> Self {
+        Self {
+            closing: AtomicBool::new(true),
+            ..Self::default()
+        }
+    }
     pub(super) fn check_open(&self) -> Result<(), MailboxHostError> {
         if self.closing.load(Ordering::Acquire) {
             return Err(MailboxHostError::StartupClosed);
@@ -67,16 +73,19 @@ impl MailboxHostAttachment {
         }
     }
 
-    /// Recover only this host's actual claimed startup, including incomplete
-    /// factories. No current admission or live work cut is needed to stop it.
+    /// Close this host's actual startup registration, including before its first
+    /// poll. If cleanup wins the once slot, publish a closed native owner that
+    /// prevents any later startup factory from registering. Otherwise drain the
+    /// existing actual owner. No admission or live work cut is needed to stop it.
     /// Cancellation retains the closing state/jobs for this same method to join.
     /// Joined is not successful preparation, dropped file guards or a refund.
     pub async fn finish_local_startup_cleanup(&self) -> Result<(), MailboxHostError> {
-        let startup = self
-            .host
-            .startup
-            .get()
-            .ok_or(MailboxHostError::StartupIncomplete)?;
+        let startup = self.host.startup.get_or_init(|| {
+            Arc::new(Startup {
+                lifecycle: Lifecycle::closed(),
+                ..Startup::new()
+            })
+        });
         startup.lifecycle.close()?;
         #[cfg(unix)]
         let (joined, result) = match startup.sources.get() {

@@ -1,6 +1,7 @@
 //! Retained actual startup future with a real SQLite wait; no native launch.
 use super::*;
 mod host_cycle_custody;
+mod prehost_checks;
 
 #[cfg(test)]
 #[tokio::test]
@@ -50,8 +51,19 @@ async fn original_host_cycle_delivers_and_retires_after_canceled_observer() {
     }
 }
 
+#[cfg(test)]
+#[tokio::test]
+async fn original_cycle_setup_retains_canceled_preparation_and_inputs() {
+    for stop in [false, true] {
+        run(stop, ControllerCase::Prehost).await;
+    }
+    run(false, ControllerCase::PrehostReplaced).await;
+}
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum ControllerCase {
+    Prehost,
+    PrehostReplaced,
     HostCycleRetirement,
     HostCycle,
     Startup,
@@ -69,6 +81,8 @@ async fn run(stop: bool, case: ControllerCase) {
         ControllerCase::Retirement
             | ControllerCase::CommitCanceled
             | ControllerCase::HostCycleRetirement
+            | ControllerCase::Prehost
+            | ControllerCase::PrehostReplaced
     );
     let fixture =
         reasonbraid_core::fixture::Fixture::create("mailbox-controller", "startup-future").unwrap();
@@ -167,6 +181,26 @@ async fn run(stop: bool, case: ControllerCase) {
     else {
         panic!("actual original required");
     };
+    if matches!(
+        case,
+        ControllerCase::Prehost | ControllerCase::PrehostReplaced
+    ) {
+        prehost_checks::assert_setup(
+            &node,
+            original,
+            &fixture,
+            &policy_name,
+            &profile_name,
+            stop,
+            case == ControllerCase::PrehostReplaced,
+        )
+        .await;
+        assert_eq!(checks.load(Ordering::SeqCst), if stop { 0 } else { 1 });
+        drop(node);
+        server.abort();
+        assert!(server.await.unwrap_err().is_cancelled());
+        return;
+    }
     let prepared = node
         .prepare_mailbox_original(&original, &policy_name)
         .await

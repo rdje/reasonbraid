@@ -34,7 +34,11 @@ pub use report_delivery::{
 };
 mod claim;
 mod controller;
+#[cfg(unix)]
+mod prehost_controller;
 pub use claim::{MailboxClaimError, MailboxClaimProgress};
+#[cfg(unix)]
+pub use prehost_controller::{MailboxCycleBuildError, MailboxCycleController, MailboxCyclePhase};
 mod preparation;
 pub use preparation::{MailboxPreparationError, PreparedMailboxOriginal};
 mod closure;
@@ -77,6 +81,8 @@ struct Original {
     preparation: tokio::sync::Mutex<preparation::State>,
     // Retry queue only. It never substitutes for original completion proof.
     retirement_requested: std::sync::atomic::AtomicBool,
+    #[cfg(unix)]
+    cycle_controller_claimed: std::sync::atomic::AtomicBool,
     #[cfg(test)]
     retirement_pause: Mutex<Option<host::terminal::RetirementPause>>,
 }
@@ -193,6 +199,8 @@ impl Node {
             delivery: tokio::sync::Mutex::new(()),
             preparation: tokio::sync::Mutex::new(preparation::State::default()),
             retirement_requested: std::sync::atomic::AtomicBool::new(false),
+            #[cfg(unix)]
+            cycle_controller_claimed: std::sync::atomic::AtomicBool::new(false),
             #[cfg(test)]
             retirement_pause: Mutex::new(None),
         });

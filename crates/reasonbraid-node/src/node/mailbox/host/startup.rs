@@ -69,6 +69,20 @@ pub(super) struct Startup {
 }
 
 impl Startup {
+    fn new() -> Self {
+        Self {
+            lifecycle: mailbox_cleanup::Lifecycle::default(),
+            claimed_at: Instant::now(),
+            profile: OnceLock::new(),
+            cut: OnceLock::new(),
+            prepared: AtomicBool::new(false),
+            #[cfg(unix)]
+            sources: OnceLock::new(),
+            #[cfg(unix)]
+            operator: OnceLock::new(),
+        }
+    }
+
     fn check_source_and_cut(&self, context: &Context) -> Result<(), MailboxHostError> {
         self.lifecycle.check_open()?;
         let cut = self.cut.get().ok_or(MailboxHostError::StartupIncomplete)?;
@@ -132,17 +146,7 @@ impl MailboxHostLocalIntent {
     ) -> Result<PreparedMailboxHostStartup, MailboxHostError> {
         crate::configuration_path::relative(profile_file).map_err(MailboxHostError::Source)?;
         self.host.context.check_open()?;
-        let startup = Arc::new(Startup {
-            lifecycle: mailbox_cleanup::Lifecycle::default(),
-            claimed_at: Instant::now(),
-            profile: OnceLock::new(),
-            cut: OnceLock::new(),
-            prepared: AtomicBool::new(false),
-            #[cfg(unix)]
-            sources: OnceLock::new(),
-            #[cfg(unix)]
-            operator: OnceLock::new(),
-        });
+        let startup = Arc::new(Startup::new());
         self.host
             .startup
             .set(startup.clone())

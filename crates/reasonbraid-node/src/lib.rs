@@ -18,10 +18,10 @@
 
 #[cfg(unix)]
 pub use node::{
-    MailboxHostCallController, MailboxHostCycleController, MailboxHostCyclePhase,
-    MailboxHostNextController, MailboxHostNextKind, MailboxHostNextStep,
-    MailboxHostReportController, MailboxHostStartupController, ReadyMailboxHostCall,
-    StartedMailboxHost,
+    MailboxCycleBuildError, MailboxCycleController, MailboxCyclePhase, MailboxHostCallController,
+    MailboxHostCycleController, MailboxHostCyclePhase, MailboxHostNextController,
+    MailboxHostNextKind, MailboxHostNextStep, MailboxHostReportController,
+    MailboxHostStartupController, ReadyMailboxHostCall, StartedMailboxHost,
 };
 #[cfg(unix)]
 pub use node::{MailboxHostCallReceivePhase, PreparedMailboxHostReceivedCall};

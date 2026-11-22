@@ -2656,9 +2656,69 @@ Referenced profiles, artifacts, credentials, journal and producer stay unopened.
 Four focused parser/protected-file controls pass the exact JSON bounds,
 explicit maxima and capacities, closed-field/type/path refusals, unopened
 references and original source change/replacement/deletion/link/mode checks.
-The hosted component below uses these settings. Pre-host progression, report
-delivery/retirement, normal `Worker::tick` integration and operator CLI opt-in
-remain separate tasks; these settings alone enable no automation.
+The setup and hosted components below use these settings. Remaining refusal/
+Claim progression, normal `Worker::tick` integration and operator CLI opt-in
+follow separately; these settings alone enable no automation.
+
+### Retain actual preparation before hosted work
+
+`MailboxCycleController` starts from the Node's actual retained Original and
+actual held worker configuration. It claims one driver slot on that exact live
+registry object before any awaited preparation. The claim provides no admission,
+producer, completion or unused-resource permission. A foreign, inactive or
+already claimed Original refuses; journal history or copied IDs cannot construct
+another setup owner.
+
+```rust
+let settings = MailboxWorkerConfig::hold_file(
+    "target/mailbox-operator/worker.json",
+)?;
+let mut cycle = node.mailbox_cycle_controller(original, settings)?;
+let hosted = cycle.prepare().await?;
+// Actual hosted controller; startup and source use remain its guarded operations.
+```
+
+Construction starts no producer. On construction failure,
+`MailboxCycleBuildError::into_parts()` returns the native cause, the same actual
+Original and held settings. Refusal does not silently discard their custody.
+
+The setup controller retains one prepare/attach/local-intent future and its
+actual inputs outside a borrowed `prepare()` observer. Canceling that observer
+leaves the same pending future. Resuming does not select another attempt,
+reserve another hold or repeat a completed CheckStart. Actual Node APIs still
+check current state, policy, root resources and the first immutable cutoff at
+their own boundaries. Setup may record an attempt, full hold and possible-
+Dispatch marker; it starts no guest, guest-frame read or source producer.
+
+The held configuration source is checked around observed setup waits. A changed
+source, including equal bytes on a replacement inode, refuses further setup.
+`setup_failure()` keeps the first native cause; repeated `prepare()` returns that
+same refusal without restarting. Actual Original and any acquired host remain
+retained for the separately guarded refusal-closure path.
+
+On success, `hosted()`/`hosted_mut()` expose only that actual hosted controller.
+Setup drops its Original aliases at handoff so later actual retirement can
+collect the Original while the wrapper stays alive. The actual protected file
+owner is privately shared through the hosted consumer; a cloned settings DATA
+snapshot cannot replace it. `phase()`, `request_id()` and `command_id()` are
+scheduling/correlation DATA, with no continuing eligibility or producer grant.
+
+`stop_preparation()` closes only unfinished setup and releases its awaited
+operation guards. It preserves actual inputs and any original hold/host on the
+Node; a completed refusal or hosted handoff stays unchanged. Its boolean result
+proves no non-use or cleanup. Unused credit still requires the original strict
+Prepared/never-started proof. Possible Dispatched history remains conservative
+even when a local-intent observation was lost or never returned to this caller.
+
+The focused actual Original/SQLite control passes cancellation, foreign and
+duplicate input recovery, configuration replacement, explicit stop, first refusal
+and hosted handoff. It also checks cleanup before the first startup poll, later
+startup refusal and setup-alias collection through actual retirement. Controlled
+acceptance DATA isolates that last lifetime check; strict HTTP delivery is covered
+by the separate finishing control. The existing startup cancellation and first-
+result regression also passes. These checks start no VM. Automatic
+refusal closure/finishing, durable Claim progression and normal worker wiring
+remain subsequent tasks; these APIs alone enable no automatic mailbox loop.
 
 ### Retain one hosted cycle through its local report
 
@@ -2707,6 +2767,10 @@ including while Offline; it never restarts a failed producer. Event, report,
 usage and first choice remain with the original Node. Explicit
 `finish_root_cleanup()` closes pending observers before the actual root join.
 It preserves any completed first result and grants no known-unused credit.
+Cleanup also works before the first startup poll: it atomically claims a closed
+native startup slot, then joins that same root. A later startup factory cannot
+claim the slot or reopen registration. This actual closed owner supplies no
+known-unused outcome; possible dispatch still retains full holds.
 
 `phase()` and `call_count()` are scheduling DATA. `result()` stays absent until
 phase `Reported`: the first report is saved locally and the actual root is joined.

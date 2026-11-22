@@ -307,6 +307,7 @@ impl std::fmt::Debug for MailboxHostLocalIntent {
 
 pub enum MailboxHostError {
     ForeignOriginal,
+    CycleControllerClaimed,
     AlreadyAttached,
     LocalIntentClaimed,
     DispatchUnconfirmed,
@@ -334,6 +335,7 @@ pub enum MailboxHostError {
     WorkerCompletionFailed(Arc<MailboxHostError>),
     Exchange(crate::MailboxExchangeError),
     ReportDelivery(Box<crate::MailboxReportDeliveryError>),
+    Preparation(Box<crate::MailboxPreparationError>),
     StartupClaimed,
     StartupIncomplete,
     StartupClosed,
@@ -415,6 +417,7 @@ impl std::fmt::Display for MailboxHostError {
                 "original mailbox report acceptance is not recorded"
             }
             Self::ForeignOriginal => "mailbox preparation belongs to another Node runtime",
+            Self::CycleControllerClaimed => "mailbox original cycle controller is already claimed",
             Self::AlreadyAttached => "mailbox original already has actual host custody",
             Self::LocalIntentClaimed => "mailbox host local intent is already claimed",
             Self::DispatchUnconfirmed => "mailbox host possible dispatch is not confirmed",
@@ -446,6 +449,7 @@ impl std::fmt::Display for MailboxHostError {
             Self::WorkerCompletionFailed(_) => "mailbox original worker completion did not agree",
             Self::Exchange(_) => "mailbox original execution exchange did not complete",
             Self::ReportDelivery(_) => "mailbox original report delivery did not complete",
+            Self::Preparation(_) => "mailbox original preparation did not complete",
             Self::StartupClaimed => "mailbox host original startup is already claimed",
             Self::StartupIncomplete => "mailbox host original startup preparation is incomplete",
             Self::CallSourceClaimed => "mailbox original call source binding is already claimed",
@@ -522,6 +526,7 @@ impl std::error::Error for MailboxHostError {
             Self::Source(e) => Some(e),
             Self::Exchange(e) => Some(e),
             Self::ReportDelivery(e) => Some(&**e),
+            Self::Preparation(e) => Some(&**e),
             Self::SourceDispatchFailed(e) => Some(&**e),
             Self::SourceCompletionFailed(e) => Some(&**e),
             Self::WorkerCompletionFailed(e) => Some(&**e),

@@ -30,7 +30,7 @@ pub enum MailboxHostCyclePhase {
 /// No Clone, history constructor, detached task or producer retry is supplied.
 #[must_use = "retain actual cycle owners through original cleanup and terminal handoff"]
 pub struct MailboxHostCycleController {
-    settings: HeldMailboxWorkerConfig,
+    settings: Arc<HeldMailboxWorkerConfig>,
     startup: MailboxHostStartupController,
     next: Vec<MailboxHostNextController>,
     calls: Vec<MailboxHostCallController>,
@@ -49,6 +49,17 @@ impl std::fmt::Debug for MailboxHostCycleController {
 }
 
 impl MailboxHostCycleController {
+    #[cfg(test)]
+    pub(in crate::node::mailbox) async fn assert_late_startup_refused_for_test(
+        &self,
+        profile: &str,
+    ) {
+        assert!(matches!(
+            self.startup.intent().prepare_local_startup(profile).await,
+            Err(MailboxHostError::StartupClaimed)
+        ));
+    }
+
     pub fn host(&self) -> MailboxHostAttachment {
         self.startup.host()
     }
@@ -318,6 +329,14 @@ impl Node {
         &self,
         intent: MailboxHostLocalIntent,
         settings: HeldMailboxWorkerConfig,
+    ) -> Result<MailboxHostCycleController, MailboxHostError> {
+        self.mailbox_host_cycle_controller_shared(intent, Arc::new(settings))
+    }
+
+    pub(in crate::node::mailbox) fn mailbox_host_cycle_controller_shared(
+        &self,
+        intent: MailboxHostLocalIntent,
+        settings: Arc<HeldMailboxWorkerConfig>,
     ) -> Result<MailboxHostCycleController, MailboxHostError> {
         let host = intent.attachment();
         if !host.is_retained_by(self) {

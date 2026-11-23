@@ -24,7 +24,7 @@ fn attempts(peer: &NativePeer) -> (usize, usize) {
     (runtime, provider)
 }
 
-async fn effects(pool: &PgPool, tenant: &str) -> Value {
+pub(super) async fn effects(pool: &PgPool, tenant: &str) -> Value {
     // Exclude legitimate authentication/scan diagnostics. Compare committed
     // domain messages, original reports, quota uses and exact accounting rows.
     sqlx::query_scalar(r#"SELECT jsonb_build_object(

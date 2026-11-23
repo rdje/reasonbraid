@@ -17,6 +17,62 @@ fn mailbox_capsules(request: &Value) -> Vec<Value> {
         .collect()
 }
 
+struct ReportObservation {
+    operation: Value,
+    lease_epoch: i64,
+    response: Value,
+}
+
+#[derive(Default)]
+pub(super) struct ReportLoss {
+    observations: Mutex<Vec<ReportObservation>>,
+    failed_status: AtomicUsize,
+    committed: tokio::sync::Notify,
+    release: tokio::sync::Notify,
+}
+impl ReportLoss {
+    pub(super) async fn observe(
+        &self,
+        request: &Value,
+        response: axum::response::Response,
+    ) -> axum::response::Response {
+        use axum::response::IntoResponse;
+        assert_eq!(response.status(), axum::http::StatusCode::OK);
+        let (parts, body) = response.into_parts();
+        let bytes = to_bytes(body, reasonbraid_node::MAX_MAILBOX_WIRE_METADATA_JSON_BYTES)
+            .await
+            .unwrap();
+        let value: Value = serde_json::from_slice(&bytes).unwrap();
+        assert_eq!(value["result"]["kind"], "report_accepted");
+        let first = {
+            let mut observations = self.observations.lock().unwrap();
+            assert!(
+                observations.len() < 2,
+                "only original report and one replay"
+            );
+            observations.push(ReportObservation {
+                operation: request["operation"].clone(),
+                lease_epoch: request["lease_epoch"].as_i64().unwrap(),
+                response: value,
+            });
+            observations.len() == 1
+        };
+        if first {
+            self.committed.notify_one();
+            self.release.notified().await;
+            let failed = (
+                axum::http::StatusCode::SERVICE_UNAVAILABLE,
+                axum::Json(json!({"code":"synthetic_committed_report_response_lost"})),
+            )
+                .into_response();
+            self.failed_status
+                .store(usize::from(failed.status().as_u16()), Ordering::SeqCst);
+            return failed;
+        }
+        axum::response::Response::from_parts(parts, Body::from(bytes))
+    }
+}
+
 struct MailboxCli {
     child: Option<Child>,
     log: PathBuf,
@@ -123,6 +179,16 @@ impl Drop for MailboxCli {
 #[tokio::test]
 #[ignore = "fresh release rb-node, explicit pinned Native mailbox artifacts/assets, owned PG and 8GiB admission"]
 async fn shipped_mailbox_cli_enrolls_answers_retires_and_refuses_changed_settings() {
+    known_cli_cycle(false).await;
+}
+
+#[tokio::test]
+#[ignore = "fresh release rb-node, explicit pinned Native mailbox artifacts/assets, owned PG and 8GiB admission"]
+async fn shipped_mailbox_cli_replays_committed_report_after_lost_response_once() {
+    known_cli_cycle(true).await;
+}
+
+async fn known_cli_cycle(lose_report: bool) {
     let _guard = channel_guard().await;
     let Some(pool) = pool().await else { return };
     let gates = Arc::new(Mutex::new(Vec::new()));
@@ -152,6 +218,8 @@ async fn shipped_mailbox_cli_enrolls_answers_retires_and_refuses_changed_setting
     let role = role["principal_id"].as_str().unwrap();
     grant_and_policy(&pool, &client, &server, tenant, human, role).await;
     let mut inputs = NativeInputs::start(&gates, tenant, role, sender, "positive");
+    let loss = lose_report.then(|| Arc::new(ReportLoss::default()));
+    *inputs.gate.report_observer.lock().unwrap() = loss.clone();
     let response = client
         .post(format!("{}/v1/nodes/enroll-tokens", server.base_url()))
         .header(PRINCIPAL_HEADER, human)
@@ -222,6 +290,57 @@ async fn shipped_mailbox_cli_enrolls_answers_retires_and_refuses_changed_setting
     .await
     .unwrap();
     let command: MailboxCommandId = command.parse().unwrap();
+    let before_loss = if let Some(loss) = &loss {
+        tokio::time::timeout(Duration::from_secs(15), loss.committed.notified())
+            .await
+            .expect("real report committed before withheld response");
+        cli.assert_running();
+        let saved = journal.mailbox_report(command).await.unwrap().unwrap();
+        assert!(journal
+            .mailbox_report_acceptance(command)
+            .await
+            .unwrap()
+            .is_none());
+        assert_eq!(
+            journal
+                .mailbox_controller_claim()
+                .await
+                .unwrap()
+                .unwrap()
+                .command_id,
+            Some(command)
+        );
+        assert_eq!(
+            sqlx::query_scalar::<_, i64>(
+                "SELECT count(*) FROM mailbox_report_receipts WHERE tenant_id=$1 AND event_id=$2"
+            )
+            .bind(tenant)
+            .bind(saved.event_id.to_string())
+            .fetch_one(&pool)
+            .await
+            .unwrap(),
+            1
+        );
+        {
+            let observed = loss.observations.lock().unwrap();
+            assert_eq!(observed.len(), 1);
+            assert_eq!(
+                observed[0].operation,
+                serde_json::to_value(reasonbraid_node::MailboxWireOperation::Report {
+                    event_id: saved.event_id,
+                    report: saved.report.clone(),
+                })
+                .unwrap()
+            );
+            assert_eq!(observed[0].response["result"]["state"], "answered");
+            assert_eq!(observed[0].response["result"]["replayed"], false);
+        }
+        let effects = conversation::effects(&pool, tenant).await;
+        loss.release.notify_one();
+        Some((saved, effects))
+    } else {
+        None
+    };
     tokio::time::timeout(Duration::from_secs(20), async {
         loop {
             cli.assert_running();
@@ -248,6 +367,25 @@ async fn shipped_mailbox_cli_enrolls_answers_retires_and_refuses_changed_setting
     let accepted = accepted_journal_answer(&pool, peer(), &input, &input, ANSWER).await;
     assert_eq!(accepted.saved.channel_version, 9);
     assert_ne!(accepted.reply, input);
+    if let Some((saved, effects)) = &before_loss {
+        assert_eq!(&accepted.saved, saved, "same first saved event/report/time");
+        assert_eq!(conversation::effects(&pool, tenant).await, *effects);
+        let observed = loss.as_ref().unwrap().observations.lock().unwrap();
+        assert_eq!(observed.len(), 2);
+        assert_eq!(observed[0].operation, observed[1].operation);
+        assert!(observed[0].lease_epoch > 0);
+        assert!(observed[1].lease_epoch > observed[0].lease_epoch);
+        assert_eq!(observed[1].response["result"]["state"], "answered");
+        assert_eq!(observed[1].response["result"]["replayed"], true);
+        assert_eq!(
+            observed[1].response["result"]["accepted_lease_epoch"],
+            observed[0].lease_epoch
+        );
+        assert_eq!(
+            observed[0].response["result"]["accepted_at"],
+            observed[1].response["result"]["accepted_at"]
+        );
+    }
 
     // Deliberate source change only AFTER the real cycle's accepted retirement.
     // Valid JSON whitespace still changes the held bytes; it cannot be reloaded
@@ -272,6 +410,24 @@ async fn shipped_mailbox_cli_enrolls_answers_retires_and_refuses_changed_setting
         "{output}"
     );
     assert!(!output.contains("panicked at"), "{output}");
+    if lose_report {
+        assert_eq!(
+            loss.as_ref().unwrap().failed_status.load(Ordering::SeqCst),
+            503
+        );
+        assert!(
+            output.contains(
+                "worker mailbox error: mailbox original report delivery did not complete"
+            ),
+            "{output}"
+        );
+        assert!(output.contains("— reconciling"), "{output}");
+        assert!(
+            output.lines().any(|line| line == "rb-node: reconciled"),
+            "{output}"
+        );
+        println!("committed-report response-loss witness: actual first central answer committed while local acceptance absent/Claim retained; one503 drives same shipped CLI reconciliation, exact original report/event/time replay under newer signed lease, real replay acceptance/retirement; full domain effects unchanged and one Native provider/VM only");
+    }
     assert!(journal.mailbox_controller_claim().await.unwrap().is_none());
     let after = accepted_journal_answer(&pool, peer(), &input, &input, ANSWER).await;
     assert_eq!(after.saved, accepted.saved);

@@ -63,13 +63,15 @@ struct SourceGate {
     node: String,
     provider: PathBuf,
     observed: AtomicUsize,
+    report_observer: Mutex<Option<Arc<cli::ReportLoss>>>,
     arrived: tokio::sync::Notify,
     release: tokio::sync::Notify,
 }
 type Gates = Arc<Mutex<Vec<Arc<SourceGate>>>>;
 
-// This barrier observes source files only. It never answers a mailbox request:
-// original bytes continue to the real authentication/current-admission handler.
+// Original bytes always reach the real authentication/current-admission handler.
+// An explicitly selected report-loss control may withhold its first committed
+// response; it cannot fabricate permission or completion. Source gates only observe.
 #[cfg(test)]
 async fn observe_source(
     State(gates): State<Gates>,
@@ -84,7 +86,10 @@ async fn observe_source(
         .await
         .unwrap();
     let value: Value = serde_json::from_slice(&bytes).unwrap();
-    let selected = if value["operation"]["kind"] == "check_start" {
+    let selected = if matches!(
+        value["operation"]["kind"].as_str(),
+        Some("check_start" | "report")
+    ) {
         gates
             .lock()
             .unwrap()
@@ -94,7 +99,10 @@ async fn observe_source(
     } else {
         None
     };
-    if let Some(gate) = selected {
+    if let Some(gate) = selected
+        .as_ref()
+        .filter(|_| value["operation"]["kind"] == "check_start")
+    {
         let count = std::fs::read_dir(&gate.provider)
             .unwrap()
             .filter(|entry| {
@@ -112,8 +120,16 @@ async fn observe_source(
             gate.release.notified().await;
         }
     }
-    next.run(Request::from_parts(parts, Body::from(bytes)))
-        .await
+    let response = next
+        .run(Request::from_parts(parts, Body::from(bytes)))
+        .await;
+    if value["operation"]["kind"] == "report" {
+        let observer = selected.and_then(|gate| gate.report_observer.lock().unwrap().clone());
+        if let Some(observer) = observer {
+            return observer.observe(&value, response).await;
+        }
+    }
+    response
 }
 
 struct ObservedServer(Option<TestServer>);
@@ -270,6 +286,7 @@ impl NativeInputs {
             node: role.into(),
             provider: fixture.join("provider-attempts"),
             observed: AtomicUsize::new(0),
+            report_observer: Mutex::new(None),
             arrived: tokio::sync::Notify::new(),
             release: tokio::sync::Notify::new(),
         });

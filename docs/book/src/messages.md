@@ -1960,6 +1960,29 @@ regression companion. All provider answers and authority in these controls are
 synthetic. Real-agent LAN use, existing-session connectors, real providers, full
 runtime/deployment qualification and historical EOF causes remain separate.
 
+The separate committed-report recovery control keeps the same CLI process and
+uses a test-only observer after the production HTTP handler. It pauses the first
+successful report response only after the real service has committed the answer.
+At that point, the read-only local journal must contain the original saved report
+and active controller Claim, with no acceptance. The test snapshots the tenant's
+complete command, report, answer, effective accounting, message and sender quota
+rows. This is observation of stored facts, not permission to repeat execution.
+
+Releasing that first response returns one controlled HTTP 503 instead of the
+successful metadata. The expected recovery is the normal CLI reconciliation
+loop: a newer signed lease resends the exact original report/event, receives the
+actual replay acceptance and retires the retained cycle. It must preserve the
+first accepted time and lease in the receipt, keep every snapshotted domain row
+unchanged and create no second provider request or VM. The original positive CLI
+control is its companion. The recovery control passes in 8.96 seconds after the
+release build; the original positive CLI also passes. Full native results,
+actual reconciliation logs and PostgreSQL/TLS/VM cleanup are consumed. The CLI
+prints its published report-delivery wrapper error, then reconciles; the test
+observes the actual constructed failure status rather than requiring nested HTTP
+details in that wrapper. This simulates loss of a successful response after
+commit; it does not qualify process crash/restart, physical LAN faults or
+arbitrary transport failures.
+
 ### Retire a completed durable controller cycle
 
 After the actual original host's first report is recorded, its root cleanup has

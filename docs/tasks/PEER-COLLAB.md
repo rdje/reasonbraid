@@ -44004,9 +44004,13 @@ silently promoted.
             compatibility, not an installed-old-binary or full rollout verdict.
 
         - ID: `PEER-COLLAB.4.4.9.16`
-          Status: `active`
+          Status: `done`
           Owner: repo-local engineering after R1542 and required daily cleanup
             normal commits/brief0/clean, under parent9 post-feature runtime work.
+          Result: R1543 actual positive CLI9.04s and R1544 committed-report
+            response-loss/reconciliation CLI8.96s pass with normal teardown,
+            real enrollment/signed9/Native source and once-only accounting.
+            Synthetic fixed-profile scope only; no full deployment claim.
           Goal: scope and then exercise an actual shipped mailbox CLI known
             handling cycle through its normal entry point. Existing shipped CLI
             controls stop before identity/native producer; current complete
@@ -44050,9 +44054,31 @@ silently promoted.
               signal shutdown, old-binary or full runtime qualification.
 
           - ID: `PEER-COLLAB.4.4.9.16.2`
-            Status: `pending`
-            Owner: repo-local engineering after R1543 normal COMMIT/full actual
-              result/brief0/untracked/empty, under parent9 fault qualification.
+            Status: `done`
+            Owner: REASONBRAID-REPAIR-1544 after clean8642b6fb, R1543 normal27
+              gates0/164s/wrapper215.912s/full log/native0/actual Git/brief0/
+              untracked/empty. Preliminary RAM11.034927GiB/pressure1; fresh8
+              required before Native job. All unfinished changes ours.
+            Bounded plan: optional test-only report observer on existing source
+              gate, disabled for ordinary fixtures. After real HTTP handler200,
+              retain exact request operation/lease and response DATA, pause first
+              committed report while CLI acceptance is absent, snapshot existing
+              full central domain effects and saved report/active Claim. Release
+              one503 in place of that response; CLI must reconcile and replay
+              same original event/report under newer lease, receive actual replay
+              acceptance, retire and exit via existing changed-source refusal.
+              Reuse original positive CLI body and same public native inputs;
+              expose only existing unchanged conversation effects helper within
+              test module. No production/runtime/source-grant or budget change.
+            Focused checks: actual unchanged positive CLI plus new report-loss
+              CLI, exact two cases/j1/thread1/fresh8GiB/original guard, full
+              outcomes/cleanup; format/book/normal COMMIT/brief0/clean.
+            Result: final loss-only control native0/8.96s/build53.53s;
+              original positive companion passes earlier. Full first commit,
+              absent local acceptance/active Claim, exact event/report/time,
+              newer-lease replay acceptance/retirement and unchanged complete
+              domain effects proven. Actual failed response503 and published
+              wrapper/reconcile logs agree; no second producer/VM/charge.
             Goal: scope the smallest actual shipped mailbox CLI committed-report
               response-loss/reconciliation control. Read existing report retry/
               normal CLI reconciliation and real-service fixtures first. Reuse
@@ -44065,6 +44091,23 @@ silently promoted.
               no second producer/VM/ordinary adapter event, real cleanup and
               focused check/book/normal commit. Preserve profile/authority/first
               cut/budget guards; synthetic only, full qualification separate.
+
+        - ID: `PEER-COLLAB.4.4.9.17`
+          Status: `pending`
+          Owner: repo-local engineering after R1544 normal COMMIT/full actual
+            result/brief0/untracked/empty, under normal-entry qualification.
+          Goal: scope the next public operator setup control for enabling a
+            mailbox worker. Current authenticated Native fixtures explicitly use
+            SQL boundary widening and direct grant creation as synthetic authority;
+            they do not qualify the operator's issuance/enabling workflow. Read
+            Knowledge Map/canonical authority/policy/setup requirements and
+            existing public entry points/controls first; reuse existing qualified
+            setup where available, own smallest concrete gap before code changes.
+          Acceptance: bounded product task ownership before implementation;
+            normal entry setup/current authority and worker compatibility, focused
+            real outcomes/book/normal commit. Do not silently widen a default
+            boundary or replace required operator approval. Keep fixed synthetic
+            provider and real-provider/context/connector/full qualification distinct.
 
       - ID: `PEER-COLLAB.4.4.10`
         Status: `done` — REPAIR-1063; source candidate falsified, existing
@@ -47962,7 +48005,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.9.16.2` | `pending` | After R1543 normal COMMIT/brief0/clean, scope actual shipped CLI committed-report response loss/reconciliation once control using existing public fixtures. Synthetic only; providers/connectors/old binaries/EOF/9.3/9.8 separate. |
+| 1 | `PEER-COLLAB.4.4.9.17` | `pending` | After R1544 normal COMMIT/brief0/clean, scope public operator authority/policy setup for the mailbox worker; current Native fixtures use explicit SQL/direct-grant synthetic authority. Read/reuse canonical existing setup first; no default grant widening. Deferred scopes remain separate. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -89540,3 +89583,20 @@ Then switch only HeldBytes to this owner, retain existing check/rewind/close/pub
 - [x] **LOCKSTEP** — Messages book adds normal CLI cycle, actual9.04s result/affected original pass, explicit current binary preparation/ignored selector and conservative synthetic/fatal-return limits; LIVE_STATUS links this newly qualified entry scope. No generated output tracked. Next9.16.2 stays pending until current normal COMMIT/full actual log/native result/brief0/untracked/empty; read original report/reconciliation paths before scoping bounded fault control. Existing real providers/connectors/old binaries, old EOF,9.3 RAM/9.8 reader and history work retain separate/deferred ownership; no full checkpoint/push.
 
 - R1543 normal commit attempt1 blocked/native1/wrapper158.986s by PLAN-STATES-TARGETS: our new LIVE_STATUS current-status paragraph named individual leaf9.16.1, which that standing snapshot forbids. Full hook log consumed, all preceding gates pass; no Git commit created. Remove only the leaf literal and retain its book link/synthetic qualification facts. Runtime/test sources and actual focused results unchanged; rerun normal workflow with original gate intact.
+
+
+## Change record — PEER-COLLAB.4.4.9.16.2
+
+- Change record: 2026-11-23 | REASONBRAID-REPAIR-1544 | Qualify shipped CLI replay after a committed report response is lost
+- Behavior: Actual shipped CLI automatically reconciles after a committed report response is replaced by one503. It replays the exact original event/report/time under a newer signed lease, accepts and retires once with complete domain effects unchanged; no second provider/VM/ordinary event. Original positive CLI also passes through the shared body.
+- Limits: Synthetic authority/provider and one controlled post-commit response503; no real-agent LAN, signal shutdown, crash/restart, paid provider, old binaries or full deployment qualification.
+- Documentation: current
+
+- R1544 active target/mailbox-cli-r1544/known-2z14iu7z/native session65602, fresh10.838135GiB/floor8/pressure1/j1/thread1/original guard. Current shipped cargo build followed by exactly original positive plus new report-response-loss CLI; canonical isolated Python before public PG helpers. Full three-file source diff reviewed and cargo fmt --all -- --check0. Await actual native outcomes and original PG cleanup; no runtime/source-grant/profile/cap/SDK/pin change. Real service admission/completion are never fabricated; observer only withholds committed response, disabled for normal fixtures. Current normal COMMIT required before any next unit.
+
+- R1544 known-2z14iu7z native101/outer1: shipped build0/1m13s, test build1m39s, actual1pass1fail/0ignored/67filtered/17.72s. Original positive CLI passes; loss case passes first actual commit/no-local-acceptance/active Claim, exact original event/report/time/newer lease replay, real accepted retirement/full unchanged domain-effects assertions and normal fatal source return, then fails only our line410 log oracle expecting nested HTTP503 text. Full actual log instead contains published MailboxHostError::ReportDelivery wrapper message and actual reconciling/reconciled lines (source Display intentionally hides nested cause). Correct oracle to that published wrapper; record the exact constructed first failed response status in test-only atomic DATA and require503. No production logging/classification change, no removed causal/replay assertion. Owned PG run-nizza98z stopped/failure retained; native handoff census0/no stragglers. Fresh10.838135GiB/floor8/pressure1/192samples/max62.302208%/no guard stop. Next focused retry only changed loss case; original positive/shared fixture pass retained.
+
+- [x] **ROOT CAUSE / SCOPE** — R1544 owns the normal-entry post-commit response gap after R1543 clean8642b6fb/normal27 gates0/164s/wrapper215.912s/full log/native0/actual Git/brief0/untracked/empty. Read original report outbox/delivery, host-cycle finishing, Worker nested-cause retry, CLI reconciliation loop, signed request/response correlation and existing acceptance/replay controls. Optional test observer always calls the production handler first and is disabled in default fixtures. Its first actual200 report acceptance pauses before response; local saved report exists/acceptance absent/Claim retained, real central receipt once and complete domain effects are observed before releasing one503. No fabricated admission, completion, Worker or paid authority. First run exposed only our invalid nested HTTP log oracle; published wrapper hides that detail. Correct wrapper assertion plus measured first failed-response503 preserves every causal/domain assertion without production changes.
+- [x] **ADDRESSED / FOCUSED CHECK** — Canonical cargo fmt --all -- --check0; actual shipped cargo build --release --locked -j1 -p reasonbraid-node --bin rb-node0/1m13s, current retry recheck0.18s. Final cargo test --release --locked -j1 -p reasonbraid-server --test node_channel -- --ignored --exact mailbox_caller::authenticated_native::cli::shipped_mailbox_cli_replays_committed_report_after_lost_response_once --nocapture --test-threads=1 has exit code0:1passed/0failed/0ignored/68filtered/8.96s/build53.53s. Complete known-o4c4j5f1 bank/native0/outer0/build-result/PG-result/full CLI log consumed. Fresh10.729645GiB/floor8/pressure1/j1/thread1/67samples/max62.322681%/no stop. Original owned PG run-7vh_jd6n stopped/removed/path absence independently verified; all three executed test-file hashes unchanged. Quiet host no longer required.
+- [x] **NO REGRESSION** — Original positive CLI passes in initial known-2z14iu7z two-case run (actual1pass/1new-log-oracle-failure/17.72s/build1m39s), with report observer None. New recovery actual witness verifies exactly two report operations equal to the original saved event/report, first actual answered/nonreplay and second actual answered/replay under newer carrier lease, original accepted epoch/time, same local saved report/usage/conservative wall hold, accepted retirement, exact reply/ACK/charge once. Complete command/report/answer/effective-accounting/message/sender-quota rows are unchanged across retry. Exact stored enrollment facts, one enrollment audit, one runtime/provider attempt and zero ordinary events pass after same process normal source-refusal teardown. Original positive/shared fixture body unchanged after its pass except loss-only measured status/oracle. Conversation effects body unchanged; only test-private sibling visibility added. git diff --exit-code -- crates/reasonbraid-node scripts .doctrine/source_reviews.toml Cargo.lock0; native handoff census0/no owned jobs.
+- [x] **LOCKSTEP** — Messages book records the exact controlled post-commit response503 boundary, full real-service/native success and no crash/physical-LAN/arbitrary-fault claim. LIVE_STATUS adds narrow automatic-reconciliation fact through book link only. Parent9.16 closes at two selected CLI scopes; next9.17 pending public operator setup scope only after normal COMMIT/full log/native result/brief0/untracked/empty. Current fixtures' SQL boundary/direct-grant authority remains explicitly synthetic; no default authority widening. GuestR1539/586 and workerR1537/110+53, all runtime/profile/bounds/SDK/pins unchanged. No generated Git output/full checkpoint/push; historical EOF,9.3/9.8/history and real-provider/context/connector work retain scopes.

@@ -1766,7 +1766,55 @@ publication or lost native wait is restarted.
 Phase and body-finished observations are scheduling data. Callers must consume
 the actual owning join, including thread-local cleanup. Drop requests stop and
 joins; unresolved cleanup can keep it pending. The Worker retains this owner in
-its per-operation registry. CLI selection remains pending.
+its per-operation registry; the existing version-1 CLI route uses that Worker.
+
+`GuestContextTaskWorkExecution` is the additive owning library flow for original
+context tasks. `spawn` takes the actual Node, operation ID, bounded deadline,
+`GuestTaskWorkerConfig` and local ledger. It accepts no work/context DTO, scope
+selector or callback. It queues before the first asynchronous admission; retain
+this owner outside any cancelable observation. Its schedule-only control claims
+start once, requests stop and signals the same owner's recovery, using the same
+control contract as the legacy flow.
+
+```rust
+let execution = reasonbraid_node::GuestContextTaskWorkExecution::spawn(
+    node, &operation_id, original_deadline, worker_config, local_budget,
+)?;
+let control = execution.control().expect("original queued owner");
+control.start()?;
+// Keep execution outside canceled ticks. A supervisor owns the blocking join.
+let result = tokio::task::spawn_blocking(move || execution.into_result()).await?;
+// Handle the actual thread result and returned custody before any retry.
+```
+
+The fixed body issues the actual original root, captures context from that root,
+starts its original attachment and hands its active owner to the context SDK.
+Only then does it enter the same SDK observation, independent actual join and
+private finishing logic used by the legacy flow. Captured input cannot select
+another operation, change the original session/cut or manufacture a completion.
+Queued time does not renew the bounded deadline. Missing context authority or
+input refuses without falling back to a version-1 task.
+
+`GuestContextTaskWorkResult::run()` is optional DATA: there is no frozen input
+before successful capture. Its actual custody distinguishes Unprepared, Prepared,
+Context, Attachment, Active and Work. Prepared through Active retain the actual
+owner at the corresponding pre-SDK boundary; Work contains the existing binding,
+completion or finishing custody above. A capture or attachment failure preserves
+its actual typed cause inside the IO error. A first start failure stays in the
+returned attachment, including unresolved start state. Neither absent DATA nor
+an empty top-level error list proves unused work. Original parent holds remain
+conservative until the established original finishing/recovery rules settle them.
+
+The selected public-service control covers queued stop, stop during blocked
+original SQL admission, canceled scheduling observation during capture, a real
+session change during the held response, and actual SDK join after the fixed
+host worker refuses a missing runtime before any VM or provider starts. The
+latter retains recorded uncertainty after one Dispatch; it does not prove an
+unused parent. The control checks actual custody, frozen input, journal history
+and full parent holds without a terminal or outgoing event.
+The legacy admission-stop control remains separate. These checks do not qualify
+context terminal completion or automatic Worker/CLI selection; their integration
+and feature-completion checks remain scheduled.
 
 `GuestTaskWorkControl::recovery_pending` observes when that original running
 owner is waiting for source metadata or frozen terminal recovery. The source
@@ -1885,8 +1933,8 @@ It opens no file or runtime and supplies no original work, context-origin,
 inspection, admission or provider permission. The existing `GuestTaskRun` request parser and
 automatic Worker path continue to reject version 2. Python validates its closed
 DATA shape without creating an execution owner. Original capture and
-start and SDK custody are described below; Native input delivery and automatic
-Worker selection remain pending.
+start and SDK custody are described below. Selected Native input delivery is
+documented below; automatic Worker selection remains pending.
 
 ```rust
 let context = channel.read_thread_context(tenant_id, thread_id, role_id).await?;
@@ -1934,10 +1982,11 @@ and version 2 input. This is data construction qualification, not adapter delive
 The action-boundary gate separately pins this exact data source and allows only
 its fixed task-profile label reference there. It grants no general task caller
 permission. Changed, missing or copied source and adapter/factory/owner
-references are refused; four controls check execution-reference refusal even
+references are refused; six controls check execution-reference refusal even
 under a deliberately matched hash. The original request, invocation, Worker,
 CLI, ownership and capability guards remain. This is a reviewed data-only source
-premise; the version-2 runtime route is still disabled.
+premise; automatic version-2 Worker/CLI selection remains pending. The additive
+original owning library scope above accepts no caller-created context DATA.
 
 ### Capturing context with the original prepared turn
 

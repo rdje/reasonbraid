@@ -30,6 +30,10 @@ mod sdk;
 #[path = "task_capture/native.rs"]
 mod native;
 
+#[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+#[path = "task_capture/owning_context_work.rs"]
+mod work;
+
 #[derive(Default)]
 struct Gate {
     hold: AtomicBool,

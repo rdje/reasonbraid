@@ -175,6 +175,12 @@ pub use supervisor::{
 
 #[cfg(unix)]
 pub use guest_adapter::{
+    GuestContextTaskWorkCustody, GuestContextTaskWorkExecution, GuestContextTaskWorkResult,
+    GuestTaskWorkControl, GuestTaskWorkCustody, GuestTaskWorkError, GuestTaskWorkExecution,
+    GuestTaskWorkPhase, GuestTaskWorkResult,
+};
+#[cfg(unix)]
+pub use guest_adapter::{
     GuestFixtureAdapter, GuestFixturePreparationControl, GuestFixturePreparationCustody,
     GuestFixturePreparationError, GuestFixturePreparationExecution, GuestFixturePreparationReady,
     GuestFixturePreparationResult, GuestFixtureSdkExecution, GuestFixtureSdkPrepareError,
@@ -190,11 +196,6 @@ pub use guest_adapter::{
     GuestTaskSdkPrepareError, GuestTaskSerialControl, GuestTaskSerialCustody, GuestTaskSerialError,
     GuestTaskSerialExecution, GuestTaskSerialObservation, GuestTaskSerialResult,
     GuestTaskSerialSpawnError,
-};
-#[cfg(unix)]
-pub use guest_adapter::{
-    GuestTaskWorkControl, GuestTaskWorkCustody, GuestTaskWorkError, GuestTaskWorkExecution,
-    GuestTaskWorkPhase, GuestTaskWorkResult,
 };
 #[cfg(unix)]
 pub use guest_adapter::{

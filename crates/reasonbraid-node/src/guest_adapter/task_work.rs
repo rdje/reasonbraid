@@ -15,6 +15,11 @@ use crate::{
     PreparedHostTurn,
 };
 
+mod context;
+pub use context::{
+    GuestContextTaskWorkCustody, GuestContextTaskWorkExecution, GuestContextTaskWorkResult,
+};
+
 /// Scheduling observations only, never admission, cleanup or completion proof.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u8)]
@@ -320,6 +325,18 @@ async fn run_admitted(input: &Input, stop: &Stop) -> GuestTaskWorkResult {
         Ok(binding) => binding,
         Err(error) => return input.result(GuestTaskWorkCustody::Binding(error), Vec::new()),
     };
+    run_bound(input, stop, adapter, execution).await
+}
+
+// Original SDK/join/finishing custody is shared only after an actual binding.
+// Rebuilding this request is DATA consistency, never original-owner proof.
+async fn run_bound(
+    input: &Input,
+    stop: &Stop,
+    adapter: crate::GuestTaskAdapter,
+    execution: crate::GuestTaskSdkExecution,
+) -> GuestTaskWorkResult {
+    let request = input.run.request();
     let control = execution
         .control()
         .expect("fresh original SDK execution retained");

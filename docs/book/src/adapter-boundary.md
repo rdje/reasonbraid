@@ -1487,8 +1487,9 @@ Scheduling getters and same-owner recovery apply to both library task modes.
 Focused configuration and protected-source controls pass. The selected actual
 Worker cancellation/refusal control and directly affected legacy control are
 recorded in the owning task. Selected actual Native contribution and revision
-Worker delivery also pass with original terminal/local settlement. Broader
-feature-completion verification remains separately scheduled.
+Worker delivery also pass with original terminal/local settlement. The planned
+[bounded context verification](#bounded-context-verification) now passes; broader
+runtime and live-provider/LAN qualification remain separately owned.
 
 ### Explicit context task CLI
 
@@ -1583,8 +1584,9 @@ lands both actual service results with two completed attempts/original terminals
 The resumed revision targets the challenge of the first CLI result. Native input
 preserves the role's visible words while excluding another participant's blind
 text. TLS fixture requests and actual fixture threads are consumed. These checks
-do not establish interrupt behavior at every point inside an active VM; broader
-context compatibility/fault qualification remains `PEER-COLLAB.4.5.4.2`.
+do not establish interrupt behavior at every point inside an active VM. The
+planned bounded context compatibility/refusal bank below also passes; broader
+runtime qualification remains separate.
 
 Five argument/configuration controls and eight existing task CLI controls pass.
 The selected real-service shipped-CLI control also passes fresh signed9 declaration
@@ -1592,9 +1594,9 @@ matching, missing-inspection refusal before Dispatch, source changes during
 startup waits and resume of the issued identity after restoring original settings.
 That startup/source-wait control starts no VM or provider. The combined Native
 CLI reentry control above and the separate library Worker control below pass
-contribution/revision input and durable terminal delivery. Broader feature
-completion, live providers and autonomous LAN coordination remain separate
-qualification work. The existing version-1 CLI
+contribution/revision input and durable terminal delivery. The planned bounded
+context feature bank passes; live providers, broader runtime qualification and
+autonomous LAN coordination remain separate work. The existing version-1 CLI
 forms below retain their original contracts.
 
 ### Explicit synthetic task CLI
@@ -2475,7 +2477,59 @@ task artifacts. These are two selected synthetic cases through the library
 Worker. The combined Native CLI fresh/resume and signal controls have their
 separate result above. Broader compatibility/fault qualification, live-provider
 behavior and autonomous LAN coordination remain separately owned.
-Feature-completion verification remains `PEER-COLLAB.4.5.4.2`.
+
+### Bounded context verification
+
+The implementation and planned closing verification are complete for the explicit
+synthetic Darwin arm64 context profile. The current closing batch passes:
+
+| Bank | Result and scope |
+| --- | --- |
+| Actual service, Node, ownership, Native SDK/Worker/CLI and source-wait controls | 15 passed with ignored Native cases explicitly included; real PostgreSQL, current shipped CLI and fixed task artifacts |
+| Closed Rust settings and legacy task DATA | 13 passed, including exact version separation, protected paths and byte bounds |
+| Original legacy Native Work/Worker delivery | 2 passed; actual joins, original terminal/charge and saved version 8 report agree with delivery |
+| Python input, canonical call and task-session controls | 28 passed; private files/FIFOs, finite defaults, replacement/cut/cancel refusals and simulated session custody |
+| Action/source premises | 79 scope and 7 matched-hash DATA execution negatives pass; guest 594 and separate mailbox 110/53 source checks stay bounded |
+
+These are 58 top-level behavior tests, plus the separate structural checks. The
+legacy Native judge previously compared the moving current-channel constant with
+an original host report; it now checks the original saved operation/version/body
+and observes unchanged version 8 delivery. No production report was upgraded to
+make that test pass.
+
+The version numbers describe separate boundaries:
+
+| Boundary | Version in this profile |
+| --- | --- |
+| Task input DATA envelope | 2 |
+| Authenticated Node session required for context | Signed 9 |
+| Bounded thread-context API body | 1 |
+| Original host terminal report writer | 8, retained during compatible 9/8 delivery |
+
+The batch checks explicit inspection, tenant/reader scope, blind visibility,
+complete bounded history, original session/cut checks after waits, original
+command/root/source/SDK custody, first-cause retention, once-only execution and
+conservative unknown accounting. Native positives preserve visible contribution
+and revision words through guest/source input and actual durable service results.
+The original legacy positive retains its separate input and saved report contract.
+
+With the owned PostgreSQL setup and qualified local artifacts, the complete
+context/service bank is:
+
+```bash
+REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-composite/QUALIFIED_TASK_ID \
+python3 -B scripts/project_env.py cargo test --release --locked -j1 \
+  -p reasonbraid-server --test node_channel -- --include-ignored \
+  thread_context:: task_cli_startup::context_entry:: \
+  --nocapture --test-threads=1
+```
+
+This bounded feature result does not qualify every active-VM interruption,
+production runtime reliability, live providers, existing interactive agent
+sessions or autonomous LAN coordination. Historical unknown causes keep their
+separate qualification holds. Ordinary-mode signal cleanup remains the next
+owned P1; its preserved idle fake SIGINT behavior is a baseline, not a fix.
+The lower-priority future-tense DATA Rustdoc correction stays deferred.
 
 ### Original command binding for task preparation
 

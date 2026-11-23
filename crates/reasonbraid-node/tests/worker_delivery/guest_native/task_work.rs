@@ -135,9 +135,22 @@ async fn bound_native_task_work_owns_original_admission_execution_and_host_finis
     .await
     .unwrap();
     assert_eq!(stub.events().len(), 1);
+    // Host terminal reports keep their original v8 writer context even
+    // when the current signed channel supports v9.
+    assert_eq!(stub.events()[0].channel_version, 8);
+    let saved = node
+        .journal()
+        .outgoing_event(&receipt.event().event_id)
+        .await
+        .unwrap();
+    assert_eq!(saved.operation_id, operation);
     assert_eq!(
-        stub.events()[0].channel_version,
-        reasonbraid_node::CHANNEL_VERSION
+        saved.channel_version,
+        Some(stub.events()[0].channel_version)
+    );
+    assert_eq!(
+        serde_json::from_str::<Value>(&saved.payload).unwrap(),
+        stub.events()[0].payload
     );
     assert_eq!(stub.events()[0].payload, receipt.event().payload);
     drop(listener);
@@ -588,10 +601,9 @@ async fn task_worker_original_goal_has_one_attempt_terminal_and_delivery() {
     assert_eq!(attempts.len(), 1);
     assert_eq!(attempts[0].status, "completed");
     assert_eq!(stub.events().len(), 1);
-    assert_eq!(
-        stub.events()[0].channel_version,
-        reasonbraid_node::CHANNEL_VERSION
-    );
+    // Host terminal reports keep their original v8 writer context even
+    // when the current signed channel supports v9.
+    assert_eq!(stub.events()[0].channel_version, 8);
     assert_eq!(
         stub.events()[0].payload["content"],
         "reasonbraid synthetic startup response"
@@ -612,6 +624,20 @@ async fn task_worker_original_goal_has_one_attempt_terminal_and_delivery() {
         .unwrap()
         .unwrap();
     assert_eq!(receipt.attempt_id(), attempts[0].attempt_id);
+    let saved = node
+        .journal()
+        .outgoing_event(&receipt.event().event_id)
+        .await
+        .unwrap();
+    assert_eq!(saved.operation_id, operation);
+    assert_eq!(
+        saved.channel_version,
+        Some(stub.events()[0].channel_version)
+    );
+    assert_eq!(
+        serde_json::from_str::<Value>(&saved.payload).unwrap(),
+        stub.events()[0].payload
+    );
     assert_eq!(receipt.measured().calls, Some(1));
     assert_eq!(local.consumed().await, receipt.charge());
     assert!(node.journal().pending_events().await.unwrap().is_empty());

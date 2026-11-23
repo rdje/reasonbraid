@@ -797,10 +797,12 @@ is deferred. Pre-upgrade in-place retries still need historical reconciliation.
 
 ### Rust worker8 and saved receipts
 
-New Rust handshakes and reports use8. The worker serializes success and known
-failure through `WorkReportV8`, using the supervisor's independent measured
-calls/tokens/whole-turn seconds. Ordinary SDK1 execution still measures one
-adapter dispatch; SDK1 itself is unchanged. For example:
+The current Rust Node channel is 9; the counted success/known-failure payload
+still uses `WorkReportV8`, with the supervisor's independently measured
+calls/tokens/whole-turn seconds. Original host-terminal receipts explicitly keep
+their version 8 writer context and are delivered at that saved version when both
+windows permit it. Ordinary SDK1 execution still measures one adapter dispatch;
+SDK1 itself is unchanged. For example:
 
 ```json
 { "kind": "work_result", "command_id": "work_A", "content": "answer",
@@ -1862,8 +1864,9 @@ for an explicitly authorized reader. It uses a separate version 1 request on an
 actual signed channel 9 session. Ordinary channel 8/9 envelopes and work payloads
 are unchanged. This endpoint supplies data. The separately selected version2
 context Worker retains original acquisition and execution custody. Selected
-Native contribution/revision Worker delivery now passes; broader feature
-qualification remains `PEER-COLLAB.4.5.4`.
+Native contribution/revision Worker delivery now passes. The planned bounded
+context feature verification also passes; live-provider/LAN and broader runtime
+qualification remain separate.
 
 For example, using the current session's actual node, token and epoch:
 
@@ -1994,7 +1997,10 @@ valid response is held, and signed 8 refusal followed by a fresh 9 read. Test-on
 response corruptions demonstrate client refusal; they are not service permission
 or full adapter/runtime qualification. The selected context Worker refusal and
 cancellation controls pass, as do selected Native contribution/revision Worker
-terminal delivery cases. Feature-completion verification remains pending.
+terminal delivery cases. The closing feature bank passes all 15 context/service
+controls, closed Rust compatibility and the original saved version 8 host-report cases;
+see the [verification scope](adapter-boundary.md#bounded-context-verification).
+This is selected synthetic qualification, not a live-provider or LAN rollout.
 
 ## Honest limits (Phase 2, after `.1.5.2`)
 

@@ -43983,9 +43983,15 @@ silently promoted.
               normal COMMIT/brief0/clean before quiet-window wait or fresh parent.
 
         - ID: `PEER-COLLAB.4.4.9.15`
-          Status: `pending`
-          Owner: repo-local engineering after R1541 normal COMMIT/brief0/clean.
-          Priority: next post-feature current channel-window qualification.
+          Status: `done`
+          Owner: REASONBRAID-REPAIR-1542 after clean0d73589e, normal27
+            gates0/135s/wrapper188.419s/full log/native0/actual Git/brief0/
+            untracked/empty consumed. Director quieter-host retry; fresh
+            RAM13.383GiB/pressure1 before new admission.
+          Result: original two exact PG window controls pass0.82s, build1m50s;
+            full signed-window-cuynl18r bank/native0/outer0/PG cleanup consumed.
+            Original waiting-mail/replay/vocabulary and all source unchanged.
+          Priority: post-feature current channel-window qualification.
           Goal: refresh the original signed8 waiting-mail/original-event drain
             across signed9 upgrade control and unchanged frozen8 window control,
             through public owned PG/current production HTTP routes after mailbox
@@ -43996,6 +44002,22 @@ silently promoted.
             on8 and original assertions, fresh6GiB/pressure1/j1/thread1/guard,
             book/normal COMMIT/brief0/clean. This is current source-fixture
             compatibility, not an installed-old-binary or full rollout verdict.
+
+        - ID: `PEER-COLLAB.4.4.9.16`
+          Status: `pending`
+          Owner: repo-local engineering after R1542 and required daily cleanup
+            normal commits/brief0/clean, under parent9 post-feature runtime work.
+          Goal: scope and then exercise an actual shipped mailbox CLI known
+            handling cycle through its normal entry point. Existing shipped CLI
+            controls stop before identity/native producer; current complete
+            Native cycles exercise normal Worker library entry. Read and reuse
+            public existing task-CLI/native and authenticated mailbox fixtures
+            before designing the smallest actual mailbox CLI composition.
+          Acceptance: explicit bounded child ownership before any source edit,
+            real selected CLI execution/full original outcomes and cleanup,
+            original profile/authority/cut/once-accounting guards retained;
+            own any failure, focused checks/book/normal commit. No real-provider,
+            existing-session connector or full deployment qualification inferred.
 
       - ID: `PEER-COLLAB.4.4.10`
         Status: `done` — REPAIR-1063; source candidate falsified, existing
@@ -47893,7 +47915,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.9.15` | `pending` | After R1541 complete mailbox journal13/normal commit: original two current signed8/9/frozen8 PG window controls, current production HTTP routes; actual old binaries remain separate. Check fresh RAM before activation; old EOF/9.3/9.8 deferred. |
+| 1 | `PEER-COLLAB.4.4.9.16` | `pending` | After R1542 window2/normal commit and required daily cleanup: scope first actual shipped mailbox CLI cycle using public existing task-CLI/native and mailbox fixtures. No activation before clean boundary; real providers/connectors/old binaries/EOF/9.3/9.8 separate. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -89432,3 +89454,20 @@ Then switch only HeldBytes to this owner, retain existing check/rewind/close/pub
 - R1541 original thirteen-case mailbox journal family active target/mailbox-journal-r1541/family-91yiq7_7/native session3395; fresh11.224945GiB/floor6/pressure1/j1/thread1/original rising90 guard. Runtime/test/review sources unchangedR1539; require full original bank/native receipt/actual result before verdict. Earlier5.938GiB refusal remains separate.
 
 - R1541 family-91yiq7_7 completed/native0/outer0: full original13 pass6.58s/build2m59s/0failed0ignored/382filtered, full original bank/native receipt consumed. Fresh11.224945GiB/floor6/pressure1/186samples/max88.790957%/no stop; no native/compiler job or quiet host needed. Source diff0, only current book/task/pointer/index updates. Finish normal COMMIT/full log/native result/brief0/clean; then fresh RAM before activating next signed8/9/frozen8 PG window9.15.
+
+
+## Change record — PEER-COLLAB.4.4.9.15
+
+- Change record: 2026-11-23 | REASONBRAID-REPAIR-1542 | Verify the current signed8/9 channel compatibility window
+- Behavior: Both original selected PostgreSQL/current-service window controls pass: signed8 ordinary delivery leaves full role mail waiting and refuses mailbox work; signed9 upgrade preserves original version8 event replay once; frozen8 vocabulary/rotation/extensions/window assertions remain.
+- Limits: Current source fixtures with real service HTTP/certificate leases/owned PostgreSQL; no installed-old-binary, real-provider/Native VM, full rollout/checkpoint or historical cause attribution.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — Resume after R1541 clean0d73589e/full normal27 gates0/135s/wrapper188.419s/full log/native0/actual Git/brief0/untracked/empty. Read original R1521 record, complete mailbox_versions signed8 waiting-mail/drain/upgrade control and unchanged frozen8 window control, public Cluster start/run_test_command/finish/signal API and current book/roadmap window and recovery contracts. Exact two libtest selectors in one release Cargo node_channel command, owned synthetic PG/public normal HTTP routes; preserve original version8 vocabulary, signed-lease versus body version, waiting complete mail/no mailbox effects, original-event replay once after signed9 upgrade and extension/range/rotation refusals. Canonical isolated launcher before helper imports, fresh6GiB/pressure1/j1/thread1/original rising90 guard. No source/test/review edit; actual two-test witness/full log/native receipt/PG removal required.
+- [x] **ADDRESSED / FOCUSED CHECK** — Original python3 -B scripts/project_env.py cargo test --release --locked -j1 -p reasonbraid-server --test node_channel -- --exact mailbox_caller::mailbox_versions::signed8_keeps_mail_waiting_while_original_receipts_drain_across_signed9_upgrade the_channel_serves_one_version_back --nocapture --test-threads=1 has exit code0:2passed/0failed/0ignored/65filtered/0.82s, optimized build1m50s. Full signed-window-cuynl18r original bank/native receipt0/outer0/PG result consumed. Actual signed8 witness proves public role mail, certificate lease, current client/body-version refusals, original event/ACK/heartbeat drain and real signed9 upgrade/replay; frozen8 control keeps all original vocabulary/rotation/extensions/range assertions. No offline pool skip or zero-test verdict.
+- [x] **NO REGRESSION** — Full CRLF/UTF-8 role body remains readable and unacknowledged; signed8 client capture and forged9 body refuse before mailbox/audit effects, actual signed9 recognizes original event and exact saved8 resend stores one event. Current9 capture grants no delivery/provider authority; original2 sources unchanged. Public Cluster stops/removes target/pg-tests/run-w76v6p0r, independent path absence and pg-result primary_errorNone/command0 verified. Original bash scripts/check_no_background_jobs.sh has exit code0/handoff OK; source invariance git diff --exit-code -- crates scripts .doctrine/source_reviews.toml Cargo.lock0. Fresh13.107422GiB/floor6/pressure1/j1/thread1/115samples/max50.579770%/no stop; no native/PG/compiler job or quiet host needed.
+- [x] **LOCKSTEP** — Messages book adds exact current-source two-control refresh/PG closure and preserves installed-old-binary/full rollback limits. GuestR1539/586, both mailboxR1537/110(1034197 bytes)/53(395849 bytes), all profile/bounds/ABI/SDK/pins unchanged. Startup donor claim policy is byte-identical, containment guide matches adopted8f77fa39 digest; no policy change. After current normal COMMIT/full log/native0/actual Git/brief0/untracked/empty, required overdue daily cleanup gets its own owner/normal commit before returning to pending9.16 actual shipped CLI scope. Old EOF/9.3/9.8 and real-provider/connector work retain scopes; no full CI/push/generated Git output.
+
+- R1542 original two exact window controls active target/channel-window-r1542/signed-window-cuynl18r/native session48122; fresh13.107422GiB/floor6/pressure1/j1/thread1/original rising90 guard. Canonical fresh Python lookup before helper imports and public owned Cluster start/run_test_command/finish; require full bank/native receipt/actual two results and PG stop/removal/path absence before verdict. Runtime/test/review sources frozen.
+
+- R1542 signed-window-cuynl18r completed/native0/outer0: original2 pass0.82s/build1m50s/0failed0ignored/65filtered/full witness/bank/native receipt/PG result consumed. Owned PG run-w76v6p0r stopped/removed/path absent; later attempted live command-log read finds no path because successful public cleanup already removed the cluster. Handoff census0/source diff0; no job remains. Fresh13.107422GiB/floor6/pressure1/115samples/max50.579770%/no stop, quiet host released. Finish normal COMMIT/brief0/clean before mandatory daily cleanup, then pending actual mailbox CLI9.16.

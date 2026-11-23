@@ -605,6 +605,13 @@ creates no mailbox execution. The unchanged frozen8 window control separately
 passes its vocabulary, rotation, extension and supported-range checks. These
 controls use source fixtures and seeded certificates, with no provider or VM.
 
+The post-feature refresh runs both original controls together against current
+production HTTP routes and owned PostgreSQL: two executed tests pass in
+0.82 seconds, with no failures or ignored tests. The original signed8 waiting-mail,
+signed9 upgrade/event replay and frozen8 vocabulary assertions remain unchanged;
+the owned database is stopped and removed afterward. This current-source result
+does not qualify an installed older binary or deployment rollback.
+
 The current contribution task profile cannot carry every valid64 KiB mailbox
 body: it bounds the whole encoded task at32768 bytes and the objective at16384.
 The mailbox feature owns a distinct original input/profile and finite encoded

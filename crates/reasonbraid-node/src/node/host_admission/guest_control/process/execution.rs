@@ -68,20 +68,24 @@ impl HostGuestWorker {
         }
         self.check_execution()?;
         let turn = self.turn();
-        {
-            let state = turn.node.state.read().await;
-            if *state != NodeState::Schedulable {
-                return Err(io::Error::new(
-                    io::ErrorKind::PermissionDenied,
-                    "original guest node is not schedulable",
-                ));
-            }
-            turn.node
-                .journal
-                .check_admitted_host_startup(&turn.scope, turn.task_command.as_deref())
-                .await
-                .map_err(io::Error::other)?;
-        }
+        self.prepared()
+            .control
+            .guard_context_wait(async {
+                let state = turn.node.state.read().await;
+                if *state != NodeState::Schedulable {
+                    return Err(io::Error::new(
+                        io::ErrorKind::PermissionDenied,
+                        "original guest node is not schedulable",
+                    ));
+                }
+                turn.node
+                    .journal
+                    .check_admitted_host_startup(&turn.scope, turn.task_command.as_deref())
+                    .await
+                    .map_err(io::Error::other)?;
+                Ok(())
+            })
+            .await?;
         // Preparation's full requested-duration predicate belongs before
         // launch. Here preserve the original live work cut without renewal.
         self.check_execution()?;

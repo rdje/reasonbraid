@@ -207,7 +207,8 @@ impl Captured {
 }
 
 /// Actual original active turn, frozen input and private pair/cut retained
-/// together. No clone, serialized constructor, SDK or guest-control conversion.
+/// together. No clone or serialized constructor. Fixed control conversion
+/// retains the actual context evidence; SDK conversion remains separate.
 #[must_use = "retain original active context task custody until recovery or handoff"]
 pub struct ActiveGuestContextTask {
     turn: ActiveHostTurn,
@@ -220,6 +221,20 @@ impl std::fmt::Debug for ActiveGuestContextTask {
     }
 }
 impl ActiveGuestContextTask {
+    #[cfg(unix)]
+    pub(in crate::node::host_admission) fn into_origin_parts(
+        self,
+    ) -> (ActiveHostTurn, crate::GuestTaskRun, ContextTaskEvidence) {
+        let run = crate::GuestTaskRun::from_context_data(&self.captured.run);
+        (
+            self.turn,
+            run,
+            ContextTaskEvidence {
+                captured: self.captured,
+                cutoff: self.cutoff,
+            },
+        )
+    }
     pub fn turn(&self) -> &ActiveHostTurn {
         &self.turn
     }
@@ -262,5 +277,26 @@ impl ActiveGuestContextTask {
     /// guest routing, which refuses turns retaining a task command.
     pub fn into_turn(self) -> ActiveHostTurn {
         self.turn
+    }
+}
+
+/// Moved only out of the actual active context owner, never constructed from
+/// request DATA, labels or a serialized receipt. Kept through source custody.
+#[cfg(unix)]
+pub(in crate::node::host_admission) struct ContextTaskEvidence {
+    captured: Captured,
+    cutoff: Instant,
+}
+#[cfg(unix)]
+impl ContextTaskEvidence {
+    pub(in crate::node::host_admission) fn check(&self) -> Result<(), Error> {
+        self.captured.check(self.cutoff)
+    }
+    pub(in crate::node::host_admission) fn cutoff(&self) -> Instant {
+        self.cutoff
+    }
+    pub(in crate::node::host_admission) fn matches(&self, run: &crate::GuestTaskRun) -> bool {
+        self.captured.run.deadline() == run.deadline()
+            && self.captured.run.encoded_payload() == run.encoded_payload()
     }
 }

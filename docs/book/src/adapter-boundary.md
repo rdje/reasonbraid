@@ -1882,7 +1882,7 @@ remain separate.
 version-2 **data** envelope from core work and the typed Node
 [visible context](node-channel.md#reading-context-from-the-rust-node-client).
 It opens no file or runtime and supplies no original work, context-origin,
-inspection, admission or provider permission. The existing `GuestTaskRun` and
+inspection, admission or provider permission. The existing `GuestTaskRun` request parser and
 Python Task input/Worker path continue to reject version 2. Original capture and
 start custody are described below; SDK/source binding and automatic delivery remain pending.
 
@@ -2023,15 +2023,72 @@ pair/cut checks before and after waits. Cancellation retains that owner.
 typed context origin and confers no goal or refund proof. Generic guest routing
 continues to refuse a turn retaining an original task command.
 
-These types expose no source/control-pair/SDK conversion and open no guest or
-provider. The legacy `GuestTaskRun` parser and existing SDK path still reject
-version 2. Actual source/SDK handoff and input delivery remain pending.
+The control/source conversion below retains this actual origin. The legacy
+`GuestTaskRun` parser and existing SDK invocation still reject version 2.
+Native VM/provider input delivery and automatic Worker selection remain pending.
 
 The selected real-service start control passes missing-capture owner return,
 fresh once-only Dispatch, changed command and retained first failure after repair,
 newer session, canceled start without retry and original cutoff during SQLite
 wait. Active checks preserve exact bytes/holds through changed work, canceled
 inspection and newer session refusal. No source/provider/report is produced.
+
+### Context custody through control and source preparation
+
+`ActiveGuestContextTask::prepare_guest_control()` consumes the actual active
+owner into the fixed `GuestTurnControl` path. A private evidence object moves
+with the same turn, first frozen context, signed-pair fence and original cutoff.
+There is no constructor from request JSON, a copied scope or context data.
+Consistency comparisons check the retained input; the actual moved owner
+establishes provenance. Control creation refusal retains that original custody
+in `GuestTaskControlCreateError`.
+
+```rust
+let control = active_context_task.prepare_guest_control()?;
+let input = control.task_run().expect("original task retained");
+let frames = control.task_input_frames()?; // Bounded DATA; no publication.
+control.check_original_task().await?;
+```
+
+Shared Task data can now contain version 2 through this private projection.
+`GuestTaskRun::from_work` and its public request parser remain version 1.
+Neither copied data nor `matches_work_data()` can create an execution owner.
+Version-2 comparison includes kind and target as well as role/subject/objective;
+reservation and retry metadata remain outside this data comparison. Exact
+current journal bytes and fresh admission still govern the actual turn.
+`matches_source_request()` compares the entire original encoded envelope with
+the final user input, including all context. Task input frames retain the same
+scope, bounded sequencing and exact bytes. Neither comparison sends anything.
+
+`into_task()` returns shared `ActiveGuestTask` custody with its private evidence
+intact. Moving it back into control retains that evidence. Fixed source
+preparation also retains it; runtime/profile paths remain operator data until
+their existing protected preparation. The converted data never become provider,
+filesystem, policy or credential configuration.
+
+Context checks surround startup, execution, reservation, source preparation and
+provider Dispatch waits. The original monotonic cutoff bounds those waits and
+clamps both startup and live worker cuts. A successful reservation is returned
+to its actual input owner for the post-check; an error cannot silently discard
+that owner. IO boundary errors preserve the actual typed context cause. The
+existing budget-observation API uses fixed domain refusals. Failed/canceled
+claims remain consumed, with original root/holds and no unused-work inference.
+
+Live context checks apply to new work. Late receipt custody checks and physical
+child collection remain independent of the current session and cutoff, so a
+revoked or expired session cannot prevent cleanup. These changes add no SDK
+invocation route: existing SDK invocation and Python Task validation still
+refuse version 2. Actual VM/source input delivery remains separately owned.
+
+The focused real-service control passes with a publicly dispatched revision and
+actual original capture/start. Frames preserve the exact context and target while
+withholding another author's blind content. Source-request association checks
+the complete original input; matching work data cannot bypass an exact journal
+edit refusal. Control/active/control conversion, fixed source/interpreter
+preparation, canceled SQL, newer session during SQL, original cutoff and returned
+refusal custody pass with full holds/no report. Real legacy-1 control remains
+compatible. The control launches no broker, VM or provider; actual Native input
+and cleanup qualification remain pending.
 
 ### Original command binding for task preparation
 

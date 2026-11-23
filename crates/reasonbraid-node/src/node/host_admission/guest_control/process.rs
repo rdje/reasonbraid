@@ -320,6 +320,8 @@ impl PreparedHostGuest {
         mode: GuestLaunch,
         deadline: Instant,
     ) -> Result<HostGuestWorker, HostGuestProcessError> {
+        let context_cutoff = self.control.context_cutoff().map(|cut| cut.into_std());
+        let deadline = context_cutoff.map_or(deadline, |cut| deadline.min(cut));
         let controller = self.control.controller.take();
         let control_open = AtomicBool::new(controller.is_some());
         let mut owner = HostGuestWorker {
@@ -500,6 +502,13 @@ impl HostGuestWorker {
                 .unwrap_or(0),
         );
         let remaining = maximum.saturating_sub(self.turn().elapsed());
+        let remaining = self
+            .prepared()
+            .control
+            .context_cutoff()
+            .map_or(remaining, |cut| {
+                remaining.min(cut.into_std().saturating_duration_since(started))
+            });
         let configured = Duration::from_millis(self.prepared().config().lifetime_ms());
         self.clock.begin(started, configured, remaining)?;
         if self.started || self.launch_command.is_some() {

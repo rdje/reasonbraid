@@ -40,11 +40,13 @@ impl HostGuestWorker {
     }
 
     pub(super) fn check_call_sources(&self) -> io::Result<()> {
+        self.prepared().control.check_context()?;
         self.check_call_time()?;
         // The full requested preparation duration is a pre-launch predicate;
         // live inspection uses original remaining time, never another lifetime.
         self.check_source_custody()?;
         self.check_call_time()?;
+        self.prepared().control.check_context()?;
         Ok(())
     }
 

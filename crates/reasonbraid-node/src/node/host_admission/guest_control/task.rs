@@ -2,7 +2,10 @@
 use std::io;
 
 use super::{guest_pair, GuestTurnControl};
-use crate::{ActiveGuestTask, GuestTaskRun, HostBudgetError, HOST_CONTROL_FRAME_BYTES};
+use crate::{
+    ActiveGuestContextTask, ActiveGuestTask, GuestTaskRun, HostBudgetError,
+    HOST_CONTROL_FRAME_BYTES,
+};
 
 const CHUNK_BYTES: usize = 1500;
 
@@ -33,6 +36,12 @@ impl ActiveGuestTask {
     /// no task file/runtime profile and starts no worker, VM or provider.
     /// Worker preparation requires this owner's distinct fixed task source.
     pub fn prepare_guest_control(self) -> Result<GuestTurnControl, GuestTaskControlCreateError> {
+        if let Err(error) = self.check_context_io() {
+            return Err(GuestTaskControlCreateError {
+                error,
+                task: Box::new(self),
+            });
+        }
         match guest_pair() {
             Ok((controller, worker)) => {
                 let (active, origin) = self.into_guest_parts();
@@ -51,7 +60,45 @@ impl ActiveGuestTask {
     }
 }
 
+impl ActiveGuestContextTask {
+    /// Move this actual turn, frozen input and private context evidence into
+    /// the fixed control path. No request DATA can construct this origin.
+    pub fn prepare_guest_control(self) -> Result<GuestTurnControl, GuestTaskControlCreateError> {
+        super::super::task_start::TaskOrigin::from_context(self).prepare_guest_control()
+    }
+}
+
 impl GuestTurnControl {
+    pub(super) fn check_context(&self) -> io::Result<()> {
+        self.task_origin
+            .as_ref()
+            .map_or(Ok(()), |origin| origin.check_context_io())
+    }
+    pub(super) fn context_cutoff(&self) -> Option<tokio::time::Instant> {
+        self.task_origin
+            .as_ref()
+            .and_then(|origin| origin.context_cutoff())
+    }
+    pub(super) async fn guard_context_wait(
+        &self,
+        wait: impl std::future::Future<Output = io::Result<()>>,
+    ) -> io::Result<()> {
+        if let Some(origin) = &self.task_origin {
+            origin.guard_context_wait(wait).await
+        } else {
+            wait.await
+        }
+    }
+    pub(super) async fn guard_context_budget_wait<T>(
+        &self,
+        wait: impl std::future::Future<Output = Result<T, HostBudgetError>>,
+    ) -> Result<T, HostBudgetError> {
+        if let Some(origin) = &self.task_origin {
+            origin.guard_context_budget_wait(wait).await
+        } else {
+            wait.await
+        }
+    }
     /// Immutable original task data, not a fresh admission or execution permit.
     pub fn task_run(&self) -> Option<&GuestTaskRun> {
         self.task_origin.as_ref().map(|origin| origin.run())

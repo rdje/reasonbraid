@@ -18,6 +18,10 @@ use std::{
 #[path = "task_capture/start.rs"]
 mod start;
 
+#[cfg(unix)]
+#[path = "task_capture/control.rs"]
+mod control;
+
 #[derive(Default)]
 struct Gate {
     hold: AtomicBool,

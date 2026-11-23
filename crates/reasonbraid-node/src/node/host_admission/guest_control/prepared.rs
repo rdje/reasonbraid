@@ -34,10 +34,12 @@ impl PreparedHostGuest {
     /// Recheck original remaining root wall and held source/interpreter names.
     /// This renews no deadline and performs no fresh spending admission.
     pub fn check(&self) -> io::Result<()> {
+        self.control.check_context()?;
         remaining_wall(&self.control, &self.sources)?;
         self.sources.check()?;
         self.program.check()?;
-        remaining_wall(&self.control, &self.sources)
+        remaining_wall(&self.control, &self.sources)?;
+        self.control.check_context()
     }
 
     /// Recheck the exact original Node's current startup admission, including
@@ -47,20 +49,23 @@ impl PreparedHostGuest {
     pub async fn check_startup_admission(&self) -> io::Result<()> {
         self.check()?;
         let turn = self.turn();
-        {
-            let state = turn.node.state.read().await;
-            if *state != NodeState::Schedulable {
-                return Err(io::Error::new(
-                    io::ErrorKind::PermissionDenied,
-                    "original guest node is not schedulable",
-                ));
-            }
-            turn.node
-                .journal
-                .check_admitted_host_startup(&turn.scope, turn.task_command.as_deref())
-                .await
-                .map_err(io::Error::other)?;
-        }
+        self.control
+            .guard_context_wait(async {
+                let state = turn.node.state.read().await;
+                if *state != NodeState::Schedulable {
+                    return Err(io::Error::new(
+                        io::ErrorKind::PermissionDenied,
+                        "original guest node is not schedulable",
+                    ));
+                }
+                turn.node
+                    .journal
+                    .check_admitted_host_startup(&turn.scope, turn.task_command.as_deref())
+                    .await
+                    .map_err(io::Error::other)?;
+                Ok(())
+            })
+            .await?;
         self.check()
     }
 }
@@ -117,6 +122,7 @@ impl GuestTurnControl {
         sources: GuestWorkerSources,
     ) -> Result<PreparedHostGuest, GuestWorkerPrepareError> {
         let result = (|| {
+            self.check_context()?;
             let task = self.task_origin.is_some();
             let task_source = sources.script() == super::super::control::GUEST_TASK_BROKER_SCRIPT;
             if task != sources.config().requires_task_input()
@@ -133,6 +139,7 @@ impl GuestTurnControl {
             let program = WorkerProgram::find()?;
             sources.check()?;
             remaining_wall(&self, &sources)?;
+            self.check_context()?;
             Ok(program)
         })();
         match result {

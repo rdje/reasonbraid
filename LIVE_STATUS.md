@@ -83,8 +83,10 @@ encoded-size/legacy refusal controls. Original prepared-turn context capture now
 passes real public assignment, scope/payload/session/cut/cancellation controls,
 retaining the same root and frozen first input without dispatch. Separate original
 context attachment/start/active custody also passes focused real Node controls;
-Active establishes only the original outer Dispatch. SDK/source input delivery
-and automatic worker input remain pending.
+Active establishes only the original outer Dispatch. Actual context custody now
+continues through fixed control and read-only source preparation, with focused
+exact-frame/input, session/cut/cancellation and legacy compatibility checks passing.
+SDK invocation, Native VM/source delivery and automatic worker input remain pending.
 This does not qualify autonomous LAN or live-provider coordination. See the
 [context contract](docs/book/src/node-channel.md#reading-bounded-thread-context).
 

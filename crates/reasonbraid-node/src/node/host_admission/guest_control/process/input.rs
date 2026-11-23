@@ -24,17 +24,21 @@ impl HostGuestWorker {
         self.check_call_time()?;
         let turn = self.turn();
         let original = turn.task_command.as_deref().ok_or_else(refused)?;
-        {
-            let state = turn.node.state.read().await;
-            if *state != crate::node::host_admission::NodeState::Schedulable {
-                return Err(refused());
-            }
-            turn.node
-                .journal
-                .check_admitted_host_startup(&turn.scope, Some(original))
-                .await
-                .map_err(io::Error::other)?;
-        }
+        self.prepared()
+            .control
+            .guard_context_wait(async {
+                let state = turn.node.state.read().await;
+                if *state != crate::node::host_admission::NodeState::Schedulable {
+                    return Err(refused());
+                }
+                turn.node
+                    .journal
+                    .check_admitted_host_startup(&turn.scope, Some(original))
+                    .await
+                    .map_err(io::Error::other)?;
+                Ok(())
+            })
+            .await?;
         self.check_call_sources()?;
         self.check_call_time().map(|_| ())
     }

@@ -71,6 +71,21 @@ impl std::fmt::Debug for GuestTaskRun {
     }
 }
 impl GuestTaskRun {
+    /// Private common DATA projection. Only an actual owning context turn can
+    /// supply execution origin; this copy itself supplies none. Public request
+    /// parsing remains version1 only.
+    #[cfg(unix)]
+    pub(crate) fn from_context_data(context: &GuestTaskContextRun) -> Self {
+        Self {
+            payload: context.request().payload,
+            encoded: context.encoded_payload().to_vec(),
+            deadline: context.deadline(),
+        }
+    }
+    #[cfg(unix)]
+    pub(crate) fn is_context_data(&self) -> bool {
+        self.payload["version"] == 2
+    }
     fn new(
         role: &str,
         subject: &str,
@@ -146,8 +161,16 @@ impl GuestTaskRun {
     /// edited; even a match cannot establish original journal/admission custody.
     pub fn matches_work_data(&self, work: &WorkItem) -> bool {
         let data = &self.payload["work"];
-        work.kind == WorkKind::Contribute
-            && work.target_event_id.is_none()
+        let kind_and_target = if self.payload["version"] == 2 {
+            data["kind"].as_str() == Some(work.kind.as_str())
+                && match work.target_event_id.as_deref() {
+                    Some(target) => data["target_event_id"].as_str() == Some(target),
+                    None => data["target_event_id"].is_null(),
+                }
+        } else {
+            work.kind == WorkKind::Contribute && work.target_event_id.is_none()
+        };
+        kind_and_target
             && data["agent_role"].as_str() == Some(work.agent_role.as_str())
             && data["subject"].as_str() == Some(work.subject.as_str())
             && data["objective"].as_str() == Some(work.objective.as_str())

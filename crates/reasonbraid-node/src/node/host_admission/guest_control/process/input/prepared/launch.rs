@@ -39,6 +39,16 @@ pub(in crate::node::host_admission) struct SourceFixtureBinding<'turn> {
     deadline: Instant,
 }
 impl SourceFixtureBinding<'_> {
+    pub(in crate::node::host_admission) async fn guard_context_wait(
+        &self,
+        wait: impl std::future::Future<Output = io::Result<()>>,
+    ) -> io::Result<()> {
+        self.worker
+            .prepared()
+            .control
+            .guard_context_wait(wait)
+            .await
+    }
     pub(in crate::node::host_admission) fn check_original(
         &self,
         worker: &HostGuestWorker,

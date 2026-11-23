@@ -48367,12 +48367,38 @@ silently promoted.
                 no source/child/report or fabricated settlement. Normal commit
                 before SDK/source child2; full feature qualification stays4.
             - ID: `PEER-COLLAB.4.5.3.2.2.2`
-              Status: `pending`
+              Status: `active`
               Goal: carry actual context start/origin through fixed SDK/source
                 custody and exact original input association, retaining v1 and
                 current once/join/cut/admission controls before Python/native2.3.
               Preserve failed/canceled start uncertainty; never infer unused work
                 from StartFailed or replace the original root/first cause.
+              - ID: `PEER-COLLAB.4.5.3.2.2.2.1`
+                Status: `done`
+                Owner: REASONBRAID-REPAIR-1557 after clean2118acda403542fb9f43b18a79bdb47de9eba6a6;
+                  R1556 normal27 gates0/295s/wrapper348.494115s/full native0/log/
+                  actual Git/brief0/untracked/exact empty consumed before activation.
+                Goal: move only actual active context ownership into shared fixed
+                  Task control/source custody, retaining original context evidence,
+                  private signed pair, frozen bytes and original monotonic cutoff.
+                Scope: private common DATA conversion cannot create an owner;
+                  legacy parser still1. Bound exact source-request association and
+                  control frames to actual origin. Check context around startup,
+                  execution and source SQL waits, and clamp original worker cuts.
+                  Keep late receipt inspection/physical cleanup ungated. No SDK
+                  invocation2, Python2 or Worker/operator selection in this child.
+                Acceptance: actual public Node/capture/start/control/prepared source
+                  positive with exact frozen context frames/provider-shaped input;
+                  changed command, actual newer session during SQLite wait, canceled
+                  inspection/original cutoff and unchanged root/full hold. Include
+                  real legacy1 control compatibility. Focused checks qualify this
+                  custody only; Native VM/source delivery stays3.4/2.3, completion4.
+              - ID: `PEER-COLLAB.4.5.3.2.2.2.2`
+                Status: `pending`
+                Goal: fixed SDK binding/invocation and actual supervisor custody
+                  from original context owner; strict request identity is only a
+                  consistency check, never a reconstructed execution owner.
+                  Retain current ack/join/first-cause/cut/source proofs and v1.
           - ID: `PEER-COLLAB.4.5.3.2.3`
             Status: `pending`
             Goal: closed Python v2 input validation/transport and fixed native/SDK
@@ -48500,7 +48526,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.5.3.2.2.2` | `pending` | R1556 original context attachment/start/active custody passes focused real Node control; next fixed SDK/source custody after normal COMMIT/brief0/untracked/exact empty. Python/native/Worker/completion remain later. |
+| 1 | `PEER-COLLAB.4.5.3.2.2.2.2` | `pending` | R1557 actual context control/source-preparation custody passes focused real Node/legacy check; next fixed SDK invocation/actual supervisor custody only after normal COMMIT/brief0/untracked/exact empty. Python/native/Worker/completion remain later. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -90314,3 +90340,24 @@ Then switch only HeldBytes to this owner, retain existing check/rewind/close/pub
 - Refreshed canonical book-final-retry1 exits0/48.456285s/810 records; full log/native receipt consumed after export correction/final focused pass. Source hash closure remains final14 unchanged; stage corrected root exports and current outcome record before mandatory checks/normal commit.
 
 - Final staged checks after correction: guest_action source premise exits0/591 inputs at R1556 (static drift only); complete-index artifact check0 including forced additions; full staged diff reviewed, whitespace/index equality0. Both mailbox R1537 profiles/caps/all action pins unchanged. Normal COMMIT/native full log/brief0/untracked/exact empty precedes child2 activation.
+
+## Change record — PEER-COLLAB.4.5.3.2.2.2.1
+
+- Change record: 2026-11-23 | REASONBRAID-REPAIR-1557 | Retain original context through control and source preparation
+- Behavior: Only actual active context ownership moves into shared TaskOrigin/control; retain original turn, frozen context, private pair/cut while projecting common bounded DATA. Guard startup/execution/reservation/source/provider Dispatch waits; clamp common launcher startup/live cuts and preserve late receipts/cleanup.
+- Limits: Implemented with focused actual control/source-preparation and legacy checks passing; no broker/VM/provider process launched by this control. Public request parser/SDK invocation/Python still refuses2; no reconstructed owner or automatic Worker route. Actual SDK child2, Python/native2.3/selected boundary3.4 and completion4 remain pending. No full/Native cleanup/VM delivery/LAN/live-provider qualification.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — After clean2118acda403542fb9f43b18a79bdb47de9eba6a6/R1556 normal27 gates0/295s/wrapper348.494115s/full log/native/actual Git/brief0/untracked/exact empty. Existing fixed kit retains actual TaskOrigin through control/source/preparation/join; copied v2 DATA alone cannot enter it. Read original supervisor/SDK/serial/preparation/TaskOrigin/shared data/control/input/launch/reservation/execution/provider grant/clock/late custody/cleanup and relevant book contracts. Move actual context evidence with original turn and check all producing gates, preserving physical collection and late facts when session/cut expires.
+- [x] **ADDRESSED / FOCUSED CHECK** — cargo fmt --all -- --check has exit code 0. Exact `cargo test --release --locked -j1 -p reasonbraid-server --test node_channel -- --exact thread_context::task_capture::control::original_context_control_keeps_exact_frames_source_input_pair_cut_and_legacy --nocapture --test-threads=1` has exit code 0:1passed/0failed/0ignored/79filtered/5.02s, build2m00s. Full http-yxo4izce bank/native0/outer0/PG-result consumed,16 executed source hashes unchanged at completion, PG run-cmw2wgok removed/path absent. After pass only Rustdoc control-conversion sentence corrected; no executable change. Source comparison independently preserves all three exact cleanup/late-custody sections from HEAD. Native process census exits0/handoff OK; no owned job/quiet window remains.
+- [x] **NO REGRESSION** — Real public Node/invitation/assignment/reservation then actual role-author challenge dispatches Revise; actual capture/start/control retain same scope/first bytes/target and omit other author's blind content. Actual frames reassemble exact frozen envelope, full provider-shaped final input matches and replacement refuses. Pure work metadata equality still matches while exact journal edit refuses, then repaired read-only check repeats. Control/active/control roundtrip retains origin. Actual fixed source/interpreter preparation and SQL checks pass; canceled SQL retains same owner/hold, actual newer pair during SQL preserves typed cause/refuses, original cutoff bounds SQL, conversion refusal returns actual original active task. Legacy1 uses real original assignment and remains compatible even after a newer channel pair; old parser still rejects2. All checked scopes retain one Dispatch/full parent/no report/finalization. No synthetic service authorization, physical producer/cleanup or paid execution is claimed.
+- [x] **LOCKSTEP / NEXT** — Book adds actual conversion/shared DATA vs origin/exact frames/input/guards/cut/error and ungated cleanup contracts, retaining SDK/Python/VM/Worker pending. LIVE_STATUS records focused custody only. Review current14 production edits, actual fixture/legacy control and unchanged legacy parser/SDK/Python/native/all action pins; advance guest review only toR1557, preserve both mailbox R1537 profiles/caps. Complete source/book/staged diff/artifact/normal COMMIT/full native log/brief0/untracked/exact empty before SDK child2. Deferred24/full CI/push untouched; outputs ignored/same volume, other repos read-only/submodules opaque.
+- Pre-test review correction: a broad patch signature placed the startup cutoff clamp only in launch_broker. Actual fixed task uses launch_selected via serial; move the clamp to that common launcher before any test. Existing work cutoff is also clamped from the private context cutoff. Restrict the IO wait guard to unit results so it cannot drop a successfully returned owner on post-check failure; reservation wait returns its actual owner for caller attach/recheck. No observed runtime result is attributed to the intermediate source.
+
+- First selected attempt owned: http-rihydhvb full bank/native101/outer1/PG-result consumed; release build2m22s, selected0pass/1fail/79filtered/0.76s. It fails before context capture: Human non-author challenges Role contribution while blind, actual public response400 invalid_command. Tools-first source confirms threads.rs requires author or committed blind phase; api.rs maps challenge to existing ThreadContribute (no separate challenge grant). Use that Role author for the challenge, retaining its existing explicit grant and preserving the other participant blind stub. No product policy/authority weakening. All16 recorded source hashes unchanged during failed attempt; fresh8.736923GiB/floor8/pressure1/146 samples/max76.423327% used/no stop. PG run-f6j0b872 stopped/retained, primary/cleanup None. No capture/control/source behavior is qualified by this setup failure.
+
+- Corrected selected run passes: http-yxo4izce full bank/native0/outer0/PG-result consumed; build2m00s,1passed/0failed/0ignored/79filtered/5.02s. All16 recorded executed source hashes independently unchanged at completion. Fresh13.366043GiB/floor8/pressure1/j1/thread1/130 samples/max53.386497% used/no stop. PG run-cmw2wgok stopped/removed/path absent, primary/cleanup None; quiet window released. After this pass, correct only the stale ActiveGuestContextTask Rustdoc sentence that still denied control conversion; verified pre-edit source matched its recorded hash. No executable change or repeated runtime check for this documentation-only edit; final format/source review/normal hooks remain. Exact stop_and_wait and both late-custody sections independently byte-identical to HEAD; this static comparison is not Native cleanup qualification.
+
+- Commit preparation: canonical build_book_pages exits0/49.311832s/811 records; complete book-final.log/native receipt consumed. Current source review, complete-index artifact check, full staged diff and normal hooks remain before SDK child2.
+
+- Final staged checks: current guest_action source premise exits0/591 inputs at R1557 (static drift only); complete-index artifact check0 including forced additions; complete staged diff reviewed, whitespace/index equality0. Existing legacy request/invoke/Worker/CLI/action pins and both mailbox R1537 profiles/caps unchanged. Normal COMMIT/full native log/brief0/untracked/exact empty remain before next child.

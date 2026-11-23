@@ -94,7 +94,13 @@ impl HostFixtureWorker<'_> {
             return Err(refused("original worker grant already attempted"));
         }
         self.check_grant(deadline)?;
-        self.control.record_dispatch().await?;
+        if let Some(source) = &self.source {
+            source
+                .guard_context_wait(self.control.record_dispatch())
+                .await?;
+        } else {
+            self.control.record_dispatch().await?;
+        }
         // No grant byte can precede the marker. Time/source failure afterward
         // retains the committed marker and cannot infer unused work or retry.
         self.check_grant(deadline)?;

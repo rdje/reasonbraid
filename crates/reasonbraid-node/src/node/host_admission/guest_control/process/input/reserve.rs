@@ -68,8 +68,9 @@ impl HostGuestWorker {
         // Reuse actual Node/journal schedulability/canonical original scope,
         // binding/window/epoch/closure and durable call-maximum checks.
         let pending = self
-            .turn()
-            .reserve_call(maximum)
+            .prepared()
+            .control
+            .guard_context_budget_wait(self.turn().reserve_call(maximum))
             .await
             .map_err(|error| GuestProducerReserveError::Reservation(error, self))?;
         // The actual claim crosses await: attach never claims a second time and

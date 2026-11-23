@@ -11,6 +11,8 @@ use std::io;
 use tokio::time::Instant;
 
 mod start;
+#[cfg(unix)]
+pub(super) use start::ContextTaskEvidence;
 pub use start::{ActiveGuestContextTask, GuestContextTaskAttachError, GuestContextTaskAttachment};
 
 /// Actual causes remain available without displaying credentials or work text.

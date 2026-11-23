@@ -33,6 +33,14 @@ focused stale-cache/boundary/lifecycle controls pass. Full local/remote gates
 remain separate. Retained evidence/limits are in the task tree and book; no
 historical receipt or runtime cause is classified from the counterexample.
 
+**Shipped mailbox CLI — focused Native integration:** the freshly built node
+now has a selected real-enrollment/signed9/Native-answer control through its
+actual CLI entry. Accepted retirement, exact original input/answer and once-only
+accounting pass; changed held settings cause the existing normal fatal return.
+The provider and authority are synthetic. This does not qualify real-agent LAN
+use, signal shutdown or full deployment. Scope and limits:
+[mailbox CLI](docs/book/src/messages.md#select-mailbox-progress-in-the-node-cli).
+
 **Original mailbox Ready — focused file preparation:** actual original bounded
 Ready/scope/current/alias controls and real pinned file-preparation positive/
 provider-profile refusal pass, with exact original input/owner readback and

@@ -22,6 +22,8 @@ use std::sync::{
 };
 use std::time::Duration;
 
+#[path = "authenticated_native/cli.rs"]
+mod cli;
 #[path = "authenticated_native/conversation.rs"]
 mod conversation;
 #[path = "authenticated_native/tls_peer.rs"]
@@ -194,20 +196,15 @@ async fn grant_and_policy(
     assert_eq!(status, 201, "actual policy: {value}");
 }
 
-struct NativePeer {
-    tenant: TenantId,
-    sender: String,
-    worker: Worker<FakeAdapter>,
-    node: Node,
+// Protected inputs and synthetic TLS custody shared by library and shipped CLI.
+// This creates no Node, workload identity or Worker.
+struct NativeInputs {
+    fixture: Fixture,
     tls: tls_peer::TlsPeer,
-    _fixture: Fixture,
     gate: Arc<SourceGate>,
 }
-
-impl NativePeer {
-    async fn start(
-        pool: &PgPool,
-        server: &TestServer,
+impl NativeInputs {
+    fn start(
         gates: &Gates,
         tenant: &str,
         role: &str,
@@ -269,6 +266,41 @@ impl NativePeer {
             "call_maximum":{"calls":1,"input_tokens":10,"output_tokens":2048,"wall_clock_seconds":30,
                 "request_bytes":reasonbraid_node::MAX_MAILBOX_SOURCE_REQUEST_BYTES,"response_bytes":2097152}}),
         );
+        let gate = Arc::new(SourceGate {
+            node: role.into(),
+            provider: fixture.join("provider-attempts"),
+            observed: AtomicUsize::new(0),
+            arrived: tokio::sync::Notify::new(),
+            release: tokio::sync::Notify::new(),
+        });
+        gates.lock().unwrap().push(gate.clone());
+        Self { fixture, tls, gate }
+    }
+}
+
+struct NativePeer {
+    tenant: TenantId,
+    sender: String,
+    worker: Worker<FakeAdapter>,
+    node: Node,
+    tls: tls_peer::TlsPeer,
+    _fixture: Fixture,
+    gate: Arc<SourceGate>,
+}
+
+impl NativePeer {
+    async fn start(
+        pool: &PgPool,
+        server: &TestServer,
+        gates: &Gates,
+        tenant: &str,
+        role: &str,
+        sender: &str,
+        response: &'static str,
+    ) -> Self {
+        let NativeInputs { fixture, tls, gate } =
+            NativeInputs::start(gates, tenant, role, sender, response);
+        let base = relative(fixture.path());
         let (cert, key) = seed_node_in_tenant(pool, tenant, role).await;
         let node = Node::open(
             fixture.join("node.db"),
@@ -305,14 +337,6 @@ impl NativePeer {
             Duration::from_millis(5),
             MailboxWorkerConfig::hold_file(&format!("{base}/worker.json")).unwrap(),
         );
-        let gate = Arc::new(SourceGate {
-            node: role.into(),
-            provider: fixture.join("provider-attempts"),
-            observed: AtomicUsize::new(0),
-            arrived: tokio::sync::Notify::new(),
-            release: tokio::sync::Notify::new(),
-        });
-        gates.lock().unwrap().push(gate.clone());
         Self {
             tenant: tenant.parse().unwrap(),
             sender: sender.into(),
@@ -368,9 +392,44 @@ struct Accepted {
     saved: reasonbraid_node::MailboxSavedReport,
 }
 
+struct JournalPeer<'a> {
+    journal: &'a reasonbraid_node::Journal,
+    tenant: TenantId,
+    role: &'a str,
+    sender: &'a str,
+}
+
 async fn accepted_answer(
     pool: &PgPool,
     peer: &NativePeer,
+    input: &str,
+    root: &str,
+    expected: &str,
+) -> Accepted {
+    let accepted = accepted_journal_answer(
+        pool,
+        JournalPeer {
+            journal: peer.node.journal(),
+            tenant: peer.tenant,
+            role: peer.node.node_id(),
+            sender: &peer.sender,
+        },
+        input,
+        root,
+        expected,
+    )
+    .await;
+    assert!(peer
+        .node
+        .pending_mailbox_host(accepted.saved.report.command_id)
+        .await
+        .is_none());
+    accepted
+}
+
+async fn accepted_journal_answer(
+    pool: &PgPool,
+    peer: JournalPeer<'_>,
     input: &str,
     root: &str,
     expected: &str,
@@ -385,13 +444,7 @@ async fn accepted_answer(
     .await
     .unwrap();
     let command: MailboxCommandId = command.parse().unwrap();
-    let saved = peer
-        .node
-        .journal()
-        .mailbox_report(command)
-        .await
-        .unwrap()
-        .unwrap();
+    let saved = peer.journal.mailbox_report(command).await.unwrap().unwrap();
     match &saved.report.outcome {
         MailboxOutcome::Answer { body } => assert_eq!(body.as_str(), expected),
         other => panic!("actual known answer required: {other:?}"),
@@ -403,19 +456,16 @@ async fn accepted_answer(
     );
     assert_eq!(usage.wall_clock_seconds, None);
     assert!(peer
-        .node
-        .journal()
+        .journal
         .mailbox_report_acceptance(command)
         .await
         .unwrap()
         .is_some());
-    assert!(peer.node.pending_mailbox_host(command).await.is_none());
     let local = peer
-        .node
-        .journal()
+        .journal
         .mailbox_local_root(
             peer.tenant,
-            peer.node.node_id().parse().unwrap(),
+            peer.role.parse().unwrap(),
             &reasonbraid_core::MailboxMessageRef::new(root).unwrap(),
         )
         .await
@@ -452,14 +502,7 @@ async fn accepted_answer(
     assert_eq!(result.3, expected);
     let reply: (String,String,String) = sqlx::query_as("SELECT sender_id,recipient_role,reply_to FROM role_messages WHERE tenant_id=$1 AND message_id=$2")
         .bind(&tenant).bind(&result.1).fetch_one(pool).await.unwrap();
-    assert_eq!(
-        reply,
-        (
-            peer.node.node_id().into(),
-            peer.sender.clone(),
-            input.into()
-        )
-    );
+    assert_eq!(reply, (peer.role.into(), peer.sender.into(), input.into()));
     assert!(sqlx::query_scalar::<_,bool>("SELECT acknowledged_at IS NOT NULL FROM role_messages WHERE tenant_id=$1 AND message_id=$2")
         .bind(&tenant).bind(input).fetch_one(pool).await.unwrap());
     assert_eq!(

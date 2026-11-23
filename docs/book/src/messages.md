@@ -1911,14 +1911,54 @@ execution. No protected file names, input bytes, script or credentials are copie
 into this configuration declaration. It describes selected settings, with no
 claim that a producer has executed or that the runtime is qualified.
 
-Focused shipped CLI controls check conflicts, required script/enrollment,
+Focused shipped CLI startup controls check conflicts, required script/enrollment,
 malformed/unprotected configuration, unbounded local ceiling and the exact
 synthetic declaration using a loopback recorder that refuses before issuing an
-identity. They start no native producer or VM. The selected normal Worker Native,
-protected CLI startup and signed8/9 window controls complete this integration at
-its implemented, focused-check scope. One authenticated known cycle is described
-above; the second peer and full runtime qualification remain separate, with the
-historical EOF holds still in force.
+identity. Those controls start no native producer or VM.
+
+The additional selected Native CLI control starts a freshly built
+`target/release/rb-node` against the real service and owned PostgreSQL. The test
+issues a fresh token through `POST /v1/nodes/enroll-tokens`; the actual CLI enrolls,
+saves its certificate and reconciles before mailbox work. It supplies explicit
+protected settings and a fake ordinary adapter, using the same private Native
+input/TLS fixtures as the library controls above. It constructs no in-process
+Node or Worker to substitute for the CLI. This actual selected control passes
+in 9.04 seconds after the release build; its full native result and PostgreSQL/
+TLS/VM cleanup are consumed. The affected original single authenticated Worker
+control also passes with the same extracted fixture and assertions. The earlier
+CLI failure was the new test expecting raw CRLF inside JSON-encoded user text;
+the corrected test decodes the mailbox envelope and checks its complete body
+and routing identities. No production transport or source guard changed.
+
+The control checks the complete CRLF/UTF-8 input in the actual provider request,
+its exact TLS bytes, the known answer, signed9 report, local conservative wall
+hold, once-only central charge, role routing, reply and input acknowledgement.
+A public read-only Journal observes the accepted report and retired controller
+claim; those observations supply no execution or cleanup authority. Only after
+that retirement does the test append valid JSON whitespace to the worker
+settings. The original held-source check must refuse the changed bytes through
+normal fatal return and owning teardown, with no second provider attempt, VM or
+ordinary adapter event. A forced-kill fallback cannot count as successful Native
+closure. This does not qualify interrupt/signal shutdown.
+
+Build the current shipped executable before selecting this ignored control;
+Cargo does not provide another package's binary to the server integration test:
+
+```bash
+python3 -B scripts/project_env.py cargo build --release --locked -j1 \
+  -p reasonbraid-node --bin rb-node
+```
+
+With explicit pinned mailbox artifacts/assets, an owned PostgreSQL environment
+and fresh 8 GiB Native admission, the exact server-test selector is
+`mailbox_caller::authenticated_native::cli::shipped_mailbox_cli_enrolls_answers_retires_and_refuses_changed_settings`.
+Run it with `cargo test --release --locked -j1 -p reasonbraid-server --test
+node_channel -- --ignored --exact <selector> --nocapture --test-threads=1` through
+the canonical project launcher. Ordinary test discovery leaves this ignored test
+unexecuted. The affected single authenticated Worker control remains its focused
+regression companion. All provider answers and authority in these controls are
+synthetic. Real-agent LAN use, existing-session connectors, real providers, full
+runtime/deployment qualification and historical EOF causes remain separate.
 
 ### Retire a completed durable controller cycle
 

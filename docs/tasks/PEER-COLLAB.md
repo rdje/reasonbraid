@@ -44004,7 +44004,7 @@ silently promoted.
             compatibility, not an installed-old-binary or full rollout verdict.
 
         - ID: `PEER-COLLAB.4.4.9.16`
-          Status: `pending`
+          Status: `active`
           Owner: repo-local engineering after R1542 and required daily cleanup
             normal commits/brief0/clean, under parent9 post-feature runtime work.
           Goal: scope and then exercise an actual shipped mailbox CLI known
@@ -44018,6 +44018,53 @@ silently promoted.
             original profile/authority/cut/once-accounting guards retained;
             own any failure, focused checks/book/normal commit. No real-provider,
             existing-session connector or full deployment qualification inferred.
+
+          - ID: `PEER-COLLAB.4.4.9.16.1`
+            Status: `done`
+            Owner: REASONBRAID-REPAIR-1543 after clean90b7e73d, CLEANUP0021
+              normal27 gates0/129s/wrapper180.517s/native0/brief0/untracked/empty.
+            Result: actual shipped CLI control passes9.04s/build51.85s;
+              original affected Worker Native control passes separately. Exact
+              full envelope/body/role lineage, answer/retirement/once accounting,
+              held-source fatal return and native/PG cleanup consumed. Two own
+              setup/oracle errors resolved without runtime/guard changes.
+            Goal: actual freshly built target/release/rb-node with explicit
+              mailbox settings, fresh real HTTP enrollment and signed9 service,
+              one original synthetic Native TLS answer and once-only accounting.
+              Reuse private Native inputs/source gate/TLS and accepted-answer
+              assertions without constructing an in-process Worker for the CLI.
+            Plan: extract only shared fixture inputs and journal readback; keep
+              existing library controls. Observe original accepted report and
+              retired claim through public readonly Journal, then append valid
+              whitespace to held worker settings to exercise existing fatal
+              source refusal and normal owning teardown. No signal-shutdown or
+              runtime feature change. Fixed shipped binary, explicit build recipe;
+              private root-derived logs and bounded owned child wait/reap.
+            Acceptance: new actual CLI and existing affected single Worker Native
+              control, real enrollment facts/current signed9, exact full input/
+              answer/report/charge/reply/ACK once, no ordinary adapter event,
+              retirement/source refusal/native child joins; fresh8GiB/pressure1/
+              j1/thread1/original trend guard and actual statuses/full logs/PG
+              cleanup. Source review/book/focused format/normal COMMIT/brief0/
+              clean. Synthetic authority/provider only; no real LAN/connector,
+              signal shutdown, old-binary or full runtime qualification.
+
+          - ID: `PEER-COLLAB.4.4.9.16.2`
+            Status: `pending`
+            Owner: repo-local engineering after R1543 normal COMMIT/full actual
+              result/brief0/untracked/empty, under parent9 fault qualification.
+            Goal: scope the smallest actual shipped mailbox CLI committed-report
+              response-loss/reconciliation control. Read existing report retry/
+              normal CLI reconciliation and real-service fixtures first. Reuse
+              fixed Native inputs and actual current service; a test-only failed
+              response must follow an actual committed report, never fabricate
+              admission/completion or construct a Worker for the CLI.
+            Acceptance: explicit bounded implementation ownership before source
+              edits, actual first report committed and original event replay/
+              answer/reply/ACK/charge once, same CLI survives reconciliation,
+              no second producer/VM/ordinary adapter event, real cleanup and
+              focused check/book/normal commit. Preserve profile/authority/first
+              cut/budget guards; synthetic only, full qualification separate.
 
       - ID: `PEER-COLLAB.4.4.10`
         Status: `done` — REPAIR-1063; source candidate falsified, existing
@@ -47915,7 +47962,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.9.16` | `pending` | After R1542 window2/normal commit and required daily cleanup: scope first actual shipped mailbox CLI cycle using public existing task-CLI/native and mailbox fixtures. No activation before clean boundary; real providers/connectors/old binaries/EOF/9.3/9.8 separate. |
+| 1 | `PEER-COLLAB.4.4.9.16.2` | `pending` | After R1543 normal COMMIT/brief0/clean, scope actual shipped CLI committed-report response loss/reconciliation once control using existing public fixtures. Synthetic only; providers/connectors/old binaries/EOF/9.3/9.8 separate. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -89471,3 +89518,25 @@ Then switch only HeldBytes to this owner, retain existing check/rewind/close/pub
 - R1542 original two exact window controls active target/channel-window-r1542/signed-window-cuynl18r/native session48122; fresh13.107422GiB/floor6/pressure1/j1/thread1/original rising90 guard. Canonical fresh Python lookup before helper imports and public owned Cluster start/run_test_command/finish; require full bank/native receipt/actual two results and PG stop/removal/path absence before verdict. Runtime/test/review sources frozen.
 
 - R1542 signed-window-cuynl18r completed/native0/outer0: original2 pass0.82s/build1m50s/0failed0ignored/65filtered/full witness/bank/native receipt/PG result consumed. Owned PG run-w76v6p0r stopped/removed/path absent; later attempted live command-log read finds no path because successful public cleanup already removed the cluster. Handoff census0/source diff0; no job remains. Fresh13.107422GiB/floor6/pressure1/115samples/max50.579770%/no stop, quiet host released. Finish normal COMMIT/brief0/clean before mandatory daily cleanup, then pending actual mailbox CLI9.16.
+
+
+## Change record — PEER-COLLAB.4.4.9.16.1
+
+- Change record: 2026-11-23 | REASONBRAID-REPAIR-1543 | Exercise the shipped mailbox CLI through an authenticated Native answer
+- Behavior: The freshly built shipped rb-node completes actual enrollment/certificate/signed9 mailbox handling, preserves the full synthetic input, publishes one known Native answer and retires; changed held settings then cause the original fatal source refusal through normal owning teardown.
+- Limits: Explicit synthetic authority and fixed provider; no real-agent LAN, existing-session connector, paid model, signal shutdown, old-binary or full runtime qualification.
+- Documentation: current
+
+- R1543 scope: clean90b7e73d/CLEANUP0021 normal27 gates0/129s/wrapper180.517s/native0/brief0/untracked/empty before activation. Read complete existing shipped mailbox/task CLI controls and entrypoint, authenticated Native/TLS/service helpers, controller retirement/source checks and public readonly Journal. NativeInputs extracts only protected file/TLS/gate setup; library Node/Worker ownership remains original. Shared journal assertions retain original usage/local hold/once-only central answer/reply/ACK checks; library pending-host assertion remains separate. CLI constructs no in-process Node/Worker or seeded workload certificate, uses real fresh issued token and actual shipped entry. After accepted report/retired claim, append valid JSON whitespace to held worker file; existing source check refuses without reload/second producer, normal fatal return/heartbeat cancellation/owning Drop must be observed. Failure fallback kill/reap is not successful Native closure evidence.
+- R1543 checks so far: canonical cargo fmt --all -- --check0 after formatting; original guest-action source alarm0/586 at R1539 and mailbox source alarm0/preparation110/consumer53 at R1537. Server test files do not change those runtime closures; no review marker/cap/runtime/SDK/pin changes. Guarded build and two exact Native controls running at target/mailbox-cli-r1543/known-xxgbwzhd/native session73104, fresh10.909988GiB/floor8/pressure1/j1/thread1/original trend policy. Require complete actual build/bank/native receipts/PG cleanup before any runtime verdict.
+
+- R1543 first wrapper attempt known-xxgbwzhd: actual shipped cargo build0/1m47s; outer/native1 before PG start/test spawn because the ephemeral selector used nonexistent Cluster.interrupted instead of the published module-level run_pg_tests.interrupted. This is our wrapper error, not a CLI/runtime result. Complete bank/receipt consumed; PG run-5s0a6thy remains created-only diagnostic evidence (constructor/runner.json, no PostgreSQL process or test command). Correct only the ephemeral signal registration to the actual public API and retry with fresh admission; no product or guard change, no actual Native verdict inferred. Guard110 samples/max58.189901%, no stop.
+
+- R1543 corrected-wrapper run known-3mu17air native101/outer1: fresh11.379776GiB/floor8/pressure1, shipped build0/0.18s; selected test build1m37s, actual1pass/1fail/0ignored/66filtered/16.02s. Existing single authenticated Worker Native control passes original unchanged assertions/normal joins. New CLI reaches real enrolled/certificate/signed9/source gate but our new raw-text CRLF assertion fails before TLS POST release. Tools inspect complete actual request input: its user input_text is the published JSON-encoded guest_mailbox envelope, containing the exact body as escaped CRLF and full Unicode. This is an oracle representation error, not lost/truncated product input. Correct the test to select exactly one actual user mailbox capsule, decode its JSON and compare full body plus message/tenant/sender/recipient identities. Retain original failed fixture peer-01a20631-d007-73a2-8ff8-d99baf2ee090 and stopped PG run-392b_c8k as failure diagnostics; no successful CLI answer/closure inferred. Existing shared fixture/library code unchanged after that pass; next focused retry selects only the changed CLI control. Actual handoff census required after failure fallback; native guard did not stop.
+
+- [x] **ROOT CAUSE / SCOPE** — Actual normal-entry gap: previous shipped mailbox CLI controls stop before issuing identity/starting a native producer; complete library cycles construct a Worker. R1543 owns this fixed-profile fresh real-enrollment CLI composition before source edits. Extract only protected Native inputs/TLS/gate and identical readonly journal accounting assertions; keep original library owner/retirement/pending-host checks. No production behavior, runtime source, source grant/marker, bound, SDK or pin changes. Two actual failures are root-caused above: our wrong temporary public signal API and our raw-text expectation for a JSON-encoded mailbox capsule. The final test decodes exactly one user capsule and compares complete CRLF/UTF-8 body plus message/tenant/sender/recipient identities; no assertion is dropped to obtain a pass.
+- [x] **ADDRESSED / FOCUSED CHECK** — Canonical cargo fmt --all -- --check0 and actual cargo build --release --locked -j1 -p reasonbraid-node --bin rb-node0/1m47s (same current build rechecked0.18s before each selected run). Final cargo test --release --locked -j1 -p reasonbraid-server --test node_channel -- --ignored --exact mailbox_caller::authenticated_native::cli::shipped_mailbox_cli_enrolls_answers_retires_and_refuses_changed_settings --nocapture --test-threads=1 has exit code0:1passed/0failed/0ignored/67filtered/9.04s/build51.85s. Complete known-5nywmu06 bank/native receipt0/outer0/build-result/PG-result/full actual CLI log consumed. Fresh11.214951GiB/floor8/pressure1/j1/thread1/65samples/max60.069720%/no guard stop; successful public PG run-fyph7t_9 stopped/removed/path absence verified. Quiet host no longer required.
+- [x] **NO REGRESSION** — The affected original signed_service_and_normal_native_worker_publish_one_atomic_answer passes unchanged in earlier two-case known-3mu17air (one pass/one new-oracle failure,16.02s/build1m37s; retained stopped PG run-392b_c8k). Shared fixture/library sources are unchanged since that pass. Actual successful CLI witness proves fresh enroll audit once/exact stored synthetic lineage, current signed9/original TLS request/known answer, accepted report/retired claim, original local conservative wall hold and central charge/reply/inputACK/answer once. After changed settings, actual exit1/source refusal/no panic, exact saved report and reply unchanged, one runtime/provider attempt and zero ordinary adapter events. Original source alarms0/guest586/R1539 and worker110+consumer53/R1537; git diff --exit-code -- crates/reasonbraid-node scripts .doctrine/source_reviews.toml Cargo.lock0. Executed test-file hashes unchanged; native handoff census0/no project-owned jobs. Failure fallback is not closure evidence; no signal/full runtime claim.
+- [x] **LOCKSTEP** — Messages book adds normal CLI cycle, actual9.04s result/affected original pass, explicit current binary preparation/ignored selector and conservative synthetic/fatal-return limits; LIVE_STATUS links this newly qualified entry scope. No generated output tracked. Next9.16.2 stays pending until current normal COMMIT/full actual log/native result/brief0/untracked/empty; read original report/reconciliation paths before scoping bounded fault control. Existing real providers/connectors/old binaries, old EOF,9.3 RAM/9.8 reader and history work retain separate/deferred ownership; no full checkpoint/push.
+
+- R1543 normal commit attempt1 blocked/native1/wrapper158.986s by PLAN-STATES-TARGETS: our new LIVE_STATUS current-status paragraph named individual leaf9.16.1, which that standing snapshot forbids. Full hook log consumed, all preceding gates pass; no Git commit created. Remove only the leaf literal and retain its book link/synthetic qualification facts. Runtime/test sources and actual focused results unchanged; rerun normal workflow with original gate intact.

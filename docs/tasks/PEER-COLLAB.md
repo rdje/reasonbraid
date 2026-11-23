@@ -29381,12 +29381,39 @@ silently promoted.
                 no producer/Node authority from labels or equality.
 
           - ID: `PEER-COLLAB.4.3.4.2.3`
-            Status: `pending`
+            Status: `active`
             Goal: fixed system producer session/control from original received
               source custody, using the committed single-use system primitive
               behind actual original Node control; never widen fixture types.
             Acceptance: pre-key/source/current-cut checks after waits, original
               dispatch/filtered response/cleanup and first-cause controls.
+            Children: protected system producer session1; exact original control
+              composition2; fixed entrypoint/response bridge3. Each commits before
+              the next; source limits remain checked at actual integration.
+
+            - ID: `PEER-COLLAB.4.3.4.2.3.1`
+              Status: `done` — R1575 protected system Session; focused7 plus affected transport11 pass
+              Owner: REASONBRAID-REPAIR-1575 after clean R1574 normal27 gates0/full log/native0/brief0/exact empty.
+              Goal: protected system producer Session from actual received seven
+                source custody, match before runtime/key, original lease/stdin/
+                prepared call and exception-aware pending cleanup before source
+                closure. No current launcher or Node control selection.
+              Acceptance: focused exact-source/pre-key/query/cut/single-use/
+                first-cause and original pending child lifetime controls.
+            - ID: `PEER-COLLAB.4.3.4.2.3.2`
+              Status: `pending`
+              Goal: compose that actual Session/call behind original parent
+                control grants, exact system physical family and finite budgets,
+                filtered response/receipt and once/cut/unknown retention.
+              Acceptance: actual original control ordering/refusal/cleanup and
+                compatibility controls without broadening fixture acceptance.
+            - ID: `PEER-COLLAB.4.3.4.2.3.3`
+              Status: `pending`
+              Goal: fixed isolated system producer entrypoint and actual original
+                received response bridge, retained source/session owners through
+                consuming cleanup and reader joins. No caller command/FD routing.
+              Acceptance: focused actual bootstrap/bridge/source/root/current
+                cut/response and import-closure limits before Node selection.
           - ID: `PEER-COLLAB.4.3.4.2.4`
             Status: `pending`
             Goal: connect separate actual system sources through Node/SDK/task
@@ -48823,7 +48850,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4.2.3` | `pending` | R1574 original seven-source export focused2/13 actors pass; normal commit closes2.2 before fixed consuming system producer/control3, then Node/SDK/CLI4. P3 prose5 deferred. |
+| 1 | `PEER-COLLAB.4.3.4.2.3.2` | `pending` | R1575 protected system Session focused7/transport11 pass; normal commit closes1 before original control2/fixed entrypoint3, then Node/SDK/CLI4. P3 prose5 deferred. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -91095,3 +91122,21 @@ Then switch only HeldBytes to this owner, retain existing check/rewind/close/pub
 - Documentation: current
 
 - Final namespace source check has exit code 0/10.453539s at unchanged imported preparation110/consumer53 and R1574 markers. Canonical book has exit code 0/129.499436s/828 records/full log consumed. Complete staged authored source/test/review/book/tracking diff reviewed; full-index artifact0, whitespace0 and worktree/index equality0. Normal hooks refresh final record views; normal COMMIT/full log/native0/brief0/untracked/exact empty before fixed producer/control2.3.
+
+## Work preparation — PEER-COLLAB.4.3.4.2.3.1
+
+- R1575 starts after R1574 normal27 gates0/452s/wrapper622.170718s/full log/native0/actualcb93e171c23368effeb3e094a56fc1a6bb9f59b4, fresh sender controls0/10.57s, brief0/untracked/exact empty consumed. Sole writer/no remaining job. Read original FixtureWorkerSession, system transport/capsule/matcher, credential/stdin/pending cleanup and focused Session controls/book. First coherent producer slice owns protected source association before runtime/key, original prepared system call and exception-aware actual pending cleanup; original control/fixed entrypoint remain child2/3, Node/SDK/CLI remains2.4.
+
+## Change record — PEER-COLLAB.4.3.4.2.3.1
+
+- Change record: 2026-11-23 | REASONBRAID-REPAIR-1575 | Retain protected system producer sources through queries and consuming cleanup
+- Behavior: Add SystemWorkerSession requiring actual received seven-source custody and fixed call DATA. Open protected profile/original work/canonical body, compare actual sources before and between fixed Python/system runtime queries and before just-in-time key lease/anonymous stdin. Bind the exact Session/request/body/work/lease/stdin/runtime into one PreparedSystemCall; its existing check/pre-spawn/post-cleanup path now also checks actual current received custody. A second prepared call cannot bind that Session. Original pending monitored/public child owners, including groups, finish before Session source closure; retain original first causes plus cleanup/uncertain-child refusal. Capsule stays borrowed. No current launcher/control/Node selection or authority change.
+- [x] **ROOT CAUSE / FEATURE PREREQUISITE** — python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --fresh --run test_harness_system_worker_session.py has exit code 0: final7tests/0.872s/wrapper2.518363s/full log/native0 consumed. Existing FixtureWorkerSession requires CA/fixed fixture transport and its physical family cannot represent this system Session. Source inspection also shows the standalone system primitive's original before-spawn callback checks profile/body/lease/runtime but has no received capsule association. Bind only the actual protected Session and exact original inputs, retaining its one original call; control closes the capsule during a simulated engine wait and requires refusal before spawn. No prior production runtime failure is attributed.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --fresh --run test_harness_system_worker_session.py has exit code 0: final7tests/0.872s. Actual opened source identities match received7; positive preparation reads one actual local synthetic key and queries each simulated runtime once. Copied profile/work, foreign/bool labels and missing/closed custody refuse before query/key constructors. Exact Event is mandatory; absent/callable cancellation, pre-cancel, custody loss between queries and on use refuse. Exact source guard after simulated engine wait prevents spawn and leaves original call consumed; filtered synthetic completion remains original-request-bound and once. Query, nested-group query, retained public query and transport pending children are simulated/reaped once while actual original capsule/profile/work/Python/body/lease/stdin sources remain held, then close. Original and released-close failures survive together; capsule remains independently valid.
+- [x] **NO REGRESSION** — python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --fresh --run test_harness_provider_system.py has exit code 0:11tests/0.262s/wrapper1.484745s/full log/native0 consumed. The ordinary system primitive without a Session retains exact recipe, types, once/concurrency, original source checks, filtered response, actual pending-object propagation and query/use cleanup causes. Old fixture/current input/preparation/sender/credential/native-rights sources remain unchanged. Initial new Session7 controls pass0/0.568s/wrapper1.832704s before tightening its query-count assertion; the intermediate tightened-assertion7 pass0/0.586s/wrapper1.919217s precedes the final Event guard. Final7 above covers exact current source. One attempted two-module checker invocation exits2/0.504197s before tests because --run accepts one module; separate canonical final commands above pass, with no checker edit. Exact introducing-R1574 comparison keeps imported mailbox maps110/1038372 and53/395849 byte-identical, adds/removes sources0 and adds only scripts/harness_system_worker_session.py in both namespaces. Changed unselected harness_provider_system.py and new Session remain outside current guest597/R1571 import reach; namespace-only R1575 review preserves original bounds/ABI/loader/images.
+- Limits: Implemented protected system Session/primitive binding with focused7/11 controls. Actual key is synthetic/local and runtime/engine/pending results are simulated; no external credential, paid provider, actual system trust, VM, billing, LAN/fullCI/publication or historical-cause qualification. Source custody and labels grant no original Node/source-origin/dispatch/spend/completion/accounting authority. Original consuming control/fixed entrypoint remain2.3.2/3 before Node/SDK/CLI2.4 and normal-entry2.5. Actual operator/provider/disclosure/spend decision remains4/5. Rule24 deferrals stay deferred. Normal COMMIT/full log/native0/brief0/untracked/exact empty precedes child2.
+- Documentation: current
+
+- Final source review catches a draft API gap by source inspection: shared credential guard accepts None cancellation, but this separate original producer Session requires an actual threading.Event. Add a Session-local exact type check before sources/queries/key and final focused absent/callable/pre-set Event negatives. Final Session7 native0/0.872s/wrapper2.518363s consumed; standalone system primitive/its11 passing controls remain unchanged by this local check. Pre-fix runtime reproduction is not claimed.
+
+- Namespace source check has exit code 0/3.167504s at unchanged imported110/53 and R1575 markers; the later Event check is in the unselected new Session and leaves that import/namespace comparison unchanged. Canonical book has exit code 0/52.057761s/829 records/full log consumed, with explicit original Event semantics already described. Full staged authored source/test/review/book/tracking diff reviewed; final Event/record additions reviewed below and normal hooks refresh final derived views. Complete-index artifact/whitespace/index equality/normal COMMIT/full log/native0/brief0/untracked/exact empty still precede child2.

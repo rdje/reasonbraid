@@ -98,9 +98,9 @@ class PreparedSystemCall:
     """
 
     __slots__ = ('_inputs', '_request', '_endpoint', '_request_bytes', '_output_limit',
-                 '_used', '_lock')
+                 '_used', '_lock', '_source_owner')
 
-    def __init__(self, lease, source, runtime, body, work):
+    def __init__(self, lease, source, runtime, body, work, *, _source_owner=None):
         if hasattr(self, '_inputs'):
             raise TypeError('prepared system call cannot be reinitialized')
         if (type(lease) is not CredentialLease or type(lease.request) is not ValidatedRequest
@@ -111,6 +111,17 @@ class PreparedSystemCall:
         target = endpoint(lease.profile.settings.endpoint)
         if urlsplit(target).hostname == urlsplit(FIXTURE_ENDPOINT).hostname:
             raise store.Refused('explicit system provider profile required')
+        if _source_owner is not None:
+            from harness_system_worker_session import SystemWorkerSession
+            if (type(_source_owner) is not SystemWorkerSession
+                    or _source_owner._call is not None
+                    or _source_owner.profile is not lease.profile
+                    or _source_owner.request is not lease.request
+                    or _source_owner.body is not body or _source_owner.work is not work
+                    or _source_owner.lease is not lease or _source_owner.source is not source
+                    or _source_owner.runtime is not runtime):
+                raise store.Refused('actual original system source Session required')
+        object.__setattr__(self, '_source_owner', _source_owner)
         object.__setattr__(self, '_inputs', (lease, source, runtime, body, work))
         object.__setattr__(self, '_request', lease.request)
         object.__setattr__(self, '_endpoint', target)
@@ -166,6 +177,12 @@ class PreparedSystemCall:
                 or endpoint(lease.profile.settings.endpoint) != self._endpoint
                 or body.expected != self._request.encoded):
             raise store.Refused('original prepared system request changed')
+        if self._source_owner is not None:
+            self._source_owner._check_input_binding()
+            if (self._source_owner._call is not None and self._source_owner._call is not self
+                    or self._source_owner.lease is not lease or self._source_owner.source is not source
+                    or self._source_owner.runtime is not runtime):
+                raise store.Refused('original system source Session association changed')
         lease.check()
         source.check()
         runtime.check()

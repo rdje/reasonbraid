@@ -9573,8 +9573,59 @@ or flags, cancellation, real backpressure at the original cut, partial-rights
 cleanup, root stop after a wait, a file-version capture race and original call
 close coordination. Runtime/image fixtures are simulated; key opens, provider
 calls and VM starts are zero. All helper threads join before quiescent receive.
-Current Workers do not select this library. The fixed system producer/control and
-Node/SDK/CLI paths still need integration and normal-entry qualification.
+Current Workers do not select this library. Protected consuming Session
+composition is available below; fixed control/entrypoint and Node/SDK/CLI paths
+still need integration and normal-entry qualification.
+
+### Protected system producer Session
+
+`SystemWorkerSession` requires an actual received seven-source capsule and fixed
+call-offer DATA. There is no source-unbound mode. It opens the protected operator
+profile, original attempt directory and canonical `request.json`, compares all
+actual source identities before any runtime query, then checks again between
+Python and system curl preparation and before reading the protected key.
+
+```python
+with capsule:  # adopted before watcher threads; original source owners stay held
+    with SystemWorkerSession(profile_path, work_path,
+                             deadline=original_cut, cancel=original_cancel,
+                             input_capsule=capsule, call_offer=offer) as producer:
+        producer.check()
+        call = producer.call  # unused protected primitive; no dispatch here
+```
+
+The original cutoff and exact cancellation Event bound preparation and later
+checks. Construction queries the fixed public runtimes and reads one
+just-in-time credential lease into anonymous stdin; it starts no provider call.
+Equal-byte copies, foreign labels and missing/closed custody refuse before
+queries or key access. No CA file is opened or copied. The caller separately
+establishes original Node/source authority and both budgets before the consuming
+control uses this Session; the snippet grants none.
+
+Its prepared call retains this exact Session and original profile, request,
+body, work, lease, stdin and system runtime. One Session cannot bind a second
+prepared source call. The existing call check also validates current received
+custody, so the original pre-spawn callback refuses a capsule closed during an
+engine wait. The primitive's single-use consumption and filtered completion stay
+unchanged. The existing trusted-host primitive without a source Session retains
+its prior contract; it cannot substitute for this fixed producer composition.
+
+Keep the capsule and original exporting owners outermost through actual consumer
+cleanup. The Session resolves original monitored or public pending-child owners,
+including those inside exception groups, before closing any protected Session
+source. It reuses a retained public cleanup owner and never retries execution.
+Original use/query failures, cleanup causes and uncertain-child refusal remain
+visible together. Session close borrows rather than closes the received capsule.
+
+Seven focused Session controls and eleven directly affected existing transport
+controls pass. They use actual protected files/rights and one local synthetic key
+read on positive preparation, with simulated runtime queries, engine results and
+pending children. Checks cover pre-key copies/labels/custody refusal, checks
+between queries and after waits, exact original completion/single use, pending
+query/transport source lifetime, grouped causes and released-close errors. These
+are not actual provider, VM, billing, system trust or Node authority results.
+The fixed original consuming control/entrypoint and Node/SDK/CLI routing remain
+integration work; current Workers do not select this Session.
 
 ### Fixed source-bridge broker startup
 
@@ -11594,8 +11645,10 @@ Preparation starts no provider. Dispatch consumes the call before checks/I/O,
 including refusals and concurrent attempts; constructing a new data object
 cannot authorize another paid call. Original profile, request, stdin, runtime
 and body are checked again after engine waits, immediately before spawn, and
-after cleanup before response admission. Failure exposes a coarse error and
-never retries automatically.
+after cleanup before response admission. When the exact protected system Session
+owns the call, these same checks also require its current received seven-source
+custody; a second call cannot bind that Session. Failure exposes a coarse error
+and never retries automatically.
 
 Curl receives the key only through original anonymous stdin and inherits only
 the held body FD. It uses HTTPS/TLS1.3, system default trust, no proxy, redirect,

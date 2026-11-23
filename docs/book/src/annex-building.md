@@ -2163,10 +2163,10 @@ Commands, exact custody and limits are in
 Review generated artifacts about once per day. The latest sweep and its retained
 evidence are recorded in `docs/ARTIFACT_CLEANUP.md`.
 
-The November 18, 2026 guarded daily review retained all protected fixtures and
+The November 23, 2026 guarded daily review retained all protected fixtures and
 reviewed both legacy and current Rust output locations. No deletion candidate
 was proved safe, so no path was removed. The exact scope and native outcomes are
-recorded once under `GENERATED-ARTIFACTS.5`; the overwrite-only clock is
+recorded once under `GENERATED-ARTIFACTS.5.4`; the overwrite-only clock is
 `docs/ARTIFACT_CLEANUP.md`. Raw reports remain in ignored repository-local
 storage. The existing November 8 procedure remains the regeneration recipe.
 This scoped review establishes neither full-volume cleanup nor payload integrity.

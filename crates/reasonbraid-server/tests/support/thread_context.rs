@@ -8,6 +8,9 @@ mod client;
 #[path = "thread_context/task_data.rs"]
 mod task_data;
 
+#[path = "thread_context/task_capture.rs"]
+mod task_capture;
+
 async fn enroll(client: &reqwest::Client, server: &TestServer, body: Value) -> Value {
     let response = client
         .post(format!("{}/v1/enrollments", server.base_url()))

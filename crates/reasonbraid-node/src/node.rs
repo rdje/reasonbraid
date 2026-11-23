@@ -144,9 +144,10 @@ mod mailbox;
 pub use host_admission::{
     ActiveGuestTask, ActiveHostTurn, DispatchedHostCall, FinishingHostTurn,
     GuestFixtureAttachError, GuestFixtureAttachment, GuestFixturePhase, GuestTaskAttachment,
-    GuestTaskPhase, GuestTaskPrepareError, HostCallDispatchError, HostTurnFinishError,
-    HostTurnResolutionError, HostTurnStartError, HostTurnUncertaintyError, PendingHostCall,
-    PreparedGuestTask, PreparedHostTurn, UncertainHostTurn,
+    GuestTaskContextError, GuestTaskContextPrepareError, GuestTaskPhase, GuestTaskPrepareError,
+    HostCallDispatchError, HostTurnFinishError, HostTurnResolutionError, HostTurnStartError,
+    HostTurnUncertaintyError, PendingHostCall, PreparedGuestContextTask, PreparedGuestTask,
+    PreparedHostTurn, UncertainHostTurn,
 };
 #[cfg(unix)]
 pub use host_admission::{

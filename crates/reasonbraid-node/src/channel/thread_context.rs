@@ -1,11 +1,16 @@
 //! Bounded as-of participant DATA, never a continuing session or execution permit.
-use super::NodeChannel;
+use super::{Lease, NodeChannel};
 use chrono::{DateTime, Utc};
 use reasonbraid_core::{AgentRoleId, EventId, TenantId, ThreadId};
 use reqwest::{header, Url};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use std::{collections::BTreeSet, io::Write, time::Duration};
+use std::{
+    collections::BTreeSet,
+    io::Write,
+    sync::{Arc, Mutex},
+    time::Duration,
+};
 
 const MAX_REQUEST: usize = 2048;
 const MAX_RESPONSE: usize = 32768;
@@ -39,6 +44,33 @@ impl std::fmt::Display for ThreadContextError {
     }
 }
 impl std::error::Error for ThreadContextError {}
+
+/// Private fence retained by the original preparation across journal waits.
+/// This is neither serializable DATA nor authority to start work.
+pub(crate) struct ThreadContextSessionPin {
+    current: Arc<Mutex<Option<Lease>>>,
+    captured: Lease,
+}
+impl ThreadContextSessionPin {
+    pub(crate) fn epoch(&self) -> i64 {
+        self.captured.epoch
+    }
+    pub(crate) fn check_current(&self) -> Result<(), ThreadContextError> {
+        let current = self
+            .current
+            .lock()
+            .map_err(|_| ThreadContextError::SessionChanged)?;
+        if current.as_ref().is_some_and(|lease| {
+            lease.token == self.captured.token
+                && lease.epoch == self.captured.epoch
+                && lease.handshake_version == self.captured.handshake_version
+        }) {
+            Ok(())
+        } else {
+            Err(ThreadContextError::SessionChanged)
+        }
+    }
+}
 
 /// One visible event. Its body is untrusted participant content, not configuration.
 #[derive(Clone, Deserialize, Serialize)]
@@ -161,6 +193,23 @@ fn transport(error: reqwest::Error) -> ThreadContextError {
 }
 
 impl NodeChannel {
+    pub(crate) fn pin_thread_context_session(
+        &self,
+    ) -> Result<ThreadContextSessionPin, ThreadContextError> {
+        let captured = self
+            .lease
+            .lock()
+            .map_err(|_| ThreadContextError::SessionChanged)?
+            .clone()
+            .ok_or(ThreadContextError::NotAuthenticated)?;
+        if captured.handshake_version != Some(9) {
+            return Err(ThreadContextError::RequiresChannel9);
+        }
+        Ok(ThreadContextSessionPin {
+            current: self.lease.clone(),
+            captured,
+        })
+    }
     /// Fetch a complete bounded page for the expected home scope, using this
     /// channel's original actual signed9 pair. Server-side inspection authority
     /// remains mandatory. This starts no worker, provider or repository action.

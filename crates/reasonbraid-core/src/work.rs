@@ -32,8 +32,8 @@ use serde_json::Value;
 pub enum WorkKind {
     /// Answer the thread: the result becomes the role's contribution.
     Contribute,
-    /// Revise the role's contribution that a participant challenged, named by
-    /// `target_event_id`: the result becomes the revision.
+    /// Revise the role's challenged contribution. `target_event_id` names the
+    /// challenge, whose own target names that contribution; the result is a revision.
     Revise,
 }
 
@@ -72,8 +72,8 @@ pub struct WorkItem {
     /// dispatch sends `false`; an administrator's explicit possible-duplicate
     /// authorization sends `true` with a fresh command and reservation.
     pub allow_possible_duplicate: bool,
-    /// For `revise`, the event id of the contribution to revise. Absent for
-    /// `contribute`.
+    /// For `revise`, the challenge event id; that challenge identifies the
+    /// contribution to revise. Absent for `contribute`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub target_event_id: Option<String>,
 }

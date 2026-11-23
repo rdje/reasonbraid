@@ -40,6 +40,7 @@ pub use mailbox::{
 pub use startup_declaration::{
     StartupDeclaration, StartupDeclarationCheck, StartupDeclarationError,
 };
+pub(crate) use thread_context::ThreadContextSessionPin;
 pub use thread_context::{ThreadContext, ThreadContextError, ThreadContextEvent};
 
 /// The node channel's wire protocol version this node speaks. A server serves its

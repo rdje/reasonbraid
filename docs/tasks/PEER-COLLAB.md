@@ -48312,7 +48312,7 @@ silently promoted.
             references even under a matching reviewed hash. Retain all old guards
             and add changed/missing/copied-source and matched-hash execution tests.
         - ID: `PEER-COLLAB.4.5.3.2`
-          Status: `pending`
+          Status: `active`
           Goal: retain actual context provenance with the original Node/work/root
             before authorizing v2 input; bind scope, reader, original command,
             visible revision target and exact context bytes through preparation,
@@ -48320,6 +48320,41 @@ silently promoted.
             matching DATA value cannot establish that origin or execution owner.
             Add version2 Python input validation only with its original binding;
             keep existing firmware byte cap, cuts and v1 route compatible.
+          - ID: `PEER-COLLAB.4.5.3.2.1`
+            Status: `done`
+            Owner: REASONBRAID-REPAIR-1555 after clean48451516c17375ad1bfd4bfe7a2511c6cd8af0ec;
+              R1554 normal27 gates0/297s/wrapper352.260821s/full native0/log/actual
+              Git/brief0/untracked/exact empty consumed; sole writer/all work ours.
+            Goal: original prepared-context owner takes actual PreparedHostTurn,
+              derives scope/work/reader only from private captured admission data,
+              fetches with that Node's actual signed9 channel and freezes exact v2
+              DATA after original scope/payload/session checks before and after waits.
+            Owned contract defect: core WorkKind/WorkItem comments call the revise
+              target a contribution; actual public OP_CHALLENGE dispatch names the
+              challenge. Correct these comments under this leaf after selected
+              real-dispatch evidence; no wire/schema or behavior change.
+            Scope: borrowed capture/inspection keeps original root outside cancelled
+              futures; original cutoff also bounds network/SQLite waits. Private
+              same-pair check is not a serialized authority object. Constructor
+              refusal returns the same root; capture refusal retains it. No clone,
+              serialized constructor, attach/start, Python v2 or Worker opt-in.
+            Acceptance: public real enrollment/invitation/work/reservation/Node
+              preparation then actual context capture; exact scope/words, frozen
+              input, changed payload, cancelled response, actual newer session,
+              inspection denial and original-cut refusal with same prepared root,
+              holds and no dispatch/child/report. Keep v1/runtime v2 refusal intact.
+          - ID: `PEER-COLLAB.4.5.3.2.2`
+            Status: `pending`
+            Goal: hand the actual prepared context owner through fresh original
+              Task start and SDK/source custody. Do not admit v2 from RunRequest
+              JSON or DATA equality; preserve captured work/input/origin and all
+              current admission/budget/cut/once/join guarantees and v1 contracts.
+          - ID: `PEER-COLLAB.4.5.3.2.3`
+            Status: `pending`
+            Goal: closed Python v2 input validation/transport and fixed native/SDK
+              flow only after original binding exists, with exact actual input
+              and refusal controls before operator selection. Preserve firmware
+              byte bounds, original source and finite budgets; no marker-only proof.
         - ID: `PEER-COLLAB.4.5.3.3`
           Status: `pending`
           Goal: explicit protected operator opt-in and actual Worker context
@@ -48441,7 +48476,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.5.3.2` | `pending` | R1554 bounded v2 Task DATA passes actual visible/hidden/lineage/size/legacy refusal controls; finish source review/book/normal COMMIT/full result/brief0/clean, then bind original Node/context provenance and captured work/root before enabling any v2 route. Opt-in Worker/selected runtime/completion remain later. |
+| 1 | `PEER-COLLAB.4.5.3.2.2` | `pending` | Original context capture R1555 implemented/focused-check passing; next original Task start/SDK/source custody only after normal COMMIT/brief0/untracked/exact empty. Python/native/Worker and full completion remain later. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -90211,3 +90246,23 @@ Then switch only HeldBytes to this owner, retain existing check/rewind/close/pub
 - Commit blocker addressed: action gate now pins the exact197-line context DATA source and permits only its fixed GUEST_TASK_PROFILE label reference; it remains outside general TASK_CALLER_FILES. Changed/missing/copied DATA sources refuse, and each of four adapter/factory/owner references refuses even when its altered DATA hash is deliberately matched in the self-test. All33 original scope negatives and all original runtime/CLI/request/capability/owning pins remain. Canonical action --self-test0:20 audit/3real-file/2struct/5census/36scope negatives plus4 independent matched-hash execution negatives and node capability mutation. Normal action check0 retains6 Adapter declarations and7 false tool_support declarations. No Rust runtime input changed after the selected actual visibility/legacy refusal pass, so no repetition of that unchanged control. This resolves the two same-cause mandatory commit breaches without deleting their guard; new runtime input remains disabled and separately owned.
 
 - Commit retry preparation: refreshed canonical book-retry1 exits0/49.718289s/808 records, complete log/native receipt consumed; all eight executed Rust source hashes still match. Only required action gate integration/docs/review changed after the passing runtime DATA control.
+
+## Change record — PEER-COLLAB.4.5.3.2.1
+
+- Change record: 2026-11-23 | REASONBRAID-REPAIR-1555 | Capture visible context under original prepared custody
+- Behavior: Original PreparedHostTurn derives work/scope/selectors from captured admission, reads through its actual Node and freezes first bounded v2 input after exact payload/fresh scope/private signed9 checks before and after waits. Original cutoff/cancellation/full local hold retained.
+- Limits: Read-only preparation only. Legacy runtime still refuses v2; no attach/start/provider/settlement/Python/native/automatic Worker integration or full/LAN qualification. Child2 owns original execution handoff,3 Python/native,3.3 opt-in Worker,3.4 selected boundary integration and4 later completion.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — After clean48451516c17375ad1bfd4bfe7a2511c6cd8af0ec/R1554 normal27 gates0/297s/wrapper352.260821s/full log/native/brief0/untracked/exact empty. Cloneable v2 DATA alone proves no context provenance or original admission. Read original private PreparedHostTurn, scope/binding/admission/check/start transactions, Task/Worker/SDK/source/firmware contracts and actual public enrollment/reconcile/dispatch/finite budgets. New non-Clone/non-serde owner accepts only that original root; no caller context/work/scope selection. Private pair fence covers the post-HTTP journal wait; it grants no authority. Relevant core comments were inconsistent with actual OP_CHALLENGE target, owned and corrected within this slice.
+- [x] **ADDRESSED / IMPLEMENTATION** — New PreparedGuestContextTask retains original root, parsed original work, typed scope/reader, fixed monotonic cutoff and optional first frozen DATA/private signed pair. Validate original intent/caps/typed target; constructor error returns same root. Borrowed capture/current inspection rechecks exact current command and original fresh prepared scope; bounded read uses that Node, then original checks repeat and exact pair/current cutoff is checked without another await before publishing. Cancellation/refusal retains root/no partial input; repeat complete capture rechecks but never replaces bytes. into_parts returns actual root/optional DATA only, not a continuing permit or reconstructed origin.
+- Initial selected real Node/public-assignment control passes: native exit code 0/outer0; build2m01s,1 passed/0failed/0ignored/77filtered in4.33s. Full log and actual PG result consumed at target/thread-context-r1555/http-c0edpx_w;12 executed source hashes unchanged. Fresh15.852478GiB/floor8/pressure1;130 samples/max45.181529% used/no stop. Owned PG run-rm7zflgr stopped/removed/path absent, primary/cleanup None. Quiet window released.
+- Final source refinement before close: sample monotonic start before reading the wall deadline, so conversion latency cannot extend the cutoff. Correct owned core revise-target comments to actual challenge target, verified by the real public dispatch positive above; no wire/schema behavior change. Repeat the same selected control on final13-input source closure, then normal COMMIT before child2.
+
+- [x] **ADDRESSED / FINAL FOCUSED CHECK** — cargo fmt --all -- --check exits0. Exact `cargo test --release --locked -j1 -p reasonbraid-server --test node_channel -- --exact thread_context::task_capture::original_context_capture_keeps_real_admission_session_cut_and_canceled_owner --nocapture --test-threads=1` has exit code 0, release build4m42s;1passed/0failed/0ignored/77filtered/4.36s. Complete bank/native0/outer0/PG-result consumed at target/thread-context-r1555/http-cyp4bga5. All13 recorded executed source hashes independently unchanged; fresh14.073166GiB/floor8/pressure1/j1/thread1/286 samples/max59.137917% used/no stop. PG run-peekyr37 stopped/removed/path absent, primary/cleanup None. Native handoff0/no owned jobs; quiet window released.
+- [x] **NO REGRESSION** — Actual public enrollment/token/identity/Node reconcile, Human invitation/Role acceptance and finite dispatch/admission precede every root. Selected positives preserve original tenant/thread/reader/work/deadline, actual blind withholding, first frozen bytes across round advancement and actual Role revision/challenge/contribution lineage/Unicode words. Later journal edit refuses; repaired read-only inspection repeats; canceled SQL/HTTP futures retain same root/full hold/no partial run; actual newer sessions during HTTP and post-response SQLite refuse. Original3s cutoff bounds held genuine response and repeated capture; constructor refusal returns same expired root. Real no-inspect403 retains root/hold. Every checked attempt remains Prepared/no history/finalization/outgoing event. Legacy GuestTaskRun still refuses v2. No synthetic service authorization or actual provider/VM dispatch is claimed.
+- [x] **LOCKSTEP / NEXT** — Book adds original owner/example/selectors/capture/frozen-input/cut/session/refusal/custody and no-execution contract; LIVE_STATUS records focused original capture and keeps execution/Worker/LAN pending. Correct two core target comments to actual challenge id without schema/wire change. Review exact new owner/private pair fence/reexports/core comments and unchanged legacy execution/Python/native/action paths; advance only guest_action authored review to R1555, retaining both mailbox R1537 closures/caps and all action pins. Complete staged source check/book/artifact/diff/normal hooks/full native log/brief0/untracked/exact empty before next child2.2 activation. Same-volume ignored outputs, no other-repository writes, no deferred24 maintenance/full CI/push.
+
+- Commit preparation: canonical build_book_pages exits0/48.766053s/809 records; complete book-final.log/native receipt consumed. Staged source/artifact/full diff and normal hooks remain mandatory before child2.2.
+
+- Required staged source check exits0:590 inputs at authored R1555, static drift only. Complete-index generated-artifact check0 (forced additions included), full intended staged diff reviewed, whitespace/index equality0. Both mailbox R1537 profiles/caps and exact action DATA pin remain unchanged; no renewed runtime qualification. Normal COMMIT/full log/native result/brief0/clean remain before next unit.

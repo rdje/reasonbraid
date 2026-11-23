@@ -1883,8 +1883,8 @@ version-2 **data** envelope from core work and the typed Node
 [visible context](node-channel.md#reading-context-from-the-rust-node-client).
 It opens no file or runtime and supplies no original work, context-origin,
 inspection, admission or provider permission. The existing `GuestTaskRun` and
-Python Task input/Worker path continue to reject version 2. Original provenance
-binding and automatic delivery remain pending.
+Python Task input/Worker path continue to reject version 2. Original capture
+custody is described below; execution binding and automatic delivery remain pending.
 
 ```rust
 let context = channel.read_thread_context(tenant_id, thread_id, role_id).await?;
@@ -1935,6 +1935,54 @@ references are refused; four controls check execution-reference refusal even
 under a deliberately matched hash. The original request, invocation, Worker,
 CLI, ownership and capability guards remain. This is a reviewed data-only source
 premise; the version-2 runtime route is still disabled.
+
+### Capturing context with the original prepared turn
+
+`PreparedHostTurn::prepare_context_task()` takes the actual admitted root and
+returns a `PreparedGuestContextTask`. There are no caller-supplied work, context,
+tenant, thread or reader arguments. It derives them from the private command
+captured at admission and the original scope. Invalid intent or an expired
+deadline returns that same root through the error's `into_parts()` method.
+
+```rust
+let mut task = original_preparation.prepare_context_task()?;
+task.capture_context().await?;
+let input = task.run().expect("complete capture").encoded_payload();
+// Inspect bounded DATA here; this owner exposes no execution operation.
+task.check_original().await?;
+```
+
+Keep the owner outside its borrowed capture and inspection futures. Each new
+capture checks the exact current command bytes and original fresh admission,
+reads visible context through that root's actual Node, constructs the bounded
+version-2 data, then repeats the original journal check. A private fence checks
+the exact signed9 token/epoch pair after the final wait. It cannot be serialized
+or supplied by a caller. A newer session refuses the old capture, including when
+it arrives during the post-response SQLite check.
+
+Both HTTP and journal waits share a monotonic cutoff fixed from the original
+deadline at construction. Retries do not renew it. A refused or canceled capture
+leaves the same root and full local parent hold, with no partially published
+input. Read-only capture may retry within that cutoff. After the first complete
+capture, repeating it validates the original owner and keeps the exact first
+bytes, even if the thread has advanced. This is an as-of snapshot; a successful
+inspection is no later authorization or spending permit.
+
+`run()` borrows optional frozen data. `into_parts()` returns the same root and
+optional data; those data cannot reconstruct the owner or its private fence.
+Errors retain their actual typed cause while their Display/Debug omit work text.
+There is no clone, serde constructor, attach, start or refund operation here.
+The existing execution path still refuses version 2. Original Task/SDK/source
+handoff, Python validation, native input and explicit Worker selection remain
+separate implementation work.
+
+The focused real-service capture control passes with public enrollment, signed
+Node reconciliation, invitation acceptance, dispatched work and finite original
+admission. It checks blind withholding, contribution/revision lineage, frozen
+input after round advancement, changed command refusal, canceled HTTP/SQLite
+waits, newer sessions during HTTP and post-response SQLite, the original cutoff
+and genuine inspection denial. Attempts stay Prepared with their full holds and
+no dispatch or outgoing report. These results qualify capture custody only.
 
 ### Original command binding for task preparation
 

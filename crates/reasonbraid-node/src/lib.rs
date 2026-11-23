@@ -123,9 +123,10 @@ pub use journal::{
 pub use node::{
     ActiveGuestTask, ActiveHostTurn, DispatchedHostCall, EventDelivery, FinishingHostTurn,
     GuestFixtureAttachError, GuestFixtureAttachment, GuestFixturePhase, GuestTaskAttachment,
-    GuestTaskPhase, GuestTaskPrepareError, HostCallDispatchError, HostTurnFinishError,
-    HostTurnResolutionError, HostTurnStartError, HostTurnUncertaintyError, Node, NodeError,
-    NodeState, PendingHostCall, PreparedGuestTask, PreparedHostTurn, UncertainHostTurn,
+    GuestTaskContextError, GuestTaskContextPrepareError, GuestTaskPhase, GuestTaskPrepareError,
+    HostCallDispatchError, HostTurnFinishError, HostTurnResolutionError, HostTurnStartError,
+    HostTurnUncertaintyError, Node, NodeError, NodeState, PendingHostCall,
+    PreparedGuestContextTask, PreparedGuestTask, PreparedHostTurn, UncertainHostTurn,
 };
 pub use node::{ClosedMailboxOriginal, MailboxBeforeDispatchReason, MailboxCloseError};
 pub use node::{MailboxClaimError, MailboxClaimProgress};

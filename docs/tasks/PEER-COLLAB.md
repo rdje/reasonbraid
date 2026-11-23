@@ -44284,16 +44284,75 @@ silently promoted.
                 startup controls, book/source review/normal commit; only then
                 close confirmed P1 at its qualified scope.
           - ID: `PEER-COLLAB.4.4.9.18.3`
-            Status: `pending`
-            Priority: P2 after mailbox resume repair, before configured Task CLI
-              restart/full runtime qualification; keep deferred until that boundary.
-            Owner: repo-local engineering; related source candidate, not yet an
-              actual Task runtime failure. guest_task_config has the same fresh
-              enrollment requires_all guard, so inspect/reproduce its lifecycle
-              through normal entry and reuse guarded declaration matching where
-              appropriate. Do not infer Task restart qualification from mailbox.
+            Status: `active`
+            Priority: P1 confirmed real active-identity Task CLI reentry defect
+              in R1549; immediate bounded correction after reproduction commit,
+              before configured Task restart/full runtime qualification.
+            Owner: repo-local engineering. Actual configured CLI no-token exits2;
+              real fresh token200 then active-node401/exit1 before reconcile.
+              Existing valid Task declaration/private identity/journal/signed9
+              work independently. Mandatory fresh selection and correct duplicate
+              enrollment refusal compose into blocked noninteractive restart.
+              No completed Task execution/recovery claim from this reproduction.
             Acceptance: own bounded actual Task proof/repair if confirmed, no
               default/profile/authority widening, focused checks/book/normal commit.
+
+            Decomposition after R1548 clean commit9657a270/full normal27 gates0/
+              278s/wrapper331.942s/brief0/untracked/exact empty consumed: prior
+              R1060 fixtures issue replacement synthetic identities and cannot
+              qualify real-server active-identity reentry. Reproduce only that
+              startup boundary first; Task execution/Native recovery remain separate.
+            - ID: `PEER-COLLAB.4.4.9.18.3.1`
+              Status: `done` — R1549 real public enrollment/shipped CLI refusal
+              Owner: REASONBRAID-REPAIR-1549, sole writer/all unfinished work ours.
+              Goal: real public human/Role/token/enrollment with Task declaration,
+                coherent private identity and valid reconciled SQLite journal;
+                actual shipped Task CLI without token and with real fresh token.
+                Check actual exits/active-node refusal, original identity/journal/
+                lease/incarnation unchanged and fresh token unconsumed. No Task
+                execution/VM/provider or completed-cycle qualification claimed.
+              Scope: small server integration module and registration, existing
+                normal CLI/public APIs only; production behavior unchanged.
+              Initial reentry-e3pcxn3g run admitted11.252518GiB/floor6/pressure1.
+                Review before test execution found fixture omitted explicit
+                task-cli-startup host claim (CLI defaults dev-host); real server
+                validates token binding before active-node refusal. Stop only own
+                exact wrapper through SIGINT, consume child-2/outer1/full bank/
+                build0/1m16 and PG cleanup result. PG run-196vsxl7 stopped/retained,
+                cleanup_error None; no test executed, no qualification. Two narrow
+                native process selectors first refused missing match without any
+                signal; full-width exact Python wrapper match then signalled only
+                owned65191. Add matching host claim before focused rerun; no
+                production policy or test expectation weakened.
+              Corrected-host run reentry-quru5vel admits7.825897GiB/floor6/
+                pressure1; explicit binary build0/0.35s, selected compilation101
+                on two invented lifetime getters in this new test. Full actual
+                native101/outer1/bank/build/PG-result consumed; no test executed.
+                Real public getters are lifetime_ms (u64), and shipped declaration
+                nests turn limits/lifetime/request/response. Re-read actual
+                enrollment_facts, correct both getter names and nested metadata;
+                this is fixture repair only. PG run-5_ojkdna stopped/retained,
+                no cleanup error;56samples/max81.585375%/no RAM guard stop.
+              Acceptance: smallest exact real-service control under fresh RAM,
+                j1/thread1 owned PG, full native log/receipt/cleanup; own correction
+                if confirmed, correct book limits, normal COMMIT/brief0/clean.
+            - ID: `PEER-COLLAB.4.4.9.18.3.2`
+              Status: `pending`
+              Owner: repo-local engineering after R1549 normal commit/clean.
+              Goal: guarded explicit existing-identity Task resume, preserving old
+                fresh-token/default/conflict/platform/finite-budget and owning
+                Worker contracts. Reuse actual current declaration API; protect
+                original Task settings across reconciliation/network waits.
+              Before code: review shared protected DATA holder/configuration and
+                original Task Worker/public inbox contracts; decompose only if a
+                coherent correction exceeds one safe slice. No saved DATA owner,
+                automatic enrollment/revocation or unsupported-peer fallback.
+              Acceptance: actual shipped CLI current-identity reentry/new signed
+                lease and declared selection/source-wait refusals before Worker;
+                normal owning exit without Task/VM/provider when no work is
+                admitted. Meaningful original CLI controls/book/source review,
+                focused checks/normal commit. Completed-cycle Native/recovery,
+                real provider/full deployment/LAN remain separately qualified.
 
           - ID: `PEER-COLLAB.4.4.9.19`
             Status: `pending`
@@ -48239,7 +48298,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.9.18.3` | `pending` | R1548 closes bounded mailbox completed-cycle restart P1: explicit existing identity/current declaration/new signed9/real saved Empty, selected2 Native pass18.81s. After normal commit/full result/brief0/clean, inspect/reproduce separate configured Task CLI restart candidate before Task qualification; no Task defect inferred. |
+| 1 | `PEER-COLLAB.4.4.9.18.3.2` | `pending` | R1549 confirms real Task active-identity startup P1: no-token2/fresh-token200 then active-node401/exit1, original identity/journal/lease unchanged, selected1pass1.00s. Finish normal commit/full result/brief0/clean before explicit protected Task resume repair; no Native/completed-cycle inference. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -89901,3 +89960,16 @@ Then switch only HeldBytes to this owner, retain existing check/rewind/close/pub
 - Normal commit first attempt refuses exit1/231.301s/HEAD17315f4f, complete native receipt/log consumed. TASK-ACCEPTANCE requires the regression label first; correct that authored label without weakening the gate. ACTION-BOUNDARY and its self-test correctly detect three whole shared CLI bodies moved (Args, selection, main). This leaf owns their scoped re-review/update: resume conflicts with Task, Task branch/default/enrollment facts/original Worker/teardown are unchanged; original five Task startup controls pass within the fourteen. Update only those three exact source markers after reading the changed bodies and their diff; preserve facts/owner/loop markers and all negative controls. No Task restart/native/full qualification follows. Canonical actual action gate exits0; --self-test exits0 (20 audit cases, three real-file parses, two struct cases, five census negatives, generic/qualified count, 33 scope negatives and node capability mutation). Normal commit retry remains before next unit.
 
 - [x] **LOCKSTEP / DEFECT CLOSURE** — Parent18.2 and child2 close only bounded completed-cycle mailbox P1; parent18 stays active for separate Task source candidate18.3, which remains pending until this normal commit/full actual result/brief0/empty. Book supplies fresh versus resume commands, exact prerequisites/conflicts/current declaration/source checks, metadata versus actual-input scope, actual14/paired2 results and recovery/identity/local-writer/LAN limits. LIVE_STATUS reports selected resume closure and links the book, no leaf identifier. Guest587 exact staged reviewR1548 passes, original mailboxR1537 closures110/1034197 and53/395849 unchanged, no native/Python/helper/SDK/pin/manifest/profile/cap/API/frozen-envelope change. Cargo.lock/R1547 API source diff0; only scripts/check_action_boundary.sh changes three reviewed CLI markers, with its refusal controls retained and passing. Generated outputs ignored; required book/artifact/full staged review/normal commit/brief0/clean finish this unit before next. Old incidents/9.3/9.8/history/census19.1/19.2/parser20 stay deferred24; no fullCI/push.
+
+
+## Change record — PEER-COLLAB.4.4.9.18.3.1
+
+- Change record: 2026-11-23 | REASONBRAID-REPAIR-1549 | Reproduce the real configured Task CLI active-identity restart refusal
+- Behavior: Actual real public Task enrollment/private identity/valid journal reconciles; shipped configured Task CLI cannot reenter it. No-token startup exits2; genuinely fresh token200 then active-node401/exit1 before reconciliation. Confirmed P1 owned for immediate guarded resume correction.
+- Limits: Startup boundary with explicit public-API setup only; no Task execution, VM, provider or completed-cycle/Native recovery qualification. Production behavior unchanged; passing control proves refusal, not repair.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — R1549 after clean9657a270/R1548 all27 normal gates0/278s/wrapper331.942s/full native0/log/actual Git/brief0/untracked/exact empty. Read actual Task config/Args/from_args/enrollment_facts/main/identity and prior CLI/restart fixtures/book. Existing R1060 repeats synthetic enrollment with replacement certificates and proves client replay only. Real server validates fresh token binding then correctly refuses an active certificate; mandatory Task enrollment runs before existing identity/journal reconciliation. Reproduce exact composition through actual shipped entry, no replacement/revocation/policy change.
+- [x] **ADDRESSED / FOCUSED CHECK** — Reproduction only: canonical cargo fmt --all -- --check0. Explicit cargo build --release --locked -j1 -p reasonbraid-node --bin rb-node0/0.38s. Exact cargo test --release --locked -j1 -p reasonbraid-server --test node_channel -- --ignored --exact task_cli_startup::configured_task_cli_cannot_reenter_real_active_identity --nocapture --test-threads=1 exits0:1passed/0failed/0ignored/72filtered/1.00s/build1m02s. Full target/task-cli-reentry-r1549/reentry-2t0s0ny5 bank/native0/outer0/build/PG-result and both complete actual CLI logs consumed. Fresh14.307037GiB/floor6/pressure1/j1/thread1/68samples/max49.122365%/no guard stop. Public PG run-gf2uby6q stopped/removed/path absence independently verified; three executed source hashes unchanged; quiet window released. Earlier stopped/compiler-only fixture attempts recorded under this leaf, never qualification.
+- [x] **NO REGRESSION** — Real public human/Role/token enrollment with actual configured Task metadata and coherent private cert/key creates one incarnation; public Node opens/reconciles valid journal. No-token exits2 before data/network; matching real fresh token is issued200, then actual CLI exits1 on active-node401 before reconcile/Worker. Exact certificate/key/main SQLite bytes/whole current lease unchanged, no pending attempt/event/operation or referenced runtime/provider/certificate path. One enrolled audit/cert/active cert/incarnation, one refused audit, fresh token unused. Both child statuses and full logs consumed; forced-kill timeout would fail. git diff --exit-code -- crates/reasonbraid-node/src scripts Cargo.lock .doctrine/source_reviews.toml0; production/ABI/SDK/pins/profiles/caps unchanged. Native handoff census0 before closing.
+- [x] **LOCKSTEP / DEFECT OWNERSHIP** — Parent18.3 now confirmed P1 active; child1 done, immediate correction child2 pending only after this normal commit/full actual result/brief0/empty. Adapter book and LIVE_STATUS disclose real active-identity failure and distinguish old synthetic replacement-certificate replay from real restart. Child2 owns explicit protected-settings/current-declaration/current-identity Task resume with original guards and normal owning exit; review/decompose before code. Completed-cycle Task Native/full recovery/real providers/LAN remain separate. Required book view/artifact/staged review/normal COMMIT finish this unit; generated output ignored, other deferred scopes remain deferred24, no fullCI/push.

@@ -1424,6 +1424,32 @@ when the node is already enrolled, and stop the previous node process first.
 See [node enrollment](node-channel.md). Keep the same journal when recovering:
 fresh enrollment does not authorize another execution of uncertain work.
 
+**Current Task restart limitation:** a focused real-server control confirms
+that the configured Task CLI cannot reuse an already active identity. Public
+enrollment sets up the Task declaration, coherent private certificate/key and a
+valid reconciled journal. The shipped binary exits with status 2 without enrollment
+arguments. A fresh token is issued with HTTP 200, but the second CLI exits with
+status 1 on the server's correct HTTP 401 active-node refusal, before reconciliation
+or Worker startup. The
+original certificate/key, main journal bytes and lease remain unchanged; pending
+work remains empty, the fresh token stays unused, and there is still one enrolled
+certificate/incarnation. This is a confirmed startup composition defect owned
+for immediate correction, with no automatic identity replacement workaround.
+
+The selected control passed (1 test, 0 failures) in 1.00 s. It executes no Task, VM or provider and
+does not qualify completed-cycle Task recovery. The older same-journal checks
+below use a synthetic peer with replacement certificates; they do not establish
+this real active-identity startup behavior. Build the shipped binary, then run
+the selected control within the owned PostgreSQL test environment:
+
+```bash
+python3 -B scripts/project_env.py cargo build --release --locked -j1 -p reasonbraid-node --bin rb-node
+python3 -B scripts/project_env.py cargo test --release --locked -j1 -p reasonbraid-server --test node_channel -- --ignored --exact task_cli_startup::configured_task_cli_cannot_reenter_real_active_identity --nocapture --test-threads=1
+```
+
+The explicit binary build is required because this server-package test cannot
+obtain another package's executable from Cargo's test-binary environment.
+
 After preparing the protected configuration and its matching fixed task runtime,
 artifacts and synthetic TLS fixture, run from the repository root:
 

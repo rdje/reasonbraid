@@ -46,6 +46,9 @@ mod handshake_protocol;
 #[path = "support/startup_declaration.rs"]
 mod startup_declaration;
 
+#[path = "support/task_cli_startup.rs"]
+mod task_cli_startup;
+
 use std::net::SocketAddr;
 use std::sync::{Arc, OnceLock};
 

@@ -41,6 +41,7 @@ pub use node::{MailboxHostOperatorSourcesPhase, PreparedMailboxHostOperatorSourc
 pub use node::{MailboxWorkerController, MailboxWorkerProgress};
 mod channel;
 pub use channel::{StartupDeclaration, StartupDeclarationCheck, StartupDeclarationError};
+pub use channel::{ThreadContext, ThreadContextError, ThreadContextEvent};
 mod configuration_file;
 mod configuration_path;
 mod guest_adapter;

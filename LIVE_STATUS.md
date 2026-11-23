@@ -76,7 +76,9 @@ session and explicit inspection authority. Real-service permission, foreign-scop
 blind/reveal and challenge/revision-lineage controls pass, with independent row
 and byte refusal controls and the original blind timeline control. SQL suppresses
 event data before transfer when acquisition limits fail; no partial history is
-silently served. The typed Node client and automatic worker input remain pending.
+silently served. The typed Node client now passes selected actual-service scope/page/response
+refusals, original-session replacement after a held reply and configured timeout;
+automatic worker input remains pending.
 This does not qualify autonomous LAN or live-provider coordination. See the
 [context contract](docs/book/src/node-channel.md#reading-bounded-thread-context).
 

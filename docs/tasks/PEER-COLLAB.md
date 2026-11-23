@@ -48242,7 +48242,7 @@ silently promoted.
           owned PG job/fresh RAM/full log/native receipt/cleanup. Book states
           context delivery remains pending; normal COMMIT/brief0/clean before next.
       - ID: `PEER-COLLAB.4.5.2`
-        Status: `active`
+        Status: `done` — bounded API/client implemented with focused checks
         Goal: define/implement the bounded authorized context view and compatible
           transport from actual reader/Node/signing/version contracts; include the
           challenged contribution only when visible to the actual reader.
@@ -48266,10 +48266,23 @@ silently promoted.
             refusal; original timeline blind control remains selected. No adapter
             delivery claim; next child owns node client,3 actual worker input.
         - ID: `PEER-COLLAB.4.5.2.2`
-          Status: `pending`
+          Status: `done` — R1553 actual client+original API controls pass
           Goal: bounded typed Node client for version1 context, configured origin,
             actual current signed9 token/epoch capture and final same-session check;
             strict scope/version/size/deadline validation and refusal controls.
+          Owner: REASONBRAID-REPAIR-1553 after cleane0a8fcea291c5e940044dc08ad89dc8359180990;
+            R1552 normal27 gates0/415s/wrapper482.074509s/full native0/log/actual
+            Git/brief0/untracked/exact empty consumed. Sole writer/all work ours.
+          Scope: independent strict context DTO/data getters and current signed9
+            NodeChannel method, explicit expected home tenant/Role/thread, configured
+            plain origin/direct no-proxy/no-redirect client, bounded2048/32768 bytes,
+            min(configured request,15s) overall deadline, same original token/epoch
+            check after waits. Validate complete bounded ordered event page/cursor.
+          Acceptance: actual public-enrollment/server positive, HTTP refusals,
+            wrong-scope/shape/size/media/lineage response negatives, actual newer
+            signed handshake while genuine response held, deadline and signed8
+            refusal. Reuse existing original API control as focused regression.
+            No runtime/profile/SDK/ordinary8/9/default grant/worker delivery change.
       - ID: `PEER-COLLAB.4.5.3`
         Status: `pending`
         Goal: carry the authorized bounded data to the actual adapter/Task path
@@ -48385,7 +48398,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.5.2.2` | `pending` | R1552 bounded authorized context API and original blind controls pass; finish normal COMMIT/full result/brief0/clean, then implement strict bounded current-session Node client.3 actual worker delivery and4 completion qualification remain separate; deferred scopes stay deferred. |
+| 1 | `PEER-COLLAB.4.5.3` | `pending` | R1553 bounded Node client and original API controls pass; finish required source-premise review/book/normal COMMIT/full result/brief0/clean, then scope/decompose actual worker context delivery before code.4 completion and deferred scopes remain separate. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -90111,3 +90124,22 @@ Then switch only HeldBytes to this owner, retain existing check/rewind/close/pub
 - Final focused result: `cargo fmt --all -- --check`0. Exact selected cargo command above exits0/build4m35s; node_channel selected1passed/0failed/0ignored/74filtered/1.71s and original profiles blind control1passed/0failed/0ignored/187filtered/0.34s. Full target/thread-context-r1552/http-5cquy_0r bank/native0/outer0/PG-result consumed. Fresh11.861176GiB/floor8/pressure1/j1/thread1/279 samples/max85.778745%/original rising90 guard/no stop. Seven executed source hashes independently unchanged. PG run-lr6dzcb7 stopped/removed/path independently absent, primary/cleanup None; native handoff0/no project-owned jobs. Quiet window released. This supersedes the preceding in-flight/RAM-wait state, preserves both earlier failed fixture attempts, and does not imply deferred full verification.
 
 - Commit preparation: canonical build_book_pages exits0/52.255656s and806 records; book-final.log/native receipt/full result consumed. Authored nodes surface verdict reviewed at16 literal routes, with the already-deferred constant-path census limitation retained. Required complete-index artifact/staged review/normal hooks remain active.
+
+
+## Change record — PEER-COLLAB.4.5.2.2
+
+- Change record: 2026-11-23 | REASONBRAID-REPAIR-1553 | Read bounded thread context through the actual Node session
+- Behavior: NodeChannel read_thread_context checks expected home tenant/Role/thread, strict bounded page/event metadata, configured origin/byte/deadline limits and original signed9 pair after all response waits; returned participant data/debug diagnostics grant no runtime authority.
+- Limits: Implemented with focused actual client+original API controls passing; full feature qualification remains separate. No Worker selection, adapter input, ordinary8/9/SDK/profile/default grant or live-provider/LAN qualification change.3 owns automatic delivery,4 feature completion.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — R1553 after cleane0a8fcea/R1552 normal27 gates0/415s/wrapper482.074509s/full native0/log/brief0/untracked/exact empty consumed. Bounded server API exists but Node has no strict consumer. Read actual startup-declaration/direct mailbox transport/lease capture, server request/page/shared visibility/auth, core typed IDs, ReplayCommand and Task intent contracts/book. Independent version1 data client leaves ordinary8/9/WorkItem/SDK/runtime/host admission ownership unchanged.
+- [x] **ADDRESSED / FOCUSED CHECK** — Canonical cargo fmt --all -- --check0. Exact `cargo test --release --locked -j1 -p reasonbraid-server --test node_channel -- --exact thread_context::client::bounded_client_checks_actual_scope_response_and_original_session_after_waits thread_context::signed_context_requires_inspection_and_preserves_visibility_and_bounds --nocapture --test-threads=1` exits0/build1m59s, selected2passed/0failed/0ignored/74filtered/4.31s. Full target/thread-context-r1553/http-zfic_fr6 bank/native0/outer0/PG-result consumed; eight source hashes independently unchanged. Fresh15.279083GiB/floor8/pressure1/j1/thread1/128 samples/max45.482000%/original rising90 guard/no stop. PG run-j91b4dw3 stopped/removed/path independently absent, primary/cleanup None; native handoff0/no owned jobs, quiet build no longer needed.
+- [x] **NO REGRESSION** — Actual selected controls pass: original API scope/blind/lineage/row+byte caps plus strict typed positive, non-authenticated/bad origin/actual403+404, expected-scope mismatch, seventeen labeled genuine-response faults, actual newer handshake while original valid response held, configured deadline while genuine response held, signed8 refusal and fresh9 read. No fabricated response is counted as service authorization.
+- [x] **LOCKSTEP** — Node-channel book describes method/data/getters/bounds/refusals/as-of scope and preserve automatic worker delivery pending; LIVE_STATUS now records bounded client qualification and keeps worker/LAN pending. Parent2 and2.2 implemented/done with focused checks,3 pending only after current normal COMMIT/full result/brief0/clean;4 owns feature-completion verification. Deferred24 scopes stay deferred; ignored same-volume outputs and no cross-repository writes.
+
+- Required source-boundary integration: the existing guest source premise includes all Node Rust sources. Reviewed the new data-only client, existing direct transport/captured Lease use and root reexports against unchanged Worker/Task/CLI/SDK/native/Python/profile paths; advance only guest_action authored review toR1553, preserving both mailbox R1537 source profiles/caps and all action review markers. Run the mandatory current source check against the complete staged input before commit. This is directly required commit integrity, not reopening deferred runtime/census maintenance.
+
+- Commit preparation: canonical build_book_pages exits0/74.693335s and807 records; complete book-final.log/native receipt consumed. Source-premise/artifact/full staged diff/normal hooks remain required before the next slice.
+
+- Required staged source check: canonical check_guest_action_premises exits0 with588 source inputs at authored review R1553. This is a static drift check only; actual protected action-profile selection/runtime qualification remains separate, with both mailbox R1537 reviews and action markers unchanged.

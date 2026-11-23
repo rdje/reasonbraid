@@ -32,6 +32,7 @@ use crate::identity::decode_identity_hex as from_hex;
 
 mod mailbox;
 mod startup_declaration;
+mod thread_context;
 pub(crate) use mailbox::MailboxLeasePin;
 pub use mailbox::{
     MailboxExchangeError, MailboxOriginalReceive, PreparedMailboxExchange, PreparedMailboxRequest,
@@ -39,6 +40,7 @@ pub use mailbox::{
 pub use startup_declaration::{
     StartupDeclaration, StartupDeclarationCheck, StartupDeclarationError,
 };
+pub use thread_context::{ThreadContext, ThreadContextError, ThreadContextEvent};
 
 /// The node channel's wire protocol version this node speaks. A server serves its
 /// own version and the one before it (ADR-036), so this node is served by a server

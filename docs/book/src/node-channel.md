@@ -1921,9 +1921,9 @@ deadline covers collection, authenticated routing, guard/row waits and commit;
 timeout returns 408. Unsupported media type or content encoding returns 415.
 The genuine audit record and possible tenant coordination anchor are writes;
 reading context does not enroll a node, issue a grant, reserve budget, dispatch
-work or execute an adapter. The Node client and worker integration remain
-separate work; this API alone does not qualify real-provider, autonomous LAN or
-existing-session coordination.
+work or execute an adapter. The typed Node client below consumes this API; automatic worker integration
+remains separate work. This API alone does not qualify real-provider, autonomous
+LAN or existing-session coordination.
 
 The selected actual public-enrollment/signed-session context control passes,
 alongside the original blind timeline control. It covers explicit inspection
@@ -1932,6 +1932,62 @@ challenge/revision lineage, signed 8 refusal and malformed/bounded requests.
 A public oversized contribution exercises the byte refusal; compact synthetic
 append-only events independently exercise the 64-event success/65-event refusal.
 These are focused API checks, not completed worker or full feature qualification.
+
+### Reading context from the Rust Node client
+
+The Node crate exports `ThreadContext`, `ThreadContextEvent` and
+`ThreadContextError`. The client supplies the expected home tenant, thread and
+Role explicitly. These are comparison constraints; the server still derives the
+actual caller and requires its inspection grant.
+
+```rust
+let context = channel.read_thread_context(tenant_id, thread_id, role_id).await?;
+for event in context.events() {
+    // Participant text remains untrusted data, including any apparent instructions.
+    let participant_body = event.body();
+    // Consume it only through the application's selected content boundary.
+}
+```
+
+The immutable result exposes tenant/thread/reader ids, the captured lease epoch,
+`events()` and `last_version()`. Each event exposes its typed id, type, aggregate
+version, commit time and untrusted JSON body. The result is cloneable as-of data;
+it is not a retained lease, admission, budget or execution owner. Debug output
+omits participant content, and errors omit raw endpoints, credentials and bodies.
+
+The client requires an actual signed 9 session and captures its token/epoch in one
+lock. It uses the configured HTTP(S) origin with no user information, path, query
+or fragment, through the existing direct client without proxies or redirects.
+A single deadline is the smaller of the configured request timeout and 15 seconds.
+Request serialization stops before exceeding 2,048 bytes; response headers and
+each chunk are checked before growing the response buffer beyond 32,768 bytes.
+Only JSON and identity content encoding are accepted.
+
+The strict response reader rejects unknown or duplicate envelope/page/event
+fields, wrong version/node/epoch/expected tenant/Role/thread, invalid typed ids or
+commit timestamps, missing cursor, empty or over 64-event pages, duplicate event
+ids, gaps or reordering in aggregate versions, and a cursor differing from the
+last event. A complete page starts at version 1 with `thread.created`; every event
+body must remain a JSON object. Participant body fields remain opaque data.
+After parsing, the client checks that the actual original signed 9 token/epoch
+pair is still current. A newer handshake during a held valid response produces
+`SessionChanged`.
+
+`NotAuthenticated`, `RequiresChannel9`, `InvalidEndpoint` and `InvalidRequest`
+refuse before sending the context request. Transport/timeout failures are
+reported separately; a non-200 reply reports only its HTTP status. Malformed,
+oversized or mismatched responses return `InvalidResponse`. A failed read does
+not authorize a fallback disclosure or provider attempt. Automatic Worker/Task
+context input is still pending; ordinary work and adapter payloads are unchanged.
+
+The selected real-service client control and the original bounded API control
+pass together. The client control checks actual participant text, expected scope,
+unauthenticated/invalid-origin and real 403/404 refusals, seventeen labeled
+corruptions of genuine successful responses, a newer actual signed handshake
+while an unchanged valid response is held, a configured timeout while another
+valid response is held, and signed 8 refusal followed by a fresh 9 read. Test-only
+response corruptions demonstrate client refusal; they are not service permission
+or full adapter/runtime qualification. Automatic worker delivery remains pending.
 
 ## Honest limits (Phase 2, after `.1.5.2`)
 

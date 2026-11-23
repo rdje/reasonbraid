@@ -2,6 +2,9 @@
 use super::*;
 use reasonbraid_node::NodeChannel;
 
+#[path = "thread_context/client.rs"]
+mod client;
+
 async fn enroll(client: &reqwest::Client, server: &TestServer, body: Value) -> Value {
     let response = client
         .post(format!("{}/v1/enrollments", server.base_url()))
@@ -48,6 +51,18 @@ async fn signed(
     actions: Value,
     channel_version: u32,
 ) -> Value {
+    signed_channel(client, server, owner, actions, channel_version)
+        .await
+        .1
+}
+
+async fn signed_channel(
+    client: &reqwest::Client,
+    server: &TestServer,
+    owner: &Value,
+    actions: Value,
+    channel_version: u32,
+) -> (NodeChannel, Value) {
     let role = enroll(
         client,
         server,
@@ -96,8 +111,11 @@ async fn signed(
         })
         .await
         .unwrap();
-    json!({"version":1,"channel_version":9,"node_id":node,
-        "fencing_token":signed.fencing_token,"lease_epoch":signed.lease_epoch})
+    (
+        channel,
+        json!({"version":1,"channel_version":9,"node_id":node,
+        "fencing_token":signed.fencing_token,"lease_epoch":signed.lease_epoch}),
+    )
 }
 
 async fn read(client: &reqwest::Client, server: &TestServer, body: &Value) -> (u16, Value) {

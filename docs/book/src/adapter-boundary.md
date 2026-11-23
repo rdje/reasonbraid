@@ -1883,8 +1883,8 @@ version-2 **data** envelope from core work and the typed Node
 [visible context](node-channel.md#reading-context-from-the-rust-node-client).
 It opens no file or runtime and supplies no original work, context-origin,
 inspection, admission or provider permission. The existing `GuestTaskRun` and
-Python Task input/Worker path continue to reject version 2. Original capture
-custody is described below; execution binding and automatic delivery remain pending.
+Python Task input/Worker path continue to reject version 2. Original capture and
+start custody are described below; SDK/source binding and automatic delivery remain pending.
 
 ```rust
 let context = channel.read_thread_context(tenant_id, thread_id, role_id).await?;
@@ -1948,7 +1948,7 @@ deadline returns that same root through the error's `into_parts()` method.
 let mut task = original_preparation.prepare_context_task()?;
 task.capture_context().await?;
 let input = task.run().expect("complete capture").encoded_payload();
-// Inspect bounded DATA here; this owner exposes no execution operation.
+// Inspect bounded DATA here; capture starts no guest or provider.
 task.check_original().await?;
 ```
 
@@ -1971,10 +1971,10 @@ inspection is no later authorization or spending permit.
 `run()` borrows optional frozen data. `into_parts()` returns the same root and
 optional data; those data cannot reconstruct the owner or its private fence.
 Errors retain their actual typed cause while their Display/Debug omit work text.
-There is no clone, serde constructor, attach, start or refund operation here.
-The existing execution path still refuses version 2. Original Task/SDK/source
-handoff, Python validation, native input and explicit Worker selection remain
-separate implementation work.
+There is no clone, serde constructor or refund operation. Explicit attachment
+and outer start preserve this custody as described next. The existing SDK and
+guest execution path still refuse version 2. SDK/source handoff, Python
+validation, native input and explicit Worker selection remain separate work.
 
 The focused real-service capture control passes with public enrollment, signed
 Node reconciliation, invitation acceptance, dispatched work and finite original
@@ -1983,6 +1983,55 @@ input after round advancement, changed command refusal, canceled HTTP/SQLite
 waits, newer sessions during HTTP and post-response SQLite, the original cutoff
 and genuine inspection denial. Attempts stay Prepared with their full holds and
 no dispatch or outgoing report. These results qualify capture custody only.
+
+### Once-only context task start
+
+`PreparedGuestContextTask::attach()` consumes the actual captured owner and
+returns a distinct `GuestContextTaskAttachment`. No request JSON or copied
+`GuestTaskContextRun` can construct it. Missing capture, a changed signed pair
+or an expired cutoff refuses attachment and returns the same owner through
+the error's `into_parts()` method. This synchronous check is no later permission.
+
+```rust
+let mut captured = original_preparation.prepare_context_task()?;
+captured.capture_context().await?;
+let mut attachment = captured.attach()?;
+let phase = attachment.begin().await;
+// Active means the original outer Dispatch committed, not model execution.
+```
+
+Keep the attachment outside its borrowed `begin()` future. It claims start and
+the first elapsed clock before awaiting. Fresh original command comparison,
+admission and outer Dispatch share the existing journal transaction; private
+session and original cutoff checks surround waits. The capture's cutoff is
+retained through attachment and active ownership, without renewal at start.
+The [same phase meanings](#once-only-original-task-start) apply. Repeated begin
+returns the retained phase; repairing inputs cannot erase a first failure or
+restart a canceled `Starting` operation. Cancellation invents no storage result.
+
+`start_error()` retains the actual first typed cause, and `start_elapsed()` is
+observation only. A timeout or failed check after a commit does not establish
+that Dispatch never happened. The original root and full local hold remain;
+`StartFailed` is no unused-work, settlement or refund proof.
+
+`into_active()` transfers only an actual `ActiveGuestContextTask`, or returns
+the whole attachment on refusal. The active owner keeps the original turn,
+frozen input, private signed-pair fence and original cutoff together. Borrowed
+`check_original()` rechecks current exact work and fresh active admission with
+pair/cut checks before and after waits. Cancellation retains that owner.
+`into_turn()` returns the same turn for the trusted host lifecycle; it discards
+typed context origin and confers no goal or refund proof. Generic guest routing
+continues to refuse a turn retaining an original task command.
+
+These types expose no source/control-pair/SDK conversion and open no guest or
+provider. The legacy `GuestTaskRun` parser and existing SDK path still reject
+version 2. Actual source/SDK handoff and input delivery remain pending.
+
+The selected real-service start control passes missing-capture owner return,
+fresh once-only Dispatch, changed command and retained first failure after repair,
+newer session, canceled start without retry and original cutoff during SQLite
+wait. Active checks preserve exact bytes/holds through changed work, canceled
+inspection and newer session refusal. No source/provider/report is produced.
 
 ### Original command binding for task preparation
 

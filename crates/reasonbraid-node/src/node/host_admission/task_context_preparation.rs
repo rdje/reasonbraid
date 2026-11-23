@@ -10,9 +10,13 @@ use reasonbraid_core::{AgentRoleId, EventId, TenantId, ThreadId, WorkItem, WorkK
 use std::io;
 use tokio::time::Instant;
 
+mod start;
+pub use start::{ActiveGuestContextTask, GuestContextTaskAttachError, GuestContextTaskAttachment};
+
 /// Actual causes remain available without displaying credentials or work text.
 pub enum GuestTaskContextError {
     InvalidIntent,
+    NotCaptured,
     Deadline,
     Admission(HostBudgetError),
     Context(ThreadContextError),
@@ -27,6 +31,7 @@ impl std::fmt::Display for GuestTaskContextError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(match self {
             Self::InvalidIntent => "original context task intent refused",
+            Self::NotCaptured => "original context task capture required",
             Self::Deadline => "original context task cutoff reached",
             Self::Admission(_) => "original context task admission refused",
             Self::Context(_) => "original context task read refused",
@@ -72,8 +77,8 @@ struct Captured {
 }
 
 /// Non-cloneable original custody outside all borrowed, cancelable waits.
-/// A completed capture freezes the first input. This owner exposes no start,
-/// attach, provider, refund or serialization operation.
+/// A completed capture freezes the first input. Only explicit original
+/// attachment can hand it to once-only start; no provider/refund/serialization.
 #[must_use = "retain original context task/root custody until explicit handoff"]
 pub struct PreparedGuestContextTask {
     prepared: PreparedHostTurn,

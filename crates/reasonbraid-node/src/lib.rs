@@ -121,7 +121,8 @@ pub use journal::{
     MAILBOX_JOURNAL_CHANNEL_VERSION,
 };
 pub use node::{
-    ActiveGuestTask, ActiveHostTurn, DispatchedHostCall, EventDelivery, FinishingHostTurn,
+    ActiveGuestContextTask, ActiveGuestTask, ActiveHostTurn, DispatchedHostCall, EventDelivery,
+    FinishingHostTurn, GuestContextTaskAttachError, GuestContextTaskAttachment,
     GuestFixtureAttachError, GuestFixtureAttachment, GuestFixturePhase, GuestTaskAttachment,
     GuestTaskContextError, GuestTaskContextPrepareError, GuestTaskPhase, GuestTaskPrepareError,
     HostCallDispatchError, HostTurnFinishError, HostTurnResolutionError, HostTurnStartError,

@@ -142,12 +142,13 @@ impl From<MailboxReportDeliveryError> for NodeError {
 mod host_admission;
 mod mailbox;
 pub use host_admission::{
-    ActiveGuestTask, ActiveHostTurn, DispatchedHostCall, FinishingHostTurn,
-    GuestFixtureAttachError, GuestFixtureAttachment, GuestFixturePhase, GuestTaskAttachment,
-    GuestTaskContextError, GuestTaskContextPrepareError, GuestTaskPhase, GuestTaskPrepareError,
-    HostCallDispatchError, HostTurnFinishError, HostTurnResolutionError, HostTurnStartError,
-    HostTurnUncertaintyError, PendingHostCall, PreparedGuestContextTask, PreparedGuestTask,
-    PreparedHostTurn, UncertainHostTurn,
+    ActiveGuestContextTask, ActiveGuestTask, ActiveHostTurn, DispatchedHostCall, FinishingHostTurn,
+    GuestContextTaskAttachError, GuestContextTaskAttachment, GuestFixtureAttachError,
+    GuestFixtureAttachment, GuestFixturePhase, GuestTaskAttachment, GuestTaskContextError,
+    GuestTaskContextPrepareError, GuestTaskPhase, GuestTaskPrepareError, HostCallDispatchError,
+    HostTurnFinishError, HostTurnResolutionError, HostTurnStartError, HostTurnUncertaintyError,
+    PendingHostCall, PreparedGuestContextTask, PreparedGuestTask, PreparedHostTurn,
+    UncertainHostTurn,
 };
 #[cfg(unix)]
 pub use host_admission::{

@@ -15,6 +15,9 @@ use std::{
     time::Duration,
 };
 
+#[path = "task_capture/start.rs"]
+mod start;
+
 #[derive(Default)]
 struct Gate {
     hold: AtomicBool,

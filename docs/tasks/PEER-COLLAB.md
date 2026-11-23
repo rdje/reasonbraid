@@ -48344,11 +48344,35 @@ silently promoted.
               inspection denial and original-cut refusal with same prepared root,
               holds and no dispatch/child/report. Keep v1/runtime v2 refusal intact.
           - ID: `PEER-COLLAB.4.5.3.2.2`
-            Status: `pending`
+            Status: `active`
             Goal: hand the actual prepared context owner through fresh original
               Task start and SDK/source custody. Do not admit v2 from RunRequest
               JSON or DATA equality; preserve captured work/input/origin and all
               current admission/budget/cut/once/join guarantees and v1 contracts.
+            - ID: `PEER-COLLAB.4.5.3.2.2.1`
+              Status: `done`
+              Owner: REASONBRAID-REPAIR-1556 after clean c8efd724cdb9d00298630bb3059c7e33a27bbf49;
+                R1555 normal27 gates0/305s/wrapper370.576331s/full native0/log/actual
+                Git/brief0/untracked/exact empty consumed before activation.
+              Goal: consume only the actual captured context owner into a separate
+                once-only attachment/active owner. Preserve private pair/frozen
+                input/original cutoff through fresh exact-command Dispatch and
+                active inspection; cancellation retains original root/first clock.
+              Scope: additive original context start types; legacy Task/SDK/data
+                parsing stays unchanged, no v2 from serialized RunRequest/DATA.
+                No source/SDK/native/provider or Worker route in this child.
+              Acceptance: actual public Node assignments/capture then start,
+                missing capture/changed payload/newer pair/cut/canceled SQL and
+                repeated begin controls; same scope/input/full holds/actual phase,
+                no source/child/report or fabricated settlement. Normal commit
+                before SDK/source child2; full feature qualification stays4.
+            - ID: `PEER-COLLAB.4.5.3.2.2.2`
+              Status: `pending`
+              Goal: carry actual context start/origin through fixed SDK/source
+                custody and exact original input association, retaining v1 and
+                current once/join/cut/admission controls before Python/native2.3.
+              Preserve failed/canceled start uncertainty; never infer unused work
+                from StartFailed or replace the original root/first cause.
           - ID: `PEER-COLLAB.4.5.3.2.3`
             Status: `pending`
             Goal: closed Python v2 input validation/transport and fixed native/SDK
@@ -48476,7 +48500,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.5.3.2.2` | `pending` | Original context capture R1555 implemented/focused-check passing; next original Task start/SDK/source custody only after normal COMMIT/brief0/untracked/exact empty. Python/native/Worker and full completion remain later. |
+| 1 | `PEER-COLLAB.4.5.3.2.2.2` | `pending` | R1556 original context attachment/start/active custody passes focused real Node control; next fixed SDK/source custody after normal COMMIT/brief0/untracked/exact empty. Python/native/Worker/completion remain later. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -90266,3 +90290,27 @@ Then switch only HeldBytes to this owner, retain existing check/rewind/close/pub
 - Commit preparation: canonical build_book_pages exits0/48.766053s/809 records; complete book-final.log/native receipt consumed. Staged source/artifact/full diff and normal hooks remain mandatory before child2.2.
 
 - Required staged source check exits0:590 inputs at authored R1555, static drift only. Complete-index generated-artifact check0 (forced additions included), full intended staged diff reviewed, whitespace/index equality0. Both mailbox R1537 profiles/caps and exact action DATA pin remain unchanged; no renewed runtime qualification. Normal COMMIT/full log/native result/brief0/clean remain before next unit.
+
+## Change record — PEER-COLLAB.4.5.3.2.2.1
+
+- Change record: 2026-11-23 | REASONBRAID-REPAIR-1556 | Retain original context custody through once-only start
+- Behavior: Add separate captured-context attachment and active owner. Only actual completed capture can attach; retain same root/frozen input/private signed pair/original cutoff through fresh exact-command Dispatch and active checks. Claim once/first clock before awaits; cancellation/refusal retains actual custody and first cause.
+- Limits: Original outer Dispatch marker only, no source/control-pair/SDK/guest/provider/report or terminal/refund route. Legacy Task/SDK/Worker/Python still refuses v2. SDK/source child2, Python/native2.3, opt-in Worker3.3, selected actual boundary3.4 and completion4 remain pending. No full/Native/LAN/live-provider qualification.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — After clean c8efd724cdb9d00298630bb3059c7e33a27bbf49/R1555 normal27 gates0/305s/wrapper370.576331s/full log/native/actual Git/brief0/untracked/exact empty. R1555 capture alone provides no fresh start. Read original legacy attachment/TaskOrigin/SDK/source/data/public contracts, actual journal start/active checks and book. Preserve existing v1 public run contracts and reject serialized DATA as custody: separate types consume the actual capture owner instead of widening legacy parsing. Future execution conversion stays child2.
+- [x] **ADDRESSED / FOCUSED CHECK** — cargo fmt --all -- --check has exit code 0. Exact `cargo test --release --locked -j1 -p reasonbraid-server --test node_channel -- --exact thread_context::task_capture::start::original_context_start_keeps_once_cut_session_input_and_real_dispatch_custody --nocapture --test-threads=1` has exit code 0; release build2m25s,1passed/0failed/0ignored/78filtered/3.95s. Complete target/thread-context-r1556/http-6eudmesx bank/native0/outer0/PG-result consumed; all14 recorded executed source hashes independently unchanged. Fresh11.484512GiB/floor8/pressure1/j1/thread1/152 samples/max57.243474% used/no stop. Owned PG run-6mc366z0 stopped/removed/path absent, primary/cleanup None; quiet window released.
+- [x] **NO REGRESSION** — Real public enrollment/Node/invitation/accepted dispatch/finite root/capture precede each case. Missing capture returns same owner then captures/starts; positive commits exactly one outer Dispatch and retains original scope/input/parent/first clock through repeated begin and actual active transfer. Changed command before start and repaired command retain first error; changed actual signed pair refuses. Canceled SQL begin keeps Starting/no invented error/no retry; original cutoff bounds SQL wait and retains Deadline/root. Failed/unresolved active transfer returns whole attachment. Active checks detect changed payload, repeat after exact repair, retain owner after canceled SQL, and refuse newer pair; input/holds unchanged/no outgoing event/finalization. Existing GuestTaskRun still rejects v2. No live source/provider/body or settlement proof is claimed.
+- [x] **LOCKSTEP / NEXT** — Book documents captured attach/missing/root-return, once phases/cut/first clock, fresh Dispatch, post-commit failure conservatism, actual active origin and pending source/SDK/Python/Worker. LIVE_STATUS adds focused original start fact without broad qualification. Review new start module/capture API/errors/reexports and unchanged legacy paths; advance only guest_action toR1556, retain both mailbox R1537 closures/caps/all action pins. Normal source/book/artifact/full staged diff/COMMIT/native log/brief0/untracked/exact empty before child2. Same-volume ignored outputs; other repos read-only/submodules opaque; deferred24/full CI/push untouched.
+
+- Native process census exits0/handoff OK after actual PG removal and runtime result consumption; no remaining test job. Current source/book/normal commit workflow remains within this completed unit before next child.
+
+- Commit preparation: canonical build_book_pages exits0/49.041195s/810 records; complete book-final.log/native receipt consumed. SDK/source follow-up explicitly preserves failed/canceled start uncertainty; no StartFailed-to-unused inference. Required current staged source/artifact/full diff and normal hooks remain before next child.
+
+- Staged-review defect owned before correction: R1556 root lib reexports were inserted into the first pub use node block, which is cfg(unix), although these start types and their original capture API are platform independent. Move the three names beside unconditional Task types, keeping native/mac source APIs identical and avoiding missing named imports elsewhere. Initial runtime control/source check passed but did not detect this export placement. Repeat the same selected control on final sources and refresh current staged review; no non-Unix runtime qualification is implied.
+
+- Final export correction verified: three new root names now join unconditional Task reexports; legacy/runtime paths unchanged. Same selected control has exit code 0 on final sources: build2m12s,1passed/0failed/0ignored/78filtered/4.04s. Full http-rsaabd3n bank/native0/outer0/PG-result consumed;14 recorded executed hashes unchanged. Fresh11.859070GiB/floor8/pressure1/j1/thread1/139 samples/max79.672432% used/no stop. PG run-pfvpwytd stopped/removed/path absent, primary/cleanup None; quiet window released. Format check0. No non-Unix runtime qualification is implied by correcting declaration scope. Refresh book/current staged source/diff/artifact and normal COMMIT before next unit.
+
+- Refreshed canonical book-final-retry1 exits0/48.456285s/810 records; full log/native receipt consumed after export correction/final focused pass. Source hash closure remains final14 unchanged; stage corrected root exports and current outcome record before mandatory checks/normal commit.
+
+- Final staged checks after correction: guest_action source premise exits0/591 inputs at R1556 (static drift only); complete-index artifact check0 including forced additions; full staged diff reviewed, whitespace/index equality0. Both mailbox R1537 profiles/caps/all action pins unchanged. Normal COMMIT/native full log/brief0/untracked/exact empty precedes child2 activation.

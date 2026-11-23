@@ -81,8 +81,10 @@ refusals, original-session replacement after a held reply and configured timeout
 Version2 Task context DATA also passes selected real visibility/lineage and
 encoded-size/legacy refusal controls. Original prepared-turn context capture now
 passes real public assignment, scope/payload/session/cut/cancellation controls,
-retaining the same root and frozen first input without dispatch. Execution
-binding and automatic worker input remain pending.
+retaining the same root and frozen first input without dispatch. Separate original
+context attachment/start/active custody also passes focused real Node controls;
+Active establishes only the original outer Dispatch. SDK/source input delivery
+and automatic worker input remain pending.
 This does not qualify autonomous LAN or live-provider coordination. See the
 [context contract](docs/book/src/node-channel.md#reading-bounded-thread-context).
 

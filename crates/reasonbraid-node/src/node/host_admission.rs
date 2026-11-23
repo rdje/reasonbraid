@@ -61,6 +61,7 @@ mod task_preparation;
 pub use task_preparation::{GuestTaskPrepareError, PreparedGuestTask};
 mod task_context_preparation;
 pub use task_context_preparation::{
+    ActiveGuestContextTask, GuestContextTaskAttachError, GuestContextTaskAttachment,
     GuestTaskContextError, GuestTaskContextPrepareError, PreparedGuestContextTask,
 };
 mod fixture_adapter;

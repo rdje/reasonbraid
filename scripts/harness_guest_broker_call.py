@@ -82,13 +82,13 @@ class GuestBrokerCall:
                 if strict_json(request.encoded)['max_output_tokens'] > maximum.output_tokens:
                     task_input = inputs.guest._task_input
                     if (type(task_input) is not TaskInput
-                            or strict_json(task_input.data)['version'] != 2):
+                            or strict_json(task_input.data)['version'] not in (1,2)):
                         raise store.Refused('canonical request exceeds host call maximum')
                     original = strict_json(frame)  # Already strictly validated above.
                     if 'max_output_tokens' in original['body']:
                         raise store.Refused('explicit output exceeds host call maximum')
-                    # Context-task DATA normalization only, never Node origin or
-                    # call permission. Legacy defaults and explicit limits stay.
+                    # Validated Task DATA normalization only, never Node origin
+                    # or call permission. Generic defaults and explicit limits stay.
                     original['body']['max_output_tokens'] = maximum.output_tokens
                     frame = json.dumps(original,allow_nan=False,separators=(',',':')).encode()
                     request = ValidatedRequest(inputs._profile, frame)

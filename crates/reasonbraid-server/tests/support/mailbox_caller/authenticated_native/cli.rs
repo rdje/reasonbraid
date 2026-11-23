@@ -224,6 +224,33 @@ impl MailboxCli {
         );
     }
 
+    fn signal(&mut self, signal: &str) {
+        self.assert_running();
+        let pid = self.child.as_ref().unwrap().id().to_string();
+        assert!(Command::new("/bin/kill")
+            .args([signal, &pid])
+            .status()
+            .unwrap()
+            .success());
+    }
+
+    async fn stopping(&mut self) {
+        tokio::time::timeout(Duration::from_secs(5), async {
+            loop {
+                if self
+                    .output()
+                    .contains("ordinary shutdown requested; draining current tick")
+                {
+                    break;
+                }
+                self.assert_running();
+                tokio::time::sleep(Duration::from_millis(5)).await;
+            }
+        })
+        .await
+        .expect("actual ordinary stop request");
+    }
+
     fn output(&self) -> String {
         std::fs::read_to_string(&self.log).unwrap()
     }
@@ -289,16 +316,30 @@ async fn shipped_mailbox_cli_resumes_existing_identity_and_records_empty_without
     known_cli_cycle(CliCase::Resume).await;
 }
 
+#[tokio::test]
+#[ignore = "actual shipped mailbox CLI INT/TERM during held Native TLS POST; qualified artifacts and owned PG required"]
+async fn shipped_mailbox_cli_signals_drain_actual_native_provider_call() {
+    assert!(pool().await.is_some(), "owned PostgreSQL required");
+    for signal in ["-INT", "-TERM"] {
+        known_cli_cycle(CliCase::Signal(signal)).await;
+    }
+}
+
 #[derive(Clone, Copy)]
 enum CliCase {
     Known,
     ReportLoss,
     RestartRefusal,
     Resume,
+    Signal(&'static str),
 }
 
 async fn known_cli_cycle(case: CliCase) {
     let lose_report = matches!(case, CliCase::ReportLoss);
+    let signal = match case {
+        CliCase::Signal(signal) => Some(signal),
+        _ => None,
+    };
     let _guard = channel_guard().await;
     let Some(pool) = pool().await else { return };
     let gates = Arc::new(Mutex::new(Vec::new()));
@@ -386,8 +427,19 @@ async fn known_cli_cycle(case: CliCase) {
     inputs.tls.arm(&raw).await;
     inputs.gate.release.notify_one();
     inputs.tls.arrived().await;
+    if let Some(signal) = signal {
+        cli.signal(signal);
+        cli.stopping().await;
+        tokio::time::sleep(Duration::from_millis(100)).await;
+        cli.assert_running(); // Real provider response is still held.
+    }
     inputs.tls.release();
     assert_eq!(inputs.tls.finish().await["state"]["responses_written"], 1);
+    let stopped = if signal.is_some() {
+        Some(cli.wait().await)
+    } else {
+        None
+    };
 
     let journal = Journal::open_readonly(inputs.fixture.join("node.db"))
         .await
@@ -454,7 +506,9 @@ async fn known_cli_cycle(case: CliCase) {
     };
     tokio::time::timeout(Duration::from_secs(20), async {
         loop {
-            cli.assert_running();
+            if stopped.is_none() {
+                cli.assert_running();
+            }
             if journal
                 .mailbox_report_acceptance(command)
                 .await
@@ -498,22 +552,33 @@ async fn known_cli_cycle(case: CliCase) {
         );
     }
 
-    // Deliberate source change only AFTER the real cycle's accepted retirement.
-    // Valid JSON whitespace still changes the held bytes; it cannot be reloaded
-    // or authorize another producer. No SIGINT/forced-kill success is inferred.
-    change_settings(&inputs);
-    let status = cli.wait().await;
+    // Ordinary source-refusal controls keep their original fatal cause. Signal
+    // cases instead consume the already drained CLI and never change settings.
+    let status = if let Some(status) = stopped {
+        status
+    } else {
+        change_settings(&inputs);
+        cli.wait().await
+    };
     let output = cli.output();
-    assert_eq!(status.code(), Some(1), "{output}");
     assert!(output.contains("reconciled with"), "{output}");
-    assert!(
-        output.contains("fatal worker error: worker mailbox error:"),
-        "{output}"
-    );
-    assert!(
-        output.contains("mailbox host original operator source did not verify"),
-        "{output}"
-    );
+    if signal.is_some() {
+        assert_eq!(status.code(), Some(0), "{output}");
+        assert!(
+            output.contains("ordinary shutdown complete; original worker drained"),
+            "{output}"
+        );
+    } else {
+        assert_eq!(status.code(), Some(1), "{output}");
+        assert!(
+            output.contains("fatal worker error: worker mailbox error:"),
+            "{output}"
+        );
+        assert!(
+            output.contains("mailbox host original operator source did not verify"),
+            "{output}"
+        );
+    }
     assert!(!output.contains("panicked at"), "{output}");
     if lose_report {
         assert_eq!(
@@ -819,7 +884,11 @@ async fn known_cli_cycle(case: CliCase) {
         );
         println!("old fresh-enrollment forms remain refused: first shipped CLI known Native report accepted/retired/normal owning exit; old form without required enrollment args exits2, fresh real token200 still cannot replace active identity (exit1). Exact identity/report/receipt/domain effects and one provider/VM/enrollment/incarnation unchanged. Explicit resume is qualified by its separate control");
     }
-    println!("shipped mailbox CLI witness: fresh actual HTTP enrollment/certificate/signed9, one original Native TLS request/known answer, accepted report and retired controller; exact role reply/ACK/local and central charge once, changed held settings fatal return through owning teardown, no second producer or ordinary adapter event. Synthetic authority/provider; no signal shutdown or real-agent/full qualification");
+    if let Some(signal) = signal {
+        println!("shipped mailbox CLI signal witness: {signal} while original Native TLS POST is held; process retained until release, exit0 through owning teardown, original answer/report/retirement and local/central charge once, one VM/provider and no ordinary adapter event. Synthetic authority/provider; no exhaustive interruption or real-agent/full qualification");
+    } else {
+        println!("shipped mailbox CLI witness: fresh actual HTTP enrollment/certificate/signed9, one original Native TLS request/known answer, accepted report and retired controller; exact role reply/ACK/local and central charge once, changed held settings fatal return through owning teardown, no second producer or ordinary adapter event. Synthetic authority/provider; no signal shutdown or real-agent/full qualification");
+    }
     drop(cli);
     drop(journal);
     drop(inputs);

@@ -44,6 +44,10 @@ struct Tls {
 }
 impl Tls {
     fn start(fixture: &Fixture) -> Self {
+        Self::start_mode(fixture, "positive")
+    }
+    fn start_mode(fixture: &Fixture, mode: &'static str) -> Self {
+        assert!(matches!(mode, "positive" | "held-armed"));
         let lookup = Fixture::create("context-native", "tls-python-lookup").unwrap();
         let mut child = Command::new("python3")
             .args(["-I", "-B", "-S", "-X"])
@@ -51,7 +55,7 @@ impl Tls {
             .args([
                 "scripts/tests/host_turn_tls_fixture.py",
                 &relative(fixture.path()),
-                "positive",
+                mode,
             ])
             .current_dir(reasonbraid_core::repository_root().unwrap())
             .stdin(Stdio::piped())

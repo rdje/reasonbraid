@@ -1329,7 +1329,9 @@ order are in
 
 The `GuestTaskWorkerConfig::parse` library accepts at most8192 bytes of version1
 JSON. This example contains explicit operator data; the paths do not name
-automatically generated or already qualified inputs:
+automatically generated or already qualified inputs. Its finite envelopes fit
+the selected public work parent; larger library examples require a matching
+original parent and do not expand that reservation:
 
 ```json
 {
@@ -1337,9 +1339,9 @@ automatically generated or already qualified inputs:
   "turn": {
     "lifetime_ms": 25000,
     "limits": {
-      "calls": 2, "input_tokens": 4096, "output_tokens": 4096,
-      "wall_clock_seconds": 30, "request_bytes": 262144,
-      "response_bytes": 262144
+      "calls": 1, "input_tokens": 2000, "output_tokens": 2000,
+      "wall_clock_seconds": 30, "request_bytes": 131072,
+      "response_bytes": 131072
     }
   },
   "guest": {
@@ -1353,8 +1355,8 @@ automatically generated or already qualified inputs:
     "fixture_port": 4313,
     "lifetime_ms": 5000,
     "limits": {
-      "calls": 1, "input_tokens": 2048, "output_tokens": 2048,
-      "wall_clock_seconds": 10, "request_bytes": 131072,
+      "calls": 1, "input_tokens": 2000, "output_tokens": 2000,
+      "wall_clock_seconds": 5, "request_bytes": 131072,
       "response_bytes": 131072
     }
   },
@@ -1637,12 +1639,13 @@ python3 -B scripts/project_env.py cargo run -p reasonbraid-node --bin rb-node --
   --node-id "$ROLE_ID" \
   --enroll-token "$TOKEN" --enroll-nonce "$NONCE" \
   --guest-task-config target/task-operator/worker.json \
-  --local-ceiling '{"calls":3,"input_tokens":8192,"output_tokens":8192,"wall_clock_seconds":60}'
+  --local-ceiling '{"calls":1,"input_tokens":2000,"output_tokens":2000,"wall_clock_seconds":120}'
 ```
 
 The variables represent a role served by this development node and its fresh
-token/nonce. The configuration example is data, not an artifact builder or a
-running TLS provider. Its profiles and image must satisfy the independent fixed
+token/nonce. The local ceiling must cover the whole original work parent,
+including its120-second wall allowance, even when the configured turn is smaller.
+The configuration example is data, not an artifact builder or a running TLS provider. Its profiles and image must satisfy the independent fixed
 runtime checks; a nonexistent or unqualified input still refuses at use.
 
 | Task-mode argument | Contract |
@@ -1678,7 +1681,7 @@ target/release/rb-node \
   --server http://127.0.0.1:4310 \
   --node-id "$ROLE_ID" \
   --resume-task target/task-operator/worker.json \
-  --local-ceiling '{"calls":3,"input_tokens":8192,"output_tokens":8192,"wall_clock_seconds":60}'
+  --local-ceiling '{"calls":1,"input_tokens":2000,"output_tokens":2000,"wall_clock_seconds":120}'
 ```
 
 Startup requires an existing regular journal and refuses a missing file or final
@@ -2424,8 +2427,9 @@ python3 -B scripts/project_env.py cargo test --release --locked -j1 \
 
 The test requires actual configured PostgreSQL and explicitly selected Native
 artifacts. It uses synthetic credentials and a loopback TLS endpoint. The
-[context-only implicit output default](#configured-canonical-request-and-output-ceilings)
-fits the server's finite work reservation while preserving legacy defaults.
+[bounded Task implicit output default](#configured-canonical-request-and-output-ceilings)
+fits the server's finite work reservation. Both validated Task input versions now
+use that bounded default; generic broker defaults remain unchanged.
 This qualifies selected original input/SDK/source cleanup mechanics on this
 host. Explicit CLI startup and the selected Worker delivery control below have
 separate results; this SDK-only test does not establish a host terminal.
@@ -2488,8 +2492,10 @@ worker, or SIGTERM to the worker process, then wait for
 Ordinary execution can belong to the currently borrowed tick. Shutdown therefore
 keeps polling that same tick through its original adapter execution and report
 response; it does not cancel the borrowed observer. It starts no subsequent
-poll or reconcile attempt after observing stop. An already running reconcile
-also drains before exit. The heartbeat stays alive during this drain, then is
+tick or reconcile attempt after observing stop. The current tick can finish
+its remaining poll and inbox batch, including a poll after mailbox progression.
+An already running reconcile also drains before exit. The heartbeat stays
+alive during this drain, then is
 canceled and joined before the actual Worker is dropped. A fatal tick error
 remains the returned error even if shutdown was requested. Signal-registration
 errors pass through the same teardown path. A stop can wait for the current
@@ -2504,7 +2510,7 @@ one completed local attempt. No VM starts in this bank. Argument selection and
 underlying adapter/Worker/SDK/terminal contracts are unchanged.
 
 Active Native interruption qualification remains owned by
-`PEER-COLLAB.4.5.6.2`; idle and held-response results do not establish it. The
+`PEER-COLLAB.4.5.6.2.2`; idle and held-response results do not establish it. The
 scope guard retains all previous controls and adds seven shutdown negatives,
 for 86 scope and 7 matched-hash DATA execution negatives. These static checks
 supply no runtime permission or cleanup proof. Non-Unix ordinary startup uses
@@ -7170,8 +7176,9 @@ python3 -B scripts/project_env.py env \
 Asset/path requirements match the preparation control above. Only the test's own
 fresh synthetic credential and CA are used. Its operator model matches the
 existing pinned guest program. That SDK omits `max_output_tokens`, so the existing
-validator inserts2048 for this legacy input; the synthetic reservation and call ceiling explicitly
-cover that default. A smaller legacy operator ceiling correctly refuses that request;
+validator inserts2048 for this generic diagnostic input; the synthetic reservation
+and call ceiling explicitly cover that default. A smaller generic operator ceiling
+correctly refuses that request;
 the test changes no production normalization or limit.
 
 The exact SDK request body is not assumed in advance. The independent TLS
@@ -8263,8 +8270,8 @@ compares canonical request bytes and `max_output_tokens` with that maximum
 before staging a body or publishing a Call. Node's own offer parser also checks
 those extents; the original fixed guest can refuse earlier.
 
-For generic and version-1 input, an omitted output limit retains the profile's
-2048-token default. Selected native controls exercise those legacy configured limits through the same
+For generic broker input, an omitted output limit retains the profile's
+2048-token default. Selected native controls exercise those configured limits through the same
 guest18s/source2s path and valid owned TLS fixture:
 
 | Host-selected maximum | Actual canonical request | Result before provider work |
@@ -8273,22 +8280,28 @@ guest18s/source2s path and valid owned TLS fixture:
 | Request1B/output2048 tokens | Canonical request exceeds1B | Exact original cap refusal; staging/publication0, no accepted Call/hold/source/Dispatch/POST |
 | Request131072B/output2047 tokens | Original normalized output2048 | Same pre-staging refusal and no provider work |
 
-An actual retained `TaskInput` containing validated version-2 context DATA has a
+An actual retained `TaskInput` containing validated version-1 work or version-2
+context DATA has a
 bounded default suitable for real thread work: when the CLI omits its output
 limit, a smaller original host maximum becomes that default. A2000-token
 work allowance therefore stages an implicit2000-token request. The already
 strictly validated frame is filled and revalidated before staging; participant
 input is unchanged. An explicit larger request is refused. A larger host maximum
-keeps the existing2048 profile default, and generic/version-1 behavior stays as
-shown above. This DATA normalization creates no Node origin, call grant, extra
+keeps the existing2048 profile default, and generic behavior stays as shown
+above. This DATA normalization creates no Node origin, call grant, extra
 budget or permission to execute. Original startup/file/source custody and fresh
 Node checks remain mandatory.
 
-Actual private-file/FIFO controls exercise the version-2 implicit default at
-host maxima1/2000/2048/3000 and retain explicit1999/2000 values while refusing
-2001/3000 under host2000. Generic and version-1 smaller-default refusal controls
-pass. These controls validate staging and bounds; actual context Native delivery
-is described with its own qualification limits above.
+Actual private-file/FIFO controls exercise both validated Task versions at host
+maxima1/2000/2048/3000 and retain explicit1999/2000 values while refusing
+2001/3000 under host2000. Generic smaller-default refusal remains. Previously
+a version1 Task with an omitted limit was also refused below2048. That bounded
+input incompatibility is repaired: the controls fail on the old condition and pass after the
+narrow normalization repair. Input bytes, original FIFO/CA/cut/cancel/once
+ownership and credential boundaries remain unchanged. Native public-path
+counterfactual qualification is pending in `PEER-COLLAB.4.5.6.2.2`; the earlier
+Native failure exposed only a source EOF, not its original worker exception.
+These controls prove staging and bounds, not a Node permission or VM result.
 
 A test-only observer records numeric canonical extents, actual transmitted
 maxima and original constructor/staging/publication entry counts. It supplies no

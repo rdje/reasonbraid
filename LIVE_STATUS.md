@@ -111,6 +111,10 @@ owned P1;
 broader runtime, live-provider and LAN qualification remain separate.
 Closed Python context DATA validation and exact original pipe/private-file
 transport controls pass; serialized context supplies no execution authority.
+Both validated Task input versions now fit implicit output defaults within the
+original finite host ceiling in focused FIFO controls; generic and explicit
+limits retain their contracts. The legacy Native public-path counterfactual is
+still pending.
 This does not qualify autonomous LAN or live-provider coordination. See the
 [context contract](docs/book/src/node-channel.md#reading-bounded-thread-context).
 

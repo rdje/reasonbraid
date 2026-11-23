@@ -9472,8 +9472,9 @@ Eight focused actual file/socket/rights controls pass, including same-byte copy
 refusal, missing/excess/truncated/late rights, an error after actual receive,
 source mutation and first-cause preservation. They read no key and run no runtime
 query, provider or VM. These modules are not selected by a current Worker or
-launcher. Original system preparation/export is available below; fixed
-producer/control and Node/SDK/CLI routing remain integration work. Socket shape and received labels do
+launcher. Original preparation/export and protected Session/control are available
+below; fixed producer entrypoint and Node/SDK/CLI routing remain integration
+work. Socket shape and received labels do
 not establish original source or Node authority. The fixture route above keeps
 its existing eight-source contract.
 
@@ -9530,8 +9531,8 @@ clock limits, partial construction and original pending-child source lifetime.
 Runtime/image results and the pending child are simulated. A process audit
 refuses credential-file opens; no provider or VM runs. Current Workers and
 launchers do not select this library. Original seven-source publication is
-available below; consuming producer/control and Node/SDK/CLI routing remain
-integration work.
+available below, together with protected Session/control composition. Fixed
+producer entrypoint and Node/SDK/CLI routing remain integration work.
 
 ### Publish the original system call sources
 
@@ -9573,8 +9574,8 @@ or flags, cancellation, real backpressure at the original cut, partial-rights
 cleanup, root stop after a wait, a file-version capture race and original call
 close coordination. Runtime/image fixtures are simulated; key opens, provider
 calls and VM starts are zero. All helper threads join before quiescent receive.
-Current Workers do not select this library. Protected consuming Session
-composition is available below; fixed control/entrypoint and Node/SDK/CLI paths
+Current Workers do not select this library. Protected Session/control
+composition is available below; fixed entrypoint and Node/SDK/CLI paths
 still need integration and normal-entry qualification.
 
 ### Protected system producer Session
@@ -9624,8 +9625,64 @@ pending children. Checks cover pre-key copies/labels/custody refusal, checks
 between queries and after waits, exact original completion/single use, pending
 query/transport source lifetime, grouped causes and released-close errors. These
 are not actual provider, VM, billing, system trust or Node authority results.
-The fixed original consuming control/entrypoint and Node/SDK/CLI routing remain
-integration work; current Workers do not select this Session.
+Consuming control composition is available below; fixed entrypoint and
+Node/SDK/CLI routing remain integration work. Current Workers do not select this
+Session.
+
+### Original system producer control
+
+`SystemWorkerControl` binds the actual protected system Session, its one original
+prepared source call, and the actual `ParentWatch` reading that same channel.
+The Session must share the watcher's exact cancellation Event and deadline.
+Scope comes from its source-bound offer; call ID remains bounded original
+channel DATA. Socket shape and these labels do not authenticate a Node.
+
+```python
+# The enclosing fixed flow owns the channel, watcher, Session and capsule.
+control = SystemWorkerControl(channel, producer, watcher, original_call_id,
+                              ready_deadline=original_ready_cut)
+control.announce()  # arms the original sole reader before sending readiness
+```
+
+| Phase | Protocol | Kind |
+| --- | --- | --- |
+| Protected system readiness | 2 | `system_ready` |
+| Original system dispatch DATA | 2 | `system_dispatch` |
+| Sanitized shared completion counts | 1 | `completed` |
+
+Readiness consumes one attempt before checks or I/O and leaves the provider call
+unused. Its finite cut cannot exceed the Session lifetime or a five-second
+wait, and backpressure retains that same cut. Existing fixture readiness and
+physical preparation types stay separate. The original fixed caller computes the
+cut from its startup clock; this library cannot establish original Node origin.
+
+After the sole watcher receives a frame, `control.dispatch()` accepts no frame,
+result, response, process or fresh deadline arguments. It consumes its attempt
+before checks, requires completed original readiness, validates closed system
+fields and exact request/output/response maxima, and rechecks current original
+Session/source/cancellation before invoking that same single-use call. Source
+or cancellation loss after frame receipt prevents provider invocation. Failure
+marks original cancellation and retains the live reader and protected inputs for
+their owning cleanup.
+
+`control.completion()` snapshots a single sanitized `WorkerCompletion` from its
+own admitted result while sources remain valid. The enclosing flow sends that
+shared count frame only after actual Session/capsule cleanup, while keeping the
+original watcher alive until publication ends. Snapshot creation alone proves
+neither cleanup nor Node usage/accounting release. Control stop never physically
+closes a channel under a live reader; the enclosing flow joins the actual reader
+and then finishes its original channel custody.
+
+Seven focused controls pass with actual parent socket frames/readers, protected
+files/rights and local synthetic key material. Runtime/engine/pending-child
+results are simulated. Checks include exact readiness, one original received
+dispatch, fixed fixture refusal, malformed/foreign/bool data, no caller result
+substitution, post-frame source/cancel refusal, original-cut backpressure,
+completion after source cleanup and pending-child source lifetime after control
+cancellation. The accepted synthetic fixture reports one input and one output
+token; these are fixture values, not provider billing. Fixed system entrypoint,
+response bridge and Node/SDK/CLI selection remain integration work. Current
+Workers do not select this library.
 
 ### Fixed source-bridge broker startup
 

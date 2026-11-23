@@ -1568,14 +1568,13 @@ or uncertain work stays in the same journal with conservative accounting; resume
 does not grant another execution. Signal-registration failures also pass through
 that cleanup path.
 
-This change is scoped to context mode. Ordinary legacy Task/mailbox/adapter signal
-cleanup is an owned P1 under `PEER-COLLAB.4.5.6`; its old default behavior is not
-qualified by the context repair. The original context CLI baseline exited from
-SIGINT while idle. The repaired real-service control now passes idle INT/TERM
-with exit0 and confirms the old idle fake INT behavior. During a held original
-successful context capture, interrupt keeps the CLI alive until capture is
-released, then consumes its actual join and returns0; the attempt remains
-prepared with no Dispatch, terminal or fabricated result.
+The original context CLI baseline exited from SIGINT while idle. The repaired
+real-service control passes idle INT/TERM with exit0. Its directly affected
+ordinary fake case now also drains successfully through the separate ordinary
+shutdown path below. During a held original successful context capture,
+interrupt keeps the CLI alive until capture is released, then consumes its
+actual join and returns0; the attempt remains prepared with no Dispatch,
+terminal or fabricated result.
 
 A combined Native CLI control also passes fresh enrollment/contribution,
 interrupt shutdown, then explicit resume/revision and termination shutdown. It
@@ -2478,10 +2477,43 @@ Worker. The combined Native CLI fresh/resume and signal controls have their
 separate result above. Broader compatibility/fault qualification, live-provider
 behavior and autonomous LAN coordination remain separately owned.
 
+### Ordinary worker shutdown
+
+After `ordinary worker ready`, the fake, legacy Task and additive mailbox CLI
+modes handle Unix SIGINT and SIGTERM as scheduling stop requests. Both handlers
+are registered before work polling. For example, send Ctrl-C to a foreground
+worker, or SIGTERM to the worker process, then wait for
+`ordinary shutdown complete; original worker drained` and its exit status.
+
+Ordinary execution can belong to the currently borrowed tick. Shutdown therefore
+keeps polling that same tick through its original adapter execution and report
+response; it does not cancel the borrowed observer. It starts no subsequent
+poll or reconcile attempt after observing stop. An already running reconcile
+also drains before exit. The heartbeat stays alive during this drain, then is
+canceled and joined before the actual Worker is dropped. A fatal tick error
+remains the returned error even if shutdown was requested. Signal-registration
+errors pass through the same teardown path. A stop can wait for the current
+operation's existing deadline; it grants no refund or permission to retry.
+
+Four selected real-service controls pass with the current shipped CLI: idle INT
+and TERM in all three ordinary modes; a held genuine poll response and a held
+original fake-report response; and directly affected context idle/capture
+compatibility. Both held ordinary cases keep the process alive until release
+and start no later poll. The fake report lands one actual service result and
+one completed local attempt. No VM starts in this bank. Argument selection and
+underlying adapter/Worker/SDK/terminal contracts are unchanged.
+
+Active Native interruption qualification remains owned by
+`PEER-COLLAB.4.5.6.2`; idle and held-response results do not establish it. The
+scope guard retains all previous controls and adds seven shutdown negatives,
+for 86 scope and 7 matched-hash DATA execution negatives. These static checks
+supply no runtime permission or cleanup proof. Non-Unix ordinary startup uses
+Tokio's interrupt handler; that path is not covered by the Darwin controls.
+
 ### Bounded context verification
 
 The implementation and planned closing verification are complete for the explicit
-synthetic Darwin arm64 context profile. The current closing batch passes:
+synthetic Darwin arm64 context profile. The feature closing batch passed:
 
 | Bank | Result and scope |
 | --- | --- |
@@ -2527,8 +2559,9 @@ python3 -B scripts/project_env.py cargo test --release --locked -j1 \
 This bounded feature result does not qualify every active-VM interruption,
 production runtime reliability, live providers, existing interactive agent
 sessions or autonomous LAN coordination. Historical unknown causes keep their
-separate qualification holds. Ordinary-mode signal cleanup remains the next
-owned P1; its preserved idle fake SIGINT behavior is a baseline, not a fix.
+separate qualification holds. The later ordinary signal repair passes the selected
+[shutdown controls](adapter-boundary.md#ordinary-worker-shutdown); active Native
+interruption remains its next qualification task.
 The lower-priority future-tense DATA Rustdoc correction stays deferred.
 
 ### Original command binding for task preparation

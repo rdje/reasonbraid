@@ -165,12 +165,17 @@ PINNED_TASK_CLI_MODE = "a0d3969bb46aae348ff30469ba2720d84a8314663d9de2dcf43a1acf
 PINNED_TASK_CLI_SELECT = "cb16bb278411745f1a1774081d9413103cfbc29c148fbb0312eda55f2f49762f"
 PINNED_TASK_CLI_SOURCE = "e5913ae8e5dabdd553b8df1c62ab5542a156693e103b2f55a98e26d91d59394f"
 PINNED_TASK_CLI_FACTS = "cd418899cafe4c737888950136b15be1fc5a42c7d8bd2fc84a947565950c36d6"
-PINNED_TASK_CLI_MAIN = "25efd3fad926d2d54269ba5a63a931f953f3cde0ca830e80841c3346140a07cf"
-PINNED_TASK_CLI_OWNER = "8cef03bb36fe830fa8da6584dbad5293e06016586e4ad4e26c0f3b2f8964be5a"
+PINNED_TASK_CLI_MAIN = "9e24ba7b8a7f60df5cb6111c062c57e840be0f2d464518dfe137d0916b1a1988"
+PINNED_TASK_CLI_OWNER = "673b3a4ac29983e46750c8af4245d142bf4c6b7c62cc4ec15359a17c155c3b12"
 PINNED_TASK_CLI_LOOP = "112c24f393b07f82a5ae7eb55bb7b7dfd640f6e7e002816dd52128f691c64c5a"
 # R1565: context-only fixed Unix INT/TERM registered before work polling;
 # common heartbeat abort/join and actual Worker Drop consume original custody.
 PINNED_TASK_CLI_SIGNAL = "1cee47d725d436fd16079ed1050e155bca376b0c93d99091842185867772e068"
+# R1567: ordinary stop only ends scheduling; the original active tick is
+# awaited before heartbeat join/owning Drop. No adapter/SDK permission change.
+PINNED_TASK_CLI_ORDINARY_SIGNAL = "20d9697065f6a2815062157b6a40a5eee581c4daf2c1447202b9d2281c54e696"
+PINNED_TASK_CLI_ORDINARY_LOOP = "cfd2867bfd1ec4361b2412654b80b82057a6b21dde5339a39016762b97e04cbf"
+
 
 
 def production_sources():
@@ -263,6 +268,8 @@ def guest_scope_breaches(sources):
         (TASK_CLI, sources.get(TASK_CLI, ""), "async fn run_worker", PINNED_TASK_CLI_OWNER, "CLI owning teardown"),
         (TASK_CLI, sources.get(TASK_CLI, ""), "async fn context_shutdown_signal(", PINNED_TASK_CLI_SIGNAL, "CLI fixed context operator signals"),
         (TASK_CLI, sources.get(TASK_CLI, ""), "async fn work_loop", PINNED_TASK_CLI_LOOP, "CLI fatal return"),
+        (TASK_CLI, sources.get(TASK_CLI, ""), "async fn ordinary_shutdown_signal(", PINNED_TASK_CLI_ORDINARY_SIGNAL, "CLI fixed ordinary operator signals"),
+        (TASK_CLI, sources.get(TASK_CLI, ""), "async fn ordinary_work_loop", PINNED_TASK_CLI_ORDINARY_LOOP, "CLI original ordinary tick drain"),
     ):
         start = source.find(marker)
         body = braced(source, start) if start >= 0 else None
@@ -665,10 +672,13 @@ if SELF_TEST:
         ("context CLI claims inspection proof", TASK_CLI, '"requires_thread_inspect":true', '"inspection_verified":true'),
         ("context CLI skips pre-reconcile recovery source check", TASK_CLI, 'if args.guest_context_task_config.is_some()', 'if false'),
         ("context CLI changes actual Worker", TASK_CLI, 'Worker::<GuestTaskAdapter>::new_guest_context_task(', 'Worker::<GuestTaskAdapter>::new_guest_task('),
-        ("context CLI disables graceful original shutdown", TASK_CLI, 'run_worker(node, worker, heartbeat, true)', 'run_worker(node, worker, heartbeat, false)'),
+        ("context CLI disables graceful original shutdown", TASK_CLI, 'run_worker(node, worker, heartbeat, poll, true)', 'run_worker(node, worker, heartbeat, poll, false)'),
         ("context CLI loses signal registration priority", TASK_CLI, 'biased;', ''),
         ("context CLI loses original heartbeat join", TASK_CLI, 'let _ = heartbeat_job.await;', 'drop(heartbeat_job);'),
         ("context CLI loses termination handling", TASK_CLI, 'signal(SignalKind::terminate())?', 'signal(SignalKind::interrupt())?'),
+        ("ordinary CLI skips actual tick drain", TASK_CLI, 'match work.await {', 'match Ok(()) {'),
+        ("ordinary CLI ignores stop request", TASK_CLI, 'stop.send_replace(true);', 'stop.send_replace(false);'),
+        ("ordinary CLI masks fatal drain cause", TASK_CLI, 'Err(error) => Err(error),', 'Err(error) => Ok(()),'),
     ):
         changed = dict(actual)
         changed[path] = changed[path].replace(old, new, 1)
@@ -683,6 +693,10 @@ if SELF_TEST:
         ("legacy Worker replaces original cut", TASK_WORKER, "let work: reasonbraid_core::WorkItem =", "ChronoDuration::from_std(task.config().lifetime())", "ChronoDuration::seconds(3600)"),
         ("context registry loses registration", TASK_REGISTRY, "pub(super) fn start_context(", "slots.insert(operation.into(), slot.clone());", "slots.clear();"),
         ("legacy CLI permits unbounded local", TASK_CLI, ".guest_task_config\n", '.any(Option::is_none)', '.any(|_| false)'),
+        ("ordinary CLI loses stop check", TASK_CLI, "async fn ordinary_work_loop", 'if *stopping.borrow()', 'if false'),
+        ("ordinary CLI loses termination handling", TASK_CLI, "async fn ordinary_shutdown_signal(", 'signal(SignalKind::terminate())?', 'signal(SignalKind::interrupt())?'),
+        ("ordinary CLI loses signal priority", TASK_CLI, "let (stop, mut stopping)", 'biased;', ''),
+        ("ordinary CLI loses tick fatal cause", TASK_CLI, "async fn ordinary_work_loop", 'return Err(format!("rb-node: fatal worker error: {error}").into());', 'return Ok(());'),
     ):
         changed = dict(actual)
         start = actual[path].find(marker)

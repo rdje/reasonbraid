@@ -48539,14 +48539,34 @@ silently promoted.
           priority change; keep source/action-premise review when amended.
 
       - ID: `PEER-COLLAB.4.5.6`
-        Status: `pending` — owned P1 after context feature verification4.2, before live4.6
+        Status: `active` — owned P1 after bounded context verification, before live4.6
         Goal: qualify and repair ordinary legacy Task/mailbox/adapter shutdown.
-          Shared CLI currently has default OS signals outside explicit context mode,
-          bypassing Rust cleanup on interrupt. Reproduce through each public mode,
-          preserve actual in-flight owner/first cause and join semantics; ordinary
-          adapter cancellation may need draining the current tick instead of dropping
-          it. No guessed generic cancellation repair. Current4.1 fixes only the
-          context blocker; selected idle fake negative preserves and dates baseline.
+          Baseline default OS signals bypassed Rust cleanup outside context mode.
+          Child6.1 now registers fixed signals and drains the original ordinary
+          tick; six idle cases and held poll/report controls pass. Child6.2 retains
+          active Native interruption qualification, actual in-flight owner/first
+          cause and join semantics. No generic cancellation or broader runtime
+          qualification is inferred from the idle and held-service results.
+
+        - ID: `PEER-COLLAB.4.5.6.1`
+          Status: `done` — R1567 fixed ordinary signals and original tick drain; active Native qualification6.2 remains
+          Goal: repair fixed Unix INT/TERM handling in ordinary fake, legacy Task
+            and additive mailbox CLI modes. Drain the active ordinary tick rather
+            than canceling its borrowed adapter execution; start no subsequent
+            tick/reconcile after stop intent. Preserve the existing context path,
+            actual first fatal cause, heartbeat join and original owning Drop.
+          Verification: reproduce idle default-signal exits through each public
+            mode, then require idle INT/TERM exit0 and an actual held ordinary
+            tick to remain alive until released. Focused argument compatibility,
+            source premises and book sync precede normal commit/clean boundary.
+          Limits: active Native interruption remains the separately owned next
+            qualification leaf, not inferred from idle or held-service controls.
+        - ID: `PEER-COLLAB.4.5.6.2`
+          Status: `pending`
+          Goal: qualify actual legacy Task/mailbox Native interruption through
+            shipped CLI with actual original custody, first cause and joins.
+            Address only concrete failures; retain conservative unknown recovery.
+          Prerequisite:6.1 normal commit/full log/brief0/exact empty.
 
     - ID: `PEER-COLLAB.4.6`
       Status: `pending`
@@ -48649,7 +48669,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.5.6` | `pending` | R1566 bounded context closing banks pass; normal commit/brief0/clean before ordinary-mode signal P1. P3 prose5 stays deferred; live4.6 later. |
+| 1 | `PEER-COLLAB.4.5.6.2` | `pending` | R1567 ordinary idle signals and held-response drains pass; normal commit/brief0/clean before active Native interruption qualification. P3 prose5 stays deferred; live4.6 later. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -90737,3 +90757,28 @@ Then switch only HeldBytes to this owner, retain existing check/rewind/close/pub
 - Canonical book retry native0/77.453556s/820 records/full log consumed after single field-space correction. Current guest594/R1566 source0/21.105374s, fmt0/4.684308s, positional919/0/1.948752s and full-index artifact0. Complete staged test/review/book/live/tracking diff reviewed, whitespace0 and worktree/index equality0; no production code or wire change. Normal hook refreshes final record views; normal COMMIT/full actual log/brief0/untracked/exact empty required before6.
 
 - First normal commit native1/439.565794s/full log consumed; HEAD remains4bc4b44a. Other26 gates pass, including SELF134s/project107s. TASK-ACCEPTANCE correctly rejects my FEATURE / NO REGRESSION label because the required family must lead the bullet. Reorder that existing evidence label to NO REGRESSION / FEATURE only; no evidence, test, producer, policy or gate change. Final book retry already0/77.453556s; normal retry and clean boundary remain.
+
+## Work preparation — PEER-COLLAB.4.5.6.1
+
+- R1567 begins after R1566 normal retry27 gates0/297s/wrapper353.050070s/full log/native0/actual7b53d4dfb0411c0dd1d53f47ac59caa18d2c5417, brief0/untracked/exact empty consumed. Sole writer; all unfinished changes ours. Context feature58 selected tests passes bounded synthetic qualification; P3prose5 remains deferred24. No runtime job/quiet window inherited.
+- Scoped contracts read: current CLI main/owning cleanup/work_loop; Worker public run/tick and ordinary execute_attempt_reporting; distinct task registry and retained mailbox controller. Ordinary execute_attempt_reporting is borrowed by the tick; dropping the work_loop observer is not a generic cleanup guarantee. Reuse original Worker tick and registry, no production adapter/SDK/terminal/source/cap/wire change. Fix Unix signal registration and stop scheduling while draining any actual ordinary tick. Keep context cancellation/owning registry path unchanged. Next6.2 owns actual active Native interruption; no mixed scope or next leaf while dirty.
+
+- Baseline R1567 http-s_5fifve native101/outer1/1failed2.05s/build2m47s, full bank consumed. All six actual fresh enrolled public idle mode/signal combinations return default Unix signal2/15: Fake, Task and additive mailbox, INT and TERM. No Native/task producer/runtime-attempts/unopened profile created.39 selected source hashes and actual shipped CLI fingerprint unchanged; fresh11.475433GiB/floor8/pressure1/171samples/max60.923004%used/no stop. PG run-wbeo3vc5 stopped/failure data retained, primary/cleanup None. Initial fmt check reports only authored test formatting; defer formatting until completed source-frozen baseline, then cargo fmt --all0. No orphan cause or another writer inferred.
+- Implementation now keeps the original context signal/work_loop bodies, adds fixed ordinary signal registration and a CLI-only ordinary loop over public Worker.tick. Signal sets scheduling stop, awaits the same pinned active loop, starts no subsequent tick/reconcile and keeps heartbeat alive through drain; actual fatal tick error takes precedence over signal result. Shared heartbeat abort/join and actual Worker Drop remain. No SDK/adapter/Worker registry/terminal/source policy/cap/wire edit. Add held genuine poll and completed original fake-report response controls, assert process remains alive until release and no later poll. Active Native interruption remains6.2.
+
+- Repaired shipped binary build-u08b3qq7 native0/build2m50s, full log and9 unchanged selected hashes consumed; fresh13.045822GiB/169samples/max78.844452%used/no stop. Selected four no-VM real-service bank http-k9rac4g4 admitted11.721909GiB/floor8/pressure1/j1; executed sources frozen until actual result/hashes/PG cleanup. Action before1/0.463760s locates moved MAIN/OWNER; new exact ordinary signal/loop pins and7 additive negatives retain all old controls. Current0/1.017730s and self0/34.221559s/86scope7matched-DATA negatives consumed. Original context signal/work_loop fingerprints unchanged. Exact current guest review comparison594->594 changes only Node CLI, no addition/removal. Fmt0/3.882119s. No Native runtime, full matrix or additional authority claim.
+
+## Change record — PEER-COLLAB.4.5.6.1
+
+- Change record: 2026-11-23 | REASONBRAID-REPAIR-1567 | Drain ordinary CLI work on operator signals
+- Behavior: Register fixed ordinary Unix INT/TERM before polling in fake, legacy Task and additive mailbox modes. Stop scheduling after the actual current tick/reconcile, await the same pinned loop rather than cancel borrowed adapter work, retain heartbeat during drain and actual fatal cause, then abort/join heartbeat and drop the actual Worker. Original context signal/work_loop bodies, SDK/adapter/Worker registry/terminal/source/cap/wire contracts unchanged. Non-Unix uses Tokio interrupt handling, unqualified here.
+- [x] **ROOT CAUSE** — Public six-case idle baseline http-s_5fifve native101/outer1/2.05s/build2m47s observes SIGINT2/SIGTERM15 in Fake, Task and mailbox, bypassing Rust Drop.39 hashes and shipped CLI unchanged, PG run-wbeo3vc5 stopped/retained/no errors, no producer. Current main disabled graceful context selection for these modes; ordinary execute_attempt_reporting is borrowed by Worker.tick. Generic observer cancellation is therefore not a safe repair. Keep the existing context path and explicitly drain the ordinary tick.
+- [x] **ADDRESSED** — cargo test --release --locked -j1 -p reasonbraid-server --test node_channel -- --include-ignored ordinary:: context_cli_idle_interrupt_and_ordinary_fake_drain_original_worker context_cli_interrupt_keeps_original_capture_join_until_release --nocapture --test-threads=1 has exit code 0:4passed/0failed/0ignored/87filtered/6.01s/build5m09s. Full http-k9rac4g4 native0/outer0 consumed. All six ordinary idle signal cases return0 after readiness; genuine held poll/accepted original fake-report cases retain the process until release and make no next poll. Original fake answer appears once and local completed attempt count1. Context INT/TERM/fake and held original capture joins still pass; no VM starts.39 selected source hashes and shipped CLI fingerprint unchanged. Fresh11.721909GiB/floor8/pressure1/j1/312samples/min3.850983GiB/max83.954239%used/no stop. PG run-m3u8j510 removed/path absent, primary/cleanup None. No runtime job or quiet window remains.
+- [x] **NO REGRESSION** — Repaired shipped CLI cargo build --release --locked -j1 -p reasonbraid-node --bin rb-node has exit code 0/build2m50s, full build-u08b3qq7/9 unchanged hashes consumed. Current action boundary0/1.017730s and self-test0/34.221559s:86 scope/7 matched-hash DATA execution negatives, all old controls retained plus7 ordinary stop/drain/fatal/TERM/priority mutations. Before-review guard1/0.463760s correctly locates moved MAIN/OWNER. Original context signal and work_loop fingerprints unchanged. cargo fmt --all -- --check has exit code 0/3.882119s. Actual public startup/argument selection passes above; unchanged argument/selection/source/declaration pins retained without a broad CLI/library replay.
+- [x] **SOURCE / LOCKSTEP** — Current guest comparison594->594 changes only Node CLI, adds/removes no source. Review only that fixed scheduling/teardown extension; no production SDK/adapter/Worker/registry/private finishing, Python/native/image/dependency/namespace/profile/wire/cap change. Both mailbox review markers and closures remain unchanged. Book documents readiness, actual whole-tick drain and possible existing-deadline wait, once report result, context compatibility and pending Native qualification. Outputs ignored/repo-derived/same-volume; other repositories read-only/submodules opaque. Final current source/book/index/staged artifact/normal COMMIT/full log/brief0/exact empty remain required before6.2.
+- Limits: Focused shipped CLI compilation and four no-VM service tests pass, not active Native signal qualification, exhaustive fault/reconcile timing, other OS, runtime reliability, live providers/LAN/fullCI/publication or historical cause attribution. Ordinary stop drains the whole current tick, including original execution, rather than shortening its deadline. Next6.2 owns actual active Native interruption; P3prose5 and other24 deferrals remain deferred.
+- Documentation: current
+
+- Final current guest594/R1567 source check0/7.078892s, book0/54.354787s/821 records and positional --check0/0.699189s/919 refs all consumed. First positional invocation used my nonexistent check_doc_line_refs filename and exits2 before checking; the canonical command recovered from the prior actual receipt succeeds, no checker change. Full staged code/test/guard/review/book/live/tracking diff reviewed; complete-index artifact0, whitespace0 and worktree/index equality0. Normal hook refreshes final generated views; normal COMMIT/full actual log/brief0/untracked/exact empty required before6.2. Delayed quiet replies concern already passed R1565 context checks; no replay or reserved quiet window.
+
+- First normal commit native1/381.564464s/full log consumed; HEAD remains7b53d4df. Three reported breaches share one cause: I advanced MEMORY/index/child statuses but missed this tree’s Current Frontier row1, leaving the now-active parent6 falsely pending. Update only row1 to pending child6.2, already agreed by actual child/MEMORY/index. Other24 gates pass, including acceptance, SELF136s and project112s. No runtime/source/test/policy/gate change. Focused frontier/pointer checks and normal retry must finish before any next leaf.

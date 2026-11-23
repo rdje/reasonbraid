@@ -7,6 +7,9 @@ use axum::{
 };
 use std::sync::atomic::{AtomicUsize, Ordering};
 
+#[path = "ordinary_cli_shutdown.rs"]
+mod ordinary;
+
 #[derive(Default)]
 struct Startup {
     hold: AtomicBool,
@@ -16,6 +19,9 @@ struct Startup {
     capture: AtomicBool,
     captured: tokio::sync::Notify,
     release_capture: tokio::sync::Notify,
+    ordinary_poll: Gate,
+    ordinary_event: Gate,
+    polls: AtomicUsize,
 }
 async fn startup(
     State(state): State<Arc<Startup>>,
@@ -25,6 +31,11 @@ async fn startup(
     let declaration = request.uri().path() == "/v1/nodes/startup-declaration";
     let enrollment = request.uri().path() == "/v1/nodes/enroll";
     let capture = request.uri().path() == "/v1/nodes/thread-context";
+    let poll = request.uri().path() == "/v1/nodes/poll";
+    let event = request.uri().path() == "/v1/nodes/events";
+    if poll {
+        state.polls.fetch_add(1, Ordering::SeqCst);
+    }
     let response = next.run(request).await;
     if response.status() == 200 {
         if enrollment {
@@ -37,6 +48,12 @@ async fn startup(
         if capture && state.capture.swap(false, Ordering::SeqCst) {
             state.captured.notify_one();
             state.release_capture.notified().await;
+        }
+        for (selected, gate) in [(poll, &state.ordinary_poll), (event, &state.ordinary_event)] {
+            if selected && gate.hold.swap(false, Ordering::SeqCst) {
+                gate.arrived.notify_one();
+                gate.release.notified().await;
+            }
         }
     }
     response
@@ -229,8 +246,7 @@ impl Cli {
 
 #[tokio::test]
 #[ignore = "actual shipped CLI signal cleanup through real service; idle so baseline SIGINT cannot strand Native work"]
-async fn context_cli_idle_interrupt_drains_worker_while_legacy_fake_keeps_signal_behavior() {
-    use std::os::unix::process::ExitStatusExt;
+async fn context_cli_idle_interrupt_and_ordinary_fake_drain_original_worker() {
     let _guard = channel_guard().await;
     let pool = pool().await.expect("owned PostgreSQL required");
     for (fake, signal) in [(false, "-INT"), (false, "-TERM"), (true, "-INT")] {
@@ -238,7 +254,7 @@ async fn context_cli_idle_interrupt_drains_worker_while_legacy_fake_keeps_signal
         let path = harness.settings(4312, 4313);
         let mut cli = harness.launch(&path, true, fake, "idle.log").await;
         cli.started(if fake {
-            "reconciled with"
+            "ordinary worker ready"
         } else {
             "context worker ready"
         })
@@ -246,15 +262,7 @@ async fn context_cli_idle_interrupt_drains_worker_while_legacy_fake_keeps_signal
         let (status, text) = cli.stop(signal).await;
         harness.server.handle.abort();
         assert!(harness.server.handle.await.unwrap_err().is_cancelled());
-        if fake {
-            assert_eq!(status.signal(), Some(2), "{text}");
-        } else {
-            assert_eq!(
-                status.code(),
-                Some(0),
-                "context signal must drain owning Worker: {text}"
-            );
-        }
+        assert_eq!(status.code(), Some(0), "signal must drain Worker: {text}");
         assert!(!harness.fixture.join("runtime-attempts").exists());
     }
 }

@@ -105,7 +105,9 @@ Combined Native CLI fresh contribution and same-identity/journal resumed revisio
 now pass, along with context INT/TERM shutdown and held-capture owning-join
 retention. The planned bounded context closing bank now passes current API,
 client, ownership, input/refusal, Native delivery and original saved-report
-compatibility controls. Ordinary-mode signal cleanup remains an owned P1;
+compatibility controls. Ordinary-mode idle INT/TERM and held poll/report drains now pass selected
+real-service CLI controls; active Native interruption qualification remains an
+owned P1;
 broader runtime, live-provider and LAN qualification remain separate.
 Closed Python context DATA validation and exact original pipe/private-file
 transport controls pass; serialized context supplies no execution authority.

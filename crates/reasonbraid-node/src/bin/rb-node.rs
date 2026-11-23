@@ -588,12 +588,12 @@ async fn main() -> Result<(), Error> {
     match mode {
         SelectedMode::Fake(adapter) => {
             let worker = Worker::new(node.clone(), adapter, local, poll);
-            run_worker(node, worker, heartbeat, false).await
+            run_worker(node, worker, heartbeat, poll, false).await
         }
         #[cfg(unix)]
         SelectedMode::Mailbox { adapter, settings } => {
             let worker = Worker::new_mailbox(node.clone(), adapter, local, poll, *settings);
-            run_worker(node, worker, heartbeat, false).await
+            run_worker(node, worker, heartbeat, poll, false).await
         }
         #[cfg(unix)]
         SelectedMode::Task {
@@ -606,7 +606,7 @@ async fn main() -> Result<(), Error> {
                 std::sync::Arc::new(local),
                 poll,
             )?;
-            run_worker(node, worker, heartbeat, false).await
+            run_worker(node, worker, heartbeat, poll, false).await
         }
         #[cfg(unix)]
         SelectedMode::ContextTask { settings } => {
@@ -619,7 +619,7 @@ async fn main() -> Result<(), Error> {
                 std::sync::Arc::new(local),
                 poll,
             )?;
-            run_worker(node, worker, heartbeat, true).await
+            run_worker(node, worker, heartbeat, poll, true).await
         }
     }
 }
@@ -645,10 +645,31 @@ async fn context_shutdown_signal() -> std::io::Result<()> {
     ))
 }
 
+async fn ordinary_shutdown_signal() -> std::io::Result<()> {
+    #[cfg(unix)]
+    {
+        use tokio::signal::unix::{signal, SignalKind};
+        let mut interrupt = signal(SignalKind::interrupt())?;
+        let mut terminate = signal(SignalKind::terminate())?;
+        eprintln!("rb-node: ordinary worker ready; interrupt or terminate to drain");
+        tokio::select! {
+            signal = interrupt.recv() => signal,
+            signal = terminate.recv() => signal,
+        }
+        .ok_or_else(|| std::io::Error::other("ordinary shutdown signal source closed"))
+    }
+    #[cfg(not(unix))]
+    {
+        eprintln!("rb-node: ordinary worker ready; interrupt to drain");
+        tokio::signal::ctrl_c().await
+    }
+}
+
 async fn run_worker<A: Adapter>(
     node: Node,
     worker: Worker<A>,
     heartbeat: Duration,
+    poll: Duration,
     graceful_context_shutdown: bool,
 ) -> Result<(), Error> {
     // The lease heartbeat (`.1.2.2`): keep the server-side lease alive while the
@@ -667,19 +688,40 @@ async fn run_worker<A: Adapter>(
 
     // Poll fixed signal registration before context work can create a job.
     // The canceled observation borrows Worker; its actual registry stays here.
-    // Disabled for legacy modes, preserving their existing signal behavior.
-    let result: Result<(), Error> = tokio::select! {
-        biased;
-        signal = context_shutdown_signal(), if graceful_context_shutdown => {
-            match signal {
-                Ok(()) => {
-                    eprintln!("rb-node: context shutdown requested; draining original worker");
-                    Ok(())
+    let result: Result<(), Error> = if graceful_context_shutdown {
+        tokio::select! {
+            biased;
+            signal = context_shutdown_signal() => {
+                match signal {
+                    Ok(()) => {
+                        eprintln!("rb-node: context shutdown requested; draining original worker");
+                        Ok(())
+                    }
+                    Err(error) => Err(format!("rb-node: context shutdown signal failed: {error}").into()),
                 }
-                Err(error) => Err(format!("rb-node: context shutdown signal failed: {error}").into()),
             }
+            result = work_loop(&node, &worker) => result,
         }
-        result = work_loop(&node, &worker) => result,
+    } else {
+        let (stop, mut stopping) = tokio::sync::watch::channel(false);
+        let work = ordinary_work_loop(&node, &worker, poll, &mut stopping);
+        tokio::pin!(work);
+        tokio::select! {
+            biased;
+            signal = ordinary_shutdown_signal() => {
+                eprintln!("rb-node: ordinary shutdown requested; draining current tick");
+                stop.send_replace(true);
+                // The tick may borrow an actual adapter attempt. Keep polling
+                // this same future; a signal does not prove it is safe to drop.
+                match work.await {
+                    Err(error) => Err(error),
+                    Ok(()) => signal.map_err(|error| {
+                        format!("rb-node: ordinary shutdown signal failed: {error}").into()
+                    }),
+                }
+            }
+            result = &mut work => result,
+        }
     };
     heartbeat_job.abort();
     let _ = heartbeat_job.await;
@@ -688,8 +730,64 @@ async fn run_worker<A: Adapter>(
     drop(worker);
     if graceful_context_shutdown && result.is_ok() {
         eprintln!("rb-node: context shutdown complete; original worker drained");
+    } else if result.is_ok() {
+        eprintln!("rb-node: ordinary shutdown complete; original worker drained");
     }
     result
+}
+
+// Ordinary adapter execution belongs to the borrowed tick. Stop scheduling
+// after the current tick/reconcile; never turn stop intent into cancellation
+// evidence or discard the original fatal error returned while draining.
+async fn ordinary_work_loop<A: Adapter>(
+    node: &Node,
+    worker: &Worker<A>,
+    poll: Duration,
+    stopping: &mut tokio::sync::watch::Receiver<bool>,
+) -> Result<(), Error> {
+    loop {
+        if *stopping.borrow() {
+            return Ok(());
+        }
+        let reason = match worker.tick().await {
+            Ok(()) => {
+                tokio::select! {
+                    biased;
+                    _ = stopping.changed() => return Ok(()),
+                    _ = tokio::time::sleep(poll) => {}
+                }
+                continue;
+            }
+            Err(error) if error.calls_for_reconcile() => error.to_string(),
+            Err(error) => {
+                return Err(format!("rb-node: fatal worker error: {error}").into());
+            }
+        };
+        if *stopping.borrow() {
+            return Ok(());
+        }
+        eprintln!("rb-node: {reason} — reconciling");
+        let mut failures = 0u32;
+        loop {
+            if *stopping.borrow() {
+                return Ok(());
+            }
+            match node.reconcile().await {
+                Ok(()) => break,
+                Err(error) => {
+                    let wait = reconcile_backoff(failures);
+                    failures = failures.saturating_add(1);
+                    eprintln!("rb-node: reconcile failed ({error}) — retrying in {wait:?}");
+                    tokio::select! {
+                        biased;
+                        _ = stopping.changed() => return Ok(()),
+                        _ = tokio::time::sleep(wait) => {}
+                    }
+                }
+            }
+        }
+        eprintln!("rb-node: reconciled");
+    }
 }
 
 async fn work_loop<A: Adapter>(node: &Node, worker: &Worker<A>) -> Result<(), Error> {

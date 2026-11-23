@@ -48420,11 +48420,36 @@ silently promoted.
                   request/operation/ack/Worker/CLI/action guards with selected
                   refusal controls. Static source pins confer no runtime permit.
           - ID: `PEER-COLLAB.4.5.3.2.3`
-            Status: `pending`
+            Status: `active`
             Goal: closed Python v2 input validation/transport and fixed native/SDK
               flow only after original binding exists, with exact actual input
               and refusal controls before operator selection. Preserve firmware
               byte bounds, original source and finite budgets; no marker-only proof.
+            - ID: `PEER-COLLAB.4.5.3.2.3.1`
+              Status: `done`
+              Owner: REASONBRAID-REPAIR-1559 after clean dbef3877e973bc5bda8be95da58104feec01f4f6;
+                R1558 normal27 gates0/326s/wrapper384.745980s/full log/native0/actual
+                Git/brief0/untracked/exact empty consumed before activation.
+              Goal: closed version2 Python Task DATA validation at the existing
+                exact byte/file/startup transport boundary, preserving version1.
+              Scope: validate actual Rust producer shape: fixed envelope/work/context,
+                typed scope IDs, reader equality, complete ordered bounded events,
+                challenge-to-visible-contribution lineage and whole encoded cap.
+                Metadata is DATA only; no serialized origin/permission/default
+                Worker route. Keep original file/FD/cut/cancel/once cleanup intact.
+              Acceptance: focused Python input/schema/private-file controls plus
+                actual imported-pipe2 transport preserving exact bytes/ownership;
+                malformed/hidden/missing/oversized/refusal controls and legacy1.
+                Update source premises only after actual closure review without
+                widening caps. Native/source/SDK successful2 remains child2.
+            - ID: `PEER-COLLAB.4.5.3.2.3.2`
+              Status: `pending`
+              Goal: actual original public Node/capture/start/SDK through selected
+                Native VM/CLI/provider-fixture input2 positive and refusal checks.
+                Observe exact visible words/target, withhold blind/foreign material,
+                consume actual source acknowledgement/join/child/thread/FD cleanup.
+                Preserve private source ownership/cut/budgets/version1; no automatic
+                Worker/operator or paid-provider/LAN qualification from this check.
         - ID: `PEER-COLLAB.4.5.3.3`
           Status: `pending`
           Goal: explicit protected operator opt-in and actual Worker context
@@ -48546,7 +48571,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.5.3.2.3` | `pending` | R1558 original SDK ownership/refusal/fenced actual join passes; next closed Python2 input and actual Native context delivery only after normal COMMIT/brief0/untracked/exact empty. Worker3.3/selected boundary3.4/completion4 remain. |
+| 1 | `PEER-COLLAB.4.5.3.2.3.2` | `pending` | R1559 closed Python2/schema/private-file/original pipe controls pass; actual original Native/source/SDK2 delivery next only after normal COMMIT/brief0/untracked/exact empty. Worker/completion remain later. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -90400,3 +90425,22 @@ Then switch only HeldBytes to this owner, retain existing check/rewind/close/pub
 - Required boundary integration passes: current action --self-test exit code 0 with20 audit/3real-file/2struct/5census/48scope negatives/5 independently matched-hash execution negatives and capability mutation. Normal action check0 retains7 false tool_support/6 Adapter declarations. Old36 scope negatives retained;12 new cover context branch/data selector/deadline/budget/input, actual attachment/clock/factory and ordinary/unreviewed factory reach. Exact reviewed pins now cover invocation, version selector, closed DATA comparison, strong attachment and SDK factory; no label or metadata becomes an owner. No Rust runtime input changed after focused pass. One attempted no-op pin patch used an absent assumed literal and was rejected without writes; actual source body/current anchors were read and verified before computing its reviewed pin.
 
 - Commit preparation: canonical book build exits0/48.488961s/812 records; full book-final.log/native receipt consumed. Current staged guest source check exits0/591 inputs at R1558 (static drift only). Complete staged diff reviewed, complete-index generated-artifact check0, whitespace/index equality0. Recovered self-test native0/48scope/5 matched-hash; an overlapping census saw that then-running self-test, and the sequential census after its completion is0/handoff OK. No runtime job remains. Normal hooks/full native log/brief0/untracked/exact empty remain before next unit.
+
+## Change record — PEER-COLLAB.4.5.3.2.3.1
+
+- Change record: 2026-11-23 | REASONBRAID-REPAIR-1559 | Accept bounded context-task DATA at the original Python input boundary
+- Behavior: Existing TaskInput and original startup receiver accept only closed version1 contribution or version2 context DATA. Preserve exact encoded input and private held-file/startup custody; no Node origin or execution authority arises from schema equality.
+- Limits: Focused Python schema/file/actual imported-pipe checks pass, including32768-byte context contribution and1229-byte revision. No Native VM/source/SDK successful2, automatic Worker/operator, full feature or live/LAN qualification. Actual context capture/SDK original binding remains mandatory; Native child2 next.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — Clean dbef3877e973bc5bda8be95da58104feec01f4f6/R1558 normal27 gates0/326s/wrapper384.745980s/full native0/log/actual Git/brief0/untracked/exact empty before activation. Original TaskInput validator accepts only1 while actual context ownership/start/source/SDK2 already exists. Read Rust context envelope/typed context client/strong ID producer, Python strict JSON/input/held bytes/startup wire/GuestSession/firmware/VM argument and cut contracts, task4.5 requirements and affected book. New tests against prior validator have native exit1:13 tests/7 errors, new context positives refuse. This is the expected preimplementation limitation, not a legacy regression; full output retained by normal control runner at ignored failure-jphnikff.
+- [x] **ADDRESSED / FOCUSED CHECK** — `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_harness_guest_task_input.py` has exit code 0:13 tests/0.118s; all nine prior controls remain plus four context controls. Fixed envelope/work/context/event shapes, canonical typed IDs/reader equality, positive i64 epoch, complete1–64 unique consecutive event page/through cursor/first created, UTC calendars including extended years/nanoseconds, UTF8/finite JSON and visible challenge-to-contribution lineage are checked before file mutation. Participant bodies remain opaque DATA. Exact encoded32768 cap precedes parse; no truncation/reencoding/firmware-image change. Full input-final.log/native receipt0 consumed.
+- [x] **NO REGRESSION** — `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_harness_guest_task_wire.py` has exit code 0:2 tests/2.692s,14 actual original-pipe cases including32768-byte2 contribution/1229-byte2 revision/hidden-revision refusal, unchanged1 boundary/opaque and cut/cancel/truncation/extent/first-read errors/once legacy fallback refusals. Each joins actual writer and closes all4 imports; failure retains original startup claim/FD pins until finish. Full wire-final.log/native receipt0 consumed. `python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --run test_harness_guest_task_session.py` has exit code 0:7 tests/0.131s, unchanged fixed image/TaskInput/work/cut/cancel/runtime-query substitution and pending cleanup ownership. Full session.log/native receipt0 consumed. File/FD/cut/clock/cleanup/firmware/VM source unchanged; no runtime production proof from simulated session controls.
+- [x] **LOCKSTEP / NEXT** — Book explains2 schema/visibility lineage/DATA-vs-origin/exact transport and Native qualification pending; LIVE_STATUS updates Python transport only. Flat source comparison against actual HEAD changes only harness_guest_task_input.py in mailbox preparer; namespace equal,110 files/1038372 bytes within original128/1048576 limits. Consumer53/395849 and namespace unchanged. Advance authored guest/preparer source review R1559 only; consumer R1537, native ABI6-input contract/all image/action pins/capabilities/caps unchanged. Review declarations confer no runtime permission. New fixture is authored test input/generator source, not saved generated output. Current staged source/artifact/full diff/book/normal COMMIT/full native log/brief0/untracked/exact empty before child2. Deferred24/full CI/push unchanged, same-volume ignored outputs/other repos read-only/submodules opaque.
+- Tool usage correction: the first attempt to select two Python control modules in one --run used an unsupported second positional argument; native2 before any test. Ran each supported singular --run instead and consumed both native results; no test pass inferred from the rejected command.
+
+- Final staged checks: canonical book build exits0/50.066219s/813 records; full log/native receipt consumed. Guest source591/current R1559 and mailbox preparer110/consumer53 checks exit0 (static premises only), consumer R1537 retained. Complete staged diff reviewed; complete-index artifact check0 including forced additions, whitespace/index equality0. Normal COMMIT/full native log/brief0/untracked/exact empty remain before Native child2.
+
+- Required commit blocker owned here before repair: normal commit native1/wrapper391.842246s/full log consumed; exactly LEDGER-RUNWAY fails because LIVE_STATUS has469B headroom vs537B p90, while other26 gates and all4 affected Python modules pass. Rule24 permits only necessary blocking maintenance: apply existing public lossless live-status rotation with this leaf, preserving complete Current status bytes and authored Git retrieval chain/caps. Plan native0 retires8 historical records to49191B/5809B headroom against5370B derived target. No unrelated cleanup or new maintenance lane. Product sources remain unchanged; normal retry required.
+
+- Blocking rotation fixed: canonical --ledger live-status --apply PEER-COLLAB.4.5.3.2.3.1 exits0/1.243807s; full rotation.log/native receipt consumed. Existing instrument verifies each of8 retired entries against actual predecessor blob4a7b69b3cde34bff76178cf6022b06d8ae76ea7a and derives retrieval notice;12 retained,49191B/5809B runway (target5370). Independent complete Current status before/after equality passes39879B; check_one live-status0. Reviewed full rotation diff; caps/product sources unchanged, all other maintenance remains deferred. Normal commit retry regenerates book views and reruns mandatory gates; no earlier failed commit is counted as success.

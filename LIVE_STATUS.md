@@ -88,7 +88,9 @@ continues through fixed control and read-only source preparation, with focused
 exact-frame/input, session/cut/cancellation and legacy compatibility checks passing.
 Original context SDK binding now passes actual-owner/data-refusal/inert-stop and
 independently joined pre-child fencing controls. Successful version2 SDK
-acknowledgement, Python/Native VM/source delivery and automatic worker input remain pending.
+acknowledgement, Native VM/source delivery and automatic worker input remain pending.
+Closed Python context DATA validation and exact original pipe/private-file
+transport controls pass; serialized context supplies no execution authority.
 This does not qualify autonomous LAN or live-provider coordination. See the
 [context contract](docs/book/src/node-channel.md#reading-bounded-thread-context).
 
@@ -456,104 +458,23 @@ same error/hold, no facts/events and child reaping. Positive source/late proof
 remains later; actual VM execution/reply dependency is next. Macros stable.
 Details: docs/decisions/2026-10-27_retained-original-stopped-call-fact.md.
 
-## 2026-10-27 — Retained original completion/finish (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.2.3.2`)
-
-R0875 collects original completion and explicitly finishes exact producer in the
-retained controller. Keep actual stopped/wait-error owner plus any earlier IO
-cause; no lost wait retry, usage/root fact from phase or caller receipt. Selected
-two-case Node control passes wrong-order/repeated collection/finish, same error/
-hold, empty metadata and child reaping. Positive source/wait-fault/native remains
-later4.4; original late-fact/root proof follows. Macro/wire/schema stable.
-Details: docs/decisions/2026-10-27_retained-original-completion-and-finish.md.
-
-## 2026-10-27 — Contained grant clock/retained Dispatch (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.2.3.1`)
-
-R0874 retains actual producer through fresh marker await and derives original
-grant cut without caller selectors. Reproduced/fixed two false refusals: sampled
-duration double-count and source remaining-payload origin. Three focused clock
-controls plus selected two-case Node control pass. No positive source/native
-claim. P1 native startup/late grant-consumption clock qualification is explicitly
-owned before opt-in; no provider violation established. Macro/wire/schema stable.
-Details: docs/decisions/2026-10-27_contained-grant-clock-and-retained-dispatch.md.
-
-## 2026-10-27 — Retained source setup/readiness (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.2.2`)
-
-R0873 extends original controller through fixed preparation/launch/readiness,
-retaining actual input/preparation/process errors and exact producer owner.
-Wrong-order/repeated steps preserve custody, no caller selectors or renewed time;
-readiness is original data only. Updated selected two-case Node control passes
-misordered steps/same error/hold and child reaping after a test-edit setup fix.
-Successful source paths remain later4.4; running stages follow. Macros stable.
-Details: docs/decisions/2026-10-27_retained-original-source-setup-and-readiness.md.
-
-## 2026-10-27 — Retained source reservation controller (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.2.1`)
-
-R0872 returns an original source controller before async reservation. Preserve
-actual input/error/worker custody outside the future; abandoned Reserving is
-uncertain and repeated steps report state without retry. Phase data creates no
-controller or permission. One selected Node control passes two actual cases,
-unpolled/no-added-hold/exact-error recovery and child reaping. Successful/suspended
-source reservation remains later4.4; setup/running stages follow. Macros stable.
-Details: docs/decisions/2026-10-27_retained-original-source-reservation-controller.md.
-
-## 2026-10-27 — Original guest uncertainty with loans (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.5.1`)
-
-R0871 records bound root uncertainty through the actual guest worker while
-pending/producer/cleanup loans remain. One private frozen reason/time survives
-reborrow/retry; actual admission closes without report, final usage, refund or
-reconstructed local owner. Shared intent preserves the owned late-proof path.
-Two selected Node controls pass loan/concurrent replay and rollback/late synthetic
-proof; actual source/VM/provider remains later. Wire/SDK/schema/macros stable.
-Details: docs/decisions/2026-10-27_original-guest-uncertainty-with-process-loans.md.
-
-## 2026-10-27 — Original exchange source publication (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.5`)
-
-R0870 binds exact Sender to original exchange before publication, exports source
-leases between metadata and terminal wait, preserves terminal races and retains
-Call/Inputs through caller cleanup. Constructor/local close drains owned scopes
-and preserves all errors, without closing borrowed bridge. Ten focused controls
-pass, including three actual isolated receiver probes; a peer-loss setup error
-was retained/corrected. No actual Node/VM/provider qualification. Producer library
-children complete; uncertainty/execution/native remain owned. Wire/macros stable.
-Details: docs/decisions/2026-10-27_original-exchange-source-publication.md.
-
-## 2026-10-27 — Fixed original source launch (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.4`)
-
-R0869 consumes original preparation into fixed source launch/control. Allocate
-pair before moving pending; retain original worker/call/endpoint/cut and failed
-Command stdio. Original extents/live source checks bracket fresh Dispatch;
-late completion checks custody without renewing spending time. Focused actual
-socket/spawn-error and legacy Node refusal controls pass. Actual positive source
-ready/call/VM/provider remains unqualified under4.4; broker publication5 follows.
-Wire/SDK/schema/macros stable. Details: docs/decisions/2026-10-27_fixed-original-source-fixture-launch.md.
-
-## 2026-10-27 — Original source preparation frame (`PEER-COLLAB.4.3.2.2.2.4.3.4.3.4.3.2`)
-
-R0868 encodes strict bounded source preparation from retained input/policy/call/
-actual pending hold. Remaining life comes from the same absolute cut; copied
-config/frame renews nothing and moves no handles. One selected Rust control passes
-actual Python decoding/legacy refusal plus association/cap/whole-wrapper bounds.
-Original input stays intact until fixed controller allocation/launch4; actual
-positive Node/VM/provider remains later. Wire/SDK/schema/macros stable. Details:
-docs/decisions/2026-10-27_original-source-preparation-frame.md.
-
 The entries before those above were rotated into reachable Git history at the
-**fifty-seventh rotation** (`PEER-COLLAB.4.4.6.4.3.4.3.4.5.4.3`, which owns this ledger’s rotation). The exact predecessor — this file as it
+**fifty-eighth rotation** (`PEER-COLLAB.4.5.3.2.3.1`, which owns this ledger’s rotation). The exact predecessor — this file as it
 stood in the authored Git blob named below, which is the object every retired record was
 checked against before this notice was written — is:
 
 ```bash
-git --no-replace-objects cat-file blob 4710aa8b45b60ca0033fc069caa5f9ab8dce5652 # LIVE_STATUS.md
+git --no-replace-objects cat-file blob 4a7b69b3cde34bff76178cf6022b06d8ae76ea7a # LIVE_STATUS.md
 ```
 
-That snapshot is 54145 bytes and 564 lines, and contains 26 dated
-entries; its Git blob is `4710aa8b45b60ca0033fc069caa5f9ab8dce5652` and its SHA-256 is
-`037f81391c2024c242bff628f385bc1ea322b04d9b838806a84369e409d5d96f`. It carries the fifty-sixth rotation's
+That snapshot is 54386 bytes and 561 lines, and contains 20 dated
+entries; its Git blob is `4a7b69b3cde34bff76178cf6022b06d8ae76ea7a` and its SHA-256 is
+`996d2cf51a0f3b1edd2e6fe3a06abac8b9f1001406db07340e8ea619ac44eeab`. It carries the fifty-seventh rotation's
 notice in turn, and each earlier notice names the one before it, so the chain
 walks all the way back. `docs/decisions/2026-09-09_changelog-rotation.md` holds
 the first transition's evidence.
 
-⛔ **6 record(s) rotated out, 20 kept, lossless** — every retired heading was retrieved from the
+⛔ **8 record(s) rotated out, 12 kept, lossless** — every retired heading was retrieved from the
 predecessor named above before this notice was written, and every figure in it was re-derived from that object with
 `git rev-parse`, `git cat-file` and SHA-256 rather than typed. ⭐ The cut is DERIVED, not chosen: it retires whole
 records until the ledger has at least 10 commits of runway at the p90 entry size measured over the last

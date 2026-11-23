@@ -15,9 +15,124 @@ import harness_private_store as store
 import harness_runtime_profile as policy
 from probe_harness_task_input import samples
 from test_harness_monitored_worker import fixture
+from task_context_fixture import context_task, encoded, identifier
 
 
 class TaskInputControls(unittest.TestCase):
+    def test_context_contribution_revision_and_blind_data_preserve_exact_private_bytes(self):
+        for kind in ('contribute','revise','blind-contribute'):
+            value = context_task('revise' if kind == 'revise' else 'contribute')
+            if kind == 'blind-contribute':
+                value['context']['events'][1]['body'] = {'blind':True}
+            data = json.dumps(value,ensure_ascii=True,indent=1).encode()
+            with self.subTest(kind=kind), fixture() as work, task.TaskInput(
+                    work,data,deadline=time.monotonic()+5,cancel=lambda:False) as owner:
+                owner.check_preparation()
+                self.assertEqual(owner.data,data)
+                self.assertEqual(work.read_file(task.TASK_NAME),data)
+                self.assertEqual(os.pread(owner._held.fd,len(data)+1,0),data)
+
+    def test_context_closed_shapes_types_order_and_revision_lineage_refuse_before_file(self):
+        original = context_task('revise')
+        changes = [
+            ((), 'version', True), ((), 'version', 3), ((), 'extra', 'selector'),
+            ((), 'context', None), (('work',), 'kind', 'other'),
+            (('work',), 'target_event_id', None),
+            (('work',), 'target_event_id', identifier('evt',2)),
+            (('work',), 'target_event_id', identifier('evt',99)),
+            (('work',), 'agent_role', identifier('rol',2)),
+            (('work',), 'extra', 'selector'),
+            (('context',), 'tenant_id', identifier('thr',1)),
+            (('context',), 'thread_id', 'thr_invalid'),
+            (('context',), 'reader_id', True), (('context',), 'lease_epoch', True),
+            (('context',), 'lease_epoch', 0), (('context',), 'lease_epoch', 2**63),
+            (('context',), 'through_version', True), (('context',), 'through_version', 2),
+            (('context',), 'extra', 'selector'), (('context',), 'events', []),
+            (('context','events',0), 'event_type', 'thread.other'),
+            (('context','events',1), 'event_id', identifier('evt',1)),
+            (('context','events',1), 'aggregate_version', True),
+            (('context','events',1), 'aggregate_version', 3),
+            (('context','events',1), 'event_type', ''),
+            (('context','events',1), 'event_type', 'x'*129),
+            (('context','events',1), 'event_type', 'contains\0nul'),
+            (('context','events',1), 'committed_at', '2026-02-30T00:00:00Z'),
+            (('context','events',1), 'committed_at', 'tomorrow'),
+            (('context','events',1), 'body', []),
+            (('context','events',1), 'body', {'blind':True}),
+            (('context','events',1), 'body', {'content':True}),
+            (('context','events',2), 'body', {'blind':True}),
+            (('context','events',2), 'body', {'content':'x','target_event_id':identifier('evt',99)}),
+            (('context','events',2), 'extra', 'selector'),
+        ]
+        for path,name,value in changes:
+            changed = copy.deepcopy(original)
+            row = changed
+            for part in path: row = row[part]
+            row[name] = value
+            with self.subTest(path=path,name=name), fixture() as work:
+                with self.assertRaises(store.Refused):
+                    task.TaskInput(work,encoded(changed),deadline=time.monotonic()+5,cancel=lambda:False)
+                with self.assertRaises(FileNotFoundError): work.read_file(task.TASK_NAME)
+        for remove in (('context',),('work','target_event_id'),('context','events',1,'committed_at')):
+            changed = copy.deepcopy(original);row = changed
+            for part in remove[:-1]: row = row[part]
+            del row[remove[-1]]
+            with self.assertRaises(store.Refused):task.validate_task(encoded(changed))
+        changed = context_task();changed['work']['target_event_id'] = identifier('evt',3)
+        with self.assertRaises(store.Refused):task.validate_task(encoded(changed))
+
+    def test_context_complete_count_byte_utf8_and_nonfinite_bounds(self):
+        value = context_task()
+        event = value['context']['events'][-1]
+        for count in (64,65):
+            expanded = copy.deepcopy(value)
+            for i in range(4,count+1):
+                row = copy.deepcopy(event);row.update(event_id=identifier('evt',i),aggregate_version=i)
+                expanded['context']['events'].append(row)
+            expanded['context']['through_version'] = count
+            if count == 64:task.validate_task(encoded(expanded))
+            else:
+                with self.assertRaises(store.Refused):task.validate_task(encoded(expanded))
+        for size in (32768,32769):
+            base = context_task();base['context']['events'][0]['body']['padding'] = ''
+            base['context']['events'][0]['body']['padding'] = 'x'*(size-len(encoded(base)))
+            data = encoded(base);self.assertEqual(len(data),size)
+            if size == 32768:task.validate_task(data)
+            else:
+                with self.assertRaises(store.Refused):task.validate_task(data)
+        for field,maximum in (('agent_role',1024),('subject',4096),('objective',16384)):
+            bad = context_task();bad['work'][field] = 'é'*(maximum//2+1)
+            with self.assertRaises(store.Refused):task.validate_task(encoded(bad))
+        for data in (b'{"version":2,'+encoded(value)[1:],
+                     encoded(value).replace(b'"lease_epoch":1',b'"lease_epoch":NaN'),
+                     encoded(value).replace(b'"untrusted objective"',b'"\\ud800"'),
+                     encoded(value).replace(b'"untrusted objective"',b'1e999')):
+            with self.assertRaises(store.Refused):task.validate_task(data)
+        for body in ({'text':'\ud800'},{'number':float('inf')}):
+            bad = context_task();bad['context']['events'][0]['body'] = body
+            with self.assertRaises(store.Refused):task.validate_task(json.dumps(bad).encode())
+        bad = context_task();bad['context']['events'][0]['body'] = {'number':0}
+        with self.assertRaises(store.Refused):
+            task.validate_task(encoded(bad).replace(b'"number":0',b'"number":1e999'))
+        for instant in ('-262143-01-01T00:00:00.123456789Z','+262142-12-31T23:59:60Z',
+                        '2000-02-29T00:00:00Z'):
+            good = context_task();good['context']['events'][0]['committed_at'] = instant
+            task.validate_task(encoded(good))
+
+    def test_context_file_replacement_and_original_cut_still_refuse(self):
+        data = encoded(context_task('revise'))
+        for cause in ('replacement','expired','cancelled'):
+            with self.subTest(cause=cause), fixture() as work:
+                cancel = threading.Event();cut = time.monotonic()+5
+                with task.TaskInput(work,data,deadline=cut,cancel=cancel.is_set) as owner:
+                    if cause == 'replacement':
+                        os.rename(task.TASK_NAME,'original.json',src_dir_fd=work.fd,dst_dir_fd=work.fd)
+                        work.create_file(task.TASK_NAME,data)
+                    elif cause == 'cancelled':cancel.set()
+                    with mock.patch.object(policy.time,'monotonic',return_value=cut+1 if cause=='expired' else cut-1):
+                        with self.assertRaises(store.Refused):owner.check_preparation()
+                        if cause != 'replacement':owner.check()
+
     def test_exact_private_readonly_cursor_independent_input_and_close_once(self):
         data = samples()['opaque']
         with fixture() as work:

@@ -19,6 +19,7 @@ import harness_private_store as store
 from harness_serial_startup import SerialStartup
 from probe_harness_task_input import samples
 from test_harness_serial_broker_worker import roles
+from task_context_fixture import context_task, encoded
 
 SCOPE = 'original_task_scope'
 
@@ -44,6 +45,13 @@ def run_case(case):
             owned = [*startup.control._fds,startup._slots[0].bridge.fileno(),startup._slots[0].reply_reader._fd]
             pins = {fd:(os.fstat(fd).st_dev,os.fstat(fd).st_ino) for fd in owned}
             data = samples()['boundary' if case in ('boundary','changed-total') else 'opaque']
+            if case in ('context','revision','hidden-revision'):
+                value = context_task('contribute' if case == 'context' else 'revise')
+                if case == 'context':
+                    value['context']['events'][0]['body']['padding'] = ''
+                    value['context']['events'][0]['body']['padding'] = 'x'*(32768-len(encoded(value)))
+                if case == 'hidden-revision':value['context']['events'][1]['body'] = {'blind':True}
+                data = encoded(value)
             rows = records(data)
             if case == 'changed-total':
                 rows = rows[:2];rows[1]['total_bytes'] -= 1
@@ -86,7 +94,7 @@ def run_case(case):
                         failure = error
                 if case == 'read-error':assert failure is read_error
                 if case in ('cancel-between','read-error'):assert len(calls)==1
-                positive = case in ('opaque','boundary','legacy')
+                positive = case in ('opaque','boundary','legacy','context','revision')
                 assert (failure is None)==positive,(case,repr(failure))
                 for fd,pin in pins.items():
                     assert (os.fstat(fd).st_dev,os.fstat(fd).st_ino)==pin
@@ -144,7 +152,8 @@ class TaskWireControls(unittest.TestCase):
 
     def test_original_bootstrap_pipe_receive_and_refusal_custody(self):
         for case in ('opaque','boundary','truncated','oversized','changed-total','expired',
-                     'cancelled','cancel-between','read-error','after-parent','legacy'):
+                     'cancelled','cancel-between','read-error','after-parent','legacy',
+                     'context','revision','hidden-revision'):
             with self.subTest(case=case):
                 result = subprocess.run([sys.executable,'-I','-B','-S',__file__,'--case',case],
                                         cwd=ROOT,capture_output=True,timeout=10)

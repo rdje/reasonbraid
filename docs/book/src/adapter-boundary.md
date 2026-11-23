@@ -1883,7 +1883,8 @@ version-2 **data** envelope from core work and the typed Node
 [visible context](node-channel.md#reading-context-from-the-rust-node-client).
 It opens no file or runtime and supplies no original work, context-origin,
 inspection, admission or provider permission. The existing `GuestTaskRun` request parser and
-Python Task input/Worker path continue to reject version 2. Original capture and
+automatic Worker path continue to reject version 2. Python validates its closed
+DATA shape without creating an execution owner. Original capture and
 start and SDK custody are described below; Native input delivery and automatic
 Worker selection remain pending.
 
@@ -1976,7 +1977,8 @@ Errors retain their actual typed cause while their Display/Debug omit work text.
 There is no clone, serde constructor or refund operation. Explicit attachment
 and outer start preserve this custody as described next. The existing SDK and
 guest execution path require their existing original-owner handoff. Python
-validation, Native input and explicit Worker selection remain separate work.
+validation preserves bounded DATA only; Native input and explicit Worker
+selection remain separate work.
 
 The focused real-service capture control passes with public enrollment, signed
 Node reconciliation, invitation acceptance, dispatched work and finite original
@@ -2078,8 +2080,9 @@ claims remain consumed, with original root/holds and no unused-work inference.
 
 Live context checks apply to new work. Late receipt custody checks and physical
 child collection remain independent of the current session and cutoff, so a
-revoked or expired session cannot prevent cleanup. Python Task validation still
-refuses version 2. The SDK conversion below now retains the same origin;
+revoked or expired session cannot prevent cleanup. Python Task validation accepts
+the closed version-2 DATA shape without establishing this origin. The SDK
+conversion below retains the same origin;
 actual VM/source input delivery remains separately owned.
 
 The focused real-service control passes with a publicly dispatched revision and
@@ -2132,7 +2135,8 @@ SQL refuses before child launch. Canceled observation retains the first typed
 cause, original root/full hold and actual join; finishing is refused and no
 terminal is invented. Legacy-1 altered-request refusal and unused-root return
 also pass. This does not qualify a successful version-2 acknowledgement or VM/
-provider input. Python validation and the actual Native positive remain pending.
+provider input. Closed Python validation and original pipe/file controls pass;
+the actual Native positive remains pending.
 
 The action-boundary guard separately pins invocation, the closed data comparison,
 actual context attachment and SDK factory. It detects the new factory's reach,
@@ -2539,11 +2543,26 @@ program receipts remain unchanged. Full proof and image identity are recorded in
 
 ### Private task-input file custody
 
-`harness_guest_task_input.TaskInput` validates the closed contribution-task JSON
-shape and retains its exact bytes. It rejects duplicate/extra fields, unsupported
+`harness_guest_task_input.TaskInput` validates the closed version-1 contribution
+or version-2 context-task JSON shape and retains its exact bytes. It rejects duplicate/extra fields, unsupported
 kind/profile/version, invalid UTF-8 and byte-limit violations before creating a
 file. Role/subject/objective limits match the Rust task data type, and the final
 input cannot exceed32768 bytes. Valid whitespace and JSON escapes are preserved.
+
+Version2 requires the five-field work object (including `target_event_id`) and
+six-field context object shown above. Tenant/thread/reader/event IDs use their
+typed canonical wire forms; the work Role must equal the context reader. Its
+complete page contains1–64 unique events, consecutive versions starting at1,
+an initial `thread.created`, and a matching `through_version`. Event envelopes
+are closed; bodies remain arbitrary untrusted JSON objects. Timestamp calendar,
+UTF-8 and finite-number checks do not consult a live clock or supply authority.
+
+A contribution has a null target and may retain blind stubs. A revision names a
+visible `thread.challenge_posted` event whose target names a visible
+`thread.contribution_submitted`; both need string content. Missing/hidden targets
+are refused whole. Validation cannot determine whether caller-created context
+belongs to the authenticated tenant or current session: the actual original
+Node capture and owning SDK handoff enforce those contracts.
 
 Within an existing private attempt directory, it creates only `task-input.json`
 exclusively. An existing name is refused even if its bytes match. Its read-only,
@@ -2565,7 +2584,12 @@ copied, serialized, reinitialized or mutated through its interface.
 
 This is data/file custody. It supplies no original Node-task binding or execution
 permission; the actual Node handoff is described below. Nine real private-file
-controls and four diagnostic controls pass;
+controls remain compatible, and four context/schema/private-file controls pass.
+Actual imported-pipe contribution/revision inputs retain their exact bytes,
+once-only startup phase and all four imported descriptors until explicit
+cleanup; hidden revision content refuses without completing input. The writer
+is joined and all four imports close. These are transport/file checks, with
+Native context execution still pending. Four diagnostic controls pass;
 one native opaque-input run through this owner preserves the original304 bytes
 with actual VM/thread/FD cleanup. The fixed image bytes are unchanged.
 

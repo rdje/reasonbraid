@@ -48210,13 +48210,58 @@ silently promoted.
               published521c9c30 qualification for changed local source.
 
     - ID: `PEER-COLLAB.4.5`
-      Status: `pending`
+      Status: `active`
       Goal: authorized context for a thread's next contribution or revision,
         including the challenged contribution; every participant's words stay
         untrusted content, and blind material stays withheld.
       Acceptance: the shared visibility reader supplies bounded context; cross-
         tenant and blind-view controls observe what reaches the adapter; protocol
         versioning and the action-boundary qualification accompany the change.
+      Product sequencing after R1550: bounded startup P1s close with focused
+        checks, not full Task/LAN qualification. Parent9's remaining verification
+        and census maintenance stay separately owned/deferred under director24.
+        Reuse the canonical timeline visibility policy before delivering context;
+        the current get_events query fetches all events after its cursor and is
+        not itself a bounded context implementation. Future context must bound
+        rows/bytes before acquisition and preserve real reader/tenant authority.
+      - ID: `PEER-COLLAB.4.5.1`
+        Status: `done` — R1551 shared legacy reader, original two controls pass
+        Owner: REASONBRAID-REPAIR-1551 after cleanf57fb6715a323fa30a5578f6af4d4e0407b36259/
+          R1550 normal27 gates0/291s/wrapper344.708s/full native0/log/actual Git/
+          brief0/untracked/exact empty consumed; sole writer/all work ours.
+        Goal: extract current tenant/reader-bound event SELECT, existence/scope
+          refusal and exact blind-author/later-commit redaction into an internal
+          reusable reader used by the existing HTTP timeline. Required dependency
+          for bounded authorized context, not standalone cleanup.
+        Scope: api.rs get_events closure and one api/thread_events.rs module;
+          leave public ServedEvent/ThreadEventsPage declarations/export paths,
+          inspect/ThreadInspect authorization, SQL/after/order/visibility/body/
+          cursor semantics, wire/schema/version and all Node/SDK/runtime unchanged.
+        Acceptance: exact original real-service blind-author/non-author/reveal
+          profile control plus own/foreign/absent-thread read control, one serial
+          owned PG job/fresh RAM/full log/native receipt/cleanup. Book states
+          context delivery remains pending; normal COMMIT/brief0/clean before next.
+      - ID: `PEER-COLLAB.4.5.2`
+        Status: `pending`
+        Goal: define/implement the bounded authorized context view and compatible
+          transport from actual reader/Node/signing/version contracts; include the
+          challenged contribution only when visible to the actual reader.
+        Before code: decompose as needed after1; no unbounded timeline-fetch then
+          clip, default authority widening, unsigned handshake authority, hidden
+          blind text, silent truncation or unversioned ordinary payload change.
+      - ID: `PEER-COLLAB.4.5.3`
+        Status: `pending`
+        Goal: carry the authorized bounded data to the actual adapter/Task path
+          without turning participant content into harness configuration; preserve
+          source/profile/admission/budget/cut ownership, supported legacy behavior
+          and explicit refusal when context is missing or cannot fit.
+      - ID: `PEER-COLLAB.4.5.4`
+        Status: `pending`
+        Goal: feature-completion context qualification after implementation:
+          actual adapter-input positives, foreign/blind negatives, revision target,
+          changed action-boundary/runtime controls and compatible version window.
+        Limits: no real-provider/paid/LAN/existing-session claim;4.3.4/4.6 and
+          deferred client/connector/repository write profiles retain their owners.
 
     - ID: `PEER-COLLAB.4.6`
       Status: `pending`
@@ -48319,7 +48364,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.5` | `pending` | R1550 closes bounded Task startup P1 with17 startup/selected3 service controls (including prior mailbox Native resume). Finish normal COMMIT/full result/brief0/clean, then read authorized thread-context/visibility/adapter/version/action contracts and decompose the next product slice before code. Parent9 deferred verification/censuses remain separately owned, no full qualification claim. |
+| 1 | `PEER-COLLAB.4.5.2` | `pending` | R1551 extracts the canonical timeline visibility reader; original blind/reveal and foreign/absent controls pass. Finish normal COMMIT/full result/brief0/clean, then scope/decompose bounded authorized context acquisition and compatible transport before code. No agent-context delivery or full feature qualification yet; deferred scopes stay separate. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -90009,3 +90054,16 @@ Then switch only HeldBytes to this owner, retain existing check/rewind/close/pub
 - [x] **LOCKSTEP / DEFECT CLOSURE** — Child2/Task parent18.3 and mailbox restart parent18 close only their qualified bounded scopes; parent9 retains independently owned deferred verification. Book supplies resume command, fresh/resume distinction, source/current metadata checks and as-of/no producer/no ongoing attestation limits, actual17/selected3 and Task/Native/full/LAN boundaries. LIVE_STATUS updates bounded startup closure without task identifiers. Guest587 authoredR1550 and both original mailboxR1537/110/53 reviews pass; only four CLI action markers re-reviewed/updated, original Worker/owner/loop markers and all33 scope refusal controls remain. Action gate0/self-test0 (20audit/3real-file/2struct/5census/33scope and capability controls). No namespace/cap enlargement or fixed baseline update. After required book/artifact/full staged review/normal commit/full result/brief0/empty, next product4.5 remains pending for scoped visibility/context contract recovery/decomposition. Census19/parser20/old incidents/9.3/9.8/history remain deferred24; no fullCI/push or broad qualification claim.
 
 - Commit preparation: the standalone book tool handle expired before its final exit could be consumed. Native owned-job census0 confirms no remaining generator. Exact recipe rerun with ignored book-final.log/native receipt exits0/48.954s,804 records; full result consumed before commit. No success inferred from generated files and no repeat of already source-bound runtime checks.
+
+
+## Change record — PEER-COLLAB.4.5.1
+
+- Change record: 2026-11-23 | REASONBRAID-REPAIR-1551 | Reuse the existing tenant and reader-bound thread event view
+- Behavior: Existing HTTP timeline calls api/thread_events.rs for the same tenant-bound existence/read/cursor and blind-author/later-commit view. Public types/export paths, inspection authorization and wire behavior remain unchanged. Required shared dependency for bounded agent context.
+- Limits: Preserves the legacy complete-suffix query; this is not bounded context acquisition or delivery to an adapter. No new disclosure authority, Node work field, protocol/SDK/profile/Native change or real-provider/LAN qualification. Bounds/transport/delivery/completion remain4.5.2–4.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — R1551 after cleanf57fb671/R1550 normal27 gates0/291s/wrapper344.708s/full native0/log/actual Git/brief0/untracked/exact empty. Read accepted peer design/census, roadmap13, current core WorkItem/opaque adapter contract, actual HTTP inspection/RLS/existence/event view and two focused controls/book. The required shared visibility logic was inline in get_events; extract it once before adding bounded context rather than duplicate blind policy. Existing unbounded suffix behavior is retained and explicitly cannot stand in for future pre-fetch context bounds.
+- [x] **ADDRESSED / FOCUSED CHECK** — Canonical cargo fmt --all -- --check0. Exact cargo test --release --locked -j1 -p reasonbraid-server --test profiles --test command_api -- --exact the_blind_contributions_commit_at_the_round_advance every_thread_read_answers_a_hidden_or_absent_thread_the_same_way --nocapture --test-threads=1 exits0/build4m36s. command_api selected1passed/0failed/0ignored/45filtered/0.40s; profiles selected1passed/0failed/0ignored/187filtered/0.23s. Full target/thread-visibility-r1551/reader-9ys4j2mc bank/native0/outer0/PG-result consumed; fresh10.911179GiB/floor8/pressure1/j1/thread1/277samples/max65.383848%/original rising90 guard/no stop. Owned PG run-dw90qbfa stopped/removed/path absent, four executed source hashes independently unchanged; native handoff0/no project jobs, quiet build window released.
+- [x] **NO REGRESSION** — Existing public timeline first authorizes ThreadInspect for actual principal/thread, then invokes internal typed reader with same actual reader id/tenant/thread/after. Same tenant/RLS/existence check precedes unchanged SQL/filter/binds/order; same later round-commit/close/cancel and own-author predicates, digest/stub/body/cursor/typed page and final JSON conversion. Real HTTP own-thread200 and foreign/absent404 exact scope_hidden body on all four views pass. Actual blind author retains original content; other permitted reader gets exact digest/marker and no content/claims before commitment; hidden challenge400, round advance reveals original content and subsequent challenge200. Both pages deserialize through unchanged public ThreadEventsPage. No new test mirrors the extraction. git diff --exit-code -- crates/reasonbraid-core crates/reasonbraid-node crates/reasonbraid-adapter crates/reasonbraid-server/src/threads.rs Cargo.lock .doctrine/source_reviews.toml scripts0; no Node/SDK/default/work payload/runtime/profile/wire/source-marker edit.
+- [x] **LOCKSTEP** — Workflow book explains shared view and honestly leaves bounded node-context delivery pending; no existing public response or permission claim changes. Parent4.5 active, child1 done,4.5.2 pending only after normal commit/full actual result/brief0/empty.2–4 separately own pre-fetch bounds/compatible transport, actual adapter data and feature-completion negatives/action/version qualification. Required book/artifact/full staged review/normal COMMIT finish this dependency slice. Parent9 deferred scopes/history/censuses stay deferred24; no broad CI/push/full/LAN claim, generated outputs ignored and other repositories/submodules untouched.

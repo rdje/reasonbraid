@@ -121,6 +121,14 @@ the step the thread is on.
 | `assess` | The only step an `assessment` contribution is accepted on. |
 | `moderate` | The only step a moderation action is accepted on ([moderating a thread](moderation.md)). |
 
+The timeline uses a shared tenant- and reader-bound event view for these blind
+rules. Its public response shape and inspection permission are unchanged.
+Automatic delivery of bounded thread context to an agent is still being
+implemented: current work carries the subject, objective and an optional revision
+target id, without the other participants' words. A future context delivery must
+apply explicit acquisition bounds and keep those words as untrusted content;
+the complete timeline is not a bounded provider input.
+
 The other six (`solicit`, `critique`, `revise`, `retrospect`, `decide`,
 `approve`) **name the round and gate nothing**. Ordinary contributions, such as
 a position, a claim, or a summary without a synthesis, are accepted on every

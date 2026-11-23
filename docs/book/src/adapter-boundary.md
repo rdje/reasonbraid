@@ -9477,6 +9477,61 @@ Node/SDK/CLI routing remain integration work; socket shape and received labels d
 not establish original source or Node authority. The fixture route above keeps
 its existing eight-source contract.
 
+### Original system Task preparation and staged request
+
+The system-provider preparation library accepts only its closed protocol5 kind
+`prepare_guest_system_task_broker`. Its provider object has exactly `profile`,
+`lifetime_ms` and `maximum`; there is no provider port, CA, endpoint, model, key or
+command selector. The top-level port still names the fixed guest control port.
+The protected operator profile owns endpoint, model and credential references.
+The fixture endpoint is refused. Existing fixture preparation families remain
+unchanged and refuse this new family.
+
+`SystemBrokerInputs.from_task_startup` requires the actual `SerialStartup` that
+received complete validated Task data. It claims preparation before parsing or
+opening files, borrows that owner's original control and completed bytes, and
+checks the original scope, startup clock, finite deadline and exact parent
+cancellation Event. It does not accept replacement Task bytes. The existing Task
+input records stay protocol4 and Task DATA stays version1/2; protocol5 identifies
+only this separate preparation policy.
+
+```python
+# startup already owns the complete original Task input and imported endpoints.
+with SystemBrokerInputs.from_task_startup(
+        system_payload, startup, deadline=original_cut,
+        cancel=original_cancel.is_set) as inputs:
+    with SystemBrokerCall(inputs, 1) as call:
+        labels = call.offer_frame()  # serial protocol3 DATA, no send or grant
+        call.check_preparation()
+```
+
+The input owner opens the protected profile and prepares the fixed Task session,
+including its original private Task file, images and inference FIFO. It performs
+no runtime query or execution. A call claims this same startup's original source
+slot and reply reader before reading one actual FIFO frame, then rechecks
+startup/input/cancellation custody after the read and staging. The canonical
+request is checked against the host byte and output limits before a fresh
+exclusive attempt is created. Only an implicit output default may decrease to
+the configured maximum; an explicit excess refuses. The staged directory holds
+`request.json` alone, with no copied CA or credential.
+
+Call close releases its owned request handles without closing the borrowed
+startup, slot or profile. The outer input owner retains profile/session sources
+through actual pending VM cleanup, and the caller retains startup until original
+readers and consumers have joined before `finish()`. Construction failure stops
+further root work while retaining borrowed read/slot handles for that joined
+boundary. Primary failures and cleanup failures remain visible together.
+
+Three focused controls pass, including19 isolated actors with actual native
+bootstrap imports, completed Task bytes, original slots and FIFO staging.
+They cover Task versions1/2, duplicate preparation/call, foreign/missing scope or
+input, fixture/selector refusal, cancellation and root stop after a read, finite
+clock limits, partial construction and original pending-child source lifetime.
+Runtime/image results and the pending child are simulated. A process audit
+refuses credential-file opens; no provider or VM runs. Current Workers and
+launchers do not select this library. Dedicated seven-source publication,
+consuming producer/control and Node/SDK/CLI routing remain integration work.
+
 ### Fixed source-bridge broker startup
 
 A separate fixed Python entrypoint, `harness_guest_source_broker_worker.py`,

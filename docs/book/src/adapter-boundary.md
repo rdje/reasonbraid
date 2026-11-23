@@ -9680,9 +9680,65 @@ dispatch, fixed fixture refusal, malformed/foreign/bool data, no caller result
 substitution, post-frame source/cancel refusal, original-cut backpressure,
 completion after source cleanup and pending-child source lifetime after control
 cancellation. The accepted synthetic fixture reports one input and one output
-token; these are fixture values, not provider billing. Fixed system entrypoint,
-response bridge and Node/SDK/CLI selection remain integration work. Current
-Workers do not select this library.
+token; these are fixture values, not provider billing. The original response
+owner is available below; fixed system entrypoint and Node/SDK/CLI selection
+remain integration work. Current Workers do not select this library.
+
+### Original system response publication
+
+The system source response has its own closed metadata family: protocol1 kind
+`system_source_response`, with exactly scope, sequence and positive response byte
+count. Its one MiB body ceiling matches the existing source-response contract;
+this is distinct from the system transport's16384B diagnostic capture ceiling.
+The DATA parser accepts neither fixture response metadata nor authority fields.
+Matching labels alone do not admit a body or authenticate a Node.
+
+The producer factory derives the result from the actual system control:
+
+```python
+# Original exporting owners and parent watcher stay outermost through send.
+with capsule:
+    with original_producer:
+        # After the original control.dispatch() admits its result:
+        response = prepare_response(receiver, control, pipe=original_reply_writer)
+# Both actual context exits finish source cleanup before publication.
+response.send()
+```
+
+The factory accepts no caller result, body, scope, sequence or deadline. It
+requires the exact `SystemInputReceiver`, its original adopted capsule, and the
+actual control's exact source-bound `SystemWorkerSession` and admitted result.
+A separately received capsule with equal kernel source identities is still a
+different owner and cannot replace that association. The original call must be
+consumed, its Session current and the completed body bound to that exact request.
+Preparation consumes the receiver's response attempt under its original claim
+lock before checks, including simultaneous factory calls.
+
+The returned `SystemSourceResponse` retains bounded admitted bytes, the receiver
+and original cancellation Event/deadline. It retains no Session, control, result,
+request or credential owner. Caller-owned cleanup happens before `send()`, which
+consumes once before checks/I/O and uses the original cut capped by five seconds.
+Cancellation, expiry, partial send or failure never permits retry. Actual bridge
+identity and flags are checked around waits; replacing its FD cannot cause an
+unrelated socket to be shut down on refusal. Primary and shutdown failures are
+preserved together.
+
+For socket delivery the receiver must retain its original write direction, and
+successful publication shuts that direction down without physically closing the
+borrowed descriptor. For fixed reply-pipe delivery it must have adopted the
+original capsule and the caller supplies an exact `GuestReplyWriter` from fixed
+stdio2 adoption. The owned writer duplicate closes after send; the original
+stdio owner remains held. The factory and wire do not infer consumer receipt,
+Node usage, cleanup/unused/refund or spending authority from sent bytes.
+
+Nine focused controls pass with actual received rights, original parent control,
+sockets, protected files and fixed-stdio pipe adoption. They cover admitted body
+publication after source FD cleanup, wrong control/capsule association, unused or
+closed Session, caller-result/fixture-family refusal, repeated preparation/send,
+concurrent factory attempts, cancellation/expiry, partial-send first causes, replaced socket identity and
+actual typed duplicate close. Runtime/engine results are simulated and keys are
+local synthetic inputs; no external provider or VM runs. Fixed system entrypoint/
+consuming flow and Node/SDK/CLI routing remain integration work.
 
 ### Fixed source-bridge broker startup
 

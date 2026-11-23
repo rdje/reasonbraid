@@ -29409,12 +29409,32 @@ silently promoted.
               Acceptance: actual original control ordering/refusal/cleanup and
                 compatibility controls without broadening fixture acceptance.
             - ID: `PEER-COLLAB.4.3.4.2.3.3`
-              Status: `pending`
+              Status: `active`
               Goal: fixed isolated system producer entrypoint and actual original
                 received response bridge, retained source/session owners through
                 consuming cleanup and reader joins. No caller command/FD routing.
               Acceptance: focused actual bootstrap/bridge/source/root/current
                 cut/response and import-closure limits before Node selection.
+              Children: actual original system response owner1; fixed isolated
+                entrypoint/flow2. Each commits before the next; existing fixture
+                and generic reply families remain closed.
+
+              - ID: `PEER-COLLAB.4.3.4.2.3.3.1`
+                Status: `done` — R1577 original system response owner/closed wire; focused9 pass
+                Owner: REASONBRAID-REPAIR-1577 after clean R1576 normal27 gates0/full log/native0/brief0/exact empty.
+                Goal: one actual received system source response bound to that
+                  receiver's original capsule, exact system Session and original
+                  admitted result; closed bounded wire, original cut/Event and
+                  bridge/typed pipe custody through post-cleanup publication.
+                Acceptance: actual source/response bytes and once/type/cut/
+                  cancellation/partial/cleanup controls without external calls.
+              - ID: `PEER-COLLAB.4.3.4.2.3.3.2`
+                Status: `pending`
+                Goal: fixed isolated system producer preparation/source receive,
+                  original Session/control consuming flow and response/completion
+                  publication after actual cleanup, then original reader joins.
+                Acceptance: focused actual bootstrap/stdio/family/source/cut/
+                  refusal/cleanup/response controls and exact import bounds.
           - ID: `PEER-COLLAB.4.3.4.2.4`
             Status: `pending`
             Goal: connect separate actual system sources through Node/SDK/task
@@ -48851,7 +48871,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4.2.3.3` | `pending` | R1576 original system control focused7 pass; normal commit closes2 before fixed entrypoint/response3, then Node/SDK/CLI4. P3 prose5 deferred. |
+| 1 | `PEER-COLLAB.4.3.4.2.3.3.2` | `pending` | R1577 original system response owner focused9 pass; normal commit closes1 before fixed entrypoint/flow2, then Node/SDK/CLI4. P3 prose5 deferred. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -91159,3 +91179,23 @@ Then switch only HeldBytes to this owner, retain existing check/rewind/close/pub
 - Documentation: current
 
 - Final namespace source check has exit code 0/3.207121s at unchanged imported110/53 and R1576 markers. Canonical book has exit code 0/52.784945s/830 records/full log consumed. Complete staged authored source/test/review/book/tracking diff reviewed; complete-index artifact0, whitespace0 and worktree/index equality0. Normal hooks refresh final record views; normal COMMIT/full log/native0/brief0/untracked/exact empty before fixed system entrypoint/response bridge3.
+
+## Work preparation — PEER-COLLAB.4.3.4.2.3.3.1
+
+- R1577 starts after R1576 normal27 gates0/321s/wrapper379.068783s/full log/native0/actual02f1b67cb9ebf01c3112443c83ca2ea1270612b3, fresh system control0/3.97s, brief0/untracked/exact empty consumed. Sole writer/no remaining job. Read actual fixture source-response owner/typed reply writer, current SystemInputReceiver/SystemWorkerSession/CompletedResponse/limits and focused response controls/book. Separate response owner binds actual received system capsule/Session/admitted result and original bridge/pipe/cut/Event; fixed entrypoint/consuming flow remains sibling2, actual Node/SDK/CLI remains2.4. No widening old fixture physical types or response wire.
+
+- R1577 scoped design: prepare_response(actual_receiver, actual_system_control, pipe=...) derives the exact Session and control-owned admitted result, accepting no caller result or replacement source labels. Keep closed system response metadata in a small separate DATA module; keep producer-only response composition outside the neutral SystemInputReceiver import closure. Add only its original response-attempt field there. Preserve shared typed stdio reply writer and the existing1MiB source-response ceiling, distinct from the system transport16384B diagnostic capture. Actual fixed flow/Node selection remains later.
+
+## Change record — PEER-COLLAB.4.3.4.2.3.3.1
+
+- Change record: 2026-11-23 | REASONBRAID-REPAIR-1577 | Publish only the original system control admitted response after source cleanup
+- Behavior: Add closed protocol1/system_source_response metadata DATA and a producer-only original response factory/owner. Factory takes actual SystemInputReceiver/SystemWorkerControl, derives its exact Session and control-owned admitted result, requires that Session's actual original capsule and consumed request-bound call, and accepts no caller result/body/labels/cut. Initialize only an original response-attempt flag and atomic claim lock in neutral SystemInputReceiver; keep producer imports outside that module. Owner retains bounded admitted bytes/original Event/cut/receiver, no Session/control/key/result/request owner, and sends once after caller-owned actual source cleanup on original retained socket direction or exact fixed-stdio reply writer. Recheck identity/flags/cut around waits, preserve primary plus shutdown errors, and avoid shutting down unrelated reused sockets. Shared1MiB source-body bound remains distinct from transport16384B capture.
+- [x] **ROOT CAUSE / FEATURE PREREQUISITE** — python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --fresh --run test_harness_system_source_response.py has exit code 0:final9tests/4.188s/wrapper5.516776s/full log/native0 consumed. Existing fixture response requires actual GuestInputReceiver/FixtureWorkerSession and protocol2; separate system physical/wire association is required. Derive actual result from the already source-bound original SystemWorkerControl instead of accepting caller result objects. Preserve a small DATA wire and neutral receiver rather than importing consuming producer/control into preparer custody. Exact shared bound parity and both closed-family/type refusals pass; no prior runtime defect is attributed.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --fresh --run test_harness_system_source_response.py has exit code 0:final9tests/4.188s. Actual original parent/readiness/dispatch/source7/Session produce admitted simulated completion; socket response exact metadata/body sends after actual lease/body/work/received-rights FD cleanup, once and without retaining Session/control/credential/result owners. Wrong/unused/closed control or actual distinct capsule, missing write direction, foreign pipe and caller-result arguments refuse and consume original response attempt. Closed schema/duplicates/unknown/bool/foreign/extent bounds, repeat prep/send, cancellation/expiry, partial native write original plus injected shutdown causes and unrelated FD-reuse socket preservation pass. Actual fresh isolated fixed-stdio2 GuestReplyWriter adoption sends exact same admitted body, closes its owned duplicate and retains original stdio2/source bridge custody.
+- [x] **NO REGRESSION** — python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --fresh --run test_harness_system_source_response.py has exit code 0:final9tests/4.188s, including old fixture factory refusing new receiver/Session types, unchanged actual original system control/Session/primitive/reply/native rights helpers and both original receiver adoption modes. Local actual synthetic key read with simulated runtime/engine; no external provider/VM/system trust/billing result. Exact introducing-R1576 comparison preserves byte-identical mailbox imported maps110/1038372 and53/395849, adds/removes sources0 and adds only scripts/harness_system_response_wire.py and scripts/harness_system_source_response.py to both namespaces. Existing unselected system capsule delta is an initialized response-attempt flag/claim lock; no producer import, native/ABI/loader/image/cap or guest597/R1571 current import change. Namespace-only R1577 review grants no launcher or paid execution permission.
+- Limits: Focused response library only. Actual fixed isolated entrypoint/consuming flow/publication after cleanup remains sibling2, before Node/SDK/CLI2.4 and normal-entry2.5; current Worker/launcher does not select it. Caller retains original sources and finishes pending actual child cleanup before publication, keeps original reader until publication ends, then joins and closes actual channel owners. Labels/rights/admitted bytes/sent state supply no original Node/source-origin/spend/usage/cleanup/unused/refund authority. Actual operator/provider/disclosure/spend4/5 and broader6/historical/runtime/LAN/publication holds remain separate; rule24 deferrals stay deferred. Normal COMMIT/full log/native0/brief0/untracked/exact empty before sibling2.
+- Documentation: current
+
+- Final staged review identifies the new response claim as an unlocked flag by source inspection. Add an actual receiver-owned claim lock and a two-consumer factory control; no prior runtime race is claimed. Initial8 pass0/5.328s/wrapper7.046676s; final9 pass0/4.188s/wrapper5.516776s with exactly one actual receiver response owner under simultaneous factory attempts. All helper threads join before the next quiescent native adoption. Neutral receiver adds no producer import.
+
+- Namespace source check has exit code 0/3.780297s at unchanged imported110/53 and R1577 markers; the later receiver lock remains in the unselected system family and leaves that comparison unchanged. Preparatory canonical book has exit code 0/52.467245s/831 records/full log consumed. Final nine-control/atomic-claim wording is staged below and normal hooks refresh final derived views before commit. Full authored source/test/review/book/tracking diff reviewed; staged artifact/whitespace/index equality/normal COMMIT/full log/native0/brief0/untracked/exact empty remain required before sibling2.

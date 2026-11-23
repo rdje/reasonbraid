@@ -107,7 +107,7 @@ class SystemInputReceiver(_StartupRightsReader, _SystemOwner):
     """
     _rights_capacity = len(ROLES)
     __slots__ = ('_channel', '_cut', '_attempted', '_identity',
-                 '_response_capsule', '_adopted_capsule')
+                 '_response_capsule', '_adopted_capsule', '_response_attempted', '_response_lock')
 
     def __init__(self, channel, *, deadline):
         if hasattr(self, '_channel'):
@@ -120,7 +120,8 @@ class SystemInputReceiver(_StartupRightsReader, _SystemOwner):
         metadata = os.fstat(channel.fileno())
         for name, value in (('_channel', channel), ('_cut', min(deadline, time.monotonic() + 5)),
                             ('_attempted', False), ('_identity', (metadata.st_dev, metadata.st_ino)),
-                            ('_response_capsule', None), ('_adopted_capsule', None)):
+                            ('_response_capsule', None), ('_adopted_capsule', None),
+                            ('_response_attempted', False), ('_response_lock', threading.Lock())):
             object.__setattr__(self, name, value)
 
     def receive(self):

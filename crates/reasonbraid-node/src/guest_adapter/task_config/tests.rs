@@ -39,6 +39,71 @@ fn config_retains_fixed_operator_data_without_opening_paths() {
 }
 
 #[test]
+fn context_config_is_separate_closed_version2_with_unchanged_finite_bounds() {
+    let mut value = configuration();
+    let legacy = serde_json::to_vec(&value).unwrap();
+    assert!(GuestContextTaskWorkerConfig::parse(&legacy).is_err());
+    value["version"] = json!(2);
+    let bytes = serde_json::to_vec(&value).unwrap();
+    assert!(GuestTaskWorkerConfig::parse(&bytes).is_err());
+    let config = GuestContextTaskWorkerConfig::parse(&bytes).unwrap();
+    let copy = config.clone();
+    assert_eq!(copy.limits().dimensions().calls, Some(2));
+    assert_eq!(copy.lifetime(), Duration::from_secs(25));
+    assert_eq!(copy.preparation().policy().fixture_port(), 4313);
+    assert!(!format!("{copy:?}").contains("target/"));
+    for (path, replacement) in [
+        ("/version", json!(1)),
+        ("/version", json!(3)),
+        ("/version", json!(2.0)),
+        ("/turn/limits/calls", json!(9)),
+        ("/call/limits/calls", json!(2)),
+        ("/call/limits/output_tokens", json!(4097)),
+        ("/turn/lifetime_ms", json!(30001)),
+        ("/guest/lifetime_ms", json!(25000)),
+        ("/call/lifetime_ms", json!(18001)),
+        ("/call/fixture_port", json!(4312)),
+        ("/certificate", json!("../ca.pem")),
+    ] {
+        let mut wrong = value.clone();
+        *wrong.pointer_mut(path).unwrap() = replacement;
+        assert!(
+            GuestContextTaskWorkerConfig::parse(&serde_json::to_vec(&wrong).unwrap()).is_err(),
+            "{path}"
+        );
+    }
+    for path in [
+        "",
+        "/turn",
+        "/guest",
+        "/call",
+        "/turn/limits",
+        "/call/limits",
+    ] {
+        let mut wrong = value.clone();
+        wrong
+            .pointer_mut(path)
+            .unwrap()
+            .as_object_mut()
+            .unwrap()
+            .insert("context".into(), json!({}));
+        assert!(GuestContextTaskWorkerConfig::parse(&serde_json::to_vec(&wrong).unwrap()).is_err());
+    }
+    let encoded = String::from_utf8(bytes).unwrap();
+    for wrong in [
+        encoded
+            .replacen("\"version\":2", "\"version\":2,\"version\":2", 1)
+            .into_bytes(),
+        encoded
+            .replacen("\"calls\":1", "\"calls\":1,\"calls\":1", 1)
+            .into_bytes(),
+        vec![b' '; MAX_TASK_WORKER_CONFIG_BYTES + 1],
+    ] {
+        assert!(GuestContextTaskWorkerConfig::parse(&wrong).is_err());
+    }
+}
+
+#[test]
 fn config_refuses_unknown_duplicate_fields_and_scalar_coercion() {
     let original = configuration();
     let encoded = serde_json::to_string(&original).unwrap();
@@ -145,6 +210,32 @@ mod files {
     fn write(path: &Path) {
         fs::write(path, serde_json::to_vec(&configuration()).unwrap()).unwrap();
         fs::set_permissions(path, fs::Permissions::from_mode(0o644)).unwrap();
+    }
+
+    #[test]
+    fn context_settings_hold_only_version2_data_and_detect_source_change() {
+        let fixture = Fixture::create("task-config-tests", "context-data-only").unwrap();
+        let path = fixture.join("context.json");
+        let mut value = configuration();
+        value["version"] = json!(2);
+        fs::write(&path, serde_json::to_vec(&value).unwrap()).unwrap();
+        fs::set_permissions(&path, fs::Permissions::from_mode(0o644)).unwrap();
+        let name = relative(&path);
+        assert!(GuestTaskWorkerConfig::load_file(&name).is_err());
+        assert!(GuestTaskWorkerConfig::hold_file(&name).is_err());
+        let held = GuestContextTaskWorkerConfig::hold_file(&name).unwrap();
+        held.check_source().unwrap();
+        assert_eq!(held.config().lifetime(), Duration::from_secs(25));
+        assert!(GuestContextTaskWorkerConfig::load_file(&name).is_ok());
+        assert_eq!(fs::read_dir(path.parent().unwrap()).unwrap().count(), 1);
+        assert!(!format!("{held:?}").contains(&name));
+        value["turn"]["lifetime_ms"] = json!(26000);
+        fs::write(&path, serde_json::to_vec(&value).unwrap()).unwrap();
+        assert!(held.check_source().is_err());
+        assert!(GuestContextTaskWorkerConfig::load_file(&name).is_ok());
+        let alias = fixture.join("alias.json");
+        symlink(&path, &alias).unwrap();
+        assert!(GuestContextTaskWorkerConfig::hold_file(&relative(&alias)).is_err());
     }
 
     #[test]

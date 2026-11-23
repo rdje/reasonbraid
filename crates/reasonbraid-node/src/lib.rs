@@ -181,6 +181,11 @@ pub use guest_adapter::{
 };
 #[cfg(unix)]
 pub use guest_adapter::{
+    GuestContextTaskWorkerConfig, GuestTaskWorkerConfig, HeldGuestContextTaskWorkerConfig,
+    HeldGuestTaskWorkerConfig, MAX_TASK_WORKER_CONFIG_BYTES,
+};
+#[cfg(unix)]
+pub use guest_adapter::{
     GuestFixtureAdapter, GuestFixturePreparationControl, GuestFixturePreparationCustody,
     GuestFixturePreparationError, GuestFixturePreparationExecution, GuestFixturePreparationReady,
     GuestFixturePreparationResult, GuestFixtureSdkExecution, GuestFixtureSdkPrepareError,
@@ -196,10 +201,6 @@ pub use guest_adapter::{
     GuestTaskSdkPrepareError, GuestTaskSerialControl, GuestTaskSerialCustody, GuestTaskSerialError,
     GuestTaskSerialExecution, GuestTaskSerialObservation, GuestTaskSerialResult,
     GuestTaskSerialSpawnError,
-};
-#[cfg(unix)]
-pub use guest_adapter::{
-    GuestTaskWorkerConfig, HeldGuestTaskWorkerConfig, MAX_TASK_WORKER_CONFIG_BYTES,
 };
 
 #[cfg(unix)]

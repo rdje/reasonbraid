@@ -91,7 +91,11 @@ independently joined pre-child fencing controls. Selected actual public Node/
 SDK/Native CLI/source/TLS contribution and revision inputs now pass exact frozen
 word/target agreement, blind/foreign withholding and independent cleanup joins.
 Context2 omitted output defaults fit original finite work caps; legacy behavior
-is preserved. Automatic Worker/operator context selection and completion remain pending.
+is preserved. Separate bounded version2 settings and explicit context Worker
+library selection now pass focused configuration/source and actual canceled-tick/
+retained-refusal/missing-inspection controls. Original registry custody and full
+holds survive; no version1/ordinary fallback or fabricated report occurs. Context
+CLI/startup selection, full Worker Native/terminal integration and completion remain pending.
 Closed Python context DATA validation and exact original pipe/private-file
 transport controls pass; serialized context supplies no execution authority.
 This does not qualify autonomous LAN or live-provider coordination. See the

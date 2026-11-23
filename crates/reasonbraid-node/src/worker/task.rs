@@ -12,14 +12,58 @@ use tokio::task::{JoinError, JoinHandle};
 
 use super::WorkerError;
 use crate::{
-    GuestTaskFinishError, GuestTaskRun, GuestTaskWorkControl, GuestTaskWorkCustody,
-    GuestTaskWorkError, GuestTaskWorkExecution, GuestTaskWorkResult, GuestTaskWorkerConfig,
-    LocalBudget, Node,
+    GuestContextTaskWorkCustody, GuestContextTaskWorkExecution, GuestContextTaskWorkResult,
+    GuestContextTaskWorkerConfig, GuestTaskFinishError, GuestTaskRun, GuestTaskWorkControl,
+    GuestTaskWorkCustody, GuestTaskWorkError, GuestTaskWorkExecution, GuestTaskWorkResult,
+    GuestTaskWorkerConfig, LocalBudget, Node,
 };
 
-type Joined = Result<thread::Result<GuestTaskWorkResult>, JoinError>;
+// These variants own actual returned jobs, never serialized/phase-derived state.
+enum OriginalResult {
+    Legacy(Box<GuestTaskWorkResult>),
+    Context(Box<GuestContextTaskWorkResult>),
+}
+impl OriginalResult {
+    fn errors(&self) -> &[GuestTaskWorkError] {
+        match self {
+            Self::Legacy(result) => result.errors(),
+            Self::Context(result) => result.errors(),
+        }
+    }
+    fn work_custody(&self) -> Option<&GuestTaskWorkCustody> {
+        match self {
+            Self::Legacy(result) => Some(result.custody()),
+            Self::Context(result) => match result.custody() {
+                GuestContextTaskWorkCustody::Work(custody) => Some(custody),
+                _ => None,
+            },
+        }
+    }
+    fn early_reason(&self) -> String {
+        let Self::Context(result) = self else {
+            return "original task has no verified terminal".into();
+        };
+        match result.custody() {
+            GuestContextTaskWorkCustody::Prepared(_) => {
+                "original prepared context task retained after stop".into()
+            }
+            GuestContextTaskWorkCustody::Context(_) => {
+                "original context capture custody retained".into()
+            }
+            GuestContextTaskWorkCustody::Attachment(attachment) => attachment
+                .start_error()
+                .map(ToString::to_string)
+                .unwrap_or_else(|| "original context start custody retained".into()),
+            GuestContextTaskWorkCustody::Active(_) => {
+                "original active context task retained after stop".into()
+            }
+            _ => "original context task has no verified terminal".into(),
+        }
+    }
+}
+type Joined = Result<thread::Result<OriginalResult>, JoinError>;
 enum State {
-    Running(JoinHandle<thread::Result<GuestTaskWorkResult>>),
+    Running(JoinHandle<thread::Result<OriginalResult>>),
     Joined(Joined),
 }
 
@@ -69,20 +113,20 @@ fn unverified_reason(original: &crate::GuestTaskSerialResult) -> String {
     )
 }
 
-fn retained_reason(result: &GuestTaskWorkResult) -> String {
+fn retained_reason(result: &OriginalResult) -> String {
     let reason = if let Some(error) = result.errors().first() {
         work_error(error)
     } else {
-        match result.custody() {
-            GuestTaskWorkCustody::Binding(error) => error.to_string(),
-            GuestTaskWorkCustody::Completion(error) => match &**error {
+        match result.work_custody() {
+            Some(GuestTaskWorkCustody::Binding(error)) => error.to_string(),
+            Some(GuestTaskWorkCustody::Completion(error)) => match &**error {
                 GuestTaskFinishError::Unverified(original) => unverified_reason(original),
                 GuestTaskFinishError::Finisher { error, .. } => error.to_string(),
             },
-            GuestTaskWorkCustody::Prepared(_) => {
+            Some(GuestTaskWorkCustody::Prepared(_)) => {
                 "original prepared task retained after stop".into()
             }
-            _ => "original task has no verified terminal".into(),
+            _ => result.early_reason(),
         }
     };
     // Operator diagnostics only. Do not emit an unverified work report or let a
@@ -111,7 +155,7 @@ impl Wake for JoinWake {
         self.0.unpark();
     }
 }
-fn consume_join(handle: &mut JoinHandle<thread::Result<GuestTaskWorkResult>>) -> Joined {
+fn consume_join(handle: &mut JoinHandle<thread::Result<OriginalResult>>) -> Joined {
     let waker = Waker::from(Arc::new(JoinWake(thread::current())));
     let mut context = Context::from_waker(&waker);
     loop {
@@ -136,14 +180,26 @@ impl Drop for Slot {
 
 pub(super) struct TaskRuntime {
     config: GuestTaskWorkerConfig,
+    context: bool,
     slots: Mutex<BTreeMap<String, Arc<Slot>>>,
 }
 impl TaskRuntime {
     pub(super) fn new(config: GuestTaskWorkerConfig) -> Self {
         Self {
             config,
+            context: false,
             slots: Mutex::new(BTreeMap::new()),
         }
+    }
+    pub(super) fn new_context(config: GuestContextTaskWorkerConfig) -> Self {
+        Self {
+            config: config.work_config().clone(),
+            context: true,
+            slots: Mutex::new(BTreeMap::new()),
+        }
+    }
+    pub(super) fn context_enabled(&self) -> bool {
+        self.context
     }
     pub(super) fn config(&self) -> &GuestTaskWorkerConfig {
         &self.config
@@ -183,7 +239,11 @@ impl TaskRuntime {
         let control = execution
             .control()
             .expect("fresh original work execution retained");
-        let handle = runtime.spawn_blocking(move || execution.into_result());
+        let handle = runtime.spawn_blocking(move || {
+            execution
+                .into_result()
+                .map(|result| OriginalResult::Legacy(Box::new(result)))
+        });
         let slot = Arc::new(Slot {
             control,
             state: AsyncMutex::new(State::Running(handle)),
@@ -191,6 +251,50 @@ impl TaskRuntime {
         slots.insert(operation.into(), slot.clone());
         // No await separates creation, registration and once-only start. A
         // canceled poll therefore never owns the only execution/join handle.
+        slot.control.start().map_err(WorkerError::GuestTask)
+    }
+
+    pub(super) fn start_context(
+        &self,
+        node: &Node,
+        operation: &str,
+        deadline: chrono::DateTime<chrono::Utc>,
+        local: Arc<LocalBudget>,
+    ) -> Result<(), WorkerError> {
+        // Private mode consistency, never original Node/context permission.
+        if !self.context {
+            return Err(WorkerError::GuestTask(io::Error::other(
+                "context task mode required",
+            )));
+        }
+        let mut slots = self.slots.lock().unwrap_or_else(|p| p.into_inner());
+        if !slots.is_empty() {
+            return Ok(());
+        }
+        let runtime = tokio::runtime::Handle::try_current()
+            .map_err(|_| WorkerError::GuestTask(io::Error::other("task runtime unavailable")))?;
+        let execution = GuestContextTaskWorkExecution::spawn(
+            node.clone(),
+            operation,
+            deadline,
+            self.config.clone(),
+            local,
+        )
+        .map_err(WorkerError::GuestTask)?;
+        let control = execution
+            .control()
+            .expect("fresh original context work execution retained");
+        let handle = runtime.spawn_blocking(move || {
+            execution
+                .into_result()
+                .map(|result| OriginalResult::Context(Box::new(result)))
+        });
+        let slot = Arc::new(Slot {
+            control,
+            state: AsyncMutex::new(State::Running(handle)),
+        });
+        slots.insert(operation.into(), slot.clone());
+        // Actual job is registered before its sole start, without any await.
         slot.control.start().map_err(WorkerError::GuestTask)
     }
 
@@ -239,7 +343,7 @@ impl TaskRuntime {
         }
         let receipt = match &*state {
             State::Joined(Ok(Ok(result))) => {
-                if let GuestTaskWorkCustody::Finished(finisher) = result.custody() {
+                if let Some(GuestTaskWorkCustody::Finished(finisher)) = result.work_custody() {
                     finisher
                         .receipt()
                         .filter(|_| finisher.locally_settled())

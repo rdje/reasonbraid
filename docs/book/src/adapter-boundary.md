@@ -1303,7 +1303,7 @@ let worker = Worker::<GuestTaskAdapter>::new_guest_task(
 worker.run().await?;
 ```
 
-The typed task mode creates no dummy fake adapter. It shares ordinary retry,
+The version-1 typed task mode creates no dummy fake adapter. It shares ordinary retry,
 cached-decision and schedulability prechecks, then binds original contribute work
 through the task owner. Revision/target context remains unsupported. The task
 route returns before ordinary `execute_attempt_reporting`; a host-owned operation
@@ -1321,8 +1321,9 @@ Operator configuration data uses a closed bounded schema with canonical
 repository-relative paths, finite envelopes and explicit lifetimes. The CLI
 selection must preserve fake/offline recovery behavior and register the fixed
 local synthetic transport truthfully. Runtime, key and provider preparation stay
-behind original admission. Arbitrary/live providers and revision context retain
-their separate roadmap owners. The integration contract and implementation
+behind original admission. Arbitrary/live providers retain their separate roadmap
+owners. Original revision context uses the separate library selection below.
+The integration contract and implementation
 order are in
 `docs/decisions/2026-10-29_operator-tasks-must-carry-original-work.md`.
 
@@ -1406,6 +1407,88 @@ native IO causes and the closed task parser remain intact. Focused macOS
 controls cover these input refusals and parser compatibility; Linux execution,
 adversarial mutation races and operator CLI end-to-end qualification remain
 separate.
+
+### Explicit context Worker selection in the library
+
+`GuestContextTaskWorkerConfig` is a separate, closed **version-2 configuration**
+type. The legacy `GuestTaskWorkerConfig` parser and existing task CLI continue to
+accept exactly version1; each typed parser rejects the other's version. The
+configuration schema otherwise has the same required fields, 8192-byte limit,
+finite envelopes, path protection and lifetime/port rules above. This example
+fits the finite parent used by the selected public-service controls; actual
+assignment, headroom and remaining time are still checked independently:
+
+```json
+{
+  "version": 2,
+  "turn": {
+    "lifetime_ms": 25000,
+    "limits": {
+      "calls": 1, "input_tokens": 2000, "output_tokens": 2000,
+      "wall_clock_seconds": 30, "request_bytes": 131072,
+      "response_bytes": 131072
+    }
+  },
+  "guest": {
+    "runtime_profile": "target/context-operator/runtime.json",
+    "artifacts": "target/context-operator/artifacts",
+    "host_control_port": 4312, "lifetime_ms": 18000
+  },
+  "call": {
+    "provider_profile": "target/context-operator/provider.json",
+    "fixture_port": 4313, "lifetime_ms": 5000,
+    "limits": {
+      "calls": 1, "input_tokens": 2000, "output_tokens": 2000,
+      "wall_clock_seconds": 5, "request_bytes": 131072,
+      "response_bytes": 131072
+    }
+  },
+  "certificate": "target/context-operator/certificate.pem"
+}
+```
+
+`parse` opens no paths. `load_file` snapshots only the protected settings source;
+`hold_file` retains that source for `check_source()` after startup waits. Neither
+the settings nor a retained descriptor supplies context or producer authority.
+Referenced runtime/provider/certificate names are still unopened data.
+
+```rust,ignore
+let settings = reasonbraid_node::GuestContextTaskWorkerConfig::hold_file(
+    "target/context-operator/worker.json",
+)?;
+// Recheck this original source after any intervening startup wait.
+settings.check_source()?;
+let worker = Worker::<GuestTaskAdapter>::new_guest_context_task(
+    node, settings.config().clone(), local_budget,
+    std::time::Duration::from_millis(500),
+)?;
+worker.run().await?;
+```
+
+This explicit constructor requires Darwin arm64 and a finite shared local ledger.
+It selects the fixed owning context flow before asynchronous admission. No caller
+work/context DTO, scope, callback or SDK result can replace original custody.
+The actual prepared command supplies contribution or revision intent, reader,
+tenant and thread; signed9 visible-context capture and original start/pair/cut
+checks precede SDK preparation. Missing inspection authority, unavailable or
+oversized context, stale session or insufficient budget refuses with no ordinary
+adapter or version-1 fallback.
+
+The serial registry retains actual legacy or context jobs/results. It registers
+before once-only start, independently consumes actual joins and stores their
+returned owners before any delivery await. Early context failures retain their
+actual prepared/context/start owner even when no frozen input exists. Original
+first causes remain available, including a start cause inside its attachment.
+Only an actual settled Finished finisher supplies a durable event for delivery.
+An unverified result stays retained and returns `WorkerError::GuestTask`; repeated
+process/tick calls observe that owner instead of creating a report or new attempt.
+Scheduling getters and same-owner recovery apply to both library task modes.
+
+Focused configuration and protected-source controls pass. The selected actual
+Worker cancellation/refusal control and directly affected legacy control are
+recorded in the owning task. Full context Worker Native/terminal integration,
+CLI/startup/resume selection and feature completion remain separately scheduled.
+The existing CLI exposes only its version-1 task selection.
 
 ### Explicit synthetic task CLI
 
@@ -1813,7 +1896,7 @@ latter retains recorded uncertainty after one Dispatch; it does not prove an
 unused parent. The control checks actual custody, frozen input, journal history
 and full parent holds without a terminal or outgoing event.
 The legacy admission-stop control remains separate. These checks do not qualify
-context terminal completion or automatic Worker/CLI selection; their integration
+context terminal completion or CLI selection; their integration
 and feature-completion checks remain scheduled.
 
 `GuestTaskWorkControl::recovery_pending` observes when that original running
@@ -1931,10 +2014,11 @@ version-2 **data** envelope from core work and the typed Node
 [visible context](node-channel.md#reading-context-from-the-rust-node-client).
 It opens no file or runtime and supplies no original work, context-origin,
 inspection, admission or provider permission. The existing `GuestTaskRun` request parser and
-automatic Worker path continue to reject version 2. Python validates its closed
+version-1 Worker path continue to reject version 2. Python validates its closed
 DATA shape without creating an execution owner. Original capture and
 start and SDK custody are described below. Selected Native input delivery is
-documented below; automatic Worker selection remains pending.
+documented below. The explicit context library Worker is described above;
+context CLI selection remains pending.
 
 ```rust
 let context = channel.read_thread_context(tenant_id, thread_id, role_id).await?;
@@ -1982,11 +2066,11 @@ and version 2 input. This is data construction qualification, not adapter delive
 The action-boundary gate separately pins this exact data source and allows only
 its fixed task-profile label reference there. It grants no general task caller
 permission. Changed, missing or copied source and adapter/factory/owner
-references are refused; six controls check execution-reference refusal even
+references are refused; seven controls check execution-reference refusal even
 under a deliberately matched hash. The original request, invocation, Worker,
 CLI, ownership and capability guards remain. This is a reviewed data-only source
-premise; automatic version-2 Worker/CLI selection remains pending. The additive
-original owning library scope above accepts no caller-created context DATA.
+premise; context CLI selection remains pending. The explicit library Worker and
+original owning scope above accept no caller-created context DATA.
 
 ### Capturing context with the original prepared turn
 
@@ -2078,7 +2162,8 @@ continues to refuse a turn retaining an original task command.
 
 The control/source and SDK conversions below retain this actual origin. The
 legacy `GuestTaskRun` parser and legacy SDK factory still reject version 2.
-Native VM/provider input delivery and automatic Worker selection remain pending.
+Selected Native VM/provider input delivery is described below. The explicit
+context library Worker is described above; context CLI selection remains pending.
 
 The selected real-service start control passes missing-capture owner return,
 fresh once-only Dispatch, changed command and retained first failure after repair,
@@ -2234,7 +2319,7 @@ artifacts. It uses synthetic credentials and a loopback TLS endpoint. The
 [context-only implicit output default](#configured-canonical-request-and-output-ceilings)
 fits the server's finite work reservation while preserving legacy defaults.
 This qualifies selected original input/SDK/source cleanup mechanics on this
-host. Automatic Worker/operator context selection, terminal completion, full
+host. Context CLI selection, full Worker Native/terminal integration, full
 feature verification, live providers and LAN operation remain separately owned.
 
 ### Original command binding for task preparation

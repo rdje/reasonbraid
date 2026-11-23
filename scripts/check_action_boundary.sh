@@ -34,6 +34,8 @@ TASK_START = "crates/reasonbraid-node/src/node/host_admission/task_start.rs"
 TASK_SUPERVISOR = "crates/reasonbraid-node/src/supervisor.rs"
 TASK_WORK = "crates/reasonbraid-node/src/guest_adapter/task_work.rs"
 TASK_CONTEXT_WORK = "crates/reasonbraid-node/src/guest_adapter/task_work/context.rs"
+TASK_CONFIG = "crates/reasonbraid-node/src/guest_adapter/task_config.rs"
+TASK_CONTEXT_CONFIG = "crates/reasonbraid-node/src/guest_adapter/task_config/context.rs"
 TASK_WORKER = "crates/reasonbraid-node/src/worker.rs"
 TASK_REGISTRY = "crates/reasonbraid-node/src/worker/task.rs"
 TASK_CLI = "crates/reasonbraid-node/src/bin/rb-node.rs"
@@ -130,12 +132,21 @@ PINNED_TASK_CONTEXT_WORK = "8dc8e692e63ccd8352e012b35205e58e08e43ef5576b06b231a8
 # R1517: mailbox-disabled task ctor and optional tick prefix reviewed; selected
 # original Native frozen-terminal tick passes. All other task premises unchanged.
 PINNED_TASK_WORKER_CTOR = "ca8d1b0b3376d1a339f408ad99bde0f70f5f261e607c172f63dc9fdfae4204dc"
-PINNED_TASK_WORKER_PROCESS = "ca3f2a018a6f0bd98f1872e5a67bc65cc17d877285d19485bbfbb064826fe603"
+PINNED_TASK_WORKER_PROCESS = "ee1f86e7d95eae4d93ee6e2519d43f496462ec6e25a00b1fcc0a984ac08d1c17"
 PINNED_TASK_WORKER_TICK = "86f795f4a5c562f1358ad4151110b32a2b84e825fb1065a3acb213b07bccbce1"
-PINNED_TASK_REGISTRY_START = "9eddff228f43ab7900118a1108c234de7385f44d66e13995422d49e486e2880f"
-PINNED_TASK_REGISTRY_POLL = "08ad02d25a0908ee7ad7db830fab9842a703f1f74354b8b7bdc1e037ccc6a8e1"
+PINNED_TASK_REGISTRY_START = "b144b8919168566ba8339611b45ab3845eefafadd00022843a4f78365bfca5bc"
+PINNED_TASK_REGISTRY_POLL = "24729ae3029a2baf19a67d7aea264ace65a8900611862a3d59ba6a7185aa6a88"
 PINNED_TASK_REGISTRY_DROP = "cd3ae4f0a4064cd048c87aff7efa084100f5db443c1c918e18e3214424f29dda"
 PINNED_TASK_REGISTRY_JOIN = "75627aa2ba7fd572d59ba9652162f3e205a0d0b9113a5773a3e3e4efc5774768"
+# R1562: separate typed config2 and explicit library constructor only. Registry
+# retains actual legacy/context results, registers before start and delivers only
+# actual settled original finishers. CLI remains exact version1/pinned unchanged.
+# New metadata selects fixed routing, never original context/producer authority.
+PINNED_TASK_WORKER_CONTEXT_CTOR = "3ae2bacd4e32a4b890a4d1a9576aa7c241b55ac96e3a9aaa2af2c621688aad40"
+PINNED_TASK_REGISTRY_WHOLE = "9c453bb29b58a177dff3c8308a28b777ce54d32a7c422c744d1a08bda5b381eb"
+PINNED_TASK_CONFIG_LEGACY = "90213a29401c167a14a24ab9cda3d3b954a9c20641ca636724a845ab51e30606"
+PINNED_TASK_CONFIG_BOUNDS = "cecb6ed634bb0b909fac335f53a81668a19a9ae8177bd8fc8d3f382c924e4df9"
+PINNED_TASK_CONFIG_CONTEXT = "9aa3483858d1fcbf1917e011f8262078c1400857cec76abbd10e4ce5a8b08831"
 # R1550: explicit protected Task resume reuses the current declaration API.
 # Reviewed Args/selection/facts/main retain fresh Task enrollment, finite/platform
 # checks, exact declared metadata and original Worker; mailbox resume is disjoint.
@@ -221,6 +232,10 @@ def guest_scope_breaches(sources):
         (TASK_WORK, sources.get(TASK_WORK, ""), "async fn run_admitted(", PINNED_TASK_WORK_FLOW, "original owning work flow"),
         (TASK_WORK, sources.get(TASK_WORK, ""), "async fn run_bound(", PINNED_TASK_WORK_BOUND, "original shared SDK join and private finishing"),
         (TASK_WORKER, sources.get(TASK_WORKER, ""), "pub fn new_guest_task(", PINNED_TASK_WORKER_CTOR, "pinned_task_worker_ctor"),
+        (TASK_WORKER, sources.get(TASK_WORKER, ""), "pub fn new_guest_context_task(", PINNED_TASK_WORKER_CONTEXT_CTOR, "explicit context Worker constructor"),
+        (TASK_CONFIG, sources.get(TASK_CONFIG, ""), "pub fn parse(", PINNED_TASK_CONFIG_LEGACY, "exact legacy configuration version"),
+        (TASK_CONFIG, sources.get(TASK_CONFIG, ""), "fn parse_version(", PINNED_TASK_CONFIG_BOUNDS, "shared closed configuration bounds"),
+        (TASK_CONTEXT_CONFIG, sources.get(TASK_CONTEXT_CONFIG, ""), "pub fn parse(", PINNED_TASK_CONFIG_CONTEXT, "exact context configuration version"),
         (TASK_WORKER, sources.get(TASK_WORKER, ""), "pub async fn process(&self", PINNED_TASK_WORKER_PROCESS, "pinned_task_worker_process"),
         (TASK_WORKER, sources.get(TASK_WORKER, ""), "pub async fn tick(&self", PINNED_TASK_WORKER_TICK, "pinned_task_worker_tick"),
         (TASK_REGISTRY, sources.get(TASK_REGISTRY, ""), "pub(super) fn start(", PINNED_TASK_REGISTRY_START, "pinned_task_registry_start"),
@@ -251,7 +266,9 @@ def guest_scope_breaches(sources):
         breaches.append(f"{TASK_CONTEXT_DATA}: reviewed context DATA changed or disappeared; scoped review required")
     if hashlib.sha256(sources.get(TASK_CONTEXT_WORK, "").encode()).hexdigest() != PINNED_TASK_CONTEXT_WORK:
         breaches.append(f"{TASK_CONTEXT_WORK}: reviewed fixed original context work changed or disappeared; scoped review required")
-    task_references = r"\b(GuestTaskAdapter|prepare_guest_task_sdk|prepare_guest_context_task_sdk|GUEST_TASK_PROFILE|GuestTaskWorkExecution|GuestContextTaskWorkExecution|new_guest_task)\b"
+    if hashlib.sha256(sources.get(TASK_REGISTRY, "").encode()).hexdigest() != PINNED_TASK_REGISTRY_WHOLE:
+        breaches.append(f"{TASK_REGISTRY}: reviewed original legacy/context result custody changed; scoped review required")
+    task_references = r"\b(GuestTaskAdapter|prepare_guest_task_sdk|prepare_guest_context_task_sdk|GUEST_TASK_PROFILE|GuestTaskWorkExecution|GuestContextTaskWorkExecution|new_guest_task|new_guest_context_task)\b"
     for path, src in sources.items():
         if path not in GUEST_CALLER_FILES and re.search(r"\b(?:GuestFixtureAdapter|prepare_guest_fixture_sdk|prepare_guest_actions_fixture_sdk|GUEST_FIXTURE_PROFILE)\b", src):
             breaches.append(f"{path}: guest fixture reached another production source; qualify B3 before node opt-in")
@@ -609,12 +626,19 @@ if SELF_TEST:
         ("context SDK actual owner replaced", TASK_CONTEXT_WORK, "prepare_guest_context_task_sdk(active,", "prepare_guest_context_task_sdk(copied_data,"),
         ("context shared join bypassed", TASK_CONTEXT_WORK, "run_bound(&bound, stop, adapter, execution).await", "other_result().await"),
         ("context actual join bypassed", TASK_CONTEXT_WORK, "execution.into_result()", "execution.joined_result()"),
-        ("task Worker admits unbounded local", TASK_WORKER, "!local.has_finite_ceiling()", "false"),
-        ("task Worker replaces original cut", TASK_WORKER, "ChronoDuration::from_std(task.config().lifetime())", "ChronoDuration::seconds(3600)"),
+        ("context Worker admits unbounded local", TASK_WORKER, "!local.has_finite_ceiling()", "false"),
+        ("context Worker replaces original cut", TASK_WORKER, "ChronoDuration::from_std(task.config().lifetime())", "ChronoDuration::seconds(3600)"),
         ("task registry loses registration", TASK_REGISTRY, "slots.insert(operation.into(), slot.clone());", "slots.clear();"),
         ("task registry ignores local settlement", TASK_REGISTRY, "finisher.locally_settled()", "true"),
         ("task registry Drop skips join", TASK_REGISTRY, "let result = consume_join(handle);", "return;"),
         ("task registry pending join panics", TASK_REGISTRY, "thread::park()", "panic!(\"join skipped\")"),
+        ("legacy configuration accepts context", TASK_CONFIG, "Self::parse_version(bytes, 1)", "Self::parse_version(bytes, 2)"),
+        ("context configuration accepts legacy", TASK_CONTEXT_CONFIG, "GuestTaskWorkerConfig::parse_version(bytes, 2)", "GuestTaskWorkerConfig::parse_version(bytes, 1)"),
+        ("configuration bounds widen", TASK_CONFIG, "wire.version != version", "false"),
+        ("context constructor loses typed route", TASK_WORKER, "task::TaskRuntime::new_context(config)", "task::TaskRuntime::new(config)"),
+        ("context private mode loses selection", TASK_REGISTRY, "context: true", "context: false"),
+        ("context registry replaces actual owner", TASK_REGISTRY, "let execution = GuestContextTaskWorkExecution::spawn(", "let execution = copied_data_scope("),
+        ("context result loses actual custody", TASK_REGISTRY, "GuestContextTaskWorkCustody::Work(custody) => Some(custody)", "_ => Some(copied_custody)"),
         ("task CLI loses enrollment requirement", TASK_CLI, 'requires_all = ["enroll_token", "enroll_nonce"]', 'requires_all = []'),
         ("task CLI permits unbounded local", TASK_CLI, '.any(Option::is_none)', '.any(|_| false)'),
         ("task CLI claims live provider", TASK_CLI, 'Some("synthetic-loopback".into())', 'Some("openai".into())'),
@@ -626,6 +650,21 @@ if SELF_TEST:
         changed[path] = changed[path].replace(old, new, 1)
         if changed[path] == actual[path]:
             print(f"SELF-TEST: mutation absent: {label}", file=sys.stderr); fails += 1
+        scope_cases.append((label, changed))
+    # Both fixed constructors keep their own finite-local check. The context
+    # constructor precedes legacy now; a first-match mutation alone loses the
+    # original legacy refusal control. Likewise exercise the new registration.
+    for label, path, marker, old, new in (
+        ("legacy Worker admits unbounded local", TASK_WORKER, "pub fn new_guest_task(", "!local.has_finite_ceiling()", "false"),
+        ("legacy Worker replaces original cut", TASK_WORKER, "let work: reasonbraid_core::WorkItem =", "ChronoDuration::from_std(task.config().lifetime())", "ChronoDuration::seconds(3600)"),
+        ("context registry loses registration", TASK_REGISTRY, "pub(super) fn start_context(", "slots.insert(operation.into(), slot.clone());", "slots.clear();"),
+    ):
+        changed = dict(actual)
+        start = actual[path].find(marker)
+        if start < 0 or old not in actual[path][start:]:
+            print(f"SELF-TEST: scoped mutation absent: {label}", file=sys.stderr); fails += 1
+        else:
+            changed[path] = actual[path][:start] + actual[path][start:].replace(old, new, 1)
         scope_cases.append((label, changed))
     changed = dict(actual)
     changed["crates/reasonbraid-node/src/worker.rs"] += "\n// prepare_guest_task_sdk selected here\n"
@@ -652,6 +691,9 @@ if SELF_TEST:
     changed["crates/future/src/lib.rs"] = "// Worker::new_guest_task selected here"
     scope_cases.append(("task constructor reaches unreviewed source", changed))
     changed = dict(actual)
+    changed["crates/future/src/context_worker.rs"] = "// Worker::new_guest_context_task selected here"
+    scope_cases.append(("context Worker constructor reaches unreviewed source", changed))
+    changed = dict(actual)
     changed[TASK_CONTEXT_DATA] += "\n// changed context data\n"
     scope_cases.append(("context data bytes change", changed))
     changed = dict(actual)
@@ -669,7 +711,7 @@ if SELF_TEST:
     execution_checks = 0
     try:
         for reference in ("GuestTaskAdapter", "prepare_guest_task_sdk", "prepare_guest_context_task_sdk",
-                          "GuestTaskWorkExecution", "GuestContextTaskWorkExecution", "new_guest_task"):
+                          "GuestTaskWorkExecution", "GuestContextTaskWorkExecution", "new_guest_task", "new_guest_context_task"):
             changed = dict(actual)
             changed[TASK_CONTEXT_DATA] += "\n// " + reference + " reached here\n"
             PINNED_TASK_CONTEXT_DATA = hashlib.sha256(changed[TASK_CONTEXT_DATA].encode()).hexdigest()

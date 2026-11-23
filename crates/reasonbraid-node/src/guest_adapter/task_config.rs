@@ -7,7 +7,9 @@ use serde::Deserialize;
 
 use crate::{HostBudgetLimits, HostGuestCallPolicy, HostGuestConfig, HostGuestPreparationConfig};
 
+mod context;
 mod file;
+pub use context::{GuestContextTaskWorkerConfig, HeldGuestContextTaskWorkerConfig};
 
 /// Design ceiling for the complete operator JSON, before deserialization.
 pub const MAX_TASK_WORKER_CONFIG_BYTES: usize = 8192;
@@ -165,13 +167,19 @@ impl GuestTaskWorkerConfig {
     /// lifetime. Actual remaining time and original admission are checked later;
     /// this layout does not guarantee startup time or successful execution.
     pub fn parse(bytes: &[u8]) -> io::Result<Self> {
+        Self::parse_version(bytes, 1)
+    }
+
+    // Only the two fixed typed parsers select an exact operator DATA version.
+    // Neither version creates an original Node/context/producer owner.
+    fn parse_version(bytes: &[u8], version: u8) -> io::Result<Self> {
         if bytes.is_empty() || bytes.len() > MAX_TASK_WORKER_CONFIG_BYTES {
             return Err(refused());
         }
         let wire: Envelope = serde_json::from_slice(bytes).map_err(|_| refused())?;
         let limits = wire.turn.limits.bounded()?;
         let maximum = wire.call.limits.bounded()?;
-        if wire.version != 1
+        if wire.version != version
             || limits.dimensions().calls.unwrap_or(0) > MAX_TASK_WORKER_CALLS
             || !(1..=30000).contains(&wire.turn.lifetime_ms)
             || wire.guest.lifetime_ms >= wire.turn.lifetime_ms

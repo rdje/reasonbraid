@@ -202,6 +202,35 @@ pub struct Worker<A: Adapter> {
 
 #[cfg(unix)]
 impl Worker<crate::GuestTaskAdapter> {
+    /// Explicit original context route; configuration remains bounded DATA.
+    /// Uses the same serial registry/local ledger/actual joins as legacy task
+    /// mode and never falls back to ordinary adapter or version1 work.
+    pub fn new_guest_context_task(
+        node: Node,
+        config: crate::GuestContextTaskWorkerConfig,
+        local: Arc<LocalBudget>,
+        poll_interval: Duration,
+    ) -> std::io::Result<Self> {
+        if !cfg!(all(target_os = "macos", target_arch = "aarch64")) {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::Unsupported,
+                "guest context task requires Darwin arm64",
+            ));
+        }
+        if !local.has_finite_ceiling() {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                "guest context task local ceiling must be finite",
+            ));
+        }
+        Ok(Self {
+            node,
+            mode: ExecutionMode::GuestTask(Box::new(task::TaskRuntime::new_context(config))),
+            local,
+            poll_interval,
+            mailbox: None,
+        })
+    }
     /// Recovery-wait scheduling data from the original owner. Neither value
     /// establishes cleanup, unused work, a task outcome or permission to retry.
     pub fn guest_task_recovery_pending(&self, operation: &str) -> Option<bool> {
@@ -596,17 +625,24 @@ impl<A: Adapter> Worker<A> {
 
         #[cfg(unix)]
         if let ExecutionMode::GuestTask(task) = &self.mode {
-            let work: reasonbraid_core::WorkItem = serde_json::from_value(payload.clone())
-                .map_err(|_| {
-                    WorkerError::MalformedPayload("unsupported original guest task work".into())
+            if task.context_enabled() {
+                let deadline = Utc::now()
+                    + ChronoDuration::from_std(task.config().lifetime())
+                        .expect("bounded configured task duration");
+                task.start_context(&self.node, &operation_id, deadline, self.local.clone())?;
+            } else {
+                let work: reasonbraid_core::WorkItem = serde_json::from_value(payload.clone())
+                    .map_err(|_| {
+                        WorkerError::MalformedPayload("unsupported original guest task work".into())
+                    })?;
+                let deadline = Utc::now()
+                    + ChronoDuration::from_std(task.config().lifetime())
+                        .expect("bounded configured task duration");
+                let run = crate::GuestTaskRun::from_work(&work, deadline).map_err(|_| {
+                    WorkerError::MalformedPayload("unsupported original guest task intent".into())
                 })?;
-            let deadline = Utc::now()
-                + ChronoDuration::from_std(task.config().lifetime())
-                    .expect("bounded configured task duration");
-            let run = crate::GuestTaskRun::from_work(&work, deadline).map_err(|_| {
-                WorkerError::MalformedPayload("unsupported original guest task intent".into())
-            })?;
-            task.start(&self.node, &operation_id, run, self.local.clone())?;
+                task.start(&self.node, &operation_id, run, self.local.clone())?;
+            }
             task.process_existing(&self.node, &operation_id).await?;
             return Ok(());
         }

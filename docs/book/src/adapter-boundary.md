@@ -9432,6 +9432,51 @@ qualifies their selected VM/source/TLS composition. Other native faults and oute
 proof remain open. Details:
 `docs/decisions/2026-10-27_actual-producer-input-comparison-before-key-and-queries.md`.
 
+### Separate system-provider source capsule
+
+The system-provider library has a separate seven-source capsule. Its fixed order
+is work directory, request file, provider profile file, profile directory,
+credential directory, attempts directory and repository root. It carries neither
+a CA file nor a credential-file handle. Closed `system_input_capsule` protocol1
+DATA is distinct from the fixture's eight-source `guest_input_capsule` protocol2;
+neither parser accepts the other family.
+
+`SystemInputReceiver` borrows a dedicated original bridge and adopts once before
+threads start. It uses the same quiescent native rights accounting as the fixture
+receiver: claim every actual imported descriptor before interpreting labels,
+require exactly seven rights with the first byte, refuse later or excess rights,
+and drain all imports on refusal. The original deadline caps its five-second
+receive cut. Adoption marks handles noninheritable and requires read-only,
+protected, same-volume source objects with current exact file versions.
+
+```python
+receiver = SystemInputReceiver(dedicated_bridge, deadline=original_deadline)
+with receiver.receive_for_response() as capsule:
+    capsule.match_inputs(profile=profile, work=work, body=body,
+                         request=request, offer=offer)
+    # None: the comparison supplies no launch, source-origin or spending grant.
+```
+
+Here `profile`, `work`, `body` and `request` are the actual protected opened
+producer inputs. Matching bytes and labels cannot substitute an equal-byte copied
+work directory or profile. Matching checks all seven source identities and the
+original file versions, canonical body, work, scope, sequence, byte count, output
+limit and SHA before key access or runtime queries. `receive_for_response()`
+retains the borrowed bridge's write direction; ordinary `receive()` requests both
+shutdowns. Physical bridge close belongs to its caller. Keep the original source
+owners and capsule alive through the actual consumer's cleanup; this example
+performs comparison only. Capsule close claims its handles once before draining,
+and preserves both an original check/use failure and a cleanup failure.
+
+Eight focused actual file/socket/rights controls pass, including same-byte copy
+refusal, missing/excess/truncated/late rights, an error after actual receive,
+source mutation and first-cause preservation. They read no key and run no runtime
+query, provider or VM. These modules are not selected by a current Worker or
+launcher. Original system call export/startup, fixed producer/control and
+Node/SDK/CLI routing remain integration work; socket shape and received labels do
+not establish original source or Node authority. The fixture route above keeps
+its existing eight-source contract.
+
 ### Fixed source-bridge broker startup
 
 A separate fixed Python entrypoint, `harness_guest_source_broker_worker.py`,

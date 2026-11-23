@@ -29339,12 +29339,45 @@ silently promoted.
               lifetime and actual held-file identity controls plus directly
               affected existing settings; book/source review/normal commit.
           - ID: `PEER-COLLAB.4.3.4.2.2`
-            Status: `pending`
+            Status: `active`
             Goal: original system task startup/preparation and private source
               capsule without a fixture CA, fixed separate wire/factory family,
               protected profile/body/source association and once/cut/cleanup.
             Acceptance: exact private original handles, copied-DATA refusal,
               bounded closed wire/actual source rights and legacy compatibility.
+            Children: separate seven-source capsule1; original system staged
+              call/preparation2; original export/startup bridge3. Each reaches
+              its normal commit/clean boundary before the next starts.
+
+            - ID: `PEER-COLLAB.4.3.4.2.2.1`
+              Status: `done` — R1572 separate seven-source owner/comparison; eight focused controls pass
+              Owner: REASONBRAID-REPAIR-1572 after clean R1571 normal27 gates0/full log/native0/brief0/exact empty.
+              Goal: separate closed system capsule DATA and actual received
+                seven-source owner/producer-input comparison, without a CA or
+                credential-file handle. Preserve fixed quiescent native rights
+                accounting, exact role pins, once adoption and complete cleanup.
+                Old eight-source fixture family stays unchanged; received
+                handles/labels supply no original Node/source/spend grant.
+              Acceptance: focused closed-schema/physical-family, actual7-rights
+                adoption/extra-or-late-rights cleanup and protected input/source
+                mismatch controls, before key/runtime/provider/VM. Actual source
+                export/startup selection and Node control remain later leaves.
+            - ID: `PEER-COLLAB.4.3.4.2.2.2`
+              Status: `pending`
+              Goal: original system Task startup/preparation and staged-call
+                owner with protected profile/body/cut/once/source association,
+                explicit fixed family and no fixture CA normalization/fallback.
+              Acceptance: actual original input/root/slot custody after waits,
+                closed wire/factory and partial-construction cleanup controls.
+            - ID: `PEER-COLLAB.4.3.4.2.2.3`
+              Status: `pending`
+              Goal: export only that actual staged system call's seven original
+                handles through its original dedicated startup bridge, binding
+                actual scope/sequence/body/profile and captured file epochs.
+              Acceptance: one export before I/O, original guards after waits,
+                exact source rights/bridge/slot/cleanup and copied-DATA refusals;
+                no producer/Node authority from labels or equality.
+
           - ID: `PEER-COLLAB.4.3.4.2.3`
             Status: `pending`
             Goal: fixed system producer session/control from original received
@@ -48788,7 +48821,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4.2.2` | `pending` | R1571 closed system settings DATA/focused checks pass; normal commit/brief0/exact empty before original system preparation/source capsule. P3 prose5 deferred. |
+| 1 | `PEER-COLLAB.4.3.4.2.2.2` | `pending` | R1572 seven-source custody/comparison focused8 pass; normal commit closes1 before original system staged call2, export3 and producer/Node integration. P3 prose5 deferred. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -91001,3 +91034,22 @@ Then switch only HeldBytes to this owner, retain existing check/rewind/close/pub
 - [x] **NO REGRESSION** — cargo test --release --locked -j1 -p reasonbraid-node --lib guest_adapter::task_config:: -- --nocapture --test-threads=1 has exit code 0 in the initial15-test bank, including all nine directly affected legacy1/context2/protected-file controls, including native ACL, symlink/hardlink/nested-repository/special-file/writable-storage refusals. New held3/4 sources detect same-byte name replacement, mutation and protection change while only the settings file is opened. An intermediate strengthened-selector-only run lib-x3cy_p6g passes1/402filtered/0.00s/build2m51s before the final diagnostic-only mapping; final2 recheck its behavior. No single final15-case bank is claimed. Initial bank236 RAM samples/min4.355652GiB/max81.851451%used/no stop; intermediate172/min8.026886/max66.554642/no stop. Exact source review597 from594: seven existing Rust module/export files plus three new policy/settings/test files, removed0. Final source-current has exit code 0/6.515594s at597/R1571 on the final diagnostic mapping; final book has exit code 0/49.489164s/825 records. Normal commit checks still follow. Python namespace/import/ABI/image/TaskInput1/2/signed9/report8 and current execution/grant paths are untouched; mailboxR1570 imported closures110/1038372 and53/395849 stay unchanged.
 - Limits: Implemented configuration DATA with focused checks, not current system source/control/SDK/Worker/CLI integration, actual system trust/provider/receipt/billing/VM/LAN/fullCI or historical-cause qualification. One exact retry refused before output/compiler at6.523315GiB; fresh capacity recovery withdrew the six-minute quiet-window request without reserving a window or inferring approval. Prior Task/native budgets/images and rule24 deferrals remain. Next2.2 starts only after normal COMMIT/full log/native0/brief0/untracked/exact empty.
 - Documentation: current
+
+## Work preparation — PEER-COLLAB.4.3.4.2.2.1
+
+- R1572 starts after R1571 normal27 gates0/309s/wrapper366.714638s/full log/native0/actualca3bfe2d339e9f5a94af963118129a304bd9d0d2, brief0/untracked/exact empty consumed. Sole writer/no remaining job; current and next task state advance together. Read actual eight-source capsule/receiver/matcher/sender and shared quiescent native rights disposition; review focused source tests/book before implementation.
+- Scope: a physically separate seven-source system family (work/request/profile/profile-directory/credential-directory/attempts/root), with closed DATA parser, actual received-rights owner and comparison to original protected opened inputs. Omit CA and key-file handles rather than insert placeholders. Reuse unchanged raw quiescent FD-accounting mechanics, not old eight-source permission/type acceptance. Current Worker/source/export/producer/Node routes remain unchanged; adoption/source equality supplies no original Node/source-origin/spend authority. Original system staged call and sender/startup bridge remain children2/3; producer/control is2.3.
+
+- Initial focused system-input controls native1/7tests/0.162s/wrapper2.159676s: eight subtest failures all compare full fstat mode on borrowed sockets across intentional shutdown. Actual fd identities/counts and other source tests do not fail. Native socket_mode.py probe0/0.401858s confirms Darwin modes49590->49298->49152 while device/inode/S_IFSOCK/inheritance stay fixed (peer mode also changes); original source-specific native census already uses stable file type. Own this new test-census defect here: compare socket type/identity/inheritance, retain complete mode checks for regular files/directories, and rerun the same focused bank. Production source/adoption/cleanup logic stays unchanged; no leak or runtime/Node success is inferred from the failed assertion.
+
+## Change record — PEER-COLLAB.4.3.4.2.2.1
+
+- Change record: 2026-11-23 | REASONBRAID-REPAIR-1572 | Add separate seven-source system input custody and comparison
+- Behavior: Add closed protocol1/system_input_capsule DATA, one-attempt quiescent native seven-rights adoption and immutable received owner, plus comparison to actual protected profile/work/body/request objects. Omit CA and credential-file handles. Check actual source identities/file epochs and exact scope/sequence/work/body bounds/hash before keys or runtime queries. Return None rather than an execution permit. Drain all actual imported rights on refusal; claim close once and preserve original check/use plus cleanup failures. Current Worker/source/export/producer/Node routes and old eight-source fixture code remain unchanged.
+- [x] **ROOT CAUSE / FEATURE PREREQUISITE** — python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --fresh --run test_harness_system_input.py has exit code 0: final8tests/0.123s/wrapper1.330781s. Existing fixture capsule requires a CA role and closed protocol2; explicit cross-family controls refuse both directions, motivating a separate seven-source family. Initial7-test bank exits1 on eight socket census assertions; actual Darwin socket_mode.py diagnostic exits0/0.401858s and identifies shutdown-dependent access bits. Correct only the new census to stable socket type/device/inode/inheritance, retaining complete file/directory mode checks. Subsequent7-test bank exits0/0.123s/wrapper1.298182s; final8 adds original check+close error preservation. No lost-descriptor cause is attributed to the initial assertion failure.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --fresh --run test_harness_system_input.py has exit code 0: final8tests/0.123s, full log/native0 consumed. Actual original7 adoption in both response modes, once/noncopy/readonly/CLOEXEC/source pins, nominal write retention, missing/extra/truncated/later/foreign-pin/error-after-recvmsg refusal and actual complete FD census pass. File mutation refuses while ordinary directory activity remains valid. Actual released-close faults preserve both original check/use and cleanup exceptions without retrying an ambiguous close.
+- [x] **NO REGRESSION** — python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --fresh --run test_harness_system_input.py has exit code 0: final8tests/0.123s, including unchanged old parser cross-family refusal and actual protected-input matches/copy/foreign-label/closed-source refusals before key/runtime queries. Credential directories stay empty; no provider/VM starts. Shared raw native reader and old eight-source files are unchanged. Exact introducing-R1570 comparison shows byte-identical imported mailbox maps110/1038372 and53/395849, added/removed sources0; only the three new top-level module names enter both namespaces, requiring R1572 namespace-only reviews. Bounds, loader/ABI/images and guest597/R1571 import reach remain unchanged.
+- Limits: Implemented source custody/comparison with focused controls only. No current sender/startup/producer/Worker/CLI selection, original bridge/source-origin/Node/spend grant, actual runtime/provider/VM/LAN/fullCI/publication or historical-cause qualification. Original system staged call and dedicated export remain children2/3; fixed consuming control and normal-entry checks follow. Current generated diagnostics stay ignored/repo-derived. Normal source/book/index/staged review/artifact/COMMIT/full log/brief0/untracked/exact empty required before child2.
+- Documentation: current
+
+- Final source review has exit code 0/3.572636s: preparation110/consumer53, exact unchanged imported bytes at R1572 namespace-only markers. Canonical book has exit code 0/54.273764s/826 records, full log consumed. Complete staged authored source/test/review/book/tracking diff reviewed; full-index artifact0 and whitespace0. Final frontier row corrected to pending child2 together with pointer/index before normal hooks refresh derived views. No runtime job or quiet window remains; normal COMMIT/full log/native0/brief0/untracked/exact empty precede activation.

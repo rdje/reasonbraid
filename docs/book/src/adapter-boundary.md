@@ -2509,8 +2509,29 @@ and start no later poll. The fake report lands one actual service result and
 one completed local attempt. No VM starts in this bank. Argument selection and
 underlying adapter/Worker/SDK/terminal contracts are unchanged.
 
-Active Native interruption qualification remains owned by
-`PEER-COLLAB.4.5.6.2.2`; idle and held-response results do not establish it. The
+Selected actual Native interruption controls now also pass. Legacy Task and
+mailbox CLI modes receive both INT and TERM while their original loopback TLS
+POST is held. Each process stays alive until release, drains its actual owners
+and exits0. Task requires the observed provider body to match its original staged
+request, output ceiling2000, and one completed attempt/terminal/service answer.
+Mailbox retains its original report, reply retirement and local/central charge
+once; the existing fatal-source cycle and context Native fresh/resume also pass.
+The Task fixture arms its3s arrival bound after complete request staging; journal
+dispatch alone is too early. Arrival and the held response, rather than staging,
+establish the tested signal point. Its1s hold bound is unchanged.
+
+With owned PostgreSQL, distinct qualified Task/mailbox artifacts and local assets,
+run the Task signal control explicitly:
+
+```bash
+python3 -B scripts/project_env.py cargo test --release --locked -j1 \
+  -p reasonbraid-server --test node_channel -- --exact --ignored \
+  thread_context::task_capture::native::cli::ordinary::ordinary_task_cli_signals_drain_actual_native_provider_call \
+  --nocapture --test-threads=1
+```
+
+These synthetic Darwin controls cover selected points, not every interruption,
+other operating systems, production reliability or live providers. The
 scope guard retains all previous controls and adds seven shutdown negatives,
 for 86 scope and 7 matched-hash DATA execution negatives. These static checks
 supply no runtime permission or cleanup proof. Non-Unix ordinary startup uses
@@ -2566,8 +2587,8 @@ This bounded feature result does not qualify every active-VM interruption,
 production runtime reliability, live providers, existing interactive agent
 sessions or autonomous LAN coordination. Historical unknown causes keep their
 separate qualification holds. The later ordinary signal repair passes the selected
-[shutdown controls](adapter-boundary.md#ordinary-worker-shutdown); active Native
-interruption remains its next qualification task.
+[shutdown controls](adapter-boundary.md#ordinary-worker-shutdown), including
+Task/mailbox INT/TERM during actual held Native POSTs.
 The lower-priority future-tense DATA Rustdoc correction stays deferred.
 
 ### Original command binding for task preparation
@@ -8298,10 +8319,12 @@ maxima1/2000/2048/3000 and retain explicit1999/2000 values while refusing
 a version1 Task with an omitted limit was also refused below2048. That bounded
 input incompatibility is repaired: the controls fail on the old condition and pass after the
 narrow normalization repair. Input bytes, original FIFO/CA/cut/cancel/once
-ownership and credential boundaries remain unchanged. Native public-path
-counterfactual qualification is pending in `PEER-COLLAB.4.5.6.2.2`; the earlier
-Native failure exposed only a source EOF, not its original worker exception.
-These controls prove staging and bounds, not a Node permission or VM result.
+ownership and credential boundaries remain unchanged. The current legacy Task
+Native public-path counterfactual also passes: under the original2000 cap,
+actual held-POST INT/TERM runs finish with one completed terminal and service
+answer. The earlier Native failure exposed only a source EOF, not its original
+worker exception; no historical cause is attributed. FIFO controls alone prove
+staging and bounds, not a Node permission or VM result.
 
 A test-only observer records numeric canonical extents, actual transmitted
 maxima and original constructor/staging/publication entry counts. It supplies no

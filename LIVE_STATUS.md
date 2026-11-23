@@ -106,15 +106,15 @@ now pass, along with context INT/TERM shutdown and held-capture owning-join
 retention. The planned bounded context closing bank now passes current API,
 client, ownership, input/refusal, Native delivery and original saved-report
 compatibility controls. Ordinary-mode idle INT/TERM and held poll/report drains now pass selected
-real-service CLI controls; active Native interruption qualification remains an
-owned P1;
+real-service CLI controls. Selected actual Task/mailbox held Native POST
+INT/TERM controls now also pass with original joins and once-only results;
 broader runtime, live-provider and LAN qualification remain separate.
 Closed Python context DATA validation and exact original pipe/private-file
 transport controls pass; serialized context supplies no execution authority.
 Both validated Task input versions now fit implicit output defaults within the
 original finite host ceiling in focused FIFO controls; generic and explicit
-limits retain their contracts. The legacy Native public-path counterfactual is
-still pending.
+limits retain their contracts. The current legacy Native public-path
+counterfactual also passes at the original2000 cap with completed service results.
 This does not qualify autonomous LAN or live-provider coordination. See the
 [context contract](docs/book/src/node-channel.md#reading-bounded-thread-context).
 

@@ -48539,13 +48539,13 @@ silently promoted.
           priority change; keep source/action-premise review when amended.
 
       - ID: `PEER-COLLAB.4.5.6`
-        Status: `active` — owned P1 after bounded context verification, before live4.6
+        Status: `done` — selected synthetic ordinary idle/held-service/Native signal controls pass; broader runtime separate
         Goal: qualify and repair ordinary legacy Task/mailbox/adapter shutdown.
           Baseline default OS signals bypassed Rust cleanup outside context mode.
-          Child6.1 now registers fixed signals and drains the original ordinary
-          tick; six idle cases and held poll/report controls pass. Child6.2 retains
-          active Native interruption qualification, actual in-flight owner/first
-          cause and join semantics. No generic cancellation or broader runtime
+          Child6.1 registers fixed signals and drains the original ordinary
+          tick; six idle cases and held poll/report controls pass. Child6.2 now
+          passes selected Task/mailbox held Native POST INT/TERM, original first
+          cause and owning joins; exhaustive interruption remains separate. No generic cancellation or broader runtime
           qualification is inferred from the idle and held-service results.
 
         - ID: `PEER-COLLAB.4.5.6.1`
@@ -48562,7 +48562,7 @@ silently promoted.
           Limits: active Native interruption remains the separately owned next
             qualification leaf, not inferred from idle or held-service controls.
         - ID: `PEER-COLLAB.4.5.6.2`
-          Status: `active`
+          Status: `done` — R1569 selected synthetic Native signal points pass
           Goal: qualify actual legacy Task/mailbox Native interruption through
             shipped CLI with actual original custody, first cause and joins.
             Address only concrete failures; retain conservative unknown recovery.
@@ -48578,12 +48578,13 @@ silently promoted.
               Final diagnostic-only Rust logging is formatter checked; Native
               post-fix compilation/execution stays explicitly pending child2.
           - ID: `PEER-COLLAB.4.5.6.2.2`
-            Status: `pending`
+            Status: `done` — R1569 original held-POST Task/mailbox signals and selected compatibility pass
             Goal: compile and run the four exact post-fix Native CLI controls,
               consume original input/source/VM/terminal/report/once/cleanup facts,
               and resolve any remaining current failure without budget increases.
             Prerequisite: child1 normal commit/full log/brief0/exact empty and
-              fresh guarded8GiB/pressure1 admission. Quiet-window reply pending.
+              fresh guarded8GiB/pressure1 admission. Arrange a quiet window only while
+              measured capacity is insufficient.
 
     - ID: `PEER-COLLAB.4.6`
       Status: `pending`
@@ -48686,7 +48687,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.5.6.2.2` | `pending` | R1568 bounded Task defaults/prepared Native controls implemented with focused checks; normal commit/clean before post-fix Native counterfactual.8GiB quiet-window request pending; P3 prose5 deferred. |
+| 1 | `PEER-COLLAB.4.3.4` | `pending` | R1569 selected Native signals pass; after normal commit/brief0/exact empty, prepare bounded real-provider profile qualification and concrete credential/spend decision before live4.6. P3 prose5 deferred. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -90833,3 +90834,28 @@ Then switch only HeldBytes to this owner, retain existing check/rewind/close/pub
 - Correct the CLI example's local ceiling to the original public parent1/2000/2000/120: actual journal host admission reserves parent.dimensions, independently of the smaller configured turn. Previous60-second local example could not cover its120-second parent. This documentation repair changes no budget or test limit; current Native controls keep their original parent/default local headroom. Configuration example now explicitly fits the public work parent rather than suggesting a larger standalone library envelope.
 
 - Final implementation checks consumed: guest594/R1568 source-final0/6.116580s with exact one-module delta/no added/removed input; unchanged mailbox110/53 source0/2.422125s. cargo fmt --all -- --check has exit code 0/2.031350s on final Rust diagnostic correction; positional --check0/0.670582s/919 refs; final book0/50.404828s/822 records. Full staged production/Python controls/Native test/constructor/guarded source review/book/live/tracking diff reviewed. These close only implementation/focused checks; post-fix Native compilation and public-path counterfactual remain pending6.2.2. Normal COMMIT/full native log/brief0/untracked/exact empty before activating it.
+
+## Work preparation — PEER-COLLAB.4.5.6.2.2
+
+- R1569 starts after R1568 normal27 gates0/422s/wrapper479.448861s/full log/native0/actual61e4f8d2eca8350884b87090f3a2404e0d6f47a9,18 affected Python modules pass, brief0/untracked/exact empty consumed. Sole writer; all previous runtime/light jobs consumed. Source repair and Native controls are committed; this leaf owns actual post-fix compilation/execution, not another implementation change.
+- Fresh native host measurement after commit recovers8.844376GiB available/63.148435%used/pressure1, above the unchanged8GiB floor. The earlier resource request is no longer needed; no quiet window is assumed/reserved and no elapsed time is treated as approval. Existing user try-again/PNT authorization applies, with fresh guarded admission before any spawn and one compiler/test worker. If capacity falls below floor again, defer heavy work and request an actual window rather than lowering the bar.
+- Run the same four exact controls using committed source: Task held Native POST INT/TERM, mailbox held Native POST INT/TERM, original mailbox fatal-source cause, context Native fresh/resume. Preserve original finite2000 Task budgets and distinct Task5aff2e1dd7604c499dded9e7a0894a53/mailboxf7fa13e6ec564b42b6b6b700e6268427 images/local assets. Consume full native bank/status/hashes/shipped CLI/PG cleanup. A pass can qualify this current default repair and selected signal points, never historical unknown causes, exhaustive interruption, real providers/LAN/fullCI/publication. No next leaf dirty.
+
+- R1569 actual guarded bank http-8zahom1z admitted fresh9.393021GiB/floor8/pressure1, one compiler/test worker, same four exact names and unchanged budgets/images. All executed sources are committed/frozen until actual native result, selected fingerprints/shipped CLI and PG cleanup. Source review stays guest594/R1568 with both mailbox markers unchanged; current run is qualification only.
+
+- Consumed actual http-8zahom1z native101/outer1:3passed1failed/43.51s/build3m07s; all46 selected hashes/shipped CLI unchanged,231 samples/min6.085465GiB/max74.643898%used/no stop. Owned PG run-cgc2lo6l stopped/retained, primary/cleanup None; actual census0/handoff OK. Three current Native controls pass: mailbox held-POST INT/TERM, original fatal-source cycle, context fresh/resume. Task INT exits0 but TLS fixture refuses before POST, leaving outcome_unknown/no terminal; no Task Native pass claimed.
+- Owned current test synchronization defect: Task fixture arms its3s arrival bound from dispatched journal DATA, before actual canonical staging/transport. Retained Task request call-d72985f71fea4cf9889cef5285b61b53 now has model reasonbraid-probe-model/max_output_tokens2000, confirming the bounded repair reaches staging. Fixture source records any bounded POST and does not reject differing expected bodies; do not blame body matching. Actual VM cancellation2.197113s/direct child reaped/group signals confirmed is cleanup only. Exact cause of transport nonarrival remains to be tested. Replace timing cue with a complete actual call-*/request.json (exclude generic worker request); retain3s arrival/1s hold, require actual TLS hash equals these original staged bytes, and rerun only this failed Task INT/TERM control. No production/source-review/budget/image change; remaining failure is owned here, not deferred.
+
+- Task-only counterfactual http-i2d4qo3j admitted fresh10.809967GiB/floor8/pressure1, one compiler/test worker, unchanged finite budgets/images. Actual staged request timing replaces earlier dispatch cue; independent TLS-body SHA assertion added. Fmt --check0 before spawn. Executed sources frozen until result/hashes/shipped CLI/PG cleanup consumed; no reserved quiet window or repeated passing Native controls.
+
+## Change record — PEER-COLLAB.4.5.6.2.2
+
+- Change record: 2026-11-23 | REASONBRAID-REPAIR-1569 | Qualify ordinary Task and mailbox shutdown during actual Native calls
+- Behavior: Selected shipped Task/mailbox INT/TERM controls now pass at actual held Native TLS POSTs, with original owning joins, one provider/VM/attempt/terminal/result and conservative accounting. Repair only the Task test's synchronization: wait for complete actual call request staging before arming the existing3s POST bound; exclude generic worker startup input. Independently bind observed TLS body SHA256 to the original staged bytes and require original output2000. Production/budgets/images/SDK/source permissions unchanged. This closes the current bounded Task default public-path counterfactual and selected ordinary shutdown qualification, not exhaustive runtime reliability.
+- [x] **ROOT CAUSE** — python3 -B scripts/project_env.py python3 -B target/native-verification-r1569/run_focused.py has exit code 1 with actual selected-four cargo test native101 in http-8zahom1z:3passed1failed/43.51s/build3m07s, all46 source hashes/CLI unchanged. Task exits0 but dispatch-timed fixture refuses before POST; retained actual call stages max_output_tokens2000. Fixture source waits3s from arm and accepts any bounded POST; dispatch precedes actual staging/transport. Original worker exception of the older sourceEOF run is unavailable and not reconstructed.
+- [x] **ADDRESSED** — cargo test --release --locked -j1 -p reasonbraid-server --test node_channel -- --exact --ignored thread_context::task_capture::native::cli::ordinary::ordinary_task_cli_signals_drain_actual_native_provider_call --nocapture --test-threads=1 has exit code 0 in http-i2d4qo3j:1passed/92filtered/15.57s/build2m02s after the test-only staging cue change. Both INT/TERM arrive during actual held POST, process stays alive100ms until original fixture release, CLI exits0 with actual drain. Exact staged-body SHA/model/output2000, hold observed/released/no timeout, handler errors0, one request/VM/attempt/scope/terminal/completed/service answer per case pass. Original joins and public service results are asserted; no forced-kill success or reconstructed receipt.
+- [x] **NO REGRESSION** — The prior current http-8zahom1z bank passes unchanged mailbox held-POST INT/TERM, original known mailbox fatal-source/retirement/charged-once cycle and context Native fresh/resume/one enrollment. Only the failed Task test function/import changes afterward; no production/shared fixture edit or reclassification of that failed four-test bank as a pass. All46 selected hashes and shipped CLI unchanged during final Task bank. Fresh10.809967GiB/floor8/pressure1,142 RAM samples/min7.988495GiB/max66.714605%used/no stop; PG run-qc6i7gpl stopped/removed, primary/cleanup None. Final Task native0/full log consumed; formatter check0. Guest594/R1568, mailbox preparation110/R1559 and consumer53/R1537 unchanged. Full CI deferred; normal commit gates still required.
+- Limits: Four selected top-level Native controls pass across the initial3pass/1fail bank and repaired Task-only counterfactual; no single final four-case pass claimed. Actual current Task default reaches provider and completed service result under unchanged2000 cap. Historical unknown causes, exhaustive signal/fault/OS qualification, real provider credentials/receipts/spend, existing interactive agents/LAN/fullCI/publication remain separate. P3 Rustdoc and other rule24 deferrals stay deferred. Next product prerequisite4.3.4 starts only after normal commit/brief0/exact empty.
+- Documentation: current
+
+- Final current book derivation has exit code 0/55.269726s/823 records. Actual post-Native no-background census has exit code 0/handoff OK; advisory5 inherited-cwd sessions have0 repository handles and do not establish other writers. Full authored diff reviewed; normal staged artifact/commit/native log/brief0/exact empty remain mandatory before next leaf.

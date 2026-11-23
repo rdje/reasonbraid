@@ -1,5 +1,6 @@
 //! Ordinary CLI signals must drain the active borrowed tick.
 use super::*;
+use sha2::{Digest, Sha256};
 use std::io::Write;
 
 #[derive(Clone, Copy, Debug)]
@@ -277,33 +278,44 @@ async fn ordinary_task_cli_signals_drain_actual_native_provider_call() {
         )
         .await
         .unwrap();
-        // Journal state is only a timing cue. The actual TLS arrival below
-        // establishes that the original provider request is in flight.
-        let dispatched = tokio::time::timeout(Duration::from_secs(15), async {
+        // Arm the short arrival bound only after the real guest has staged its
+        // complete canonical request. Journal dispatch precedes this work.
+        // Staging is timing DATA; the actual TLS arrival establishes flight.
+        let staged = tokio::time::timeout(Duration::from_secs(15), async {
             loop {
-                let count: i64 =
-                    sqlx::query_scalar("SELECT COUNT(*) FROM attempts WHERE status='dispatched'")
-                        .fetch_one(&db)
-                        .await
-                        .unwrap();
-                if count == 1 {
-                    break;
+                let mut requests = Vec::new();
+                for entry in std::fs::read_dir(harness.fixture.join("attempts")).unwrap() {
+                    let entry = entry.unwrap();
+                    if !entry.file_name().to_str().unwrap().starts_with("call-") {
+                        continue;
+                    }
+                    if let Ok(bytes) = std::fs::read(entry.path().join("request.json")) {
+                        if serde_json::from_slice::<Value>(&bytes).is_ok() {
+                            requests.push(bytes);
+                        }
+                    }
+                }
+                if requests.len() == 1 {
+                    break Some(requests.pop().unwrap());
                 }
                 if cli.child.try_wait().unwrap().is_some() {
-                    break;
+                    break None;
                 }
                 tokio::time::sleep(Duration::from_millis(5)).await;
             }
         })
         .await;
-        if dispatched.is_err() || cli.child.try_wait().unwrap().is_some() {
-            if cli.child.try_wait().unwrap().is_none() {
-                cli.signal(signal);
+        let staged = match staged {
+            Ok(Some(bytes)) => bytes,
+            _ => {
+                if cli.child.try_wait().unwrap().is_none() {
+                    cli.signal(signal);
+                }
+                drop(tls); // EOF releases the actual fixture before CLI joining.
+                let (status, text) = cli.wait(signal).await;
+                panic!("original Task did not stage one complete request: {status}: {text}");
             }
-            drop(tls); // EOF releases the actual fixture before CLI joining.
-            let (status, text) = cli.wait(signal).await;
-            panic!("original Task did not reach dispatch: {status}: {text}");
-        }
+        };
         tls.input.as_mut().unwrap().write_all(b"A").unwrap();
         tls.input.as_mut().unwrap().flush().unwrap();
         // Keep the real fixture owner in the blocking reader; the service and
@@ -346,6 +358,13 @@ async fn ordinary_task_cli_signals_drain_actual_native_provider_call() {
         assert_eq!(fixture["state"]["response_hold_timed_out"], false);
         assert_eq!(fixture["state"]["handler_errors"], 0);
         assert_eq!(fixture["state"]["requests"].as_array().unwrap().len(), 1);
+        assert_eq!(
+            fixture["state"]["requests"][0]["body_sha256"],
+            format!("{:x}", Sha256::digest(&staged))
+        );
+        let request: Value = serde_json::from_slice(&staged).unwrap();
+        assert_eq!(request["model"], "reasonbraid-probe-model");
+        assert_eq!(request["max_output_tokens"], 2000);
         for table in ["attempts", "host_turn_finalizations", "host_budget_scopes"] {
             let count: i64 = sqlx::query_scalar(&format!("SELECT COUNT(*) FROM {table}"))
                 .fetch_one(&db)

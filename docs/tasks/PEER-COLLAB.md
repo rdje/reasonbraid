@@ -29381,7 +29381,7 @@ silently promoted.
                 no producer/Node authority from labels or equality.
 
           - ID: `PEER-COLLAB.4.3.4.2.3`
-            Status: `active`
+            Status: `done` — R1578 fixed source flow; focused checks pass, integration remains2.4
             Goal: fixed system producer session/control from original received
               source custody, using the committed single-use system primitive
               behind actual original Node control; never widen fixture types.
@@ -29409,7 +29409,7 @@ silently promoted.
               Acceptance: actual original control ordering/refusal/cleanup and
                 compatibility controls without broadening fixture acceptance.
             - ID: `PEER-COLLAB.4.3.4.2.3.3`
-              Status: `active`
+              Status: `done` — R1578 fixed source flow; focused checks pass, integration remains2.4
               Goal: fixed isolated system producer entrypoint and actual original
                 received response bridge, retained source/session owners through
                 consuming cleanup and reader joins. No caller command/FD routing.
@@ -29429,7 +29429,8 @@ silently promoted.
                 Acceptance: actual source/response bytes and once/type/cut/
                   cancellation/partial/cleanup controls without external calls.
               - ID: `PEER-COLLAB.4.3.4.2.3.3.2`
-                Status: `pending`
+                Status: `done` — R1578 fixed source flow; focused checks pass, integration remains2.4
+                Owner: REASONBRAID-REPAIR-1578 after clean R1577 normal27 gates0/full log/native0/brief0/exact empty.
                 Goal: fixed isolated system producer preparation/source receive,
                   original Session/control consuming flow and response/completion
                   publication after actual cleanup, then original reader joins.
@@ -48871,7 +48872,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4.2.3.3.2` | `pending` | R1577 original system response owner focused9 pass; normal commit closes1 before fixed entrypoint/flow2, then Node/SDK/CLI4. P3 prose5 deferred. |
+| 1 | `PEER-COLLAB.4.3.4.2.4` | `pending` | R1578 fixed source flow complete with focused checks; next actual Node/SDK/CLI system routing. P3 prose5 deferred. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -91199,3 +91200,19 @@ Then switch only HeldBytes to this owner, retain existing check/rewind/close/pub
 - Final staged review identifies the new response claim as an unlocked flag by source inspection. Add an actual receiver-owned claim lock and a two-consumer factory control; no prior runtime race is claimed. Initial8 pass0/5.328s/wrapper7.046676s; final9 pass0/4.188s/wrapper5.516776s with exactly one actual receiver response owner under simultaneous factory attempts. All helper threads join before the next quiescent native adoption. Neutral receiver adds no producer import.
 
 - Namespace source check has exit code 0/3.780297s at unchanged imported110/53 and R1577 markers; the later receiver lock remains in the unselected system family and leaves that comparison unchanged. Preparatory canonical book has exit code 0/52.467245s/831 records/full log consumed. Final nine-control/atomic-claim wording is staged below and normal hooks refresh final derived views before commit. Full authored source/test/review/book/tracking diff reviewed; staged artifact/whitespace/index equality/normal COMMIT/full log/native0/brief0/untracked/exact empty remain required before sibling2.
+
+## Work preparation — PEER-COLLAB.4.3.4.2.3.3.2
+
+- R1578 starts after R1577 normal27 gates0/352s/wrapper417.061363s/full log/native0/actualc60e27eff35c4c1b26f8549f8a52d53c2233b53c, fresh system input/sender/response controls0.82s/10.33s/4.94s, brief0/untracked/exact empty consumed. Sole writer/no remaining job. Read actual fixed source bootstrap/stdio/bridge, canonical finish_flow/finish_before_exit and current system Session/control/response contracts. Own closed CA-less system preparation/source offer and fixed isolated producer flow: actual source adoption before threads, original causal clock/cut, protected Session/current original dispatch, response/completion after actual cleanup and original reader joins. No provider request in normal fixed-main qualification without explicit authority; simulated engine composition is separate. Node/SDK/CLI selection remains2.4.
+
+## Change record — PEER-COLLAB.4.3.4.2.3.3.2
+
+- Change record: 2026-11-23 | REASONBRAID-REPAIR-1578 | Compose fixed isolated system source preparation and consuming flow
+- Behavior: Add closed protocol1/prepare_system_source DATA with exact nested prepare_system1 and GuestCallOffer2, finite original lifetime and no fixture CA/port or transport overrides. Add fixed isolated/no-site/no-bytecode no-argument main adopting actual control pipes/stdout1 source bridge/stderr2 typed response writer. Announce original causal clock, receive exact seven sources before threads, compose actual protected Session/parent/control, snapshot original admitted response/counts, finish actual source/pending-child cleanup, attempt both publications, then join original reader/finish channel. Preserve first and cleanup causes, original cut/Event, borrowed bridge identity/physical custody and pending reader ownership before exit. Protocol outputs receive no diagnostic text; invocation/preparation/execution failures have coarse nonzero status.
+- [x] **ROOT CAUSE / FEATURE PREREQUISITE** — python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --fresh --run test_harness_system_source_worker.py has exit code 0: final4tests/5.297s/wrapper6.638684s/full log/native0 consumed. Existing fixed fixture main requires its own physical/wire family; new system sources require a separate fixed composition. Initial4 pass0/5.544s/wrapper6.984413s. Source review then finds the new pending-case observer accesses absent lease/stdin fields during partial construction, adding an unintended observer failure and failing to close its observed Session. Correct observer to collect only actual constructed owners and always call native close; final bank asserts all partial Session FDs close and only original pending/expected refusal leaves remain. This is a new test observer defect, not an attributed production cleanup failure. Host-only probe also uses finite actual pipe reads rather than a socket recv helper; caught before running that probe.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --fresh --run test_harness_system_source_worker.py has exit code 0: final4tests/5.297s across seven fresh actual native actors. Exact received7 precede watcher construction, original dispatch/closed readiness/completion counts1/1 and actual response bytes pass. Parent closure, old fixture preparation, foreign source labels, expired original cut, actual pending-child retention/reap before source closure, partial Session cleanup and original response failure plus independent count attempt pass. Actual fixed stdio main success/error role adoption and flag/argument/bad-stdio refusals emit no diagnostic bytes. Runtime/consuming engine/pending result are simulated and key is a local synthetic input; provider calls/VM starts0.
+- [x] **NO REGRESSION** — python3 -B scripts/project_env.py python3 -B scripts/tests/test_harness_system_source_worker.py --case runtime-ready has exit code 0:1.403964s/full log/native0 consumed. Actual fixed script uses both pinned local public runtime queries, reaches exact system_ready2, receives no Dispatch, observes parent closure and exits0 with empty response. No provider/network request/VM/system trust/billing result. Exact index/introducing-R1577 source comparison exits0/3.386991s: both mailbox imported maps remain byte-identical110/1038372 and53/395849; namespace adds only new offer/worker, removes0. Actual prospective system entrypoint closure67/482087 fits unchanged128/1048576 bounds. Guest597/R1571, original fixtures/source/native ABI/loader/images and current launch selection remain unchanged. Advance both namespace-only review markers to R1578; grant no origin or execution authority.
+- Limits: Fixed producer implemented with focused simulated consuming controls plus actual local-query/no-Dispatch entrypoint qualification. Node/SDK/CLI integration2.4 and normal-entry2.5 remain pending; current launcher does not select this module. Original Node/source grants, both budgets, pending cleanup/unknown retention and report/terminal accounting still require actual integration. Labels/rights/readiness/response/counts provide no paid authority, receipt/usage/cleanup/unused/refund proof. Actual operator/provider/disclosure/spend4/5, broader6 and existing historical/runtime/LAN/publication holds remain separate. Rule24 deferrals remain deferred. Normal COMMIT/full log/native0/brief0/untracked/exact empty precede next2.4.
+- Documentation: current
+
+- Final namespace source check exits0/3.882112s, unchanged imported110/53. Canonical book exits0/57.792645s/832 records/full log consumed. Full staged authored source/test/review/book/tracking diff reviewed; complete-index artifact0, whitespace0 and worktree/index equality0. Normal hooks regenerate final record views; normal COMMIT/full log/native0/brief0/untracked/exact empty precede Node/SDK/CLI2.4.

@@ -9574,9 +9574,9 @@ or flags, cancellation, real backpressure at the original cut, partial-rights
 cleanup, root stop after a wait, a file-version capture race and original call
 close coordination. Runtime/image fixtures are simulated; key opens, provider
 calls and VM starts are zero. All helper threads join before quiescent receive.
-Current Workers do not select this library. Protected Session/control
-composition is available below; fixed entrypoint and Node/SDK/CLI paths
-still need integration and normal-entry qualification.
+Current Workers do not select this library. Protected Session/control and the
+fixed system producer are available below; Node/SDK/CLI paths still need
+integration and normal-entry qualification.
 
 ### Protected system producer Session
 
@@ -9625,8 +9625,8 @@ pending children. Checks cover pre-key copies/labels/custody refusal, checks
 between queries and after waits, exact original completion/single use, pending
 query/transport source lifetime, grouped causes and released-close errors. These
 are not actual provider, VM, billing, system trust or Node authority results.
-Consuming control composition is available below; fixed entrypoint and
-Node/SDK/CLI routing remain integration work. Current Workers do not select this
+Consuming control and fixed entrypoint composition are available below;
+Node/SDK/CLI routing remains integration work. Current Workers do not select this
 Session.
 
 ### Original system producer control
@@ -9681,8 +9681,8 @@ substitution, post-frame source/cancel refusal, original-cut backpressure,
 completion after source cleanup and pending-child source lifetime after control
 cancellation. The accepted synthetic fixture reports one input and one output
 token; these are fixture values, not provider billing. The original response
-owner is available below; fixed system entrypoint and Node/SDK/CLI selection
-remain integration work. Current Workers do not select this library.
+owner and fixed system entrypoint are available below; Node/SDK/CLI selection
+remains integration work. Current Workers do not select this library.
 
 ### Original system response publication
 
@@ -9737,8 +9737,89 @@ publication after source FD cleanup, wrong control/capsule association, unused o
 closed Session, caller-result/fixture-family refusal, repeated preparation/send,
 concurrent factory attempts, cancellation/expiry, partial-send first causes, replaced socket identity and
 actual typed duplicate close. Runtime/engine results are simulated and keys are
-local synthetic inputs; no external provider or VM runs. Fixed system entrypoint/
-consuming flow and Node/SDK/CLI routing remain integration work.
+local synthetic inputs; no external provider or VM runs. Fixed consuming flow is
+available below; Node/SDK/CLI routing remains integration work.
+
+### Fixed system source producer
+
+`scripts/harness_system_source_worker.py` is an isolated, no-site, no-bytecode
+entrypoint with no caller arguments. Its fixed roles are:
+
+| Slot | Actual role |
+| --- | --- |
+| stdin0 | Original bootstrap socket adopting two directional control pipes |
+| stdout1 | Dedicated anonymous source bridge receiving seven original handles |
+| stderr2 | Typed response writer pipe; protocol DATA only |
+
+Both output slots are protocol channels. The main emits no diagnostic text there;
+status2 means invocation flags/arguments refused, status1 means preparation,
+execution or cleanup failed, and status0 means completed publication or parent
+closure before dispatch. These coarse statuses do not establish unused budget,
+accounting release or successful delivery to a consumer.
+
+After actual fixed-role adoption, the producer sends `RB-SOURCE-CLOCK-1\n` on
+its original control write pipe. The preparation frame has a four-byte big-endian
+length followed by at most4096B of closed JSON. Its separate system family is:
+
+```json
+{
+  "protocol": 1,
+  "kind": "prepare_system_source",
+  "system": {
+    "protocol": 1,
+    "kind": "prepare_system",
+    "scope_id": "original-scope",
+    "call_id": "original-call",
+    "profile": "target/private/provider.json",
+    "work": "target/private/attempts/call-1",
+    "lifetime_ms": 4000
+  },
+  "call": {
+    "protocol": 2,
+    "kind": "guest_call",
+    "scope_id": "original-scope",
+    "sequence": 1,
+    "work": "target/private/attempts/call-1",
+    "request_bytes": 1,
+    "output_tokens": 1,
+    "request_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  }
+}
+```
+
+The example describes wire shape; its illustrative body digest and extent do not
+match a real staged request. Actual preparation must derive those values from
+the original staged call. Scope/work must agree across the two nested records;
+profile/work are canonical repository-relative paths and lifetime is1–30000ms.
+Unknown fields, fixture CA/port selectors, endpoint/model/key overrides and the
+old fixture preparation family refuse. The lifetime is anchored to the earlier
+local channel start, including preparation waits; readiness also retains the
+original five-second cap. The parent consumes the causal preface before computing
+its remaining duration. Labels and timing DATA authenticate no Node.
+
+The producer adopts and compares the actual seven-source capsule before starting
+its sole parent reader. It then holds capsule, protected Session and original
+watcher through readiness and one actual received system dispatch. The Session
+finishes pending child cleanup before protected sources close. The flow snapshots
+its admitted response/counts while sources are valid, exits both source contexts,
+then attempts response and completion publication independently. A response-send
+failure does not suppress the original count attempt; both causes remain visible.
+Only afterward does it stop and join the original reader and finish its channel.
+The borrowed source bridge is shut down by original identity and detached by main;
+its stdio owner retains physical close. Original pending-reader ownership stays
+held through cleanup before exit, including error paths.
+
+Four focused controls pass, including seven fresh native descriptor actors,
+fixed stdio adoption, closed-family/source/cut refusal, partial-construction
+cleanup, parent closure and publication ordering/first causes. Their consuming
+engine and runtime results are simulated with local synthetic key material.
+A separate host-only probe launches the actual fixed script, reaches readiness
+through both pinned local public runtime queries, sends no Dispatch, closes the
+parent and observes status0 with no response bytes. Neither check makes a provider
+request or starts a VM. The prospective fixed entrypoint closure is67 sources/
+482087B under the existing128-file/one-MiB bounds. Current Node/SDK/CLI paths do
+not select it; actual routing, authorized provider use and broader qualification
+remain later work.
 
 ### Fixed source-bridge broker startup
 

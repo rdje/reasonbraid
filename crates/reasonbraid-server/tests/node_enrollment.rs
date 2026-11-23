@@ -1086,7 +1086,7 @@ async fn only_tenant_admin_issues_tokens() {
 /// THE `.1.6.1` acceptance (deferral #4's first half): a role-serving node's
 /// enrollment writes the `incarnations` row with the §8.1 facts the node
 /// declared, the row is inspectable through the tenant_admin surface, a
-/// re-enrollment cannot duplicate it (the nodes PK refuses before the writer),
+/// re-enrollment cannot duplicate it (the active-node guard refuses before the writer),
 /// and a plain `nod_…` node (no role) records no incarnation.
 #[tokio::test]
 async fn enrollment_writes_the_incarnation_row_with_its_facts() {
@@ -1192,12 +1192,12 @@ async fn enrollment_writes_the_incarnation_row_with_its_facts() {
     );
     assert_eq!(incarnations[0]["harness"], json!("fake"));
 
-    // A re-enrollment attempt is refused BEFORE the incarnation writer — the
-    // one-token-per-node index makes a second token unissuable, so the only
-    // re-enrollment attempt the dev profile can make is the CONSUMED token's
-    // reuse ("the token was already used") — and no second incarnation row can
-    // ever be written (the writer sits inside the enroll transaction, after
-    // the refusal ladder). Rotation never touches this table (no writer).
+    // This consumed-token reuse is refused BEFORE the incarnation writer.
+    // A fresh unused token can be issued after the first token was consumed;
+    // its redemption for an active existing identity is separately refused by
+    // the active-node guard (replacement requires operator revocation).
+    // Neither path creates a second incarnation. Rotation never touches this
+    // table (no writer).
     let (status2, refused) = post_json(
         &client,
         format!("{base}/v1/nodes/enroll"),

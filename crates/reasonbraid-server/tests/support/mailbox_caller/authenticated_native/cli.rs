@@ -78,20 +78,27 @@ struct MailboxCli {
     log: PathBuf,
 }
 impl MailboxCli {
-    fn start(inputs: &NativeInputs, server: &TestServer, role: &str, token: &Value) -> Self {
+    fn start(
+        inputs: &NativeInputs,
+        server: &TestServer,
+        role: &str,
+        token: Option<&Value>,
+        log_name: &str,
+    ) -> Self {
         let root = reasonbraid_core::repository_root().unwrap();
         // Explicitly build this shipped binary before the selected test. Cargo
         // does not provide CARGO_BIN_EXE_rb-node to another package's tests.
         let binary = root.join("target/release/rb-node");
         assert!(binary.is_file(), "build the current release rb-node first");
-        let log = inputs.fixture.join("mailbox-cli.log");
+        let log = inputs.fixture.join(log_name);
         let output = std::fs::OpenOptions::new()
             .create_new(true)
             .write(true)
             .mode(0o600)
             .open(&log)
             .unwrap();
-        let child = Command::new(binary)
+        let mut command = Command::new(binary);
+        command
             .current_dir(root)
             .arg("--journal")
             .arg(inputs.fixture.join("node.db"))
@@ -106,10 +113,6 @@ impl MailboxCli {
                 &relative(&inputs.fixture.join("worker.json")),
                 "--fake-script",
                 r#"[{"step":"complete"}]"#,
-                "--enroll-token",
-                token["token_id"].as_str().unwrap(),
-                "--enroll-nonce",
-                token["nonce"].as_str().unwrap(),
                 "--poll-ms",
                 "5",
                 "--heartbeat-ms",
@@ -118,9 +121,16 @@ impl MailboxCli {
                 r#"{"calls":1,"input_tokens":1,"output_tokens":1,"wall_clock_seconds":1}"#,
             ])
             .stdout(output.try_clone().unwrap())
-            .stderr(output)
-            .spawn()
-            .unwrap();
+            .stderr(output);
+        if let Some(token) = token {
+            command.args([
+                "--enroll-token",
+                token["token_id"].as_str().unwrap(),
+                "--enroll-nonce",
+                token["nonce"].as_str().unwrap(),
+            ]);
+        }
+        let child = command.spawn().unwrap();
         Self {
             child: Some(child),
             log,
@@ -179,16 +189,30 @@ impl Drop for MailboxCli {
 #[tokio::test]
 #[ignore = "fresh release rb-node, explicit pinned Native mailbox artifacts/assets, owned PG and 8GiB admission"]
 async fn shipped_mailbox_cli_enrolls_answers_retires_and_refuses_changed_settings() {
-    known_cli_cycle(false).await;
+    known_cli_cycle(CliCase::Known).await;
 }
 
 #[tokio::test]
 #[ignore = "fresh release rb-node, explicit pinned Native mailbox artifacts/assets, owned PG and 8GiB admission"]
 async fn shipped_mailbox_cli_replays_committed_report_after_lost_response_once() {
-    known_cli_cycle(true).await;
+    known_cli_cycle(CliCase::ReportLoss).await;
 }
 
-async fn known_cli_cycle(lose_report: bool) {
+#[tokio::test]
+#[ignore = "fresh release rb-node, explicit pinned Native mailbox artifacts/assets, owned PG and 8GiB admission; reproduces current restart limitation"]
+async fn shipped_mailbox_cli_cannot_resume_active_identity_after_completed_cycle() {
+    known_cli_cycle(CliCase::RestartRefusal).await;
+}
+
+#[derive(Clone, Copy)]
+enum CliCase {
+    Known,
+    ReportLoss,
+    RestartRefusal,
+}
+
+async fn known_cli_cycle(case: CliCase) {
+    let lose_report = matches!(case, CliCase::ReportLoss);
     let _guard = channel_guard().await;
     let Some(pool) = pool().await else { return };
     let gates = Arc::new(Mutex::new(Vec::new()));
@@ -240,7 +264,8 @@ async fn known_cli_cycle(lose_report: bool) {
         .as_str()
         .unwrap()
         .to_owned();
-    let mut cli = MailboxCli::start(&inputs, &server, role, &token);
+    let original_settings = std::fs::read(inputs.fixture.join("worker.json")).unwrap();
+    let mut cli = MailboxCli::start(&inputs, &server, role, Some(&token), "mailbox-cli.log");
     tokio::time::timeout(Duration::from_secs(35), async {
         loop {
             tokio::select! {
@@ -471,6 +496,91 @@ async fn known_cli_cycle(lose_report: bool) {
             "call_request_bytes":reasonbraid_node::MAX_MAILBOX_SOURCE_REQUEST_BYTES,
             "call_response_bytes":2097152}})
     );
+    if matches!(case, CliCase::RestartRefusal) {
+        // First process has returned through owning teardown. Restoring the
+        // same operator DATA grants no execution; each new CLI still must pass
+        // its actual selection, identity, channel and mailbox admission gates.
+        std::fs::write(inputs.fixture.join("worker.json"), original_settings).unwrap();
+        let cert = std::fs::read(inputs.fixture.join("cert.der")).unwrap();
+        let key = std::fs::read(inputs.fixture.join("key.der")).unwrap();
+        let effects = conversation::effects(&pool, tenant).await;
+        let receipt = journal
+            .mailbox_report_acceptance(command)
+            .await
+            .unwrap()
+            .unwrap();
+        let mut existing = MailboxCli::start(&inputs, &server, role, None, "restart-no-token.log");
+        assert_eq!(existing.wait().await.code(), Some(2));
+        let refused = existing.output();
+        assert!(
+            refused.contains("required arguments were not provided"),
+            "{refused}"
+        );
+        assert!(
+            refused.contains("--enroll-token") && refused.contains("--enroll-nonce"),
+            "{refused}"
+        );
+        let response = client.post(format!("{}/v1/nodes/enroll-tokens", server.base_url()))
+            .header(PRINCIPAL_HEADER, human)
+            .json(&json!({"tenant_id":tenant,"node_id":role,"host_claim":"synthetic-native-mailbox-cli"}))
+            .send().await.unwrap();
+        let status = response.status();
+        let fresh: Value = response.json().await.unwrap();
+        assert_eq!(
+            status, 200,
+            "actual fresh token after completed enrollment: {fresh}"
+        );
+        let mut replacement = MailboxCli::start(
+            &inputs,
+            &server,
+            role,
+            Some(&fresh),
+            "restart-fresh-token.log",
+        );
+        assert_eq!(replacement.wait().await.code(), Some(1));
+        let refused = replacement.output();
+        assert!(
+            refused.contains("enrollment failed")
+                && refused.contains("the node is already enrolled"),
+            "{refused}"
+        );
+        assert!(
+            std::fs::read(inputs.fixture.join("cert.der")).unwrap() == cert,
+            "original certificate unchanged"
+        );
+        assert!(
+            std::fs::read(inputs.fixture.join("key.der")).unwrap() == key,
+            "original key unchanged"
+        );
+        assert_eq!(conversation::effects(&pool, tenant).await, effects);
+        assert_eq!(
+            journal.mailbox_report(command).await.unwrap().unwrap(),
+            accepted.saved
+        );
+        assert_eq!(
+            journal
+                .mailbox_report_acceptance(command)
+                .await
+                .unwrap()
+                .unwrap(),
+            receipt
+        );
+        assert!(journal.mailbox_controller_claim().await.unwrap().is_none());
+        assert_eq!(std::fs::read_dir(&inputs.gate.provider).unwrap().count(), 1);
+        assert_eq!(
+            std::fs::read_dir(inputs.fixture.join("runtime-attempts"))
+                .unwrap()
+                .count(),
+            1
+        );
+        let rows: Value = sqlx::query_scalar("SELECT jsonb_build_object('enrolled',(SELECT count(*) FROM node_enroll_audit WHERE node_id=$1 AND decision='enrolled'),'refused',(SELECT count(*) FROM node_enroll_audit WHERE node_id=$1 AND decision='refused'),'nodes',(SELECT count(*) FROM nodes WHERE node_id=$1),'certificates',(SELECT count(*) FROM node_certificates WHERE node_id=$1),'active_certificates',(SELECT count(*) FROM node_certificates WHERE node_id=$1 AND revoked_at IS NULL AND expires_at>clock_timestamp()),'incarnations',(SELECT count(*) FROM incarnations WHERE node_id=$1),'fresh_unused',(SELECT used_at IS NULL FROM node_enrollment_tokens WHERE token_id=$2))")
+            .bind(role).bind(fresh["token_id"].as_str().unwrap()).fetch_one(&pool).await.unwrap();
+        assert_eq!(
+            rows,
+            json!({"enrolled":1,"refused":1,"nodes":1,"certificates":1,"active_certificates":1,"incarnations":1,"fresh_unused":true})
+        );
+        println!("restart conflict reproduced: first shipped CLI known Native report accepted/retired/normal owning exit; unchanged protected selection and original identity cannot restart without required enrollment args (exit2), fresh real token issued200 but CLI enroll refuses active existing node (exit1); exact identity/report/receipt/domain effects unchanged, one provider/VM/enrollment/incarnation only. This is an open lifecycle defect, not successful restart qualification");
+    }
     println!("shipped mailbox CLI witness: fresh actual HTTP enrollment/certificate/signed9, one original Native TLS request/known answer, accepted report and retired controller; exact role reply/ACK/local and central charge once, changed held settings fatal return through owning teardown, no second producer or ordinary adapter event. Synthetic authority/provider; no signal shutdown or real-agent/full qualification");
     drop(cli);
     drop(journal);

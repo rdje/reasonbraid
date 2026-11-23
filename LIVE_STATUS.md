@@ -42,7 +42,11 @@ reconciliation and original-report replay under a newer signed lease without
 repeating domain effects or provider work. Both controls also pass after supported
 protected-operator/public Handle-grant issuance and exact grant replay. The
 preexisting tenant boundary and provider remain synthetic. This does not qualify
-real-agent LAN use, signal shutdown or full deployment. Scope and limits:
+real-agent LAN use, signal shutdown or full deployment. A selected reproduction
+now confirms an open P1 ordinary restart defect: CLI startup requires fresh
+enrollment, while the server correctly refuses an active enrolled identity.
+The first completed result remains intact; guarded resume repair is pending.
+Scope and limits:
 [mailbox CLI](docs/book/src/messages.md#select-mailbox-progress-in-the-node-cli).
 
 **Original mailbox Ready — focused file preparation:** actual original bounded

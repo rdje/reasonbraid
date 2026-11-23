@@ -2002,6 +2002,25 @@ neither tenant administration nor the additional-grant request widens them.
 The test uses the disposable database operator and trusted development identity;
 it does not qualify production identity authentication or the `rb-site` CLI.
 
+**Current P1 restart defect:** the selected completed-cycle reproduction confirms
+that an ordinary mailbox CLI process restart has no usable path yet. After a
+known Native answer is accepted, retired and the first process returns through
+owning teardown, the same unchanged settings and original valid identity are
+still refused. Without enrollment arguments, CLI selection exits2; a new token
+can be issued successfully, but enrollment of the still-active identity returns
+401/already enrolled and the CLI exits1. The existing certificate/key, saved
+report/acceptance, domain effects and one provider/VM remain unchanged.
+
+That reproduction passes as a defect witness in 9.20 seconds; it does not mean
+restart works. The declaration-at-startup requirement and active-node replacement
+rule conflict. Operator revocation belongs to deliberate replacement, rather
+than ordinary restart. Immediate corrective ownership is
+`PEER-COLLAB.4.4.9.18.2`: an explicit guarded existing-identity path must retain
+configuration-declaration matching, current authentication/authority and every
+original source/cut/budget/once gate. Until that repair is implemented and
+verified, unattended process restart is unqualified. Interrupted-inflight recovery
+and real-agent LAN qualification also remain separate.
+
 ### Retire a completed durable controller cycle
 
 After the actual original host's first report is recorded, its root cleanup has

@@ -44149,7 +44149,7 @@ silently promoted.
               deployment or new enrollment-ceiling-writer qualification.
 
         - ID: `PEER-COLLAB.4.4.9.18`
-          Status: `pending`
+          Status: `active`
           Owner: repo-local engineering after R1545 normal COMMIT/full actual
             result/brief0/untracked/empty, under parent9 old-journal/recovery work.
           Goal: scope actual shipped CLI restart after a completely accepted and
@@ -44166,6 +44166,82 @@ silently promoted.
             identity rules require a different supported path, follow it rather
             than bypassing. No interrupted-inflight recovery, installed-old-binary,
             crash, real-agent or full deployment claim from a completed-cycle case.
+
+          - ID: `PEER-COLLAB.4.4.9.18.1`
+            Status: `done`
+            Owner: REASONBRAID-REPAIR-1546 after cleanf9048c17, R1545 normal27
+              gates0/167s/wrapper217.984s/full log/native0/actual Git/brief0/
+              untracked/empty consumed. Sole writer/all unfinished changes ours.
+            Result: actual1pass/9.20s/build1m42s/native0/outer0 confirms P1
+              lifecycle defect, not successful restart. Original known Native
+              cycle accepted/retired/normal exit; no-token restart exits2, fresh
+              token issued200 then restart exits1/401 already enrolled. Identity/
+              report/acceptance/domain effects unchanged, one producer/VM only.
+            Priority: P1 lifecycle conflict before unattended LAN qualification.
+            Source candidate: mailbox_worker_config requires fresh token/nonce
+              on every process startup to declare settings. Normal server enroll
+              refuses an already-enrolled node while any certificate is active;
+              only operator revocation admits replacement. Thus even unchanged
+              startup after completed/retired work may have no ordinary resume.
+            Bounded goal: reproduce through actual shipped CLI after the original
+              known Native cycle/normal owning exit. Restore original unchanged
+              settings, try existing identity without enrollment (expected CLI
+              required-argument refusal), then real fresh issued token (candidate
+              actual duplicate-enrollment refusal). Compare exact first saved
+              report/acceptance/domain effects, identity bytes, native attempt
+              counts and enrolled/refused/certificate/incarnation rows. Original
+              guards intact; no production repair inferred from a passing refusal
+              control. Fix stale existing token-test comment only if actual fresh
+              issuance proves its claim wrong.
+            Acceptance: tools-first actual outcomes/full original logs/native
+              receipt/PG cleanup/fresh8GiB/pressure1/j1/thread1/original guard;
+              document root cause and scoped repair options preserving lineage,
+              identity/auth/current authority/source/once-accounting. Confirmed
+              issue gets owned P1 corrective child; no silent weakening of fresh
+              declaration or enrolled-node replacement rules. Focused format/book/
+              normal COMMIT/brief0/clean before next implementation or decision.
+
+          - ID: `PEER-COLLAB.4.4.9.18.2`
+            Status: `pending`
+            Priority: P1 immediate next product repair, before unattended LAN
+              or normal configured-worker restart qualification.
+            Owner: repo-local engineering after R1546 normal COMMIT/full actual
+              result/brief0/untracked/empty. Own confirmed defect to resolution;
+              passing refusal reproduction never closes this correction.
+            Defect: required fresh mailbox enrollment on every CLI startup and
+              correct active-node duplicate refusal leave no ordinary restart
+              path, even after accepted/retired work with original valid identity.
+            Goal: add an explicit guarded existing-identity resume path while
+              preserving original fresh-enrollment behavior/default opt-in.
+              Existing valid certificate/key must authenticate a current signed
+              session; confirm the selected declared configuration against the
+              actual enrolled node/incarnation before Worker startup, recheck
+              held protected selection after waits and retain every original
+              policy/source/lease/cut/budget/once gate. Declaration DATA grants
+              no execution/producer/credit or reconstructed live owner.
+            Before code: read current handshake/extension/metadata contracts,
+              actual incarnation binding and available authenticated surfaces;
+              choose smallest supported matching path, decompose coherent API/
+              CLI/control slices with ownership. No automatic revocation,
+              replacement enrollment, fabricated declaration, default activation,
+              local-history authority or silent bypass of declaration guards.
+            Acceptance: actual same-journal completed-cycle restart succeeds
+              under current valid identity without issuer intervention; unchanged
+              report/receipt/domain effects and no repeated producer. Mismatch/
+              missing declaration/unsupported peer/revoked or expired identity
+              fail closed, original fresh CLI/task/version-window controls remain,
+              focused checks/book/source reviews/normal commits per slice.
+          - ID: `PEER-COLLAB.4.4.9.18.3`
+            Status: `pending`
+            Priority: P2 after mailbox resume repair, before configured Task CLI
+              restart/full runtime qualification; keep deferred until that boundary.
+            Owner: repo-local engineering; related source candidate, not yet an
+              actual Task runtime failure. guest_task_config has the same fresh
+              enrollment requires_all guard, so inspect/reproduce its lifecycle
+              through normal entry and reuse guarded declaration matching where
+              appropriate. Do not infer Task restart qualification from mailbox.
+            Acceptance: own bounded actual Task proof/repair if confirmed, no
+              default/profile/authority widening, focused checks/book/normal commit.
 
       - ID: `PEER-COLLAB.4.4.10`
         Status: `done` — REPAIR-1063; source candidate falsified, existing
@@ -48063,7 +48139,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.9.18` | `pending` | After R1545 normal COMMIT/brief0/clean, scope actual shipped CLI restart from a fully accepted/retired known cycle and original journal through documented enrollment/identity/reconcile rules. No DATA-derived owner, duplicate provider/effect or interrupted-inflight/full claim. |
+| 1 | `PEER-COLLAB.4.4.9.18.2` | `pending` | R1546 confirms P1 ordinary mailbox restart defect (no-token exit2, fresh-token401 active identity) after retired Native cycle. After normal COMMIT/brief0/clean, implement explicit guarded existing-identity/declaration-matching resume without weakening fresh-default/current gates. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -89673,3 +89749,18 @@ Then switch only HeldBytes to this owner, retain existing check/rewind/close/pub
 - [x] **ADDRESSED / FOCUSED CHECK** — Canonical cargo fmt --all -- --check0 and cargo build --release --locked -j1 -p reasonbraid-node --bin rb-node0/1m12s. Exact cargo test --release --locked -j1 -p reasonbraid-server --test node_channel -- --ignored --exact mailbox_caller::authenticated_native::cli::shipped_mailbox_cli_enrolls_answers_retires_and_refuses_changed_settings mailbox_caller::authenticated_native::cli::shipped_mailbox_cli_replays_committed_report_after_lost_response_once --nocapture --test-threads=1 has exit code0:2passed/0failed/0ignored/67filtered/18.07s/build1m39s. Complete known-gcomedt0 bank/native0/outer0/build-result/PG-result consumed. Fresh11.603775GiB/floor8/pressure1/j1/thread1/191samples/max59.388606%/no stop. Public PG run-p3ic8ghi stopped/removed/path absence independently verified, three executed source hashes unchanged, actual native handoff census0/no project jobs. Quiet host released.
 - [x] **NO REGRESSION** — Actual protected APIs require the disposable database operator; finite specific root capability targets the real enrolled human. Public Handle issuer requires its current site capability plus tenant administration and permitted parent, returns201 with committed grant/effect/site-audit identities; exact request returns200/existing/same grant and finite expiry, no direct grant writer fallback. Returned mandate is current Role/tenant/issuer/Handle-only/tenant-wide/nondelegable/Active, inherits actual parent's risk/spend ceiling per published service and requests15min inside20min root scope; original policy15min/runtime/root/Call bounds unchanged. Both actual CLI known and post-commit503/newer-lease replay pass all prior full input/answer/current report/retirement/once reply-ACK-accounting/no duplicate VM/provider/no ordinary event/normal source-refusal teardown assertions. git diff --exit-code -- crates/reasonbraid-node scripts .doctrine/source_reviews.toml Cargo.lock0; runtime/source-grant/profile/SDK/pins unchanged.
 - [x] **LOCKSTEP** — Authority introduction now links implemented public additional grant path and independent opt-in/runtime gates; Messages book describes protected operator/public issue/receipt/replay composition and actual2/18.07s outcome. LIVE_STATUS keeps a book-linked narrow setup qualification fact, no individual task leaf. Parent9.17 closes only this supported composition under synthetic preexisting tenant parent; fresh default boundaries still exclude Handle, no G6/operator-CLI/new ceiling-writer/real-LAN/full claim. Next9.18 stays pending until current normal COMMIT/full log/native result/brief0/untracked/empty, then read actual completed-cycle restart identity/journal contracts before bounded ownership. All deferred scopes remain separate; no full checkpoint/push or generated Git output.
+
+
+## Change record — PEER-COLLAB.4.4.9.18.1
+
+- Change record: 2026-11-23 | REASONBRAID-REPAIR-1546 | Reproduce the mailbox CLI restart contract conflict
+- Behavior: Actual shipped CLI reproduction confirms an open P1 restart defect after a fully accepted/retired known cycle: unchanged settings/original valid identity exits2 without required enrollment args; a fresh token is issued200 but its restart exits1 on server401/already enrolled. Exact original identity/report/acceptance/domain effects and one producer/VM/enrollment remain. No production repair yet.
+- Limits: Synthetic parent/provider, trusted development identity/operator and completed original cycle only; no successful restart, interrupted-inflight/crash/old-binary/full runtime qualification.
+- Documentation: current
+
+- R1546 read original protected CLI opt-in7.4.1, current Args requires_all/enrollment-before-identity and server token/enroll/replacement/public Node and journal/identity lifecycle contracts. A used token releases the current partial unique-index slot (migrations59/60); a new token does not itself waive active-node duplicate refusal. Actual original source/profile/API guards remain; no direct state/certificate revocation or unpublished re-enrollment bypass. Full diff reviewed/cargo fmt --all -- --check0. Current shipped build then one exact restart reproduction active target/mailbox-cli-r1546/known-40q2xlit/native session55815, fresh11.563431GiB/floor8/pressure1/j1/thread1/original guard; await full actual outcomes/PG cleanup before classifying candidate and owning correction.
+
+- [x] **ROOT CAUSE / SCOPE** — R1546 owns tools-first lifecycle reproduction after cleanf9048c17/normal27 gates0/167s/wrapper217.984s/full log/native0/actual Git/brief0/untracked/empty. Actual Args mailbox_worker_config requires token+nonce for every startup to declare configuration; main enrolls before loading existing identity/reconciling. Server correctly refuses duplicate enrollment while an active certificate exists; replacement requires deliberate operator revocation. Their composition prevents ordinary restart even when the original known cycle/report/root cleanup/acceptance/retirement completed and protected selection is unchanged. Fresh token issuance200 disproves the old test comment that every second token is unissuable; correct only that stale comment/current active-node cause, no test body or enrollment policy change. Safe exact-text editor initially refused a mismatched comment anchor before any write; read exact block and corrected with final comment-only diff/format0.
+- [x] **ADDRESSED / FOCUSED CHECK** — Reproduction only: canonical cargo fmt --all -- --check0 and actual cargo build --release --locked -j1 -p reasonbraid-node --bin rb-node0/1m12s. Exact cargo test --release --locked -j1 -p reasonbraid-server --test node_channel -- --ignored --exact mailbox_caller::authenticated_native::cli::shipped_mailbox_cli_cannot_resume_active_identity_after_completed_cycle --nocapture --test-threads=1 has exit code0:1passed/0failed/0ignored/69filtered/9.20s/build1m42s. Full known-40q2xlit bank/native0/outer0/PG-result and both complete restart CLI logs consumed; this passing control proves the refusal defect, never successful restart. Fresh11.563431GiB/floor8/pressure1/j1/thread1/187samples/max62.551944%/no stop; owned PG run-kzsandni stopped/removed/path absent, executed source hashes unchanged before comment-only correction, handoff0/no jobs. Quiet host released.
+- [x] **NO REGRESSION** — First actual shipped CLI performs current public issuer/grant/policy setup, fresh enrollment/signed9/complete Native known answer/accepted retirement/normal owning exit, with all original full-body/routing/once local and central accounting/no ordinary event assertions. Restored identical settings and original coherent active certificate/key do not recover startup. No-token child exits2 before network; real fresh token200 then child exits1/401 already enrolled before identity/journal work. Original cert/key bytes, saved report/receipt/controller retirement and complete domain effects stay equal; original provider/runtime/enrolled/refused/node/cert/active-cert/incarnation counts are1/1/1/1/1/1/1/1, fresh token remains unused. No second provider/VM/answer/charge. Public guards remain correct individually, their startup composition is broken. git diff --exit-code -- crates/reasonbraid-node scripts .doctrine/source_reviews.toml Cargo.lock0; no runtime/source grant/profile/SDK/pin edit.
+- [x] **LOCKSTEP / DEFECT OWNERSHIP** — Messages book/LIVE_STATUS disclose confirmed ordinary restart block and no successful restart qualification. Immediate P1 corrective9.18.2 owns explicit existing-identity resume with authenticated actual declaration matching, preserving old fresh-default/opt-in/certificate/current authority/source/cut/once gates and no local DATA-derived owner; read actual protocol/current-incarnation contracts and decompose before source edits. Related Task fresh-enrollment source candidate9.18.3 stays P2 deferred until after mailbox repair, no Task runtime claim. Parent9.18 remains active and defect open; reproduce/track is not fix. Finish current normal COMMIT/full log/native result/brief0/untracked/empty before next repair. No new source reviews needed for server-test-only changes; all deferred scopes/full CI/push remain separate.

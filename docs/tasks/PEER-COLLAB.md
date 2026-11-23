@@ -29293,11 +29293,67 @@ silently promoted.
               evidence or claiming real one-time authorization/server fencing.
 
       - ID: `PEER-COLLAB.4.3.4`
-        Status: `pending`
+        Status: `active`
         Goal: a separately bounded real-harness node qualification under the
           enforced profile, with actual provider receipt and honest spend limits.
         Acceptance: no fake/stub evidence promoted to live; actual invocation,
           usage, permitted input disclosure and refusal controls recorded.
+        Prerequisite: selected context/ordinary Native qualification committed;
+          current Native producer is deliberately synthetic-only, so real
+          transport and explicit operator selection must precede any paid call.
+
+        - ID: `PEER-COLLAB.4.3.4.1`
+          Status: `done` — R1570 separate primitive/focused offline checks; no Worker selection or live qualification
+          Owner: REASONBRAID-REPAIR-1570 after clean R1569 normal27 gates0/full log/native0/brief0/exact empty.
+          Goal: implement a separate protected system-trust Responses transport
+            primitive, exact original request/key-stdin/body/runtime binding,
+            bounded original cut and once-only dispatch/cleanup. Existing fixed
+            synthetic producers remain closed and unchanged; no Worker/CLI
+            selects this primitive in this slice.
+          Acceptance: focused offline controls inspect exact fixed curl recipe,
+            no custom CA/connect override/proxy/retry/redirect or secret argv,
+            mismatched/changed/canceled input pre-child refusals, original
+            filtered completion, one-use/concurrent/uncertain cleanup retention.
+            Mocked engine observations do not qualify actual system TLS/provider.
+        - ID: `PEER-COLLAB.4.3.4.2`
+          Status: `pending`
+          Goal: integrate explicit versioned host-only system transport into
+            original Task/context source/Node grants with fixed producer entry,
+            current source/input/cut checks and original report/charge/joins.
+            Legacy settings and fixture defaults remain exact; DATA grants none.
+          Acceptance: focused parser/source/executor negatives and selected
+            normal-entry synthetic compatibility; no external key/call yet.
+        - ID: `PEER-COLLAB.4.3.4.3`
+          Status: `pending`
+          Goal: integrate the equivalent explicit protected transport into the
+            actual mailbox source credential/stdin/native path and closed local
+            opt-in, retaining original sender/kind/recursion/both-budget gates.
+          Acceptance: focused original-custody/refusal/compatibility controls;
+            no alternate producer or generic credential adapter.
+        - ID: `PEER-COLLAB.4.3.4.4`
+          Status: `pending`
+          Goal: prepare concrete bounded live cases and operator-owned private
+            profile recipe, permitted synthetic input/model/endpoint/key source,
+            finite calls/tokens/time and honest unknown monetary telemetry.
+            Request only missing actual credential/spend/disclosure authority
+            after integration and the reviewable command are ready.
+          Acceptance: no ambient login/key copied or external call made by
+            inference; explicit authority and fresh RAM admission required.
+        - ID: `PEER-COLLAB.4.3.4.5`
+          Status: `pending`
+          Goal: run authorized one-call Task/context and mailbox real-provider
+            cases through normal entry points, independently bind actual receipts,
+            usage/completion/results/once/accounting and own any current failure.
+          Acceptance: actual provider/paid outcomes separate from synthetic
+            checks; conservative unknown/no automatic ambiguous retry; record
+            scope/spend and joins before real-agent conversation4.6.
+        - ID: `PEER-COLLAB.4.3.4.6`
+          Status: `pending`
+          Goal: after the implemented real-provider feature and focused cases,
+            run deferred broader qualification appropriate to the named profile.
+          Acceptance: current selected end-to-end positive/refusal/recovery
+            results, full verification only after implementation; historical
+            runtime holds/publication/fullCI remain explicitly scoped.
 
     - ID: `PEER-COLLAB.4.4`
       Status: `in_progress`
@@ -48687,7 +48743,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4` | `pending` | R1569 selected Native signals pass; after normal commit/brief0/exact empty, prepare bounded real-provider profile qualification and concrete credential/spend decision before live4.6. P3 prose5 deferred. |
+| 1 | `PEER-COLLAB.4.3.4.2` | `pending` | R1570 system transport primitive/focused controls pass; normal commit/brief0/exact empty before explicit Task/context source/Node integration. Mailbox/live authority later; P3 prose5 deferred. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -90859,3 +90915,29 @@ Then switch only HeldBytes to this owner, retain existing check/rewind/close/pub
 - Documentation: current
 
 - Final current book derivation has exit code 0/55.269726s/823 records. Actual post-Native no-background census has exit code 0/handoff OK; advisory5 inherited-cwd sessions have0 repository handles and do not establish other writers. Full authored diff reviewed; normal staged artifact/commit/native log/brief0/exact empty remain mandatory before next leaf.
+
+## Work preparation — PEER-COLLAB.4.3.4.1
+
+- R1570 starts after R1569 normal27 gates0/180s/wrapper239.322478s/full log/native0/actuald3c3026cb78221d8791bb02593563683c021c2c5, brief0/untracked/exact empty consumed. Sole writer; no runtime/commit job remains. Read roadmap11/14/16.5, actual protected provider profile/request/credential/stdin/response/completion/monitored runtime and fixed fixture contracts, focused existing controls and book before changes.
+- Concrete product prerequisite: HostGuestCallPolicy, GuestBrokerInputs and actual source transport intentionally require fixed synthetic provider.example.invalid/loopback/custom CA/synthetic key. This is a closed existing contract, not a defect or live-provider pass. Own separate system-trust transport and explicit later source/Node/CLI selection rather than broadening that fixture. Source-only primitives confer no central/local grant; no existing entry point selects the new one in child1. Original host-controlled profile already provides canonical HTTPS/DNS443/Responses endpoint/model and protected API-key reference; no peer selector/ambient login/real credential is introduced.
+- System primitive uses exact held pinned provider curl with original consumed runtime query, clear monitor environment/private working directory, original protected profile/request/key stdin/body, TLS1.3/system default trust/no override/proxy/redirect/retry and bounded capture/cut. Trust/toolchain defaults are necessary read-only external runtime inputs, not project-owned stores; actual default trust/provider behavior remains unqualified until explicit live cases. Test engine observations are synthetic only. Do not manufacture real IDs/usage/money or claim production/LAN/existing-session participation. All subsequent integration/live/refusal/full-feature verification stays in children2–6, P3 prose/other24 deferrals unchanged.
+
+## Change record — PEER-COLLAB.4.3.4.1
+
+- Change record: 2026-11-23 | REASONBRAID-REPAIR-1570 | Add separate protected system-trust Responses transport primitive
+- Behavior: Add SystemRuntime with original pinned provider-curl version/backend query and immutable physical executable association, and PreparedSystemCall with original protected profile/request/API-key stdin/body/private work binding. Endpoint comes only from held operator configuration; existing canonical HTTPS/DNS443/Responses grammar remains, fixture hostname and aliases refuse. One consuming lock precedes checks/I/O; original inputs recheck after engine waits immediately before spawn and before completion admission. Fixed TLS1.3/system-default-trust curl recipe has no CA/connection override, proxy, retry, redirect or secret argv, and inherits only the exact body FD plus anonymous credential stdin. Preserve original lease/cancel/capture/resource bounds, exact accepted completion and actual CleanupPending/first-cause ownership. Existing synthetic producer, Node/SDK/Worker/CLI and both budgets are unchanged; no current entry point selects the primitive.
+- [x] **ROOT CAUSE / FEATURE PREREQUISITE** — Read actual HostGuestCallPolicy/GuestBrokerInputs/fixed producer/source transport: they intentionally admit only synthetic endpoint/loopback/CA/key, not external provider dispatch. python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --fresh --run test_harness_provider_system.py has exit code 0: final11tests/0.256s/wrapper1.424140s. The physical-family control requires old fixed preflight to refuse new system inputs and new preparation to refuse fixture endpoint with absent/explicit443 port; mocked engine starts0. This is a missing product prerequisite, not a repaired fixture contract or a live-provider failure.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --fresh --run test_harness_provider_system.py has exit code 0:11tests. Exact original protected files/stdin and mocked runtime/engine establish endpoint/recipe/no secret argv/one inherited body FD, consumed-before-I/O single use/concurrency, changed/canceled/expired/closed/original-object refusal before child, post-wait original-input recheck, filtered original completion, reflected/raw diagnostic/partial/semantic refusal with no retry, same supplied simulated CleanupPending object retention and exact query/use+cleanup exception grouping. No real provider, key or measured runtime query is used by these offline controls; the separate actual local runtime query below is not a provider call. Earlier8/0.249s and9/0.264s banks pass before added current hardening; only final11 controls describe final source.
+- [x] **NO REGRESSION** — Existing production files remain unchanged; fixed fixture transport explicitly rejects the new physical family. python3 -B scripts/project_env.py python3 -B scripts/check_guest_action_premises.py has exit code 0/7.199657s at original guest594/R1568: staged new module/tests are outside current launched worker import reach. Both mailbox source closures remain unchanged; required namespace-only review advances both mailbox markers to R1570 for the new unimported top-level module name. No cap/image/native ABI/import or runtime permission broadening. The final subsequent new-module-only before-spawn callback remains outside those unchanged roots. Full-feature and real transport verification stays separately scheduled in children2–6; normal commit gates still run fresh required controls.
+- Limits: Offline primitive implementation only; no current Node/source/Worker/CLI route, actual system-default-trust/provider/VM/live receipt/billing or paid qualification. The trusted host caller must supply original current grants, both budgets and explicit operator endpoint/model/credential/disclosure/spend authority; a prepared data object grants none. System default trust and read-only OS/toolchain behavior remain actual qualification inputs. Existing historical runtime holds, LAN/interactive-session connectors/fullCI/publication and other rule24 deferrals remain separate. Child2 starts only after normal commit/brief0/exact empty.
+- Documentation: current
+
+- Final normal runtime constructor check: python3 -B scripts/project_env.py python3 -B target/provider-system-r1570/runtime_query.py has exit code 0/0.564930s on final module, actual pinned local provider-curl version/backend query/check/close consumed, provider calls0/VM starts0. Earlier constructor check0/2.325412s precedes the final query/use-close exception grouping guard; current eleven offline controls verify both first causes. This does not qualify system trust or an external provider. Preparatory book0/97.343494s/824 records; final narrative/count/example update follows, normal hooks regenerate the exact final view. No script/source or runtime input changed beyond the new still-unselected module/tests.
+
+- Normal commit attempt1 has exit code 1/271.926928s/full log consumed:25 gates pass; SELF-TEST119s catches the live active_work_unit syntax I wrote (a full leaf alone is not the canonical tree/frontier form), and PROJECT-SPECIFIC refuses the newly staged top-level script namespace. No gate is bypassed. R1569's carried format was also unparseable by the pointer's deliberate carried-frontier parser; repair the current canonical resume field here, not the checker or old commit. Exact read-only mailbox comparison against introducing reviews proves110->110/1038372 bytes and53->53/395849 bytes, changed source set empty, namespace adds only scripts/harness_provider_system.py/removes none in both. Own required namespace-only review under current leaf before retry; static guest594/R1568 remains unchanged. These are concrete commit blockers, not a maintenance pivot or another writer.
+
+- Required blocker repairs verified: canonical indexed pointer current check0/0.547612s and self-test0/0.464576s/all17 controls including the actual carried frontier; current tree row1/pointer/index remain pending child2 until this commit closes1. Mailbox namespace-only review check0/2.934291s at R1570 with imported source sets/bytes still110/1038372 and53/395849. Static guest marker remainsR1568. Blocker repair edits: the canonical carried frontier in MEMORY.md, the task-owned namespace review in .doctrine/source_reviews.toml, and this leaf record. Retry normal workflow with full mandatory bank; do not activate child2 dirty.
+
+- Normal retry1 has exit code 1/518.922559s/full log consumed:26 gates pass, including full instrument self-tests171s and project-specific105s with fresh staged transport11-control module passing. The sole remaining GAP-CLAIM-CENSUS refusal is the broad repair-note sentence, matched by its literal phrase rule. Replace that prose with the exact pointer/review/leaf-record edit scope; retain the checker and all other evidence. Product source/controls are unchanged. Focused staged wording check and normal retry follow before child2.
+
+- Focused final staged wording check: bash scripts/check_gap_claims.sh has exit code 0/0.980682s; corrected scope is explicit pointer/review/leaf-record edits. All product code and final11 controls remain unchanged.

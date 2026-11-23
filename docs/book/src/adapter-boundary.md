@@ -11329,6 +11329,66 @@ Exact bounds, ownership and retained native/current evidence:
 Fixed credential TLS producer keeps output private (`docs/decisions/2026-10-04_fixed-credential-TLS-producer-keeps-output-private.md`).
 
 
+### Separate system-trust transport primitive
+
+`scripts/harness_provider_system.py` adds a separate trusted-host Responses call
+primitive. The existing synthetic fixture still requires its fixed endpoint,
+loopback route, custom CA and synthetic credential. Its runtime and the new
+`SystemRuntime` are distinct physical types. Current Worker/CLI paths select
+only the synthetic producer; no live provider is enabled by this addition.
+
+The new runtime holds the pinned provider curl and performs its original bounded
+version/backend query. A `PreparedSystemCall` borrows one actual protected
+profile/request, just-in-time API-key lease, anonymous credential stdin, held
+exact request body and private work directory. Its endpoint comes only from the
+held operator profile's existing canonical HTTPS/DNS/443 `/v1/responses` field.
+The model, credential reference and original request cannot be supplied by a
+peer. The fixture hostname is refused, including explicit port443 spelling.
+
+Trusted composition, after the caller has obtained and checked the applicable
+original Node/source grant and both budgets, is:
+
+```python
+from harness_provider_system import SystemRuntime, PreparedSystemCall
+
+# lease, source, body and work are the caller's original protected owners.
+with SystemRuntime(work, deadline=original_cut, cancel=cancelled) as runtime:
+    call = PreparedSystemCall(lease, source, runtime, body, work)
+    assert not call.used  # No provider dispatch during this preparation.
+```
+
+This snippet describes preparation; it is not a standalone paid-run recipe or
+an alternative Node grant. `call.dispatch_completed()` is the consuming I/O
+boundary and belongs inside the original source owner's cleanup handling. The
+caller retains all owners through any actual
+`CleanupPending` and consumes that same child's cleanup before closing them.
+Preparation starts no provider. Dispatch consumes the call before checks/I/O,
+including refusals and concurrent attempts; constructing a new data object
+cannot authorize another paid call. Original profile, request, stdin, runtime
+and body are checked again after engine waits, immediately before spawn, and
+after cleanup before response admission. Failure exposes a coarse error and
+never retries automatically.
+
+Curl receives the key only through original anonymous stdin and inherits only
+the held body FD. It uses HTTPS/TLS1.3, system default trust, no proxy, redirect,
+retry, caller CA or connection override. The monitor clears ambient curl/TLS/
+proxy variables and binds HOME/TMPDIR to the original private work directory.
+The original lease deadline still bounds work; curl's30-second ceiling adds no
+allowance. Existing sampled CPU2s/128MiB guards and combined16384B capture remain
+finite cooperative limits, not hard process-tree guarantees. The pinned
+runtime's default trust store and OS/toolchain inputs are necessary read-only
+external inputs, not project caches.
+
+Eleven focused offline controls pass private binding, exact recipe, before-spawn
+rechecks, changed/canceled/refused inputs, single-use concurrency, filtered
+completion and original query/use/cleanup first-cause retention. A separate
+actual constructor/version-query/check/close with the pinned local curl also
+passes, with no provider request or VM. Runtime/engine results in the offline
+controls are synthetic: they establish neither actual system trust,
+a provider receipt/bill, a VM result nor Node authority. Explicit Task/context
+and mailbox integration, real credentials, permitted disclosure/spend and
+actual provider qualification remain owned by `PEER-COLLAB.4.3.4.2`–`.6`.
+
 ### Reflected and incomplete responses refuse through actual TLS children
 
 The fixed local producer is now exercised with one positive and nine adverse

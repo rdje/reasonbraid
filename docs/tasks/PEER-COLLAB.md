@@ -29339,7 +29339,7 @@ silently promoted.
               lifetime and actual held-file identity controls plus directly
               affected existing settings; book/source review/normal commit.
           - ID: `PEER-COLLAB.4.3.4.2.2`
-            Status: `active`
+            Status: `done` — R1572–R1574 separate original system input/preparation/export; focused checks only
             Goal: original system task startup/preparation and private source
               capsule without a fixture CA, fixed separate wire/factory family,
               protected profile/body/source association and once/cut/cleanup.
@@ -29371,7 +29371,8 @@ silently promoted.
               Acceptance: actual original input/root/slot custody after waits,
                 closed wire/factory and partial-construction cleanup controls.
             - ID: `PEER-COLLAB.4.3.4.2.2.3`
-              Status: `pending`
+              Status: `done` — R1574 original seven-source export; focused2/13 actors pass
+              Owner: REASONBRAID-REPAIR-1574 after R1573 normal27 gates0/full log/native0/brief0/exact empty.
               Goal: export only that actual staged system call's seven original
                 handles through its original dedicated startup bridge, binding
                 actual scope/sequence/body/profile and captured file epochs.
@@ -48822,7 +48823,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4.2.2.3` | `pending` | R1573 original system preparation/staging focused3/19 actors pass; normal commit closes2 before dedicated seven-source export3 and producer/Node integration. P3 prose5 deferred. |
+| 1 | `PEER-COLLAB.4.3.4.2.3` | `pending` | R1574 original seven-source export focused2/13 actors pass; normal commit closes2.2 before fixed consuming system producer/control3, then Node/SDK/CLI4. P3 prose5 deferred. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -91076,3 +91077,21 @@ Then switch only HeldBytes to this owner, retain existing check/rewind/close/pub
 - Documentation: current
 
 - Final namespace source check has exit code 0/3.134753s at unchanged imported preparation110/consumer53 and R1573 markers. Canonical book has exit code 0/59.778181s/827 records/full log consumed. Full staged authored source/test/review/book/tracking diff reviewed; complete-index artifact0, whitespace0 and actual worktree/index equality0. Final record wording distinguishes retained borrowed read/slot FDs from control-write stop. Normal hooks refresh derived views; normal COMMIT/full log/native0/brief0/untracked/exact empty before child3.
+
+## Work preparation — PEER-COLLAB.4.3.4.2.2.3
+
+- R1574 starts after R1573 normal27 gates0/490s/wrapper630.890195s/full log/native0/actual48e1ab841ac5282427e732377a8a1f5939cb68b0, fresh system-broker controls0/6.26s, brief0/untracked/exact empty consumed. Sole writer; no remaining job. Read original fixture sender/publication controls and current SystemBrokerCall/Inputs/Receiver contracts. Export only the actual system call's original seven opened handles on its own claimed startup source bridge, once before I/O and within the original cut. No caller-selected bridge/FD/path/scope/sequence/cut, Node grant or consuming producer selection.
+
+- Initial R1574 focused bank exits1/10.617611s:11 actual actors pass, while valid/partial actors pass original7-rights receipt/comparison/cleanup then fail constructing a replay wrapper after the first wrapper has intentionally shut down the original bridge. Actual traceback locates SerialSourceSlot.bridge -> exact live pin check; the existing Darwin shutdown-mode probe in child1 explains this expected post-shutdown refusal. Fix the new replay control to create its second wrapper while the original slot is live, before first publication, then require the same original Call export flag to refuse its publish. Retain production slot checks and sender code; this is a test ordering defect, not renewed bridge authority.
+
+## Change record — PEER-COLLAB.4.3.4.2.2.3
+
+- Change record: 2026-11-23 | REASONBRAID-REPAIR-1574 | Export original system call sources on their claimed startup bridge
+- Behavior: Add SystemInputSender accepting only the actual SystemBrokerCall, deriving its claimed original startup bridge and seven original source handles. Accept no replacement bridge/FD/path/scope/sequence/cut. Consume the actual Call export before checks/I/O; retain original sources under Call/Inputs locks and root cut capped5s. Check current root/slot/reply/Event/profile/body after waits, compare original held file stamps around send, and attach rights only to the first successful byte. Failure poisons the borrowed bridge, retains actual source owners and groups primary plus unexpected shutdown errors. Startup retains physical close; sent labels/handles grant no Node/source-origin/dispatch/spend/cleanup authority.
+- [x] **ROOT CAUSE / FEATURE PREREQUISITE** — python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --fresh --run test_harness_system_input_sender.py has exit code 0: final2tests/9.473s/wrapper10.767076s,13 actual native startup/socket actors. Existing fixture sender requires GuestBrokerCall/eight roles including CA, so system export requires a separate exact family. Initial bank1/10.617611s has11 actors pass; valid/partial actors pass actual7 receipt/comparison/cleanup then incorrectly construct a replay wrapper after the first wrapper has shut down its bridge. Exact native traceback locates unchanged SerialSourceSlot live pin check, consistent with child1's actual Darwin shutdown-mode probe. Create both wrappers before publication and require the second to refuse on the original Call once flag. Production source/slot checks stay exact.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --fresh --run test_harness_system_input_sender.py has exit code 0: final2tests/9.473s/full log/native0 consumed.13 actors cover exact original seven native rights and actual protected-input comparison, transient interrupted/blocked first writes with rights once, replay wrappers, equal-byte source replacement, cancellation/flags/closed Call, real backpressure at the original root cut, seven imported partial rights drained on refusal, original root stop after selector wait, actual file epoch mutation between check/capture and Call close blocked through send ownership. Actual Call close can precede later receiver adoption of independently held SCM leases; all helper threads join before quiescent receive. Original primary plus actual injected shutdown interruption remain visible together; original bridge descriptor remains borrowed until startup finish.
+- [x] **NO REGRESSION** — python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --fresh --run test_harness_system_input_sender.py has exit code 0: final2tests/9.473s, including foreign Call and extra bridge argument refusal, same actual system preparation/slot/FIFO sources and unchanged receiver/matcher. Key-open audit records0, simulated runtime/image fixtures refuse process execution, provider/VM0. Existing fixture, current system source/preparation, shared rights, native ABI/loader/image/cap files remain unchanged. Exact introducing-R1573 comparison keeps mailbox imported maps110/1038372 and53/395849 byte-identical, adds/removes sources0 and adds only scripts/harness_system_input_sender.py in both namespaces. R1574 namespace-only reviews preserve guest597/R1571 unchanged import reach and all original bounds.
+- Limits: Focused original library preparation/source export is implemented; current Worker/launcher does not select it. Actual consuming producer/control, Node/SDK/CLI routing/normal-entry verification remain2.3–5. Source equality/rights/socket shape supply no original Node/source-origin/spend permission or actual consumer cleanup/usage/receipt. Actual provider/key/disclosure/spend decision remains4/5, broader qualification6 and historical/runtime/LAN/publication holds stay separate. Rule24 deferrals remain deferred. Normal COMMIT/full log/native0/brief0/untracked/exact empty required before child2.3.
+- Documentation: current
+
+- Final namespace source check has exit code 0/10.453539s at unchanged imported preparation110/consumer53 and R1574 markers. Canonical book has exit code 0/129.499436s/828 records/full log consumed. Complete staged authored source/test/review/book/tracking diff reviewed; full-index artifact0, whitespace0 and worktree/index equality0. Normal hooks refresh final record views; normal COMMIT/full log/native0/brief0/untracked/exact empty before fixed producer/control2.3.

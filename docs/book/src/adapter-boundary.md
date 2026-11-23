@@ -9472,8 +9472,8 @@ Eight focused actual file/socket/rights controls pass, including same-byte copy
 refusal, missing/excess/truncated/late rights, an error after actual receive,
 source mutation and first-cause preservation. They read no key and run no runtime
 query, provider or VM. These modules are not selected by a current Worker or
-launcher. Original system call export/startup, fixed producer/control and
-Node/SDK/CLI routing remain integration work; socket shape and received labels do
+launcher. Original system preparation/export is available below; fixed
+producer/control and Node/SDK/CLI routing remain integration work. Socket shape and received labels do
 not establish original source or Node authority. The fixture route above keeps
 its existing eight-source contract.
 
@@ -9529,8 +9529,52 @@ input, fixture/selector refusal, cancellation and root stop after a read, finite
 clock limits, partial construction and original pending-child source lifetime.
 Runtime/image results and the pending child are simulated. A process audit
 refuses credential-file opens; no provider or VM runs. Current Workers and
-launchers do not select this library. Dedicated seven-source publication,
-consuming producer/control and Node/SDK/CLI routing remain integration work.
+launchers do not select this library. Original seven-source publication is
+available below; consuming producer/control and Node/SDK/CLI routing remain
+integration work.
+
+### Publish the original system call sources
+
+`SystemInputSender(call)` accepts only the actual staged `SystemBrokerCall` and
+captures that call's original claimed startup source bridge. It takes no bridge,
+FD, path, scope, sequence or deadline arguments. The original Task input owner,
+call and startup remain held by the trusted caller:
+
+```python
+sender = SystemInputSender(call)
+try:
+    sender.publish()  # original seven handles; no producer or Node grant
+    # Keep original owners alive through their actual consumers and cleanup.
+finally:
+    sender.close()  # bridge shutdown only; startup owns physical close
+```
+
+Publication consumes the original call's export attempt before checks or I/O, so
+a second wrapper cannot repeat it. Call and input locks retain the actual source
+handles across the send. Session checks stay outside the provider lock; local
+checks revalidate root/slot/reply, original cancellation, source associations and
+file versions after waits. File pins must match their original held stamps;
+a mutation between a source check and metadata capture cannot become a new
+accepted version. One cut is capped by the original root deadline and five
+seconds. Rights accompany only the first successful byte; interrupted attempts
+and partial writes do not duplicate them.
+
+Failure shuts down the borrowed bridge while retaining original handles and
+records both the primary failure and an unexpected shutdown failure. Local
+shutdown is not physical descriptor close or consumer cleanup. Success proves
+bytes were sent, not peer adoption, original Node admission, spending authority,
+provider completion or accounting release. The receiver above separately checks
+actual source custody and protected producer inputs.
+
+Two focused controls pass across13 isolated actual native startup/socket actors.
+They cover exact seven original handles and protected-input comparison, partial
+and interrupted writes, two wrappers sharing one original export, changed source
+or flags, cancellation, real backpressure at the original cut, partial-rights
+cleanup, root stop after a wait, a file-version capture race and original call
+close coordination. Runtime/image fixtures are simulated; key opens, provider
+calls and VM starts are zero. All helper threads join before quiescent receive.
+Current Workers do not select this library. The fixed system producer/control and
+Node/SDK/CLI paths still need integration and normal-entry qualification.
 
 ### Fixed source-bridge broker startup
 

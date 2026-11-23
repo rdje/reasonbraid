@@ -154,10 +154,18 @@ PINNED_TASK_CONFIG_CONTEXT = "9aa3483858d1fcbf1917e011f8262078c1400857cec76abbd1
 # Owning teardown/fatal-loop/Worker markers and all refusal controls stay intact.
 # Static review only; focused CLI/service checks are separate and grant no Task
 # execution/Native recovery, operator/live/full or runtime confinement claim.
-PINNED_TASK_CLI_ARGS = "5b3059a323ed002856815e5bba12ed2b385b1bdfbfffe97b41d1fd27db38194b"
-PINNED_TASK_CLI_SELECT = "5170679b65b881f16a285169de0179faea049d89fd414ae02ac067eeaa5c0a8b"
-PINNED_TASK_CLI_FACTS = "2505786407b0d78647d2d76a3db3e51a03e46839bc155d589ccf01f1a8c3cb05"
-PINNED_TASK_CLI_MAIN = "3f0107231ee93fcbce80021b45163734c94fcab07b24169f9c3d4f635477af4c"
+# R1563: separate explicit fresh/resume context flags and held settings, fixed
+# configured-only synthetic requirements, original signed9 declaration compare
+# after reconcile and source checks after waits. Fresh enrollment preserves a
+# local resumable journal before source refusal, before reconcile/Worker.
+# No grant or model attestation.
+# Legacy startup and actual owning teardown/fatal loop remain unchanged.
+PINNED_TASK_CLI_ARGS = "35eb7bcb82c059a084ef81c99d8833ba920fde1fe910e16227f687fb4b54757c"
+PINNED_TASK_CLI_MODE = "a0d3969bb46aae348ff30469ba2720d84a8314663d9de2dcf43a1acf714632f3"
+PINNED_TASK_CLI_SELECT = "cb16bb278411745f1a1774081d9413103cfbc29c148fbb0312eda55f2f49762f"
+PINNED_TASK_CLI_SOURCE = "e5913ae8e5dabdd553b8df1c62ab5542a156693e103b2f55a98e26d91d59394f"
+PINNED_TASK_CLI_FACTS = "cd418899cafe4c737888950136b15be1fc5a42c7d8bd2fc84a947565950c36d6"
+PINNED_TASK_CLI_MAIN = "25fcc5b6b024ea26989cb73425256e63f3e0c16e4558e7ddea54f7f50871a446"
 PINNED_TASK_CLI_OWNER = "d4c689ba030306ef1c8781135df5b6541abe3372664dc49ff56a356a0070e2d2"
 PINNED_TASK_CLI_LOOP = "112c24f393b07f82a5ae7eb55bb7b7dfd640f6e7e002816dd52128f691c64c5a"
 
@@ -243,7 +251,9 @@ def guest_scope_breaches(sources):
         (TASK_REGISTRY, sources.get(TASK_REGISTRY, ""), "impl Drop for Slot", PINNED_TASK_REGISTRY_DROP, "pinned_task_registry_drop"),
         (TASK_REGISTRY, sources.get(TASK_REGISTRY, ""), "fn consume_join(", PINNED_TASK_REGISTRY_JOIN, "pinned_task_registry_join"),
         (TASK_CLI, sources.get(TASK_CLI, ""), "struct Args", PINNED_TASK_CLI_ARGS, "CLI mode arguments"),
+        (TASK_CLI, sources.get(TASK_CLI, ""), "enum SelectedMode", PINNED_TASK_CLI_MODE, "CLI actual typed mode storage"),
         (TASK_CLI, sources.get(TASK_CLI, ""), "fn from_args(", PINNED_TASK_CLI_SELECT, "CLI bounded mode selection"),
+        (TASK_CLI, sources.get(TASK_CLI, ""), "fn check_startup_source(", PINNED_TASK_CLI_SOURCE, "CLI held original source checks"),
         (TASK_CLI, sources.get(TASK_CLI, ""), "fn enrollment_facts(", PINNED_TASK_CLI_FACTS, "CLI configured synthetic facts"),
         (TASK_CLI, sources.get(TASK_CLI, ""), "async fn main(", PINNED_TASK_CLI_MAIN, "CLI original Worker routing"),
         (TASK_CLI, sources.get(TASK_CLI, ""), "async fn run_worker", PINNED_TASK_CLI_OWNER, "CLI owning teardown"),
@@ -640,11 +650,16 @@ if SELF_TEST:
         ("context registry replaces actual owner", TASK_REGISTRY, "let execution = GuestContextTaskWorkExecution::spawn(", "let execution = copied_data_scope("),
         ("context result loses actual custody", TASK_REGISTRY, "GuestContextTaskWorkCustody::Work(custody) => Some(custody)", "_ => Some(copied_custody)"),
         ("task CLI loses enrollment requirement", TASK_CLI, 'requires_all = ["enroll_token", "enroll_nonce"]', 'requires_all = []'),
-        ("task CLI permits unbounded local", TASK_CLI, '.any(Option::is_none)', '.any(|_| false)'),
+        ("context CLI permits unbounded local", TASK_CLI, '.any(Option::is_none)', '.any(|_| false)'),
         ("task CLI claims live provider", TASK_CLI, 'Some("synthetic-loopback".into())', 'Some("openai".into())'),
         ("task CLI changes Worker route", TASK_CLI, 'Worker::<GuestTaskAdapter>::new_guest_task(', 'Worker::new('),
         ("task CLI skips owning Drop", TASK_CLI, 'drop(worker);', 'std::mem::forget(worker);'),
         ("task CLI fatal exit", TASK_CLI, 'return Err(format!("rb-node: fatal worker error: {e}").into());', 'std::process::exit(1);'),
+        ("context CLI takes snapshot instead of held source", TASK_CLI, 'GuestContextTaskWorkerConfig::hold_file(path)', 'GuestContextTaskWorkerConfig::load_file(path)'),
+        ("context CLI changes required signed version", TASK_CLI, '"requires_channel_version":9', '"requires_channel_version":8'),
+        ("context CLI claims inspection proof", TASK_CLI, '"requires_thread_inspect":true', '"inspection_verified":true'),
+        ("context CLI skips pre-reconcile recovery source check", TASK_CLI, 'if args.guest_context_task_config.is_some()', 'if false'),
+        ("context CLI changes actual Worker", TASK_CLI, 'Worker::<GuestTaskAdapter>::new_guest_context_task(', 'Worker::<GuestTaskAdapter>::new_guest_task('),
     ):
         changed = dict(actual)
         changed[path] = changed[path].replace(old, new, 1)
@@ -658,6 +673,7 @@ if SELF_TEST:
         ("legacy Worker admits unbounded local", TASK_WORKER, "pub fn new_guest_task(", "!local.has_finite_ceiling()", "false"),
         ("legacy Worker replaces original cut", TASK_WORKER, "let work: reasonbraid_core::WorkItem =", "ChronoDuration::from_std(task.config().lifetime())", "ChronoDuration::seconds(3600)"),
         ("context registry loses registration", TASK_REGISTRY, "pub(super) fn start_context(", "slots.insert(operation.into(), slot.clone());", "slots.clear();"),
+        ("legacy CLI permits unbounded local", TASK_CLI, ".guest_task_config\n", '.any(Option::is_none)', '.any(|_| false)'),
     ):
         changed = dict(actual)
         start = actual[path].find(marker)

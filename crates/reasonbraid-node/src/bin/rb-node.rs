@@ -23,7 +23,8 @@ use reasonbraid_node::{
 };
 #[cfg(unix)]
 use reasonbraid_node::{
-    GuestTaskAdapter, GuestTaskWorkerConfig, HeldGuestTaskWorkerConfig, HeldMailboxWorkerConfig,
+    GuestContextTaskWorkerConfig, GuestTaskAdapter, GuestTaskWorkerConfig,
+    HeldGuestContextTaskWorkerConfig, HeldGuestTaskWorkerConfig, HeldMailboxWorkerConfig,
     MailboxWorkerConfig, GUEST_MAILBOX_PROFILE, GUEST_TASK_PROFILE,
 };
 
@@ -54,7 +55,7 @@ struct Args {
     #[arg(
         long,
         value_name = "JSON",
-        required_unless_present_any = ["recover_identity", "guest_task_config", "resume_task"]
+        required_unless_present_any = ["recover_identity", "guest_task_config", "resume_task", "guest_context_task_config", "resume_context_task"]
     )]
     fake_script: Option<String>,
 
@@ -77,6 +78,23 @@ struct Args {
             "fake_script", "status_lookup", "recover_identity", "provider", "model",
             "harness", "config", "enroll_token", "enroll_nonce"])]
     resume_task: Option<String>,
+
+    /// Fixed original context mode: protected repository-relative version2 JSON.
+    /// Fresh enrollment records configured-only synthetic facts, not authority.
+    #[arg(long, value_name = "REPO_PATH",
+        conflicts_with_all = ["guest_task_config", "resume_task", "resume_context_task",
+            "mailbox_worker_config", "resume_mailbox", "fake_script", "status_lookup",
+            "recover_identity", "provider", "model", "harness", "config"],
+        requires_all = ["enroll_token", "enroll_nonce"])]
+    guest_context_task_config: Option<String>,
+
+    /// Resume original context mode with the existing private identity/journal.
+    #[arg(long, value_name = "REPO_PATH",
+        conflicts_with_all = ["guest_context_task_config", "guest_task_config", "resume_task",
+            "mailbox_worker_config", "resume_mailbox", "fake_script", "status_lookup",
+            "recover_identity", "provider", "model", "harness", "config",
+            "enroll_token", "enroll_nonce"])]
+    resume_context_task: Option<String>,
 
     /// Add fixed synthetic mailbox progress to the explicit ordinary fake script.
     /// Fresh enrollment declares protected repository-relative version1 JSON.
@@ -154,6 +172,10 @@ enum SelectedMode {
         source: Option<Box<HeldGuestTaskWorkerConfig>>,
     },
     #[cfg(unix)]
+    ContextTask {
+        settings: Box<HeldGuestContextTaskWorkerConfig>,
+    },
+    #[cfg(unix)]
     Mailbox {
         adapter: FakeAdapter,
         settings: Box<HeldMailboxWorkerConfig>,
@@ -169,6 +191,44 @@ struct EnrollmentFacts {
 
 impl SelectedMode {
     fn from_args(args: &Args, ceiling: &BudgetDimensions) -> Result<Self, Error> {
+        if let Some(path) = args
+            .guest_context_task_config
+            .as_deref()
+            .or(args.resume_context_task.as_deref())
+        {
+            #[cfg(unix)]
+            {
+                let flag = if args.resume_context_task.is_some() {
+                    "--resume-context-task"
+                } else {
+                    "--guest-context-task-config"
+                };
+                let settings = GuestContextTaskWorkerConfig::hold_file(path)
+                    .map_err(|error| format!("{flag} refused: {error}"))?;
+                if !cfg!(all(target_os = "macos", target_arch = "aarch64")) {
+                    return Err("rb-node: guest context task requires Darwin arm64".into());
+                }
+                if [
+                    ceiling.calls,
+                    ceiling.input_tokens,
+                    ceiling.output_tokens,
+                    ceiling.wall_clock_seconds,
+                ]
+                .iter()
+                .any(Option::is_none)
+                {
+                    return Err("rb-node: guest context task local ceiling must be finite".into());
+                }
+                return Ok(Self::ContextTask {
+                    settings: Box::new(settings),
+                });
+            }
+            #[cfg(not(unix))]
+            {
+                let _ = (path, ceiling);
+                return Err("rb-node: guest context task requires Darwin arm64".into());
+            }
+        }
         if let Some(path) = args
             .guest_task_config
             .as_deref()
@@ -272,6 +332,12 @@ impl SelectedMode {
 
     fn check_startup_source(&self) -> Result<(), Error> {
         #[cfg(unix)]
+        if let Self::ContextTask { settings } = self {
+            settings.check_source().map_err(|error| {
+                format!("rb-node: context task startup source changed: {error}")
+            })?;
+        }
+        #[cfg(unix)]
         if let Self::Mailbox { settings, .. } = self {
             settings
                 .check_source()
@@ -345,6 +411,32 @@ impl SelectedMode {
                     "call_response_bytes": config.preparation().policy().maximum().response_bytes(),
                 })),
             }),
+            #[cfg(unix)]
+            Self::ContextTask { settings } => {
+                settings.check_source().map_err(|error| {
+                    format!("rb-node: context task startup source changed: {error}")
+                })?;
+                let config = settings.config();
+                Ok(EnrollmentFacts {
+                    provider: Some("synthetic-loopback".into()),
+                    model: Some("reasonbraid-probe-model".into()),
+                    harness: Some("codex-0.160.0-serial-task".into()),
+                    config: Some(serde_json::json!({
+                        "mode":"guest_context_task", "profile":GUEST_TASK_PROFILE,"version":2,
+                        "transport":"synthetic-loopback-tls","lineage":"configured-only",
+                        "input_version":2,"requires_channel_version":9,"requires_thread_inspect":true,
+                        "turn":{"lifetime_ms":config.lifetime().as_millis(),
+                            "limits":config.limits().dimensions(),
+                            "request_bytes":config.limits().request_bytes(),
+                            "response_bytes":config.limits().response_bytes()},
+                        "guest_lifetime_ms":config.preparation().guest().lifetime_ms(),
+                        "call_lifetime_ms":config.preparation().policy().lifetime_ms(),
+                        "call_limits":config.preparation().policy().maximum().dimensions(),
+                        "call_request_bytes":config.preparation().policy().maximum().request_bytes(),
+                        "call_response_bytes":config.preparation().policy().maximum().response_bytes(),
+                    })),
+                })
+            }
         }
     }
 }
@@ -372,15 +464,24 @@ async fn main() -> Result<(), Error> {
         Some("mailbox")
     } else if args.resume_task.is_some() {
         Some("task")
+    } else if args.resume_context_task.is_some() {
+        Some("context-task")
     } else {
         None
     };
-    let resume_declaration = if let Some(kind) = resume_kind {
-        let journal_error =
-            || format!("rb-node: --resume-{kind} requires an existing regular journal");
-        let metadata = std::fs::symlink_metadata(&args.journal).map_err(|_| journal_error())?;
-        if !metadata.is_file() || metadata.file_type().is_symlink() {
-            return Err(journal_error().into());
+    let declaration_kind = resume_kind.or_else(|| {
+        args.guest_context_task_config
+            .as_ref()
+            .map(|_| "context-task")
+    });
+    let startup_declaration = if declaration_kind.is_some() {
+        if let Some(kind) = resume_kind {
+            let journal_error =
+                || format!("rb-node: --resume-{kind} requires an existing regular journal");
+            let metadata = std::fs::symlink_metadata(&args.journal).map_err(|_| journal_error())?;
+            if !metadata.is_file() || metadata.file_type().is_symlink() {
+                return Err(journal_error().into());
+            }
         }
         let facts = mode.enrollment_facts(&args)?;
         Some(StartupDeclaration::new(
@@ -451,11 +552,17 @@ async fn main() -> Result<(), Error> {
         .map_err(|e| format!("rb-node: could not load the workload certificate: {e}"))?;
 
     let node = Node::open(&args.journal, &args.server, node_id.clone(), cert_der, key).await?;
+    // Preserve a resumable local journal beside any issued identity before
+    // refusing settings changed during enrollment. No reconcile or Worker has
+    // started; explicit resume can restore the original declaration and source.
+    if args.guest_context_task_config.is_some() {
+        mode.check_startup_source()?;
+    }
     node.reconcile().await?;
     eprintln!("rb-node: {node_id} reconciled with {}", args.server);
 
-    if let Some(declaration) = &resume_declaration {
-        let kind = resume_kind.expect("declaration is constructed only for explicit resume");
+    if let Some(declaration) = &startup_declaration {
+        let kind = declaration_kind.expect("declaration is constructed for explicit startup");
         mode.check_startup_source()?;
         let check = node
             .channel()
@@ -468,7 +575,11 @@ async fn main() -> Result<(), Error> {
                 format!("rb-node: {kind} startup declaration differs from enrollment").into(),
             );
         }
-        eprintln!("rb-node: existing {kind} startup declaration matched");
+        if resume_kind.is_some() {
+            eprintln!("rb-node: existing {kind} startup declaration matched");
+        } else {
+            eprintln!("rb-node: configured {kind} startup declaration matched");
+        }
     }
 
     let local = LocalBudget::new(ceiling);
@@ -492,6 +603,19 @@ async fn main() -> Result<(), Error> {
             let worker = Worker::<GuestTaskAdapter>::new_guest_task(
                 node.clone(),
                 config,
+                std::sync::Arc::new(local),
+                poll,
+            )?;
+            run_worker(node, worker, heartbeat).await
+        }
+        #[cfg(unix)]
+        SelectedMode::ContextTask { settings } => {
+            settings.check_source().map_err(|error| {
+                format!("rb-node: context task startup source changed: {error}")
+            })?;
+            let worker = Worker::<GuestTaskAdapter>::new_guest_context_task(
+                node.clone(),
+                settings.config().clone(),
                 std::sync::Arc::new(local),
                 poll,
             )?;

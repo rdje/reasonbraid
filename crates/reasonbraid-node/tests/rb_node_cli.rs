@@ -12,6 +12,10 @@ const BIN: &str = env!("CARGO_BIN_EXE_rb-node");
 mod task_mode;
 
 #[cfg(any(target_os = "macos", target_os = "linux"))]
+#[path = "rb_node_cli/context_mode.rs"]
+mod context_mode;
+
+#[cfg(any(target_os = "macos", target_os = "linux"))]
 #[path = "rb_node_cli/mailbox_mode.rs"]
 mod mailbox_mode;
 

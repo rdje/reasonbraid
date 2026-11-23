@@ -1860,8 +1860,9 @@ POST as a no-write route.
 `POST /v1/nodes/thread-context` supplies a **complete, bounded event history**
 for an explicitly authorized reader. It uses a separate version 1 request on an
 actual signed channel 9 session. Ordinary channel 8/9 envelopes and work payloads
-are unchanged. This endpoint supplies data; automatic delivery into the worker's
-adapter input is still pending.
+are unchanged. This endpoint supplies data. The separately selected version2
+context Worker retains original acquisition and execution custody; full successful
+Worker delivery qualification remains pending under `PEER-COLLAB.4.5.3.4`.
 
 For example, using the current session's actual node, token and epoch:
 
@@ -1977,8 +1978,11 @@ pair is still current. A newer handshake during a held valid response produces
 refuse before sending the context request. Transport/timeout failures are
 reported separately; a non-200 reply reports only its HTTP status. Malformed,
 oversized or mismatched responses return `InvalidResponse`. A failed read does
-not authorize a fallback disclosure or provider attempt. Automatic Worker/Task
-context input is still pending; ordinary work and adapter payloads are unchanged.
+not authorize a fallback disclosure or provider attempt. The explicit version2
+context Worker now selects original context acquisition; ordinary work and
+adapter payloads are unchanged. See the separate
+[context Worker and CLI contract](adapter-boundary.md#explicit-context-task-cli)
+for selection, retained custody and qualification limits.
 
 The selected real-service client control and the original bounded API control
 pass together. The client control checks actual participant text, expected scope,
@@ -1987,7 +1991,9 @@ corruptions of genuine successful responses, a newer actual signed handshake
 while an unchanged valid response is held, a configured timeout while another
 valid response is held, and signed 8 refusal followed by a fresh 9 read. Test-only
 response corruptions demonstrate client refusal; they are not service permission
-or full adapter/runtime qualification. Automatic worker delivery remains pending.
+or full adapter/runtime qualification. The selected context Worker refusal and
+cancellation controls pass; successful Native/terminal Worker delivery and
+feature-completion verification remain pending.
 
 ## Honest limits (Phase 2, after `.1.5.2`)
 

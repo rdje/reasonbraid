@@ -1486,9 +1486,84 @@ Scheduling getters and same-owner recovery apply to both library task modes.
 
 Focused configuration and protected-source controls pass. The selected actual
 Worker cancellation/refusal control and directly affected legacy control are
-recorded in the owning task. Full context Worker Native/terminal integration,
-CLI/startup/resume selection and feature completion remain separately scheduled.
-The existing CLI exposes only its version-1 task selection.
+recorded in the owning task. Full context Worker Native/terminal integration and
+feature completion remain separately scheduled.
+
+### Explicit context task CLI
+
+`--guest-context-task-config REPO_PATH` selects the original context Worker for
+fresh enrollment. `--resume-context-task REPO_PATH` selects it with an existing
+private workload identity and regular journal. Both forms hold the protected
+version-2 settings above; version1 refuses. They require Darwin arm64 and a
+finite local ceiling before enrollment or identity access. They conflict with
+fake, mailbox, legacy task, offline recovery and status-lookup selections and
+with caller-supplied provider/model/harness/config facts. Neither form chooses
+an ordinary adapter when context acquisition fails.
+
+After preparing the matching fixed runtime, artifacts and synthetic TLS fixture,
+use a fresh authorized role enrollment token:
+
+```bash
+mkdir -p target/context-operator/identity
+chmod 700 target/context-operator/identity
+python3 -B scripts/project_env.py cargo run -p reasonbraid-node --bin rb-node -- \
+  --journal target/context-operator/identity/node.db \
+  --server http://127.0.0.1:4310 --node-id "$ROLE_ID" \
+  --enroll-token "$TOKEN" --enroll-nonce "$NONCE" \
+  --guest-context-task-config target/context-operator/worker.json \
+  --local-ceiling '{"calls":1,"input_tokens":2000,"output_tokens":2000,"wall_clock_seconds":120}'
+```
+
+The settings path is repository-relative, including when the process starts
+below the repository root. Each fresh form requires both enrollment arguments.
+After stopping the original process, reuse its journal, identity and original
+configured declaration without enrollment arguments:
+
+```bash
+python3 -B scripts/project_env.py cargo run -p reasonbraid-node --bin rb-node -- \
+  --journal target/context-operator/identity/node.db \
+  --server http://127.0.0.1:4310 --node-id "$ROLE_ID" \
+  --resume-context-task target/context-operator/worker.json \
+  --local-ceiling '{"calls":1,"input_tokens":2000,"output_tokens":2000,"wall_clock_seconds":120}'
+```
+
+Both forms reconcile the actual Node, then compare its configured declaration
+through the authenticated signed9 startup API and current session pair. A
+mismatch refuses before Worker construction; it does not replace identity or
+change grants. Fresh startup checks its held source after local journal opening
+and before reconciliation. Both forms check after reconciliation and the
+declaration wait, then immediately before the fixed Worker constructor. A changed or replaced original settings source refuses startup.
+The retained descriptor checks those startup boundaries; it does not continuously
+monitor settings while the Worker runs.
+
+Fresh enrollment preserves its issued certificate/key and initializes the local
+journal before refusing settings changed during enrollment. No reconciliation or
+Worker has begun at that refusal. Restore the exact original settings and use
+`--resume-context-task` with those same local files. Keep uncertain/prepared work
+in its original journal; a new enrollment token is not permission to rerun it.
+Storage failure can still require local repair before resume.
+
+Enrollment declares provider `synthetic-loopback`, model
+`reasonbraid-probe-model`, harness `codex-0.160.0-serial-task`, and a
+`guest_context_task` version2 configuration with `lineage: configured-only`,
+`input_version: 2`, `requires_channel_version: 9`, and
+`requires_thread_inspect: true`. It records the finite turn/call envelopes and
+lifetimes without local profile paths or credentials. These are configuration
+requirements, not verification of a model, harness or permission. Actual work
+still needs its current role grants, including explicit thread inspection; that
+per-work context check precedes any SDK or producer. A missing grant is a fatal
+Worker refusal with retained original custody, rather than a fabricated report.
+The owning worker shutdown cancels and joins its heartbeat and drains its actual
+execution registry.
+
+Five argument/configuration controls and eight existing task CLI controls pass.
+The selected real-service shipped-CLI control also passes fresh signed9 declaration
+matching, missing-inspection refusal before Dispatch, source changes during
+startup waits and resume of the issued identity after restoring original settings.
+It starts no VM or provider. Full successful Worker Native/terminal delivery,
+feature completion, live providers and autonomous LAN coordination remain
+separate qualification work. The existing version-1 CLI
+forms below retain their original contracts.
 
 ### Explicit synthetic task CLI
 

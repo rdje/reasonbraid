@@ -274,3 +274,6 @@ async fn configured_task_cli_fresh_forms_refuse_real_active_identity() {
 
 #[path = "task_cli_startup/resume.rs"]
 mod resume;
+
+#[path = "task_cli_startup/context_entry.rs"]
+mod context_entry;

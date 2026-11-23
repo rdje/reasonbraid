@@ -94,8 +94,11 @@ Context2 omitted output defaults fit original finite work caps; legacy behavior
 is preserved. Separate bounded version2 settings and explicit context Worker
 library selection now pass focused configuration/source and actual canceled-tick/
 retained-refusal/missing-inspection controls. Original registry custody and full
-holds survive; no version1/ordinary fallback or fabricated report occurs. Context
-CLI/startup selection, full Worker Native/terminal integration and completion remain pending.
+holds survive; no version1/ordinary fallback or fabricated report occurs. Explicit
+context CLI fresh/resume selection now passes five argument/configuration controls,
+eight legacy controls and a selected real-service signed9/source-wait/recovery
+control, including missing-inspection refusal before Dispatch. Full Worker
+Native/terminal integration and completion remain pending.
 Closed Python context DATA validation and exact original pipe/private-file
 transport controls pass; serialized context supplies no execution authority.
 This does not qualify autonomous LAN or live-provider coordination. See the

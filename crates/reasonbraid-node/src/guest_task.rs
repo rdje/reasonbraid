@@ -86,6 +86,15 @@ impl GuestTaskRun {
     pub(crate) fn is_context_data(&self) -> bool {
         self.payload["version"] == 2
     }
+    /// Consistency with already retained DATA, never original-owner proof.
+    /// Public request parsing remains version1 only.
+    #[cfg(unix)]
+    pub(crate) fn matches_context_request_data(&self, request: &RunRequest) -> bool {
+        self.is_context_data()
+            && request.deadline == Some(self.deadline)
+            && request.budget_hint.is_none()
+            && request.payload == self.payload
+    }
     fn new(
         role: &str,
         subject: &str,

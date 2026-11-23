@@ -1884,7 +1884,8 @@ version-2 **data** envelope from core work and the typed Node
 It opens no file or runtime and supplies no original work, context-origin,
 inspection, admission or provider permission. The existing `GuestTaskRun` request parser and
 Python Task input/Worker path continue to reject version 2. Original capture and
-start custody are described below; SDK/source binding and automatic delivery remain pending.
+start and SDK custody are described below; Native input delivery and automatic
+Worker selection remain pending.
 
 ```rust
 let context = channel.read_thread_context(tenant_id, thread_id, role_id).await?;
@@ -1912,7 +1913,8 @@ oversized input is refused whole. There is no context truncation. Fixed error
 and Debug output omit participant text.
 
 `request()` returns existing SDK1 data with the exact caller deadline and no
-budget hint; it does not make the current adapter accept version 2.
+budget hint. That data cannot construct an execution owner; only the actual
+context SDK binding described below accepts its original version-2 input.
 `matches_work_data()` compares the five work fields only. A true result for
 caller-created work or changed reservation/retry metadata proves no assignment,
 context provenance or original journal custody. `context()` retains the same
@@ -1973,8 +1975,8 @@ optional data; those data cannot reconstruct the owner or its private fence.
 Errors retain their actual typed cause while their Display/Debug omit work text.
 There is no clone, serde constructor or refund operation. Explicit attachment
 and outer start preserve this custody as described next. The existing SDK and
-guest execution path still refuse version 2. SDK/source handoff, Python
-validation, native input and explicit Worker selection remain separate work.
+guest execution path require their existing original-owner handoff. Python
+validation, Native input and explicit Worker selection remain separate work.
 
 The focused real-service capture control passes with public enrollment, signed
 Node reconciliation, invitation acceptance, dispatched work and finite original
@@ -2023,8 +2025,8 @@ pair/cut checks before and after waits. Cancellation retains that owner.
 typed context origin and confers no goal or refund proof. Generic guest routing
 continues to refuse a turn retaining an original task command.
 
-The control/source conversion below retains this actual origin. The legacy
-`GuestTaskRun` parser and existing SDK invocation still reject version 2.
+The control/source and SDK conversions below retain this actual origin. The
+legacy `GuestTaskRun` parser and legacy SDK factory still reject version 2.
 Native VM/provider input delivery and automatic Worker selection remain pending.
 
 The selected real-service start control passes missing-capture owner return,
@@ -2076,9 +2078,9 @@ claims remain consumed, with original root/holds and no unused-work inference.
 
 Live context checks apply to new work. Late receipt custody checks and physical
 child collection remain independent of the current session and cutoff, so a
-revoked or expired session cannot prevent cleanup. These changes add no SDK
-invocation route: existing SDK invocation and Python Task validation still
-refuse version 2. Actual VM/source input delivery remains separately owned.
+revoked or expired session cannot prevent cleanup. Python Task validation still
+refuses version 2. The SDK conversion below now retains the same origin;
+actual VM/source input delivery remains separately owned.
 
 The focused real-service control passes with a publicly dispatched revision and
 actual original capture/start. Frames preserve the exact context and target while
@@ -2089,6 +2091,54 @@ preparation, canceled SQL, newer session during SQL, original cutoff and returne
 refusal custody pass with full holds/no report. Real legacy-1 control remains
 compatible. The control launches no broker, VM or provider; actual Native input
 and cleanup qualification remain pending.
+
+### Binding an actual context task to SDK1
+
+`prepare_guest_context_task_sdk(active, config)` takes an actual
+`ActiveGuestContextTask` and trusted out-of-band configuration. It accepts no
+request, scope or operation selector. A private attachment conversion retains
+the same active turn, original start clock, frozen input and context evidence;
+it creates no second Dispatch. The factory creates the existing inert owning
+supervisor and returns the SDK adapter separately from its actual execution.
+
+```rust
+let (adapter, execution) = reasonbraid_node::prepare_guest_context_task_sdk(
+    active_context_task, config,
+)?;
+// An unused binding still has an actual owning thread. Stop and consume it.
+execution.request_stop();
+let original_result = tokio::task::spawn_blocking(move || execution.into_result()).await?;
+// Inspect both the actual thread result and its retained original custody.
+```
+
+For this binding, invocation must match the retained operation, complete
+version-2 payload and exact original deadline, with no budget hint. This checks
+consistency after the original owner already exists; matching JSON cannot create
+that owner. A wrong operation/input/deadline/budget or foreign context refuses
+before the once claim and supervisor start. The public `GuestTaskRun` request
+parser and existing `prepare_guest_task_sdk` factory remain version 1.
+
+Invocation is claimed once. SDK acknowledgement still requires the actual
+`SourceReady { count: 1 }` observation; neither root Dispatch nor guest Ready is
+an acknowledgement. Answer/completion still requires the separately consumed
+actual supervisor join and original source/host proof. SDK capabilities, lack
+of confirmed cancellation/status lookup and conservative usage remain unchanged.
+Observation cancellation requests stop without taking execution/root custody.
+
+The selected real-service SDK control passes data refusals and actual inert
+stop/join returning the same context evidence. A valid version-2 invocation
+enters the real supervisor, then a newer signed session during genuine startup
+SQL refuses before child launch. Canceled observation retains the first typed
+cause, original root/full hold and actual join; finishing is refused and no
+terminal is invented. Legacy-1 altered-request refusal and unused-root return
+also pass. This does not qualify a successful version-2 acknowledgement or VM/
+provider input. Python validation and the actual Native positive remain pending.
+
+The action-boundary guard separately pins invocation, the closed data comparison,
+actual context attachment and SDK factory. It detects the new factory's reach,
+including direct Worker/CLI selection, while preserving all prior request,
+operation, acknowledgement, ownership and capability guards. Its negative
+controls and source pins establish reviewed premises, not runtime confinement.
 
 ### Original command binding for task preparation
 

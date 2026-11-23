@@ -86,7 +86,9 @@ context attachment/start/active custody also passes focused real Node controls;
 Active establishes only the original outer Dispatch. Actual context custody now
 continues through fixed control and read-only source preparation, with focused
 exact-frame/input, session/cut/cancellation and legacy compatibility checks passing.
-SDK invocation, Native VM/source delivery and automatic worker input remain pending.
+Original context SDK binding now passes actual-owner/data-refusal/inert-stop and
+independently joined pre-child fencing controls. Successful version2 SDK
+acknowledgement, Python/Native VM/source delivery and automatic worker input remain pending.
 This does not qualify autonomous LAN or live-provider coordination. See the
 [context contract](docs/book/src/node-channel.md#reading-bounded-thread-context).
 

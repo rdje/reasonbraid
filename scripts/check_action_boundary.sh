@@ -30,6 +30,8 @@ GUEST_SDK = "crates/reasonbraid-node/src/guest_adapter/sdk.rs"
 TASK_DATA = "crates/reasonbraid-node/src/guest_task.rs"
 TASK_CONTEXT_DATA = "crates/reasonbraid-node/src/guest_task/context.rs"
 TASK_SDK = "crates/reasonbraid-node/src/guest_adapter/task_sdk.rs"
+TASK_START = "crates/reasonbraid-node/src/node/host_admission/task_start.rs"
+TASK_SUPERVISOR = "crates/reasonbraid-node/src/supervisor.rs"
 TASK_WORK = "crates/reasonbraid-node/src/guest_adapter/task_work.rs"
 TASK_WORKER = "crates/reasonbraid-node/src/worker.rs"
 TASK_REGISTRY = "crates/reasonbraid-node/src/worker/task.rs"
@@ -108,7 +110,13 @@ PINNED_GUEST_INVOKE = "1a5d41c93dcfaf79fad17fff453f4d143b3104247a073125d4483da22
 PINNED_TASK_CONTEXT_DATA = "ea9b21f76ecf480c059bc16ed6c451cd1a4990152fc862405ca45583b37c9ee1"
 PINNED_TASK_REQUEST = "0590f321927d2abc7c3bff55258292193deeef42baf72b0cf7f9e5d5ebf6798c"
 PINNED_TASK_CAPABILITIES = "b6ae8140f3bfdbfa1da22feaf0239a63f103c320b44db527f399883a270a7e7d"
-PINNED_TASK_INVOKE = "aa58be21bb8f990668e79fc91b19e27a560f0ebb9d5bbec26e7aeb81b93cd3ae"
+PINNED_TASK_INVOKE = "76165eafbb1bb92d15b4feb8f06c7080c6168dd60e37f28e8a27892342a749f3"
+# R1558: only an actual active context owner enters the fixed SDK. DATA
+# comparison is consistency only; parser1/ack/join/Worker/CLI guards remain.
+PINNED_TASK_CONTEXT_REQUEST_DATA = "3c3b72ca7a39ccf8fe486684bb84e9788cbdc437277c8ea0ec2e1f6aec12bafd"
+PINNED_TASK_CONTEXT_VERSION = "8bacc0e0982d947a0ec95e184f6bb25e706ee9acafba8e9710d19845a464cf77"
+PINNED_TASK_CONTEXT_ATTACHMENT = "244ac46efd6d67e4e5053d7b4867c652dd56c9ca04d701f0b0073e7049ad0500"
+PINNED_TASK_CONTEXT_FACTORY = "c7ae7e6fea09ae39fa70965dfdc225cce1a9646ac771eb86138cec4492a6dd22"
 # Reviewed original issuer→separate actual join→private proof→frozen finishing.
 PINNED_TASK_WORK_FLOW = "959688dddc0397977245613171f6b04561f4c69a7cc323a49d6a2c0f14f2a44d"
 # Explicit typed Worker/registry scope; actual native success and Drop controls.
@@ -199,6 +207,10 @@ def guest_scope_breaches(sources):
         (TASK_DATA, task, "impl TryFrom<&RunRequest> for GuestTaskRun", PINNED_TASK_REQUEST, "request parser"),
         (TASK_DATA, task, "pub fn capabilities()", PINNED_TASK_CAPABILITIES, "capability source"),
         (TASK_SDK, task_sdk, "async fn invoke(&self", PINNED_TASK_INVOKE, "invocation binding"),
+        (TASK_DATA, task, "pub(crate) fn matches_context_request_data(", PINNED_TASK_CONTEXT_REQUEST_DATA, "context request DATA consistency"),
+        (TASK_DATA, task, "pub(crate) fn is_context_data(", PINNED_TASK_CONTEXT_VERSION, "context DATA selector"),
+        (TASK_START, sources.get(TASK_START, ""), "pub(crate) fn from_context(", PINNED_TASK_CONTEXT_ATTACHMENT, "actual active context attachment"),
+        (TASK_SUPERVISOR, sources.get(TASK_SUPERVISOR, ""), "pub fn prepare_guest_context_task_sdk(", PINNED_TASK_CONTEXT_FACTORY, "actual context SDK factory"),
         (TASK_WORK, sources.get(TASK_WORK, ""), "async fn run_admitted(", PINNED_TASK_WORK_FLOW, "original owning work flow"),
         (TASK_WORKER, sources.get(TASK_WORKER, ""), "pub fn new_guest_task(", PINNED_TASK_WORKER_CTOR, "pinned_task_worker_ctor"),
         (TASK_WORKER, sources.get(TASK_WORKER, ""), "pub async fn process(&self", PINNED_TASK_WORKER_PROCESS, "pinned_task_worker_process"),
@@ -229,7 +241,7 @@ def guest_scope_breaches(sources):
     context_pinned = hashlib.sha256(context_data.encode()).hexdigest() == PINNED_TASK_CONTEXT_DATA
     if not context_pinned:
         breaches.append(f"{TASK_CONTEXT_DATA}: reviewed context DATA changed or disappeared; scoped review required")
-    task_references = r"\b(GuestTaskAdapter|prepare_guest_task_sdk|GUEST_TASK_PROFILE|GuestTaskWorkExecution|new_guest_task)\b"
+    task_references = r"\b(GuestTaskAdapter|prepare_guest_task_sdk|prepare_guest_context_task_sdk|GUEST_TASK_PROFILE|GuestTaskWorkExecution|new_guest_task)\b"
     for path, src in sources.items():
         if path not in GUEST_CALLER_FILES and re.search(r"\b(?:GuestFixtureAdapter|prepare_guest_fixture_sdk|prepare_guest_actions_fixture_sdk|GUEST_FIXTURE_PROFILE)\b", src):
             breaches.append(f"{path}: guest fixture reached another production source; qualify B3 before node opt-in")
@@ -240,10 +252,10 @@ def guest_scope_breaches(sources):
             breaches.append(f"{path}: task adapter reached another production source; qualify before node opt-in")
     # Worker enters the reviewed original registry only; direct SDK/work-scope
     # construction elsewhere in this source would bypass its retained owner.
-    if re.search(r"\b(?:prepare_guest_task_sdk|GuestTaskWorkExecution|GUEST_TASK_PROFILE)\b", sources.get(TASK_WORKER, "")):
+    if re.search(r"\b(?:prepare_guest_task_sdk|prepare_guest_context_task_sdk|GuestTaskWorkExecution|GUEST_TASK_PROFILE)\b", sources.get(TASK_WORKER, "")):
         breaches.append(f"{TASK_WORKER}: direct task construction bypasses reviewed registry")
     cli = sources.get(TASK_CLI, "")
-    if re.search(r"\b(?:prepare_guest_task_sdk|GuestTaskWorkExecution)\b", cli):
+    if re.search(r"\b(?:prepare_guest_task_sdk|prepare_guest_context_task_sdk|GuestTaskWorkExecution)\b", cli):
         breaches.append(f"{TASK_CLI}: direct task construction bypasses reviewed Worker")
     if re.search(r"\bprocess\s*::\s*exit\s*\(", cli):
         breaches.append(f"{TASK_CLI}: process exit bypasses owning teardown")
@@ -566,6 +578,15 @@ if SELF_TEST:
         ("task capability delegate changes", TASK_SDK, "GuestTaskRun::capabilities()", "other_capabilities()"),
         ("task operation binding widens", TASK_SDK, "operation_id != self.operation", "false"),
         ("task request binding widens", TASK_SDK, "Some(&self.run)", "None"),
+        ("context data binding bypassed", TASK_SDK, "self.run.matches_context_request_data(request)", "true"),
+        ("context DATA selector widens", TASK_DATA, 'self.payload["version"] == 2', "true"),
+        ("context deadline widens", TASK_DATA, "request.deadline == Some(self.deadline)", "true"),
+        ("context budget hint accepted", TASK_DATA, "request.budget_hint.is_none()", "true"),
+        ("context input comparison lost", TASK_DATA, "request.payload == self.payload", "true"),
+        ("context DATA version lost", TASK_DATA, "self.is_context_data()\n            && request.deadline", "true\n            && request.deadline"),
+        ("context attachment loses origin", TASK_START, "let ActiveGuestTask { turn, origin } = TaskOrigin::from_context(task);", "let ActiveGuestTask { turn, origin } = other_owner();"),
+        ("context attachment renews clock", TASK_START, "let started = turn.started;", "let started = Instant::now();"),
+        ("context factory loses actual owner", TASK_SUPERVISOR, "crate::GuestTaskAttachment::from_context(active)", "copied_context_data"),
         ("task acknowledgement moves to Ready", TASK_SDK, "GuestTaskSerialObservation::SourceReady { count: 1 }", "GuestTaskSerialObservation::Ready"),
         ("owning work replaces atomic issuer", TASK_WORK, ".prepare_host_work(", ".prepare_host_turn("),
         ("owning work replaces original cut", TASK_WORK, "input.run.deadline()", "chrono::Utc::now()"),
@@ -596,6 +617,15 @@ if SELF_TEST:
     changed[TASK_CLI] += "\n// prepare_guest_task_sdk selected here\n"
     scope_cases.append(("CLI direct task factory appears", changed))
     changed = dict(actual)
+    changed[TASK_WORKER] += "\n// prepare_guest_context_task_sdk selected here\n"
+    scope_cases.append(("ordinary context SDK factory appears", changed))
+    changed = dict(actual)
+    changed[TASK_CLI] += "\n// prepare_guest_context_task_sdk selected here\n"
+    scope_cases.append(("CLI direct context SDK factory appears", changed))
+    changed = dict(actual)
+    changed["crates/reasonbraid-node/src/unreviewed_context.rs"] = "// prepare_guest_context_task_sdk\n"
+    scope_cases.append(("unreviewed context SDK factory reach", changed))
+    changed = dict(actual)
     changed["crates/future/src/lib.rs"] = "// Worker::new_guest_task selected here"
     scope_cases.append(("task constructor reaches unreviewed source", changed))
     changed = dict(actual)
@@ -615,7 +645,7 @@ if SELF_TEST:
     original_context_pin = PINNED_TASK_CONTEXT_DATA
     execution_checks = 0
     try:
-        for reference in ("GuestTaskAdapter", "prepare_guest_task_sdk",
+        for reference in ("GuestTaskAdapter", "prepare_guest_task_sdk", "prepare_guest_context_task_sdk",
                           "GuestTaskWorkExecution", "new_guest_task"):
             changed = dict(actual)
             changed[TASK_CONTEXT_DATA] += "\n// " + reference + " reached here\n"

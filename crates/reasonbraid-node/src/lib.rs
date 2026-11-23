@@ -169,7 +169,8 @@ pub use worker::{reconcile_backoff, Worker, WorkerError};
 
 #[cfg(unix)]
 pub use supervisor::{
-    prepare_guest_actions_fixture_sdk, prepare_guest_fixture_sdk, prepare_guest_task_sdk,
+    prepare_guest_actions_fixture_sdk, prepare_guest_context_task_sdk, prepare_guest_fixture_sdk,
+    prepare_guest_task_sdk,
 };
 
 #[cfg(unix)]

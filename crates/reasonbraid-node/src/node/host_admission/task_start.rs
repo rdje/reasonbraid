@@ -21,6 +21,8 @@ pub struct GuestTaskAttachment {
     prepared: Option<PreparedHostTurn>,
     active: Option<ActiveHostTurn>,
     run: GuestTaskRun,
+    #[cfg(unix)]
+    context: Option<super::task_context_preparation::ContextTaskEvidence>,
     phase: GuestTaskPhase,
     started: Option<Instant>,
     start_error: Option<HostBudgetError>,
@@ -41,6 +43,8 @@ impl PreparedGuestTask {
             prepared: Some(prepared),
             active: None,
             run,
+            #[cfg(unix)]
+            context: None,
             phase: GuestTaskPhase::Prepared,
             started: None,
             start_error: None,
@@ -48,6 +52,23 @@ impl PreparedGuestTask {
     }
 }
 impl GuestTaskAttachment {
+    /// Only an actual active context owner can enter the shared SDK path.
+    /// Preserve its original clock/evidence; this creates no new Dispatch.
+    #[cfg(unix)]
+    pub(crate) fn from_context(task: super::ActiveGuestContextTask) -> Self {
+        let ActiveGuestTask { turn, origin } = TaskOrigin::from_context(task);
+        let TaskOrigin { run, context } = origin;
+        let started = turn.started;
+        Self {
+            prepared: None,
+            active: Some(turn),
+            run,
+            context,
+            phase: GuestTaskPhase::Active,
+            started: Some(started),
+            start_error: None,
+        }
+    }
     pub fn phase(&self) -> GuestTaskPhase {
         self.phase
     }
@@ -137,13 +158,19 @@ impl GuestTaskAttachment {
         if self.active.is_none() {
             return Err(Box::new(self));
         }
-        let Self { active, run, .. } = self;
+        let Self {
+            active,
+            run,
+            #[cfg(unix)]
+            context,
+            ..
+        } = self;
         Ok(ActiveGuestTask {
             turn: active.expect("original active task retained"),
             origin: TaskOrigin {
                 run,
                 #[cfg(unix)]
-                context: None,
+                context,
             },
         })
     }

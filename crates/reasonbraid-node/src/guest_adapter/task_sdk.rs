@@ -186,9 +186,12 @@ impl Adapter for GuestTaskAdapter {
         GuestTaskRun::capabilities()
     }
     async fn invoke(&self, request: &RunRequest, operation_id: &str) -> InvokeOutcome {
-        if operation_id != self.operation
-            || GuestTaskRun::try_from(request).ok().as_ref() != Some(&self.run)
-        {
+        let same_data = if self.run.is_context_data() {
+            self.run.matches_context_request_data(request)
+        } else {
+            GuestTaskRun::try_from(request).ok().as_ref() == Some(&self.run)
+        };
+        if operation_id != self.operation || !same_data {
             return refused();
         }
         if self.claimed.swap(true, Ordering::SeqCst) {

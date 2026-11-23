@@ -83,6 +83,18 @@ pub fn prepare_guest_task_sdk(
         .map_err(|error| Box::new(crate::GuestTaskSdkPrepareError::Spawn(error)))
 }
 
+/// Bind only an actual already-active context task to the fixed SDK owner.
+/// No request/operation selector enters here. Original Dispatch/clock/evidence
+/// remain with that owner; this creates only the existing inert supervisor.
+#[cfg(unix)]
+pub fn prepare_guest_context_task_sdk(
+    active: crate::ActiveGuestContextTask,
+    config: crate::HostGuestPreparationConfig,
+) -> Result<(crate::GuestTaskAdapter, crate::GuestTaskSdkExecution), crate::GuestTaskSerialSpawnError>
+{
+    crate::GuestTaskAdapter::bind(crate::GuestTaskAttachment::from_context(active), config)
+}
+
 /// Attach a strict fixture request to its original prepared host turn.
 /// This reserves/dispatches nothing and invokes no adapter. Unlike ordinary
 /// SDK execution, it retains the existing host root rather than creating one.

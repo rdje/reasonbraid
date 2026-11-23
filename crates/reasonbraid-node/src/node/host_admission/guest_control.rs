@@ -12,7 +12,7 @@ pub use task::GuestTaskControlCreateError;
 mod config;
 pub use config::{HostGuestConfig, HostGuestPreparationConfig};
 mod policy;
-pub use policy::HostGuestCallPolicy;
+pub use policy::{HostGuestCallPolicy, HostGuestSystemCallPolicy};
 mod call;
 pub use call::{GuestCallNoticeKind, GuestCallOffer};
 mod broker;

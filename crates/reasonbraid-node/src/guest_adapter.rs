@@ -58,7 +58,9 @@ pub use start::{
 };
 #[cfg(unix)]
 pub use task_config::{
-    GuestContextTaskWorkerConfig, GuestTaskWorkerConfig, HeldGuestContextTaskWorkerConfig,
+    GuestContextTaskWorkerConfig, GuestSystemContextTaskWorkerConfig, GuestSystemTaskWorkerConfig,
+    GuestTaskWorkerConfig, HeldGuestContextTaskWorkerConfig,
+    HeldGuestSystemContextTaskWorkerConfig, HeldGuestSystemTaskWorkerConfig,
     HeldGuestTaskWorkerConfig, MAX_TASK_WORKER_CONFIG_BYTES,
 };
 #[cfg(unix)]

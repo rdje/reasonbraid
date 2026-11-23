@@ -1493,6 +1493,90 @@ Worker delivery also pass with original terminal/local settlement. The planned
 [bounded context verification](#bounded-context-verification) now passes; broader
 runtime and live-provider/LAN qualification remain separately owned.
 
+### System-provider settings DATA
+
+Separate typed settings prepare the system-trust provider integration. These are
+operator DATA; current Worker and CLI selection still uses the existing fixture
+settings. Their version numbers are distinct from TaskInput1/2, signed Node9 and
+original terminal report8.
+
+| Settings type | Exact JSON version | Current selection |
+| --- | --- | --- |
+| `GuestTaskWorkerConfig` | 1 | Existing explicit fixture Task Worker |
+| `GuestContextTaskWorkerConfig` | 2 | Existing explicit fixture context Worker |
+| `GuestSystemTaskWorkerConfig` | 3 | Settings DATA only; original source/Worker integration pending |
+| `GuestSystemContextTaskWorkerConfig` | 4 | Settings DATA only; original context/source/Worker integration pending |
+
+Each parser rejects the other versions. System settings contain `version`,
+`turn`, `guest` and `call`; every nested field is closed. For example, a Task3
+settings file fitting the selected public work parent's finite bounds is:
+
+```json
+{
+  "version": 3,
+  "turn": {
+    "lifetime_ms": 25000,
+    "limits": {
+      "calls": 1, "input_tokens": 2000, "output_tokens": 2000,
+      "wall_clock_seconds": 30, "request_bytes": 131072,
+      "response_bytes": 131072
+    }
+  },
+  "guest": {
+    "runtime_profile": "target/system-operator/runtime.json",
+    "artifacts": "target/system-operator/artifacts",
+    "host_control_port": 4312, "lifetime_ms": 18000
+  },
+  "call": {
+    "provider_profile": "target/system-operator/provider.json",
+    "lifetime_ms": 5000,
+    "limits": {
+      "calls": 1, "input_tokens": 2000, "output_tokens": 2000,
+      "wall_clock_seconds": 5, "request_bytes": 131072,
+      "response_bytes": 131072
+    }
+  }
+}
+```
+
+The context4 type uses the same fields with `"version": 4`. A system
+`HostGuestSystemCallPolicy` contains only the canonical repository-relative
+provider profile reference, positive finite one-call maximum and lifetime.
+Fixture `certificate` and `fixture_port` fields are refused. Endpoint, model,
+key, script and permission selectors are also refused in these settings; the
+future protected provider preparation reads operator intent through its own
+original profile rather than accepting peer-selected destinations.
+
+The original8192-byte limit, integer/path grammar, turn calls1..8, one call per
+maximum, envelope containment and lifetime/byte rules stay unchanged. The guest
+control port is nonzero; there is no fixture TLS port to compare with it. A valid
+configuration still cannot guarantee remaining startup time or authorization.
+
+Both system types provide `parse`, `load_file` and `hold_file`. Parsing/cloning
+opens nothing. Loading or holding reads only the named protected settings file
+through the existing shared reader; it leaves runtime/artifact/provider/key
+references unopened. Held sources retain the original descriptor/name/protection/
+bytes check for later startup waits:
+
+```rust,ignore
+let settings = reasonbraid_node::GuestSystemContextTaskWorkerConfig::hold_file(
+    "target/system-operator/context.json",
+)?;
+settings.check_source()?;
+let call_maximum = settings.config().call().maximum();
+// These are DATA bounds, not an original Node/source or provider grant.
+```
+
+The separate [system transport primitive](#separate-system-trust-transport-primitive)
+and these settings are not yet connected through an original Worker. The current
+legacy/context constructors and CLI accept only their original1/2 settings.
+Focused closed-version/forbidden-field/finite-bound and held-source controls pass,
+along with directly affected legacy settings protections. Correctly typed fixture
+and destination selectors still refuse. Invalid limits use the system parser's
+fixed diagnostic; the shared fixture helper and legacy wording stay unchanged.
+This qualifies settings DATA only. Original source/control/SDK/Worker/CLI
+integration and actual permitted provider dispatch remain later tasks.
+
 ### Explicit context task CLI
 
 `--guest-context-task-config REPO_PATH` selects the original context Worker for

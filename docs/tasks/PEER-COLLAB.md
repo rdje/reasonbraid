@@ -29316,13 +29316,58 @@ silently promoted.
             filtered completion, one-use/concurrent/uncertain cleanup retention.
             Mocked engine observations do not qualify actual system TLS/provider.
         - ID: `PEER-COLLAB.4.3.4.2`
-          Status: `pending`
+          Status: `active`
           Goal: integrate explicit versioned host-only system transport into
             original Task/context source/Node grants with fixed producer entry,
             current source/input/cut checks and original report/charge/joins.
             Legacy settings and fixture defaults remain exact; DATA grants none.
           Acceptance: focused parser/source/executor negatives and selected
             normal-entry synthetic compatibility; no external key/call yet.
+          Children: closed operator DATA1; original system source/preparation2;
+            fixed producer/control3; Node/SDK/Worker/CLI integration4; focused
+            normal-entry qualification5. Each commits before the next starts.
+
+          - ID: `PEER-COLLAB.4.3.4.2.1`
+            Status: `done` — R1571 separate system settings DATA; focused parser/source checks pass
+            Owner: REASONBRAID-REPAIR-1571 after R1570 normal commit/brief0/exact empty.
+            Goal: separate Rust system-call policy DATA and closed system Task3/
+              context4 settings with protected held-source loading. Omit fixture
+              CA/port fields entirely; preserve original positive finite bounds
+              and legacy1/context2 exact parsers. Parsing supplies no file/key/
+              producer/Node/source grant or Worker selection.
+            Acceptance: focused closed-version/unknown/duplicate/path/budget/
+              lifetime and actual held-file identity controls plus directly
+              affected existing settings; book/source review/normal commit.
+          - ID: `PEER-COLLAB.4.3.4.2.2`
+            Status: `pending`
+            Goal: original system task startup/preparation and private source
+              capsule without a fixture CA, fixed separate wire/factory family,
+              protected profile/body/source association and once/cut/cleanup.
+            Acceptance: exact private original handles, copied-DATA refusal,
+              bounded closed wire/actual source rights and legacy compatibility.
+          - ID: `PEER-COLLAB.4.3.4.2.3`
+            Status: `pending`
+            Goal: fixed system producer session/control from original received
+              source custody, using the committed single-use system primitive
+              behind actual original Node control; never widen fixture types.
+            Acceptance: pre-key/source/current-cut checks after waits, original
+              dispatch/filtered response/cleanup and first-cause controls.
+          - ID: `PEER-COLLAB.4.3.4.2.4`
+            Status: `pending`
+            Goal: connect separate actual system sources through Node/SDK/task
+              ownership and explicit CLI3/4 selection/retained settings/reentry.
+            Acceptance: existing original grants, both budgets, current source/
+              session/cut checks, unknown retention and original terminal/report
+              paths remain; legacy1/2 selection refuses system settings.
+          - ID: `PEER-COLLAB.4.3.4.2.5`
+            Status: `pending`
+            Goal: focused normal-entry system routing/refusal and directly
+              affected actual synthetic Task/context compatibility after complete
+              integration; own current failures without raising original bounds.
+            Acceptance: actual source/Node/CLI entry and original joins/accounting,
+              honest separation of synthetic checks from authorized external
+              provider cases in4.3.4.5; full verification stays later6.
+
         - ID: `PEER-COLLAB.4.3.4.3`
           Status: `pending`
           Goal: integrate the equivalent explicit protected transport into the
@@ -48743,7 +48788,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4.2` | `pending` | R1570 system transport primitive/focused controls pass; normal commit/brief0/exact empty before explicit Task/context source/Node integration. Mailbox/live authority later; P3 prose5 deferred. |
+| 1 | `PEER-COLLAB.4.3.4.2.2` | `pending` | R1571 closed system settings DATA/focused checks pass; normal commit/brief0/exact empty before original system preparation/source capsule. P3 prose5 deferred. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -90941,3 +90986,18 @@ Then switch only HeldBytes to this owner, retain existing check/rewind/close/pub
 - Normal retry1 has exit code 1/518.922559s/full log consumed:26 gates pass, including full instrument self-tests171s and project-specific105s with fresh staged transport11-control module passing. The sole remaining GAP-CLAIM-CENSUS refusal is the broad repair-note sentence, matched by its literal phrase rule. Replace that prose with the exact pointer/review/leaf-record edit scope; retain the checker and all other evidence. Product source/controls are unchanged. Focused staged wording check and normal retry follow before child2.
 
 - Focused final staged wording check: bash scripts/check_gap_claims.sh has exit code 0/0.980682s; corrected scope is explicit pointer/review/leaf-record edits. All product code and final11 controls remain unchanged.
+
+## Work preparation — PEER-COLLAB.4.3.4.2.1
+
+- R1571 starts after R1570 normal final27 gates0/292s/wrapper346.676347s/full log/native0/actual885c158ccd3cedb7a402ed71371a9bf925b23961, fresh transport11 controls pass, brief0/untracked/exact empty consumed. Earlier normal failures and exact repairs stay in child1; current pointer keeps canonical tree/frontier syntax. Sole writer/no inherited job.
+- Read roadmap11/14/16.5, actual HostGuestCallPolicy/HostGuestConfig, closed Task1/context2 config/held-file reader and tests, public export chain and operator book. First integration slice is separate system call DATA plus closed Task3/context4 operator settings, with original limits and protected source semantics. No CA/fixture port, conversion to a fixture policy, referenced-file open or actual Worker route. Private original source/control/SDK integration stays children2–5; actual provider authority/receipt remains4/5. Record exact source delta before advancing review; mailbox imported closures/namespace remain unchanged in this Rust-only slice.
+
+## Change record — PEER-COLLAB.4.3.4.2.1
+
+- Change record: 2026-11-23 | REASONBRAID-REPAIR-1571 | Add separate closed system-provider operator settings DATA
+- Behavior: Add HostGuestSystemCallPolicy and exact typed Task3/context4 settings with protected snapshot/held-source readers. Preserve the original positive finite one-call/turn/lifetime/token/byte/path bounds and all legacy1/context2 parser bodies. System settings omit/refuse fixture CA/port and direct endpoint/model/key/script/permission fields. Parsing/cloning opens no file; explicit load/hold reads only the named settings through the existing shared reader, leaving referenced inputs unopened. Map only new parser limit-helper errors to its fixed system diagnostic. New types/getters/exports create DATA, not original source/Node/context/producer authority or current Worker/CLI selection.
+- [x] **ROOT CAUSE / FEATURE PREREQUISITE** — Existing fixture Envelope/Call require certificate/fixture_port, so a separate closed system family is needed. cargo test --release --locked -j1 -p reasonbraid-node --lib guest_adapter::task_config:: -- --nocapture --test-threads=1 has exit code 0 in lib-u9v8s83c:15passed/388filtered/0.02s/build3m58s, six new policy/settings/file controls plus nine existing settings controls. All18 selected hashes unchanged. Source inspection also identifies shared Limits::bounded -> fixed synthetic refusal text; the new system parser initially propagated it. Its two local error mappings fix that diagnostic only; pre-fix runtime reproduction of wording is not claimed.
+- [x] **ADDRESSED** — cargo test --release --locked -j1 -p reasonbraid-node --lib -- --exact guest_adapter::task_config::system::tests::system_settings_refuse_fixture_fields_selectors_duplicates_and_overlong_data guest_adapter::task_config::system::tests::system_settings_preserve_finite_contained_call_and_lifetime_contracts --nocapture --test-threads=1 has exit code 0 in lib-lh8btg_h:2passed/401filtered/0.00s/build3m08s on final code. Correctly typed forbidden fixture/endpoint/model/credential/script fields, duplicate/coercion/extent limits, positive finite containment/lifetime edges and both system versions' fixed InvalidInput diagnostic pass. All18 selected hashes unchanged; fresh10.734924GiB/floor8/pressure1/j1,188 samples/min7.971695GiB/max66.784604%used/no stop. Full log/native0 consumed; no VM/provider/key/spend.
+- [x] **NO REGRESSION** — cargo test --release --locked -j1 -p reasonbraid-node --lib guest_adapter::task_config:: -- --nocapture --test-threads=1 has exit code 0 in the initial15-test bank, including all nine directly affected legacy1/context2/protected-file controls, including native ACL, symlink/hardlink/nested-repository/special-file/writable-storage refusals. New held3/4 sources detect same-byte name replacement, mutation and protection change while only the settings file is opened. An intermediate strengthened-selector-only run lib-x3cy_p6g passes1/402filtered/0.00s/build2m51s before the final diagnostic-only mapping; final2 recheck its behavior. No single final15-case bank is claimed. Initial bank236 RAM samples/min4.355652GiB/max81.851451%used/no stop; intermediate172/min8.026886/max66.554642/no stop. Exact source review597 from594: seven existing Rust module/export files plus three new policy/settings/test files, removed0. Final source-current has exit code 0/6.515594s at597/R1571 on the final diagnostic mapping; final book has exit code 0/49.489164s/825 records. Normal commit checks still follow. Python namespace/import/ABI/image/TaskInput1/2/signed9/report8 and current execution/grant paths are untouched; mailboxR1570 imported closures110/1038372 and53/395849 stay unchanged.
+- Limits: Implemented configuration DATA with focused checks, not current system source/control/SDK/Worker/CLI integration, actual system trust/provider/receipt/billing/VM/LAN/fullCI or historical-cause qualification. One exact retry refused before output/compiler at6.523315GiB; fresh capacity recovery withdrew the six-minute quiet-window request without reserving a window or inferring approval. Prior Task/native budgets/images and rule24 deferrals remain. Next2.2 starts only after normal COMMIT/full log/native0/brief0/untracked/exact empty.
+- Documentation: current

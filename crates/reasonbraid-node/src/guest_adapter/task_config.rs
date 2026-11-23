@@ -9,7 +9,12 @@ use crate::{HostBudgetLimits, HostGuestCallPolicy, HostGuestConfig, HostGuestPre
 
 mod context;
 mod file;
+mod system;
 pub use context::{GuestContextTaskWorkerConfig, HeldGuestContextTaskWorkerConfig};
+pub use system::{
+    GuestSystemContextTaskWorkerConfig, GuestSystemTaskWorkerConfig,
+    HeldGuestSystemContextTaskWorkerConfig, HeldGuestSystemTaskWorkerConfig,
+};
 
 /// Design ceiling for the complete operator JSON, before deserialization.
 pub const MAX_TASK_WORKER_CONFIG_BYTES: usize = 8192;

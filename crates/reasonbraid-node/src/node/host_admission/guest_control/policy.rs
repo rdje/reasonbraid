@@ -5,6 +5,9 @@ use std::time::Duration;
 use super::super::control::relative_path;
 use crate::HostBudgetLimits;
 
+mod system;
+pub use system::HostGuestSystemCallPolicy;
+
 /// Immutable policy for one fixed synthetic provider call from a guest broker.
 /// The profile selects protected operator configuration, never guest selectors.
 /// Cloning this data creates no hold, dispatch, credential or execution permit.

@@ -181,7 +181,9 @@ pub use guest_adapter::{
 };
 #[cfg(unix)]
 pub use guest_adapter::{
-    GuestContextTaskWorkerConfig, GuestTaskWorkerConfig, HeldGuestContextTaskWorkerConfig,
+    GuestContextTaskWorkerConfig, GuestSystemContextTaskWorkerConfig, GuestSystemTaskWorkerConfig,
+    GuestTaskWorkerConfig, HeldGuestContextTaskWorkerConfig,
+    HeldGuestSystemContextTaskWorkerConfig, HeldGuestSystemTaskWorkerConfig,
     HeldGuestTaskWorkerConfig, MAX_TASK_WORKER_CONFIG_BYTES,
 };
 #[cfg(unix)]
@@ -222,6 +224,6 @@ pub use node::{
     GuestSerialSourcePhase, GuestSerialSourceRun, GuestSourceCall, GuestSourceCallCustody,
     GuestSourceCallPhase, GuestSourceLaunchError, GuestTaskControlCreateError, GuestTurnControl,
     GuestTurnUncertainty, GuestWorkerPrepareError, GuestWorkerSources, HostGuestCallPolicy,
-    HostGuestConfig, HostGuestPreparationConfig, HostGuestProcessError, HostGuestWorker,
-    PreparedGuestSourceFixture, PreparedHostGuest, StoppedHostGuest,
+    HostGuestConfig, HostGuestPreparationConfig, HostGuestProcessError, HostGuestSystemCallPolicy,
+    HostGuestWorker, PreparedGuestSourceFixture, PreparedHostGuest, StoppedHostGuest,
 };

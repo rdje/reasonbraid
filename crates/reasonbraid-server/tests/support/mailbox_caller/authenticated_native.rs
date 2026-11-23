@@ -11,7 +11,7 @@ use reasonbraid_adapter::{
 };
 use reasonbraid_core::{
     fixture::Fixture, AuthorityGrant, BudgetDimensions, GrantAction, GrantStatus, GrantSubject,
-    MailboxCommandId, MailboxOutcome, RiskClass, TargetSelector,
+    MailboxCommandId, MailboxOutcome, TargetSelector,
 };
 use reasonbraid_node::{LocalBudget, MailboxWorkerConfig, MailboxWorkerProgress, Node, Worker};
 use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt, PermissionsExt};
@@ -172,31 +172,92 @@ async fn grant_and_policy(
     owner: &str,
     role: &str,
 ) {
-    // Explicit synthetic authority fixture, not qualification of an issuer.
+    // Explicit synthetic preexisting enrollment parent only. Public operator/
+    // human grant issuance below cannot widen a normal default boundary.
     let boundary: String = sqlx::query_scalar("UPDATE enrollment_boundaries SET permitted_actions=CASE WHEN permitted_actions @> jsonb_build_array('message_handle') THEN permitted_actions ELSE permitted_actions || jsonb_build_array('message_handle') END WHERE tenant_id=$1 AND status='active' RETURNING boundary_id")
         .bind(tenant).fetch_one(pool).await.unwrap();
     let now = Utc::now();
-    let grant = AuthorityGrant {
-        grant_id: format!("authenticated-native-{role}"),
-        boundary_id: boundary,
-        tenant_id: tenant.parse().unwrap(),
-        issuer: owner.parse().unwrap(),
-        subject: GrantSubject::Role(role.parse().unwrap()),
-        actions: vec![GrantAction::MessageHandle],
-        selector: TargetSelector::TenantWide,
-        risk_ceiling: RiskClass::Low,
-        spend_limits: None,
-        auto_bounds: None,
-        decision_rule_constraints: None,
-        conditions: None,
-        delegable: false,
-        valid_from: now,
+    use reasonbraid_server::site_authority as site;
+    let reason = site::Reason::new("explicit Native mailbox issuer capability").unwrap();
+    let scope = site::Scope {
+        actions: vec![site::Action::MailboxHandleGrantIssue],
+        valid_from: now - TimeDelta::minutes(1),
         expires_at: now + TimeDelta::minutes(20),
-        status: GrantStatus::Active,
     };
-    reasonbraid_server::create_grant(pool, &grant)
+    let root = site::issue_boundary(pool, &scope, &reason).await.unwrap();
+    let cap = site::issue_grant(
+        pool,
+        root.result["boundary_id"].as_str().unwrap(),
+        &GrantSubject::Human(owner.parse().unwrap()),
+        &scope,
+        &reason,
+    )
+    .await
+    .unwrap();
+    assert_eq!(cap.result["boundary_id"], root.result["boundary_id"]);
+    let request = json!({"tenant_id":tenant,"recipient_role":role,
+        "request_id":reasonbraid_core::EventId::new(),
+        "requested_expires_at":(now+TimeDelta::minutes(15)).to_rfc3339_opts(chrono::SecondsFormat::Micros,true),
+        "reason":"explicit Native mailbox Handle request"});
+    let endpoint = format!("{}/v1/admin/mailbox/handle-grants", server.base_url());
+    let response = client
+        .post(&endpoint)
+        .header(PRINCIPAL_HEADER, owner)
+        .json(&request)
+        .send()
         .await
         .unwrap();
+    let status = response.status();
+    let admission = response
+        .headers()
+        .get("x-reasonbraid-authorization")
+        .map(|value| value.to_str().unwrap().to_owned());
+    let audit = response
+        .headers()
+        .get("x-reasonbraid-site-audit")
+        .map(|value| value.to_str().unwrap().to_owned());
+    let issued: Value = response.json().await.unwrap();
+    assert_eq!(status, 201, "actual public Handle issuance: {issued}");
+    assert_eq!(issued["outcome"], "issued");
+    let grant: AuthorityGrant = serde_json::from_value(issued["grant"].clone()).unwrap();
+    assert_eq!(grant.boundary_id, boundary);
+    assert_eq!(grant.tenant_id.to_string(), tenant);
+    assert_eq!(grant.issuer.to_string(), owner);
+    assert_eq!(grant.subject, GrantSubject::Role(role.parse().unwrap()));
+    assert_eq!(grant.actions, vec![GrantAction::MessageHandle]);
+    assert_eq!(grant.selector, TargetSelector::TenantWide);
+    assert_eq!(grant.status, GrantStatus::Active);
+    assert!(!grant.delegable);
+    assert_eq!(
+        grant.expires_at,
+        request["requested_expires_at"]
+            .as_str()
+            .unwrap()
+            .parse::<chrono::DateTime<Utc>>()
+            .unwrap()
+    );
+    let committed: bool = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM authority_grants g JOIN administrative_effects e ON e.tenant_id=g.tenant_id AND e.record_id=$3 JOIN site_audit s ON s.audit_id=$4 WHERE g.tenant_id=$1 AND g.grant_id=$2 AND g.valid_from=e.effected_at AND g.valid_from=s.decided_at AND e.outcome->>'kind'='applied' AND s.outcome='applied')")
+        .bind(tenant).bind(&grant.grant_id).bind(admission.unwrap()).bind(audit.unwrap())
+        .fetch_one(pool).await.unwrap();
+    assert!(
+        committed,
+        "public receipts name the committed grant/effect/root audit"
+    );
+    let response = client
+        .post(&endpoint)
+        .header(PRINCIPAL_HEADER, owner)
+        .json(&request)
+        .send()
+        .await
+        .unwrap();
+    let status = response.status();
+    let existing: Value = response.json().await.unwrap();
+    assert_eq!(status, 200, "actual public grant replay: {existing}");
+    assert_eq!(existing["outcome"], "existing");
+    assert_eq!(
+        existing["grant"], issued["grant"],
+        "same grant and finite window"
+    );
     let response = client.post(format!("{}/v1/admin/mailbox/policies", server.base_url()))
         .header(PRINCIPAL_HEADER, owner)
         .json(&json!({"tenant_id":tenant,"recipient_role":role,"expected_version":null,

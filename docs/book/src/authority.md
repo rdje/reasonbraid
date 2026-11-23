@@ -90,7 +90,7 @@ Handling and sending are separate actions:
 
 - `["message_send"]` permits no mailbox handling.
 - `["message_handle"]` grants no sending authority.
-- `["message_handle", "message_send"]` supplies only the action part of future
+- `["message_handle", "message_send"]` supplies only the action part of mailbox
   admission. Source/binding, live lease, protected recipient policy, finite
   central/local allocations and original execution custody still need checks.
 
@@ -101,7 +101,7 @@ explicit legitimate provisioning under
 a boundary that already permits it. No stored or new default boundary is widened
 by recognizing this action. Explicit additional grants and finite-policy
 configuration are available through the public requests below; protected local
-opt-in and authenticated execution remain separate work.
+opt-in and authenticated execution retain their independent gates.
 
 Its prepared administrative effect names the exact recipient role:
 
@@ -118,14 +118,18 @@ retaining every existing operation. An effect separately records `applied`,
 `no_op` or `refused`; naming this operation installs no policy or grant.
 
 Provisioning must keep the existing boundary intact. Tenant administration cannot
-widen it, and standalone grant writers do not authenticate an issuer. Explicit
-operator grant issuance and the public workflow remain separate implementation
-work. Protected recipient opt-in remains independent.
+widen it, and standalone grant writers do not authenticate an issuer. The
+[public additional Handle request](authority.md#public-additional-handle-grant-request)
+uses current tenant administration and a site capability issued through the
+protected operator APIs under a preexisting permitted parent. It does not implement a new
+enrollment act or widen the default enrollment ceiling. Protected recipient
+opt-in remains independent.
 
 Focused pure controls cover the shared boundary rule, production evaluator and
-actual default boundary constructor. They do not establish a live handling
-endpoint or runtime policy. Authenticated claims, allocation/ledger storage and
-automatic execution remain the [mailbox implementation work](messages.md).
+actual default boundary constructor. Those pure controls do not establish a live
+handling endpoint or runtime policy. The separate [mailbox integration](messages.md)
+describes authenticated claims, allocation/ledger storage and fixed-profile
+automatic execution with their actual qualification limits.
 
 ### Private finite mailbox policy configuration
 

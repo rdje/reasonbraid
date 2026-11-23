@@ -44093,9 +44093,13 @@ silently promoted.
               cut/budget guards; synthetic only, full qualification separate.
 
         - ID: `PEER-COLLAB.4.4.9.17`
-          Status: `pending`
+          Status: `done`
           Owner: repo-local engineering after R1544 normal COMMIT/full actual
             result/brief0/untracked/empty, under normal-entry qualification.
+          Result: R1545 supported protected operator/actual public Handle
+            issuance/replay composes with both shipped Native CLI controls:
+            two pass18.07s. Preexisting enrollment parent remains explicit
+            synthetic DATA; no default/G6/full deployment qualification.
           Goal: scope the next public operator setup control for enabling a
             mailbox worker. Current authenticated Native fixtures explicitly use
             SQL boundary widening and direct grant creation as synthetic authority;
@@ -44108,6 +44112,60 @@ silently promoted.
             real outcomes/book/normal commit. Do not silently widen a default
             boundary or replace required operator approval. Keep fixed synthetic
             provider and real-provider/context/connector/full qualification distinct.
+
+          - ID: `PEER-COLLAB.4.4.9.17.1`
+            Status: `done`
+            Owner: REASONBRAID-REPAIR-1545 after clean543e21da, R1544 normal27
+              gates0/171s/wrapper222.533s/full log/native0/actual Git/brief0/
+              untracked/empty consumed. Sole writer/all unfinished edits ours.
+            Result: actual2pass/18.07s/build1m39s/native0/outer0, full grant/
+              effect/site-audit committed receipts and exact finite grant replay;
+              original positive and report-loss/native once-accounting retained.
+              PG stopped/removed/path absent, no native jobs remain.
+            Goal: compose protected public site operator boundary/grant APIs and
+              actual public Handle-grant HTTP issuance with current Native CLI
+              setup, replacing only direct create_grant shortcut. Preserve the
+              existing explicitly synthetic enrollment-boundary fixture; fresh
+              default boundaries deliberately exclude Handle and are not widened
+              by product/API code. No new enrollment/issuer policy decision.
+            Scope: grant_and_policy helper creates finite specific site cap for
+              actual enrolled human via published operator APIs, requests finite
+              role Handle grant through production HTTP, checks committed receipt
+              identity/current exact grant and exact request replay, then existing
+              public finite-policy configuration. No fake grant/admission/result.
+              Existing actual positive and loss-recovery CLI controls qualify
+              composition; current library fixtures keep original runtime paths.
+            Owned doc defect: authority book's old introductory paragraph still
+              says additional operator/public issuance is unimplemented, while
+              later canonical sections and production routes implement it. Correct
+              narrowly to supported additional grants under a preexisting parent;
+              root-and-target enrollment/default-boundary provisioning remains
+              separate, no silent default authority expansion.
+            Acceptance: two exact CLI controls with real public issuance/finite
+              receipts/replay/native once-accounting, fresh8GiB/pressure1/j1/
+              thread1/original guard/full logs/native results/PG cleanup, focused
+              format/book/normal COMMIT/brief0/clean. Synthetic parent/provider,
+              trusted development header/operator fixture, no G6/live-LAN/full
+              deployment or new enrollment-ceiling-writer qualification.
+
+        - ID: `PEER-COLLAB.4.4.9.18`
+          Status: `pending`
+          Owner: repo-local engineering after R1545 normal COMMIT/full actual
+            result/brief0/untracked/empty, under parent9 old-journal/recovery work.
+          Goal: scope actual shipped CLI restart after a completely accepted and
+            retired known Native cycle, using its same original journal and the
+            documented fresh enrollment requirement. Read public enrollment/
+            identity replacement/reconcile/current journal/controller recovery
+            contracts and existing controls before deciding the bounded case.
+            Reopening history must not recreate execution custody or duplicate
+            provider/answer/charge; use a real subsequent signed Empty result,
+            normal teardown and public issuer/policy setup where applicable.
+          Acceptance: explicit bounded owner before code changes, actual selected
+            restart and original saved report/accounting/once identities, full
+            native/process/PG cleanup/focused check/book/normal commit. If normal
+            identity rules require a different supported path, follow it rather
+            than bypassing. No interrupted-inflight recovery, installed-old-binary,
+            crash, real-agent or full deployment claim from a completed-cycle case.
 
       - ID: `PEER-COLLAB.4.4.10`
         Status: `done` — REPAIR-1063; source candidate falsified, existing
@@ -48005,7 +48063,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.9.17` | `pending` | After R1544 normal COMMIT/brief0/clean, scope public operator authority/policy setup for the mailbox worker; current Native fixtures use explicit SQL/direct-grant synthetic authority. Read/reuse canonical existing setup first; no default grant widening. Deferred scopes remain separate. |
+| 1 | `PEER-COLLAB.4.4.9.18` | `pending` | After R1545 normal COMMIT/brief0/clean, scope actual shipped CLI restart from a fully accepted/retired known cycle and original journal through documented enrollment/identity/reconcile rules. No DATA-derived owner, duplicate provider/effect or interrupted-inflight/full claim. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -89600,3 +89658,18 @@ Then switch only HeldBytes to this owner, retain existing check/rewind/close/pub
 - [x] **ADDRESSED / FOCUSED CHECK** — Canonical cargo fmt --all -- --check0; actual shipped cargo build --release --locked -j1 -p reasonbraid-node --bin rb-node0/1m13s, current retry recheck0.18s. Final cargo test --release --locked -j1 -p reasonbraid-server --test node_channel -- --ignored --exact mailbox_caller::authenticated_native::cli::shipped_mailbox_cli_replays_committed_report_after_lost_response_once --nocapture --test-threads=1 has exit code0:1passed/0failed/0ignored/68filtered/8.96s/build53.53s. Complete known-o4c4j5f1 bank/native0/outer0/build-result/PG-result/full CLI log consumed. Fresh10.729645GiB/floor8/pressure1/j1/thread1/67samples/max62.322681%/no stop. Original owned PG run-7vh_jd6n stopped/removed/path absence independently verified; all three executed test-file hashes unchanged. Quiet host no longer required.
 - [x] **NO REGRESSION** — Original positive CLI passes in initial known-2z14iu7z two-case run (actual1pass/1new-log-oracle-failure/17.72s/build1m39s), with report observer None. New recovery actual witness verifies exactly two report operations equal to the original saved event/report, first actual answered/nonreplay and second actual answered/replay under newer carrier lease, original accepted epoch/time, same local saved report/usage/conservative wall hold, accepted retirement, exact reply/ACK/charge once. Complete command/report/answer/effective-accounting/message/sender-quota rows are unchanged across retry. Exact stored enrollment facts, one enrollment audit, one runtime/provider attempt and zero ordinary events pass after same process normal source-refusal teardown. Original positive/shared fixture body unchanged after its pass except loss-only measured status/oracle. Conversation effects body unchanged; only test-private sibling visibility added. git diff --exit-code -- crates/reasonbraid-node scripts .doctrine/source_reviews.toml Cargo.lock0; native handoff census0/no owned jobs.
 - [x] **LOCKSTEP** — Messages book records the exact controlled post-commit response503 boundary, full real-service/native success and no crash/physical-LAN/arbitrary-fault claim. LIVE_STATUS adds narrow automatic-reconciliation fact through book link only. Parent9.16 closes at two selected CLI scopes; next9.17 pending public operator setup scope only after normal COMMIT/full log/native result/brief0/untracked/empty. Current fixtures' SQL boundary/direct-grant authority remains explicitly synthetic; no default authority widening. GuestR1539/586 and workerR1537/110+53, all runtime/profile/bounds/SDK/pins unchanged. No generated Git output/full checkpoint/push; historical EOF,9.3/9.8/history and real-provider/context/connector work retain scopes.
+
+
+## Change record — PEER-COLLAB.4.4.9.17.1
+
+- Change record: 2026-11-23 | REASONBRAID-REPAIR-1545 | Compose public Handle issuance with the shipped Native mailbox CLI
+- Behavior: Both shipped Native CLI controls pass after published protected site operator APIs issue a finite specific human capability and the actual public Handle request creates/replays one committed finite grant. Normal public policy precedes actual known/recovery worker cycles; direct create_grant shortcut is removed, synthetic existing enrollment parent remains explicit.
+- Limits: Trusted development principal and disposable database operator with synthetic preexisting tenant boundary/provider. No new enrollment act/default-ceiling writer, G6/live-LAN/real provider/full deployment qualification.
+- Documentation: current
+
+- R1545 read Knowledge Map/canonical authority and site-operator/public additional-grant/policy requirements, actual default excluded Handle list, original protected operator and public grant controls and production grant template. Public grant inherits actual parent's risk/spend ceiling, issues only Handle/nondelegable/tenant-wide, with requested finite15-minute window inside20-minute site capability; current policy/runtime/call/root bounds unchanged. No product boundary widening: preserve only existing explicitly synthetic fixture SQL parent precondition. Owned stale introductory authority-book statement corrected to implemented additional request under preexisting permitted parent; full enrollment remains separate. Format0/full source diff reviewed. Guarded actual two CLI controls target/mailbox-cli-r1545/known-gcomedt0/native session71110, fresh11.603775GiB/floor8/pressure1/j1/thread1/original guard; require complete original results/PG cleanup before verdict and normal COMMIT before next unit.
+
+- [x] **ROOT CAUSE / SCOPE** — R1545 owns the authority-to-worker composition after clean543e21da/normal27 gates0/171s/wrapper222.533s/full log/native0/actual Git/brief0/untracked/empty. Existing public/protected issuer contracts already implement additional Handle mandates under an existing permitted enrollment parent; the Native helper bypassed that path with direct create_grant. Replace only that shortcut with public site operator capability APIs, real enrolled human HTTP Handle issuance/replay, committed grant/effect/root-audit receipts and exact finite grant/role/action/issuer checks. Preserve explicit synthetic preexisting enrollment-boundary fixture and protected local/public finite policy; no product default widening or new enrollment act. Correct the owned stale authority-book introductory unavailable-workflow/future-admission wording to actual supported additional grants and separate runtime qualification.
+- [x] **ADDRESSED / FOCUSED CHECK** — Canonical cargo fmt --all -- --check0 and cargo build --release --locked -j1 -p reasonbraid-node --bin rb-node0/1m12s. Exact cargo test --release --locked -j1 -p reasonbraid-server --test node_channel -- --ignored --exact mailbox_caller::authenticated_native::cli::shipped_mailbox_cli_enrolls_answers_retires_and_refuses_changed_settings mailbox_caller::authenticated_native::cli::shipped_mailbox_cli_replays_committed_report_after_lost_response_once --nocapture --test-threads=1 has exit code0:2passed/0failed/0ignored/67filtered/18.07s/build1m39s. Complete known-gcomedt0 bank/native0/outer0/build-result/PG-result consumed. Fresh11.603775GiB/floor8/pressure1/j1/thread1/191samples/max59.388606%/no stop. Public PG run-p3ic8ghi stopped/removed/path absence independently verified, three executed source hashes unchanged, actual native handoff census0/no project jobs. Quiet host released.
+- [x] **NO REGRESSION** — Actual protected APIs require the disposable database operator; finite specific root capability targets the real enrolled human. Public Handle issuer requires its current site capability plus tenant administration and permitted parent, returns201 with committed grant/effect/site-audit identities; exact request returns200/existing/same grant and finite expiry, no direct grant writer fallback. Returned mandate is current Role/tenant/issuer/Handle-only/tenant-wide/nondelegable/Active, inherits actual parent's risk/spend ceiling per published service and requests15min inside20min root scope; original policy15min/runtime/root/Call bounds unchanged. Both actual CLI known and post-commit503/newer-lease replay pass all prior full input/answer/current report/retirement/once reply-ACK-accounting/no duplicate VM/provider/no ordinary event/normal source-refusal teardown assertions. git diff --exit-code -- crates/reasonbraid-node scripts .doctrine/source_reviews.toml Cargo.lock0; runtime/source-grant/profile/SDK/pins unchanged.
+- [x] **LOCKSTEP** — Authority introduction now links implemented public additional grant path and independent opt-in/runtime gates; Messages book describes protected operator/public issue/receipt/replay composition and actual2/18.07s outcome. LIVE_STATUS keeps a book-linked narrow setup qualification fact, no individual task leaf. Parent9.17 closes only this supported composition under synthetic preexisting tenant parent; fresh default boundaries still exclude Handle, no G6/operator-CLI/new ceiling-writer/real-LAN/full claim. Next9.18 stays pending until current normal COMMIT/full log/native result/brief0/untracked/empty, then read actual completed-cycle restart identity/journal contracts before bounded ownership. All deferred scopes remain separate; no full checkpoint/push or generated Git output.

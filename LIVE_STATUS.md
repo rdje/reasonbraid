@@ -39,8 +39,10 @@ actual CLI entry. Accepted retirement, exact original input/answer and once-only
 accounting pass; changed held settings cause the existing normal fatal return.
 A selected post-commit failed-response control also proves automatic CLI
 reconciliation and original-report replay under a newer signed lease without
-repeating domain effects or provider work. The provider and authority are synthetic. This does not qualify real-agent LAN
-use, signal shutdown or full deployment. Scope and limits:
+repeating domain effects or provider work. Both controls also pass after supported
+protected-operator/public Handle-grant issuance and exact grant replay. The
+preexisting tenant boundary and provider remain synthetic. This does not qualify
+real-agent LAN use, signal shutdown or full deployment. Scope and limits:
 [mailbox CLI](docs/book/src/messages.md#select-mailbox-progress-in-the-node-cli).
 
 **Original mailbox Ready — focused file preparation:** actual original bounded

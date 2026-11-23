@@ -1983,6 +1983,25 @@ details in that wrapper. This simulates loss of a successful response after
 commit; it does not qualify process crash/restart, physical LAN faults or
 arbitrary transport failures.
 
+The Native setup now uses the supported issuance composition before starting
+its worker: the deployment-operator APIs issue a finite
+`mailbox_handle_grant_issue` site capability to the enrolled human, then that
+human uses the [public additional Handle request](authority.md#public-additional-handle-grant-request).
+The control checks the exact role/issuer/tenant/action, finite window,
+nondelegability and committed grant/effect/site-audit receipts. Repeating the
+same request must return the same existing grant without changing its window.
+The finite mailbox policy still uses its normal public configuration route.
+Both actual positive and recovery CLI controls pass with this setup: two tests
+in 18.07 seconds after the release build, with full results and native/PG cleanup
+consumed.
+
+This composition still starts with an explicitly synthetic, preexisting tenant
+enrollment boundary that permits Handle. It does not provision that boundary
+through a new enrollment act. Fresh default boundaries exclude Handle, and
+neither tenant administration nor the additional-grant request widens them.
+The test uses the disposable database operator and trusted development identity;
+it does not qualify production identity authentication or the `rb-site` CLI.
+
 ### Retire a completed durable controller cycle
 
 After the actual original host's first report is recorded, its root cleanup has

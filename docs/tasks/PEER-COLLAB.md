@@ -29457,12 +29457,30 @@ silently promoted.
                 type/schema/first-byte-cut/partial/error/retention controls;
                 no fixture type widening or caller body/FD/cut substitution.
             - ID: `PEER-COLLAB.4.3.4.2.4.2`
-              Status: `pending`
+              Status: `active`
               Goal: exact original system parent/exchange/VM and fixed Task broker,
                 received execution grant and each slot's response/consumed data,
                 retained startup/pending child/reader joins and observation.
               Acceptance: focused actual original control/native source/VM
                 coordination and cleanup/refusal controls, no external call.
+              Children: exact original system parent/exchange1; original granted
+                VM execution/fixed Task broker2. Commit each coherent unit first.
+              - ID: `PEER-COLLAB.4.3.4.2.4.2.1`
+                Status: `done` — R1580 original system parent/exchange; focused16 actors pass
+                Owner: REASONBRAID-REPAIR-1580 after R1579 normal27 gates0/full log/native0/brief0/exact empty.
+                Goal: exact system parent/exchange from actual startup/input/Event,
+                  once received execution and current original Call/slot/notice/
+                  source-consumed ordering, response/delivery association and
+                  successful retirement; retain owners through reader cleanup.
+                Acceptance: focused actual native control/pipe/source/FIFO
+                  ordering/refusal/once/cut/error/retention and fixture closure.
+              - ID: `PEER-COLLAB.4.3.4.2.4.2.2`
+                Status: `pending`
+                Goal: original granted system VM/broker execution and fixed Task
+                  entrypoint, retained pending child/source scopes, actual joins
+                  and bounded original post-cleanup answer/observation DATA.
+                Acceptance: focused actual source/controller/stdio execution
+                  coordination and refusal/cleanup controls, no external call.
             - ID: `PEER-COLLAB.4.3.4.2.4.3`
               Status: `pending`
               Goal: original Rust system source selection/preparation and Node
@@ -48906,7 +48924,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4.2.4.2` | `pending` | R1579 original system reply/FIFO delivery focused17 actors pass; next exact system parent/exchange/VM/fixed Task broker. P3 prose5 deferred. |
+| 1 | `PEER-COLLAB.4.3.4.2.4.2.2` | `pending` | R1580 original system parent/exchange focused16 actors pass; next granted VM/fixed Task broker. P3 prose5 deferred. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -91272,3 +91290,21 @@ Then switch only HeldBytes to this owner, retain existing check/rewind/close/pub
 - Documentation: current
 
 - Final source namespace check exits0/7.082514s at unchanged imported110/53. Canonical book exits0/127.252620s/833 records/full log consumed. Complete staged authored source/test/review/book/tracking diff reviewed. Prior explicit combined index check exits0/28.292286s (whitespace/index equality/complete-index artifact); stage only this consumed-outcome line next and run the final complete-index check before normal COMMIT. Normal hooks refresh final derived views; full log/native0/brief0/untracked/exact empty still precede child2.
+
+## Work preparation — PEER-COLLAB.4.3.4.2.4.2.1
+
+- R1580 starts after R1579 normal27 gates0/353s/wrapper475.576747s/full log/native0/actualaf215166d7aa23f6db2ac4295e642d2bafadc986, fresh system staging/reply/export controls6.19s/15.00s/10.42s, brief0/untracked/exact empty consumed. Sole writer/no remaining job. Read complete actual SerialGuestParent/GuestCallExchange/publication/serial DATA contracts and current system Call/export/reply/FIFO/cleanup owners; prior book/current roadmap read. Keep exact fixture types closed and preserve the shared strict serial protocol3 labels without turning them into Node authority. Own actual system parent/exchange/metadata publication/retirement as one coherent unit; VM/execution/fixed Task entrypoint follows sibling2 before Rust Node/SDK/CLI selection.
+
+- R1580 initial focused bank exits1/8.401175s (1test/16 native actors,7.076s); fifteen pass. Publication-repeat refuses the second send, then outer finish_flow raises actual retained reader Refused('live original data-control owner required'). Exact stack identifies the new SystemBrokerCall.publish failure path calling close_channel while SystemSerialParent's typed reader remains active; FixedDataControl.recv then checks a deliberately stopped owner. Own this new publisher defect here: reproduce with actual original call publication then its repeat under the live system parent, yielding one sent frame plus an unintended reader cleanup failure. Stop original work through its exact cancellation Event instead; retain channel/root/reader custody for owning finish_flow to join before finishing. Preserve original stop failures, no execution/publication retry or deadline renewal, and leave old fixture publisher unchanged.
+
+## Change record — PEER-COLLAB.4.3.4.2.4.2.1
+
+- Change record: 2026-11-23 | REASONBRAID-REPAIR-1580 | Bind original system parent grants and call exchanges through successful delivery retirement
+- Behavior: Add exact SystemSerialParent/SystemCallExchange, reusing strict serial3 DATA and original ControlReader/SerialStartup custody without widening fixture physical types. Parent binds actual startup/control/Event/cut/capacity/system inputs, consumes one actually received execution frame, and arms only its current original system Call before publication. Exchange creates that next actual Call/slot, publishes original offer once, exports original seven sources and receives exact original reply or matched non-success notice, retaining actual owners/first causes through stop/join/local cleanup. Call adds source-checked once publication and scope/sequence-only notice comparison. A source-consumed frame remains DATA until exact same live exchange/call/export/reply/full FIFO delivery and original received labels satisfy successful retirement; retain prior actual owners before advancing original capacity. No time/cancellation/capacity reset or next Node allowance. Publication failure cancels exact original Event and preserves the live reader/channel for owning joined finish.
+- [x] **ROOT CAUSE / FEATURE PREREQUISITE** — python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --fresh --run test_harness_system_exchange.py has exit code 0: final1test/16 actual native actors7.212s/wrapper8.547463s/full log/native0 consumed. Existing SerialGuestParent/GuestCallExchange requires exact fixture types; a separate system composition binds new original physical inputs without broadening them. Initial15 actors pass, publication-repeat fails at outer finish_flow after the new publisher closes active typed control, causing actual retained reader Refused('live original data-control owner required'). Exact stack identifies recv/check after close_channel. Fix only new publisher to cancel its original Event, retaining live reader/root until owning flow joins then finishes. Final repeat sends exactly one offer, cancels work, keeps channel.check valid and adds no reader error. Original first/stop causes preserved; fixture publisher unchanged.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --fresh --run test_harness_system_exchange.py has exit code 0: final16 actors7.212s. Actual imported startup/completed Task/original parent/control pipe receives complete/fragmented original execution and takes once; actual original Call publication/source7 export/typed reply/FIFO bytes permit one same-owner successful retirement. Early source-consumed DATA retains current ordinal until full delivery; retirement retains exact exchange/received labels and imported capacity then exhausts without reset. Foreign/premature exchange, old fixture type, bad/duplicate grant/take, early/wrong/duplicate source data, premature retirement and repeat publication refuse. Original refused/unknown notices remain retained, cancel work without retry or close/release claims. Simulated export failure and export plus original bridge-stop cause retain exact originals/group; actual parent reader joins and original Call/input/root handles remain held until explicit cleanup.
+- [x] **NO REGRESSION** — python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --fresh --run test_harness_system_exchange.py has exit code 0: final16 actors, unchanged original serial wire/native startup/reader/FIFO/system export/reply code exercised; fixture exchange rejects new system types before consumption. Runtime/images/reply peers and injected export/stop failures are controlled; key opens/provider calls/VM starts0. No actual provider/system trust/billing or Node grant is inferred from peer labels/local retirement. Exact index/introducing-R1579 source comparison exits0/3.008842s: both imported maps byte-identical110/1038372 and53/395849, namespace adds only scripts/harness_system_exchange.py and scripts/harness_system_serial_parent.py, removes0. Guest597/R1571 and current fixed producer/native ABI/loader/images/caps/fixture implementations unchanged; advance namespace-only review markersR1580.
+- Limits: Focused parent/exchange library only. Original granted VM/execution/fixed system Task broker sibling2, Rust original source/Node3 and SDK/Worker/CLI3/4 selection4 remain pending; current Worker selects no system modules. Original source/Node admission/both budgets/current cut/unknown/report/joins remain mandatory. Received DATA, same-owner reply/full write/local retirement provide no original Node/source-child/guest consumption/paid authority, cleanup/usage/unused/refund/next-call proof. Actual authorized operator/provider cases4.3.4.4/5, broader6 and historical/runtime/LAN/publication holds remain separate; rule24 deferrals stay deferred. Normal COMMIT/full log/native0/brief0/untracked/exact empty before sibling2.
+- Documentation: current
+
+- Namespace source check exits0/3.221684s at unchanged imported110/53 and R1580 markers. Canonical book exits0/53.067366s/834 records/full log consumed. Full staged authored source/test/review/book/tracking diff reviewed, including exact system physical bindings and final cancellation-only publisher. Stage this outcome and run complete-index artifact/whitespace/worktree-index equality checks before normal COMMIT; normal hooks refresh final derived views. Full log/native0/brief0/untracked/exact empty still precede sibling2.

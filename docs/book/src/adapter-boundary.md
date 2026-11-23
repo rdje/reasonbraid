@@ -9587,6 +9587,71 @@ credential opens, provider requests and VM starts are zero. Current Workers do
 not select the system path. Exact system execution coordination, Node routing
 and SDK/CLI settings selection remain later work.
 
+### Original system parent and exchange
+
+`SystemSerialParent` claims the actual `SerialStartup` control reader and retains
+its original finite cutoff, slot capacity and cancellation Event. It accepts only
+`SystemBrokerInputs` from that same startup/control/cut and exact bound Event.
+Fixture parent/exchange physical types remain closed. Startup imports and complete
+Task input precede this reader; the owning flow retains startup through input and
+consumer cleanup, joins its actual reader, then finishes physical root custody.
+
+The parent arms execution against those exact input owners, receives one strict
+protocol3 `execute_guest` frame on its original control pipe, and allows that same
+input owner to consume it once. Copied frame labels and the local taken flag
+supply no Node or spending authority. The actual Node route must separately
+establish original source/admission and both budgets. Early, repeated, foreign or
+malformed input cancels original work without renewing its cutoff.
+
+Only after that consumed execution does `SystemCallExchange(inputs, parent)`
+construct one original call at the parent's next actual slot. There is no caller
+sequence, bridge FD, command, cutoff, result or permit argument. Construction
+publishes nothing; its owner returns before the original FIFO/call/source exchange
+starts. The consuming operation is:
+
+```python
+# Original execution owns inputs/parent/startup and has taken its received frame.
+exchange = SystemCallExchange(inputs, parent)
+received = exchange.receive_response()
+# A SystemCallReply is delivered using the exact FIFO writer described above.
+# A matching refused/unknown notice ends work without a retry or usage claim.
+```
+
+The exchange arms its exact current call before publishing its strict serial
+protocol3 offer, exports only that call's actual seven sources, then receives its
+original typed reply. Publication consumes once before source checks or I/O and
+retains the original cutoff through backpressure. Failure sets the actual parent
+cancellation Event; it leaves the live read/channel owner for the enclosing flow
+to join and finish. A repeated publication cannot stop that owner under its
+reader. Original publication and cancellation failures remain visible together.
+
+Refused/unknown notices are matched against the current actual call and retained
+on the exchange, including a notice racing a final source or reply guard. They
+cancel work and shut down the borrowed source bridge without physically releasing
+startup. Other errors retain original reply/call/input owners, stop local source
+I/O, cancel and join the actual parent reader, preserving cleanup failures with
+the original cause. Exchange close is explicit local cleanup; it grants no
+source-child/VM cleanup, refund, accounting settlement or automatic retry.
+
+Protocol3 `source_consumed` DATA may arrive early and stay held. It advances no
+slot. `parent.retire_success(exchange)` requires that exact live attempted
+exchange and original call, its completed original source export, its exact
+`SystemCallReply` and full `SystemResponseDelivery`, no notice/error, plus this
+reader's matching once-received source-consumed labels. It retains both actual
+prior owners before advancing to the next originally imported slot. It resets
+neither cancellation nor time and creates no new capacity or Node allowance.
+Actual per-call Node grants and budgets remain mandatory. Retain retired
+exchanges through joined execution cleanup before closing their local resources.
+
+One focused bank passes across16 fresh actual native startup/control/slot/source
+export/reply/FIFO actors. It covers complete and fragmented grants, foreign and
+premature exchange refusal, repeated grant/take/publication, early/foreign/
+duplicate source data, refused/unknown notices, full delivery before retirement,
+capacity exhaustion and original export plus shutdown causes. Runtime/image
+fixtures and reply peers are controlled; key opens, provider calls and VM starts
+are zero. This qualifies the local parent/exchange library. Actual VM coordination,
+fixed system Task broker and Node/SDK/CLI selection remain later work.
+
 ### Publish the original system call sources
 
 `SystemInputSender(call)` accepts only the actual staged `SystemBrokerCall` and

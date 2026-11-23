@@ -21,7 +21,8 @@ class SystemBrokerCall(_SystemOwner):
     __slots__ = ('_stack', '_lock', '_closed', '_inputs', '_sequence', '_cancel',
                  '_source_slot', '_reply_reader', '_staged', '_input_export_attempted',
                  '_input_export_published', '_response_attempted', '_response_cut',
-                 '_response_delivery_attempted', '_response_delivered', '_response_delivery')
+                 '_response_delivery_attempted', '_response_delivered', '_response_delivery',
+                 '_publication_attempted')
 
     def __init__(self, inputs, sequence):
         if hasattr(self, '_stack'):
@@ -30,7 +31,8 @@ class SystemBrokerCall(_SystemOwner):
                             ('_closed', False), ('_input_export_attempted', False),
                             ('_input_export_published', False), ('_response_attempted', False),
                             ('_response_cut', None), ('_response_delivery_attempted', False),
-                            ('_response_delivered', False), ('_response_delivery', None)):
+                            ('_response_delivered', False), ('_response_delivery', None),
+                            ('_publication_attempted', False)):
             object.__setattr__(self, name, value)
         try:
             if (type(inputs) is not SystemBrokerInputs or type(sequence) is not int
@@ -121,6 +123,60 @@ class SystemBrokerCall(_SystemOwner):
         """Receive once from this original slot; no caller bytes/FD/cut/result."""
         from harness_system_broker_response import receive_response
         return receive_response(self)
+
+    def parse_notice(self, payload):
+        """Compare closed serial labels, also after closure; no lifecycle grant."""
+        from harness_serial_control import parse_notice
+        notice = parse_notice(payload)
+        if (notice.scope_id != self._inputs.offer.guest.scope_id
+                or notice.sequence != self._sequence):
+            raise store.Refused('original system Call notice labels required')
+        return notice
+
+    def publish(self):
+        """Publish original call DATA once; never a Node or spending permit."""
+        import selectors
+        import time
+        from harness_worker_control import (check_channel, write_channel_fd,
+                                            MAX_WAIT_SECONDS)
+        channel = self._inputs._control_channel
+        try:
+            with self._lock:
+                prior = self._publication_attempted
+                object.__setattr__(self, '_publication_attempted', True)
+                if prior:
+                    raise store.Refused('one original system Call publication required')
+                cut = min(self._inputs._deadline, time.monotonic()+MAX_WAIT_SECONDS)
+
+                def check():
+                    self.check_preparation()
+                    check_channel(channel)
+                    guard(cut, self._cancel)
+
+                check()
+                data = self.offer_frame()
+                with selectors.DefaultSelector() as selector:
+                    selector.register(write_channel_fd(channel), selectors.EVENT_WRITE)
+                    while data:
+                        check()
+                        if not selector.select(min(max(0, cut-time.monotonic()), .05)):
+                            continue
+                        check()
+                        try:
+                            count = channel.send(data)
+                        except (BlockingIOError, InterruptedError):
+                            continue
+                        if not 0 < count <= len(data):
+                            raise store.Refused('original system publication made no bounded progress')
+                        data = data[count:]
+                check()
+        except BaseException as error:
+            # The actual parent may still be reading this typed control owner.
+            # Its flow joins that reader before finishing physical channel
+            # custody. Cancel work here; never stop the live read owner.
+            _cleanup_error(error, self._cancel.set,
+                           'system Call publication and cancellation failed')
+            raise
 
     @property
     def response_delivery(self):

@@ -1557,12 +1557,42 @@ Worker refusal with retained original custody, rather than a fabricated report.
 The owning worker shutdown cancels and joins its heartbeat and drains its actual
 execution registry.
 
+After `context worker ready`, explicit context mode handles interrupt (Ctrl-C /
+SIGINT) and termination (SIGTERM) as stop requests. Both handlers are registered
+before work polling starts. Shutdown stops observing the current poll, keeps the
+actual Worker and original registry alive, cancels and joins its heartbeat, then
+waits for the registry's actual owning joins before returning. A signal is stop
+intent, not evidence that a producer stopped or a hold may be released. Prepared
+or uncertain work stays in the same journal with conservative accounting; resume
+does not grant another execution. Signal-registration failures also pass through
+that cleanup path.
+
+This change is scoped to context mode. Ordinary legacy Task/mailbox/adapter signal
+cleanup is an owned P1 under `PEER-COLLAB.4.5.6`; its old default behavior is not
+qualified by the context repair. The original context CLI baseline exited from
+SIGINT while idle. The repaired real-service control now passes idle INT/TERM
+with exit0 and confirms the old idle fake INT behavior. During a held original
+successful context capture, interrupt keeps the CLI alive until capture is
+released, then consumes its actual join and returns0; the attempt remains
+prepared with no Dispatch, terminal or fabricated result.
+
+A combined Native CLI control also passes fresh enrollment/contribution,
+interrupt shutdown, then explicit resume/revision and termination shutdown. It
+reuses the same certificate, key and journal, performs only one enrollment, and
+lands both actual service results with two completed attempts/original terminals.
+The resumed revision targets the challenge of the first CLI result. Native input
+preserves the role's visible words while excluding another participant's blind
+text. TLS fixture requests and actual fixture threads are consumed. These checks
+do not establish interrupt behavior at every point inside an active VM; broader
+context compatibility/fault qualification remains `PEER-COLLAB.4.5.4.2`.
+
 Five argument/configuration controls and eight existing task CLI controls pass.
 The selected real-service shipped-CLI control also passes fresh signed9 declaration
 matching, missing-inspection refusal before Dispatch, source changes during
 startup waits and resume of the issued identity after restoring original settings.
-It starts no VM or provider. The separate selected Native Worker control below
-passes contribution/revision input and durable terminal delivery. Broader feature
+That startup/source-wait control starts no VM or provider. The combined Native
+CLI reentry control above and the separate library Worker control below pass
+contribution/revision input and durable terminal delivery. Broader feature
 completion, live providers and autonomous LAN coordination remain separate
 qualification work. The existing version-1 CLI
 forms below retain their original contracts.
@@ -2442,9 +2472,10 @@ python3 -B scripts/project_env.py cargo test --release --locked -j1 \
 
 Use the owned PostgreSQL setup linked above and the explicitly qualified local
 task artifacts. These are two selected synthetic cases through the library
-Worker; they do not establish a combined Native CLI startup run, broader
-compatibility/fault qualification, live-provider behavior or autonomous LAN
-coordination. Feature-completion verification remains `PEER-COLLAB.4.5.4`.
+Worker. The combined Native CLI fresh/resume and signal controls have their
+separate result above. Broader compatibility/fault qualification, live-provider
+behavior and autonomous LAN coordination remain separately owned.
+Feature-completion verification remains `PEER-COLLAB.4.5.4.2`.
 
 ### Original command binding for task preparation
 

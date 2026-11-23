@@ -101,7 +101,10 @@ control, including missing-inspection refusal before Dispatch. Selected actual
 Native Worker contribution/revision now pass exact original input/guest/source
 agreement, blind/foreign withholding, one completed attempt/terminal and visible
 service result, conservative local settlement and consumed original joins.
-Broader feature completion and combined Native CLI startup qualification remain pending.
+Combined Native CLI fresh contribution and same-identity/journal resumed revision
+now pass, along with context INT/TERM shutdown and held-capture owning-join
+retention. Ordinary-mode signal cleanup remains an owned P1;
+broader context feature completion remains pending.
 Closed Python context DATA validation and exact original pipe/private-file
 transport controls pass; serialized context supplies no execution authority.
 This does not qualify autonomous LAN or live-provider coordination. See the

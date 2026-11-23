@@ -588,12 +588,12 @@ async fn main() -> Result<(), Error> {
     match mode {
         SelectedMode::Fake(adapter) => {
             let worker = Worker::new(node.clone(), adapter, local, poll);
-            run_worker(node, worker, heartbeat).await
+            run_worker(node, worker, heartbeat, false).await
         }
         #[cfg(unix)]
         SelectedMode::Mailbox { adapter, settings } => {
             let worker = Worker::new_mailbox(node.clone(), adapter, local, poll, *settings);
-            run_worker(node, worker, heartbeat).await
+            run_worker(node, worker, heartbeat, false).await
         }
         #[cfg(unix)]
         SelectedMode::Task {
@@ -606,7 +606,7 @@ async fn main() -> Result<(), Error> {
                 std::sync::Arc::new(local),
                 poll,
             )?;
-            run_worker(node, worker, heartbeat).await
+            run_worker(node, worker, heartbeat, false).await
         }
         #[cfg(unix)]
         SelectedMode::ContextTask { settings } => {
@@ -619,15 +619,37 @@ async fn main() -> Result<(), Error> {
                 std::sync::Arc::new(local),
                 poll,
             )?;
-            run_worker(node, worker, heartbeat).await
+            run_worker(node, worker, heartbeat, true).await
         }
     }
+}
+
+// Fixed operator signals only; this is stop intent, never cleanup proof.
+async fn context_shutdown_signal() -> std::io::Result<()> {
+    #[cfg(unix)]
+    {
+        use tokio::signal::unix::{signal, SignalKind};
+        let mut interrupt = signal(SignalKind::interrupt())?;
+        let mut terminate = signal(SignalKind::terminate())?;
+        eprintln!("rb-node: context worker ready; interrupt or terminate to drain");
+        tokio::select! {
+            signal = interrupt.recv() => signal,
+            signal = terminate.recv() => signal,
+        }
+        .ok_or_else(|| std::io::Error::other("context shutdown signal source closed"))
+    }
+    #[cfg(not(unix))]
+    Err(std::io::Error::new(
+        std::io::ErrorKind::Unsupported,
+        "context shutdown signals require Unix",
+    ))
 }
 
 async fn run_worker<A: Adapter>(
     node: Node,
     worker: Worker<A>,
     heartbeat: Duration,
+    graceful_context_shutdown: bool,
 ) -> Result<(), Error> {
     // The lease heartbeat (`.1.2.2`): keep the server-side lease alive while the
     // process runs. A refused heartbeat (fenced by a newer handshake, or expired)
@@ -643,12 +665,30 @@ async fn run_worker<A: Adapter>(
         }
     });
 
-    let result = work_loop(&node, &worker).await;
+    // Poll fixed signal registration before context work can create a job.
+    // The canceled observation borrows Worker; its actual registry stays here.
+    // Disabled for legacy modes, preserving their existing signal behavior.
+    let result: Result<(), Error> = tokio::select! {
+        biased;
+        signal = context_shutdown_signal(), if graceful_context_shutdown => {
+            match signal {
+                Ok(()) => {
+                    eprintln!("rb-node: context shutdown requested; draining original worker");
+                    Ok(())
+                }
+                Err(error) => Err(format!("rb-node: context shutdown signal failed: {error}").into()),
+            }
+        }
+        result = work_loop(&node, &worker) => result,
+    };
     heartbeat_job.abort();
     let _ = heartbeat_job.await;
     // Returning a fatal error must pass through the actual registry's owning
     // Drop joins. process::exit would bypass those joins and strand children.
     drop(worker);
+    if graceful_context_shutdown && result.is_ok() {
+        eprintln!("rb-node: context shutdown complete; original worker drained");
+    }
     result
 }
 

@@ -165,9 +165,13 @@ PINNED_TASK_CLI_MODE = "a0d3969bb46aae348ff30469ba2720d84a8314663d9de2dcf43a1acf
 PINNED_TASK_CLI_SELECT = "cb16bb278411745f1a1774081d9413103cfbc29c148fbb0312eda55f2f49762f"
 PINNED_TASK_CLI_SOURCE = "e5913ae8e5dabdd553b8df1c62ab5542a156693e103b2f55a98e26d91d59394f"
 PINNED_TASK_CLI_FACTS = "cd418899cafe4c737888950136b15be1fc5a42c7d8bd2fc84a947565950c36d6"
-PINNED_TASK_CLI_MAIN = "25fcc5b6b024ea26989cb73425256e63f3e0c16e4558e7ddea54f7f50871a446"
-PINNED_TASK_CLI_OWNER = "d4c689ba030306ef1c8781135df5b6541abe3372664dc49ff56a356a0070e2d2"
+PINNED_TASK_CLI_MAIN = "25efd3fad926d2d54269ba5a63a931f953f3cde0ca830e80841c3346140a07cf"
+PINNED_TASK_CLI_OWNER = "8cef03bb36fe830fa8da6584dbad5293e06016586e4ad4e26c0f3b2f8964be5a"
 PINNED_TASK_CLI_LOOP = "112c24f393b07f82a5ae7eb55bb7b7dfd640f6e7e002816dd52128f691c64c5a"
+# R1565: context-only fixed Unix INT/TERM registered before work polling;
+# common heartbeat abort/join and actual Worker Drop consume original custody.
+PINNED_TASK_CLI_SIGNAL = "1cee47d725d436fd16079ed1050e155bca376b0c93d99091842185867772e068"
+
 
 def production_sources():
     paths = subprocess.run(
@@ -257,6 +261,7 @@ def guest_scope_breaches(sources):
         (TASK_CLI, sources.get(TASK_CLI, ""), "fn enrollment_facts(", PINNED_TASK_CLI_FACTS, "CLI configured synthetic facts"),
         (TASK_CLI, sources.get(TASK_CLI, ""), "async fn main(", PINNED_TASK_CLI_MAIN, "CLI original Worker routing"),
         (TASK_CLI, sources.get(TASK_CLI, ""), "async fn run_worker", PINNED_TASK_CLI_OWNER, "CLI owning teardown"),
+        (TASK_CLI, sources.get(TASK_CLI, ""), "async fn context_shutdown_signal(", PINNED_TASK_CLI_SIGNAL, "CLI fixed context operator signals"),
         (TASK_CLI, sources.get(TASK_CLI, ""), "async fn work_loop", PINNED_TASK_CLI_LOOP, "CLI fatal return"),
     ):
         start = source.find(marker)
@@ -660,6 +665,10 @@ if SELF_TEST:
         ("context CLI claims inspection proof", TASK_CLI, '"requires_thread_inspect":true', '"inspection_verified":true'),
         ("context CLI skips pre-reconcile recovery source check", TASK_CLI, 'if args.guest_context_task_config.is_some()', 'if false'),
         ("context CLI changes actual Worker", TASK_CLI, 'Worker::<GuestTaskAdapter>::new_guest_context_task(', 'Worker::<GuestTaskAdapter>::new_guest_task('),
+        ("context CLI disables graceful original shutdown", TASK_CLI, 'run_worker(node, worker, heartbeat, true)', 'run_worker(node, worker, heartbeat, false)'),
+        ("context CLI loses signal registration priority", TASK_CLI, 'biased;', ''),
+        ("context CLI loses original heartbeat join", TASK_CLI, 'let _ = heartbeat_job.await;', 'drop(heartbeat_job);'),
+        ("context CLI loses termination handling", TASK_CLI, 'signal(SignalKind::terminate())?', 'signal(SignalKind::interrupt())?'),
     ):
         changed = dict(actual)
         changed[path] = changed[path].replace(old, new, 1)

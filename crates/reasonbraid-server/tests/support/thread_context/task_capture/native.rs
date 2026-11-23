@@ -478,3 +478,6 @@ async fn original_context_native_sdk_delivers_visible_contribution_and_revision(
 
 #[path = "context_native_worker_delivery.rs"]
 mod worker;
+
+#[path = "context_native_cli_reentry.rs"]
+mod cli;

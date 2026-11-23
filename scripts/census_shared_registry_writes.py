@@ -385,6 +385,45 @@ def module_write_map(source=None) -> dict[str, set[str]]:
     return out
 
 
+def guarded_caller_method(text: str, name: str) -> str | None:
+    """Extract this named async receiver method, not the free-handler parser."""
+    pattern = rf'\basync fn {re.escape(name)}\s*(?:<[^()]*?>)?\s*\('
+    for match in re.finditer(pattern, text):
+        opening = text.index('(', match.start())
+        end = RB.balanced(text, opening)
+        if not re.match(r'\(\s*&\s*self\b', text[opening:end]):
+            continue
+        brace = text.find('{', end)
+        if brace >= 0:
+            return text[match.start():RB.balanced(text, brace, '{', '}')]
+    return None
+
+
+def guarded_caller_modules(body: str, source=None) -> set[str]:
+    """Conservative module reach for the published guarded Node callback.
+
+    Receiver types are not inferred. This names a known integration dependency
+    only in the module-reach arm, never the precise walk or authorization census.
+    The actual target method and its imported transaction runner must exist.
+    """
+    methods = set(re.findall(r'\.\s*(with_mailbox_caller(?:_before)?)\s*\(', body))
+    if not methods:
+        return set()
+    caller = 'crate::node_channel::mailbox_caller::guarded'
+    text = _module_text(caller, source)
+    if text is None or not any(guarded_caller_method(text, method) for method in methods):
+        return set()
+    reached = {caller}
+    runner = guarded_caller_method(text, 'with_mailbox_caller_before')
+    imported = re.search(r'use\s+crate::authority::\{.*?transaction::\{[^}]*\btransact_with_error\b', text, re.S)
+    if runner and imported and 'transact_with_error' in RB.LOCAL_CALL.findall(runner):
+        transaction = 'crate::authority::transaction'
+        target = _module_text(transaction, source)
+        if target and RB.function_body(target, 'transact_with_error'):
+            reached.add(transaction)
+    return reached
+
+
 def modules_reached(text: str, handler: str, source=None) -> set[str]:
     """Every module the handler's call graph touches, however shallowly."""
     reached: set[str] = set()
@@ -402,6 +441,7 @@ def modules_reached(text: str, handler: str, source=None) -> set[str]:
         if fn_text is None:
             continue
         body = fn_text[len(RB.signature(fn_text)) :]
+        reached.update(guarded_caller_modules(body, source))
         locals_ = RB.local_functions(body_text)
         alias = _aliases(body_text)
         imported = _function_imports(body_text)

@@ -2021,6 +2021,13 @@ original source/cut/budget/once gate. Until that repair is implemented and
 verified, unattended process restart is unqualified. Interrupted-inflight recovery
 and real-agent LAN qualification also remain separate.
 
+The first repair slice adds an authenticated, read-only
+[startup-declaration comparison](node-channel.md#checking-an-existing-startup-declaration).
+It checks the sole current enrolled incarnation under the existing signed9
+caller guards. The bounded Node client rejects changed session or selection
+context. This supplies comparison data for the next explicit CLI resume path;
+it does not itself start a worker or close the restart defect.
+
 ### Retire a completed durable controller cycle
 
 After the actual original host's first report is recorded, its root cleanup has

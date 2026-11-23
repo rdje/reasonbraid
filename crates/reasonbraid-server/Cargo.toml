@@ -50,7 +50,7 @@ chrono = { version = "0.4", default-features = false, features = ["clock", "std"
 # $DATABASE_URL.
 clap = { version = "4", features = ["derive", "env"] }
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+serde_json = { version = "1", features = ["raw_value"] }
 # JSON Schema derived from wire types for the node channel and command/read
 # contracts (ADR-036). The version and both features are the ones the lockfile
 # already resolves; export recipes live in the protocol documentation.

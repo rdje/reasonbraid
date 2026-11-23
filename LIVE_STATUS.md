@@ -44,7 +44,11 @@ protected-operator/public Handle-grant issuance and exact grant replay. The
 preexisting tenant boundary and provider remain synthetic. This does not qualify
 real-agent LAN use, signal shutdown or full deployment. A selected reproduction
 now confirms an open P1 ordinary restart defect: CLI startup requires fresh
-enrollment, while the server correctly refuses an active enrolled identity.
+enrollment, while the server correctly refuses an active enrolled identity. The
+bounded authenticated declaration API now passes its focused real-session control
+and the original version-window control; the explicit CLI resume path and actual
+second-process restart remain pending. See the
+[startup comparison](docs/book/src/node-channel.md#checking-an-existing-startup-declaration).
 The first completed result remains intact; guarded resume repair is pending.
 Scope and limits:
 [mailbox CLI](docs/book/src/messages.md#select-mailbox-progress-in-the-node-cli).

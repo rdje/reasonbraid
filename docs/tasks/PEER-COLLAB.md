@@ -44202,7 +44202,7 @@ silently promoted.
               normal COMMIT/brief0/clean before next implementation or decision.
 
           - ID: `PEER-COLLAB.4.4.9.18.2`
-            Status: `pending`
+            Status: `active`
             Priority: P1 immediate next product repair, before unattended LAN
               or normal configured-worker restart qualification.
             Owner: repo-local engineering after R1546 normal COMMIT/full actual
@@ -44231,6 +44231,58 @@ silently promoted.
               missing declaration/unsupported peer/revoked or expired identity
               fail closed, original fresh CLI/task/version-window controls remain,
               focused checks/book/source reviews/normal commits per slice.
+
+            Decomposition after current contract review:1 bounded authenticated
+              own-declaration server/client API;2 explicit mailbox resume CLI
+              entry and actual same-journal restart proof. Existing handshake
+              extensions are unsigned/non-authoritative; do not use them as
+              trusted startup confirmation or alter frozen8 envelopes. Fresh
+              enrollment/active-node replacement behavior remains unchanged.
+            - ID: `PEER-COLLAB.4.4.9.18.2.1`
+              Status: `done` — R1547 bounded API/client and focused HTTP controls
+              Owner: REASONBRAID-REPAIR-1547 after clean9105fb02, R1546 normal27
+                gates0/168s/wrapper220.580s/full log/native0/actual Git/brief0/
+                untracked/empty consumed. Sole writer/all unfinished edits ours.
+              Goal: additive POST /v1/nodes/startup-declaration version1, using
+                actual signed9 lease/sole local role/complete tenant guards via
+                existing current-node callback. Compare provider/model/harness/
+                config with sole current actual same-node incarnation; bounded
+                request8KiB/declaration4KiB/response2KiB, one15s deadline, no
+                issuer-supplied Role/tenant, disclosure, update or execution grant.
+                Return matched boolean/current incarnation/actual carrier context
+                and SHA256 of exact raw supplied declaration JSON to bind reply
+                to client selection without exposing stored configuration.
+              Client: bounded strict Data constructor/raw JSON, actual single-lock
+                signed9 pair capture, configured origin/no proxy/no redirect,
+                bounded headers/body/timeout and final same-pair/context/digest
+                check. Returned confirmation is cloneable DATA, no continuing
+                admission/native owner/budget/source permission. No CLI default
+                change or resume qualification in this first API slice.
+              Scope: add small Node/server modules, explicit server raw_value
+                dependency feature (no implicit unification), typed tests/public
+                real enrollment and owned PG; source review before build as
+                required. Existing mailbox profiles/caps/SDK/pins unchanged.
+              Acceptance: actual matching/mismatch/current signed context and
+                negative/bounds/changed-pair controls plus original frozen8 window
+                control where affected; focused release/j1/thread1/6GiB guard,
+                full native/PG receipts/cleanup, book/source review/normal COMMIT/
+                brief0/clean. Defer broader matrices to feature completion.
+            - ID: `PEER-COLLAB.4.4.9.18.2.2`
+              Status: `pending`
+              Owner: repo-local engineering after API child1 normal commit/clean.
+              Goal: explicit --resume-mailbox REPO_PATH separate from existing
+                --mailbox-worker-config fresh-enrollment selection. Keep old
+                required-token/default/conflict behavior intact; new path holds
+                same protected finite settings and explicit fake script, loads
+                existing identity, reconciles/validates actual server declaration,
+                rechecks held source after waits before original Worker startup.
+                No automatic enrollment/revocation, declaration fabrication,
+                unsupported-peer fallback, default activation or DATA owner.
+              Acceptance: actual current same-journal completed-cycle restart,
+                real signed Empty and unchanged original report/receipt/effects/
+                identity/once provider/VM, meaningful negative guards/original
+                startup controls, book/source review/normal commit; only then
+                close confirmed P1 at its qualified scope.
           - ID: `PEER-COLLAB.4.4.9.18.3`
             Status: `pending`
             Priority: P2 after mailbox resume repair, before configured Task CLI
@@ -44242,6 +44294,54 @@ silently promoted.
               appropriate. Do not infer Task restart qualification from mailbox.
             Acceptance: own bounded actual Task proof/repair if confirmed, no
               default/profile/authority widening, focused checks/book/normal commit.
+
+          - ID: `PEER-COLLAB.4.4.9.19`
+            Status: `pending`
+            Priority: P2 deferred after product restart repairs, before fresh
+              registry unique-route count qualification; director24 applies.
+            Owner: repo-local engineering; R1547 raw startup-declaration census
+              prints two identical rows for one route registration. Source
+              registered_routes concatenates overlapping src glob queries;
+              candidate duplicate source membership must be reproduced through
+              the public census before attributing whole-population counts.
+            Acceptance: own focused raw-path/registration/unique-row reproduction,
+              fix deduplication if confirmed and re-adjudicate only affected
+              derived totals/baselines with meaningful negative control. No
+              feature/policy change or current product pivot. Current module-reach
+              classification applies to both raw rows, not a unique-route count.
+
+            - ID: `PEER-COLLAB.4.4.9.19.1`
+              Status: `pending`
+              Owner: repo-local engineering; duplicate raw rows under19 above.
+              Acceptance: reproduce/fix only overlapping membership with positive
+                and same-count-substitution controls, preserve source-only recipes.
+            - ID: `PEER-COLLAB.4.4.9.19.2`
+              Status: `pending`
+              Owner: repo-local engineering; separate constant-path omission in
+                census_route_documentation/product_routes and surface witnesses.
+              Evidence: R1547 public reader returns no routes for actual mailbox
+                transport source, whose PATH constant and .route(PATH, post(handle))
+                register /v1/nodes/mailbox. Actual endpoint is already documented
+                and previously qualified; this is a census scoping candidate.
+              Priority: P2 deferred after product restart/before complete router
+                population or fresh unique-total qualification under director24.
+              Acceptance: public source/normal-interface reproduction, bounded
+                constant-path resolution or explicit residual, meaningful unknown
+                constant negative, only affected witnesses/adjudication reviewed.
+              Current API delta/manual coverage is reviewed without treating the
+                literal15 witness as a complete production router count.
+
+          - ID: `PEER-COLLAB.4.4.9.20`
+            Status: `pending`
+            Priority: P2 deferred after product restart repairs, before fresh
+              method-sensitive route-census qualification; director24 applies.
+            Owner: repo-local engineering; R1547 identifies a source candidate
+              in the shared free-function reader: visibility pub(crate) puts a
+              parenthesis before the actual parameter list and can defeat its
+              self-receiver exclusion. No whole-corpus impact claimed. Current
+              bounded guarded-method reach uses its own correct receiver reader;
+              reproduce and repair the shared parser with focused controls only
+              when this deferred qualification boundary is activated.
 
       - ID: `PEER-COLLAB.4.4.10`
         Status: `done` — REPAIR-1063; source candidate falsified, existing
@@ -48139,7 +48239,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.9.18.2` | `pending` | R1546 confirms P1 ordinary mailbox restart defect (no-token exit2, fresh-token401 active identity) after retired Native cycle. After normal COMMIT/brief0/clean, implement explicit guarded existing-identity/declaration-matching resume without weakening fresh-default/current gates. |
+| 1 | `PEER-COLLAB.4.4.9.18.2.2` | `pending` | R1547 bounded API/client focused controls pass; explicit guarded --resume-mailbox path and real second-process restart follow only after normal commit/full result/brief0/clean. Confirmed P1 remains open. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -89764,3 +89864,22 @@ Then switch only HeldBytes to this owner, retain existing check/rewind/close/pub
 - [x] **ADDRESSED / FOCUSED CHECK** — Reproduction only: canonical cargo fmt --all -- --check0 and actual cargo build --release --locked -j1 -p reasonbraid-node --bin rb-node0/1m12s. Exact cargo test --release --locked -j1 -p reasonbraid-server --test node_channel -- --ignored --exact mailbox_caller::authenticated_native::cli::shipped_mailbox_cli_cannot_resume_active_identity_after_completed_cycle --nocapture --test-threads=1 has exit code0:1passed/0failed/0ignored/69filtered/9.20s/build1m42s. Full known-40q2xlit bank/native0/outer0/PG-result and both complete restart CLI logs consumed; this passing control proves the refusal defect, never successful restart. Fresh11.563431GiB/floor8/pressure1/j1/thread1/187samples/max62.551944%/no stop; owned PG run-kzsandni stopped/removed/path absent, executed source hashes unchanged before comment-only correction, handoff0/no jobs. Quiet host released.
 - [x] **NO REGRESSION** — First actual shipped CLI performs current public issuer/grant/policy setup, fresh enrollment/signed9/complete Native known answer/accepted retirement/normal owning exit, with all original full-body/routing/once local and central accounting/no ordinary event assertions. Restored identical settings and original coherent active certificate/key do not recover startup. No-token child exits2 before network; real fresh token200 then child exits1/401 already enrolled before identity/journal work. Original cert/key bytes, saved report/receipt/controller retirement and complete domain effects stay equal; original provider/runtime/enrolled/refused/node/cert/active-cert/incarnation counts are1/1/1/1/1/1/1/1, fresh token remains unused. No second provider/VM/answer/charge. Public guards remain correct individually, their startup composition is broken. git diff --exit-code -- crates/reasonbraid-node scripts .doctrine/source_reviews.toml Cargo.lock0; no runtime/source grant/profile/SDK/pin edit.
 - [x] **LOCKSTEP / DEFECT OWNERSHIP** — Messages book/LIVE_STATUS disclose confirmed ordinary restart block and no successful restart qualification. Immediate P1 corrective9.18.2 owns explicit existing-identity resume with authenticated actual declaration matching, preserving old fresh-default/opt-in/certificate/current authority/source/cut/once gates and no local DATA-derived owner; read actual protocol/current-incarnation contracts and decompose before source edits. Related Task fresh-enrollment source candidate9.18.3 stays P2 deferred until after mailbox repair, no Task runtime claim. Parent9.18 remains active and defect open; reproduce/track is not fix. Finish current normal COMMIT/full log/native result/brief0/untracked/empty before next repair. No new source reviews needed for server-test-only changes; all deferred scopes/full CI/push remain separate.
+
+## Change record — PEER-COLLAB.4.4.9.18.2.1
+
+- Change record: 2026-11-23 | REASONBRAID-REPAIR-1547 | Add bounded authenticated startup declaration checking
+- Behavior: Additive v1 endpoint and bounded Node client compare selected provider/model/harness/config against the sole current same-node incarnation under complete current signed9 caller guards. Product state stays unchanged; guard acquisition can establish its existing tenant coordination anchor. No CLI resume yet; P1 remains open for child2.
+- Limits: Selected real public-enrollment/session API and original version-window controls plus necessary commit-blocker repair only. No Native restart, real provider, full feature or LAN qualification.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — R1547 after clean9105fb02/R1546 normal27 gates0/full actual result/brief0/empty. Existing handshake extensions sit outside signed proof and carry no authority; preserve frozen8/ordinary9 envelopes and add a separate metadata endpoint under actual current-node/signed9 complete-guard callback. Derive actual tenant/Role and compare sole current same-node incarnation without stored config disclosure, enrollment/revocation, default activation, execution or budget permission. Original active-node duplicate refusal stays correct; P1 CLI restart remains open until child2.
+- [x] **ADDRESSED / FOCUSED CHECK** — Canonical cargo fmt --all -- --check0. Final cargo test --release --locked -j1 -p reasonbraid-server --test node_channel -- --exact startup_declaration::authenticated_declaration_checks_bound_selection_and_current_session the_channel_serves_one_version_back --nocapture --test-threads=1 has exit code0:2passed/0failed/0ignored/69filtered/0.93s/build3m49s. Full target/startup-declaration-r1547/api-l_a9svtt bank/native0/outer0/PG-result consumed; run-79sc0363 stopped/removed/path absent. Fresh12.192429GiB/floor6/pressure1/j1/thread1/231samples/max57.958603%/no stop; quiet host released, native handoff0. Initial api-k4lq4jwe misspelled API filter executes only original frozen8:1pass0.38s/build3m48/native0/PG run-j00gw3vr removed; never count it as API qualification.
+- [x] **NO REGRESSION** — Actual public human/Role/token issuance and Node enrollment persist one incarnation/enrollment. Signed9 client matches exact provider/model/harness/JSONB selection and mismatches changed config. No-token client, wrong token/node/epoch, unknown selectors, duplicate core version, declaration/request/response overflow, altered digest, old signed8 pair and revoked cert refuse. Hold actual handler response after guarded commit, perform a real newer handshake on the same channel family, release old response: SessionChanged; fresh check succeeds. Missing incarnation404 and deliberately ambiguous two-open rows500 restore original history/positive check, no latest-row fallback. Published SQL unrepresentable-input classifier gives actual nested-key NUL permanent400. Bounded constructor/request/body4/8/2KiB check remaining allowance before growth; one15s deadline/no proxy/no redirect/raw selection SHA256/final same pair. All executable API/test logic unchanged after final2pass; later Node API doc comment accurately discloses guard-anchor establishment. Cargo.lock/worker/native/runtime Python/profiles/SDK/pins unchanged.
+- [x] **LOCKSTEP / COMMIT BLOCKERS** — Book covers request/response fields, limits, errors, JSONB equality/raw digest/current provenance/as-of DATA and guard-anchor effect. Messages/LIVE_STATUS keep open P1/next explicit CLI resume. Guest587 R1547 source review0, both mailboxR1537 closures110/1034197 and53/395849 unchanged, caps fixed; no generated Git output. First normal commit native1/258.017s/full log/unchanged9105fb02: SELF-TEST live pointer lacked required frontier/backtick syntax; restore parser-compatible pending frontier, unchanged pointer self-test17/17/gate0. PROJECT-SPECIFIC write census missed the callback's actual coordination dependency. Before retry, deeper tools-first review finds existing authority::transaction::acquire_in_tx INSERT INTO tenant_authority_guards ON CONFLICT DO NOTHING. Reject/remove provisional no-write review, its source pin/modes change and classification before commit. Domain comparison is read-only, whole guarded operation can write its tenant anchor.
+- [x] **NECESSARY DETECTOR REPAIR / CONTROLS** — Extend only labeled module-reach with the known guarded Node callback dependency; require actual async self method and imported transaction runner, preserve fixed depth and unresolved/unknown refusal. Use a dedicated receiver-method reader rather than misusing the free-handler reader; no receiver-type or authorization inference, precise-walk claim, fake write or exemption. Six-detector review identity updated; fixed historical read/write epochs and23/9/10/residue0 writer facts unchanged. Final python3 -B scripts/project_env.py python3 -B -m unittest scripts.tests.test_registry_baseline_source has exit code0:20passed/30.745s. Actual endpoint is tenant-scoped/module-reach/tenant_authority_guards; unrelated methods/missing targets/no actual runner inherit no transaction. Existing writer --self-test46/46 and reader --check0/31 unchanged. Public writer check0; no fresh unique-route total qualification.
+- Initial necessary helper bank20/35.629s has one existing oracle failure: compares HEAD sources against live staged index containing the two new Rust modules. Fix only that oracle with isolated ignored repository-local GIT_INDEX_FILE/read-tree of same HEAD, public native Git pathspec comparison, cleanup and exact real-index equality. Provisional classification bank20pass35.762s is superseded and grants no final claim. First final dependency bank20/30.867s has one new stub/free-reader mismatch; correct known-method extraction and async/self stub, final20pass30.745s as above. New duplicate route-row candidate9.19 and shared free-parser visibility candidate9.20 are owned P2 deferred after product restart/before corresponding census qualification under director24; no unrelated cleanup.
+- Parent9.18.2 stays active; child1 closes only API scope, child2 pending until normal COMMIT retry/full log/native result/actual Git/brief0/untracked/empty. Preserve failed commit log and use new retry log. Old incidents/Task candidate/generated-history/fullCI/push remain deferred. No task pivot or Native restart claim.
+
+- R1547 normal retry1 native1/273.581s/full log/unchanged9105fb02 consumed. All26 other normal gates pass, including full instrument bank105s; PROJECT-SPECIFIC refuses only added registry-notes prose13260bytes against existing12583 ceiling. Remove only this slice's redundant note from that file, restoring exact HEAD12583bytes and original ceiling; retain actual guard-anchor finding and detector review in this owner/book. No unrelated containment cleanup or widened allowance. Public census_route_controls.py --check has exit code0:33 assertions hold across37 routed rows. Preserve retry1 log and retry normal commit in a new log.
+
+- R1547 normal retry2 native1/272.781s/full log/unchanged9105fb02 consumed:26 gates pass, only SURFACE-JUDGEMENT nodes14:- to15:- detaches the authored verdict. Re-read complete new book API contract and existing authority token/revocation/inbox sections, original unchanged channel routes and typed integration results; review derived literal path list, not a blind witness replacement. Record fresh covered judgment with precise API semantics/limits and explicit existing constant-path mailbox coverage. That endpoint is absent from the literal-route reader despite its actual registration; own deferred census-scoping19.2, retain19.1 duplicate candidate and20 shared-parser candidate. No current API documentation gap or complete-router count claim. Focused surface check then normal retry3/new log; no runtime change.

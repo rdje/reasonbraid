@@ -5,6 +5,7 @@ census_get_route_binding.py. These execute no historical Python or native work.
 from pathlib import Path
 from contextlib import redirect_stderr, redirect_stdout
 import io
+import os
 import subprocess
 import sys
 import tempfile
@@ -76,6 +77,26 @@ class RegistryBaselineSource(unittest.TestCase):
                 [(entries[0][0], entries[0][1], entries[0][2] + b' ')],
         ):
             self.assertNotEqual(baseline.identity(changed), original)
+
+    def test_guarded_callback_reaches_actual_coordination_anchor_writer(self):
+        reached = writes.guarded_caller_modules('state.with_mailbox_caller_before(node, token, epoch, deadline, body)')
+        self.assertEqual(reached, {'crate::node_channel::mailbox_caller::guarded', 'crate::authority::transaction'})
+        rows = [row for row in writes.collect() if row['route'] == 'POST /v1/nodes/startup-declaration']
+        self.assertTrue(rows)
+        self.assertTrue(all(row['verdict'] == 'tenant-scoped' and row['arm'] == 'module-reach'
+                            and row['tenant_scoped'] == ['tenant_authority_guards']
+                            and not row['site_global'] and not row['unknown'] for row in rows))
+
+    def test_guarded_callback_missing_targets_and_unrelated_methods_do_not_inherit_reach(self):
+        self.assertEqual(writes.guarded_caller_modules('other.unrelated_method()'), set())
+        with mock.patch.object(writes, '_module_text', return_value=None):
+            self.assertEqual(writes.guarded_caller_modules('state.with_mailbox_caller_before()'), set())
+        # A matching method name does not invent a transaction import/call.
+        with mock.patch.object(writes, '_module_text', return_value='async fn with_mailbox_caller_before(&self) {}'):
+            self.assertEqual(writes.guarded_caller_modules('state.with_mailbox_caller_before()'),
+                             {'crate::node_channel::mailbox_caller::guarded'})
+        self.assertIsNone(writes.guarded_caller_method('async fn with_mailbox_caller_before() {}',
+                                                      'with_mailbox_caller_before'))
 
     def test_full_subject_missing_duplicate_malformed_and_shallow_refuse(self):
         subject = baseline.PROFILES['read']['subject']
@@ -205,9 +226,15 @@ class RegistryBaselineSource(unittest.TestCase):
     def test_source_pathspecs_match_native_Git_including_nested_paths(self):
         revision = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
         source = baseline.SourceTree(ROOT, revision)
-        for pathspec in ('crates', 'crates/*/src/*.rs', 'crates/*/src/**/*.rs'):
-            actual = subprocess.check_output(['git', 'ls-files', pathspec], cwd=ROOT, text=True).splitlines()
-            self.assertEqual(source.tracked(pathspec), [name for name in actual if baseline.selected(name)])
+        # Both sides must describe HEAD, not HEAD versus the live staged files.
+        original_index = subprocess.check_output(['git', 'ls-files', '--stage', '-z'], cwd=ROOT)
+        with tempfile.TemporaryDirectory(dir=ROOT / 'target', prefix='registry-pathspec-') as directory:
+            env = dict(os.environ, GIT_INDEX_FILE=str(Path(directory) / 'index'))
+            subprocess.run(['git', 'read-tree', revision], cwd=ROOT, env=env, check=True)
+            for pathspec in ('crates', 'crates/*/src/*.rs', 'crates/*/src/**/*.rs'):
+                actual = subprocess.check_output(['git', 'ls-files', pathspec], cwd=ROOT, env=env, text=True).splitlines()
+                self.assertEqual(source.tracked(pathspec), [name for name in actual if baseline.selected(name)])
+        self.assertEqual(subprocess.check_output(['git', 'ls-files', '--stage', '-z'], cwd=ROOT), original_index)
         self.assertTrue(any('/tests/' in name for name in source.server_files()))
 
     def test_explicit_candidate_read_cannot_change_fixed_source_or_baseline(self):

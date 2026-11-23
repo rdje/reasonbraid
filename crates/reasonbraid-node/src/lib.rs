@@ -40,6 +40,7 @@ pub use node::{MailboxHostOperatorSourcesPhase, PreparedMailboxHostOperatorSourc
 #[cfg(unix)]
 pub use node::{MailboxWorkerController, MailboxWorkerProgress};
 mod channel;
+pub use channel::{StartupDeclaration, StartupDeclarationCheck, StartupDeclarationError};
 mod configuration_file;
 mod configuration_path;
 mod guest_adapter;

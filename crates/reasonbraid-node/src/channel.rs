@@ -31,9 +31,13 @@ use serde_json::Value;
 use crate::identity::decode_identity_hex as from_hex;
 
 mod mailbox;
+mod startup_declaration;
 pub(crate) use mailbox::MailboxLeasePin;
 pub use mailbox::{
     MailboxExchangeError, MailboxOriginalReceive, PreparedMailboxExchange, PreparedMailboxRequest,
+};
+pub use startup_declaration::{
+    StartupDeclaration, StartupDeclarationCheck, StartupDeclarationError,
 };
 
 /// The node channel's wire protocol version this node speaks. A server serves its

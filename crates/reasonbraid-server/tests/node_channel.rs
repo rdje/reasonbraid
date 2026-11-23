@@ -43,6 +43,9 @@ mod mailbox_caller;
 #[path = "support/handshake_protocol.rs"]
 mod handshake_protocol;
 
+#[path = "support/startup_declaration.rs"]
+mod startup_declaration;
+
 use std::net::SocketAddr;
 use std::sync::{Arc, OnceLock};
 

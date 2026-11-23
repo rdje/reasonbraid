@@ -21,7 +21,7 @@ RULES = (
     'scripts/check_string_continuation.py',
 )
 # Reviewed detector version, separate from each adjudicated data epoch.
-RULES_SHA256 = '81179f154c4cf08aba5afa5371a0deec3fc558e6df3ce9a5d013f848e552d8c8'
+RULES_SHA256 = '64324cba1e006fc9e8b4e6e6af652b41dfb88c5adc53da00668d90c75f032337'
 PROFILES = {
     'read': {
         'subject': 'REASONBRAID-REPAIR-1486 (leaf PEER-COLLAB.4.4.7.2):',

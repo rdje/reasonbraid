@@ -32,6 +32,7 @@ POST /v1/nodes/heartbeat   lease renewal
 GET  /v1/nodes/presence    observable online/offline state
 POST /v1/nodes/enroll      the one-time-token enrollment (`.1.2.1`)
 POST /v1/nodes/mailbox     the separate signed9 mailbox vocabulary
+POST /v1/nodes/startup-declaration  read-only enrolled startup comparison (v1)
 ```
 
 Current channel requests carry a `channel_version` (protocol **9**). Typed
@@ -1776,6 +1777,79 @@ SELECT count(*) FROM incarnations WHERE node_id <> role_id;   -- 0 under the rul
 A non-zero answer means a directory has replaced the rule, and the registry
 derives from these rows rather than being declared beside them
 (`docs/decisions/2026-09-23_the-node-to-role-binding-is-a-ledger-fact-not-a-registry-before-g9.md`).
+
+### Checking an existing startup declaration
+
+The additive `POST /v1/nodes/startup-declaration` endpoint compares a finite
+startup selection with the authenticated node's **sole current incarnation**.
+It is a separate version 1 body on an existing signed channel 9 session.
+It changes no ordinary 8/9 handshake or report envelope. Handshake extensions
+remain unsigned data and carry no startup authority.
+
+The request has exactly `version: 1`, `channel_version: 9`, `node_id`,
+`fencing_token`, `lease_epoch` and `declaration`. The declaration has exactly
+`provider`, `model`, `harness` and object `config`. Provider/model/harness are
+nonblank strings of at most 256 UTF-8 bytes without NUL. Total request, exact raw
+declaration and response limits are respectively 8 KiB, 4 KiB and 2 KiB. One 15-second
+server deadline covers body collection, routing, guard/row waits and commit;
+the client uses the smaller of its configured request timeout and 15 seconds.
+Only identity content encoding and JSON media type are accepted.
+
+The server derives tenant and Role from the actual current signed 9 node lease.
+The existing complete tenant guards and fresh principal/certificate/session
+checks run before and after the comparison. It selects at most two open
+same-tenant/Role/node incarnations and requires exactly one, already effective
+at the database clock. Missing history returns 404, ineligible identity/session
+returns 401, and ambiguous, future or corrupt history fails closed with 500.
+Unknown/duplicate core fields or invalid selection return 400; over-limit bodies
+return 413. Configuration that PostgreSQL JSONB cannot represent, including NUL
+in nested keys or values, is a permanent 400 `unrepresentable_input`.
+A signed 8 session cannot obtain this check by putting 9 in its body.
+
+The 200 response contains exactly `version`, `channel_version`, `node_id`,
+`lease_epoch`, `incarnation_id`, `matched` and `declaration_sha256`.
+The digest is the lowercase SHA256 of the **exact raw supplied declaration JSON
+bytes**, not stored configuration. Field comparison uses the enrolled strings
+and JSONB configuration equality. The response never returns the stored
+configuration, credentials or paths. Neither match nor mismatch changes
+enrollment, certificates, grants, budgets or work.
+
+```rust
+use reasonbraid_node::StartupDeclaration;
+
+let selected = StartupDeclaration::new(
+    "synthetic-loopback",
+    "reasonbraid-probe-model",
+    "codex-0.160.0-serial-mailbox",
+    &declared_config,
+)?;
+let comparison = channel.check_startup_declaration(&selected).await?;
+if !comparison.matched() {
+    return Err("selected startup declaration differs from enrollment".into());
+}
+```
+
+The Node client captures the actual signed 9 token/epoch in one lock, uses the
+configured origin without proxies or redirects, checks bounded JSON response,
+version/node/epoch/digest, and checks the same channel pair again after all
+network waits. A newer handshake while its valid response is held produces
+`SessionChanged`. A comparison is cloneable **as-of data**; it grants no
+continuing lease, live producer owner, source permission, budget or execution.
+All original worker gates remain necessary.
+
+The focused real public-enrollment/signed-session API control and the original
+version-window control pass: two tests in 0.93 seconds. They cover actual match,
+mismatch, malformed/bounded input, stale or revoked credentials, ambiguous or
+missing history, response tampering and a newer real handshake while a valid
+response is held. This is selected API qualification.
+The explicit mailbox CLI resume entry and actual second-process restart remain
+the next repair slice. The confirmed ordinary CLI restart defect remains open;
+this API alone does not qualify restart, Native execution or unattended LAN use.
+
+The comparison changes no product state. Guard acquisition can insert a missing
+tenant coordination anchor before locking it. The write census includes that
+actual dependency through its labeled module-reach arm; it does not exempt this
+POST as a no-write route.
 
 ## Honest limits (Phase 2, after `.1.5.2`)
 

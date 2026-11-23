@@ -23,8 +23,8 @@ use reasonbraid_node::{
 };
 #[cfg(unix)]
 use reasonbraid_node::{
-    GuestTaskAdapter, GuestTaskWorkerConfig, HeldMailboxWorkerConfig, MailboxWorkerConfig,
-    GUEST_MAILBOX_PROFILE, GUEST_TASK_PROFILE,
+    GuestTaskAdapter, GuestTaskWorkerConfig, HeldGuestTaskWorkerConfig, HeldMailboxWorkerConfig,
+    MailboxWorkerConfig, GUEST_MAILBOX_PROFILE, GUEST_TASK_PROFILE,
 };
 
 type Error = Box<dyn std::error::Error>;
@@ -38,7 +38,7 @@ struct Args {
 
     /// Recover and validate the local identity offline; stop all node processes
     /// using this directory before preparing a previous-binary rollback.
-    #[arg(long, conflicts_with_all = ["enroll_token", "node_id", "fake_script", "guest_task_config", "mailbox_worker_config", "resume_mailbox"])]
+    #[arg(long, conflicts_with_all = ["enroll_token", "node_id", "fake_script", "guest_task_config", "mailbox_worker_config", "resume_mailbox", "resume_task"])]
     recover_identity: bool,
 
     /// Control-plane base URL.
@@ -54,7 +54,7 @@ struct Args {
     #[arg(
         long,
         value_name = "JSON",
-        required_unless_present_any = ["recover_identity", "guest_task_config"]
+        required_unless_present_any = ["recover_identity", "guest_task_config", "resume_task"]
     )]
     fake_script: Option<String>,
 
@@ -69,6 +69,14 @@ struct Args {
             "provider", "model", "harness", "config"],
         requires_all = ["enroll_token", "enroll_nonce"])]
     guest_task_config: Option<String>,
+
+    /// Resume the fixed Task mode with the existing journal and private identity.
+    /// Hold protected settings and compare the actual enrolled declaration.
+    #[arg(long, value_name = "REPO_PATH",
+        conflicts_with_all = ["guest_task_config", "mailbox_worker_config", "resume_mailbox",
+            "fake_script", "status_lookup", "recover_identity", "provider", "model",
+            "harness", "config", "enroll_token", "enroll_nonce"])]
+    resume_task: Option<String>,
 
     /// Add fixed synthetic mailbox progress to the explicit ordinary fake script.
     /// Fresh enrollment declares protected repository-relative version1 JSON.
@@ -141,7 +149,10 @@ struct Args {
 enum SelectedMode {
     Fake(FakeAdapter),
     #[cfg(unix)]
-    Task(GuestTaskWorkerConfig),
+    Task {
+        config: GuestTaskWorkerConfig,
+        source: Option<Box<HeldGuestTaskWorkerConfig>>,
+    },
     #[cfg(unix)]
     Mailbox {
         adapter: FakeAdapter,
@@ -158,11 +169,22 @@ struct EnrollmentFacts {
 
 impl SelectedMode {
     fn from_args(args: &Args, ceiling: &BudgetDimensions) -> Result<Self, Error> {
-        if let Some(path) = args.guest_task_config.as_deref() {
+        if let Some(path) = args
+            .guest_task_config
+            .as_deref()
+            .or(args.resume_task.as_deref())
+        {
             #[cfg(unix)]
             {
-                let config = GuestTaskWorkerConfig::load_file(path)
-                    .map_err(|e| format!("--guest-task-config refused: {e}"))?;
+                let (config, source) = if args.resume_task.is_some() {
+                    let held = GuestTaskWorkerConfig::hold_file(path)
+                        .map_err(|e| format!("--resume-task refused: {e}"))?;
+                    (held.config().clone(), Some(Box::new(held)))
+                } else {
+                    let config = GuestTaskWorkerConfig::load_file(path)
+                        .map_err(|e| format!("--guest-task-config refused: {e}"))?;
+                    (config, None)
+                };
                 if !cfg!(all(target_os = "macos", target_arch = "aarch64")) {
                     return Err("rb-node: guest task requires Darwin arm64".into());
                 }
@@ -177,7 +199,7 @@ impl SelectedMode {
                 {
                     return Err("rb-node: guest task local ceiling must be finite".into());
                 }
-                return Ok(Self::Task(config));
+                return Ok(Self::Task { config, source });
             }
             #[cfg(not(unix))]
             {
@@ -248,12 +270,22 @@ impl SelectedMode {
         Ok(Self::Fake(adapter))
     }
 
-    fn check_mailbox_source(&self) -> Result<(), Error> {
+    fn check_startup_source(&self) -> Result<(), Error> {
         #[cfg(unix)]
         if let Self::Mailbox { settings, .. } = self {
             settings
                 .check_source()
                 .map_err(|e| format!("rb-node: mailbox startup source changed: {e}"))?;
+        }
+        #[cfg(unix)]
+        if let Self::Task {
+            source: Some(source),
+            ..
+        } = self
+        {
+            source
+                .check_source()
+                .map_err(|e| format!("rb-node: task startup source changed: {e}"))?;
         }
         Ok(())
     }
@@ -294,7 +326,7 @@ impl SelectedMode {
                 })
             }
             #[cfg(unix)]
-            Self::Task(config) => Ok(EnrollmentFacts {
+            Self::Task { config, .. } => Ok(EnrollmentFacts {
                 provider: Some("synthetic-loopback".into()),
                 model: Some("reasonbraid-probe-model".into()),
                 harness: Some("codex-0.160.0-serial-task".into()),
@@ -336,30 +368,38 @@ async fn main() -> Result<(), Error> {
         .map_err(|e| format!("--local-ceiling is not BudgetDimensions JSON: {e}"))?;
     // Data/platform/headroom checks precede enrollment and any identity write.
     let mode = SelectedMode::from_args(&args, &ceiling)?;
-    let resume_declaration = if args.resume_mailbox.is_some() {
-        let metadata = std::fs::symlink_metadata(&args.journal)
-            .map_err(|_| "rb-node: --resume-mailbox requires an existing regular journal")?;
+    let resume_kind = if args.resume_mailbox.is_some() {
+        Some("mailbox")
+    } else if args.resume_task.is_some() {
+        Some("task")
+    } else {
+        None
+    };
+    let resume_declaration = if let Some(kind) = resume_kind {
+        let journal_error =
+            || format!("rb-node: --resume-{kind} requires an existing regular journal");
+        let metadata = std::fs::symlink_metadata(&args.journal).map_err(|_| journal_error())?;
         if !metadata.is_file() || metadata.file_type().is_symlink() {
-            return Err("rb-node: --resume-mailbox requires an existing regular journal".into());
+            return Err(journal_error().into());
         }
         let facts = mode.enrollment_facts(&args)?;
         Some(StartupDeclaration::new(
             facts
                 .provider
                 .as_deref()
-                .ok_or("rb-node: resume requires mailbox declaration")?,
+                .ok_or("rb-node: resume requires configured declaration")?,
             facts
                 .model
                 .as_deref()
-                .ok_or("rb-node: resume requires mailbox declaration")?,
+                .ok_or("rb-node: resume requires configured declaration")?,
             facts
                 .harness
                 .as_deref()
-                .ok_or("rb-node: resume requires mailbox declaration")?,
+                .ok_or("rb-node: resume requires configured declaration")?,
             facts
                 .config
                 .as_ref()
-                .ok_or("rb-node: resume requires mailbox declaration")?,
+                .ok_or("rb-node: resume requires configured declaration")?,
         )?)
     } else {
         None
@@ -415,17 +455,20 @@ async fn main() -> Result<(), Error> {
     eprintln!("rb-node: {node_id} reconciled with {}", args.server);
 
     if let Some(declaration) = &resume_declaration {
-        mode.check_mailbox_source()?;
+        let kind = resume_kind.expect("declaration is constructed only for explicit resume");
+        mode.check_startup_source()?;
         let check = node
             .channel()
             .check_startup_declaration(declaration)
             .await
-            .map_err(|e| format!("rb-node: mailbox startup declaration check failed: {e}"))?;
-        mode.check_mailbox_source()?;
+            .map_err(|e| format!("rb-node: {kind} startup declaration check failed: {e}"))?;
+        mode.check_startup_source()?;
         if !check.matched() {
-            return Err("rb-node: mailbox startup declaration differs from enrollment".into());
+            return Err(
+                format!("rb-node: {kind} startup declaration differs from enrollment").into(),
+            );
         }
-        eprintln!("rb-node: existing mailbox startup declaration matched");
+        eprintln!("rb-node: existing {kind} startup declaration matched");
     }
 
     let local = LocalBudget::new(ceiling);
@@ -442,7 +485,10 @@ async fn main() -> Result<(), Error> {
             run_worker(node, worker, heartbeat).await
         }
         #[cfg(unix)]
-        SelectedMode::Task(config) => {
+        SelectedMode::Task {
+            config,
+            source: _source,
+        } => {
             let worker = Worker::<GuestTaskAdapter>::new_guest_task(
                 node.clone(),
                 config,

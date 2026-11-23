@@ -129,32 +129,17 @@ async fn cli(
     (status.code().unwrap(), log)
 }
 
-#[tokio::test]
-#[ignore = "shipped release CLI/real public active Task identity reentry; no Task execution or VM"]
-async fn configured_task_cli_cannot_reenter_real_active_identity() {
-    let _guard = channel_guard().await;
-    let Some(pool) = pool().await else { return };
-    let server = TestServer::start(&pool).await;
-    let client = reqwest::Client::new();
-    let owner = enroll(
-        &client,
-        &server,
-        json!({"kind":"human","name":"task-owner"}),
-    )
-    .await;
+async fn enrolled_task_node(
+    client: &reqwest::Client,
+    server: &TestServer,
+    owner: &Value,
+    role: &str,
+    fixture: &Fixture,
+    path: &str,
+) -> (Node, Vec<u8>, Vec<u8>) {
     let tenant = owner["tenant_id"].as_str().unwrap();
     let human = owner["principal_id"].as_str().unwrap();
-    let role = enroll(
-        &client,
-        &server,
-        json!({"kind":"role","name":"task-worker","tenant_id":tenant}),
-    )
-    .await;
-    let role = role["principal_id"].as_str().unwrap();
-    let fixture = journal_fixture("real-task-cli-reentry");
-    fs::set_permissions(fixture.path(), fs::Permissions::from_mode(0o700)).unwrap();
-    let path = configuration(&fixture);
-    let settings = GuestTaskWorkerConfig::load_file(&path).unwrap();
+    let settings = GuestTaskWorkerConfig::load_file(path).unwrap();
     let preparation = settings.preparation();
     let guest = preparation.guest();
     let call = preparation.policy();
@@ -173,7 +158,7 @@ async fn configured_task_cli_cannot_reenter_real_active_identity() {
         "call_request_bytes":call.maximum().request_bytes(),
         "call_response_bytes":call.maximum().response_bytes(),
     });
-    let first = token(&client, &server, human, tenant, role).await;
+    let first = token(client, server, human, tenant, role).await;
     let enrolled = NodeChannel::for_enrollment(server.base_url(), role.into())
         .enroll_with_facts(
             first["token_id"].as_str().unwrap(),
@@ -201,6 +186,37 @@ async fn configured_task_cli_cannot_reenter_real_active_identity() {
     .await
     .unwrap();
     node.reconcile().await.unwrap();
+    (node, cert, key)
+}
+
+#[tokio::test]
+#[ignore = "shipped release CLI/real public active Task identity reentry; no Task execution or VM"]
+async fn configured_task_cli_fresh_forms_refuse_real_active_identity() {
+    let _guard = channel_guard().await;
+    let Some(pool) = pool().await else { return };
+    let server = TestServer::start(&pool).await;
+    let client = reqwest::Client::new();
+    let owner = enroll(
+        &client,
+        &server,
+        json!({"kind":"human","name":"task-owner"}),
+    )
+    .await;
+    let tenant = owner["tenant_id"].as_str().unwrap();
+    let human = owner["principal_id"].as_str().unwrap();
+    let role = enroll(
+        &client,
+        &server,
+        json!({"kind":"role","name":"task-worker","tenant_id":tenant}),
+    )
+    .await;
+    let role = role["principal_id"].as_str().unwrap();
+    let fixture = journal_fixture("real-task-cli-reentry");
+    fs::set_permissions(fixture.path(), fs::Permissions::from_mode(0o700)).unwrap();
+    let path = configuration(&fixture);
+    let (node, cert, key) =
+        enrolled_task_node(&client, &server, &owner, role, &fixture, &path).await;
+    let journal = fixture.join("node.db");
     let lease: Value = sqlx::query_scalar("SELECT to_jsonb(l) FROM node_leases l WHERE node_id=$1")
         .bind(role)
         .fetch_one(&pool)
@@ -255,3 +271,6 @@ async fn configured_task_cli_cannot_reenter_real_active_identity() {
     server.handle.abort();
     assert!(server.handle.await.unwrap_err().is_cancelled());
 }
+
+#[path = "task_cli_startup/resume.rs"]
+mod resume;

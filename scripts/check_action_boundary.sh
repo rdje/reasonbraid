@@ -117,15 +117,17 @@ PINNED_TASK_REGISTRY_START = "9eddff228f43ab7900118a1108c234de7385f44d66e1399542
 PINNED_TASK_REGISTRY_POLL = "08ad02d25a0908ee7ad7db830fab9842a703f1f74354b8b7bdc1e037ccc6a8e1"
 PINNED_TASK_REGISTRY_DROP = "cd3ae4f0a4064cd048c87aff7efa084100f5db443c1c918e18e3214424f29dda"
 PINNED_TASK_REGISTRY_JOIN = "75627aa2ba7fd572d59ba9652162f3e205a0d0b9113a5773a3e3e4efc5774768"
-# R1548: explicit existing-identity mailbox resume is disjoint from Task.
-# Reviewed changed Args/selection/main bodies retain Task's fresh enrollment,
-# finite selection and original Worker; all five Task startup controls pass.
-# Facts/owning teardown/fatal-loop markers stay unchanged. This static review
-# grants no Task restart/native, operator/live/full or runtime confinement claim.
-PINNED_TASK_CLI_ARGS = "e15c6ebd6ffb2b0974a4c5d2d4b5467d9fc859f2268f0b34ed58b824219790fb"
-PINNED_TASK_CLI_SELECT = "f99ad3fd5e264cff9d1e84fdf34038d41efbbb5ff0cb325447f358ba1a5e2c50"
-PINNED_TASK_CLI_FACTS = "45679b9e4f73f85a6023d22d72a0791fc1e6bba9fd499819c5511d4d45a31cc3"
-PINNED_TASK_CLI_MAIN = "06780b38787f943c5b4e2ad4dd087e0d75814f8e2d5e27ff8eee2c59c428e495"
+# R1550: explicit protected Task resume reuses the current declaration API.
+# Reviewed Args/selection/facts/main retain fresh Task enrollment, finite/platform
+# checks, exact declared metadata and original Worker; mailbox resume is disjoint.
+# Only resume retains/rechecks protected settings after both startup waits.
+# Owning teardown/fatal-loop/Worker markers and all refusal controls stay intact.
+# Static review only; focused CLI/service checks are separate and grant no Task
+# execution/Native recovery, operator/live/full or runtime confinement claim.
+PINNED_TASK_CLI_ARGS = "5b3059a323ed002856815e5bba12ed2b385b1bdfbfffe97b41d1fd27db38194b"
+PINNED_TASK_CLI_SELECT = "5170679b65b881f16a285169de0179faea049d89fd414ae02ac067eeaa5c0a8b"
+PINNED_TASK_CLI_FACTS = "2505786407b0d78647d2d76a3db3e51a03e46839bc155d589ccf01f1a8c3cb05"
+PINNED_TASK_CLI_MAIN = "3f0107231ee93fcbce80021b45163734c94fcab07b24169f9c3d4f635477af4c"
 PINNED_TASK_CLI_OWNER = "d4c689ba030306ef1c8781135df5b6541abe3372664dc49ff56a356a0070e2d2"
 PINNED_TASK_CLI_LOOP = "112c24f393b07f82a5ae7eb55bb7b7dfd640f6e7e002816dd52128f691c64c5a"
 

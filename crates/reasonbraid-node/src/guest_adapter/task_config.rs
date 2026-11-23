@@ -29,6 +29,31 @@ impl std::fmt::Debug for GuestTaskWorkerConfig {
     }
 }
 
+/// Retained protected operator DATA, not Task or producer custody.
+#[must_use = "retain the operator source and recheck it after startup waits"]
+pub struct HeldGuestTaskWorkerConfig {
+    source: crate::configuration_file::HeldConfiguration,
+    config: GuestTaskWorkerConfig,
+}
+
+impl std::fmt::Debug for HeldGuestTaskWorkerConfig {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("HeldGuestTaskWorkerConfig { retained operator DATA; no execution permit }")
+    }
+}
+
+impl HeldGuestTaskWorkerConfig {
+    pub fn config(&self) -> &GuestTaskWorkerConfig {
+        &self.config
+    }
+
+    /// As-of original source identity/name/protection/bytes check. This supplies
+    /// no continuing attestation or permission to execute a Task.
+    pub fn check_source(&self) -> io::Result<()> {
+        self.source.check()
+    }
+}
+
 fn refused() -> io::Error {
     io::Error::new(
         io::ErrorKind::InvalidInput,
@@ -119,6 +144,18 @@ impl GuestTaskWorkerConfig {
     /// for these descriptor checks. Opens no referenced runtime/profile/key.
     pub fn load_file(relative: &str) -> io::Result<Self> {
         Self::parse(&file::read(relative)?)
+    }
+
+    /// Hold only the bounded protected repository-local settings source. Paths
+    /// named inside remain unopened; the ordinary snapshot loader is unchanged.
+    pub fn hold_file(relative: &str) -> io::Result<HeldGuestTaskWorkerConfig> {
+        let source = crate::configuration_file::HeldConfiguration::open(
+            relative,
+            MAX_TASK_WORKER_CONFIG_BYTES,
+        )?;
+        let config = Self::parse(source.bytes())?;
+        source.check()?;
+        Ok(HeldGuestTaskWorkerConfig { source, config })
     }
 
     /// Parse closed version1 JSON with exact unsigned integers and canonical

@@ -56,6 +56,127 @@ fn no_identity_or_journal(fixture: &Fixture) {
     }
 }
 
+fn resume_command(fixture: &Fixture, path: &str) -> Command {
+    let mut command = Command::new(BIN);
+    command.arg("--journal").arg(fixture.join("node.db")).args([
+        "--node-id",
+        "nod_00000000-0000-7000-8000-000000000661",
+        "--resume-task",
+        path,
+        "--server",
+        "not-a-server-url",
+    ]);
+    command
+}
+
+#[test]
+fn task_resume_refuses_enrollment_execution_and_lineage_before_loading_data() {
+    let fixture = Fixture::create("journal-tests", "task-resume-conflicts").unwrap();
+    let path = relative(&fixture.join("not-created.json"));
+    for extra in [
+        vec!["--guest-task-config", "target/not-created.json"],
+        vec!["--mailbox-worker-config", "target/not-created.json"],
+        vec!["--resume-mailbox", "target/not-created.json"],
+        vec!["--fake-script", "[]"],
+        vec!["--status-lookup", "{}"],
+        vec!["--recover-identity"],
+        vec!["--enroll-token", "token"],
+        vec!["--enroll-nonce", "nonce"],
+        vec!["--provider", "openai"],
+        vec!["--model", "model"],
+        vec!["--harness", "harness"],
+        vec!["--config", "{}"],
+    ] {
+        let output = resume_command(&fixture, &path)
+            .args(&extra)
+            .output()
+            .unwrap();
+        let stderr = String::from_utf8(output.stderr).unwrap();
+        assert_eq!(output.status.code(), Some(2), "{extra:?}: {stderr}");
+        assert!(
+            stderr.contains("cannot be used with"),
+            "{extra:?}: {stderr}"
+        );
+        assert!(!stderr.contains("--resume-task refused"), "{stderr}");
+        no_identity_or_journal(&fixture);
+    }
+}
+
+#[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+#[test]
+fn task_resume_requires_existing_journal_and_identity_without_enrollment() {
+    let fixture = Fixture::create("journal-tests", "task-resume-existing").unwrap();
+    let path = configuration(&fixture);
+    let output = resume_command(&fixture, &path).output().unwrap();
+    let stderr = String::from_utf8(output.stderr).unwrap();
+    assert_eq!(output.status.code(), Some(1), "{stderr}");
+    assert!(
+        stderr.contains("--resume-task requires an existing regular journal"),
+        "{stderr}"
+    );
+    assert!(
+        !stderr.contains("required arguments were not provided"),
+        "{stderr}"
+    );
+    no_identity_or_journal(&fixture);
+    fs::write(fixture.join("original.db"), b"unopened original journal").unwrap();
+    std::os::unix::fs::symlink("original.db", fixture.join("node.db")).unwrap();
+    let output = resume_command(&fixture, &path).output().unwrap();
+    let stderr = String::from_utf8(output.stderr).unwrap();
+    assert_eq!(output.status.code(), Some(1), "{stderr}");
+    assert!(
+        stderr.contains("--resume-task requires an existing regular journal"),
+        "{stderr}"
+    );
+    fs::remove_file(fixture.join("node.db")).unwrap();
+    fs::write(fixture.join("node.db"), b"unopened original journal").unwrap();
+    let output = resume_command(&fixture, &path).output().unwrap();
+    let stderr = String::from_utf8(output.stderr).unwrap();
+    assert_eq!(output.status.code(), Some(1), "{stderr}");
+    assert!(stderr.contains("missing cert.der"), "{stderr}");
+    assert_eq!(
+        fs::read(fixture.join("node.db")).unwrap(),
+        b"unopened original journal"
+    );
+    assert!(!fixture.join("cert.der").exists());
+    assert!(!fixture.join("key.der").exists());
+    assert!(!fixture.join("unopened").exists());
+}
+
+#[test]
+fn task_resume_requires_protected_settings_and_finite_ceiling_before_identity() {
+    let fixture = Fixture::create("journal-tests", "task-resume-settings").unwrap();
+    let path = configuration(&fixture);
+    fs::set_permissions(
+        fixture.join("config.json"),
+        fs::Permissions::from_mode(0o666),
+    )
+    .unwrap();
+    let output = resume_command(&fixture, &path).output().unwrap();
+    let stderr = String::from_utf8(output.stderr).unwrap();
+    assert_eq!(output.status.code(), Some(1), "{stderr}");
+    assert!(stderr.contains("--resume-task refused"), "{stderr}");
+    no_identity_or_journal(&fixture);
+    #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+    {
+        fs::set_permissions(
+            fixture.join("config.json"),
+            fs::Permissions::from_mode(0o600),
+        )
+        .unwrap();
+        let output = resume_command(&fixture, &path).args([
+            "--local-ceiling", r#"{"calls":null,"input_tokens":4096,"output_tokens":4096,"wall_clock_seconds":30}"#,
+        ]).output().unwrap();
+        let stderr = String::from_utf8(output.stderr).unwrap();
+        assert_eq!(output.status.code(), Some(1), "{stderr}");
+        assert!(
+            stderr.contains("guest task local ceiling must be finite"),
+            "{stderr}"
+        );
+        no_identity_or_journal(&fixture);
+    }
+}
+
 #[test]
 fn guest_task_flags_refuse_conflicting_execution_and_lineage_before_loading_data() {
     let fixture = Fixture::create("journal-tests", "task-conflicts").unwrap();

@@ -57,7 +57,9 @@ pub use start::{
     GuestFixtureStartResult,
 };
 #[cfg(unix)]
-pub use task_config::{GuestTaskWorkerConfig, MAX_TASK_WORKER_CONFIG_BYTES};
+pub use task_config::{
+    GuestTaskWorkerConfig, HeldGuestTaskWorkerConfig, MAX_TASK_WORKER_CONFIG_BYTES,
+};
 #[cfg(unix)]
 pub use task_preparation::{
     GuestTaskPreparationControl, GuestTaskPreparationCustody, GuestTaskPreparationError,

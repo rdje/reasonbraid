@@ -193,7 +193,9 @@ pub use guest_adapter::{
     GuestTaskWorkPhase, GuestTaskWorkResult,
 };
 #[cfg(unix)]
-pub use guest_adapter::{GuestTaskWorkerConfig, MAX_TASK_WORKER_CONFIG_BYTES};
+pub use guest_adapter::{
+    GuestTaskWorkerConfig, HeldGuestTaskWorkerConfig, MAX_TASK_WORKER_CONFIG_BYTES,
+};
 
 #[cfg(unix)]
 pub use node::{

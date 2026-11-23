@@ -44149,7 +44149,7 @@ silently promoted.
               deployment or new enrollment-ceiling-writer qualification.
 
         - ID: `PEER-COLLAB.4.4.9.18`
-          Status: `active`
+          Status: `done` — R1550 bounded mailbox/Task startup repairs complete
           Owner: repo-local engineering after R1545 normal COMMIT/full actual
             result/brief0/untracked/empty, under parent9 old-journal/recovery work.
           Goal: scope actual shipped CLI restart after a completely accepted and
@@ -44284,7 +44284,7 @@ silently promoted.
                 startup controls, book/source review/normal commit; only then
                 close confirmed P1 at its qualified scope.
           - ID: `PEER-COLLAB.4.4.9.18.3`
-            Status: `active`
+            Status: `done` — R1550 explicit resume and actual current-identity Worker poll
             Priority: P1 confirmed real active-identity Task CLI reentry defect
               in R1549; immediate bounded correction after reproduction commit,
               before configured Task restart/full runtime qualification.
@@ -44337,8 +44337,10 @@ silently promoted.
                 j1/thread1 owned PG, full native log/receipt/cleanup; own correction
                 if confirmed, correct book limits, normal COMMIT/brief0/clean.
             - ID: `PEER-COLLAB.4.4.9.18.3.2`
-              Status: `pending`
-              Owner: repo-local engineering after R1549 normal commit/clean.
+              Status: `done` — R1550 focused17/selected3 pass; bounded startup P1 closed
+              Owner: REASONBRAID-REPAIR-1550 after cleandf597aa1eb44d57aa63b8d7f42745e6e953612c3/
+                R1549 normal27 gates0/180s/wrapper232.548s/full native0/log/
+                actual Git/brief0/untracked/exact empty consumed; sole writer.
               Goal: guarded explicit existing-identity Task resume, preserving old
                 fresh-token/default/conflict/platform/finite-budget and owning
                 Worker contracts. Reuse actual current declaration API; protect
@@ -44353,6 +44355,25 @@ silently promoted.
                 admitted. Meaningful original CLI controls/book/source review,
                 focused checks/normal commit. Completed-cycle Native/recovery,
                 real provider/full deployment/LAN remain separately qualified.
+              Scoped implementation review: shared HeldConfiguration already
+                retains bounded protected original DATA bytes/inode/names with
+                as-of rechecks. Add typed held Task settings without changing
+                existing snapshot loader/Worker/runtime contracts. Only explicit
+                --resume-task uses retained settings; old fresh Task remains plain
+                snapshot/fresh enrollment. Reuse declared facts/current signed9
+                startup API, existing regular-journal preflight/private identity,
+                and source rechecks after reconcile and declaration wait. Keep
+                actual holder alive through CLI owning Worker lifetime; no ongoing
+                Task source-attestation or new producer admission claimed.
+              Focused proof: retain original real fresh-form refusal control;
+                mismatch/source-change-during-real-response wait refuse before
+                Worker. Positive real current-identity resume reaches actual
+                authenticated poll with newer same startup lease, then a test-only
+                SQLite clock-write trigger installed during the genuine declaration
+                response wait causes normal fatal Worker return/owning teardown.
+                No Task/VM/provider starts; saved DATA is never execution custody.
+                Add selected CLI argument/preflight/private-settings controls;
+                review exact source markers before build/normal COMMIT.
 
           - ID: `PEER-COLLAB.4.4.9.19`
             Status: `pending`
@@ -48298,7 +48319,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.4.9.18.3.2` | `pending` | R1549 confirms real Task active-identity startup P1: no-token2/fresh-token200 then active-node401/exit1, original identity/journal/lease unchanged, selected1pass1.00s. Finish normal commit/full result/brief0/clean before explicit protected Task resume repair; no Native/completed-cycle inference. |
+| 1 | `PEER-COLLAB.4.5` | `pending` | R1550 closes bounded Task startup P1 with17 startup/selected3 service controls (including prior mailbox Native resume). Finish normal COMMIT/full result/brief0/clean, then read authorized thread-context/visibility/adapter/version/action contracts and decompose the next product slice before code. Parent9 deferred verification/censuses remain separately owned, no full qualification claim. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -89973,3 +89994,18 @@ Then switch only HeldBytes to this owner, retain existing check/rewind/close/pub
 - [x] **ADDRESSED / FOCUSED CHECK** — Reproduction only: canonical cargo fmt --all -- --check0. Explicit cargo build --release --locked -j1 -p reasonbraid-node --bin rb-node0/0.38s. Exact cargo test --release --locked -j1 -p reasonbraid-server --test node_channel -- --ignored --exact task_cli_startup::configured_task_cli_cannot_reenter_real_active_identity --nocapture --test-threads=1 exits0:1passed/0failed/0ignored/72filtered/1.00s/build1m02s. Full target/task-cli-reentry-r1549/reentry-2t0s0ny5 bank/native0/outer0/build/PG-result and both complete actual CLI logs consumed. Fresh14.307037GiB/floor6/pressure1/j1/thread1/68samples/max49.122365%/no guard stop. Public PG run-gf2uby6q stopped/removed/path absence independently verified; three executed source hashes unchanged; quiet window released. Earlier stopped/compiler-only fixture attempts recorded under this leaf, never qualification.
 - [x] **NO REGRESSION** — Real public human/Role/token enrollment with actual configured Task metadata and coherent private cert/key creates one incarnation; public Node opens/reconciles valid journal. No-token exits2 before data/network; matching real fresh token is issued200, then actual CLI exits1 on active-node401 before reconcile/Worker. Exact certificate/key/main SQLite bytes/whole current lease unchanged, no pending attempt/event/operation or referenced runtime/provider/certificate path. One enrolled audit/cert/active cert/incarnation, one refused audit, fresh token unused. Both child statuses and full logs consumed; forced-kill timeout would fail. git diff --exit-code -- crates/reasonbraid-node/src scripts Cargo.lock .doctrine/source_reviews.toml0; production/ABI/SDK/pins/profiles/caps unchanged. Native handoff census0 before closing.
 - [x] **LOCKSTEP / DEFECT OWNERSHIP** — Parent18.3 now confirmed P1 active; child1 done, immediate correction child2 pending only after this normal commit/full actual result/brief0/empty. Adapter book and LIVE_STATUS disclose real active-identity failure and distinguish old synthetic replacement-certificate replay from real restart. Child2 owns explicit protected-settings/current-declaration/current-identity Task resume with original guards and normal owning exit; review/decompose before code. Completed-cycle Task Native/full recovery/real providers/LAN remain separate. Required book view/artifact/staged review/normal COMMIT finish this unit; generated output ignored, other deferred scopes remain deferred24, no fullCI/push.
+
+
+## Change record — PEER-COLLAB.4.4.9.18.3.2
+
+- Change record: 2026-11-23 | REASONBRAID-REPAIR-1550 | Resume configured Task startup with its existing identity
+- Behavior: Explicit --resume-task retains protected settings, reuses existing journal/private identity, reconciles current signed9, matches the actual enrolled declaration and rechecks original source after both startup waits before original Worker. Actual authenticated poll/newer same lease and normal owning exit pass; bounded Task startup P1 closed.
+- Limits: Task startup proof uses public-API setup and no Task/VM/provider; no Task Native completed-cycle, interrupted/crash/old-binary/full/LAN or real-provider qualification. Holder is DATA only, no continuing Task attestation/producer owner; journal preflight is as-of, no hostile-local-writer custody claim. Separate prior mailbox Native resume still passes.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — R1550 after cleandf597aa1/R1549 normal27 gates0/180s/wrapper232.548s/full actual native0/log/actual Git/brief0/untracked/exact empty. Mandatory fresh Task enrollment and correct active-node refusal blocked reentry. Add disjoint --resume-task, no token/fake/status/lineage/other-mode/recovery combination; only this Task path retains the original bounded protected settings. Original fresh snapshot/enrollment/platform/all-four-finite/facts and original Worker/heartbeat/fatal teardown stay intact. Reuse current declaration API and existing regular-journal/private identity/reconcile; source checks after reconcile and API wait. Held typed configuration remains DATA; saved metadata cannot create an execution owner. Format initially found nested module resolution needs explicit path, fixed before build; source review corrected a lease-column fixture name before runtime, no control weakened.
+- [x] **ADDRESSED / FOCUSED CHECK** — Canonical cargo fmt --all completed0; focused cargo test --release --locked -j1 -p reasonbraid-node --test rb_node_cli -- mailbox_mode:: task_mode:: --nocapture --test-threads=1 exits0:17passed/0failed/0ignored/12filtered/0.44s/build1m28. Explicit cargo build --release --locked -j1 -p reasonbraid-node --bin rb-node0/build1m11. Full target/task-resume-r1550/cli-81dn1ara bank/native0/outer0/phase results consumed; fresh11.573120GiB/floor6/pressure1/j1/thread1/161samples/max56.087557%/no stop, five recorded sources unchanged. Exact cargo test --release --locked -j1 -p reasonbraid-server --test node_channel -- --ignored --exact task_cli_startup::configured_task_cli_fresh_forms_refuse_real_active_identity task_cli_startup::resume::configured_task_cli_resumes_real_identity_and_reaches_original_worker_poll mailbox_caller::authenticated_native::cli::shipped_mailbox_cli_resumes_existing_identity_and_records_empty_without_repeating_work --nocapture --test-threads=1 exits0:3passed/0failed/0ignored/71filtered/12.04s/build1m55. Full native-rsgje0up bank/native0/outer0/PG-result and all five Task CLI logs consumed; fresh11.398285GiB/floor8/pressure1/j1/thread1/131samples/max84.681193%/original rising90 guard/no stop. Public PG run-8ozusrcx stopped/removed/path absent, nine executed source hashes independently unchanged, native handoff0/no project jobs; quiet window released.
+- [x] **NO REGRESSION** — All original mailbox nine/Task five startup controls and three new Task resume controls pass (twelve conflicting flag combinations, protected source, finite ceiling, missing journal, final symlink and missing identity before network). Existing real Task fresh forms still refuse no-token2 and fresh-token200/active-node401/exit1, original identity/main journal/lease unchanged and fresh token unused; shared public setup extracted without changing declaration or assertions. New resume actual mismatched declaration and original-source whitespace change during genuine matched-response wait refuse before any poll/Worker. Unchanged selection then real current identity/API match/signed9 lease reaches exactly one real200 poll with exact same node/version/epoch/token as declaration request. Test-only SQLite trigger installed after reconcile while genuine declaration response waits causes actual clock-write failure, normal fatal Worker return/heartbeat abort-await/owning teardown, no forced-kill success. Zero attempts/outgoing events/host scopes/call holds/finalizations, same cert/key, one enrollment/cert/incarnation/no refused enrollment/no referenced input open. Separate original mailbox Native completed-cycle resume keeps exact input/answer/receipt/retirement/domain effects/one provider/VM and saved real Empty under newer lease; three complete mailbox resume logs independently consumed. Worker/owner/loop/native/Python/SDK/pins/caps/API/Cargo.lock source diff0.
+- [x] **LOCKSTEP / DEFECT CLOSURE** — Child2/Task parent18.3 and mailbox restart parent18 close only their qualified bounded scopes; parent9 retains independently owned deferred verification. Book supplies resume command, fresh/resume distinction, source/current metadata checks and as-of/no producer/no ongoing attestation limits, actual17/selected3 and Task/Native/full/LAN boundaries. LIVE_STATUS updates bounded startup closure without task identifiers. Guest587 authoredR1550 and both original mailboxR1537/110/53 reviews pass; only four CLI action markers re-reviewed/updated, original Worker/owner/loop markers and all33 scope refusal controls remain. Action gate0/self-test0 (20audit/3real-file/2struct/5census/33scope and capability controls). No namespace/cap enlargement or fixed baseline update. After required book/artifact/full staged review/normal commit/full result/brief0/empty, next product4.5 remains pending for scoped visibility/context contract recovery/decomposition. Census19/parser20/old incidents/9.3/9.8/history remain deferred24; no fullCI/push or broad qualification claim.
+
+- Commit preparation: the standalone book tool handle expired before its final exit could be consumed. Native owned-job census0 confirms no remaining generator. Exact recipe rerun with ignored book-final.log/native receipt exits0/48.954s,804 records; full result consumed before commit. No success inferred from generated files and no repeat of already source-bound runtime checks.

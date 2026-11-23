@@ -57,14 +57,18 @@ The first completed result remains intact through that selected resume.
 Scope and limits:
 [mailbox CLI](docs/book/src/messages.md#select-mailbox-progress-in-the-node-cli).
 
-**Configured Task CLI — confirmed startup defect:** a selected real-service
-control passes with public Task enrollment and a valid reconciled journal, then
-shows the shipped configured CLI exits with status 2 without a token and status 1
-on active-node refusal after real fresh token issuance (HTTP 200). Identity, main journal bytes and the
-original lease remain unchanged. The immediate guarded resume repair is owned;
-older synthetic replacement-certificate replay controls do not qualify this
-boundary. No Task/VM/provider executes in this 1.00 s startup control. See the
-[Task CLI contract](docs/book/src/adapter-boundary.md#explicit-synthetic-task-cli).
+**Configured Task CLI — bounded startup repair:** explicit `--resume-task`
+now reuses the original journal/private identity, matches the current enrolled
+declaration and rechecks held settings after startup waits. The real-service
+control reaches the original Worker's authenticated poll under a newer signed9
+lease without enrolling again. Declaration mismatch and changed settings refuse
+before Worker; a controlled journal fault after the actual poll consumes normal
+owning teardown without starting a Task, VM or provider. Seventeen startup controls
+and three selected service controls pass, including the existing mailbox Native
+resume. The old fresh forms retain active-node replacement refusal. This closes
+the bounded Task startup P1; Task execution, completed-cycle Native recovery,
+full deployment and LAN qualification remain separate. See the
+[Task CLI contract](docs/book/src/adapter-boundary.md#resume-a-configured-task-identity).
 
 **Original mailbox Ready — focused file preparation:** actual original bounded
 Ready/scope/current/alias controls and real pinned file-preparation positive/

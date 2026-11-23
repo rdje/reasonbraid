@@ -1416,7 +1416,9 @@ identity writes. It creates no dummy fake adapter and accepts no work-supplied
 runtime, provider, model or script selection. The existing task Worker still
 refuses revision/target context and admits both budgets before task children.
 
-Each task-mode startup requires both `--enroll-token` and `--enroll-nonce`.
+Each fresh startup with `--guest-task-config` requires both `--enroll-token`
+and `--enroll-nonce`. Existing identities use the separate `--resume-task` form
+below.
 Enrollment is currently the only channel operation that writes incarnation
 facts; a handshake cannot update a previous fake-mode declaration. Obtain a
 fresh authorized token for the startup, using the existing replacement procedure
@@ -1424,31 +1426,13 @@ when the node is already enrolled, and stop the previous node process first.
 See [node enrollment](node-channel.md). Keep the same journal when recovering:
 fresh enrollment does not authorize another execution of uncertain work.
 
-**Current Task restart limitation:** a focused real-server control confirms
-that the configured Task CLI cannot reuse an already active identity. Public
-enrollment sets up the Task declaration, coherent private certificate/key and a
-valid reconciled journal. The shipped binary exits with status 2 without enrollment
-arguments. A fresh token is issued with HTTP 200, but the second CLI exits with
-status 1 on the server's correct HTTP 401 active-node refusal, before reconciliation
-or Worker startup. The
-original certificate/key, main journal bytes and lease remain unchanged; pending
-work remains empty, the fresh token stays unused, and there is still one enrolled
-certificate/incarnation. This is a confirmed startup composition defect owned
-for immediate correction, with no automatic identity replacement workaround.
-
-The selected control passed (1 test, 0 failures) in 1.00 s. It executes no Task, VM or provider and
-does not qualify completed-cycle Task recovery. The older same-journal checks
-below use a synthetic peer with replacement certificates; they do not establish
-this real active-identity startup behavior. Build the shipped binary, then run
-the selected control within the owned PostgreSQL test environment:
-
-```bash
-python3 -B scripts/project_env.py cargo build --release --locked -j1 -p reasonbraid-node --bin rb-node
-python3 -B scripts/project_env.py cargo test --release --locked -j1 -p reasonbraid-server --test node_channel -- --ignored --exact task_cli_startup::configured_task_cli_cannot_reenter_real_active_identity --nocapture --test-threads=1
-```
-
-The explicit binary build is required because this server-package test cannot
-obtain another package's executable from Cargo's test-binary environment.
+The original fresh form cannot reuse an active certificate: a real-service
+control proves that it exits with status 2 without enrollment arguments, while
+a freshly issued token (HTTP 200) still leads to the correct active-node
+refusal (HTTP 401, process status 1). This startup composition defect motivated
+the separate resume entry; the existing enrollment/replacement rules remain.
+The earlier same-journal controls use a synthetic peer that replaces certificates
+and do not establish real active-identity startup.
 
 After preparing the protected configuration and its matching fixed task runtime,
 artifacts and synthetic TLS fixture, run from the repository root:
@@ -1473,7 +1457,7 @@ runtime checks; a nonexistent or unqualified input still refuses at use.
 | Task-mode argument | Contract |
 | --- | --- |
 | `--guest-task-config` | Canonical protected repository-relative JSON file, bounded8192 bytes |
-| `--enroll-token`, `--enroll-nonce` | Required on every task startup; server authorization and replacement rules still apply |
+| `--enroll-token`, `--enroll-nonce` | Required for fresh `--guest-task-config`; conflict with `--resume-task`; server authorization and replacement rules still apply |
 | `--local-ceiling` | All four dimensions must be finite; actual root admission separately checks headroom |
 | `--fake-script`, `--status-lookup` | Conflict with task mode |
 | `--provider`, `--model`, `--harness`, `--config` | Conflict with task mode; configuration declarations are derived by the binary |
@@ -1492,6 +1476,85 @@ Without task mode, fake script/status defaults and caller-supplied enrollment
 facts keep their existing behavior. Offline identity recovery still validates
 only local identity and starts no worker or network, even when unused server or
 status-lookup arguments contain invalid data.
+
+#### Resume a configured Task identity
+
+Use the existing journal and private workload certificate/key, with no new token:
+
+```bash
+target/release/rb-node \
+  --journal target/task-operator/identity/node.db \
+  --server http://127.0.0.1:4310 \
+  --node-id "$ROLE_ID" \
+  --resume-task target/task-operator/worker.json \
+  --local-ceiling '{"calls":3,"input_tokens":8192,"output_tokens":8192,"wall_clock_seconds":60}'
+```
+
+Startup requires an existing regular journal and refuses a missing file or final
+symlink before identity/network work. This is an as-of preflight, not protection
+against a hostile local writer replacing the journal later. The private
+certificate/key must load coherently. Darwin arm64 and all four finite local
+ceiling checks remain mandatory.
+
+Resume holds the bounded protected settings source rather than using only a
+snapshot. It reconciles the original identity, checks the retained source, then
+uses the authenticated [current declaration comparison](node-channel.md#checking-an-existing-startup-declaration).
+Provider/model/harness/configuration metadata must match the sole current
+incarnation. The original source is checked again after that network wait,
+before constructing the original Task Worker. An unavailable, unsupported or
+mismatched comparison or an invalid current identity refuses startup. Resume
+never enrolls, revokes or substitutes an identity automatically. The comparison
+matches declared metadata, which omit local input paths and credentials; it does
+not establish historical settings-byte identity or replace the Worker's actual
+per-work profile, source, authority, deadline and budget checks.
+
+The holder remains local configuration DATA. Copying its parsed settings or
+saving a comparison result creates no Task or Native producer owner. The Worker
+uses its validated startup snapshot; this does not introduce periodic settings
+revalidation or hot reload. Original runtime/profile/source, authority, admission,
+cutoff and budget checks still apply when work is offered. Declared metadata
+omits local paths and credentials, so matching it does not attest the historical
+settings bytes or replace checks of actual runtime inputs.
+
+`--resume-task` conflicts with fresh Task selection, either mailbox selection,
+offline recovery, fake script/status lookup, enrollment token/nonce and arbitrary
+provider/model/harness/configuration overrides. It creates no dummy fake adapter.
+Fresh Task selection keeps its original snapshot loader and enrollment contract.
+
+#### Focused startup qualification
+
+Seventeen Task/mailbox startup controls pass, including resume conflicts,
+protected settings, finite ceilings, missing journal/identity and final journal
+symlink refusal. The real-service Task resume and original fresh-form refusal
+controls also pass. A third selected control confirms that the existing mailbox
+Native completed-cycle resume still works through the shared CLI startup code;
+the three service controls passed in 12.04 s. This closes the bounded Task startup
+defect with focused checks passing, not full Task execution or recovery
+qualification.
+
+The actual Task resume matches the current declaration, uses the original private
+identity without enrollment, and reaches the original Worker's authenticated poll
+under the same newer signed9 lease. Changed declared limits and settings changed
+during a genuine matched-response wait refuse before Worker startup. A deliberate
+local journal clock-write fault, installed only after reconciliation during the
+comparison wait, bounds the positive process's normal fatal return and owning
+teardown after its real poll. No Task, VM or provider starts in these Task
+controls. The original identity and one enrollment/certificate/incarnation remain;
+there is no new attempt, outgoing event, host scope, call hold or terminal. The
+observer forwards exact original bytes through real handlers and fabricates no
+work or service response.
+
+Build the shipped executable explicitly because the server-package test cannot
+obtain another package's binary from Cargo's test-binary environment. Within the
+owned PostgreSQL test environment, the selected commands are:
+
+```bash
+python3 -B scripts/project_env.py cargo build --release --locked -j1 -p reasonbraid-node --bin rb-node
+python3 -B scripts/project_env.py cargo test --release --locked -j1 -p reasonbraid-server --test node_channel -- --ignored --exact task_cli_startup::configured_task_cli_fresh_forms_refuse_real_active_identity task_cli_startup::resume::configured_task_cli_resumes_real_identity_and_reaches_original_worker_poll --nocapture --test-threads=1
+```
+
+Task execution, Native completed-cycle recovery, abrupt shutdown, real-provider
+and LAN deployment qualification remain separate.
 
 A November6 scoped recheck finds one native task Worker success failure whose
 reported unverified completion omits the nested original cause. Later selected

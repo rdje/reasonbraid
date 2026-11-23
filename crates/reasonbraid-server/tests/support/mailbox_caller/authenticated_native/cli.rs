@@ -17,6 +17,15 @@ fn mailbox_capsules(request: &Value) -> Vec<Value> {
         .collect()
 }
 
+fn change_settings(inputs: &NativeInputs) {
+    let mut settings = std::fs::OpenOptions::new()
+        .append(true)
+        .open(inputs.fixture.join("worker.json"))
+        .unwrap();
+    settings.write_all(b"\n").unwrap();
+    settings.sync_all().unwrap();
+}
+
 struct ReportObservation {
     operation: Value,
     lease_epoch: i64,
@@ -77,6 +86,56 @@ struct MailboxCli {
     child: Option<Child>,
     log: PathBuf,
 }
+
+#[derive(Default)]
+pub(super) struct StartupGate {
+    arrived: tokio::sync::Notify,
+    release: tokio::sync::Notify,
+}
+impl StartupGate {
+    pub(super) async fn observe(
+        &self,
+        response: axum::response::Response,
+    ) -> axum::response::Response {
+        assert_eq!(response.status(), 200);
+        let (parts, body) = response.into_parts();
+        let bytes = to_bytes(body, 2048).await.unwrap();
+        let data: Value = serde_json::from_slice(&bytes).unwrap();
+        assert_eq!(data["matched"], true);
+        assert_eq!(data["channel_version"], 9);
+        self.arrived.notify_one();
+        self.release.notified().await;
+        axum::response::Response::from_parts(parts, Body::from(bytes))
+    }
+}
+
+#[derive(Default)]
+pub(super) struct EmptyObserver {
+    receipt: Mutex<Option<(Value, Value)>>,
+    arrived: tokio::sync::Notify,
+}
+impl EmptyObserver {
+    pub(super) async fn observe(
+        &self,
+        request: &Value,
+        response: axum::response::Response,
+    ) -> axum::response::Response {
+        assert_eq!(response.status(), 200);
+        let (parts, body) = response.into_parts();
+        let bytes = to_bytes(body, reasonbraid_node::MAX_MAILBOX_WIRE_METADATA_JSON_BYTES)
+            .await
+            .unwrap();
+        let data: Value = serde_json::from_slice(&bytes).unwrap();
+        assert_eq!(data["channel_version"], 9);
+        assert_eq!(data["result"]["kind"], "empty");
+        let mut receipt = self.receipt.lock().unwrap();
+        if receipt.is_none() {
+            *receipt = Some((request.clone(), data));
+            self.arrived.notify_one();
+        }
+        axum::response::Response::from_parts(parts, Body::from(bytes))
+    }
+}
 impl MailboxCli {
     fn start(
         inputs: &NativeInputs,
@@ -84,6 +143,21 @@ impl MailboxCli {
         role: &str,
         token: Option<&Value>,
         log_name: &str,
+    ) -> Self {
+        Self::start_mode(inputs, server, role, token, log_name, false)
+    }
+
+    fn resume(inputs: &NativeInputs, server: &TestServer, role: &str, log_name: &str) -> Self {
+        Self::start_mode(inputs, server, role, None, log_name, true)
+    }
+
+    fn start_mode(
+        inputs: &NativeInputs,
+        server: &TestServer,
+        role: &str,
+        token: Option<&Value>,
+        log_name: &str,
+        resume: bool,
     ) -> Self {
         let root = reasonbraid_core::repository_root().unwrap();
         // Explicitly build this shipped binary before the selected test. Cargo
@@ -109,7 +183,11 @@ impl MailboxCli {
                 role,
                 "--host-claim",
                 "synthetic-native-mailbox-cli",
-                "--mailbox-worker-config",
+                if resume {
+                    "--resume-mailbox"
+                } else {
+                    "--mailbox-worker-config"
+                },
                 &relative(&inputs.fixture.join("worker.json")),
                 "--fake-script",
                 r#"[{"step":"complete"}]"#,
@@ -199,9 +277,16 @@ async fn shipped_mailbox_cli_replays_committed_report_after_lost_response_once()
 }
 
 #[tokio::test]
-#[ignore = "fresh release rb-node, explicit pinned Native mailbox artifacts/assets, owned PG and 8GiB admission; reproduces current restart limitation"]
-async fn shipped_mailbox_cli_cannot_resume_active_identity_after_completed_cycle() {
+#[ignore = "fresh release rb-node, explicit pinned Native mailbox artifacts/assets, owned PG and 8GiB admission; old fresh-enrollment forms still refuse active identity"]
+async fn shipped_mailbox_cli_fresh_enrollment_forms_refuse_existing_identity_after_completed_cycle()
+{
     known_cli_cycle(CliCase::RestartRefusal).await;
+}
+
+#[tokio::test]
+#[ignore = "fresh release rb-node, explicit pinned Native mailbox artifacts/assets, owned PG and 8GiB admission"]
+async fn shipped_mailbox_cli_resumes_existing_identity_and_records_empty_without_repeating_work() {
+    known_cli_cycle(CliCase::Resume).await;
 }
 
 #[derive(Clone, Copy)]
@@ -209,6 +294,7 @@ enum CliCase {
     Known,
     ReportLoss,
     RestartRefusal,
+    Resume,
 }
 
 async fn known_cli_cycle(case: CliCase) {
@@ -415,13 +501,7 @@ async fn known_cli_cycle(case: CliCase) {
     // Deliberate source change only AFTER the real cycle's accepted retirement.
     // Valid JSON whitespace still changes the held bytes; it cannot be reloaded
     // or authorize another producer. No SIGINT/forced-kill success is inferred.
-    let mut settings = std::fs::OpenOptions::new()
-        .append(true)
-        .open(inputs.fixture.join("worker.json"))
-        .unwrap();
-    settings.write_all(b"\n").unwrap();
-    settings.sync_all().unwrap();
-    drop(settings);
+    change_settings(&inputs);
     let status = cli.wait().await;
     let output = cli.output();
     assert_eq!(status.code(), Some(1), "{output}");
@@ -496,6 +576,164 @@ async fn known_cli_cycle(case: CliCase) {
             "call_request_bytes":reasonbraid_node::MAX_MAILBOX_SOURCE_REQUEST_BYTES,
             "call_response_bytes":2097152}})
     );
+    if matches!(case, CliCase::Resume) {
+        let path = inputs.fixture.join("worker.json");
+        let cert = std::fs::read(inputs.fixture.join("cert.der")).unwrap();
+        let key = std::fs::read(inputs.fixture.join("key.der")).unwrap();
+        let effects = conversation::effects(&pool, tenant).await;
+        let receipt = journal
+            .mailbox_report_acceptance(command)
+            .await
+            .unwrap()
+            .unwrap();
+        let original_epoch: i64 =
+            sqlx::query_scalar("SELECT lease_epoch FROM node_leases WHERE node_id=$1")
+                .bind(role)
+                .fetch_one(&pool)
+                .await
+                .unwrap();
+
+        let mut mismatch: Value = serde_json::from_slice(&original_settings).unwrap();
+        mismatch["max_calls"] = json!(1);
+        std::fs::write(&path, serde_json::to_vec(&mismatch).unwrap()).unwrap();
+        let mut refused = MailboxCli::resume(&inputs, &server, role, "resume-mismatch.log");
+        assert_eq!(refused.wait().await.code(), Some(1));
+        assert!(
+            refused
+                .output()
+                .contains("startup declaration differs from enrollment"),
+            "{}",
+            refused.output()
+        );
+
+        std::fs::write(&path, &original_settings).unwrap();
+        let startup = Arc::new(StartupGate::default());
+        *inputs.gate.startup_observer.lock().unwrap() = Some(startup.clone());
+        let mut changed = MailboxCli::resume(&inputs, &server, role, "resume-source-changed.log");
+        tokio::time::timeout(Duration::from_secs(10), startup.arrived.notified())
+            .await
+            .expect("actual matched declaration response before source change");
+        changed.assert_running();
+        change_settings(&inputs);
+        startup.release.notify_one();
+        assert_eq!(changed.wait().await.code(), Some(1));
+        assert!(
+            changed.output().contains("mailbox startup source changed"),
+            "{}",
+            changed.output()
+        );
+        *inputs.gate.startup_observer.lock().unwrap() = None;
+        assert_eq!(conversation::effects(&pool, tenant).await, effects);
+        assert!(journal.mailbox_controller_claim().await.unwrap().is_none());
+
+        std::fs::write(&path, &original_settings).unwrap();
+        let empty = Arc::new(EmptyObserver::default());
+        *inputs.gate.empty_observer.lock().unwrap() = Some(empty.clone());
+        let mut resumed = MailboxCli::resume(&inputs, &server, role, "resume-existing.log");
+        tokio::time::timeout(Duration::from_secs(10), async {
+            loop {
+                tokio::select! {
+                    _ = empty.arrived.notified() => break,
+                    _ = tokio::time::sleep(Duration::from_millis(5)) => resumed.assert_running(),
+                }
+            }
+        })
+        .await
+        .expect("actual resumed signed9 Empty response");
+        let (request, response) = empty.receipt.lock().unwrap().clone().unwrap();
+        assert_eq!(request["node_id"], role);
+        assert_eq!(request["channel_version"], 9);
+        let epoch = request["lease_epoch"].as_i64().unwrap();
+        assert!(epoch > original_epoch);
+        assert_eq!(
+            response["result"]["request_id"],
+            request["operation"]["request_id"]
+        );
+        let request_id = response["result"]["request_id"].as_str().unwrap();
+        let reader = sqlx::sqlite::SqlitePoolOptions::new()
+            .max_connections(1)
+            .connect_with(
+                sqlx::sqlite::SqliteConnectOptions::new()
+                    .filename(inputs.fixture.join("node.db"))
+                    .read_only(true)
+                    .busy_timeout(Duration::from_secs(5)),
+            )
+            .await
+            .unwrap();
+        let stored: (String, String) = tokio::time::timeout(Duration::from_secs(10), async {
+            loop {
+                resumed.assert_running();
+                let row = sqlx::query_as("SELECT empty_authorization_id,empty_decided_at FROM mailbox_controller_claims WHERE request_id=? AND empty_recorded_at IS NOT NULL")
+                    .bind(request_id).fetch_optional(&reader).await.unwrap();
+                if let Some(row) = row { break row; }
+                tokio::time::sleep(Duration::from_millis(5)).await;
+            }
+        }).await.expect("actual client saved the exact Empty decision");
+        reader.close().await;
+        assert_eq!(
+            stored.0,
+            response["result"]["authorization_id"].as_str().unwrap()
+        );
+        let decided: chrono::DateTime<Utc> = stored.1.parse().unwrap();
+        let actual: chrono::DateTime<Utc> = response["result"]["decided_at"]
+            .as_str()
+            .unwrap()
+            .parse()
+            .unwrap();
+        assert_eq!(decided, actual);
+        let claim = journal
+            .mailbox_claim(request_id.parse().unwrap())
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(claim.context.lease_epoch, epoch);
+        assert!(claim.command_id.is_none());
+
+        // Finish only after real response consumption/SQLite persistence. The
+        // existing fatal-source path owns teardown; no signal success is inferred.
+        change_settings(&inputs);
+        assert_eq!(resumed.wait().await.code(), Some(1));
+        let output = resumed.output();
+        assert!(
+            output.contains("existing mailbox startup declaration matched"),
+            "{output}"
+        );
+        assert!(
+            output.contains("fatal worker error: worker mailbox error:"),
+            "{output}"
+        );
+        assert!(!output.contains("enrolled on host claim"), "{output}");
+        assert!(!output.contains("panicked at"), "{output}");
+        assert_eq!(
+            std::fs::read(inputs.fixture.join("cert.der")).unwrap(),
+            cert
+        );
+        assert_eq!(std::fs::read(inputs.fixture.join("key.der")).unwrap(), key);
+        assert_eq!(conversation::effects(&pool, tenant).await, effects);
+        assert_eq!(
+            journal.mailbox_report(command).await.unwrap().unwrap(),
+            accepted.saved
+        );
+        assert_eq!(
+            journal
+                .mailbox_report_acceptance(command)
+                .await
+                .unwrap()
+                .unwrap(),
+            receipt
+        );
+        assert_eq!(std::fs::read_dir(&inputs.gate.provider).unwrap().count(), 1);
+        assert_eq!(
+            std::fs::read_dir(inputs.fixture.join("runtime-attempts"))
+                .unwrap()
+                .count(),
+            1
+        );
+        let counts: (i64, i64, i64, i64) = sqlx::query_as("SELECT (SELECT count(*) FROM node_enroll_audit WHERE node_id=$1 AND decision='enrolled'), (SELECT count(*) FROM node_enroll_audit WHERE node_id=$1 AND decision='refused'), (SELECT count(*) FROM node_certificates WHERE node_id=$1), (SELECT count(*) FROM incarnations WHERE node_id=$1)")
+            .bind(role).fetch_one(&pool).await.unwrap();
+        assert_eq!(counts, (1, 0, 1, 1));
+        println!("actual mailbox resume: original Native answer accepted/retired/owning exit; existing identity rejects declaration mismatch and held-source change after real matched response; unchanged selection then resumes without token, newer signed9 lease and exact real Empty persisted by client; original identity/report/acceptance/domain effects and one VM/provider/enrollment/incarnation unchanged");
+    }
     if matches!(case, CliCase::RestartRefusal) {
         // First process has returned through owning teardown. Restoring the
         // same operator DATA grants no execution; each new CLI still must pass
@@ -579,7 +817,7 @@ async fn known_cli_cycle(case: CliCase) {
             rows,
             json!({"enrolled":1,"refused":1,"nodes":1,"certificates":1,"active_certificates":1,"incarnations":1,"fresh_unused":true})
         );
-        println!("restart conflict reproduced: first shipped CLI known Native report accepted/retired/normal owning exit; unchanged protected selection and original identity cannot restart without required enrollment args (exit2), fresh real token issued200 but CLI enroll refuses active existing node (exit1); exact identity/report/receipt/domain effects unchanged, one provider/VM/enrollment/incarnation only. This is an open lifecycle defect, not successful restart qualification");
+        println!("old fresh-enrollment forms remain refused: first shipped CLI known Native report accepted/retired/normal owning exit; old form without required enrollment args exits2, fresh real token200 still cannot replace active identity (exit1). Exact identity/report/receipt/domain effects and one provider/VM/enrollment/incarnation unchanged. Explicit resume is qualified by its separate control");
     }
     println!("shipped mailbox CLI witness: fresh actual HTTP enrollment/certificate/signed9, one original Native TLS request/known answer, accepted report and retired controller; exact role reply/ACK/local and central charge once, changed held settings fatal return through owning teardown, no second producer or ordinary adapter event. Synthetic authority/provider; no signal shutdown or real-agent/full qualification");
     drop(cli);

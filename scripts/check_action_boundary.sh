@@ -117,13 +117,15 @@ PINNED_TASK_REGISTRY_START = "9eddff228f43ab7900118a1108c234de7385f44d66e1399542
 PINNED_TASK_REGISTRY_POLL = "08ad02d25a0908ee7ad7db830fab9842a703f1f74354b8b7bdc1e037ccc6a8e1"
 PINNED_TASK_REGISTRY_DROP = "cd3ae4f0a4064cd048c87aff7efa084100f5db443c1c918e18e3214424f29dda"
 PINNED_TASK_REGISTRY_JOIN = "75627aa2ba7fd572d59ba9652162f3e205a0d0b9113a5773a3e3e4efc5774768"
-# R1520: explicit protected additive mailbox selection/facts/handoff reviewed;
-# task selection/facts and owning teardown/reconcile remain unchanged. Scoped
-# shipped task startup and actual CLI refusal controls accompany this review.
-PINNED_TASK_CLI_ARGS = "8a1c94c6f0b5fdb169a96904bf2f1b1b0aa2cff78f508cde997de15a1864dd5e"
-PINNED_TASK_CLI_SELECT = "cccd3e791666e14d08f22908d9a0bdaa594ceb3b60b8ddcbdc2eee23eb12456e"
+# R1548: explicit existing-identity mailbox resume is disjoint from Task.
+# Reviewed changed Args/selection/main bodies retain Task's fresh enrollment,
+# finite selection and original Worker; all five Task startup controls pass.
+# Facts/owning teardown/fatal-loop markers stay unchanged. This static review
+# grants no Task restart/native, operator/live/full or runtime confinement claim.
+PINNED_TASK_CLI_ARGS = "e15c6ebd6ffb2b0974a4c5d2d4b5467d9fc859f2268f0b34ed58b824219790fb"
+PINNED_TASK_CLI_SELECT = "f99ad3fd5e264cff9d1e84fdf34038d41efbbb5ff0cb325447f358ba1a5e2c50"
 PINNED_TASK_CLI_FACTS = "45679b9e4f73f85a6023d22d72a0791fc1e6bba9fd499819c5511d4d45a31cc3"
-PINNED_TASK_CLI_MAIN = "9e62de88729036dcfd41d81572acf6d61358dcdf261a96298fa829411ca5fbb2"
+PINNED_TASK_CLI_MAIN = "06780b38787f943c5b4e2ad4dd087e0d75814f8e2d5e27ff8eee2c59c428e495"
 PINNED_TASK_CLI_OWNER = "d4c689ba030306ef1c8781135df5b6541abe3372664dc49ff56a356a0070e2d2"
 PINNED_TASK_CLI_LOOP = "112c24f393b07f82a5ae7eb55bb7b7dfd640f6e7e002816dd52128f691c64c5a"
 

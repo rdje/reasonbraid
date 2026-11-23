@@ -43,13 +43,17 @@ repeating domain effects or provider work. Both controls also pass after support
 protected-operator/public Handle-grant issuance and exact grant replay. The
 preexisting tenant boundary and provider remain synthetic. This does not qualify
 real-agent LAN use, signal shutdown or full deployment. A selected reproduction
-now confirms an open P1 ordinary restart defect: CLI startup requires fresh
-enrollment, while the server correctly refuses an active enrolled identity. The
-bounded authenticated declaration API now passes its focused real-session control
-and the original version-window control; the explicit CLI resume path and actual
-second-process restart remain pending. See the
+confirmed the old startup forms' P1 restart conflict. The explicit
+`--resume-mailbox` path now passes a real completed-cycle second-process control:
+existing identity, matched current declaration, newer signed9 lease and a real
+Empty decision saved in SQLite, with original answer/acceptance/effects and one
+VM/provider/enrollment unchanged. Mismatch and source change during the actual
+API wait refuse before Worker startup; the old fresh forms still refuse active
+identity replacement. The paired Native controls pass in18.81s and fourteen
+selected startup controls pass. This closes only the completed-cycle P1;
+interrupted-inflight, Task restart and broader deployment remain separate. See the
 [startup comparison](docs/book/src/node-channel.md#checking-an-existing-startup-declaration).
-The first completed result remains intact; guarded resume repair is pending.
+The first completed result remains intact through that selected resume.
 Scope and limits:
 [mailbox CLI](docs/book/src/messages.md#select-mailbox-progress-in-the-node-cli).
 

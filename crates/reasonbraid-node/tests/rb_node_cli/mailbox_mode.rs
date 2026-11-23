@@ -50,6 +50,108 @@ fn no_identity_or_journal(fixture: &Fixture) {
     }
 }
 
+fn resume_command(fixture: &Fixture, path: &str) -> Command {
+    let mut command = Command::new(BIN);
+    command.arg("--journal").arg(fixture.join("node.db")).args([
+        "--node-id",
+        "nod_00000000-0000-7000-8000-000000000661",
+        "--resume-mailbox",
+        path,
+        "--fake-script",
+        r#"[{"step":"complete"}]"#,
+        "--server",
+        "not-a-server-url",
+    ]);
+    command
+}
+
+#[test]
+fn mailbox_resume_refuses_enrollment_modes_and_lineage_before_loading_data() {
+    let fixture = Fixture::create("journal-tests", "mailbox-resume-conflicts").unwrap();
+    let path = relative(&fixture.join("not-created.json"));
+    for extra in [
+        vec!["--mailbox-worker-config", "target/not-created.json"],
+        vec!["--guest-task-config", "target/not-created.json"],
+        vec!["--recover-identity"],
+        vec!["--enroll-token", "token"],
+        vec!["--enroll-nonce", "nonce"],
+        vec!["--provider", "openai"],
+        vec!["--model", "model"],
+        vec!["--harness", "harness"],
+        vec!["--config", "{}"],
+    ] {
+        let output = resume_command(&fixture, &path)
+            .args(&extra)
+            .output()
+            .unwrap();
+        let stderr = String::from_utf8(output.stderr).unwrap();
+        assert_eq!(output.status.code(), Some(2), "{extra:?}: {stderr}");
+        assert!(
+            stderr.contains("cannot be used with"),
+            "{extra:?}: {stderr}"
+        );
+        assert!(!stderr.contains("--resume-mailbox refused"), "{stderr}");
+        no_identity_or_journal(&fixture);
+    }
+}
+
+#[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+#[test]
+fn mailbox_resume_requires_existing_journal_and_identity_without_fresh_enrollment() {
+    let fixture = Fixture::create("journal-tests", "mailbox-resume-existing").unwrap();
+    let path = configuration(&fixture);
+    let output = resume_command(&fixture, &path).output().unwrap();
+    let stderr = String::from_utf8(output.stderr).unwrap();
+    assert_eq!(output.status.code(), Some(1), "{stderr}");
+    assert!(
+        stderr.contains("requires an existing regular journal"),
+        "{stderr}"
+    );
+    assert!(
+        !stderr.contains("required arguments were not provided"),
+        "{stderr}"
+    );
+    no_identity_or_journal(&fixture);
+    let original = b"not opened before missing identity refusal";
+    fs::write(fixture.join("node.db"), original).unwrap();
+    let output = resume_command(&fixture, &path).output().unwrap();
+    let stderr = String::from_utf8(output.stderr).unwrap();
+    assert_eq!(output.status.code(), Some(1), "{stderr}");
+    assert!(stderr.contains("missing cert.der"), "{stderr}");
+    assert_eq!(fs::read(fixture.join("node.db")).unwrap(), original);
+    assert!(!fixture.join("unopened").exists());
+}
+
+#[test]
+fn mailbox_resume_requires_explicit_script_and_protected_settings() {
+    let fixture = Fixture::create("journal-tests", "mailbox-resume-selection").unwrap();
+    let path = configuration(&fixture);
+    let output = Command::new(BIN)
+        .arg("--journal")
+        .arg(fixture.join("node.db"))
+        .args([
+            "--node-id",
+            "nod_00000000-0000-7000-8000-000000000661",
+            "--resume-mailbox",
+            &path,
+        ])
+        .output()
+        .unwrap();
+    let stderr = String::from_utf8(output.stderr).unwrap();
+    assert_eq!(output.status.code(), Some(2), "{stderr}");
+    assert!(stderr.contains("--fake-script"), "{stderr}");
+    fs::set_permissions(
+        fixture.join("config.json"),
+        fs::Permissions::from_mode(0o666),
+    )
+    .unwrap();
+    let output = resume_command(&fixture, &path).output().unwrap();
+    let stderr = String::from_utf8(output.stderr).unwrap();
+    assert_eq!(output.status.code(), Some(1), "{stderr}");
+    assert!(stderr.contains("--resume-mailbox refused"), "{stderr}");
+    no_identity_or_journal(&fixture);
+}
+
 #[test]
 fn mailbox_flags_refuse_conflicting_modes_and_lineage_before_loading_data() {
     let fixture = Fixture::create("journal-tests", "mailbox-cli-conflicts").unwrap();

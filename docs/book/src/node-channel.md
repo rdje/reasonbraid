@@ -1842,9 +1842,12 @@ version-window control pass: two tests in 0.93 seconds. They cover actual match,
 mismatch, malformed/bounded input, stale or revoked credentials, ambiguous or
 missing history, response tampering and a newer real handshake while a valid
 response is held. This is selected API qualification.
-The explicit mailbox CLI resume entry and actual second-process restart remain
-the next repair slice. The confirmed ordinary CLI restart defect remains open;
-this API alone does not qualify restart, Native execution or unattended LAN use.
+The explicit mailbox CLI resume entry now passes its selected actual
+completed-cycle second-process control: current identity/declaration, newer
+signed9 lease, real Empty response saved in SQLite and unchanged original once
+effects. This closes that bounded restart P1; the API alone grants no execution
+or general recovery/LAN qualification. See the
+[resume entry and limits](messages.md#resume-with-an-existing-identity).
 
 The comparison changes no product state. Guard acquisition can insert a missing
 tenant coordination anchor before locking it. The write census includes that

@@ -19,7 +19,7 @@ use reasonbraid_adapter::{
 use reasonbraid_core::BudgetDimensions;
 use reasonbraid_node::{
     decode_identity_hex, load_workload_identity, persist_workload_identity, reconcile_backoff,
-    LocalBudget, Node, NodeChannel, Worker,
+    LocalBudget, Node, NodeChannel, StartupDeclaration, Worker,
 };
 #[cfg(unix)]
 use reasonbraid_node::{
@@ -38,7 +38,7 @@ struct Args {
 
     /// Recover and validate the local identity offline; stop all node processes
     /// using this directory before preparing a previous-binary rollback.
-    #[arg(long, conflicts_with_all = ["enroll_token", "node_id", "fake_script", "guest_task_config", "mailbox_worker_config"])]
+    #[arg(long, conflicts_with_all = ["enroll_token", "node_id", "fake_script", "guest_task_config", "mailbox_worker_config", "resume_mailbox"])]
     recover_identity: bool,
 
     /// Control-plane base URL.
@@ -71,12 +71,20 @@ struct Args {
     guest_task_config: Option<String>,
 
     /// Add fixed synthetic mailbox progress to the explicit ordinary fake script.
-    /// Hold protected repository-relative version1 JSON; declare each startup.
+    /// Fresh enrollment declares protected repository-relative version1 JSON.
+    /// Use --resume-mailbox for an existing identity and journal.
     #[arg(long, value_name = "REPO_PATH",
         conflicts_with_all = ["guest_task_config", "recover_identity",
             "provider", "model", "harness", "config"],
         requires_all = ["enroll_token", "enroll_nonce"])]
     mailbox_worker_config: Option<String>,
+
+    /// Resume configured mailbox progress with the existing journal and identity.
+    /// Reconcile and compare the actual enrolled declaration before Worker startup.
+    #[arg(long, value_name = "REPO_PATH",
+        conflicts_with_all = ["mailbox_worker_config", "guest_task_config", "recover_identity",
+            "provider", "model", "harness", "config", "enroll_token", "enroll_nonce"])]
+    resume_mailbox: Option<String>,
 
     /// The node's LOCAL budget ceiling (JSON BudgetDimensions). The server-side
     /// ceiling and reservation are the durable counterpart; this bounds the
@@ -198,11 +206,20 @@ impl SelectedMode {
             policy_injection: PolicyInjectionMode::None,
         };
         let adapter = FakeAdapter::new(script, lookup, capabilities);
-        if let Some(path) = args.mailbox_worker_config.as_deref() {
+        if let Some(path) = args
+            .mailbox_worker_config
+            .as_deref()
+            .or(args.resume_mailbox.as_deref())
+        {
             #[cfg(unix)]
             {
+                let flag = if args.resume_mailbox.is_some() {
+                    "--resume-mailbox"
+                } else {
+                    "--mailbox-worker-config"
+                };
                 let settings = MailboxWorkerConfig::hold_file(path)
-                    .map_err(|e| format!("--mailbox-worker-config refused: {e}"))?;
+                    .map_err(|e| format!("{flag} refused: {e}"))?;
                 if !cfg!(all(target_os = "macos", target_arch = "aarch64")) {
                     return Err("rb-node: mailbox worker requires Darwin arm64".into());
                 }
@@ -229,6 +246,16 @@ impl SelectedMode {
             }
         }
         Ok(Self::Fake(adapter))
+    }
+
+    fn check_mailbox_source(&self) -> Result<(), Error> {
+        #[cfg(unix)]
+        if let Self::Mailbox { settings, .. } = self {
+            settings
+                .check_source()
+                .map_err(|e| format!("rb-node: mailbox startup source changed: {e}"))?;
+        }
+        Ok(())
     }
 
     fn enrollment_facts(&self, args: &Args) -> Result<EnrollmentFacts, Error> {
@@ -309,6 +336,34 @@ async fn main() -> Result<(), Error> {
         .map_err(|e| format!("--local-ceiling is not BudgetDimensions JSON: {e}"))?;
     // Data/platform/headroom checks precede enrollment and any identity write.
     let mode = SelectedMode::from_args(&args, &ceiling)?;
+    let resume_declaration = if args.resume_mailbox.is_some() {
+        let metadata = std::fs::symlink_metadata(&args.journal)
+            .map_err(|_| "rb-node: --resume-mailbox requires an existing regular journal")?;
+        if !metadata.is_file() || metadata.file_type().is_symlink() {
+            return Err("rb-node: --resume-mailbox requires an existing regular journal".into());
+        }
+        let facts = mode.enrollment_facts(&args)?;
+        Some(StartupDeclaration::new(
+            facts
+                .provider
+                .as_deref()
+                .ok_or("rb-node: resume requires mailbox declaration")?,
+            facts
+                .model
+                .as_deref()
+                .ok_or("rb-node: resume requires mailbox declaration")?,
+            facts
+                .harness
+                .as_deref()
+                .ok_or("rb-node: resume requires mailbox declaration")?,
+            facts
+                .config
+                .as_ref()
+                .ok_or("rb-node: resume requires mailbox declaration")?,
+        )?)
+    } else {
+        None
+    };
 
     // Enrollment (`.1.2.1`): when a token is provided, consume it BEFORE any
     // channel traffic. The token is the credential, and the CHANNEL identity is
@@ -358,6 +413,20 @@ async fn main() -> Result<(), Error> {
     let node = Node::open(&args.journal, &args.server, node_id.clone(), cert_der, key).await?;
     node.reconcile().await?;
     eprintln!("rb-node: {node_id} reconciled with {}", args.server);
+
+    if let Some(declaration) = &resume_declaration {
+        mode.check_mailbox_source()?;
+        let check = node
+            .channel()
+            .check_startup_declaration(declaration)
+            .await
+            .map_err(|e| format!("rb-node: mailbox startup declaration check failed: {e}"))?;
+        mode.check_mailbox_source()?;
+        if !check.matched() {
+            return Err("rb-node: mailbox startup declaration differs from enrollment".into());
+        }
+        eprintln!("rb-node: existing mailbox startup declaration matched");
+    }
 
     let local = LocalBudget::new(ceiling);
     let poll = Duration::from_millis(args.poll_ms);

@@ -1883,8 +1883,9 @@ target/release/rb-node \
 
 The variables stand for the node identity and fresh token/nonce issued through
 the normal enrollment workflow. This example neither issues credentials nor
-activates a server policy. Every mailbox CLI startup requires fresh enrollment
-arguments to declare the selected configuration, even when identity files exist.
+activates a server policy. This fresh-enrollment form requires token and nonce
+to declare the selected configuration. Use the explicit resume form below for
+an existing journal and identity.
 There is no implicit fake script or mailbox default. `--status-lookup` remains
 available for the ordinary fake adapter. The mailbox option conflicts with
 `--guest-task-config`, offline identity recovery and the arbitrary `--provider`,
@@ -1910,6 +1911,48 @@ headroom; the existing protected policy and durable mailbox ledger bound mailbox
 execution. No protected file names, input bytes, script or credentials are copied
 into this configuration declaration. It describes selected settings, with no
 claim that a producer has executed or that the runtime is qualified.
+
+#### Resume with an existing identity
+
+The separate `--resume-mailbox` entry uses the existing journal and private
+workload certificate/key. It takes no new enrollment token:
+
+```bash
+target/release/rb-node \
+  --journal target/mailbox-operator/node.db \
+  --server http://127.0.0.1:4310 \
+  --node-id "$NODE_ID" \
+  --fake-script '[{"step":"complete"}]' \
+  --resume-mailbox target/mailbox-operator/worker.json
+```
+
+The journal must already be a regular file; the preflight refuses a missing
+journal or final symlink before identity/network work. The private identity must
+load coherently. Startup holds the same protected settings and applies the same
+Darwin arm64 and finite-ceiling checks as fresh enrollment. It reconciles the
+existing identity, then uses the authenticated
+[startup-declaration comparison](node-channel.md#checking-an-existing-startup-declaration)
+to match the selected provider/model/harness/configuration metadata against the
+sole current enrolled incarnation. An older or unsupported peer, unavailable or
+mismatched declaration, invalid identity or refused current session cannot start
+the Worker through this path. There is no fallback enrollment or revocation.
+
+The actual held settings are checked after reconciliation and again after the
+comparison's network wait. They then move into the original mailbox Worker.
+The declared facts omit protected paths, scripts, input and credentials;
+matching those metadata fields does not replace the Worker's checks of its
+actual policy/profile/source inputs, current authority, cutoffs and budgets.
+Saved journal or comparison data cannot recreate a live Native producer owner.
+Normal identity rotation remains the channel's existing operation.
+
+`--resume-mailbox` conflicts with `--mailbox-worker-config`,
+`--guest-task-config`, `--recover-identity`, enrollment token/nonce and arbitrary
+provider/model/harness/configuration overrides. It still requires an explicit
+ordinary fake script, with optional ordinary status lookup. Ordinary fake and
+Task selection retain their existing behavior. The selected startup controls
+and actual completed-cycle restart control pass as described below.
+
+#### Focused CLI qualification
 
 Focused shipped CLI startup controls check conflicts, required script/enrollment,
 malformed/unprotected configuration, unbounded local ceiling and the exact
@@ -2002,31 +2045,52 @@ neither tenant administration nor the additional-grant request widens them.
 The test uses the disposable database operator and trusted development identity;
 it does not qualify production identity authentication or the `rb-site` CLI.
 
-**Current P1 restart defect:** the selected completed-cycle reproduction confirms
-that an ordinary mailbox CLI process restart has no usable path yet. After a
+**Completed-cycle restart works:** the original completed-cycle control
+confirmed that the old startup forms prevented ordinary restart. After a
 known Native answer is accepted, retired and the first process returns through
 owning teardown, the same unchanged settings and original valid identity are
-still refused. Without enrollment arguments, CLI selection exits2; a new token
+refused by those forms. Without enrollment arguments, fresh-form selection exits2; a new token
 can be issued successfully, but enrollment of the still-active identity returns
 401/already enrolled and the CLI exits1. The existing certificate/key, saved
 report/acceptance, domain effects and one provider/VM remain unchanged.
 
-That reproduction passes as a defect witness in 9.20 seconds; it does not mean
-restart works. The declaration-at-startup requirement and active-node replacement
-rule conflict. Operator revocation belongs to deliberate replacement, rather
-than ordinary restart. Immediate corrective ownership is
-`PEER-COLLAB.4.4.9.18.2`: an explicit guarded existing-identity path must retain
-configuration-declaration matching, current authentication/authority and every
-original source/cut/budget/once gate. Until that repair is implemented and
-verified, unattended process restart is unqualified. Interrupted-inflight recovery
-and real-agent LAN qualification also remain separate.
+That original reproduction passed in 9.20 seconds as a defect witness. The
+explicit resume form above now passes its actual second-process control while
+retaining the old fresh-enrollment and active-identity replacement guards. The
+paired Native controls pass in 18.81 seconds; all fourteen selected mailbox and
+Task startup controls also pass, including the three new resume controls.
+
+The new control first completes the original known Native answer, saved
+acceptance, retirement and owning process exit. An existing-identity restart
+with different declared call capacity is refused before Worker startup. Another
+restart holds a real matched declaration response while the actual protected
+settings change; the post-wait source check refuses it before Worker startup.
+Restoring the original settings then starts the actual shipped CLI with
+`--resume-mailbox`, the same journal/certificate/key and no enrollment token.
+
+That process obtains a newer signed9 lease and receives a real Empty decision
+from the production handler. Its exact request id, authorization and decision
+time are saved by the client in SQLite under the new epoch. Only after that
+consumption does a deliberate settings change trigger the existing normal fatal
+return and owning teardown. The original certificate/key bytes, saved report,
+acceptance and complete command/report/answer/accounting/message/sender-quota
+rows remain unchanged. There is still one provider request, VM, enrollment,
+certificate and incarnation; the resume attempts create no enrollment refusal.
+
+This closes the P1 for a completed, accepted and retired cycle on the selected
+synthetic Native profile. It does not qualify interrupted-inflight recovery,
+crash or signal shutdown, old-binary rollback, real providers or unattended LAN
+deployment. The journal's existing-file check is startup preflight, not a new
+hostile-local-writer custody guarantee. The separate Task restart candidate
+remains pending; its unchanged startup controls are not Task restart proof.
 
 The first repair slice adds an authenticated, read-only
 [startup-declaration comparison](node-channel.md#checking-an-existing-startup-declaration).
 It checks the sole current enrolled incarnation under the existing signed9
 caller guards. The bounded Node client rejects changed session or selection
-context. This supplies comparison data for the next explicit CLI resume path;
-it does not itself start a worker or close the restart defect.
+context. The explicit resume form now uses that comparison before Worker
+startup. The API alone grants no execution; the selected actual CLI control
+above supplies the completed-cycle restart evidence.
 
 ### Retire a completed durable controller cycle
 

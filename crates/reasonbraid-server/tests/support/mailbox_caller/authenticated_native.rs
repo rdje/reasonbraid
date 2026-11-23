@@ -64,6 +64,8 @@ struct SourceGate {
     provider: PathBuf,
     observed: AtomicUsize,
     report_observer: Mutex<Option<Arc<cli::ReportLoss>>>,
+    startup_observer: Mutex<Option<Arc<cli::StartupGate>>>,
+    empty_observer: Mutex<Option<Arc<cli::EmptyObserver>>>,
     arrived: tokio::sync::Notify,
     release: tokio::sync::Notify,
 }
@@ -78,7 +80,8 @@ async fn observe_source(
     request: Request,
     next: Next,
 ) -> axum::response::Response {
-    if request.uri().path() != "/v1/nodes/mailbox" {
+    let startup = request.uri().path() == "/v1/nodes/startup-declaration";
+    if !startup && request.uri().path() != "/v1/nodes/mailbox" {
         return next.run(request).await;
     }
     let (parts, body) = request.into_parts();
@@ -86,10 +89,11 @@ async fn observe_source(
         .await
         .unwrap();
     let value: Value = serde_json::from_slice(&bytes).unwrap();
-    let selected = if matches!(
-        value["operation"]["kind"].as_str(),
-        Some("check_start" | "report")
-    ) {
+    let selected = if startup
+        || matches!(
+            value["operation"]["kind"].as_str(),
+            Some("check_start" | "report" | "claim")
+        ) {
         gates
             .lock()
             .unwrap()
@@ -123,6 +127,21 @@ async fn observe_source(
     let response = next
         .run(Request::from_parts(parts, Body::from(bytes)))
         .await;
+    if startup {
+        let observer = selected.and_then(|gate| gate.startup_observer.lock().unwrap().clone());
+        if let Some(observer) = observer {
+            return observer.observe(response).await;
+        }
+        return response;
+    }
+    if value["operation"]["kind"] == "claim" {
+        let observer = selected
+            .as_ref()
+            .and_then(|gate| gate.empty_observer.lock().unwrap().clone());
+        if let Some(observer) = observer {
+            return observer.observe(&value, response).await;
+        }
+    }
     if value["operation"]["kind"] == "report" {
         let observer = selected.and_then(|gate| gate.report_observer.lock().unwrap().clone());
         if let Some(observer) = observer {
@@ -348,6 +367,8 @@ impl NativeInputs {
             provider: fixture.join("provider-attempts"),
             observed: AtomicUsize::new(0),
             report_observer: Mutex::new(None),
+            startup_observer: Mutex::new(None),
+            empty_observer: Mutex::new(None),
             arrived: tokio::sync::Notify::new(),
             release: tokio::sync::Notify::new(),
         });

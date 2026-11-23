@@ -48284,7 +48284,7 @@ silently promoted.
             refusal. Reuse existing original API control as focused regression.
             No runtime/profile/SDK/ordinary8/9/default grant/worker delivery change.
       - ID: `PEER-COLLAB.4.5.3`
-        Status: `active`
+        Status: `done` — implemented with focused checks; broader completion4 remains.
         Goal: carry the authorized bounded data to the actual adapter/Task path
           without turning participant content into harness configuration; preserve
           source/profile/admission/budget/cut ownership, supported legacy behavior
@@ -48495,7 +48495,10 @@ silently promoted.
               Validate supported version/current-session/required grants and fatal
               cleanup; synthetic scope only. No private settings/keys in facts.
         - ID: `PEER-COLLAB.4.5.3.4`
-          Status: `pending`
+          Status: `done`
+          Owner: REASONBRAID-REPAIR-1564 after clean3727d784992e0d4b31fde953289491ce2c4e7119;
+            R1563 normal27 gates0/319s/wrapper392.549068s/full log/native0/actual
+            Git/brief0/untracked/exact empty consumed before activation.
           Goal: selected actual v2 source/VM/adapter input and Worker integration
             positives/refusals while implementing the route, exercising original
             binding and changed action boundary.4 retains later completion gate;
@@ -48609,7 +48612,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.5.3.4` | `pending` | R1563 context CLI/startup/resume and focused checks pass; normal commit/brief0/clean before selected actual Native Worker/terminal integration. Feature completion4 later. |
+| 1 | `PEER-COLLAB.4.5.4` | `pending` | R1564 selected Native Worker contribution/revision input/terminal delivery passes; normal commit/brief0/clean before broader feature completion and compatibility/refusal qualification. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -90600,3 +90603,25 @@ Then switch only HeldBytes to this owner, retain existing check/rewind/close/pub
 - Source-check first attempt native1: policy requires exactly the currently referenced review sections; my new marker retained unreferenced R1562 section. Remove only superseded current-policy section (immutable prior Git review remains), stage corrected current policy, rerun actual guest/mailbox checks. No source closure/cap/gate change.
 
 - Final source current checks native0: guest594/R1563 7.482886s; mailbox110/53 unchanged 3.214375s. Canonical book native0/51.177878s/full log consumed. Complete staged implementation/tests/guard/review/book/live/tracking diff reviewed; index artifact0 and whitespace0; actual worktree/index equality0 before final record. Normal hook refreshes ignored derived views; normal COMMIT/full native log/brief0/untracked/exact empty required before3.4.
+
+## Work preparation — PEER-COLLAB.4.5.3.4
+
+- R1564 starts only after R1563 normal27 gates0/319s/wrapper392.549068s/full log/native0/actual3727d784992e0d4b31fde953289491ce2c4e7119, brief0/untracked/exact empty consumed. Sole writer; no inherited job/quiet window. Current explicit protected context CLI/library route implemented with focused startup/refusal/cancellation controls; successful full Worker Native/terminal path remains this owner.
+- Scope: selected actual public-service Node assignment/context Worker through fixed Native VM/SDK/source/TLS, contribution and revision exact visible words/target with blind/foreign withholding, original finite ledger/one attempt/terminal/durable delivery and actual join/cleanup. Reuse only public fixture/runtime contracts, no submodule inspection, no fabricated original owner or DTO execution. Own any concrete integration blocker here; ordinary defaults/legacy/caps unchanged. Later feature-completion4 retains broader compatibility/action/refusal qualification and live/LAN/fullCI remain separate.
+- Recovery reads current task3.4 requirements, context Worker/registry/owning Work and existing actual Native SDK, legacy Worker terminal controls, related book contracts. Before edits finish exact relevant normal terminal/delivery/journal APIs and test fixture contracts. New test basename must be unique; no marker/cap refresh when actual reviewed source inputs stay unchanged.
+
+- R1564 implementation: unique authored context_native_worker_delivery.rs child under existing Native fixture module. Actual public Role/assignment and independent as-of context DATA are compared to original Worker-produced guest input; no DATA enters Worker. Contribution/revision should each retain original finite admission and actual Native/source joins, one completed attempt/terminal/local charge and visible service delivery; stale item cannot rerun. Existing public TLS/image recipes reused without submodule access. Exact selected guarded job http-5afc2mbg starts10.216644GiB/floor8/pressure1/j1; no executed-source changes until actual result/hash/PG cleanup consumed.
+- Deferred P3 doc defect: GuestTaskContextRun Rustdoc still says its owning integration is future, although original context SDK/Worker is now explicit. Reproduce by reading its type comment; API prose may mislead readers. Schedule correction in feature-completion4 documentation review; it does not block current Native integration and stays deferred under24.
+
+## Change record — PEER-COLLAB.4.5.3.4
+
+- Change record: 2026-11-23 | REASONBRAID-REPAIR-1564 | Actual context Worker Native contribution and revision terminal delivery
+- Behavior: Add an authored real-service integration recipe using actual public Role/Node assignment and explicit context Worker. Both contribution and revision run through original context acquisition, fixed Native VM/CLI/SDK/source, original terminal/local settlement and durable service delivery. Independent as-of context DATA is only a comparator, never Worker input or authority. No production source, cap, profile, version or default behavior changes.
+- [x] **ROOT CAUSE / FIX** — Prior actual SDK input control deliberately stops without a host terminal; startup/refusal tests establish selection but not successful full Worker composition. Read the actual registry, owning Work join/private finishing and Node delivery contracts, then add a unique Native child test using existing public TLS/runtime fixtures. No submodule implementation access, copied owner, fake result or producer seam introduced.
+- [x] **ADDRESSED / FOCUSED** — cargo test --release --locked -j1 -p reasonbraid-server --test node_channel -- --exact --ignored thread_context::task_capture::native::worker::context_worker_native_contribution_and_revision_deliver_one_original_terminal --nocapture --test-threads=1 has exit code 0:1passed/0failed/0ignored/85filtered/11.20s/build2m41s. Full http-5afc2mbg bank/native0/outer0 consumed; all25 selected source hashes unchanged. Contribute3452B/revise4047B exact original work/context/guest/source agreement and challenge target, literal Unicode/shell-looking text remains DATA/no marker, blind/foreign words absent. Each actual operation has one Native VM attempt, one TLS1.3 provider-fixture request, one completed host attempt with dispatched/completed history, one original scope/terminal and one visible service contribution or revision. Actual terminal parent equals original reservation; measured calls1/local ledger equals conservative receipt charge; pending events empty and stale original item cannot rerun. TLS threads consumed/no handler error/body credential; actual original joins precede returned terminal/delivery. PG run-zns6kl7z stopped/removed/path absent, primary/cleanup None.
+- [x] **NO REGRESSION** — cargo fmt --all -- --check has exit code 0/1.834137s; positional --check0/0.804374s with919 references resolve after staging unique authored test. Only new server test and Native module registration change; actual Node/Worker/SDK/Work/source/terminal/CLI production inputs remain unchanged in the25-input comparison. Original fixture and prior SDK test bodies unchanged. No broad suite repeated during this implementation slice; feature completion4 owns it.
+- [x] **RAM / CLEANUP / LOCKSTEP** — Fresh10.216644GiB/floor8/pressure1/j1;175 host samples/min8.623489GiB/max64.068794%used/no rising90 stop. These are total-host observations, not process peaks/benchmarks. bash scripts/check_no_background_jobs.sh has exit code 0/handoff OK after actual job completion, no project-owned child; inherited zero-handle session processes are advisory, not another writer. Book documents the two selected cases/normal command and distinct CLI/SDK/Worker limits; live qualification updates only actual results. Guest594/R1563 and mailboxR1559/R1537 source premises/namespace/caps unchanged, no marker refresh. Generated outputs remain ignored/repo-derived/same-volume; other repos read-only/submodules opaque.
+- Limits: Selected synthetic library Worker contribution/revision pass with actual original joins and durable service effects. Combined Native CLI startup, broader fault/compatibility/action qualification and full feature completion remain4; live providers/LAN/fullCI/publication remain separately owned. Historical unknown causes stay open at their affected qualification gates; this pass does not attribute them. Deferred P3 Rustdoc future-tense correction remains owned in4, no cleanup pivot. Normal book/index/staged review/artifact/commit/full log/brief0/untracked/exact empty required before next leaf.
+- Documentation: current
+
+- Canonical book native0/53.309158s/818 records/full log consumed. Complete staged authored test/module/book/live/tracking diff reviewed; full index artifact0, whitespace0 and worktree/index equality0. Current source markers/caps unchanged. Final tracking staged below; normal hook refreshes ignored derived views, and normal commit/full log/brief0/untracked/exact empty still required before4.

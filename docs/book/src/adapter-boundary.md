@@ -1486,8 +1486,9 @@ Scheduling getters and same-owner recovery apply to both library task modes.
 
 Focused configuration and protected-source controls pass. The selected actual
 Worker cancellation/refusal control and directly affected legacy control are
-recorded in the owning task. Full context Worker Native/terminal integration and
-feature completion remain separately scheduled.
+recorded in the owning task. Selected actual Native contribution and revision
+Worker delivery also pass with original terminal/local settlement. Broader
+feature-completion verification remains separately scheduled.
 
 ### Explicit context task CLI
 
@@ -1560,9 +1561,10 @@ Five argument/configuration controls and eight existing task CLI controls pass.
 The selected real-service shipped-CLI control also passes fresh signed9 declaration
 matching, missing-inspection refusal before Dispatch, source changes during
 startup waits and resume of the issued identity after restoring original settings.
-It starts no VM or provider. Full successful Worker Native/terminal delivery,
-feature completion, live providers and autonomous LAN coordination remain
-separate qualification work. The existing version-1 CLI
+It starts no VM or provider. The separate selected Native Worker control below
+passes contribution/revision input and durable terminal delivery. Broader feature
+completion, live providers and autonomous LAN coordination remain separate
+qualification work. The existing version-1 CLI
 forms below retain their original contracts.
 
 ### Explicit synthetic task CLI
@@ -2394,8 +2396,55 @@ artifacts. It uses synthetic credentials and a loopback TLS endpoint. The
 [context-only implicit output default](#configured-canonical-request-and-output-ceilings)
 fits the server's finite work reservation while preserving legacy defaults.
 This qualifies selected original input/SDK/source cleanup mechanics on this
-host. Context CLI selection, full Worker Native/terminal integration, full
-feature verification, live providers and LAN operation remain separately owned.
+host. Explicit CLI startup and the selected Worker delivery control below have
+separate results; this SDK-only test does not establish a host terminal.
+Broader feature verification, live providers and LAN operation remain separately
+owned.
+
+### Selected Native context Worker delivery
+
+A separate actual-service control runs the explicit version2 context Worker
+through original Node admission, visible-context capture, fixed Native VM/CLI,
+SDK and synthetic TLS source, original completion/finishing, local settlement and
+durable service delivery. It supplies only the original assigned journal item to
+`Worker::process`; an independent as-of context copy is comparison DATA and is
+never passed to the Worker.
+
+| Assigned work | Original target | Visible service result |
+| --- | --- | --- |
+| Contribution | No target | One `thread.contribution_submitted` |
+| Revision | The visible challenge event, linked to its contribution | One `thread.revision_submitted` with that same challenge target |
+
+Both cases pass on the selected Darwin arm64 runtime and fixed task image. Each
+has one actual completed attempt, one original scope and terminal receipt, one
+provider-fixture request, one VM attempt and one visible result. The actual
+attempt history is `dispatched` then `completed`. Local charge equals the
+original terminal receipt and its parent equals the original work reservation;
+unknown usage is charged conservatively. No outgoing event remains pending.
+Reprocessing the same stale journal item creates no second execution.
+
+The original guest input bytes match the as-of visible work/context, the guest's
+reported size/digest and the provider's complete final user text. The selected
+case preserves Unicode and literal shell-looking text, with no shell marker.
+Other participants' blind words and a foreign tenant's words remain absent.
+The fixture observes one matching TLS1.3 body without a credential in that body,
+and consumes its actual threads. Original owning joins precede registry removal,
+terminal delivery and assertions. The owned PostgreSQL cluster is stopped and
+removed after the control; a native job census finds no project-owned child.
+
+```bash
+REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-composite/QUALIFIED_TASK_ID \
+python3 -B scripts/project_env.py cargo test --release --locked -j1 \
+  -p reasonbraid-server --test node_channel -- --exact --ignored \
+  thread_context::task_capture::native::worker::context_worker_native_contribution_and_revision_deliver_one_original_terminal \
+  --nocapture --test-threads=1
+```
+
+Use the owned PostgreSQL setup linked above and the explicitly qualified local
+task artifacts. These are two selected synthetic cases through the library
+Worker; they do not establish a combined Native CLI startup run, broader
+compatibility/fault qualification, live-provider behavior or autonomous LAN
+coordination. Feature-completion verification remains `PEER-COLLAB.4.5.4`.
 
 ### Original command binding for task preparation
 

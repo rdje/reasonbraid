@@ -1861,8 +1861,9 @@ POST as a no-write route.
 for an explicitly authorized reader. It uses a separate version 1 request on an
 actual signed channel 9 session. Ordinary channel 8/9 envelopes and work payloads
 are unchanged. This endpoint supplies data. The separately selected version2
-context Worker retains original acquisition and execution custody; full successful
-Worker delivery qualification remains pending under `PEER-COLLAB.4.5.3.4`.
+context Worker retains original acquisition and execution custody. Selected
+Native contribution/revision Worker delivery now passes; broader feature
+qualification remains `PEER-COLLAB.4.5.4`.
 
 For example, using the current session's actual node, token and epoch:
 
@@ -1992,8 +1993,8 @@ while an unchanged valid response is held, a configured timeout while another
 valid response is held, and signed 8 refusal followed by a fresh 9 read. Test-only
 response corruptions demonstrate client refusal; they are not service permission
 or full adapter/runtime qualification. The selected context Worker refusal and
-cancellation controls pass; successful Native/terminal Worker delivery and
-feature-completion verification remain pending.
+cancellation controls pass, as do selected Native contribution/revision Worker
+terminal delivery cases. Feature-completion verification remains pending.
 
 ## Honest limits (Phase 2, after `.1.5.2`)
 

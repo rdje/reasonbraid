@@ -475,3 +475,6 @@ async fn original_context_native_sdk_delivers_visible_contribution_and_revision(
     server.handle.abort();
     assert!(server.handle.await.unwrap_err().is_cancelled());
 }
+
+#[path = "context_native_worker_delivery.rs"]
+mod worker;

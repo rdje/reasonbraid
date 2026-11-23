@@ -1876,6 +1876,66 @@ This API opens no file, process, runtime, provider or journal and implements no
 adapter/CLI selection or task execution. Fixture behavior and qualification
 remain separate.
 
+### Version-2 context task data
+
+`GuestTaskContextRun::from_work(&work, &context, deadline)` constructs a separate
+version-2 **data** envelope from core work and the typed Node
+[visible context](node-channel.md#reading-context-from-the-rust-node-client).
+It opens no file or runtime and supplies no original work, context-origin,
+inspection, admission or provider permission. The existing `GuestTaskRun` and
+Python Task input/Worker path continue to reject version 2. Original provenance
+binding and automatic delivery remain pending.
+
+```rust
+let context = channel.read_thread_context(tenant_id, thread_id, role_id).await?;
+let intent = reasonbraid_node::GuestTaskContextRun::from_work(
+    &work, &context, original_deadline,
+)?;
+let bytes = intent.encoded_payload(); // Bounded untrusted DATA, not an execution.
+```
+
+The envelope has exactly `kind:"guest_task"`, the existing task `profile`,
+`version:2`, `work` and `context`. Work has exactly `kind`, `agent_role`, `subject`,
+`objective` and nullable `target_event_id`. Context has exactly `tenant_id`,
+`thread_id`, `reader_id`, `lease_epoch`, `through_version` and chronological
+`events`, preserving visible event ids/types/versions/timestamps/bodies.
+A contribution requires a null target. A revision requires its target to name
+an included `thread.challenge_posted` event, whose own target names an included
+`thread.contribution_submitted` with visible content. A blind stub cannot stand
+in for the contribution. The work Role must match the context reader.
+
+Participant words remain JSON content. Provider-looking text within an event
+body does not become a configuration field. Role/subject/objective retain their
+1024/4096/16384 UTF-8 byte limits. The complete encoded envelope, including all
+context and JSON escaping, is limited to 32768 bytes before buffer growth; an
+oversized input is refused whole. There is no context truncation. Fixed error
+and Debug output omit participant text.
+
+`request()` returns existing SDK1 data with the exact caller deadline and no
+budget hint; it does not make the current adapter accept version 2.
+`matches_work_data()` compares the five work fields only. A true result for
+caller-created work or changed reservation/retry metadata proves no assignment,
+context provenance or original journal custody. `context()` retains the same
+as-of typed data. Its epoch and event cursor grant no continuing authorization.
+The original owner must independently bind Node/context origin, scope and the
+captured command before any future version-2 execution route is enabled.
+
+The selected real-service data control passes. A non-author receives the actual
+blind stub; a challenge cannot substitute for its withheld contribution. After
+round commitment, revision data preserves the original visible words and both
+target links. Wrong reader/target, missing target, field overflow and complete
+encoded overflow refuse. An exact 32768-byte escaped envelope is accepted and
+one extra byte refuses. Legacy 1 still roundtrips and rejects both revision work
+and version 2 input. This is data construction qualification, not adapter delivery.
+
+The action-boundary gate separately pins this exact data source and allows only
+its fixed task-profile label reference there. It grants no general task caller
+permission. Changed, missing or copied source and adapter/factory/owner
+references are refused; four controls check execution-reference refusal even
+under a deliberately matched hash. The original request, invocation, Worker,
+CLI, ownership and capability guards remain. This is a reviewed data-only source
+premise; the version-2 runtime route is still disabled.
+
 ### Original command binding for task preparation
 
 `prepare_guest_task(original_preparation, &request, operation_id)` returns a

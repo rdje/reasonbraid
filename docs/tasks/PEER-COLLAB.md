@@ -48284,11 +48284,54 @@ silently promoted.
             refusal. Reuse existing original API control as focused regression.
             No runtime/profile/SDK/ordinary8/9/default grant/worker delivery change.
       - ID: `PEER-COLLAB.4.5.3`
-        Status: `pending`
+        Status: `active`
         Goal: carry the authorized bounded data to the actual adapter/Task path
           without turning participant content into harness configuration; preserve
           source/profile/admission/budget/cut ownership, supported legacy behavior
           and explicit refusal when context is missing or cannot fit.
+        - ID: `PEER-COLLAB.4.5.3.1`
+          Status: `done` — R1554 product and scoped action DATA guards pass
+          Owner: REASONBRAID-REPAIR-1554 after clean98859f9a77214290a16a31f82f5500c3fe047a22;
+            R1553 normal27 gates0/289s/wrapper344.759477s/full native0/log/actual
+            Git/brief0/untracked/exact empty consumed; sole writer/all work ours.
+          Goal: separate bounded version2 Task context DATA type built from core
+            work and actual typed visible context; retain exact participant words,
+            scope/as-of metadata and visible challenge/contribution lineage.
+          Scope: Rust constructor/SDK data/encoded bytes only, same per-field and
+           32768-byte total caps. Contribute requires null target; revise requires
+            an existing challenge and its visible contribution. Match reader Role;
+            unknown/missing/hidden targets and oversized input refuse. Keep legacy
+            GuestTaskRun/SDK and Python TaskInput/runtime selection refusing v2.
+          Acceptance: actual Node/server blind/redacted and reveal context drives
+            data construction/refusal; legacy1 roundtrip/revision/v2 refusal and
+            role/target/escaped-extent controls. No actual adapter delivery yet.
+          Required commit blocker: existing action gate flags the new module's
+            GUEST_TASK_PROFILE data-label reference as unreviewed task reach.
+            Add a narrowly pinned exact DATA source with only that label reference;
+            keep it outside general task caller permissions and reject execution
+            references even under a matching reviewed hash. Retain all old guards
+            and add changed/missing/copied-source and matched-hash execution tests.
+        - ID: `PEER-COLLAB.4.5.3.2`
+          Status: `pending`
+          Goal: retain actual context provenance with the original Node/work/root
+            before authorizing v2 input; bind scope, reader, original command,
+            visible revision target and exact context bytes through preparation,
+            fresh start and source/SDK/native boundaries. Serialized input or a
+            matching DATA value cannot establish that origin or execution owner.
+            Add version2 Python input validation only with its original binding;
+            keep existing firmware byte cap, cuts and v1 route compatible.
+        - ID: `PEER-COLLAB.4.5.3.3`
+          Status: `pending`
+          Goal: explicit protected operator opt-in and actual Worker context
+            acquisition/delivery, retaining finite budgets, current-session and
+            source/profile/owner/cut checks and honest enrollment declaration.
+            Missing authority, context or capacity refuses without fallback.
+        - ID: `PEER-COLLAB.4.5.3.4`
+          Status: `pending`
+          Goal: selected actual v2 source/VM/adapter input and Worker integration
+            positives/refusals while implementing the route, exercising original
+            binding and changed action boundary.4 retains later completion gate;
+            actual input must include visible words and withhold foreign/blind.
       - ID: `PEER-COLLAB.4.5.4`
         Status: `pending`
         Goal: feature-completion context qualification after implementation:
@@ -48398,7 +48441,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.5.3` | `pending` | R1553 bounded Node client and original API controls pass; finish required source-premise review/book/normal COMMIT/full result/brief0/clean, then scope/decompose actual worker context delivery before code.4 completion and deferred scopes remain separate. |
+| 1 | `PEER-COLLAB.4.5.3.2` | `pending` | R1554 bounded v2 Task DATA passes actual visible/hidden/lineage/size/legacy refusal controls; finish source review/book/normal COMMIT/full result/brief0/clean, then bind original Node/context provenance and captured work/root before enabling any v2 route. Opt-in Worker/selected runtime/completion remain later. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -90143,3 +90186,28 @@ Then switch only HeldBytes to this owner, retain existing check/rewind/close/pub
 - Commit preparation: canonical build_book_pages exits0/74.693335s and807 records; complete book-final.log/native receipt consumed. Source-premise/artifact/full staged diff/normal hooks remain required before the next slice.
 
 - Required staged source check: canonical check_guest_action_premises exits0 with588 source inputs at authored review R1553. This is a static drift check only; actual protected action-profile selection/runtime qualification remains separate, with both mailbox R1537 reviews and action markers unchanged.
+
+
+## Change record — PEER-COLLAB.4.5.3.1
+
+- Change record: 2026-11-23 | REASONBRAID-REPAIR-1554 | Bound version2 Task intent to visible context data
+- Behavior: Separate GuestTaskContextRun builds fixed version2 SDK DATA from core work and actual typed context; retains visible event words/as-of scope and revision challenge/contribution lineage within existing field/32768-byte caps.
+- Limits: Implemented with selected actual visibility/data/refusal control passing; full feature verification remains separate. Legacy GuestTaskRun/Python input/Worker/runtime selection continues to reject v2. No original context provenance, execution owner, automatic adapter input, full or LAN qualification follows.3.2 owns original binding,3.3 opt-in Worker,3.4 selected runtime integration,4 later completion.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — R1554 after clean98859f9a/R1553 normal27 gates0/289s/wrapper344.759477s/full native0/log/brief0/untracked/exact empty consumed. Actual original Task source accepts only contribute/version1 and intentionally refuses revise/target context. Read original Worker/TaskWork/prepared root/journal binding/SDK adapter, strict legacy Task data/Python TaskInput/firmware transport, core WorkItem/actual event constants and relevant book/accepted design. New v2 is separate DATA first, with no unversioned legacy widening or origin inferred from serialized fields.
+- [x] **ADDRESSED / FOCUSED CHECK** — Canonical cargo fmt --all -- --check0. Exact `cargo test --release --locked -j1 -p reasonbraid-server --test node_channel -- --exact thread_context::task_data::version2_task_data_uses_actual_visible_context_and_preserves_legacy_refusal --nocapture --test-threads=1` exits0/build2m17s, selected1passed/0failed/0ignored/76filtered/0.82s. Full target/thread-context-r1554/http-skr48mtp bank/native0/outer0/PG-result consumed. Fresh10.681396GiB/floor8/pressure1/j1/thread1/142 samples/max60.175705%/original rising90 guard/no stop; eight executed sources independently unchanged. PG run-h1pqr5ms stopped/removed/path independently absent, primary/cleanup None. Native handoff0/no project-owned jobs; no quiet window needed.
+- [x] **NO REGRESSION** — Passing real API/client blind stub vs revealed contribution, challenge-before-commit refusal for revise data, visible exact words/target/scope and old deadline, role/target/field/escaped32KiB bound controls and legacy1 roundtrip/revise/v2 refusals. Constructor performs no I/O/admission/child/provider work and no selection reaches it automatically.
+- [x] **LOCKSTEP** — Book describes new data-only v2 and its exact schema/examples/limits while preserving legacy and Worker/Python refusal. Current owner finishes focused source review/book/normal COMMIT/full result/brief0/clean before3.2. Other deferred scopes remain deferred24; same-volume ignored outputs and no cross-repository writes.
+
+- Required source integration: reviewed only new context DATA module and reexports; advance guest_action authored review toR1554 while preserving both mailbox R1537 profiles/caps and all action markers. Current source check against complete staged input remains required. Parent3 active/child1 done with focused checks;3.2 pending only after full current COMMIT/brief0/clean. No serialized DATA equality is promoted to original provenance or execution authority.
+
+- Commit preparation: canonical build_book_pages exits0/49.948364s and808 records; complete book-final.log/native receipt consumed. Scoped source review/artifact/full staged diff/normal hooks remain required.
+
+- Required staged source check: check_guest_action_premises exits0 with589 inputs at authored R1554. Static source drift only; unchanged original Worker/CLI/SDK/Python/firmware/native/action markers and both mailbox R1537 profiles/caps are not requalified by this DATA check.
+
+- Required commit-integrity blocker, owned here: first normal commit exits1/wrapper245.698214s, actual HEAD remains98859f9a; full commit-r1554.log/native receipt consumed. SELF-TEST fails its current action census and PROJECT-SPECIFIC reports guest_task/context.rs task reach. Reproduce `bash scripts/check_action_boundary.sh` and its --self-test with the staged new module. Root cause: the production reference census intentionally flags GUEST_TASK_PROFILE outside known callers; this file references that fixed label for DATA and no adapter/factory/owner. Do not evade the alarm by spelling a duplicate literal or grant it blanket caller permission. Add exact source pin plus label-only reach, independent execution-reference refusal and changed/missing/copied/hash-matched-execution controls. Actual product/data/legacy refusal control already passes; original parser/invoke/Worker/CLI/owner/capability pins remain unchanged. Current slice stays active until this necessary gate integration and normal commit complete; no next work began.
+
+- Commit blocker addressed: action gate now pins the exact197-line context DATA source and permits only its fixed GUEST_TASK_PROFILE label reference; it remains outside general TASK_CALLER_FILES. Changed/missing/copied DATA sources refuse, and each of four adapter/factory/owner references refuses even when its altered DATA hash is deliberately matched in the self-test. All33 original scope negatives and all original runtime/CLI/request/capability/owning pins remain. Canonical action --self-test0:20 audit/3real-file/2struct/5census/36scope negatives plus4 independent matched-hash execution negatives and node capability mutation. Normal action check0 retains6 Adapter declarations and7 false tool_support declarations. No Rust runtime input changed after the selected actual visibility/legacy refusal pass, so no repetition of that unchanged control. This resolves the two same-cause mandatory commit breaches without deleting their guard; new runtime input remains disabled and separately owned.
+
+- Commit retry preparation: refreshed canonical book-retry1 exits0/49.718289s/808 records, complete log/native receipt consumed; all eight executed Rust source hashes still match. Only required action gate integration/docs/review changed after the passing runtime DATA control.

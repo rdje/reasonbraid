@@ -11,8 +11,10 @@ use serde::Serialize;
 use serde_json::Value;
 
 mod answer;
+mod context;
 mod source;
 pub use answer::{GuestTaskAnswer, MAX_TASK_ANSWER_BYTES};
+pub use context::GuestTaskContextRun;
 
 /// Internal task identity, not a runtime profile or qualified model lineage.
 pub const GUEST_TASK_PROFILE: &str = "darwin_arm64_serial_task";

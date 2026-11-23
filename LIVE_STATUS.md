@@ -78,7 +78,9 @@ and byte refusal controls and the original blind timeline control. SQL suppresse
 event data before transfer when acquisition limits fail; no partial history is
 silently served. The typed Node client now passes selected actual-service scope/page/response
 refusals, original-session replacement after a held reply and configured timeout;
-automatic worker input remains pending.
+Version2 Task context DATA also passes selected real visibility/lineage and
+encoded-size/legacy refusal controls. Original context/work binding and automatic
+worker input remain pending.
 This does not qualify autonomous LAN or live-provider coordination. See the
 [context contract](docs/book/src/node-channel.md#reading-bounded-thread-context).
 

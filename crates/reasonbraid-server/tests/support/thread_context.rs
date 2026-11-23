@@ -5,6 +5,9 @@ use reasonbraid_node::NodeChannel;
 #[path = "thread_context/client.rs"]
 mod client;
 
+#[path = "thread_context/task_data.rs"]
+mod task_data;
+
 async fn enroll(client: &reqwest::Client, server: &TestServer, body: Value) -> Value {
     let response = client
         .post(format!("{}/v1/enrollments", server.base_url()))

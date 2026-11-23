@@ -28,6 +28,7 @@ WORK = "crates/reasonbraid-core/src/work.rs"
 GUEST_DATA = "crates/reasonbraid-node/src/guest_adapter.rs"
 GUEST_SDK = "crates/reasonbraid-node/src/guest_adapter/sdk.rs"
 TASK_DATA = "crates/reasonbraid-node/src/guest_task.rs"
+TASK_CONTEXT_DATA = "crates/reasonbraid-node/src/guest_task/context.rs"
 TASK_SDK = "crates/reasonbraid-node/src/guest_adapter/task_sdk.rs"
 TASK_WORK = "crates/reasonbraid-node/src/guest_adapter/task_work.rs"
 TASK_WORKER = "crates/reasonbraid-node/src/worker.rs"
@@ -102,6 +103,9 @@ PINNED_GUEST_REQUEST = "44204fad4cd972831df615a482c6db98a63c9000b6fa2ac4d826ef06
 PINNED_GUEST_CAPABILITIES = "b6ae8140f3bfdbfa1da22feaf0239a63f103c320b44db527f399883a270a7e7d"
 PINNED_GUEST_INVOKE = "1a5d41c93dcfaf79fad17fff453f4d143b3104247a073125d4483da22a19e735"
 
+# R1554: reviewed v2 DATA only; legacy runtime still rejects it. The exact
+# module may reference the fixed task label, never an adapter/factory/owner.
+PINNED_TASK_CONTEXT_DATA = "ea9b21f76ecf480c059bc16ed6c451cd1a4990152fc862405ca45583b37c9ee1"
 PINNED_TASK_REQUEST = "0590f321927d2abc7c3bff55258292193deeef42baf72b0cf7f9e5d5ebf6798c"
 PINNED_TASK_CAPABILITIES = "b6ae8140f3bfdbfa1da22feaf0239a63f103c320b44db527f399883a270a7e7d"
 PINNED_TASK_INVOKE = "aa58be21bb8f990668e79fc91b19e27a560f0ebb9d5bbec26e7aeb81b93cd3ae"
@@ -221,10 +225,18 @@ def guest_scope_breaches(sources):
     capability = braced(task_sdk, start) if start >= 0 else None
     if capability is None or re.sub(r"\s+", "", capability) != "{GuestTaskRun::capabilities()}":
         breaches.append(f"{TASK_SDK}: reviewed task capability delegate changed")
+    context_data = sources.get(TASK_CONTEXT_DATA, "")
+    context_pinned = hashlib.sha256(context_data.encode()).hexdigest() == PINNED_TASK_CONTEXT_DATA
+    if not context_pinned:
+        breaches.append(f"{TASK_CONTEXT_DATA}: reviewed context DATA changed or disappeared; scoped review required")
+    task_references = r"\b(GuestTaskAdapter|prepare_guest_task_sdk|GUEST_TASK_PROFILE|GuestTaskWorkExecution|new_guest_task)\b"
     for path, src in sources.items():
         if path not in GUEST_CALLER_FILES and re.search(r"\b(?:GuestFixtureAdapter|prepare_guest_fixture_sdk|prepare_guest_actions_fixture_sdk|GUEST_FIXTURE_PROFILE)\b", src):
             breaches.append(f"{path}: guest fixture reached another production source; qualify B3 before node opt-in")
-        if path not in TASK_CALLER_FILES and re.search(r"\b(?:GuestTaskAdapter|prepare_guest_task_sdk|GUEST_TASK_PROFILE|GuestTaskWorkExecution|new_guest_task)\b", src):
+        references = set(re.findall(task_references, src))
+        data_label_only = (path == TASK_CONTEXT_DATA and context_pinned
+                           and references == {"GUEST_TASK_PROFILE"})
+        if path not in TASK_CALLER_FILES and references and not data_label_only:
             breaches.append(f"{path}: task adapter reached another production source; qualify before node opt-in")
     # Worker enters the reviewed original registry only; direct SDK/work-scope
     # construction elsewhere in this source would bypass its retained owner.
@@ -586,9 +598,34 @@ if SELF_TEST:
     changed = dict(actual)
     changed["crates/future/src/lib.rs"] = "// Worker::new_guest_task selected here"
     scope_cases.append(("task constructor reaches unreviewed source", changed))
+    changed = dict(actual)
+    changed[TASK_CONTEXT_DATA] += "\n// changed context data\n"
+    scope_cases.append(("context data bytes change", changed))
+    changed = dict(actual)
+    changed.pop(TASK_CONTEXT_DATA)
+    scope_cases.append(("context data disappears", changed))
+    changed = dict(actual)
+    changed["crates/reasonbraid-node/src/guest_task/context_copy.rs"] = actual[TASK_CONTEXT_DATA]
+    scope_cases.append(("context label reaches another source", changed))
     for label, changed in scope_cases:
         if not guest_scope_breaches(changed):
             print(f"SELF-TEST: scope missed {label}", file=sys.stderr); fails += 1
+    # Exercise the reference restriction independently of the source hash:
+    # even a matched hash must never permit execution from this DATA path.
+    original_context_pin = PINNED_TASK_CONTEXT_DATA
+    execution_checks = 0
+    try:
+        for reference in ("GuestTaskAdapter", "prepare_guest_task_sdk",
+                          "GuestTaskWorkExecution", "new_guest_task"):
+            changed = dict(actual)
+            changed[TASK_CONTEXT_DATA] += "\n// " + reference + " reached here\n"
+            PINNED_TASK_CONTEXT_DATA = hashlib.sha256(changed[TASK_CONTEXT_DATA].encode()).hexdigest()
+            if not guest_scope_breaches(changed):
+                print(f"SELF-TEST: context DATA permits {reference} under matched hash", file=sys.stderr)
+                fails += 1
+            execution_checks += 1
+    finally:
+        PINNED_TASK_CONTEXT_DATA = original_context_pin
     changed = dict(actual)
     changed[GUEST_DATA] = changed[GUEST_DATA].replace("tool_support: false", "tool_support: true", 1)
     changed_declarations = tool_declarations({path: changed.get(path, "") for path in TOOL_DECL_FILES})
@@ -600,7 +637,8 @@ if SELF_TEST:
         sys.exit(1)
     print(f"ACTION-BOUNDARY: --self-test ok ({len(cases)} audit cases, "
           f"3 real-file parses, 2 struct cases, {len(census_cases)} census negatives, "
-          f"generic/qualified count, {len(scope_cases)} scope negatives, node capability mutation)")
+          f"generic/qualified count, {len(scope_cases)} scope negatives, "
+          f"{execution_checks} matched-hash context execution negatives, node capability mutation)")
     sys.exit(0)
 
 # --- the real run ---

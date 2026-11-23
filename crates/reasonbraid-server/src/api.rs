@@ -31,7 +31,7 @@ mod bootstrap;
 pub(crate) mod mailbox_admin;
 mod recruitment_open;
 mod recruitment_transitions;
-mod thread_events;
+pub(crate) mod thread_events;
 mod work_failure;
 mod work_report;
 

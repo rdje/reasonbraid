@@ -896,6 +896,7 @@ pub struct NodeChannelState {
 
 mod mailbox_caller;
 mod startup_declaration;
+mod thread_context;
 pub(crate) use mailbox_caller::MailboxCaller;
 pub use mailbox_caller::{MailboxCallerError, MailboxCallerRoute};
 
@@ -2519,7 +2520,8 @@ pub fn node_router_with_ca_set(pool: PgPool, cas: Arc<crate::ca::CaSet>) -> Rout
         .merge(crate::mailbox::transport::http::prepared_router(
             state.clone(),
         ))
-        .merge(startup_declaration::router(state))
+        .merge(startup_declaration::router(state.clone()))
+        .merge(thread_context::router(state))
 }
 
 /// ADR-036's window on the node channel (`PHASE-8.6.4.4`): the current version

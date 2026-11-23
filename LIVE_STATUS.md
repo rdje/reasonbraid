@@ -70,6 +70,16 @@ the bounded Task startup P1; Task execution, completed-cycle Native recovery,
 full deployment and LAN qualification remain separate. See the
 [Task CLI contract](docs/book/src/adapter-boundary.md#resume-a-configured-task-identity).
 
+**Bounded Node thread context — focused API integration:** an additive version1
+endpoint now serves a complete bounded event history under the actual signed9
+session and explicit inspection authority. Real-service permission, foreign-scope,
+blind/reveal and challenge/revision-lineage controls pass, with independent row
+and byte refusal controls and the original blind timeline control. SQL suppresses
+event data before transfer when acquisition limits fail; no partial history is
+silently served. The typed Node client and automatic worker input remain pending.
+This does not qualify autonomous LAN or live-provider coordination. See the
+[context contract](docs/book/src/node-channel.md#reading-bounded-thread-context).
+
 **Original mailbox Ready — focused file preparation:** actual original bounded
 Ready/scope/current/alias controls and real pinned file-preparation positive/
 provider-profile refusal pass, with exact original input/owner readback and

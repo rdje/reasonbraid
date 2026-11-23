@@ -46,6 +46,9 @@ mod handshake_protocol;
 #[path = "support/startup_declaration.rs"]
 mod startup_declaration;
 
+#[path = "support/thread_context.rs"]
+mod thread_context;
+
 #[path = "support/task_cli_startup.rs"]
 mod task_cli_startup;
 

@@ -33,6 +33,7 @@ GET  /v1/nodes/presence    observable online/offline state
 POST /v1/nodes/enroll      the one-time-token enrollment (`.1.2.1`)
 POST /v1/nodes/mailbox     the separate signed9 mailbox vocabulary
 POST /v1/nodes/startup-declaration  read-only enrolled startup comparison (v1)
+POST /v1/nodes/thread-context  bounded authorized thread data (v1)
 ```
 
 Current channel requests carry a `channel_version` (protocol **9**). Typed
@@ -1853,6 +1854,84 @@ The comparison changes no product state. Guard acquisition can insert a missing
 tenant coordination anchor before locking it. The write census includes that
 actual dependency through its labeled module-reach arm; it does not exempt this
 POST as a no-write route.
+
+### Reading bounded thread context
+
+`POST /v1/nodes/thread-context` supplies a **complete, bounded event history**
+for an explicitly authorized reader. It uses a separate version 1 request on an
+actual signed channel 9 session. Ordinary channel 8/9 envelopes and work payloads
+are unchanged. This endpoint supplies data; automatic delivery into the worker's
+adapter input is still pending.
+
+For example, using the current session's actual node, token and epoch:
+
+```json
+{
+  "version": 1,
+  "channel_version": 9,
+  "node_id": "<current node>",
+  "fencing_token": "<current fencing token>",
+  "lease_epoch": 1,
+  "thread_id": "<requested thread>"
+}
+```
+
+Use `Content-Type: application/json` and identity content encoding. The six
+fields above are the entire request: duplicate or unknown fields, query
+parameters and unsupported versions return 400. A caller cannot select a tenant
+or impersonate another reader. An actual signed 8 session claiming 9 in this body
+is refused 401. The server derives home tenant and Role from the current signed 9
+session, retains the complete caller guards, and runs the existing
+`thread_inspect` grant evaluation in that transaction. Contribution authority
+alone does not grant inspection. Refused inspection returns 403
+`inspection_denied`; its genuine authorization decision is committed. A missing
+thread and a thread belonging to another tenant have the same 404 `scope_hidden`
+answer under the caller's home tenant. Ineligible sessions return 401; dependency
+failure and an unconfirmed commit return 500 with distinct codes.
+
+A successful 200 response contains `version: 1`, `channel_version: 9`, `node_id`,
+`lease_epoch`, the actual Role's `reader_id`, and `page`. The page uses the
+existing timeline fields `thread_id`, `tenant_id`, chronological `events`, and
+`next_cursor`. Each event retains its id, type, aggregate version, commit time and
+visible body. `next_cursor` identifies the last included event, not a promise of
+continuing access. Challenge and revision target ids remain in their original
+events; visible contributions remain available to resolve that lineage.
+
+The timeline and this endpoint share one blind view. Before commitment, another
+author's blind contribution contains only its digest, blind marker, author and
+round. Its content and claims are withheld. The author can read their own
+contribution; a later blind-committing round advance or thread close/cancel
+reveals it according to the same rule. All participant text, including objectives,
+contributions, challenges and revisions, remains **untrusted content**, never
+provider selection, harness configuration, repository permission or execution
+authority.
+
+Acquisition is deliberately conservative: at most 64 events and 16,384 bytes of
+stored event body text plus event id/type bytes and a 64-byte metadata allowance
+per event. The SQL considers at most 65 chronological candidates and suppresses
+all event data before transfer to the server process if either limit is exceeded.
+It never loads an unrestricted timeline and then clips it. The stored-byte bound
+also applies to blind bodies before redaction. A history that cannot fit returns
+413 `context_too_large`, with no successful prefix or silent omission. A bounded
+serializer separately limits the complete response, including JSON escaping and
+envelope fields, to 32,768 bytes.
+
+The request is limited to 2,048 bytes before buffer growth. One 15-second server
+deadline covers collection, authenticated routing, guard/row waits and commit;
+timeout returns 408. Unsupported media type or content encoding returns 415.
+The genuine audit record and possible tenant coordination anchor are writes;
+reading context does not enroll a node, issue a grant, reserve budget, dispatch
+work or execute an adapter. The Node client and worker integration remain
+separate work; this API alone does not qualify real-provider, autonomous LAN or
+existing-session coordination.
+
+The selected actual public-enrollment/signed-session context control passes,
+alongside the original blind timeline control. It covers explicit inspection
+refusal with committed audit, foreign/absent scope, blind/reveal and visible
+challenge/revision lineage, signed 8 refusal and malformed/bounded requests.
+A public oversized contribution exercises the byte refusal; compact synthetic
+append-only events independently exercise the 64-event success/65-event refusal.
+These are focused API checks, not completed worker or full feature qualification.
 
 ## Honest limits (Phase 2, after `.1.5.2`)
 

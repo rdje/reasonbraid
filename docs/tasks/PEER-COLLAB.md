@@ -48242,13 +48242,34 @@ silently promoted.
           owned PG job/fresh RAM/full log/native receipt/cleanup. Book states
           context delivery remains pending; normal COMMIT/brief0/clean before next.
       - ID: `PEER-COLLAB.4.5.2`
-        Status: `pending`
+        Status: `active`
         Goal: define/implement the bounded authorized context view and compatible
           transport from actual reader/Node/signing/version contracts; include the
           challenged contribution only when visible to the actual reader.
         Before code: decompose as needed after1; no unbounded timeline-fetch then
           clip, default authority widening, unsigned handshake authority, hidden
           blind text, silent truncation or unversioned ordinary payload change.
+        - ID: `PEER-COLLAB.4.5.2.1`
+          Status: `done` — R1552 focused real-service controls pass
+          Owner: REASONBRAID-REPAIR-1552 after cleanf8765a1f6ec2e416c2a7379f1d7ee2d7fe5089b5;
+            full normal27/native0/brief0/untracked/exact empty consumed. Sole writer.
+          Goal: additive version1 bounded context HTTP under actual signed9 caller;
+            derive home tenant/Role from retained complete guards, require explicit
+            ThreadInspect in that transaction, reuse canonical blind visibility.
+          Scope: at most64 complete chronological events and16384 database-text
+            bytes including metadata, SQL projection refuses bodies before transfer
+            when either bound fails; bounded32768-byte response and one15s deadline.
+            Reject unknown selectors/versions; no silent truncation or ordinary
+            WorkItem/SDK/channel8/9 schema, default grant, worker/profile change.
+          Acceptance: real public enrollment/signed session/HTTP controls for explicit
+            grant, foreign/absent scope, blind/reveal/challenge lineage and row/byte
+            refusal; original timeline blind control remains selected. No adapter
+            delivery claim; next child owns node client,3 actual worker input.
+        - ID: `PEER-COLLAB.4.5.2.2`
+          Status: `pending`
+          Goal: bounded typed Node client for version1 context, configured origin,
+            actual current signed9 token/epoch capture and final same-session check;
+            strict scope/version/size/deadline validation and refusal controls.
       - ID: `PEER-COLLAB.4.5.3`
         Status: `pending`
         Goal: carry the authorized bounded data to the actual adapter/Task path
@@ -48364,7 +48385,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.5.2` | `pending` | R1551 extracts the canonical timeline visibility reader; original blind/reveal and foreign/absent controls pass. Finish normal COMMIT/full result/brief0/clean, then scope/decompose bounded authorized context acquisition and compatible transport before code. No agent-context delivery or full feature qualification yet; deferred scopes stay separate. |
+| 1 | `PEER-COLLAB.4.5.2.2` | `pending` | R1552 bounded authorized context API and original blind controls pass; finish normal COMMIT/full result/brief0/clean, then implement strict bounded current-session Node client.3 actual worker delivery and4 completion qualification remain separate; deferred scopes stay deferred. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -90067,3 +90088,26 @@ Then switch only HeldBytes to this owner, retain existing check/rewind/close/pub
 - [x] **ADDRESSED / FOCUSED CHECK** — Canonical cargo fmt --all -- --check0. Exact cargo test --release --locked -j1 -p reasonbraid-server --test profiles --test command_api -- --exact the_blind_contributions_commit_at_the_round_advance every_thread_read_answers_a_hidden_or_absent_thread_the_same_way --nocapture --test-threads=1 exits0/build4m36s. command_api selected1passed/0failed/0ignored/45filtered/0.40s; profiles selected1passed/0failed/0ignored/187filtered/0.23s. Full target/thread-visibility-r1551/reader-9ys4j2mc bank/native0/outer0/PG-result consumed; fresh10.911179GiB/floor8/pressure1/j1/thread1/277samples/max65.383848%/original rising90 guard/no stop. Owned PG run-dw90qbfa stopped/removed/path absent, four executed source hashes independently unchanged; native handoff0/no project jobs, quiet build window released.
 - [x] **NO REGRESSION** — Existing public timeline first authorizes ThreadInspect for actual principal/thread, then invokes internal typed reader with same actual reader id/tenant/thread/after. Same tenant/RLS/existence check precedes unchanged SQL/filter/binds/order; same later round-commit/close/cancel and own-author predicates, digest/stub/body/cursor/typed page and final JSON conversion. Real HTTP own-thread200 and foreign/absent404 exact scope_hidden body on all four views pass. Actual blind author retains original content; other permitted reader gets exact digest/marker and no content/claims before commitment; hidden challenge400, round advance reveals original content and subsequent challenge200. Both pages deserialize through unchanged public ThreadEventsPage. No new test mirrors the extraction. git diff --exit-code -- crates/reasonbraid-core crates/reasonbraid-node crates/reasonbraid-adapter crates/reasonbraid-server/src/threads.rs Cargo.lock .doctrine/source_reviews.toml scripts0; no Node/SDK/default/work payload/runtime/profile/wire/source-marker edit.
 - [x] **LOCKSTEP** — Workflow book explains shared view and honestly leaves bounded node-context delivery pending; no existing public response or permission claim changes. Parent4.5 active, child1 done,4.5.2 pending only after normal commit/full actual result/brief0/empty.2–4 separately own pre-fetch bounds/compatible transport, actual adapter data and feature-completion negatives/action/version qualification. Required book/artifact/full staged review/normal COMMIT finish this dependency slice. Parent9 deferred scopes/history/censuses stay deferred24; no broad CI/push/full/LAN claim, generated outputs ignored and other repositories/submodules untouched.
+
+
+## Change record — PEER-COLLAB.4.5.2.1
+
+- Change record: 2026-11-23 | REASONBRAID-REPAIR-1552 | Bounded authorized context over an actual signed9 session
+- Behavior: Additive version1 context HTTP derives home tenant/Role from actual complete caller guards, evaluates explicit ThreadInspect with genuine audit, and returns the shared blind-visible complete chronological page only within SQL row/byte and bounded serialization limits.
+- Limits: Implemented with corrected focused context and original blind controls passing; full feature qualification remains separate. No Node client, adapter input, ordinary envelope/SDK/profile/default authority change or full/LAN qualification.2.2 owns client,3 worker delivery,4 feature completion.
+- Documentation: current
+
+- [x] **ROOT CAUSE / SCOPE** — R1552 after cleanf8765a1f/R1551 normal27/native0/full log/brief0/untracked/exact empty consumed. Actual thread work lacks participant words; accepted peer design requires bounded authorized context with blind withholding. Read actual canonical visibility/ADR029, complete signed9 caller/guard lifetime, transactional grant evaluation, public real-enrollment/profile controls and book. Separate version1 endpoint avoids changing frozen ordinary8/9 or opaque SDK contracts. No implicit contribute-to-inspect authority.
+- [x] **ADDRESSED / FOCUSED CHECK** — Final corrected `cargo test --release --locked -j1 -p reasonbraid-server --test profiles --test node_channel -- --exact the_blind_contributions_commit_at_the_round_advance thread_context::signed_context_requires_inspection_and_preserves_visibility_and_bounds --nocapture --test-threads=1` exits0/build4m35s, context1pass1.71s/74filtered and original blind1pass0.34s/187filtered; full bank/native0/outer0/cleanup and seven unchanged-source hashes consumed. Format check0. Earlier failed fixture attempts remain below for honesty. First selected run target/thread-context-r1552/http-8cs29nuq compiles5m57s then fails0.92s before context assertions: fixture reused exact tenant/kind/name, whose public enrollment intentionally replays the original Role; second node enrollment rightly401already-enrolled. Corrected distinct test names; source confirms api::enroll_in_guard replay. Also corrected audit query to actual authorization_records/actor/denied inspection fields before retry (nondelegated subject is NULL). Actual outer1/native101/full bank/PG-result consumed; PG run-6r1b43tz stopped/retained, no cleanup error. Second http-x6kfak15 compiles1m12s and exercises actual denial/audit/blind/reveal/contribution/challenge assertions, then fails1.06s on my guessed revision event name. Read actual EVENT_REVISED=thread.revision_submitted and corrected assertion; added actual signed8/body9 refusal and request duplicate/media/query/byte controls. Actual outer1/native101/full bank/PG-result consumed; PG run-dq9n5yw9 stopped/retained, no cleanup error. Next admission refused before output/PG/compiler at4.081650GiB/pressure2/floor8; quiet window requested. No failing run is a pass and original profile control did not run after the earlier selected test failed.
+- [x] **NO REGRESSION** — Corrected real HTTP control passes actual403 inspection denial with committed genuine audit, blind stub/no secret or claims, later reveal and contribution/challenge/revision target lineage, same foreign/absent404, actual signed8/body9 refusal401, bad epoch/token401, unknown/duplicate/query/version400, media415 and request bytes413. Public oversized contribution gives413/no page. Synthetic compact append-only rows isolate row cap from byte cap:64-event page succeeds,65-event history refuses413 while stored bytes independently remain<=16384. These synthetic row fixtures do not qualify domain generation of that history. Original real-service timeline author/non-author/reveal control also passes. No adapter input or live provider runs. Original timeline uses same extracted blind function, cursor/page behavior unchanged; bounded path obtains first65 SQL candidates and transfers no event data if count>64 or total stored text+metadata>16384, never full-history acquisition then truncate. Current ordinary8/9/WorkItem/SDK/worker/profile/caps remain unchanged.
+- [x] **LOCKSTEP** — Node-channel book documents exact endpoint/request/response/permissions/bounds/refusals/data-only limits; workflow book links bounded acquisition while keeping automatic delivery pending. All four acceptance boxes now reflect actual focused results; parent2 remains active, child2.2 pending only after normal COMMIT/full log/native result/brief0/untracked/exact empty. Current unit must finish that boundary before client work. Parent9 deferred scopes remain deferred24; generated output ignored and no cross-repository write.
+
+- Pending exact focused command: `cargo test --release --locked -j1 -p reasonbraid-server --test profiles --test node_channel -- --exact the_blind_contributions_commit_at_the_round_advance thread_context::signed_context_requires_inspection_and_preserves_visibility_and_bounds --nocapture --test-threads=1`, through the existing owned run_pg_tests.Cluster and RAM-guarded canonical project_env wrapper. Sources must be held unchanged during the actual final run. Last source changes after failures are corrected fixture constants/identity/audit/input controls and a bounded-reader comment; no production behavior changed after the successful compilation. Book/verdict claim no completed adapter delivery.
+
+- RAM wait continuation: latest fresh4.821365GiB/pressure1 remains below the chosen8GiB build floor. Format check and git diff --check0; native own-job census prints handoff: OK/exit0. No jobs remain. Ignored ready retry wrapper `target/thread-context-r1552/run_focused.py` through canonical project_env preserves the exact selected command, fresh admission check, RAM guard and owned PG stop/cleanup; book generation/normal commit remain pending with this same owner. No next slice started.
+
+- Current user-requested retry: fresh11.861176GiB/pressure1/floor8 admitted single-worker corrected command into target/thread-context-r1552/http-5cquy_0r, owned PG run-lr6dzcb7. Compilation running; exact runtime source hashes captured before spawn and held unchanged. Actual native/outer/full bank/PG-result still required before closure.
+
+- Final focused result: `cargo fmt --all -- --check`0. Exact selected cargo command above exits0/build4m35s; node_channel selected1passed/0failed/0ignored/74filtered/1.71s and original profiles blind control1passed/0failed/0ignored/187filtered/0.34s. Full target/thread-context-r1552/http-5cquy_0r bank/native0/outer0/PG-result consumed. Fresh11.861176GiB/floor8/pressure1/j1/thread1/279 samples/max85.778745%/original rising90 guard/no stop. Seven executed source hashes independently unchanged. PG run-lr6dzcb7 stopped/removed/path independently absent, primary/cleanup None; native handoff0/no project-owned jobs. Quiet window released. This supersedes the preceding in-flight/RAM-wait state, preserves both earlier failed fixture attempts, and does not imply deferred full verification.
+
+- Commit preparation: canonical build_book_pages exits0/52.255656s and806 records; book-final.log/native receipt/full result consumed. Authored nodes surface verdict reviewed at16 literal routes, with the already-deferred constant-path census limitation retained. Required complete-index artifact/staged review/normal hooks remain active.

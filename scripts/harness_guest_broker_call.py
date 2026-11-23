@@ -1,10 +1,12 @@
 """Original FIFO request and copied fixture CA custody; no Node/producer grant."""
 from contextlib import ExitStack
+import json
 import threading
 from types import MethodType
 
 from harness_guest_broker_inputs import GuestBrokerInputs
 from harness_guest_request import GuestRequestInput
+from harness_guest_task_input import TaskInput
 from harness_inference_broker import strict_json
 import harness_private_store as store
 from harness_provider_credentials import ValidatedRequest, guard
@@ -77,6 +79,19 @@ class GuestBrokerCall:
                 inputs._certificate.check()
                 request = ValidatedRequest(inputs._profile, frame)
                 maximum = inputs.offer.provider.maximum
+                if strict_json(request.encoded)['max_output_tokens'] > maximum.output_tokens:
+                    task_input = inputs.guest._task_input
+                    if (type(task_input) is not TaskInput
+                            or strict_json(task_input.data)['version'] != 2):
+                        raise store.Refused('canonical request exceeds host call maximum')
+                    original = strict_json(frame)  # Already strictly validated above.
+                    if 'max_output_tokens' in original['body']:
+                        raise store.Refused('explicit output exceeds host call maximum')
+                    # Context-task DATA normalization only, never Node origin or
+                    # call permission. Legacy defaults and explicit limits stay.
+                    original['body']['max_output_tokens'] = maximum.output_tokens
+                    frame = json.dumps(original,allow_nan=False,separators=(',',':')).encode()
+                    request = ValidatedRequest(inputs._profile, frame)
                 if (len(request.encoded) > maximum.request_bytes
                         or strict_json(request.encoded)['max_output_tokens'] > maximum.output_tokens):
                     raise store.Refused('canonical request exceeds host call maximum')

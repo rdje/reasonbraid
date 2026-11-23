@@ -2135,14 +2135,58 @@ SQL refuses before child launch. Canceled observation retains the first typed
 cause, original root/full hold and actual join; finishing is refused and no
 terminal is invented. Legacy-1 altered-request refusal and unused-root return
 also pass. This does not qualify a successful version-2 acknowledgement or VM/
-provider input. Closed Python validation and original pipe/file controls pass;
-the actual Native positive remains pending.
+provider input by itself. Closed Python validation and original pipe/file
+controls pass; the selected Native integration below covers successful input.
 
 The action-boundary guard separately pins invocation, the closed data comparison,
 actual context attachment and SDK factory. It detects the new factory's reach,
 including direct Worker/CLI selection, while preserving all prior request,
 operation, acknowledgement, ownership and capability guards. Its negative
 controls and source pins establish reviewed premises, not runtime confinement.
+
+### Selected Native context input
+
+The selected macOS arm64 integration passes for an original contribution and a
+revision dispatched through public enrollment, invitation acceptance and signed
+Node reconciliation. Each actual Node captures its authorized context, starts
+its original task and binds that owner to the fixed SDK supervisor. No copied
+scope, JSON value or context label constructs the owner.
+
+The actual guest CLI receives the complete frozen version-2 input through the
+existing opaque firmware file and unchanged pinned task image. The private task
+file, guest size/digest, original source request and independently observed
+TLS request body agree. The last provider user text equals the complete original
+input, including visible participant words and the actual revision challenge
+target. Another participant's blind words and a separate tenant's words are
+absent. Literal shell-looking participant text remains input; the fixed guest's
+task marker stays absent.
+
+A foreign-tenant request substitution refuses before SDK start, and a repeated
+valid invocation refuses after its once claim. Successful acknowledgement needs
+one actual known source. Output/completion remains pending until the independent
+owning execution is joined. Source, VM, fixed child and TLS cleanup are consumed
+before assertions, with exact original task/root/full parent charge and no host
+terminal or refund. A timeout/refusal also stops and joins execution and TLS
+before reporting actual retained error/custody details.
+
+With an [owned PostgreSQL test environment](annex-building.md#focused-postgresql-verification)
+and matching qualified local task artifacts:
+
+```bash
+REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-composite/QUALIFIED_TASK_ID \
+python3 -B scripts/project_env.py cargo test --release --locked -j1 \
+  -p reasonbraid-server --test node_channel -- --exact --ignored \
+  thread_context::task_capture::native::original_context_native_sdk_delivers_visible_contribution_and_revision \
+  --nocapture --test-threads=1
+```
+
+The test requires actual configured PostgreSQL and explicitly selected Native
+artifacts. It uses synthetic credentials and a loopback TLS endpoint. The
+[context-only implicit output default](#configured-canonical-request-and-output-ceilings)
+fits the server's finite work reservation while preserving legacy defaults.
+This qualifies selected original input/SDK/source cleanup mechanics on this
+host. Automatic Worker/operator context selection, terminal completion, full
+feature verification, live providers and LAN operation remain separately owned.
 
 ### Original command binding for task preparation
 
@@ -6750,8 +6794,8 @@ python3 -B scripts/project_env.py env \
 Asset/path requirements match the preparation control above. Only the test's own
 fresh synthetic credential and CA are used. Its operator model matches the
 existing pinned guest program. That SDK omits `max_output_tokens`, so the existing
-validator inserts2048; the synthetic reservation and call ceiling explicitly
-cover that default. A smaller operator ceiling correctly refuses that request;
+validator inserts2048 for this legacy input; the synthetic reservation and call ceiling explicitly
+cover that default. A smaller legacy operator ceiling correctly refuses that request;
 the test changes no production normalization or limit.
 
 The exact SDK request body is not assumed in advance. The independent TLS
@@ -7843,7 +7887,8 @@ compares canonical request bytes and `max_output_tokens` with that maximum
 before staging a body or publishing a Call. Node's own offer parser also checks
 those extents; the original fixed guest can refuse earlier.
 
-Selected native controls now exercise these configured limits through the same
+For generic and version-1 input, an omitted output limit retains the profile's
+2048-token default. Selected native controls exercise those legacy configured limits through the same
 guest18s/source2s path and valid owned TLS fixture:
 
 | Host-selected maximum | Actual canonical request | Result before provider work |
@@ -7851,6 +7896,23 @@ guest18s/source2s path and valid owned TLS fixture:
 | Request131072B/output2048 tokens | Allowed original SDK request, normalized output2048 | One original staging/publication/source and TLS POST/Completed fact |
 | Request1B/output2048 tokens | Canonical request exceeds1B | Exact original cap refusal; staging/publication0, no accepted Call/hold/source/Dispatch/POST |
 | Request131072B/output2047 tokens | Original normalized output2048 | Same pre-staging refusal and no provider work |
+
+An actual retained `TaskInput` containing validated version-2 context DATA has a
+bounded default suitable for real thread work: when the CLI omits its output
+limit, a smaller original host maximum becomes that default. A2000-token
+work allowance therefore stages an implicit2000-token request. The already
+strictly validated frame is filled and revalidated before staging; participant
+input is unchanged. An explicit larger request is refused. A larger host maximum
+keeps the existing2048 profile default, and generic/version-1 behavior stays as
+shown above. This DATA normalization creates no Node origin, call grant, extra
+budget or permission to execute. Original startup/file/source custody and fresh
+Node checks remain mandatory.
+
+Actual private-file/FIFO controls exercise the version-2 implicit default at
+host maxima1/2000/2048/3000 and retain explicit1999/2000 values while refusing
+2001/3000 under host2000. Generic and version-1 smaller-default refusal controls
+pass. These controls validate staging and bounds; actual context Native delivery
+is described with its own qualification limits above.
 
 A test-only observer records numeric canonical extents, actual transmitted
 maxima and original constructor/staging/publication entry counts. It supplies no
@@ -10194,7 +10256,7 @@ before returning an offer. Construction/offer encoding starts no key access,
 runtime query, provider child, channel send, Node hold or dispatch. Explicit
 bounded metadata publication is described below.
 
-Five focused actual FIFO/file controls pass exact canonical body/CA/offer
+Focused actual FIFO/file controls pass exact canonical body/CA/offer
 association, original Event/cut, missing key/no process, early callback/sequence/
 canonical-cap/schema refusal, identical-byte CA replacement and cancellation
 during copy with owned FD cleanup. The later Node producer must still bind its

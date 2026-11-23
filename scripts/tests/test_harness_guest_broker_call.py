@@ -14,6 +14,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import harness_guest_broker_call as broker
 import harness_guest_call as codec
 import harness_private_store as store
+import harness_guest_vm as vm
+from task_context_fixture import context_task, encoded
+from probe_harness_task_input import samples
+from test_harness_guest_task_session import SMALL_TASK_PIN
 from test_harness_guest_broker_inputs import CERTIFICATE, prepare, sources
 from test_harness_provider_credentials import frame
 
@@ -27,6 +31,57 @@ def configure(value):
 
 
 class GuestBrokerCallControls(unittest.TestCase):
+    def test_context_implicit_output_default_fits_host_maximum_without_key_or_input_changes(self):
+        for maximum in (1,2000,2048,3000):
+            with self.subTest(maximum=maximum), sources() as (value, _, _, _):
+                configure(value)
+                value['provider']['maximum']['output_tokens'] = maximum
+                cancel = threading.Event()
+                with patch.object(vm,'TASK_INITRAMFS_PIN',SMALL_TASK_PIN), prepare(
+                        value,cancel=cancel.is_set,task_data=encoded(context_task())) as inputs:
+                    original = json.loads(frame(inputs.profile))
+                    original['body'].pop('max_output_tokens',None)
+                    send(inputs,json.dumps(original).encode())
+                    with broker.GuestBrokerCall(inputs,1) as call:
+                        body = json.loads(call.staged.work.read_file('request.json'))
+                        self.assertEqual(body['max_output_tokens'],min(maximum,2048))
+                        self.assertEqual(body['input'],original['body']['input'])
+                        self.assertEqual(inputs.reader.frames_read,1)
+                        call.check_preparation()
+                        offer = codec.parse_offer(call.offer_frame()[4:])
+                        self.assertEqual(offer.output_tokens,min(maximum,2048))
+                    inputs.check_preparation()
+
+    def test_explicit_output_limits_remain_exact_or_refuse_before_work(self):
+        for limit in (1999,2000,2001,3000):
+            with self.subTest(limit=limit), sources() as (value, _, _, _):
+                configure(value);value['provider']['maximum']['output_tokens'] = 2000
+                cancel = threading.Event()
+                with patch.object(vm,'TASK_INITRAMFS_PIN',SMALL_TASK_PIN), prepare(
+                        value,cancel=cancel.is_set,task_data=encoded(context_task())) as inputs:
+                    original = json.loads(frame(inputs.profile))
+                    original['body']['max_output_tokens'] = limit
+                    send(inputs,json.dumps(original).encode())
+                    if limit <= 2000:
+                        with broker.GuestBrokerCall(inputs,1) as call:
+                            self.assertEqual(json.loads(call.staged.request.encoded)['max_output_tokens'],limit)
+                    else:
+                        with self.assertRaises(store.Refused):broker.GuestBrokerCall(inputs,1)
+                        self.assertEqual(os.listdir(inputs.profile.attempts.fd),[])
+                    inputs.check_preparation()
+
+    def test_generic_and_version1_implicit_default_still_refuse_under_smaller_host_maximum(self):
+        for task_data in (None,samples()['simple']):
+            with self.subTest(task=task_data is not None), sources() as (value, _, _, _):
+                configure(value);value['provider']['maximum']['output_tokens'] = 2000
+                cancel = threading.Event()
+                with patch.object(vm,'TASK_INITRAMFS_PIN',SMALL_TASK_PIN), prepare(
+                        value,cancel=cancel.is_set,task_data=task_data) as inputs:
+                    send(inputs,frame(inputs.profile))
+                    with self.assertRaises(store.Refused):broker.GuestBrokerCall(inputs,1)
+                    self.assertEqual(os.listdir(inputs.profile.attempts.fd),[])
+                    inputs.check_preparation()
+
     def test_actual_original_frame_canonical_body_CA_offer_and_borrowed_parent_survive_owned_close(self):
         with sources() as (value, _, _, _):
             configure(value); cancel = threading.Event()

@@ -86,9 +86,12 @@ context attachment/start/active custody also passes focused real Node controls;
 Active establishes only the original outer Dispatch. Actual context custody now
 continues through fixed control and read-only source preparation, with focused
 exact-frame/input, session/cut/cancellation and legacy compatibility checks passing.
-Original context SDK binding now passes actual-owner/data-refusal/inert-stop and
-independently joined pre-child fencing controls. Successful version2 SDK
-acknowledgement, Native VM/source delivery and automatic worker input remain pending.
+Original context SDK binding passes actual-owner/data-refusal/inert-stop and
+independently joined pre-child fencing controls. Selected actual public Node/
+SDK/Native CLI/source/TLS contribution and revision inputs now pass exact frozen
+word/target agreement, blind/foreign withholding and independent cleanup joins.
+Context2 omitted output defaults fit original finite work caps; legacy behavior
+is preserved. Automatic Worker/operator context selection and completion remain pending.
 Closed Python context DATA validation and exact original pipe/private-file
 transport controls pass; serialized context supplies no execution authority.
 This does not qualify autonomous LAN or live-provider coordination. See the

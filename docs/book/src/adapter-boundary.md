@@ -9531,8 +9531,61 @@ clock limits, partial construction and original pending-child source lifetime.
 Runtime/image results and the pending child are simulated. A process audit
 refuses credential-file opens; no provider or VM runs. Current Workers and
 launchers do not select this library. Original seven-source publication is
-available below, together with protected Session/control composition. Fixed
-producer entrypoint and Node/SDK/CLI routing remain integration work.
+available below, together with protected Session/control and fixed producer
+composition. Original reply/FIFO delivery follows here; exact system execution
+coordination and Node/SDK/CLI routing remain integration work.
+
+### Original system reply and guest FIFO delivery
+
+`SystemBrokerCall.receive_response()` reads only that call's claimed original
+`GuestReplyReader`. It accepts no caller descriptor, bytes, result, labels or new
+deadline. It consumes both call and physical reader attempts before checks or
+I/O, and requires completed original seven-source export. The closed system
+metadata family is protocol1/`system_source_response`; fixture metadata refuses.
+The actual scope/sequence must match, and body length must fit both the shared
+one-MiB ceiling and this original host call's response maximum. Complete body and
+EOF are required; truncation, extra bytes and repeat attempts refuse.
+
+The first received byte fixes a cutoff at the earlier of the original input
+deadline and five seconds later. Subsequent reads and guest delivery retain that
+same cutoff. Source, original slot/reader, cancellation and time checks surround
+waits and I/O. Failure cancels original work while retaining the borrowed physical
+reply reader, source bridge, call and input owners for their original cleanup.
+
+```python
+from harness_system_broker_response import write_response as write_system_response
+
+# Used inside the original system execution/controller's retained source scope.
+reply = call.receive_response()
+delivery = write_system_response(inputs.reader, reply)
+delivery.require_original(call, reply, inputs.reader)
+```
+
+`SystemCallReply` gives its bytes only to that exact original call. The separate
+writer accepts only the actual guest inference channel belonging to that call's
+input/session and that exact system reply type. Fixture channel reply APIs remain
+closed. The writer takes no caller body, status, FD or replacement cutoff; it
+encodes one bounded status200 inference response on the original protected FIFO.
+It rechecks original custody and FIFO identity before and after waits and writes,
+then records `SystemResponseDelivery` only after a complete successful write.
+Foreign inputs refuse before consuming or cancelling the original delivery.
+
+Delivery failure poisons and closes the channel's local FIFO duplicates after
+leaving its I/O locks, retaining original use and cleanup failures together.
+It releases no original call/input/startup/source or accounting owner. Reply and
+delivery identity remain inspectable after closure as DATA. Full local write
+counts prove neither guest consumption nor original Node/source completion,
+cleanup, usage, budget release or permission for another call.
+
+One focused bank passes across17 fresh actual native startup/slot/source-export/
+reply-pipe/FIFO actors. It checks exact bytes and once-only ownership, immutable
+receipts, bounded metadata, fixture/foreign refusal, fragmented reads and writes,
+cancelled partial receipt, source replacement, actual full-FIFO backpressure at
+the frozen first-byte cut, expiry without a write, retained root handles and
+original write plus cleanup causes. Runtime/image fixtures are simulated;
+credential opens, provider requests and VM starts are zero. Current Workers do
+not select the system path. Exact system execution coordination, Node routing
+and SDK/CLI settings selection remain later work.
 
 ### Publish the original system call sources
 

@@ -29437,12 +29437,46 @@ silently promoted.
                 Acceptance: focused actual bootstrap/stdio/family/source/cut/
                   refusal/cleanup/response controls and exact import bounds.
           - ID: `PEER-COLLAB.4.3.4.2.4`
-            Status: `pending`
+            Status: `active`
             Goal: connect separate actual system sources through Node/SDK/task
               ownership and explicit CLI3/4 selection/retained settings/reentry.
             Acceptance: existing original grants, both budgets, current source/
               session/cut checks, unknown retention and original terminal/report
               paths remain; legacy1/2 selection refuses system settings.
+            Children: original system reply/FIFO delivery1; exact system parent/
+              exchange/VM and fixed Task broker2; original Rust source selection/
+              Node control3; SDK/Worker/CLI3/4 and retained settings4. Each commits
+              before the next, preserving closed fixture physical families.
+            - ID: `PEER-COLLAB.4.3.4.2.4.1`
+              Status: `done` — R1579 original system reply/FIFO delivery; focused17 actors pass
+              Owner: REASONBRAID-REPAIR-1579 after R1578 normal27 gates0/full log/native0/brief0/exact empty.
+              Goal: receive original system response on the Call's claimed typed
+                reply pipe and deliver only its exact admitted bytes to its own
+                protected guest FIFO, once under original source/Event/cut.
+              Acceptance: actual system Call/slot/source/pipe/FIFO positive and
+                type/schema/first-byte-cut/partial/error/retention controls;
+                no fixture type widening or caller body/FD/cut substitution.
+            - ID: `PEER-COLLAB.4.3.4.2.4.2`
+              Status: `pending`
+              Goal: exact original system parent/exchange/VM and fixed Task broker,
+                received execution grant and each slot's response/consumed data,
+                retained startup/pending child/reader joins and observation.
+              Acceptance: focused actual original control/native source/VM
+                coordination and cleanup/refusal controls, no external call.
+            - ID: `PEER-COLLAB.4.3.4.2.4.3`
+              Status: `pending`
+              Goal: original Rust system source selection/preparation and Node
+                control with exact policy/source Task binding, fresh grants/both
+                budgets/current cut/unknown/report and original joins.
+              Acceptance: focused actual original source/control contracts and
+                affected fixture compatibility; keep flat import bounds exact.
+            - ID: `PEER-COLLAB.4.3.4.2.4.4`
+              Status: `pending`
+              Goal: explicit SDK/Worker/CLI settings3/4 selection with actual
+                source references, retained settings/reentry/context grant and
+                original report/terminal/delivery/accounting/joins.
+              Acceptance: focused normal entry/refusal/retention and old1/2
+                selection compatibility; broader qualification remains2.5/6.
           - ID: `PEER-COLLAB.4.3.4.2.5`
             Status: `pending`
             Goal: focused normal-entry system routing/refusal and directly
@@ -48872,7 +48906,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4.2.4` | `pending` | R1578 fixed source flow complete with focused checks; next actual Node/SDK/CLI system routing. P3 prose5 deferred. |
+| 1 | `PEER-COLLAB.4.3.4.2.4.2` | `pending` | R1579 original system reply/FIFO delivery focused17 actors pass; next exact system parent/exchange/VM/fixed Task broker. P3 prose5 deferred. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -91216,3 +91250,25 @@ Then switch only HeldBytes to this owner, retain existing check/rewind/close/pub
 - Documentation: current
 
 - Final namespace source check exits0/3.882112s, unchanged imported110/53. Canonical book exits0/57.792645s/832 records/full log consumed. Full staged authored source/test/review/book/tracking diff reviewed; complete-index artifact0, whitespace0 and worktree/index equality0. Normal hooks regenerate final record views; normal COMMIT/full log/native0/brief0/untracked/exact empty precede Node/SDK/CLI2.4.
+
+## Work preparation — PEER-COLLAB.4.3.4.2.4.1
+
+- R1579 starts after R1578 normal27 gates0/331s/wrapper395.006181s/full log/native0/actual72e6be69ec243a68c574bd704b8ad991ba4ca842, fresh fixed worker controls6.37s, brief0/untracked/exact empty consumed. Sole writer/no remaining job. Read actual Task/serial fixed bootstrap, original Rust producer/source/Node launch contracts, exact fixture parent/turn/execution and reply/FIFO owners, system Call/export/response wire and relevant book/Knowledge Map clock/staged-call records. Actual fixture controller/execution/reply types deliberately refuse system inputs. Own separate actual system reply receipt/FIFO delivery first; exact parent/VM/fixed Task broker and Rust/SDK/CLI selection follow tracked siblings. No other-tree pivot or fixture broadening.
+
+- R1579 initial focused bank exits1/36.189916s (1test/17 actual native actors,33.309s). Fourteen actors pass; partial-receipt and backpressure setup unexpectedly refuse during receipt, while replaced-FIFO setup calls the guarded inputs.guest property after temporarily removing its path and fails before completing the intended replacement. Retain exact original receipt cause/read count/cuts to determine the two early refusals; fix the replacement observer to retain its already-held work FD before mutation. Do not increase production deadlines or classify these as product faults without the actual causes.
+
+- R1579 diagnostic actual partial actor exits1/8.374588s: 43 forced one-byte native reads consume the unchanged five-second first-byte cut; original cause is Refused('finite credential lease deadline required'), actual startup elapsed5.772179s and original root still later. Source guard correctly refuses; make this positive fragmentation control split the first header read and then continue native chunks, while retaining separate partial-cancellation/expired-cut cases. The old1.3s backpressure setup independently passes0/3.717983s, so its initial early receipt cause is not attributed. Use the common8s original root for that case and assert actual full-FIFO wait ends at the existing first-byte five-second cut, preserving that exact cut and all production bounds. Retain original work FD before the deliberate FIFO path replacement and expand conditional assertions for clarity. Production code is unchanged by these test repairs.
+
+- R1579 intermediate bank exits1/26.220018s (1test/17 actors,23.955s): partial native read/write and actual frozen-cut backpressure now pass; sixteen actors pass. Replaced-FIFO actor reaches the intended delivery refusal and retained root, then its final unconditional inputs.check correctly refuses the changed original FIFO. Make that negative case assert continued source refusal plus actual original FDs retained; require metadata checks to pass only for unchanged sources. Production code remains unchanged.
+
+## Change record — PEER-COLLAB.4.3.4.2.4.1
+
+- Change record: 2026-11-23 | REASONBRAID-REPAIR-1579 | Receive and deliver only the original system call reply on its guest FIFO
+- Behavior: Add exact SystemCallReply/SystemResponseDelivery and original system reply/FIFO operations, with initialized once/first-byte-cut/delivery state and lazy receive API on SystemBrokerCall. Receive only from that actual claimed slot's typed reply reader after original seven-source export, closed system metadata and host/shared body caps, exact labels/body/EOF. Claim actual call/reader before checks/I/O; freeze first-byte cut to min(original root, now+5) and reuse through delivery. Deliver only that exact reply/call/input/session/channel to its protected original FIFO once with fixed status200 framing, current original source/Event/cut and after-wait/partial guards. Record completed local delivery after full bytes only; retain identity DATA after closure. Failure cancels original work and poisons/closes only local FIFO duplicates outside role locks, retaining original root/reader/source/call/input owners and grouped first/cleanup causes. Existing fixture physical APIs remain closed.
+- [x] **ROOT CAUSE / FEATURE PREREQUISITE** — python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --fresh --run test_harness_system_broker_response.py has exit code 0: final1test/17 fresh native actors,23.432s/wrapper25.467356s/full log/native0 consumed. Fixture reply/control APIs require GuestBrokerCall/GuestCallReply and fixture response2; original system Call needs its own response1 physical association before exact system execution integration. Initial/intermediate failures and actual diagnostic causes are recorded above: forced one-byte reads correctly exhaust unchanged5s cut; test setup/negative source assertions are repaired, production code unchanged. Initial old1.3s backpressure early-receipt cause remains unattributed; isolated old setup passes. Final actual full-FIFO control uses common original8s root and verifies same original first-byte5s cut expires without a write.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --fresh --run test_harness_system_broker_response.py has exit code 0: final1test/17actors23.432s. Actual fixed startup/completed Task/original source slot/7-rights export/typed reply pipe/FIFO demonstrate exact body receipt and original status200 bytes, once-only immutable receipt/delivery association and inspectable DATA after close. Closed schema/fixture/scope/bool/maximum/unknown/truncated/extra/unpublished refusals, repeat receipt without read, partial cancellation, foreign actual Session/FIFO/caller bytes, cancelled/source-replaced/expired delivery, partial native read/write EAGAIN/EINTR/progress and frozen-cut backpressure pass. Deliberately replaced source remains invalid with original handles retained. Original write and local close failures survive as exact group; failed/repeated delivery adds no successful write count or replacement owner.
+- [x] **NO REGRESSION** — python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --fresh --run test_harness_system_broker_response.py has exit code 0: final17 actors, including unchanged fixture receive/channel APIs refusing system physical types before original claim/cancellation. Original root reply/bridge handles remain open through receipt/delivery refusal; guest/input/startup own physical cleanup and actual threads remain1. Actual source/pipe/FIFO with simulated runtime/image fixtures; key opens/provider calls/VM starts0. Exact index/introducing-R1578 source comparison exits0/8.010716s: imported maps byte-identical110/1038372 and53/395849, namespace adds only scripts/harness_system_broker_response.py, removes0. Guest597/R1571/current source producer/fixtures/native ABI/loader/images/caps unchanged. Advance both namespace-only markers to R1579, no launcher permission.
+- Limits: Implemented original reply/FIFO library with focused actual native controls. Exact system parent/exchange/VM/fixed Task broker2, Rust original source/Node3 and SDK/Worker/CLI3/4 selection4 remain pending; no current Worker selects it. Existing original grants/both budgets/source/cut/unknown/report/joins remain mandatory. Data receipt/local full write count establishes no guest consumption, Node/source/paid authority, actual provider/system trust/billing, cleanup/unused/refund or next-call permission. Authorized operator/provider cases4.3.4.4/5 and broader6/historical/runtime/LAN/publication holds remain separate; rule24 deferrals remain deferred. Correct nearby outdated fixed-entrypoint-future wording to committed R1578 behavior. Normal COMMIT/full log/native0/brief0/untracked/exact empty precede next child2.
+- Documentation: current
+
+- Final source namespace check exits0/7.082514s at unchanged imported110/53. Canonical book exits0/127.252620s/833 records/full log consumed. Complete staged authored source/test/review/book/tracking diff reviewed. Prior explicit combined index check exits0/28.292286s (whitespace/index equality/complete-index artifact); stage only this consumed-outcome line next and run the final complete-index check before normal COMMIT. Normal hooks refresh final derived views; full log/native0/brief0/untracked/exact empty still precede child2.

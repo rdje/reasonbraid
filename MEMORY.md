@@ -2,8 +2,8 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `c60e27eff35c4c1b26f8549f8a52d53c2233b53c` / R1577 normal27 gates0/352s/wrapper417.061363s/full log/native0/brief0/untracked/exact empty consumed.
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `PEER-COLLAB.4.3.4.2.4` (`pending`); R1578 fixed source flow complete with focused checks; sole writer/full PNT, no next leaf before normal commit/clean.
-- next_action: Complete R1578 normal COMMIT/full log/native0/brief0/untracked/exact empty. Then read actual Node/SDK/Worker/CLI selection contracts and safely slice2.4 original system routing; source grants/both budgets/cuts/unknown/report/joins remain exact. Normal-entry2.5 and actual authorized provider cases4/5 follow; broad verification6 later.
-- in_flight_uncommitted: R1578 authored offer/worker/four-control bank, book/review/task/index/pointer. Final4 tests/7 native actors pass; actual fixed script local-query/no-Dispatch probe passes. No running verification; all edits ours.
-- blockers: None. Guest597/R1571; both mailbox namespace-only R1578 retain110/1038372 and53/395849; prospective system entry67/482087 fits unchanged bounds. Current Worker does not select system modules. Actual provider/credential/spend authority remains4.3.4.4/5; rule24 deferrals stay deferred. Cleanup2026-11-23 not due.
+- latest_commit: `72e6be69ec243a68c574bd704b8ad991ba4ca842` / R1578 normal27 gates0/331s/wrapper395.006181s/full log/native0/brief0/untracked/exact empty consumed.
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `PEER-COLLAB.4.3.4.2.4.2` (`pending`); R1579 reply/FIFO delivery focused17 actors pass; sole writer/full PNT, no next leaf before normal commit/clean.
+- next_action: Complete R1579 source/book/staged review/artifact/normal COMMIT/full log/native0/brief0/untracked/exact empty. Then implement exact system parent/exchange/VM/fixed Task broker2 with original received execution/source-consumed/slot/cut/unknown/pending cleanup and reader joins. Rust Node3/SDK/Worker/CLI4 and normal-entry2.5 follow; broad6 later.
+- in_flight_uncommitted: R1579 system Call once/cut/lazy reply API, exact reply/FIFO library/native17-actor bank, book/source review/task/index/pointer. Final focused0/23.432s/wrapper25.467356s consumed; original actual rights/pipe/FIFO, runtime/image simulated, key/provider/VM0. No running verification; all edits ours.
+- blockers: None. Guest597/R1571 and both mailbox namespace-only R1579 retain110/1038372 and53/395849; existing source producer unchanged. Current Worker does not select system modules. Actual provider/credential/spend authority remains4.3.4.4/5; rule24 deferrals stay deferred. Cleanup2026-11-23 not due.

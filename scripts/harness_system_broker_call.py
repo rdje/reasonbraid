@@ -20,14 +20,17 @@ class SystemBrokerCall(_SystemOwner):
     """
     __slots__ = ('_stack', '_lock', '_closed', '_inputs', '_sequence', '_cancel',
                  '_source_slot', '_reply_reader', '_staged', '_input_export_attempted',
-                 '_input_export_published')
+                 '_input_export_published', '_response_attempted', '_response_cut',
+                 '_response_delivery_attempted', '_response_delivered', '_response_delivery')
 
     def __init__(self, inputs, sequence):
         if hasattr(self, '_stack'):
             raise TypeError('system broker call cannot be reinitialized')
         for name, value in (('_stack', ExitStack()), ('_lock', threading.RLock()),
                             ('_closed', False), ('_input_export_attempted', False),
-                            ('_input_export_published', False)):
+                            ('_input_export_published', False), ('_response_attempted', False),
+                            ('_response_cut', None), ('_response_delivery_attempted', False),
+                            ('_response_delivered', False), ('_response_delivery', None)):
             object.__setattr__(self, name, value)
         try:
             if (type(inputs) is not SystemBrokerInputs or type(sequence) is not int
@@ -113,6 +116,17 @@ class SystemBrokerCall(_SystemOwner):
         frame = _offer_frame(self._staged.offer_frame(self._inputs.offer.guest.scope_id, self._sequence))
         self.check_preparation()
         return frame
+
+    def receive_response(self):
+        """Receive once from this original slot; no caller bytes/FD/cut/result."""
+        from harness_system_broker_response import receive_response
+        return receive_response(self)
+
+    @property
+    def response_delivery(self):
+        """Original local FIFO write DATA, including after closure; no authority."""
+        with self._lock:
+            return self._response_delivery
 
     @property
     def staged(self):

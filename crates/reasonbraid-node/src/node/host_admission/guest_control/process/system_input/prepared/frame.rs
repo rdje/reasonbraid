@@ -33,7 +33,7 @@ pub(super) fn check_data(
     Ok(())
 }
 
-fn source_frame(
+pub(super) fn source_frame(
     config: &HostSystemSourceConfig,
     offer: &GuestSystemCallOffer,
     hold: &HostCallHold,

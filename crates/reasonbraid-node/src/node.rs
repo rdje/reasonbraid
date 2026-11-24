@@ -158,10 +158,11 @@ pub use host_admission::{
     GuestSerialSourcePhase, GuestSerialSourceRun, GuestSourceCall, GuestSourceCallCustody,
     GuestSourceCallPhase, GuestSourceLaunchError, GuestSystemCallOffer, GuestSystemProducerInput,
     GuestSystemProducerInputError, GuestSystemProducerReserveError, GuestSystemSerialEvent,
+    GuestSystemSourceProcessError, GuestSystemSourceReady, GuestSystemSourceWorker,
     GuestTaskControlCreateError, GuestTurnControl, GuestTurnUncertainty, GuestWorkerPrepareError,
     GuestWorkerSources, HostGuestCallPolicy, HostGuestConfig, HostGuestPreparationConfig,
     HostGuestProcessError, HostGuestSystemCallPolicy, HostGuestWorker, PreparedGuestSourceFixture,
-    PreparedGuestSystemSource, PreparedHostGuest, StoppedHostGuest,
+    PreparedGuestSystemSource, PreparedHostGuest, StoppedGuestSystemSource, StoppedHostGuest,
 };
 pub use mailbox::{
     ClosedMailboxOriginal, MailboxBeforeDispatchReason, MailboxClaimError, MailboxClaimProgress,

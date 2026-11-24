@@ -5,7 +5,10 @@ use crate::{HostCallHold, PendingHostCall};
 mod reserve;
 pub use reserve::GuestSystemProducerReserveError;
 mod prepared;
-pub use prepared::PreparedGuestSystemSource;
+pub use prepared::{
+    GuestSystemSourceProcessError, GuestSystemSourceReady, GuestSystemSourceWorker,
+    PreparedGuestSystemSource, StoppedGuestSystemSource,
+};
 
 struct SystemProducerAttempt<'worker> {
     worker: &'worker HostGuestWorker,

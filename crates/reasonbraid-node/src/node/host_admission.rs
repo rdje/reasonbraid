@@ -50,10 +50,11 @@ pub use guest_control::{
     GuestSerialSourcePhase, GuestSerialSourceRun, GuestSourceCall, GuestSourceCallCustody,
     GuestSourceCallPhase, GuestSourceLaunchError, GuestSystemCallOffer, GuestSystemProducerInput,
     GuestSystemProducerInputError, GuestSystemProducerReserveError, GuestSystemSerialEvent,
+    GuestSystemSourceProcessError, GuestSystemSourceReady, GuestSystemSourceWorker,
     GuestTaskControlCreateError, GuestTurnControl, GuestTurnUncertainty, GuestWorkerPrepareError,
     GuestWorkerSources, HostGuestCallPolicy, HostGuestConfig, HostGuestPreparationConfig,
     HostGuestProcessError, HostGuestSystemCallPolicy, HostGuestWorker, PreparedGuestSourceFixture,
-    PreparedGuestSystemSource, PreparedHostGuest, StoppedHostGuest,
+    PreparedGuestSystemSource, PreparedHostGuest, StoppedGuestSystemSource, StoppedHostGuest,
 };
 
 mod calls;

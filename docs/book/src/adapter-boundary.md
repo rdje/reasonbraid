@@ -9475,11 +9475,9 @@ and preserves both an original check/use failure and a cleanup failure.
 Eight focused actual file/socket/rights controls pass, including same-byte copy
 refusal, missing/excess/truncated/late rights, an error after actual receive,
 source mutation and first-cause preservation. They read no key and run no runtime
-query, provider or VM. These modules are not selected by a current Worker or
-launcher. Original preparation/export and protected Session/control are available
-below; fixed producer entrypoint and Node/SDK/CLI routing remain integration
-work. Socket shape and received labels do
-not establish original source or Node authority. The fixture route above keeps
+query, provider or VM. The original fixed Rust system-source path below now
+selects these modules; shipped Worker/SDK/CLI selection remains integration work.
+Socket shape and received labels do not establish original source or Node authority. The fixture route above keeps
 its existing eight-source contract.
 
 ### Original system Task preparation and staged request
@@ -9558,8 +9556,9 @@ hold or Dispatch. A failed, cancelled or repeated attempt closes original
 control while retaining cleanup; a recorded full send does not prove peer receipt.
 Post-send refusal or cancellation likewise leaves possible peer consumption
 unknown even when the publication flag was never set.
-Fixture producer/call selection stays separate. Original system producer,
-per-call Node, SDK and CLI routing remain subsequent integration.
+Fixture producer/call selection stays separate. Original system producer
+preparation/readiness is available below; per-call Node Dispatch/accounting,
+SDK and CLI routing remain subsequent integration.
 
 Focused original Node controls pass the three pre-child refusals. A selected
 native check uses the existing pinned Task image and real fixed child to verify
@@ -9763,12 +9762,13 @@ input, fixture/selector refusal, cancellation and root stop after a read, finite
 clock limits, partial construction and original pending-child source lifetime.
 Runtime/image results and the pending child are simulated. A process audit
 refuses credential-file opens; no provider or VM runs. Current Workers and
-per-call launchers do not yet select this library. The fixed system Task
-preparation child above selects its input/session preparation. Original
+shipped per-call launchers do not yet select this library. The fixed system Task
+child and original Rust source API select its input/session preparation. Original
 seven-source publication is available below, together with protected
 Session/control and fixed producer
 composition. Original reply/FIFO delivery follows here; exact system execution
-coordination and Node/SDK/CLI routing remain integration work.
+coordination is available below; original Rust Task/source APIs are implemented
+separately, while per-call Node Dispatch and SDK/CLI routing remain integration work.
 
 ### Original system reply and guest FIFO delivery
 
@@ -9819,8 +9819,9 @@ cancelled partial receipt, source replacement, actual full-FIFO backpressure at
 the frozen first-byte cut, expiry without a write, retained root handles and
 original write plus cleanup causes. Runtime/image fixtures are simulated;
 credential opens, provider requests and VM starts are zero. Current Workers do
-not select the system path. Exact system execution coordination, Node routing
-and SDK/CLI settings selection remain later work.
+not select the system path. Original Rust Task/source readiness is available
+separately; successful reply delivery, per-call Dispatch and SDK/CLI settings
+selection remain later integration and qualification.
 
 ### Original system parent and exchange
 
@@ -9885,7 +9886,8 @@ duplicate source data, refused/unknown notices, full delivery before retirement,
 capacity exhaustion and original export plus shutdown causes. Runtime/image
 fixtures and reply peers are controlled; key opens, provider calls and VM starts
 are zero. This qualifies the local parent/exchange library. System VM coordination
-is available below; fixed Task startup and Node/SDK/CLI selection remain later work.
+is available below and original Rust Task/source readiness is implemented
+separately; per-call Dispatch and SDK/CLI selection remain later work.
 
 ### Original system VM and broker coordination
 
@@ -9950,7 +9952,8 @@ join while actual call/profile/VM source FDs remain open, before source cleanup.
 Successful Task answer/observation bytes follow cleanup; zero-call and failed
 runs publish none. Runtime/images/VM reports and reply peers are simulated;
 credential opens, provider calls and VM processes are zero. Fixed system Task
-startup is implemented below; original Node/SDK/CLI selection remains later work.
+startup is implemented below and original Rust Task/source readiness is
+available separately; per-call Dispatch and SDK/CLI selection remain later work.
 
 ### Fixed system Task startup
 
@@ -9992,8 +9995,8 @@ image refusal, a foreign grant, VM failure, simultaneous close failure and pendi
 reader cleanup. They qualify local composition only: no actual VM, provider, key,
 Node admission, system TLS trust, cross-harness or LAN exchange is exercised.
 The prospective fixed-main source closure fits the unchanged128-file/1 MiB bounds;
-original Rust Node/SDK/Worker/CLI selection and paid-provider qualification remain
-separate tasks.
+original Rust Task/source selection is described separately. Shipped
+SDK/Worker/CLI selection and paid-provider qualification remain separate tasks.
 
 ### Publish the original system call sources
 
@@ -10035,9 +10038,9 @@ or flags, cancellation, real backpressure at the original cut, partial-rights
 cleanup, root stop after a wait, a file-version capture race and original call
 close coordination. Runtime/image fixtures are simulated; key opens, provider
 calls and VM starts are zero. All helper threads join before quiescent receive.
-Current Workers do not select this library. Protected Session/control and the
-fixed system producer are available below; Node/SDK/CLI paths still need
-integration and normal-entry qualification.
+The original Rust system source path below now starts this library through its
+actual Node input. Worker/SDK/CLI selection and normal-entry qualification still
+need integration; source readiness creates no provider Dispatch.
 
 ### Rust system producer configuration and source holding
 
@@ -10076,17 +10079,17 @@ The source holder cannot be cloned and exposes no launch or grant method.
 Configuration lifetime is a snapshot, with no running work cut to renew.
 Actual original system Call/slot/pending-input association is available through
 the separate factory described earlier; its Task-bound request preparation is
-below. Consuming clock/Ready handoff and per-call Node/Dispatch/accounting remain
-subsequent integration. Existing fixture configuration, inputs and producer
-selection stay separate; this configuration API converts none of them.
+below. The original child path below supplies clock/Ready handoff; per-call
+Node/Dispatch/accounting remains later. Existing fixture configuration, inputs
+and producer selection stay separate; this configuration API converts none of them.
 
 Three focused Rust controls pass actual current source/work holding and strict
 configuration, source-family, equal-byte replacement, writable-source, symlink,
 hard-link and replaced/private-work refusals. No profile/request/key open,
 original Task/Call/source receipt, child, runtime query or provider operation is
 part of this source-holding check. It qualifies this foundation; the original
-input/preparation path below is separate, and normal producer execution remains
-pending.
+input/preparation and fixed child path below are separate, with provider
+execution/accounting still pending.
 
 ### Original system input prepares its staged Task request
 
@@ -10135,8 +10138,9 @@ policy or input is converted.
 
 This stage holds the Task request and fixed source/work. Its profile path is
 policy DATA: it opens no provider profile, credential, runtime or provider
-connection. Actual seven-source profile-file identity/adoption, causal source
-clock/Ready, child joins and fresh provider Dispatch remain following integration.
+connection. The original child path below supplies seven-source adoption,
+causal source clock/Ready and direct child joins. Fresh provider Dispatch remains
+following integration.
 Frames and config copies supply no source-origin, usage, refund or goal proof.
 
 A focused current isolated Python/Rust DATA control passes closed family and
@@ -10147,7 +10151,76 @@ request replacement, expiration and spent-attempt refusal. Exact original hold,
 Task/root/deadline/full parent charge remain through joined Task-worker cleanup,
 with no source child, Dispatch/fact/event/terminal or key. The directly affected
 legacy protected-request reader control passes too. These are focused preparation
-checks; successful source/provider/accounting qualification remains later.
+checks; source readiness is below and provider/accounting qualification remains later.
+
+### Original fixed system producer child and readiness
+
+The original prepared system source can start its fixed child:
+
+```rust,ignore
+let prepared = worker.reserve_system_producer_input().await?
+    .prepare_system_source().await?;
+let mut source = prepared.launch_system_source().await?;
+let ready = source.receive_ready()?;
+let call_id = ready.call_id().to_owned(); // original received DATA only
+
+// Stop before provider Dispatch; this API does not grant provider work.
+let stopped = source.finish()?;
+assert_eq!(stopped.hold().call_id, call_id);
+let pending = stopped.into_input().into_pending();
+drop(pending); // no automatic refund or settlement
+let guest = worker.finish()?;
+```
+
+`GuestSystemSourceWorker` owns the actual preparation/input/pending hold, sole
+source/reply endpoints, private directional control, fixed interpreter/builder
+and exact direct child. It accepts no caller program, command, descriptor,
+profile, labels or deadline, and exposes no provider-dispatch method. The fixture
+owner/policy/Ready1 stay separate. Physical pipe creation, fixed installed
+interpreter checks, bootstrap, causal source clock and spawn helper are shared.
+
+Launch claims before awaiting original Task admission. Source/context/work-cut,
+held request/source/work and interpreter checks surround child setup. Its fixed
+isolated no-site/no-bytecode Python command uses an explicit private cache prefix,
+repository-derived cwd/HOME/TMPDIR, cleared environment and only the trusted host
+tool PATH. The builder owns each original endpoint before spawn, so setup errors
+retain it with the original input. No caller command or diagnostic output channel
+can replace stdout's source bridge or stderr's typed response pipe.
+
+After bootstrap, the child must send the exact causal `RB-SOURCE-CLOCK-1` preface.
+The parent freshly checks canonical Task admission and original source/cut before
+deriving and publishing remaining preparation milliseconds. Spawn and queue delay
+consume the same absolute cut. The original readiness cut is capped at five
+seconds and never extended by partial reads or later checks.
+
+The fixed child adopts and compares the original seven protected source handles
+before runtime/key preparation. Readiness therefore can perform the public runtime
+queries and protected key read; it performs no provider operation without the
+separate actual dispatch. `GuestSystemSourceReady` accepts only strict system
+Ready2 and exact actual scope/call/offer request/output extents, with positive
+response extent bounded by the original hold. Unknown/duplicate fields, fixture
+Ready1 or foreign labels/extents refuse. Its getters and retained `readiness()`
+are DATA, with no usage, unused-work, source-consumed, refund or goal proof.
+
+Ready receipt claims before I/O. Failure or repetition closes the source and
+original guest controls, retaining actual owners. Launch/refusal/finish errors
+return `GuestSystemSourceProcessError`; `into_parts()` preserves the error and
+source owner. Cancellation/drop closes both controls and directly waits for the
+exact source child. Interrupted waits retry; ownership loss is retained rather
+than waiting again. No detached reaper or PID signal is used. Direct cleanup may
+outlive the work cut. `StoppedGuestSystemSource` retains hold/status/Ready DATA
+and recovers the same input only after cleanup; its moved endpoint and spent
+attempts grant no retry. The guest worker remains borrowed until source/input
+loans end, enforcing source cleanup before exclusive guest finish.
+
+Five selected native original Node/Task/source cases pass actual Ready, clean
+pre-dispatch source exit, repeated Ready refusal, missing synthetic key refusal,
+changed canonical Task and expiry before source spawn. Original root/Task/cut and
+exact conservative hold remain, with no Dispatch/fact/event/terminal/refund.
+The fixture-owned key is explicitly synthetic; no real provider credential or
+operation is used. Focused strict Ready DATA and shared clock checks pass too.
+Per-call Node Dispatch/current both-budget/accounting and full source/terminal
+qualification remain subsequent work.
 
 ### Protected system producer Session
 
@@ -10197,8 +10270,8 @@ between queries and after waits, exact original completion/single use, pending
 query/transport source lifetime, grouped causes and released-close errors. These
 are not actual provider, VM, billing, system trust or Node authority results.
 Consuming control and fixed entrypoint composition are available below;
-Node/SDK/CLI routing remains integration work. Current Workers do not select this
-Session.
+Original Rust source readiness above selects this Session. Per-call Node
+Dispatch and shipped Worker/SDK/CLI routing remain integration work.
 
 ### Original system producer control
 
@@ -10252,8 +10325,9 @@ substitution, post-frame source/cancel refusal, original-cut backpressure,
 completion after source cleanup and pending-child source lifetime after control
 cancellation. The accepted synthetic fixture reports one input and one output
 token; these are fixture values, not provider billing. The original response
-owner and fixed system entrypoint are available below; Node/SDK/CLI selection
-remains integration work. Current Workers do not select this library.
+owner and fixed system entrypoint are available below. Original Rust source
+readiness above selects this control; per-call Dispatch and shipped
+Worker/SDK/CLI selection remain integration work.
 
 ### Original system response publication
 
@@ -10388,9 +10462,9 @@ A separate host-only probe launches the actual fixed script, reaches readiness
 through both pinned local public runtime queries, sends no Dispatch, closes the
 parent and observes status0 with no response bytes. Neither check makes a provider
 request or starts a VM. The prospective fixed entrypoint closure is67 sources/
-482087B under the existing128-file/one-MiB bounds. Current Node/SDK/CLI paths do
-not select it; actual routing, authorized provider use and broader qualification
-remain later work.
+482087B under the existing128-file/one-MiB bounds. The original Rust system-source
+path above now selects this fixed entrypoint. Shipped Worker/SDK/CLI selection,
+authorized provider use and broader qualification remain later work.
 
 ### Fixed source-bridge broker startup
 

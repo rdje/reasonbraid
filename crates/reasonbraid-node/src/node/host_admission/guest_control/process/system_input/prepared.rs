@@ -2,7 +2,12 @@
 use super::*;
 use crate::node::host_admission::control::{HostSystemSourceConfig, WorkerFiles};
 
+mod child;
 mod frame;
+pub use child::{
+    GuestSystemSourceProcessError, GuestSystemSourceReady, GuestSystemSourceWorker,
+    StoppedGuestSystemSource,
+};
 
 struct PreparationAttempt<'worker> {
     worker: &'worker HostGuestWorker,
@@ -24,6 +29,7 @@ pub struct PreparedGuestSystemSource<'worker> {
     config: HostSystemSourceConfig,
     files: WorkerFiles,
     deadline: Instant,
+    launch_attempted: bool,
 }
 impl std::fmt::Debug for PreparedGuestSystemSource<'_> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -108,6 +114,7 @@ impl<'worker> GuestSystemProducerInput<'worker> {
                     config,
                     files,
                     deadline,
+                    launch_attempted: false,
                 })
             }
             Err(error) => Err(GuestSystemProducerInputError {

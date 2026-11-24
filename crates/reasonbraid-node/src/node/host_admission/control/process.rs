@@ -12,6 +12,7 @@ use crate::node::host_admission::guest_control::SourceFixtureBinding;
 use crate::{HostCallFact, HostCallHold};
 
 mod clock;
+pub(in crate::node::host_admission) use clock::receive_source_clock;
 mod completion;
 mod grant;
 mod resolution;

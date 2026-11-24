@@ -9,7 +9,10 @@ use super::super::{read_until, refused, ControlIo};
 // Fixed internal preface, not a timestamp, readiness or spending permission.
 const SOURCE_CLOCK_STARTED: &[u8] = b"RB-SOURCE-CLOCK-1\n";
 
-pub(super) fn receive_source_clock(stream: &impl ControlIo, deadline: Instant) -> io::Result<()> {
+pub(in crate::node::host_admission) fn receive_source_clock(
+    stream: &impl ControlIo,
+    deadline: Instant,
+) -> io::Result<()> {
     let mut bytes = [0; SOURCE_CLOCK_STARTED.len()];
     read_until(stream, &mut bytes, deadline)?;
     if bytes != SOURCE_CLOCK_STARTED {

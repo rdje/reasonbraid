@@ -24,7 +24,8 @@ mod data_control;
 #[cfg(unix)]
 pub use control::{
     HostCallControl, HostControlCreateError, HostControlReady, HostFixtureConfig,
-    HostFixturePrepareError, PreparedHostFixture, HOST_CONTROL_FRAME_BYTES,
+    HostFixturePrepareError, HostSystemSourceConfig, PreparedHostFixture,
+    SystemSourceWorkerSources, HOST_CONTROL_FRAME_BYTES,
 };
 #[cfg(unix)]
 pub(in crate::node) use data_control::mailbox_terminal::MailboxWorkerTerminalData;

@@ -850,7 +850,8 @@ mod rotated_identity_survives_restart {
 #[cfg(unix)]
 pub use host_admission::{
     HostCallControl, HostControlCreateError, HostControlReady, HostFixtureConfig,
-    HostFixturePrepareError, PreparedHostFixture, HOST_CONTROL_FRAME_BYTES,
+    HostFixturePrepareError, HostSystemSourceConfig, PreparedHostFixture,
+    SystemSourceWorkerSources, HOST_CONTROL_FRAME_BYTES,
 };
 
 #[cfg(unix)]

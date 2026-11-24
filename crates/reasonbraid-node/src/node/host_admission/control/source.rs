@@ -18,6 +18,7 @@ use cache::WorkerCache;
 
 pub(super) const SCRIPT: &str = "harness_managed_fixture_worker.py";
 const SOURCE_FIXTURE_SCRIPT: &str = "harness_source_fixture_worker.py";
+pub(super) const SYSTEM_SOURCE_SCRIPT: &str = "harness_system_source_worker.py";
 pub(in crate::node::host_admission) const GUEST_SCRIPT: &str = "harness_managed_guest_worker.py";
 pub(in crate::node::host_admission) const GUEST_BROKER_SCRIPT: &str =
     "harness_managed_guest_broker_worker.py";
@@ -64,6 +65,7 @@ impl Stamp {
 enum FixedScript {
     Fixture,
     SourceFixture,
+    SystemSource,
     Guest,
     GuestBroker,
     GuestSourceBroker,
@@ -78,6 +80,7 @@ impl FixedScript {
         match self {
             Self::Fixture => SCRIPT,
             Self::SourceFixture => SOURCE_FIXTURE_SCRIPT,
+            Self::SystemSource => SYSTEM_SOURCE_SCRIPT,
             Self::Guest => GUEST_SCRIPT,
             Self::GuestBroker => GUEST_BROKER_SCRIPT,
             Self::GuestSourceBroker => GUEST_SOURCE_BROKER_SCRIPT,
@@ -203,6 +206,10 @@ impl WorkerFiles {
 
     pub(in crate::node::host_admission) fn source_fixture(work_relative: &str) -> io::Result<Self> {
         Self::open_kind(work_relative, FixedScript::SourceFixture)
+    }
+
+    pub(in crate::node::host_admission) fn system_source(work_relative: &str) -> io::Result<Self> {
+        Self::open_kind(work_relative, FixedScript::SystemSource)
     }
 
     fn open_kind(work_relative: &str, kind: FixedScript) -> io::Result<Self> {
@@ -490,6 +497,46 @@ mod tests {
         fs::remove_file(&selected).unwrap();
         fs::hard_link(&original, &selected).unwrap();
         assert!(load(FixedScript::GuestSystemTaskBroker).is_err());
+    }
+
+    #[test]
+    fn system_source_holds_its_original_fixed_family_and_names() {
+        let fixture = Fixture::create("system-source-tests", "entrypoint").unwrap();
+        fs::create_dir(fixture.join("scripts")).unwrap();
+        let selected = fixture.join("scripts").join(SYSTEM_SOURCE_SCRIPT);
+        let original = fixture.join("scripts").join("original-system-source.py");
+        let legacy = fixture.join("scripts").join(SOURCE_FIXTURE_SCRIPT);
+        fs::write(&selected, b"fixed system source").unwrap();
+        fs::write(&legacy, b"fixed system source").unwrap();
+        let load = |kind| {
+            let root = File::from(open(fixture.path(), DIRECTORY, Mode::empty()).unwrap());
+            WorkerSource::open_at(root, kind)
+        };
+        let held = load(FixedScript::SystemSource).unwrap();
+        let fixture_held = load(FixedScript::SourceFixture).unwrap();
+        assert_eq!(held.script(), SYSTEM_SOURCE_SCRIPT);
+        assert_eq!(fixture_held.script(), SOURCE_FIXTURE_SCRIPT);
+        held.check_against(&load(FixedScript::SystemSource).unwrap())
+            .unwrap();
+        assert!(held.check_against(&fixture_held).is_err());
+        assert!(fixture_held.check_against(&held).is_err());
+
+        fs::rename(&selected, &original).unwrap();
+        fs::write(&selected, b"fixed system source").unwrap();
+        assert!(held
+            .check_against(&load(FixedScript::SystemSource).unwrap())
+            .is_err());
+        fixture_held
+            .check_against(&load(FixedScript::SourceFixture).unwrap())
+            .unwrap();
+        fs::set_permissions(&selected, fs::Permissions::from_mode(0o666)).unwrap();
+        assert!(load(FixedScript::SystemSource).is_err());
+        fs::remove_file(&selected).unwrap();
+        symlink("original-system-source.py", &selected).unwrap();
+        assert!(load(FixedScript::SystemSource).is_err());
+        fs::remove_file(&selected).unwrap();
+        fs::hard_link(&original, &selected).unwrap();
+        assert!(load(FixedScript::SystemSource).is_err());
     }
 
     #[test]

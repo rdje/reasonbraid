@@ -37,6 +37,7 @@ pub(in crate::node) use mailbox_environment::{
 mod raw_read;
 pub(super) use program::WorkerProgram;
 mod source;
+mod system_source;
 pub use offer::HostFixtureConfig;
 pub use prepared::{HostFixturePrepareError, PreparedHostFixture};
 pub use process::{HostFixtureProcessError, HostFixtureWorker, StoppedHostFixture};
@@ -48,6 +49,7 @@ pub(super) use source::{
 pub(in crate::node) use source::{
     MailboxInputDirectories, MailboxRequestFiles, MailboxWorkCertificate,
 };
+pub use system_source::{HostSystemSourceConfig, SystemSourceWorkerSources};
 
 pub(super) const MAX_WAIT: Duration = Duration::from_secs(5);
 

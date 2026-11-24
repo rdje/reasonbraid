@@ -9895,6 +9895,53 @@ Current Workers do not select this library. Protected Session/control and the
 fixed system producer are available below; Node/SDK/CLI paths still need
 integration and normal-entry qualification.
 
+### Rust system producer configuration and source holding
+
+The system producer has a separate Rust configuration and held-source type:
+
+```rust,ignore
+let config = HostSystemSourceConfig::new(
+    "target/private/provider.json",
+    "target/private/attempts/call-1",
+    4000,
+)?;
+let sources = config.prepare_sources()?;
+sources.check()?;
+```
+
+`HostSystemSourceConfig` accepts only distinct canonical repository-relative
+profile and work paths and a lifetime of1–30000 whole milliseconds. It has no
+fixture port, CA, scope, call ID, Task, endpoint, model, credential, command or
+descriptor input. Construction opens no file. Its read-only getters return
+configuration DATA, and cloning that DATA creates no original-call custody.
+
+`prepare_sources()` consumes that configuration and returns
+`SystemSourceWorkerSources`, holding only the fixed
+`scripts/harness_system_source_worker.py` and the existing private work directory.
+The original root/source/work guards apply: owned same-volume protected names,
+regular single-link bounded source, no source writable by group or others,
+symlink or changed stamp, and private work identity. Equal bytes or an equal
+directory name cannot replace an already held source or work directory.
+`check()` reopens protected
+names and compares the original custody. The configured profile, request,
+credential and runtime remain unopened; even a missing profile is allowed at
+this source-holding stage. Imported modules and worker origin are not
+authenticated by this entrypoint hold.
+
+The source holder cannot be cloned and exposes no launch or grant method.
+Configuration lifetime is a snapshot, with no running work cut to renew.
+Actual original system Call/slot/pending-input association, Task-bound request
+preparation, consuming clock/Ready handoff and per-call Node/Dispatch/accounting
+remain subsequent integration. Existing fixture configuration, inputs and
+producer selection stay separate; this API converts none of them.
+
+Three focused Rust controls pass actual current source/work holding and strict
+configuration, source-family, equal-byte replacement, writable-source, symlink,
+hard-link and replaced/private-work refusals. No profile/request/key open,
+original Task/Call/source receipt, child, runtime query or provider operation is
+part of this source-holding check. It qualifies this foundation, with original
+input and normal producer execution still pending.
+
 ### Protected system producer Session
 
 `SystemWorkerSession` requires an actual received seven-source capsule and fixed

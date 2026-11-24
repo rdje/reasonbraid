@@ -208,7 +208,8 @@ pub use guest_adapter::{
 #[cfg(unix)]
 pub use node::{
     HostCallControl, HostControlCreateError, HostControlReady, HostFixtureConfig,
-    HostFixturePrepareError, PreparedHostFixture, HOST_CONTROL_FRAME_BYTES,
+    HostFixturePrepareError, HostSystemSourceConfig, PreparedHostFixture,
+    SystemSourceWorkerSources, HOST_CONTROL_FRAME_BYTES,
 };
 
 #[cfg(unix)]

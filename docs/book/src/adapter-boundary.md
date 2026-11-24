@@ -2889,7 +2889,7 @@ Untrusted receipt fields normalize to unknown usage. SDK completion does not
 select a host outcome, publish a task report, settle a root or establish that the
 answer is true.
 
-The static ACTION-BOUNDARY review now includes this sixth production Adapter,
+The static ACTION-BOUNDARY review includes this original Task Adapter,
 its exact task parser/profile/capabilities/invocation and absence from ordinary
 node dispatch. Its mutation checks cover widened binding, Ready-based ack and
 unexpected dispatch references. These are source checks, not runtime confinement
@@ -10876,7 +10876,8 @@ Refusal returns `GuestSystemTaskFinishError::Unverified` with the same actual
 result, causes and recovery owner. Success only freezes the original
 `FinishingHostTurn`; canonical terminal SQL and local settlement remain explicit
 through existing original Task/recovery gates. No clock, admission or root is
-renewed. SDK/report/Worker/CLI selection remains the next integration work.
+renewed. The SDK bridge below is implemented separately; report/Worker/CLI
+selection remains the next integration work.
 
 One selected actual Native bank passes four original cases: queued stop returns
 untouched prepared attachment; observer loss returns recorded uncertainty;
@@ -10893,6 +10894,86 @@ failure was fixed before these results; it started no runtime case. These focuse
 refusal/recovery checks do not qualify successful provider-backed Task finishing,
 lost-wait/fault matrices, SDK/Worker/CLI, LAN or full CI. Positive operator/provider
 cases and broader verification retain their later owners.
+
+### Exact original system Task SDK bridge
+
+`prepare_guest_system_task_sdk()` binds SDK1 request DATA to the command captured
+by the original prepared host turn. The operation, contribution fields and
+original deadline must match, with no budget hint or extra selector. Trusted
+guest configuration and system policy stay out of band. Refusal retains the same
+preparation and both configurations; no ordinary adapter fallback or second root
+runs.
+
+```rust,ignore
+let (adapter, original_execution) = prepare_guest_system_task_sdk(
+    original_prepared, &original_request, original_operation, guest, system_policy,
+)?;
+// Keep original_execution outside adapter.invoke() and its event stream.
+// Consume its actual blocking join and original host finish separately.
+```
+
+For context work, `prepare_guest_system_context_task_sdk(actual_active_context,
+guest, system_policy)` accepts only the actual already-active context Task. It
+preserves that original attachment, context evidence, Dispatch and clock. Copied
+context DATA or a fabricated SDK request cannot create that owner. The system
+adapter's private context comparison checks consistency with its retained data;
+the public Task parser remains version1. Worker/context/CLI selection remains
+later integration.
+
+The distinct `GuestSystemTaskAdapter` owns data and control only. Invalid
+invocations refuse before the once claim, so they do not consume its valid
+original binding. A matching invocation starts that original inert execution
+once. Acknowledgement waits for actual original known-source `SourceReady`
+count1, before the separate source-consumed publication step; guest Ready alone
+cannot acknowledge a provider call. If the observer closes before that proof,
+SDK1 cannot express pre-acknowledgement uncertainty, so invocation remains
+pending. Canceling this observation requests stop while the independent original
+execution/result/root remains held. Dropping an unused adapter also stops its
+inert thread so the actual owner can join.
+
+`GuestSystemTaskSdkExecution` exposes stop intent, same-owner metadata recovery,
+pending/body hints and actual join/result. Only its consumed native join can
+publish SDK completion DATA. It borrows the same private full original-result
+predicate used by `GuestSystemTaskSerialResult::prepare_finish()`: original
+error-free stopped Task/answer/Ready/scope/grant, known-source proof history,
+actual successful wait and every strict lifecycle cleanup flag must agree.
+This helper accepts no caller proof and is not a public boolean permit. A body
+hint, buffered observation or copied count cannot publish completion. Every
+other joined outcome publishes Unknown and retains actual host recovery custody.
+
+Successful stream output is one complete bounded UTF-8 answer chunk followed by
+one `Completed { usage: None }`; an actual empty answer still has an empty chunk.
+The stream drains bounded observations so the producer can progress, but they
+cannot publish answer or completion. Pending `next()` cancellation retains the
+answer. Streaming, cancellation confirmation, idempotency, lookup, tools and
+policy injection remain unsupported; cancel returns Ignored and lookup returns
+Unsupported. Receipt fields normalize to unknown usage, including supplied zeros.
+SDK completion itself creates no host terminal, report, settlement or claim that
+the answer is true.
+
+ACTION-BOUNDARY now reviews seven production Adapters, including this separate
+system implementation. Exact system binding/invocation, actual join/full result
+predicate, original Task/context factories and capability delegation are checked;
+new SDK references are restricted to its reviewed library sources. Ordinary
+Worker, CLI and unreviewed/context-DATA reach refuse. Existing six Adapter pins,
+callers and mutation controls remain. The real source check and its selected
+mutation bank pass, including changed binding, Ready acknowledgement, lost join,
+missing cleanup/error checks and lost context origin. This is source review,
+not runtime confinement or operator selection qualification.
+
+One selected actual Native bank passes two original SDK cases. Preparation and
+five invocation mismatches preserve the original binding; unused adapter drop
+returns the untouched prepared Task after actual thread join. A missing-key
+source refusal is witnessed pending after the original body finishes, and stays
+pending on another poll; canceling that observation preserves original source,
+guest and supervisor joins and recorded uncertainty. A repeated invocation cannot
+start work again. Both cases retain original Task/all five canonical scope
+fields/holds/full parent, refuse successful host finishing with the same result,
+and emit no provider grant, acknowledgement, output, completion, event or root
+terminal. Synthetic keys were verified then removed. The target compiles without
+warnings. These focused checks do not qualify actual positive provider
+acknowledgement/output, live context transport, Worker/CLI/LAN or full CI; those
+remain separately owned after integration and provider authority.
 
 ### Protected system producer Session
 

@@ -30,6 +30,8 @@ GUEST_SDK = "crates/reasonbraid-node/src/guest_adapter/sdk.rs"
 TASK_DATA = "crates/reasonbraid-node/src/guest_task.rs"
 TASK_CONTEXT_DATA = "crates/reasonbraid-node/src/guest_task/context.rs"
 TASK_SDK = "crates/reasonbraid-node/src/guest_adapter/task_sdk.rs"
+SYSTEM_TASK_SDK = "crates/reasonbraid-node/src/guest_adapter/system_task_sdk.rs"
+SYSTEM_TASK_COMPLETION = "crates/reasonbraid-node/src/guest_adapter/system_task_serial/completion.rs"
 TASK_START = "crates/reasonbraid-node/src/node/host_admission/task_start.rs"
 TASK_SUPERVISOR = "crates/reasonbraid-node/src/supervisor.rs"
 TASK_WORK = "crates/reasonbraid-node/src/guest_adapter/task_work.rs"
@@ -46,6 +48,7 @@ PINNED_IMPLEMENTERS = {
     ("crates/reasonbraid-adapter/src/bench/scripted.rs", "ScriptedAgent"),
     (GUEST_SDK, "GuestFixtureAdapter"),
     (TASK_SDK, "GuestTaskAdapter"),
+    (SYSTEM_TASK_SDK, "GuestSystemTaskAdapter"),
 }
 GUEST_CALLER_FILES = {
     GUEST_DATA, GUEST_SDK, "crates/reasonbraid-node/src/lib.rs",
@@ -53,6 +56,8 @@ GUEST_CALLER_FILES = {
 }
 
 TASK_CALLER_FILES = GUEST_CALLER_FILES | {TASK_DATA, TASK_SDK, TASK_WORK, TASK_CONTEXT_WORK, TASK_WORKER, TASK_REGISTRY, TASK_CLI}
+# R1606: separate original system SDK library; no Worker/CLI opt-in.
+SYSTEM_TASK_CALLER_FILES = {GUEST_DATA, SYSTEM_TASK_SDK, TASK_SUPERVISOR, "crates/reasonbraid-node/src/lib.rs"}
 
 # The payload keys the dispatch is allowed to carry. A NEW key is the breach:
 # it is how "acquired bytes" or "evidence" would first reach a run.
@@ -114,6 +119,15 @@ PINNED_TASK_CONTEXT_DATA = "ea9b21f76ecf480c059bc16ed6c451cd1a4990152fc862405ca4
 PINNED_TASK_REQUEST = "0590f321927d2abc7c3bff55258292193deeef42baf72b0cf7f9e5d5ebf6798c"
 PINNED_TASK_CAPABILITIES = "b6ae8140f3bfdbfa1da22feaf0239a63f103c320b44db527f399883a270a7e7d"
 PINNED_TASK_INVOKE = "76165eafbb1bb92d15b4feb8f06c7080c6168dd60e37f28e8a27892342a749f3"
+# R1606: reviewed seventh Adapter, original system owners and joined proof.
+# Authored source-review expectations; no runtime/provider qualification.
+PINNED_SYSTEM_TASK_INVOKE = "fa9585f30ffe0278b8107641b994685ff5167f071151f6ca5b6d37fb0d5b1b73"
+PINNED_SYSTEM_TASK_JOIN = "b42e6a8c0cac1fb011376f22f8960d11381499b51d88b9f5347f1b8bd8a9f677"
+PINNED_SYSTEM_TASK_BIND = "22ea9f66785e4bead8875976b50c73394174d4c228ef5603673638b411e0ee45"
+PINNED_SYSTEM_TASK_FACTORY = "36a785196227ced08f9ed32d26ac8da832ef91d3586a6059cca27c982b6ae8e3"
+PINNED_SYSTEM_CONTEXT_FACTORY = "e726da4d876a6fb3bedee3f190103ecc8972f510fe56b6d473d86235d0e7ec7f"
+PINNED_SYSTEM_TASK_COMPLETION = "596b26713cea2aac3e5851d78c8b0c57215515433dfec269b1418634f21e3c67"
+
 # R1558: only an actual active context owner enters the fixed SDK. DATA
 # comparison is consistency only; parser1/ack/join/Worker/CLI guards remain.
 PINNED_TASK_CONTEXT_REQUEST_DATA = "3c3b72ca7a39ccf8fe486684bb84e9788cbdc437277c8ea0ec2e1f6aec12bafd"
@@ -282,6 +296,27 @@ def guest_scope_breaches(sources):
     capability = braced(task_sdk, start) if start >= 0 else None
     if capability is None or re.sub(r"\s+", "", capability) != "{GuestTaskRun::capabilities()}":
         breaches.append(f"{TASK_SDK}: reviewed task capability delegate changed")
+    system_sdk = sources.get(SYSTEM_TASK_SDK, "")
+    for path, source, marker, pin, label in (
+        (SYSTEM_TASK_SDK, system_sdk, "async fn invoke(&self", PINNED_SYSTEM_TASK_INVOKE, "exact invocation/known-source acknowledgement"),
+        (SYSTEM_TASK_SDK, system_sdk, "pub fn join(&mut self)", PINNED_SYSTEM_TASK_JOIN, "actual join/full completion delegate"),
+        (SYSTEM_TASK_SDK, system_sdk, "pub fn bind(", PINNED_SYSTEM_TASK_BIND, "actual original execution binding"),
+        (TASK_SUPERVISOR, sources.get(TASK_SUPERVISOR, ""), "pub fn prepare_guest_system_task_sdk(", PINNED_SYSTEM_TASK_FACTORY, "original prepared Task factory"),
+        (TASK_SUPERVISOR, sources.get(TASK_SUPERVISOR, ""), "pub fn prepare_guest_system_context_task_sdk(", PINNED_SYSTEM_CONTEXT_FACTORY, "actual active context factory"),
+        (SYSTEM_TASK_COMPLETION, sources.get(SYSTEM_TASK_COMPLETION, ""), "pub(crate) fn completed_original_task(", PINNED_SYSTEM_TASK_COMPLETION, "private complete original joined result"),
+    ):
+        start = source.find(marker)
+        selected = braced(source, start) if start >= 0 else None
+        if selected is None or hashlib.sha256(selected.encode()).hexdigest() != pin:
+            breaches.append(f"{path}: reviewed system Task {label} changed; qualification remains DUE")
+    start = system_sdk.find("fn capabilities(&self)")
+    delegate = braced(system_sdk, start) if start >= 0 else None
+    if delegate is None or re.sub(r"\s+", "", delegate) != "{GuestTaskRun::capabilities()}":
+        breaches.append(f"{SYSTEM_TASK_SDK}: reviewed system Task capability delegate changed")
+    system_references = r"\b(?:GuestSystemTaskAdapter|GuestSystemTaskSdkExecution|prepare_guest_system_task_sdk|prepare_guest_system_context_task_sdk)\b"
+    for path, source in sources.items():
+        if path not in SYSTEM_TASK_CALLER_FILES and re.search(system_references, source):
+            breaches.append(f"{path}: system Task SDK reached unreviewed production source; Worker/CLI opt-in remains DUE")
     context_data = sources.get(TASK_CONTEXT_DATA, "")
     context_pinned = hashlib.sha256(context_data.encode()).hexdigest() == PINNED_TASK_CONTEXT_DATA
     if not context_pinned:
@@ -584,6 +619,9 @@ if SELF_TEST:
     changed["crates/future/src/new.rs"] = "impl reasonbraid_adapter::Adapter for OutsideAdapter {}"
     census_cases.append(("outside old adapter crate", changed))
     changed = dict(actual)
+    changed.pop(SYSTEM_TASK_SDK)
+    census_cases.append(("system implementation disappears", changed))
+    changed = dict(actual)
     changed.pop(GUEST_SDK)
     census_cases.append(("node implementation disappears", changed))
     changed = dict(actual)
@@ -621,6 +659,16 @@ if SELF_TEST:
     changed["crates/reasonbraid-node/src/worker.rs"] += "\n// prepare_guest_actions_fixture_sdk selected here\n"
     scope_cases.append(("ordinary action factory selection appears", changed))
     for label, path, old, new in (
+        ("system capability delegate changes", SYSTEM_TASK_SDK, "GuestTaskRun::capabilities()", "other_capabilities()"),
+        ("system operation widens", SYSTEM_TASK_SDK, "operation_id != self.operation", "false"),
+        ("system request binding widens", SYSTEM_TASK_SDK, "Some(&self.run)", "None"),
+        ("system context comparison lost", SYSTEM_TASK_SDK, "self.run.matches_context_request_data(request)", "true"),
+        ("system ack moves to Ready", SYSTEM_TASK_SDK, "GuestSystemTaskSerialObservation::SourceReady { count: 1 }", "GuestSystemTaskSerialObservation::Ready"),
+        ("system actual join lost", SYSTEM_TASK_SDK, "let result = self.execution.join();", "let result = self.execution.joined_result().unwrap();"),
+        ("system completion bypassed", SYSTEM_TASK_SDK, ".is_ok_and(GuestSystemTaskSerialResult::completed_original_task)", ".is_ok_and(|_| true)"),
+        ("system error-free result bypassed", SYSTEM_TASK_COMPLETION, "self.errors.is_empty()", "true"),
+        ("system cleanup flags bypassed", SYSTEM_TASK_COMPLETION, "observed.direct_child_reaped()", "true"),
+        ("system attachment replaced", TASK_SUPERVISOR, "GuestSystemTaskAdapter::bind(attachment, guest, policy)", "GuestSystemTaskAdapter::bind(other_attachment, guest, policy)"),
         ("task request widens", TASK_DATA, "root.len() != 4", "root.len() < 4"),
         ("task profile changes", TASK_DATA, '"darwin_arm64_serial_task"', '"other-task-profile"'),
         ("task capability source changes", TASK_DATA, "tool_support: false", "tool_support: true"),
@@ -732,6 +780,19 @@ if SELF_TEST:
     changed = dict(actual)
     changed["crates/future/src/context_worker.rs"] = "// Worker::new_guest_context_task selected here"
     scope_cases.append(("context Worker constructor reaches unreviewed source", changed))
+    for path in (TASK_WORKER, TASK_CLI, "crates/future/src/system_task.rs"):
+        for reference in ("GuestSystemTaskAdapter", "prepare_guest_system_task_sdk", "prepare_guest_system_context_task_sdk"):
+            changed = dict(actual)
+            changed[path] = changed.get(path, "") + "\n// " + reference + " reached here\n"
+            scope_cases.append(("unreviewed system SDK reach " + path + " " + reference, changed))
+    changed = dict(actual)
+    marker = "pub fn prepare_guest_system_context_task_sdk("
+    start = actual[TASK_SUPERVISOR].find(marker)
+    if start < 0 or "GuestTaskAttachment::from_context(active)" not in actual[TASK_SUPERVISOR][start:]:
+        print("SELF-TEST: system context original-owner mutation absent", file=sys.stderr); fails += 1
+    else:
+        changed[TASK_SUPERVISOR] = actual[TASK_SUPERVISOR][:start] + actual[TASK_SUPERVISOR][start:].replace("GuestTaskAttachment::from_context(active)", "copied_context_data", 1)
+    scope_cases.append(("system context original owner lost", changed))
     changed = dict(actual)
     changed[TASK_CONTEXT_DATA] += "\n// changed context data\n"
     scope_cases.append(("context data bytes change", changed))
@@ -750,7 +811,8 @@ if SELF_TEST:
     execution_checks = 0
     try:
         for reference in ("GuestTaskAdapter", "prepare_guest_task_sdk", "prepare_guest_context_task_sdk",
-                          "GuestTaskWorkExecution", "GuestContextTaskWorkExecution", "new_guest_task", "new_guest_context_task"):
+                          "GuestTaskWorkExecution", "GuestContextTaskWorkExecution", "new_guest_task", "new_guest_context_task",
+                          "GuestSystemTaskAdapter", "prepare_guest_system_task_sdk", "prepare_guest_system_context_task_sdk"):
             changed = dict(actual)
             changed[TASK_CONTEXT_DATA] += "\n// " + reference + " reached here\n"
             PINNED_TASK_CONTEXT_DATA = hashlib.sha256(changed[TASK_CONTEXT_DATA].encode()).hexdigest()
@@ -799,7 +861,7 @@ if breaches:
 
 print(f"ACTION-BOUNDARY: OK — CLI flags/payload pins observed; "
       f"{sum(len(v) for v in decls.values())} tool_support declarations false; "
-      f"{impls} production Adapter declarations including fixed node fixture/task; "
+      f"{impls} production Adapter declarations including fixed node fixture/task/system; "
       "ordinary adapter dispatch is separate from the reviewed explicit task mode. Selected synthetic action evidence "
       "is recorded in PEER-COLLAB.4.3.2.3; operator/live/full B3 gates remain. "
       "This static check does not replay or qualify runtime confinement.")

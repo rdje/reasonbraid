@@ -30,17 +30,10 @@ impl std::error::Error for GuestSystemTaskFinishError {
 }
 
 impl GuestSystemTaskSerialResult {
-    /// Consume actual original joined custody to select a known execution result.
-    /// Private result constructors and the owning execution's consumed native
-    /// join provide provenance; copied answer/lifecycle/SDK data cannot call this
-    /// path without that owner. First errors and uncertainty always refuse.
-    ///
-    /// The goal is execution of the original work returning bounded opaque
-    /// content, not semantic truth. No deadline/admission is renewed. This only
-    /// freezes the original finisher; terminal SQL and local settlement remain
-    /// explicit and retain their own original task/recovery checks.
-    pub fn prepare_finish(self) -> Result<crate::FinishingHostTurn, GuestSystemTaskFinishError> {
-        let verified = self.errors.is_empty()
+    // Borrow only the privately produced joined result; no public scalar permit.
+    // SDK completion and host finishing consume the same original predicates.
+    pub(crate) fn completed_original_task(&self) -> bool {
+        self.errors.is_empty()
             && self.known_sources > 0
             && self.answer.is_some()
             && matches!(&self.custody, GuestSystemTaskSerialCustody::Stopped(stopped)
@@ -60,8 +53,20 @@ impl GuestSystemTaskSerialResult {
                     && observed.output_complete()
                     && observed.input_reverified()
                     && observed.original_deadline_applied()
-                    && observed.broker_response_delivered()));
-        if !verified {
+                    && observed.broker_response_delivered()))
+    }
+
+    /// Consume actual original joined custody to select a known execution result.
+    /// Private result constructors and the owning execution's consumed native
+    /// join provide provenance; copied answer/lifecycle/SDK data cannot call this
+    /// path without that owner. First errors and uncertainty always refuse.
+    ///
+    /// The goal is execution of the original work returning bounded opaque
+    /// content, not semantic truth. No deadline/admission is renewed. This only
+    /// freezes the original finisher; terminal SQL and local settlement remain
+    /// explicit and retain their own original task/recovery checks.
+    pub fn prepare_finish(self) -> Result<crate::FinishingHostTurn, GuestSystemTaskFinishError> {
+        if !self.completed_original_task() {
             return Err(GuestSystemTaskFinishError::Unverified(Box::new(self)));
         }
         let Self {

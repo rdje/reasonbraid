@@ -95,6 +95,60 @@ pub fn prepare_guest_context_task_sdk(
     crate::GuestTaskAdapter::bind(crate::GuestTaskAttachment::from_context(active), config)
 }
 
+/// Bind exact original Task data to the separate system-provider SDK owner.
+/// Trusted guest/system policy remain out of band; refusal retains all inputs.
+/// Actual execution/root remains outside cancelable SDK futures, with no second root.
+#[cfg(unix)]
+pub fn prepare_guest_system_task_sdk(
+    prepared: crate::PreparedHostTurn,
+    request: &RunRequest,
+    operation_id: &str,
+    guest: crate::HostGuestConfig,
+    policy: crate::HostGuestSystemCallPolicy,
+) -> Result<
+    (
+        crate::GuestSystemTaskAdapter,
+        crate::GuestSystemTaskSdkExecution,
+    ),
+    Box<crate::GuestSystemTaskSdkPrepareError>,
+> {
+    let attachment = match prepare_guest_task(prepared, request, operation_id) {
+        Ok(prepared) => prepared.attach(),
+        Err(error) => {
+            return Err(Box::new(
+                crate::GuestSystemTaskSdkPrepareError::Attachment {
+                    error,
+                    guest,
+                    policy,
+                },
+            ))
+        }
+    };
+    crate::GuestSystemTaskAdapter::bind(attachment, guest, policy)
+        .map_err(|error| Box::new(crate::GuestSystemTaskSdkPrepareError::Spawn(error)))
+}
+
+/// Only the actual already-active context owner supplies original Task origin.
+/// No copied context, request or operation enters; preserve its original cut.
+#[cfg(unix)]
+pub fn prepare_guest_system_context_task_sdk(
+    active: crate::ActiveGuestContextTask,
+    guest: crate::HostGuestConfig,
+    policy: crate::HostGuestSystemCallPolicy,
+) -> Result<
+    (
+        crate::GuestSystemTaskAdapter,
+        crate::GuestSystemTaskSdkExecution,
+    ),
+    crate::GuestSystemTaskSerialSpawnError,
+> {
+    crate::GuestSystemTaskAdapter::bind(
+        crate::GuestTaskAttachment::from_context(active),
+        guest,
+        policy,
+    )
+}
+
 /// Attach a strict fixture request to its original prepared host turn.
 /// This reserves/dispatches nothing and invokes no adapter. Unlike ordinary
 /// SDK execution, it retains the existing host root rather than creating one.

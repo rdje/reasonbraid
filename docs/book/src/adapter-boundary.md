@@ -10739,9 +10739,9 @@ error, original owner/fact/hold/Task/root/full parent and joined cleanup. Verifi
 synthetic keys remain unchanged, with no grant bytes, provider request, consumed
 frame, new slot or root terminal. The affected target compiles. These are focused
 proof-refusal checks; successful provider-backed publication/advancement and
-continuation, partial-write/fault matrices, owning Task/report/root composition,
-Worker/CLI, LAN and full qualification remain separately owned after integration
-and authority. The Node pump below is implemented at its focused refusal bar.
+continuation, partial-write/fault matrices, Worker/CLI, LAN and full qualification
+remain separately owned after integration and authority. The Node pump and owning
+Task execution below are implemented at their focused refusal bars.
 
 ### Retained original system serial Node pump
 
@@ -10809,9 +10809,90 @@ worker, source/error, original Task/root/all scope fields/holds/full parent and
 guest join. The affected target compiles without warnings. Verified synthetic
 keys are removed before these operations, with no provider grant, consumed frame,
 new slot, final observation, answer, event or root terminal. Successful
-provider-backed continuation, pending-fault matrices, owning Task/report/root and
-SDK/Worker/CLI integration remain separately owned. These focused refusals do
-not qualify provider TLS, live models, LAN or full CI.
+provider-backed continuation and Task/root finishing, pending-fault matrices and
+SDK/Worker/CLI integration remain separately owned. The owning Task execution
+below is now implemented with focused refusal/recovery checks. These controls
+do not qualify provider TLS, live models, LAN or full CI.
+
+### Owning original system Task execution and finish
+
+`GuestSystemTaskSerialExecution::spawn(original_attachment, guest, system_policy)`
+creates one inert owning thread for the actual original Task. The host supplies
+trusted `HostGuestConfig` and `HostGuestSystemCallPolicy` directly; no fixture
+policy, CA, provider port, callback, descriptor or replacement root enters. Spawn
+or unsupported-host refusal retains that attachment and both configuration
+values. This component is separate from the fixture execution and is not yet
+selected by SDK/Worker/CLI settings3/4.
+
+```rust,ignore
+let mut execution = GuestSystemTaskSerialExecution::spawn(
+    original_attachment, guest, system_policy,
+)?;
+let control = execution.control().expect("original execution retained");
+let observations = execution.take_observations();
+control.start()?; // once; stop is intent, not a cleanup receipt
+// Retain execution outside any cancelable observer future.
+// Consume its blocking into_result() on an owning/blocking thread.
+```
+
+The thread begins the original attachment under its captured Task/context and
+root cutoff, prepares the separate protected system Task sources, receives
+Ready5, then applies original fresh execution admission. It runs the retained
+system Node pump on that same stack. All actual source loans remain there
+through cleanup and pending metadata recovery; they cannot cross a static joined
+result. The bounded observation DATA and actual returned root/preparation custody
+share existing representations. System source errors and the joined system
+result remain distinct types with private result constructors.
+
+A lost observer, stop, expired work or any source failure freezes the first
+original uncertainty intent and time. `cleanup_pending()` and `body_finished()`
+are hints. `retry_metadata()` signals only the same frozen record; the first
+storage error is retained before awaiting retry, alongside earlier I/O/source
+causes. The thread keeps driving its runtime while pending so storage maintenance
+can progress. Neither the signal nor Drop restarts a producer, grant, consumed
+publication or lost native wait. Unresolved native cleanup keeps the actual
+stack and join held. CleanupPending notification retries queue pressure only;
+it creates no recovery authority.
+
+Only after actual source cleanup is safe are those original loans ended. The
+thread retains the original complete Task answer, closes guest control, consumes
+the exact guest wait, and returns stopped or original uncertain custody. Public
+`join()`/`into_result()` consume the actual owning-thread join, including its
+thread-local cleanup; a panic stays a join error. Drop requests stop and joins,
+without detach or replacement success.
+
+The privately produced `GuestSystemTaskSerialResult` exposes original Task,
+answer, errors, known-source count and custody. Its separate `prepare_finish()`
+requires error-free original stopped custody, a nonzero actual known-source
+history, matching original Task and complete answer, published execution grant,
+successful actual guest wait and matching original Ready/scope. Its retained
+lifecycle must match the source sequence and show completed child/exit0, direct
+reap, confirmed group signals, complete output, reverified input, original
+deadline and delivered broker response. Counts or copied lifecycle/SDK data alone
+cannot construct this result or satisfy that path. The goal here is execution of
+the original work returning bounded opaque content, not semantic truth.
+
+Refusal returns `GuestSystemTaskFinishError::Unverified` with the same actual
+result, causes and recovery owner. Success only freezes the original
+`FinishingHostTurn`; canonical terminal SQL and local settlement remain explicit
+through existing original Task/recovery gates. No clock, admission or root is
+renewed. SDK/report/Worker/CLI selection remains the next integration work.
+
+One selected actual Native bank passes four original cases: queued stop returns
+untouched prepared attachment; observer loss returns recorded uncertainty;
+missing synthetic key retains the original source I/O cause and joined Unused
+accounting; a deliberately refused Unused metadata write holds the owning
+execution pending until only that trigger is removed and same-owner metadata
+recovery is signaled. The first budget/I/O/source causes survive actual source,
+guest and thread cleanup. All cases refuse successful finish while returning the
+same error allocation/result, retain original Task/all five canonical scope
+fields/holds/full parent, and emit no provider grant, consumed frame, answer,
+final observation, outer event or root terminal. The affected target compiles
+without warnings. An earlier test-only missing getter and unused-import compiler
+failure was fixed before these results; it started no runtime case. These focused
+refusal/recovery checks do not qualify successful provider-backed Task finishing,
+lost-wait/fault matrices, SDK/Worker/CLI, LAN or full CI. Positive operator/provider
+cases and broader verification retain their later owners.
 
 ### Protected system producer Session
 

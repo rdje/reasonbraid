@@ -35,7 +35,15 @@ mod task_sdk;
 #[cfg(unix)]
 pub use task_sdk::{GuestTaskAdapter, GuestTaskSdkExecution, GuestTaskSdkPrepareError};
 #[cfg(unix)]
+mod system_task_serial;
+#[cfg(unix)]
 mod task_serial;
+#[cfg(unix)]
+pub use system_task_serial::{
+    GuestSystemTaskFinishError, GuestSystemTaskSerialControl, GuestSystemTaskSerialCustody,
+    GuestSystemTaskSerialError, GuestSystemTaskSerialExecution, GuestSystemTaskSerialObservation,
+    GuestSystemTaskSerialResult, GuestSystemTaskSerialSpawnError,
+};
 #[cfg(unix)]
 pub use task_serial::{
     GuestTaskFinishError, GuestTaskSerialControl, GuestTaskSerialCustody, GuestTaskSerialError,

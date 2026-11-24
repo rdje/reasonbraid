@@ -111,6 +111,10 @@ impl<'worker> GuestSystemSerialSourceRun<'worker> {
     pub fn sources(&self) -> &[GuestSystemSourceCall<'worker>] {
         &self.sources
     }
+    // Original owning system execution only; no public controller replacement.
+    pub(crate) fn sources_mut(&mut self) -> &mut [GuestSystemSourceCall<'worker>] {
+        &mut self.sources
+    }
     pub fn first_error(&self) -> Option<&GuestSystemSerialSourceError> {
         self.first.as_ref()
     }

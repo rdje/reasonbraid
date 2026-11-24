@@ -29504,7 +29504,7 @@ silently promoted.
                     parent/execution refusal/cleanup and exact source bounds;
                     original Node selection remains next3.
             - ID: `PEER-COLLAB.4.3.4.2.4.3`
-              Status: `active`
+              Status: `done` — R1583–R1605 original system Node foundations implemented/focused checks pass; provider4/5 later
               Goal: original Rust system source selection/preparation and Node
                 control with exact policy/source Task binding, fresh grants/both
                 budgets/current cut/unknown/report and original joins.
@@ -29653,7 +29653,7 @@ silently promoted.
                     Acceptance: focused actual original grant/cut/revocation/
                       once/retention controls; producer2 stays separately owned.
               - ID: `PEER-COLLAB.4.3.4.2.4.3.4`
-                Status: `active`
+                Status: `done` — R1594–R1605 original controller/dispatch/accounting/pump/owning Task implemented; focused checks pass, provider4/5 later
                 Goal: original Node system call control/producer dispatch and
                   completion under fresh admission, both budgets/current cuts,
                   Task-bound request and unknown/report/accounting/cleanup joins.
@@ -29664,9 +29664,10 @@ silently promoted.
                   fresh Node Dispatch and exact system grant/custody3;
                   original completion/unknown/facts/both-budget cleanup4;
                   guarded known-source retirement/serial Node pump5. Commit
-                  each coherent unit before the next. Current source finish is
-                  an abort path closing guest control; successful retirement5
-                  must preserve the live original guest for guarded continuation.
+                  each coherent unit before the next. Source finish remains an abort
+                  path closing guest control; checked retirement5 now preserves
+                  the live original guest for guarded continuation at the
+                  implemented/focused bar, with provider positives later4/5.
                 - ID: `PEER-COLLAB.4.3.4.2.4.3.4.1`
                   Status: `done` — R1594 original retained system reservation controller; focused Native controls pass
                   Owner: REASONBRAID-REPAIR-1594 after cleanc0b42a5f/R1593 normal27 gates0/304s/wrapper384.849819s/full log/native0/brief0/untracked/exact empty.
@@ -29784,7 +29785,7 @@ silently promoted.
                         original Task/root/hold/full parent/joins, no provider grant;
                         fix current failures under this owner before closing4.
                 - ID: `PEER-COLLAB.4.3.4.2.4.3.4.5`
-                  Status: `active`
+                  Status: `done` — R1602–R1605 retirement/known consumption/pump/owning Task implemented; focused checks pass, provider positive later
                   Goal: guarded actual known source retirement and serial
                     source-consumed publication/advancement, original Node pump,
                     Task answer/report/root lifecycle and retained unknowns.
@@ -29815,7 +29816,7 @@ silently promoted.
                       original source/controller/worker/turn/slot identity and
                       finite cut/context/budgets; preserve uncertainty/errors.
                   - ID: `PEER-COLLAB.4.3.4.2.4.3.4.5.3`
-                    Status: `active`
+                    Status: `done` — R1604/R1605 retained Node pump and owning Task/root finish implemented; focused Native checks pass
                     Goal: original retained serial Node source pump and actual
                       Task answer/report/root lifecycle, conservative refusal/
                       unknown accounting and cleanup before normal entry routing.
@@ -29836,7 +29837,10 @@ silently promoted.
                         witnessed canceled SQL reservation; no provider grant,
                         no retry/reset, original error/worker/Task/root/holds/joins.
                     - ID: `PEER-COLLAB.4.3.4.2.4.3.4.5.3.2`
-                      Status: `pending`
+                      Status: `done` — R1605 owning system Task/result/root finish implemented; actual Native4 refusal/recovery passes, positive4/5 later
+                      Owner: REASONBRAID-REPAIR-1605 after cleanfee10942/R1604,
+                        normal27 gates0/458s/wrapper543.502432s/full log/native0/
+                        brief0/untracked/exact porcelain b'' consumed.
                       Goal: owning original system Task execution/report/root
                         composition retaining source loans and first errors
                         until actual cleanup, without counts-as-goal authority.
@@ -49337,7 +49341,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4.2.4.3.4.5.3.2` | `pending` | R1604 retained system Node pump/cleanup implemented with actual Native3 passing; original Task/report/root owning composition after normal COMMIT/full result/brief0/exact clean. P3 prose5 deferred. |
+| 1 | `PEER-COLLAB.4.3.4.2.4.4` | `pending` | R1605 owning system Task/root finish implemented with actual Native4 refusal/recovery passing; decompose explicit SDK/Worker/CLI3/4 selection after normal COMMIT/full result/brief0/exact clean. P3 prose5 deferred. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -92228,4 +92232,24 @@ Then switch only HeldBytes to this owner, retain existing check/rewind/close/pub
 - [x] **NO REGRESSION / SCOPE** — Focused Native3 bank exercises new pump/once/cancellation/first cause and actual source/guest cleanup/accounting; whole affected target compiles. cargo fmt --all exits0. Staged comparison confirms guest642->644, only new system pump/Native bank plus7 old Rust exports/registration paths, remove0. All Python/maps/namespaces/native ABI/loader/images/caps/instruments exact; mailbox110/1038372 and53/395849 remain exact at R1582. Guest/Python assertions completed before a diagnostic-print TypeError on mailbox manifest shape (that diagnostic exited1); corrected mailbox-only follow-up exited0/full result consumed, no repeated guest census. Original fixture route/journal/spending contracts unchanged.
 - Limits: Implemented with actual focused refusal/cancellation/cleanup checks, not positive provider-backed continuation/source-consumed/next-slot/Task answer/goal/root settlement, metadata/lost-wait fault matrices, SDK/Worker/CLI/LAN/fullCI/publication or historical-cause qualification. Owning composition2 next; actual operator/provider4/5 and broader6 after feature integration. Deferred peers6.1/terminal6.2/current startup cause6.3 stay deferred under22/24. RAM70samples/min7543324672B available/peak70.728048% used/pressure1/no stop, initial3 above7.5GiB/one job/j1/thread1/Native alone. Total-host observations, not isolated job peak/benchmark. No blocker/runtime job/window remains. Normal COMMIT/full result/brief0/untracked/exact clean precedes2.
 - Canonical book: target/system-serial-run-r1604/book-1 exits0/55.715829s/860 records/full log/native0 consumed. Complete authored staged review/integrity and normal COMMIT/full result/brief0/untracked/exact clean precede composition2. No runtime job/window remains.
+- Documentation: current
+
+## Work preparation — PEER-COLLAB.4.3.4.2.4.3.4.5.3.2
+
+- R1605 starts only after R1604 fee10942349693f0635fbb7f073eb3b4bf6ac396 normal27 gates0/458s/wrapper543.502432s/full log/native0/brief0/untracked/exact clean consumed. Hook final project group remained CPU-active and finished0/240s; no stalled process or other writer inferred. Full PNT/no job/window/all work ours.
+- Scoped ROADMAP14/current original Task attachment/start/input/context/source/pump/retirement/known/final-answer reader, physical owning Execution thread/join/stop, existing fixture Task serial/result/prepare_finish, owning source recovery/first errors/uncertainty, task preparation and current mdBook full Task/pump/system contracts reviewed before change. No submodule implementation inspected.
+- Add separate GuestSystemTaskSerialExecution/Control/Result/Error/FinishError and spawn refusal holding original Task attachment plus trusted HostGuestConfig/system policy, no callbacks/descriptors/fixture conversion or SDK request selector. Shared observer DATA/returned original root custody types and physical thread only; keep system source causes distinct. Add private system Task preparation helper using actual separate system source/prepare/launch gates, returning existing actual Task preparation-error owners.
+- Compose original attachment.begin, current root/context cutoff, actual Ready/execution grant, retained system pump, same-stack source cleanup and explicit metadata-only recovery, original answer/lifecycle and guest cleanup/actual thread join. Keep native/metadata pending loans on the owner; expose only stop/once start/metadata signal and bounded observations. Preserve first storage/IO/source causes and frozen root uncertainty; no silent work retry. Add separate private joined-result finisher gate checking original stopped Task/answer/scope/strict lifecycle/all cleanup flags/known-source proof history/error-free original owner; freeze only original host finisher, never synthesize root/goal from counts/SDK data.
+- Focus actual queued stop/observer loss/missing-key source refusal and one deliberate frozen Unused-fact write failure repaired via same-owner metadata signal. Verified synthetic key removed before operations; no provider grant/request/positive completion fabricated. Existing fixture APIs/selection unchanged. Positive provider-backed Task/root remains operator4/5 after integration; broader6/deferred6.1/6.2/6.3 stay deferred under22/24. Fresh7.5GiB/j1/thread1/continuous guard/Native alone. Normal COMMIT/full result/brief0/exact clean before SDK/Worker/CLI4.
+
+## Change record — PEER-COLLAB.4.3.4.2.4.3.4.5.3.2
+
+- Change record: 2026-11-24 | REASONBRAID-REPAIR-1605 | Own original system Task execution, retained source recovery and joined root finishing
+- Behavior: Add separate GuestSystemTaskSerialExecution/Control/Result/Error/FinishError, private system Task preparation and same-stack system pump collector. Spawn retains actual Task attachment/trusted HostGuestConfig/system policy and once start; no fixture conversion/callback/FD/new root. Original begin/current cutoff/Ready/execution/per-call gates compose through actual source loans, source cleanup/frozen metadata, original Task answer/lifecycle, guest wait and owning-thread join. Pending recovery drives runtime/retains original first errors and frozen root uncertainty; only explicit metadata signal retries same record, never spending/native wait. Private joined-result prepare_finish checks error-free actual stopped Task/answer/Ready/grant/wait/original lifecycle/all cleanup flags/known proof history, then freezes original host finisher only. Root terminal/local settlement remain explicit. Parent original Node foundation closes at implemented/focused bar; SDK/report/Worker/CLI4 next.
+- [x] **REPRODUCE / FEATURE PREREQUISITE** — env REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-composite/5aff2e1dd7604c499dded9e7a0894a53 REASONBRAID_NATIVE_GUEST_ASSETS=target/harness-gateway-probes/assets python3 -B scripts/project_env.py cargo test -p reasonbraid-node --test worker_delivery -j1 guest_native::system_task_driver::bound_native_system_task_driver_retains_original_root_errors_and_metadata_recovery -- --exact --ignored --nocapture --test-threads=1 has exit code 0 after changes. Prior fixture Task execution cannot select system sources/proofs; no original system owning thread/result/final finish path exists.
+- [x] **ROOT CAUSE / FIX** — Share physical owning Execution and bounded observer/returned-root custody DATA only. Keep actual system source errors/pump/result private construction distinct. Separate preparation helper consumes original Task/system held sources and system launcher, retaining original preparation errors. Preserve actual source loans on original stack until native/frozen facts safe; pending source recovery retains first storage errors before awaits and original IO/phase-index causes through actual transfer. Freeze first uncertainty/root before cleanup, retain conservative parent and current time. Joined-result finish requires original matching Task/answer/Ready/scope/grant/actual child success and strict completed/sequence/direct reap/group signals/output/input/deadline/broker-delivery lifecycle, not counts/flags/SDK data alone. No new root/clock/permissions, no implicit source retry.
+- [x] **ADDRESSED / ACTUAL NATIVE** — Exact command exits0 at target/system-task-driver-r1605/native-2, started2026-11-24T22:10:34Z/completed22:11:20Z/full log/native0 consumed;1passed/0failed/185filtered,10.78s tests/30.93s build, no warnings. Actual4 cases: queued stop returns untouched prepared Task; observer loss returns recorded original uncertainty; missing-key actual source readiness failure retains IO/source cause and joined canonical Unused; deliberately refused Unused metadata holds actual source stack/cleanup_pending/control flag/no body/join/full parent/outcome_unknown until only fixture trigger removal/same-owner metadata signal. Preserve first original storage/IO/source errors through source/guest/thread joins; all successful finish attempts refuse and retain same error allocation/result. Original Task/all five canonical scope fields/cut/holds/full parent remain; no source Dispatch/provider grant/request/consumed/advance/answer/final observation/event/root terminal. Verified synthetic key removed before operations.
+- [x] **NO REGRESSION / SCOPE** — cargo fmt --all exits0; selected actual Native4 bank covers new owning driver/once/stop/observer/refusal/pending metadata/recovery/first errors and exact actual cleanup. Whole affected target compiles. Scope comparison0: guest644->650,6 new system execution/preparation/Native modules,5 old Rust export/registration/pump access paths, remove0; all Python/maps/namespaces/native ABI/loader/images/caps/instruments exact. Mailbox110/1038372 and53/395849 stay exact at R1582. InitialNative1 completed101 at22:09:33Z before runtime: test E0599 incorrectly called nonexistent uncertainty.scope plus two unused production imports. Fix uses existing journal host_budget_scope for canonical five-field DATA, keeps uncertainty opaque, removes unused imports. Final guest comparison includes these two changed Rust inputs; mailbox/Python inputs unchanged. Initial syntax/format draft also corrected before compiler entry; all work ours.
+- Limits: Original system Node/owning Task path implemented with focused refusal/recovery checks passing, not actual positive provider-backed continuation/Task answer/root finish, lost-native-wait/fault matrices, SDK/report/Worker/CLI routing, LAN/fullCI/publication or historical-cause qualification. SDK/Worker/CLI4 next; actual operator/provider4/5 and broader6 follow integration. Deferred peers6.1/terminal6.2/current startup cause6.3 remain deferred under22/24. RAM initial failed build44samples/min6798344192B/peak73.618952%; final46samples/min6516752384B/peak74.711672%, pressure1/no stop, initial3 above7.5GiB/one job/j1/thread1/Native alone. Total host observations, not isolated peak/benchmark. No runtime job/window/blocker. Normal COMMIT/full result/brief0/untracked/exact clean precedes4.
+- Canonical book: target/system-task-driver-r1605/book-1 exits0/53.901040s/861 records/full log/native0 consumed. Complete authored staged review/integrity and normal COMMIT/full result/brief0/untracked/exact clean precede SDK/Worker/CLI4 activation. No runtime job/window remains.
 - Documentation: current

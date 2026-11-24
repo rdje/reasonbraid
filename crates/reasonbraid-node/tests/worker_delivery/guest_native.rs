@@ -91,6 +91,8 @@ mod system_retirement;
 mod system_serial_run;
 #[path = "guest_native/system_task.rs"]
 mod system_task;
+#[path = "guest_native/system_task_driver.rs"]
+mod system_task_driver;
 #[path = "guest_native/task.rs"]
 mod task;
 #[path = "guest_native/task_cli.rs"]

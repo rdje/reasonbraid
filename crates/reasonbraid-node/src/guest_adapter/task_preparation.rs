@@ -5,6 +5,9 @@ use std::time::{Duration, Instant};
 
 use tokio::sync::oneshot;
 
+mod system;
+pub(super) use system::prepare_system_task_guest_owned;
+
 use super::execution::{Control, Execution, Returned, Stop};
 use crate::{
     ActiveGuestTask, GuestTaskControlCreateError, GuestWorkerPrepareError,

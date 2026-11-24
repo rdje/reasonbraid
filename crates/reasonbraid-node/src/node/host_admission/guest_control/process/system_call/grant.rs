@@ -44,7 +44,8 @@ impl GuestSystemSourceCall<'_> {
             GuestSystemSourceCallCustody::Stopped { owner, .. }
             | GuestSystemSourceCallCustody::RecordingFact { owner, .. }
             | GuestSystemSourceCallCustody::FactRecorded { owner, .. }
-            | GuestSystemSourceCallCustody::FactRecordFailed { owner, .. } => {
+            | GuestSystemSourceCallCustody::FactRecordFailed { owner, .. }
+            | GuestSystemSourceCallCustody::SourceConsumptionFailed { owner, .. } => {
                 owner.grant_published()
             }
             GuestSystemSourceCallCustody::FinishFailed { error, .. } => error.grant_published(),
@@ -63,7 +64,8 @@ impl GuestSystemSourceCall<'_> {
             GuestSystemSourceCallCustody::Stopped { owner, .. }
             | GuestSystemSourceCallCustody::RecordingFact { owner, .. }
             | GuestSystemSourceCallCustody::FactRecorded { owner, .. }
-            | GuestSystemSourceCallCustody::FactRecordFailed { owner, .. } => {
+            | GuestSystemSourceCallCustody::FactRecordFailed { owner, .. }
+            | GuestSystemSourceCallCustody::SourceConsumptionFailed { owner, .. } => {
                 owner.grant_write_started()
             }
             GuestSystemSourceCallCustody::FinishFailed { error, .. } => error.grant_write_started(),

@@ -9904,7 +9904,7 @@ fail with publication already observed. Neither flag, including a false value,
 proves unused work, completion, usage or refund. They remain observations on the
 same owner through stopped/error custody. Publishing may start the provider;
 cleanup and accounting remain mandatory. Checked source-only retirement is
-available below; guarded consumption and the continuing pump remain later.
+available below, followed by guarded consumption; the continuing pump remains later.
 
 Four actual Node/SQLite cases pass current-state inspection, canonical Task
 change, later call state and aggregate overrun refusal without changing facts or
@@ -10498,8 +10498,8 @@ controller getters retain any actual completion and write-started/published
 observations. Abort finish directly joins the original source, preserving any
 prior completion error; it closes the guest and creates no known-source,
 source-consumed, usage/refund or next-call proof. The separate checked source
-retirement below can preserve the guest after original completion; guarded
-consumption/pump remain later, and stopped accounting follows retirement.
+retirement below can preserve the guest after original completion. Stopped
+accounting and guarded consumption follow; the continuing pump remains later.
 
 Three selected shared-parser controls pass strict binding/schema/counts,
 queued data after peer closure, framing and finite-read refusal. The four-case
@@ -10556,9 +10556,9 @@ actual process-error owner. Wrong-stage and repeated operations remain inert.
 `source_retired()` on controller/stopped/error custody is a readonly cleanup
 observation. Counts, a true flag, `Stopped`, a successful status or a copied fact
 cannot publish source-consumed or advance an ordinal. The subsequent private
-known-source proof must use the actual retired owner, canonical Completed fact
-and original controller/slot, with no earlier error. That publication/pump
-integration remains the following work.
+known-source proof below uses the actual retired owner, canonical Completed
+fact and original controller/slot, with no earlier source error. The retained
+serial pump remains the following integration work.
 
 One selected actual Native bank passes two original Task/source cases:
 uncompleted direct retirement and repetition refuse while retaining actual
@@ -10674,6 +10674,73 @@ source-consumed/pump/root settlement, Worker/CLI, LAN or the later full matrices
 Those remain separately owned. The earlier implementation-only checkpoint did
 not establish these results; the subsequent focused checks do.
 
+
+### Publish consumption from the known original system source
+
+After original completion, checked source retirement and canonical accounting,
+the same system controller can publish its lifecycle transition:
+
+```rust,ignore
+call.retire_checked();
+call.record_fact().await;
+let phase = call.publish_source_consumed();
+let original_publication_error = call.source_consumption_error();
+// Keep actual source/controller/guest/root custody, including any earlier cause.
+```
+
+`publish_source_consumed()` accepts no caller proof, completion, counts, fact,
+labels, status, descriptor, ordinal or deadline. Its private borrowed
+`KnownSystemSource` is constructed only from this actual controller's
+`FactRecorded` owner with no prior source I/O error. It requires actual checked
+retirement, started child with successful original wait, retained protected
+completion and that owner's canonical `Completed` fact. It rechecks the exact
+original source/input/request/work/interpreter, worker/turn and stable owned slot.
+There is no public constructor, clone, deserializer or conversion from fixture
+proofs or DATA flags.
+
+The controller retains the actual slot reference when its original reservation
+succeeds, before moving that input into custody. This anchor survives preparation,
+launch, metadata waits and cleanup. It is not looked up again as a replacement
+current offer. Proof checks compare original membership without locking the
+current index; the publisher holds that sequencing mutex itself.
+
+The separate system-mode worker publisher requires the exact same worker and
+that slot at its current original index. It claims one publication, refuses a
+prior notice, checks original live source/context/root work time, and derives
+closed protocol3 `source_consumed` DATA from its actual scope and ordinal. Only
+full bounded write and final proof/source/time checks advance that index. Old
+slots, source owners, offers, claims, cancellation, time and capacity never reset.
+The fixture publisher keeps its own exact proof and mode gate; only the existing
+physical lifecycle encoder/writer is shared.
+
+This lifecycle frame allocates no allowance and authorizes no next provider
+operation. Original fresh Node admission and both budgets still gate the next
+call. The Python parent can hold early matching labels, but separately requires
+its actual successful source export, original reply and full FIFO delivery before
+retiring that exchange. Local full publication alone proves neither peer
+consumption nor a Task result or root terminal.
+
+The controller stores `PublishingSourceConsumed` before validation/I/O, then
+`SourceConsumed` after successful guarded local advancement or
+`SourceConsumptionFailed` with the first original error. Failure closes original
+guest control and retains the actual stopped source, canonical fact and prior
+source cause. A partial or fully written but later failed publication is
+uncertain and cannot be resent. Repeated or wrong-stage operations remain inert.
+`source_consumption_error()` retains the first cause; `into_custody()` transfers
+it together with the original stopped owner and earlier source I/O error through
+`GuestSystemSourceCallCustody::SourceConsumptionFailed`. Readiness, marker,
+completion, fact and retirement/publication observations remain available.
+
+One selected actual Native bank passes original Unused and OutcomeUnknown cases.
+Even with successful source exit, matching original labels and a saved canonical
+fact, they refuse the private known-source prerequisite before publishing.
+Wrong-stage/repeated calls and metadata reinspection preserve the phase, first
+error, original owner/fact/hold/Task/root/full parent and joined cleanup. Verified
+synthetic keys remain unchanged, with no grant bytes, provider request, consumed
+frame, new slot or root terminal. The affected target compiles. These are focused
+proof-refusal checks; successful provider-backed publication/advancement and
+continuation, partial-write/fault matrices, the serial pump/Worker/CLI, LAN and
+full qualification remain separately owned after integration and authority.
 
 ### Protected system producer Session
 

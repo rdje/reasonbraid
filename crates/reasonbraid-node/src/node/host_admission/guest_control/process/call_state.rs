@@ -177,6 +177,42 @@ impl HostGuestWorker {
         Ok(())
     }
 
+    /// System advancement requires its distinct borrowed actual controller proof.
+    /// Holding the index lock serializes publication with current-slot selection.
+    pub(super) fn publish_consumed_system_source(
+        &self,
+        proof: &super::system_call::KnownSystemSource<'_, '_>,
+    ) -> io::Result<()> {
+        if !std::ptr::eq(self, proof.worker())
+            || !matches!(&self.mode, GuestLaunch::SystemTaskBroker { .. })
+        {
+            return Err(refused());
+        }
+        proof.check()?;
+        let state = proof.state();
+        let calls = self.serial_calls.as_ref().ok_or_else(refused)?;
+        let mut next = calls.next.lock().map_err(|_| refused())?;
+        if !calls
+            .slots
+            .get(*next)
+            .is_some_and(|current| std::ptr::eq(current, state))
+            || state.source_consumed_attempted.swap(true, Ordering::SeqCst)
+            || state.notice_attempted.load(Ordering::SeqCst)
+        {
+            return Err(refused());
+        }
+        self.check_call_sources()?;
+        let frame = super::super::serial_wire::source_consumed_frame(
+            &self.turn().scope().scope_id,
+            state.sequence,
+        )?;
+        super::publish::publish_frame(self.channel()?, &frame, self.check_call_time()?)?;
+        proof.check()?;
+        self.check_call_sources()?;
+        *next += 1; // Never reset old contexts, flags, offers, owners or time.
+        Ok(())
+    }
+
     pub(super) fn current_call_state(&self) -> io::Result<&GuestCallState> {
         if matches!(&self.mode, GuestLaunch::SerialBroker { .. }) {
             self.serial_calls.as_ref().ok_or_else(refused)?.current()

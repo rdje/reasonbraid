@@ -44,6 +44,9 @@ impl std::fmt::Debug for GuestSystemProducerInput<'_> {
     }
 }
 impl<'worker> GuestSystemProducerInput<'worker> {
+    pub(super) fn original_state(&self) -> &'worker GuestCallState {
+        self.state
+    }
     pub fn hold(&self) -> &HostCallHold {
         self.custody.hold()
     }

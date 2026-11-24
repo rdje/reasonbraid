@@ -1,9 +1,12 @@
 //! Original system call controller retained outside awaited operations.
 use super::*;
 mod completion;
+mod consumed;
 mod dispatch;
 mod fact;
 mod grant;
+mod known;
+pub(super) use known::KnownSystemSource;
 mod launch;
 mod preparation;
 mod retirement;
@@ -38,6 +41,9 @@ pub enum GuestSystemSourceCallPhase {
     RecordingFact,
     FactRecorded,
     FactRecordFailed,
+    PublishingSourceConsumed,
+    SourceConsumed,
+    SourceConsumptionFailed,
 }
 
 /// Actual original owners, transferable for explicit recovery. Phase/labels
@@ -102,6 +108,11 @@ pub enum GuestSystemSourceCallCustody<'worker> {
         owner: Box<StoppedGuestSystemSource<'worker>>,
         prior: Option<io::Error>,
     },
+    SourceConsumptionFailed {
+        error: io::Error,
+        owner: Box<StoppedGuestSystemSource<'worker>>,
+        prior: Option<io::Error>,
+    },
 }
 
 /// Inert original worker loan before the first await; no Clone/serde, caller
@@ -110,6 +121,14 @@ pub enum GuestSystemSourceCallCustody<'worker> {
 pub struct GuestSystemSourceCall<'worker> {
     worker: &'worker HostGuestWorker,
     custody: GuestSystemSourceCallCustody<'worker>,
+    state: Option<&'worker GuestCallState>,
+    consumption: SystemSourceConsumption,
+}
+enum SystemSourceConsumption {
+    NotAttempted,
+    Publishing,
+    Published,
+    Failed(io::Error),
 }
 impl std::fmt::Debug for GuestSystemSourceCall<'_> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -118,6 +137,18 @@ impl std::fmt::Debug for GuestSystemSourceCall<'_> {
 }
 impl<'worker> GuestSystemSourceCall<'worker> {
     pub fn phase(&self) -> GuestSystemSourceCallPhase {
+        match &self.consumption {
+            SystemSourceConsumption::Publishing => {
+                return GuestSystemSourceCallPhase::PublishingSourceConsumed
+            }
+            SystemSourceConsumption::Published => {
+                return GuestSystemSourceCallPhase::SourceConsumed
+            }
+            SystemSourceConsumption::Failed(_) => {
+                return GuestSystemSourceCallPhase::SourceConsumptionFailed
+            }
+            SystemSourceConsumption::NotAttempted => (),
+        }
         match &self.custody {
             GuestSystemSourceCallCustody::NotStarted(_) => GuestSystemSourceCallPhase::NotStarted,
             GuestSystemSourceCallCustody::Reserving(_) => GuestSystemSourceCallPhase::Reserving,
@@ -167,6 +198,9 @@ impl<'worker> GuestSystemSourceCall<'worker> {
             GuestSystemSourceCallCustody::FactRecordFailed { .. } => {
                 GuestSystemSourceCallPhase::FactRecordFailed
             }
+            GuestSystemSourceCallCustody::SourceConsumptionFailed { .. } => {
+                GuestSystemSourceCallPhase::SourceConsumptionFailed
+            }
             GuestSystemSourceCallCustody::Stopped { .. } => GuestSystemSourceCallPhase::Stopped,
             GuestSystemSourceCallCustody::FinishFailed { .. } => {
                 GuestSystemSourceCallPhase::FinishFailed
@@ -201,7 +235,10 @@ impl<'worker> GuestSystemSourceCall<'worker> {
         let worker: &'worker HostGuestWorker = self.worker;
         self.custody = GuestSystemSourceCallCustody::Reserving(worker);
         self.custody = match worker.reserve_system_producer_input().await {
-            Ok(input) => GuestSystemSourceCallCustody::Input(Box::new(input)),
+            Ok(input) => {
+                self.state = Some(input.original_state());
+                GuestSystemSourceCallCustody::Input(Box::new(input))
+            }
             Err(error) => GuestSystemSourceCallCustody::ReservationFailed(Box::new(error)),
         };
         self.phase()
@@ -210,7 +247,17 @@ impl<'worker> GuestSystemSourceCall<'worker> {
     /// Transfer only this controller's actual original owners. A Reserving
     /// variant remains uncertain and supplies no reconstructed pending/retry.
     pub fn into_custody(self) -> GuestSystemSourceCallCustody<'worker> {
-        self.custody
+        match (self.consumption, self.custody) {
+            (
+                SystemSourceConsumption::Failed(error),
+                GuestSystemSourceCallCustody::FactRecorded { owner, prior },
+            ) => GuestSystemSourceCallCustody::SourceConsumptionFailed {
+                error,
+                owner,
+                prior,
+            },
+            (_, custody) => custody,
+        }
     }
 }
 impl HostGuestWorker {
@@ -220,6 +267,8 @@ impl HostGuestWorker {
         GuestSystemSourceCall {
             worker: self,
             custody: GuestSystemSourceCallCustody::NotStarted(self),
+            state: None,
+            consumption: SystemSourceConsumption::NotAttempted,
         }
     }
 }

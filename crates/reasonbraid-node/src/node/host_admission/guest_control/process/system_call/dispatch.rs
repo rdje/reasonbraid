@@ -50,7 +50,10 @@ impl GuestSystemSourceCall<'_> {
             GuestSystemSourceCallCustody::Stopped { owner, .. }
             | GuestSystemSourceCallCustody::RecordingFact { owner, .. }
             | GuestSystemSourceCallCustody::FactRecorded { owner, .. }
-            | GuestSystemSourceCallCustody::FactRecordFailed { owner, .. } => owner.dispatch_fact(),
+            | GuestSystemSourceCallCustody::FactRecordFailed { owner, .. }
+            | GuestSystemSourceCallCustody::SourceConsumptionFailed { owner, .. } => {
+                owner.dispatch_fact()
+            }
             _ => None,
         }
     }

@@ -73,6 +73,8 @@ mod system_call_launch;
 mod system_call_prepare;
 #[path = "guest_native/system_child.rs"]
 mod system_child;
+#[path = "guest_native/system_consumed.rs"]
+mod system_consumed;
 #[path = "guest_native/system_fact.rs"]
 mod system_fact;
 #[path = "guest_native/system_grant.rs"]

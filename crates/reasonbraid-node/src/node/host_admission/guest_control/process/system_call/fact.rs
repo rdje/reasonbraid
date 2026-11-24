@@ -72,7 +72,10 @@ impl GuestSystemSourceCall<'_> {
     /// Actual saved canonical fact, possibly Unknown, never root/usage authority.
     pub fn recorded_fact(&self) -> Option<&HostCallFact> {
         match &self.custody {
-            GuestSystemSourceCallCustody::FactRecorded { owner, .. } => owner.resolved_fact(),
+            GuestSystemSourceCallCustody::FactRecorded { owner, .. }
+            | GuestSystemSourceCallCustody::SourceConsumptionFailed { owner, .. } => {
+                owner.resolved_fact()
+            }
             _ => None,
         }
     }

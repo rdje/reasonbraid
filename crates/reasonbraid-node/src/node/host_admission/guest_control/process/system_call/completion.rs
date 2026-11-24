@@ -30,7 +30,10 @@ impl GuestSystemSourceCall<'_> {
             GuestSystemSourceCallCustody::Stopped { owner, .. }
             | GuestSystemSourceCallCustody::RecordingFact { owner, .. }
             | GuestSystemSourceCallCustody::FactRecorded { owner, .. }
-            | GuestSystemSourceCallCustody::FactRecordFailed { owner, .. } => owner.completion(),
+            | GuestSystemSourceCallCustody::FactRecordFailed { owner, .. }
+            | GuestSystemSourceCallCustody::SourceConsumptionFailed { owner, .. } => {
+                owner.completion()
+            }
             GuestSystemSourceCallCustody::FinishFailed { error, .. } => error.completion(),
             _ => None,
         }

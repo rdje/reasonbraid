@@ -1,6 +1,25 @@
 //! Join only the original completed source, retaining the live guest separately.
 use super::*;
 
+impl StoppedGuestSystemSource<'_> {
+    // Borrowed original identity only; the private controller proof additionally
+    // requires canonical completion and absence of prior errors. No DATA permit.
+    pub(in crate::node::host_admission::guest_control::process) fn check_system_source(
+        &self,
+        worker: &HostGuestWorker,
+        state: &GuestCallState,
+    ) -> io::Result<()> {
+        let p = self.owner.prepared();
+        if !self.owner.retired
+            || !std::ptr::eq(p.input.worker, worker)
+            || !std::ptr::eq(p.input.state, state)
+        {
+            return Err(refused());
+        }
+        self.owner.check_completion_custody()
+    }
+}
+
 impl<'worker> GuestSystemSourceWorker<'worker> {
     /// Retire this actual completed producer without aborting its guest. No
     /// caller completion, labels, status, deadline or replacement child enters.

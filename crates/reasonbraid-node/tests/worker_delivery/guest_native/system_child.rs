@@ -142,7 +142,7 @@ async fn bound_native_system_source_child_keeps_original_ready_cut_and_cleanup()
         };
         assert_eq!(stopped.hold().call_id, call_id);
         assert_eq!(stopped.hold().maximum, maximum);
-        let pending = stopped.into_input().into_pending();
+        let pending = stopped.into_input().into_pending().unwrap();
         assert!(std::ptr::eq(pending.turn(), worker.turn()));
         assert_eq!(pending.hold().call_id, call_id);
         drop(pending);

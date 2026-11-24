@@ -64,6 +64,7 @@ impl<'worker> PreparedGuestSystemSource<'worker> {
             started: false,
             launch_refused: prior,
             launch_driven: false,
+            dispatch_attempted: false,
             wait_lost: false,
             close_error: None,
             ready_cut,

@@ -162,7 +162,7 @@ async fn bound_native_system_call_preparation_retains_actual_input_through_waits
         assert!(std::ptr::eq(input.offer(), offer));
         assert_eq!(input.hold().call_id, call_id);
         assert_eq!(input.hold().maximum, maximum);
-        let pending = input.into_pending();
+        let pending = input.into_pending().unwrap();
         assert!(std::ptr::eq(pending.turn(), worker.turn()));
         drop(pending);
         let stopped = worker.finish().unwrap();

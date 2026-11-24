@@ -150,7 +150,7 @@ async fn bound_native_system_input_reserves_original_hold_once_and_retains_refus
                     ));
                     assert!(std::ptr::eq(repeated.worker(), &worker));
                     assert!(input.check().is_err()); // repeated claim cancels control
-                    retained = Some(input.into_pending());
+                    retained = Some(input.into_pending().unwrap());
                 }
                 Err(error) => {
                     assert!(std::ptr::eq(error.worker(), &worker));
@@ -183,7 +183,7 @@ async fn bound_native_system_input_reserves_original_hold_once_and_retains_refus
                             assert_eq!(input.hold().scope_id, scope.scope_id);
                             assert_eq!(input.hold().maximum, maximum);
                             assert!(input.check().is_err());
-                            retained = Some(input.into_pending());
+                            retained = Some(input.into_pending().unwrap());
                         }
                     }
                 }

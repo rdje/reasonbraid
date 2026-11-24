@@ -54,7 +54,7 @@ impl GuestSystemSourceCall<'_> {
         self.phase()
     }
 
-    /// Abort this original pre-dispatch source, preserving direct cleanup and
+    /// Abort this original source without publishing a grant, preserving cleanup and
     /// earlier launch/readiness error. This creates no completion/refund proof.
     pub fn finish(&mut self) -> GuestSystemSourceCallPhase {
         let prior = std::mem::replace(
@@ -64,11 +64,12 @@ impl GuestSystemSourceCall<'_> {
         let (owner, prior) = match prior {
             GuestSystemSourceCallCustody::Launching(owner)
             | GuestSystemSourceCallCustody::Running(owner)
-            | GuestSystemSourceCallCustody::Ready(owner) => (owner, None),
+            | GuestSystemSourceCallCustody::Ready(owner)
+            | GuestSystemSourceCallCustody::Dispatching(owner)
+            | GuestSystemSourceCallCustody::Dispatched(owner) => (owner, None),
             GuestSystemSourceCallCustody::LaunchFailed { error, owner }
-            | GuestSystemSourceCallCustody::ReadinessFailed { error, owner } => {
-                (owner, Some(error))
-            }
+            | GuestSystemSourceCallCustody::ReadinessFailed { error, owner }
+            | GuestSystemSourceCallCustody::DispatchFailed { error, owner } => (owner, Some(error)),
             other => {
                 self.custody = other;
                 return self.phase();
@@ -94,6 +95,9 @@ impl GuestSystemSourceCall<'_> {
             | GuestSystemSourceCallCustody::Ready(owner)
             | GuestSystemSourceCallCustody::LaunchFailed { owner, .. }
             | GuestSystemSourceCallCustody::ReadinessFailed { owner, .. } => owner.readiness(),
+            GuestSystemSourceCallCustody::Dispatching(owner)
+            | GuestSystemSourceCallCustody::Dispatched(owner)
+            | GuestSystemSourceCallCustody::DispatchFailed { owner, .. } => owner.readiness(),
             GuestSystemSourceCallCustody::Stopped { owner, .. } => owner.readiness(),
             _ => None,
         }

@@ -140,7 +140,7 @@ async fn bound_native_system_call_retains_reservation_state_and_original_custody
                 ));
                 assert_eq!(input.hold().maximum, maximum);
                 let call_id = input.hold().call_id.clone();
-                let pending = input.into_pending();
+                let pending = input.into_pending().unwrap();
                 assert!(std::ptr::eq(pending.turn(), worker.turn()));
                 assert_eq!(pending.hold().call_id, call_id);
                 assert!(node

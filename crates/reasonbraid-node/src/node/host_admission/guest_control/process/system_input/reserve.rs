@@ -75,7 +75,7 @@ impl HostGuestWorker {
             .map_err(|error| GuestSystemProducerReserveError::Reservation(error, self))?;
         let mut owner = GuestSystemProducerInput {
             worker: self,
-            pending,
+            custody: SystemCallCustody::Pending(pending),
             state: attempt.state,
             offer,
             endpoint: None,

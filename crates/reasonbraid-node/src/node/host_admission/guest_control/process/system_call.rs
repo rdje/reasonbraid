@@ -1,5 +1,6 @@
 //! Original system call controller retained outside awaited operations.
 use super::*;
+mod dispatch;
 mod launch;
 mod preparation;
 
@@ -20,6 +21,9 @@ pub enum GuestSystemSourceCallPhase {
     LaunchFailed,
     Ready,
     ReadinessFailed,
+    Dispatching,
+    Dispatched,
+    DispatchFailed,
     Stopped,
     FinishFailed,
 }
@@ -45,6 +49,12 @@ pub enum GuestSystemSourceCallCustody<'worker> {
     },
     Ready(Box<GuestSystemSourceWorker<'worker>>),
     ReadinessFailed {
+        error: io::Error,
+        owner: Box<GuestSystemSourceWorker<'worker>>,
+    },
+    Dispatching(Box<GuestSystemSourceWorker<'worker>>),
+    Dispatched(Box<GuestSystemSourceWorker<'worker>>),
+    DispatchFailed {
         error: io::Error,
         owner: Box<GuestSystemSourceWorker<'worker>>,
     },
@@ -95,6 +105,11 @@ impl<'worker> GuestSystemSourceCall<'worker> {
             GuestSystemSourceCallCustody::Ready(_) => GuestSystemSourceCallPhase::Ready,
             GuestSystemSourceCallCustody::ReadinessFailed { .. } => {
                 GuestSystemSourceCallPhase::ReadinessFailed
+            }
+            GuestSystemSourceCallCustody::Dispatching(_) => GuestSystemSourceCallPhase::Dispatching,
+            GuestSystemSourceCallCustody::Dispatched(_) => GuestSystemSourceCallPhase::Dispatched,
+            GuestSystemSourceCallCustody::DispatchFailed { .. } => {
+                GuestSystemSourceCallPhase::DispatchFailed
             }
             GuestSystemSourceCallCustody::Stopped { .. } => GuestSystemSourceCallPhase::Stopped,
             GuestSystemSourceCallCustody::FinishFailed { .. } => {

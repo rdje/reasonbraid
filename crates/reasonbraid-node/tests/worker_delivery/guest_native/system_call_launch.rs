@@ -291,7 +291,7 @@ async fn bound_native_system_call_launch_retains_actual_children_through_waits()
             } else {
                 assert!(prior.is_none());
             }
-            owner.into_input().into_pending()
+            owner.into_input().into_pending().unwrap()
         };
         assert!(std::ptr::eq(pending.turn(), worker.turn()));
         drop(pending);

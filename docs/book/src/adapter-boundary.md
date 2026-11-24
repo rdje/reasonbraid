@@ -9675,7 +9675,7 @@ let proposal = input.offer(); // retained original system DATA
 
 // Inspection stops before the future source/provider consumer.
 worker.cancel_guest();
-let pending = input.into_pending(); // closes moved endpoint; hold remains charged
+let pending = input.into_pending().unwrap(); // actual pending; hold remains charged
 assert_eq!(pending.hold().call_id, held_call);
 drop(pending); // no implicit retry, refund or settlement
 let stopped = worker.finish()?;
@@ -9705,9 +9705,13 @@ journal error cannot prove that no hold committed. `AfterReserve` contains a
 `GuestSystemProducerInputError`; its `into_parts()` returns the actual input and
 error, including the known pending hold and any moved endpoint. Refusal or
 cancellation closes control; no claim resets and conservative holds remain.
-`into_pending()` closes a moved endpoint and returns the exact pending call,
-authorizing no refund or cleanup fact. Exclusive worker finish requires these
-live loans to end; actual child cleanup remains mandatory.
+`into_pending()` returns `Ok` only for an actual retained pending call and
+closes its moved endpoint then. After an uncertain or committed marker it returns
+`Err` with the original boxed input. `into_dispatched()` similarly recovers only
+the actual committed owner. Neither method rebuilds a capability from a saved
+hold or fact. These recoveries authorize no refund or cleanup fact. Exclusive
+worker finish requires these live loans to end; actual child cleanup remains
+mandatory.
 
 One selected native control passes seven actual original Node/Task cases:
 successful exact-maximum reservation, premature and cross-family refusal,
@@ -9730,13 +9734,15 @@ let phase = call.reserve().await;
 let phase = call.prepare_checked().await;
 let phase = call.launch_checked().await;
 let phase = call.receive_ready();
+let phase = call.record_dispatch_checked().await; // marker only, no grant bytes
+let fact = call.dispatch_fact(); // original saved DATA, no usage proof
 let ready = call.readiness(); // received DATA, no provider grant
 let custody = call.custody(); // borrowed original owners, not copied authority
 let error = call.reservation_error();
 let preparation_error = call.preparation_error();
 
 // Inspection stops here, preserving conservative journal/root charges.
-let phase = call.finish(); // abort and join this pre-dispatch source
+let phase = call.finish(); // abort and join this source without a provider grant
 drop(call);
 let stopped = worker.finish()?;
 ```
@@ -9746,7 +9752,8 @@ descriptor, maximum or fixture controller. Its private creation borrows the
 actual worker before any async work. `GuestSystemSourceCallPhase` is ordinary
 copyable DATA: `NotStarted`, `Reserving`, `InputReady`, `ReservationFailed`,
 `Preparing`, `Prepared`, `PreparationFailed`, `Launching`, `Running`,
-`LaunchFailed`, `Ready`, `ReadinessFailed`, `Stopped`, `FinishFailed` and
+`LaunchFailed`, `Ready`, `ReadinessFailed`, `Dispatching`, `Dispatched`,
+`DispatchFailed`, `Stopped`, `FinishFailed` and
 synchronous `Transitioning`.
 It authenticates no original Call, reservation result, provider work or cleanup.
 
@@ -9799,13 +9806,46 @@ Directly repeating the standalone source's once-only Ready method still refuses
 and closes control. Launch/readiness errors retain their actual source owner in
 `LaunchFailed`/`ReadinessFailed`.
 
-`finish()` aborts this pre-dispatch source and directly joins its exact child,
-retaining any preceding launch/readiness error alongside `Stopped` or
+`finish()` aborts this source without publishing a grant and directly joins its
+exact child, retaining any preceding launch/readiness/marker error alongside `Stopped` or
 `FinishFailed` custody. It closes the original guest too. This is the abort
 path; successful source retirement with a continuing live guest remains later
 integration. Stopped custody can recover the same input after cleanup, without
 restoring its spent attempts. No phase, Ready, status or cleanup result grants
 Dispatch, completion, unused-work, settlement or refund authority.
+
+`record_dispatch_checked().await` accepts only this controller's actual Ready
+source. It claims the source's one marker attempt before checks and stores that
+source in `Dispatching` before borrowing it across the original Node transaction.
+The transaction freshly checks Node state, canonical Task, original scope,
+admission/window/closure, held maxima and call lifecycle. Original source/Ready/
+request/interpreter/context checks and the same absolute source cut surround the
+wait. No caller marker, readiness, frame, descriptor or deadline enters.
+
+Private input custody moves from its actual pending call to an uncertain original
+hold snapshot and actual turn loan before the marker future takes ownership.
+Success retains the actual `DispatchedHostCall`; ordinary error retains its
+returned actual pending call with the source attempt spent. A canceled wait
+cannot turn that snapshot into pending or dispatched custody. Its guards close
+source and guest controls while the controller retains original child/input/
+marker state for cleanup. Repeated controller calls report the same phase and
+perform no new transaction. Errors retain the source in `DispatchFailed`.
+
+`dispatch_fact()` exposes saved DATA only. No fact after cancellation is evidence
+of no commit. A committed marker is a conservative dispatch intent, with no
+provider grant bytes, completed request, usage, source-consumed proof or refund.
+Exact system grant publication with fresh current boundaries remains the next
+integration slice.
+
+Three focused Native cases pass actual marker commitment/recovery, canonical
+Task refusal and directly witnessed pending SQLite cancellation. The successful
+case retains exactly one original saved Dispatch fact and its dispatched owner;
+the refusal recovers its returned actual pending call. Canceled custody refuses
+both reconstructions, retaining full holds and no known fact while journal
+commit remains conservative. Actual source/guest joins preserve the same Task,
+root, cut, offer and full parent charge. No grant bytes or provider operation are
+sent. The directly affected five-case standalone source bank passes too. These
+are focused marker checks; full grant/accounting and qualification remain later.
 
 Three focused native original Task cases pass retained preparation, canonical
 Task refusal and directly witnessed pending cancellation under an owned SQLite
@@ -10209,7 +10249,7 @@ let snapshot = prepared.config();
 
 // Inspection ends before the later fixed source child/consumer.
 worker.cancel_guest();
-let pending = prepared.into_input().into_pending();
+let pending = prepared.into_input().into_pending().unwrap();
 drop(pending); // the actual journal hold remains conservative
 let stopped = worker.finish()?;
 ```
@@ -10272,15 +10312,16 @@ let call_id = ready.call_id().to_owned(); // original received DATA only
 // Stop before provider Dispatch; this API does not grant provider work.
 let stopped = source.finish()?;
 assert_eq!(stopped.hold().call_id, call_id);
-let pending = stopped.into_input().into_pending();
+let pending = stopped.into_input().into_pending().unwrap();
 drop(pending); // no automatic refund or settlement
 let guest = worker.finish()?;
 ```
 
-`GuestSystemSourceWorker` owns the actual preparation/input/pending hold, sole
+`GuestSystemSourceWorker` owns the actual preparation/input/call hold, sole
 source/reply endpoints, private directional control, fixed interpreter/builder
 and exact direct child. It accepts no caller program, command, descriptor,
-profile, labels or deadline, and exposes no provider-dispatch method. The fixture
+profile, labels or deadline, and exposes no provider-grant method. Its checked
+Node marker described above sends no grant bytes. The fixture
 owner/policy/Ready1 stay separate. Physical pipe creation, fixed installed
 interpreter checks, bootstrap, causal source clock and spawn helper are shared.
 
@@ -10324,8 +10365,8 @@ changed canonical Task and expiry before source spawn. Original root/Task/cut an
 exact conservative hold remain, with no Dispatch/fact/event/terminal/refund.
 The fixture-owned key is explicitly synthetic; no real provider credential or
 operation is used. Focused strict Ready DATA and shared clock checks pass too.
-Per-call Node Dispatch/current both-budget/accounting and full source/terminal
-qualification remain subsequent work.
+Original per-call Node marker custody is described above. Current grant/both-budget/
+accounting integration and full source/terminal qualification remain subsequent work.
 
 ### Protected system producer Session
 

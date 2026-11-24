@@ -1,8 +1,9 @@
-//! Original fixed system producer process/control, with no Dispatch API.
+//! Original fixed system producer/control and Node marker; no provider grant.
 use super::*;
 use crate::node::host_admission::control::{receive_source_clock, WorkerProgram, MAX_WAIT};
 use std::net::Shutdown;
 
+mod dispatch;
 mod launch;
 mod ready;
 pub use ready::GuestSystemSourceReady;
@@ -20,6 +21,7 @@ pub struct GuestSystemSourceWorker<'worker> {
     started: bool,
     launch_refused: bool,
     launch_driven: bool,
+    dispatch_attempted: bool,
     wait_lost: bool,
     close_error: Option<io::Error>,
     ready_cut: Instant,
@@ -54,7 +56,7 @@ impl std::error::Error for GuestSystemSourceProcessError<'_> {
 }
 
 /// Joined direct-child custody; status/readiness supplies no unused/usage/refund
-/// or source-consumed proof. Original pending hold remains conservative.
+/// or source-consumed proof. Original call hold remains conservative.
 #[must_use = "retain original stopped system source through resolution"]
 pub struct StoppedGuestSystemSource<'worker> {
     owner: GuestSystemSourceWorker<'worker>,
@@ -77,8 +79,11 @@ impl<'worker> StoppedGuestSystemSource<'worker> {
     pub fn readiness(&self) -> Option<&GuestSystemSourceReady> {
         self.owner.ready.as_ref()
     }
-    /// Return exact unlaunched/retired input DATA after direct cleanup. Its
-    /// moved endpoint and spent preparation/launch claims never permit retry.
+    pub fn dispatch_fact(&self) -> Option<&HostCallFact> {
+        self.owner.dispatch_fact()
+    }
+    /// Return exact original input/call custody after direct cleanup. Moved
+    /// endpoints and spent preparation/launch/marker claims never permit retry.
     pub fn into_input(mut self) -> GuestSystemProducerInput<'worker> {
         self.owner
             .prepared
@@ -99,6 +104,13 @@ impl<'worker> GuestSystemSourceWorker<'worker> {
     }
     pub fn readiness(&self) -> Option<&GuestSystemSourceReady> {
         self.ready.as_ref()
+    }
+    pub fn dispatch_attempted(&self) -> bool {
+        self.dispatch_attempted
+    }
+    /// DATA only; no provider grant or proof of unused work follows.
+    pub fn dispatch_fact(&self) -> Option<&HostCallFact> {
+        self.prepared().input.dispatch_fact()
     }
 
     fn check_live(&self) -> io::Result<()> {

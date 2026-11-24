@@ -2,8 +2,8 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `97325658988fa88565cdcd39e3adc8696316977c` / R1595; R1596 focused implementation complete, normal COMMIT pending.
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `PEER-COLLAB.4.3.4.2.4.3.4.3` (`pending`); activate only after closing R1596 normal workflow/full result/brief0/exact clean.
-- next_action: Finish R1596 book/staged review/integrity/normal COMMIT/full log/native0/brief0/untracked/exact clean. Then system Dispatch/strict grant with actual pending/dispatched/uncertain custody; accounting and continuing retirement/pump4–5 follow. Full PNT, commit each leaf before moving.
-- in_flight_uncommitted: R1596 retained source/launch guards/controller/Ready/abort/error recovery, Native test/book/review/tracking. Native4 and standalone5 pass/full logs/native0 consumed; source620/mailbox unchanged review0; fmt0. All work ours; no job or reserved quiet window.
-- blockers: None for current focused implementation. Earlier Task Ready timeout remains P1 scheduled6.3 before affected qualification; same-input standalone7 five-case pass does not attribute it. Fresh7.5GiB/one-worker/continuous RAM guard for heavy jobs. Operator/provider authority4.3.4.4/5 and deferred verification6/6.1/6.2 remain separate under24.
+- latest_commit: `14608997f981b69961a5c729cc5d1c4defb84221` / R1596; R1597 focused implementation complete, normal COMMIT pending.
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `PEER-COLLAB.4.3.4.2.4.3.4.3.2` (`pending`); activate only after closing R1597 normal workflow/full result/brief0/exact clean.
+- next_action: Finish R1597 book/staged review/integrity/normal COMMIT/full log/native0/brief0/untracked/exact clean. Then publish exact system grant from original marker/Ready with fresh current Node/Task/both-budget/source/cut and retained cancellation custody; accounting/pump4–5 follow. Full PNT, commit each leaf before moving.
+- in_flight_uncommitted: R1597 private actual call custody, retained source/controller marker, checked pending/dispatched recovery, Native/test call sites/book/review/tracking. Native3/standalone5 pass/full logs/native0 consumed; source624/mailbox unchanged review0; fmt0. All work ours/no job or reserved quiet window.
+- blockers: None. Fresh7.5GiB/one worker/continuous RAM guard; no source inspection alongside timing-sensitive Native startup. Current startup cause6.3, old peers6.1/terminal6.2, operator/provider authority4.3.4.4/5 and broad verification6 remain separate under24.

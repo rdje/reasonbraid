@@ -160,7 +160,7 @@ async fn bound_native_system_source_preparation_retains_task_request_cut_and_fai
         // Returning this same input never resets its preparation attempt/cut.
         let error = recovered.prepare_system_source().await.unwrap_err();
         let (_, recovered) = error.into_parts();
-        let pending = recovered.into_pending();
+        let pending = recovered.into_pending().unwrap();
         assert!(std::ptr::eq(pending.turn(), worker.turn()));
         assert_eq!(pending.hold().call_id, call_id);
         assert!(node

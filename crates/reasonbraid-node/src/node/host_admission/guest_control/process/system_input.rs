@@ -1,6 +1,9 @@
-//! Original system slot, Node pending hold and sole producer endpoint, no Dispatch.
+//! Original system slot, Node call custody and sole producer endpoint.
 use super::*;
-use crate::{HostCallHold, PendingHostCall};
+use crate::{DispatchedHostCall, HostCallFact, HostCallHold, PendingHostCall};
+
+mod custody;
+use custody::SystemCallCustody;
 
 mod reserve;
 pub use reserve::GuestSystemProducerReserveError;
@@ -29,7 +32,7 @@ impl Drop for SystemProducerAttempt<'_> {
 #[must_use = "retain original system input through its actual consumer or refusal"]
 pub struct GuestSystemProducerInput<'worker> {
     worker: &'worker HostGuestWorker,
-    pending: PendingHostCall<'worker>,
+    custody: SystemCallCustody<'worker>,
     state: &'worker GuestCallState,
     offer: &'worker GuestSystemCallOffer,
     endpoint: Option<GuestSourceProducer>,
@@ -42,7 +45,11 @@ impl std::fmt::Debug for GuestSystemProducerInput<'_> {
 }
 impl<'worker> GuestSystemProducerInput<'worker> {
     pub fn hold(&self) -> &HostCallHold {
-        self.pending.hold()
+        self.custody.hold()
+    }
+    /// Original committed marker DATA; absence cannot resolve a canceled write.
+    pub fn dispatch_fact(&self) -> Option<&HostCallFact> {
+        self.custody.fact()
     }
 
     /// Original retained proposal DATA, independent of current live permission.
@@ -51,7 +58,7 @@ impl<'worker> GuestSystemProducerInput<'worker> {
     }
 
     fn check_binding(&self) -> io::Result<()> {
-        if !std::ptr::eq(self.pending.turn(), self.worker.turn()) {
+        if !std::ptr::eq(self.custody.turn(), self.worker.turn()) {
             return Err(refused());
         }
         let offer = self.worker.system_producer_call(self.state)?;
@@ -79,14 +86,37 @@ impl<'worker> GuestSystemProducerInput<'worker> {
         self.check()
     }
 
-    /// Abandon this unlaunched input, closing its moved endpoint and returning
-    /// the exact pending hold. This grants no retry, refund or cleanup fact.
-    pub fn into_pending(self) -> PendingHostCall<'worker> {
+    /// Recover only an actual pending call, closing its moved endpoint. An
+    /// uncertain/dispatched marker returns the entire input without recreating
+    /// Pending. No retry, refund or cleanup fact follows from either result.
+    pub fn into_pending(self) -> Result<PendingHostCall<'worker>, Box<Self>> {
+        if !matches!(&self.custody, SystemCallCustody::Pending(_)) {
+            return Err(Box::new(self));
+        }
         let Self {
-            pending, endpoint, ..
+            custody, endpoint, ..
         } = self;
         drop(endpoint);
-        pending
+        let SystemCallCustody::Pending(pending) = custody else {
+            unreachable!("actual pending checked without await")
+        };
+        Ok(pending)
+    }
+
+    /// Transfer only the actual committed marker owner after source cleanup.
+    /// Pending/uncertain states retain this input and create no replacement.
+    pub fn into_dispatched(self) -> Result<DispatchedHostCall<'worker>, Box<Self>> {
+        if !matches!(&self.custody, SystemCallCustody::Dispatched(_)) {
+            return Err(Box::new(self));
+        }
+        let Self {
+            custody, endpoint, ..
+        } = self;
+        drop(endpoint);
+        let SystemCallCustody::Dispatched(dispatched) = custody else {
+            unreachable!("actual dispatched checked without await")
+        };
+        Ok(*dispatched)
     }
 }
 

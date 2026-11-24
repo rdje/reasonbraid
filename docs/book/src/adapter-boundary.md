@@ -9609,8 +9609,8 @@ fields and excess bounds refuse. Existing fixture public protocol2 and internal
 serial3 acceptance remain unchanged. System and fixture serial Calls deliberately
 share wire3 labels; neither those bytes nor this DATA parser authenticate source
 origin. The original system receipt below binds a proposal to its real worker
-and slot; pending-call custody remains later, before producer or Node spending
-boundaries.
+and slot; its separate pending-input factory binds an actual Node hold before
+later producer or Node spending boundaries.
 
 Three focused Rust controls pass the current isolated Python serial frame,
 strict family/field/type/extent/label/digest/host and fixed-schema bounds,
@@ -9663,8 +9663,63 @@ fixture Task/VM first-Call receipt, staged request extent/digest, original Task
 file bytes, unresolved-call repeat refusal, ungranted system refusal and joined
 cleanup. Original scope/deadline/full parent charge remain, with held calls0 and
 no event or terminal. The synthetic key is removed before launch; no source-producer
-child or provider Dispatch runs. Successful final system answers, pending input and the
+child or provider Dispatch runs. Successful final system answers and the
 provider/accounting lifecycle remain later integration and qualification.
+
+After an original system Call, reserve its pending input without caller selectors:
+
+```rust,ignore
+let input = worker.reserve_system_producer_input().await?;
+input.check()?; // current original source/slot/cut/endpoint, no Dispatch permit
+let held_call = input.hold().call_id.clone();
+let proposal = input.offer(); // retained original system DATA
+
+// Inspection stops before the future source/provider consumer.
+worker.cancel_guest();
+let pending = input.into_pending(); // closes moved endpoint; hold remains charged
+assert_eq!(pending.hold().call_id, held_call);
+drop(pending); // no implicit retry, refund or settlement
+let stopped = worker.finish()?;
+```
+
+`GuestSystemProducerInput` privately retains the original worker, stable slot,
+exact stored system offer, actual pending call and sole producer endpoint. It
+has no public constructor, clone, fixture-input conversion, raw descriptor or
+caller pending-turn/maximum/label selector. The factory claims the original
+slot's producer attempt before its first await and derives the finite maximum
+from that worker's retained system policy. It uses the actual original Node
+reservation, which checks canonical Task, current scope, admission, epoch,
+closure/window and aggregate bounds. Fresh actual Task admission also surrounds
+that journal boundary, with source/context/work-cut checks after waits and
+around endpoint transfer. The retained slot and offer never become a replacement
+current-offer lookup after await. Moving an endpoint does not advance the slot.
+
+`input.check()` inspects current original custody and time; it does not re-run
+asynchronous Node admission or grant provider work. `hold()` and `offer()` remain
+DATA views. A repeated factory call closes original control and cannot reserve
+again. The fixture factory remains separate and refuses system work; this system
+factory likewise refuses fixture workers. Both keep their original policy types.
+
+`GuestSystemProducerReserveError` distinguishes `BeforeReserve`, `Reservation`
+and `AfterReserve`. Every variant retains original worker/root borrowing. A
+journal error cannot prove that no hold committed. `AfterReserve` contains a
+`GuestSystemProducerInputError`; its `into_parts()` returns the actual input and
+error, including the known pending hold and any moved endpoint. Refusal or
+cancellation closes control; no claim resets and conservative holds remain.
+`into_pending()` closes a moved endpoint and returns the exact pending call,
+authorizing no refund or cleanup fact. Exclusive worker finish requires these
+live loans to end; actual child cleanup remains mandatory.
+
+One selected native control passes seven actual original Node/Task cases:
+successful exact-maximum reservation, premature and cross-family refusal,
+canonical Task change before reservation, Task replacement in the actual hold
+transaction, exhausted aggregate budget and repeated calls. Post-hold refusal
+retains the known pending owner, with no extra hold on repetition. Original
+Task/root/deadline/full parent charge survive joined cleanup, with no source
+producer, call fact, event, terminal or synthetic key. The directly affected
+fixture reservation-refusal control also passes. Protected system producer
+preparation/launch, fresh Dispatch and the full accounting lifecycle remain
+subsequent work; these focused controls grant no provider or goal qualification.
 
 `SystemBrokerInputs.from_task_startup` requires the actual `SerialStartup` that
 received complete validated Task data. It claims preparation before parsing or

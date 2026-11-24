@@ -33,6 +33,7 @@ pub use process::{
     GuestProducerInput, GuestProducerInputError, GuestProducerReserveError, GuestSerialEvent,
     GuestSerialSourceError, GuestSerialSourceParts, GuestSerialSourcePhase, GuestSerialSourceRun,
     GuestSourceCall, GuestSourceCallCustody, GuestSourceCallPhase, GuestSourceLaunchError,
+    GuestSystemProducerInput, GuestSystemProducerInputError, GuestSystemProducerReserveError,
     GuestSystemSerialEvent, GuestTurnUncertainty, HostGuestProcessError, HostGuestWorker,
     PreparedGuestSourceFixture, StoppedHostGuest,
 };

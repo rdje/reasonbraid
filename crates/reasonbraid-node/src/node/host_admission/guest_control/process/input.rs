@@ -19,7 +19,7 @@ struct ProducerAttempt<'turn> {
 impl HostGuestWorker {
     // Actual original task/Node only. No caller evidence, cached permit, new
     // hold or refreshed lifetime can authorize source/credential preparation.
-    async fn check_task_source_start(&self) -> io::Result<()> {
+    pub(super) async fn check_task_source_start(&self) -> io::Result<()> {
         self.check_call_sources()?;
         self.check_call_time()?;
         let turn = self.turn();

@@ -23,8 +23,12 @@ use crate::{ActiveHostTurn, HostBudgetScope, UncertainHostTurn};
 
 mod call_state;
 mod input;
+mod system_input;
 use call_state::{GuestCallState, SerialCallStates};
 pub(in crate::node::host_admission) use input::SourceFixtureBinding;
+pub use system_input::{
+    GuestSystemProducerInput, GuestSystemProducerInputError, GuestSystemProducerReserveError,
+};
 mod publish;
 mod receive;
 mod serial_receive;

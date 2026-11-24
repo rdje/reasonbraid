@@ -122,6 +122,25 @@ impl SerialCallStates {
 }
 
 impl HostGuestWorker {
+    pub(super) fn current_system_call_state(&self) -> io::Result<&GuestCallState> {
+        if !matches!(&self.mode, GuestLaunch::SystemTaskBroker { .. }) {
+            return Err(refused());
+        }
+        self.serial_calls.as_ref().ok_or_else(refused)?.current()
+    }
+
+    pub(super) fn require_system_call_state(&self, state: &GuestCallState) -> io::Result<()> {
+        if !matches!(&self.mode, GuestLaunch::SystemTaskBroker { .. })
+            || !self
+                .serial_calls
+                .as_ref()
+                .is_some_and(|calls| calls.owns(state))
+        {
+            return Err(refused());
+        }
+        Ok(())
+    }
+
     /// The only advancement entry requires the borrowed actual controller proof.
     /// Holding the index lock serializes publication with current-slot selection.
     pub(super) fn publish_consumed_source(

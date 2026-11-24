@@ -1,5 +1,6 @@
 //! Original system call controller retained outside awaited operations.
 use super::*;
+mod completion;
 mod dispatch;
 mod grant;
 mod launch;
@@ -28,6 +29,8 @@ pub enum GuestSystemSourceCallPhase {
     Granting,
     Granted,
     GrantFailed,
+    CompletionReceived,
+    CompletionFailed,
     Stopped,
     FinishFailed,
 }
@@ -65,6 +68,11 @@ pub enum GuestSystemSourceCallCustody<'worker> {
     Granting(Box<GuestSystemSourceWorker<'worker>>),
     Granted(Box<GuestSystemSourceWorker<'worker>>),
     GrantFailed {
+        error: io::Error,
+        owner: Box<GuestSystemSourceWorker<'worker>>,
+    },
+    CompletionReceived(Box<GuestSystemSourceWorker<'worker>>),
+    CompletionFailed {
         error: io::Error,
         owner: Box<GuestSystemSourceWorker<'worker>>,
     },
@@ -125,6 +133,12 @@ impl<'worker> GuestSystemSourceCall<'worker> {
             GuestSystemSourceCallCustody::Granted(_) => GuestSystemSourceCallPhase::Granted,
             GuestSystemSourceCallCustody::GrantFailed { .. } => {
                 GuestSystemSourceCallPhase::GrantFailed
+            }
+            GuestSystemSourceCallCustody::CompletionReceived(_) => {
+                GuestSystemSourceCallPhase::CompletionReceived
+            }
+            GuestSystemSourceCallCustody::CompletionFailed { .. } => {
+                GuestSystemSourceCallPhase::CompletionFailed
             }
             GuestSystemSourceCallCustody::Stopped { .. } => GuestSystemSourceCallPhase::Stopped,
             GuestSystemSourceCallCustody::FinishFailed { .. } => {

@@ -9,8 +9,8 @@ mod reserve;
 pub use reserve::GuestSystemProducerReserveError;
 mod prepared;
 pub use prepared::{
-    GuestSystemSourceProcessError, GuestSystemSourceReady, GuestSystemSourceWorker,
-    PreparedGuestSystemSource, StoppedGuestSystemSource,
+    GuestSystemSourceCompletion, GuestSystemSourceProcessError, GuestSystemSourceReady,
+    GuestSystemSourceWorker, PreparedGuestSystemSource, StoppedGuestSystemSource,
 };
 
 struct SystemProducerAttempt<'worker> {
@@ -55,6 +55,32 @@ impl<'worker> GuestSystemProducerInput<'worker> {
     /// Original retained proposal DATA, independent of current live permission.
     pub fn offer(&self) -> &GuestSystemCallOffer {
         self.offer
+    }
+
+    // Original late metadata custody only. No live time, context or admission
+    // predicate is relaxed for preparation, launch, marker or provider grant.
+    fn check_custody(&self) -> io::Result<()> {
+        self.worker.require_system_call_state(self.state)?;
+        let policy = self.worker.mode.system_policy().ok_or_else(refused)?;
+        if !std::ptr::eq(self.custody.turn(), self.worker.turn())
+            || !self
+                .state
+                .system_offer
+                .get()
+                .is_some_and(|offer| std::ptr::eq(offer, self.offer))
+            || self.worker.ready.get().is_none()
+            || !self.worker.execution_grant_published()
+            || self.worker.child.is_none()
+            || self.worker.wait_lost
+            || self.hold().scope_id != self.offer.scope_id()
+            || self.hold().maximum != policy.maximum()
+        {
+            return Err(refused());
+        }
+        if let Some(endpoint) = &self.endpoint {
+            endpoint.check()?;
+        }
+        self.worker.check_source_custody()
     }
 
     fn check_binding(&self) -> io::Result<()> {

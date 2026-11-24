@@ -3,6 +3,8 @@ use super::*;
 use crate::node::host_admission::control::{receive_source_clock, WorkerProgram, MAX_WAIT};
 use std::net::Shutdown;
 
+mod completion;
+pub use completion::GuestSystemSourceCompletion;
 mod dispatch;
 mod grant;
 mod launch;
@@ -26,6 +28,8 @@ pub struct GuestSystemSourceWorker<'worker> {
     grant_attempted: bool,
     grant_write_started: bool,
     grant_published: bool,
+    completion_attempted: bool,
+    completion: Option<GuestSystemSourceCompletion>,
     wait_lost: bool,
     close_error: Option<io::Error>,
     ready_cut: Instant,
@@ -44,6 +48,9 @@ pub struct GuestSystemSourceProcessError<'worker> {
     owner: Box<GuestSystemSourceWorker<'worker>>,
 }
 impl<'worker> GuestSystemSourceProcessError<'worker> {
+    pub fn completion(&self) -> Option<&GuestSystemSourceCompletion> {
+        self.owner.completion()
+    }
     pub fn grant_write_started(&self) -> bool {
         self.owner.grant_write_started
     }
@@ -77,6 +84,9 @@ impl std::fmt::Debug for StoppedGuestSystemSource<'_> {
     }
 }
 impl<'worker> StoppedGuestSystemSource<'worker> {
+    pub fn completion(&self) -> Option<&GuestSystemSourceCompletion> {
+        self.owner.completion()
+    }
     pub fn hold(&self) -> &HostCallHold {
         self.owner.hold()
     }
@@ -110,6 +120,12 @@ impl<'worker> StoppedGuestSystemSource<'worker> {
 }
 
 impl<'worker> GuestSystemSourceWorker<'worker> {
+    pub fn completion(&self) -> Option<&GuestSystemSourceCompletion> {
+        self.completion.as_ref()
+    }
+    pub fn completion_attempted(&self) -> bool {
+        self.completion_attempted
+    }
     fn prepared(&self) -> &PreparedGuestSystemSource<'worker> {
         self.prepared
             .as_ref()

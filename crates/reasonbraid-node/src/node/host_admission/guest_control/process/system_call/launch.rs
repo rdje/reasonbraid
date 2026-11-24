@@ -68,11 +68,15 @@ impl GuestSystemSourceCall<'_> {
             | GuestSystemSourceCallCustody::Dispatching(owner)
             | GuestSystemSourceCallCustody::Dispatched(owner)
             | GuestSystemSourceCallCustody::Granting(owner)
-            | GuestSystemSourceCallCustody::Granted(owner) => (owner, None),
+            | GuestSystemSourceCallCustody::Granted(owner)
+            | GuestSystemSourceCallCustody::CompletionReceived(owner) => (owner, None),
             GuestSystemSourceCallCustody::LaunchFailed { error, owner }
             | GuestSystemSourceCallCustody::ReadinessFailed { error, owner }
             | GuestSystemSourceCallCustody::DispatchFailed { error, owner }
-            | GuestSystemSourceCallCustody::GrantFailed { error, owner } => (owner, Some(error)),
+            | GuestSystemSourceCallCustody::GrantFailed { error, owner }
+            | GuestSystemSourceCallCustody::CompletionFailed { error, owner } => {
+                (owner, Some(error))
+            }
             other => {
                 self.custody = other;
                 return self.phase();
@@ -103,7 +107,9 @@ impl GuestSystemSourceCall<'_> {
             | GuestSystemSourceCallCustody::DispatchFailed { owner, .. } => owner.readiness(),
             GuestSystemSourceCallCustody::Granting(owner)
             | GuestSystemSourceCallCustody::Granted(owner)
-            | GuestSystemSourceCallCustody::GrantFailed { owner, .. } => owner.readiness(),
+            | GuestSystemSourceCallCustody::GrantFailed { owner, .. }
+            | GuestSystemSourceCallCustody::CompletionReceived(owner)
+            | GuestSystemSourceCallCustody::CompletionFailed { owner, .. } => owner.readiness(),
             GuestSystemSourceCallCustody::Stopped { owner, .. } => owner.readiness(),
             _ => None,
         }

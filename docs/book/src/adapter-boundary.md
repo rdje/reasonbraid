@@ -9753,7 +9753,8 @@ actual worker before any async work. `GuestSystemSourceCallPhase` is ordinary
 copyable DATA: `NotStarted`, `Reserving`, `InputReady`, `ReservationFailed`,
 `Preparing`, `Prepared`, `PreparationFailed`, `Launching`, `Running`,
 `LaunchFailed`, `Ready`, `ReadinessFailed`, `Dispatching`, `Dispatched`,
-`DispatchFailed`, `Granting`, `Granted`, `GrantFailed`, `Stopped`, `FinishFailed` and
+`DispatchFailed`, `Granting`, `Granted`, `GrantFailed`, `CompletionReceived`,
+`CompletionFailed`, `Stopped`, `FinishFailed` and
 synchronous `Transitioning`.
 It authenticates no original Call, reservation result, provider work or cleanup.
 
@@ -9807,7 +9808,7 @@ and closes control. Launch/readiness errors retain their actual source owner in
 `LaunchFailed`/`ReadinessFailed`.
 
 `finish()` aborts this source and directly joins its exact child, retaining any
-preceding launch/readiness/marker/grant error alongside `Stopped` or
+preceding launch/readiness/marker/grant/completion error alongside `Stopped` or
 `FinishFailed` custody. Publication flags remain available, including through
 finish errors; cleanup can follow partial or completed publication. It closes
 the original guest too. This is the abort
@@ -9907,9 +9908,10 @@ is still a later integration stage.
 Four actual Node/SQLite cases pass current-state inspection, canonical Task
 change, later call state and aggregate overrun refusal without changing facts or
 charges. A pure DATA bank passes exact system grant fields/framing and wrong
-family/type/labels/extents/extra-field/oversize refusals. Three selected Native
-cases pass direct source refusal without a marker, changed-Task refusal after a
-marker and directly witnessed canceled SQLite publication-gate wait. No grant
+family/type/labels/extents/extra-field/oversize refusals. Four selected Native
+cases pass direct source refusal without a marker, early completion refusal,
+changed-Task refusal after a marker and directly witnessed canceled SQLite
+publication-gate wait. No grant
 bytes are written in those Native cases; original source/guest joins, marker,
 Task/root/cut and full conservative holds remain. Positive provider publication,
 provider/TLS/usage and end-to-end results remain the explicitly authorized
@@ -9931,8 +9933,8 @@ cleanup, with no Dispatch/fact/event/terminal or provider operation. The affecte
 standalone compatibility bank passes all five cases under the same five-second
 startup cut and pinned inputs. An earlier attempt times out at initial Task
 readiness before reaching source launch. Its cause remains owned before affected
-qualification; a later pass does not attribute it. Completion/accounting and
-pump stages remain later.
+qualification; a later pass does not attribute it. Completion collection is
+implemented below; stopped accounting and continuing pump stages remain later.
 
 `SystemBrokerInputs.from_task_startup` requires the actual `SerialStartup` that
 received complete validated Task data. It claims preparation before parsing or
@@ -10293,8 +10295,8 @@ The source holder cannot be cloned and exposes no launch or grant method.
 Configuration lifetime is a snapshot, with no running work cut to renew.
 Actual original system Call/slot/pending-input association is available through
 the separate factory described earlier; its Task-bound request preparation is
-below. The original child path below supplies clock/Ready handoff; per-call
-Node/Dispatch/accounting remains later. Existing fixture configuration, inputs
+below. The original child path below supplies clock/Ready handoff; original
+Node marker/current grant checks are described earlier, and accounting remains later. Existing fixture configuration, inputs
 and producer selection stay separate; this configuration API converts none of them.
 
 Three focused Rust controls pass actual current source/work holding and strict
@@ -10435,8 +10437,76 @@ exact conservative hold remain, with no Dispatch/fact/event/terminal/refund.
 The fixture-owned key is explicitly synthetic; no real provider credential or
 operation is used. Focused strict Ready DATA and shared clock checks pass too.
 Original per-call marker and current grant/budget checks are described above.
-Completion/accounting integration, actual provider publication and full
-source/terminal qualification remain subsequent work.
+Completion collection is described next. Stopped accounting integration, actual
+provider publication and full source/terminal qualification remain subsequent work.
+
+### Collect completion from the retained system source
+
+The original system controller can collect its source's bounded metadata after
+its own successful grant:
+
+```rust,ignore
+// The actual source and its original successful grant remain inside call.
+let phase = call.receive_completion(); // only Granted performs the blocking read
+if phase == GuestSystemSourceCallPhase::CompletionReceived {
+    let data = call.completion().unwrap();
+    let independent_input = data.input_tokens(); // None stays unknown
+    let independent_output = data.output_tokens();
+}
+// Keep call through direct child cleanup and the subsequent accounting step.
+// Current finish() is abort: it closes the guest as well as the source.
+call.finish();
+```
+
+The same zero-argument `receive_completion()` exists on the actual source worker.
+It claims its attempt before checks or I/O, requires that source's full grant
+publication and actual committed marker, then reads only its held original
+control. It accepts no caller frame, completion, labels, descriptor or deadline.
+A single fresh wait of at most five seconds bounds metadata collection. This
+renews no provider, source, Task, context or root spending time.
+
+Before and after reading, the owner checks its actual retained worker/turn/slot,
+stored offer, original hold and policy, Task-bound request, fixed source/work,
+interpreter and guest source custody. These late metadata checks do not require
+an unexpired spending cut or open guest control; they cannot be used as launch,
+marker or grant predicates. They issue no fresh work. Existing live gates keep
+all their current admission/context/time checks.
+
+The shared strict completion1 parser requires exactly `completed`, the original
+scope and call, `calls: 1` and both independent input/output token fields. Each
+field must be explicit null or an integer from zero through2^63−1. Missing,
+duplicate, unknown or malformed fields, wrong binding/family, oversized frames,
+partial EOF and expired read waits refuse. System grant/Ready2 remain separate
+from this deliberately shared sanitized metadata1 family.
+
+`GuestSystemSourceCompletion` has no public constructor, clone or deserializer.
+Its count getters and private debug presentation expose no source, request,
+credential or response text. Unknown dimensions remain unknown: token metadata
+cannot supply request/response bytes, wall time, money or a root settlement.
+The source's original Python flow constructs counts from its bound completed
+response, exits protected Session/capsule cleanup, attempts reply and completion
+publication independently, then joins its actual parent watcher. Received counts
+alone therefore prove neither successful reply delivery nor the final child join.
+
+The controller stores `CompletionReceived` or `CompletionFailed` with the actual
+source and first read error. Wrong-stage/repeated controller calls preserve
+state without I/O. Directly repeating the source method refuses and closes both
+controls, retaining previously collected data. Source/stop/process-error and
+controller getters retain any actual completion and write-started/published
+observations. Abort finish directly joins the original source, preserving any
+prior completion error; it closes the guest and creates no known-source,
+source-consumed, usage/refund or next-call proof. Successful continuing retirement
+and stopped accounting remain the following integration slices.
+
+Three selected shared-parser controls pass strict binding/schema/counts,
+queued data after peer closure, framing and finite-read refusal. The four-case
+actual Native bank above additionally checks early source completion refusal,
+spent direct read, wrong-stage controller calls and absence of completion through
+joined cleanup, preserving the original Task/root/cut/hold/full local charge.
+Its verified key is synthetic, and it sends no grant bytes or provider request.
+These checks compile both affected Rust targets and exercise actual refusal
+custody; they do not qualify successful provider completion, late post-publication
+receipts, storage accounting, continuing guest work or the later full matrix.
 
 ### Protected system producer Session
 

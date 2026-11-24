@@ -68,6 +68,8 @@ impl<'worker> PreparedGuestSystemSource<'worker> {
             grant_attempted: false,
             grant_write_started: false,
             grant_published: false,
+            completion_attempted: false,
+            completion: None,
             wait_lost: false,
             close_error: None,
             ready_cut,

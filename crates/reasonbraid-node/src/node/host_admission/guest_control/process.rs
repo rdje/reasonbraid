@@ -32,8 +32,8 @@ use call_state::{GuestCallState, SerialCallStates};
 pub(in crate::node::host_admission) use input::SourceFixtureBinding;
 pub use system_input::{
     GuestSystemProducerInput, GuestSystemProducerInputError, GuestSystemProducerReserveError,
-    GuestSystemSourceProcessError, GuestSystemSourceReady, GuestSystemSourceWorker,
-    PreparedGuestSystemSource, StoppedGuestSystemSource,
+    GuestSystemSourceCompletion, GuestSystemSourceProcessError, GuestSystemSourceReady,
+    GuestSystemSourceWorker, PreparedGuestSystemSource, StoppedGuestSystemSource,
 };
 mod publish;
 mod receive;

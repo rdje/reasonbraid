@@ -8,7 +8,7 @@ use reasonbraid_node::{
 #[tokio::test]
 #[ignore = "actual system source/Ready/marker and canceled fresh grant gate; pinned Task inputs/synthetic key, no provider grant bytes"]
 async fn bound_native_system_grant_refuses_stale_or_canceled_original_without_publication() {
-    for case in ["raw-early", "edited-task", "cancel-wait"] {
+    for case in ["raw-early", "raw-completion", "edited-task", "cancel-wait"] {
         let stub = StubControlPlane::start().await;
         let task_input::TaskFixture {
             fixture,
@@ -72,19 +72,32 @@ async fn bound_native_system_grant_refuses_stale_or_canceled_original_without_pu
         );
         assert_eq!(call.receive_ready(), GuestSystemSourceCallPhase::Ready);
         let call_id = call.readiness().unwrap().call_id().to_owned();
+        assert!(call.completion().is_none());
+        assert_eq!(call.receive_completion(), GuestSystemSourceCallPhase::Ready);
         assert_eq!(
             call.grant_checked().await,
             GuestSystemSourceCallPhase::Ready
         );
         assert!(!call.grant_write_started());
         assert!(!call.grant_published());
-        let (stopped, prior) = if case == "raw-early" {
+        let (stopped, prior) = if matches!(case, "raw-early" | "raw-completion") {
             let GuestSystemSourceCallCustody::Ready(mut owner) = call.into_custody() else {
                 panic!("actual ready source required")
             };
             assert!(!owner.grant_attempted());
-            let error = owner.grant_checked().await.unwrap_err();
-            assert!(owner.grant_attempted());
+            assert!(!owner.completion_attempted());
+            let error = if case == "raw-completion" {
+                let error = owner.receive_completion().unwrap_err();
+                assert!(owner.completion_attempted());
+                assert!(owner.receive_completion().is_err());
+                assert!(!owner.grant_attempted());
+                error
+            } else {
+                let error = owner.grant_checked().await.unwrap_err();
+                assert!(owner.grant_attempted());
+                error
+            };
+            assert!(owner.completion().is_none());
             assert!(!owner.grant_write_started());
             assert!(!owner.grant_published());
             assert!(owner.dispatch_fact().is_none());
@@ -95,6 +108,11 @@ async fn bound_native_system_grant_refuses_stale_or_canceled_original_without_pu
                 GuestSystemSourceCallPhase::Dispatched
             );
             let original_fact = call.dispatch_fact().unwrap().clone();
+            assert_eq!(
+                call.receive_completion(),
+                GuestSystemSourceCallPhase::Dispatched
+            );
+            assert!(call.completion().is_none());
             let unpolled = call.grant_checked();
             drop(unpolled);
             assert_eq!(call.phase(), GuestSystemSourceCallPhase::Dispatched);
@@ -165,6 +183,7 @@ async fn bound_native_system_grant_refuses_stale_or_canceled_original_without_pu
             };
             (*owner, prior)
         };
+        assert!(stopped.completion().is_none());
         assert!(stopped.was_started());
         assert!(stopped.exit_status().unwrap().success());
         assert!(!stopped.grant_write_started());
@@ -172,7 +191,9 @@ async fn bound_native_system_grant_refuses_stale_or_canceled_original_without_pu
         assert_eq!(stopped.hold().call_id, call_id);
         assert!(stopped.readiness().is_some());
         match case {
-            "raw-early" => assert_eq!(prior.unwrap().kind(), std::io::ErrorKind::InvalidData),
+            "raw-early" | "raw-completion" => {
+                assert_eq!(prior.unwrap().kind(), std::io::ErrorKind::InvalidData)
+            }
             "edited-task" => assert!(prior
                 .unwrap()
                 .to_string()
@@ -182,7 +203,7 @@ async fn bound_native_system_grant_refuses_stale_or_canceled_original_without_pu
         let input = stopped.into_input();
         assert!(std::ptr::eq(input.offer(), offer));
         assert_eq!(input.hold().maximum, maximum);
-        if case == "raw-early" {
+        if matches!(case, "raw-early" | "raw-completion") {
             let pending = input.into_pending().unwrap();
             assert!(std::ptr::eq(pending.turn(), worker.turn()));
             drop(pending);
@@ -211,7 +232,10 @@ async fn bound_native_system_grant_refuses_stale_or_canceled_original_without_pu
             maximum
         );
         let facts = node.journal().host_call_facts(&call_id).await.unwrap();
-        assert_eq!(facts.len(), usize::from(case != "raw-early"));
+        assert_eq!(
+            facts.len(),
+            usize::from(!matches!(case, "raw-early" | "raw-completion"))
+        );
         assert!(facts
             .iter()
             .all(|f| matches!(f.event, HostCallEvent::Dispatch)));

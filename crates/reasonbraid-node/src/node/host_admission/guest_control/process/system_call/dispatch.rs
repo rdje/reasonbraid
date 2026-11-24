@@ -44,7 +44,9 @@ impl GuestSystemSourceCall<'_> {
             | GuestSystemSourceCallCustody::DispatchFailed { owner, .. }
             | GuestSystemSourceCallCustody::Granting(owner)
             | GuestSystemSourceCallCustody::Granted(owner)
-            | GuestSystemSourceCallCustody::GrantFailed { owner, .. } => owner.dispatch_fact(),
+            | GuestSystemSourceCallCustody::GrantFailed { owner, .. }
+            | GuestSystemSourceCallCustody::CompletionReceived(owner)
+            | GuestSystemSourceCallCustody::CompletionFailed { owner, .. } => owner.dispatch_fact(),
             GuestSystemSourceCallCustody::Stopped { owner, .. } => owner.dispatch_fact(),
             _ => None,
         }

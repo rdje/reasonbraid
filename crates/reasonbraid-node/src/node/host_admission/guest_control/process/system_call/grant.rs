@@ -36,7 +36,11 @@ impl GuestSystemSourceCall<'_> {
         match &self.custody {
             GuestSystemSourceCallCustody::Granting(owner)
             | GuestSystemSourceCallCustody::Granted(owner)
-            | GuestSystemSourceCallCustody::GrantFailed { owner, .. } => owner.grant_published(),
+            | GuestSystemSourceCallCustody::GrantFailed { owner, .. }
+            | GuestSystemSourceCallCustody::CompletionReceived(owner)
+            | GuestSystemSourceCallCustody::CompletionFailed { owner, .. } => {
+                owner.grant_published()
+            }
             GuestSystemSourceCallCustody::Stopped { owner, .. } => owner.grant_published(),
             GuestSystemSourceCallCustody::FinishFailed { error, .. } => error.grant_published(),
             _ => false,
@@ -46,7 +50,9 @@ impl GuestSystemSourceCall<'_> {
         match &self.custody {
             GuestSystemSourceCallCustody::Granting(owner)
             | GuestSystemSourceCallCustody::Granted(owner)
-            | GuestSystemSourceCallCustody::GrantFailed { owner, .. } => {
+            | GuestSystemSourceCallCustody::GrantFailed { owner, .. }
+            | GuestSystemSourceCallCustody::CompletionReceived(owner)
+            | GuestSystemSourceCallCustody::CompletionFailed { owner, .. } => {
                 owner.grant_write_started()
             }
             GuestSystemSourceCallCustody::Stopped { owner, .. } => owner.grant_write_started(),

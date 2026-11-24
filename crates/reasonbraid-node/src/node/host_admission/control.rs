@@ -15,6 +15,7 @@ pub const HOST_CONTROL_FRAME_BYTES: usize = 4096;
 mod transport;
 pub(in crate::node::host_admission) use transport::{ControlChannel, ControlIo};
 mod completion;
+pub(in crate::node::host_admission) use completion::read_completion;
 pub use completion::HostFixtureCompletion;
 mod custody;
 #[cfg(target_os = "macos")]

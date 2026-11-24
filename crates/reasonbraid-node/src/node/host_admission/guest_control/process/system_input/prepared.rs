@@ -5,8 +5,8 @@ use crate::node::host_admission::control::{HostSystemSourceConfig, WorkerFiles};
 mod child;
 mod frame;
 pub use child::{
-    GuestSystemSourceProcessError, GuestSystemSourceReady, GuestSystemSourceWorker,
-    StoppedGuestSystemSource,
+    GuestSystemSourceCompletion, GuestSystemSourceProcessError, GuestSystemSourceReady,
+    GuestSystemSourceWorker, StoppedGuestSystemSource,
 };
 
 struct PreparationAttempt<'worker> {

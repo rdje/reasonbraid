@@ -62,7 +62,7 @@ fn count(value: Value) -> io::Result<Option<u64>> {
     }
 }
 
-pub(super) fn read_completion(
+pub(in crate::node::host_admission) fn read_completion(
     stream: &impl ControlIo,
     scope_id: &str,
     call_id: &str,

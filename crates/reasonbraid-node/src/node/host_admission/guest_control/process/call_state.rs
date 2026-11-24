@@ -8,6 +8,7 @@ pub(super) struct GuestCallState {
     pub(super) sequence: u64,
     pub(super) receive_attempted: AtomicBool,
     pub(super) offer: OnceLock<GuestCallOffer>,
+    pub(super) system_offer: OnceLock<GuestSystemCallOffer>,
     pub(super) producer_attempted: AtomicBool,
     pub(super) notice_attempted: AtomicBool,
     pub(super) notice: OnceLock<GuestCallNoticeKind>,
@@ -24,6 +25,7 @@ impl GuestCallState {
             sequence,
             receive_attempted: AtomicBool::new(false),
             offer: OnceLock::new(),
+            system_offer: OnceLock::new(),
             producer_attempted: AtomicBool::new(false),
             notice_attempted: AtomicBool::new(false),
             notice: OnceLock::new(),
@@ -75,6 +77,7 @@ impl SerialCallStates {
                     && !state.notice_attempted.load(Ordering::SeqCst)
                     && !state.source_consumed_attempted.load(Ordering::SeqCst)
                     && state.offer.get().is_none()
+                    && state.system_offer.get().is_none()
                     && state.notice.get().is_none()
             }))
     }
@@ -87,7 +90,9 @@ impl SerialCallStates {
             return Err(refused());
         }
         let current = self.slots.get(next);
-        if current.is_some_and(|state| state.offer.get().is_some()) {
+        if current
+            .is_some_and(|state| state.offer.get().is_some() || state.system_offer.get().is_some())
+        {
             return Err(refused());
         }
         Ok((current, next as u64))
@@ -99,6 +104,13 @@ impl SerialCallStates {
 
     pub(super) fn last_offer(&self) -> Option<&GuestCallOffer> {
         self.slots.iter().rev().find_map(|state| state.offer.get())
+    }
+
+    pub(super) fn last_system_offer(&self) -> Option<&GuestSystemCallOffer> {
+        self.slots
+            .iter()
+            .rev()
+            .find_map(|state| state.system_offer.get())
     }
 
     pub(super) fn last_notice(&self) -> Option<GuestCallNoticeKind> {

@@ -9608,8 +9608,9 @@ Duplicate, unknown or missing fields, wrong types/families, selector/authority
 fields and excess bounds refuse. Existing fixture public protocol2 and internal
 serial3 acceptance remain unchanged. System and fixture serial Calls deliberately
 share wire3 labels; neither those bytes nor this DATA parser authenticate source
-origin. Actual original system mode/channel/slot receipt and pending-call custody
-remain subsequent integration before producer or Node spending boundaries.
+origin. The original system receipt below binds a proposal to its real worker
+and slot; pending-call custody remains later, before producer or Node spending
+boundaries.
 
 Three focused Rust controls pass the current isolated Python serial frame,
 strict family/field/type/extent/label/digest/host and fixed-schema bounds,
@@ -9617,6 +9618,53 @@ matching-label identifier/sequence edge cases and unchanged fixture2/serial3
 acceptance. The Python peer explicitly retains the canonical private empty
 bytecode lookup under `-I`. These are DATA checks, with no original worker
 receipt, Task/request/source binding, Node reservation or provider operation.
+
+The original system worker has a separate serial receipt API:
+
+```rust,ignore
+worker.receive_ready()?;
+worker.grant_execution().await?;
+match worker.receive_system_serial_event()? {
+    GuestSystemSerialEvent::Call(proposal) => {
+        // Retained original slot proposal; pending input/Node hold is still required.
+        let request_bytes = proposal.request_bytes();
+    }
+    GuestSystemSerialEvent::ExecutionObserved(observation) => {
+        // Complete Task answer, if received, remains worker.received_task_answer().
+        // Lifecycle DATA is not a goal, provider usage or root-settlement proof.
+    }
+}
+worker.cancel_guest(); // this inspection example stops before pending/provider work
+let stopped = worker.finish()?;
+```
+
+This zero-argument method requires the actual system mode, original Ready5,
+execution publication, held child and live original source/context/work cut.
+It takes the expected scope, ordinal and maximum from the actual worker and its
+original serial slot. The private physical reader is shared with fixture serial
+receipt, while their mode, policy, event type and stored offer remain separate.
+The fixture API remains `receive_serial_event()`; it does not opt into system
+work. Public event labels alone prove no original receipt or spending authority.
+
+One original reader lock and a pre-I/O once claim cover bounded Call reads and
+the complete Task-answer/final-observation sequence. Source/context/time checks
+surround I/O. Final sequence must equal the original guarded source-consumed
+count. A stored unresolved system offer prevents another read and does not
+advance that counter. Failure, repeat or concurrent receipt closes original
+control while retaining actual Task/child/slot custody for cleanup.
+
+`worker.received_system_call()` and `stopped.system_call()` expose retained system
+labels after expiry or direct cleanup. The original slots never replace old
+offers, and equal copied labels cannot become original pool membership. These
+views create no pending call, source completion, reservation, Dispatch or refund.
+
+A focused physical-slot control and selected native bank pass actual system and
+fixture Task/VM first-Call receipt, staged request extent/digest, original Task
+file bytes, unresolved-call repeat refusal, ungranted system refusal and joined
+cleanup. Original scope/deadline/full parent charge remain, with held calls0 and
+no event or terminal. The synthetic key is removed before launch; no source-producer
+child or provider Dispatch runs. Successful final system answers, pending input and the
+provider/accounting lifecycle remain later integration and qualification.
 
 `SystemBrokerInputs.from_task_startup` requires the actual `SerialStartup` that
 received complete validated Task data. It claims preparation before parsing or

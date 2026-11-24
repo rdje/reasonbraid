@@ -11,7 +11,8 @@ use std::time::{Duration, Instant};
 use super::clock::GuestControlClock;
 use super::{
     GuestCallNoticeKind, GuestCallOffer, GuestControlReady, GuestExecutionObservation,
-    HostGuestCallPolicy, HostGuestConfig, HostGuestSystemCallPolicy, PreparedHostGuest,
+    GuestSystemCallOffer, HostGuestCallPolicy, HostGuestConfig, HostGuestSystemCallPolicy,
+    PreparedHostGuest,
 };
 use crate::node::host_admission::control::{
     spawn_command, write_until, ControlChannel, ControlIo, GuestWork, GUEST_BROKER_SCRIPT,
@@ -27,7 +28,7 @@ pub(in crate::node::host_admission) use input::SourceFixtureBinding;
 mod publish;
 mod receive;
 mod serial_receive;
-pub use serial_receive::GuestSerialEvent;
+pub use serial_receive::{GuestSerialEvent, GuestSystemSerialEvent};
 mod source_bridge;
 pub use input::{
     GuestProducerInput, GuestProducerInputError, GuestProducerReserveError, GuestSourceLaunchError,
@@ -99,6 +100,13 @@ impl GuestLaunch {
             | Self::SourceBroker { policy, .. }
             | Self::SerialBroker { policy, .. } => Some(policy),
             Self::Preparation | Self::SystemTaskBroker { .. } => None,
+        }
+    }
+
+    fn system_policy(&self) -> Option<&HostGuestSystemCallPolicy> {
+        match self {
+            Self::SystemTaskBroker { policy } => Some(policy),
+            _ => None,
         }
     }
 
@@ -212,6 +220,10 @@ impl StoppedHostGuest {
     }
     pub fn broker_call(&self) -> Option<&GuestCallOffer> {
         self.owner.received_broker_call()
+    }
+    /// Original system proposal DATA retained after direct cleanup; no call hold.
+    pub fn system_call(&self) -> Option<&GuestSystemCallOffer> {
+        self.owner.received_system_call()
     }
     pub fn broker_notice(&self) -> Option<GuestCallNoticeKind> {
         self.owner.published_broker_notice()

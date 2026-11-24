@@ -11,6 +11,26 @@ pub enum GuestSerialEvent<'worker> {
     ExecutionObserved(&'worker GuestExecutionObservation),
 }
 
+/// Original system-worker proposal or final lifecycle DATA. Neither variant is
+/// an original pending call, source completion, provider grant or goal outcome.
+#[derive(Debug)]
+pub enum GuestSystemSerialEvent<'worker> {
+    Call(&'worker GuestSystemCallOffer),
+    ExecutionObserved(&'worker GuestExecutionObservation),
+}
+
+#[derive(Clone, Copy)]
+enum SerialReceiveFamily {
+    Fixture,
+    System,
+}
+
+enum ReceivedSerialEvent<'worker> {
+    FixtureCall(&'worker GuestCallOffer),
+    SystemCall(&'worker GuestSystemCallOffer),
+    ExecutionObserved(&'worker GuestExecutionObservation),
+}
+
 impl HostGuestWorker {
     /// Receive the next proposal or final observation on the original channel.
     /// Finish the prior actual source/controller transition before another read.
@@ -19,8 +39,52 @@ impl HostGuestWorker {
     /// Blocking receipt belongs on the original owning turn thread. Any failed
     /// or concurrent attempt cancels control and retains original custody.
     pub fn receive_serial_event(&self) -> io::Result<GuestSerialEvent<'_>> {
+        match self.receive_selected_serial_event(SerialReceiveFamily::Fixture)? {
+            ReceivedSerialEvent::FixtureCall(offer) => Ok(GuestSerialEvent::Call(offer)),
+            ReceivedSerialEvent::ExecutionObserved(observation) => {
+                Ok(GuestSerialEvent::ExecutionObserved(observation))
+            }
+            ReceivedSerialEvent::SystemCall(_) => {
+                self.close_channel();
+                Err(refused())
+            }
+        }
+    }
+
+    /// Consume the actual system Task's next Call or final Task/lifecycle DATA.
+    /// Expected scope/ordinal/policy come only from this original owner/slot.
+    /// Requires original Ready5/execution publication and retained source/cut;
+    /// accepts no copied labels, FD, body or deadline. A received proposal does
+    /// not advance the slot or create Node reservation/Dispatch permission.
+    pub fn receive_system_serial_event(&self) -> io::Result<GuestSystemSerialEvent<'_>> {
+        match self.receive_selected_serial_event(SerialReceiveFamily::System)? {
+            ReceivedSerialEvent::SystemCall(offer) => Ok(GuestSystemSerialEvent::Call(offer)),
+            ReceivedSerialEvent::ExecutionObserved(observation) => {
+                Ok(GuestSystemSerialEvent::ExecutionObserved(observation))
+            }
+            ReceivedSerialEvent::FixtureCall(_) => {
+                self.close_channel();
+                Err(refused())
+            }
+        }
+    }
+
+    fn receive_selected_serial_event(
+        &self,
+        family: SerialReceiveFamily,
+    ) -> io::Result<ReceivedSerialEvent<'_>> {
         let result = (|| {
-            if !matches!(&self.mode, GuestLaunch::SerialBroker { .. })
+            let selected = matches!(
+                (family, &self.mode),
+                (
+                    SerialReceiveFamily::Fixture,
+                    GuestLaunch::SerialBroker { .. }
+                ) | (
+                    SerialReceiveFamily::System,
+                    GuestLaunch::SystemTaskBroker { .. }
+                )
+            );
+            if !selected
                 || self.ready.get().is_none()
                 || !self.execution_grant_published()
                 || self.child.is_none()
@@ -45,16 +109,35 @@ impl HostGuestWorker {
             self.check_call_sources()?;
             let scope = &self.turn().scope().scope_id;
             if let Some(state) = state {
-                let policy = self.mode.broker_policy().ok_or_else(refused)?;
-                if let Ok(offer) = policy.parse_serial_call_offer(scope, state.sequence, &data) {
-                    self.check_call_sources()?;
-                    state.offer.set(offer).map_err(|_| refused())?;
-                    return Ok(GuestSerialEvent::Call(
-                        state
-                            .offer
-                            .get()
-                            .expect("original serial offer stored once"),
-                    ));
+                match family {
+                    SerialReceiveFamily::Fixture => {
+                        let policy = self.mode.broker_policy().ok_or_else(refused)?;
+                        if let Ok(offer) =
+                            policy.parse_serial_call_offer(scope, state.sequence, &data)
+                        {
+                            self.check_call_sources()?;
+                            state.offer.set(offer).map_err(|_| refused())?;
+                            return Ok(ReceivedSerialEvent::FixtureCall(
+                                state
+                                    .offer
+                                    .get()
+                                    .expect("original serial offer stored once"),
+                            ));
+                        }
+                    }
+                    SerialReceiveFamily::System => {
+                        let policy = self.mode.system_policy().ok_or_else(refused)?;
+                        if let Ok(offer) = policy.parse_call_offer(scope, state.sequence, &data) {
+                            self.check_call_sources()?;
+                            state.system_offer.set(offer).map_err(|_| refused())?;
+                            return Ok(ReceivedSerialEvent::SystemCall(
+                                state
+                                    .system_offer
+                                    .get()
+                                    .expect("original system offer stored once"),
+                            ));
+                        }
+                    }
                 }
             }
             if !final_only && self.observation_attempted.swap(true, Ordering::SeqCst) {
@@ -83,7 +166,7 @@ impl HostGuestWorker {
                 self.task_answer.set(answer).map_err(|_| refused())?;
             }
             self.observation.set(observed).map_err(|_| refused())?;
-            Ok(GuestSerialEvent::ExecutionObserved(
+            Ok(ReceivedSerialEvent::ExecutionObserved(
                 self.observation
                     .get()
                     .expect("original serial observation stored once"),
@@ -93,6 +176,17 @@ impl HostGuestWorker {
             self.close_channel();
         }
         result
+    }
+
+    /// Latest received system labels remain inspectable after expiry/cleanup.
+    /// This is no new receipt, call hold, source/cleanup fact or spending permit.
+    pub fn received_system_call(&self) -> Option<&GuestSystemCallOffer> {
+        if !matches!(&self.mode, GuestLaunch::SystemTaskBroker { .. }) {
+            return None;
+        }
+        self.serial_calls
+            .as_ref()
+            .and_then(SerialCallStates::last_system_offer)
     }
 
     /// Complete opaque data received under this original task's final-read

@@ -3,6 +3,61 @@ use crate::HostBudgetLimits;
 use reasonbraid_core::BudgetDimensions;
 
 #[test]
+fn system_receipt_slots_keep_typed_data_unresolved_and_original_membership() {
+    // Original resource/data storage only: no Node root, installed child,
+    // channel receipt, source completion or admission capability is fabricated.
+    let channels = SerialChannels::create(Some(2)).unwrap();
+    let calls = SerialCallStates::from_channels(&channels).unwrap();
+    assert!(calls.untouched().unwrap());
+    let state = calls.current().unwrap();
+    let policy = HostGuestSystemCallPolicy::new(
+        "target/private/provider.json",
+        HostBudgetLimits::new(
+            BudgetDimensions {
+                calls: Some(1),
+                input_tokens: Some(20),
+                output_tokens: Some(20),
+                wall_clock_seconds: Some(3),
+            },
+            128,
+            128,
+        )
+        .unwrap(),
+        1000,
+    )
+    .unwrap();
+    let offer = policy
+        .parse_call_offer(
+            "original-scope",
+            1,
+            &serde_json::to_vec(&serde_json::json!({"protocol":3,"kind":"guest_call",
+            "scope_id":"original-scope","sequence":1,"work":"target/private/system-call",
+            "request_bytes":64,"output_tokens":16,"request_sha256":"a".repeat(64)}))
+            .unwrap(),
+        )
+        .unwrap();
+    state.system_offer.set(offer).unwrap();
+    let stored = state.system_offer.get().unwrap();
+    assert!(!calls.untouched().unwrap());
+    assert!(
+        calls.receive_position().is_err(),
+        "unresolved system source forbids another read"
+    );
+    assert!(calls.last_offer().is_none());
+    assert!(std::ptr::eq(calls.last_system_offer().unwrap(), stored));
+    assert!(std::ptr::eq(calls.current().unwrap(), state));
+    assert!(state.system_offer.set(stored.clone()).is_err());
+    let foreign = GuestCallState::first();
+    foreign.system_offer.set(stored.clone()).unwrap();
+    assert!(
+        !calls.owns(&foreign),
+        "copied labels cannot become original membership"
+    );
+    assert!(calls.owns(state));
+    channels.check_sources().unwrap();
+}
+
+#[test]
 fn serial_call_contexts_keep_frozen_offers_and_original_pool_membership() {
     // Resource/data composition only: no actual Node root, installed child,
     // receiver adoption, source completion, admission or spending capability.

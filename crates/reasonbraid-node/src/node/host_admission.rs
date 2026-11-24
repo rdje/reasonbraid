@@ -48,7 +48,7 @@ pub use guest_control::{
     GuestExecutionObservation, GuestProducerInput, GuestProducerInputError,
     GuestProducerReserveError, GuestSerialEvent, GuestSerialSourceError, GuestSerialSourceParts,
     GuestSerialSourcePhase, GuestSerialSourceRun, GuestSourceCall, GuestSourceCallCustody,
-    GuestSourceCallPhase, GuestSourceLaunchError, GuestSystemCallOffer,
+    GuestSourceCallPhase, GuestSourceLaunchError, GuestSystemCallOffer, GuestSystemSerialEvent,
     GuestTaskControlCreateError, GuestTurnControl, GuestTurnUncertainty, GuestWorkerPrepareError,
     GuestWorkerSources, HostGuestCallPolicy, HostGuestConfig, HostGuestPreparationConfig,
     HostGuestProcessError, HostGuestSystemCallPolicy, HostGuestWorker, PreparedGuestSourceFixture,

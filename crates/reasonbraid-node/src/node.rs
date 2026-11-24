@@ -158,6 +158,7 @@ pub use host_admission::{
     GuestSerialSourcePhase, GuestSerialSourceRun, GuestSourceCall, GuestSourceCallCustody,
     GuestSourceCallPhase, GuestSourceLaunchError, GuestSystemCallOffer, GuestSystemProducerInput,
     GuestSystemProducerInputError, GuestSystemProducerReserveError, GuestSystemSerialEvent,
+    GuestSystemSourceCall, GuestSystemSourceCallCustody, GuestSystemSourceCallPhase,
     GuestSystemSourceProcessError, GuestSystemSourceReady, GuestSystemSourceWorker,
     GuestTaskControlCreateError, GuestTurnControl, GuestTurnUncertainty, GuestWorkerPrepareError,
     GuestWorkerSources, HostGuestCallPolicy, HostGuestConfig, HostGuestPreparationConfig,

@@ -29653,12 +29653,60 @@ silently promoted.
                     Acceptance: focused actual original grant/cut/revocation/
                       once/retention controls; producer2 stays separately owned.
               - ID: `PEER-COLLAB.4.3.4.2.4.3.4`
-                Status: `pending`
+                Status: `active`
                 Goal: original Node system call control/producer dispatch and
                   completion under fresh admission, both budgets/current cuts,
                   Task-bound request and unknown/report/accounting/cleanup joins.
                 Acceptance: focused actual original Node/source contracts and
                   affected fixture compatibility; broad verification remains6.
+                Children: retained original system call/reservation owner1;
+                  retained preparation/launch/readiness through async waits2;
+                  fresh Node Dispatch and exact system grant/custody3;
+                  original completion/unknown/facts/both-budget cleanup4;
+                  guarded known-source retirement/serial Node pump5. Commit
+                  each coherent unit before the next. Current source finish is
+                  an abort path closing guest control; successful retirement5
+                  must preserve the live original guest for guarded continuation.
+                - ID: `PEER-COLLAB.4.3.4.2.4.3.4.1`
+                  Status: `done` — R1594 original retained system reservation controller; focused Native controls pass
+                  Owner: REASONBRAID-REPAIR-1594 after cleanc0b42a5f/R1593 normal27 gates0/304s/wrapper384.849819s/full log/native0/brief0/untracked/exact empty.
+                  Goal: actual system call controller before async reservation,
+                    retained original worker/input/error custody on success,
+                    refusal and canceled await, with no caller phase/labels
+                    or retry/reset/extra hold from repeated control operations.
+                  Acceptance: focused actual original Call/Node reservation,
+                    premature refusal and canceled actual journal wait; exact
+                    root/cut/full parent/cleanup and conservative unknown hold.
+                - ID: `PEER-COLLAB.4.3.4.2.4.3.4.2`
+                  Status: `pending`
+                  Goal: retain actual input/preparation/child on the same system
+                    controller outside awaited Task preparation/launch checks,
+                    original once/cut/Ready and explicit error/cleanup recovery.
+                  Acceptance: focused actual original state/owner retention and
+                    canceled gate, no dropped child or provider permission.
+                - ID: `PEER-COLLAB.4.3.4.2.4.3.4.3`
+                  Status: `pending`
+                  Goal: actual original system marker custody across await,
+                    fresh Node/Task/source/current root and call budgets before
+                    exact source-bound system grant; retain uncertainty and
+                    no reconstructed Pending/Dispatch/unused authority.
+                  Acceptance: focused actual Ready/source/admission/once/cut/
+                    cancellation/refusal/fresh marker and held original owners.
+                - ID: `PEER-COLLAB.4.3.4.2.4.3.4.4`
+                  Status: `pending`
+                  Goal: original closed completion/unknown/error observations,
+                    retained joined source/body/Task/call identity and durable
+                    current call accounting without false refund/root release.
+                  Acceptance: focused completion/fact/both-budget/current-cut
+                    and cancellation/unknown cleanup through original owners.
+                - ID: `PEER-COLLAB.4.3.4.2.4.3.4.5`
+                  Status: `pending`
+                  Goal: guarded actual known source retirement and serial
+                    source-consumed publication/advancement, original Node pump,
+                    Task answer/report/root lifecycle and retained unknowns.
+                  Acceptance: actual same source/controller/fact and original
+                    slot proof, no copied labels/count/phase permit, finite
+                    root/call budgets/cut and original cleanup/terminal gates.
             - ID: `PEER-COLLAB.4.3.4.2.4.4`
               Status: `pending`
               Goal: explicit SDK/Worker/CLI settings3/4 selection with actual
@@ -49133,7 +49181,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4.2.4.3.4` | `pending` | Original system per-call Node/source pump/fresh Dispatch/both-budget accounting after R1593 normal COMMIT/full result/brief0/clean. P3 prose5 deferred. |
+| 1 | `PEER-COLLAB.4.3.4.2.4.3.4.2` | `pending` | Retained original system preparation/launch/Ready after R1594 normal COMMIT/full result/brief0/clean; Dispatch/accounting/pump follow3–5. P3 prose5 deferred. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -91792,4 +91840,24 @@ Then switch only HeldBytes to this owner, retain existing check/rewind/close/pub
 - [x] **NO REGRESSION / FOCUSED CHECK** — python3 -B scripts/project_env.py cargo test -p reasonbraid-node --lib -j1 system_source_ready_data -- --nocapture --test-threads=1 has exit code 0: ready-2 completed2026-11-24T07:42:33Z/full log/native0 consumed,1passed/0failed/416filtered,0.00s tests/31.08s build. Pure DATA checks fixture/unknown/duplicate/type/label/extent refusal; it creates no original child/capability. python3 -B scripts/project_env.py cargo test -p reasonbraid-node --lib -j1 original_source_clock_requires_exact_preface_before_the_existing_cut -- --nocapture --test-threads=1 has exit code 0: clock-3 completed2026-11-24T07:42:37Z/full log/native0 consumed,1passed/0failed/416filtered,0.83s tests/0.39s build. Directly affected original clock body is unchanged. cargo fmt --all exits0/no code edits after checks. Scoped staged review exits0: guest610→613 adds prepared/child.rs, child/ready.rs and native system_child.rs; twelve original Rust export/module/preparation/frame/clock paths change, remove0. Both mailbox maps/namespaces110/1038372,53/395849, all Python/native ABI/loader/images/caps and instruments stay exact; guest markerR1593 only.
 - [x] **LOCKSTEP** — adapter-boundary documents actual original system launch/Ready/explicit source finish before guest finish, fresh Task/causal clock/cut, protected key/runtime preparation versus later provider work, separate fixture families, late DATA and error/direct cleanup limits. Correct affected system-library paragraphs to distinguish implemented original Rust source readiness from still pending shipped Worker/SDK/CLI/per-call Dispatch/accounting and successful reply qualification. Close parent2 at focused implementation. Full pending per-call Node4 is next only after normal COMMIT/full result/brief0/untracked/exact empty; no dirty pivot. Broad source/terminal/SQL-cancellation/wait-fault verification6 and old peers6.1 remain deferred; no maintenance pivot, unsolicited contact or other repository writes.
 - Limits: Focused original source readiness/cleanup implementation passing, not fresh provider Dispatch/current both-budget/accounting, provider/system-TLS/model completion/usage/unused/refund/goal/source-consumed/next-call, final successful system Task answer, shipped SDK/Worker/CLI/LAN/fullCI/publication or historical-cause qualification. Actual Ready can query public runtimes/read the fixture synthetic key; it is no unused-work or billing proof. Native/Ready/clock guards70/35/5 samples, minima9478062080B/8532492288B/10754981888B available, peaks63.220278%/66.889572%/58.265177% used/pressure1/no stop; initial samples all above8GiB, one heavy job at a time/all results consumed/no quiet window reserved. Per-call Node4/operator-provider4.3.4.4/5 and deferred verification6 remain separate.
+- Documentation: current
+
+## Work preparation — PEER-COLLAB.4.3.4.2.4.3.4.1
+
+- R1594 starts after actual R1593 commitc0b42a5f81aac03e24de32e2c6232f79701f11ed, normal27 gates0/304s/wrapper384.849819s/full log/native0 consumed, instrument123s/project110s, brief0/untracked/exact empty. All work ours/no job/no reserved quiet window/full PNT/normal commit per leaf.
+- Read original system source/input/reserve/Ready/cleanup and actual fixture attempt/reserve/grant/launch/custody plus journal Task/start/dispatch/hold gates and book retained-call section; ROADMAP11 remains current. Split per-call Node4 before code into retained reservation1, preparation/launch2, Dispatch3, completion/accounting4, known retirement/serial pump5. Current system finish aborts the guest; later successful retirement needs its own guarded continuation rather than reusing abort cleanup.
+- Add separate GuestSystemSourceCall/Phase/Custody from actual HostGuestWorker before await. Install Reserving before invoking the original zero-argument system factory; success retains actual Input, failure exact error/root, canceled future retains Reserving/worker and unknown journal state while original factory attempt drop closes control. Repeat only reports state, never calls factory again. Private constructor/no Clone/serde/from-phase and actual ownership recovery preserve fixture boundaries. No new source child/Dispatch/provider/fact/accounting work in this prerequisite; following2–5 own those behaviors.
+- Focus one actual Native original system Call reservation/premature/canceled locked-journal wait and repeated state/recovery/full-parent/cut/cleanup control; the blocked future must be witnessed as Pending before cancellation, not inferred from elapsed time. No fake original Node/offer/call/hold. Fresh8GiB/one worker/native RAM guard; broad verification6 stays deferred.
+
+## Change record — PEER-COLLAB.4.3.4.2.4.3.4.1
+
+- Change record: 2026-11-24 | REASONBRAID-REPAIR-1594 | Retain the original system call controller outside its awaited reservation
+- Behavior: Add HostGuestWorker.prepare_system_source_call and separate GuestSystemSourceCall/Phase/Custody. Inert original worker loan precedes async work; no Clone/serde or caller phase/custody/labels/max/FD/fixture constructor. Actual reserve stores Reserving before invoking the original zero-argument system factory. Success retains actual input, failure actual error/root, canceled future retains original worker/Reserving outside it with conservative journal uncertainty. Repeats only report state/no new factory/I/O/hold; public phase DATA grants no authority. into_custody transfers actual input/error/root loans only.
+- [x] **REPRODUCE / FEATURE PREREQUISITE** — env REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-composite/5aff2e1dd7604c499dded9e7a0894a53 REASONBRAID_NATIVE_GUEST_ASSETS=target/harness-gateway-probes/assets python3 -B scripts/project_env.py cargo test -p reasonbraid-node --test worker_delivery -j1 guest_native::system_call::bound_native_system_call_retains_reservation_state_and_original_custody -- --exact --ignored --nocapture --test-threads=1 has exit code 0 after changes. Existing system input/source APIs precede this leaf, but no original system call controller outside async work retains a visible one-attempt reservation state/input/error through interruption for the later Node pump.
+- [x] **ROOT CAUSE** — Existing inert original attempt/custody workflow is fixture-only. Keep that type/gates closed and add a separate system controller invoking the unchanged original system factory, rather than constructing source/call authority from copied phases or wrapping an uncertain retry. Parent Node4 is split before code into reservation1, retained preparation/launch2, Dispatch3, completion/accounting4 and known retirement/pump5.
+- [x] **FIX** — Controller is privately created from its actual worker with NotStarted; an unpolled future changes nothing. Polling installs Reserving before await; cancellation leaves this original root loan/state while existing factory-attempt cleanup closes control. Success/error are stored with actual owners; repeated operations never invoke the factory again, including after unknown interruption. Successful input stays live on repeat and recovers the same pending hold/offer/turn. A Reserving phase never reconstructs pending custody or establishes safe retry/refund.
+- [x] **ADDRESSED / FOCUSED CHECK** — Native command above exits0: native-1 completed2026-11-24T08:06:13Z/full log/native0 consumed,1passed/0failed/175filtered,15.31s tests/build printed1m13s. Three actual Node/SQLite/stub/fixed Task cases pass actual system Call/input reservation/recovery, premature refusal and canceled suspension under a real journal writer transaction. Poll::Pending is directly witnessed before dropping the future; no elapsed timeout stands in for suspension. Controller retains Reserving/actual worker/no error or retry; canceled journal state stays uncertain even after bounded observed holds. Every case checks unpolled NotStarted/no hold and repeated state; positive input.check stays live after repeat, exact original offer/hold/turn recovered and facts empty. Joined guest cleanup preserves original Task/root/binding/deadline/full parent/conservative hold, one attempt/no event/terminal. Synthetic key removed; no source producer/Dispatch.
+- [x] **NO REGRESSION / FOCUSED CHECK** — Same selected Native bank passes original factory binding/live input/recovery/premature guards and no extra holds/root debit. Existing system input/reserve/source/fixture controller/consuming bodies remain unchanged; only new module/public exports and test registration. cargo fmt --all exits0/no code edits after checks. Scoped staged source review exits0: guest613→615 adds only process/system_call.rs and native system_call.rs; six original Rust export/module paths change, remove0. Both mailbox maps/namespaces110/1038372,53/395849, Python/native rights ABI/loader/images/caps and instruments remain exact; guest markerR1594 only. No broader unchanged suite is added.
+- [x] **LOCKSTEP** — adapter-boundary documents inert system-controller example/explicit cancel/drop/finish, phase versus actual custody, unpolled/polled cancellation/journal uncertainty, repeat semantics and recovery with later retained stages. Correct its adjacent stale R1591 future-preparation sentence to point to implemented original preparation/child-readiness sections; final book3 follows that correction. Tree/index/MEMORY select full pending retained preparation/launch2 only after normal COMMIT/full result/brief0/untracked/exact empty. Later3–5 own provider Dispatch/accounting/known continuation; current source finish remains abort cleanup, not successful serial advancement. Deferred verification6 stays deferred. No maintenance pivot, unsolicited contact or other repository writes.
+- Limits: Focused original reservation controller passing, not retained preparation/child through controller waits, fresh provider Dispatch/current both-budget/facts/accounting/source-consumed/pump/root settlement, successful system answer/provider/system-TLS/model/usage/unused/refund/goal/next-call, shipped SDK/Worker/CLI/LAN/fullCI/publication or historical-cause qualification. Pending under held SQLite writer lock does not pinpoint the exact inner subwait or prove no canceled commit. Native guard89 samples/min4625219584B available/max82.051786% used/pressure1/no stop; initial3 all above8GiB, one heavy job/all results consumed/no quiet window reserved. Other host activity can reduce headroom during a run; original above90/rising intervention rule stayed unmet. Retained stages2–5/operator-provider4.3.4.4/5 and verification6 remain separate.
 - Documentation: current

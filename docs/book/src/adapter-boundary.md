@@ -9716,9 +9716,50 @@ transaction, exhausted aggregate budget and repeated calls. Post-hold refusal
 retains the known pending owner, with no extra hold on repetition. Original
 Task/root/deadline/full parent charge survive joined cleanup, with no source
 producer, call fact, event, terminal or synthetic key. The directly affected
-fixture reservation-refusal control also passes. Protected system producer
-preparation/launch, fresh Dispatch and the full accounting lifecycle remain
-subsequent work; these focused controls grant no provider or goal qualification.
+fixture reservation-refusal control also passes. Original protected system
+preparation and source-child readiness are documented below. Fresh Dispatch and
+the full accounting lifecycle remain subsequent work; these focused controls
+grant no provider or goal qualification.
+
+An inert system call controller can retain this reservation outside its awaited
+future:
+
+```rust,ignore
+let mut call = worker.prepare_system_source_call();
+let phase = call.reserve().await;
+let custody = call.custody(); // borrowed original owners, not copied authority
+let error = call.reservation_error();
+
+// Inspection stops here, preserving conservative journal/root charges.
+worker.cancel_guest();
+drop(call);
+let stopped = worker.finish()?;
+```
+
+`GuestSystemSourceCall` has no public constructor from a phase, custody, labels,
+descriptor, maximum or fixture controller. Its private creation borrows the
+actual worker before any async work. `GuestSystemSourceCallPhase` is ordinary
+copyable DATA: `NotStarted`, `Reserving`, `InputReady` or `ReservationFailed`.
+It authenticates no original Call, reservation result, provider work or cleanup.
+
+An unpolled reservation future leaves `NotStarted`. On polling, the controller
+stores `Reserving` before invoking the actual zero-argument system factory.
+Success retains the original input, and refusal retains the exact reservation
+error/worker/input custody. Canceling a polled future leaves the original worker
+loan in `Reserving` outside that future; the factory's original attempt guard
+closes control. Journal state remains uncertain and the root charge conservative.
+Repeated controller operations report the existing phase without another factory
+call, new reservation or retry. They also preserve a successful input's live
+control, unlike directly attempting the spent factory again.
+
+`into_custody()` transfers only this controller's actual original owners through
+`GuestSystemSourceCallCustody`. Its input can continue through the existing
+protected system preparation API; a retained reservation error preserves its
+usual recovery path. `Reserving` offers no reconstructed pending call or proof
+that a canceled journal write did not commit. Keep actual root/source owners for
+cleanup and conservative resolution. This controller currently implements
+reservation; retained preparation/launch/Dispatch/accounting/pump stages follow
+in the per-call Node integration.
 
 `SystemBrokerInputs.from_task_startup` requires the actual `SerialStartup` that
 received complete validated Task data. It claims preparation before parsing or

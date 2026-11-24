@@ -29475,12 +29475,33 @@ silently promoted.
                 Acceptance: focused actual native control/pipe/source/FIFO
                   ordering/refusal/once/cut/error/retention and fixture closure.
               - ID: `PEER-COLLAB.4.3.4.2.4.2.2`
-                Status: `pending`
+                Status: `active`
                 Goal: original granted system VM/broker execution and fixed Task
                   entrypoint, retained pending child/source scopes, actual joins
                   and bounded original post-cleanup answer/observation DATA.
                 Acceptance: focused actual source/controller/stdio execution
                   coordination and refusal/cleanup controls, no external call.
+                Children: original system broker turn/VM coordinator1; fixed
+                  isolated system Task entrypoint/readiness/flow2. Each commits
+                  before the next; keep fixture physical types closed.
+                - ID: `PEER-COLLAB.4.3.4.2.4.2.2.1`
+                  Status: `done` — R1581 original system VM/broker coordinator; focused13 actors pass
+                  Owner: REASONBRAID-REPAIR-1581 after R1580 normal27 gates0/full log/native0/brief0/exact empty.
+                  Goal: original system broker thread and granted VM coordinator,
+                    actual Task/session/parent binding, retained exchanges and
+                    original pending VM cleanup before source closure, actual
+                    broker joins and bounded post-cleanup observation DATA.
+                  Acceptance: focused actual original control/slot/FIFO/response/
+                    retirement and simulated VM/pending-child coordination,
+                    original first-cause/cut/once/join/refusal controls.
+                - ID: `PEER-COLLAB.4.3.4.2.4.2.2.2`
+                  Status: `pending`
+                  Goal: fixed isolated system Task main, closed readiness5,
+                    actual original startup/Task4/preparation5/clock/control flow,
+                    protected inputs through actual execution and joined cleanup.
+                  Acceptance: focused actual stdio/bootstrap/closed-family/cut/
+                    parent/execution refusal/cleanup and exact source bounds;
+                    original Node selection remains next3.
             - ID: `PEER-COLLAB.4.3.4.2.4.3`
               Status: `pending`
               Goal: original Rust system source selection/preparation and Node
@@ -48924,7 +48945,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4.2.4.2.2` | `pending` | R1580 original system parent/exchange focused16 actors pass; next granted VM/fixed Task broker. P3 prose5 deferred. |
+| 1 | `PEER-COLLAB.4.3.4.2.4.2.2.2` | `pending` | R1581 VM/broker coordinator focused13 actors pass; explicit safe target cleanup after clean commit, then fixed Task main. P3 prose5 deferred. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -91308,3 +91329,21 @@ Then switch only HeldBytes to this owner, retain existing check/rewind/close/pub
 - Documentation: current
 
 - Namespace source check exits0/3.221684s at unchanged imported110/53 and R1580 markers. Canonical book exits0/53.067366s/834 records/full log consumed. Full staged authored source/test/review/book/tracking diff reviewed, including exact system physical bindings and final cancellation-only publisher. Stage this outcome and run complete-index artifact/whitespace/worktree-index equality checks before normal COMMIT; normal hooks refresh final derived views. Full log/native0/brief0/untracked/exact empty still precede sibling2.
+
+## Work preparation — PEER-COLLAB.4.3.4.2.4.2.2.1
+
+- R1581 starts after R1580 normal27 gates0/351s/wrapper410.016214s/full log/native0/actual87627d1f64ba05defa0b2d344a28157908f7950f, fresh system staging/reply/exchange/export6.65s/16.14s/8.25s/11.32s, brief0/untracked/exact empty consumed. Sole writer/no remaining job. Read actual broker-turn original start/standard-SIGINT/unknown-thread/join/refusal service, execution coordinator pending-child/source cleanup, GuestSession claim/body and exact fixture coordinator gate, bounded GuestExecutionResult/Task answer observation and existing simulated VM controls. Original system coordinator remains a separate physical type and validates its actual original parent/input/Task/session before the shared private Session execution kernel; fixture coordinator acceptance is unchanged. Own turn/VM coordinator first, fixed Task main/readiness/flow follows child2, actual Rust Node/SDK/CLI later.
+
+- Initial one-off R1581 source editing check aborts before writing either product module: an overbroad '_serial' absence assertion also matches the required harness_system_serial_parent module name. Narrow this editing assertion to actual self._serial/self._turn._serial mode fields; this is an editor check failure, not executed product/test behavior.
+
+## Change record — PEER-COLLAB.4.3.4.2.4.2.2.1
+
+- Change record: 2026-11-24 | REASONBRAID-REPAIR-1581 | Coordinate original system VM and broker threads through protected cleanup
+- Behavior: Add exact SystemBrokerTurn/SystemBrokerExecution from actual system input/parent, retaining native thread before once-start and consuming original received execution. Validate running coordinator/turn/parent/Session/Task/cut, then consume that actual Session using its shared private execution kernel; fixture coordinator gate is unchanged. Broker retains actual exchanges before publication, delivers original replies, retires only matching source-consumed/full-delivery owners and serves bounded fixed capacity403 denials without new parsing/staging/source/provider work. Preserve standard-SIGINT acknowledgement, unknown-thread ownership, original cuts and success-final-guard ordering. Join original broker before exception-aware pending VM cleanup while call/profile sources remain held; explicit local close joins before exchange closure. One post-cleanup bounded Task answer4/lifecycle3 publication requires every original retired/delivered/cleaned owner and retains unknown usage/outcome/unqualified launch DATA.
+- [x] **ROOT CAUSE / FEATURE PREREQUISITE** — python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --fresh --run test_harness_system_broker_execution.py has exit code 0:1test/13 fresh actual native actors18.949s/wrapper21.491588s/full log/native0 consumed. Fixture turn/coordinator accepts only exact fixture inputs/parent; system needs its separate original controller without broadening those types or importing a new producer into shared Session. New system coordinator checks actual original physical binding before the shared private Session claim/body. One-off editor predicate failure above writes neither product file and is not a runtime failure. First focused product bank passes; no prior product defect or historical cause is attributed.
+- [x] **ADDRESSED** — python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --fresh --run test_harness_system_broker_execution.py has exit code 0:13 actors18.949s. Actual startup with two imported slots/completed Task/control/parent/broker threads/FIFO and system source export/replies demonstrates one/two same-owner exchanges and retirement, full bytes, fixed capacity denial and stopping partial denial on joined simulated VM return. Held final reply write guard completes without premature cancellation after successful VM return. Missing grant/custom SIGINT handler/post-native start error enter simulated VM0; original thread joins and all supplied owners remain held. Original VM and post-close failure causes survive together; bad request and repeated execution/observation refuse. Controlled pending VM child reaps once after broker join while actual VM/call/profile/source FDs remain open, then streams/sources close. Positive answer4/lifecycle3 sends once after actual cleanup, never for zero-call/error runs; usage/outcome remainNone and launch-qualifiedFalse.
+- [x] **NO REGRESSION** — python3 -B scripts/project_env.py python3 -B scripts/check_script_controls.py --fresh --run test_harness_system_broker_execution.py has exit code 0:13 actors, including unchanged fixture Session coordinator gate rejecting the new owner before execution and exact original Task/source/cut/parent bindings checked before shared kernel entry. Runtime/images/VM producer/reports/reply peers/pending child are controlled; simulated VM invocations0/1 are distinguished from actual VM starts0, key opens/provider calls0. Exact index/introducing-R1580 source comparison exits0/3.132340s: both imported maps byte-identical110/1038372 and53/395849, namespace adds only scripts/harness_system_broker_execution.py and scripts/harness_system_broker_turn.py, removes0. Shared Session/fixture/control/export/response/parent/VM/native ABI/loader/images/caps and guest597/R1571 remain unchanged. Advance both namespace-only markersR1581; no current launcher selection.
+- Limits: Focused system turn/coordinator only; fixed Task startup/readiness/flow sibling2 and original Rust Node3/SDK/Worker/CLI3/4 selection4 remain pending. Caller retains actual original scopes through consuming pending cleanup and original reader/root joins. DATA/result/full write/retirement/observation grant no Node/source/spend authority, actual provider/system trust/billing, cleanup/unused/refund/goal/next-call proof. Actual authorized provider4.3.4.4/5 and broader6/historical/runtime/LAN/publication holds remain separate; rule24 deferrals stay deferred. Director2026-11-24 explicitly requests safe cleanup of reported310.6GB repository/307.6GB target/6840 logs: after this completed verified slice's normal COMMIT/full log/native0/brief0/untracked/exact empty, pivot to an owned GENERATED-ARTIFACTS cleanup leaf before sibling2. Treat those sizes/count as director observations until independently measured; delete only proven safe project artifacts, preserve authored/unique/required replay and active owners, record actual before/after sizes and cleanup date. No dirty-tree pivot.
+- Documentation: current
+
+- Initial authored review-text check/source check exits1/0.551177s because the new reason has2056 characters above unchanged2048; shorten prose to2037 characters, preserving scoped meaning and all bounds. Final namespace source check exits0/3.486892s, unchanged imported110/53. Preparatory canonical book exits0/56.502608s/835 records/full log consumed; nearby coordinator-future wording and prose wrapping are corrected afterward and normal hooks refresh final views. Full authored source/test/review/book/tracking staged review complete; complete-index artifact/whitespace/index equality/normal COMMIT/full log/native0/brief0/untracked/exact empty precede explicit safe target cleanup.

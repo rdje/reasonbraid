@@ -9649,8 +9649,73 @@ premature exchange refusal, repeated grant/take/publication, early/foreign/
 duplicate source data, refused/unknown notices, full delivery before retirement,
 capacity exhaustion and original export plus shutdown causes. Runtime/image
 fixtures and reply peers are controlled; key opens, provider calls and VM starts
-are zero. This qualifies the local parent/exchange library. Actual VM coordination,
-fixed system Task broker and Node/SDK/CLI selection remain later work.
+are zero. This qualifies the local parent/exchange library. System VM coordination
+is available below; fixed Task startup and Node/SDK/CLI selection remain later work.
+
+### Original system VM and broker coordination
+
+`SystemBrokerExecution(inputs, parent)` accepts only the actual system input and
+parent owners above. Construction starts nothing and accepts no command, port,
+source FD, caller result, replacement cutoff or permit. Its immutable
+`SystemBrokerTurn` retains the actual thread before attempting native startup.
+Start consumes that parent's once-received execution frame and requires the main
+thread and standard signal handlers. SIGINT during startup is deferred until
+native acknowledgement, then cancellation and joined cleanup preserve the cause.
+An unconfirmed native start keeps ownership; no bounded cleanup time is claimed.
+
+The system coordinator validates its actual running thread, turn, parent, input,
+Session and original Task object/cut before consuming that Session once and using
+its shared private VM execution code. The fixture coordinator's exact type gate
+is unchanged and rejects the new type. The configured guest port comes only from
+the original system input; the caller supplies no VM argument or fresh lifetime.
+
+The broker thread waits on the actual protected request FIFO, retains each
+original exchange before publication, delivers its exact reply, then waits for
+that parent's matching source-consumed DATA and retires the same delivered call.
+Only originally imported slots are available. After capacity is exhausted,
+further bounded inference frames receive the fixed status403 capacity response,
+up to16 frames; their body is not parsed or staged and no source/key/provider
+attempt is created. Joined VM return can stop an idle or partial denial read.
+
+A successful VM return does not cancel a first reply still finishing its original
+write guard. The coordinator joins that broker under the existing cutoff, then
+performs exception-aware Session/image cleanup while original exchanges, call
+sources and outer profile remain held. It retains original pending VM children
+through cleanup, including causes inside groups/chains, and preserves use, join
+and cleanup failures. The caller explicitly closes the coordinator after `run()`
+returns or raises inside the retained input scope. Local close joins before
+closing exchanges; the outer fixed flow still owns the parent/root finish.
+
+```python
+execution = SystemBrokerExecution(inputs, parent)
+try:
+    execution.run()  # original parent must have actually received its frame
+finally:
+    execution.close()  # keep original input/profile/root scopes around cleanup
+```
+
+After actual coordinator, call, Session and outer input cleanup, the caller may
+invoke `execution.publish_observation()` once under the original cutoff. Every
+actual exchange must match a retained successful retirement and original local
+reply/delivery owner. It publishes bounded protocol4 Task answer DATA followed by
+protocol3 guest lifecycle observations on the original control pipe. Publication
+refuses when there is no exchange, cleanup failed, delivery is missing, or the
+attempt was already consumed. Provider usage and outer outcome remain unknown;
+launch qualification remains false. These
+records cannot settle Node accounting or establish goal completion, guest/source
+cleanup, paid authority or permission for another execution.
+
+One focused bank passes across13 fresh native startup/control/slot/FIFO/thread
+actors with a simulated VM producer. Checks cover one/two calls and distinct
+original slots, capacity denial, stopping a partial denial, successful VM return
+during a held final reply guard, no-grant/custom-handler/post-native-start
+refusal, original VM plus source-close failures, bad request and once-only
+execution/observation. A controlled pending child is reaped once after broker
+join while actual call/profile/VM source FDs remain open, before source cleanup.
+Successful Task answer/observation bytes follow cleanup; zero-call and failed
+runs publish none. Runtime/images/VM reports and reply peers are simulated;
+credential opens, provider calls and VM processes are zero. Fixed system Task
+startup and original Node/SDK/CLI selection remain later work.
 
 ### Publish the original system call sources
 

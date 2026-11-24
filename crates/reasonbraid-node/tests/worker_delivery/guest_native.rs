@@ -61,6 +61,8 @@ mod serial_transport;
 mod serial_unknown;
 #[path = "guest_native/serial_wait.rs"]
 mod serial_wait;
+#[path = "guest_native/system_boundary.rs"]
+mod system_boundary;
 #[path = "guest_native/system_call.rs"]
 mod system_call;
 #[path = "guest_native/system_call_dispatch.rs"]
@@ -71,6 +73,8 @@ mod system_call_launch;
 mod system_call_prepare;
 #[path = "guest_native/system_child.rs"]
 mod system_child;
+#[path = "guest_native/system_grant.rs"]
+mod system_grant;
 #[path = "guest_native/system_input.rs"]
 mod system_input;
 #[path = "guest_native/system_prepare.rs"]

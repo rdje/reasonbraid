@@ -42,23 +42,34 @@ fn parse_ready_data(
     hold: &HostCallHold,
 ) -> io::Result<GuestSystemSourceReady> {
     let ready: GuestSystemSourceReady = serde_json::from_slice(bytes).map_err(|_| refused())?;
-    if ready.protocol != 2
-        || ready.kind != ReadyKind::SystemReady
-        || ready.scope_id != hold.scope_id
-        || offer.scope_id() != hold.scope_id
-        || ready.call_id != hold.call_id
-        || ready.request_bytes == 0
-        || ready.request_bytes != offer.request_bytes()
-        || ready.request_bytes > hold.maximum.request_bytes()
-        || ready.output_tokens == 0
-        || ready.output_tokens != offer.output_tokens()
-        || Some(ready.output_tokens) > hold.maximum.dimensions().output_tokens
-        || ready.response_bytes == 0
-        || ready.response_bytes > hold.maximum.response_bytes()
-    {
-        return Err(refused());
-    }
+    ready.check(offer, hold)?;
     Ok(ready)
+}
+impl GuestSystemSourceReady {
+    // Shared pure DATA checks, never original readiness/call ownership.
+    pub(super) fn check(
+        &self,
+        offer: &GuestSystemCallOffer,
+        hold: &HostCallHold,
+    ) -> io::Result<()> {
+        if self.protocol != 2
+            || self.kind != ReadyKind::SystemReady
+            || self.scope_id != hold.scope_id
+            || offer.scope_id() != hold.scope_id
+            || self.call_id != hold.call_id
+            || self.request_bytes == 0
+            || self.request_bytes != offer.request_bytes()
+            || self.request_bytes > hold.maximum.request_bytes()
+            || self.output_tokens == 0
+            || self.output_tokens != offer.output_tokens()
+            || Some(self.output_tokens) > hold.maximum.dimensions().output_tokens
+            || self.response_bytes == 0
+            || self.response_bytes > hold.maximum.response_bytes()
+        {
+            return Err(refused());
+        }
+        Ok(())
+    }
 }
 impl GuestSystemSourceWorker<'_> {
     /// Claim once before I/O; validate the actual original scope/call/offer and

@@ -9753,7 +9753,7 @@ actual worker before any async work. `GuestSystemSourceCallPhase` is ordinary
 copyable DATA: `NotStarted`, `Reserving`, `InputReady`, `ReservationFailed`,
 `Preparing`, `Prepared`, `PreparationFailed`, `Launching`, `Running`,
 `LaunchFailed`, `Ready`, `ReadinessFailed`, `Dispatching`, `Dispatched`,
-`DispatchFailed`, `Stopped`, `FinishFailed` and
+`DispatchFailed`, `Granting`, `Granted`, `GrantFailed`, `Stopped`, `FinishFailed` and
 synchronous `Transitioning`.
 It authenticates no original Call, reservation result, provider work or cleanup.
 
@@ -9806,9 +9806,11 @@ Directly repeating the standalone source's once-only Ready method still refuses
 and closes control. Launch/readiness errors retain their actual source owner in
 `LaunchFailed`/`ReadinessFailed`.
 
-`finish()` aborts this source without publishing a grant and directly joins its
-exact child, retaining any preceding launch/readiness/marker error alongside `Stopped` or
-`FinishFailed` custody. It closes the original guest too. This is the abort
+`finish()` aborts this source and directly joins its exact child, retaining any
+preceding launch/readiness/marker/grant error alongside `Stopped` or
+`FinishFailed` custody. Publication flags remain available, including through
+finish errors; cleanup can follow partial or completed publication. It closes
+the original guest too. This is the abort
 path; successful source retirement with a continuing live guest remains later
 integration. Stopped custody can recover the same input after cleanup, without
 restoring its spent attempts. No phase, Ready, status or cleanup result grants
@@ -9834,8 +9836,8 @@ perform no new transaction. Errors retain the source in `DispatchFailed`.
 `dispatch_fact()` exposes saved DATA only. No fact after cancellation is evidence
 of no commit. A committed marker is a conservative dispatch intent, with no
 provider grant bytes, completed request, usage, source-consumed proof or refund.
-Exact system grant publication with fresh current boundaries remains the next
-integration slice.
+The separate exact system grant publication below freshly checks current
+boundaries; the saved marker alone is insufficient.
 
 Three focused Native cases pass actual marker commitment/recovery, canonical
 Task refusal and directly witnessed pending SQLite cancellation. The successful
@@ -9845,7 +9847,74 @@ both reconstructions, retaining full holds and no known fact while journal
 commit remains conservative. Actual source/guest joins preserve the same Task,
 root, cut, offer and full parent charge. No grant bytes or provider operation are
 sent. The directly affected five-case standalone source bank passes too. These
-are focused marker checks; full grant/accounting and qualification remain later.
+are focused marker checks; provider publication, accounting and full
+qualification remain separate.
+
+Once the operator-selected provider profile and original Node grants authorize
+execution, the controller can publish the separate provider grant:
+
+```rust,ignore
+// Actual source/Ready and committed marker are already retained by this call.
+let phase = call.grant_checked().await;
+let write_started = call.grant_write_started();
+let published = call.grant_published();
+// Keep the controller through completion, original cleanup and accounting.
+```
+
+The same zero-argument `grant_checked()` exists on the actual source worker.
+It claims once, requires that source's stored Ready and actual dispatched owner,
+and derives a complete bounded protocol2 `system_dispatch` frame from them. Its
+seven fields are protocol, kind, scope_id, call_id, request_bytes, output_tokens
+and response_bytes. Extents exactly match original Ready and remain within the
+same actual offer/hold; caller-supplied frames, copied readiness, labels or a
+new deadline cannot enter the publication method.
+
+Before writing, the actual dispatched call acquires a fresh Node-state read
+lock and immediate journal transaction. The latter rechecks canonical Task,
+original scope/admission/window/closure, exact held maxima and latest original
+Dispatch fact. A later call outcome or aggregate conservative charge above any
+of the six root dimensions refuses publication. The same original source,
+request, interpreter, context and remaining cut are checked around waits and
+publication. These actual locks remain held through the bounded original pipe
+write, then are explicitly consumed before a fresh post-publication check.
+The wait is capped at five seconds within the existing absolute source cut;
+partial writes and later observations never renew it. The check writes no new
+marker, charge or budget allocation.
+
+`DispatchedHostCall.check_current().await` exposes the same as-of inspection
+without publication and releases its locks before returning. Its successful
+return is no reusable permission. Only the private original-source path retains
+the actual guards through its own write; there is no public guard constructor
+or callback accepting another descriptor, operation or source.
+
+The controller stores its actual source in `Granting` before borrowing it across
+these waits. Success reports `Granted` after a complete bounded write and current
+postchecks. Failure stores `GrantFailed` with the original error/source; canceled
+observation leaves `Granting` with original custody. Repetition only reports the
+phase. Directly repeating the source method refuses and closes control. Any
+error/cancellation closes source and guest controls and preserves their close
+causes. Original process/input/marker ownership survives for direct cleanup.
+
+`grant_write_started()` records entry to the first write attempt, including
+partial or ambiguous delivery. `grant_published()` records successful completion
+of the bounded write, before commit and postchecks. A later check can therefore
+fail with publication already observed. Neither flag, including a false value,
+proves unused work, completion, usage or refund. They remain observations on the
+same owner through stopped/error custody. Publishing may start the provider;
+cleanup and accounting remain mandatory, and successful continuing retirement
+is still a later integration stage.
+
+Four actual Node/SQLite cases pass current-state inspection, canonical Task
+change, later call state and aggregate overrun refusal without changing facts or
+charges. A pure DATA bank passes exact system grant fields/framing and wrong
+family/type/labels/extents/extra-field/oversize refusals. Three selected Native
+cases pass direct source refusal without a marker, changed-Task refusal after a
+marker and directly witnessed canceled SQLite publication-gate wait. No grant
+bytes are written in those Native cases; original source/guest joins, marker,
+Task/root/cut and full conservative holds remain. Positive provider publication,
+provider/TLS/usage and end-to-end results remain the explicitly authorized
+operator/provider cases after integration. These focused checks do not qualify
+those operations or the later complete verification matrix.
 
 Three focused native original Task cases pass retained preparation, canonical
 Task refusal and directly witnessed pending cancellation under an owned SQLite
@@ -9862,8 +9931,8 @@ cleanup, with no Dispatch/fact/event/terminal or provider operation. The affecte
 standalone compatibility bank passes all five cases under the same five-second
 startup cut and pinned inputs. An earlier attempt times out at initial Task
 readiness before reaching source launch. Its cause remains owned before affected
-qualification; a later pass does not attribute it. Dispatch, accounting and pump
-stages remain later.
+qualification; a later pass does not attribute it. Completion/accounting and
+pump stages remain later.
 
 `SystemBrokerInputs.from_task_startup` requires the actual `SerialStartup` that
 received complete validated Task data. It claims preparation before parsing or
@@ -10320,9 +10389,9 @@ let guest = worker.finish()?;
 `GuestSystemSourceWorker` owns the actual preparation/input/call hold, sole
 source/reply endpoints, private directional control, fixed interpreter/builder
 and exact direct child. It accepts no caller program, command, descriptor,
-profile, labels or deadline, and exposes no provider-grant method. Its checked
-Node marker described above sends no grant bytes. The fixture
-owner/policy/Ready1 stay separate. Physical pipe creation, fixed installed
+profile, labels or deadline. Its checked Node marker sends no grant bytes;
+`grant_checked()` is the separate current publication boundary described above.
+The fixture owner/policy/Ready1 stay separate. Physical pipe creation, fixed installed
 interpreter checks, bootstrap, causal source clock and spawn helper are shared.
 
 Launch claims before awaiting original Task admission. Source/context/work-cut,
@@ -10365,8 +10434,9 @@ changed canonical Task and expiry before source spawn. Original root/Task/cut an
 exact conservative hold remain, with no Dispatch/fact/event/terminal/refund.
 The fixture-owned key is explicitly synthetic; no real provider credential or
 operation is used. Focused strict Ready DATA and shared clock checks pass too.
-Original per-call Node marker custody is described above. Current grant/both-budget/
-accounting integration and full source/terminal qualification remain subsequent work.
+Original per-call marker and current grant/budget checks are described above.
+Completion/accounting integration, actual provider publication and full
+source/terminal qualification remain subsequent work.
 
 ### Protected system producer Session
 

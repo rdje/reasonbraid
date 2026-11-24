@@ -33,6 +33,12 @@ impl SystemCallCustody<'_> {
             _ => None,
         }
     }
+    pub(super) fn dispatched(&self) -> io::Result<&DispatchedHostCall<'_>> {
+        match self {
+            Self::Dispatched(call) => Ok(call),
+            _ => Err(refused()),
+        }
+    }
     pub(super) async fn record_dispatch(&mut self) -> io::Result<()> {
         let Self::Pending(pending) = self else {
             return Err(refused());

@@ -8,6 +8,8 @@ use super::{
     HostCallEvent, HostCallFact, HostCallHold, Journal,
 };
 
+mod boundary;
+
 impl Journal {
     pub(crate) async fn reserve_bound_host_call(
         &self,

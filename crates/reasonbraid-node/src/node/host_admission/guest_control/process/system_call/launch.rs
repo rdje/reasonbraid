@@ -54,8 +54,8 @@ impl GuestSystemSourceCall<'_> {
         self.phase()
     }
 
-    /// Abort this original source without publishing a grant, preserving cleanup and
-    /// earlier launch/readiness error. This creates no completion/refund proof.
+    /// Abort the original source and preserve cleanup and any earlier cause.
+    /// Published/partial grant flags remain; this creates no completion/refund.
     pub fn finish(&mut self) -> GuestSystemSourceCallPhase {
         let prior = std::mem::replace(
             &mut self.custody,
@@ -66,10 +66,13 @@ impl GuestSystemSourceCall<'_> {
             | GuestSystemSourceCallCustody::Running(owner)
             | GuestSystemSourceCallCustody::Ready(owner)
             | GuestSystemSourceCallCustody::Dispatching(owner)
-            | GuestSystemSourceCallCustody::Dispatched(owner) => (owner, None),
+            | GuestSystemSourceCallCustody::Dispatched(owner)
+            | GuestSystemSourceCallCustody::Granting(owner)
+            | GuestSystemSourceCallCustody::Granted(owner) => (owner, None),
             GuestSystemSourceCallCustody::LaunchFailed { error, owner }
             | GuestSystemSourceCallCustody::ReadinessFailed { error, owner }
-            | GuestSystemSourceCallCustody::DispatchFailed { error, owner } => (owner, Some(error)),
+            | GuestSystemSourceCallCustody::DispatchFailed { error, owner }
+            | GuestSystemSourceCallCustody::GrantFailed { error, owner } => (owner, Some(error)),
             other => {
                 self.custody = other;
                 return self.phase();
@@ -98,6 +101,9 @@ impl GuestSystemSourceCall<'_> {
             GuestSystemSourceCallCustody::Dispatching(owner)
             | GuestSystemSourceCallCustody::Dispatched(owner)
             | GuestSystemSourceCallCustody::DispatchFailed { owner, .. } => owner.readiness(),
+            GuestSystemSourceCallCustody::Granting(owner)
+            | GuestSystemSourceCallCustody::Granted(owner)
+            | GuestSystemSourceCallCustody::GrantFailed { owner, .. } => owner.readiness(),
             GuestSystemSourceCallCustody::Stopped { owner, .. } => owner.readiness(),
             _ => None,
         }

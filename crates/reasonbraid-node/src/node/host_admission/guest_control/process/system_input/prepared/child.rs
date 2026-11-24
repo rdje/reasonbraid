@@ -1,9 +1,10 @@
-//! Original fixed system producer/control and Node marker; no provider grant.
+//! Original fixed system producer/control with checked Node marker and grant.
 use super::*;
 use crate::node::host_admission::control::{receive_source_clock, WorkerProgram, MAX_WAIT};
 use std::net::Shutdown;
 
 mod dispatch;
+mod grant;
 mod launch;
 mod ready;
 pub use ready::GuestSystemSourceReady;
@@ -22,6 +23,9 @@ pub struct GuestSystemSourceWorker<'worker> {
     launch_refused: bool,
     launch_driven: bool,
     dispatch_attempted: bool,
+    grant_attempted: bool,
+    grant_write_started: bool,
+    grant_published: bool,
     wait_lost: bool,
     close_error: Option<io::Error>,
     ready_cut: Instant,
@@ -40,6 +44,12 @@ pub struct GuestSystemSourceProcessError<'worker> {
     owner: Box<GuestSystemSourceWorker<'worker>>,
 }
 impl<'worker> GuestSystemSourceProcessError<'worker> {
+    pub fn grant_write_started(&self) -> bool {
+        self.owner.grant_write_started
+    }
+    pub fn grant_published(&self) -> bool {
+        self.owner.grant_published
+    }
     pub fn into_parts(self) -> (io::Error, GuestSystemSourceWorker<'worker>) {
         (self.error, *self.owner)
     }
@@ -82,6 +92,12 @@ impl<'worker> StoppedGuestSystemSource<'worker> {
     pub fn dispatch_fact(&self) -> Option<&HostCallFact> {
         self.owner.dispatch_fact()
     }
+    pub fn grant_write_started(&self) -> bool {
+        self.owner.grant_write_started
+    }
+    pub fn grant_published(&self) -> bool {
+        self.owner.grant_published
+    }
     /// Return exact original input/call custody after direct cleanup. Moved
     /// endpoints and spent preparation/launch/marker claims never permit retry.
     pub fn into_input(mut self) -> GuestSystemProducerInput<'worker> {
@@ -111,6 +127,15 @@ impl<'worker> GuestSystemSourceWorker<'worker> {
     /// DATA only; no provider grant or proof of unused work follows.
     pub fn dispatch_fact(&self) -> Option<&HostCallFact> {
         self.prepared().input.dispatch_fact()
+    }
+    pub fn grant_attempted(&self) -> bool {
+        self.grant_attempted
+    }
+    pub fn grant_write_started(&self) -> bool {
+        self.grant_write_started
+    }
+    pub fn grant_published(&self) -> bool {
+        self.grant_published
     }
 
     fn check_live(&self) -> io::Result<()> {
@@ -178,5 +203,30 @@ impl<'worker> GuestSystemSourceWorker<'worker> {
 impl Drop for GuestSystemSourceWorker<'_> {
     fn drop(&mut self) {
         let _ = self.stop_and_wait();
+    }
+}
+
+// Retain original owners elsewhere while their disjoint controls are borrowed
+// across an await. Marker and grant paths share this exact cancellation guard.
+struct SourceControlAttempt<'owner> {
+    worker: &'owner HostGuestWorker,
+    channel: &'owner ControlChannel,
+    close_error: &'owner mut Option<io::Error>,
+    armed: bool,
+}
+impl Drop for SourceControlAttempt<'_> {
+    fn drop(&mut self) {
+        if self.armed {
+            if let Err(error) = self.channel.shutdown(Shutdown::Both) {
+                *self.close_error = Some(match self.close_error.take() {
+                    Some(primary) => crate::node::host_admission::data_control::with_cleanup(
+                        primary,
+                        Some(error),
+                    ),
+                    None => error,
+                });
+            }
+            self.worker.close_channel();
+        }
     }
 }

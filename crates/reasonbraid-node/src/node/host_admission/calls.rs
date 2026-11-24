@@ -2,6 +2,20 @@
 use super::{ActiveHostTurn, NodeState};
 use crate::{HostBudgetError, HostBudgetLimits, HostCallFact, HostCallHold};
 
+/// Private actual locks, never a serialized or reusable publication permit.
+pub(in crate::node::host_admission) struct HostDispatchBoundary<'call> {
+    tx: sqlx::Transaction<'static, sqlx::Sqlite>,
+    state: tokio::sync::RwLockReadGuard<'call, NodeState>,
+}
+impl HostDispatchBoundary<'_> {
+    pub(in crate::node::host_admission) async fn finish(self) -> Result<(), HostBudgetError> {
+        let Self { tx, state } = self;
+        let result = tx.commit().await.map_err(HostBudgetError::from);
+        drop(state);
+        result
+    }
+}
+
 /// A held maximum borrowing its exact active original turn. This grants no
 /// provider permission and carries no receipt-origin claim. Drop retains holds.
 #[must_use = "retain pending call custody until its lifecycle is resolved"]
@@ -40,6 +54,34 @@ impl DispatchedHostCall<'_> {
     }
     pub fn turn(&self) -> &ActiveHostTurn {
         self.turn
+    }
+
+    /// Fresh as-of inspection of this actual marker, original Task/admission,
+    /// hold, root charge and current lifecycle. Writes no fact or charge and
+    /// grants no producer permission; a later boundary must freshly recheck.
+    pub async fn check_current(&self) -> Result<(), HostBudgetError> {
+        self.current_boundary().await?.finish().await
+    }
+
+    pub(in crate::node::host_admission) async fn current_boundary(
+        &self,
+    ) -> Result<HostDispatchBoundary<'_>, HostBudgetError> {
+        let state = self.turn.node.state.read().await;
+        if *state != NodeState::Schedulable {
+            return Err(HostBudgetError::Refused("host node is not schedulable"));
+        }
+        let tx = self
+            .turn
+            .node
+            .journal
+            .bound_host_dispatch_boundary(
+                &self.turn.scope,
+                &self.hold,
+                &self.fact,
+                self.turn.task_command.as_deref(),
+            )
+            .await?;
+        Ok(HostDispatchBoundary { tx, state })
     }
 }
 

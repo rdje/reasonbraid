@@ -102,7 +102,7 @@ pub struct HostCallFact {
     pub recorded_at: DateTime<Utc>,
 }
 
-fn fact(row: &SqliteRow) -> Result<HostCallFact, HostBudgetError> {
+pub(super) fn fact(row: &SqliteRow) -> Result<HostCallFact, HostBudgetError> {
     Ok(HostCallFact {
         sequence: row.try_get("seq")?,
         event: serde_json::from_str(row.try_get("event_json")?).map_err(corrupt)?,

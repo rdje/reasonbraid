@@ -1,28 +1,6 @@
 //! Original system marker only; no grant byte or provider operation.
 use super::*;
 
-struct MarkerAttempt<'owner> {
-    worker: &'owner HostGuestWorker,
-    channel: &'owner ControlChannel,
-    close_error: &'owner mut Option<io::Error>,
-    armed: bool,
-}
-impl Drop for MarkerAttempt<'_> {
-    fn drop(&mut self) {
-        if self.armed {
-            if let Err(error) = self.channel.shutdown(Shutdown::Both) {
-                *self.close_error = Some(match self.close_error.take() {
-                    Some(primary) => crate::node::host_admission::data_control::with_cleanup(
-                        primary,
-                        Some(error),
-                    ),
-                    None => error,
-                });
-            }
-            self.worker.close_channel();
-        }
-    }
-}
 impl GuestSystemSourceWorker<'_> {
     /// Claim once, then commit only this Ready source's actual Node marker.
     /// Borrowed cancellation retains original process/inputs and uncertain call
@@ -46,7 +24,7 @@ impl GuestSystemSourceWorker<'_> {
         let worker = p.input.worker;
         let program = self.program.as_ref().ok_or_else(refused)?;
         let channel = self.channel.as_ref().ok_or_else(refused)?;
-        let mut attempt = MarkerAttempt {
+        let mut attempt = SourceControlAttempt {
             worker,
             channel,
             close_error: &mut self.close_error,

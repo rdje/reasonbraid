@@ -41,7 +41,10 @@ impl GuestSystemSourceCall<'_> {
         match &self.custody {
             GuestSystemSourceCallCustody::Dispatching(owner)
             | GuestSystemSourceCallCustody::Dispatched(owner)
-            | GuestSystemSourceCallCustody::DispatchFailed { owner, .. } => owner.dispatch_fact(),
+            | GuestSystemSourceCallCustody::DispatchFailed { owner, .. }
+            | GuestSystemSourceCallCustody::Granting(owner)
+            | GuestSystemSourceCallCustody::Granted(owner)
+            | GuestSystemSourceCallCustody::GrantFailed { owner, .. } => owner.dispatch_fact(),
             GuestSystemSourceCallCustody::Stopped { owner, .. } => owner.dispatch_fact(),
             _ => None,
         }

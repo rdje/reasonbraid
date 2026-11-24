@@ -9904,7 +9904,7 @@ fail with publication already observed. Neither flag, including a false value,
 proves unused work, completion, usage or refund. They remain observations on the
 same owner through stopped/error custody. Publishing may start the provider;
 cleanup and accounting remain mandatory. Checked source-only retirement is
-available below, followed by guarded consumption; the continuing pump remains later.
+available below, followed by guarded consumption and the retained system pump.
 
 Four actual Node/SQLite cases pass current-state inspection, canonical Task
 change, later call state and aggregate overrun refusal without changing facts or
@@ -10499,7 +10499,7 @@ observations. Abort finish directly joins the original source, preserving any
 prior completion error; it closes the guest and creates no known-source,
 source-consumed, usage/refund or next-call proof. The separate checked source
 retirement below can preserve the guest after original completion. Stopped
-accounting and guarded consumption follow; the continuing pump remains later.
+accounting, guarded consumption and the retained system pump follow.
 
 Three selected shared-parser controls pass strict binding/schema/counts,
 queued data after peer closure, framing and finite-read refusal. The four-case
@@ -10558,7 +10558,7 @@ observation. Counts, a true flag, `Stopped`, a successful status or a copied fac
 cannot publish source-consumed or advance an ordinal. The subsequent private
 known-source proof below uses the actual retired owner, canonical Completed
 fact and original controller/slot, with no earlier source error. The retained
-serial pump remains the following integration work.
+serial pump below sequences those operations without replacing their owners.
 
 One selected actual Native bank passes two original Task/source cases:
 uncompleted direct retirement and repetition refuse while retaining actual
@@ -10739,8 +10739,79 @@ error, original owner/fact/hold/Task/root/full parent and joined cleanup. Verifi
 synthetic keys remain unchanged, with no grant bytes, provider request, consumed
 frame, new slot or root terminal. The affected target compiles. These are focused
 proof-refusal checks; successful provider-backed publication/advancement and
-continuation, partial-write/fault matrices, the serial pump/Worker/CLI, LAN and
-full qualification remain separately owned after integration and authority.
+continuation, partial-write/fault matrices, owning Task/report/root composition,
+Worker/CLI, LAN and full qualification remain separately owned after integration
+and authority. The Node pump below is implemented at its focused refusal bar.
+
+### Retained original system serial Node pump
+
+`worker.prepare_system_serial_source_run()` claims one inert pump from the
+untouched original system Task worker. Its exact mode, once claim and original
+slot pool remain private. The fixture factory refuses this mode without claiming
+the system pump; the new factory does not broaden fixture proofs or operations.
+No hold, profile/key read, execution grant or producer starts at construction.
+Original Ready and execution admission are still required before `step()` reads.
+
+```rust,ignore
+let mut pump = worker.prepare_system_serial_source_run()?;
+// Receive original Ready and grant execution through this worker first.
+match pump.step().await {
+    GuestSystemSerialSourcePhase::SourceReady => {
+        // The actual retired source and canonical fact are still held.
+        // A later step attempts guarded source-consumed publication once.
+    }
+    _ => {
+        // Inspect first_error() and the actual retained sources().
+    }
+}
+pump.cleanup().await;
+let original_parts = pump.into_parts();
+// Keep pending original parts on their owning execution; they prove no goal.
+```
+
+Keep the pump on the original blocking turn thread. Each step borrows it while
+all actual `GuestSystemSourceCall` controllers stay in its vector. A Call step
+runs original reserve, checked preparation and launch, Ready, fresh marker and
+checked grant, completion, checked source-only retirement and frozen accounting.
+It returns `SourceReady` only after the private known retired source proof checks
+that actual controller. The next separate step publishes consumption; only
+successful guarded advancement returns `SourcePublished` and permits another
+original event read. No caller-supplied count, labels, status or source selects
+that transition. Every later call still needs original fresh Node admission and
+both budgets.
+
+An interrupted `RunningSource` stays with its actual controller and spent stage;
+calling `step()` again cannot restart it. `first_error()` retains the first
+receive, indexed source-stage or proof failure. The index refers to the retained
+controller and original cause, rather than replacing them. Final
+`ExecutionObserved` retains the original lifecycle DATA and every controller;
+the worker separately retains the fully received original Task answer. Neither
+observation nor `known_sources()` proves a goal, usage or root settlement.
+
+`cleanup().await` stops new guest work, joins live original sources and records
+only their original stopped/frozen facts. A canceled metadata wait retains
+`RecordingFact` for that same operation. Failed metadata and lost native waits
+stay pending for explicit recovery; cleanup does not silently retry them or
+reset a producer, grant, lifecycle publication, clock or allowance.
+`cleanup_ready()` is derived from actual original custody. Unstarted inputs or
+an uncertain reservation retain their conservative holds; readiness supplies no
+unused or refund proof. `into_parts()` transfers actual controllers and the first
+error together. Drop requests stop and supplies no cleanup receipt. The owning
+Task/report/root composition must resolve pending sources and end their loans
+before consuming the actual guest.
+
+One selected actual Native bank passes three cases through this pump: changed
+canonical Task bytes refuse before reservation; a witnessed pending SQL
+reservation survives cancellation without restart; and an actual missing-key
+source readiness failure retains its first I/O cause, joins the source and
+records canonical Unused. Repeated step/cleanup/transfer preserves the actual
+worker, source/error, original Task/root/all scope fields/holds/full parent and
+guest join. The affected target compiles without warnings. Verified synthetic
+keys are removed before these operations, with no provider grant, consumed frame,
+new slot, final observation, answer, event or root terminal. Successful
+provider-backed continuation, pending-fault matrices, owning Task/report/root and
+SDK/Worker/CLI integration remain separately owned. These focused refusals do
+not qualify provider TLS, live models, LAN or full CI.
 
 ### Protected system producer Session
 

@@ -24,7 +24,9 @@ use crate::{ActiveHostTurn, HostBudgetScope, UncertainHostTurn};
 mod call_state;
 mod system_call;
 pub use system_call::{
-    GuestSystemSourceCall, GuestSystemSourceCallCustody, GuestSystemSourceCallPhase,
+    GuestSystemSerialSourceError, GuestSystemSerialSourceParts, GuestSystemSerialSourcePhase,
+    GuestSystemSerialSourceRun, GuestSystemSourceCall, GuestSystemSourceCallCustody,
+    GuestSystemSourceCallPhase,
 };
 mod input;
 mod system_input;

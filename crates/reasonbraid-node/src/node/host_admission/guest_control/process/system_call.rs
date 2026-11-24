@@ -10,6 +10,11 @@ pub(super) use known::KnownSystemSource;
 mod launch;
 mod preparation;
 mod retirement;
+mod serial_run;
+pub use serial_run::{
+    GuestSystemSerialSourceError, GuestSystemSerialSourceParts, GuestSystemSerialSourcePhase,
+    GuestSystemSerialSourceRun,
+};
 
 /// Stage DATA only. A constructed/copied phase grants no original call or work.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

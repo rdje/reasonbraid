@@ -29815,13 +29815,33 @@ silently promoted.
                       original source/controller/worker/turn/slot identity and
                       finite cut/context/budgets; preserve uncertainty/errors.
                   - ID: `PEER-COLLAB.4.3.4.2.4.3.4.5.3`
-                    Status: `pending`
+                    Status: `active`
                     Goal: original retained serial Node source pump and actual
                       Task answer/report/root lifecycle, conservative refusal/
                       unknown accounting and cleanup before normal entry routing.
                     Acceptance: exact original per-call owners/joins/holds,
                       both budgets and terminal proof, no reconstructed runtime
                       or false success from source counts/labels/child status.
+                    Children: retained original system Node source pump/cleanup1;
+                      original Task answer/report/root owning composition2.
+                    - ID: `PEER-COLLAB.4.3.4.2.4.3.4.5.3.1`
+                      Status: `done` — R1604 pump/cleanup implemented; actual Native3 refusals/cancellation pass, provider positive4/5 later
+                      Owner: REASONBRAID-REPAIR-1604 after clean76905672/R1603,
+                        normal27 gates0/301s/wrapper359.346564s/full log/native0/
+                        brief0/untracked/exact porcelain b'' consumed.
+                      Goal: one original system-only serial pump retaining all
+                        actual controllers through source awaits, separate
+                        private-known/consumed steps and explicit cleanup/parts.
+                      Acceptance: focused actual canonical Task refusal and
+                        witnessed canceled SQL reservation; no provider grant,
+                        no retry/reset, original error/worker/Task/root/holds/joins.
+                    - ID: `PEER-COLLAB.4.3.4.2.4.3.4.5.3.2`
+                      Status: `pending`
+                      Goal: owning original system Task execution/report/root
+                        composition retaining source loans and first errors
+                        until actual cleanup, without counts-as-goal authority.
+                      Acceptance: focused original Task/result/error/cleanup
+                        integration; SDK/Worker/CLI4 and provider4/5 follow.
             - ID: `PEER-COLLAB.4.3.4.2.4.4`
               Status: `pending`
               Goal: explicit SDK/Worker/CLI settings3/4 selection with actual
@@ -49317,7 +49337,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4.2.4.3.4.5.3` | `pending` | R1603 private proof/consumed implemented with actual Native2 refusals; retained serial Node pump/Task/report/root after normal COMMIT/full result/brief0/exact clean. P3 prose5 deferred. |
+| 1 | `PEER-COLLAB.4.3.4.2.4.3.4.5.3.2` | `pending` | R1604 retained system Node pump/cleanup implemented with actual Native3 passing; original Task/report/root owning composition after normal COMMIT/full result/brief0/exact clean. P3 prose5 deferred. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -92188,4 +92208,24 @@ Then switch only HeldBytes to this owner, retain existing check/rewind/close/pub
 - [x] **LOCKSTEP** — Book replaces pending consumed-proof statements with actual closed API/example, original anchor/known retired owner/canonical fact/no earlier source error, current-slot/once/root-cut/index ordering, independent Python delivered-exchange requirement, both-budget/metadata/first-error/uncertainty and recovery limits. Actual Native Unused/Unknown refusal evidence is separate from authorized positive publication/continuation. Parent5 remains active; tree/index/MEMORY name full pending pump3 only after normal COMMIT/full result/brief0/exact clean. Generated views ignored, authored sources only staged; sole writer/full PNT continues.
 - Limits: Implemented with actual Native2 proof-refusal checks passing/target compiled, not actual positive provider-backed consumed publication/slot advancement/continuation, partial-write/canceled/fault matrices, retained serial pump/Task/report/root/goal, SDK/Worker/CLI/LAN/fullCI/publication or historical-cause qualification. Operator/provider4/5 and broader6 remain separately owned; deferred peers6.1/terminal6.2/current startup cause6.3 stay under22/24. RAM guard52samples/min9230106624B available/peak64.182472% used/pressure1/no stop, initial3 above7.5GiB/one job/j1/thread1. Total-host observations, not isolated peak/benchmark. Native alone/no source inventory/quiet window; no blocker/runtime job remains. Normal COMMIT/full result/brief0/exact clean precedes3 activation.
 - Canonical book: target/system-consumed-r1603/book-2 exits0/110.302616s/859 records; full log/native0 consumed. Complete authored staged review/integrity and normal COMMIT/full result/brief0/untracked/exact clean precede pump3 activation. No runtime job or quiet window remains.
+- Documentation: current
+
+## Work preparation — PEER-COLLAB.4.3.4.2.4.3.4.5.3.1
+
+- R1604 starts after R1603 7690567256347d886d1efbd0ee11d2caae568ab4 normal27 gates0/301s/wrapper359.346564s/full log/native0, brief0/untracked/exact clean. No job/window/all work ours; full PNT. Parent5.3 decomposed before code: retained Node pump/cleanup1 now, actual Task/report/root owning composition2 afterward; SDK/Worker/CLI remains4.
+- Scoped requirements: ROADMAP14 reservation/current authorization/both budgets/unknown conservative charge, current parent5/controller/retirement/private known proof, stable SerialCallStates original mode/once/untouched/receive/advance, system final Task answer and observation receive, existing fixture pump/public owning-thread/cleanup contracts and mdBook adapter-boundary pump/system sections. Fixture gates remain exact, no generic cross-mode proof or producer conversion.
+- Implement distinct GuestSystemSerialSourceRun/Parts/Phase/Error under the system controller subtree. Claim one inert original system-only untouched worker loan. Hold all actual system controllers outside every future, sequence original reserve/prepare/launch/Ready/marker/grant/completion/checked retirement/frozen accounting/private known proof; SourceReady is observation before a separate once consumed-publication step. Receive final original Task answer/lifecycle only at the guarded worker reader. Neither count nor phases/observation supplies goal/root settlement.
+- Interrupted RunningSource cannot restart from step. Cleanup closes original guest and aborts only live original sources, resumes only frozen RecordingFact, retains failed metadata/native waits and original first error. Derive cleanup readiness from actual custody; transfer original controllers/error together. No implicit metadata retry, grant/producer/publication reset or end-loan-as-cleanup proof. Focus actual edited canonical Task before reservation and witnessed canceled journal wait, synthetic key removed/no provider request. Positive continuation remains operator4/5 and broad6 after integration. Fresh7.5GiB/j1/thread1/continuous guard/Native alone. Normal COMMIT/full result/brief0/exact clean before2.
+- Focus also exercises actual missing-key source readiness failure through the pump, retaining its first IO cause and joined source/frozen Unused fact without sending a grant. The synthetic key is removed in all cases.
+
+## Change record — PEER-COLLAB.4.3.4.2.4.3.4.5.3.1
+
+- Change record: 2026-11-24 | REASONBRAID-REPAIR-1604 | Retain original system serial source controllers through Node pumping and cleanup
+- Behavior: Add distinct GuestSystemSerialSourceRun/Parts/Phase/Error with one original system-only untouched worker/slot claim. Hold all actual controllers outside awaits and sequence existing original reserve/checked preparation/launch/Ready/marker/grant/completion/checked retirement/frozen facts/private known proof. SourceReady pauses before separate once guarded consumed publication; only SourcePublished permits next original event. Final observation and worker-held original Task answer remain DATA, not root/goal authority. Stop/error/canceled stages retain original owners/first causes; interrupted RunningSource never restarts. Cleanup joins live sources and resumes same frozen RecordingFact, retains failed metadata/native waits, transfers actual controllers/error together and never resets spending/time/slots/holds. Task/report/root owning composition2 follows its normal clean commit.
+- [x] **REPRODUCE / FEATURE PREREQUISITE** — env REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-composite/5aff2e1dd7604c499dded9e7a0894a53 REASONBRAID_NATIVE_GUEST_ASSETS=target/harness-gateway-probes/assets python3 -B scripts/project_env.py cargo test -p reasonbraid-node --test worker_delivery -j1 guest_native::system_serial_run::bound_native_system_serial_run_retains_original_refusal_cancellation_and_cleanup -- --exact --ignored --nocapture --test-threads=1 has exit code 0 after changes. Before this leaf there is no distinct original system pump; the fixture pump's exact mode/proofs cannot select system sources.
+- [x] **ROOT CAUSE / FIX** — Compose actual system controller operations under retained original worker and immutable slot pool; add exports through existing Node boundaries without altering fixture publisher/controller/reader. Set RunningSource before first reserve await; use actual private known-source proof before counting acceptance and separate consumed step. Derive cleanup readiness from custody, including unstarted Preparing inputs, never scalar phases/status/exit counts; preserve uncertain reservations/conservative holds without false Unused. Failed metadata remains explicit recovery, no native wait retry. Source controllers and first original failure leave only together.
+- [x] **ADDRESSED / ACTUAL NATIVE** — Exact command exits0 at target/system-serial-run-r1604/native-1, started2026-11-24T21:50:03Z/completed21:51:13Z/full log/native0 consumed;1passed/0failed/184filtered,12.28s tests/54.68s build, no warnings. Three actual original Node/Task/VM cases pass: edited canonical Task payload before reserve preserves exact BeforeReserve cause/worker; witnessed pending SQL writer-blocked reservation retains RunningSource/Reserving original worker and spent operation after canceled future, no restart; actual missing-key source Ready failure retains original IO cause and actual joined source, canonical Unused and original Pending recovery. Once construction/wrong fixture mode/unpolled step/repeated step/cleanup/parts/first cause checked. Task/root/all five scope fields/cut/holds/full parent and exact guest join retained; no grant bytes/provider request/consumed/slot advance/final observation/answer/event/root terminal. Synthetic keys verified then removed before operations.
+- [x] **NO REGRESSION / SCOPE** — Focused Native3 bank exercises new pump/once/cancellation/first cause and actual source/guest cleanup/accounting; whole affected target compiles. cargo fmt --all exits0. Staged comparison confirms guest642->644, only new system pump/Native bank plus7 old Rust exports/registration paths, remove0. All Python/maps/namespaces/native ABI/loader/images/caps/instruments exact; mailbox110/1038372 and53/395849 remain exact at R1582. Guest/Python assertions completed before a diagnostic-print TypeError on mailbox manifest shape (that diagnostic exited1); corrected mailbox-only follow-up exited0/full result consumed, no repeated guest census. Original fixture route/journal/spending contracts unchanged.
+- Limits: Implemented with actual focused refusal/cancellation/cleanup checks, not positive provider-backed continuation/source-consumed/next-slot/Task answer/goal/root settlement, metadata/lost-wait fault matrices, SDK/Worker/CLI/LAN/fullCI/publication or historical-cause qualification. Owning composition2 next; actual operator/provider4/5 and broader6 after feature integration. Deferred peers6.1/terminal6.2/current startup cause6.3 stay deferred under22/24. RAM70samples/min7543324672B available/peak70.728048% used/pressure1/no stop, initial3 above7.5GiB/one job/j1/thread1/Native alone. Total-host observations, not isolated job peak/benchmark. No blocker/runtime job/window remains. Normal COMMIT/full result/brief0/untracked/exact clean precedes2.
+- Canonical book: target/system-serial-run-r1604/book-1 exits0/55.715829s/860 records/full log/native0 consumed. Complete authored staged review/integrity and normal COMMIT/full result/brief0/untracked/exact clean precede composition2. No runtime job/window remains.
 - Documentation: current

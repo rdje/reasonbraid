@@ -15,4 +15,4 @@ Future censuses include the launcher-declared intermediate root `target/cargo-bu
 as well as preserved legacy paths; the dated procedure remains a frozen historical
 operation, not authority to delete a new population.
 
-Last cleanup: 2026-11-23T01:50:26Z — unchanged public guards retained391 PG and40 browser/console fixtures; six Rust roots and bin/log listings establish no100%-safe disposal, removed0 paths/0 bytes. Owner: `GENERATED-ARTIFACTS.5.4`; reproduce `docs/tasks/artifacts/peer-collab/cleanup_2026_11_08/README.md`; ignored reports: `target/cleanup_2026-11-23/review-fsydbpk8/`.
+Last cleanup: 2026-11-24T01:01:22.880001Z — qualified compiler-only retirement removed40593 files/402 empty directories (85586574763 logical bytes); target allocated size fell79.521584GiB, with cited/hardlinked/unknown files, logs and protected hashes retained. Owner: `GENERATED-ARTIFACTS.5.5.1` / `REASONBRAID-CLEANUP-0022`; recipe: `docs/tasks/artifacts/peer-collab/cleanup_2026_11_24/README.md`; ignored operation: `target/cleanup_2026-11-24/compiler-sweep/compiler-3/`. Remaining fixture review is child2; exclusive APFS recovery is not claimed.

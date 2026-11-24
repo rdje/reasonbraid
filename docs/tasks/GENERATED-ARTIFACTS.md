@@ -1216,7 +1216,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     steps, preserve authored work and coordinate a published rewrite explicitly.
 
 - ID: `GENERATED-ARTIFACTS.5`
-  Status: `done`
+  Status: `active`
   Goal: perform the due daily safe artifact cleanup, overwrite the cleanup record,
     and check README/claim/containment donor revisions as read-only inputs.
   Priority: this session after the active source-only workflow repair.
@@ -1307,6 +1307,49 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
     review and normal COMMIT/brief0/clean. No cargo clean/manual cluster removal/
     other-repository write/generated Git proof. Return PEER9.16 after clean.
 
+
+- ID: `GENERATED-ARTIFACTS.5.5`
+  Status: `active`
+  Owner: REASONBRAID-CLEANUP-0022 after clean dac43f74/R1581 normal27
+    gates0/322s/wrapper382.746641s/full log/native0/brief0/untracked/exact empty.
+  Priority: director2026-11-24 explicitly requests safe cleanup after reporting
+    repository310.6GB/target307.6GB/6840 logs. Finish current verified product
+    slice first; it is committed. Independent allocated-byte census follows.
+  Goal: measure actual largest target populations, identify producer/consumer/
+    citation/active-owner/repository boundaries, and retire every100%-safe
+    regeneratable project output through reviewed no-follow/native guards.
+    Preserve authored/unique/cited/active/ambiguous inputs, pinned runtime/assets,
+    other repositories and required historical evidence. No cargo clean/manual
+    PG deletion or reused historical operation namespace. Fresh same-volume
+    ignored reports only; reuse published PG/browser/selective compiler guards
+    or extend a current owned recipe only for a concrete uncovered safe cache.
+  Acceptance: actual before/after allocated totals (hardlinks counted once),
+    reviewed finite candidates/current native quiescence, full validation before
+    unlink and exact residue/protected-input readback. Consume actual receipts,
+    disclose logical/allocated/APFS limits and any retained blockers, update
+    latest-only cleanup record/book/task/index/pointer and normal COMMIT/brief0/
+    exact clean. Resume pending PEER-COLLAB.4.3.4.2.4.2.2.2 afterward.
+
+- ID: `GENERATED-ARTIFACTS.5.5.1`
+  Status: `done`
+  Owner: REASONBRAID-CLEANUP-0022 before compiler operation changes/deletion.
+  Goal: qualify and perform selective compiler-cache retirement across legacy
+    deps/incremental and launcher-declared Cargo debug/release intermediates,
+    preserving exact citations, hardlinks, unknown entries and named evidence.
+  Acceptance: current native quiescence, frozen source/citation/manifest binding,
+    no-follow same-volume/owner/repository guards, controls, full validation,
+    per-unlink identity, exact residue/protection and before/after allocation.
+    Update compiler-only cleanup record/book and commit before child2.
+
+- ID: `GENERATED-ARTIFACTS.5.5.2`
+  Status: `pending`
+  Goal: inspect remaining large generated fixture populations for provably
+    reproducible immutable payload copies while preserving original receipts,
+    diagnostics, unique data, pinned inputs, active owners and other checkouts.
+    Retire only independently qualified safe payload; retain ambiguous material.
+  Acceptance: concrete producer/consumer/byte-source/liveness evidence and
+    guarded finite retirement/residue or precise retained blockers. Final target
+    allocation/cleanup record/book/normal clean commit before product resume.
 
 - ID: `GENERATED-ARTIFACTS.4.1.1`
   Status: `done`
@@ -1520,7 +1563,8 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `GENERATED-ARTIFACTS.4.1.4.4` | `pending` | Deferred under director24 until publication makes it a concrete blocker; no published rewrite or generated map. |
+| 1 | `GENERATED-ARTIFACTS.5.5.2` | `pending` | CLEANUP0022 compiler retirement qualified; review remaining immutable fixture payloads only after normal commit/brief0/exact clean. |
+| 1b | `GENERATED-ARTIFACTS.4.1.4.4` | `pending` | Deferred under director24 until publication makes it a concrete blocker; no published rewrite or generated map. |
 | 1a | `GENERATED-ARTIFACTS.5.4` | `done` | CLEANUP0021 guarded daily review complete, zero safe disposal; return PEER9.16 after normal commit/brief0/clean. History/donor work stays deferred under24. |
 | 2 | `GENERATED-ARTIFACTS.2.2` | `done` | Command/read controls run cold; all 14 exports reproduce exactly. |
 | 3 | `GENERATED-ARTIFACTS.2.1` | `done` | Current core exports regenerate byte-identically without tracked outputs. |
@@ -1529,7 +1573,7 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 | 6 | `GENERATED-ARTIFACTS.2.5` | `done` | Cold complete export recipe passes; actual remote upload remains .6. |
 | 7 | `GENERATED-ARTIFACTS.4` | `pending` | Inspect unpublished history and coordinate published rewrites. |
 | 8 | `GENERATED-ARTIFACTS.6` | `pending` | Full verification after implementation, before publication. |
-| 9 | `GENERATED-ARTIFACTS.5` | `done` | Due cleanup/policy review completed; no safe deletion candidates. |
+| 9 | `GENERATED-ARTIFACTS.5` | `active` | Director-requested cleanup5.5 continues; prior daily reviews remain closed. |
 | 10 | `GENERATED-ARTIFACTS.1.1` | `done` | Portable gate/scaffold and hook-helper control reach repaired. |
 | 11 | `GENERATED-ARTIFACTS.1` | `done` | Local views untracked/regenerated; declared index safety enforced. |
 
@@ -3113,3 +3157,31 @@ repository's volume. The director's rule supersedes older snapshot/proof rules.
 - CLEANUP0021 diagnostic setup initially exits1 before output/census creation: my Python -c command omitted the published recipe scripts import path, so project_env cannot be imported. Add only sys.path.insert(0, scripts) as the unchanged recipe requires, then retry the same public driver; no guard/producer/source edit or cleanup verdict.
 
 - CLEANUP0021 final readback0 consumes all4 native child receipts/full bytes and every391 PG/40 fixture decision; no safe deletion and no artifact removed. Initial diagnostic import omission failed before review output and was corrected only in the ephemeral command, with no producer/guard edit. Actual outer corrected driver0 and independent verifier0 consumed. Latest clock01:50:26Z/source hashes/roots fixed; normal COMMIT/full result/brief0/clean required before returning product PEER9.16.
+
+## Work preparation — GENERATED-ARTIFACTS.5.5
+
+- Director reports310.6GB repository/307.6GB target/6840 logs and explicitly requests all safe artifact cleanup. R1581 completed first under the no-dirty-pivot rule: actualdac43f74a702e05b855af1f76f24438e4032458a, normal27 gates0/322s/wrapper382.746641s/full log/native0, fresh system coordinator9.98s, brief0/untracked/exact empty consumed. Sole writer; all prior commands complete. Read canonical GENERATED_ARTIFACTS/ARTIFACT_CLEANUP and published November5 selective compiler and November8/November6 daily review instructions/operation. Older daily review names alone do not establish disposability. Own a fresh measured population and native protection/citation/residue qualification before deletion; no source/evidence/other-repository or unqualified cache removal. Return pending PEER fixed Task main after this cleanup's normal clean commit boundary.
+
+- CLEANUP0022 whole-repository du -k -d2 . exits0/340.980019s:1373 complete allocated rows, repository377948816KiB/360.440GiB, target374650156KiB/357.294GiB. One traversal counts hardlinks once; logical lengths/exclusive APFS recovery and the director's earlier UI sizes are different observations. Largest completed rows: Cargo intermediates93.280GiB, legacy debug77.616GiB, mailbox-native-ready63.617GiB, managed mutation worktree56.818GiB, gateway19.819GiB. Read-only process visibility shows no compiler; owned du's long scan is inside legacy deps, consistent with the already documented roughly3.16-million-entry cache. No new product cause is inferred. Public PG dry exits0/24.623831s with407 KEEP decisions fully parsed:256 reduced receipts,149 cited stopped clusters, one cited created and one cited running receipt; retirable0 and no strays in declared two bases. Browser/console dry exits0/0.515272s,40 fixtures/2199124B with reproducible payload0, no reduction. Worktree is registered at its separate target/mutants-wt checkout and is retained under repository-boundary policy.
+
+- Before the potentially large compiler metadata plan, native host memory shows24GiB total,4.20GiB free plus7.13GiB inactive and speculative headroom; expected streaming-manifest peak under1.5GiB, one own metadata job at a time. Current compiler scope has no active compiler. Keep original selective filename/citation/hardlink/unknown/no-follow/identity predicates; extend a current owned wrapper's declared roots and native handle coverage to the concrete launcher-owned target/cargo-build population. Historical operation namespaces and recipes remain unchanged. Child1 owns this actual compiler retirement; child2 owns remaining immutable fixture payload review after its normal clean commit.
+
+- CLEANUP0022 first current compiler controls exits1/0.900317s before any real cache plan/deletion: original and six-root controls pass except the frozen November5 positive fixture's hardcoded two-files assertion sees six because its global candidate list was broadened. Keep that historical test unchanged, run the original bank with its original two fixture roots, restore all six production candidates, then run the current extension controls. Add an output boundary check that rejects off-project/non-cleanup/symlink/nested-repository destinations before output creation. No selection/native/identity/citation predicate is weakened; attempt1 certificate is failed and cannot authorize freeze. Stage authored recipe/test/README and current ownership before fresh attempt2, then keep tracked inputs frozen through qualification.
+
+- Corrected compiler controls attempt2 exits0/0.806624s: unchanged original22 top-level plus13 nested refusal controls pass with original two-root fixtures, and current5 six-root/output/citation/native-prefix controls pass (27 top-level total). No real cache deletion. Source/test/README reviewed; final tracking update precedes fresh controls/freeze attempt3 so its exact source/citation binding includes these changes. Actual operation outputs are ignored under target/cleanup_2026-11-24/compiler-sweep/compiler-3; controls/manifest/intent/retired/residue/protection/qualified receipts determine live state. Keep all tracked inputs and project builds unchanged until qualification; never retry a partial intent blindly. Streaming metadata peak budget under1.5GiB remains within observed host headroom; monitor only owned work.
+
+
+## Change record — GENERATED-ARTIFACTS.5.5.1
+
+- Change record: 2026-11-24 | REASONBRAID-CLEANUP-0022 | Retire the qualified single-link compiler cache
+- Behavior: Extend the unchanged selective compiler predicates to six legacy/current intermediate roots, with current citation binding and native handle coverage. Remove40593 uncited single-link compiler files and402 empty directories; retain cited files/subtrees, hardlinks, logs, unknown types and protected evidence. The same whole-repository allocated-size traversal observes target decrease79.521584GiB, from374650156 to291265732KiB (357.294 to277.773GiB).
+- Limits: One frozen compiler-only operation, not an automatic cleaner or exclusive APFS recovery claim. Logical removed lengths85586574763B differ from allocated blocks. Ignored operation outputs add277040KiB during the measurement. Other fixture payload review remains child2, and history/donor work stays deferred. No provider/runtime/full checkpoint/publication qualification, cargo clean, manual PG deletion or other-checkout write.
+- Documentation: current
+
+- [x] **ROOT CAUSE / OWNERSHIP** — Director explicitly prioritizes safe target cleanup after the product R1581 clean commit. The launcher declares target/cargo-build intermediates alongside legacy debug; the old two-root scope alone misses them. Read canonical policy, public PG/browser guards, published selective planner/no-follow/identity/native/protection/residue code, affected producer paths and building-annex sections. Own this current six-root wrapper and five-control bank before edits. Actual scope diagnostic `du -k -d 2 .` has exit code 0 and1373 unique allocated rows. All operation outputs stay ignored on the repository volume; historical recipes/namespaces remain unchanged. Named protection includes source, retained diagnostics, pinned inputs, publication roots and the clean registered worktree; it is not a hash claim for every unrelated byte.
+- [x] **ADDRESSED / FOCUSED CHECKS** — Canonical project_env compiler_cleanup_2026_11_24.py controls --attempt3 has exit code 0/0.804477s:27 top-level tests plus13 nested refusal controls pass; full log consumed. Original22 run under their unchanged two-root fixture premises, current5 cover all six roots/citations/handle boundaries/selective disposal/exact residue/modern citation invalidation/output refusal. Attempt1 failed only the old positive fixture's hardcoded two-file assertion under broadened fixture roots; no real freeze/deletion occurred, and the unchanged historical test is restored to its original premises rather than relaxed. Final source/test/README were frozen before fresh controls3.
+- [x] **ACTUAL RETIREMENT** — Fresh attempt3 freeze exits0/370.277020s and review0/9.804599s:3731787 manifest entries, selected40593 files/85586574763 logical bytes; checksum and single-link classification reviewed. protect-before0/53.596663s. Native retire --confirm has exit code 0/395.280747s and rechecks source/citation/HEAD binding and full protection, revalidates every manifest entry before unlink, passes actual ps/lsof positive visibility with compilers0/legacy-current handles0, then checks each no-follow entry identity before removal. Actual retired receipt:40593 files/402 empty directories,3690792 retained entries. No blind retry or partial intent; the actual native guard/intent/complete progress/retired receipt are preserved locally.
+- [x] **NO REGRESSION / READBACK** — residue has exit code 0/321.525193s and proves exact3690792 retained entries and every selected entry absent. protect-after0/53.470347s agrees on319994 identities/307094 file hashes. qualify0/10.028900s completes at2026-11-24T01:01:22.880001+00:00. Final independent source/citation/HEAD binding readback exits0. Every native receipt and complete command log is consumed. Current public PG dry0/24.623831s retains all407 fixtures (256 reduced receipts/149 cited stopped/one cited created/one cited running receipt), no retirable/depth2 stray; browser/console dry0/0.515272s retains40 fixtures/2199124B with payload0. Historical running metadata is not current process evidence. The registered worktree stays clean and untouched.
+- [x] **MEASUREMENT / LOCKSTEP** — Both complete `du -k -d 2 .` traversals have exit code 0 (before340.980019s, after341.902950s); parse all1373 unique allocated rows each. Repository377948816→294564888KiB, target374650156→291265732KiB, legacy debug81385904→80756124KiB, current intermediates97810704→14779020KiB. Mailbox-native-ready66707096KiB, managed worktree59577804KiB and gateway20781652KiB are unchanged. One traversal counts hardlinks once; do not sum separately measured shared roots or infer exclusive volume recovery. Update latest-only compiler cleanup clock, existing book claims, tree/index/MEMORY; derive review pages. Complete normal COMMIT/full native result/brief0/untracked/exact clean before activating child2, then resume pending PEER fixed Task main after cleanup closure.
+
+- CLEANUP0022 first normal commit exits1/550.997394s, full log/native1 consumed. Two record defects are ours: reopened parent5 retained a stale done frontier row9, and compact exits0 notation supplies no recognized TASK-ACCEPTANCE tool signature. Correct row9 to the actual active parent and cite the actual exit code 0 results in the owning ticked bullets; no evidence policy or gate change. Other normal checks pass, including project-specific321s and fresh five-control module0.97s. Review the exact correction, rerun focused frontier/acceptance checks, derive book review and normal hooks before child2. Do not repeat any real cleanup operation.

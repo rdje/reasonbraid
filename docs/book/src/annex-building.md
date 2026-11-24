@@ -2163,15 +2163,30 @@ Commands, exact custody and limits are in
 Review generated artifacts about once per day. The latest sweep and its retained
 evidence are recorded in `docs/ARTIFACT_CLEANUP.md`.
 
-The November 23, 2026 guarded daily review retained all protected fixtures and
-reviewed both legacy and current Rust output locations. No deletion candidate
-was proved safe, so no path was removed. The exact scope and native outcomes are
-recorded once under `GENERATED-ARTIFACTS.5.4`; the overwrite-only clock is
-`docs/ARTIFACT_CLEANUP.md`. Raw reports remain in ignored repository-local
-storage. The existing November 8 procedure remains the regeneration recipe.
-This scoped review establishes neither full-volume cleanup nor payload integrity.
+The November 24, 2026 director-requested compiler cleanup covers six declared
+legacy/current deps and incremental roots. It removes 40,593 uncited single-link
+compiler files and 402 empty directories, totaling 85,586,574,763 logical bytes.
+The same single-traversal allocated-size scan observes target fall from
+374,650,156 to 291,265,732 KiB (357.3 to 277.8 GiB), a 79.5 GiB decrease.
+This includes local operation-output overhead; exclusive APFS recovery is not
+claimed. Keep logical lengths and allocated blocks distinct.
 
-Latest compiler-output retirement (2026-10-31), requested by the director: guarded deps-only
+Exact residue preserves 3,690,792 entries. Named protection agrees before/after
+on 319,994 identities and 307,094 file hashes. Current controls pass 27 top-level
+tests plus 13 nested refusals; a fresh native guard observes no compiler or
+legacy/current cache handle before identity-checked removal. Cited files and
+subtrees, hardlinks, logs, unknown types, protected evidence, runtime/assets and
+the registered worktree remain. The public dry guards retain all 407 PostgreSQL
+and 40 browser/console fixtures. Other large immutable payloads still await their
+separate review; this is a compiler-only operation.
+
+The exact outcomes belong to `GENERATED-ARTIFACTS.5.5.1`; commands and boundaries
+are in `docs/tasks/artifacts/peer-collab/cleanup_2026_11_24/README.md`.
+The overwrite-only clock is `docs/ARTIFACT_CLEANUP.md`; raw reports stay ignored
+on the repository volume. Subsequent affected Cargo builds recreate cold outputs
+through the canonical locked commands and need fresh RAM admission.
+
+The October 31, 2026 director-requested deps-only compiler
 retirement removed 10,830 single-link compiler files, totaling 14,224,731,881
 logical bytes. Native single-pass allocated-size scans observed target fall from
 223.5 to 210.4 GiB, a 13.16 GiB decrease. Logical lengths and allocated blocks

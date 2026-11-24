@@ -29546,12 +29546,39 @@ silently promoted.
                     replacement/family/path/lifetime refusal controls; source
                     review/book, then normal commit before original input2.
                 - ID: `PEER-COLLAB.4.3.4.2.4.3.2.2`
-                  Status: `pending`
+                  Status: `active`
                   Goal: actual system Call receipt and exact original serial
                     slot/policy/pending-input custody without entering fixture
                     gates or inventing original labels, Task or call owners.
                   Acceptance: focused original Call/Task/root/source binding,
                     finite maximum/sequence/once/refusal and retained custody.
+                  Children: direct system offer-policy DATA1; actual original
+                    system channel/slot/Call receipt2; original pending input/
+                    endpoint/reservation and retained error custody3.
+                  - ID: `PEER-COLLAB.4.3.4.2.4.3.2.2.1`
+                    Status: `done` — R1589 typed direct system offer DATA; three focused current Python/strict/legacy-family controls pass
+                    Owner: REASONBRAID-REPAIR-1589 after cleanbab6275f/R1588 normal27 gates0/301s/wrapper357.685495s/full log/native0/brief0/untracked/exact empty.
+                    Goal: separate system Call DATA type and direct system
+                      policy parser for existing closed serial3, sharing strict
+                      validation without constructing fixture policy or granting
+                      original input/channel/call authority.
+                    Acceptance: focused current Python/Rust DATA compatibility,
+                      strict family/labels/types/bounds and directly affected
+                      fixture validation; no Node/source/receiver grant yet.
+                  - ID: `PEER-COLLAB.4.3.4.2.4.3.2.2.2`
+                    Status: `pending`
+                    Goal: receive actual system Call and final Task DATA under
+                      original serial reader/slots/Ready/grant/source/time;
+                      retain original once/sequence/cleanup/error ownership.
+                    Acceptance: focused actual original system child/Task Call
+                      receipt/refusal and current fixture boundary retention.
+                  - ID: `PEER-COLLAB.4.3.4.2.4.3.2.2.3`
+                    Status: `pending`
+                    Goal: original system pending-call/slot/endpoint input and
+                      fresh actual reservation, with no caller replacement
+                      maximum/labels/turn or fixture input conversion.
+                    Acceptance: focused actual Task/root/policy/hold/slot/source
+                      association, fresh reservation/once/refusal/error custody.
                 - ID: `PEER-COLLAB.4.3.4.2.4.3.2.3`
                   Status: `pending`
                   Goal: prepare fixed system source from actual original input,
@@ -29682,19 +29709,22 @@ silently promoted.
             Owner: engineering, discovered during R1585 current-wire review.
             Goal: repair the known isolated Python peers in serial_wire/tests.rs
               and process/execution.rs (additional existing peer seen in R1587)
+              and call/tests.rs (existing notice peer seen in R1589)
               to retain the canonical fresh bytecode lookup under -I, which
               ignores PYTHONPYCACHEPREFIX; preserve closed fixture families.
             Reproduce: canonical parent has private cache prefix, identical
               nested python3 -I -B -S reports prefix=None. -B prevents writes,
               not adjacent stale reads. No stale module execution is observed.
             Impact: existing two fixture roundtrip controls and original
-              execution wire roundtrip lack explicit fresh
+              execution wire roundtrip and old notice peer lack explicit fresh
               source-lookup binding; do not use them as that qualification.
             Acceptance: focused actual isolated peer with explicit private empty
               prefix/current source binding and existing positive/refusal wire
               outcomes. Current R1585 new peer is fixed now; wider work deferred.
               R1587 uses actual fixed Native startup, not these older wire peers;
               this additional path does not reopen or reprioritize the repair.
+              R1589 adds its own explicitly bound current peer and directly
+              checks legacy Rust validation without invoking the old notice peer.
 
     - ID: `PEER-COLLAB.4.4`
       Status: `in_progress`
@@ -49084,7 +49114,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4.2.4.3.2.2` | `pending` | Original system Call/slot/pending-input binding after R1588 normal COMMIT/full result/brief0/clean; producer preparation/child and Node4 follow. P3 prose5 deferred. |
+| 1 | `PEER-COLLAB.4.3.4.2.4.3.2.2.2` | `pending` | Actual original system Call/slot receipt after R1589 normal COMMIT/full result/brief0/clean; pending input/producer/Node follow. P3 prose5 deferred. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -91647,4 +91677,23 @@ Then switch only HeldBytes to this owner, retain existing check/rewind/close/pub
 - [x] **NO REGRESSION / FOCUSED CHECK** — the same selected cargo test -p reasonbraid-node --lib -j1 system_source -- --nocapture --test-threads=1 has exit code 0 and explicitly checks independent fixture source under identical bytes; existing fixture kind/method/producer/config bodies remain unchanged. Export-only additions compile with the selected crate tests. Scoped current comparison exits0: guest600→601 adds only control/system_source.rs, changes control/source.rs/control.rs/host_admission.rs/node.rs/lib.rs, removes0. Both mailbox maps/namespaces110/1038372,53/395849, all Python imports/native rights ABI/loader/images/caps and review instruments remain unchanged; guest marker advancesR1588 only. cargo fmt --all has exit code 0; mandatory normal format/source guards remain active. No broad regression campaign is added.
 - [x] **LOCKSTEP** — adapter-boundary adds the concrete config/prepare_sources/check example and protected-source behavior, unopened inputs, DATA versus original Call/launch authority and actual focused limits. Task parent2 has four bounded children before code; close this config/source child only, with original Call/slot/pending-input child2 next after normal COMMIT/full result/brief0/untracked/exact empty. Tree/index/pointer agree on the full pending frontier. Canonical book views stay ignored and generated from authored records. No deferred maintenance reopened or other repository writes.
 - Limits: Implemented system producer DATA/source holding with focused controls passing, not original system Call/Task/profile/request preparation, source capsule receipt, child/Ready/Dispatch, current per-call both-budget accounting, SDK/CLI, provider/system-TLS/model/usage/unused/refund/goal/next-call/LAN/fullCI/publication or historical-cause qualification. An entrypoint hold authenticates no imported modules or worker origin. Guard observes48 samples/min8609431552B available/max66.591009% used/pressure1/no stop, one worker; job fully consumed and no quiet window reserved. Original input/preparation/child2/3/4, Node lane4, operator/provider authority4.3.4.4/5 and broad verification6 remain separate. Latest small edits only clarify new API/doc wording; behavior source used by the passing controls is unchanged.
+- Documentation: current
+
+## Work preparation — PEER-COLLAB.4.3.4.2.4.3.2.2.1
+
+- R1589 starts only after actual R1588 commitbab6275f40e828c9c7fbf70d8425b52273fef345, normal27 gates0/301s/wrapper357.685495s/full native0 log consumed, instrument113s/project116s, brief0/untracked/exact empty. All prior jobs consumed, all changes ours, full PNT/no reserved quiet window. A malformed first ownership patch is rejected before application; corrected ownership is established before any code.
+- Read ROADMAP11, current system input lane/dependencies, strict existing Call2/serial3 DATA validator and bounds, system policy, original serial reader/state/reservation/protected source flow, current Python SystemBrokerCall.offer_frame using shared serial3 and affected book/tests. Split parent2.2 before code into direct typed system policy/offer DATA1, actual original channel/slot receipt2, actual pending input/reservation/endpoint3. Keep source preparation/child2.3/4 and fresh per-call Dispatch/accounting Node4 separate. Shared protocol3 bytes authenticate neither system nor fixture origin; actual received original mode/slot/custody must do that later.
+- Add separate GuestSystemCallOffer DATA and direct HostGuestSystemCallPolicy.parse_call_offer for strict existing serial3. Share existing closed field/label/type/extent/finite maximum/digest validation without constructing HostGuestCallPolicy or exposing its fixture notice/data APIs through the new type. Preserve old public2/internal3 acceptance exactly. New current Python peer must explicitly forward canonical private empty lookup under -I/-B/-S; older call/tests.rs notice peer has the same known deferred6.1 gap and will not be used for current-source qualification or opportunistically repaired. New focused controls cover actual current shared Python frame, strict refusals and directly affected legacy Rust validation; no profile/key/runtime/VM/provider/Node/channel/source/call grant. Review source maps and normal COMMIT/full result/brief0/clean before next original receipt2.
+
+## Change record — PEER-COLLAB.4.3.4.2.4.3.2.2.1
+
+- Change record: 2026-11-24 | REASONBRAID-REPAIR-1589 | Validate typed system Call proposals directly against system policy DATA
+- Behavior: Add GuestSystemCallOffer with private labels, read-only getters/Clone/private Debug and no fixture notice/source-conversion API. HostGuestSystemCallPolicy.parse_call_offer accepts only existing closed serial3 payload DATA and compares expected scope/sequence, configured host maxima and unchanged fixed schema bounds. Extract the unchanged common strict validation into a private helper taking immutable maximum DATA; fixture public2/internal3 paths retain their original acceptance. The system parser constructs no fixture policy, opens/receives nothing and creates no actual original input, receipt, Node hold or grant. Shared wire3 labels authenticate neither system nor fixture origin.
+- [x] **REPRODUCE / FEATURE PREREQUISITE** — python3 -B scripts/project_env.py cargo test -p reasonbraid-node --lib -j1 system_call -- --nocapture --test-threads=1 has exit code 0 after changes. Before this slice the existing strict Call parser belongs only to HostGuestCallPolicy, while the separate system policy has no direct parser/typed proposal. Future actual original system receipt must use direct system DATA validation without constructing fixture policy or accepting copied labels as original input authority.
+- [x] **ROOT CAUSE** — strict field/host-bound validation is inside fixture policy methods, although Python system Call deliberately emits shared serial3. Factor validation without changing its predicates and return a distinct system DATA type. No new wire family is invented and no copied labels authenticate source origin. Original actual channel/slot receipt and pending ownership remain children2/3 after this pure DATA foundation; fixture consuming gates stay closed.
+- [x] **FIX** — new system method fixes protocol3 and passes its own immutable maximum to the shared private validator, returning only typed labels. Retain exact bounded JSON/unknown/duplicate/missing/type, canonical scope/path, signed ordinal, positive request/output and lowercase SHA checks, plus host and fixed2MiB/2048 caps. New type exposes no legacy notice or owned-source conversion. Actual original node/Task/channel/slot/call authority is neither accepted nor created. Current Python DATA peer forwards canonical private empty lookup explicitly through -X under -I/-B/-S and verifies repository-derived/private/empty prefix before imports.
+- [x] **ADDRESSED / FOCUSED CHECK** — python3 -B scripts/project_env.py cargo test -p reasonbraid-node --lib -j1 system_call -- --nocapture --test-threads=1 has exit code 0: guarded library-1 completed2026-11-24T05:21:53Z/full native0 log consumed,3passed/0failed/411filtered,0.21s tests/42.89s build. Actual current isolated Python shared serial wrapper emits validated protocol3 metadata, which direct Rust system policy parses with all getters/private clone view checked. Pure DATA fixtures manufacture no original Call/input owner. Strict family/types/unknown/missing/duplicate/extent/path/digest/host/fixed cap refusals and matching-label scope/sequence bounds pass; maximum valid scope256/ordinal2^63−1 accept. No configured profile/key/request open, managed worker/producer, runtime query, VM, original Node reservation or provider operation occurs.
+- [x] **NO REGRESSION / FOCUSED CHECK** — the same selected cargo test -p reasonbraid-node --lib -j1 system_call -- --nocapture --test-threads=1 has exit code 0 and directly checks fixture public2/internal3 acceptance/refusal plus host maximum after common validation extraction; the new compatibility arm uses no older Python notice peer. Source predicate/body behavior and fixed2MiB/2048 bounds remain exact. Scoped comparison exits0: guest601→602 adds only call/system.rs, changes call.rs/guest_control.rs/host_admission.rs/node.rs/lib.rs, removes0. Both mailbox maps/namespaces110/1038372,53/395849, all Python/native rights ABI/loader/images/caps and review instruments unchanged; guest marker advancesR1589 only. cargo fmt --all has exit code 0. No broad suite or repeated unchanged verification is added; normal format/source gates remain.
+- [x] **LOCKSTEP** — adapter-boundary documents direct system parse/type example, exact labels and bound table, shared wire3 versus source origin, pure DATA and later actual receipt/Node authority. Clarify existing fixture notice/type/parser descriptions without claiming system notice support. Parent2.2 is split before code into DATA1, original receipt2 and pending input3; close DATA only and point tree/index/MEMORY to full pending receipt2 after normal COMMIT/full result/brief0/untracked/exact empty. Known old call/tests.rs notice peer is added to already deferred/P2 owner6.1 before broader qualification, with no stale execution observed or priority change. Current new peer is correctly bound and existing legacy Rust is tested without that older peer. No maintenance pivot or other repository writes.
+- Limits: Implemented system proposal DATA with focused controls passing, not original system channel/slot/Task/request/source/Call receipt, pending input, Node reservation/Dispatch/current both-budget/accounting, producer/SDK/CLI, provider/system-TLS/model/usage/unused/refund/goal/next-call/LAN/fullCI/publication or historical-cause qualification. Python interoperability is an actual current isolated DATA child, not a managed worker or original source. Guard observes47 samples/min8123449344B available/max68.476868% used/pressure1/no stop; admission samples all above8GiB, one worker, full job consumed/no quiet window reserved. Remaining source/Node/provider work and broad verification keep their scheduled owners.
 - Documentation: current

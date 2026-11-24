@@ -14,7 +14,7 @@ pub use config::{HostGuestConfig, HostGuestPreparationConfig};
 mod policy;
 pub use policy::{HostGuestCallPolicy, HostGuestSystemCallPolicy};
 mod call;
-pub use call::{GuestCallNoticeKind, GuestCallOffer};
+pub use call::{GuestCallNoticeKind, GuestCallOffer, GuestSystemCallOffer};
 mod broker;
 mod serial_wire;
 mod source;

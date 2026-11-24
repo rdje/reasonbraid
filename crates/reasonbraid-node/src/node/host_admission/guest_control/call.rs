@@ -1,10 +1,13 @@
-//! Strict protocol2 staged-call data, never original channel or spending custody.
+//! Strict protocol2/serial3 Call DATA, never original channel or spending custody.
 use std::io;
 
 use serde::{Deserialize, Serialize};
 
 use super::super::control::{relative_path, HOST_CONTROL_FRAME_BYTES};
 use super::HostGuestCallPolicy;
+
+mod system;
+pub use system::GuestSystemCallOffer;
 
 // Protocol2 agrees with the existing typed Python InputLimits. Larger host
 // maxima do not enlarge the fixed producer's accepted input schema.
@@ -115,7 +118,13 @@ impl HostGuestCallPolicy {
         expected_sequence: u64,
         payload: &[u8],
     ) -> io::Result<GuestCallOffer> {
-        self.parse_call_family(expected_scope, expected_sequence, payload, 2)
+        parse_call_family(
+            self.maximum(),
+            expected_scope,
+            expected_sequence,
+            payload,
+            2,
+        )
     }
 
     pub(super) fn parse_serial_call_offer(
@@ -124,52 +133,58 @@ impl HostGuestCallPolicy {
         expected_sequence: u64,
         payload: &[u8],
     ) -> io::Result<GuestCallOffer> {
-        self.parse_call_family(expected_scope, expected_sequence, payload, 3)
+        parse_call_family(
+            self.maximum(),
+            expected_scope,
+            expected_sequence,
+            payload,
+            3,
+        )
     }
+}
 
-    fn parse_call_family(
-        &self,
-        expected_scope: &str,
-        expected_sequence: u64,
-        payload: &[u8],
-        protocol: u8,
-    ) -> io::Result<GuestCallOffer> {
-        if payload.is_empty() || payload.len() > HOST_CONTROL_FRAME_BYTES {
-            return Err(refused());
-        }
-        let value: WireCallOffer = serde_json::from_slice(payload).map_err(|_| refused())?;
-        if value.protocol != protocol
-            || !matches!(value.kind, CallKind::GuestCall)
-            || value.scope_id != expected_scope
-            || !(1..=256).contains(&value.scope_id.len())
-            || !value
-                .scope_id
-                .bytes()
-                .all(|byte| byte.is_ascii_alphanumeric() || b"_-".contains(&byte))
-            || value.sequence != expected_sequence
-            || !(1..=i64::MAX as u64).contains(&value.sequence)
-            || !(1..=MAX_REQUEST_BYTES).contains(&value.request_bytes)
-            || value.request_bytes > self.maximum().request_bytes()
-            || !(1..=MAX_OUTPUT_TOKENS).contains(&value.output_tokens)
-            || Some(value.output_tokens) > self.maximum().dimensions().output_tokens
-            || value.request_sha256.len() != 64
-            || !value
-                .request_sha256
-                .bytes()
-                .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
-        {
-            return Err(refused());
-        }
-        relative_path(&value.work)?;
-        Ok(GuestCallOffer {
-            scope_id: value.scope_id,
-            sequence: value.sequence,
-            work: value.work,
-            request_bytes: value.request_bytes,
-            output_tokens: value.output_tokens,
-            request_sha256: value.request_sha256,
-        })
+fn parse_call_family(
+    maximum: crate::HostBudgetLimits,
+    expected_scope: &str,
+    expected_sequence: u64,
+    payload: &[u8],
+    protocol: u8,
+) -> io::Result<GuestCallOffer> {
+    if payload.is_empty() || payload.len() > HOST_CONTROL_FRAME_BYTES {
+        return Err(refused());
     }
+    let value: WireCallOffer = serde_json::from_slice(payload).map_err(|_| refused())?;
+    if value.protocol != protocol
+        || !matches!(value.kind, CallKind::GuestCall)
+        || value.scope_id != expected_scope
+        || !(1..=256).contains(&value.scope_id.len())
+        || !value
+            .scope_id
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || b"_-".contains(&byte))
+        || value.sequence != expected_sequence
+        || !(1..=i64::MAX as u64).contains(&value.sequence)
+        || !(1..=MAX_REQUEST_BYTES).contains(&value.request_bytes)
+        || value.request_bytes > maximum.request_bytes()
+        || !(1..=MAX_OUTPUT_TOKENS).contains(&value.output_tokens)
+        || Some(value.output_tokens) > maximum.dimensions().output_tokens
+        || value.request_sha256.len() != 64
+        || !value
+            .request_sha256
+            .bytes()
+            .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+    {
+        return Err(refused());
+    }
+    relative_path(&value.work)?;
+    Ok(GuestCallOffer {
+        scope_id: value.scope_id,
+        sequence: value.sequence,
+        work: value.work,
+        request_bytes: value.request_bytes,
+        output_tokens: value.output_tokens,
+        request_sha256: value.request_sha256,
+    })
 }
 
 #[cfg(test)]

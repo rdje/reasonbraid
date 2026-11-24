@@ -9577,6 +9577,47 @@ fixture Task's edited-command grant refusal also passes. The successful send
 case makes no VM execution or peer-consumption claim; actual provider and broader
 verification remain separate.
 
+The system policy can separately validate a proposed Call as DATA:
+
+```rust,ignore
+let proposal: GuestSystemCallOffer = system_policy.parse_call_offer(
+    expected_scope,
+    expected_sequence,
+    payload_without_length_prefix,
+)?;
+let declared_request_bytes = proposal.request_bytes();
+```
+
+This direct method uses existing closed serial protocol3 and returns a distinct
+`GuestSystemCallOffer`; it constructs no fixture policy and exposes no fixture
+notice or source-conversion API. Its read-only scope, sequence, work, request
+bytes, output limit and digest getters describe validated labels. Cloning those
+labels proves no original Task, request bytes, channel, slot, Node hold or grant.
+
+| Call DATA | Required bound |
+| --- | --- |
+| Scope | Exact expected label,1–256 ASCII letters/digits/underscore/hyphen |
+| Sequence | Exact expected ordinal,1–2^63−1 |
+| Request bytes | Positive, at most2 MiB and the host policy maximum |
+| Output tokens | Positive, at most2048 and the host policy maximum |
+| Work | Canonical repository-relative path; no file is opened |
+| SHA256 | Exactly64 lowercase hexadecimal characters; actual body binding is later |
+
+The payload excludes its four-byte length prefix and is at most4096 bytes.
+Duplicate, unknown or missing fields, wrong types/families, selector/authority
+fields and excess bounds refuse. Existing fixture public protocol2 and internal
+serial3 acceptance remain unchanged. System and fixture serial Calls deliberately
+share wire3 labels; neither those bytes nor this DATA parser authenticate source
+origin. Actual original system mode/channel/slot receipt and pending-call custody
+remain subsequent integration before producer or Node spending boundaries.
+
+Three focused Rust controls pass the current isolated Python serial frame,
+strict family/field/type/extent/label/digest/host and fixed-schema bounds,
+matching-label identifier/sequence edge cases and unchanged fixture2/serial3
+acceptance. The Python peer explicitly retains the canonical private empty
+bytecode lookup under `-I`. These are DATA checks, with no original worker
+receipt, Task/request/source binding, Node reservation or provider operation.
+
 `SystemBrokerInputs.from_task_startup` requires the actual `SerialStartup` that
 received complete validated Task data. It claims preparation before parsing or
 opening files, borrows that owner's original control and completed bytes, and
@@ -11548,7 +11589,7 @@ Details: `docs/decisions/2026-10-27_original-bounded-guest-call-publication.md`.
 
 ### Bounded non-success call notices
 
-A validated Rust call offer can encode non-success notice data:
+A validated fixture `GuestCallOffer` can encode non-success notice data:
 
 ```rust,ignore
 let frame = offer.notice_frame(GuestCallNoticeKind::Refused)?;
@@ -12093,8 +12134,8 @@ Details: `docs/decisions/2026-10-26_original-staged-guest-call-metadata.md`.
 
 ### Host policy matching for staged-call data
 
-Rust host code can decode a bounded call payload against policy and expected
-labels:
+Rust host code can use `HostGuestCallPolicy` to decode a bounded fixture call
+payload against policy and expected labels:
 
 ```rust,ignore
 let offer = policy.parse_call_offer(
@@ -12110,7 +12151,10 @@ as the Python codec. Declared request bytes and output tokens must also fit the
 host-selected per-call maxima. Larger policy maxima cannot enlarge the fixed
 producer input schema. Missing, unknown, duplicate, malformed or mismatched data
 refuses. Validated `GuestCallOffer` has private fields/read-only getters, a
-value-free Debug view and Clone for data; its wire decoder remains private.
+value-free Debug view and Clone for data; its raw serde wire representation
+remains private.
+The separate direct system-policy method described above accepts serial3 and
+returns `GuestSystemCallOffer`; shared labels supply no source-origin authority.
 
 One selected Rust control passes the published wire example, expected-label and
 host-policy mismatches, strict malformed/selector/type/path/digest cases and

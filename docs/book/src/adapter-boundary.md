@@ -9754,7 +9754,8 @@ copyable DATA: `NotStarted`, `Reserving`, `InputReady`, `ReservationFailed`,
 `Preparing`, `Prepared`, `PreparationFailed`, `Launching`, `Running`,
 `LaunchFailed`, `Ready`, `ReadinessFailed`, `Dispatching`, `Dispatched`,
 `DispatchFailed`, `Granting`, `Granted`, `GrantFailed`, `CompletionReceived`,
-`CompletionFailed`, `Stopped`, `FinishFailed` and
+`CompletionFailed`, `Stopped`, `FinishFailed`, `RecordingFact`, `FactRecorded`,
+`FactRecordFailed` and
 synchronous `Transitioning`.
 It authenticates no original Call, reservation result, provider work or cleanup.
 
@@ -9934,7 +9935,7 @@ standalone compatibility bank passes all five cases under the same five-second
 startup cut and pinned inputs. An earlier attempt times out at initial Task
 readiness before reaching source launch. Its cause remains owned before affected
 qualification; a later pass does not attribute it. Completion collection is
-implemented below; stopped accounting and continuing pump stages remain later.
+implemented below, followed by stopped accounting; continuing pump remains later.
 
 `SystemBrokerInputs.from_task_startup` requires the actual `SerialStartup` that
 received complete validated Task data. It claims preparation before parsing or
@@ -10296,7 +10297,8 @@ Configuration lifetime is a snapshot, with no running work cut to renew.
 Actual original system Call/slot/pending-input association is available through
 the separate factory described earlier; its Task-bound request preparation is
 below. The original child path below supplies clock/Ready handoff; original
-Node marker/current grant checks are described earlier, and accounting remains later. Existing fixture configuration, inputs
+Node marker/current grant checks are described earlier, and stopped accounting
+is described below. Existing fixture configuration, inputs
 and producer selection stay separate; this configuration API converts none of them.
 
 Three focused Rust controls pass actual current source/work holding and strict
@@ -10437,8 +10439,8 @@ exact conservative hold remain, with no Dispatch/fact/event/terminal/refund.
 The fixture-owned key is explicitly synthetic; no real provider credential or
 operation is used. Focused strict Ready DATA and shared clock checks pass too.
 Original per-call marker and current grant/budget checks are described above.
-Completion collection is described next. Stopped accounting integration, actual
-provider publication and full source/terminal qualification remain subsequent work.
+Completion collection and stopped accounting are described next. Actual provider
+publication and full source/terminal qualification remain subsequent work.
 
 ### Collect completion from the retained system source
 
@@ -10496,7 +10498,7 @@ controller getters retain any actual completion and write-started/published
 observations. Abort finish directly joins the original source, preserving any
 prior completion error; it closes the guest and creates no known-source,
 source-consumed, usage/refund or next-call proof. Successful continuing retirement
-and stopped accounting remain the following integration slices.
+remains a following integration slice; stopped accounting is described next.
 
 Three selected shared-parser controls pass strict binding/schema/counts,
 queued data after peer closure, framing and finite-read refusal. The four-case
@@ -10507,6 +10509,82 @@ Its verified key is synthetic, and it sends no grant bytes or provider request.
 These checks compile both affected Rust targets and exercise actual refusal
 custody; they do not qualify successful provider completion, late post-publication
 receipts, storage accounting, continuing guest work or the later full matrix.
+
+### Record the original stopped system call
+
+After the original source's direct child has been joined, retain its controller
+and record only that owner's accounting intent:
+
+```rust,ignore
+call.finish(); // abort source and guest; successful continuing retirement is later
+let phase = call.record_fact().await;
+if phase == GuestSystemSourceCallPhase::FactRecorded {
+    let fact = call.recorded_fact().unwrap(); // may be OutcomeUnknown
+}
+// Keep this actual controller/root until original guest cleanup and finalization.
+```
+
+`StoppedGuestSystemSource.resolve().await` offers the same original stopped
+operation directly. Neither entry accepts usage, receipt, reason, time, labels,
+replacement call or serialized snapshot. The actual stopped owner retains the
+original input/Task/slot/hold, child status, protected completion and publication
+observations. Original evidence and its first resolution time freeze before
+storage awaits; retries reuse them. A received completion contributes independent
+input/output counts only. Unobserved byte and wall-time dimensions keep their
+original maxima. Recorded overruns remain visible rather than being clamped.
+
+The unchanged canonical immediate transaction compares the immutable original
+scope, exact call/maximum and tracked boundary, then checks durable Dispatch and
+appends the matching canonical lifecycle fact atomically:
+
+| Original stopped evidence | Canonical fact and charge |
+| --- | --- |
+| Dispatch and protected completion | `Completed`; count observable dimensions, retain other maxima |
+| Dispatch without protected completion | `OutcomeUnknown`; retain the whole call maximum |
+| No Dispatch and original never-granted proof | `Unused`; zero call charge, retain the original hold row and full local parent |
+| No Dispatch without original unused proof | Refuse; preserve conservative custody |
+
+Never-granted proof for a started source additionally checks the actual retained
+fixed source/work/Task request, interpreter and original input/guest custody.
+A copied false publication flag, Ready or successful exit does not provide it.
+A durable marker remains Unknown without completion even when this owner never
+started a grant write. Canceling a marker wait supplies no fake Pending owner;
+the same original retained hold/turn can be resolved only through this joined
+source and the atomic durable lifecycle check.
+
+This is late accounting, so original admission closure or an elapsed spending
+cut does not authorize or prevent recording genuine retained evidence. The
+transaction grants no fresh execution, retry or allowance. It does not delete
+the original hold, settle/release the local parent or finalize the root. A
+`FactRecorded` phase and copied record are DATA, with no successful source
+retirement, source-consumed publication or next-slot authority.
+
+The controller stores the stopped owner in `RecordingFact` before awaiting
+storage. Cancellation retains that owner and frozen intent in place.
+`FactRecordFailed` keeps the exact storage error, earlier source I/O cause and
+stopped owner. Repetition reports failure without retrying or replacing a cause.
+An explicit metadata retry transfers the storage error synchronously:
+
+```rust,ignore
+let first_storage_error = call.prepare_fact_retry(); // retain outside the future
+let phase = call.record_fact().await; // same frozen metadata, no producer restart
+```
+
+`prepare_fact_retry()` changes only an actual failed record to `RecordingFact`;
+other states remain unchanged. A subsequent failure stays with that same owner,
+while the caller retains the prior transferred error. Successful recording
+stores its canonical fact on the original stopped owner and controller;
+repetition returns it without another append. Completion, marker, readiness and
+publication observations remain inspectable through all recording states.
+The original guest stays borrowed until those actual source/input loans end.
+
+Focused validation for this accounting slice is pending; formatting alone does
+not establish type, runtime, metadata-retry or budget correctness. The selected
+checks are the existing canonical SQLite resolution DATA control and a new
+actual Native no-grant bank for Unused, marker Unknown and failed/canceled frozen
+metadata retry. No provider grant or request is part of those checks. Actual
+provider completion, continuing retirement/pump, Worker/CLI, later full matrices
+and LAN qualification remain separately owned.
 
 ### Protected system producer Session
 

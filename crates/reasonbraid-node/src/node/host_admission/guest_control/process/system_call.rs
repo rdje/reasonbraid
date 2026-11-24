@@ -2,6 +2,7 @@
 use super::*;
 mod completion;
 mod dispatch;
+mod fact;
 mod grant;
 mod launch;
 mod preparation;
@@ -33,6 +34,9 @@ pub enum GuestSystemSourceCallPhase {
     CompletionFailed,
     Stopped,
     FinishFailed,
+    RecordingFact,
+    FactRecorded,
+    FactRecordFailed,
 }
 
 /// Actual original owners, transferable for explicit recovery. Phase/labels
@@ -82,6 +86,19 @@ pub enum GuestSystemSourceCallCustody<'worker> {
     },
     FinishFailed {
         error: Box<GuestSystemSourceProcessError<'worker>>,
+        prior: Option<io::Error>,
+    },
+    RecordingFact {
+        owner: Box<StoppedGuestSystemSource<'worker>>,
+        prior: Option<io::Error>,
+    },
+    FactRecorded {
+        owner: Box<StoppedGuestSystemSource<'worker>>,
+        prior: Option<io::Error>,
+    },
+    FactRecordFailed {
+        error: crate::HostBudgetError,
+        owner: Box<StoppedGuestSystemSource<'worker>>,
         prior: Option<io::Error>,
     },
 }
@@ -139,6 +156,15 @@ impl<'worker> GuestSystemSourceCall<'worker> {
             }
             GuestSystemSourceCallCustody::CompletionFailed { .. } => {
                 GuestSystemSourceCallPhase::CompletionFailed
+            }
+            GuestSystemSourceCallCustody::RecordingFact { .. } => {
+                GuestSystemSourceCallPhase::RecordingFact
+            }
+            GuestSystemSourceCallCustody::FactRecorded { .. } => {
+                GuestSystemSourceCallPhase::FactRecorded
+            }
+            GuestSystemSourceCallCustody::FactRecordFailed { .. } => {
+                GuestSystemSourceCallPhase::FactRecordFailed
             }
             GuestSystemSourceCallCustody::Stopped { .. } => GuestSystemSourceCallPhase::Stopped,
             GuestSystemSourceCallCustody::FinishFailed { .. } => {

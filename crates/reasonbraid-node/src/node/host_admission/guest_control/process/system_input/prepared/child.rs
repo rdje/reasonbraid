@@ -10,6 +10,7 @@ mod grant;
 mod launch;
 mod ready;
 pub use ready::GuestSystemSourceReady;
+mod resolution;
 
 /// Actual original preparation/hold and fixed child until direct cleanup. No
 /// caller process/FD/command, fixture conversion, Clone or serde constructs it.
@@ -77,6 +78,8 @@ impl std::error::Error for GuestSystemSourceProcessError<'_> {
 #[must_use = "retain original stopped system source through resolution"]
 pub struct StoppedGuestSystemSource<'worker> {
     owner: GuestSystemSourceWorker<'worker>,
+    resolution: Option<Box<resolution::FrozenResolution>>,
+    resolved: Option<HostCallFact>,
 }
 impl std::fmt::Debug for StoppedGuestSystemSource<'_> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -179,7 +182,11 @@ impl<'worker> GuestSystemSourceWorker<'worker> {
         mut self,
     ) -> Result<StoppedGuestSystemSource<'worker>, GuestSystemSourceProcessError<'worker>> {
         match self.stop_and_wait() {
-            Ok(()) => Ok(StoppedGuestSystemSource { owner: self }),
+            Ok(()) => Ok(StoppedGuestSystemSource {
+                owner: self,
+                resolution: None,
+                resolved: None,
+            }),
             Err(error) => Err(GuestSystemSourceProcessError {
                 error,
                 owner: Box::new(self),

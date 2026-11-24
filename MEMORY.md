@@ -2,8 +2,8 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `0519996904d34d9f281cf4bc3743515899d462dd` / R1598; R1599 focused implementation complete, normal COMMIT pending.
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `PEER-COLLAB.4.3.4.2.4.3.4.4.2` (`pending`); activate only after closing R1599 normal workflow/full result/brief0/exact clean.
-- next_action: Finish R1599 book/staged review/integrity/normal COMMIT/full log/native0/brief0/untracked/exact clean. Then original stopped system facts/frozen resolution/current call and conservative both-budget accounting; continuing retirement/pump5 follows. Actual provider positive/authority4.3.4.4/5 stays after concrete integration. Full PNT, commit each leaf before moving.
-- in_flight_uncommitted: R1599 original completion collection/metadata custody/controller/stop observations, strict DATA3 and actual Native4 passed/full logs/native0 consumed, scope633/mailbox unchanged comparison0, book/tracking/review. Rust staged, closing docs not yet staged; no Rust changes after checks. All work ours/no job or quiet window.
-- blockers: None. Native cases send no grant bytes/provider request; positive provider completion/late post-publication cases stay later4/5/6. Fresh7.5GiB/one worker/continuous RAM guard; no source inventory alongside Native startup. Current startup cause6.3/peers6.1/terminal6.2 stay deferred under24.
+- latest_commit: `fafe269284cd0592bb29841dc1a298dca99812f0` / R1599; R1600 implementation-only checkpoint, normal COMMIT pending.
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `PEER-COLLAB.4.3.4.2.4.3.4.4.2.2` (`pending`); activate only after R1600 normal full result/brief0/untracked/exact clean.
+- next_action: Finish R1600 implementation-only book/staged integrity/normal COMMIT/full log/native0/brief0/exact clean. Then required immediate compile/SQLite/actual Native3 validation with fresh7.5GiB RAM admission, before any retirement5/new feature. Full PNT continues after real RAM blocker clears; no type/runtime pass claimed.
+- in_flight_uncommitted: R1600 stopped frozen resolution/controller fact/error/retry/getters and selected Native3 source, syntax/format0/whitespace0/source review636/mailbox exact; type/runtime unverified. Book/tracking/review and normal workflow pending. All work ours, no heavy job/window.
+- blockers: Pending five-minute quiet-window question requesting8GiB. journal-1 refused before spawn at4968185856B/80.720901%/pressure1/child_exit:null; later3samples6204047360/6187139072/6209306624B below7.5GiB. No confirmation assumed. After reply recheck RAM, one job/j1/thread1/continuous guard, Native alone; release window promptly. Provider4/5, broader6/peers6.1/terminal6.2/cause6.3 deferred.

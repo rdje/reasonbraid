@@ -27,7 +27,10 @@ impl GuestSystemSourceCall<'_> {
         match &self.custody {
             GuestSystemSourceCallCustody::CompletionReceived(owner)
             | GuestSystemSourceCallCustody::CompletionFailed { owner, .. } => owner.completion(),
-            GuestSystemSourceCallCustody::Stopped { owner, .. } => owner.completion(),
+            GuestSystemSourceCallCustody::Stopped { owner, .. }
+            | GuestSystemSourceCallCustody::RecordingFact { owner, .. }
+            | GuestSystemSourceCallCustody::FactRecorded { owner, .. }
+            | GuestSystemSourceCallCustody::FactRecordFailed { owner, .. } => owner.completion(),
             GuestSystemSourceCallCustody::FinishFailed { error, .. } => error.completion(),
             _ => None,
         }

@@ -29756,12 +29756,33 @@ silently promoted.
                       system source early-refusal/once/cleanup checks; no caller
                       completion constructor or provider authority inferred.
                   - ID: `PEER-COLLAB.4.3.4.2.4.3.4.4.2`
-                    Status: `pending`
+                    Status: `active`
+                    Owner: REASONBRAID-REPAIR-1600 after cleanfafe2692/R1599,
+                      normal27 gates0/329s/wrapper386.589132s/full log/native0/
+                      brief0/untracked/exact empty consumed.
                     Goal: freeze original stopped resolution and time before
                       storage waits, retain first storage errors/unknown outcomes,
                       original current call facts and conservative root/parent.
                     Acceptance: focused original resolution and metadata retry/
                       cancellation/both-budget checks, no false unused/refund.
+                    Children: implementation checkpoint1; required immediate
+                      focused type/SQLite/Native validation2 before retirement5.
+                    - ID: `PEER-COLLAB.4.3.4.2.4.3.4.4.2.1`
+                      Status: `done` — R1600 implementation/format only; type/runtime2 pending, RAM admission blocked
+                      Goal: original stopped frozen metadata/accounting custody,
+                        retained storage errors/retry and source observations;
+                        preserve complete implementation at normal clean commit.
+                      Acceptance: reviewed source and syntax/format only under
+                        COMMIT implementation-only allowance; no type/runtime claim.
+                    - ID: `PEER-COLLAB.4.3.4.2.4.3.4.4.2.2`
+                      Status: `pending`
+                      Priority: immediate after RAM admission, before5 or new feature.
+                      Goal: compile both changed Rust targets and consume selected
+                        canonical SQLite resolution and actual Native3 source
+                        Unused/Unknown/frozen-failure/canceled-retry checks.
+                      Acceptance: actual full logs/native0, unchanged cuts/inputs,
+                        original Task/root/hold/full parent/joins, no provider grant;
+                        fix current failures under this owner before closing4.
                 - ID: `PEER-COLLAB.4.3.4.2.4.3.4.5`
                   Status: `pending`
                   Goal: guarded actual known source retirement and serial
@@ -49265,7 +49286,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4.2.4.3.4.4.2` | `pending` | R1599 completion collection focused implementation complete; stopped facts/accounting after normal COMMIT/full result/brief0/clean. Continuing retirement/pump5 follow; P3 prose5 deferred. |
+| 1 | `PEER-COLLAB.4.3.4.2.4.3.4.4.2.2` | `pending` | R1600 implementation-only checkpoint; immediate focused compile/SQLite/Native3 after RAM window and normal COMMIT/full result/brief0/clean, before retirement/pump5. No type/runtime pass claimed. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -92050,4 +92071,28 @@ Then switch only HeldBytes to this owner, retain existing check/rewind/close/pub
 - [x] **LOCKSTEP** — adapter-boundary corrects completion-stage statements, adds source/controller examples, strict DATA/late custody versus live spending, once/repeat/error/cleanup/flags and uncertainty limits. Focused parser/Native evidence stays distinct from actual provider positive. Tree/index/MEMORY select pending stopped accounting2 only after normal COMMIT/full log/native0/brief0/untracked/exact empty. Parent4 and continuing retirement/pump5 remain open; actual operator/provider4.3.4.4/5/broader6 stay separate. Generated book views remain ignored; authored sources only staged.
 - Limits: Focused DATA3/Native4 passing does not qualify successful provider completion, late/post-publication receipts, storage accounting, continuing guest work, SDK/Worker/CLI/LAN/fullCI/publication, unused/refund/goal/next-call or historical cause. Peers6.1/terminal6.2/current startup cause6.3 stay deferred under22/24. RAM guards data-1/data-2/native-3 have28/69/75samples, minima9943498752/5562302464/10024108032B available, peaks61.414146%/78.415426%/61.101341% used, pressure1/no stop; each initial3 above7.5GiB, jobs sequential/j1/thread1. Total-host observations, not isolated peak or benchmark. Native alone/no source inventory/no quiet window or blocker. Normal COMMIT/full result/brief0/exact clean precedes next activation.
 - Canonical book: target/system-completion-r1599/book-4 exits0/68.136379s/855 records, full log/native0 consumed. Complete authored staged diff review and normal hooks remain required; no background runtime or quiet window.
+- Documentation: current
+
+## Work preparation — PEER-COLLAB.4.3.4.2.4.3.4.4.2
+
+- R1600 starts only after actual R1599 fafe269284cd0592bb29841dc1a298dca99812f0, normal27 gates0/329s/wrapper386.589132s/full log/native0 consumed, instrument145s/project112s; brief0/untracked/exact porcelain b'' verified. No job/quiet window/all work ours/full PNT. R1599 first compile E0432 was repaired and both final focused targets passed; no pending run.
+- Read ROADMAP14/parent4/current leaf, exact system actual input/call custody/source/grant/completion/stop/controller, canonical resolve_bound_host_call and focused SQLite controls, existing original fixture stopped frozen resolution/controller storage retry and affected book. Journal already atomically checks exact original scope/hold/boundary tracking and durable Dispatch, recording Completed from original usage, OutcomeUnknown for any marker without completion, or Unused only without Dispatch and with original never-granted proof. Late metadata remains valid after admission/time closure; no new live work or caller receipt, usage, timestamp/reason. Shared journal contract stays unchanged.
+- Add original system stopped frozen resolution/committed fact on retained actual joined owner, freeze first evidence/time before await and retry same metadata after storage/cancel. Known sanitized counts keep independently unknown byte/time dimensions; no counts preserves full marker charge. Unused requires actual stopped original source/held files/interpreter/input custody and no possible write, not a status/phase/snapshot alone; uncertain marker custody uses only retained exact hold/original turn loan and atomic journal lookup, never reconstructed Pending/Dispatched. Local full parent/root terminal remain independently held.
+- Controller stores actual stopped owner/prior source error in RecordingFact before await, then FactRecorded or FactRecordFailed with actual storage error. Explicit synchronous prepare_fact_retry transfers first storage error before retry; repeated failed state is inert. Cancellation keeps original frozen owner/intent outside future. Preserve actual Ready/marker/completion/publication observations in all fact states; no producer retry or successful retirement/source-consumed/slot advance in this slice.
+- Focus one unchanged canonical SQLite DATA resolution control plus a selected actual Native no-grant bank covering original Unused, marker Unknown, storage failure/exact error/frozen time/canceled wait/idempotent retry. Synthetic keys only/no provider grant or operation. One heavy job/j1/thread1/fresh7.5GiB/continuous RAM guard, no source inventory alongside Native startup. Actual provider completion remains operator4/5; broader6/peers6.1/terminal6.2/cause6.3 stay deferred under22/24. Normal COMMIT/full result/brief0/exact clean before continuing5.
+
+- R1600 implementation/read-review checkpoint: original stopped frozen resolution/fact/error/retry and retained metadata getters implemented, selected actual Native bank3 ready (synthetic key/no grant bytes/provider). cargo fmt --all -- --check0 and git diff --check0, type/runtime pending. Scoped source comparison0:633→636,3planned Rust paths added/7old changed/remove0, all Python/maps/namespaces/native ABI/loader/images/caps/instruments/mailbox110/1038372,53/395849 exact at R1582. Complete staged Rust diff reviewed in bounded groups. Duplicate draft declarations/method and a scope comparison lacking PartialEq were corrected before compilation; final reviewed diff has one declaration/method per state/API and compares all five scope fields explicitly. No other writer inference.
+- RAM blocker: target/system-facts-r1600/journal-1 refused before spawn2026-11-24T14:01:45Z at4968185856B/80.720901%/pressure1, child_exit:null/full receipt consumed, not a compiler/test failure or pass. Later three fresh samples6204047360/6187139072/6209306624B remain below7.5GiB. Requested five-minute quiet window/8GiB; no heavy job/window/answer assumed. Pending canonical SQLite and actual Native3 checks precede normal close/next lane. Book describes implemented accounting with runtime explicitly pending. Same leaf active/no pivot/claimed completion.
+
+## Change record — PEER-COLLAB.4.3.4.2.4.3.4.4.2.1
+
+- Change record: 2026-11-24 | REASONBRAID-REPAIR-1600 | Checkpoint original system stopped accounting implementation with validation pending
+- Behavior: Implement stopped-source frozen evidence/time and canonical saved fact, zero-argument resolve/record_fact, retained RecordingFact/FactRecorded/FactRecordFailed and explicit prepare_fact_retry error transfer. Actual stopped owner stays on controller across storage await/cancellation, old source I/O cause retained; getters preserve actual completion/marker/Ready/publication observations. No source/grant retry, new lifetime, root finalization or successful continuing retirement. This is implementation-only, not established type/runtime behavior; required immediate focused validation remains child2 before next feature.
+- [x] **REPRODUCE / IMPLEMENTATION CHECK** — python3 -B scripts/project_env.py cargo fmt --all -- --check has exit code 0; git diff --check0. Before this slice the system stopped owner retains completion/hold but exposes no original resolution/controller fact intent. Code is authored/reviewed with Rust syntax/format passing; compilation/runtime remain pending, not substituted by this check. COMMIT.md permits implementation-only format checks without type/runtime qualification; the actual RAM pre-spawn refusal is preserved above and in the ignored receipt.
+- [x] **ROOT CAUSE / IMPLEMENTED** — Private frozen resolution derives independent original completion counts or original never-granted observation plus retained actual stopped source/input/Task-request/work/interpreter custody. Same original turn/hold reach unchanged canonical atomic resolution; a durable marker without protected completion stays Unknown/full maximum. Without Dispatch, only original unused proof permits Unused; original hold row/full local parent stay. Freeze once before await so metadata failure/cancel can repeat same evidence/time; no caller usage/reason/clock/capability reconstruction. Current Node/admission/grant and journal lifecycle gates unchanged.
+- [x] **ADDRESSED / SOURCE REVIEW** — Actual full staged source diff reviewed in bounded groups, source comparison0:633→636, three planned modules/tests added/seven old Rust paths changed/remove0. All Python/maps/namespaces/native ABI/loader/images/caps/instruments and mailbox110/1038372,53/395849 exact. Guest reviewR1600 only; mailbox markersR1582. New actual Native bank3 is ready with synthetic key/no provider grant, not executed. No historical cause, provider, usage/refund/root or broader qualification inferred from source review.
+- [x] **NO REGRESSION / LIMITED CHECK** — cargo fmt --all -- --check exits0 and whitespace0 after source review. Existing fixture source and shared canonical journal transaction unchanged. These establish syntax/format and reviewed preservation only, not type/runtime/no-regression qualification. Required child2 runs one selected canonical SQLite control plus original Native3, consumes actual full results, and owns any compiler/test failure before retirement5. No broad suite, unrelated cleanup or postponed implementation replaces these immediate checks.
+- [x] **LOCKSTEP** — Book describes original stopped APIs/frozen time/error transfer, exact lifecycle/unknown charges, full parent retention and continuing-retirement limits; it explicitly labels focused type/runtime validation pending. Parent4/accounting4.2 stay active; new implementation1 closes only at its format/review bar, child2 is the immediate frontier after normal COMMIT/full result/brief0/exact clean. MEMORY/index name same full pointer, quiet-window question remains pending. No other writer inference or other-repository write.
+- Limits: Actual compilation, SQLite/Native3, unused/unknown/frozen-retry/both-budget runtime correctness remain unverified under child2. RAM admission refused before spawn at4968185856B; later3samples below7.5GiB, no heavy child started. Five-minute8GiB quiet window requested, no confirmation/window/job assumed. Real provider authority/positive4/5, successful continuation/pump5 and broader6/peers6.1/terminal6.2/cause6.3 remain separately owned. No source/runtime/fullCI/publication claim from format-only checkpoint; normal mandatory hooks intact.
+- Canonical book: target/system-facts-r1600/book-2 exits0/54.657380s/855 records; closing book-3 exits0/53.611925s/856 records, full logs/native0 consumed. Final staged prose corrects hold-row wording; normal hooks regenerate final canonical review views. Formatting-only validation remains explicit, no heavy runtime job/window; pending quiet question and focused validation child2 remain.
 - Documentation: current

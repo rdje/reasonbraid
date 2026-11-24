@@ -110,7 +110,10 @@ impl GuestSystemSourceCall<'_> {
             | GuestSystemSourceCallCustody::GrantFailed { owner, .. }
             | GuestSystemSourceCallCustody::CompletionReceived(owner)
             | GuestSystemSourceCallCustody::CompletionFailed { owner, .. } => owner.readiness(),
-            GuestSystemSourceCallCustody::Stopped { owner, .. } => owner.readiness(),
+            GuestSystemSourceCallCustody::Stopped { owner, .. }
+            | GuestSystemSourceCallCustody::RecordingFact { owner, .. }
+            | GuestSystemSourceCallCustody::FactRecorded { owner, .. }
+            | GuestSystemSourceCallCustody::FactRecordFailed { owner, .. } => owner.readiness(),
             _ => None,
         }
     }

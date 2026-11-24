@@ -11696,6 +11696,27 @@ readiness and fixed Node child custody are described below. Actual broker/native
 qualification remains separate. Details:
 `docs/decisions/2026-10-26_fixed-held-guest-entrypoint-preparation.md`.
 
+System Task source holding has a separate fixed selection:
+
+```rust,ignore
+let sources = config.prepare_system_task_broker_sources()?;
+sources.check()?;
+```
+
+This holds only `scripts/harness_system_task_broker_worker.py` and marks the
+retained configuration as Task input. It takes no script or descriptor override
+and opens none of the configured runtime, artifact, provider or credential inputs.
+The existing protected root/source checks apply, including identical-byte
+replacement, writable-file, symlink and hard-link refusal. The fixture Task source
+retains its own fixed name and original owner. This entrypoint hold does not
+authenticate imported modules or the worker's origin.
+
+Source holding starts no task, interpreter, child, VM or provider and creates no
+admission, budget or dispatch fact. The existing fixture Task preparation path
+still requires its exact fixture script and refuses this distinct system source.
+Original system launch/readiness, producer preparation and per-call Node control
+remain separate integration work.
+
 ### Original guest-worker preparation custody
 
 The original guest controller can consume fixed held-source preparation:

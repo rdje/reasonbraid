@@ -29,6 +29,7 @@ pub(in crate::node::host_admission) const GUEST_ACTIONS_BROKER_SCRIPT: &str =
     "harness_actions_broker_worker.py";
 pub(in crate::node::host_admission) const GUEST_TASK_BROKER_SCRIPT: &str =
     "harness_task_broker_worker.py";
+const GUEST_SYSTEM_TASK_BROKER_SCRIPT: &str = "harness_system_task_broker_worker.py";
 const DIRECTORY: OFlags = OFlags::RDONLY
     .union(OFlags::DIRECTORY)
     .union(OFlags::NOFOLLOW)
@@ -68,6 +69,7 @@ enum FixedScript {
     GuestSerialBroker,
     GuestActionsBroker,
     GuestTaskBroker,
+    GuestSystemTaskBroker,
     RawRead,
 }
 impl FixedScript {
@@ -81,6 +83,7 @@ impl FixedScript {
             Self::GuestSerialBroker => GUEST_SERIAL_BROKER_SCRIPT,
             Self::GuestActionsBroker => GUEST_ACTIONS_BROKER_SCRIPT,
             Self::GuestTaskBroker => GUEST_TASK_BROKER_SCRIPT,
+            Self::GuestSystemTaskBroker => GUEST_SYSTEM_TASK_BROKER_SCRIPT,
             Self::RawRead => "harness_raw_read_helper.py",
         }
     }
@@ -155,6 +158,10 @@ impl WorkerSource {
 
     pub(in crate::node::host_admission) fn guest_task_broker() -> io::Result<Self> {
         Self::open(FixedScript::GuestTaskBroker)
+    }
+
+    pub(in crate::node::host_admission) fn guest_system_task_broker() -> io::Result<Self> {
+        Self::open(FixedScript::GuestSystemTaskBroker)
     }
 
     pub(in crate::node::host_admission) fn script(&self) -> &'static str {
@@ -441,6 +448,48 @@ mod tests {
     use std::fs;
     use std::io::Read;
     use std::os::unix::fs::{symlink, PermissionsExt};
+
+    #[test]
+    fn system_task_source_holds_its_original_fixed_family_and_names() {
+        let fixture = Fixture::create("system-task-source-tests", "entrypoint").unwrap();
+        fs::create_dir(fixture.join("scripts")).unwrap();
+        let selected = fixture
+            .join("scripts")
+            .join(GUEST_SYSTEM_TASK_BROKER_SCRIPT);
+        let original = fixture.join("scripts").join("original-system-task.py");
+        let legacy = fixture.join("scripts").join(GUEST_TASK_BROKER_SCRIPT);
+        fs::write(&selected, b"fixed task source").unwrap();
+        fs::write(&legacy, b"fixed task source").unwrap();
+        let load = |kind| {
+            let root = File::from(open(fixture.path(), DIRECTORY, Mode::empty()).unwrap());
+            WorkerSource::open_at(root, kind)
+        };
+        let held = load(FixedScript::GuestSystemTaskBroker).unwrap();
+        let fixture_held = load(FixedScript::GuestTaskBroker).unwrap();
+        assert_eq!(held.script(), GUEST_SYSTEM_TASK_BROKER_SCRIPT);
+        assert_eq!(fixture_held.script(), GUEST_TASK_BROKER_SCRIPT);
+        held.check_against(&load(FixedScript::GuestSystemTaskBroker).unwrap())
+            .unwrap();
+        assert!(held.check_against(&fixture_held).is_err());
+        assert!(fixture_held.check_against(&held).is_err());
+
+        fs::rename(&selected, &original).unwrap();
+        fs::write(&selected, b"fixed task source").unwrap();
+        assert!(held
+            .check_against(&load(FixedScript::GuestSystemTaskBroker).unwrap())
+            .is_err());
+        fixture_held
+            .check_against(&load(FixedScript::GuestTaskBroker).unwrap())
+            .unwrap();
+        fs::set_permissions(&selected, fs::Permissions::from_mode(0o666)).unwrap();
+        assert!(load(FixedScript::GuestSystemTaskBroker).is_err());
+        fs::remove_file(&selected).unwrap();
+        symlink("original-system-task.py", &selected).unwrap();
+        assert!(load(FixedScript::GuestSystemTaskBroker).is_err());
+        fs::remove_file(&selected).unwrap();
+        fs::hard_link(&original, &selected).unwrap();
+        assert!(load(FixedScript::GuestSystemTaskBroker).is_err());
+    }
 
     #[test]
     fn source_fixture_preparation_holds_fixed_family_and_original_private_work() {

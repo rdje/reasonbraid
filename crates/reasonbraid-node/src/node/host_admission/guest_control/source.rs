@@ -33,6 +33,18 @@ impl GuestWorkerSources {
     }
 }
 impl HostGuestConfig {
+    /// Hold the separate fixed system Task main and mark original Task input.
+    /// This opens no runtime/profile/artifact/key and grants no Node execution.
+    /// The fixture launcher still refuses this source; system launch is separate.
+    pub fn prepare_system_task_broker_sources(mut self) -> io::Result<GuestWorkerSources> {
+        self.select_task_input()?;
+        let source = WorkerSource::guest_system_task_broker()?;
+        Ok(GuestWorkerSources {
+            config: self,
+            source,
+        })
+    }
+
     /// Hold only the fixed task-input serial entrypoint. This selects data and
     /// source preparation; only an actual original task can attach it later.
     /// No child, task input send, VM, provider or spending authority is created.
@@ -92,6 +104,33 @@ impl HostGuestConfig {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn system_task_source_selects_fixed_main_without_opening_configured_inputs() {
+        let config = HostGuestConfig::new(
+            "target/private/absent-system-runtime.json",
+            "target/private/absent-system-artifacts",
+            1234,
+            1500,
+        )
+        .unwrap();
+        let fixture = config.clone().prepare_task_broker_sources().unwrap();
+        let system = config.prepare_system_task_broker_sources().unwrap();
+        fixture.check().unwrap();
+        system.check().unwrap();
+        assert_eq!(system.script(), "harness_system_task_broker_worker.py");
+        assert_eq!(fixture.script(), "harness_task_broker_worker.py");
+        assert!(system.config().requires_task_input());
+        assert!(!system.config().requires_serial_actions());
+        assert_eq!(system.config().host_control_port(), 1234);
+        assert_eq!(system.config().lifetime_ms(), 1500);
+        assert_eq!(
+            system.config().runtime_profile(),
+            fixture.config().runtime_profile()
+        );
+        assert_eq!(system.config().artifacts(), fixture.config().artifacts());
+        assert!(!format!("{system:?}").contains(system.config().runtime_profile()));
+    }
 
     #[test]
     fn bound_guest_sources_keep_original_fixed_entrypoint_and_private_labels() {

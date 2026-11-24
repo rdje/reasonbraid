@@ -176,22 +176,6 @@ class GuestSession:
         self._check(consumed=True)
         return GuestExecutionResult._observed(self, stdout, stderr, report)
 
-    def _execute_for_broker(self, execution):
-        """Borrow custody only to the exact running coordinator; no new permit."""
-        from harness_guest_broker_execution import GuestBrokerExecution
-        if (type(execution) is not GuestBrokerExecution
-                or execution._inputs._guest is not self
-                or execution._turn._inputs is not execution._inputs
-                or execution._running_thread != threading.get_ident()
-                or not execution._parent._execution_taken
-                or execution._parent._execution_inputs is not execution._inputs):
-            raise store.Refused('exact original running broker coordinator required')
-        execution._parent._check_execution_inputs(execution._inputs)
-        self._claim_execution()
-        # The coordinator joins its original broker before exception-aware VM
-        # cleanup and Session close. The legacy execute() still closes itself.
-        return self._execute_body(execution._inputs.offer.guest.port)
-
     def receipt(self):
         self.check()
         return {**self._owner, 'state': 'protected-guest-prepared',

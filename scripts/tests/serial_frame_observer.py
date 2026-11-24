@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'scripts'))
 from harness_control_reader import ControlReader
 from harness_guest_session import GuestSession
+from harness_guest_broker_execution import GuestBrokerExecution
 from harness_guest_broker_inputs import GuestBrokerInputs
 from harness_serial_parent import SerialGuestParent
 import harness_guest_vm as vm
@@ -37,7 +38,7 @@ def main():
              'delay_started': None, 'delay_finished': None,
              'disk_verified_bytes': 0, 'disk_verify_seconds': None}
     native_init, native_receive = SerialGuestParent.__init__, ControlReader.receive
-    native_vm = GuestSession._execute_for_broker
+    native_vm = GuestBrokerExecution._execute_vm
     native_check = GuestBrokerInputs.check_preparation
     native_guest, native_verify = GuestSession.__init__, vm.verify_fd
 
@@ -113,7 +114,7 @@ def main():
                 patch.object(vm, 'verify_fd', verify), \
                 patch.object(SerialGuestParent, '__init__', initialize), \
                 patch.object(ControlReader, 'receive', receive), \
-                patch.object(GuestSession, '_execute_for_broker', execute):
+                patch.object(GuestBrokerExecution, '_execute_vm', execute):
             runpy.run_path(str(script), run_name='__main__')
     except SystemExit as error:
         state['main_exit'] = error.code

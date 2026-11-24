@@ -82,7 +82,7 @@ def _child(mode, write_fd):
             execution = GuestBrokerExecution(inputs, parent, source_bridge=bridge)
             for wrong in (object(), execution):
                 try:
-                    inputs._guest._execute_for_broker(wrong)
+                    GuestBrokerExecution._execute_vm(wrong)
                 except store.Refused:
                     pass
                 else:

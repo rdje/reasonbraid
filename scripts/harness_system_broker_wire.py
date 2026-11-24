@@ -7,7 +7,7 @@ from harness_guest_worker import FIELDS as GUEST_FIELDS, GuestPrepareOffer, pars
 from harness_inference_broker import strict_json
 import harness_private_store as store
 from harness_runtime_profile import relative_path
-from harness_worker_control import MAX_FRAME_BYTES
+from harness_worker_control import IDENTIFIER, MAX_FRAME_BYTES
 
 PROVIDER_FIELDS = frozenset(('profile', 'lifetime_ms', 'maximum'))
 
@@ -29,6 +29,15 @@ class SystemBrokerOffer:
 
     def __repr__(self):
         return '<SystemBrokerOffer private preparation labels>'
+
+
+def ready_frame(scope_id):
+    """Closed system Task readiness DATA; grants no execution or provider use."""
+    if type(scope_id) is not str or not IDENTIFIER.fullmatch(scope_id):
+        raise store.Refused('bounded system Task readiness scope required')
+    payload = json.dumps(dict(protocol=5, kind='guest_system_task_broker_ready',
+                              scope_id=scope_id), separators=(',', ':')).encode('ascii')
+    return len(payload).to_bytes(4, 'big') + payload
 
 
 def parse_offer(payload):

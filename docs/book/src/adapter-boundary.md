@@ -7001,7 +7001,11 @@ through its retained broker turn, then invokes the exact original GuestSession
 once with the host control port already in its original offer. That Session's
 profile/work/runtime, Event and deadline remain the inputs to the fixed VM
 producer. Foreign or unstarted coordinators refuse before consuming the
-Session's VM attempt.
+Session's VM attempt. The fixture-only gate lives in
+`GuestBrokerExecution._execute_vm`, which checks the exact coordinator, Session,
+turn, parent, running thread and received grant before the original once-only
+Session claim. The shared Session imports no fixture coordinator; system and
+fixture coordinators use the same private VM body through their own closed gates.
 The public low-level `GuestSession.execute(port)` retains its existing behavior:
 it closes itself, and a duplicate call cannot close a live first execution.
 
@@ -9665,8 +9669,8 @@ An unconfirmed native start keeps ownership; no bounded cleanup time is claimed.
 
 The system coordinator validates its actual running thread, turn, parent, input,
 Session and original Task object/cut before consuming that Session once and using
-its shared private VM execution code. The fixture coordinator's exact type gate
-is unchanged and rejects the new type. The configured guest port comes only from
+its shared private VM execution code. The fixture coordinator's separate exact
+type gate rejects the new type. The configured guest port comes only from
 the original system input; the caller supplies no VM argument or fresh lifetime.
 
 The broker thread waits on the actual protected request FIFO, retains each
@@ -9715,7 +9719,50 @@ join while actual call/profile/VM source FDs remain open, before source cleanup.
 Successful Task answer/observation bytes follow cleanup; zero-call and failed
 runs publish none. Runtime/images/VM reports and reply peers are simulated;
 credential opens, provider calls and VM processes are zero. Fixed system Task
-startup and original Node/SDK/CLI selection remain later work.
+startup is implemented below; original Node/SDK/CLI selection remains later work.
+
+### Fixed system Task startup
+
+`harness_system_task_broker_worker.py` is a separate fixed isolated main, with no
+arguments or command, model, endpoint, credential, FD or lifetime selectors. It
+requires Python isolation, no site loading and no bytecode writes. Before any
+reader thread, the actual process must have only its three fixed stdio roles:
+startup socket on stdin and OS null stdout/stderr. Extra open descriptors refuse.
+It adopts the original bounded startup rights once and emits the causal
+`RB-GUEST-CLOCK-1\n` preface on the imported control write pipe.
+
+The worker receives closed preparation5 followed by complete validated Task4
+records before constructing its sole system parent reader. It prepares the
+protected input owner under that original startup clock, finite cutoff and exact
+parent cancellation Event. Readiness is a separate closed family:
+
+```json
+{"protocol":5,"kind":"guest_system_task_broker_ready","scope_id":"example-scope"}
+```
+
+Readiness grants no execution. Only the original parent's actually received,
+matching once-only protocol3 execution frame starts the system coordinator. A
+parent close before execution releases preparation without starting a VM. The
+original work cutoff is never renewed by readiness, an exchange or cleanup.
+
+The fixed flow retains the input/profile while the coordinator joins its broker
+and consumes original pending VM cleanup. It closes that coordinator even when
+execution fails, retaining simultaneous use and close failures together. Only
+after the outer input scope closes may a successful run publish its bounded Task
+answer4 and observation3. The parent reader then joins before control/root
+finish. Original pending-reader cleanup is consumed before final startup release;
+the main returns a coarse status without writing diagnostics to stdio.
+
+Focused controls enter this actual main in fresh child processes with real
+startup rights, control/reply pipes and FIFOs. Runtime/image qualification, VM
+execution, reports and the reply peer are explicitly simulated. They cover
+ordinary/context/boundary Task input, success, expiry, parent closure, family and
+image refusal, a foreign grant, VM failure, simultaneous close failure and pending
+reader cleanup. They qualify local composition only: no actual VM, provider, key,
+Node admission, system TLS trust, cross-harness or LAN exchange is exercised.
+The prospective fixed-main source closure fits the unchanged128-file/1 MiB bounds;
+original Rust Node/SDK/Worker/CLI selection and paid-provider qualification remain
+separate tasks.
 
 ### Publish the original system call sources
 

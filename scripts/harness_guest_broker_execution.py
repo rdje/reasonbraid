@@ -6,6 +6,7 @@ import threading
 import time
 
 from harness_guest_broker_turn import GuestBrokerTurn
+from harness_guest_session import GuestSession
 from harness_guest_input_capsule import _PrivateOwner
 from harness_guest_result import GuestExecutionResult
 from harness_guest_task_answer_wire import frames as task_answer_frames
@@ -88,6 +89,28 @@ class GuestBrokerExecution(_PrivateOwner):
                 except BaseException as interrupted:
                     self._record(interrupted)
 
+    def _execute_vm(self):
+        """Keep the fixture-only gate in its original running coordinator.
+
+        The shared Session kernel does not import a fixture coordinator. This
+        preserves the closed fixture gate without pulling its whole execution
+        graph into the independent system Task entrypoint.
+        """
+        if type(self) is not GuestBrokerExecution:
+            raise store.Refused('exact original running broker coordinator required')
+        guest = self._inputs._guest
+        if (type(guest) is not GuestSession or type(self._turn) is not GuestBrokerTurn
+                or self._turn._inputs is not self._inputs
+                or self._turn._parent is not self._parent
+                or self._running_thread != threading.get_ident()
+                or not self._parent._execution_taken
+                or self._parent._execution_inputs is not self._inputs):
+            raise store.Refused('exact original running broker coordinator required')
+        self._parent._check_execution_inputs(self._inputs)
+        guest._claim_execution()
+        # Join the original broker before exception-aware VM cleanup/close.
+        return guest._execute_body(self._inputs.offer.guest.port)
+
     def run(self):
         """Run once under actual original grant, joining before input close."""
         with self._lock:
@@ -101,7 +124,7 @@ class GuestBrokerExecution(_PrivateOwner):
                 self._turn.start()
                 vm_entered = True
                 try:
-                    result = self._inputs._guest._execute_for_broker(self)
+                    result = self._execute_vm()
                     object.__setattr__(self, '_result', result)
                 except BaseException as error:
                     object.__setattr__(self, '_vm_error', error)

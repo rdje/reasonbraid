@@ -89,7 +89,7 @@ def run_case(case):
             original = GuestBrokerExecution(inputs, parent)
             owners.append(original)
             assert parent._execution_inputs is inputs and not inputs._guest._used
-            assert_refused(lambda: inputs._guest._execute_for_broker(original))
+            assert_refused(original._execute_vm)
             try:
                 copy.copy(original)
             except TypeError:

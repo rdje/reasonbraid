@@ -22,6 +22,7 @@ from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[2]
 sys.path[:0]=[str(ROOT/'scripts'),str(ROOT/'scripts/tests')]
 from harness_control_reader import finish_flow
+from harness_guest_broker_execution import GuestBrokerExecution
 from harness_guest_task_wire import receive_task_input
 from harness_guest_task_answer_wire import parse_chunk
 from harness_inference_broker import response_frame
@@ -103,7 +104,7 @@ def actor(case,key_opens):
         execution=SystemBrokerExecution(inputs,parent)
         guest=inputs._guest
         refuse(execution._execute_vm)
-        refuse(lambda:guest._execute_for_broker(execution))
+        refuse(lambda:GuestBrokerExecution._execute_vm(execution))
         assert not guest._used and not execution.turn._attempted
         for action in (lambda:copy.copy(execution),lambda:copy.deepcopy(execution),
                        lambda:pickle.dumps(execution),lambda:setattr(execution,'_attempted',False)):

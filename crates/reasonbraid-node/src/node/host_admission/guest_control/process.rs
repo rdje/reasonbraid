@@ -11,7 +11,7 @@ use std::time::{Duration, Instant};
 use super::clock::GuestControlClock;
 use super::{
     GuestCallNoticeKind, GuestCallOffer, GuestControlReady, GuestExecutionObservation,
-    HostGuestCallPolicy, HostGuestConfig, PreparedHostGuest,
+    HostGuestCallPolicy, HostGuestConfig, HostGuestSystemCallPolicy, PreparedHostGuest,
 };
 use crate::node::host_admission::control::{
     spawn_command, write_until, ControlChannel, ControlIo, GuestWork, GUEST_BROKER_SCRIPT,
@@ -72,6 +72,9 @@ enum GuestLaunch {
         policy: HostGuestCallPolicy,
         certificate: String,
     },
+    SystemTaskBroker {
+        policy: HostGuestSystemCallPolicy,
+    },
 }
 impl GuestLaunch {
     fn script(&self, config: &HostGuestConfig) -> &'static str {
@@ -86,6 +89,7 @@ impl GuestLaunch {
                 super::super::control::GUEST_ACTIONS_BROKER_SCRIPT
             }
             Self::SerialBroker { .. } => GUEST_SERIAL_BROKER_SCRIPT,
+            Self::SystemTaskBroker { .. } => super::super::control::GUEST_SYSTEM_TASK_BROKER_SCRIPT,
         }
     }
 
@@ -94,8 +98,17 @@ impl GuestLaunch {
             Self::Broker { policy, .. }
             | Self::SourceBroker { policy, .. }
             | Self::SerialBroker { policy, .. } => Some(policy),
-            Self::Preparation => None,
+            Self::Preparation | Self::SystemTaskBroker { .. } => None,
         }
+    }
+
+    // Physical bootstrap/pool custody only. Fixture call, producer and execution
+    // gates keep their exact modes; this does not opt system work into them.
+    fn uses_serial_channels(&self) -> bool {
+        matches!(
+            self,
+            Self::SerialBroker { .. } | Self::SystemTaskBroker { .. }
+        )
     }
 }
 
@@ -245,6 +258,19 @@ impl StoppedHostGuest {
 }
 
 impl PreparedHostGuest {
+    /// Start only the separate fixed system Task child with original custody.
+    /// Policy is system DATA directly, with no fixture CA/port conversion. Fresh
+    /// startup admission, causal clock and Task4 handoff remain mandatory.
+    /// This sends no execution/source/provider grant; consume Ready and finish.
+    pub async fn launch_system_task_broker(
+        self,
+        policy: HostGuestSystemCallPolicy,
+        deadline: Instant,
+    ) -> Result<HostGuestWorker, HostGuestProcessError> {
+        self.launch_selected(GuestLaunch::SystemTaskBroker { policy }, deadline)
+            .await
+    }
+
     /// Launch only fixed isolated guest Python/source with the original endpoint.
     /// Calls fresh original admission here; any earlier preflight is insufficient.
     /// Storage/cwd/HOME/TMP remain protected and repository-local. No VM/inference
@@ -385,7 +411,7 @@ impl HostGuestWorker {
         if matches!(&self.mode, GuestLaunch::SourceBroker { .. }) {
             self.source_bridge.as_ref().ok_or_else(refused)?.check()?;
         }
-        if matches!(&self.mode, GuestLaunch::SerialBroker { .. }) {
+        if self.mode.uses_serial_channels() {
             match self.controller.as_ref() {
                 Some(ControlChannel::Serial(control)) => {
                     control.check_sources()?;
@@ -468,13 +494,16 @@ impl HostGuestWorker {
             } => {
                 self.prepared().check_broker_policy(policy, certificate)?;
             }
+            GuestLaunch::SystemTaskBroker { policy } => {
+                self.prepared().check_system_task_policy(policy)?;
+            }
         }
         self.work = Some(GuestWork::create()?);
         self.work.as_mut().ok_or_else(refused)?.prepare_cache()?;
         if matches!(&self.mode, GuestLaunch::SourceBroker { .. }) {
             self.source_bridge = Some(GuestSourceBridge::create()?);
         }
-        if matches!(&self.mode, GuestLaunch::SerialBroker { .. }) {
+        if self.mode.uses_serial_channels() {
             let channels = ControlChannel::serial(self.turn().scope().limits.dimensions().calls)?;
             let ControlChannel::Serial(control) = &channels else {
                 return Err(refused());
@@ -517,7 +546,7 @@ impl HostGuestWorker {
         // Initial sockets have never been exposed or used. All fixed managed
         // modes select the original Node pipe creator before first handoff.
         // Failed creation retains the original pair/turn; no socket fallback.
-        if !matches!(&self.mode, GuestLaunch::SerialBroker { .. }) {
+        if !self.mode.uses_serial_channels() {
             let pipes = ControlChannel::pipes()?;
             self.replace_initial_channel(pipes)?;
         }
@@ -595,6 +624,9 @@ impl HostGuestWorker {
             } => self
                 .prepared()
                 .serial_broker_frame_with_lifetime(policy, certificate, millis)?,
+            GuestLaunch::SystemTaskBroker { policy } => self
+                .prepared()
+                .system_task_frame_with_lifetime(policy, millis)?,
         };
         let task = self.prepared().config().requires_task_input();
         if task {
@@ -651,6 +683,9 @@ impl HostGuestWorker {
                 GuestLaunch::SerialBroker { .. } => {
                     self.prepared().parse_serial_broker_readiness(&data)?
                 }
+                GuestLaunch::SystemTaskBroker { .. } => {
+                    self.prepared().parse_system_task_readiness(&data)?
+                }
             };
             self.check_work()?;
             self.check_deadline()?;
@@ -686,7 +721,7 @@ impl HostGuestWorker {
         self.close_channel();
         // Exclusive cleanup is only available after all original turn loans
         // and shared I/O references end. Now descriptors may actually close.
-        if !matches!(&self.mode, GuestLaunch::SerialBroker { .. }) {
+        if !self.mode.uses_serial_channels() {
             self.controller.take();
         }
         if let Some(prepared) = self.prepared.as_mut() {

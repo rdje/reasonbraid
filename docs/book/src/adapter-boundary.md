@@ -9509,14 +9509,45 @@ preparation/readiness1–4 remain separate and reject the system family.
 
 The public preparation method is a configuration snapshot. It writes no channel
 and consumes no grant; copying it establishes no original clock or admission.
-The private launcher helper can only shorten configured guest/provider durations;
-actual launch must compute remaining time after the causal guest-clock preface
-under its original cutoff. That consuming launch remains separate integration.
+The consuming launcher shortens configured guest/provider durations using the
+remaining time after the causal guest-clock preface under its original cutoff.
 Focused Rust/Python interoperability and original-Task association controls pass.
 The isolated Python peer receives the canonical private empty bytecode lookup
 explicitly under `-I`, so adjacent stale caches cannot supply that parser.
-These checks qualify DATA composition; runtime/provider qualification remains
-separate.
+These checks qualify DATA composition; provider qualification remains separate.
+
+An original system Task can now launch its fixed preparation child directly:
+
+```rust,ignore
+let worker = prepared.launch_system_task_broker(system_policy, startup_deadline).await?;
+let ready = worker.receive_ready()?; // original Ready5, once, before execution
+let stopped = worker.finish()?;     // original direct child actually reaped
+let original_turn = stopped.into_turn();
+```
+
+The distinct launch mode retains `HostGuestSystemCallPolicy` directly. It
+creates the original serial bootstrap, finite source-slot pool and control
+pipes, then rechecks current original Node/Task admission and held sources before
+spawning the fixed isolated Python child. The child receives Task4 records after
+its causal clock preface and preparation5. Readiness is accepted only once on
+the original control pipe, with the original work and startup cut still live.
+A fixture source, excess policy maximum or revoked original admission refuses
+before child creation, returning the original owner through the process error.
+
+Cancellation closes original control; `finish()` retains the serial pool until
+the exact direct child's wait succeeds. A wait failure returns that cleanup
+owner. The original Task, scope, deadline and conservative parent charge remain;
+Ready and joined child cleanup create no provider call, task answer, completion
+or refund. The new mode does not yet accept execution grants or enter fixture
+producer/call gates. Fresh system execution grants and original system producer,
+per-call Node, SDK and CLI routing remain subsequent integration.
+
+Focused original Node controls pass the three pre-child refusals. A selected
+native check uses the existing pinned Task image and real fixed child to verify
+the original staged Task bytes, Ready5, clean joined stop and missing-runtime
+failure cleanup. The synthetic credential is removed before launch; no execution
+grant is sent. These preparation checks do not qualify VM execution, provider
+TLS, model calls, multi-agent LAN operation or the later full verification batch.
 
 `SystemBrokerInputs.from_task_startup` requires the actual `SerialStartup` that
 received complete validated Task data. It claims preparation before parsing or
@@ -9560,8 +9591,10 @@ input, fixture/selector refusal, cancellation and root stop after a read, finite
 clock limits, partial construction and original pending-child source lifetime.
 Runtime/image results and the pending child are simulated. A process audit
 refuses credential-file opens; no provider or VM runs. Current Workers and
-launchers do not select this library. Original seven-source publication is
-available below, together with protected Session/control and fixed producer
+per-call launchers do not yet select this library. The fixed system Task
+preparation child above selects its input/session preparation. Original
+seven-source publication is available below, together with protected
+Session/control and fixed producer
 composition. Original reply/FIFO delivery follows here; exact system execution
 coordination and Node/SDK/CLI routing remain integration work.
 
@@ -11740,8 +11773,8 @@ authenticate imported modules or the worker's origin.
 Source holding starts no task, interpreter, child, VM or provider and creates no
 admission, budget or dispatch fact. The existing fixture Task preparation path
 still requires its exact fixture script and refuses this distinct system source.
-Original system launch/readiness, producer preparation and per-call Node control
-remain separate integration work.
+Original system launch/readiness is described above; producer preparation and
+per-call Node control remain separate integration work.
 
 An actual original Task attaches that source through its explicit preparation
 method:
@@ -11763,9 +11796,10 @@ actual original control and held source through `GuestWorkerPrepareError`.
 The explicit method shares the original current-cut, protected source and fixed
 interpreter checks before and after setup. It opens the interpreter read-only
 without running it and opens no configured runtime, artifact, profile or key.
-No worker, VM, source call, dispatch or budget fact is created. Existing launch
-methods still reject this distinct source before child creation; closed system
-preparation/readiness data and actual system launch remain subsequent work.
+No worker, VM, source call, dispatch or budget fact is created by preparation.
+Fixture launch methods still reject this distinct source before child creation;
+the explicit system launch and closed preparation/readiness data are described
+above.
 
 ### Original guest-worker preparation custody
 

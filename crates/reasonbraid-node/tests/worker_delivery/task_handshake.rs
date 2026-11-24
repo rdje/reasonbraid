@@ -13,6 +13,80 @@ fn config() -> HostGuestConfig {
 }
 
 #[tokio::test]
+async fn system_task_launch_refuses_foreign_source_policy_and_revoked_original_before_child() {
+    for case in ["fixture-source", "excess-policy", "revoked-original"] {
+        let stub = StubControlPlane::start().await;
+        let (_fixture, node, local, task, _) = task_control::active(&stub, case).await;
+        let scope = task.scope().clone();
+        let run = task.run().clone();
+        let control = task.prepare_guest_control().unwrap();
+        let prepared = if case == "fixture-source" {
+            control
+                .prepare_guest_worker(config().prepare_task_broker_sources().unwrap())
+                .unwrap()
+        } else {
+            control
+                .prepare_system_task_worker(config().prepare_system_task_broker_sources().unwrap())
+                .unwrap()
+        };
+        let maximum = if case == "excess-policy" {
+            reasonbraid_node::HostBudgetLimits::new(
+                host_calls::one().dimensions(),
+                scope.limits.request_bytes() + 1,
+                host_calls::one().response_bytes(),
+            )
+            .unwrap()
+        } else {
+            host_calls::one()
+        };
+        if case == "revoked-original" {
+            node.journal()
+                .set_revocation_epoch_for(TENANT, 8)
+                .await
+                .unwrap();
+        }
+        let policy =
+            HostGuestSystemCallPolicy::new("target/no-system-profile", maximum, 1000).unwrap();
+        let (_error, worker) = prepared
+            .launch_system_task_broker(policy, std::time::Instant::now() + Duration::from_secs(5))
+            .await
+            .unwrap_err()
+            .into_parts();
+        assert!(!worker.execution_grant_attempted());
+        let stopped = worker.finish().unwrap();
+        assert!(!stopped.was_started());
+        assert!(stopped.exit_status().is_none());
+        assert!(stopped.readiness().is_none());
+        assert!(!stopped.execution_grant_published());
+        assert_eq!(stopped.task_run(), Some(&run));
+        let turn = stopped.into_turn();
+        assert_eq!(turn.scope().scope_id, scope.scope_id);
+        assert_eq!(turn.scope().binding, scope.binding);
+        assert_eq!(turn.scope().deadline, scope.deadline);
+        assert_eq!(local.consumed().await, host_calls::parent());
+        assert_eq!(
+            node.journal()
+                .host_budget_held(&scope.scope_id)
+                .await
+                .unwrap()
+                .dimensions()
+                .calls,
+            Some(0)
+        );
+        assert_eq!(
+            node.journal()
+                .attempt_history(&scope.attempt_id)
+                .await
+                .unwrap()
+                .len(),
+            1
+        );
+        assert!(node.journal().pending_events().await.unwrap().is_empty());
+        assert!(stub.events().is_empty());
+    }
+}
+
+#[tokio::test]
 async fn system_task_wire_data_requires_original_source_and_contained_policy() {
     let stub = StubControlPlane::start().await;
     let (_fixture, node, local, task, _) =

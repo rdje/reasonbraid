@@ -2,8 +2,8 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `2d875806e502ae1217b573b968892efc17386ba8` / R1584 normal27 gates0/304s/wrapper365.556921s/full log/native0/brief0/untracked/exact empty consumed.
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `PEER-COLLAB.4.3.4.2.4.3.3.3` (`pending`); actual fixed system Task launch/Ready/grant/cleanup. Activate only after current R1585 normal workflow/full result/brief0/untracked/exact empty.
-- next_action: Finish R1585 scoped review/book/staged integrity/normal COMMIT and consume full native result. Clear brief/verify exact clean, then own/read/implement bounded actual system Task launch3, dependent original producer3.2 and Node3.4. Full PNT, commit each leaf.
-- in_flight_uncommitted: R1585 direct preparation5/Ready5/API/tests, guest599 review and book/tracking. Final library3tests and original Task1test pass/full native logs consumed; no heavy job remains. New peer uses explicit private Python lookup under -I; older fixture peer owned P2/deferred6.1. All work ours; next slice not started.
-- blockers: None. Earlier headroom blocker cleared by actual fresh measurements; no quiet window reserved and no user approval inferred. Provider authority remains4.3.4.4/5; deferrals stay deferred under24. R1582 preparation owns DBIQNP/solicited-reply authority.
+- latest_commit: `77756cb753fe6731ac6dcfe1c1aec8320ae3994e` / R1585; R1586 focused implementation complete, normal COMMIT pending.
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `PEER-COLLAB.4.3.4.2.4.3.3.3.2` (`pending`); activate only after closing R1586 normal workflow/full result/brief0/exact clean.
+- next_action: Finish R1586 canonical book/source review/staged diff/normal COMMIT/full native result/brief0/untracked/exact empty. Then activate fresh original execution grant child2, before dependent producer3.2/Node3.4. Full PNT; commit each leaf before moving.
+- in_flight_uncommitted: R1586 launch/Ready5/cleanup, tests, book/review/tracking. Focused original/Native checks and book pass. First normal commit refuses only our abbreviated frontier in MEMORY; full ID corrected for retry. All jobs consumed; all work ours.
+- blockers: None. Heavy jobs require fresh native RAM admission; no quiet window reserved. Provider authority remains4.3.4.4/5; older test-peer cache gap6.1 remains deferred under24.

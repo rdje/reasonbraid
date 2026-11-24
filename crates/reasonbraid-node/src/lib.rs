@@ -176,6 +176,7 @@ pub use supervisor::{
 #[cfg(unix)]
 pub use guest_adapter::{
     GuestContextTaskWorkCustody, GuestContextTaskWorkExecution, GuestContextTaskWorkResult,
+    GuestSystemTaskWorkCustody, GuestSystemTaskWorkExecution, GuestSystemTaskWorkResult,
     GuestTaskWorkControl, GuestTaskWorkCustody, GuestTaskWorkError, GuestTaskWorkExecution,
     GuestTaskWorkPhase, GuestTaskWorkResult,
 };

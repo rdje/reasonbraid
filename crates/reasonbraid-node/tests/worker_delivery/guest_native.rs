@@ -95,6 +95,8 @@ mod system_task;
 mod system_task_driver;
 #[path = "guest_native/system_task_sdk.rs"]
 mod system_task_sdk;
+#[path = "guest_native/system_task_work.rs"]
+mod system_task_work;
 #[path = "guest_native/task.rs"]
 mod task;
 #[path = "guest_native/task_cli.rs"]

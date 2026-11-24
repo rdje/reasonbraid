@@ -79,6 +79,11 @@ impl std::fmt::Debug for GuestSystemTaskSdkExecution {
     }
 }
 impl GuestSystemTaskSdkExecution {
+    // Actual original owning work forwards stop/frozen metadata while its
+    // independent blocking job consumes this execution's original join.
+    pub(crate) fn control(&self) -> Option<super::GuestSystemTaskSerialControl> {
+        self.execution.control()
+    }
     /// Host stop intent only; SDK cancellation remains declared unsupported.
     pub fn request_stop(&self) {
         if let Some(control) = self.execution.control() {

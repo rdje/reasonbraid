@@ -15,6 +15,11 @@ use crate::{
     PreparedHostTurn,
 };
 
+mod system;
+pub use system::{
+    GuestSystemTaskWorkCustody, GuestSystemTaskWorkExecution, GuestSystemTaskWorkResult,
+};
+
 mod context;
 pub use context::{
     GuestContextTaskWorkCustody, GuestContextTaskWorkExecution, GuestContextTaskWorkResult,

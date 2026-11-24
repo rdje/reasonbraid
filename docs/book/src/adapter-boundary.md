@@ -1504,7 +1504,7 @@ original terminal report8.
 | --- | --- | --- |
 | `GuestTaskWorkerConfig` | 1 | Existing explicit fixture Task Worker |
 | `GuestContextTaskWorkerConfig` | 2 | Existing explicit fixture context Worker |
-| `GuestSystemTaskWorkerConfig` | 3 | Settings DATA only; original source/Worker integration pending |
+| `GuestSystemTaskWorkerConfig` | 3 | Original Work implementation checkpoint; type/runtime validation and Worker selection pending |
 | `GuestSystemContextTaskWorkerConfig` | 4 | Settings DATA only; original context/source/Worker integration pending |
 
 Each parser rejects the other versions. System settings contain `version`,
@@ -10974,6 +10974,77 @@ terminal. Synthetic keys were verified then removed. The target compiles without
 warnings. These focused checks do not qualify actual positive provider
 acknowledgement/output, live context transport, Worker/CLI/LAN or full CI; those
 remain separately owned after integration and provider authority.
+
+### Original system Task work custody
+
+The separate `GuestSystemTaskWorkExecution` implementation connects settings3
+DATA to original Node admission, the bound system SDK and frozen host finishing.
+**This is an implementation checkpoint: formatting and static action-boundary
+controls pass; Rust type checking and the selected Native test have not run.**
+RAM admission refused both attempts before Cargo or a VM started. Required
+validation precedes Worker integration; ordinary Worker and CLI routes still
+select their existing modes.
+
+The Work owns the actual Node, finite local ledger, operation, settings and
+original `GuestTaskRun` before any asynchronous admission. Its deadline must
+already fit the configured lifetime and cannot be renewed while queued. The
+inert thread starts only through its original control:
+
+```rust,ignore
+let original = GuestSystemTaskWorkExecution::spawn(
+    node, original_operation, original_run, system_settings3, local_ledger,
+)?;
+let control = original.control().expect("original Work retained");
+control.start()?;
+// Retain this join job outside any cancelable Worker observation future.
+let actual_result = tokio::task::spawn_blocking(move || original.into_result())
+    .await??;
+let (original_custody, first_errors) = actual_result.into_parts();
+```
+
+`prepare_host_work()` runs on that owning stack with the original Task deadline
+and actual local ledger; stop cannot cancel partially completed admission. Stop
+after successful admission returns the same `PreparedHostTurn`. Binding consumes
+that original preparation through `prepare_guest_system_task_sdk()`, without a
+fixture conversion, fallback or second root. SDK observation carries no original
+root. A separate blocking job consumes the actual SDK/native join even if an
+acknowledgement observation stays pending or is canceled.
+
+Only the actual joined result's private `prepare_finish()` can produce the
+original frozen host finisher. Its `finish()` performs canonical terminal writing
+and local settlement. A recording failure preserves the first error and the same
+frozen finisher; `retry_recovery()` signals only same-owner metadata recovery,
+never provider execution. Stop while terminal recovery waits returns that
+original finisher. The result exposes `Unprepared`, `Prepared`, `Binding`,
+`Completion`, `Finishing` or `Finished` custody, with the actual owner where one
+was returned. `Unprepared` on a join/admission error does not prove that no durable
+work exists. Phase, body and recovery flags are hints, not cleanup or goal proof.
+Dropping the execution requests stop and consumes its actual owning join;
+unresolved native cleanup can keep that join pending.
+
+The ready focused test covers queued stop, local-parent denial, stop during
+original SQLite admission, and a missing-key source with an injected Unused-fact
+recording failure. The fixture captures observations, removes the injected
+failure and signals recovery before asserting, then consumes actual joins. This
+is the authored test design, **not a passing runtime result**. Retry it with
+sufficient host headroom, one worker and one test thread:
+
+```bash
+env REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-composite/5aff2e1dd7604c499dded9e7a0894a53 \
+  REASONBRAID_NATIVE_GUEST_ASSETS=target/harness-gateway-probes/assets \
+  python3 -B scripts/project_env.py cargo test -p reasonbraid-node \
+  --test worker_delivery -j1 \
+  guest_native::system_task_work::bound_native_system_task_work_retains_admission_refusals_and_original_recovery \
+  -- --exact --ignored --nocapture --test-threads=1
+```
+
+The static source check and mutation bank pass the exact constructor, original
+issuer/deadline, independent join, private finish, frozen recording recovery and
+narrow library caller contracts. They retain seven production Adapters and
+reject unreviewed Worker/CLI reach. They do not establish Rust types, runtime
+confinement, successful provider delivery, root settlement or LAN qualification.
+Immediate type/Native validation owns the next step; positive provider and
+broader verification remain separately owned after integration.
 
 ### Protected system producer Session
 

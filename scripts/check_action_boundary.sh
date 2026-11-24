@@ -32,6 +32,7 @@ TASK_CONTEXT_DATA = "crates/reasonbraid-node/src/guest_task/context.rs"
 TASK_SDK = "crates/reasonbraid-node/src/guest_adapter/task_sdk.rs"
 SYSTEM_TASK_SDK = "crates/reasonbraid-node/src/guest_adapter/system_task_sdk.rs"
 SYSTEM_TASK_COMPLETION = "crates/reasonbraid-node/src/guest_adapter/system_task_serial/completion.rs"
+SYSTEM_TASK_WORK = "crates/reasonbraid-node/src/guest_adapter/task_work/system.rs"
 TASK_START = "crates/reasonbraid-node/src/node/host_admission/task_start.rs"
 TASK_SUPERVISOR = "crates/reasonbraid-node/src/supervisor.rs"
 TASK_WORK = "crates/reasonbraid-node/src/guest_adapter/task_work.rs"
@@ -57,7 +58,8 @@ GUEST_CALLER_FILES = {
 
 TASK_CALLER_FILES = GUEST_CALLER_FILES | {TASK_DATA, TASK_SDK, TASK_WORK, TASK_CONTEXT_WORK, TASK_WORKER, TASK_REGISTRY, TASK_CLI}
 # R1606: separate original system SDK library; no Worker/CLI opt-in.
-SYSTEM_TASK_CALLER_FILES = {GUEST_DATA, SYSTEM_TASK_SDK, TASK_SUPERVISOR, "crates/reasonbraid-node/src/lib.rs"}
+SYSTEM_TASK_CALLER_FILES = {GUEST_DATA, SYSTEM_TASK_SDK, SYSTEM_TASK_WORK, TASK_SUPERVISOR, "crates/reasonbraid-node/src/lib.rs"}
+SYSTEM_WORK_CALLER_FILES = {SYSTEM_TASK_WORK, TASK_WORK, GUEST_DATA, "crates/reasonbraid-node/src/lib.rs"}
 
 # The payload keys the dispatch is allowed to carry. A NEW key is the breach:
 # it is how "acquired bytes" or "evidence" would first reach a run.
@@ -127,6 +129,11 @@ PINNED_SYSTEM_TASK_BIND = "22ea9f66785e4bead8875976b50c73394174d4c228ef560367363
 PINNED_SYSTEM_TASK_FACTORY = "36a785196227ced08f9ed32d26ac8da832ef91d3586a6059cca27c982b6ae8e3"
 PINNED_SYSTEM_CONTEXT_FACTORY = "e726da4d876a6fb3bedee3f190103ecc8972f510fe56b6d473d86235d0e7ec7f"
 PINNED_SYSTEM_TASK_COMPLETION = "596b26713cea2aac3e5851d78c8b0c57215515433dfec269b1418634f21e3c67"
+
+# R1607: original settings3 Work owner only; Worker/CLI remain unselected.
+PINNED_SYSTEM_WORK_SPAWN = "13c71cab28f3b7e63542ef31c46dd40204b58fb257c68eb4b49fd49689283007"
+PINNED_SYSTEM_WORK_ADMISSION = "0ebbd261ab261f33c5c00ada5e0e34cce94eed60cb8cd101cf5e358567ab3cd7"
+PINNED_SYSTEM_WORK_BOUND = "ffaa409a2affea5d3ceb3d28291d507bf00a67c941896205bc9a583231e9f73b"
 
 # R1558: only an actual active context owner enters the fixed SDK. DATA
 # comparison is consistency only; parser1/ack/join/Worker/CLI guards remain.
@@ -298,6 +305,9 @@ def guest_scope_breaches(sources):
         breaches.append(f"{TASK_SDK}: reviewed task capability delegate changed")
     system_sdk = sources.get(SYSTEM_TASK_SDK, "")
     for path, source, marker, pin, label in (
+        (SYSTEM_TASK_WORK, sources.get(SYSTEM_TASK_WORK, ""), "pub fn spawn(", PINNED_SYSTEM_WORK_SPAWN, "original work bounded constructor"),
+        (SYSTEM_TASK_WORK, sources.get(SYSTEM_TASK_WORK, ""), "async fn run_admitted(", PINNED_SYSTEM_WORK_ADMISSION, "original Node issuance and binding"),
+        (SYSTEM_TASK_WORK, sources.get(SYSTEM_TASK_WORK, ""), "async fn run_bound(", PINNED_SYSTEM_WORK_BOUND, "independent join/private proof/frozen terminal recovery"),
         (SYSTEM_TASK_SDK, system_sdk, "async fn invoke(&self", PINNED_SYSTEM_TASK_INVOKE, "exact invocation/known-source acknowledgement"),
         (SYSTEM_TASK_SDK, system_sdk, "pub fn join(&mut self)", PINNED_SYSTEM_TASK_JOIN, "actual join/full completion delegate"),
         (SYSTEM_TASK_SDK, system_sdk, "pub fn bind(", PINNED_SYSTEM_TASK_BIND, "actual original execution binding"),
@@ -317,6 +327,10 @@ def guest_scope_breaches(sources):
     for path, source in sources.items():
         if path not in SYSTEM_TASK_CALLER_FILES and re.search(system_references, source):
             breaches.append(f"{path}: system Task SDK reached unreviewed production source; Worker/CLI opt-in remains DUE")
+    work_references = r"\b(?:GuestSystemTaskWorkExecution|GuestSystemTaskWorkCustody|GuestSystemTaskWorkResult)\b"
+    for path, source in sources.items():
+        if path not in SYSTEM_WORK_CALLER_FILES and re.search(work_references, source):
+            breaches.append(f"{path}: system Task Work reached unreviewed production source; registry/CLI opt-in remains DUE")
     context_data = sources.get(TASK_CONTEXT_DATA, "")
     context_pinned = hashlib.sha256(context_data.encode()).hexdigest() == PINNED_TASK_CONTEXT_DATA
     if not context_pinned:
@@ -659,6 +673,13 @@ if SELF_TEST:
     changed["crates/reasonbraid-node/src/worker.rs"] += "\n// prepare_guest_actions_fixture_sdk selected here\n"
     scope_cases.append(("ordinary action factory selection appears", changed))
     for label, path, old, new in (
+        ("system work cut widened", SYSTEM_TASK_WORK, "remaining > config.lifetime()", "false"),
+        ("system work issuer replaced", SYSTEM_TASK_WORK, ".prepare_host_work(", ".prepare_host_turn("),
+        ("system work original deadline replaced", SYSTEM_TASK_WORK, "input.run.deadline()", "chrono::Utc::now()"),
+        ("system work actual join skipped", SYSTEM_TASK_WORK, "spawn_blocking(move || execution.into_result())", "spawn_blocking(move || execution.joined_result())"),
+        ("system work private finish skipped", SYSTEM_TASK_WORK, "result.prepare_finish()", "result.into_parts()"),
+        ("system work terminal write bypassed", SYSTEM_TASK_WORK, "finisher.finish().await", "other_finisher.finish().await"),
+        ("system work frozen retry bypassed", SYSTEM_TASK_WORK, "input.retry.try_recv().is_ok()", "true"),
         ("system capability delegate changes", SYSTEM_TASK_SDK, "GuestTaskRun::capabilities()", "other_capabilities()"),
         ("system operation widens", SYSTEM_TASK_SDK, "operation_id != self.operation", "false"),
         ("system request binding widens", SYSTEM_TASK_SDK, "Some(&self.run)", "None"),
@@ -785,6 +806,10 @@ if SELF_TEST:
             changed = dict(actual)
             changed[path] = changed.get(path, "") + "\n// " + reference + " reached here\n"
             scope_cases.append(("unreviewed system SDK reach " + path + " " + reference, changed))
+    for path in (TASK_WORKER, TASK_CLI, "crates/future/src/system_work.rs"):
+        changed = dict(actual)
+        changed[path] = changed.get(path, "") + "\n// GuestSystemTaskWorkExecution reached here\n"
+        scope_cases.append(("unreviewed system Work reach " + path, changed))
     changed = dict(actual)
     marker = "pub fn prepare_guest_system_context_task_sdk("
     start = actual[TASK_SUPERVISOR].find(marker)
@@ -812,7 +837,8 @@ if SELF_TEST:
     try:
         for reference in ("GuestTaskAdapter", "prepare_guest_task_sdk", "prepare_guest_context_task_sdk",
                           "GuestTaskWorkExecution", "GuestContextTaskWorkExecution", "new_guest_task", "new_guest_context_task",
-                          "GuestSystemTaskAdapter", "prepare_guest_system_task_sdk", "prepare_guest_system_context_task_sdk"):
+                          "GuestSystemTaskAdapter", "prepare_guest_system_task_sdk", "prepare_guest_system_context_task_sdk",
+                          "GuestSystemTaskWorkExecution"):
             changed = dict(actual)
             changed[TASK_CONTEXT_DATA] += "\n// " + reference + " reached here\n"
             PINNED_TASK_CONTEXT_DATA = hashlib.sha256(changed[TASK_CONTEXT_DATA].encode()).hexdigest()

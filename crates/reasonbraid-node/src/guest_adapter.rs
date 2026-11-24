@@ -88,6 +88,7 @@ pub use task_start::{
 #[cfg(unix)]
 pub use task_work::{
     GuestContextTaskWorkCustody, GuestContextTaskWorkExecution, GuestContextTaskWorkResult,
+    GuestSystemTaskWorkCustody, GuestSystemTaskWorkExecution, GuestSystemTaskWorkResult,
     GuestTaskWorkControl, GuestTaskWorkCustody, GuestTaskWorkError, GuestTaskWorkExecution,
     GuestTaskWorkPhase, GuestTaskWorkResult,
 };

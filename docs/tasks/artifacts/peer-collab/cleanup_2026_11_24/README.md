@@ -62,3 +62,46 @@ or replaced by this act. Current measured results belong only in the task record
 After the compiler slice's qualified clean commit, child `5.5.2` reviews remaining
 large immutable fixture payloads separately. No blanket fixture or worktree removal
 is authorized by this compiler recipe.
+
+## Remaining immutable browser payloads
+
+Owner: `GENERATED-ARTIFACTS.5.5.2` / `REASONBRAID-CLEANUP-0023`, after the clean
+compiler commit `5af8e05b`. Mailbox guest disks are writable post-run state;
+receipts, journals, diagnostics, pinned/cited artifacts and the registered worktree
+remain. Size and filenames alone do not establish an immutable byte source.
+
+The browser recipe applies `SIGNOFF-REPAIR.11.4.8`'s existing disposition: retain
+original workspaces, `browser.json`, version output and all non-payload files;
+remove only qualified `archive.zip` and `runtime/` pairs. It selects only uncited,
+completed receipts with reaped children, no ambient configuration reference and
+at least one hour of age. Every archive must match the current public Chrome pin;
+every runtime file, mode and internal symlink must match its validated ZIP, with
+no extra file. Shared files and special entries refuse. One actual public
+`ci_browser.extract` into a new disposable local workspace verifies regeneration;
+no browser executes, no network fetch or historical runtime replay is claimed.
+
+Stage/review the authored recipe, controls and ownership first. Keep tracked
+inputs and builds unchanged from fresh controls through verification. Use a fresh
+positive attempt number and ignored output; never overwrite completed outputs:
+
+```bash
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/cleanup_2026_11_24/browser_payload_2026_11_24.py controls --attempt 1
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/cleanup_2026_11_24/browser_payload_2026_11_24.py plan --attempt 1
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/cleanup_2026_11_24/browser_payload_2026_11_24.py retire --attempt 1 --confirm
+python3 -B scripts/project_env.py python3 -B docs/tasks/artifacts/peer-collab/cleanup_2026_11_24/browser_payload_2026_11_24.py verify --attempt 1
+```
+
+Before the first unlink, retirement revalidates all selected workspace bytes and
+identities, public ZIP equality, receipt/source/HEAD/citation premises, and native
+ps/lsof positive visibility. Recorded IDs in use, unreadable liveness or an open
+workspace handle refuse; no process is signaled beyond the signal-zero existence
+probe. Every unlink uses no-follow parent descriptors and exact file identities;
+only emptied payload directories are removed. Exact non-payload residue and the
+original receipt/log hashes must agree afterward. A durable intent and per-root
+results support reconciliation after interruption; never repeat partial retirement
+blindly. New citations or source changes require a fresh qualified attempt.
+
+After verification, measure final same-method allocation, update the task record,
+latest-only cleanup clock/book/pointer, and complete normal commit/brief0/clean
+before returning to product work. The operation is not an automatic cleaner and
+establishes no provider, VM, broad CI or exclusive APFS recovery qualification.

@@ -1593,10 +1593,11 @@ than removing one: being wrong costs disk, never evidence.
 ## Compiler caches retire through an exact file plan
 
 Compiler maintenance can retire unshared, uncited build outputs while preserving
-working binaries, referenced artifacts and every shared file. The owned procedure
-is `docs/tasks/artifacts/peer-collab/cleanup_2026_11_05/README.md`. It freezes exact
-files beneath `target/debug/deps` and `target/debug/incremental`, retains cited
-files/subtrees, all hardlinks and their ancestors, logs and unknown types, and
+working binaries, referenced artifacts and every shared file. The current dated
+recipe is `docs/tasks/artifacts/peer-collab/cleanup_2026_11_24/README.md`, reusing
+the November 5 selective predicates. It freezes exact files beneath legacy
+debug deps/incremental and launcher-declared Cargo debug/release intermediates,
+retains cited files/subtrees, all hardlinks and their ancestors, logs and unknown types, and
 binds source/HEAD/citation premises. Full identity validation and native process/
 handle checks precede removal. No-follow directory handles recheck each removal;
 exact residue and protected byte hashes must qualify afterward. This is a
@@ -2177,14 +2178,36 @@ tests plus 13 nested refusals; a fresh native guard observes no compiler or
 legacy/current cache handle before identity-checked removal. Cited files and
 subtrees, hardlinks, logs, unknown types, protected evidence, runtime/assets and
 the registered worktree remain. The public dry guards retain all 407 PostgreSQL
-and 40 browser/console fixtures. Other large immutable payloads still await their
-separate review; this is a compiler-only operation.
+and 40 browser/console fixtures. This first operation is compiler-only; the
+separate browser reduction below completes the requested bounded review.
 
 The exact outcomes belong to `GENERATED-ARTIFACTS.5.5.1`; commands and boundaries
 are in `docs/tasks/artifacts/peer-collab/cleanup_2026_11_24/README.md`.
 The overwrite-only clock is `docs/ARTIFACT_CLEANUP.md`; raw reports stay ignored
 on the repository volume. Subsequent affected Cargo builds recreate cold outputs
 through the canonical locked commands and need fresh RAM admission.
+
+The same day's remaining-payload review reduces eleven uncited, completed
+`ci-browser` workspaces. Each selected archive matches the current public pin;
+every runtime member byte, mode and internal symlink matches the validated ZIP,
+with no extra file. One actual public extraction regenerates all 680 entries.
+Fresh native checks find no recorded ID in use or workspace handle before
+no-follow, identity-checked removal. The 3,872 removed file/link entries and
+3,630 empty payload directories total 6,233,694,797 logical bytes.
+
+Original receipts and version logs remain byte-for-byte, all 115 workspace names
+stay, and nine cited plus three historical running payload roots stay whole.
+Browser allocation falls from 10,860,120 to 4,760,268 KiB (5.8 GiB). The final
+whole-project scan observes target at 285,164,764 KiB (272.0 GiB), an 85.3 GiB
+decrease across the two operations, including operation-output overhead. These
+are allocated-size observations, not exclusive physical recovery on APFS.
+
+Large mailbox and Worker fixtures retain writable post-run guest disks, original
+journals and diagnostics; current/cited gateway artifacts and the registered
+worktree also remain. The cleanup does not establish an immutable source for
+that state. Commands and limits remain in the dated recipe above; actual results
+are recorded under `GENERATED-ARTIFACTS.5.5.2`. No browser execution, new network
+acquisition, provider/VM test, full CI or historical replay is claimed.
 
 The October 31, 2026 director-requested deps-only compiler
 retirement removed 10,830 single-link compiler files, totaling 14,224,731,881

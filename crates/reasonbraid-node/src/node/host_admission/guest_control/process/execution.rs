@@ -35,7 +35,7 @@ impl HostGuestWorker {
                 !self.call_state.receive_attempted.load(Ordering::SeqCst)
                     && !self.call_state.producer_attempted.load(Ordering::SeqCst)
             }
-            GuestLaunch::SerialBroker { .. } => self
+            GuestLaunch::SerialBroker { .. } | GuestLaunch::SystemTaskBroker { .. } => self
                 .serial_calls
                 .as_ref()
                 .ok_or_else(refused)?
@@ -48,25 +48,7 @@ impl HostGuestWorker {
         self.check_call_sources()
     }
 
-    /// Claim one execution attempt on this original fixed source/serial broker.
-    /// No caller command, scope, channel or replacement deadline is accepted.
-    /// Fresh canonical startup admission and held sources/time are checked at
-    /// this boundary, independently of the earlier child launch. This adds no
-    /// call hold, provider Dispatch, completion or root-settlement fact.
-    ///
-    /// A canceled/failed attempt closes control while this actual root/child
-    /// owner remains with the caller. Never retry or infer no peer consumption
-    /// from an absent full-send diagnostic. Blocking transport belongs on the
-    /// original owning blocking turn thread. Fixed VM coordination is separate.
-    pub async fn grant_execution(&self) -> io::Result<()> {
-        let mut attempt = ExecutionAttempt {
-            worker: self,
-            armed: true,
-        };
-        if self.execution_attempted.swap(true, Ordering::SeqCst) {
-            return Err(refused());
-        }
-        self.check_execution()?;
+    async fn check_execution_admission(&self) -> io::Result<()> {
         let turn = self.turn();
         self.prepared()
             .control
@@ -85,17 +67,51 @@ impl HostGuestWorker {
                     .map_err(io::Error::other)?;
                 Ok(())
             })
-            .await?;
+            .await
+    }
+
+    /// Claim one execution attempt on this original fixed source/serial broker,
+    /// including the separately prepared system Task mode. Provider call and
+    /// producer selection remain independent of this VM execution boundary.
+    /// No caller command, scope, channel or replacement deadline is accepted.
+    /// Fresh canonical startup admission and held sources/time are checked at
+    /// this boundary, independently of the earlier child launch. This adds no
+    /// call hold, provider Dispatch, completion or root-settlement fact.
+    ///
+    /// A canceled/failed attempt closes control while this actual root/child
+    /// owner remains with the caller. Never retry or infer no peer consumption
+    /// from an absent full-send diagnostic. Blocking transport belongs on the
+    /// original owning blocking turn thread. Fixed VM coordination is separate.
+    pub async fn grant_execution(&self) -> io::Result<()> {
+        let mut attempt = ExecutionAttempt {
+            worker: self,
+            armed: true,
+        };
+        if self.execution_attempted.swap(true, Ordering::SeqCst) {
+            return Err(refused());
+        }
+        self.check_execution()?;
+        self.check_execution_admission().await?;
         // Preparation's full requested-duration predicate belongs before
         // launch. Here preserve the original live work cut without renewal.
         self.check_execution()?;
-        let frame = if matches!(&self.mode, GuestLaunch::SerialBroker { .. }) {
+        let turn = self.turn();
+        let frame = if matches!(
+            &self.mode,
+            GuestLaunch::SerialBroker { .. } | GuestLaunch::SystemTaskBroker { .. }
+        ) {
             super::super::serial_wire::execution_frame(&turn.scope.scope_id)?
         } else {
             execution_frame(&turn.scope.scope_id)?
         };
         let cut = self.check_call_time()?;
         publish::publish_frame(self.channel()?, &frame, cut)?;
+        if matches!(&self.mode, GuestLaunch::SystemTaskBroker { .. }) {
+            // A full send can race revocation or Task replacement. Reinspect
+            // original admission before recording the local publication flag.
+            // Refusal/cancellation here retains possible peer consumption.
+            self.check_execution_admission().await?;
+        }
         self.check_execution()?;
         self.execution_published.store(true, Ordering::SeqCst);
         attempt.armed = false;

@@ -29530,7 +29530,7 @@ silently promoted.
                 Acceptance: focused original source/Task/profile association,
                   closed system preparation frames and refusal/retention checks.
               - ID: `PEER-COLLAB.4.3.4.2.4.3.3`
-                Status: `active`
+                Status: `done` — R1584–R1587 original system Task preparation/Ready5/once grant and joined cleanup; focused controls pass
                 Goal: launch separate fixed system Task worker with causal clock,
                   preparation5/Task4/Ready5 and actually original execution grant,
                   source/interpreter/root custody through joined cleanup.
@@ -29559,7 +29559,7 @@ silently promoted.
                   Acceptance: focused strict family/type/scope/limit/cut and
                     current fixture compatibility controls; no child yet.
                 - ID: `PEER-COLLAB.4.3.4.2.4.3.3.3`
-                  Status: `active`
+                  Status: `done` — R1586/R1587 fixed system child/Ready5/original execution grant and retained cleanup
                   Goal: original fixed system Task launch/Ready/execution receipt,
                     retained policy/Task/source/interpreter/native child through
                     actual pending cleanup and joins; producer2 follows.
@@ -29577,7 +29577,8 @@ silently promoted.
                       and actual fixed Python/native Task preparation success/
                       failure/cleanup; no execution, VM or provider grant.
                   - ID: `PEER-COLLAB.4.3.4.2.4.3.3.3.2`
-                    Status: `pending`
+                    Status: `done` — R1587 fresh original system execution3 and focused actual Native refusal/once checks
+                    Owner: REASONBRAID-REPAIR-1587 after clean61de7616/R1586 normal27 gates0/305s/wrapper361.545409s/full log/native0/brief0/untracked/exact empty.
                     Goal: actual once execution grant for system mode, fresh
                       original Task/Node/source/cut checks before and after I/O,
                       joined refusal/cleanup and no accidental fixture producer.
@@ -29642,17 +29643,21 @@ silently promoted.
             Priority: P2, before reusing existing fixture wire interoperability
               controls for current broader qualification after feature completion.
             Owner: engineering, discovered during R1585 current-wire review.
-            Goal: repair the known isolated Python peer in serial_wire/tests.rs
+            Goal: repair the known isolated Python peers in serial_wire/tests.rs
+              and process/execution.rs (additional existing peer seen in R1587)
               to retain the canonical fresh bytecode lookup under -I, which
               ignores PYTHONPYCACHEPREFIX; preserve closed fixture families.
             Reproduce: canonical parent has private cache prefix, identical
               nested python3 -I -B -S reports prefix=None. -B prevents writes,
               not adjacent stale reads. No stale module execution is observed.
-            Impact: existing two fixture roundtrip controls lack explicit fresh
+            Impact: existing two fixture roundtrip controls and original
+              execution wire roundtrip lack explicit fresh
               source-lookup binding; do not use them as that qualification.
             Acceptance: focused actual isolated peer with explicit private empty
               prefix/current source binding and existing positive/refusal wire
               outcomes. Current R1585 new peer is fixed now; wider work deferred.
+              R1587 uses actual fixed Native startup, not these older wire peers;
+              this additional path does not reopen or reprioritize the repair.
 
     - ID: `PEER-COLLAB.4.4`
       Status: `in_progress`
@@ -49042,7 +49047,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4.2.4.3.3.3.2` | `pending` | Fresh original system execution grant after R1586 normal COMMIT/full result/brief0/clean; producer2 and Node4 follow. P3 prose5 deferred. |
+| 1 | `PEER-COLLAB.4.3.4.2.4.3.2` | `pending` | Original system producer preparation after R1587 normal COMMIT/full result/brief0/clean; per-call Node4 follows. P3 prose5 deferred. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -91564,3 +91569,26 @@ Then switch only HeldBytes to this owner, retain existing check/rewind/close/pub
 - Documentation: current
 
 - R1586 commit-integrity correction: canonical book-3 exits0/51.237666s/842 change records, full output consumed. First normal commit-4 exits1/410.329956s without creating a commit; all27 checks run, instrument123s/project111s pass, only POINTER-CURRENCY refuses. Our MEMORY active_work_unit combined the closing full ID and shorthand pending `.3.2`, which parses as PEER-COLLAB.3.2 rather than the tree's actual full pending frontier. Replace it with the single exact full frontier ID and pending status; no product source/check result or task ownership changes. Full failed hook output/native1 consumed before editing/staging/retrying. Keep this same leaf until normal retry, brief cleanup and exact clean boundary complete.
+
+## Work preparation — PEER-COLLAB.4.3.4.2.4.3.3.3.2
+
+- R1587 starts only after actual R1586 commit61de76165c4c4a167d869cfebf4d1a6f72329b77, normal27 gates0/305s/wrapper361.545409s/full native0 output consumed, instrument126s/project109s, brief0/untracked/exact empty. The first failed R1586 hook and pointer repair are owned/closed in its record; no prior job remains and all changes are ours. Full PNT continues, with no reserved quiet window.
+- Read ROADMAP11.1–11.3, original execution attempt/Ready/serial state/source/time/journal checks, SystemTaskBroker physical startup/cleanup and current fixed system parent/coordinator execution3 contract, actual Task Native/authority/refusal helpers and affected book. Scope this child to explicitly admitting the system mode's original untouched serial state into the existing fresh once execution boundary and publishing existing closed serial execution3. Keep fixture policy/producer/call gates closed, no new cutoff or caller permit. Existing current-source Python peer repair6.1 stays deferred; no need to reuse the older wire peer for this native entry.
+- Focused selected actual fixed child bank will cover withheld Ready, local full-send/second-attempt refusal, changed original Task command, revoked allow, closed root and expired original work cut; retain exact original Task/child/root/cleanup and conservative charge. Positive full-send followed immediately by cancellation may race actual VM startup; it qualifies neither VM execution nor peer consumption. Use explicit existing Task5aff inputs and non-fixture metadata with synthetic credential removed. No system provider source/Dispatch is available or authorized by this slice. Fresh8GiB/one-worker/test-thread and native RAM trend guard precedes any heavy job; no broad CI/matrix.
+
+- R1587 initial implementation adds only explicit SystemTaskBroker alternatives to original untouched-state and serial execution3 frame selection, with existing source/context/time and once-attempt behavior unchanged; the later review below adds the system post-send fresh admission required by this lane. Physical-helper comment distinguishes this separate execution selector from fixture call/producer gates. Actual Native six-case bank is authored for published-once/immediate cancellation, withheld Ready, edited Task, epoch revocation, root closure and expired original work; no result is claimed at this preparation point. cargo fmt --all exits0. First guarded native-1 refuses before spawn at8541634560B available/pressure1, below unchanged8GiB; no compiler/test PID or child exit exists. Continue current product docs/static review and recheck actual memory before any new bank; never overwrite or rerun refused namespace, infer quiet-window approval, lower the threshold or substitute formatting for behavior.
+
+- Guarded native-2 completes2026-11-24T04:43:50Z exit0:1passed/0failed/170filtered,26.87s tests/31.93s build, six actual fixed child cases pass/full log/native0 consumed.61 memory samples/min9481666560B/max63.206291% used/pressure1, no stop. Final lane review then identifies that the inherited grant has a fresh original journal/Node check before the send but only local source/context/time checks afterward; the active system lane explicitly requires fresh original admission after I/O too. Extract the unchanged existing admission body into a private method, preserve existing fixture call cadence, and invoke it again only for SystemTaskBroker after bounded full send and before setting the local flag. A post-send refusal/cancellation closes control with possible peer consumption still unknown. This is the current lane's required product behavior, not an unrelated fixture repair. Native-2 predates this final tightening and cannot substitute for its focused result; rerun the same selected bank in a new namespace.
+
+## Change record — PEER-COLLAB.4.3.4.2.4.3.3.3.2
+
+- Change record: 2026-11-24 | REASONBRAID-REPAIR-1587 | Grant original system Task execution once through fresh original admission
+- Behavior: SystemTaskBroker now explicitly enters the original untouched serial-state execution gate and publishes existing closed execution3 after original Ready5. Original Task/source/interpreter/child/root/context/time remain required. Extract the unchanged private Node/journal startup-admission body; preserve existing fixture cadence, and call it again only for system mode after bounded full send before recording its local publication flag. Failures, cancellation and repeats close original control while retaining direct cleanup and possible peer consumption. No fixture policy/call/producer gate, replacement cutoff, caller permit/command or provider Dispatch is added.
+- [x] **REPRODUCE / FEATURE PREREQUISITE** — env REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-composite/5aff2e1dd7604c499dded9e7a0894a53 REASONBRAID_NATIVE_GUEST_ASSETS=target/harness-gateway-probes/assets python3 -B scripts/project_env.py cargo test -p reasonbraid-node --test worker_delivery -j1 guest_native::system_task::bound_native_system_task_fresh_execution_grant_and_refusals -- --exact --ignored --nocapture --test-threads=1 has exit code 0 after changes. Before this slice the new actual Ready5 system mode matches the execution gate's refusing fallback, so its original prepared Task cannot enter the fixed system parent/coordinator through Rust. No caller-made replacement owner or fixture policy conversion is acceptable.
+- [x] **ROOT CAUSE** — original untouched-state and execution-frame selection know only fixture serial mode. Separately, the inherited grant checks fresh Node/Task admission before I/O and source/context/time afterward, while this system lane requires fresh original admission after I/O too. Reuse the exact original admission operation in a private helper and add only the explicit system post-send check; absent local flag preserves unknown peer consumption. Keep fixture cadence and per-call family gates unchanged.
+- [x] **FIX** — explicit exact mode alternatives use the original finite serial pool's untouched predicate and existing scope-bound execution3. Actual original Node schedulability, journal admission and original Task bytes are checked around the system send, with existing protected source/context and unchanged live cut inspections. Once claim precedes checks; its original attempt guard closes control on error/cancellation or repeat. Only after successful final checks is the local publication flag set. Cleanup retains original Task/turn/direct child and conservative charge.
+- [x] **ADDRESSED / FOCUSED CHECK** — env REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-composite/5aff2e1dd7604c499dded9e7a0894a53 REASONBRAID_NATIVE_GUEST_ASSETS=target/harness-gateway-probes/assets python3 -B scripts/project_env.py cargo test -p reasonbraid-node --test worker_delivery -j1 guest_native::system_task::bound_native_system_task_fresh_execution_grant_and_refusals -- --exact --ignored --nocapture --test-threads=1 has exit code 0: final native-3 completed2026-11-24T04:46:22Z,1passed/0failed/170filtered,16.86s tests/31.00s build/full log/native0 consumed. Six real fixed child cases cover local publication followed by once refusal/immediate cancellation, withheld Ready, edited original Task payload, actual epoch revocation, root closure and expired original work. Preserve exact Task/root/binding/deadline and joined direct cleanup, full parent charge/held calls0/one original attempt/no finalization/journal or stub event, absent synthetic key. Positive cancellation can race VM entry; no VM result or peer-consumption proof is claimed. Earlier native-2 passes the six cases before the final post-send check and is not substituted for native-3. Native-1 refuses before spawn at8541634560B; later actual headroom10699784192B/pressure1 clears admission without any user quiet-window approval, threshold reduction or receipt overwrite.
+- [x] **NO REGRESSION / FOCUSED CHECK** — env REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-composite/5aff2e1dd7604c499dded9e7a0894a53 REASONBRAID_NATIVE_GUEST_ASSETS=target/harness-gateway-probes/assets python3 -B scripts/project_env.py cargo test -p reasonbraid-node --test worker_delivery -j1 guest_native::task::bound_native_task_original_input_ready_and_edited_grant_refusal -- --exact --ignored --nocapture --test-threads=1 has exit code 0: fixture-task-4 completed2026-11-24T04:46:43Z,1passed/0failed/170filtered,2.87s test/0.21s build/full log/native0 consumed. Directly affected shared-helper compatibility retains actual fixture Ready4/original212B Task, edited-command once refusal, joined exit0/no grant/VM/provider/call hold and full parent charge. No unrelated suite is run. cargo fmt --all has exit code 0; mandatory normal hook keeps its format gate. Scoped Rust review remains600 sources, three changed paths only/no additions/removals, Python/mailbox maps/namespaces/native ABI/loader/images/caps/instruments exact; advance guest markerR1587 only.
+- [x] **LOCKSTEP** — book describes the actual original system grant example, fresh before/after admission, once flags, unknown post-send consumption and independent provider/call authority with focused versus broader qualification. Mark launch foundation3 and its actual launch/grant child3 done; return to dependent original producer2 only after normal COMMIT/full native result/brief0/untracked/exact empty. Tree/index/pointer agree on that full pending frontier. Older known isolated wire-peer repair6.1 now also names the unchanged execution.rs peer seen during this review; keep it deferred/P2 before broader wire qualification, no observed stale execution. Current Native checks use actual fixed child startup, not those peers. No maintenance pivot or other repository writes.
+- Limits: Implemented original system execution-grant boundary with focused controls passing, not system producer/Node current per-call both-budget accounting, SDK/CLI selection, provider/system-TLS/model/usage/unused/refund/goal/next-call/LAN/fullCI/publication or historical-cause qualification. No valid key, source grant or provider Dispatch is used. Final system/fixture guards observe52/7 memory samples/min9773006848B/10456268800B available, max62.075742%/59.424337% used/pressure1/no stop. All verification jobs are consumed; no quiet window reserved. Post-send concurrent adversarial scheduling and broader qualification remain later6; tested pre-send refusals and local publication do not imply every interleaving or VM result.
+- Documentation: current

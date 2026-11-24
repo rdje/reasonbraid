@@ -9538,8 +9538,27 @@ Cancellation closes original control; `finish()` retains the serial pool until
 the exact direct child's wait succeeds. A wait failure returns that cleanup
 owner. The original Task, scope, deadline and conservative parent charge remain;
 Ready and joined child cleanup create no provider call, task answer, completion
-or refund. The new mode does not yet accept execution grants or enter fixture
-producer/call gates. Fresh system execution grants and original system producer,
+or refund. To grant execution instead of stopping after preparation, receive
+Ready5 once and grant before finishing:
+
+```rust,ignore
+let worker = prepared.launch_system_task_broker(system_policy, startup_deadline).await?;
+worker.receive_ready()?;
+worker.grant_execution().await?; // original once attempt, fresh Node/Task checks
+// Retain this worker through its original execution and eventual cleanup.
+```
+
+The same original untouched serial slots, child/source custody and live work
+cut are required before and after fresh Node admission and the bounded send.
+The actual original Task command is checked again; changing its persisted bytes,
+revoking the allow, closing the root or expiring the original work cut refuses.
+The separate system child consumes existing closed serial execution3. It can
+then start its retained VM coordinator, but the grant creates no provider call
+hold or Dispatch. A failed, cancelled or repeated attempt closes original
+control while retaining cleanup; a recorded full send does not prove peer receipt.
+Post-send refusal or cancellation likewise leaves possible peer consumption
+unknown even when the publication flag was never set.
+Fixture producer/call selection stays separate. Original system producer,
 per-call Node, SDK and CLI routing remain subsequent integration.
 
 Focused original Node controls pass the three pre-child refusals. A selected
@@ -9548,6 +9567,15 @@ the original staged Task bytes, Ready5, clean joined stop and missing-runtime
 failure cleanup. The synthetic credential is removed before launch; no execution
 grant is sent. These preparation checks do not qualify VM execution, provider
 TLS, model calls, multi-agent LAN operation or the later full verification batch.
+
+The selected native execution-grant bank passes six actual-child cases: local
+full send followed by repeat refusal and immediate cancellation, withheld Ready,
+changed original Task bytes, epoch revocation, closed root and expired original
+work. Each retains the original Task, deadline, full parent charge and joined
+cleanup, with no provider call hold, event or task terminal. The directly affected
+fixture Task's edited-command grant refusal also passes. The successful send
+case makes no VM execution or peer-consumption claim; actual provider and broader
+verification remain separate.
 
 `SystemBrokerInputs.from_task_startup` requires the actual `SerialStartup` that
 received complete validated Task data. It claims preparation before parsing or

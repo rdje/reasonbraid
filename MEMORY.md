@@ -2,8 +2,8 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `77756cb753fe6731ac6dcfe1c1aec8320ae3994e` / R1585; R1586 focused implementation complete, normal COMMIT pending.
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `PEER-COLLAB.4.3.4.2.4.3.3.3.2` (`pending`); activate only after closing R1586 normal workflow/full result/brief0/exact clean.
-- next_action: Finish R1586 canonical book/source review/staged diff/normal COMMIT/full native result/brief0/untracked/exact empty. Then activate fresh original execution grant child2, before dependent producer3.2/Node3.4. Full PNT; commit each leaf before moving.
-- in_flight_uncommitted: R1586 launch/Ready5/cleanup, tests, book/review/tracking. Focused original/Native checks and book pass. First normal commit refuses only our abbreviated frontier in MEMORY; full ID corrected for retry. All jobs consumed; all work ours.
-- blockers: None. Heavy jobs require fresh native RAM admission; no quiet window reserved. Provider authority remains4.3.4.4/5; older test-peer cache gap6.1 remains deferred under24.
+- latest_commit: `61de76165c4c4a167d869cfebf4d1a6f72329b77` / R1586; R1587 focused implementation complete, normal COMMIT pending.
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `PEER-COLLAB.4.3.4.2.4.3.2` (`pending`); activate only after closing R1587 normal workflow/full result/brief0/exact clean.
+- next_action: Finish R1587 final source review/book/staged integrity/normal COMMIT/full log/native result/brief0/untracked/exact empty. Then activate original system producer preparation2 before per-call Node4. Full PNT; commit each leaf before moving.
+- in_flight_uncommitted: R1587 explicit system execution3/once and post-send original admission, Native controls, review/book/tracking. Final system six-case and directly affected old fixture Task check pass/full results consumed. All work ours; no job.
+- blockers: None. Fresh8GiB RAM admission for heavy selected work, no quiet window reserved. Operator/provider authority4.3.4.4/5 and deferred older wire-peer repair6.1 stay separate under24.

@@ -102,8 +102,8 @@ impl GuestLaunch {
         }
     }
 
-    // Physical bootstrap/pool custody only. Fixture call, producer and execution
-    // gates keep their exact modes; this does not opt system work into them.
+    // Physical bootstrap/pool custody only. Execution has its own explicit mode
+    // selection; this helper does not opt system work into fixture call/producer gates.
     fn uses_serial_channels(&self) -> bool {
         matches!(
             self,

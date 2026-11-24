@@ -9727,8 +9727,10 @@ future:
 ```rust,ignore
 let mut call = worker.prepare_system_source_call();
 let phase = call.reserve().await;
+let phase = call.prepare_checked().await;
 let custody = call.custody(); // borrowed original owners, not copied authority
 let error = call.reservation_error();
+let preparation_error = call.preparation_error();
 
 // Inspection stops here, preserving conservative journal/root charges.
 worker.cancel_guest();
@@ -9739,7 +9741,8 @@ let stopped = worker.finish()?;
 `GuestSystemSourceCall` has no public constructor from a phase, custody, labels,
 descriptor, maximum or fixture controller. Its private creation borrows the
 actual worker before any async work. `GuestSystemSourceCallPhase` is ordinary
-copyable DATA: `NotStarted`, `Reserving`, `InputReady` or `ReservationFailed`.
+copyable DATA: `NotStarted`, `Reserving`, `InputReady`, `ReservationFailed`,
+`Preparing`, `Prepared`, `PreparationFailed` and synchronous `Transitioning`.
 It authenticates no original Call, reservation result, provider work or cleanup.
 
 An unpolled reservation future leaves `NotStarted`. On polling, the controller
@@ -9757,9 +9760,32 @@ control, unlike directly attempting the spent factory again.
 protected system preparation API; a retained reservation error preserves its
 usual recovery path. `Reserving` offers no reconstructed pending call or proof
 that a canceled journal write did not commit. Keep actual root/source owners for
-cleanup and conservative resolution. This controller currently implements
-reservation; retained preparation/launch/Dispatch/accounting/pump stages follow
-in the per-call Node integration.
+cleanup and conservative resolution.
+
+`prepare_checked().await` keeps the actual input in `Preparing` on this same
+controller while Task admission and protected request preparation await. It
+borrows that retained input rather than moving it into the future. Successful
+assembly requires the exact original worker, slot and stored offer references,
+live input/hold/endpoint, protected files and original remaining cut. Internal
+preparation parts have no public constructor, clone, serde or permission role.
+The standalone consuming preparation method uses the same checked operation.
+
+An unpolled preparation future leaves `InputReady`. Canceling a polled wait
+retains the actual pending input and endpoint in `Preparing`, with its attempt
+spent and original control closed by the guard. Repetition reports that state
+without a retry or renewed cut. Success stores the actual prepared source;
+refusal stores `PreparationFailed` with its original input error.
+`preparation_error()` and `into_custody()` preserve inspection/recovery. Prepared
+custody can use the existing source-child API; keeping launch/child/Ready on this
+controller across awaits remains following integration.
+
+Three focused native original Task cases pass retained preparation, canonical
+Task refusal and directly witnessed pending cancellation under an owned SQLite
+writer lock. They preserve actual input/hold/offer/turn, full parent charge and
+joined guest cleanup, with no source child, Dispatch/fact/event/terminal or key.
+The directly affected standalone preparation bank also passes. These checks do
+not pinpoint an inner subwait or qualify broader cancellation/source/provider
+behavior. Retained child, Dispatch, accounting and pump stages remain later.
 
 `SystemBrokerInputs.from_task_startup` requires the actual `SerialStartup` that
 received complete validated Task data. It claims preparation before parsing or

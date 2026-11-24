@@ -63,6 +63,8 @@ mod serial_unknown;
 mod serial_wait;
 #[path = "guest_native/system_call.rs"]
 mod system_call;
+#[path = "guest_native/system_call_prepare.rs"]
+mod system_call_prepare;
 #[path = "guest_native/system_child.rs"]
 mod system_child;
 #[path = "guest_native/system_input.rs"]

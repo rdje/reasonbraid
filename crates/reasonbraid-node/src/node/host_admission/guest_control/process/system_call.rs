@@ -1,5 +1,6 @@
 //! Original system call controller retained outside awaited operations.
 use super::*;
+mod preparation;
 
 /// Stage DATA only. A constructed/copied phase grants no original call or work.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -9,6 +10,10 @@ pub enum GuestSystemSourceCallPhase {
     Reserving,
     InputReady,
     ReservationFailed,
+    Transitioning,
+    Preparing,
+    Prepared,
+    PreparationFailed,
 }
 
 /// Actual original owners, transferable for explicit recovery. Phase/labels
@@ -20,6 +25,10 @@ pub enum GuestSystemSourceCallCustody<'worker> {
     Reserving(&'worker HostGuestWorker),
     Input(Box<GuestSystemProducerInput<'worker>>),
     ReservationFailed(Box<GuestSystemProducerReserveError<'worker>>),
+    Transitioning(&'worker HostGuestWorker),
+    Preparing(Box<GuestSystemProducerInput<'worker>>),
+    Prepared(Box<PreparedGuestSystemSource<'worker>>),
+    PreparationFailed(Box<GuestSystemProducerInputError<'worker>>),
 }
 
 /// Inert original worker loan before the first await; no Clone/serde, caller
@@ -43,6 +52,14 @@ impl<'worker> GuestSystemSourceCall<'worker> {
             GuestSystemSourceCallCustody::ReservationFailed(_) => {
                 GuestSystemSourceCallPhase::ReservationFailed
             }
+            GuestSystemSourceCallCustody::Transitioning(_) => {
+                GuestSystemSourceCallPhase::Transitioning
+            }
+            GuestSystemSourceCallCustody::Preparing(_) => GuestSystemSourceCallPhase::Preparing,
+            GuestSystemSourceCallCustody::Prepared(_) => GuestSystemSourceCallPhase::Prepared,
+            GuestSystemSourceCallCustody::PreparationFailed(_) => {
+                GuestSystemSourceCallPhase::PreparationFailed
+            }
         }
     }
     pub fn custody(&self) -> &GuestSystemSourceCallCustody<'worker> {
@@ -51,6 +68,12 @@ impl<'worker> GuestSystemSourceCall<'worker> {
     pub fn reservation_error(&self) -> Option<&GuestSystemProducerReserveError<'worker>> {
         match &self.custody {
             GuestSystemSourceCallCustody::ReservationFailed(error) => Some(error),
+            _ => None,
+        }
+    }
+    pub fn preparation_error(&self) -> Option<&GuestSystemProducerInputError<'worker>> {
+        match &self.custody {
+            GuestSystemSourceCallCustody::PreparationFailed(error) => Some(error),
             _ => None,
         }
     }

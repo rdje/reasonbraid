@@ -59,6 +59,18 @@ impl<'worker> PreparedGuestSystemSource<'worker> {
     }
 }
 
+// Internal original-input result, never caller configuration or a launch permit.
+// Its references bind assembly to the same retained worker/slot/offer after await.
+pub(in crate::node::host_admission::guest_control::process) struct SystemSourcePreparation<'worker>
+{
+    worker: &'worker HostGuestWorker,
+    state: &'worker GuestCallState,
+    offer: &'worker GuestSystemCallOffer,
+    config: HostSystemSourceConfig,
+    files: WorkerFiles,
+    deadline: Instant,
+}
+
 impl<'worker> GuestSystemProducerInput<'worker> {
     /// Prepare the fixed system source and original staged Task request. The
     /// once claim precedes all awaits/opens; fresh actual Task admission and
@@ -68,6 +80,16 @@ impl<'worker> GuestSystemProducerInput<'worker> {
     pub async fn prepare_system_source(
         mut self,
     ) -> Result<PreparedGuestSystemSource<'worker>, GuestSystemProducerInputError<'worker>> {
+        let result = self.prepare_system_source_parts().await;
+        self.finish_system_preparation(result)
+    }
+
+    // Borrow the actual input retained on its controller, never move it into the
+    // awaited future. Cancellation drops partial files/guard while this original
+    // pending hold/endpoint and spent attempt remain with that controller.
+    pub(in crate::node::host_admission::guest_control::process) async fn prepare_system_source_parts(
+        &mut self,
+    ) -> io::Result<SystemSourcePreparation<'worker>> {
         let started = Instant::now();
         let prior = std::mem::replace(&mut self.preparation_attempted, true);
         let mut attempt = PreparationAttempt {
@@ -103,24 +125,55 @@ impl<'worker> GuestSystemProducerInput<'worker> {
             files.check()?;
             let config = source_config(policy, self.offer, deadline, Instant::now())?;
             frame::check_data(&config, self.offer, self.hold())?;
-            Ok((config, files, deadline))
+            Ok(SystemSourcePreparation {
+                worker: self.worker,
+                state: self.state,
+                offer: self.offer,
+                config,
+                files,
+                deadline,
+            })
         }
         .await;
+        if result.is_ok() {
+            attempt.armed = false;
+        }
+        result
+    }
+
+    pub(in crate::node::host_admission::guest_control::process) fn finish_system_preparation(
+        self,
+        result: io::Result<SystemSourcePreparation<'worker>>,
+    ) -> Result<PreparedGuestSystemSource<'worker>, GuestSystemProducerInputError<'worker>> {
+        let result = result.and_then(|parts| {
+            if !self.preparation_attempted
+                || !std::ptr::eq(parts.worker, self.worker)
+                || !std::ptr::eq(parts.state, self.state)
+                || !std::ptr::eq(parts.offer, self.offer)
+            {
+                return Err(refused());
+            }
+            self.check()?;
+            parts.files.check()?;
+            remaining_ms(parts.deadline, Instant::now())?;
+            frame::check_data(&parts.config, self.offer, self.hold())?;
+            Ok(parts)
+        });
         match result {
-            Ok((config, files, deadline)) => {
-                attempt.armed = false;
-                Ok(PreparedGuestSystemSource {
-                    input: self,
-                    config,
-                    files,
-                    deadline,
-                    launch_attempted: false,
+            Ok(parts) => Ok(PreparedGuestSystemSource {
+                input: self,
+                config: parts.config,
+                files: parts.files,
+                deadline: parts.deadline,
+                launch_attempted: false,
+            }),
+            Err(error) => {
+                self.worker.close_channel();
+                Err(GuestSystemProducerInputError {
+                    error,
+                    owner: Box::new(self),
                 })
             }
-            Err(error) => Err(GuestSystemProducerInputError {
-                error,
-                owner: Box::new(self),
-            }),
         }
     }
 }

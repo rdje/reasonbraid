@@ -1,5 +1,6 @@
 //! Original system call controller retained outside awaited operations.
 use super::*;
+mod launch;
 mod preparation;
 
 /// Stage DATA only. A constructed/copied phase grants no original call or work.
@@ -14,6 +15,13 @@ pub enum GuestSystemSourceCallPhase {
     Preparing,
     Prepared,
     PreparationFailed,
+    Launching,
+    Running,
+    LaunchFailed,
+    Ready,
+    ReadinessFailed,
+    Stopped,
+    FinishFailed,
 }
 
 /// Actual original owners, transferable for explicit recovery. Phase/labels
@@ -29,6 +37,25 @@ pub enum GuestSystemSourceCallCustody<'worker> {
     Preparing(Box<GuestSystemProducerInput<'worker>>),
     Prepared(Box<PreparedGuestSystemSource<'worker>>),
     PreparationFailed(Box<GuestSystemProducerInputError<'worker>>),
+    Launching(Box<GuestSystemSourceWorker<'worker>>),
+    Running(Box<GuestSystemSourceWorker<'worker>>),
+    LaunchFailed {
+        error: io::Error,
+        owner: Box<GuestSystemSourceWorker<'worker>>,
+    },
+    Ready(Box<GuestSystemSourceWorker<'worker>>),
+    ReadinessFailed {
+        error: io::Error,
+        owner: Box<GuestSystemSourceWorker<'worker>>,
+    },
+    Stopped {
+        owner: Box<StoppedGuestSystemSource<'worker>>,
+        prior: Option<io::Error>,
+    },
+    FinishFailed {
+        error: Box<GuestSystemSourceProcessError<'worker>>,
+        prior: Option<io::Error>,
+    },
 }
 
 /// Inert original worker loan before the first await; no Clone/serde, caller
@@ -59,6 +86,19 @@ impl<'worker> GuestSystemSourceCall<'worker> {
             GuestSystemSourceCallCustody::Prepared(_) => GuestSystemSourceCallPhase::Prepared,
             GuestSystemSourceCallCustody::PreparationFailed(_) => {
                 GuestSystemSourceCallPhase::PreparationFailed
+            }
+            GuestSystemSourceCallCustody::Launching(_) => GuestSystemSourceCallPhase::Launching,
+            GuestSystemSourceCallCustody::Running(_) => GuestSystemSourceCallPhase::Running,
+            GuestSystemSourceCallCustody::LaunchFailed { .. } => {
+                GuestSystemSourceCallPhase::LaunchFailed
+            }
+            GuestSystemSourceCallCustody::Ready(_) => GuestSystemSourceCallPhase::Ready,
+            GuestSystemSourceCallCustody::ReadinessFailed { .. } => {
+                GuestSystemSourceCallPhase::ReadinessFailed
+            }
+            GuestSystemSourceCallCustody::Stopped { .. } => GuestSystemSourceCallPhase::Stopped,
+            GuestSystemSourceCallCustody::FinishFailed { .. } => {
+                GuestSystemSourceCallPhase::FinishFailed
             }
         }
     }

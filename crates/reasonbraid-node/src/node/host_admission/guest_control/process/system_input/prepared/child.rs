@@ -3,6 +3,7 @@ use super::*;
 use crate::node::host_admission::control::{receive_source_clock, WorkerProgram, MAX_WAIT};
 use std::net::Shutdown;
 
+mod launch;
 mod ready;
 pub use ready::GuestSystemSourceReady;
 
@@ -17,6 +18,8 @@ pub struct GuestSystemSourceWorker<'worker> {
     child: Option<Child>,
     status: Option<ExitStatus>,
     started: bool,
+    launch_refused: bool,
+    launch_driven: bool,
     wait_lost: bool,
     close_error: Option<io::Error>,
     ready_cut: Instant,
@@ -85,69 +88,6 @@ impl<'worker> StoppedGuestSystemSource<'worker> {
     }
 }
 
-impl<'worker> PreparedGuestSystemSource<'worker> {
-    /// Launch only the fixed no-argument system source with the original slot's
-    /// actual endpoints. Fresh Task admission surrounds the causal source clock
-    /// before publishing shortened preparation. No caller cut/FD/config/command
-    /// or provider Dispatch enters. Failures retain actual builder/child/input;
-    /// dropping a canceled launch closes both original controls and joins.
-    pub async fn launch_system_source(
-        mut self,
-    ) -> Result<GuestSystemSourceWorker<'worker>, GuestSystemSourceProcessError<'worker>> {
-        let prior = std::mem::replace(&mut self.launch_attempted, true);
-        let ready_cut = self.deadline.min(Instant::now() + MAX_WAIT);
-        let mut owner = GuestSystemSourceWorker {
-            prepared: Some(self),
-            channel: None,
-            program: None,
-            command: None,
-            child: None,
-            status: None,
-            started: false,
-            wait_lost: false,
-            close_error: None,
-            ready_cut,
-            ready_attempted: false,
-            ready: None,
-        };
-        let result = async {
-            if prior {
-                return Err(refused());
-            }
-            owner.prepared().check()?;
-            owner
-                .prepared()
-                .input
-                .worker
-                .check_task_source_start()
-                .await?;
-            owner.prepared().check()?;
-            owner.start()?;
-            owner.check_live()?;
-            receive_source_clock(owner.channel.as_ref().ok_or_else(refused)?, owner.ready_cut)?;
-            owner
-                .prepared()
-                .input
-                .worker
-                .check_task_source_start()
-                .await?;
-            owner.check_live()?;
-            owner.send_preparation()
-        }
-        .await;
-        match result {
-            Ok(()) => Ok(owner),
-            Err(error) => {
-                owner.close();
-                Err(GuestSystemSourceProcessError {
-                    error,
-                    owner: Box::new(owner),
-                })
-            }
-        }
-    }
-}
-
 impl<'worker> GuestSystemSourceWorker<'worker> {
     fn prepared(&self) -> &PreparedGuestSystemSource<'worker> {
         self.prepared
@@ -162,83 +102,7 @@ impl<'worker> GuestSystemSourceWorker<'worker> {
     }
 
     fn check_live(&self) -> io::Result<()> {
-        let p = self.prepared();
-        p.input.check_binding()?;
-        p.files.check()?;
-        remaining_ms(p.deadline, Instant::now())?;
-        self.program.as_ref().ok_or_else(refused)?.check()
-    }
-
-    fn start(&mut self) -> io::Result<()> {
-        self.prepared().check()?;
-        remaining_ms(self.ready_cut, Instant::now())?;
-        self.prepared
-            .as_mut()
-            .ok_or_else(refused)?
-            .files
-            .prepare_cache()?;
-        self.program = Some(WorkerProgram::find()?);
-        let root = reasonbraid_core::repository_root()?;
-        let work = root.join(self.prepared().config.work());
-        let script = root.join("scripts").join(self.prepared().files.script());
-        let program = self.program.as_ref().ok_or_else(refused)?;
-        program.check()?;
-        let mut command = Command::new(&program.path);
-        command
-            .args(["-I", "-B", "-S", "-X"])
-            .arg(self.prepared().files.cache_argument()?)
-            .arg(script)
-            .current_dir(&work)
-            .env_clear()
-            .env("PATH", &program.path_environment)
-            .env("LANG", "C")
-            .env("HOME", &work)
-            .env("TMPDIR", &work)
-            .process_group(0);
-        // Install builder/pipe owners before moving any actual slot endpoint.
-        self.command = Some(command);
-        self.channel = Some(ControlChannel::pipes()?);
-        let stdin = self
-            .channel
-            .as_mut()
-            .ok_or_else(refused)?
-            .take_pipe_stdin()?;
-        self.command.as_mut().ok_or_else(refused)?.stdin(stdin);
-        let endpoint = self
-            .prepared
-            .as_mut()
-            .ok_or_else(refused)?
-            .input
-            .endpoint
-            .take()
-            .ok_or_else(refused)?;
-        let (bridge, reply) = endpoint.into_stdio();
-        self.command
-            .as_mut()
-            .ok_or_else(refused)?
-            .stdout(bridge)
-            .stderr(reply);
-        self.check_live()?;
-        spawn_command(&mut self.command, &mut self.child)?;
-        self.started = true;
-        self.channel
-            .as_mut()
-            .ok_or_else(refused)?
-            .publish_bootstrap(self.ready_cut)?;
-        self.check_live()
-    }
-
-    fn send_preparation(&self) -> io::Result<()> {
-        self.check_live()?;
-        let p = self.prepared();
-        let policy = p.input.worker.mode.system_policy().ok_or_else(refused)?;
-        let config = source_config(policy, p.input.offer, p.deadline, Instant::now())?;
-        let frame = super::frame::source_frame(&config, p.input.offer, p.hold())?;
-        self.channel
-            .as_ref()
-            .ok_or_else(refused)?
-            .write_startup(&frame, self.ready_cut)?;
-        self.check_live()
+        launch::check_live(self.prepared(), self.program.as_ref().ok_or_else(refused)?)
     }
 
     fn close(&mut self) {

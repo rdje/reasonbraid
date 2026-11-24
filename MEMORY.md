@@ -2,8 +2,8 @@
 
 ## Current state (OVERWRITE this block each update — do not append)
 
-- latest_commit: `1e605e13316a77d261d7b499f18200e0c3df2dc6` / R1582 normal27 gates0/full native result/15 Python banks/brief0/untracked/exact empty consumed.
-- active_work_unit: `PEER-COLLAB` → frontier leaf: `PEER-COLLAB.4.3.4.2.4.3.2` (`pending`); original system producer preparation. Activate only after current R1583 normal workflow/full native result/brief0/untracked/exact empty.
-- next_action: Finish R1583 scoped review/book/staged integrity/normal COMMIT and consume full native result. Verify brief0 and exact clean, then own/read/implement bounded original system producer preparation2; system Task launch3 and per-call Node coordination4 follow. Full PNT, commit each leaf.
-- in_flight_uncommitted: R1583 fixed source selection/physical guard controls, guest-only review, book and tracking. Actual guarded single-worker Rust2tests pass; full log/receipt consumed, no heavy job remains. All edits/jobs ours; next slice not started.
-- blockers: None. R1582 preparation owns DBIQNP/solicited-reply authority; actual provider authority remains4.3.4.4/5. Deferred maintenance stays deferred under24.
+- latest_commit: `c4aa3b7a7c6927fc3d228f48192c6d0991353b58` / R1583 normal27 gates0/295s/wrapper354.355842s/full log/native0/brief0/untracked/exact empty consumed.
+- active_work_unit: `PEER-COLLAB` → frontier leaf: `PEER-COLLAB.4.3.4.2.4.3.3.2` (`pending`); closed system preparation/Ready5/clock DATA. Activate only after current R1584 normal workflow/full native result/brief0/untracked/exact empty.
+- next_action: Finish R1584 review/book/staged integrity/normal COMMIT and consume full native result. Verify brief0/exact clean, then own/read/implement closed system DATA2, actual Task launch3, dependent original producer3.2 and per-call Node3.4. Full PNT, commit each leaf.
+- in_flight_uncommitted: R1584 explicit Task/system-source/interpreter preparation, original Node/stub and legacy checks, guest-only review and book/tracking. Both focused guarded Rust controls pass/full native logs consumed; no heavy job remains. All edits/jobs ours; next slice not started.
+- blockers: None. Actual provider authority remains4.3.4.4/5; deferred maintenance stays deferred under24. R1582 preparation owns DBIQNP/solicited-reply authority.

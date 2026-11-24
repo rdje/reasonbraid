@@ -121,11 +121,35 @@ impl GuestTurnControl {
         self,
         sources: GuestWorkerSources,
     ) -> Result<PreparedHostGuest, GuestWorkerPrepareError> {
+        self.prepare_worker(sources, false)
+    }
+
+    /// Bind only an actual original Task to the separate fixed system source.
+    /// Hold its installed interpreter without executing it. Existing fixture
+    /// preparation and launch remain closed; no provider policy/grant is made.
+    pub fn prepare_system_task_worker(
+        self,
+        sources: GuestWorkerSources,
+    ) -> Result<PreparedHostGuest, GuestWorkerPrepareError> {
+        self.prepare_worker(sources, true)
+    }
+
+    fn prepare_worker(
+        self,
+        sources: GuestWorkerSources,
+        require_system_task: bool,
+    ) -> Result<PreparedHostGuest, GuestWorkerPrepareError> {
         let result = (|| {
             self.check_context()?;
             let task = self.task_origin.is_some();
-            let task_source = sources.script() == super::super::control::GUEST_TASK_BROKER_SCRIPT;
-            if task != sources.config().requires_task_input()
+            let task_script = if require_system_task {
+                super::super::control::GUEST_SYSTEM_TASK_BROKER_SCRIPT
+            } else {
+                super::super::control::GUEST_TASK_BROKER_SCRIPT
+            };
+            let task_source = sources.script() == task_script;
+            if (require_system_task && !task)
+                || task != sources.config().requires_task_input()
                 || task != task_source
                 || (task && sources.config().requires_serial_actions())
             {

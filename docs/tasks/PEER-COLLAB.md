@@ -29530,12 +29530,40 @@ silently promoted.
                 Acceptance: focused original source/Task/profile association,
                   closed system preparation frames and refusal/retention checks.
               - ID: `PEER-COLLAB.4.3.4.2.4.3.3`
-                Status: `pending`
+                Status: `active`
                 Goal: launch separate fixed system Task worker with causal clock,
                   preparation5/Task4/Ready5 and actually original execution grant,
                   source/interpreter/root custody through joined cleanup.
                 Acceptance: focused selected startup/family/cut/refusal/joins;
                   preserve fixture launch and physical type boundaries.
+                Dependency order: original producer input2 depends on an actual
+                  system-mode Task worker; complete this foundation first.
+                Children: original Task/system-source/interpreter preparation1;
+                  closed system preparation/readiness/clock data2; actual fixed
+                  launch and original execution-grant/cleanup integration3.
+                - ID: `PEER-COLLAB.4.3.4.2.4.3.3.1`
+                  Status: `done` — R1584 original system Task/source/interpreter preparation; focused checks pass
+                  Owner: REASONBRAID-REPAIR-1584 after cleanc4aa3b7a/R1583 normal27 gates0/295s/wrapper354.355842s/full log/native0/brief0/untracked/exact empty.
+                  Goal: explicit original system Task/source preparation with held
+                    interpreter/cut/control; keep legacy preparation and launcher
+                    physical source checks closed and recover actual errors.
+                  Acceptance: focused actual original Task/generic/fixture/source
+                    binding, pre-child refusal and returned custody controls;
+                    no system launch or provider operation yet.
+                - ID: `PEER-COLLAB.4.3.4.2.4.3.3.2`
+                  Status: `pending`
+                  Goal: encode closed system preparation5/Ready5 and causal
+                    original guest clock data without fixture policy conversion,
+                    copied Task substitution or renewed original time.
+                  Acceptance: focused strict family/type/scope/limit/cut and
+                    current fixture compatibility controls; no child yet.
+                - ID: `PEER-COLLAB.4.3.4.2.4.3.3.3`
+                  Status: `pending`
+                  Goal: original fixed system Task launch/Ready/execution receipt,
+                    retained policy/Task/source/interpreter/native child through
+                    actual pending cleanup and joins; producer2 follows.
+                  Acceptance: focused actual startup/grant/cut/refusal/retention,
+                    current original Task and legacy fixture compatibility.
               - ID: `PEER-COLLAB.4.3.4.2.4.3.4`
                 Status: `pending`
                 Goal: original Node system call control/producer dispatch and
@@ -48979,7 +49007,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4.2.4.3.2` | `pending` | Original system producer preparation after R1583 protected source hold; activate after normal COMMIT/full result/brief0/exact empty. Task launch and per-call Node coordination follow3/4; P3 prose5 deferred. |
+| 1 | `PEER-COLLAB.4.3.4.2.4.3.3.2` | `pending` | Closed system preparation/Ready5/clock DATA after R1584 original Task preparation; activate after normal COMMIT/full result/brief0/exact empty. Actual launch3 precedes dependent producer2. P3 prose5 deferred. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -91430,4 +91458,25 @@ Then switch only HeldBytes to this owner, retain existing check/rewind/close/pub
 - [x] **NO REGRESSION** — the same focused cargo test has exit code 0 including exact fixture/system source separation and rechecking unchanged fixture custody after system replacement. Existing fixture names/constructors and prepare_guest_worker condition remain byte-identical. Exact source comparison exits0: guest597 same paths changes only control/source.rs and guest_control/source.rs; Python closures/namespaces/native ABI/loader/images/Task/protocol/caps and both mailbox maps/namespaces110/1038372,53/395849 remain unchanged. Advance only guest reviewR1583, preserve both R1582 mailbox markers/review meaning. Initial formatting-only refusal corrected with cargo fmt --all exit code 0; no product failure remains.
 - [x] **LOCKSTEP** — adapter-boundary adds the concrete system source API/example, original source checks and explicit old-launch refusal/integration limits. Tree/index/pointer route to pending producer preparation2 only after normal COMMIT/full native result/brief0/untracked/exact empty. Canonical build_book_pages.py regenerates ignored review pages; authored sources only enter Git. Full PNT and sole-writer custody remain; deferred maintenance stays deferred under24.
 - Limits: Implemented source holding with focused type/behavior checks, not system launch, original source dispatch, fresh Node admission, both-budget accounting, provider/system-TLS/VM/LAN or fullCI qualification. The guarded test is a diagnostic resource wrapper around actual focused Cargo controls, not a runtime qualification instrument. Three fresh minimum8GiB admission samples precede spawn;202 memory samples show minimum8728543232B available/maximum66.1288% used, pressure1 throughout, no stop. Original source/producer/Task launch/Node coordination and SDK/Worker/CLI follow their owned children; actual provider authority remains4.3.4.4/5, broad verification6 after feature completion. No quiet window remains reserved and no own heavy job remains.
+- Documentation: current
+
+
+## Work preparation — PEER-COLLAB.4.3.4.2.4.3.3.1
+
+- R1584 activates after actual R1583 commitc4aa3b7a7c6927fc3d228f48192c6d0991353b58, normal27 gates0/295s/wrapper354.355842s/full native log/result0, instrument111s/project114s, brief0/untracked/exact empty consumed. No previous job remains. Sole writer/full PNT; all dirty work remains ours.
+- Current Rust GuestProducerInput.check_binding/producer_call requires an actual HostGuestWorker and its original fixture-only GuestLaunch.broker_policy; there is no actual system-mode worker from which to create a system producer input. Resolve this concrete dependency before producer2, without creating a caller-constructible input or placeholder permit. Read current original input/reservation/preparation/frame/Task-source gates, HostGuestWorker launch modes/validation, original Task/control/interpreter/error custody, task_handshake/task_control/host_calls native-stub helpers, ROADMAP11 and scoped source/book contracts. Split system Task launch3 into coherent preparation1, closed data2 and actual launch/grant3; commit each before the next.
+- This child adds explicit original system Task/source/interpreter preparation only. Reuse original source/interpreter/current-cut checks and returned control/source errors, with actual Task origin mandatory; keep existing prepare_guest_worker's fixture source acceptance unchanged. Existing launch mode/source checks still refuse the new system main. Focused actual Node/SQLite/stub Task controls will cover generic/fixture/copied source refusal, retained original Task/root and pre-child legacy launch refusal; no VM/provider/credential or new budget fact. System preparation5/Ready5 and actual launch/grants remain sibling2/3.
+
+
+## Change record — PEER-COLLAB.4.3.4.2.4.3.3.1
+
+- Change record: 2026-11-24 | REASONBRAID-REPAIR-1584 | Prepare the original system Task with held source and interpreter custody
+- Behavior: Add explicit GuestTurnControl.prepare_system_task_worker, requiring actual original Task origin, Task-input configuration and exact held system main. A private shared helper retains the existing fixture path's acceptance and all original context/current-cut/source/interpreter guards before and after setup. The new path refuses generic roots, fixture Task sources and ordinary sources paired with copied Task configuration, returning original control/source errors. Fixed installed interpreter opens read-only; configured runtime/artifacts/profile/key stay unopened. Existing launch mode/source matching is unchanged and refuses the system source before any child.
+- [x] **REPRODUCE / FEATURE PREREQUISITE** — python3 -B scripts/project_env.py cargo test -p reasonbraid-node --test worker_delivery -j1 system_task_preparation_keeps_original_task_and_legacy_launch_closed -- --nocapture --test-threads=1 has exit code 0. Before this change the actual Task control accepts only its fixture Task source, so R1583's new fixed source has no original preparation entry. Current producer input also depends on a real mode-specific worker; prepare this original system Task boundary before producer2 rather than inventing replacement input custody.
+- [x] **ROOT CAUSE** — GuestTurnControl.prepare_guest_worker compares the exact fixture Task filename, while GuestProducerInput requires the actual HostGuestWorker and fixture-only broker_policy. Add a separate explicit system preparation entry at the existing source/interpreter boundary; do not broaden the existing fixture launcher or manufacture an original worker from labels. System frame/readiness and actual launch/grants remain siblings2/3.
+- [x] **FIX** — export only the existing fixed system Task constant within host admission and reuse protected original preparation through a private boolean branch selected solely by the two fixed public methods. New system preparation requires Task origin and exact system script; old prepare_guest_worker still selects its original fixture script. Both paths retain exclusive Task/action selection, original elapsed wall/context/source/interpreter checks and same error-owned control/sources. No caller path/FD/policy/permit or new deadline enters.
+- [x] **ADDRESSED / FOCUSED CHECK** — python3 -B scripts/project_env.py cargo test -p reasonbraid-node --test worker_delivery -j1 system_task_preparation_keeps_original_task_and_legacy_launch_closed -- --nocapture --test-threads=1 has exit code 0:1passed/0failed/166filtered,0.05s test/48.78s build, guarded native run completed2026-11-24T03:33:41Z/full log/native0 consumed. Actual original Node/SQLite/stub Task and generic root prove each foreign source/root refusal returns usable original owners, original Task/config/root remain, and current startup inspection succeeds. Passing the system preparation to unchanged fixture serial launch refuses before a child; direct finish retains original Task/root. Root charge stays conservative, held call count0, attempt history1 and no journal/stub events.
+- [x] **NO REGRESSION / FOCUSED CHECK** — python3 -B scripts/project_env.py cargo test -p reasonbraid-node --test worker_delivery -j1 task_sources_require_original_task_and_strict_task_readiness -- --nocapture --test-threads=1 has exit code 0:1passed/0failed/166filtered,0.04s test/0.18s warm build, guarded native run completed2026-11-24T03:34:26Z/full log/native0 consumed. Existing original fixture Task/generic/copied-source, strict Ready4 family/type/scope/duplicate refusal and pre-child legacy launch behavior pass. Exact source comparison exits0: guest597 unchanged paths, only the four Rust files above change; all Python namespaces/imports/native ABI/loader/images/caps and both mailbox contracts stayR1582. Advance only guest reviewR1584; review instruments unchanged. cargo fmt --all has exit code 0.
+- [x] **LOCKSTEP** — adapter-boundary adds the explicit original Task/source/interpreter API/example and actual custody/refusal/no-launch limits. Task/index/pointer route to pending closed system DATA2 after normal COMMIT/full result/brief0/untracked/exact empty, then actual launch3 before dependent producer2 and Node coordination4. Canonical book generation derives ignored review pages; authored sources only enter Git. Full PNT/sole-writer ownership and rule24 deferrals remain.
+- Limits: Focused original plain-Task preparation and directly affected legacy behavior are checked. Context selection, system preparation5/Ready5, actual system child/execution grants, source/provider transport, fresh per-call both-budget accounting and SDK/Worker/CLI remain later integration. Source/interpreter/data inspection supplies no later admission permit, imported-code/worker-origin authentication, VM/provider/system-TLS/LAN, cleanup/refund/unused/goal or fullCI qualification. No VM/provider/key is used. Guarded resource wrappers observe52 and4 memory samples respectively, pressure1 throughout, minimum9701130240B and10958061568B available; first run peak62.3547% used, no stop. No own heavy job or quiet window remains. Actual provider authority remains4.3.4.4/5; broader verification6 follows feature completion.
 - Documentation: current

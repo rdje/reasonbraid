@@ -13,6 +13,93 @@ fn config() -> HostGuestConfig {
 }
 
 #[tokio::test]
+async fn system_task_preparation_keeps_original_task_and_legacy_launch_closed() {
+    let stub = StubControlPlane::start().await;
+    let (_generic_fixture, _generic_node, _generic_local, generic) =
+        host_calls::active(&stub, "system-task-source-generic").await;
+    let sources = config().prepare_system_task_broker_sources().unwrap();
+    let (error, generic, sources) = generic
+        .prepare_guest_control()
+        .unwrap()
+        .prepare_system_task_worker(sources)
+        .unwrap_err()
+        .into_parts();
+    assert_eq!(error.kind(), std::io::ErrorKind::PermissionDenied);
+    assert!(generic.task_run().is_none());
+    sources.check().unwrap();
+
+    let (_fixture, node, local, task, _) =
+        task_control::active(&stub, "system-task-source-original").await;
+    let scope = task.scope().clone();
+    let run = task.run().clone();
+    let control = task.prepare_guest_control().unwrap();
+    let (error, control, sources) = control
+        .prepare_guest_worker(sources)
+        .unwrap_err()
+        .into_parts();
+    assert_eq!(error.kind(), std::io::ErrorKind::PermissionDenied);
+    assert_eq!(control.task_run(), Some(&run));
+    sources.check().unwrap();
+
+    let (error, control, fixture_source) = control
+        .prepare_system_task_worker(config().prepare_task_broker_sources().unwrap())
+        .unwrap_err()
+        .into_parts();
+    assert_eq!(error.kind(), std::io::ErrorKind::PermissionDenied);
+    fixture_source.check().unwrap();
+    let copied = sources.config().clone().prepare_sources().unwrap();
+    let (error, control, copied_source) = control
+        .prepare_system_task_worker(copied)
+        .unwrap_err()
+        .into_parts();
+    assert_eq!(error.kind(), std::io::ErrorKind::PermissionDenied);
+    assert_eq!(control.scope().scope_id, scope.scope_id);
+    assert_eq!(control.task_run(), Some(&run));
+    copied_source.check().unwrap();
+
+    let prepared = control.prepare_system_task_worker(sources).unwrap();
+    prepared.check().unwrap();
+    prepared.check_startup_admission().await.unwrap();
+    assert_eq!(prepared.scope().scope_id, scope.scope_id);
+    assert_eq!(prepared.scope().binding, scope.binding);
+    let policy =
+        HostGuestCallPolicy::new("target/no-provider-profile", 2, host_calls::one(), 1000).unwrap();
+    let (_, worker) = prepared
+        .launch_serial_broker(
+            policy,
+            "target/no-certificate".into(),
+            std::time::Instant::now() + Duration::from_secs(5),
+        )
+        .await
+        .unwrap_err()
+        .into_parts();
+    let stopped = worker.finish().unwrap();
+    assert!(!stopped.was_started());
+    assert_eq!(stopped.task_run(), Some(&run));
+    assert_eq!(stopped.into_turn().scope().scope_id, scope.scope_id);
+    assert_eq!(local.consumed().await, host_calls::parent());
+    assert_eq!(
+        node.journal()
+            .host_budget_held(&scope.scope_id)
+            .await
+            .unwrap()
+            .dimensions()
+            .calls,
+        Some(0)
+    );
+    assert_eq!(
+        node.journal()
+            .attempt_history(&scope.attempt_id)
+            .await
+            .unwrap()
+            .len(),
+        1
+    );
+    assert!(node.journal().pending_events().await.unwrap().is_empty());
+    assert!(stub.events().is_empty());
+}
+
+#[tokio::test]
 async fn task_sources_require_original_task_and_strict_task_readiness() {
     let stub = StubControlPlane::start().await;
     let (_fixture, _node, _local, generic) = host_calls::active(&stub, "task-source-generic").await;

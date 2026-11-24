@@ -29,7 +29,8 @@ pub(in crate::node::host_admission) const GUEST_ACTIONS_BROKER_SCRIPT: &str =
     "harness_actions_broker_worker.py";
 pub(in crate::node::host_admission) const GUEST_TASK_BROKER_SCRIPT: &str =
     "harness_task_broker_worker.py";
-const GUEST_SYSTEM_TASK_BROKER_SCRIPT: &str = "harness_system_task_broker_worker.py";
+pub(in crate::node::host_admission) const GUEST_SYSTEM_TASK_BROKER_SCRIPT: &str =
+    "harness_system_task_broker_worker.py";
 const DIRECTORY: OFlags = OFlags::RDONLY
     .union(OFlags::DIRECTORY)
     .union(OFlags::NOFOLLOW)

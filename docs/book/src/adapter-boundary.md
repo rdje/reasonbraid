@@ -11717,6 +11717,30 @@ still requires its exact fixture script and refuses this distinct system source.
 Original system launch/readiness, producer preparation and per-call Node control
 remain separate integration work.
 
+An actual original Task attaches that source through its explicit preparation
+method:
+
+```rust,ignore
+let sources = config.prepare_system_task_broker_sources()?;
+let control = active_task.prepare_guest_control()?;
+let prepared = control.prepare_system_task_worker(sources)?;
+prepared.check()?;
+prepared.check_startup_admission().await?;
+```
+
+System preparation requires actual Task origin, Task-input configuration and the
+exact held system entrypoint. A generic root, fixture Task source or ordinary
+source paired with copied Task configuration refuses. The existing
+`prepare_guest_worker` still refuses a system source. Each refusal returns the
+actual original control and held source through `GuestWorkerPrepareError`.
+
+The explicit method shares the original current-cut, protected source and fixed
+interpreter checks before and after setup. It opens the interpreter read-only
+without running it and opens no configured runtime, artifact, profile or key.
+No worker, VM, source call, dispatch or budget fact is created. Existing launch
+methods still reject this distinct source before child creation; closed system
+preparation/readiness data and actual system launch remain subsequent work.
+
 ### Original guest-worker preparation custody
 
 The original guest controller can consume fixed held-source preparation:

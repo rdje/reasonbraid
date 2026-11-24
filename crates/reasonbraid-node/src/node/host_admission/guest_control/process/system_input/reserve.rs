@@ -79,6 +79,7 @@ impl HostGuestWorker {
             state: attempt.state,
             offer,
             endpoint: None,
+            preparation_attempted: false,
         };
         let result = async {
             self.check_task_source_start().await?;

@@ -228,5 +228,5 @@ pub use node::{
     GuestTaskControlCreateError, GuestTurnControl, GuestTurnUncertainty, GuestWorkerPrepareError,
     GuestWorkerSources, HostGuestCallPolicy, HostGuestConfig, HostGuestPreparationConfig,
     HostGuestProcessError, HostGuestSystemCallPolicy, HostGuestWorker, PreparedGuestSourceFixture,
-    PreparedHostGuest, StoppedHostGuest,
+    PreparedGuestSystemSource, PreparedHostGuest, StoppedHostGuest,
 };

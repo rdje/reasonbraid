@@ -10074,17 +10074,80 @@ authenticated by this entrypoint hold.
 
 The source holder cannot be cloned and exposes no launch or grant method.
 Configuration lifetime is a snapshot, with no running work cut to renew.
-Actual original system Call/slot/pending-input association, Task-bound request
-preparation, consuming clock/Ready handoff and per-call Node/Dispatch/accounting
-remain subsequent integration. Existing fixture configuration, inputs and
-producer selection stay separate; this API converts none of them.
+Actual original system Call/slot/pending-input association is available through
+the separate factory described earlier; its Task-bound request preparation is
+below. Consuming clock/Ready handoff and per-call Node/Dispatch/accounting remain
+subsequent integration. Existing fixture configuration, inputs and producer
+selection stay separate; this configuration API converts none of them.
 
 Three focused Rust controls pass actual current source/work holding and strict
 configuration, source-family, equal-byte replacement, writable-source, symlink,
 hard-link and replaced/private-work refusals. No profile/request/key open,
 original Task/Call/source receipt, child, runtime query or provider operation is
-part of this source-holding check. It qualifies this foundation, with original
-input and normal producer execution still pending.
+part of this source-holding check. It qualifies this foundation; the original
+input/preparation path below is separate, and normal producer execution remains
+pending.
+
+### Original system input prepares its staged Task request
+
+The actual original system input has its own consuming preparation method:
+
+```rust,ignore
+let input = worker.reserve_system_producer_input().await?;
+let prepared = input.prepare_system_source().await?;
+prepared.check()?;
+let frame = prepared.preparation_frame()?; // DATA only; no channel write
+let snapshot = prepared.config();
+
+// Inspection ends before the later fixed source child/consumer.
+worker.cancel_guest();
+let pending = prepared.into_input().into_pending();
+drop(pending); // the actual journal hold remains conservative
+let stopped = worker.finish()?;
+```
+
+`PreparedGuestSystemSource` retains the actual pending input, original fixed
+system source, private work directory and protected staged `request.json`.
+Preparation checks the request's original extent, SHA256 and exact Task content,
+then retains its descriptor and bytes. Later checks reopen the same protected
+name and compare its original identity/version and bytes; equal-byte replacement
+cannot substitute another inode. Fixture and system entrypoints are separately
+typed and share the existing physical Task-request reader. System preparation
+also requires the fixed system source family.
+
+The preparation attempt is claimed before its first await or open. Fresh actual
+canonical Task admission surrounds request holding, with current original input,
+endpoint, source/context and work-time checks. Refusal returns the exact
+`GuestSystemProducerInputError` owner with its pending call and endpoint; no
+source child starts. Cancellation closes original control, and journal/root
+holds remain conservative. `into_input()` retains the spent attempt: returning
+the input cannot start another preparation or renew its time.
+
+The profile path, work path and lifetime come solely from the retained original
+system policy/offer. A private absolute cut is the earlier of the original work
+cut and preparation-start plus policy lifetime, including admission/request
+preparation waits. Whole milliseconds are rounded down. The config getter is
+preparation-time DATA; every frame re-derives remaining time from that same cut.
+Expired or sub-millisecond preparation refuses. Finite request/output/lifetime
+bounds must fit the original pending hold. The bounded frame directly selects
+`prepare_system_source`1, nested `prepare_system`1 and staged Call2; no fixture
+policy or input is converted.
+
+This stage holds the Task request and fixed source/work. Its profile path is
+policy DATA: it opens no provider profile, credential, runtime or provider
+connection. Actual seven-source profile-file identity/adoption, causal source
+clock/Ready, child joins and fresh provider Dispatch remain following integration.
+Frames and config copies supply no source-origin, usage, refund or goal proof.
+
+A focused current isolated Python/Rust DATA control passes closed family and
+selector refusal, frame extent and shortened-cut checks with explicit canonical
+private empty bytecode lookup under `-I`. Five selected native original Task
+cases pass preparation, changed request, changed canonical Task, equal-byte
+request replacement, expiration and spent-attempt refusal. Exact original hold,
+Task/root/deadline/full parent charge remain through joined Task-worker cleanup,
+with no source child, Dispatch/fact/event/terminal or key. The directly affected
+legacy protected-request reader control passes too. These are focused preparation
+checks; successful source/provider/accounting qualification remains later.
 
 ### Protected system producer Session
 

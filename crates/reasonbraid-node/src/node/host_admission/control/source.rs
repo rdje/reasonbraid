@@ -233,15 +233,39 @@ impl WorkerFiles {
         maximum: u64,
         task: &crate::GuestTaskRun,
     ) -> io::Result<()> {
+        self.bind_task_request_data(offer.request_bytes(), maximum, offer.request_sha256(), task)
+    }
+
+    pub(in crate::node::host_admission) fn bind_system_task_request(
+        &mut self,
+        offer: &crate::GuestSystemCallOffer,
+        maximum: u64,
+        task: &crate::GuestTaskRun,
+    ) -> io::Result<()> {
+        if self.script() != SYSTEM_SOURCE_SCRIPT {
+            return Err(refused(
+                "fixed system source required for original task request",
+            ));
+        }
+        self.bind_task_request_data(offer.request_bytes(), maximum, offer.request_sha256(), task)
+    }
+
+    fn bind_task_request_data(
+        &mut self,
+        expected_bytes: u64,
+        maximum: u64,
+        digest: &str,
+        task: &crate::GuestTaskRun,
+    ) -> io::Result<()> {
         if self.task_request.is_some() {
             return Err(refused("original task request already held"));
         }
         self.check()?;
         self.task_request = Some(TaskRequest::open(
             &self.work,
-            offer.request_bytes(),
+            expected_bytes,
             maximum,
-            offer.request_sha256(),
+            digest,
             task,
         )?);
         self.check()

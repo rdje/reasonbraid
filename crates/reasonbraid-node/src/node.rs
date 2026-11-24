@@ -161,7 +161,7 @@ pub use host_admission::{
     GuestTaskControlCreateError, GuestTurnControl, GuestTurnUncertainty, GuestWorkerPrepareError,
     GuestWorkerSources, HostGuestCallPolicy, HostGuestConfig, HostGuestPreparationConfig,
     HostGuestProcessError, HostGuestSystemCallPolicy, HostGuestWorker, PreparedGuestSourceFixture,
-    PreparedHostGuest, StoppedHostGuest,
+    PreparedGuestSystemSource, PreparedHostGuest, StoppedHostGuest,
 };
 pub use mailbox::{
     ClosedMailboxOriginal, MailboxBeforeDispatchReason, MailboxClaimError, MailboxClaimProgress,

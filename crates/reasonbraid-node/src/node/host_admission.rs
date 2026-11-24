@@ -53,7 +53,7 @@ pub use guest_control::{
     GuestTaskControlCreateError, GuestTurnControl, GuestTurnUncertainty, GuestWorkerPrepareError,
     GuestWorkerSources, HostGuestCallPolicy, HostGuestConfig, HostGuestPreparationConfig,
     HostGuestProcessError, HostGuestSystemCallPolicy, HostGuestWorker, PreparedGuestSourceFixture,
-    PreparedHostGuest, StoppedHostGuest,
+    PreparedGuestSystemSource, PreparedHostGuest, StoppedHostGuest,
 };
 
 mod calls;

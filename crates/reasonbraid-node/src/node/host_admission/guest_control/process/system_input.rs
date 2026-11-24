@@ -4,6 +4,8 @@ use crate::{HostCallHold, PendingHostCall};
 
 mod reserve;
 pub use reserve::GuestSystemProducerReserveError;
+mod prepared;
+pub use prepared::PreparedGuestSystemSource;
 
 struct SystemProducerAttempt<'worker> {
     worker: &'worker HostGuestWorker,
@@ -28,6 +30,7 @@ pub struct GuestSystemProducerInput<'worker> {
     state: &'worker GuestCallState,
     offer: &'worker GuestSystemCallOffer,
     endpoint: Option<GuestSourceProducer>,
+    preparation_attempted: bool,
 }
 impl std::fmt::Debug for GuestSystemProducerInput<'_> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {

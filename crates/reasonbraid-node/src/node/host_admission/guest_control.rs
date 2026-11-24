@@ -35,7 +35,7 @@ pub use process::{
     GuestSourceCall, GuestSourceCallCustody, GuestSourceCallPhase, GuestSourceLaunchError,
     GuestSystemProducerInput, GuestSystemProducerInputError, GuestSystemProducerReserveError,
     GuestSystemSerialEvent, GuestTurnUncertainty, HostGuestProcessError, HostGuestWorker,
-    PreparedGuestSourceFixture, StoppedHostGuest,
+    PreparedGuestSourceFixture, PreparedGuestSystemSource, StoppedHostGuest,
 };
 pub(in crate::node::host_admission) use process::{
     GuestSourceInputGuard, GuestSourceProducer, SerialChannels,

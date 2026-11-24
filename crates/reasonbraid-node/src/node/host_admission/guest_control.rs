@@ -18,6 +18,7 @@ pub use call::{GuestCallNoticeKind, GuestCallOffer};
 mod broker;
 mod serial_wire;
 mod source;
+mod system_wire;
 pub use source::GuestWorkerSources;
 mod prepared;
 pub use prepared::{GuestWorkerPrepareError, PreparedHostGuest};

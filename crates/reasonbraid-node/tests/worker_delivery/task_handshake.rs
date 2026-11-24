@@ -1,6 +1,6 @@
 //! Original task/source matching and startup refusal before a child.
 use super::*;
-use reasonbraid_node::{HostGuestCallPolicy, HostGuestConfig};
+use reasonbraid_node::{HostGuestCallPolicy, HostGuestConfig, HostGuestSystemCallPolicy};
 
 fn config() -> HostGuestConfig {
     HostGuestConfig::new(
@@ -10,6 +10,85 @@ fn config() -> HostGuestConfig {
         1000,
     )
     .unwrap()
+}
+
+#[tokio::test]
+async fn system_task_wire_data_requires_original_source_and_contained_policy() {
+    let stub = StubControlPlane::start().await;
+    let (_fixture, node, local, task, _) =
+        task_control::active(&stub, "system-task-wire-original").await;
+    let scope = task.scope().clone();
+    let prepared = task
+        .prepare_guest_control()
+        .unwrap()
+        .prepare_system_task_worker(config().prepare_system_task_broker_sources().unwrap())
+        .unwrap();
+    let policy =
+        HostGuestSystemCallPolicy::new("target/no-system-profile", host_calls::one(), 1000)
+            .unwrap();
+    let frame = prepared.system_task_preparation_frame(&policy).unwrap();
+    let value: Value = serde_json::from_slice(&frame[4..]).unwrap();
+    assert_eq!(value["protocol"], 5);
+    assert_eq!(value["kind"], "prepare_guest_system_task_broker");
+    assert_eq!(value["scope_id"], scope.scope_id);
+    assert_eq!(value["provider"].as_object().unwrap().len(), 3);
+    assert_eq!(
+        prepared.system_task_preparation_frame(&policy).unwrap(),
+        frame
+    );
+    let ready =
+        json!({"protocol":5,"kind":"guest_system_task_broker_ready","scope_id":scope.scope_id});
+    let bytes = serde_json::to_vec(&ready).unwrap();
+    assert_eq!(
+        prepared
+            .parse_system_task_readiness(&bytes)
+            .unwrap()
+            .scope_id(),
+        scope.scope_id
+    );
+    assert!(prepared.parse_serial_broker_readiness(&bytes).is_err());
+    let mut fixture_ready = ready.clone();
+    fixture_ready["protocol"] = json!(4);
+    fixture_ready["kind"] = json!("guest_task_broker_ready");
+    assert!(prepared
+        .parse_system_task_readiness(&serde_json::to_vec(&fixture_ready).unwrap())
+        .is_err());
+    let long = HostGuestSystemCallPolicy::new("target/no-system-profile", host_calls::one(), 1001)
+        .unwrap();
+    assert!(prepared.system_task_preparation_frame(&long).is_err());
+    let maximum = reasonbraid_node::HostBudgetLimits::new(
+        host_calls::one().dimensions(),
+        scope.limits.request_bytes() + 1,
+        host_calls::one().response_bytes(),
+    )
+    .unwrap();
+    let excess = HostGuestSystemCallPolicy::new("target/no-system-profile", maximum, 1000).unwrap();
+    assert!(prepared.system_task_preparation_frame(&excess).is_err());
+    assert_eq!(local.consumed().await, host_calls::parent());
+    assert_eq!(
+        node.journal()
+            .host_budget_held(&scope.scope_id)
+            .await
+            .unwrap()
+            .dimensions()
+            .calls,
+        Some(0)
+    );
+    assert!(node.journal().pending_events().await.unwrap().is_empty());
+
+    let (_fixture2, _node2, _local2, task2, _) =
+        task_control::active(&stub, "system-task-wire-fixture").await;
+    let fixture = task2
+        .prepare_guest_control()
+        .unwrap()
+        .prepare_guest_worker(config().prepare_task_broker_sources().unwrap())
+        .unwrap();
+    assert!(fixture.system_task_preparation_frame(&policy).is_err());
+    let matching = json!({"protocol":5,"kind":"guest_system_task_broker_ready","scope_id":fixture.scope().scope_id});
+    assert!(fixture
+        .parse_system_task_readiness(&serde_json::to_vec(&matching).unwrap())
+        .is_err());
+    assert!(stub.events().is_empty());
 }
 
 #[tokio::test]

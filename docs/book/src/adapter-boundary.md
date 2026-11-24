@@ -9492,6 +9492,32 @@ The protected operator profile owns endpoint, model and credential references.
 The fixture endpoint is refused. Existing fixture preparation families remain
 unchanged and refuse this new family.
 
+Rust exposes the separate DATA contract on an actually prepared system Task:
+
+```rust,ignore
+let frame = prepared.system_task_preparation_frame(&system_policy)?;
+let labels = prepared.parse_system_task_readiness(&ready_payload)?;
+```
+
+Both operations require the original Task, Task-input configuration and held
+system entrypoint, with protected source/current-cut checks around the operation.
+The policy is `HostGuestSystemCallPolicy`; no fixture CA or provider port is
+accepted. Its finite maximum must fit the original configured root maximum and
+its lifetime must fit the guest configuration. The frame identifies protocol5
+directly, and Ready5 requires the exact system kind and original scope. Fixture
+preparation/readiness1–4 remain separate and reject the system family.
+
+The public preparation method is a configuration snapshot. It writes no channel
+and consumes no grant; copying it establishes no original clock or admission.
+The private launcher helper can only shorten configured guest/provider durations;
+actual launch must compute remaining time after the causal guest-clock preface
+under its original cutoff. That consuming launch remains separate integration.
+Focused Rust/Python interoperability and original-Task association controls pass.
+The isolated Python peer receives the canonical private empty bytecode lookup
+explicitly under `-I`, so adjacent stale caches cannot supply that parser.
+These checks qualify DATA composition; runtime/provider qualification remains
+separate.
+
 `SystemBrokerInputs.from_task_startup` requires the actual `SerialStartup` that
 received complete validated Task data. It claims preparation before parsing or
 opening files, borrows that owner's original control and completed bytes, and

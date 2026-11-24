@@ -26,6 +26,8 @@ pub(super) enum ReadyKind {
     SerialBroker,
     #[serde(rename = "guest_task_broker_ready")]
     TaskBroker,
+    #[serde(rename = "guest_system_task_broker_ready")]
+    SystemTaskBroker,
 }
 impl std::fmt::Debug for GuestControlReady {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -47,6 +49,7 @@ impl GuestControlReady {
             ReadyKind::Broker => 2,
             ReadyKind::SerialBroker => 3,
             ReadyKind::TaskBroker => 4,
+            ReadyKind::SystemTaskBroker => 5,
         };
         if ready.protocol != protocol || ready.kind != kind || ready.scope_id != expected_scope {
             return Err(refused());

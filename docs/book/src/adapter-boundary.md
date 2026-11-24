@@ -10578,13 +10578,40 @@ repetition returns it without another append. Completion, marker, readiness and
 publication observations remain inspectable through all recording states.
 The original guest stays borrowed until those actual source/input loans end.
 
-Focused validation for this accounting slice is pending; formatting alone does
-not establish type, runtime, metadata-retry or budget correctness. The selected
-checks are the existing canonical SQLite resolution DATA control and a new
-actual Native no-grant bank for Unused, marker Unknown and failed/canceled frozen
-metadata retry. No provider grant or request is part of those checks. Actual
-provider completion, continuing retirement/pump, Worker/CLI, later full matrices
-and LAN qualification remain separately owned.
+The selected canonical SQLite resolution control passes unused/unknown, late
+independent counts and idempotent metadata replay. Both affected Rust targets
+compile. The actual Native bank passes three original Node/Task/source cases:
+Unused before any marker/grant, marker-without-completion Unknown, and a real
+storage failure followed by directly witnessed Pending cancellation and same
+frozen metadata retry. The first storage error remains inspectable outside the
+retry future; the committed fact keeps the first frozen timestamp. Repetition
+adds no fact. The full original hold row and local parent remain; Unused has
+zero call charge and Unknown retains every maximum. Original Task/root/cut/offer,
+source and guest joins are checked, with no event or root terminal. The first
+Native compile caught a boxed stopped-owner loan in the test; an explicit
+recovery scope ends it before exclusive guest finish. The same bank then passes.
+Run these selected commands sequentially after host-memory admission:
+
+```bash
+python3 -B scripts/project_env.py cargo test -p reasonbraid-node --lib -j1 \
+  bound_host_fixture_resolution_storage_unused_unknown_late_counts_and_replay \
+  -- --nocapture --test-threads=1
+
+REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-composite/5aff2e1dd7604c499dded9e7a0894a53 \
+REASONBRAID_NATIVE_GUEST_ASSETS=target/harness-gateway-probes/assets \
+python3 -B scripts/project_env.py cargo test -p reasonbraid-node \
+  --test worker_delivery -j1 \
+  guest_native::system_fact::bound_native_system_facts_keep_original_unused_unknown_and_frozen_retry \
+  -- --exact --ignored --nocapture --test-threads=1
+```
+
+The Native key is verified synthetic; no provider grant or request occurs.
+These focused checks establish this bounded accounting behavior, not successful
+provider completion, post-publication/late system receipts, continuing retirement,
+source-consumed/pump/root settlement, Worker/CLI, LAN or the later full matrices.
+Those remain separately owned. The earlier implementation-only checkpoint did
+not establish these results; the subsequent focused checks do.
+
 
 ### Protected system producer Session
 

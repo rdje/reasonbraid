@@ -159,25 +159,27 @@ async fn bound_native_system_facts_keep_original_unused_unknown_and_frozen_retry
         assert!(!call.grant_published());
         assert!(call.completion().is_none());
         assert!(call.readiness().is_some());
-        let GuestSystemSourceCallCustody::FactRecorded { owner, prior } = call.into_custody()
-        else {
-            panic!("actual original resolved stopped source required")
-        };
-        assert!(prior.is_none());
-        assert!(owner.was_started());
-        assert!(owner.exit_status().unwrap().success());
-        assert_eq!(owner.resolved_fact(), Some(&fact));
-        assert_eq!(owner.hold().call_id, call_id);
-        let input = owner.into_input();
-        assert!(std::ptr::eq(input.offer(), offer));
-        if case == "unused" {
-            let pending = input.into_pending().unwrap();
-            assert!(std::ptr::eq(pending.turn(), worker.turn()));
-            drop(pending);
-        } else {
-            let dispatched = input.into_dispatched().unwrap();
-            assert!(std::ptr::eq(dispatched.turn(), worker.turn()));
-            drop(dispatched);
+        {
+            let GuestSystemSourceCallCustody::FactRecorded { owner, prior } = call.into_custody()
+            else {
+                panic!("actual original resolved stopped source required")
+            };
+            assert!(prior.is_none());
+            assert!(owner.was_started());
+            assert!(owner.exit_status().unwrap().success());
+            assert_eq!(owner.resolved_fact(), Some(&fact));
+            assert_eq!(owner.hold().call_id, call_id);
+            let input = owner.into_input();
+            assert!(std::ptr::eq(input.offer(), offer));
+            if case == "unused" {
+                let pending = input.into_pending().unwrap();
+                assert!(std::ptr::eq(pending.turn(), worker.turn()));
+                drop(pending);
+            } else {
+                let dispatched = input.into_dispatched().unwrap();
+                assert!(std::ptr::eq(dispatched.turn(), worker.turn()));
+                drop(dispatched);
+            }
         }
         let stopped = worker.finish().unwrap();
         assert!(stopped.exit_status().is_some());

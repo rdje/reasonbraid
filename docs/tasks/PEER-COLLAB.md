@@ -29877,7 +29877,7 @@ silently promoted.
                 Children: original settings3 Task work/admission/SDK/join/frozen
                   finishing and recovery owner1; explicit Worker registry route2.
                 - ID: `PEER-COLLAB.4.3.4.2.4.4.2.1`
-                  Status: `active`
+                  Status: `done` — R1607 implementation and R1608 required target compilation/Native4 pass; positive provider4/5 later
                   Owner: REASONBRAID-REPAIR-1607 after cleana3a9c9c1/R1606,
                     normal27 gates0/405s/wrapper492.323925s/full log/native0/
                     brief0/untracked/exact porcelain b'' consumed.
@@ -29897,16 +29897,20 @@ silently promoted.
                     Acceptance: canonical format/static mutation checks; honest
                       uncompiled implementation, explicit immediate validator.
                   - ID: `PEER-COLLAB.4.3.4.2.4.4.2.1.2`
-                    Status: `pending`
+                    Status: `done` — R1608 target compiles without warnings; four actual Native refusal/recovery cases pass
+                    Owner: REASONBRAID-REPAIR-1608 after cleand2162ec7/R1607,
+                      normal27 gates0/408s/wrapper544.910261s/full log/native0/
+                      brief0/untracked/exact porcelain b'' consumed.
                     Goal: compile the affected target and run selected actual
                       Native queued-stop/local-denial/SQL-stop/metadata-recovery
                       cases, own any failures before Worker2.2 integration.
                     Acceptance: fresh RAM admission at7.5GiB, one heavy job,
                       j1/thread1 and continuously guarded exact Native control;
                       actual output/status/joins, normal clean commit boundary.
-                    Blocker: R1607 native-1/native-2 refused before spawn at
-                      6.39/5.77GiB available; child status null, no Rust/runtime
-                      result. A quiet window/headroom is required for validation.
+                    Verification: guarded native-3 exits0 at2026-11-24T23:20:35Z;
+                      compile49.19s/test4.79s, actual original joins consumed.
+                      Earlier pre-spawn RAM refusals remain historical only;
+                      no runtime job or quiet window remains.
                 - ID: `PEER-COLLAB.4.3.4.2.4.4.2.2`
                   Status: `pending`
                   Goal: explicit original system Task Worker mode/registry,
@@ -49440,7 +49444,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4.2.4.4.2.1.2` | `pending` | R1607 implementation checkpoint1 formatted/static-checked only; immediate type/Native4 validation2 awaits RAM headroom before Worker registry2.2. Context3/CLI4 follow; P3 prose5 and harness repair6.4 remain deferred. |
+| 1 | `PEER-COLLAB.4.3.4.2.4.4.2.2` | `pending` | R1608 required Work target compilation/Native4 passes; explicit system Task Worker registry2.2 follows normal clean commit. Context3/CLI4 afterward; prose5/harness6.4 and broader6 deferred. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -92393,4 +92397,21 @@ Then switch only HeldBytes to this owner, retain existing check/rewind/close/pub
 - [x] **LOCKSTEP** — Book adds exact original work ownership and usage, explicit format/static-only checkpoint, ready four-case Native command and required validation before Worker. Tree/index/MEMORY distinguish implemented checkpoint1 from pending types/runtime2. Source review advances to R1607 without broadening public dispatch, Worker or CLI. Generated destinations remain ignored and no report is tracked; canonical book views are regenerated locally. Normal COMMIT/full result/brief0/untracked/exact clean is required before activating validator2 or any other leaf.
 - Limits: No Rust compilation or queued-stop/local-denial/SQL-stop/metadata-recovery test has run for this module. The authored control uses original Node/SQLite/local ledger/Task owners, removes synthetic key before the only VM case, and captures observations then repairs/signals/consumes actual joins before assertions; this is test design, not a passing result. Actual positive provider/answer/root terminal/local settlement/report/Worker/CLI/context/LAN/fullCI/publication qualification remains later. Pending validator2 blocks Worker2.2. Broader6 and deferred6.1/6.2/6.3 remain; source-derived existing test fixture unwind risk6.4 is owned P2 before affected broader reuse, not a witnessed hang or reopened product priority. No provider grant/request, runtime job or quiet window remains.
 - Canonical book: target/system-task-work-r1607/book-1 exits0/157.107217s/863 records, full log/native0 consumed. Initial pointer check read the old index before closing docs were staged; staged pointer check then exits0. Complete authored staged review and generated-index check pass. Normal COMMIT/full result/brief0/untracked/exact clean still precede validator2 activation.
+- Documentation: current
+
+## Work preparation — PEER-COLLAB.4.3.4.2.4.4.2.1.2
+
+- R1608 activates only after R1607 d2162ec71f8d1eee3f8b144393c22780bc384973 normal27 gates0/408s/wrapper544.910261s/full log/native0/brief0/untracked/exact clean consumed. Format/static-only checkpoint is historical, not a runtime pass. Re-reviewed actual new Work/control/SDK join and four-case Native test, affected book contracts and original task goals; no new roadmap scope or Worker changes. All work ours/full PNT.
+- After commit, actual fresh host read gives10582360064B/9.86GiB available,58.94% used/pressure1. Run only required exact Native bank with original pinned inputs, j1/thread1 and continuous7.5GiB admission guard; no own heavy work alongside. Reuse ready target/system-task-work-r1607/guard_native.py native-3 with distinct receipt. Own any compiler/runtime failure in this validator before Worker2.2. No operator/provider grant or external request authorized or inferred; no quiet window requested/reserved.
+
+## Change record — PEER-COLLAB.4.3.4.2.4.4.2.1.2
+
+- Change record: 2026-11-25 | REASONBRAID-REPAIR-1608 | Validate original system Task work admission and actual recovery joins
+- Behavior: Required immediate type/runtime validation of R1607 completes with no Rust or checker changes. Original settings3 Work owner compiles and its actual Native four-case bank passes. Parent2.1 closes at this focused implementation bar; explicit Worker registry2.2 remains next, followed by context3/CLI4 and separately owned provider/broader cases.
+- [x] **ROOT CAUSE / WHERE** — git diff --name-only after validation and closing edits shows only MEMORY, task-tree/index and book prose, no code or checker change. R1607 could not compile because its guard refused before spawn; fresh post-commit host read10582360064B/9.86GiB available permits the original unchanged guarded command. No compiler/runtime defect or historical-cause attribution is inferred from those admission refusals.
+- [x] **ADDRESSED / FOCUSED CHECK** — env REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-composite/5aff2e1dd7604c499dded9e7a0894a53 REASONBRAID_NATIVE_GUEST_ASSETS=target/harness-gateway-probes/assets python3 -B scripts/project_env.py cargo test -p reasonbraid-node --test worker_delivery -j1 guest_native::system_task_work::bound_native_system_task_work_retains_admission_refusals_and_original_recovery -- --exact --ignored --nocapture --test-threads=1 has exit code 0: target/system-task-work-r1607/native-3 completed2026-11-24T23:20:35Z, full bank log/receipt/native0 consumed,1passed/0failed/187filtered,4.79s tests/49.19s build, no warnings. Four actual cases: queued stop returns untouched Unprepared/no admission; finite local denial preserves no attempt/charge; stop during held original SQLite admission retains actual Prepared root/scope/deadline/limits/full parent; removed synthetic key plus injected Unused metadata failure stays in original recovery until fixture repair and explicit same-owner signal, then returns original Unverified result/recorded uncertainty/first IO and storage causes/known0/no answer with actual SDK/source/guest/owning-thread joins consumed. No provider grant/Dispatch/ack/output/Completed/consumed/final/report/terminal/local settlement is manufactured.
+- [x] **NO REGRESSION / OWNERSHIP** — The same selected cargo test above exercises original current Node/SQLite/local parent, all five canonical scope fields/Task/deadline/limits, original holds/no duplicate attempt, zero Dispatch, exactly one canonical Unused only in the recovery case, full parent retained and no finalization/journal or stub events. SQL writer rollback and metadata repair/signal precede assertions; actual joins precede captured-observation checks. No Rust/checker/worker input changes after this pass; do not repeat unchanged source census or static mutation controls. R1607 format/static results remain historical source-contract evidence, not a substitute for this actual pass.
+- [x] **LOCKSTEP** — Book replaces the current Work checkpoint warning with actual focused compilation/refusal/recovery coverage and original command; R1607 change record stays accurately historical. Parent2.1 and validator2 close, frontier/index/MEMORY name Worker2.2 pending only after normal COMMIT/full result/brief0/untracked/exact clean. No qualification snapshot or roadmap outcome changes; operator/provider4/5 and broader6 remain later, no generated evidence tracked.
+- Limits: Focused original admission/refusal/pending-metadata recovery and actual custody joins pass. No successful provider-backed answer/private finish/terminal/local settlement/report, explicit system Worker/CLI/context selection, LAN/fullCI/publication or historical-cause qualification follows. RAM guard58samples/min7778664448B available/peak69.814809% used/pressure1/no stop; first3 above9GiB, one own heavy job/j1/thread1/Native alone. These are total-host observations, not isolated peaks/benchmarks. No quiet window requested/reserved or runtime job remains. Deferred6.1/6.2/6.3/fixture unwind6.4 remain under22/24; no maintenance pivot.
+- Canonical book: target/system-task-work-r1608/book-1 exits0/57.491312s/864 records, full log/native0 consumed. Complete authored staged review/integrity and normal COMMIT/full result/brief0/untracked/exact clean precede Worker2.2 activation; no runtime job/window remains.
 - Documentation: current

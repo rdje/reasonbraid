@@ -1504,7 +1504,7 @@ original terminal report8.
 | --- | --- | --- |
 | `GuestTaskWorkerConfig` | 1 | Existing explicit fixture Task Worker |
 | `GuestContextTaskWorkerConfig` | 2 | Existing explicit fixture context Worker |
-| `GuestSystemTaskWorkerConfig` | 3 | Original Work implementation checkpoint; type/runtime validation and Worker selection pending |
+| `GuestSystemTaskWorkerConfig` | 3 | Original Work focused checks pass; Worker selection pending |
 | `GuestSystemContextTaskWorkerConfig` | 4 | Settings DATA only; original context/source/Worker integration pending |
 
 Each parser rejects the other versions. System settings contain `version`,
@@ -10979,11 +10979,10 @@ remain separately owned after integration and provider authority.
 
 The separate `GuestSystemTaskWorkExecution` implementation connects settings3
 DATA to original Node admission, the bound system SDK and frozen host finishing.
-**This is an implementation checkpoint: formatting and static action-boundary
-controls pass; Rust type checking and the selected Native test have not run.**
-RAM admission refused both attempts before Cargo or a VM started. Required
-validation precedes Worker integration; ordinary Worker and CLI routes still
-select their existing modes.
+The affected Rust target compiles without warnings, and the selected actual
+Native admission/refusal/recovery checks pass. Ordinary Worker and CLI routes
+still select their existing modes; explicit system Worker integration follows
+this focused library validation.
 
 The Work owns the actual Node, finite local ledger, operation, settings and
 original `GuestTaskRun` before any asynchronous admission. Its deadline must
@@ -11022,11 +11021,15 @@ work exists. Phase, body and recovery flags are hints, not cleanup or goal proof
 Dropping the execution requests stop and consumes its actual owning join;
 unresolved native cleanup can keep that join pending.
 
-The ready focused test covers queued stop, local-parent denial, stop during
-original SQLite admission, and a missing-key source with an injected Unused-fact
-recording failure. The fixture captures observations, removes the injected
-failure and signals recovery before asserting, then consumes actual joins. This
-is the authored test design, **not a passing runtime result**. Retry it with
+One selected actual Native test passes four cases: queued stop, local-parent
+denial, stop during original SQLite admission, and a missing-key source with an
+injected Unused-fact recording failure. It preserves the actual Prepared root
+on admission stop and the original unverified result, uncertainty and first
+errors after metadata repair. The fixture captures observations, rolls back the
+SQL writer or removes the injected failure and signals recovery, then consumes
+actual joins before checking captured observations. Original scope/Task/cut,
+holds and full parent charge stay retained where admission occurred. No provider
+grant, Dispatch, answer, report, terminal or local settlement runs. Repeat with
 sufficient host headroom, one worker and one test thread:
 
 ```bash
@@ -11041,10 +11044,11 @@ env REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-compo
 The static source check and mutation bank pass the exact constructor, original
 issuer/deadline, independent join, private finish, frozen recording recovery and
 narrow library caller contracts. They retain seven production Adapters and
-reject unreviewed Worker/CLI reach. They do not establish Rust types, runtime
-confinement, successful provider delivery, root settlement or LAN qualification.
-Immediate type/Native validation owns the next step; positive provider and
-broader verification remain separately owned after integration.
+reject unreviewed Worker/CLI reach. These static controls and the focused Native
+refusal/recovery pass do not qualify successful provider delivery, completed
+root settlement, runtime confinement or LAN behavior. Explicit Worker selection
+is next; positive provider and broader verification remain separately owned
+after integration.
 
 ### Protected system producer Session
 

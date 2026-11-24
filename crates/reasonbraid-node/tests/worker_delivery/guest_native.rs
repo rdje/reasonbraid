@@ -83,6 +83,8 @@ mod system_input;
 mod system_prepare;
 #[path = "guest_native/system_receipt.rs"]
 mod system_receipt;
+#[path = "guest_native/system_retirement.rs"]
+mod system_retirement;
 #[path = "guest_native/system_task.rs"]
 mod system_task;
 #[path = "guest_native/task.rs"]

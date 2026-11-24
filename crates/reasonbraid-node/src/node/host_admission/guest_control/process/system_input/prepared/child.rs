@@ -11,6 +11,7 @@ mod launch;
 mod ready;
 pub use ready::GuestSystemSourceReady;
 mod resolution;
+mod retirement;
 
 /// Actual original preparation/hold and fixed child until direct cleanup. No
 /// caller process/FD/command, fixture conversion, Clone or serde constructs it.
@@ -31,6 +32,8 @@ pub struct GuestSystemSourceWorker<'worker> {
     grant_published: bool,
     completion_attempted: bool,
     completion: Option<GuestSystemSourceCompletion>,
+    retirement_attempted: bool,
+    retired: bool,
     wait_lost: bool,
     close_error: Option<io::Error>,
     ready_cut: Instant,
@@ -49,6 +52,9 @@ pub struct GuestSystemSourceProcessError<'worker> {
     owner: Box<GuestSystemSourceWorker<'worker>>,
 }
 impl<'worker> GuestSystemSourceProcessError<'worker> {
+    pub fn source_retired(&self) -> bool {
+        self.owner.retired
+    }
     pub fn completion(&self) -> Option<&GuestSystemSourceCompletion> {
         self.owner.completion()
     }
@@ -87,6 +93,10 @@ impl std::fmt::Debug for StoppedGuestSystemSource<'_> {
     }
 }
 impl<'worker> StoppedGuestSystemSource<'worker> {
+    /// Actual cleanup observation only, never a source-consumed/next-call proof.
+    pub fn source_retired(&self) -> bool {
+        self.owner.retired
+    }
     pub fn completion(&self) -> Option<&GuestSystemSourceCompletion> {
         self.owner.completion()
     }
@@ -123,6 +133,9 @@ impl<'worker> StoppedGuestSystemSource<'worker> {
 }
 
 impl<'worker> GuestSystemSourceWorker<'worker> {
+    pub fn retirement_attempted(&self) -> bool {
+        self.retirement_attempted
+    }
     pub fn completion(&self) -> Option<&GuestSystemSourceCompletion> {
         self.completion.as_ref()
     }
@@ -161,7 +174,7 @@ impl<'worker> GuestSystemSourceWorker<'worker> {
         launch::check_live(self.prepared(), self.program.as_ref().ok_or_else(refused)?)
     }
 
-    fn close(&mut self) {
+    fn close_source(&mut self) {
         if let Some(channel) = self.channel.as_ref() {
             if let Err(error) = channel.shutdown(Shutdown::Both) {
                 self.close_error = Some(match self.close_error.take() {
@@ -173,6 +186,10 @@ impl<'worker> GuestSystemSourceWorker<'worker> {
                 });
             }
         }
+    }
+
+    fn close(&mut self) {
+        self.close_source();
         if let Some(p) = self.prepared.as_ref() {
             p.input.worker.close_channel();
         }
@@ -196,6 +213,12 @@ impl<'worker> GuestSystemSourceWorker<'worker> {
 
     fn stop_and_wait(&mut self) -> io::Result<()> {
         self.close();
+        self.wait_for_source()
+    }
+
+    // Shared exact wait/resource cleanup. Caller first closes the intended
+    // original control(s); this helper never chooses guest continuation.
+    fn wait_for_source(&mut self) -> io::Result<()> {
         if self.wait_lost {
             return Err(refused());
         }
@@ -225,7 +248,9 @@ impl<'worker> GuestSystemSourceWorker<'worker> {
 }
 impl Drop for GuestSystemSourceWorker<'_> {
     fn drop(&mut self) {
-        let _ = self.stop_and_wait();
+        if !self.retired {
+            let _ = self.stop_and_wait();
+        }
     }
 }
 

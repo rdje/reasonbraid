@@ -29784,13 +29784,44 @@ silently promoted.
                         original Task/root/hold/full parent/joins, no provider grant;
                         fix current failures under this owner before closing4.
                 - ID: `PEER-COLLAB.4.3.4.2.4.3.4.5`
-                  Status: `pending`
+                  Status: `active`
                   Goal: guarded actual known source retirement and serial
                     source-consumed publication/advancement, original Node pump,
                     Task answer/report/root lifecycle and retained unknowns.
                   Acceptance: actual same source/controller/fact and original
                     slot proof, no copied labels/count/phase permit, finite
                     root/call budgets/cut and original cleanup/terminal gates.
+                  Children: original completed-source retirement1; actual known
+                    proof/consumed publication/guarded slot advance2; retained
+                    serial Node pump and Task/report/root lifecycle3.
+                  - ID: `PEER-COLLAB.4.3.4.2.4.3.4.5.1`
+                    Status: `done` — R1602 retirement implemented, actual Native2 refusal/abort pass; positive provider4/5 later
+                    Owner: REASONBRAID-REPAIR-1602 after cleanede5b3bf/R1601,
+                      normal27 gates0/346s/wrapper423.489658s/full log/native0/
+                      brief0/untracked/exact empty consumed.
+                    Goal: actual completed original source-only cleanup/join
+                      with guest retained; fail closed to original abort/error
+                      custody and preserve all later accounting/proof owners.
+                    Acceptance: original grant/completion/Ready/marker/custody,
+                      exact child success and fresh source/context/root work;
+                      focused real Native wrong-order/ungranted refusal/abort
+                      checks, no fake positive provider completion/proof.
+                  - ID: `PEER-COLLAB.4.3.4.2.4.3.4.5.2`
+                    Status: `pending`
+                    Goal: private borrowed known original retired source proof,
+                      canonical Completed/no-prior-error, guarded exact current
+                      slot source-consumed publication and once advancement.
+                    Acceptance: no copied counts/labels/phase/fact constructor,
+                      original source/controller/worker/turn/slot identity and
+                      finite cut/context/budgets; preserve uncertainty/errors.
+                  - ID: `PEER-COLLAB.4.3.4.2.4.3.4.5.3`
+                    Status: `pending`
+                    Goal: original retained serial Node source pump and actual
+                      Task answer/report/root lifecycle, conservative refusal/
+                      unknown accounting and cleanup before normal entry routing.
+                    Acceptance: exact original per-call owners/joins/holds,
+                      both budgets and terminal proof, no reconstructed runtime
+                      or false success from source counts/labels/child status.
             - ID: `PEER-COLLAB.4.3.4.2.4.4`
               Status: `pending`
               Goal: explicit SDK/Worker/CLI settings3/4 selection with actual
@@ -49286,7 +49317,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4.2.4.3.4.5` | `pending` | R1601 focused accounting checks pass; successful source retirement/consumed/serial pump after normal COMMIT/full result/brief0/exact clean. P3 prose5 deferred. |
+| 1 | `PEER-COLLAB.4.3.4.2.4.3.4.5.2` | `pending` | R1602 retirement focused refusal/abort checks pass; private known proof/consumed/slot advance after normal COMMIT/full result/brief0/exact clean, pump3 follows. P3 prose5 deferred. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -92116,4 +92147,24 @@ Then switch only HeldBytes to this owner, retain existing check/rewind/close/pub
 - [x] **LOCKSTEP** — Book replaces pending accounting qualification with actual bounded checks, original Unused/Unknown/frozen failure/retry examples, commands, both-budget/hold/parent/cleanup and actual provider/continuation/full limits. R1600 remains accurately historical implementation-only. Node completion/accounting4 and accounting2/validation2 close at focused bar; tree/index/MEMORY name full pending retirement5 only after normal COMMIT/full result/brief0/exact clean. Full PNT/sole-writer ownership continues, no other repo writes or unsolicited contact.
 - Limits: These checks do not qualify actual successful provider completion/publication, post-publication/late system receipts, continuing retirement/source-consumed/slot advance/pump/root settlement/goal, Worker/CLI/LAN/fullCI/publication or historical-cause repair. Actual operator/provider4/5, broader6 and deferred peers6.1/terminal6.2/startup cause6.3 stay owned. RAM guards journal-5/native-6/native-7 have22/15/31samples, minima8856174592/8878555136/7708753920B available, peaks65.633519%/65.546672%/70.086098% used, pressure1/no stop; initial3 each above7.5GiB, one heavy job/j1/thread1. Total-host observations, not isolated peaks/benchmarks. Quiet window released immediately after actual Native result; no runtime job/blocker remains. Normal COMMIT/full result/brief0/exact clean precedes next leaf.
 - Canonical book: target/system-facts-r1601/book-1 exits0/56.545774s/857 records, full log/native0 consumed. Final prose review removes a duplicated command example; normal hooks regenerate final canonical views. Mandatory staged integrity/normal COMMIT/full result/brief0/exact clean still precede retirement5 activation; no runtime job/window remains.
+- Documentation: current
+
+## Work preparation — PEER-COLLAB.4.3.4.2.4.3.4.5.1
+
+- R1602 starts only after actual R1601 ede5b3bfc7751e33673e8145b21646fc46d17dca, normal27 gates0/346s/wrapper423.489658s/full log/native0 consumed, instrument147s/project110s; brief0/untracked/exact porcelain b'' consumed. Accounting target compilation/SQLite1/actual Native3 pass, quiet window released. No job/all work ours/full PNT. Parent5 splits into retirement1, private known-consumed/slot advance2 and retained pump/root3 before code.
+- Read ROADMAP14/current parent/leaf, original source/input/worker/turn/slot/grant/completion/stop/Drop/controller, unchanged fixture direct-child cleanup and borrowed KnownSource/canonical fact contracts, Python protected Session/capsule/reply/completion/control.close/finish_flow/watcher ordering, and affected book. Existing system finish is deliberate abort closing guest and source, including Drop; it cannot supply successful continuing retirement. Python completion precedes watcher/direct-child cleanup, and response-send failure can coexist with metadata: require actual original join/success and retained source/custody, never counts/status alone.
+- Add source-only close plus unchanged exact wait/interrupt/lost-wait handling shared with existing abort. Original completed source retirement accepts no caller completion/phase/labels/cut, requires actual full original grant/Ready/marker/retained completion/started held child and source/input/request/interpreter/custody/live guest source/context/root cut before/after cleanup. Only confirmed success marks private retired disposition; dropping/recovering that actual cleaned owner must not later abort guest. Failure closes original guest/source and preserves exact process/error; no new child/wait/retry or source-consumed/fact/slot permission. Existing finish stays abort. Controller only actual CompletionReceived can retire, preserving owner/error and readonly observations; wrong-stage/repeat stays inert.
+- Focus selected actual Native ungranted direct retirement refusal and wrong-order controller/abort accounting/custody, fixed original Task/cuts/synthetic key/no provider grant. No fake completion/FD/status/known-source owner for a positive. Actual successful provider completion/retirement remains operator4/5 after integration, broader6 afterward. Fresh7.5GiB/one job/j1/thread1/continuous RAM guard, Native alone/no source inventory. All deferred maintenance stays deferred under22/24. Normal COMMIT/full result/brief0/exact clean precedes2.
+
+## Change record — PEER-COLLAB.4.3.4.2.4.3.4.5.1
+
+- Change record: 2026-11-24 | REASONBRAID-REPAIR-1602 | Retire only the completed original system source while preserving its guest
+- Behavior: Add zero-argument source/controller retire_checked, source once retirement claim/private retired disposition, source/stopped/error/controller cleanup observations. Source requires its actual full grant/Ready/dispatched owner/retained completion/started held child and checks original input/Task/slot/offer/request/source/work/interpreter plus live guest source/context/root cut before/after source-only close/exact child join and successful exit. Only then mark actual owner retired so later Drop/input recovery does not abort guest. Failure closes both controls and retains exact process/error. Existing finish/unretired Drop stay abort; no fact, source-consumed, slot or root proof added.
+- [x] **REPRODUCE / FEATURE PREREQUISITE** — env REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-composite/5aff2e1dd7604c499dded9e7a0894a53 REASONBRAID_NATIVE_GUEST_ASSETS=target/harness-gateway-probes/assets python3 -B scripts/project_env.py cargo test -p reasonbraid-node --test worker_delivery -j1 guest_native::system_retirement::bound_native_system_retirement_requires_original_completion_and_keeps_abort_custody -- --exact --ignored --nocapture --test-threads=1 has exit code 0 after changes. Prior system finish/Drop always closes guest and source, so no actual completed-source cleanup can retain guest for subsequent guarded consumption. Source metadata alone precedes Python watcher/direct-child exit and can accompany reply failure; it cannot replace actual successful child cleanup.
+- [x] **ROOT CAUSE / FIX** — Extract the original source-control close and exact direct-child wait/resource cleanup unchanged from abort; abort still closes source then guest before waiting. Retirement closes only actual source control, consumes exact child with same interrupted/lost-wait behavior, requires success and final custody/live-root checks. Private retired flag sets only at final success, no public constructor/clone/serde or caller flags. Drop skips abort only on that actually cleaned owner. Controller only actual CompletionReceived can retire; wrong-stage/repeats inert, Stopped/FinishFailed retain original owner/cause and observations. Completion custody helper widens only to sibling private source module; no live spending gate or fixture/journal contract relaxes.
+- [x] **ADDRESSED / ACTUAL NATIVE** — Exact command above exits0 at target/system-retirement-r1602/native-1, completed2026-11-24T21:01:15Z/full log/native0 consumed,1passed/0failed/182filtered,18.97s tests/1m00s build. Two actual Node/Task/source Ready cases pass direct ungranted retirement refusal with spent repeat/error/owner recovery, and inert controller retirement before reservation/at Ready/after marker/after abort. Source-retired observations remain false; original source/guest joins succeed, actual Pending/Dispatched input recovery and same original offer/hold/max/all five scope fields/cut/full local parent survive. Canonical raw Unused and marker Unknown accounting preserved, full original hold row retained, Unknown exact maximum. Verified synthetic key unchanged; no grant bytes/provider request/source-consumed/slot advance/event/root terminal. Whole affected Rust target compiles.
+- [x] **NO REGRESSION / SCOPE** — Same focused actual Native2 check covers changed cleanup/Drop abort paths and new refusal/once/controller states, unchanged pinned Task/cuts/caps. cargo fmt --all exits0, no Rust changes after passing check. Source comparison0:guest636→639,3planned retirement/test modules added/5old Rust paths changed/remove0. All Python/maps/namespaces/native ABI/loader/images/caps/instruments/mailbox110/1038372,53/395849 exact; guest reviewR1602 advances only, mailbox markersR1582. Shared wait body and original finish semantics preserved, no broad suite or unrelated/deferred cleanup.
+- [x] **LOCKSTEP** — Book corrects earlier always-abort/future-retirement statements, describes actual completed retirement API/example/guards/once/error/Drop/input recovery/guest borrowing and strict observation-versus-permission boundary. Focused actual refusal/abort evidence is separate from untested successful provider retirement/continuation. Parent5 splits before code into retirement1, private known proof/consumed/advance2, retained pump/Task/report/root3; tree/index/MEMORY name full pending2 only after normal COMMIT/full result/brief0/exact clean. Generated views ignored, authored sources only staged; full PNT/sole-writer ownership continues.
+- Limits: Retirement implemented with focused actual refusal/abort checks passing and target compiled, not actual positive provider retirement, preserved guest positive continuation, late/fault/closed-context matrices, known-source proof/source-consumed/slot advance/pump/root/goal, SDK/Worker/CLI/LAN/fullCI/publication or historical-cause qualification. Actual operator/provider4/5 after integration and broader6 remain separately owned; peers6.1/terminal6.2/current startup cause6.3 stay deferred under22/24. RAM guard82samples/min8160788480B available/peak68.331973% used/pressure1/no stop, initial3 above7.5GiB/one job/j1/thread1. Total-host observations, not isolated peak/benchmark. Native alone/no source inventory/quiet window; no blocker/runtime job remains. Normal COMMIT/full result/brief0/exact clean precedes2 activation.
+- Canonical book: target/system-retirement-r1602/book-2 exits0/55.196842s/858 records, full log/native0 consumed. Complete staged authored diff review/integrity and normal COMMIT/full result/brief0/untracked/exact clean still required before2; no background runtime or quiet window.
 - Documentation: current

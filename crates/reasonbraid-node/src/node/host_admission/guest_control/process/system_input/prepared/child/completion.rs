@@ -26,7 +26,7 @@ impl GuestSystemSourceCompletion {
 }
 
 impl GuestSystemSourceWorker<'_> {
-    fn check_completion_custody(&self) -> io::Result<()> {
+    pub(super) fn check_completion_custody(&self) -> io::Result<()> {
         let p = self.prepared();
         p.input.check_custody()?;
         p.files.check()?;

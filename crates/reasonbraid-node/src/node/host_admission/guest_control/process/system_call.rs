@@ -6,6 +6,7 @@ mod fact;
 mod grant;
 mod launch;
 mod preparation;
+mod retirement;
 
 /// Stage DATA only. A constructed/copied phase grants no original call or work.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

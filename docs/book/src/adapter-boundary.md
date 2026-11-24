@@ -9813,8 +9813,8 @@ preceding launch/readiness/marker/grant/completion error alongside `Stopped` or
 `FinishFailed` custody. Publication flags remain available, including through
 finish errors; cleanup can follow partial or completed publication. It closes
 the original guest too. This is the abort
-path; successful source retirement with a continuing live guest remains later
-integration. Stopped custody can recover the same input after cleanup, without
+path. Completed sources can use the separate checked retirement below; guarded
+source-consumed publication and continuing pump integration follow it. Stopped custody can recover the same input after cleanup, without
 restoring its spent attempts. No phase, Ready, status or cleanup result grants
 Dispatch, completion, unused-work, settlement or refund authority.
 
@@ -9903,8 +9903,8 @@ of the bounded write, before commit and postchecks. A later check can therefore
 fail with publication already observed. Neither flag, including a false value,
 proves unused work, completion, usage or refund. They remain observations on the
 same owner through stopped/error custody. Publishing may start the provider;
-cleanup and accounting remain mandatory, and successful continuing retirement
-is still a later integration stage.
+cleanup and accounting remain mandatory. Checked source-only retirement is
+available below; guarded consumption and the continuing pump remain later.
 
 Four actual Node/SQLite cases pass current-state inspection, canonical Task
 change, later call state and aggregate overrun refusal without changing facts or
@@ -10424,8 +10424,8 @@ are DATA, with no usage, unused-work, source-consumed, refund or goal proof.
 Ready receipt claims before I/O. Failure or repetition closes the source and
 original guest controls, retaining actual owners. Launch/refusal/finish errors
 return `GuestSystemSourceProcessError`; `into_parts()` preserves the error and
-source owner. Cancellation/drop closes both controls and directly waits for the
-exact source child. Interrupted waits retry; ownership loss is retained rather
+source owner. Cancellation or dropping an unretired source closes both controls and directly
+waits for the exact source child. Interrupted waits retry; ownership loss is retained rather
 than waiting again. No detached reaper or PID signal is used. Direct cleanup may
 outlive the work cut. `StoppedGuestSystemSource` retains hold/status/Ready DATA
 and recovers the same input only after cleanup; its moved endpoint and spent
@@ -10497,8 +10497,9 @@ controls, retaining previously collected data. Source/stop/process-error and
 controller getters retain any actual completion and write-started/published
 observations. Abort finish directly joins the original source, preserving any
 prior completion error; it closes the guest and creates no known-source,
-source-consumed, usage/refund or next-call proof. Successful continuing retirement
-remains a following integration slice; stopped accounting is described next.
+source-consumed, usage/refund or next-call proof. The separate checked source
+retirement below can preserve the guest after original completion; guarded
+consumption/pump remain later, and stopped accounting follows retirement.
 
 Three selected shared-parser controls pass strict binding/schema/counts,
 queued data after peer closure, framing and finite-read refusal. The four-case
@@ -10509,6 +10510,67 @@ Its verified key is synthetic, and it sends no grant bytes or provider request.
 These checks compile both affected Rust targets and exercise actual refusal
 custody; they do not qualify successful provider completion, late post-publication
 receipts, storage accounting, continuing guest work or the later full matrix.
+
+### Retire the completed original system source
+
+A successfully collected original system completion can take a separate source
+cleanup path while retaining its original live guest:
+
+```rust,ignore
+if call.receive_completion() == GuestSystemSourceCallPhase::CompletionReceived {
+    let phase = call.retire_checked(); // original source-only cleanup and join
+    if phase == GuestSystemSourceCallPhase::Stopped && call.source_retired() {
+        call.record_fact().await; // original accounting, not another call
+    }
+}
+// Keep the original controller, guest and root until guarded consumption/cleanup.
+```
+
+The same consuming `retire_checked()` exists on the actual source worker and
+returns its original `StoppedGuestSystemSource` or `GuestSystemSourceProcessError`.
+No caller completion, status, phase, child, labels, channel or cutoff enters.
+The source claims its retirement attempt before checks. It requires its own
+actual full grant publication, retained completion, Ready, original dispatched
+owner and held started child. It checks exact original input/Task/slot/offer,
+request, fixed source/work and interpreter custody, plus the original guest's
+source/context/root work cut, before and after source cleanup. This renews no
+spending time or budget and performs no provider operation.
+
+Only the source control closes on this path. The same exact direct-child wait
+used by abort consumes the original child, retrying interruptions and preserving
+lost wait ownership rather than waiting again. Python metadata precedes its
+watcher/direct-child exit, so the method additionally requires that actual
+child's successful exit. Source close, wait, child failure or a final guard
+failure aborts original guest control and retains the actual source and error.
+It creates no replacement wait, detached reaper or PID signal.
+
+A private retired disposition is set only after all successful checks and
+cleanup. Dropping that already cleaned owner, or recovering its original input,
+does not later abort the guest. Ordinary `finish()` and dropping an unretired
+source keep their existing abort behavior. The guest stays borrowed while the
+retired source/input/controller owns its original loans.
+
+The controller accepts retirement only from actual `CompletionReceived`.
+Success retains the same stopped owner; failure retains `FinishFailed` with its
+actual process-error owner. Wrong-stage and repeated operations remain inert.
+`source_retired()` on controller/stopped/error custody is a readonly cleanup
+observation. Counts, a true flag, `Stopped`, a successful status or a copied fact
+cannot publish source-consumed or advance an ordinal. The subsequent private
+known-source proof must use the actual retired owner, canonical Completed fact
+and original controller/slot, with no earlier error. That publication/pump
+integration remains the following work.
+
+One selected actual Native bank passes two original Task/source cases:
+uncompleted direct retirement and repetition refuse while retaining actual
+abort custody; wrong-stage controller retirement preserves its original phase
+before and after marker/abort. Original source/guest joins, Task/root/cut/offer,
+held call/full local parent and conservative Unused/Unknown accounting remain.
+The verified key is synthetic, with no grant bytes, provider request, consumed
+frame, slot advance or root terminal. The whole affected Rust target compiles.
+These focused refusal/abort checks do not qualify successful provider retirement,
+the preserved guest's positive continuation, late/fault cases, the later full
+matrix or LAN use; actual provider cases remain separately authorized after
+integration.
 
 ### Record the original stopped system call
 

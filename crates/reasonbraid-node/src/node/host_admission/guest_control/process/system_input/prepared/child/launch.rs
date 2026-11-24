@@ -70,6 +70,8 @@ impl<'worker> PreparedGuestSystemSource<'worker> {
             grant_published: false,
             completion_attempted: false,
             completion: None,
+            retirement_attempted: false,
+            retired: false,
             wait_lost: false,
             close_error: None,
             ready_cut,

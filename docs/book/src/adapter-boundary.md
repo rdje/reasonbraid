@@ -1496,15 +1496,16 @@ runtime and live-provider/LAN qualification remain separately owned.
 ### System-provider settings DATA
 
 Separate typed settings prepare the system-trust provider integration. These are
-operator DATA; current Worker and CLI selection still uses the existing fixture
-settings. Their version numbers are distinct from TaskInput1/2, signed Node9 and
-original terminal report8.
+operator DATA. The explicit system Task Worker accepts version3 and passes
+focused refusal/recovery checks. Existing fixture Worker/CLI modes retain
+versions1/2, and system context/CLI integration remains later. Settings version
+numbers are distinct from TaskInput1/2, signed Node9 and terminal report8.
 
 | Settings type | Exact JSON version | Current selection |
 | --- | --- | --- |
 | `GuestTaskWorkerConfig` | 1 | Existing explicit fixture Task Worker |
 | `GuestContextTaskWorkerConfig` | 2 | Existing explicit fixture context Worker |
-| `GuestSystemTaskWorkerConfig` | 3 | Original Work focused checks pass; Worker selection pending |
+| `GuestSystemTaskWorkerConfig` | 3 | Explicit original Task Work/Worker focused checks pass; CLI integration pending |
 | `GuestSystemContextTaskWorkerConfig` | 4 | Settings DATA only; original context/source/Worker integration pending |
 
 Each parser rejects the other versions. System settings contain `version`,
@@ -10917,8 +10918,9 @@ guest, system_policy)` accepts only the actual already-active context Task. It
 preserves that original attachment, context evidence, Dispatch and clock. Copied
 context DATA or a fabricated SDK request cannot create that owner. The system
 adapter's private context comparison checks consistency with its retained data;
-the public Task parser remains version1. Worker/context/CLI selection remains
-later integration.
+the public Task parser remains version1. Explicit system Task Worker selection
+passes focused refusal/recovery checks; system context/CLI routing remains later
+integration.
 
 The distinct `GuestSystemTaskAdapter` owns data and control only. Invalid
 invocations refuse before the once claim, so they do not consume its valid
@@ -10954,9 +10956,10 @@ the answer is true.
 ACTION-BOUNDARY now reviews seven production Adapters, including this separate
 system implementation. Exact system binding/invocation, actual join/full result
 predicate, original Task/context factories and capability delegation are checked;
-new SDK references are restricted to its reviewed library sources. Ordinary
-Worker, CLI and unreviewed/context-DATA reach refuse. Existing six Adapter pins,
-callers and mutation controls remain. The real source check and its selected
+new SDK references are restricted to reviewed library sources and the exact
+pinned explicit system Task Worker implementation. Other Worker SDK factories,
+CLI and unreviewed/context-DATA reach refuse. Existing six Adapter pins, callers
+and mutation controls remain. The real source check and its selected
 mutation bank pass, including changed binding, Ready acknowledgement, lost join,
 missing cleanup/error checks and lost context origin. This is source review,
 not runtime confinement or operator selection qualification.
@@ -10981,8 +10984,8 @@ The separate `GuestSystemTaskWorkExecution` implementation connects settings3
 DATA to original Node admission, the bound system SDK and frozen host finishing.
 The affected Rust target compiles without warnings, and the selected actual
 Native admission/refusal/recovery checks pass. Ordinary Worker and CLI routes
-still select their existing modes; explicit system Worker integration follows
-this focused library validation.
+still select their existing modes. Explicit system Worker integration has its
+own passing focused refusal/recovery and affected compatibility checks.
 
 The Work owns the actual Node, finite local ledger, operation, settings and
 original `GuestTaskRun` before any asynchronous admission. Its deadline must
@@ -11047,8 +11050,81 @@ narrow library caller contracts. They retain seven production Adapters and
 reject unreviewed Worker/CLI reach. These static controls and the focused Native
 refusal/recovery pass do not qualify successful provider delivery, completed
 root settlement, runtime confinement or LAN behavior. Explicit Worker selection
-is next; positive provider and broader verification remain separately owned
-after integration.
+has separate focused validation below; positive provider and broader verification
+remain separately owned after integration.
+
+### Explicit original system Task Worker
+
+`Worker<GuestSystemTaskAdapter>::new_guest_system_task()` adds a distinct system
+Task mode using bounded settings3 and the actual finite local ledger. The
+affected target compiles without warnings; one actual Native bank passes three
+cases, and existing legacy-denial/default-delivery controls pass. The original
+Work library's earlier four passing cases remain a separate result. Successful
+system provider-backed finishing and report delivery remain later qualification.
+
+```rust,ignore
+node.reconcile().await?;
+let worker = Worker::<GuestSystemTaskAdapter>::new_guest_system_task(
+    node, system_settings3, local_ledger, Duration::from_millis(100),
+)?;
+// Retain this Worker across canceled ticks and reconnects.
+worker.tick().await?;
+// guest_system_task_phase() / guest_system_task_recovery_pending() are hints.
+```
+
+Construction refuses unsupported hosts and unbounded local headroom. Settings
+remain out of band; no SDK request selector opts into this mode. Existing cached
+admission, retry and schedulability checks precede a new original Task. The
+Worker creates its bounded deadline once and passes the actual Node, operation,
+settings and same local ledger to the original system Work owner. Fixture,
+context and ordinary adapter constructors retain their existing modes. System
+context settings4 and CLI settings3/4 routing remain later integration.
+
+A separate private registry retains actual system Work results and custody. It
+registers the owning blocking join before once-only start, without an await.
+One unresolved entry blocks another root. Each process checks retained custody
+before the host-scope skip; ticks progress original recovery before polling the
+channel. Cancellation of either observation cannot remove the actual owner.
+Only same-owner metadata/frozen terminal recording can retry.
+
+After consuming the actual native join, the registry stores the original result
+before awaiting delivery. Only actual `Finished` custody with its original
+canonical receipt and local settlement may deliver that event. Existing journal
+and reconcile rules own acknowledged, deferred or refused delivery under the
+same event ID; removal checks the exact original slot. Unverified results retain
+their actual causes/root and return `WorkerError::GuestTask` with a bounded
+diagnostic, without inventing a report. Drop requests stop and consumes actual
+owning joins, including on a current-thread runtime; pending cleanup can wait.
+
+The actual Native control passes finite-ceiling refusal in each of three cases:
+local admission denial; current-thread destruction during a held original SQLite
+admission; and canceling an actual held HTTP poll while source-metadata recovery
+stays retained. The source case verifies then removes the synthetic key before
+startup, captures observations, repairs the injected failure/HTTP barrier, and
+consumes actual joins before checking captured observations. Repeated process
+and tick retain the same original first-cause diagnostic. Admitted cases retain
+one original scope/attempt, Task/limits and full parent charge; no Dispatch,
+event, root terminal or local settlement runs. The only canonical Unused fact
+belongs to the repaired missing-key source. Existing legacy-denial and ordinary
+successful-delivery controls also pass.
+
+Apply host RAM admission before this single-worker check with pinned Native
+inputs:
+
+```bash
+env REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-composite/5aff2e1dd7604c499dded9e7a0894a53 \
+  REASONBRAID_NATIVE_GUEST_ASSETS=target/harness-gateway-probes/assets \
+  python3 -B scripts/project_env.py cargo test -p reasonbraid-node \
+  --test worker_delivery -j1 \
+  guest_native::system_task_worker::bound_native_system_task_worker_retains_poll_custody_and_original_refusals \
+  -- --exact --ignored --nocapture --test-threads=1
+```
+
+The exact Worker impl and new registry, current process/tick routing and existing
+legacy/context function contracts pass source mutation checks; CLI/context reach
+remains closed. These are focused implementation checks. They do not qualify
+successful system provider-backed answers, terminal settlement/report delivery,
+runtime confinement, LAN or full CI.
 
 ### Protected system producer Session
 

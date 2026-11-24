@@ -55,6 +55,8 @@ enum ExecutionMode<A> {
     Adapter(A),
     #[cfg(unix)]
     GuestTask(Box<task::TaskRuntime>),
+    #[cfg(unix)]
+    GuestSystemTask(Box<task::SystemTaskRuntime>),
 }
 
 fn measured_usage(report: &ExecutionReport) -> Option<reasonbraid_core::WorkUsageV8> {
@@ -236,7 +238,7 @@ impl Worker<crate::GuestTaskAdapter> {
     pub fn guest_task_recovery_pending(&self, operation: &str) -> Option<bool> {
         match &self.mode {
             ExecutionMode::GuestTask(task) => task.recovery_pending(operation),
-            ExecutionMode::Adapter(_) => None,
+            ExecutionMode::Adapter(_) | ExecutionMode::GuestSystemTask(_) => None,
         }
     }
     /// Scheduling data from the retained original owner, never a permission,
@@ -244,7 +246,7 @@ impl Worker<crate::GuestTaskAdapter> {
     pub fn guest_task_phase(&self, operation: &str) -> Option<crate::GuestTaskWorkPhase> {
         match &self.mode {
             ExecutionMode::GuestTask(task) => task.phase(operation),
-            ExecutionMode::Adapter(_) => None,
+            ExecutionMode::Adapter(_) | ExecutionMode::GuestSystemTask(_) => None,
         }
     }
     /// Explicit fixed synthetic task mode, independent of ordinary adapter
@@ -277,6 +279,52 @@ impl Worker<crate::GuestTaskAdapter> {
             poll_interval,
             mailbox: None,
         })
+    }
+}
+
+#[cfg(unix)]
+impl Worker<crate::GuestSystemTaskAdapter> {
+    /// Explicit system Task mode with original settings3 and finite local
+    /// headroom. No ordinary adapter or fixture/context fallback is selected.
+    pub fn new_guest_system_task(
+        node: Node,
+        config: crate::GuestSystemTaskWorkerConfig,
+        local: Arc<LocalBudget>,
+        poll_interval: Duration,
+    ) -> std::io::Result<Self> {
+        if !cfg!(all(target_os = "macos", target_arch = "aarch64")) {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::Unsupported,
+                "guest system task requires Darwin arm64",
+            ));
+        }
+        if !local.has_finite_ceiling() {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                "guest system task local ceiling must be finite",
+            ));
+        }
+        Ok(Self {
+            node,
+            mode: ExecutionMode::GuestSystemTask(Box::new(task::SystemTaskRuntime::new(config))),
+            local,
+            poll_interval,
+            mailbox: None,
+        })
+    }
+    /// Scheduling hint only; actual original custody and joins remain separate.
+    pub fn guest_system_task_phase(&self, operation: &str) -> Option<crate::GuestTaskWorkPhase> {
+        match &self.mode {
+            ExecutionMode::GuestSystemTask(task) => task.phase(operation),
+            ExecutionMode::Adapter(_) | ExecutionMode::GuestTask(_) => None,
+        }
+    }
+    /// Neither value proves cleanup, unused work or permission to repeat a call.
+    pub fn guest_system_task_recovery_pending(&self, operation: &str) -> Option<bool> {
+        match &self.mode {
+            ExecutionMode::GuestSystemTask(task) => task.recovery_pending(operation),
+            ExecutionMode::Adapter(_) | ExecutionMode::GuestTask(_) => None,
+        }
     }
 }
 
@@ -348,6 +396,10 @@ impl<A: Adapter> Worker<A> {
         if let ExecutionMode::GuestTask(task) = &self.mode {
             // Cleanup/frozen recovery belongs to the original owner even when
             // its command is absent from this poll or the channel then fails.
+            task.progress(&self.node).await?;
+        }
+        #[cfg(unix)]
+        if let ExecutionMode::GuestSystemTask(task) = &self.mode {
             task.progress(&self.node).await?;
         }
         let now = Utc::now();
@@ -437,6 +489,12 @@ impl<A: Adapter> Worker<A> {
         if let Some(operation_id) = &item.operation_id {
             #[cfg(unix)]
             if let ExecutionMode::GuestTask(task) = &self.mode {
+                if task.process_existing(&self.node, operation_id).await? {
+                    return Ok(());
+                }
+            }
+            #[cfg(unix)]
+            if let ExecutionMode::GuestSystemTask(task) = &self.mode {
                 if task.process_existing(&self.node, operation_id).await? {
                     return Ok(());
                 }
@@ -647,10 +705,27 @@ impl<A: Adapter> Worker<A> {
             return Ok(());
         }
 
+        #[cfg(unix)]
+        if let ExecutionMode::GuestSystemTask(task) = &self.mode {
+            let work: reasonbraid_core::WorkItem = serde_json::from_value(payload.clone())
+                .map_err(|_| {
+                    WorkerError::MalformedPayload("unsupported original system task work".into())
+                })?;
+            let deadline = Utc::now()
+                + ChronoDuration::from_std(task.config().lifetime())
+                    .expect("bounded configured system task duration");
+            let run = crate::GuestTaskRun::from_work(&work, deadline).map_err(|_| {
+                WorkerError::MalformedPayload("unsupported original system task intent".into())
+            })?;
+            task.start(&self.node, &operation_id, run, self.local.clone())?;
+            task.process_existing(&self.node, &operation_id).await?;
+            return Ok(());
+        }
+
         let adapter = match &self.mode {
             ExecutionMode::Adapter(adapter) => adapter,
             #[cfg(unix)]
-            ExecutionMode::GuestTask(_) => {
+            ExecutionMode::GuestTask(_) | ExecutionMode::GuestSystemTask(_) => {
                 return Err(WorkerError::GuestTask(std::io::Error::other(
                     "original task route unavailable",
                 )));

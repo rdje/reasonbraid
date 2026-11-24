@@ -30,7 +30,7 @@ struct Call {
     lifetime_ms: u64,
 }
 
-/// Closed version3 DATA for future explicit system-provider Task selection.
+/// Closed version3 DATA for explicit system-provider Task selection.
 /// Parsing opens no referenced runtime/profile/key and creates no original Task,
 /// source, provider grant or Worker route. Fixture settings remain version1/2.
 #[derive(Clone)]

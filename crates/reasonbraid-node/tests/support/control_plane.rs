@@ -31,14 +31,14 @@ use reasonbraid_node::{
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 
-/// Hold one event response after recording the actual request. The handler's
-/// owned guard signals finish even if its client disconnects during the wait.
-pub struct EventResponseHold {
+/// One-shot barrier after an actual HTTP request arrives. The handler's owned
+/// guard signals barrier cleanup even if its client disconnects during the wait.
+pub struct ResponseHold {
     arrived: tokio::sync::Semaphore,
     release: tokio::sync::Semaphore,
     finished: tokio::sync::Semaphore,
 }
-impl EventResponseHold {
+impl ResponseHold {
     fn new() -> Self {
         Self {
             arrived: tokio::sync::Semaphore::new(0),
@@ -60,8 +60,8 @@ impl EventResponseHold {
             .forget();
     }
 }
-struct HeldEventResponse(Arc<EventResponseHold>);
-impl Drop for HeldEventResponse {
+struct HeldResponse(Arc<ResponseHold>);
+impl Drop for HeldResponse {
     fn drop(&mut self) {
         self.0.finished.add_permits(1);
     }
@@ -92,7 +92,8 @@ struct Recorded {
     events: Vec<ReceivedEvent>,
     serves: Option<ChannelVersionRange>,
     known_events: Vec<KnownEvent>,
-    event_hold: Option<Arc<EventResponseHold>>,
+    event_hold: Option<Arc<ResponseHold>>,
+    poll_hold: Option<Arc<ResponseHold>>,
     cli_identity: Option<Value>,
     enrollments: u32,
     heartbeats: u32,
@@ -108,6 +109,7 @@ impl Default for Recorded {
             events: Vec::new(),
             known_events: Vec::new(),
             event_hold: None,
+            poll_hold: None,
             cli_identity: None,
             enrollments: 0,
             heartbeats: 0,
@@ -162,8 +164,8 @@ impl StubControlPlane {
     /// recorded. Existing default/refusal behavior remains immediate.
     pub async fn start_holding_event_response(
         revocation_epochs: BTreeMap<String, i64>,
-    ) -> (Self, Arc<EventResponseHold>) {
-        let hold = Arc::new(EventResponseHold::new());
+    ) -> (Self, Arc<ResponseHold>) {
+        let hold = Arc::new(ResponseHold::new());
         let server = Self::serve(Recorded {
             revocation_epochs,
             event_hold: Some(hold.clone()),
@@ -172,6 +174,21 @@ impl StubControlPlane {
         .await;
         (server, hold)
     }
+    /// Hold exactly the first authenticated poll response after actual arrival.
+    /// Other requests and existing default/event controls remain immediate.
+    pub async fn start_holding_poll_response(
+        revocation_epochs: BTreeMap<String, i64>,
+    ) -> (Self, Arc<ResponseHold>) {
+        let hold = Arc::new(ResponseHold::new());
+        let server = Self::serve(Recorded {
+            revocation_epochs,
+            poll_hold: Some(hold.clone()),
+            ..Recorded::default()
+        })
+        .await;
+        (server, hold)
+    }
+
     /// Bind a loopback port and serve until dropped, answering an EMPTY epoch map.
     pub async fn start() -> Self {
         Self::start_with_epochs(BTreeMap::new()).await
@@ -384,11 +401,23 @@ async fn poll(
     if !issued(&body) {
         return Err(StatusCode::UNAUTHORIZED);
     }
-    let revocation_epochs = recorded
-        .lock()
-        .expect("not poisoned")
-        .revocation_epochs
-        .clone();
+    let (revocation_epochs, hold) = {
+        let mut recorded = recorded.lock().expect("not poisoned");
+        (
+            recorded.revocation_epochs.clone(),
+            recorded.poll_hold.take(),
+        )
+    };
+    if let Some(hold) = hold {
+        let waiting = HeldResponse(hold);
+        waiting.0.arrived.add_permits(1);
+        let _release = waiting
+            .0
+            .release
+            .acquire()
+            .await
+            .expect("held poll release");
+    }
     Ok(Json(PollResponse {
         channel_version: CHANNEL_VERSION,
         current_cursor: 0,
@@ -449,7 +478,7 @@ async fn events(
         (accepted, version, recorded.event_hold.take())
     };
     if let Some(hold) = hold {
-        let waiting = HeldEventResponse(hold);
+        let waiting = HeldResponse(hold);
         waiting.0.arrived.add_permits(1);
         let _release = waiting
             .0

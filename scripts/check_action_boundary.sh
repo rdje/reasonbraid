@@ -41,6 +41,7 @@ TASK_CONFIG = "crates/reasonbraid-node/src/guest_adapter/task_config.rs"
 TASK_CONTEXT_CONFIG = "crates/reasonbraid-node/src/guest_adapter/task_config/context.rs"
 TASK_WORKER = "crates/reasonbraid-node/src/worker.rs"
 TASK_REGISTRY = "crates/reasonbraid-node/src/worker/task.rs"
+SYSTEM_TASK_REGISTRY = "crates/reasonbraid-node/src/worker/task/system.rs"
 TASK_CLI = "crates/reasonbraid-node/src/bin/rb-node.rs"
 PINNED_IMPLEMENTERS = {
     ("crates/reasonbraid-adapter/src/claude.rs", "ClaudeCliAdapter"),
@@ -59,7 +60,7 @@ GUEST_CALLER_FILES = {
 TASK_CALLER_FILES = GUEST_CALLER_FILES | {TASK_DATA, TASK_SDK, TASK_WORK, TASK_CONTEXT_WORK, TASK_WORKER, TASK_REGISTRY, TASK_CLI}
 # R1606: separate original system SDK library; no Worker/CLI opt-in.
 SYSTEM_TASK_CALLER_FILES = {GUEST_DATA, SYSTEM_TASK_SDK, SYSTEM_TASK_WORK, TASK_SUPERVISOR, "crates/reasonbraid-node/src/lib.rs"}
-SYSTEM_WORK_CALLER_FILES = {SYSTEM_TASK_WORK, TASK_WORK, GUEST_DATA, "crates/reasonbraid-node/src/lib.rs"}
+SYSTEM_WORK_CALLER_FILES = {SYSTEM_TASK_WORK, SYSTEM_TASK_REGISTRY, TASK_WORK, GUEST_DATA, "crates/reasonbraid-node/src/lib.rs"}
 
 # The payload keys the dispatch is allowed to carry. A NEW key is the breach:
 # it is how "acquired bytes" or "evidence" would first reach a run.
@@ -109,6 +110,11 @@ def braced(src, start):
 
 
 
+# R1609: only the exact explicit system Worker impl may name its Adapter.
+SYSTEM_WORKER_MARKER = "impl Worker<crate::GuestSystemTaskAdapter>"
+PINNED_SYSTEM_WORKER_IMPL = "c3c2aaba7b333a50169e00ccc23515b78a59ec56c9787388df8ac21f18fef3d6"
+PINNED_SYSTEM_TASK_REGISTRY = "1fab99272c6f9c6a25f2a272e0f218a330e5a8f50cc26cbad6e51dd9f0673665"
+
 # Exact reviewed request-parser bytes, including literal values. Scope moves
 # require explicit review; this fingerprint is not a confinement proof.
 PINNED_GUEST_REQUEST = "44204fad4cd972831df615a482c6db98a63c9000b6fa2ac4d826ef06382a81cf"
@@ -153,8 +159,8 @@ PINNED_TASK_CONTEXT_WORK = "8dc8e692e63ccd8352e012b35205e58e08e43ef5576b06b231a8
 # R1517: mailbox-disabled task ctor and optional tick prefix reviewed; selected
 # original Native frozen-terminal tick passes. All other task premises unchanged.
 PINNED_TASK_WORKER_CTOR = "ca8d1b0b3376d1a339f408ad99bde0f70f5f261e607c172f63dc9fdfae4204dc"
-PINNED_TASK_WORKER_PROCESS = "ee1f86e7d95eae4d93ee6e2519d43f496462ec6e25a00b1fcc0a984ac08d1c17"
-PINNED_TASK_WORKER_TICK = "86f795f4a5c562f1358ad4151110b32a2b84e825fb1065a3acb213b07bccbce1"
+PINNED_TASK_WORKER_PROCESS = "2347cbdb124288cb808b880a3a23f1a9bb736243d62fe64444028bff5d08eb17"
+PINNED_TASK_WORKER_TICK = "b09774fe2173b4a57ac6c02b319e7c781e664092664829b0aad05cfa3731b0d6"
 PINNED_TASK_REGISTRY_START = "b144b8919168566ba8339611b45ab3845eefafadd00022843a4f78365bfca5bc"
 PINNED_TASK_REGISTRY_POLL = "24729ae3029a2baf19a67d7aea264ace65a8900611862a3d59ba6a7185aa6a88"
 PINNED_TASK_REGISTRY_DROP = "cd3ae4f0a4064cd048c87aff7efa084100f5db443c1c918e18e3214424f29dda"
@@ -164,7 +170,7 @@ PINNED_TASK_REGISTRY_JOIN = "75627aa2ba7fd572d59ba9652162f3e205a0d0b9113a5773a3e
 # actual settled original finishers. CLI remains exact version1/pinned unchanged.
 # New metadata selects fixed routing, never original context/producer authority.
 PINNED_TASK_WORKER_CONTEXT_CTOR = "3ae2bacd4e32a4b890a4d1a9576aa7c241b55ac96e3a9aaa2af2c621688aad40"
-PINNED_TASK_REGISTRY_WHOLE = "9c453bb29b58a177dff3c8308a28b777ce54d32a7c422c744d1a08bda5b381eb"
+PINNED_TASK_REGISTRY_WHOLE = "acc0394a6f3ec71a68d2be17f9695a6432d1f7633af538c7e97712508c7090ed"
 PINNED_TASK_CONFIG_LEGACY = "90213a29401c167a14a24ab9cda3d3b954a9c20641ca636724a845ab51e30606"
 PINNED_TASK_CONFIG_BOUNDS = "cecb6ed634bb0b909fac335f53a81668a19a9ae8177bd8fc8d3f382c924e4df9"
 PINNED_TASK_CONFIG_CONTEXT = "9aa3483858d1fcbf1917e011f8262078c1400857cec76abbd10e4ce5a8b08831"
@@ -305,6 +311,7 @@ def guest_scope_breaches(sources):
         breaches.append(f"{TASK_SDK}: reviewed task capability delegate changed")
     system_sdk = sources.get(SYSTEM_TASK_SDK, "")
     for path, source, marker, pin, label in (
+        (TASK_WORKER, sources.get(TASK_WORKER, ""), SYSTEM_WORKER_MARKER, PINNED_SYSTEM_WORKER_IMPL, "explicit bounded Worker implementation"),
         (SYSTEM_TASK_WORK, sources.get(SYSTEM_TASK_WORK, ""), "pub fn spawn(", PINNED_SYSTEM_WORK_SPAWN, "original work bounded constructor"),
         (SYSTEM_TASK_WORK, sources.get(SYSTEM_TASK_WORK, ""), "async fn run_admitted(", PINNED_SYSTEM_WORK_ADMISSION, "original Node issuance and binding"),
         (SYSTEM_TASK_WORK, sources.get(SYSTEM_TASK_WORK, ""), "async fn run_bound(", PINNED_SYSTEM_WORK_BOUND, "independent join/private proof/frozen terminal recovery"),
@@ -325,12 +332,24 @@ def guest_scope_breaches(sources):
         breaches.append(f"{SYSTEM_TASK_SDK}: reviewed system Task capability delegate changed")
     system_references = r"\b(?:GuestSystemTaskAdapter|GuestSystemTaskSdkExecution|prepare_guest_system_task_sdk|prepare_guest_system_context_task_sdk)\b"
     for path, source in sources.items():
+        if path == TASK_WORKER:
+            start = source.find(SYSTEM_WORKER_MARKER)
+            body = braced(source, start) if start >= 0 else None
+            if body is not None and hashlib.sha256(body.encode()).hexdigest() == PINNED_SYSTEM_WORKER_IMPL:
+                end = source.find("{", start) + len(body)
+                source = source[:start] + source[end:]
         if path not in SYSTEM_TASK_CALLER_FILES and re.search(system_references, source):
             breaches.append(f"{path}: system Task SDK reached unreviewed production source; Worker/CLI opt-in remains DUE")
     work_references = r"\b(?:GuestSystemTaskWorkExecution|GuestSystemTaskWorkCustody|GuestSystemTaskWorkResult)\b"
     for path, source in sources.items():
         if path not in SYSTEM_WORK_CALLER_FILES and re.search(work_references, source):
             breaches.append(f"{path}: system Task Work reached unreviewed production source; registry/CLI opt-in remains DUE")
+    if hashlib.sha256(sources.get(SYSTEM_TASK_REGISTRY, "").encode()).hexdigest() != PINNED_SYSTEM_TASK_REGISTRY:
+        breaches.append(f"{SYSTEM_TASK_REGISTRY}: reviewed original system registry/custody changed; scoped review required")
+    system_routes = r"\b(?:new_guest_system_task|SystemTaskRuntime)\b"
+    for path, source in sources.items():
+        if path not in {TASK_WORKER, TASK_REGISTRY, SYSTEM_TASK_REGISTRY} and re.search(system_routes, source):
+            breaches.append(f"{path}: system Worker route reached unreviewed source; CLI/context integration remains DUE")
     context_data = sources.get(TASK_CONTEXT_DATA, "")
     context_pinned = hashlib.sha256(context_data.encode()).hexdigest() == PINNED_TASK_CONTEXT_DATA
     if not context_pinned:
@@ -673,6 +692,14 @@ if SELF_TEST:
     changed["crates/reasonbraid-node/src/worker.rs"] += "\n// prepare_guest_actions_fixture_sdk selected here\n"
     scope_cases.append(("ordinary action factory selection appears", changed))
     for label, path, old, new in (
+        ("system registry loses registration", SYSTEM_TASK_REGISTRY, "slots.insert(operation.into(), slot.clone());", "slots.clear();"),
+        ("system registry replaces actual work", SYSTEM_TASK_REGISTRY, "let execution = GuestSystemTaskWorkExecution::spawn(", "let execution = copied_owner("),
+        ("system registry skips local settlement", SYSTEM_TASK_REGISTRY, "finisher.locally_settled()", "true"),
+        ("system registry skips actual joined custody", SYSTEM_TASK_REGISTRY, "*state = State::Joined(joined);", "drop(joined);"),
+        ("system registry Drop loses actual join", SYSTEM_TASK_REGISTRY, "let result = consume_join(handle);", "return;"),
+        ("system registry pending join panics", SYSTEM_TASK_REGISTRY, "thread::park()", "panic!(\"join skipped\")"),
+        ("system registry replaces original event", SYSTEM_TASK_REGISTRY, "&receipt.event().event_id", "&new_event_id"),
+        ("system registry loses exact slot", SYSTEM_TASK_REGISTRY, "Arc::ptr_eq(held, &slot)", "true"),
         ("system work cut widened", SYSTEM_TASK_WORK, "remaining > config.lifetime()", "false"),
         ("system work issuer replaced", SYSTEM_TASK_WORK, ".prepare_host_work(", ".prepare_host_turn("),
         ("system work original deadline replaced", SYSTEM_TASK_WORK, "input.run.deadline()", "chrono::Utc::now()"),
@@ -810,6 +837,10 @@ if SELF_TEST:
         changed = dict(actual)
         changed[path] = changed.get(path, "") + "\n// GuestSystemTaskWorkExecution reached here\n"
         scope_cases.append(("unreviewed system Work reach " + path, changed))
+    for path in (TASK_CLI, TASK_CONTEXT_DATA, "crates/future/src/system_worker.rs"):
+        changed = dict(actual)
+        changed[path] = changed.get(path, "") + "\n// new_guest_system_task reached here\n"
+        scope_cases.append(("unreviewed system Worker route " + path, changed))
     changed = dict(actual)
     marker = "pub fn prepare_guest_system_context_task_sdk("
     start = actual[TASK_SUPERVISOR].find(marker)
@@ -838,7 +869,7 @@ if SELF_TEST:
         for reference in ("GuestTaskAdapter", "prepare_guest_task_sdk", "prepare_guest_context_task_sdk",
                           "GuestTaskWorkExecution", "GuestContextTaskWorkExecution", "new_guest_task", "new_guest_context_task",
                           "GuestSystemTaskAdapter", "prepare_guest_system_task_sdk", "prepare_guest_system_context_task_sdk",
-                          "GuestSystemTaskWorkExecution"):
+                          "GuestSystemTaskWorkExecution", "new_guest_system_task"):
             changed = dict(actual)
             changed[TASK_CONTEXT_DATA] += "\n// " + reference + " reached here\n"
             PINNED_TASK_CONTEXT_DATA = hashlib.sha256(changed[TASK_CONTEXT_DATA].encode()).hexdigest()

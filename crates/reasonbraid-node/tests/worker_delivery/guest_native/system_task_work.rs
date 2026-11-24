@@ -5,7 +5,7 @@ use reasonbraid_node::{
     GuestSystemTaskWorkerConfig, GuestTaskRun, GuestTaskWorkError, GuestTaskWorkPhase,
 };
 
-fn config(fixture: &Fixture, guest: &HostGuestConfig) -> GuestSystemTaskWorkerConfig {
+pub(super) fn config(fixture: &Fixture, guest: &HostGuestConfig) -> GuestSystemTaskWorkerConfig {
     let root = reasonbraid_core::repository_root().unwrap();
     GuestSystemTaskWorkerConfig::parse(&serde_json::to_vec(&json!({
         "version":3,

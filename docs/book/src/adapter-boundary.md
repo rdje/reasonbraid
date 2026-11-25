@@ -13670,7 +13670,7 @@ HTTP polling, missing inspection authority, local-parent denial and owning
 current-thread shutdown during SQLite admission. HTTP and independent writer
 guards release on unwind before Worker joins; observations are asserted after
 release/actual join. The existing system Task control is the directly affected
-compatibility check. Runtime admission was refused before spawn with 6.20 GiB
-available against the unchanged 8 GiB floor. Both runtime checks remain required
-under PEER-COLLAB.4.3.4.2.4.4.3.2.2 before CLI integration. No provider authority or
-successful terminal follows from the implementation/type/static checkpoint.
+compatibility check. The resumed service test was refused before spawn because
+the host had less than 8 GiB of available RAM. Both runtime checks and their
+exact commands are owned by PEER-COLLAB.4.3.4.2.4.4.3.2.2 and remain required
+before CLI integration. Provider-backed completion remains unverified.

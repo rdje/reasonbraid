@@ -30063,7 +30063,7 @@ silently promoted.
                       source boundary/mutations0, scoped staged review/book and
                       normal clean commit before required runtime child2.
                   - ID: `PEER-COLLAB.4.3.4.2.4.4.3.2.2`
-                    Status: `pending`
+                    Status: `blocked`
                     Goal: run new four-case actual service context Worker bank
                       and directly affected original system Task Native3 bank.
                     Acceptance: fresh8GiB admission, one j1/thread1 job at a
@@ -30071,6 +30071,19 @@ silently promoted.
                       actual full logs/native results/owned PG cleanup and
                       original joins. Own any failure before closing parent2
                       or starting CLI4; no provider authority inferred.
+                    Blocker: fresh host headroom below 8 GiB at resumed service
+                      admission. Wait for the requested quiet window and admit
+                      again before running either test.
+                    Resume: exact commands and runner lifecycle in the R1616
+                      change record below.
+                    - ID: `PEER-COLLAB.4.3.4.2.4.4.3.2.2.1`
+                      Status: `done`
+                      Owner: REASONBRAID-REPAIR-1616
+                      Goal: preserve the resumed admission refusal and make
+                        both checks reconstructible from the tracked leaf.
+                      Acceptance: consume refusal and confirm no child/PG;
+                        record exact recipes, block runtime on fresh headroom
+                        and complete the normal commit workflow.
               - ID: `PEER-COLLAB.4.3.4.2.4.4.4`
                 Status: `pending`
                 Goal: explicit CLI system settings3/4, held originals through
@@ -49598,7 +49611,7 @@ silently promoted.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `PEER-COLLAB.4.3.4.2.4.4.3.2.2` | `pending` | R1615 implementation/types/static checkpoint complete; required four-case service and affected system Task3 runtime checks await fresh8GiB admission before CLI4. Director requested a clean stop; no runtime job started. |
+| 1 | `PEER-COLLAB.4.3.4.2.4.4.3.2.2` | `blocked` | R1616 records the exact four-case service and affected system Task Native checks. Quiet window requested after fresh admission refusal; both await 8 GiB before CLI4. |
 | 1b | `PEER-COLLAB.4.4.6.4.2.3.2.3.2.2.1.2.2` | `pending` | Earlier unattributed EOF/final-current causes: capture any distinguishing recurrence and revisit before affected full runtime qualification. Existing plan forbids unbounded unchanged positives as attribution. |
 | 1a | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.7.2.2` | `blocked` | Historical Worker cause remains unknown; engineering disposition16.2 owns the route forward |
 | 2 | `PEER-COLLAB.4.4.13.4.2.2.2.2.2.2.2.2.2.3.12.3` | `blocked` | Original partial-output cleanup lacks original signal/census witness; different mailbox transition3.15 is fixed, but a pass cannot attribute this cause |
@@ -92687,3 +92700,47 @@ Then switch only HeldBytes to this owner, retain existing check/rewind/close/pub
 - [x] **RESOURCE / HANDOFF** — Type guard admits6735904768/6738624512/6704463872 available bytes against separate6GiB metadata-only floor. Service http-1 then refuses before spawn at6656212992B/74.170494% total-host used/pressure1 against unchanged8GiB floor, child_exit null; full failure receipt/native1 consumed. No compiler/test/PG started for that attempt. Affected Task runtime is unstarted and needs the same headroom. Preserve ignored recipes/results under target/system-context-worker-r1615; no generated evidence tracked. Director requests next handoff-ready stop; finish normal COMMIT/book/full result/brief0/exact empty and no-background check, then stop without activating another leaf or requesting a window.
 - [x] **COMMIT INTEGRITY / REPAIR** — First normal commit exits1/412.940270s: all checks except instrument self-test pass. My nonstandard active_work_unit sentence omitted the parseable tree/frontier shape; the live-file positive self-control correctly refuses it. Restore the standard PEER-COLLAB → frontier leaf/pending fields while retaining explicit no-execution/stop wording. Focused check_pointer_currency.py --self-test exits0/0.374736s, all17 controls. No checker is weakened; full failed log/native1 consumed before normal retry. Regenerate current book and review staged pointer/record diff; normal hooks remain required.
 - Commit: REASONBRAID-REPAIR-1615 (leaf PEER-COLLAB.4.3.4.2.4.4.3.2.1).
+
+## Change record — PEER-COLLAB.4.3.4.2.4.4.3.2.2.1
+
+- Change record: 2026-11-25 | REASONBRAID-REPAIR-1616 | Preserve the system context Worker runtime resume
+- Behavior: Record both exact test selections and their owned runtime setup in the validation leaf. The service selection had been named in the resume pointer but lacked a recipe in the owning tree.
+- [x] **ADMISSION / CUSTODY** — The existing guarded service runner at `target/system-context-worker-r1615/guard_http.py http-2` exits 1 before spawn at 7294992384 bytes available (6.79 GiB, pressure 1) on 2026-11-25 at 10:01:57 UTC. The receipt has no child PID or exit, and the corresponding PG output path is absent. A later native measurement gives 7188267008 bytes available. A 15-minute quiet window was requested with at least 8 GiB available before starting.
+- Limits: No compiler, service test, PostgreSQL, VM or provider ran in this attempt. Both focused runtime checks remain blocked pending headroom. R1615 implementation and type/static results are unchanged.
+- Documentation: current
+- Commit: REASONBRAID-REPAIR-1616 (leaf PEER-COLLAB.4.3.4.2.4.4.3.2.2.1).
+
+### Resume commands for PEER-COLLAB.4.3.4.2.4.4.3.2.2
+
+Run the selected service command first, from the repository root, as
+`Cluster.run_test_command` in the owned fixture from `scripts/run_pg_tests.py`:
+
+```bash
+cargo test --release --locked -j1 -p reasonbraid-server --test node_channel -- \
+  --exact thread_context::task_capture::system_worker_route::explicit_system_context_worker_retains_capture_poll_refusals_and_owning_drop \
+  --nocapture --test-threads=1
+```
+
+Use `scripts/project_env.py` to launch the PG wrapper. Resolve PG tools and
+the environment via `pg_tools`, `project_environment` and `toolchain_directory`.
+Start the owned `Cluster`, run the command, and always call `Cluster.finish`
+with the actual success verdict. Preserve cleanup on SIGINT/SIGTERM/SIGHUP
+using the signal sequence in the PG runner. Confirm removal of the reported
+cluster path after a pass. The ignored `run_http.py` already implements this
+lifecycle when present.
+
+After consuming the service result and cleanup, run the affected Native case:
+
+```bash
+REASONBRAID_NATIVE_GUEST_ARTIFACTS=target/harness-gateway-probes/guest-composite/5aff2e1dd7604c499dded9e7a0894a53 \
+REASONBRAID_NATIVE_GUEST_ASSETS=target/harness-gateway-probes/assets \
+  python3 -B scripts/project_env.py cargo test -p reasonbraid-node --test worker_delivery -j1 \
+  guest_native::system_task_worker::bound_native_system_task_worker_retains_poll_custody_and_original_refusals \
+  -- --exact --ignored --nocapture --test-threads=1
+```
+
+For each command, use `scripts/guard_startup_diagnostic.py`'s `run_guarded`
+with `native_memory`, refuse spawn unless each of the first three samples
+has at least 8 GiB available, and retain the continuous guard during the run.
+Use a fresh ignored result directory for each attempt. Consume the native
+exit, full log, joins and cleanup before advancing to CLI integration.
